@@ -709,7 +709,7 @@
       "worker_status": "not_verified",
       "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46051233295",
-      "note": "Real Fastify/Redis/Bull/Puppeteer/Chromium chain passed on two clean instances with different random Flags: observe CSP nonce reuse across responses, retrieve cached policy through WebSocket, submit nonce-bearing stored payload, target-local administrator Chromium executes it, and callback request log exposes the exact per-instance Flag. Browser proof and exact Flag assertions passed. Image 435,988,496 bytes (~416 MiB); instance memory 299.3-301.8 MiB, 141 PIDs. Worker/platform grading is separate.",
+      "note": "Cursed Stale Policy 0.1.0 versioned administrator Flag and single-instance real-browser E2E passed. The Flag is baked into /flag.txt; the genuine Puppeteer bot reads it into its administrator browser cookie. Verified CSP nonce reuse, WebSocket policy disclosure, stored XSS review, target-local Chromium execution and exact cookie disclosure through callback logs. One target instance only. Existing .release-blocked remains; Worker/platform deployment and grading are unverified.",
       "variant_profile": {
         "technology": "Fastify, Redis, Chromium",
         "initial_discovery": "浏览器消息、CSP 环境",
@@ -718,7 +718,7 @@
         "incremental_learning_value": "不将存在 CSP 代码当成功绕过",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "real_browser_stored_blind_xss_csp_nonce_reuse_two_instance_e2e_verified",
+      "skill_mapping_stage": "ci_baked_versioned_browser_cookie_flag_single_instance_real_browser_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -730,8 +730,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/cursed-stale-policy.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46051233295",
-      "e2e_ci_commit": "555d09a1c5d8ef847b6c6cbb1352cc74a432efeb"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
+      "e2e_ci_commit": "0a66bcafadc02922a75aeed1c61428ebbab57e2c"
     },
     {
       "id": "devvortex",
