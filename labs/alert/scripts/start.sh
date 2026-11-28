@@ -1,10 +1,13 @@
 #!/bin/sh
 set -eu
 umask 027
-if [ -n "${ALERT_USER_FLAG:-}" ]; then
-  su-exec www-data sh -c 'printf "%s\n" "$ALERT_USER_FLAG" > /opt/alert/private/web-flag.txt && chmod 0400 /opt/alert/private/web-flag.txt'
+
+# The private Web Flag is baked into this versioned image. PHP reads it only
+# through the existing loopback-only messages.php path traversal.
+if [ ! -s /opt/alert/private/web-flag.txt ] || ! su-exec www-data grep -Eq '^TTP\{[a-z2-7]{16}\}$' /opt/alert/private/web-flag.txt; then
+  echo "Alert: missing or invalid baked Web Flag" >&2
+  exit 1
 fi
-unset ALERT_USER_FLAG
 mkdir -p /srv/alert/uploads /srv/alert/messages /run/alert/queue /run/alert/profiles
 web_pid=''
 bot_pid=''
