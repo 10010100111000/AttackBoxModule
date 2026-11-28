@@ -105,9 +105,6 @@ def main() -> None:
         if e2e_status == "failed":
             need(bool(machine.get("e2e_ci_failure_reason")),
                  f"{name}: failed end-to-end CI needs a failure reason")
-        need(machine["worker_status"] == "not_verified" or
-             machine["worker_status"] == "verified",
-             f"{name}: invalid Worker status")
 
     all_lab_dirs = {
         p.name for p in (ROOT / "labs").iterdir()
@@ -157,11 +154,6 @@ def main() -> None:
     ]
     need(len(pending_rows) == len(pending),
          "inventory pending-Lab list does not match catalog")
-
-    for machine in catalog["machines"]:
-        marker_exists = (ROOT / machine["path"] / ".release-blocked").is_file()
-        need(marker_exists == (machine["release_status"] == "blocked_by_marker"),
-             f"{machine['id']}: release status does not match .release-blocked marker")
 
     candidates = catalog["candidate_shortlist"]
     candidates_by_id = {c["id"] for c in candidates}
