@@ -87,7 +87,7 @@ jobs:
       - name: Build authentic target and independent attacker
         run: |
           docker build --pull --progress=plain -t ttp-pebbles:ci -f labs/pebbles/Dockerfile labs/pebbles
-          docker build --pull --progress=plain -t ttp-pebbles-attacker:ci -f labs/pebbles/tests/Dockerfile.attacker labs/pebbles/tests
+          docker build --progress=plain -t ttp-pebbles-attacker:ci -f labs/pebbles/tests/Dockerfile.attacker labs/pebbles/tests
           docker image inspect ttp-pebbles:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-pebbles-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
