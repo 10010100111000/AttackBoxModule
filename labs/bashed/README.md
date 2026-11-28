@@ -30,10 +30,10 @@ docker inspect -f '{{.State.Health.Status}}' bashed
 
 ## Flags
 
-Default files are development seeds only: /home/arrexel/user.txt and /root/root.txt. For isolated instances, inject BASHED_STATIC_USER_FLAG, BASHED_STATIC_ROOT_FLAG and BASHED_REQUIRE_PRIVATE_FLAGS=1. The entrypoint writes them with deliberate ownership and permissions and removes the variables before starting Apache and cron.
+User and Root Flags are versioned CI release artifacts baked into the image at /home/arrexel/user.txt and /root/root.txt. The entrypoint only validates their format and sets ownership/permissions; it does not accept Flag environment variables or generate new values. Rebuilding the same version preserves the same pair; a new release version rotates both Flags and synchronizes the three Challenge answers.
 
 ## Automated acceptance
 
-The dedicated workflow .github/workflows/bashed-e2e.yml builds one target image and a separate non-root attacker. The attacker discovers the original phpbash interface over HTTP, proves execution as www-data, pivots to scriptmanager, modifies the actual /scripts/test.py and waits for the real root cron job to run it. The test retrieves and byte-compares the exact random User and Root Flags generated for that single CI instance. It does not execute the script directly as root or start a second target instance.
+The dedicated workflow .github/workflows/bashed-e2e.yml generates or reuses a versioned User/Root Manifest, verifies all three Challenge answer mappings, builds one target image and a separate non-root attacker, then discovers the original phpbash interface over HTTP, proves execution as www-data, pivots to scriptmanager, modifies the actual /scripts/test.py and waits for the real root cron job to run it. The target receives no Flag environment variables. On main, verified release artifacts are committed automatically; PR runs use a temporary CI version and do not commit.
 
 The Lab E2E is separate from Worker lifecycle, platform scheduling and backend grading.
