@@ -115,7 +115,7 @@ def main() -> None:
 
     # Validate the concise human-readable inventory without requiring a duplicate
     # per-machine CI index. The catalog remains the sole structured status source.
-    inventory_path = ROOT / "docs/EXISTING_WEB_LAB_RELEASE_INVENTORY.md"
+    inventory_path = ROOT / "docs/EXISTING_WEB_LAB_INVENTORY.md"
     need(inventory_path.is_file(), "missing current main Lab inventory")
     inventory = inventory_path.read_text(encoding="utf-8")
     need(f"**{len(machine_ids)} 台 Lab**" in inventory,
@@ -197,7 +197,7 @@ def main() -> None:
                  for a in associations),
              f"legacy evidence wrongly marked as independently verified: {skill}")
 
-    for path in ("README.md", "docs/WEB_LAB_DESIGN.md", "docs/EXISTING_WEB_LAB_RELEASE_INVENTORY.md"):
+    for path in ("README.md", "docs/WEB_LAB_DESIGN.md", "docs/EXISTING_WEB_LAB_INVENTORY.md"):
         need((ROOT / path).is_file(), f"missing curriculum documentation: {path}")
 
     print(f"PASS: {len(topic_names)} topics, {len(skill_ids)} skill objectives, "
