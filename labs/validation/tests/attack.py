@@ -17,7 +17,7 @@ import urllib.request
 BASE = os.environ.get("TARGET_URL", "http://validation-target").rstrip("/")
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
-COOKIES = __import__("http.cookiejar").cookiejar.CookieJar()
+COOKIES = http.cookiejar.CookieJar()
 CLIENT = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(COOKIES))
 
 
