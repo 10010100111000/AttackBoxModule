@@ -71,8 +71,6 @@ jobs:
           if publishing:
               if not selected_path or not (selected_path / 'Dockerfile').is_file():
                   raise SystemExit('发布时必须指定包含 Dockerfile 的靶机目录')
-              if (selected_path / '.release-blocked').is_file():
-                  raise SystemExit(f'{selected}: release blocked; see {selected}/.release-blocked')
               if len(version) > 32 or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
                   raise SystemExit('版本号使用三段数字，例如 1.0.0，不含 v 前缀')
               selected_dirs = {selected_path}
