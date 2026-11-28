@@ -16,9 +16,13 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-29 main snapshot, fifteen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Nibbles, Precious, Shocker, Usage and Intense. Eleven Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
+At the 2026-11-29 main snapshot, seventeen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Precious, Shocker and Usage. Nine Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
 
-**Next action:** OpenAdmin has passed the single-instance independent E2E, including the exact User and Root Flags. Proceed to Pebbles. Its historical full-chain CI used `docker cp` to pre-position the UDF helper; the current player path must transfer the real UDF library from the independent attacker over HTTP after gaining www-data command execution, then use the intended SQLi/FILE path to load it. Do not let CI pre-position a component that the player is expected to deliver.
+**Next action:** OpenAdmin has passed the single-instance independent E2E, including the exact User and Root Flags. Pebbles has passed its single-instance independent-attacker E2E. The disposable MySQL UDF was served by the attacker over HTTP, downloaded through the real `www-data` PHP command channel, installed in the actual MySQL plugin directory through the original ZoneMinder SQLi, and executed as container UID 0 to return the exact Root Flag. No host-side `docker cp` was used to pre-position the UDF. CI generated a versioned Root Flag and synchronized the baked file, Manifest and Challenge answer.
+
+**Next action:** fix Photobomb's test-harness cache collision. Its User and Root requests reused the same 300x200 output filename, so the second request hit the `resized_images` cache and did not re-execute `system()`. Give the two requests distinct output filenames, then rerun its single-instance E2E.
+
+**Next action:** fix Photobomb's test harness cache collision: the User and Root requests reused the same 300x200 output filename, so the second request hit `resized_images` cache and never re-executed `system()`. Give the two requests distinct output filenames and rerun its single-instance E2E.
 
 ## 2. Non-negotiable user requirements
 

@@ -1,0 +1,20 @@
+# Compile against the target's exact Ubuntu 16.04 / MySQL 5.7 userspace.
+FROM ttp-pebbles:ci AS udf-builder
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc libmysqlclient-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY udf/ttp_udf_probe.c /tmp/ttp_udf_probe.c
+RUN set -eux; \
+    mkdir -p /out; \
+    gcc -Wall -Wextra -Werror -shared -fPIC -I/usr/include/mysql \
+      -o /out/ttp_udf_probe.so /tmp/ttp_udf_probe.c; \
+    test -s /out/ttp_udf_probe.so
+
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /attacker
+COPY --from=udf-builder /out/ttp_udf_probe.so /attacker/ttp_udf_probe.so
+COPY attack.py /attacker/attack.py
+USER 65534:65534
+EXPOSE 8000
+ENTRYPOINT ["python3", "/attacker/attack.py"]
