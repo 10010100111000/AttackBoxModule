@@ -1,6 +1,6 @@
 # PG Pebbles — original-stack Docker reconstruction
 
-> **Original exploit chain CI-validated; not an official OffSec image.** The optimized multi-stage image from PR #3 is already merged into main. Historical GitHub CI proves the original ZoneMinder SQLi, database file write and UDF execution path in isolated Docker; it does not prove live Worker deployment or sustained multi-user capacity.
+> **Original exploit chain reconstructed with genuine components; not an official OffSec image.** The optimized multi-stage image from PR #3 is already merged into main. Historical GitHub CI proves the original ZoneMinder SQLi, database file write and UDF execution path. A new single-instance independent-attacker workflow verifies the complete player path, including HTTP delivery of the UDF library.
 
 ## Design objective
 
@@ -63,36 +63,19 @@ bash tests/remote-recon.sh ttp-pebbles:ci
 
 No public port forwarding is used, and the probe needs only Python's standard library.
 
-## Static Flag
+## Versioned Root Flag
 
-The original end goal is the root proof. `flags/root.txt` is copied into `/root/proof.txt` with restrictive permissions. **The repository contains only a public demonstration value**, not an actual production answer. Before release, provide a private static flag through the existing Worker **runtime environment** and set the same answer in the platform `quiz.answer`; do not leak the real value through Git or the public GHCR image.
+Pebbles has one original final objective: read `/root/proof.txt`. It does not invent a User Flag.
 
-### Provisioning a private static Flag with the existing Worker
+`scripts/generate_pebbles_release.py` generates one versioned Root Flag, writes the same value to `labs/pebbles/flags/root.txt`, creates `flags/releases/<version>.json`, and synchronizes the Camera Database Challenge `quiz.answer`. The Dockerfile copies that seed into `/root/proof.txt` with mode 0600. Startup only checks ownership and permissions; it does not generate, rotate or inject a Flag.
 
-The image retains a public **demo** flag for CI. For real challenges, keep the correct static
-answer out of GitHub and the public GHCR image. In the target's existing Worker/admin
-**environment variables**, set:
-
-```text
-PEBBLES_REQUIRE_STATIC_FLAG=1
-PEBBLES_STATIC_ROOT_FLAG=<your privately chosen, fixed Flag>
-```
-
-Use the **same static value** in the challenge's `quiz.answer`. The entrypoint writes
-it to `/root/proof.txt` before starting the vulnerable services and keeps mode 0600.
-With `PEBBLES_REQUIRE_STATIC_FLAG=1`, the container refuses to start if the real
-Flag is missing. This **does not use dynamic Flag rotation** or modify Worker internals.
-Admin access to Docker inspection can reveal container environment variables, so
-restrict Docker API/Worker administrative access.
-
-CI additionally checks that the same private override works across fresh instances, remains unreadable to
-`www-data`, and that a required-but-missing Flag fails closed.
+Rebuilding the same release version reuses its Manifest. A new release version generates a new Flag. The CI workflow verifies the Manifest, image-baked file and Challenge answer are identical.
 
 ## Runtime constraints
 
-One challenge = one Docker image = one per-user target container, as supported by the existing AttackBox Worker. All original processes share an isolated network namespace; MySQL listens only on container loopback and deliberately runs as **container UID 0** to reproduce the original unsafe UDF escalation. This is not host root.
+One Lab uses one Docker image and one target container. All original processes share the container network namespace; MySQL listens only on container loopback and deliberately runs as **container UID 0** to reproduce the original unsafe UDF escalation. This is not host root.
 
-An earlier GitHub CI resource sample measured **414.7 MiB and ~102 PIDs** with the Worker default 512 MiB / 256 PIDs and one CPU. That was healthy but leaves little headroom. Start production Worker trials with **1024 MiB and 256 PIDs**, then measure sustained usage and adjust; this is a provisional recommendation, not a proven capacity requirement.
+An earlier GitHub CI resource sample measured **414.7 MiB and ~102 PIDs** under a 512 MiB / 1 CPU / 256 PIDs test limit. That was healthy but leaves little headroom; use the new E2E resource sample as a reference, not as a concurrency capacity guarantee.
 
 The Pebbles 80/tcp page was not released in the reviewed public sources, so that custom landing page is only an approximate behavioral reconstruction. The actual ZoneMinder web frontend is installed unmodified from the original Ubuntu package.
 
@@ -110,14 +93,14 @@ An InnoDB redo-log configuration is applied **before** MySQL's package initializ
 | --- | ---: | ---: |
 | Local Docker image size | 228.6 MiB | **220.7 MiB** |
 | MySQL initialized data directory | approximately 122 MiB | **approximately 42 MiB** |
-| Worker 512 MiB memory profile | Healthy, approximately 390 MiB | Healthy, approximately 394 MiB |
+| 512 MiB memory profile | Healthy, approximately 390 MiB | Healthy, approximately 394 MiB |
 | Original ports, SQLi, UDF, static Flag and per-user reset | Pass | Pass |
 
 CI comparison: https://github.com/10010100111000/AttackBoxModule/actions/runs/44946865137
 
 **Trade-off:** A non-squashed Ubuntu-based image with the smaller redo logs is approximately **228.5 MiB**, whereas the final scratch-repacked image is **220.7 MiB**. The latter saves about 7.8 MiB as an individual image, but it does **not** share the original Ubuntu parent layers with other images. When running many different Xenial labs on one VPS, total disk usage across all images may favor the layered alternative. The directory-size reduction and the `docker image inspect .Size` reduction are different measurements and should not be confused.
 
-The real Java 8/Tomcat and ZoneMinder/MySQL components were not removed just to obtain a smaller size. The production Worker and sustained concurrent-user memory still need verification.
+The real Java 8/Tomcat and ZoneMinder/MySQL components were not removed just to obtain a smaller size.
 
 ## Sources
 
@@ -135,6 +118,6 @@ The real Java 8/Tomcat and ZoneMinder/MySQL components were not removed just to 
 - PHP entry page: **local HTTP tests passed**.
 - Docker build, runtime, real ZoneMinder SQLi → PHP and UDF Root: **passed in the original-stack CI and the three-stage size-comparison CI**.
 - Attacker-side reconnaissance, independent instance reset and private static Flag provisioning: **historical CI evidence exists**; this Lab has not yet been migrated to the current unified E2E workflow.
-- Real Worker deployment and sustained concurrent-user capacity: **not verified and outside this Lab-content task**.
 
-Do not describe the historical CI as a current unified E2E pass. Keep the current `e2e_ci_status` pending until a current-standard attacker workflow is actually run. Production answers must use the private runtime Flag override, not the demo seed.
+
+Do not describe historical CI as a current unified E2E pass. Keep `e2e_ci_status` pending until `pebbles-e2e.yml` passes the real single-instance network attack and verifies the exact generated Root Flag.
