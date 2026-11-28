@@ -535,7 +535,7 @@
       "worker_status": "not_verified",
       "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46064377547",
-      "note": "Single-instance main E2E passed: genuine Arrexel/phpbash executes PHP shell_exec as www-data, native sudo pivots to scriptmanager, attacker modifies the actual /scripts/test.py, and real root cron executes it to retrieve the exact per-instance Root Flag. Integrated Bashed plus focused Developer Console and Scheduled Maintenance Challenges all reuse this Lab image. Runtime 13.69 MiB, 9 PIDs; image 72,651,195 bytes.",
+      "note": "Bashed 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified original Arrexel/phpbash as www-data, native sudo pivot to scriptmanager, attacker modification of the real /scripts/test.py, and actual root cron execution retrieving the exact Root Flag. Worker/platform deployment remains unverified.",
       "variant_profile": {
         "technology": "PHP, Apache, cron",
         "initial_discovery": "通过目录枚举找到真实 phpbash",
@@ -544,7 +544,7 @@
         "incremental_learning_value": "主要训练 Web 暴露入口，而非普通命令注入表单",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "authentic_phpbash_shell_exec_sudo_scriptmanager_and_real_root_cron_single_instance_e2e_verified",
+      "skill_mapping_stage": "ci_baked_versioned_user_root_flags_phpbash_and_root_cron_full_chain_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -556,8 +556,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bashed-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46064377547",
-      "e2e_ci_commit": "c377a3a684e9eca6ed938c546390b6fc0e15109b"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125",
+      "e2e_ci_commit": "dce9b7866fefe9c94c7f473713520dcd88a3688e"
     },
     {
       "id": "bike",
