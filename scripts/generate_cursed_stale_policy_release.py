@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/cursed-stale-policy/flag.txt"
 MANIFEST_DIR = ROOT / "labs/cursed-stale-policy/flags/releases"
 CHALLENGE = ROOT / "challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md"
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
 def new_flag() -> str:
@@ -44,10 +44,10 @@ def main() -> None:
             "format": "TTP{16-lowercase-base32}",
             "flag": flag,
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
-    FLAG_FILE.write_text(flag + "\\n", encoding="utf-8")
+    FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
     content = CHALLENGE.read_text(encoding="utf-8")
     answer_re = re.compile(r'(?m)^answer: "([^"]+)"$')
     updated, count = answer_re.subn(f'answer: "{flag}"', content)
