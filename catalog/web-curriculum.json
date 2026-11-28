@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-29",
-  "main_snapshot_commit": "d7b250e3ca644caa80fe85df8404c71b3332dd5e",
+  "main_snapshot_commit": "897be3e4505fe4c08e1d555bfa60607a71e2c7b8",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -969,8 +969,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pebbles-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46185866158",
-      "e2e_ci_commit": "a06b0d8afa142f31d4195727cc4e8180bd612917"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508",
+      "e2e_ci_commit": "7f434102df963026847b19a05a4a215ef0b303a4"
     },
     {
       "id": "photobomb",
