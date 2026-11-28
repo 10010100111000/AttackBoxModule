@@ -101,10 +101,6 @@ For each Lab release version:
 - Mask generated Flag values in CI logs. Do not print secrets unnecessarily.
 - The release workflow must build the target and run the real network-only exploit to retrieve the exact baked Flag **before** committing/publishing release artifacts.
 
-Worker only receives the image binding and manages container lifecycle, resource limits and networking. It does not receive Flag environment variables, generate or rotate Flags, synchronize Challenge answers, or judge submissions.
-
-A future per-instance dynamic-Flag model would require an explicit Web-backend protocol associating each running instance with its expected answer. That is not the current architecture and must not be implemented by silently adding Worker-side Flag injection.
-
 Do not leave static placeholder answers such as `HTB{replace_this...}` in a completed Challenge.
 
 ### E. Lab-specific end-to-end CI is mandatory
