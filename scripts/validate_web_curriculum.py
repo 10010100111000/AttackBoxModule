@@ -164,7 +164,7 @@ def main() -> None:
     need(len(candidates) == len(candidates_by_id), "duplicate source candidate")
     for candidate in candidates:
         need(candidate["review_status"] in {"research_required", "source_verified",
-             "feasible", "in_progress", "lab_ci_verified", "worker_verified"},
+             "feasible", "in_progress", "lab_ci_verified"},
              f"invalid candidate status: {candidate['id']}")
         need(all(skill in skill_ids for skill in candidate["skills"]),
              f"unknown granular skill in source candidate {candidate['id']}")
