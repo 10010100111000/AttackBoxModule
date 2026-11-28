@@ -43,7 +43,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         self.send_error(404)
     def log_message(self, fmt, *args):
-        print("[callback] " + fmt % args, flush=True)
+        # Never log request paths: the /flag callback contains the protected Flag.
+        print("[callback] HTTP request handled", flush=True)
 
 def start_callback_server():
     server = http.server.ThreadingHTTPServer(("0.0.0.0", 8000), Handler)
