@@ -50,7 +50,7 @@ Historical evidence:
 - [Original-stack SQLi/UDF CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/44943603262)
 - [Optimized image comparison](https://github.com/10010100111000/AttackBoxModule/actions/runs/44946865137)
 
-Current unified E2E is implemented in `.github/workflows/pebbles-e2e.yml`. It must prove, on one fresh target instance:
+Current unified E2E passed in [run 46185866158](https://github.com/10010100111000/AttackBoxModule/actions/runs/46185866158) on one fresh target instance. It proved:
 
 - visible service enumeration and discovery of the real ZoneMinder page;
 - SQLi-created PHP execution as `www-data`;
