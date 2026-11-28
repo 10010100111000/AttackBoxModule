@@ -42,7 +42,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
-| Validation | pending | Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。Flag 版本生成与 Challenge 答案同步仍需按统一 CI 版本化规则整理。 |
+| Validation | pending | 新增单实例独立攻击端 E2E：真实注册 prepared INSERT → 账户页二阶 SQLi → MariaDB LOAD_FILE 读取 config.php → INTO OUTFILE 写入 PHP → PHP-FPM apache User Flag → 凭据复用与原生 su UID 0 → Root Flag。CI 版本化生成两枚 Flag，烘焙到镜像并同步 Challenge answer；当前等待完整 E2E 通过。 |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Django Debug Xss | pending | Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending； |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
