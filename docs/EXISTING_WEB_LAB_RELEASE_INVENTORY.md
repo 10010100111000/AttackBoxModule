@@ -19,7 +19,7 @@
 |---|---|---|
 | Alert | Markdown 存储型 XSS → 管理员 Chromium → loopback 文件读取 → Web Flag | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46047104236) |
 | Editorial | SSRF → loopback API → SSH dev/prod → GitPython 3.1.29 → User/Root 双 Flag | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
-| Nibbles | Nibbleblog 4.0.3 插件上传 → nibbler → sudo monitor.sh → User/Root | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46061441923) |
+| Nibbles | CI-baked User/Root Flags → Nibbleblog 4.0.3 My Image 上传 → nibbler → sudo monitor.sh → User/Root | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
 | BountyHunter | PHP SimpleXML XXE → php://filter 配置读取 → SSH development → sudo Skytrain Python eval → User/Root | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066236397) |
 | Cap | Dashboard IDOR → real FTP PCAP → credential reuse → SSH → Python cap_setuid → User/Root | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029) |
 | Shocker | CI-baked User/Root Flags → GNU Bash 4.3 Apache CGI Shellshock → shelly → sudo Perl → Root | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
