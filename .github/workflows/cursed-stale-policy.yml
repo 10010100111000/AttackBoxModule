@@ -1,21 +1,33 @@
-name: Cursed Stale Policy real-browser E2E
+name: Cursed Stale Policy versioned Flag and real-browser E2E
 
 on:
   pull_request:
     paths:
       - "labs/cursed-stale-policy/**"
       - "challenges/startpoint/cursed-stale-policy/**"
+      - "scripts/generate_cursed_stale_policy_release.py"
       - ".github/workflows/cursed-stale-policy.yml"
   push:
     branches: [main]
     paths:
       - "labs/cursed-stale-policy/**"
       - "challenges/startpoint/cursed-stale-policy/**"
+      - "scripts/generate_cursed_stale_policy_release.py"
       - ".github/workflows/cursed-stale-policy.yml"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Cursed Stale Policy release version. Re-running the same version reuses its Flag."
+        required: true
+        default: "0.1.0"
+        type: string
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: cursed-stale-policy-flag-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  cancel-in-progress: false
 
 jobs:
   csp-real-browser-e2e:
@@ -23,127 +35,141 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
 
-      - name: Compile independent player and check default Flag answer
-        run: |
-          python3 -m py_compile labs/cursed-stale-policy/tests/attack.py
-          python3 - <<'PY'
-          from pathlib import Path
-          flag = Path("labs/cursed-stale-policy/flag.txt").read_text().strip()
-          challenge = Path("challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md").read_text()
-          answer_line = next((line for line in challenge.splitlines() if line.startswith("answer:")), None)
-          if answer_line is None:
-              raise SystemExit("Challenge Flag answer is missing")
-          answer = answer_line.split(":", 1)[1].strip().strip('"').strip("'")
-          if flag != answer:
-              raise SystemExit("Default target Flag does not match Challenge answer")
-          print("PASS: default target Flag and Challenge answer match")
-          PY
-
-      - name: Build target image
-        run: docker build --pull --progress=plain -t ttp-cursed-stale-policy:ci -f labs/cursed-stale-policy/Dockerfile labs/cursed-stale-policy
-
-      - name: Build isolated HTTP/WebSocket player image
-        run: docker build --pull --progress=plain -t ttp-cursed-stale-policy-attacker:ci -f labs/cursed-stale-policy/tests/Dockerfile.attacker labs/cursed-stale-policy/tests
-
-      - name: Generate two distinct per-instance Flags
-        id: flags
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import base64, secrets, os
-          def make_flag():
-              value = base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()
-              return "TTP{" + value + "}"
-          first, second = make_flag(), make_flag()
-          while first == second:
-              second = make_flag()
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for key, value in (("first", first), ("second", second)):
-                  print("::add-mask::" + value)
-                  output.write(key + "=" + value + "\n")
-          print("Generated two distinct 80-bit instance Flags; values are masked.")
-          PY
-
-      - name: Run two isolated real-browser attack chains
+      - name: Generate or reuse the versioned administrator Flag
+        id: release
         env:
-          FLAG_FIRST: ${{ steps.flags.outputs.first }}
-          FLAG_SECOND: ${{ steps.flags.outputs.second }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+          else
+            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
+          fi
+          python3 scripts/generate_cursed_stale_policy_release.py --version "$RELEASE_VERSION"
+          manifest="labs/cursed-stale-policy/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_cursed_stale_policy_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_cursed_stale_policy_release.py labs/cursed-stale-policy/tests/attack.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Cursed Stale Policy versioned Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, baked bot Flag and Challenge answer
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/cursed-stale-policy/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
+          challenge = (root / "challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          assert "lab: cursed-stale-policy" in challenge
+          print("::add-mask::" + flag)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"flag={flag}\n")
+          print("Manifest = baked browser-cookie Flag = Challenge answer: PASS")
+          PY
+
+      - name: Build target image and isolated HTTP/WebSocket player
+        run: |
+          docker build --pull --progress=plain -t ttp-cursed-stale-policy:ci -f labs/cursed-stale-policy/Dockerfile labs/cursed-stale-policy
+          docker build --pull --progress=plain -t ttp-cursed-stale-policy-attacker:ci -f labs/cursed-stale-policy/tests/Dockerfile.attacker labs/cursed-stale-policy/tests
+          docker image inspect ttp-cursed-stale-policy:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one clean real-browser attack chain
+        env:
+          EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
         shell: bash
         run: |
           set -euo pipefail
           cleanup() {
-            docker logs cursed-target-first 2>/dev/null || true
-            docker logs cursed-target-second 2>/dev/null || true
-            docker rm -f cursed-target-first cursed-target-second 2>/dev/null || true
+            docker logs cursed-target 2>/dev/null || true
+            docker rm -f cursed-target 2>/dev/null || true
             docker network rm cursed-stale-policy-e2e 2>/dev/null || true
           }
           trap cleanup EXIT
-
           docker network create --internal cursed-stale-policy-e2e
 
-          run_instance() {
-            local suffix="$1"
-            local flag="$2"
-            local name="cursed-target-$suffix"
-            echo "Starting clean Cursed Stale Policy instance $suffix"
-            docker run -d \
-              --name "$name" \
-              --network cursed-stale-policy-e2e \
-              --network-alias cursed-target \
-              --memory 1536m --cpus 2 --pids-limit 384 --shm-size 256m \
-              --cap-drop ALL --security-opt no-new-privileges \
-              -e CSP_ADMIN_FLAG="$flag" \
-              ttp-cursed-stale-policy:ci >/dev/null
+          docker run -d \
+            --name cursed-target \
+            --network cursed-stale-policy-e2e \
+            --network-alias cursed-target \
+            --memory 1536m --cpus 2 --pids-limit 384 --shm-size 256m \
+            --cap-drop ALL --security-opt no-new-privileges \
+            ttp-cursed-stale-policy:ci >/dev/null
 
-            local ready=0
-            for attempt in $(seq 1 90); do
-              local state health
-              state=$(docker inspect -f '{{.State.Status}}' "$name")
-              health=$(docker inspect -f '{{.State.Health.Status}}' "$name")
-              if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
-                docker logs "$name"
-                echo "Target failed before becoming healthy"
-                return 1
-              fi
-              if [ "$health" = "healthy" ]; then
-                ready=1
-                break
-              fi
-              sleep 2
-            done
-            test "$ready" = 1
-
-            local browser_ready=0
-            for attempt in $(seq 1 60); do
-              if docker logs "$name" 2>&1 | grep -q "Browser initialized in worker"; then
-                browser_ready=1
-                break
-              fi
-              sleep 1
-            done
-            if [ "$browser_ready" != 1 ]; then
-              docker logs "$name"
-              echo "Review browser did not become ready"
-              return 1
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' cursed-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' cursed-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs cursed-target
+              echo "Cursed Stale Policy target failed before becoming healthy"
+              exit 1
             fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
 
-            docker run --rm \
-              --network cursed-stale-policy-e2e \
-              -e TARGET_URL=http://cursed-target:8000 \
-              -e EXPECTED_FLAG="$flag" \
-              ttp-cursed-stale-policy-attacker:ci
+          browser_ready=0
+          for attempt in $(seq 1 60); do
+            if docker logs cursed-target 2>&1 | grep -q "Browser initialized in worker"; then
+              browser_ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$browser_ready" != 1 ]; then
+            docker logs cursed-target
+            echo "Review browser did not become ready"
+            exit 1
+          fi
 
-            docker stats --no-stream "$name" --format "Instance $suffix memory={{.MemUsage}} pids={{.PIDs}}"
-            docker rm -f "$name" >/dev/null
-            echo "Cursed Stale Policy instance $suffix: PASS"
-          }
+          docker run --rm \
+            --network cursed-stale-policy-e2e \
+            -e TARGET_URL=http://cursed-target:8000 \
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" \
+            ttp-cursed-stale-policy-attacker:ci
 
-          run_instance first "$FLAG_FIRST"
-          run_instance second "$FLAG_SECOND"
-          test "$FLAG_FIRST" != "$FLAG_SECOND"
-          echo "PASS: two clean instances returned their own exact administrator Flags"
+          docker stats --no-stream cursed-target --format "Cursed Stale Policy memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> Puppeteer Chromium -> callback cookie disclosure"
 
-      - name: Record image size
-        if: always()
-        run: docker image inspect ttp-cursed-stale-policy:ci --format='IMAGE_SIZE_BYTES={{.Size}}' || true
+      - name: Commit verified release artifacts
+        if: github.event_name != 'pull_request'
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "labs/cursed-stale-policy/flags/releases/$RELEASE_VERSION.json" \
+            labs/cursed-stale-policy/flag.txt \
+            challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cursed-stale-policy): release version $RELEASE_VERSION Flag"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release artifacts already match this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "One versioned administrator Flag was baked into /flag.txt and retrieved through the actual review-browser cookie and callback path." >> "$GITHUB_STEP_SUMMARY"
+          echo "Same-version runs reuse the Manifest; Worker and runtime startup do not inject or rotate Flags." >> "$GITHUB_STEP_SUMMARY"
