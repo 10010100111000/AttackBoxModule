@@ -948,7 +948,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/44943603262",
-      "note": "真实 ZoneMinder 1.29.0 / MySQL 5.7 单容器 Lab。已新增独立攻击端 E2E：从服务枚举发现 /zm，利用原生 limit SQLi 写入 PHP 命令执行，以 www-data 从攻击者 HTTP 服务下载 UDF，再经 SQLi LOAD_FILE/INTO DUMPFILE 写入真实 plugin_dir，注册 UDF 并回传 /root/proof.txt。UDF helper 仅存在于独立攻击者镜像，不通过 docker cp 放入目标。版本化 Flag 由 CI 生成并同步 Manifest、镜像种子与 Challenge answer；完整 E2E 尚待运行通过。",
+      "note": "真实 ZoneMinder 1.29.0 / MySQL 5.7 单容器 Lab。单实例独立攻击端完整通过：服务枚举发现 /zm → 原生 limit SQLi 写入 PHP 命令执行 → www-data 从攻击者 HTTP 服务下载 UDF → SQLi LOAD_FILE/INTO DUMPFILE 写入真实 plugin_dir → 注册 UDF → MySQL 容器 UID 0 执行并回传精确 /root/proof.txt Flag。UDF helper 仅存在于独立攻击者镜像，不通过 docker cp 放入目标。版本化 Flag 由 CI 生成并同步 Manifest、镜像种子与 Challenge answer。",
       "variant_profile": {
         "technology": "ZoneMinder 1.29, MySQL, Tomcat",
         "initial_discovery": "目录枚举发现 CMS",
@@ -957,7 +957,7 @@
         "incremental_learning_value": "历史版本栈与普通 UNION 不同",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "single_instance_independent_attacker_http_udf_delivery_e2e_implemented_pending",
+      "skill_mapping_stage": "single_instance_real_zoneMinder_sqli_http_udf_root_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -967,10 +967,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pebbles-e2e.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46185866158",
+      "e2e_ci_commit": "a06b0d8afa142f31d4195727cc4e8180bd612917"
     },
     {
       "id": "photobomb",
@@ -2379,11 +2379,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "OpenAdmin 已通过单实例完整 E2E。下一台优先处理 Pebbles，验证真实 SQLi / INTO OUTFILE / PHP / MySQL UDF 玩家路径；不要让 CI 通过 docker cp 预置玩家需要的 UDF 库。",
+    "preferred_start": "Pebbles 已通过单实例完整攻击链 E2E。下一台修复 Photobomb 的图片缓存测试假阴性；不要重复制作已完成的 SQLi/UDF 靶机。",
     "next_candidates": [
-      "pebbles",
       "photobomb",
-      "validation"
+      "validation",
+      "union"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2413,13 +2413,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "OpenAdmin 已通过单实例真实攻击链 E2E。下一台优先完成 Pebbles 的当前统一 E2E，重点验证玩家通过正常 SQLi → INTO OUTFILE → PHP → 真实 MySQL UDF 路径获取 Root Flag；CI 不得通过 docker cp 预置玩家所需组件。之后再修复 Photobomb 的测试缓存假阴性，并评估 Validation。每次只处理一台。",
+    "preferred_start": "Pebbles 已通过单实例真实 SQLi → HTTP UDF → MySQL UID 0 完整 E2E。下一台优先修复 Photobomb 的测试 harness 缓存假阴性，再处理 Validation 的完整独立攻击链。每次只处理一台。",
     "next_candidates": [
-      "pebbles",
       "photobomb",
-      "validation"
+      "validation",
+      "union"
     ],
-    "next_review": "OpenAdmin 已完成。Pebbles 的历史整栈 CI 曾通过，但旧 harness 预置 UDF helper 的方式不符合玩家自然路径，必须由独立攻击端通过已取得的 www-data 命令执行能力，从 HTTP 服务传入真实 UDF 库后完成 SQLi 写入与加载。Photobomb 当前失败属于攻击端重复文件名导致的缓存命中，先修正测试 harness。之后再看 Validation、Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。",
+    "next_review": "Pebbles 已完成。Photobomb 的当前失败来自攻击端对 User 与 Root 两次请求复用相同 300x200 输出文件名，第二次命中 resized_images 缓存，导致 system() 未执行；先让两次请求使用互不相同的文件名并重新跑单实例攻击链。随后处理 Validation 的二阶 SQLi / FILE / su 完整 E2E，再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
