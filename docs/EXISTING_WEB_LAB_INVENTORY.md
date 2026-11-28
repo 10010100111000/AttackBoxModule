@@ -7,14 +7,14 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **16 台当前统一 E2E 通过**
-- **10 台待完成**
+- **17 台当前统一 E2E 通过**
+- **9 台待完成**
 - **1 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 16 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 17 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -33,13 +33,13 @@
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) |
+| Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46185866158) |
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 
 ## 其余 main Lab
 
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
-| Pebbles | pending | 新增单实例独立攻击端 E2E：服务枚举 → 原生 ZoneMinder 1.29.0 limit SQLi → PHP www-data → 从攻击者 HTTP 服务下载 UDF → SQLi 写入真实 MySQL plugin_dir → UDF UID 0 → Root Flag 回传。UDF helper 只在攻击者镜像中，禁止 docker cp 预置到目标。CI 版本化生成 Root Flag 并同步 Manifest、镜像种子与 Challenge answer；等待完整 E2E 通过。 |
 | Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
 | Validation | pending | Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。Flag 版本生成与 Challenge 答案同步仍需按统一 CI 版本化规则整理。 |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
