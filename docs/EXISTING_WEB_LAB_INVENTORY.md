@@ -7,14 +7,14 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **17 台当前统一 E2E 通过**
+- **18 台当前统一 E2E 通过**
 - **9 台待完成**
-- **1 台当前 E2E 失败**
+- **0 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 17 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 18 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -35,6 +35,7 @@
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) |
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
+| Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 
 ## 其余 main Lab
 
@@ -49,7 +50,6 @@
 | Zipping | pending | HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability. |
 | Soccer | pending | Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB; |
 | Trick | pending | HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification. |
-| Photobomb | failed | Photobomb 已完成实现：真实 Sinatra system() / ImageMagick 命令注入与 sudo SETENV + 相对 find 的 PATH 劫持链均在真实组件中。现有历史 full-chain CI 证据保留。新增的单实例攻击端 E2E 对 User 和 Root 请求复用了相同 300x200 输出文件名，导致第二次请求命中 resized_images 缓存、system() 未执行；这是测试脚本假阴性，不是 Root 漏洞失败。源码审查确认 sudo/PATH 提权路径可行。当前 |
 
 ## 状态定义
 
@@ -60,9 +60,9 @@
 
 ## 下一步
 
-**当前处理：Photobomb。** 已修复攻击端对所有请求固定使用 `300x200` 的问题：正常转换、User 命令注入、sudo 枚举和 Root PATH 劫持分别使用不同的有效尺寸，避免 Sinatra 的 `resized_images` 缓存跳过后续 `system()`。同时将 Flags 改为 CI 版本化生成、镜像烘焙并同步三个 Challenge answer；当前统一 E2E 等待通过后再更新状态。
+**下一台：Validation。** Photobomb 已通过单实例完整攻击链 E2E。每个真实转换请求使用不同的有效 dimensions，避免 `resized_images` 缓存跳过后续 `system()`；正常转换、wizard 命令注入、sudo 规则枚举、PATH 劫持、UID 0 及精确 User / Root Flag 全部通过。CI 版本化生成 Flag，烘焙到镜像并同步三个 Challenge answer，不使用 Worker 运行时注入。
 
-Photobomb 完成后处理 Validation，再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台，优先复用已有靶机与 Challenge，不重复建设相同环境。
+接下来处理 Validation 的二阶 SQLi / MariaDB FILE / PHP-FPM / su Root 完整链，再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
 
 ## 文档入口
 
