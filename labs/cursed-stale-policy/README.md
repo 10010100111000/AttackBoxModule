@@ -1,6 +1,6 @@
 # Cursed Stale Policy
 
-Status: existing Fastify/Redis/Chromium application is being brought under an independent full-chain E2E. The intended issue is a cached CSP nonce reused across responses; do not mark the advanced XSS objective complete until the real browser returns the exact per-instance Flag.
+Status: CI-baked versioned Flag and single-instance independent real-browser E2E are being validated. The intended issue is a cached CSP nonce reused across responses; keep the existing release-blocked marker until platform deployment and grading are separately reviewed.
 
 ## Learning objective
 
