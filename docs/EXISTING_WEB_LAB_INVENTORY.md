@@ -39,7 +39,7 @@
 
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
-| Pebbles | pending | PG Pebbles 已有真实 ZoneMinder 1.29.0 / MySQL 5.7 原版服务、SQLi → INTO OUTFILE → PHP → MySQL UDF → 容器 Root 实现；历史原版整栈 CI 与优化镜像 CI 通过。已补正式 Camera Database Challenge 和 writeup。原题只有 /root/proof.txt 最终 Flag，不虚构 User Flag。CI UDF helper 曾由测试 harness 通过 docker cp 预置到临时容器；玩家路径需通过已取得的 www-data 命令执行能力从攻击者 HTTP 服务传入真实 UDF 库，再经 SQLi 写入 plugin_dir。当前统一 E2E 仍 pending； |
+| Pebbles | pending | 新增单实例独立攻击端 E2E：服务枚举 → 原生 ZoneMinder 1.29.0 limit SQLi → PHP www-data → 从攻击者 HTTP 服务下载 UDF → SQLi 写入真实 MySQL plugin_dir → UDF UID 0 → Root Flag 回传。UDF helper 只在攻击者镜像中，禁止 docker cp 预置到目标。CI 版本化生成 Root Flag 并同步 Manifest、镜像种子与 Challenge answer；等待完整 E2E 通过。 |
 | Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
 | Validation | pending | Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。Flag 版本生成与 Challenge 答案同步仍需按统一 CI 版本化规则整理。 |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
