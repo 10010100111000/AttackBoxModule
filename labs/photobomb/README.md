@@ -1,6 +1,6 @@
 # Photobomb — Sinatra / ImageMagick command injection (test lab)
 
-> Retired HTB machine reconstruction. Docker Existing historical full-chain CI evidence is retained; the newer single-instance E2E Root check has a documented test-harness cache collision and is not treated as evidence that the target exploit is broken. This is not an official HTB image.
+> Retired HTB machine reconstruction using genuine Ruby/Sinatra, ImageMagick, sudo and OpenSSH components. This is not an official HTB image.
 
 ## Player discovery path
 
@@ -29,10 +29,14 @@ Three learner-facing Challenges share this one Lab image and the same Sinatra / 
 
 The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge; they do not create separate target images.
 
+## Versioned Flags
+
+Photobomb has two distinct objectives: `/home/wizard/user.txt` and `/root/root.txt`. `scripts/generate_photobomb_release.py` generates a versioned User/Root pair, writes the same values to `flags/user.txt` and `flags/root.txt`, creates `flags/releases/<version>.json`, and synchronizes all three Challenge answers. The Dockerfile bakes those seeds into the target image with their intended ownership and permissions. Entrypoint only checks the baked files; it does not generate, rotate or accept runtime Flag overrides.
+
+Rebuilding the same release version reuses its Manifest. A new release version generates a new pair. The CI workflow verifies that Manifest, image seeds and Challenge answers are identical.
+
 ## Acceptance
 
-The dedicated .github/workflows/photobomb-e2e.yml builds the target and a separate non-root attacker, then exercises one clean instance over an internal-only Docker network. The attacker verifies normal ImageMagick conversion and retrieves the exact User Flag through the real command-injection path. The current Root-stage check has a harness false negative: both injected requests use the same 300x200 output filename, so the second request hits the application's existing resized-image cache and never invokes system() again. The target's actual sudoers rule grants SETENV for /opt/cleanup.sh, the script invokes relative find, and its sourced /opt/.bashrc preserves PATH; source review confirms the intended PATH-hijack Root path is feasible. The failed E2E run therefore does not establish a target-side Root exploit failure. No docker exec or target filesystem mount is used.
+`.github/workflows/photobomb-e2e.yml` builds one target image and one separate non-root attacker, then exercises one clean target instance over an internal-only Docker network. Each printer request uses a distinct valid dimensions option so the target's real `resized_images` cache cannot suppress a later injection request. The attacker verifies reconnaissance, normal ImageMagick conversion, the real `system()` command injection as `wizard`, the native sudo `SETENV` rule, PATH hijacking through `/opt/cleanup.sh`, UID 0 and the exact versioned User/Root Flags. No `docker exec`, target filesystem mount or runtime Worker Flag injection is used.
 
 Resource target: **<= 140 MiB image, <= 192 MiB memory, <= 128 PIDs**. CI reports measured values; do not treat these targets as measurements.
-
-Static demo flags only: `/home/wizard/user.txt` and `/root/root.txt`. Production Worker instances must inject `PHOTOBOMB_STATIC_USER_FLAG`, `PHOTOBOMB_STATIC_ROOT_FLAG`, and `PHOTOBOMB_REQUIRE_PRIVATE_FLAGS=1`. Keep production answers outside Git and public GHCR images.
