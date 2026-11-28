@@ -775,7 +775,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
-      "note": "Dedicated independent-attacker E2E passed on two clean instances with four distinct random User/Root Flags. Verified public cover-preview SSRF to loopback-only Flask metadata API, SSH dev and exact User Flag, historical Git credential recovery, SSH prod, scoped sudo, real GitPython 3.1.29 remote transport, UID 0 proof and exact Root Flag. Image 87,773,952 bytes (~83.7 MiB); runtime 81.43-81.66 MiB, 12 PIDs. Platform Worker lifecycle and grading remain separate; .release-blocked remains.",
+      "note": "Dedicated independent-attacker E2E passed on two clean instances with four distinct random User/Root Flags. Verified public cover-preview SSRF to loopback-only Flask metadata API, SSH dev and exact User Flag, historical Git credential recovery, SSH prod, scoped sudo, real GitPython 3.1.29 remote transport, UID 0 proof and exact Root Flag. Image 87,773,952 bytes (~83.7 MiB); runtime 81.43-81.66 MiB, 12 PIDs.",
       "variant_profile": {
         "technology": "Flask, Nginx, OpenSSH, GitPython",
         "initial_discovery": "投稿封面 URL",
@@ -991,7 +991,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45073735570",
-      "note": "Photobomb 已完成实现：真实 Sinatra system() / ImageMagick 命令注入与 sudo SETENV + 相对 find 的 PATH 劫持链均在真实组件中。现有历史 full-chain CI 证据保留。新增的单实例攻击端 E2E 对 User 和 Root 请求复用了相同 300x200 输出文件名，导致第二次请求命中 resized_images 缓存、system() 未执行；这是测试脚本假阴性，不是 Root 漏洞失败。源码审查确认 sudo/PATH 提权路径可行。当前 Worker 未验收。",
+      "note": "Photobomb 已完成实现：真实 Sinatra system() / ImageMagick 命令注入与 sudo SETENV + 相对 find 的 PATH 劫持链均在真实组件中。现有历史 full-chain CI 证据保留。新增的单实例攻击端 E2E 对 User 和 Root 请求复用了相同 300x200 输出文件名，导致第二次请求命中 resized_images 缓存、system() 未执行；这是测试脚本假阴性，不是 Root 漏洞失败。源码审查确认 sudo/PATH 提权路径可行。当前",
       "variant_profile": {
         "technology": "Ruby Sinatra, ImageMagick",
         "initial_discovery": "图片格式参数",
@@ -1281,7 +1281,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45229393592",
-      "note": "真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。生产 Worker 网络/资源仍待验证。",
+      "note": "真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。",
       "variant_profile": {
         "technology": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
         "initial_discovery": "正常出版网站 → Contact 表单 Website 字段 → 站点技术识别",
@@ -1332,7 +1332,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45386437038",
-      "note": "Usage 0.1.0 versioned Flag release and single-instance independent network E2E passed. Three distinct baked Flags match the Manifest and four Challenge answer mappings: database Flag extracted from Laravel-admin admin_users.remember_token via blind SQLi, User Flag from dash user file, Root Flag through real sudo p7zip 16.02 @listfile path. Verified boolean/time SQLi, bcrypt extraction/cracking, real Laravel-admin avatar upload to dash, SSH, Monit credential reuse to xander and Root Flag disclosure. Worker/platform deployment remains unverified; .release-blocked retained.",
+      "note": "Usage 0.1.0 versioned Flag release and single-instance independent network E2E passed. Three distinct baked Flags match the Manifest and four Challenge answer mappings: database Flag extracted from Laravel-admin admin_users.remember_token via blind SQLi, User Flag from dash user file, Root Flag through real sudo p7zip 16.02 @listfile path. Verified boolean/time SQLi, bcrypt extraction/cracking, real Laravel-admin avatar upload to dash, SSH, Monit credential reuse to xander and Root Flag disclosure.",
       "variant_profile": {
         "technology": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
         "initial_discovery": "Daily Blogs registration and password-recovery form; admin.usage.htb vhost",
@@ -1428,7 +1428,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
-      "note": "HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability. Worker integration unverified.",
+      "note": "HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability.",
       "variant_profile": {
         "technology": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
         "initial_discovery": "Watch shop and job resume ZIP uploader",
@@ -1516,7 +1516,7 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI and Worker verification.",
+      "note": "HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification.",
       "variant_profile": {
         "technology": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
         "initial_discovery": "Reverse DNS and AXFR reveal the Payroll virtual host; the Marketing vhost is discovered from the real Nginx configuration",
@@ -2392,10 +2392,9 @@
   },
   "platform_contract": {
     "reference": "docs/PLATFORM_FLAG_BOUNDARIES.md",
-    "worker": "只负责镜像、网络、隔离与实例启动停止；部署变量只透明转交，不解释或判定 Flag",
     "web": "challengeStages.flag/attemptChallenge 校验答案与记录完成阶段",
     "target": "真实漏洞、玩家获取 Flag 的自然路径；管理员浏览器若需要属于靶机环境而非 Worker",
-    "dynamic_flags": "实例注入变量不等于服务器端动态判题功能已实现；Web 需要关联实例正确答案，Worker 不判题"
+    "dynamic_flags": "实例注入变量不等于服务器端动态判题功能已实现；Web 需要关联实例正确答案。"
   },
   "verification_policy": {
     "updated_on": "2026-11-25",
