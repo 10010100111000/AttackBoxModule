@@ -41,6 +41,10 @@ docker inspect -f '{{.State.Health.Status}}' nibbles-target
 
 Do not publish the vulnerable services to the public Internet. The target requires no privileged mode, host networking, Docker socket or host filesystem mount.
 
+## Versioned Flags
+
+User and Root Flags are versioned CI release artifacts baked into the image at `/home/nibbler/user.txt` and `/root/root.txt`. The entrypoint only validates their format and sets ownership/permissions; it does not accept Flag environment variables or generate new values. Rebuilding the same version preserves the same pair; a new release version rotates both Flags and synchronizes the integrated Challenge and both focused Challenge answers. Worker does not inject Flags.
+
 ## Automated acceptance
 
 `.github/workflows/nibbles-e2e.yml` builds the target and a separate non-root HTTP attacker. The attacker uses the real CMS login and plugin upload route, then continues through the PHP execution context to verify the actual nibbler identity, User Flag, sudo permission, UID 0 and Root Flag.
