@@ -1161,7 +1161,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166657712",
-      "note": "Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。Flag 版本生成与 Challenge 答案同步仍需按统一 CI 版本化规则整理。",
+      "note": "真实 Alpine 3.20 / MariaDB / PHP-FPM / Apache / su 实现。单实例独立攻击端完整验证：真实注册流程 prepared INSERT 保存 country，账户页后续 SELECT 触发二阶 SQLi；UNION / LOAD_FILE 读取真实 config.php，恢复数据库与 root 复用凭据；INTO OUTFILE 写入 PHP 命令端点，以 apache 身份读取精确 User Flag；通过 PTY 原生 su 取得 UID 0 并读取精确 Root Flag。CI 按版本生成 User/Root Flag，烘焙到镜像并同步 Challenge answer，无 Worker 运行时注入。",
       "variant_profile": {
         "technology": "PHP, MariaDB",
         "initial_discovery": "先提交国家字段、后面 Cookie 引用",
@@ -1170,7 +1170,7 @@
         "incremental_learning_value": "二阶与普通即时 UNION 的时间/状态不同",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "challenge_added_historical_component_ci_current_unified_e2e_pending",
+      "skill_mapping_stage": "single_instance_second_order_sqli_mariadb_file_php_fpm_native_su_root_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1180,10 +1180,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/validation-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
+      "e2e_ci_commit": "70e893451d70e093ac227ae86a0d0bdc9c5fd5b9"
     },
     {
       "id": "funnel",
@@ -2378,11 +2378,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Photobomb 已通过单实例完整 E2E。下一台 Validation，重点是二阶 SQLi / MariaDB FILE / PHP-FPM / su 的真实完整攻击链。",
+    "preferred_start": "Validation 已通过单实例完整 E2E。下一台 Union，重点是 MariaDB UNION / FILE、iptables / SSH 与 HTTP Header sudo 提权链。",
     "next_candidates": [
-      "validation",
       "union",
-      "django-debug-xss"
+      "django-debug-xss",
+      "wondercms-xss"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2412,13 +2412,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Photobomb 已通过单实例真实 ImageMagick 命令注入 → wizard User → sudo SETENV / 相对 find PATH 劫持 → UID 0 完整 E2E。下一台处理 Validation 的二阶 SQLi / FILE / su 完整攻击链，每次只处理一台。",
+    "preferred_start": "Validation 已通过单实例二阶 SQLi → MariaDB FILE → PHP-FPM → 原生 su UID 0 完整 E2E。下一台处理 Union 的真实 MariaDB UNION / LOAD_FILE → iptables / SSH → HTTP Header sudo UID 0 攻击链，每次只处理一台。",
     "next_candidates": [
-      "validation",
       "union",
-      "django-debug-xss"
+      "django-debug-xss",
+      "wondercms-xss"
     ],
-    "next_review": "Photobomb 已通过完整 E2E，修复点是测试端每个转换请求使用不同合法 dimensions，避免 resized_images 缓存让后续 system() 注入未执行。Flag 已改为 CI 版本化生成、镜像烘焙并同步三个 Challenge。下一台 Validation：检查真实二阶 SQLi、MariaDB FILE 写入、PHP-FPM 命令执行、凭据复用和 su Root 的玩家自然路径，统一版本化 Flag 并通过单实例独立攻击端验收。之后再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。",
+    "next_review": "Validation 已通过单实例独立攻击端 E2E，完整链为注册 prepared INSERT → 账户页二阶 SQLi → MariaDB LOAD_FILE 读取真实 config.php → INTO OUTFILE 写入 PHP → PHP-FPM apache User Flag → 凭据复用与原生 su UID 0 Root Flag。CI 版本化生成两枚 Flag，烘焙进镜像并同步 Challenge answer。下一台 Union：检查现有真实 MariaDB UNION / LOAD_FILE、iptables 与 SSH 转发、HTTP Header sudo 提权路径，建立一个目标实例和独立攻击端完整验收；不要新增第二个目标实例。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }

@@ -1,0 +1,162 @@
+name: Validation versioned Flags and single-instance second-order SQLi E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/validation/**"
+      - "challenges/sql-injection/10-validation/**"
+      - "scripts/generate_validation_release.py"
+      - ".github/workflows/validation-e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/validation/**"
+      - "challenges/sql-injection/10-validation/**"
+      - "scripts/generate_validation_release.py"
+      - ".github/workflows/validation-e2e.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Validation release version. Re-running the same version reuses its Flags."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: validation-flag-release-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  cancel-in-progress: false
+
+jobs:
+  validation-single-instance-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate or reuse the versioned User and Root Flags
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+          else
+            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
+          fi
+          python3 scripts/generate_validation_release.py --version "$RELEASE_VERSION"
+          manifest="labs/validation/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_validation_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_validation_release.py labs/validation/tests/attack.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Validation versioned Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, baked seeds and Challenge answers
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/validation/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["version"] == version
+          assert set(flags) == {"user", "root"}
+          assert len(set(flags.values())) == 2
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"labs/validation/flags/{name}.txt").read_text().strip() == value
+              print("::add-mask::" + value)
+          challenge = (root / "challenges/sql-injection/10-validation/Validation.md").read_text()
+          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          assert answers == [flags["user"], flags["root"]]
+          assert re.search(r"(?m)^lab: validation$", challenge)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"user={flags['user']}\n")
+              output.write(f"root={flags['root']}\n")
+          print("Manifest = image-baked User/Root seeds = Challenge answers: PASS")
+          PY
+
+      - name: Build the authentic Validation target and independent attacker
+        run: |
+          docker build --pull --progress=plain -t ttp-validation:ci -f labs/validation/Dockerfile labs/validation
+          docker build --pull --progress=plain -t ttp-validation-attacker:ci -f labs/validation/tests/Dockerfile.attacker labs/validation/tests
+          docker image inspect ttp-validation:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-validation-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one target and one independent network attacker
+        env:
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 120 validation-target 2>/dev/null || true
+            docker rm -f validation-attacker validation-target 2>/dev/null || true
+            docker network rm validation-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal validation-e2e
+          docker run -d --name validation-target --network validation-e2e \
+            --network-alias validation-target --memory 256m --cpus 1 --pids-limit 192 \
+            ttp-validation:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 75); do
+            state=$(docker inspect -f '{{.State.Status}}' validation-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' validation-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs validation-target
+              echo "Validation failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm --name validation-attacker --network validation-e2e \
+            -e TARGET_URL=http://validation-target \
+            -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
+            ttp-validation-attacker:ci
+
+          docker stats --no-stream validation-target --format "Validation memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one real target completed second-order SQLi -> MariaDB FILE -> PHP-FPM apache -> exact User Flag -> native su -> UID 0 -> exact Root Flag"
+
+      - name: Commit verified versioned release artifacts
+        if: github.event_name != 'pull_request'
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "labs/validation/flags/releases/$RELEASE_VERSION.json" \
+            labs/validation/flags/user.txt labs/validation/flags/root.txt \
+            challenges/sql-injection/10-validation/Validation.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(validation): release version $RELEASE_VERSION Flags"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release artifacts already match this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "Two versioned Flags were baked into one Validation target and retrieved through the real second-order SQLi -> MariaDB FILE -> PHP-FPM -> native su Root chain." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Worker Flag injection is used. One target instance and one independent attacker are used." >> "$GITHUB_STEP_SUMMARY"

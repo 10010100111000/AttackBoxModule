@@ -19,10 +19,16 @@ COPY config/php-fpm.conf /etc/php83/php-fpm.d/validation.conf
 COPY config/mariadb.cnf /etc/my.cnf.d/validation.cnf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY site/ /var/www/html/
+COPY flags/user.txt /home/htb/user.txt
+COPY flags/root.txt /root/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/validation-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/validation-healthcheck
 RUN set -eu; \
     chmod 0755 /usr/local/bin/validation-entrypoint /usr/local/bin/validation-healthcheck; \
+    chown htb:htb /home/htb/user.txt; \
+    chmod 0644 /home/htb/user.txt; \
+    chown root:root /root/root.txt; \
+    chmod 0600 /root/root.txt; \
     chown root:mysql /var/www/html; \
     chmod 0775 /var/www/html; \
     chmod 0644 /var/www/html/index.php /var/www/html/account.php /var/www/html/style.css; \
