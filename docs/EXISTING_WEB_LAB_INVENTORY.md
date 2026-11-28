@@ -33,7 +33,6 @@
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) |
-| Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46185866158) |
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 
