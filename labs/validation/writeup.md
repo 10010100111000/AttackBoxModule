@@ -73,7 +73,7 @@ MariaDB 服务账户对 Web 文档根目录具有写入权限。利用 `SELECT .
 
 - 原始 HTB PHP 源码未公开；站点结构和业务流程依据公开资料重建。
 - SQL 注入、MariaDB FILE 操作、PHP 执行、Unix 密码认证和 `su` 均使用真实组件。
-- 当前历史 CI 已验证注册流程、二阶 SQLi、LOAD_FILE、配置读取、INTO OUTFILE 与原生 su 认证的组件行为；尚未建立当前统一标准下的独立网络攻击者完整链 E2E。
+- 当前统一 E2E 由 `.github/workflows/validation-e2e.yml` 执行：独立攻击端通过真实 HTTP 注册流程完成二阶 SQLi、配置读取、PHP-FPM 命令执行、User Flag、原生 su 与 Root Flag 验证。
 - 平台部署与资源验收不属于本次靶机攻击链复现范围。
 
 ## Sources
