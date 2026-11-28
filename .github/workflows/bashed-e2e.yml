@@ -80,7 +80,7 @@ jobs:
           assert set(flags) == {"user", "root"}
           assert len(set(flags.values())) == 2
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value)
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/bashed/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
           checks = {
@@ -95,7 +95,7 @@ jobs:
               assert "lab: bashed" in content
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name, value in flags.items():
-                  output.write(f"{name}={value}\\n")
+                  output.write(f"{name}={value}\n")
           print("Manifest = baked image seeds = all three Challenge mappings: PASS")
           PY
 
@@ -120,11 +120,11 @@ jobs:
           trap cleanup EXIT
           docker network create --internal bashed-e2e
 
-          docker run -d \\
-            --name bashed-target \\
-            --network bashed-e2e \\
-            --network-alias bashed-target \\
-            --memory 256m --cpus 1 --pids-limit 192 \\
+          docker run -d \
+            --name bashed-target \
+            --network bashed-e2e \
+            --network-alias bashed-target \
+            --memory 256m --cpus 1 --pids-limit 192 \
             ttp-bashed:ci >/dev/null
 
           ready=0
@@ -141,11 +141,11 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --rm \\
-            --network bashed-e2e \\
-            -e TARGET_URL=http://bashed-target \\
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \\
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \\
+          docker run --rm \
+            --network bashed-e2e \
+            -e TARGET_URL=http://bashed-target \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
             ttp-bashed-attacker:ci
 
           docker stats --no-stream bashed-target --format "Bashed memory={{.MemUsage}} pids={{.PIDs}}"
@@ -160,11 +160,11 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \\
-            "labs/bashed/flags/releases/$RELEASE_VERSION.json" \\
-            labs/bashed/flags/user.txt labs/bashed/flags/root.txt \\
-            challenges/startpoint/bashed/Bashed.md \\
-            challenges/code-execution/bashed/phpbash-webshell.md \\
+          git add \
+            "labs/bashed/flags/releases/$RELEASE_VERSION.json" \
+            labs/bashed/flags/user.txt labs/bashed/flags/root.txt \
+            challenges/startpoint/bashed/Bashed.md \
+            challenges/code-execution/bashed/phpbash-webshell.md \
             challenges/linux-privilege-escalation/bashed/root-cron.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(bashed): release version $RELEASE_VERSION Flags"
