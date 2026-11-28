@@ -1,25 +1,15 @@
 #!/bin/bash
 set -euo pipefail
-private_flags=$(printenv PHOTOBOMB_REQUIRE_PRIVATE_FLAGS || true)
-user_flag=$(printenv PHOTOBOMB_STATIC_USER_FLAG || true)
-root_flag=$(printenv PHOTOBOMB_STATIC_ROOT_FLAG || true)
-if [ "$private_flags" = "1" ] && { [ -z "$user_flag" ] || [ -z "$root_flag" ]; }; then
-  echo "Photobomb: private static user/root flags are required" >&2
+# CI generates versioned Flags, bakes them into the image and synchronizes
+# the same answers with all Challenges that reuse this Lab.
+if [ ! -s /home/wizard/user.txt ] || [ ! -s /root/root.txt ]; then
+  echo "Photobomb: image-baked User and Root Flags are required" >&2
   exit 1
 fi
-if [ -n "$user_flag" ]; then
-  umask 077
-  printf '%s\n' "$user_flag" > /home/wizard/user.txt
-  chown wizard:wizard /home/wizard/user.txt
-  chmod 0644 /home/wizard/user.txt
-fi
-if [ -n "$root_flag" ]; then
-  umask 077
-  printf '%s\n' "$root_flag" > /root/root.txt
-  chown root:root /root/root.txt
-  chmod 0600 /root/root.txt
-fi
-unset private_flags user_flag root_flag PHOTOBOMB_REQUIRE_PRIVATE_FLAGS PHOTOBOMB_STATIC_USER_FLAG PHOTOBOMB_STATIC_ROOT_FLAG
+chown wizard:wizard /home/wizard/user.txt
+chmod 0644 /home/wizard/user.txt
+chown root:root /root/root.txt
+chmod 0600 /root/root.txt
 mkdir -p /run/nginx /run/sshd
 ssh-keygen -A >/dev/null 2>&1
 /usr/sbin/sshd -D -e &

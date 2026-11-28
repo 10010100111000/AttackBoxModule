@@ -991,7 +991,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45073735570",
-      "note": "Photobomb 已完成实现：真实 Sinatra system() / ImageMagick 命令注入与 sudo SETENV + 相对 find 的 PATH 劫持链均在真实组件中。现有历史 full-chain CI 证据保留。新增的单实例攻击端 E2E 对 User 和 Root 请求复用了相同 300x200 输出文件名，导致第二次请求命中 resized_images 缓存、system() 未执行；这是测试脚本假阴性，不是 Root 漏洞失败。源码审查确认 sudo/PATH 提权路径可行。当前",
+      "note": "真实 Sinatra system() / ImageMagick 命令注入与 sudo SETENV + 相对 find 的 PATH 劫持链通过单实例独立攻击端 E2E。攻击端对正常转换、User 注入、sudo 枚举和 Root 注入分别使用不同的有效 dimensions，避免真实 resized_images 缓存跳过 system()。精确 User / Root Flag 均从同一镜像烘焙种子取回；CI 版本化生成 Flag，写入 Manifest、镜像种子并同步三个复用该 Lab 的 Challenge answer。无 Worker 运行时注入。",
       "variant_profile": {
         "technology": "Ruby Sinatra, ImageMagick",
         "initial_discovery": "图片格式参数",
@@ -1000,7 +1000,7 @@
         "incremental_learning_value": "文件处理输入面的命令注入",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "full_chain_implemented_ci_harness_false_negative_cached_conversion_output",
+      "skill_mapping_stage": "single_instance_real_imageMagick_command_injection_sudo_setenv_path_root_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1010,11 +1010,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "failed",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/photobomb-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46087591670",
-      "e2e_ci_commit": "cb5297fc988fb47656e8d17b2c4daee1a6521fae",
-      "e2e_ci_failure_reason": "CI harness false negative: attack_path.py submit() hardcodes dimensions=300x200 for every request. The User-stage injection creates resized_images/<photo>_300x200.jpg; the subsequent Root-stage request uses the same output filename, so Sinatra's `unless File.exists?` cache skips system() entirely and never executes the sudo/PATH payload. The target-side sudoers grants wizard NOPASSWD: SETENV /opt/cleanup.sh, cleanup.sh invokes relative `find`, and /opt/.bashrc preserves the supplied PATH. Source review confirms the intended Root path is feasible; this failed run does not demonstrate a target-side exploit failure. The workflow was not rerun."
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
+      "e2e_ci_commit": "9d90ebca9ff658433b4f2b1f9c8682808ae20c7a"
     },
     {
       "id": "precious",
@@ -2379,11 +2378,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Pebbles 已通过单实例完整攻击链 E2E。下一台修复 Photobomb 的图片缓存测试假阴性；不要重复制作已完成的 SQLi/UDF 靶机。",
+    "preferred_start": "Photobomb 已通过单实例完整 E2E。下一台 Validation，重点是二阶 SQLi / MariaDB FILE / PHP-FPM / su 的真实完整攻击链。",
     "next_candidates": [
-      "photobomb",
       "validation",
-      "union"
+      "union",
+      "django-debug-xss"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2413,13 +2412,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Pebbles 已通过单实例真实 SQLi → HTTP UDF → MySQL UID 0 完整 E2E。下一台优先修复 Photobomb 的测试 harness 缓存假阴性，再处理 Validation 的完整独立攻击链。每次只处理一台。",
+    "preferred_start": "Photobomb 已通过单实例真实 ImageMagick 命令注入 → wizard User → sudo SETENV / 相对 find PATH 劫持 → UID 0 完整 E2E。下一台处理 Validation 的二阶 SQLi / FILE / su 完整攻击链，每次只处理一台。",
     "next_candidates": [
-      "photobomb",
       "validation",
-      "union"
+      "union",
+      "django-debug-xss"
     ],
-    "next_review": "Pebbles 已完成。Photobomb 的当前失败来自攻击端对 User 与 Root 两次请求复用相同 300x200 输出文件名，第二次命中 resized_images 缓存，导致 system() 未执行；先让两次请求使用互不相同的文件名并重新跑单实例攻击链。随后处理 Validation 的二阶 SQLi / FILE / su 完整 E2E，再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。",
+    "next_review": "Photobomb 已通过完整 E2E，修复点是测试端每个转换请求使用不同合法 dimensions，避免 resized_images 缓存让后续 system() 注入未执行。Flag 已改为 CI 版本化生成、镜像烘焙并同步三个 Challenge。下一台 Validation：检查真实二阶 SQLi、MariaDB FILE 写入、PHP-FPM 命令执行、凭据复用和 su Root 的玩家自然路径，统一版本化 Flag 并通过单实例独立攻击端验收。之后再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
