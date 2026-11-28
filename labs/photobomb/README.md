@@ -35,6 +35,10 @@ Photobomb has two distinct objectives: `/home/wizard/user.txt` and `/root/root.t
 
 Rebuilding the same release version reuses its Manifest. A new release version generates a new pair. The CI workflow verifies that Manifest, image seeds and Challenge answers are identical.
 
+### First main-branch release
+
+After merging this Lab, manually run **Actions → Photobomb versioned Flags and single-instance command injection E2E → Run workflow** on branch `main` with version `0.1.0`. The workflow builds and tests the image with that baked Flag pair, then commits the matching release Manifest, image seeds and all three Challenge answers. Re-running `0.1.0` reuses the same pair; use a new version to create a new pair.
+
 ## Acceptance
 
 `.github/workflows/photobomb-e2e.yml` builds one target image and one separate non-root attacker, then exercises one clean target instance over an internal-only Docker network. Each printer request uses a distinct valid dimensions option so the target's real `resized_images` cache cannot suppress a later injection request. The attacker verifies reconnaissance, normal ImageMagick conversion, the real `system()` command injection as `wizard`, the native sudo `SETENV` rule, PATH hijacking through `/opt/cleanup.sh`, UID 0 and the exact versioned User/Root Flags. [The full single-instance attack chain passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495). No `docker exec`, target filesystem mount or runtime Worker Flag injection is used.
