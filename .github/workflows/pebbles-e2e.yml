@@ -100,6 +100,7 @@ jobs:
           network=pebbles-e2e
           result_dir="$RUNNER_TEMP/pebbles-result"
           mkdir -p "$result_dir"
+          chmod 0777 "$result_dir"
           cleanup() {
             docker logs --tail 120 pebbles-target 2>/dev/null || true
             docker rm -f pebbles-target 2>/dev/null || true
