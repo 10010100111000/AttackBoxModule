@@ -20,7 +20,7 @@ title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
   从照片打印服务的正常功能开始调查，取得应用运行账户的权限并提交 User Flag。
-answer: "TTP{photobomb_user_default}"
+answer: "TTP{izpcsw254hd7jyco}"
 match: trim
 hint: 先理解正常图片转换请求，再检查应用如何处理用户选择的输出格式。
 ~~~
@@ -30,7 +30,7 @@ title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
   从应用运行账户继续审计系统维护任务，取得 root 权限并提交 Root Flag。
-answer: "TTP{photobomb_root_default}"
+answer: "TTP{eyulrmsymzel4f2j}"
 match: trim
 hint: 检查维护脚本调用的外部程序，以及执行时使用的环境变量。
 ~~~

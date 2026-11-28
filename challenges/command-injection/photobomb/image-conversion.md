@@ -19,7 +19,7 @@ title: Image Conversion
 kind: flag
 prompt: |
   调查图片转换请求与服务器端处理程序之间的关系，取得应用运行账户的权限并提交 User Flag。
-answer: "TTP{photobomb_user_default}"
+answer: "TTP{izpcsw254hd7jyco}"
 match: trim
 hint: 对比正常格式值与服务端实际执行的转换命令。
 ~~~
