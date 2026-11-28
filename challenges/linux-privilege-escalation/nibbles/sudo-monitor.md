@@ -19,7 +19,7 @@ title: System Monitor
 kind: flag
 prompt: |
   检查当前账户可访问的本地文件和管理权限，利用真实存在的权限配置错误取得 root 权限并提交 Flag。
-answer: "TTP{nibbles_root_default}"
+answer: "TTP{nibblesrootaaaaa}"
 match: trim
 hint: 关注被授权执行的脚本本身由谁拥有，以及当前账户是否能够修改它。
 ~~~
