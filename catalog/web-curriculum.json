@@ -905,7 +905,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46070810263",
-      "note": "OpenNetAdmin 18.1.1 原生 xajax、SSH、内部应用和 sudo nano 链保留。当前单实例 E2E 的 Challenge 一致性及两个镜像构建通过，独立攻击端已验证至 Joanna/User Flag。Root 阶段测试未完成：nano-root.exp 硬编码 /tmp/joanna_id_rsa，而攻击端将私钥保存在临时目录并通过参数传入；这是测试 harness 路径衔接问题，不是已证实的 nano 漏洞失败。修正脚本后再运行完整单实例 E2E，未通过前保持 pending。",
+      "note": "OpenNetAdmin 18.1.1 原生 xajax、SSH、内部应用和 sudo nano 链保留。当前单实例 E2E 的 Challenge 一致性及两个镜像构建通过，独立攻击端已验证至 Joanna/User Flag。已修复 nano-root.exp：现在使用攻击端传入的临时私钥路径和目标主机参数。等待 PR 单实例 CI 重新验证 Root Flag。",
       "variant_profile": {
         "technology": "Apache/PHP, ONA",
         "initial_discovery": "xajax 自然暴露接口",
@@ -914,7 +914,7 @@
         "incremental_learning_value": "依赖原始 ONA 受影响版本",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "single_instance_e2e_reaches_joanna_user_flag_root_nano_expect_path_bug",
+      "skill_mapping_stage": "single_instance_e2e_user_flag_passed_expect_key_path_fixed_root_e2e_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
