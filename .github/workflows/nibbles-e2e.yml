@@ -80,7 +80,7 @@ jobs:
           assert set(flags) == {"user", "root"}
           assert len(set(flags.values())) == 2
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value)
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/nibbles/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
           checks = {
@@ -95,7 +95,7 @@ jobs:
               assert "lab: nibbles" in content
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name, value in flags.items():
-                  output.write(f"{name}={value}\\n")
+                  output.write(f"{name}={value}\n")
           print("Manifest = baked image seeds = all three Challenge mappings: PASS")
           PY
 
@@ -120,11 +120,11 @@ jobs:
           trap cleanup EXIT
           docker network create --internal nibbles-e2e
 
-          docker run -d \\
-            --name nibbles-target \\
-            --network nibbles-e2e \\
-            --network-alias nibbles-target \\
-            --memory 160m --cpus 1 --pids-limit 128 \\
+          docker run -d \
+            --name nibbles-target \
+            --network nibbles-e2e \
+            --network-alias nibbles-target \
+            --memory 160m --cpus 1 --pids-limit 128 \
             ttp-nibbles:ci >/dev/null
 
           ready=0
@@ -141,11 +141,11 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --rm \\
-            --network nibbles-e2e \\
-            -e TARGET_URL=http://nibbles-target \\
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \\
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \\
+          docker run --rm \
+            --network nibbles-e2e \
+            -e TARGET_URL=http://nibbles-target \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
             ttp-nibbles-attacker:ci
 
           docker stats --no-stream nibbles-target --format "Nibbles memory={{.MemUsage}} pids={{.PIDs}}"
@@ -160,11 +160,11 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \\
-            "labs/nibbles/flags/releases/$RELEASE_VERSION.json" \\
-            labs/nibbles/flags/user.txt labs/nibbles/flags/root.txt \\
-            challenges/startpoint/nibbles/Nibbles.md \\
-            challenges/file-security/nibbles/my-image-upload.md \\
+          git add \
+            "labs/nibbles/flags/releases/$RELEASE_VERSION.json" \
+            labs/nibbles/flags/user.txt labs/nibbles/flags/root.txt \
+            challenges/startpoint/nibbles/Nibbles.md \
+            challenges/file-security/nibbles/my-image-upload.md \
             challenges/linux-privilege-escalation/nibbles/sudo-monitor.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(nibbles): release version $RELEASE_VERSION Flags"
