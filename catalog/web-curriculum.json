@@ -948,7 +948,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/44943603262",
-      "note": "PG Pebbles 已有真实 ZoneMinder 1.29.0 / MySQL 5.7 原版服务、SQLi → INTO OUTFILE → PHP → MySQL UDF → 容器 Root 实现；历史原版整栈 CI 与优化镜像 CI 通过。已补正式 Camera Database Challenge 和 writeup。原题只有 /root/proof.txt 最终 Flag，不虚构 User Flag。CI UDF helper 曾由测试 harness 通过 docker cp 预置到临时容器；玩家路径需通过已取得的 www-data 命令执行能力从攻击者 HTTP 服务传入真实 UDF 库，再经 SQLi 写入 plugin_dir。当前统一 E2E 仍 pending；",
+      "note": "真实 ZoneMinder 1.29.0 / MySQL 5.7 单容器 Lab。已新增独立攻击端 E2E：从服务枚举发现 /zm，利用原生 limit SQLi 写入 PHP 命令执行，以 www-data 从攻击者 HTTP 服务下载 UDF，再经 SQLi LOAD_FILE/INTO DUMPFILE 写入真实 plugin_dir，注册 UDF 并回传 /root/proof.txt。UDF helper 仅存在于独立攻击者镜像，不通过 docker cp 放入目标。版本化 Flag 由 CI 生成并同步 Manifest、镜像种子与 Challenge answer；完整 E2E 尚待运行通过。",
       "variant_profile": {
         "technology": "ZoneMinder 1.29, MySQL, Tomcat",
         "initial_discovery": "目录枚举发现 CMS",
@@ -957,7 +957,7 @@
         "incremental_learning_value": "历史版本栈与普通 UNION 不同",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "challenge_added_historical_full_chain_ci_current_unified_e2e_pending",
+      "skill_mapping_stage": "single_instance_independent_attacker_http_udf_delivery_e2e_implemented_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -968,7 +968,7 @@
         "failure_reason": null
       },
       "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
+      "e2e_ci_workflow": ".github/workflows/pebbles-e2e.yml",
       "e2e_ci_evidence": null,
       "e2e_ci_commit": null
     },
