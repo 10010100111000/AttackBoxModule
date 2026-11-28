@@ -7,14 +7,14 @@
 - Repository: `10010100111000/AttackBoxModule`
 - Work only from the current `main` inventory. Do not start a new Lab while existing main-branch Labs remain in the agreed queue.
 - `catalog/web-curriculum.json` is the structured source of truth for Lab state, E2E status, workflow path, evidence URL and commit SHA.
-- `docs/EXISTING_WEB_LAB_RELEASE_INVENTORY.md` is the human-readable inventory and next-Lab queue.
+- `docs/EXISTING_WEB_LAB_INVENTORY.md` is the human-readable inventory and next-Lab queue.
 - `docs/WEB_LAB_DESIGN.md` is the broader curriculum and design plan.
 - `catalog/web-competencies.json` is the canonical skill taxonomy.
 - This playbook defines the execution procedure and user constraints.
 
 ### Current status and handoff
 
-The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_RELEASE_INVENTORY.md`](EXISTING_WEB_LAB_RELEASE_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
+The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
 At the 2026-11-29 main snapshot, fifteen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Nibbles, Precious, Shocker, Usage and Intense. Eleven Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
 
@@ -175,7 +175,7 @@ Use these E2E states consistently:
 When continuing this project in a new conversation:
 
 1. Read this playbook.
-2. Read the current `main` version of `catalog/web-curriculum.json` and `docs/EXISTING_WEB_LAB_RELEASE_INVENTORY.md`.
+2. Read the current `main` version of `catalog/web-curriculum.json` and `docs/EXISTING_WEB_LAB_INVENTORY.md`.
 3. Confirm the current main commit and the next Lab in the inventory.
 4. Inspect that Lab's actual files and original source/writeup before making changes.
 5. Work on that one Lab only.
