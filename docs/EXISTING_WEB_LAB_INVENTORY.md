@@ -10,8 +10,7 @@
 - **15 台当前统一 E2E 通过**
 - **11 台待完成**
 - **1 台当前 E2E 失败**
-- 历史 `lab_ci_status`：24 台 `full_chain_ci`、2 台 `partial`、1 台 `unverified`
-- 历史 `lab_ci_status`：24 台 `full_chain_ci`、2 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：24 台 `full_chain_ci`、2 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
