@@ -20,7 +20,7 @@ title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
   从公开网站开始侦察，发现开发团队留下的工具并取得 Web 服务账户的执行权限，提交 User Flag。
-answer: "TTP{bashed_user_default}"
+answer: "TTP{basheduseraaaaaa}"
 match: trim
 hint: 检查未被首页直接链接的开发资源，以及它们提供的交互能力。
 ~~~
@@ -30,7 +30,7 @@ title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
   从 Web 服务账户继续调查系统账户、脚本目录和后台任务，取得 root 权限并提交 Root Flag。
-answer: "TTP{bashed_root_default}"
+answer: "TTP{bashedrootaaaaaa}"
 match: trim
 hint: 留意由高权限账户定期执行的脚本，以及低权限账户能否修改这些脚本。
 ~~~
