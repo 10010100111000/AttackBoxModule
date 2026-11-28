@@ -1,6 +1,6 @@
 # Cursed Stale Policy
 
-Status: CI-baked versioned Flag and single-instance independent real-browser E2E are being validated. The intended issue is a cached CSP nonce reused across responses; keep the existing release-blocked marker until platform deployment and grading are separately reviewed.
+Status: CI-baked versioned Flag and single-instance independent real-browser E2E passed. The intended issue is a cached CSP nonce reused across responses.
 
 ## Learning objective
 
@@ -28,4 +28,4 @@ The review queue stores each payload under its own job ID before dispatch, so co
 
 ## Scope
 
-This is a Web-only exercise. It does not require Linux privilege escalation, container escape, or Worker integration. The release marker is not removed by Lab E2E; platform lifecycle and grading remain separate.
+This is a Web-only exercise. It does not require Linux privilege escalation or container escape.
