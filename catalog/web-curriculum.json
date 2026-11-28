@@ -706,10 +706,9 @@
         "xss.cross-user-action"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
+      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
-      "note": "Cursed Stale Policy 0.1.0 versioned administrator Flag and single-instance real-browser E2E passed on main. The Flag is baked into /flag.txt and synchronized with the release Manifest and Challenge answer. Verified CSP nonce reuse, WebSocket policy disclosure, stored XSS review, target-local Puppeteer/Chromium execution and exact administrator-cookie disclosure through callback logs. One target instance only. The existing .release-blocked marker remains; Worker deployment, platform lifecycle/isolation and grading are not verified.",
+      "note": "Cursed Stale Policy 0.1.0 versioned administrator Flag and single-instance real-browser E2E passed on main. The Flag is baked into /flag.txt and synchronized with the release Manifest and Challenge answer. Verified CSP nonce reuse, WebSocket policy disclosure, stored XSS review, target-local Puppeteer/Chromium execution and exact administrator-cookie disclosure through callback logs. One target instance only.",
       "variant_profile": {
         "technology": "Fastify, Redis, Chromium",
         "initial_discovery": "浏览器消息、CSP 环境",
@@ -2440,7 +2439,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Cursed Stale Policy has now passed its single-instance real-browser E2E. Alert has also passed its full-chain E2E. Do not add duplicate XSS Labs before reviewing remaining existing main-branch candidates.",
+    "preferred_start": "Cursed Stale Policy and Alert have passed their current real-browser/full-chain E2E. Do not add duplicate XSS Labs before reviewing the remaining existing main-branch candidates.",
     "next_candidates": [
       "editorial",
       "trick"
@@ -2474,12 +2473,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Alert has passed its full-chain E2E. Review the remaining pending Web Labs on main and select one bounded target after inspecting its actual source, objective and size.",
+    "preferred_start": "Continue completing existing main-branch Web Labs. Cursed Stale Policy and Alert have current full-chain CI evidence. Review remaining candidates and choose one bounded target; do not duplicate completed XSS scenarios.",
     "next_candidates": [
       "editorial",
       "trick"
     ],
-    "next_review": "Do not reopen Alert or Cursed Stale Policy for browser-chain work; both have current full-chain E2E evidence. Editorial has historical SSRF chain evidence but still needs current unified E2E; Trick is a larger DNS/PHP/MariaDB/Fail2ban reconstruction and should remain deferred until its scope is inspected. Choose only one. Keep Worker/platform deployment and release markers separate from Lab E2E.",
+    "next_review": "Cursed Stale Policy has passed its single-instance real-browser E2E; no further Lab-side browser-chain work is pending. Editorial has historical SSRF chain evidence but still needs current unified E2E; Trick is a larger DNS/PHP/MariaDB/Fail2ban reconstruction and should remain deferred until its scope is inspected. Choose only one candidate at a time.",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
