@@ -4,7 +4,7 @@ umask 027
 
 # The private Web Flag is baked into this versioned image. PHP reads it only
 # through the existing loopback-only messages.php path traversal.
-if [ ! -s /opt/alert/private/web-flag.txt ] || ! su-exec www-data grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /opt/alert/private/web-flag.txt; then
+if [ ! -s /opt/alert/private/web-flag.txt ] || ! su-exec www-data grep -Eq '^TTP\{[a-z2-7]{16}\}$' /opt/alert/private/web-flag.txt; then
   echo "Alert: missing or invalid baked Web Flag" >&2
   exit 1
 fi
