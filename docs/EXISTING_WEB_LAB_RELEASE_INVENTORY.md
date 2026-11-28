@@ -41,7 +41,7 @@
 | Openadmin | pending | OpenNetAdmin 18.1.1 原生 xajax、SSH、内部应用和 sudo nano 链保留。当前单实例 E2E 的 Challenge 一致性及两个镜像构建通过，独立攻击端已验证至 Joanna/User Flag；Root 阶段因 Expect 脚本未使用调用方传入的临时私钥路径而失败。修复并重新通过完整 E2E 前不得标记 passed。 |
 | Pebbles | pending | PG Pebbles 已有真实 ZoneMinder 1.29.0 / MySQL 5.7 原版服务、SQLi → INTO OUTFILE → PHP → MySQL UDF → 容器 Root 实现；历史原版整栈 CI 与优化镜像 CI 通过。已补正式 Camera Database Challenge 和 writeup。原题只有 /root/proof.txt 最终 Flag，不虚构 User Flag。CI UDF helper 曾由测试 harness 通过 docker cp 预置到临时容器；玩家路径需通过已取得的 www-data 命令执行能力从攻击者 HTTP 服务传入真实 UDF 库，再经 SQLi 写入 plugin_dir。当前统一 E2E 仍 pending； |
 | Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
-| Validation | pending | Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。生产必须注入 VALIDATION_STATIC_USER_FLAG / VALIDATION_STATIC_ROOT_FLAG 并令答案一致。 |
+| Validation | pending | Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。Flag 版本生成与 Challenge 答案同步仍需按统一 CI 版本化规则整理。 |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Django Debug Xss | pending | Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending； |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
