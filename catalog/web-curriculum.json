@@ -449,7 +449,7 @@
       "worker_status": "not_verified",
       "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45474730425",
-      "note": "Automated full-chain E2E passed on two clean instances with distinct random Flags. Independent HTTP attacker uploads stored Markdown XSS, submits the share link through the real Contact flow, target-local Chromium executes the script, and the loopback-only PHP reader traverses to the private Web Flag; the callback must match the exact instance Flag. Public direct access remains 403. Image 309,342,395 bytes; post-browser memory 136.6-137.1 MiB. Worker/platform grading remain separate and unverified.",
+      "note": "Alert 0.1.0 versioned Web Flag and single-instance independent HTTP/browser E2E passed. The Flag is baked into /opt/alert/private/web-flag.txt and matches the Manifest and integrated Challenge answer. Verified public Markdown upload/share, Contact review queue, real target-local Chromium execution of stored XSS, loopback-only messages.php path traversal and exact callback retrieval. One target instance only. .release-blocked remains; Worker/platform grading and production deployment are unverified.",
       "variant_profile": {
         "technology": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
         "initial_discovery": "Markdown upload and share plus contact form with administrator visits",
@@ -458,7 +458,7 @@
         "incremental_learning_value": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
         "confidence": "real_browser_and_traversal_verified_flag_chain_pending"
       },
-      "skill_mapping_stage": "real_browser_stored_xss_cross_user_file_traversal_two_instance_e2e_verified",
+      "skill_mapping_stage": "ci_baked_versioned_private_file_flag_single_instance_stored_markdown_xss_browser_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -470,8 +470,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/alert.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46047104236",
-      "e2e_ci_commit": "4e6f13b0d251ad27d516036c869988c46b75ec0d"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
+      "e2e_ci_commit": "caf0b0661800e56d94d2fda27855246aacf5d1f7"
     },
     {
       "id": "base",
