@@ -707,16 +707,16 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "worker_status": "not_verified",
-      "release_status": "not_assessed",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46051233295",
-      "note": "Cursed Stale Policy 0.1.0 versioned administrator Flag and single-instance real-browser E2E passed. The Flag is baked into /flag.txt; the genuine Puppeteer bot reads it into its administrator browser cookie. Verified CSP nonce reuse, WebSocket policy disclosure, stored XSS review, target-local Chromium execution and exact cookie disclosure through callback logs. One target instance only. Existing .release-blocked remains; Worker/platform deployment and grading are unverified.",
+      "release_status": "blocked_by_marker",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
+      "note": "Cursed Stale Policy 0.1.0 versioned administrator Flag and single-instance real-browser E2E passed on main. The Flag is baked into /flag.txt and synchronized with the release Manifest and Challenge answer. Verified CSP nonce reuse, WebSocket policy disclosure, stored XSS review, target-local Puppeteer/Chromium execution and exact administrator-cookie disclosure through callback logs. One target instance only. The existing .release-blocked marker remains; Worker deployment, platform lifecycle/isolation and grading are not verified.",
       "variant_profile": {
         "technology": "Fastify, Redis, Chromium",
         "initial_discovery": "浏览器消息、CSP 环境",
         "key_constraint_or_mechanism": "管理员浏览器 / CSP",
-        "attack_path": "攻击链待实证",
+        "attack_path": "CSP nonce reuse -> WebSocket policy disclosure -> stored XSS review submission -> target-local Puppeteer/Chromium executes the payload -> administrator cookie exfiltration through callback",
         "incremental_learning_value": "不将存在 CSP 代码当成功绕过",
-        "confidence": "from_repository_readme_or_existing_tests"
+        "confidence": "single_instance_real_browser_e2e_verified"
       },
       "skill_mapping_stage": "ci_baked_versioned_browser_cookie_flag_single_instance_real_browser_e2e_passed",
       "manual_validation": {
@@ -2440,10 +2440,10 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Review existing main XSS Labs first: Django Debug XSS and WonderCMS have historical full-chain CI; Alert has a partial browser-XSS chain; Cursed Stale Policy still needs its browser behavior verified. Do not add a duplicate XSS Lab before reviewing these.",
+    "preferred_start": "Cursed Stale Policy has now passed its single-instance real-browser E2E. Alert has also passed its full-chain E2E. Do not add duplicate XSS Labs before reviewing remaining existing main-branch candidates.",
     "next_candidates": [
-      "alert",
-      "cursed-stale-policy"
+      "editorial",
+      "trick"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2476,11 +2476,10 @@
   "selection_policy": {
     "preferred_start": "Alert has passed its full-chain E2E. Review the remaining pending Web Labs on main and select one bounded target after inspecting its actual source, objective and size.",
     "next_candidates": [
-      "cursed-stale-policy",
       "editorial",
       "trick"
     ],
-    "next_review": "Do not reopen Alert. Funnel is a non-Web FTP/SSH/PostgreSQL service chain and is outside the current Web-focused sequence unless explicitly requested. Cursed Stale Policy needs real browser evidence; Editorial has historical SSRF chain evidence but still needs current unified E2E; Trick is a larger DNS/PHP/MariaDB/Fail2ban reconstruction and should remain deferred until its scope is inspected. Choose only one.",
+    "next_review": "Do not reopen Alert or Cursed Stale Policy for browser-chain work; both have current full-chain E2E evidence. Editorial has historical SSRF chain evidence but still needs current unified E2E; Trick is a larger DNS/PHP/MariaDB/Fail2ban reconstruction and should remain deferred until its scope is inspected. Choose only one. Keep Worker/platform deployment and release markers separate from Lab E2E.",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
