@@ -35,9 +35,6 @@ docker build -f labs/nibbles/Dockerfile -t ttp-nibbles:dev labs/nibbles
 docker network create --internal nibbles-lab
 docker run -d --name nibbles-target --network nibbles-lab \
   --memory 160m --pids-limit 128 \
-  -e NIBBLES_REQUIRE_PRIVATE_FLAGS=1 \
-  -e NIBBLES_STATIC_USER_FLAG='TTP{instance_user_answer}' \
-  -e NIBBLES_STATIC_ROOT_FLAG='TTP{instance_root_answer}' \
   ttp-nibbles:dev
 docker inspect -f '{{.State.Health.Status}}' nibbles-target
 ~~~
@@ -48,7 +45,7 @@ Do not publish the vulnerable services to the public Internet. The target requir
 
 `.github/workflows/nibbles-e2e.yml` builds the target and a separate non-root HTTP attacker. The attacker uses the real CMS login and plugin upload route, then continues through the PHP execution context to verify the actual nibbler identity, User Flag, sudo permission, UID 0 and Root Flag.
 
-The workflow uses one clean instance with distinct random User and Root Flags, runs the complete chain once, without launching a second instance. The target and attacker share only an internal Docker network.
+The workflow generates or reuses a versioned User/Root Manifest, verifies all three Challenge answer mappings, bakes the two values into the target image and runs the complete chain once against one clean instance. The target receives no Flag environment variables; PR runs use a temporary CI version and main commits verified release artifacts. The target and attacker share only an internal Docker network.
 
 ## Resource profile
 
