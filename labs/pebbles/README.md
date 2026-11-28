@@ -69,7 +69,7 @@ Pebbles has one original final objective: read `/root/proof.txt`. It does not in
 
 `scripts/generate_pebbles_release.py` generates one versioned Root Flag, writes the same value to `labs/pebbles/flags/root.txt`, creates `flags/releases/<version>.json`, and synchronizes the Camera Database Challenge `quiz.answer`. The Dockerfile copies that seed into `/root/proof.txt` with mode 0600. Startup only checks ownership and permissions; it does not generate, rotate or inject a Flag.
 
-Rebuilding the same release version reuses its Manifest. A new release version generates a new Flag. The CI workflow verifies the Manifest, image-baked file and Challenge answer are identical. On the first successful `main` push run, the workflow generates release `0.1.0`, builds the image with that Flag, and commits the matching Manifest, seed and Challenge answer.
+Rebuilding the same release version reuses its Manifest. A new release version generates a new Flag. The CI workflow verifies the Manifest, image-baked file and Challenge answer are identical. To create the first main-branch release, manually run **Actions → Pebbles single-instance SQLi to UDF Root E2E → Run workflow** on `main` with version `0.1.0`. After the complete attack chain passes, the workflow commits the matching Manifest, image seed and Challenge answer. Later builds of the same version reuse that Manifest.
 
 ## Runtime constraints
 
