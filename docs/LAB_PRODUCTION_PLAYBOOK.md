@@ -20,7 +20,7 @@ At the 2026-11-29 main snapshot, eighteen Labs have passed the current independe
 
 OpenAdmin, Pebbles and Photobomb have passed their single-instance independent-attacker E2E checks. Photobomb verified the exact User and Root Flags through real ImageMagick command injection and sudo SETENV / PATH hijack. The cache false negative was fixed by using different valid dimensions for each request. CI now generates versioned User/Root Flags, bakes them into the target image and synchronizes all three Challenge answers; no Worker runtime injection is used.
 
-**Next action:** process Validation. Inspect its actual second-order SQLi → MariaDB FILE → PHP-FPM execution → credential reuse → `su` Root path, align versioned Flag generation and Challenge answers, then complete one fresh single-instance independent-attacker E2E. Do not batch another Lab.
+**Current action:** Validation is in progress on `lab/validation-single-instance-second-order-sqli-e2e`. The new attacker uses the real registration flow to store a country value with a prepared INSERT, triggers the second-order SELECT on the account page, reads the actual config with MariaDB FILE, writes a PHP command endpoint through `INTO OUTFILE`, retrieves the User Flag as `apache`, then uses the recovered root password through a PTY and native `su` to retrieve the Root Flag. CI generates a versioned User/Root pair, bakes them into the image and synchronizes the Challenge answers. No Worker runtime Flag injection or deployment work is included. Keep E2E status pending until the full chain passes.
 
 ## 2. Non-negotiable user requirements
 
