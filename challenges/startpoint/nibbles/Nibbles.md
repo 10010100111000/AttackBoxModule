@@ -21,7 +21,7 @@ title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
   从公开站点开始侦察，发现并利用 CMS 插件上传问题，取得 nibbler 用户权限并提交 User Flag。
-answer: "TTP{nibblesuseraaaaa}"
+answer: "TTP{pfvw6nihaxd4vizn}"
 match: trim
 hint: 查看首页源码中的路径线索，再识别 CMS 版本与原生插件功能。
 ~~~
@@ -31,7 +31,7 @@ title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
   从 nibbler 用户继续检查本地文件、归档内容与 sudo 权限，取得 root 权限并提交 Root Flag。
-answer: "TTP{nibblesrootaaaaa}"
+answer: "TTP{yd32cufqisf4bai6}"
 match: trim
 hint: 注意 sudo 允许执行的脚本是否也能被当前用户修改。
 ~~~

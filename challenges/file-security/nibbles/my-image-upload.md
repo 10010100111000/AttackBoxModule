@@ -19,7 +19,7 @@ title: My Image
 kind: flag
 prompt: |
   从公开博客的正常功能开始调查，找到媒体处理流程中的安全问题，取得应用服务账户的执行权限并提交 Flag。
-answer: "TTP{nibblesuseraaaaa}"
+answer: "TTP{pfvw6nihaxd4vizn}"
 match: trim
 hint: 先识别站点使用的应用及其管理功能，再检查媒体处理流程对上传内容的处理方式。
 ~~~
