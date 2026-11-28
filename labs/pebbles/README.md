@@ -117,7 +117,7 @@ The real Java 8/Tomcat and ZoneMinder/MySQL components were not removed just to 
 - Real upstream ZoneMinder `limit` SQL concatenation: **source verified**.
 - PHP entry page: **local HTTP tests passed**.
 - Docker build, runtime, real ZoneMinder SQLi → PHP and UDF Root: **passed in the original-stack CI and the three-stage size-comparison CI**.
-- Attacker-side reconnaissance, independent instance reset and private static Flag provisioning: **historical CI evidence exists**; this Lab has not yet been migrated to the current unified E2E workflow.
+- Current single-instance independent-attacker E2E: **implemented in `.github/workflows/pebbles-e2e.yml`; awaiting its first complete CI run**. It verifies HTTP UDF delivery and exact Root Flag callback without host-side file injection.
 
 
 Do not describe historical CI as a current unified E2E pass. Keep `e2e_ci_status` pending until `pebbles-e2e.yml` passes the real single-instance network attack and verifies the exact generated Root Flag.
