@@ -30,15 +30,15 @@
 | 工程 CI | 构建、启动、healthcheck、普通功能、资源与结构检查 | 镜像可构建、服务可启动 |
 | Lab 端到端 CI | 独立网络攻击端完成真实题目路径并取得精确 Flag | 该提交版本的预期题目流程在隔离 CI 环境可完成 |
 | 结果记录 | 在 `catalog/web-curriculum.json` 记录工作流、状态、提交 SHA 和运行链接 | 哪些 Lab 已接入、通过、失败或仍待接入 |
-| 平台发布 | Worker 私网/资源隔离、生命周期、Web 判题与答案失效 | 是否可在正式平台发布；不由本地 Lab CI 代替 |
+| Lab E2E | 独立网络攻击端完成真实题目路径并取得精确 Flag | 该提交版本的预期题目流程在隔离 CI 环境可完成 |
 
 状态字段：`pending`（未接入）、`configured`（已有专属工作流，尚未按当前版本确认通过）、`passed`（当前工作流端到端成功）、`failed`（最近验收失败并记录原因）。不得因普通 smoke 成功而标记端到端通过。
 
 ## 当前项目状态
 
-机器数量、E2E 通过状态、CI 证据、release marker 和开发队列均以 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) 为准；人类可读的当前清单见 [`EXISTING_WEB_LAB_RELEASE_INVENTORY.md`](EXISTING_WEB_LAB_RELEASE_INVENTORY.md)。
+机器数量、E2E 通过状态、CI 证据和开发队列均以 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) 为准；人类可读的当前清单见 [`EXISTING_WEB_LAB_RELEASE_INVENTORY.md`](EXISTING_WEB_LAB_RELEASE_INVENTORY.md)。
 
-不要在本设计文档中维护第二份机器完成列表、CI 统计或下一台靶机队列。2026-11-28 的 main 快照包含 27 台 Lab，其中 Alert、Bike、Precious、GoodGames、Devvortex、Base、Intense、Cursed Stale Policy、Editorial、Nibbles、Shocker、Bashed 十二台通过当前统一 E2E。其余状态以 catalog 实时字段为准。
+不要在本设计文档中维护第二份机器完成列表、CI 统计或下一台靶机队列。当前 27 台 Lab 的 E2E 状态以 catalog 实时字段为准。
 
 ## Challenge 与 Lab 的复用关系
 
@@ -61,7 +61,7 @@ NodeBlog 是仓库内的既有示例：`Backstage Pass`、`Paper Trail` 和 `Gho
 2. 在 **滚动开发路线与知识缺口** 查已有机器、人工验收记录、历史 CI 证据、难度和缺口；*已有完整链 CI ≠ 该机器涉及的全部技能均已独立验收*。
 3. 在 **选题评审与真实靶机候选** 比较原版技术/公开 Writeup、输入面、数据库或浏览器行为、镜像资源。不得用假接口或冒充真实 CVE。
 4. 把决定与后续证据写回 `catalog/web-curriculum.json`，选题的唯一主/次 `skill_id` 均来自 `catalog/web-competencies.json`。同技能可以重复，但必须说明增量。
-5. 完成真实 Docker、启动/健康检查与基础 CI。题目完整流程与 Flag 由专属端到端 CI 自动验收并记录；没有实际运行证据不能汇报为验收通过。Worker 同步、平台部署与生产验收不属于本制作流程。
+5. 完成真实 Docker、启动/健康检查与基础 CI。题目完整流程与 Flag 由专属端到端 CI 自动验收并记录；没有实际运行证据不能汇报为验收通过。平台部署不属于本制作流程。
 
 **后续开发优先逻辑**：先补有意义的知识缺口 → 对照已实现机器 → 验证真实候选与原始版本 → 制作/CI → 更新覆盖数据 → 再选下一台。禁止按固定靶机数量配额规划课程。
 
