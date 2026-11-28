@@ -1,11 +1,12 @@
 #!/bin/sh
 set -eu
 
-if [ -n "${CSP_ADMIN_FLAG:-}" ]; then
-  chmod 0644 /flag.txt
-  printf '%s\n' "$CSP_ADMIN_FLAG" > /flag.txt
-  chmod 0444 /flag.txt
+# The review bot reads this baked release Flag and places it in its browser cookie.
+# Runtime startup never generates, rotates or accepts Flag environment variables.
+if [ ! -s /flag.txt ] || ! grep -Eq '^TTP\\{[a-z2-7]{16}\\}$' /flag.txt; then
+  echo "Cursed Stale Policy: missing or invalid baked administrator Flag" >&2
+  exit 1
 fi
-unset CSP_ADMIN_FLAG
+chmod 0444 /flag.txt
 
 exec /usr/bin/supervisord -c /etc/supervisord.conf
