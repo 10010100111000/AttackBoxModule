@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-29",
-  "main_snapshot_commit": "6c4fea576d76dc83238852cbf50ecaf3af828dbb",
+  "main_snapshot_commit": "05d9634b80a210f91f4d7b7507d872e248c9b9dd",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
