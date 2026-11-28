@@ -8,7 +8,6 @@ RUN set -eux; \
     mkdir -p /out; \
     gcc -Wall -Wextra -Werror -shared -fPIC -I/usr/include/mysql \
       -o /out/ttp_udf_probe.so /tmp/ttp_udf_probe.c; \
-    file /out/ttp_udf_probe.so; \
     test -s /out/ttp_udf_probe.so
 
 FROM python:3.12-slim
