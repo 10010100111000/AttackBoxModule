@@ -60,9 +60,9 @@
 
 ## 下一步
 
-**下一台：Pebbles。** 历史整栈 CI 曾通过，但旧测试 harness 曾通过 `docker cp` 预置 UDF helper。需要由独立攻击端通过已取得的 www-data 命令执行能力，从攻击者 HTTP 服务传入真实 UDF 库，再通过 SQLi 写入并加载；不能由 CI 预置玩家需要的组件。
+**当前处理：Photobomb。** 已修复攻击端对所有请求固定使用 `300x200` 的问题：正常转换、User 命令注入、sudo 枚举和 Root PATH 劫持分别使用不同的有效尺寸，避免 Sinatra 的 `resized_images` 缓存跳过后续 `system()`。同时将 Flags 改为 CI 版本化生成、镜像烘焙并同步三个 Challenge answer；当前统一 E2E 等待通过后再更新状态。
 
-之后修复 Photobomb 的文件名缓存假阴性，再评估 Validation、Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台，优先复用已有靶机与 Challenge，不重复建设相同环境。
+Photobomb 完成后处理 Validation，再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台，优先复用已有靶机与 Challenge，不重复建设相同环境。
 
 ## 文档入口
 
