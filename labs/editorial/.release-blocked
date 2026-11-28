@@ -1,9 +1,0 @@
-Release remains blocked for platform production integration, not for the Lab attack-chain implementation.
-
-The dedicated Lab E2E verifies the complete Web-to-Root path on two clean instances with distinct per-instance User and Root Flags. It covers server-side cover-preview SSRF to the loopback-only metadata API, real SSH access as dev, historical Git credential recovery, real SSH access as prod, the scoped sudo rule, vulnerable GitPython 3.1.29 execution, UID 0 proof and exact Root Flag retrieval.
-
-Still outside this Lab E2E:
-- platform Worker lifecycle and per-user network isolation;
-- production scheduling, concurrency/resource policy and Web backend grading.
-
-Do not expose the target services to the public Internet. Do not remove this marker solely because the independent Lab E2E passes.
