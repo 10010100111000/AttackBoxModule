@@ -33,16 +33,6 @@ printf '%s\n' '<?php' \
   > /var/www/html/config.php
 chown root:root /var/www/html/config.php
 chmod 0644 /var/www/html/config.php
-if [ -n "$user_flag" ]; then
-  printf '%s\n' "$user_flag" > /home/htb/user.txt
-fi
-if [ -n "$root_flag" ]; then
-  printf '%s\n' "$root_flag" > /root/root.txt
-fi
-chown htb:htb /home/htb/user.txt
-chmod 0644 /home/htb/user.txt
-chown root:root /root/root.txt
-chmod 0600 /root/root.txt
 unset VALIDATION_DB_PASSWORD
 
 mkdir -p /run/mysqld /run/apache2 /run/php /run/sshd
