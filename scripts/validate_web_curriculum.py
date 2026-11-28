@@ -130,7 +130,7 @@ def main() -> None:
          "inventory historical CI totals do not match catalog")
 
     passed = [m for m in catalog["machines"] if m.get("e2e_ci_status") == "passed"]
-    pending = [m for m in catalog["machines"] if m.get("e2e_ci_status", "pending") != "passed"]
+    pending = [m for m in catalog["machines"] if m.get("e2e_ci_status", "pending") not in {"passed", "failed"}]
     need(f"- **{len(passed)} 台当前统一 E2E 通过**" in inventory,
          "inventory passed E2E total does not match catalog")
     need(f"- **{len(pending)} 台待完成**" in inventory,
@@ -156,7 +156,7 @@ def main() -> None:
         line for line in pending_section.splitlines()
         if line.startswith("|") and ("| pending |" in line or "| failed |" in line)
     ]
-    need(len(pending_rows) == len(pending),
+    need(len(pending_rows) == len(pending) + sum(m.get("e2e_ci_status") == "failed" for m in catalog["machines"]),
          "inventory pending-Lab list does not match catalog")
 
     candidates = catalog["candidate_shortlist"]
