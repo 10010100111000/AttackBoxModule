@@ -60,9 +60,9 @@
 
 ## 下一步
 
-**下一台：OpenAdmin。** 当前已有真实 xajax RCE、凭据复用、SSH 隧道和 Joanna/User 阶段。先检查并修正 Root 阶段 Expect 测试脚本的临时私钥路径传递问题，再由单实例独立攻击端完成完整链验收。
+**下一台：Pebbles。** 历史整栈 CI 曾通过，但旧测试 harness 曾通过 `docker cp` 预置 UDF helper。需要由独立攻击端通过已取得的 www-data 命令执行能力，从攻击者 HTTP 服务传入真实 UDF 库，再通过 SQLi 写入并加载；不能由 CI 预置玩家需要的组件。
 
-后续再评估 Pebbles、Photobomb、Validation、Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer、Trick。每次只处理一台，优先复用已有靶机与 Challenge，不重复建设相同环境。
+之后修复 Photobomb 的文件名缓存假阴性，再评估 Validation、Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台，优先复用已有靶机与 Challenge，不重复建设相同环境。
 
 ## 文档入口
 
