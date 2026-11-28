@@ -21,7 +21,7 @@ title: Recover the Reviewer's Flag
 kind: flag
 prompt: |
   从 CSP 分析平台的正常功能开始调查，理解策略与审阅流程之间的关系，最终取得管理员浏览器持有的 Web Flag。
-answer: "TTP{cursed_stale_policy_default}"
+answer: "TTP{cursedstaleaaaaa}"
 match: trim
 hint: 关注 CSP 响应头是否随请求变化，以及浏览器审阅任务实际使用的策略。
 ~~~
