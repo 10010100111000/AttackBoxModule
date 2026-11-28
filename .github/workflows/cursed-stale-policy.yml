@@ -73,14 +73,14 @@ jobs:
           manifest = json.loads((root / f"labs/cursed-stale-policy/flags/releases/{version}.json").read_text())
           flag = manifest["flag"]
           assert manifest["version"] == version
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
           challenge = (root / "challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"flag={flag}\\n")
+              output.write(f"flag={flag}\n")
           print("Manifest = baked browser-cookie Flag = Challenge answer: PASS")
           PY
 
@@ -104,12 +104,12 @@ jobs:
           trap cleanup EXIT
           docker network create --internal cursed-stale-policy-e2e
 
-          docker run -d \\
-            --name cursed-target \\
-            --network cursed-stale-policy-e2e \\
-            --network-alias cursed-target \\
-            --memory 1536m --cpus 2 --pids-limit 384 --shm-size 256m \\
-            --cap-drop ALL --security-opt no-new-privileges \\
+          docker run -d \
+            --name cursed-target \
+            --network cursed-stale-policy-e2e \
+            --network-alias cursed-target \
+            --memory 1536m --cpus 2 --pids-limit 384 --shm-size 256m \
+            --cap-drop ALL --security-opt no-new-privileges \
             ttp-cursed-stale-policy:ci >/dev/null
 
           ready=0
@@ -140,10 +140,10 @@ jobs:
             exit 1
           fi
 
-          docker run --rm \\
-            --network cursed-stale-policy-e2e \\
-            -e TARGET_URL=http://cursed-target:8000 \\
-            -e EXPECTED_FLAG="$EXPECTED_FLAG" \\
+          docker run --rm \
+            --network cursed-stale-policy-e2e \
+            -e TARGET_URL=http://cursed-target:8000 \
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" \
             ttp-cursed-stale-policy-attacker:ci
 
           docker stats --no-stream cursed-target --format "Cursed Stale Policy memory={{.MemUsage}} pids={{.PIDs}}"
@@ -158,9 +158,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \\
-            "labs/cursed-stale-policy/flags/releases/$RELEASE_VERSION.json" \\
-            labs/cursed-stale-policy/flag.txt \\
+          git add \
+            "labs/cursed-stale-policy/flags/releases/$RELEASE_VERSION.json" \
+            labs/cursed-stale-policy/flag.txt \
             challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(cursed-stale-policy): release version $RELEASE_VERSION Flag"
