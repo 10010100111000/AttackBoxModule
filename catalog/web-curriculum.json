@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-29",
-  "main_snapshot_commit": "a10197aaff5d2a1aac5f8cd079c38ce83f5736d0",
+  "main_snapshot_commit": "d7b250e3ca644caa80fe85df8404c71b3332dd5e",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2379,11 +2379,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Alert 与 Cursed Stale Policy 均已通过真实浏览器攻击链 CI。不要重复制作 XSS 靶机，优先完成 main 中已有但尚未完整验收的靶机。",
+    "preferred_start": "OpenAdmin 已通过单实例完整 E2E。下一台优先处理 Pebbles，验证真实 SQLi / INTO OUTFILE / PHP / MySQL UDF 玩家路径；不要让 CI 通过 docker cp 预置玩家需要的 UDF 库。",
     "next_candidates": [
-      "openadmin",
-      "editorial",
-      "trick"
+      "pebbles",
+      "photobomb",
+      "validation"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2413,13 +2413,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "继续完成 main 中已有的 Web 靶机。优先处理已经实现但 CI 未完整通过的目标；不重复制作已有考点，也不把平台 Worker 部署作为靶机完成条件。",
+    "preferred_start": "OpenAdmin 已通过单实例真实攻击链 E2E。下一台优先完成 Pebbles 的当前统一 E2E，重点验证玩家通过正常 SQLi → INTO OUTFILE → PHP → 真实 MySQL UDF 路径获取 Root Flag；CI 不得通过 docker cp 预置玩家所需组件。之后再修复 Photobomb 的测试缓存假阴性，并评估 Validation。每次只处理一台。",
     "next_candidates": [
-      "openadmin",
-      "editorial",
-      "trick"
+      "pebbles",
+      "photobomb",
+      "validation"
     ],
-    "next_review": "OpenAdmin 当前只有 partial 状态，E2E 已到达 Joanna User Flag，但 Root 路径仍有测试 harness 问题；优先完成并修正 OpenAdmin。之后再评估 Editorial 的 SSRF 攻击链和 Trick 的 DNS/PHP/MariaDB 复刻。每次只处理一台。",
+    "next_review": "OpenAdmin 已完成。Pebbles 的历史整栈 CI 曾通过，但旧 harness 预置 UDF helper 的方式不符合玩家自然路径，必须由独立攻击端通过已取得的 www-data 命令执行能力，从 HTTP 服务传入真实 UDF 库后完成 SQLi 写入与加载。Photobomb 当前失败属于攻击端重复文件名导致的缓存命中，先修正测试 harness。之后再看 Validation、Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
