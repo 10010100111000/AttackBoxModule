@@ -4,7 +4,7 @@
 
 本 Lab 根据退役 HTB Validation 的公开资料独立重建。原始 PHP 应用源码没有公开，因此注册页、账户页与路由行为是依据公开 Writeup 重建；漏洞仍由真实 PHP、MariaDB、Unix 文件权限、PHP-FPM 与系统 `su` 认证实现。
 
-本 Lab 使用两个提交目标：`/home/htb/user.txt` 与 `/root/root.txt`。生产环境必须通过现有 Worker 环境变量注入私有 Flag；仓库中的答案仅为演示种子。
+本 Lab 使用两个提交目标：`/home/htb/user.txt` 与 `/root/root.txt`。Flag 由 CI 按版本生成，写入镜像种子并同步 Challenge answer；容器启动时不注入或随机生成 Flag。
 
 ## 1. 侦察与正常注册
 
@@ -74,7 +74,7 @@ MariaDB 服务账户对 Web 文档根目录具有写入权限。利用 `SELECT .
 - 原始 HTB PHP 源码未公开；站点结构和业务流程依据公开资料重建。
 - SQL 注入、MariaDB FILE 操作、PHP 执行、Unix 密码认证和 `su` 均使用真实组件。
 - 当前历史 CI 已验证注册流程、二阶 SQLi、LOAD_FILE、配置读取、INTO OUTFILE 与原生 su 认证的组件行为；尚未建立当前统一标准下的独立网络攻击者完整链 E2E。
-- Worker 部署与生产资源验收不属于本次 Challenge 文档集成。
+- 平台 Worker 部署与资源验收不属于靶机制作和 CI 攻击链验收范围。
 
 ## Sources
 
