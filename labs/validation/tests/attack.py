@@ -2,7 +2,6 @@
 """Independent network-only attacker for the genuine Validation second-order SQLi chain."""
 from __future__ import annotations
 
-import base64
 import hashlib
 import http.cookiejar
 import html
