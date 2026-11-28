@@ -21,7 +21,7 @@ title: Blind Review
 kind: flag
 prompt: |
   从公开的 Markdown 服务开始调查，沿着文档分享和站点审阅流程寻找可利用的信任边界，最终取得 Web 目标并提交 Flag。
-answer: "TTP{alertwebflagaaaa}"
+answer: "TTP{dz24le62mjkjr7jc}"
 match: trim
 hint: 关注上传内容如何被渲染、分享链接由谁打开，以及服务器本地资源与普通访客可访问资源之间的区别。
 ```
