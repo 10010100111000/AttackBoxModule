@@ -7,14 +7,14 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **18 台当前统一 E2E 通过**
-- **9 台待完成**
+- **19 台当前统一 E2E 通过**
+- **8 台待完成**
 - **0 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 18 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 19 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -32,6 +32,7 @@
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
+| Validation | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157) |
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) |
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
@@ -42,7 +43,6 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
-| Validation | pending | 新增单实例独立攻击端 E2E：真实注册 prepared INSERT → 账户页二阶 SQLi → MariaDB LOAD_FILE 读取 config.php → INTO OUTFILE 写入 PHP → PHP-FPM apache User Flag → 凭据复用与原生 su UID 0 → Root Flag。CI 版本化生成两枚 Flag，烘焙到镜像并同步 Challenge answer；当前等待完整 E2E 通过。 |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Django Debug Xss | pending | Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending； |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
@@ -60,9 +60,9 @@
 
 ## 下一步
 
-**下一台：Validation。** Photobomb 已通过单实例完整攻击链 E2E。每个真实转换请求使用不同的有效 dimensions，避免 `resized_images` 缓存跳过后续 `system()`；正常转换、wizard 命令注入、sudo 规则枚举、PATH 劫持、UID 0 及精确 User / Root Flag 全部通过。CI 版本化生成 Flag，烘焙到镜像并同步三个 Challenge answer，不使用 Worker 运行时注入。
+**下一台：Union。** Validation 已通过单实例完整攻击链 E2E：注册 prepared INSERT → 账户页二阶 SQLi → MariaDB `LOAD_FILE` → `INTO OUTFILE` 写入 PHP → PHP-FPM `apache` User Flag → 凭据复用与原生 `su` UID 0 Root Flag。CI 版本化生成两枚 Flag，烘焙到镜像并同步 Challenge answer，不使用 Worker 运行时注入。
 
-接下来处理 Validation 的二阶 SQLi / MariaDB FILE / PHP-FPM / su Root 完整链，再评估 Union、Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
+接下来处理 Union 的 MariaDB UNION / FILE、iptables / SSH 与 HTTP Header sudo 提权完整链，再评估 Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
 
 ## 文档入口
 
