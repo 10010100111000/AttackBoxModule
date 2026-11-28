@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-29",
-  "main_snapshot_commit": "3c9114aeb62a8aec0413e971c4c775a7ba159f27",
+  "main_snapshot_commit": "ec927b2c8a28040219311a9f8b59ace1bef5b6c0",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -905,7 +905,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46070810263",
-      "note": "OpenNetAdmin 18.1.1 原生 xajax、SSH、内部应用和 sudo nano 链保留。当前单实例 E2E 的 Challenge 一致性及两个镜像构建通过，独立攻击端已验证至 Joanna/User Flag；Root 阶段因 Expect 脚本未使用调用方传入的临时私钥路径而失败。修复并重新通过完整 E2E 前不得标记 passed。",
+      "note": "OpenNetAdmin 18.1.1 原生 xajax、SSH、内部应用和 sudo nano 链保留。当前单实例 E2E 的 Challenge 一致性及两个镜像构建通过，独立攻击端已验证至 Joanna/User Flag。Root 阶段测试未完成：nano-root.exp 硬编码 /tmp/joanna_id_rsa，而攻击端将私钥保存在临时目录并通过参数传入；这是测试 harness 路径衔接问题，不是已证实的 nano 漏洞失败。修正脚本后再运行完整单实例 E2E，未通过前保持 pending。",
       "variant_profile": {
         "technology": "Apache/PHP, ONA",
         "initial_discovery": "xajax 自然暴露接口",
