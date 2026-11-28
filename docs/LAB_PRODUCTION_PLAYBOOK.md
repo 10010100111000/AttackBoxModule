@@ -16,9 +16,11 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-29 main snapshot, sixteen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Precious, Shocker and Usage. Ten Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
+At the 2026-11-29 main snapshot, seventeen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Precious, Shocker and Usage. Nine Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
 
-**Next action:** OpenAdmin has passed the single-instance independent E2E, including the exact User and Root Flags. Pebbles is now in progress on `lab/pebbles-single-instance-udf-http-e2e`. The new attacker workflow compiles a disposable MySQL 5.7 UDF in a separate attacker image, serves it over HTTP, and makes the target's `www-data` PHP command channel download it. The player path then uses the original ZoneMinder SQLi to load and install the library in the actual MySQL plugin directory. Do not use host-side `docker cp` to pre-position the UDF in the target. CI generates a versioned Root Flag and synchronizes the baked file, Manifest and Challenge answer.
+**Next action:** OpenAdmin has passed the single-instance independent E2E, including the exact User and Root Flags. Pebbles has passed its single-instance independent-attacker E2E. The disposable MySQL UDF was served by the attacker over HTTP, downloaded through the real `www-data` PHP command channel, installed in the actual MySQL plugin directory through the original ZoneMinder SQLi, and executed as container UID 0 to return the exact Root Flag. No host-side `docker cp` was used to pre-position the UDF. CI generated a versioned Root Flag and synchronized the baked file, Manifest and Challenge answer.
+
+**Next action:** fix Photobomb's test harness cache collision: the User and Root requests reused the same 300x200 output filename, so the second request hit `resized_images` cache and never re-executed `system()`. Give the two requests distinct output filenames and rerun its single-instance E2E.
 
 ## 2. Non-negotiable user requirements
 
