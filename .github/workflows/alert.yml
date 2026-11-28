@@ -73,14 +73,14 @@ jobs:
           manifest = json.loads((root / f"labs/alert/flags/releases/{version}.json").read_text())
           flag = manifest["flag"]
           assert manifest["version"] == version
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/alert/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/integrated/alert/Blind-Review.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert "lab: alert" in challenge
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"flag={flag}\\n")
+              output.write(f"flag={flag}\n")
           print("Manifest = baked private Web Flag = Challenge answer: PASS")
           PY
 
@@ -103,12 +103,12 @@ jobs:
           trap cleanup EXIT
           docker network create --internal alert-acceptance
 
-          docker run -d \\
-            --name alert-target \\
-            --network alert-acceptance \\
-            --network-alias alert-target \\
-            --memory 1100m --cpus 2 --pids-limit 256 \\
-            --cap-drop ALL --cap-add SETUID --cap-add SETGID --security-opt no-new-privileges \\
+          docker run -d \
+            --name alert-target \
+            --network alert-acceptance \
+            --network-alias alert-target \
+            --memory 1100m --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --cap-add SETUID --cap-add SETGID --security-opt no-new-privileges \
             ttp-alert:ci >/dev/null
 
           ready=0
@@ -125,12 +125,12 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --rm --name alert-player \\
-            --network alert-acceptance \\
-            --network-alias attacker \\
-            -v "$GITHUB_WORKSPACE/labs/alert/tests/browser_proof.py:/browser_proof.py:ro" \\
-            -e TARGET_URL=http://alert-target:8080 \\
-            -e EXPECTED_FLAG="$EXPECTED_FLAG" \\
+          docker run --rm --name alert-player \
+            --network alert-acceptance \
+            --network-alias attacker \
+            -v "$GITHUB_WORKSPACE/labs/alert/tests/browser_proof.py:/browser_proof.py:ro" \
+            -e TARGET_URL=http://alert-target:8080 \
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" \
             python:3.12-alpine python /browser_proof.py
 
           docker stats --no-stream alert-target --format "Alert memory={{.MemUsage}} pids={{.PIDs}}"
@@ -145,9 +145,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add \\
-            "labs/alert/flags/releases/$RELEASE_VERSION.json" \\
-            labs/alert/flags/user.txt \\
+          git add \
+            "labs/alert/flags/releases/$RELEASE_VERSION.json" \
+            labs/alert/flags/user.txt \
             challenges/integrated/alert/Blind-Review.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(alert): release version $RELEASE_VERSION Flag"
