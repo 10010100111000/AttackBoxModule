@@ -891,7 +891,7 @@
       "worker_status": "not_verified",
       "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46061441923",
-      "note": "Single-instance E2E passed on main: authentic Nibbleblog 4.0.3 My Image upload (CVE-2015-6967) -> PHP execution as nibbler -> exact User Flag -> writable sudo-authorized monitor.sh -> native sudo UID 0 -> exact Root Flag. The integrated Nibbles Challenge and focused My Image / System Monitor Challenges all map to this one Lab. Runtime CI Flags are generated per run; committed Challenge answers remain the static release values.",
+      "note": "Nibbles 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload executing as nibbler, exact User Flag, real sudo-authorized writable monitor.sh, UID 0 execution and exact Root Flag disclosure. Worker/platform deployment remains unverified.",
       "variant_profile": {
         "technology": "Apache/PHP, Nibbleblog",
         "initial_discovery": "CMS 插件后台文件上传",
@@ -900,7 +900,7 @@
         "incremental_learning_value": "与 Base 的无限制上传处于不同授权边界",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "authentic_nibbleblog_4_0_3_upload_and_sudo_chain_single_instance_e2e_verified",
+      "skill_mapping_stage": "ci_baked_versioned_user_root_flags_nibbleblog_upload_and_sudo_monitor_full_chain_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -912,8 +912,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46061441923",
-      "e2e_ci_commit": "11ae45691e3cfefc42c1502576028246f07aa7b3"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
+      "e2e_ci_commit": "0e331a7f39b0d11e1b08c931a77c9087c04fc370"
     },
     {
       "id": "openadmin",
