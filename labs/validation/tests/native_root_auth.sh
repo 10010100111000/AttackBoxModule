@@ -3,7 +3,8 @@
 set -eu
 test "$(id -un)" = apache
 test ! -r /root/root.txt
-test -n "$VALIDATION_CI_ROOT_PASSWORD"
+: "${VALIDATION_CI_ROOT_PASSWORD:?test-only root password required}"
+: "${EXPECTED_ROOT_FLAG:?expected Root Flag required}"
 set +e
 output=$(
   ( sleep 2; printf '%s\n' "$VALIDATION_CI_ROOT_PASSWORD" ) |
@@ -20,5 +21,5 @@ if [ "$result" -ne 0 ]; then
 fi
 normalized=$(printf '%s\n' "$output" | tr -d '\r')
 printf '%s\n' "$normalized" | grep -F 'uid=0(root)' >/dev/null
-printf '%s\n' "$normalized" | grep -F 'TTP{validation_ci_private_root_0123456789}' >/dev/null
+printf '%s\n' "$normalized" | grep -F "$EXPECTED_ROOT_FLAG" >/dev/null
 printf '%s\n' 'PASS: real Unix su password reuse returns UID 0 and the root flag'
