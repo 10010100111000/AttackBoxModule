@@ -28,7 +28,7 @@ RUN set -eu; \
     chown htb:htb /home/htb/user.txt; \
     chmod 0644 /home/htb/user.txt; \
     chown root:root /root/root.txt; \
-    chmod 0600 /root/root.txt;
+    chmod 0600 /root/root.txt; \
     chown root:mysql /var/www/html; \
     chmod 0775 /var/www/html; \
     chmod 0644 /var/www/html/index.php /var/www/html/account.php /var/www/html/style.css; \
