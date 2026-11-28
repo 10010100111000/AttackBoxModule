@@ -1,21 +1,14 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-11-28",
-  "main_snapshot_commit": "cc3d5f8bf2ebbf7507243ee615a96a4413446e26",
+  "updated_on": "2026-11-29",
+  "main_snapshot_commit": "3c9114aeb62a8aec0413e971c4c775a7ba159f27",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
     "lab_ci_status": {
-      "full_chain_ci": "存在已验证的靶机完整目标攻击链 CI 证据，不等于正式 Worker 上线",
+      "full_chain_ci": "存在可重复的独立靶机完整攻击链 CI 证据。",
       "partial": "源码/局部功能或 smoke 测试已建立，缺独立完整目标链证据",
       "unverified": "尚无可信独立完整验收证据"
-    },
-    "worker_status": {
-      "not_verified": "尚未完成实际平台 Worker 的镜像启动、实例私网隔离与多用户资源调度验收；不包含 Flag 判题"
-    },
-    "release_status": {
-      "blocked_by_marker": "仓库存在 .release-blocked 标记，禁止发布",
-      "not_assessed": "未在本次盘点中确认生产发布准备情况"
     }
   },
   "categories": [
@@ -446,10 +439,8 @@
         "file_read.path-traversal"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45474730425",
-      "note": "Alert 0.1.0 versioned Web Flag and single-instance independent HTTP/browser E2E passed. The Flag is baked into /opt/alert/private/web-flag.txt and matches the Manifest and integrated Challenge answer. Verified public Markdown upload/share, Contact review queue, real target-local Chromium execution of stored XSS, loopback-only messages.php path traversal and exact callback retrieval. One target instance only. .release-blocked remains; Worker/platform grading and production deployment are unverified.",
+      "note": "Alert 0.1.0 versioned Web Flag and single-instance independent HTTP/browser E2E passed. The Flag is baked into /opt/alert/private/web-flag.txt and matches the Manifest and integrated Challenge answer. Verified public Markdown upload/share, Contact review queue, real target-local Chromium execution of stored XSS, loopback-only messages.php path traversal and exact callback retrieval. One target instance only.",
       "variant_profile": {
         "technology": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
         "initial_discovery": "Markdown upload and share plus contact form with administrator visits",
@@ -491,8 +482,6 @@
         "file_upload.unrestricted-upload"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
       "note": "原有真实 PHP 7.2 / Apache / OpenSSH / sudo find 实现；独立 HTTP+SSH 攻击端完整通过：Vim swap 线索→strcmp 数组绕过→PHP 上传→www-data→配置凭据复用→SSH john→User Flag→sudo find→UID 0→Root Flag。随机双 Flag 与 manifest/Challenge 答案一致。",
       "variant_profile": {
@@ -532,10 +521,8 @@
         "exposed_interface.webshell-discovery"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46064377547",
-      "note": "Bashed 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified original Arrexel/phpbash as www-data, native sudo pivot to scriptmanager, attacker modification of the real /scripts/test.py, and actual root cron execution retrieving the exact Root Flag. Worker/platform deployment remains unverified.",
+      "note": "Bashed 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified original Arrexel/phpbash as www-data, native sudo pivot to scriptmanager, attacker modification of the real /scripts/test.py, and actual root cron execution retrieving the exact Root Flag.",
       "variant_profile": {
         "technology": "PHP, Apache, cron",
         "initial_discovery": "通过目录枚举找到真实 phpbash",
@@ -573,8 +560,6 @@
         "ssti.object-access"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "",
       "note": "Handlebars 4.1.1（GHSA-q42p-pg8m-cqh6）真实 SSTI/RCE；独立 HTTP 攻击端完成命令执行并读取随机 Flag。PR E2E 与 main 版本化 Flag 发布 E2E 均通过；Web-only 单 Flag。",
       "variant_profile": {
@@ -614,8 +599,6 @@
         "xxe.file-read"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066236397",
       "note": "Single-instance main E2E passed: real PHP SimpleXML/libxml XXE and php://filter read db.php, recover development SSH credential, exact User Flag, then actual sudo Skytrain ticketValidator.py Python eval as UID 0 and exact Root Flag. Integrated BountyHunter Challenge plus focused XML External Entity and Skytrain Ticket Validation Challenges all reuse this Lab and same image. CI generates one random User/Root Flag pair per run; Challenge answers remain static release seeds.",
       "variant_profile": {
@@ -657,8 +640,6 @@
         "idor.direct-object-access"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029",
       "note": "Single-instance main E2E passed: unauthenticated /download/0 IDOR returns real FTP PCAP; attacker parses USER/PASS from capture, reuses credentials over FTP for exact User Flag and SSH, verifies /usr/bin/python3.8 cap_setuid, calls os.setuid(0) and retrieves exact Root Flag. Existing Packet Drop (Web foothold) and Setuid Surprise (integrated User/Root) Challenges reuse this one Lab. CI generates one random User/Root Flag pair per run; versioned 0.1.0 release manifest remains stable for Challenge answers.",
       "variant_profile": {
@@ -706,7 +687,6 @@
         "xss.cross-user-action"
       ],
       "lab_ci_status": "full_chain_ci",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
       "note": "Cursed Stale Policy 0.1.0 versioned administrator Flag and single-instance real-browser E2E passed on main. The Flag is baked into /flag.txt and synchronized with the release Manifest and Challenge answer. Verified CSP nonce reuse, WebSocket policy disclosure, stored XSS review, target-local Puppeteer/Chromium execution and exact administrator-cookie disclosure through callback logs. One target instance only.",
       "variant_profile": {
@@ -750,8 +730,6 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
       "note": "真实 Joomla 4.2.6 / CVE-2023-23752；独立 HTTP 攻击端完成匿名配置泄露、管理员认证、Cassiopeia 模板编辑、www-data 命令执行并读取精确随机 Web Flag。Web-only 单 Flag，不包含 SSH/Apport/Root。",
       "variant_profile": {
@@ -796,8 +774,6 @@
         "ssrf.internal-enumeration"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
       "note": "Dedicated independent-attacker E2E passed on two clean instances with four distinct random User/Root Flags. Verified public cover-preview SSRF to loopback-only Flask metadata API, SSH dev and exact User Flag, historical Git credential recovery, SSH prod, scoped sudo, real GitPython 3.1.29 remote transport, UID 0 proof and exact Root Flag. Image 87,773,952 bytes (~83.7 MiB); runtime 81.43-81.66 MiB, 12 PIDs. Platform Worker lifecycle and grading remain separate; .release-blocked remains.",
       "variant_profile": {
@@ -842,8 +818,6 @@
         "ssti.object-access"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
       "note": "真实 Flask/SQLite 登录 SQLi 抽取管理员 MD5、弱口令恢复并复用至内部管理站点；存储型 Jinja2 SSTI 以 augustus 身份执行命令并读取精确随机 Web Flag。PR 与 main 独立攻击端 E2E、目录一致性和镜像构建均通过。Web-only 单 Flag。",
       "variant_profile": {
@@ -887,10 +861,8 @@
         "cms_vulnerability.plugin-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46061441923",
-      "note": "Nibbles 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload executing as nibbler, exact User Flag, real sudo-authorized writable monitor.sh, UID 0 execution and exact Root Flag disclosure. Worker/platform deployment remains unverified.",
+      "note": "Nibbles 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified genuine Nibbleblog 4.0.3 login, CVE-2015-6967 My Image upload executing as nibbler, exact User Flag, real sudo-authorized writable monitor.sh, UID 0 execution and exact Root Flag disclosure.",
       "variant_profile": {
         "technology": "Apache/PHP, Nibbleblog",
         "initial_discovery": "CMS 插件后台文件上传",
@@ -932,8 +904,6 @@
         "cms_vulnerability.versioned-cve"
       ],
       "lab_ci_status": "partial",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46070810263",
       "note": "OpenNetAdmin 18.1.1 原生 xajax、SSH、内部应用和 sudo nano 链保留。当前单实例 E2E 的 Challenge 一致性及两个镜像构建通过，独立攻击端已验证至 Joanna/User Flag；Root 阶段因 Expect 脚本未使用调用方传入的临时私钥路径而失败。修复并重新通过完整 E2E 前不得标记 passed。",
       "variant_profile": {
@@ -977,10 +947,8 @@
         "cms_vulnerability.versioned-cve"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/44943603262",
-      "note": "PG Pebbles 已有真实 ZoneMinder 1.29.0 / MySQL 5.7 原版服务、SQLi → INTO OUTFILE → PHP → MySQL UDF → 容器 Root 实现；历史原版整栈 CI 与优化镜像 CI 通过。已补正式 Camera Database Challenge 和 writeup。原题只有 /root/proof.txt 最终 Flag，不虚构 User Flag。CI UDF helper 曾由测试 harness 通过 docker cp 预置到临时容器；玩家路径需通过已取得的 www-data 命令执行能力从攻击者 HTTP 服务传入真实 UDF 库，再经 SQLi 写入 plugin_dir。当前统一 E2E 仍 pending；Worker 不在本任务范围。",
+      "note": "PG Pebbles 已有真实 ZoneMinder 1.29.0 / MySQL 5.7 原版服务、SQLi → INTO OUTFILE → PHP → MySQL UDF → 容器 Root 实现；历史原版整栈 CI 与优化镜像 CI 通过。已补正式 Camera Database Challenge 和 writeup。原题只有 /root/proof.txt 最终 Flag，不虚构 User Flag。CI UDF helper 曾由测试 harness 通过 docker cp 预置到临时容器；玩家路径需通过已取得的 www-data 命令执行能力从攻击者 HTTP 服务传入真实 UDF 库，再经 SQLi 写入 plugin_dir。当前统一 E2E 仍 pending；",
       "variant_profile": {
         "technology": "ZoneMinder 1.29, MySQL, Tomcat",
         "initial_discovery": "目录枚举发现 CMS",
@@ -1022,8 +990,6 @@
         "command_injection.environment-manipulation"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45073735570",
       "note": "Photobomb 已完成实现：真实 Sinatra system() / ImageMagick 命令注入与 sudo SETENV + 相对 find 的 PATH 劫持链均在真实组件中。现有历史 full-chain CI 证据保留。新增的单实例攻击端 E2E 对 User 和 Root 请求复用了相同 300x200 输出文件名，导致第二次请求命中 resized_images 缓存、system() 未执行；这是测试脚本假阴性，不是 Root 漏洞失败。源码审查确认 sudo/PATH 提权路径可行。当前 Worker 未验收。",
       "variant_profile": {
@@ -1064,8 +1030,6 @@
         "command_injection.basic-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628",
       "note": "真实 PDFKit 0.8.6 / wkhtmltopdf；独立 HTTP 攻击端通过 CVE-2022-25765 以 ruby 身份执行命令并读取精确随机 Web Flag。普通 PDF smoke、PR E2E 和镜像构建均通过。Web-only 单 Flag。",
       "variant_profile": {
@@ -1107,10 +1071,8 @@
         "command_injection.shellshock"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46062735563",
-      "note": "Shocker 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified normal CGI discovery, genuine GNU Bash 4.3 CVE-2014-6271 execution as shelly, exact User Flag retrieval, native sudoers NOPASSWD Perl and exact Root Flag disclosure. Worker/platform deployment remains unverified.",
+      "note": "Shocker 0.1.0 versioned Flag release and single-instance independent network E2E passed. Distinct User/Root Flags are baked into the image and match the Manifest and all three Challenge answer mappings. Verified normal CGI discovery, genuine GNU Bash 4.3 CVE-2014-6271 execution as shelly, exact User Flag retrieval, native sudoers NOPASSWD Perl and exact Root Flag disclosure.",
       "variant_profile": {
         "technology": "Bash 4.3, Apache CGI",
         "initial_discovery": "cgi-bin 用户脚本",
@@ -1154,10 +1116,8 @@
         "command_injection.basic-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910",
-      "note": "真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0；Worker 需专用 NET_ADMIN",
+      "note": "真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0；",
       "variant_profile": {
         "technology": "PHP, MariaDB, Nginx, iptables",
         "initial_discovery": "资格查询、HEADER",
@@ -1201,8 +1161,6 @@
         "sqli.file-operations"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166657712",
       "note": "Validation 已补正式双阶段 Challenge 与 writeup。真实二阶 SQLi（参数化 INSERT 后在账户页不安全 SELECT）、MariaDB LOAD_FILE/INTO OUTFILE、PHP-FPM 执行、配置凭据复用及原生 su Root 均由真实组件实现。历史 CI 已验证各组件行为，但没有当前统一标准的独立网络攻击者完整链 E2E；e2e_ci_status 保持 pending。生产必须注入 VALIDATION_STATIC_USER_FLAG / VALIDATION_STATIC_ROOT_FLAG 并令答案一致。",
       "variant_profile": {
@@ -1242,8 +1200,6 @@
         "service_pivot.db-service"
       ],
       "lab_ci_status": "partial",
-      "worker_status": "not_verified",
-      "release_status": "not_assessed",
       "evidence": "",
       "note": "FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag",
       "variant_profile": {
@@ -1283,8 +1239,6 @@
         "xss.reflected"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45233000605",
       "note": "Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending；.release-blocked 继续保留，不涉及本次 Challenge 文档集成。",
       "variant_profile": {
@@ -1326,8 +1280,6 @@
         "xss.reflected-attribute"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45229393592",
       "note": "真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。生产 Worker 网络/资源仍待验证。",
       "variant_profile": {
@@ -1379,8 +1331,6 @@
         "file_upload.extension-bypass"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45386437038",
       "note": "Usage 0.1.0 versioned Flag release and single-instance independent network E2E passed. Three distinct baked Flags match the Manifest and four Challenge answer mappings: database Flag extracted from Laravel-admin admin_users.remember_token via blind SQLi, User Flag from dash user file, Root Flag through real sudo p7zip 16.02 @listfile path. Verified boolean/time SQLi, bcrypt extraction/cracking, real Laravel-admin avatar upload to dash, SSH, Monit credential reuse to xander and Root Flag disclosure. Worker/platform deployment remains unverified; .release-blocked retained.",
       "variant_profile": {
@@ -1429,10 +1379,8 @@
         "deserialization.dependency-gadget"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45466022851",
-      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and Web-only flag passed two fresh-instance independent HTTP attack-chain CI. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH, no additional capabilities. Build image 165215162 bytes; runtime ~135-137 MiB. Worker integration not verified.",
+      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and Web-only flag passed two fresh-instance independent HTTP attack-chain CI. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH, no additional capabilities. Build image 165215162 bytes; runtime ~135-137 MiB.",
       "variant_profile": {
         "technology": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
         "initial_discovery": "Plain blog index with login; admin-only article creation and XML upload exposed after JSON NoSQLi",
@@ -1479,8 +1427,6 @@
         "sqli.file-operations"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
       "note": "HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability. Worker integration unverified.",
       "variant_profile": {
@@ -1527,10 +1473,8 @@
         "file_upload.unrestricted-upload"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45478649027",
-      "note": "Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB; Worker and scoring integration unverified.",
+      "note": "Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB;",
       "variant_profile": {
         "technology": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
         "initial_discovery": "Soccer community home -> /tiny/ manager -> PHP upload -> second vhost ticket portal",
@@ -1571,8 +1515,6 @@
         "sqli.file-operations"
       ],
       "lab_ci_status": "unverified",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": "",
       "note": "HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI and Worker verification.",
       "variant_profile": {
@@ -1621,8 +1563,6 @@
         "file_read.path-traversal"
       ],
       "lab_ci_status": "full_chain_ci",
-      "worker_status": "not_verified",
-      "release_status": "blocked_by_marker",
       "evidence": [
         "https://romanh.de/writeup/htb-intense",
         "https://www.willsroot.io/2020/11/intense-hackthebox-writeup.html",
@@ -1630,7 +1570,7 @@
         "https://github.com/10010100111000/AttackBoxModule/actions/runs/46027395934",
         "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921"
       ],
-      "note": "Web-only Intense 已通过独立攻击端 E2E：真实 SQLite 条件错误 oracle 提取管理员 secret，SHA-256 长度扩展伪造 LWT 管理员会话，日志路径遍历读取精确随机 Web Flag。Docker build、普通功能 smoke、题库一致性均通过；镜像 26.5 MB。SNMP、SSH、native binary、Root 和 Worker 均不在本次范围。",
+      "note": "Web-only Intense 已通过独立攻击端 E2E：真实 SQLite 条件错误 oracle 提取管理员 secret，SHA-256 长度扩展伪造 LWT 管理员会话，日志路径遍历读取精确随机 Web Flag。Docker build、普通功能 smoke、题库一致性均通过；镜像 26.5 MB。SNMP、SSH、native binary、Root 和",
       "variant_profile": {
         "technology": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
         "initial_discovery": "Community message board, guest login, public src.zip source archive and 140-character message submission",
@@ -1753,7 +1693,7 @@
         "headless"
       ],
       "selected_candidate": "alert",
-      "note": "Alert now passes current unified E2E: persistent Markdown XSS executes in genuine target-local admin Chromium, then reads the exact per-instance Web Flag through the loopback-only vulnerable PHP reader. Two clean instances with distinct random Flags passed.",
+      "note": "Alert 已通过单实例真实浏览器攻击链 CI，覆盖持久化输入、管理员浏览器访问与受保护 Flag 回传。",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46047104236"
     },
     {
@@ -1788,12 +1728,12 @@
       ],
       "status": "done",
       "candidate_status": "lab_ci_verified",
-      "objective": "真实浏览器 Bot、CSP 和跨请求影响；先评估现有 Cursed Stale Policy 是否可升级验收",
+      "objective": "真实浏览器 Bot、CSP nonce 重用与跨请求影响；由 Cursed Stale Policy 覆盖",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "先验证原有 Cursed Stale Policy，再考虑新增不同 CSP 场景",
       "selected_candidate": "cursed-stale-policy",
-      "note": "Cursed Stale Policy passed current two-instance real-browser E2E. Verified stored cross-user XSS, CSP nonce reuse/bypass, genuine Puppeteer Chromium execution and exact per-instance administrator Flag recovery through the callback log. No separate new Lab is needed for this combined scenario.",
+      "note": "Cursed Stale Policy 已通过单实例真实浏览器攻击链 CI，覆盖 stored XSS、CSP nonce reuse、Puppeteer/Chromium 管理员浏览器及 Flag cookie 回传。",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46051233295"
     },
     {
@@ -2316,7 +2256,7 @@
     "repetition_rule": "重复同一知识点的机器可以同时保留，必须明确至少一个有实质教学增量的场景差异，不因数量重复直接排除",
     "difficulty_rule": "初级/中级/高级按完整玩家发现与利用路径评级，不照搬上游机器评级；单项技术在不同限制下可跨三级",
     "coverage_rule": "legacy validated_skills 仅关联历史靶机与 CI；细分技能独立验收后才可计入细颗粒度 verified_scenario",
-    "release_rule": "源码进入 main != 独立靶机攻击链 CI 通过 != Worker 对实例调度/网络/资源验证通过；Flag 由靶机获取，Web 后端判题，Worker 不判题",
+    "release_rule": "靶机实现与独立攻击链 CI 通过是本仓库的完成依据。平台 Worker 部署、实例调度和上线后的运行验收由用户自行负责，不作为本仓库靶机制作的阻断条件。Flag 由靶机获取，Web 后端判题。",
     "no_fixed_quota": true
   },
   "academy_index": {
@@ -2439,8 +2379,9 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Cursed Stale Policy and Alert have passed their current real-browser/full-chain E2E. Do not add duplicate XSS Labs before reviewing the remaining existing main-branch candidates.",
+    "preferred_start": "Alert 与 Cursed Stale Policy 均已通过真实浏览器攻击链 CI。不要重复制作 XSS 靶机，优先完成 main 中已有但尚未完整验收的靶机。",
     "next_candidates": [
+      "openadmin",
       "editorial",
       "trick"
     ],
@@ -2473,12 +2414,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Continue completing existing main-branch Web Labs. Cursed Stale Policy and Alert have current full-chain CI evidence. Review remaining candidates and choose one bounded target; do not duplicate completed XSS scenarios.",
+    "preferred_start": "继续完成 main 中已有的 Web 靶机。优先处理已经实现但 CI 未完整通过的目标；不重复制作已有考点，也不把平台 Worker 部署作为靶机完成条件。",
     "next_candidates": [
+      "openadmin",
       "editorial",
       "trick"
     ],
-    "next_review": "Cursed Stale Policy has passed its single-instance real-browser E2E; no further Lab-side browser-chain work is pending. Editorial has historical SSRF chain evidence but still needs current unified E2E; Trick is a larger DNS/PHP/MariaDB/Fail2ban reconstruction and should remain deferred until its scope is inspected. Choose only one candidate at a time.",
+    "next_review": "OpenAdmin 当前只有 partial 状态，E2E 已到达 Joanna User Flag，但 Root 路径仍有测试 harness 问题；优先完成并修正 OpenAdmin。之后再评估 Editorial 的 SSRF 攻击链和 Trick 的 DNS/PHP/MariaDB 复刻。每次只处理一台。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
