@@ -18,7 +18,7 @@ The live machine inventory and all per-Lab evidence are maintained only in [`doc
 
 At the 2026-11-29 main snapshot, fifteen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Nibbles, Precious, Shocker, Usage and Intense. Eleven Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
 
-**Next action:** finish OpenAdmin. Its genuine xajax RCE, credential reuse, SSH tunnel and Joanna/User path are already present. The remaining Root-stage test issue is the Expect script hardcoding /tmp/joanna_id_rsa instead of consuming the attacker's temporary private-key path. Fix the harness, then run the single-instance independent E2E. After that, reassess the catalog for the next Lab.
+**Next action:** OpenAdmin has passed the single-instance independent E2E, including the exact User and Root Flags. Proceed to Pebbles. Its historical full-chain CI used `docker cp` to pre-position the UDF helper; the current player path must transfer the real UDF library from the independent attacker over HTTP after gaining www-data command execution, then use the intended SQLi/FILE path to load it. Do not let CI pre-position a component that the player is expected to deliver.
 
 ## 2. Non-negotiable user requirements
 
