@@ -19,7 +19,7 @@ title: Scheduled Maintenance
 kind: flag
 prompt: |
   调查当前账户能够影响的脚本与后台维护任务，取得 root 权限并提交 Flag。
-answer: "TTP{bashed_root_default}"
+answer: "TTP{bashedrootaaaaaa}"
 match: trim
 hint: 区分脚本的修改权限与脚本实际运行时的身份。
 ~~~
