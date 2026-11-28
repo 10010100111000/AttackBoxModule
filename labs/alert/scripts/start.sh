@@ -8,9 +8,6 @@ if [ ! -s /opt/alert/private/web-flag.txt ] || ! grep -Eq '^TTP\{[a-z2-7]{16}\}$
   echo "Alert: missing or invalid baked Web Flag" >&2
   exit 1
 fi
-chown www-data:www-data /opt/alert/private/web-flag.txt
-chmod 0400 /opt/alert/private/web-flag.txt
-
 mkdir -p /srv/alert/uploads /srv/alert/messages /run/alert/queue /run/alert/profiles
 web_pid=''
 bot_pid=''
