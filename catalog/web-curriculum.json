@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-29",
-  "main_snapshot_commit": "ec927b2c8a28040219311a9f8b59ace1bef5b6c0",
+  "main_snapshot_commit": "a10197aaff5d2a1aac5f8cd079c38ce83f5736d0",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2256,8 +2256,8 @@
     "repetition_rule": "重复同一知识点的机器可以同时保留，必须明确至少一个有实质教学增量的场景差异，不因数量重复直接排除",
     "difficulty_rule": "初级/中级/高级按完整玩家发现与利用路径评级，不照搬上游机器评级；单项技术在不同限制下可跨三级",
     "coverage_rule": "legacy validated_skills 仅关联历史靶机与 CI；细分技能独立验收后才可计入细颗粒度 verified_scenario",
-    "release_rule": "靶机实现与独立攻击链 CI 通过是本仓库的完成依据。平台 Worker 部署、实例调度和上线后的运行验收由用户自行负责，不作为本仓库靶机制作的阻断条件。Flag 由靶机获取，Web 后端判题。",
-    "no_fixed_quota": true
+    "no_fixed_quota": true,
+    "lab_completion_rule": "靶机实现与独立攻击链 CI 通过是本仓库的完成依据。平台 Worker 部署、实例调度和上线后的运行验收由用户自行负责，不作为本仓库靶机制作的阻断条件。Flag 由靶机获取，Web 后端判题。"
   },
   "academy_index": {
     "source": "https://portswigger.net/web-security/all-topics",
