@@ -16,11 +16,11 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-29 main snapshot, seventeen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Precious, Shocker and Usage. Nine Labs remain pending and Photobomb has a failed current E2E harness. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
+At the 2026-11-29 main snapshot, eighteen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Photobomb, Precious, Shocker and Usage. Nine Labs remain pending and no current E2E is failed. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
 
-OpenAdmin and Pebbles have passed their single-instance independent-attacker E2E checks. Pebbles' full SQLi → HTTP UDF → MySQL UID 0 chain retrieved the exact versioned Root Flag.
+OpenAdmin, Pebbles and Photobomb have passed their single-instance independent-attacker E2E checks. Photobomb verified the exact User and Root Flags through real ImageMagick command injection and sudo SETENV / PATH hijack. The cache false negative was fixed by using different valid dimensions for each request. CI now generates versioned User/Root Flags, bakes them into the target image and synchronizes all three Challenge answers; no Worker runtime injection is used.
 
-**Current action:** Photobomb is being repaired in `lab/photobomb-single-instance-e2e`. The attacker now submits each conversion/injection request with a different valid image dimension so the real `resized_images` cache cannot suppress the next `system()` invocation. The Flag workflow is also being aligned: CI generates a versioned User/Root pair, bakes both into the image and synchronizes all three Challenge answers. No Worker runtime Flag injection or deployment work is part of this task. Keep Photobomb pending/failed until the new full single-instance E2E passes.
+**Next action:** process Validation. Inspect its actual second-order SQLi → MariaDB FILE → PHP-FPM execution → credential reuse → `su` Root path, align versioned Flag generation and Challenge answers, then complete one fresh single-instance independent-attacker E2E. Do not batch another Lab.
 
 ## 2. Non-negotiable user requirements
 
