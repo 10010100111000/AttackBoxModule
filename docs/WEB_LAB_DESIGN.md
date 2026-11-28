@@ -36,7 +36,7 @@
 
 ## 当前项目状态
 
-机器数量、E2E 通过状态、CI 证据和开发队列均以 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) 为准；人类可读的当前清单见 [`EXISTING_WEB_LAB_RELEASE_INVENTORY.md`](EXISTING_WEB_LAB_RELEASE_INVENTORY.md)。
+机器数量、E2E 通过状态、CI 证据和开发队列均以 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) 为准；人类可读的当前清单见 [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md)。
 
 不要在本设计文档中维护第二份机器完成列表、CI 统计或下一台靶机队列。当前 27 台 Lab 的 E2E 状态以 catalog 实时字段为准。
 
@@ -247,7 +247,7 @@ Editorial 已对 SSRF 基本与内网 API 访问做了完整攻击链 CI，但**
 
 ## 知识覆盖与滚动规划
 
-本节说明如何从技能目录识别训练缺口。**不在这里维护靶机数量、当前完成状态、候选机器清单或下一台制作顺序**；这些信息分别由 `catalog/web-competencies.json`、`catalog/web-curriculum.json` 和 [现有 Lab 清单](EXISTING_WEB_LAB_RELEASE_INVENTORY.md) 管理。
+本节说明如何从技能目录识别训练缺口。**不在这里维护靶机数量、当前完成状态、候选机器清单或下一台制作顺序**；这些信息分别由 `catalog/web-competencies.json`、`catalog/web-curriculum.json` 和 [现有 Lab 清单](EXISTING_WEB_LAB_INVENTORY.md) 管理。
 
 ### 覆盖评估
 
