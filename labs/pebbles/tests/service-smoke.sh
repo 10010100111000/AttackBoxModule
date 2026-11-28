@@ -40,17 +40,4 @@ if [[ "${PEBBLES_TEST_SQLI:-0}" == 1 ]]; then
     docker cp "$here/sqli-outfile-acceptance.sh" "$container":/tmp/pebbles-sqli-outfile-acceptance.sh
     docker exec "$container" bash /tmp/pebbles-sqli-outfile-acceptance.sh
 fi
-if [[ "${PEBBLES_TEST_UDF:-0}" == 1 ]]; then
-    # Create helper image only in CI; production runtime never contains UDF source or binary.
-    tool_container=$(docker create ttp-pebbles-udf:ci)
-    helper_dir=$(mktemp -d)
-    docker cp "$tool_container":/tmp/ttp_udf_probe.so "$helper_dir/ttp_udf_probe.so"
-    docker rm -f "$tool_container" >/dev/null
-    docker cp "$helper_dir/ttp_udf_probe.so" "$container":/tmp/ttp_udf_probe.so
-    rm -rf "$helper_dir"
-    docker cp "$here/udf-acceptance.sh" "$container":/tmp/pebbles-udf-acceptance.sh
-    expected_sha256=$(sha256sum "$here/../flags/root.txt" | cut -d' ' -f1)
-    docker exec --user www-data --env "PEBBLES_EXPECTED_ROOT_SHA256=$expected_sha256" "$container" bash /tmp/pebbles-udf-acceptance.sh
-else
-    echo 'NOTE: MySQL UDF root escalation is not tested unless PEBBLES_TEST_UDF=1'
-fi
+echo 'NOTE: full UDF exploitation is tested by pebbles-e2e.yml from an independent network attacker.'
