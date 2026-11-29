@@ -26,7 +26,7 @@
 | Cap | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029) |
 | Cursed Stale Policy | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010) |
 | Devvortex | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203) |
-| Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239194586) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.7 MiB，73 PIDs。Worker 部署不在本次验收范围。 |
+| Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.1 MiB，71 PIDs。Worker 部署不在本次验收范围。 |
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) |
 | Nibbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
