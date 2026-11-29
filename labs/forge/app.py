@@ -45,6 +45,14 @@ def index():
 def upload():
     if request.method == "GET":
         if is_admin_request():
+            url = request.args.get("u")
+            if url:
+                try:
+                    data = fetch_admin_url(url)
+                    name = store_response(data)
+                    return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
+                except Exception as exc:
+                    return render_template("admin_upload.html", message=str(exc)), 400
             return render_template("admin_upload.html")
         return render_template("upload.html")
     if is_admin_request():
