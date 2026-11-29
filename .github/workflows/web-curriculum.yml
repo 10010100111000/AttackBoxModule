@@ -106,6 +106,12 @@ on:
       - "README.md"
       - "scripts/validate_web_curriculum.py"
       - ".github/workflows/web-curriculum.yml"
+      - "labs/funnel/**"
+      - "challenges/startpoint/funnel/**"
+      - "scripts/generate_funnel_release.py"
+      - ".github/workflows/funnel-e2e.yml"
+      - ".github/workflows/funnel-release.yml"
+      - ".github/workflows/lab-images.yml"
       - "labs/**/Dockerfile"
   workflow_dispatch:
 
