@@ -38,7 +38,7 @@
 
 机器数量、E2E 通过状态、CI 证据和开发队列均以 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) 为准；人类可读的当前清单见 [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md)。
 
-不要在本设计文档中维护第二份机器完成列表、CI 统计或下一台靶机队列。当前 28 台 Lab 的 E2E 状态以 catalog 实时字段为准。
+不要在本设计文档中维护第二份机器完成列表、CI 统计或下一台靶机队列。当前 30 台 Lab 的 E2E 状态以 catalog 实时字段为准。
 
 ## Challenge 与 Lab 的复用关系
 
