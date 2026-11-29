@@ -7,8 +7,8 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **19 台当前统一 E2E 通过**
-- **8 台待完成**
+- **20 台当前统一 E2E 通过**
+- **7 台待完成**
 - **0 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
@@ -32,6 +32,7 @@
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
+| Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232658254) |
 | Validation | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157) |
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) |
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
@@ -42,7 +43,6 @@
 
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
-| Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Django Debug Xss | pending | Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending； |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
@@ -54,15 +54,16 @@
 ## 状态定义
 
 - `e2e_ci_status=passed`：独立攻击端通过真实网络入口完成预期路径，并精确取回当前 Flag。
-- `e2e_ci_status=pending`：尚无当前统一标准下的通过记录。
+- `e2e_ci_status=pending`：尚未建立当前统一标准下的专用完整 E2E。
+- `e2e_ci_status=configured`：专用工作流已建立，尚未取得完整攻击链通过记录。
 - `e2e_ci_status=failed`：最近一次当前 E2E 失败；需区分靶机缺陷与测试 harness 缺陷。
 - `lab_ci_status`：历史 CI 分类，不代替当前统一 E2E 结果。
 
 ## 下一步
 
-**下一台：Union。** Validation 已通过单实例完整攻击链 E2E：注册 prepared INSERT → 账户页二阶 SQLi → MariaDB `LOAD_FILE` → `INTO OUTFILE` 写入 PHP → PHP-FPM `apache` User Flag → 凭据复用与原生 `su` UID 0 Root Flag。CI 版本化生成两枚 Flag，烘焙到镜像并同步 Challenge answer，不使用 Worker 运行时注入。
+**下一台：Django Debug XSS。** Union 已通过单实例完整攻击链 E2E，一个镜像复用三道 Challenge：UHC Qualifier（真实 UNION SQLi）、Hidden Credentials（MariaDB LOAD_FILE / SSH User）、Firewall Header（HTTP Header 命令注入 / sudo Root）。CI 版本化生成三枚 Flag，烘焙到镜像并同步三个 Challenge answer；三个目标均由独立攻击端在同一个实例中取得精确答案。
 
-接下来处理 Union 的 MariaDB UNION / FILE、iptables / SSH 与 HTTP Header sudo 提权完整链，再评估 Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
+接下来处理 Django Debug XSS，再评估 WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
 
 ## 文档入口
 

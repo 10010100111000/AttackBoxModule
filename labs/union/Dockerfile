@@ -32,6 +32,7 @@ COPY config/php-pool.conf /etc/php83/php-fpm.d/union.conf
 COPY config/mariadb-union.cnf /etc/my.cnf.d/union.cnf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY site/ /var/www/html/
+COPY flags/qualifier.txt /root/qualifier.txt
 COPY flags/user.txt /home/uhc/user.txt
 COPY flags/root.txt /root/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/union-entrypoint
@@ -40,8 +41,9 @@ RUN set -eu; \
     chown -R root:root /var/www/html; \
     chmod 0755 /var/www/html /var/www/html/css; \
     chmod 0644 /var/www/html/*.php /var/www/html/*.js /var/www/html/css/*.css; \
+    chown root:root /root/qualifier.txt /root/root.txt; \
+    chmod 0600 /root/qualifier.txt /root/root.txt; \
     chown uhc:uhc /home/uhc/user.txt; chmod 0640 /home/uhc/user.txt; \
-    chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/union-entrypoint /usr/local/bin/union-healthcheck; \
     chmod 0600 /etc/ssh/sshd_config; \
     php83 -r 'if (!function_exists("session_start")) exit(1);'; \

@@ -16,11 +16,13 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-29 main snapshot, nineteen Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Usage and Validation. Eight Labs remain pending and no current E2E is failed. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
+At the 2026-11-29 main snapshot, twenty Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Union, Usage and Validation. Seven Labs remain pending and no current E2E is failed. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
 
 OpenAdmin, Pebbles, Photobomb and Validation have passed their single-instance independent-attacker E2E checks. Validation verified the exact User and Root Flags through the genuine second-order SQLi → MariaDB FILE → PHP-FPM → native `su` chain. Its versioned Flag workflow bakes the pair into the image and synchronizes the Challenge answers; no Worker runtime injection is used.
 
-**Next action:** process Union. Inspect its real MariaDB UNION / FILE → iptables / SSH → HTTP Header sudo UID 0 path, align its versioned Flag generation and Challenge answer, then complete one fresh single-instance independent-attacker E2E. Do not batch another Lab.
+Union is complete. Its three Challenges share one target image and passed one independent-attacker E2E: MariaDB UNION qualifier extraction; MariaDB FILE / config disclosure and SSH credential reuse for the User Flag; authenticated HTTP Header command injection and sudo for the Root Flag. All three versioned Flags were baked into the image and matched their Challenge answers.
+
+**Next action:** process Django Debug XSS. Inspect the real Django 1.11.4 DEBUG technical error page XSS, PostgreSQL uniqueness-error behavior and Chromium administrator session path, then complete one fresh single-instance independent-attacker E2E. Do not batch another Lab.
 
 ## 2. Non-negotiable user requirements
 

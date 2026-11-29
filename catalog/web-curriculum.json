@@ -1116,16 +1116,16 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910",
-      "note": "真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0；",
+      "note": "一个真实 MariaDB / PHP / Nginx / OpenSSH / iptables Lab 复用三道 Challenge：01 UNION SQLi 从 november.flag 提取 UHC 资格 Flag；02 MariaDB FILE / LOAD_FILE 读取 config.php，复用凭据经 SSH 取得 User Flag；03 已认证 firewall.php 的 X-Forwarded-For 命令注入结合真实 sudo 权限取得 UID 0 Root Flag。三枚答案由 CI 版本化生成，烘焙进镜像并同步各自 Challenge。单实例独立攻击端完整 E2E 已通过，目标镜像约 89.4 MB，实测内存约 73.27 MiB、23 PIDs。",
       "variant_profile": {
         "technology": "PHP, MariaDB, Nginx, iptables",
-        "initial_discovery": "资格查询、HEADER",
-        "key_constraint_or_mechanism": "UNION/LOAD_FILE与请求头 shell",
-        "attack_path": "数据库→SSH放行→sudo UID0",
-        "incremental_learning_value": "Web/内网边界与特殊 NET_ADMIN 能力",
+        "initial_discovery": "UHC 资格查询页面；SSH 初始被真实 iptables INPUT policy 阻断",
+        "key_constraint_or_mechanism": "单列 MariaDB UNION / FILE；资格 session 驱动 iptables 放行；X-Forwarded-For 被拼接进 system()",
+        "attack_path": "Challenge 01 数据库 qualifier → Challenge 02 config FILE / SSH User → Challenge 03 HTTP Header / sudo Root",
+        "incremental_learning_value": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "legacy_association_needs_skill_specific_test_review",
+      "skill_mapping_stage": "three_reused_challenges_union_sqli_file_ssh_http_header_sudo_single_instance_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1135,10 +1135,16 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/union-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232658254",
+      "e2e_ci_commit": "629a72e4517d0ddd68a6f9b175c3226ccae03341",
+      "challenge_count": 3,
+      "challenge_paths": [
+        "challenges/sql-injection/12-union-qualifier/uhc-qualifier.md",
+        "challenges/network-services/union/ssh-credential-reuse.md",
+        "challenges/command-injection/union/http-header-firewall.md"
+      ]
     },
     {
       "id": "validation",
@@ -2378,11 +2384,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Validation 已通过单实例完整 E2E。下一台 Union，重点是 MariaDB UNION / FILE、iptables / SSH 与 HTTP Header sudo 提权链。",
+    "preferred_start": "Union 三道 Challenge 已通过单实例完整 E2E。下一台 Django Debug XSS，验证真实 DEBUG 错误页 XSS 与 Chromium 管理员会话。",
     "next_candidates": [
-      "union",
       "django-debug-xss",
-      "wondercms-xss"
+      "wondercms-xss",
+      "nodeblog"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2412,13 +2418,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Validation 已通过单实例二阶 SQLi → MariaDB FILE → PHP-FPM → 原生 su UID 0 完整 E2E。下一台处理 Union 的真实 MariaDB UNION / LOAD_FILE → iptables / SSH → HTTP Header sudo UID 0 攻击链，每次只处理一台。",
+    "preferred_start": "Union 的三个 Challenge 已通过同一目标实例的完整独立攻击端 E2E。下一台进入 Django Debug XSS，验证真实 Django 1.11.4 DEBUG 技术错误页 XSS 与 Chromium 管理员会话链，每次只处理一台。",
     "next_candidates": [
-      "union",
       "django-debug-xss",
-      "wondercms-xss"
+      "wondercms-xss",
+      "nodeblog"
     ],
-    "next_review": "Validation 已通过单实例独立攻击端 E2E，完整链为注册 prepared INSERT → 账户页二阶 SQLi → MariaDB LOAD_FILE 读取真实 config.php → INTO OUTFILE 写入 PHP → PHP-FPM apache User Flag → 凭据复用与原生 su UID 0 Root Flag。CI 版本化生成两枚 Flag，烘焙进镜像并同步 Challenge answer。下一台 Union：检查现有真实 MariaDB UNION / LOAD_FILE、iptables 与 SSH 转发、HTTP Header sudo 提权路径，建立一个目标实例和独立攻击端完整验收；不要新增第二个目标实例。",
+    "next_review": "Union 已完成并通过单实例 E2E：Challenge 01 MariaDB UNION SQLi 提取 UHC qualifier；Challenge 02 LOAD_FILE 读取真实 config.php、凭据复用并 SSH 取得 User Flag；Challenge 03 已认证 X-Forwarded-For 命令注入结合 sudo 取得 UID 0 Root Flag。三个 Flag 由 CI 版本化生成并同步三个 Challenge，全部在同一个目标实例中验证。下一台 Django Debug XSS，重点检查真实 Django 1.11.4 DEBUG 技术错误页 XSS、PostgreSQL 唯一约束异常与真实 Chromium 管理员浏览器路径。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
