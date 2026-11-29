@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-30",
-  "main_snapshot_commit": "f81ce8127cf3f9551a711eca2b272de11806cf8c",
+  "main_snapshot_commit": "95236645fae8f3c1a20d829fb3dd0713c00e51e6",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1206,7 +1206,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "",
-      "note": "FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag",
+      "note": "当前已建立单靶机真实网络攻击链 E2E 与 CI 版本化 Flag 发布流程。验收路径：匿名 FTP 下载邮件/PDF -> 恢复 christine 凭据 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL secrets.public.flag 精确取值。尚待 PR CI 与 main release E2E 通过后再标记 passed。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -1225,8 +1225,8 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
       "e2e_ci_evidence": null,
       "e2e_ci_commit": null
     },
