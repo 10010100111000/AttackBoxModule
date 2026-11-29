@@ -1385,7 +1385,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45466022851",
-      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and Web-only flag passed two fresh-instance independent HTTP attack-chain CI. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH, no additional capabilities. Build image 165215162 bytes; runtime ~135-137 MiB.",
+      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and three separate Challenge Flags. Historical two fresh-instance independent HTTP attack-chain CI exists; the current single-instance three-Flag E2E is being added. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH or additional capabilities. Historical target image 165215162 bytes; runtime ~135-137 MiB.",
       "variant_profile": {
         "technology": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
         "initial_discovery": "Plain blog index with login; admin-only article creation and XML upload exposed after JSON NoSQLi",
@@ -1405,7 +1405,7 @@
         "failure_reason": null
       },
       "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
+      "e2e_ci_workflow": ".github/workflows/nodeblog-e2e.yml",
       "e2e_ci_evidence": null,
       "e2e_ci_commit": null
     },
