@@ -13,4 +13,11 @@ INSERT IGNORE INTO products VALUES
  (2,'Sport Chronograph','Built for everyday routines.',249.00,329.00,8,'sport',NOW()),
  (3,'Minimal Silver','An understated contemporary finish.',139.00,179.00,16,'silver',NOW()),
  (4,'Heritage Gold','A refined metal watch.',299.00,389.00,6,'gold',NOW());
+
+-- Internal campaign notes are real application data, not rendered on the storefront.
+CREATE TABLE IF NOT EXISTS internal_notes (
+ id INT PRIMARY KEY,
+ note VARCHAR(160) NOT NULL
+);
+INSERT IGNORE INTO internal_notes (id, note) VALUES (1, 'TTP{qp2azynnoy42yge4}');
 FLUSH PRIVILEGES;

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/shop/functions.php';
 $message = '';
 $link = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['zip_file'])) {
@@ -35,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['zip_file'])) {
                     if (!is_dir($targetDir)) mkdir($targetDir, 0755, true);
                     rename($extracted, $targetDir.'/'.$fileName);
                     $link = '/uploads/'.$hash.'/'.rawurlencode($fileName);
+                    error_log('career upload audit token=' . CAREERS_AUDIT_TOKEN . ' archive=' . $hash);
                     $message='Your CV was uploaded successfully.';
                 } else {
                     $message='Error uploading file.';
@@ -44,7 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['zip_file'])) {
         $zip->close();
     }
 }
-require_once __DIR__.'/shop/functions.php';
 shop_header('Careers');
 ?>
 <section class="hero mini"><p class="eyebrow">CAREERS</p><h1>WORK WITH US.</h1><p>We are always looking for talented people to join our team.</p></section>

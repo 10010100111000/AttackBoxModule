@@ -1,6 +1,6 @@
 # Zipping — Web-only reconstruction
 
-**Status: independently verified full Web attack-chain CI PASS** on two fresh isolated instances. This is not an official Hack The Box image or a copy of the unavailable original private source.
+**Status: historical single-Flag Web chain passed CI; the three-Challenge redesign is awaiting its new single-instance E2E.** This is not an official Hack The Box image or a copy of the unavailable original private source.
 
 ## Exploit route and source fidelity
 
@@ -12,15 +12,23 @@ The reconstructed target preserves the observable Web path from the retired HTB 
 4. A newline can bypass the regex. Actual UNION SQL injection, a MariaDB account with FILE privilege and an unrestricted secure_file_priv allow writing PHP through SELECT INTO OUTFILE.
 5. The existing shop page includes a file ending in .php after file_exists check. Including the database-written file executes code as ordinary www-data, which is the Web-only success target.
 
-No SSH, sudo, Linux root, shared-object injection, or extra Docker Capability is required. There is one Web goal Flag in /home/rektsu/user.txt. A target startup variable ZIPPING_USER_FLAG can replace the development placeholder for a newly created instance. The Worker only schedules and forwards variables, not Flag checks.
+No SSH, sudo, Linux root, shared-object injection, or extra Docker Capability is required. One target image supports three independent Challenges and three different Flag locations: `flag01` is a real application configuration token in `site/shop/config.php` (obtained through the ZIP symlink source-disclosure path); `flag02` is a record in the real MariaDB `internal_notes` table (obtained through SQL injection); `flag03` remains `/home/rektsu/user.txt` (obtained after FILE write + LFI command execution). CI generates the three versioned Flags and synchronizes the PHP config, SQL seed, execution-stage file and three Challenge answers. No runtime Flag injection is used.
 
 The original private PHP source and theme assets are not available. Functionality and vulnerable primitives are reconstructed from publicly verified writeups and official machine synopsis, while product data and visual style are independently authored. No fake parser or simulated file-read endpoint is used.
+
+## Challenge set
+
+- **Archive Exposure** — `file-security`: ZIP Unix symlink and application configuration disclosure; Flag 01 is stored in the real PHP configuration file.
+- **Broken Query** — `sql-injection`: newline filter bypass and MariaDB UNION enumeration; Flag 02 is stored in a real, non-rendered application database table.
+- **File to Execution** — `integrated`: MariaDB FILE write plus the existing PHP LFI include; Flag 03 proves execution as `www-data`.
+
+All three Challenges map to `lab: zipping` and share exactly one target image and one running target instance. They have independent answers and can be assigned separately by the platform.
 
 ## Build and local run
 
 ```bash
 docker build -t ttp-zipping:local -f labs/zipping/Dockerfile labs/zipping
-docker run -d --name zipping-local --security-opt no-new-privileges --memory 1g --cpus 1.5 --pids-limit 240 -e ZIPPING_USER_FLAG='TTP{example_web_flag}' -p 127.0.0.1:8080:8080 ttp-zipping:local
+docker run -d --name zipping-local --security-opt no-new-privileges --memory 1g --cpus 1.5 --pids-limit 240 -p 127.0.0.1:8080:8080 ttp-zipping:local
 docker inspect -f '{{.State.Health.Status}}' zipping-local
 ```
 
@@ -28,7 +36,7 @@ The image contains real Apache mod_php, MariaDB and Info-ZIP unzip in one Debian
 
 ## Test gate
 
-The separate Python attacker container only communicates through HTTP, builds a true Unix symlink ZIP, reads real PHP source, validates regular SQLi rejection and newline bypass, proves native database FILE write, includes the resulting PHP using the actual LFI and retrieves a per-instance Flag. GitHub Actions should run two fresh isolated targets with different flags. The Web-only lab CI has passed on two newly initialized targets. Worker integration and platform publishing are separately unverified, so the release block remains.
+The dedicated single-instance E2E uses one target container and a disposable HTTP-only Python client on an internal Docker network. It retrieves Flag 01 from the actual PHP config through a genuine ZIP Unix symlink, Flag 02 from the real internal_notes MariaDB table through the newline-bypass UNION query, then proves native MariaDB FILE write and actual PHP LFI execution as www-data to retrieve Flag 03. The test client uses the upstream Python image temporarily; it is never built as a project image or published. Only the Zipping target image is a deliverable. Worker deployment and platform grading are outside this repository-side acceptance.
 
 References:
 - https://www.hackthebox.com/machines/zipping
@@ -37,9 +45,9 @@ References:
 
 ## Extractor divergence from the original
 
-The 2023 HTB machine used the native p7zip `7z e` extractor. Debian Bookworm's p7zip rewrites absolute symlink targets under the extraction directory; it therefore does **not** reproduce the same file-disclosure behavior with that ZIP payload. This reconstruction instead uses genuine Info-ZIP `unzip -j -o`, which demonstrably restores the archived absolute Unix symlink, combined with the same PHP `ZipArchive` single-PDF check and Apache-served upload. The flaw is an authentic unsafe archive extraction, not a hand-written file-read endpoint, but the extractor is **different from the original machine**. This divergence must be shown in all release notes.
+The 2023 HTB machine used native p7zip `7z e`. Debian Bookworm's p7zip rewrites absolute symlink targets under the extraction directory, so this reconstruction uses genuine Info-ZIP `unzip -j -o`, which restores the archived absolute Unix symlink. The same PHP `ZipArchive` single-PDF check and Apache-served upload remain. This is a real unsafe archive-extraction path, not a simulated file-read endpoint, but the extractor differs from the original HTB machine; retain this disclosure in release notes.
 
-## Verified CI evidence
+## Historical single-Flag CI evidence
 
 - [Independent Web full-chain CI: PASS](https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982)
 - Both fresh target instances were solved by a separate HTTP-only Python attacker. Proven route: native ZIP symlink extraction, source disclosure, regex rejection and newline bypass, real MariaDB UNION with FILE, PHP LFI executing `id` as `www-data`, and per-instance Web Flag recovery.

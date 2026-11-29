@@ -1,0 +1,116 @@
+name: Zipping three-Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Zipping release version, e.g. 0.2.0. Reusing a version reuses all three Flags."
+        required: true
+        default: "0.2.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zipping-release
+  cancel-in-progress: false
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Validate release version ordering
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$RELEASE_VERSION" <<'PY'
+          import pathlib, re, sys
+          match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", sys.argv[1])
+          if not match:
+              raise SystemExit("version must be numeric semver, e.g. 1.0.0")
+          requested = tuple(map(int, match.groups()))
+          versions = []
+          for path in pathlib.Path("labs/zipping/flags/releases").glob("*.json"):
+              existing = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+              if existing:
+                  versions.append(tuple(map(int, existing.groups())))
+          if versions and requested < max(versions):
+              raise SystemExit("Refusing to publish an older Zipping release version")
+          PY
+
+      - name: Generate or reuse three versioned Flags
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_zipping_release.py --version "$RELEASE_VERSION"
+          manifest="labs/zipping/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_zipping_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Three-Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, real target data and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          manifest = json.loads((root / f"labs/zipping/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          assert manifest.get("version") == version
+          assert set(flags) == {"flag01", "flag02", "flag03"} and len(set(flags.values())) == 3
+          for flag in flags.values():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert f"ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}'" in (root / "labs/zipping/site/shop/config.php").read_text()
+          assert f"VALUES (1, '{flags['flag02']}')" in (root / "labs/zipping/db/init.sql").read_text()
+          assert (root / "labs/zipping/flags/user.txt").read_text().strip() == flags["flag03"]
+          challenge_paths = {
+              "flag01": "challenges/file-security/zipping-archive-exposure/Archive Exposure.md",
+              "flag02": "challenges/sql-injection/zipping-broken-query/Broken Query.md",
+              "flag03": "challenges/integrated/zipping-file-to-execution/File to Execution.md",
+          }
+          for name, path in challenge_paths.items():
+              challenge = (root / path).read_text()
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flags[name]]
+              assert "lab: zipping" in challenge
+          print("Manifest, PHP config, database seed, execution file and three Challenge answers match: PASS")
+          PY
+
+      - name: Commit generated release artifacts
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "labs/zipping/flags/releases/$RELEASE_VERSION.json" \
+            labs/zipping/site/shop/config.php \
+            labs/zipping/db/init.sql \
+            labs/zipping/flags/user.txt \
+            challenges/file-security/zipping-archive-exposure/"Archive Exposure.md" \
+            challenges/sql-injection/zipping-broken-query/"Broken Query.md" \
+            challenges/integrated/zipping-file-to-execution/"File to Execution.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(zipping): generate three Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release content already matches this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "Generated/reused three distinct random 80-bit Flags and synchronized the three real target data locations and Challenge answers." >> "$GITHUB_STEP_SUMMARY"
+          echo "The workflow updates release content only. Image building/publishing is a separate explicit action." >> "$GITHUB_STEP_SUMMARY"

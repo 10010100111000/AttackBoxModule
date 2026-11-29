@@ -6,6 +6,9 @@ SQL 注入的 15 个细分技能、已有 Union / Validation / Pebbles / GoodGam
 
 ## 当前可运行挑战
 
+- [Broken Query](zipping-broken-query/Broken%20Query.md)：复用 Zipping 单一靶机，考察 PHP 多行正则绕过、MariaDB UNION 与内部记录枚举。Flag 02 存储在真实 MariaDB 表中。
+
+
 - [Union — UHC Qualifier](12-union-qualifier/uhc-qualifier.md)：复用 labs/union，考察真实 MariaDB UNION SQL 注入并从单列结果中提取资格 Token。
 - [Validation](10-validation/Validation.md)：真实二阶 SQL 注入与 MariaDB FILE。
 - [Pebbles](08-camera-database/pebbles.md)：真实 ZoneMinder SQL 注入与 MySQL UDF。
