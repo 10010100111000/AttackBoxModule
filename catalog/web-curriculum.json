@@ -1285,7 +1285,7 @@
         "xss.reflected-attribute"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45229393592",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
       "note": "WonderCMS 3.4.2 单靶机完整 E2E 通过：真实 contact form -> CVE-2023-41425 loginURL 属性上下文 XSS -> 靶机内部管理员 Chromium 会话 -> 受保护 Flag -> 临时 CI 客户端回调。版本化 Manifest、镜像种子与 Sea Glass Challenge 答案一致。正式交付仅包含靶机镜像；CI 辅助镜像不发布。",
       "variant_profile": {
         "technology": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
