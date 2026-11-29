@@ -49,11 +49,14 @@ The three Flag values are generated once per semantic version and stored in `fla
 `.github/workflows/nodeblog-e2e.yml` runs on relevant PRs and main pushes. It generates a temporary PR Flag set or reuses the committed release, builds one target image on an ephemeral GitHub-hosted runner, and uses a disposable HTTP-only test client on an internal Docker network. The test client uses the upstream Python base image directly; no custom attacker image is built or published. `.github/workflows/nodeblog-dev-acceptance.yml` remains a manual-only workflow for intentionally creating and committing a new versioned Flag release. The attacker must prove *actual native MongoDB* NoSQLi, XML entity substitution, OS command execution through the vulnerable npm package, and unique per-instance Flag retrieval across two rebuilt instances.
 
 ```bash
-docker build -t nodeblog-attacker -f labs/nodeblog/tests/Dockerfile.attacker labs/nodeblog/tests
-# Launch attacker on the same isolated test network as the target:
-docker run --rm --network nodeblog-ci \
+# Launch a disposable HTTP-only test client on the same isolated network:
+docker run --rm --network nodeblog-ci --user 65534:65534 \
+  --mount "type=bind,src=$PWD/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \
   -e TARGET_URL=http://nodeblog-target:5000 \
-  -e EXPECTED_USER_FLAG='TTP{example_web_flag}' nodeblog-attacker
+  -e EXPECTED_FLAG_01='TTP{example_flag_01}' \
+  -e EXPECTED_FLAG_02='TTP{example_flag_02}' \
+  -e EXPECTED_FLAG_03='TTP{example_flag_03}' \
+  python:3.12-alpine python3 /tmp/attack.py
 ```
 
 The dedicated E2E validates all three Challenge Flags over HTTP: NoSQL authentication bypass and protected article access; native libxml2 XXE and the local challenge-data Flag; node-serialize 0.0.4 command execution and the final Web Flag. No Docker socket or target-side exec is available to the test client. It also checks that rerunning the same version does not change the manifest or answers.
