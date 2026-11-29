@@ -49,7 +49,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
-| Soccer | pending | Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB; |
+| Soccer | pending | 当前改造：保留真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket / MariaDB Boolean Blind SQLi；移除运行时 Flag 注入与独立 user.txt，改为 CI 生成并烘焙 Flag 到真实 accounts.goal。单靶机新 E2E 待通过；只交付靶机镜像。历史双实例 CI 不代表本次静态 Flag 验收。 |
 | Trick | pending | HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification. |
 
 ## 状态定义
