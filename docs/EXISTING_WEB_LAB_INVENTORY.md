@@ -44,7 +44,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
-| Django Debug Xss | pending | Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending； |
+| Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239194586) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.7 MiB，73 PIDs。Worker 部署不在本次验收范围。 |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
 | Nodeblog | pending | HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and Web-only flag passed two fresh-instance independent HTTP attack-chain CI. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH, no additional capabilities. Build image 165215162 bytes; runtime ~135-137 MiB. |
 | Zipping | pending | HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability. |
@@ -61,9 +61,9 @@
 
 ## 下一步
 
-**下一台：Django Debug XSS。** Union 已通过单实例完整攻击链 E2E，一个镜像复用三道 Challenge：UHC Qualifier（真实 UNION SQLi）、Hidden Credentials（MariaDB LOAD_FILE / SSH User）、Firewall Header（HTTP Header 命令注入 / sudo Root）。CI 版本化生成三枚 Flag，烘焙到镜像并同步三个 Challenge answer；三个目标均由独立攻击端在同一个实例中取得精确答案。
+**下一台：WonderCMS XSS。** Django Debug XSS 已通过单靶机完整攻击链 E2E：真实 PostgreSQL 唯一约束异常触发 Django 1.11.4 DEBUG 技术错误页 XSS，编辑部 Chromium 在已认证会话中读取受保护 Flag，并回调独立非 root 攻击端。Flag 由 CI 版本化生成并同步镜像种子与 Challenge 答案。
 
-接下来处理 Django Debug XSS，再评估 WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
+接下来处理 WonderCMS XSS，再评估 NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
 
 ## 文档入口
 
