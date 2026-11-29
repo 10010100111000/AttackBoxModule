@@ -1,0 +1,102 @@
+name: WonderCMS versioned Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "WonderCMS release version, e.g. 1.0.0. Reusing a version reuses its Flag."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wondercms-xss-release
+  cancel-in-progress: false
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Validate release version ordering
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$RELEASE_VERSION" <<'PY'
+          import pathlib, re, sys
+          match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", sys.argv[1])
+          if not match:
+              raise SystemExit("version must be numeric semver, e.g. 1.0.0")
+          requested = tuple(map(int, match.groups()))
+          versions = []
+          for path in pathlib.Path("labs/wondercms-xss/flags/releases").glob("*.json"):
+              existing = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+              if existing:
+                  versions.append(tuple(map(int, existing.groups())))
+          if versions and requested < max(versions):
+              raise SystemExit("Refusing to publish an older WonderCMS release version")
+          PY
+
+      - name: Generate or reuse versioned Flag
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_wondercms_release.py --version "$RELEASE_VERSION"
+          manifest="labs/wondercms-xss/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_wondercms_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, image seed and Challenge answer
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          manifest = json.loads((root / f"labs/wondercms-xss/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest.get("version") == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/wondercms-xss/flags/user.txt").read_text().strip() == flag
+          challenge = (root / "challenges/xss/wondercms-review/Sea-Glass.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          assert "lab: wondercms-xss" in challenge
+          print("Manifest, image seed and Challenge answer match: PASS")
+          PY
+
+      - name: Commit generated release artifacts
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "labs/wondercms-xss/flags/releases/$RELEASE_VERSION.json" \
+            labs/wondercms-xss/flags/user.txt \
+            challenges/xss/wondercms-review/Sea-Glass.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(wondercms): generate Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release content already matches this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "Generated/reused one random 80-bit Flag; image seed and Challenge answer are synchronized." >> "$GITHUB_STEP_SUMMARY"
+          echo "The workflow updates release content only. Image building/publishing is a separate explicit action." >> "$GITHUB_STEP_SUMMARY"
