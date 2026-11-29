@@ -1760,7 +1760,6 @@
         "auth_session",
         "information_disclosure",
         "file_read",
-        "race_conditions",
         "linux_privilege_escalation"
       ],
       "validated_skills": [],
