@@ -1703,6 +1703,48 @@
       "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
       "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
+    },
+    {
+      "id": "forge",
+      "path": "labs/forge",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "service_pivot",
+        "linux_privilege_escalation"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.url-parser-bypass",
+        "ssrf.internal-service-chain"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "",
+      "note": "One target image backs three Challenges: integrated Forge, focused Redirect and FTP (public URL fetch -> redirect filter bypass -> localhost-only admin vhost -> second-stage FTP file retrieval -> User Flag), and focused Remote Manage (SSH foothold -> sudo-authorized Python pdb.post_mortem -> Root Flag). Reconstructs the real Requests redirect behavior, URL substring denylist, urllib FTP handler, vsftpd, OpenSSH and Python debugger. Two versioned Flags are baked into the target image and synchronized with all three Challenge answers; no runtime injection. First dedicated single-target E2E pending.",
+      "variant_profile": {
+        "technology": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
+        "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.test",
+        "key_constraint_or_mechanism": "Public URL fetcher validates only the submitted URL and follows redirects; admin vhost is localhost-only and exposes a second FTP-capable URL fetcher",
+        "attack_path": "Recon -> URL import SSRF -> redirect to internal admin vhost -> announcements disclose FTP credentials -> admin urllib FTP fetch -> recover SSH private key and User Flag -> SSH as user -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> Root Flag",
+        "incremental_learning_value": "Teaches SSRF redirect validation gaps, internal virtual-host access, protocol pivot from HTTP to FTP, file retrieval, SSH foothold and a separate Python debugger privilege escalation. The Web Flag is independently completable without the Root stage.",
+        "confidence": "source_verified_reconstruction_pending_first_e2e"
+      },
+      "skill_mapping_stage": "implementation_started_single_target_ssrf_redirect_ftp_ssh_pdb_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
     }
   ],
   "backlog": [
@@ -1877,12 +1919,17 @@
         "ssrf.url-parser-bypass",
         "ssrf.internal-service-chain"
       ],
-      "status": "planned",
-      "candidate_status": "source_not_selected",
+      "status": "in_progress",
+      "candidate_status": "implementation_started",
       "objective": "在真实 URL 检查、重定向或解析器差异下完成 SSRF 内部服务链；不要复制 Editorial 的基本入口",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
-      "scenario_variant_focus": "重定向、URL 解析差异、Blind SSRF 可各自独立成题"
+      "scenario_variant_focus": "重定向、URL 解析差异、Blind SSRF 可各自独立成题",
+      "selected_candidate": "forge",
+      "candidate_options": [
+        "forge"
+      ],
+      "note": "Forge selected. Reconstruct public Requests URL import, redirect-following validation gap, localhost-only admin vhost, second-stage urllib FTP fetch and internal SSH file disclosure. Keep the separate sudo/PDB Root objective in its own Challenge; do not require Linux privesc to complete the Web SSRF objective."
     },
     {
       "id": "xss-reflected-attribute",
@@ -2487,6 +2534,21 @@
       "review_status": "research_required",
       "size_policy": "stdlib_python_extremely_small_source_measure_runtime",
       "priority_hint": "optional_basic_micro_lesson"
+    },
+    {
+      "id": "forge",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/forge",
+      "skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.url-parser-bypass",
+        "ssrf.internal-service-chain"
+      ],
+      "signature": "public URL fetch -> redirect/blacklist bypass -> internal admin vhost -> FTP URL fetch -> SSH -> sudo pdb.post_mortem",
+      "source_status": "source_verified",
+      "review_status": "in_progress",
+      "supplemental_objective": "Selected for implementation: source-backed SSRF redirect and blacklist bypass, localhost-only admin virtual host, second-stage FTP file retrieval, SSH foothold and sudo Python debugger privilege escalation. One shared target, three Challenges; Web User Flag is independent from Root privesc.",
+      "review_note": "Cross-checked 0xdf's detailed source/behavior writeup and evyatar9's independent full-chain writeup. The original web application source is not published as a complete repository; preserve disclosed behavior and actual vulnerable libraries/services without claiming a byte-for-byte clone."
     }
   ],
   "lightweight_selection_policy": {
