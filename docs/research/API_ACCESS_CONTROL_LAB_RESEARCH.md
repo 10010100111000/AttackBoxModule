@@ -220,267 +220,162 @@ Potential natural Flag placement needs one design pass before implementation:
 6. Do not add DoS, RegexDOS or brute-force exercises to the first release.
 7. Validate each Challenge over HTTP using two real accounts. Use the upstream API behavior; no fake endpoints or simulated authorization logic.
 
-## Revised priority: fill Web coverage first, then maximize Lab density
+## Candidate research and feasibility comparison — 2026-11-30
 
-User direction (2026-11-30): prioritize meaningful gaps in the Web curriculum first, but do not force one vulnerability per machine. Prefer a candidate that naturally covers several currently planned skills in one real application or a coherent composite. If an appropriate full machine already exists, use it; otherwise compose compatible real components and disclose the result as a TryToPwn composite. Linux foothold and privilege escalation are welcome where authentic, but are not mandatory for every Web Lab.
+### User direction
 
-The current structured backlog has 21 planned scenario variants (from `catalog/web-curriculum.json`). Highest-value candidates should be judged against those exact objectives, not just by the number of CVEs.
+Prioritize meaningful Web curriculum gaps first, while maximizing useful training content per target image. Do not force a strict OSCP template, a fixed number of vulnerabilities, or a fixed number of Flags. Existing HTB/OffSec-style machines are welcome; compatible real components may also be combined into an honestly described TryToPwn composite.
 
-### Camaleon image-size / deployment risk (must pass before selection)
+A single Lab may contain several real Web entry points, multiple services, credential discovery, a foothold, local enumeration, pivoting and one or more privilege-escalation routes. Challenge and Flag organization follows the actual learning objectives. Do not split near-identical impacts of one vulnerability into artificial separate Challenges.
 
-Camaleon is not a tiny drop-in PHP app. The published Camaleon CMS gem is only about 2.65 MB, but that is not the deployable application size. Its published runtime requirements include Ruby >= 3.0, Rails >= 6.1 and ImageMagick. A real deployment also needs the Rails application, its complete Bundler dependency graph, native libraries, asset/runtime support, and the Facts continuation services (MinIO, OpenSSH and Facter) if we retain the full chain. Facts exposes HTTP, SSH and MinIO as separate network services.
+Current main status: 30/30 Labs pass current independent-attacker E2E; 21 selected scenario variants remain planned in catalog/web-curriculum.json. No new candidate is approved or implemented.
 
-Therefore do **not** estimate the final image from the gem size or commit to Camaleon yet. The likely cost drivers are Rails/Ruby gems, ImageMagick/native dependencies, the CMS assets, MinIO binary/data, and how we package the services. No trustworthy final image-size or memory measurement exists yet.
+### Camaleon CMS — deprioritized
 
-A useful first prototype should answer only:
-1. Build the exact Camaleon 2.9.0 application with a multi-stage Docker build; remove compilers, headers, gem caches and build-only assets from the runtime stage.
-2. Measure the app-only image and idle/normal-use memory first, before adding MinIO/SSH/Facter.
-3. Add MinIO + SSH + Facter only in a second measured profile, so we can quantify the incremental cost.
-4. Test whether MinIO can be kept as a real service in the same target image without a large storage payload; do not bake unnecessary bucket contents or wordlists into the image.
-5. Compare the measured result against a simpler candidate before approving the Lab.
+Do not proceed with Camaleon as the next Lab. The user is concerned about Rails/Gem/ImageMagick and MinIO footprint and the lack of one complete, trustworthy reference for the proposed multi-CVE chain. The number of advisory IDs does not justify the likely maintenance/build cost. Revisit only if a later measured prototype and reliable end-to-end reference materially change this assessment.
 
-If the app-only image is already unreasonably large, or the complete service chain requires too much runtime complexity, drop Camaleon as the next Lab. Do not spend time optimizing a poor candidate just because it has many CVE IDs.
+### Candidate comparison
 
-### A smaller composition alternative
+No final image sizes or memory measurements have been produced for these candidates. Relative footprint labels are estimates from the required services, not measured results.
 
-If Camaleon fails the size gate, use a genuinely small API/Web application such as VAmPI as a Web-coverage component, then compare whether a separate, authentic lightweight service/privilege-escalation component can be composed around it. This would be explicitly authored as a TryToPwn composite, not presented as an untouched upstream machine. Do not add an arbitrary fake SSH path or artificial sudo rule. The composite only proceeds if the application weakness, foothold and any privesc are all real and technically connected.
-
-### Candidate A — Facts / Camaleon CMS composite (highest research priority)
-
-HTB Facts is a strong base-machine candidate because its public walkthrough describes a complete Linux chain:
-- Camaleon CMS 2.9.0 on the Web surface.
-- Registration and CVE-2025-2304 mass-assignment role escalation.
-- MinIO/S3 credential discovery and an encrypted SSH private key.
-- SSH user foothold and sudo `facter` custom-fact privilege escalation.
-
-However, **the commonly cited Facts writeup has a version/CVE inconsistency**: it attributes CVE-2024-46987 to Camaleon CMS 2.9.0, while the official advisory says CVE-2024-46987 was fixed in 2.8.1 (some mirrors say 2.8.2). Therefore 2.9.0 should not be claimed vulnerable to CVE-2024-46987. Do not copy that claim into our Lab.
-
-A more promising approach is to use the exact Camaleon CMS 2.9.0 release and investigate the later advisories whose affected ranges include that version:
-
-| Advisory | Real issue | Reported affected range / fix | Potential teaching value |
-|---|---|---|---|
-| CVE-2025-2304 | Mass assignment in user update; role escalation | before 2.9.1 | `api-mass-assignment` |
-| CVE-2026-120429 | Missing authorization in Admin::MediaController | before 2.9.2 | Media permission bypass, private media access, upload |
-| CVE-2026-120430 | Category IDOR in Admin::CategoriesController | before 2.9.2 | `idor` / object-level authorization |
-| CVE-2026-102261 | Authorization bypass through `saved_avatar` in media crop | 2.9.0–2.9.2; fixed 2.9.3 | Additional media-object authorization variant; assess overlap with 120429 rather than automatically counting separately |
-| CVE-2026-116009 | Media crop URL path traversal / arbitrary file write to ERB view | before 2.9.3 | File-write-to-template-execution foothold |
-| CVE-2026-66748 | Authenticated `select_eval` custom-field Ruby expression evaluation | 2.1.1–2.9.1; fixed 2.9.2 | A second, distinct authenticated RCE route |
-| CVE-2026-1776 | Path traversal in AWS S3 uploader backend | 2.4.5.0–2.9.1, prior to fix commit | File read if the target is explicitly configured for the AWS S3 uploader |
-
-This creates a potentially rich single-application Web surface on one pinned version (2.9.0), with mass assignment, object authorization, media authorization, path traversal/file write and authenticated code execution. It may also reuse the Facts MinIO/SSH/Facter continuation. **These are candidate paths, not yet verified in a built image.** Verify each advisory's actual source diff, required role/permission, route and configuration on the exact 2.9.0 source before selecting it.
-
-Potential cohesive design:
-1. Recon and normal CMS browsing; discover registration, media, categories and custom-field behavior.
-2. Use one or more genuinely distinct authorization flaws to reach protected application functionality.
-3. Obtain a Web foothold through the real media path traversal or custom-field RCE, if verified.
-4. Continue through the actual MinIO/S3 and SSH credential path.
-5. Use the original sudo `facter` configuration for the Root stage.
-
-Do not create a separate Challenge for every closely related media authorization bypass. Prefer distinct objectives such as mass assignment, category IDOR, media/file handling, and a real RCE/foothold, with one comprehensive Challenge tying the path together. Multiple stage Flags can be stored in existing application records, files, MinIO objects, and the real user/root locations where appropriate.
-
-Primary evidence:
-- Facts attack chain: https://hackpuntes.com/posts/hackthebox/machines/facts-writeup/ and https://sckull.github.io/en/facts/
-- CVE-2025-2304: https://nvd.nist.gov/vuln/detail/CVE-2025-2304
-- CVE-2024-46987 fixed before 2.9.0: https://github.com/advisories/GHSA-cp65-5m9r-vc2c
-- CVE-2026-120429: https://github.com/owen2345/camaleon-cms/pull/1147
-- CVE-2026-120430: https://github.com/owen2345/camaleon-cms/pull/1148
-- CVE-2026-102261: https://nvd.nist.gov/vuln/detail/CVE-2026-102261
-- CVE-2026-116009: https://nvd.nist.gov/vuln/detail/CVE-2026-116009
-- CVE-2026-66748: https://github.com/advisories/GHSA-7xm9-634w-f5r7
-- CVE-2026-1776: https://github.com/advisories/GHSA-jw5g-f64p-6x78
-
-### Candidate B — Connected / FreePBX
-
-HTB Connected has a coherent real Web-to-root chain:
-- FreePBX Endpoint Manager CVE-2025-57819 (unauthenticated database manipulation / SQLi leading to RCE).
-- Shell as the Asterisk service account.
-- Root-owned incron/service hook path for privilege escalation.
-
-This is a credible full-machine candidate, but it primarily adds another SQLi-to-RCE variant (SQLi already has substantial representation in the existing Labs), and FreePBX is a comparatively heavy/complex telephony stack. Keep it as a full-machine fallback if its build/resource cost is acceptable.
-
-Evidence:
-- NVD affected/fixed endpoint versions: https://nvd.nist.gov/vuln/detail/CVE-2025-57819
-- HTB Connected path: https://lankylukeaus.github.io/machines/connected.html
-- Additional writeup: https://thecyberzilla.com/htb/connected/
-
-### Candidate C — Interpreter / Mirth Connect
-
-HTB Interpreter offers:
-- Mirth Connect 4.4.0, vulnerable to CVE-2023-43208 unauthenticated RCE (Java deserialization / patch bypass).
-- Configuration and credential discovery after foothold.
-- A local Flask service with Python `eval` leading to root.
-
-This is a strong coherent full-machine chain and adds Java deserialization plus Python expression-evaluation behavior. It is less directly aligned with the current 21-item planned backlog, but adds valuable Web-to-host content.
-
-Evidence:
-- NVD: https://nvd.nist.gov/vuln/detail/CVE-2023-43208
-- NHS England advisory: https://digital.nhs.uk/cyber-alerts/2023/cc-4400
-- HTB Interpreter writeup: https://0x00jeff.github.io/posts/HackTheBox-interpreter-writeup-linux-medium/
-
-### Candidate D — Cobblestone (later / advanced)
-
-A rich but Insane-level multi-stage chain:
-- Second-order SQLi and MySQL file read.
-- Stored XSS.
-- Twig SSTI to RCE.
-- SSH credential movement.
-- Local Cobbler XML-RPC CVE-2024-47533 for root.
-
-This is an excellent example of a coherent composite/advanced Lab, but most techniques overlap skills already represented and the service/dependency footprint is likely higher. Defer until a higher-difficulty slot is needed.
-
-Evidence: https://bitbytelab.io/writeups/htb-cobblestone/
-
-### Current recommendation
-
-**Research Facts/Camaleon CMS first**, because it appears to combine an existing full Linux foothold/root path with several currently relevant Web gaps, especially mass assignment and object-level authorization. The 2.9.0 source is a promising common version for several 2026 advisories, but no candidate is approved until the actual route-level behavior and dependency compatibility are tested.
-
-Keep Connected and Interpreter as alternatives. Keep Open WebUI/LobeHub/Dify as application-only candidates rather than automatically selecting them for the next Lab.
-
-### Required next research checks (no implementation yet)
-
-1. Pin Camaleon CMS 2.9.0 source and inspect the exact fix commits for each candidate advisory.
-2. Confirm which findings coexist in that exact source tree and which require the AWS S3 uploader / MinIO configuration.
-3. Build a minimal throwaway prototype and measure the actual target image and memory; do not include a local model or unrelated services.
-4. Map each selected flaw to a distinct player objective and a Flag only when the real response/business state can expose it.
-5. Reproduce the MinIO → SSH → Facter continuation and verify the original Facts path independently of the incorrect CVE-2024-46987 claim.
-6. If the Camaleon composite cannot be reproduced cleanly, compare Connected and Interpreter against the planned Web skill gaps before choosing.
-
-No target implementation, Challenge, Flag or Worker code is changed by this research update.
-
-
-## Updated candidate review — Camaleon deprioritized (2026-11-30)
-
-The user is concerned that Camaleon CMS may be too large and lacks a sufficiently complete, trustworthy reference. **Do not proceed with Camaleon as the next Lab.** Its many CVE IDs are not enough to justify the Rails/Gem/ImageMagick and MinIO service footprint. Revisit only if a later measured prototype proves it small and a full reference chain is available.
-
-The new priority is to find a smaller, well-documented existing machine that also adds meaningful Web coverage. Current best candidates:
-
-### Candidate 1 — HTB Race (best current fit)
-
-- HTB Linux Hard machine, released/retired 2025-09-02; detailed public source walkthrough by 0xdf: https://0xdf.gitlab.io/2025/09/02/htb-race.html
-- The exact target Grav CMS version is **1.7.43** (verified from the exported backup's `system/defines.php`). Grav is a flat-file PHP CMS: no database required; its 1.x requirements are PHP 7.3.6+ plus a web server. This is a substantially simpler application stack than Camaleon Rails + MinIO.
-- Other Web surface: phpSysInfo protected by Basic Auth with default credentials, process-list/cron credential disclosure, Grav admin login as a restricted backup user, backup export exposing the full flat-file CMS account store, password-reset token leakage and takeover of the higher-privileged editor account.
-- Initial foothold: **CVE-2024-28116** Twig sandbox bypass (affected before Grav 1.7.45; advisory tested on Grav 1.7.43) gives RCE as www-data. The 0xdf article also documents an alternate malicious-theme/proxy route.
-- User pivot: credential left in offsite backup script comments → SSH as max.
-- Root: a real TOCTOU flaw in a root cron runner verifies an MD5 then executes a group-writable path; the writeup demonstrates a named-pipe/FIFO synchronization technique.
-- This is unusually content-rich for one machine and directly fills the planned `race-state-limit` gap while adding real SSTI, information disclosure, password-reset workflow abuse and foothold/privilege escalation.
-- Important CVE correction: Grav 1.7.43 is **not** affected by CVE-2024-27923, which was fixed in 1.7.43. Some secondary writeups incorrectly label the arbitrary file-write route as CVE-2024-27923 on this version. Use the verified CVE-2024-28116 route for the pinned 1.7.43 machine unless a different affected Grav version and path are proven. CVE-2024-28116 is fixed in 1.7.45.
-- Container concept: one Debian/Ubuntu target container can run Apache/PHP, Grav, phpSysInfo, OpenSSH and cron; no SQL database or MinIO. Still measure the actual Grav vendor tree, phpSysInfo and service footprint before approval. Preserve the real file-backed account store and backup behavior.
-- Potential Challenge organization: one main comprehensive Race challenge with Web/foothold/User/Root stage Flags; optionally a distinct Web reconnaissance or SSTI Challenge only if it has a genuinely independent learning objective. Do not split every disclosure into a separate challenge.
-
-Primary references:
-- 0xdf full walkthrough and version/path evidence: https://0xdf.gitlab.io/2025/09/02/htb-race.html
-- Grav 1.7 requirements (PHP 7.3.6+, no database): https://learn.getgrav.org/17/basics/requirements
-- CVE-2024-28116 advisory, tested on Grav 1.7.43, fixed 1.7.45: https://github.com/getgrav/grav/security/advisories/GHSA-c9gp-64c4-2rrh
-- Official Grav install options: https://learn.getgrav.org/17/basics/installation
-
-### Candidate 2 — HTB Environment (strong alternative)
-
-- HTB Linux Medium, released 2025-05-03; official machine page and multiple detailed writeups/video reference.
-- Laravel 11.30.0 is reported by public research as the pinned target version. CVE-2024-52301 permits environment selection via query string when `register_argc_argv` is enabled; the `preprod` branch bypasses login.
-- The profile-image upload then leads to a PHP foothold. IppSec's 2025 video identifies the relevant Laravel file validation bypass as **CVE-2025-27515**, not CVE-2024-2154/21546. The affected range includes Laravel 11.30.0 (<11.44.1). The HTB official synopsis currently labels the upload stage CVE-2024-2154, which does not match the vendor advisory; do not repeat that identifier without resolving the discrepancy.
-- Local path: readable GPG key material and encrypted vault → user credential → sudo `systeminfo` with preserved `BASH_ENV` → root.
-- Strong multi-stage chain: authentication/environment manipulation, file-upload validation bypass, GPG credential recovery, SSH/user pivot and environment-variable privilege escalation.
-- The stack is a Laravel/PHP app behind Nginx, not a heavyweight CMS + MinIO stack. Exact DB service, Composer lock and image footprint still need source/reference inspection.
-- It may be an easier first reconstruction than Race, but it does not cover the planned race-condition gap.
-
-References:
-- HTB official machine page: https://www.hackthebox.com/machines/environment
-- CVE-2024-52301 official Laravel advisory: https://github.com/laravel/framework/security/advisories/GHSA-gv7v-rgg6-548h
-- CVE-2025-27515 official Laravel advisory: https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4
-- IppSec walkthrough, explicitly identifies CVE-2025-27515: https://www.youtube.com/watch?v=XUEr-CM3Y6Q
-- Detailed writeup and Laravel 11.30.0 source/version notes: https://4xura.com/writeups-for-ctfs/htb-writeup-environment/
-- Additional full path: https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/
-
-### Candidate 3 — HTB Code (lightest likely fallback)
-
-- HTB Linux Easy machine, with extensive 0xdf and community writeups: https://0xdf.gitlab.io/2025/08/02/htb-code.html
-- Small Python/Flask code-editor application on Gunicorn, SQLAlchemy/SQLite, SSH and a custom backup utility.
-- Initial access: bypass the Python execution restrictions in the genuine code-execution feature (Python sandbox escape).
-- User pivot: credential hash in the application SQLite database, crack and reuse for another local user.
-- Root: sudo wrapper around `backy.sh` has a path validation/traversal flaw that allows backing up `/root`.
-- Likely small application footprint and easy single-container implementation, but it mainly provides one Web foothold technique plus local enumeration/credential and backup path traversal. It is less rich in distinct Web vulnerability families than Race or Environment.
-- Good fallback if Race/Environment reconstruction costs prove high; do not add artificial extra Web flaws just to pad it.
-
-References:
-- 0xdf full walkthrough: https://0xdf.gitlab.io/2025/08/02/htb-code.html
-- Additional walkthrough: https://blog.bravosec.net/posts/HackTheBox-Writeup-Code/
-
-### Candidate 4 — BoidCMS (small Web-only supplement)
-
-- PHP flat-file CMS using JSON storage; likely very small and simple.
-- CVE-2026-39387 / GHSA-45xp-xw54-6cv6: authenticated admin can abuse the `tpl` parameter path traversal to include an uploaded PHP file and achieve RCE; fixed in 2.1.3, affected <=2.1.2.
-- Good candidate for the planned `file-upload-parser` / path traversal skill and a small Web-only Lab. It has no established Linux user/root chain in the current evidence, so only choose it as a Web supplement or compose it with another authentic Linux service path after proving the relationship. Do not fabricate SSH/root.
-
-References:
-- Vendor advisory: https://github.com/BoidCMS/BoidCMS/security/advisories/GHSA-45xp-xw54-6cv6
-- CVE record: https://www.cve.org/CVERecord?id=CVE-2026-39387
-- Source: https://github.com/BoidCMS/BoidCMS
-
-### Other rich candidates — defer
-
-- **Browsed**: browser extension interception, internal Gitea/Flask command injection, pycache bytecode privilege escalation. Valuable for client-side/browser security, but browser/extension automation and Gitea service raise engineering cost. Official page: https://www.hackthebox.com/machines/browsed
-- **Kobold**: MCPJam Inspector RCE and PrivateBin/Arcane/Docker path. It has good Web/LLM content but relies on Docker group/host-container escape, which is outside the current desired direction; defer.
-- **Connected** and **Interpreter** remain candidates, but Race and Environment have better current fit for Web-gap coverage per target complexity.
-
-### Revised recommendation
-
-**Research Race and Environment side-by-side first.** Race is the current top candidate because Grav is flat-file/no-DB, exact version 1.7.43 is visible in the writeup, and the same target has a strong Web discovery → backup/password-reset → SSTI foothold → SSH → TOCTOU root chain. It directly covers the planned race-condition objective. Environment is the second choice because it has two distinct Web stages and a clear GPG/SSH/BASH_ENV continuation, with an IppSec video and multiple writeups. Code is the light fallback. BoidCMS is a Web-only option if we want a small separate skill lab.
-
-Before approval, compare actual dependency/image footprint and reproduce the vulnerable stages on the exact pinned versions. Do not start implementation just from a writeup. No candidate is approved yet.
-
-
-
-## Comparative review of the remaining candidates (2026-11-30)
-
-The user agrees that Race is promising but also likes the other candidates. Do not narrow the search to Race alone. Keep a candidate pool and compare them by Web-coverage gain, authentic attack-chain quality, reference quality, likely service footprint, and whether one target image can host all required stages.
-
-**No final image sizes or memory figures have been measured for these candidates.** The relative footprint labels below are engineering estimates from the required components, not measured facts.
-
-| Candidate | Web learning value / planned-gap fit | Full attack chain | Likely stack footprint (unmeasured) | Research priority |
+| Candidate | Web coverage and learning value | Full path | Likely stack burden | Reference quality |
 |---|---|---|---|---|
-| Race | High: password-reset workflow, SSTI, disclosure; adds a local filesystem TOCTOU/FIFO privesc case (not the planned Web business-state race) | Web → www-data → SSH user → TOCTOU root | Low–medium: PHP/Apache, Grav flat files, phpSysInfo, SSH, cron; no DB, no browser | 1 |
-| Environment | High: auth/environment manipulation + file-upload validation bypass | Web → PHP foothold → GPG credential → SSH → BASH_ENV root | Low–medium: PHP/Laravel, web server, app DB (exact driver to verify), SSH | 1 |
-| Browsed | High: browser-extension behavior, browser-context SSRF, internal Gitea/Flask, Bash arithmetic injection | extension upload → browser SSRF → internal source discovery → user → pycache root | Medium–high: headless Chromium, Gitea, Flask, Nginx, SSH, Python | 2 |
-| Code | Moderate: sandboxed Python execution and application/database discovery | Python sandbox escape → DB hash → user → backup path traversal root | Low: Flask/Gunicorn, SQLite, SSH, backup utility | 2 |
-| Interpreter | High: Java deserialization and internal service attack | Mirth RCE → DB/config credentials → SSH → local Python service → root | High: Java/Mirth, embedded Derby or MariaDB, Flask, SSH | 3 |
-| BoidCMS | Focused file-upload/LFI-to-RCE Web gap | Admin → uploaded PHP file → template include RCE; no verified user/root continuation | Low: PHP flat-file app | Web-only fallback |
-| Connected | Adds a FreePBX SQLi/RCE + incron chain, but SQLi is already well represented | FreePBX RCE → asterisk → incron root | Very high: FreePBX/Asterisk/PHP/DB and associated modules | Defer |
-| Cobblestone | Rich advanced mix: second-order SQLi, file read, stored XSS, Twig SSTI | Web chain → SSH → Cobbler XML-RPC root | High / multi-service; Insane difficulty | Later advanced capstone |
+| **HTB Race** | Grav CMS, phpSysInfo discovery, backup disclosure, password-reset flow, Twig SSTI | www-data → SSH max → filesystem TOCTOU/FIFO root | Low–medium; PHP/Apache, Grav flat files, phpSysInfo, SSH, cron; no DB or browser | Excellent: detailed 0xdf writeup with exact Grav version and source snippets |
+| **HTB Environment** | Laravel debug disclosure, environment manipulation/auth bypass, profile-image upload to PHP execution | www-data → GPG vault → SSH user → BASH_ENV root | Low–medium; PHP/Laravel, Nginx, SQLite, SSH, GPG | Excellent: IppSec video and detailed writeups; one upload-CVE attribution conflict needs resolution |
+| **HTB Browsed** | Real Chrome extension upload/execution, browser context, internal-service SSRF, Gitea source discovery, Bash arithmetic injection | user larry → writable Python bytecode cache → root | Medium–high; Chromium/Chrome for Testing, Gitea, Flask, Nginx, SSH, Python | Excellent: detailed 0xdf writeup, IppSec video, independent writeups |
+| **HTB Code** | Python-in-browser execution sandbox bypass; app source and SQLite discovery | DB password hash → user martin → backup path traversal → root | Low; Flask/Gunicorn, SQLite, SSH, backup utility | Excellent: detailed 0xdf writeup |
+| **HTB Interpreter** | Mirth Connect XML/XStream deserialization RCE | mirth → DB/config credential discovery → sedric → local Flask/Python expression injection → root | High; Java/Mirth, database, Flask, SSH | Good: multiple detailed writeups and CVE references |
+| **BoidCMS** | Authenticated upload, path traversal/template inclusion, PHP RCE | No verified Linux user/root continuation | Low; PHP flat-file CMS | Good for a Web-only supplement, not a full-machine chain |
+| Connected | FreePBX SQLi/database manipulation to RCE | asterisk → incron root | Very high; FreePBX/Asterisk/DB | Good, but SQLi is already well represented |
+| Cobblestone | Second-order SQLi, file read, stored XSS, Twig SSTI | SSH → Cobbler XML-RPC root | High / multi-service; advanced difficulty | Good, but defer for later advanced capstone |
 
-### Additional candidate evidence
+### 1. HTB Race — strong low-footprint candidate
 
-**Browsed**
-- Official HTB synopsis: https://www.hackthebox.com/machines/browsed
-- 0xdf detailed walkthrough: https://0xdf.gitlab.io/2026/03/28/htb-browsed.html
+**Pinned observations from the public writeup**
+- HTB Linux Hard; released 2025-09-02.
+- Exposed services: Apache HTTP and OpenSSH on Ubuntu 22.04.5.
+- Grav CMS version is explicitly confirmed as **1.7.43** from the exported CMS backup (system/defines.php).
+- Grav is file-backed: account data lives under user/accounts/*.yaml; the writeup does not require an application database.
+- phpSysInfo is protected by HTTP Basic Auth using the documented default admin:admin; its process list reveals the backup cron credential.
+- The restricted Grav backup account can export the full site, exposing the file-backed account store and a higher-privileged user's reset token.
+- Authenticated editor-level page editing with Twig processing reaches **CVE-2024-28116**, giving a www-data foothold. The same writeup demonstrates an alternate malicious-theme/proxy route.
+- A script comment reveals credentials for SSH user max.
+- Root is obtained through a genuine race in a root cron runner: it hashes a group-writable script and executes it after the check; a FIFO/named-pipe synchronization technique controls the timing.
+
+**CVE/version correction**
+- Grav 1.7.43 is within the official affected range for CVE-2024-28116 (affected through 1.7.44; fixed 1.7.45).
+- Do not attribute CVE-2024-27923 to Grav 1.7.43; it was already fixed in 1.7.43.
+- The filesystem TOCTOU/FIFO root path is a local OS race, **not** the planned Web business-state race (race-state-limit). Race must not be counted as covering that Web skill.
+
+**Potential Lab shape**
+- One target image with Apache/PHP, Grav 1.7.43, phpSysInfo, OpenSSH and cron.
+- No MySQL/PostgreSQL, MinIO, browser or external object store required.
+- Multiple natural objectives can be presented without splitting every disclosure: Web reconnaissance/Basic Auth and process enumeration; restricted CMS backup and password-reset workflow; SSTI foothold; SSH User; TOCTOU Root.
+- One integrated Challenge with stage Flags is likely more coherent than four tiny Challenges. A separate Web-only Challenge is optional only if it teaches an independently useful objective.
+
+**References**
+- Complete walkthrough and target service/version evidence: https://0xdf.gitlab.io/2025/09/02/htb-race.html
+- Grav CVE advisory, affected through 1.7.44, fixed 1.7.45: https://github.com/getgrav/grav/security/advisories/GHSA-c9gp-64c4-2rrh
+- Grav 1.7 requirements: https://learn.getgrav.org/17/basics/requirements
+
+### 2. HTB Environment — strong Web-focused alternative
+
+**Pinned observations from public references**
+- HTB Linux Medium; released 2025-05-03.
+- Detailed writeup identifies PHP 8.2.28, Laravel **11.30.0**, Nginx 1.22.1 and an SQLite database.
+- CVE-2024-52301 applies to Laravel 11 versions before 11.31.0, when PHP register_argc_argv is enabled. The target's preprod branch contains an authentication bypass, making the environment override a real login bypass.
+- The management dashboard exposes a profile-image upload route. Public writeups demonstrate a GIF/PHP polyglot and extension-validation bypass leading to a PHP foothold.
+- IppSec explicitly identifies CVE-2025-27515 for the upload validation issue. Laravel's official advisory confirms that 11.30.0 is in the affected range (before 11.44.1), but the HTB official synopsis currently calls the upload issue CVE-2024-2154, and another detailed writeup focuses on extension/WAF behavior. **Do not settle the upload CVE attribution until the exact upload validation code and exploit request are matched to the vendor fix.**
+- Post-foothold path: exposed GPG material and encrypted vault → SSH user hish → sudo-preserved BASH_ENV → root.
+- One public writeup notes user.txt is readable to www-data in its observed image, so a separate User-stage Flag may be obtainable before SSH. Confirm exact ownership/mode in the reconstructed target rather than blindly assuming.
+
+**Potential Lab shape**
+- One target image with PHP 8.2, Laravel 11.30.0, Nginx, SQLite, OpenSSH and GPG.
+- No need to deploy a full database server if SQLite matches the source behavior.
+- Natural stages: verbose error/recon → environment-based authentication bypass → profile upload to PHP execution → .env and GPG discovery → SSH user → BASH_ENV root.
+- This has two clearly distinct Web entry mechanisms and a complete host path. It is a strong contender if the upload path is confirmed and the Laravel app can be reproduced without excessive custom code.
+
+**References**
+- IppSec video with timestamps for recon, CVE-2024-52301, upload stage, GPG and BASH_ENV: https://www.youtube.com/watch?v=XUEr-CM3Y6Q
+- Detailed Environment writeup, Laravel 11.30.0 and SQLite observations: https://4xura.com/writeups-for-ctfs/htb-writeup-environment/
+- Independent writeup: https://dasian.github.io/posts/HTB-environment/
+- HTB official machine page: https://www.hackthebox.com/machines/environment
+- Laravel CVE-2024-52301 advisory: https://github.com/laravel/framework/security/advisories/GHSA-gv7v-rgg6-548h
+- Laravel CVE-2025-27515 advisory: https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4
+
+### 3. HTB Browsed — highest browser/SSRF novelty
+
+**Verified path**
+- HTB Linux Medium; public 0xdf writeup and IppSec video are available.
+- Public Chrome extension upload page executes submitted extensions in a real headless Chrome/Chrome-for-Testing browser.
+- Browser debug logs reveal an internal Gitea instance (the writeup identifies Gitea 1.24.5) with source for a localhost-only Flask app.
+- A malicious extension uses the browser's context to reach that internal endpoint. Flask passes a path component to a Bash script using -eq; Bash arithmetic evaluation permits command injection.
+- Foothold is user larry.
+- Root uses a world-writable __pycache__ directory: a sudo-executed Python extension utility imports a trusted .pyc, allowing bytecode poisoning.
+
+**Engineering implication**
+- The largest cost driver is the actual browser runtime and profile, not the Flask app. Gitea can use its embedded SQLite database; do not add an external database unless required.
+- The existing Headless Lab already uses Debian Bookworm's real Chromium package and has a measured target image of about 326 MB / 278 MiB runtime. This is useful as an engineering reference, but it does **not** prove Browsed can use the same browser build: verify Manifest V3 extension loading, background service workers and the required browser flags against the pinned browser version.
+- A single target image can plausibly run Nginx, Gitea, Flask, Chromium and SSH, but service supervision and browser memory need a prototype. It may be the richest new browser/SSRF Lab and should not be discarded purely from a guessed image size.
+
+**References**
+- 0xdf detailed writeup: https://0xdf.gitlab.io/2026/03/28/htb-browsed.html
 - IppSec video: https://www.youtube.com/watch?v=duyqJWbzQQk
-- It is particularly interesting because the public upload feature executes a browser extension in a real headless Chrome instance. A malicious extension can observe browser context, discover an internal Gitea instance and reach a localhost-only Flask app. The app's route passes data to a shell script with a Bash arithmetic injection. Root comes from writable Python bytecode cache used by a sudo Python program.
-- Main engineering risk is Chromium and the Gitea service. It may have the richest browser/SSRF learning experience, but likely costs more image and memory than Race or Environment. Do not dismiss it until a minimal build is measured.
+- HTB official page/synopsis: https://www.hackthebox.com/machines/browsed
+- Independent writeup: https://d3vn0mi.com/blog/htb-writeup-browsed/
 
-**Environment**
-- IppSec video: https://www.youtube.com/watch?v=XUEr-CM3Y6Q
-- Public detailed source/version writeup: https://4xura.com/writeups-for-ctfs/htb-writeup-environment/
-- Laravel advisory for CVE-2024-52301: https://github.com/laravel/framework/security/advisories/GHSA-gv7v-rgg6-548h
-- Laravel advisory for CVE-2025-27515: https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4
-- The video explicitly shows the environment-selection issue and the file-upload validation bypass, followed by GPG recovery and BASH_ENV root. The HTB synopsis' CVE label for the upload issue conflicts with the vendor advisory; use CVE-2025-27515 only after verifying the exact vulnerable method in the pinned 11.30.0 source.
+### 4. HTB Code — low-footprint baseline
 
-**Code**
-- 0xdf detailed walkthrough: https://0xdf.gitlab.io/2025/08/02/htb-code.html
-- Its application is a Python-in-browser code editor, which makes the actual initial foothold a meaningful Python sandbox escape, followed by credential hash recovery and a custom backup path traversal. It is the low-footprint fallback but not the best option if we want multiple distinct Web vulnerability families.
+**Verified path**
+- HTB Linux Easy; detailed 0xdf writeup.
+- Gunicorn serves a Python code editor on port 5000; SQLite stores users and code.
+- Authenticated user uses the real Python execution feature; a keyword/module filter is bypassed to achieve RCE.
+- SQLite contains unsalted MD5 password hashes; recovered credential pivots to martin.
+- backy.sh wraps a backup utility with path restrictions; traversal allows a backup of /root.
 
-### Revised shortlist decision
+**Why keep it**
+- Likely the smallest and simplest candidate: Flask/Gunicorn, SQLite, SSH and a small backup utility.
+- Strong for Python execution sandbox boundaries, source/config discovery, database credential extraction and Linux backup-path traversal.
+- It is less rich in distinct Web mechanisms than Race/Environment/Browsed. Keep as a lightweight baseline or an easier Lab, not automatically the best next choice.
 
-Keep the shortlist open:
-1. **Race and Environment** — compare first for the best balance of Web-gap coverage, mature writeups, and likely small single-container deployment.
-2. **Browsed and Code** — retain as serious alternatives; Browsed adds browser-context/SSRF content but may be heavier, Code is the light fallback.
-3. **Interpreter** — keep for a Java deserialization-focused Lab if the Java/Mirth image cost is acceptable.
-4. **BoidCMS** — reserve for a compact Web-only Lab, not a full Linux machine unless a genuine continuation is found.
-5. Connected and Cobblestone remain deferred for stack weight or overlap/advanced difficulty.
+**References**
+- 0xdf detailed writeup: https://0xdf.gitlab.io/2025/08/02/htb-code.html
+- Independent writeup: https://blog.bravosec.net/posts/HackTheBox-Writeup-Code/
 
-The next action is a source-and-build feasibility comparison, not immediate implementation:
-- Pin source versions / immutable commits.
-- Obtain at least one complete writeup and one independent corroborating reference per shortlisted machine.
-- Inspect actual application dependencies and data stores.
-- Build minimal app-only prototypes for Race, Environment and Code; prototype Browsed's Chromium path separately to quantify the browser cost.
-- Add only the genuinely required services, then measure image size, idle/peak memory and startup.
-- Map each candidate to the 21 planned scenario variants and explicitly state which gaps it fills or does not fill.
-- Select only after comparing those results. No candidate is approved solely because it has many stages or CVE identifiers.
+### 5. HTB Interpreter — valuable but heavier Java option
+
+**Verified path**
+- Mirth Connect 4.4.0 is vulnerable to unauthenticated XStream deserialization RCE (CVE-2023-43208; related original issue CVE-2023-37679).
+- Foothold as mirth; configuration reveals DB credentials and channel configuration.
+- Database credential/hash recovery leads to SSH user sedric.
+- A local Flask notification service running as root evaluates user-controlled template/HL7 fields, giving root.
+
+**Why defer**
+- Strong deserialization and healthcare integration learning value, but the Java/Mirth runtime is much heavier than the PHP/Python candidates.
+- A useful later advanced Lab if image/resource cost is acceptable.
+
+**References**
+- 0x00Jeff writeup: https://0x00jeff.github.io/posts/HackTheBox-interpreter-writeup-linux-medium/
+- Independent writeup: https://mrking20.github.io/posts/htb-interpreter-machine/
+- NHS advisory for Mirth Connect: https://digital.nhs.uk/cyber-alerts/2023/cc-4400
+- CVE: https://nvd.nist.gov/vuln/detail/CVE-2023-43208
+
+### Candidate priority after source review
+
+1. **Race and Environment** remain the first pair to compare for a full machine with rich Web discovery and likely manageable stack.
+2. **Browsed** is a serious contender, not merely a fallback: it has the strongest distinct browser-extension/SSRF learning value. Its Chromium cost must be measured against the existing Headless image and browser build.
+3. **Code** is the low-footprint baseline and an easy candidate to reconstruct.
+4. **Interpreter** remains a later Java deserialization option.
+
+No candidate is approved yet. Race's filesystem TOCTOU does not fill the planned Web business-state race skill. Environment's second CVE label remains disputed until source-level confirmation. Browsed's Chrome extension path must be verified with the actual pinned browser. These are explicit research gates, not assumptions.
+
+### Next feasibility work (still research, not implementation)
+
+- For Race: pin Grav 1.7.43 release and composer.lock, inspect required PHP extensions, and prepare the minimum Apache/PHP/SSH/cron service set.
+- For Environment: verify Laravel 11.30.0 Composer lock and SQLite setup, compare the actual upload handler to CVE-2025-27515's fix commits, and verify the exact extension/WAF behavior from the writeups.
+- For Browsed: prototype real Chromium/Manifest V3 extension loading using the existing Headless Chromium package as a starting point; measure browser idle/peak memory, then add Gitea SQLite and Flask.
+- For Code: recover exact Python/Flask/SQLAlchemy requirements from the writeup/source evidence and determine whether all app and backup behavior fits one container.
+- Build only app/service prototypes, not publishable target images yet. Record measured compressed image size, runtime memory, PID count and startup time once the prototypes actually exist.
+- Map each candidate to the 21 planned scenario variants in catalog/web-curriculum.json; only mark coverage when the corresponding behavior is independently tested.
+
+No target implementation, Challenge, Flag or Worker code is changed by this research review.
