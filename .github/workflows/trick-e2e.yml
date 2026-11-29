@@ -120,8 +120,8 @@ jobs:
           set -euo pipefail
           docker exec trick-target sh -ec '
             id mysql
-            stat -c "%U:%G %a %s %n" /etc /etc/nginx /etc/nginx/http.d /etc/nginx/http.d/payroll-audit.txt
-            su mysql -s /bin/sh -c "test -r /etc/nginx/http.d/payroll-audit.txt && cat /etc/nginx/http.d/payroll-audit.txt >/dev/null"
+            stat -c "%U:%G %a %s %n" /etc/nginx /etc/nginx/audit /etc/nginx/audit/payroll-audit.txt
+            su mysql -s /bin/sh -c "test -r /etc/nginx/audit/payroll-audit.txt && cat /etc/nginx/audit/payroll-audit.txt >/dev/null"
             mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT @@secure_file_priv, LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f687474702e642f747269636b2e636f6e66)), LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f687474702e642f706179726f6c6c2d61756469742e747874))"
           '
 
