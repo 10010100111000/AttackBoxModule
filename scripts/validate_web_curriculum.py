@@ -154,7 +154,7 @@ def main() -> None:
     pending_section = inventory.split("## 其余 main Lab", 1)[1].split("\n## 状态定义", 1)[0]
     pending_rows = [
         line for line in pending_section.splitlines()
-        if line.startswith("|") and ("| pending |" in line or "| failed |" in line)
+        if line.startswith("|") and ("| pending |" in line or "| configured |" in line or "| failed |" in line)
     ]
     need(len(pending_rows) == len(pending) + sum(m.get("e2e_ci_status") == "failed" for m in catalog["machines"]),
          "inventory pending-Lab list does not match catalog")
