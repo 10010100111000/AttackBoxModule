@@ -1,0 +1,151 @@
+name: Django Debug XSS single-instance full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/django-debug-xss/**"
+      - "challenges/xss/harbor-registry/**"
+      - "scripts/generate_django_debug_release.py"
+      - ".github/workflows/django-debug-xss-e2e.yml"
+      - ".github/workflows/django-debug-xss-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/django-debug-xss/**"
+      - "challenges/xss/harbor-registry/**"
+      - "scripts/generate_django_debug_release.py"
+      - ".github/workflows/django-debug-xss-e2e.yml"
+      - ".github/workflows/django-debug-xss-release.yml"
+
+permissions:
+  contents: read
+
+# Serialize release reads and target tests; no parallel Flag or image state changes.
+concurrency:
+  group: django-debug-xss-e2e
+  cancel-in-progress: false
+
+jobs:
+  django-debug-xss-single-instance-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Generate temporary PR Flag or select the committed release
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+            python3 scripts/generate_django_debug_release.py --version "$RELEASE_VERSION"
+          else
+            RELEASE_VERSION=$(python3 - <<'PY'
+          import json, pathlib, re
+          versions = []
+          for path in pathlib.Path("labs/django-debug-xss/flags/releases").glob("*.json"):
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?", path.stem)
+              if not match:
+                  continue
+              data = json.loads(path.read_text())
+              if data.get("version") != path.stem:
+                  raise SystemExit(f"Manifest version mismatch: {path}")
+              versions.append((tuple(map(int, match.groups()[:3])), path.stem))
+          if not versions:
+              raise SystemExit("No committed Django Debug XSS release manifest exists")
+          print(max(versions)[1])
+          PY
+          )
+          fi
+          manifest="labs/django-debug-xss/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          if [ "$EVENT_NAME" = pull_request ]; then
+            python3 scripts/generate_django_debug_release.py --version "$RELEASE_VERSION"
+          fi
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_django_debug_release.py labs/django-debug-xss/app.py labs/django-debug-xss/bot.py labs/django-debug-xss/seed.py labs/django-debug-xss/tests/attacker_chain.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "same-version release manifest stability: PASS"
+
+      - name: Verify Manifest, baked seed and Challenge answer
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/django-debug-xss/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == version
+          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert (root / "labs/django-debug-xss/flags/user.txt").read_text().strip() == flag
+          challenge = (root / "challenges/xss/harbor-registry/Harbor-Lights.md").read_text()
+          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          assert answers == [flag]
+          assert re.search(r"(?m)^lab: django-debug-xss$", challenge)
+          print("::add-mask::" + flag)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"flag={flag}\\n")
+          print("Manifest = image-baked Flag seed = Challenge answer: PASS")
+          PY
+
+      - name: Build authentic target and non-root network attacker
+        run: |
+          docker build --pull --progress=plain --build-arg DJANGO_VERSION=1.11.4 -t ttp-django-debug-xss:ci -f labs/django-debug-xss/Dockerfile labs/django-debug-xss
+          docker build --pull --progress=plain -t ttp-django-debug-xss-attacker:ci -f labs/django-debug-xss/tests/Dockerfile.attacker labs/django-debug-xss/tests
+          docker image inspect ttp-django-debug-xss:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-django-debug-xss-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one target and one independent attacker on an internal network
+        env:
+          EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 120 django-debug-xss-target 2>/dev/null || true
+            docker rm -f django-debug-xss-attacker django-debug-xss-target 2>/dev/null || true
+            docker network rm django-debug-xss-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal django-debug-xss-e2e
+          docker run -d --name django-debug-xss-target --network django-debug-xss-e2e \\
+            --network-alias target --memory 512m --cpus 1 --pids-limit 256 \\
+            ttp-django-debug-xss:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' django-debug-xss-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' django-debug-xss-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs django-debug-xss-target
+              echo "Django Debug XSS target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm --name django-debug-xss-attacker --network django-debug-xss-e2e \\
+            --network-alias a --memory 128m --cpus 0.5 --pids-limit 96 \\
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" \\
+            ttp-django-debug-xss-attacker:ci
+
+          docker stats --no-stream django-debug-xss-target --format "Django Debug XSS memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one real target completed PostgreSQL duplicate key -> Django 1.11.4 technical 500 XSS -> editorial Chromium session -> protected Flag -> attacker callback"
+
+      - name: Summarize
+        run: |
+          echo "One Django 1.11.4 target and one non-root attacker completed the real network-only XSS-to-Flag path." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged container, Worker deployment or platform grading is used." >> "$GITHUB_STEP_SUMMARY"
