@@ -226,6 +226,25 @@ User direction (2026-11-30): prioritize meaningful gaps in the Web curriculum fi
 
 The current structured backlog has 21 planned scenario variants (from `catalog/web-curriculum.json`). Highest-value candidates should be judged against those exact objectives, not just by the number of CVEs.
 
+### Camaleon image-size / deployment risk (must pass before selection)
+
+Camaleon is not a tiny drop-in PHP app. The published Camaleon CMS gem is only about 2.65 MB, but that is not the deployable application size. Its published runtime requirements include Ruby >= 3.0, Rails >= 6.1 and ImageMagick. A real deployment also needs the Rails application, its complete Bundler dependency graph, native libraries, asset/runtime support, and the Facts continuation services (MinIO, OpenSSH and Facter) if we retain the full chain. Facts exposes HTTP, SSH and MinIO as separate network services.
+
+Therefore do **not** estimate the final image from the gem size or commit to Camaleon yet. The likely cost drivers are Rails/Ruby gems, ImageMagick/native dependencies, the CMS assets, MinIO binary/data, and how we package the services. No trustworthy final image-size or memory measurement exists yet.
+
+A useful first prototype should answer only:
+1. Build the exact Camaleon 2.9.0 application with a multi-stage Docker build; remove compilers, headers, gem caches and build-only assets from the runtime stage.
+2. Measure the app-only image and idle/normal-use memory first, before adding MinIO/SSH/Facter.
+3. Add MinIO + SSH + Facter only in a second measured profile, so we can quantify the incremental cost.
+4. Test whether MinIO can be kept as a real service in the same target image without a large storage payload; do not bake unnecessary bucket contents or wordlists into the image.
+5. Compare the measured result against a simpler candidate before approving the Lab.
+
+If the app-only image is already unreasonably large, or the complete service chain requires too much runtime complexity, drop Camaleon as the next Lab. Do not spend time optimizing a poor candidate just because it has many CVE IDs.
+
+### A smaller composition alternative
+
+If Camaleon fails the size gate, use a genuinely small API/Web application such as VAmPI as a Web-coverage component, then compare whether a separate, authentic lightweight service/privilege-escalation component can be composed around it. This would be explicitly authored as a TryToPwn composite, not presented as an untouched upstream machine. Do not add an arbitrary fake SSH path or artificial sudo rule. The composite only proceeds if the application weakness, foothold and any privesc are all real and technically connected.
+
 ### Candidate A — Facts / Camaleon CMS composite (highest research priority)
 
 HTB Facts is a strong base-machine candidate because its public walkthrough describes a complete Linux chain:
