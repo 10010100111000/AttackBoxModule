@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Upload an image</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><a href="/">Forge Gallery</a><nav><a href="/">Gallery</a></nav></header><main class="panel"><h1>Upload an image</h1><p>Choose an image from your device or provide a URL.</p>
+<form method="post" action="/upload" enctype="multipart/form-data"><label for="file">Upload from your device</label><input id="file" name="file" type="file" accept="image/*"><button name="remote" value="0">Upload file</button></form>
+<hr><form method="post" action="/upload"><label for="url">Upload from URL</label><input id="url" name="url" type="url" placeholder="https://example.com/image.jpg" required><button name="remote" value="1">Upload from URL</button></form>
+{% if message %}<p class="message">{{ message }}</p>{% endif %}</main></body></html>

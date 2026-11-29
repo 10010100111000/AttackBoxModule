@@ -1703,6 +1703,52 @@
       "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
       "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
+    },
+    {
+      "id": "forge",
+      "path": "labs/forge",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal"
+      ],
+      "implemented_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+      "note": "One target image backs five Challenges and four distinct Flags: Internal Portal (first-stage public URL import redirect SSRF -> localhost-only admin announcements -> SSRF Flag), FTP File Read (second-stage urllib FTP fetch -> ftp.txt Flag), SSH Foothold (FTP key backup -> real OpenSSH login -> /home/user/user.txt Flag), Remote Manage (sudo Python pdb.post_mortem -> Root Flag), plus integrated Forge. FTP is chrooted to /home/user/ftp so the User Flag remains a post-SSH objective. All four versioned Flags are baked into the image and synchronized with five Challenge answers; no runtime injection. Full single-target E2E and generic build/start/health passed. Image 92,356,422 bytes; runtime 35.96 MiB; 61 PIDs.",
+      "variant_profile": {
+        "technology": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
+        "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.test",
+        "key_constraint_or_mechanism": "Public URL fetcher validates only the submitted URL and follows redirects; admin vhost is localhost-only and exposes a second FTP-capable URL fetcher",
+        "attack_path": "Recon -> public Upload from URL -> Requests redirect SSRF -> internal admin announcements -> first SSRF Flag -> admin urllib FTP fetch -> ftp.txt second Flag and SSH key backup -> real SSH user foothold -> user.txt third Flag -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> fourth Root Flag",
+        "incremental_learning_value": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
+        "confidence": "four_stage_single_target_real_ssrf_ftp_ssh_pdb_full_e2e_passed"
+      },
+      "skill_mapping_stage": "four_distinct_flag_stages_and_five_challenge_mappings_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+      "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a"
     }
   ],
   "backlog": [
@@ -1877,12 +1923,17 @@
         "ssrf.url-parser-bypass",
         "ssrf.internal-service-chain"
       ],
-      "status": "planned",
-      "candidate_status": "source_not_selected",
+      "status": "in_progress",
+      "candidate_status": "implementation_started",
       "objective": "在真实 URL 检查、重定向或解析器差异下完成 SSRF 内部服务链；不要复制 Editorial 的基本入口",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
-      "scenario_variant_focus": "重定向、URL 解析差异、Blind SSRF 可各自独立成题"
+      "scenario_variant_focus": "重定向、URL 解析差异、Blind SSRF 可各自独立成题",
+      "selected_candidate": "forge",
+      "candidate_options": [
+        "forge"
+      ],
+      "note": "Forge selected. Reconstruct public Requests URL import, redirect-following validation gap, localhost-only admin vhost, second-stage urllib FTP fetch and internal SSH file disclosure. Keep the separate sudo/PDB Root objective in its own Challenge; do not require Linux privesc to complete the Web SSRF objective."
     },
     {
       "id": "xss-reflected-attribute",
@@ -2487,6 +2538,21 @@
       "review_status": "research_required",
       "size_policy": "stdlib_python_extremely_small_source_measure_runtime",
       "priority_hint": "optional_basic_micro_lesson"
+    },
+    {
+      "id": "forge",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/forge",
+      "skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.url-parser-bypass",
+        "ssrf.internal-service-chain"
+      ],
+      "signature": "public URL fetch -> redirect/blacklist bypass -> internal admin vhost -> FTP URL fetch -> SSH -> sudo pdb.post_mortem",
+      "source_status": "source_verified",
+      "review_status": "lab_ci_verified",
+      "supplemental_objective": "Completed: one shared target, five Challenges and four distinct Flags. Internal Portal retrieves a Flag through real redirect SSRF; FTP File Read retrieves a separate file Flag; SSH Foothold retrieves the user.txt Flag using a private key found inside the FTP chroot; Remote Manage retrieves Root through the real sudo Python PDB path. Full single-target E2E passes.",
+      "review_note": "Full single-target E2E and generic build/start/health checks passed. Four distinct versioned Flags are baked into one image and synchronized with five Challenge answers. FTP chroot is isolated from /home/user/user.txt, preserving SSH as a separate learning stage. The original application source is not published as a complete repository; UI and route behavior remain an independently authored reconstruction based on public source excerpts and writeups."
     }
   ],
   "lightweight_selection_policy": {

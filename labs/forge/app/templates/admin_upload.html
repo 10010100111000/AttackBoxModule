@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Admin Upload</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><a href="/">Portal home</a><nav><a href="/announcements">Announcements</a><a href="/upload">Upload image</a></nav></header>
+<main class="panel"><h1>Upload an image</h1><p>Internal media import utility.</p><form method="post" action="/upload"><label for="u">Image URL</label><input id="u" name="u" type="url" required><button>Import</button></form>{% if message %}<p class="message">{{ message }}</p>{% endif %}</main></body></html>
