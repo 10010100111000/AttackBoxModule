@@ -12,7 +12,7 @@ lab: trick
 
 调查 MariaDB 的文件读取能力，利用真实的 `LOAD_FILE()` 读取数据库服务账户有权限访问的文件，取得其中的 File Disclosure 标记。
 
-读取 Nginx 虚拟主机配置时，还会发现另一个尚未加入 hosts 文件的站点。请根据实际发现的主机名，将它映射到靶机 IP 后再访问，不要预先添加未知域名。
+读取 Nginx 虚拟主机配置时，会发现 Marketing 虚拟主机以及单独的 Payroll audit 文件路径。利用 `LOAD_FILE()` 读取该文件中的 File Disclosure Flag。配置注释提供了 audit 文件的相对线索。\n\n同一配置还会暴露一个尚未加入 hosts 文件的站点。请根据实际发现的主机名，将它映射到靶机 IP 后再访问，不要预先添加未知域名。
 
 例如，发现 Marketing 主机名后，在 AttackBox 执行：
 
