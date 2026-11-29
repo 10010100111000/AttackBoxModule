@@ -2419,7 +2419,7 @@
       ],
       "signature": "User-Agent blind XSS -> admin browser/session -> OS command injection",
       "source_status": "official_synopsis_verified",
-      "review_status": "implementation_in_progress",
+      "review_status": "in_progress",
       "review_note": "User approved Headless as the next existing candidate. Reconstruct the real vulnerable components and separate the Web User Flag objective from optional Linux privilege escalation; do not force learners to complete Root to finish the Web Challenge.",
       "supplemental_objective": "Selected for implementation: source-backed blind XSS in the support report's User-Agent, persistent real Chromium admin review context, dashboard command injection, and sudo syscheck relative-path execution. Three Challenges share one target: User web path, Root privesc path, and integrated path."
     },
