@@ -122,7 +122,7 @@ jobs:
             id mysql
             stat -c "%U:%G %a %s %n" /etc /etc/nginx /etc/nginx/http.d /etc/nginx/http.d/payroll-audit.txt
             su mysql -s /bin/sh -c "test -r /etc/nginx/http.d/payroll-audit.txt && cat /etc/nginx/http.d/payroll-audit.txt >/dev/null"
-            mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT CONCAT('secure_file_priv=', COALESCE(@@secure_file_priv, 'NULL')), CONCAT('load_file_bytes=', COALESCE(LENGTH(LOAD_FILE('/etc/nginx/http.d/payroll-audit.txt')), 'NULL'))"
+            mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT @@secure_file_priv, LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f687474702e642f706179726f6c6c2d61756469742e747874))"
           '
 
       - name: Build temporary independent acceptance client
