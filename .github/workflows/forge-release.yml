@@ -50,11 +50,11 @@ jobs:
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads((root / f"labs/forge/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
-          assert manifest["version"] == version and set(flags) == {"user", "root"}
-          assert flags["user"] != flags["root"]
-          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
-          assert (root / "labs/forge/flags/user.txt").read_text().strip() == flags["user"]
-          assert (root / "labs/forge/flags/root.txt").read_text().strip() == flags["root"]
+          assert manifest["version"] == version and set(flags) == {"ssrf", "ftp", "user", "root"}
+          assert len(set(flags.values())) == 4
+          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+          for name in ("ssrf", "ftp", "user", "root"):
+              assert (root / f"labs/forge/flags/{name}.txt").read_text().strip() == flags[name]
           checks = {
               "challenges/integrated/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
               "challenges/ssrf/forge/Internal Portal.md": [flags["ssrf"]],
