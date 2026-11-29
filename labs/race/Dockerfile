@@ -17,8 +17,8 @@ FROM php:8.1-apache-bookworm AS runtime
 ENV APACHE_DOCUMENT_ROOT=/var/www/html
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      bash ca-certificates cron curl openssh-server procps sudo \
- && docker-php-ext-install -j"$(nproc)" gd zip \
+      bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor sudo \
+ && docker-php-ext-install -j"$(nproc)" curl gd mbstring xml zip \
  && a2enmod rewrite headers \
  && sed -ri 's!/var/www/html!/var/www/html!g' /etc/apache2/sites-available/000-default.conf \
  && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers \
