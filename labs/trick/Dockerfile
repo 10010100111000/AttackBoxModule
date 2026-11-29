@@ -27,6 +27,10 @@ RUN apk add --no-cache \
 COPY --from=web-build /build/site/default/ /var/www/default/
 COPY --from=web-build /build/site/payroll/ /var/www/payroll/
 COPY --from=web-build /build/site/market/ /var/www/market/
+COPY flags/database.txt /opt/trick/flags/database.txt
+COPY flags/file-disclosure.txt /opt/trick/flags/file-disclosure.txt
+COPY user_flag.txt /home/michael/user.txt
+COPY root_flag.txt /root/root.txt
 COPY config/named.conf /etc/bind/named.conf
 COPY config/trick.test.zone /var/bind/trick.test.zone
 COPY config/nginx.conf /etc/nginx/nginx.conf
