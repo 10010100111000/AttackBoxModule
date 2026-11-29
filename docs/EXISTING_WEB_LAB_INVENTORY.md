@@ -55,7 +55,8 @@
 ## 状态定义
 
 - `e2e_ci_status=passed`：独立攻击端通过真实网络入口完成预期路径，并精确取回当前 Flag。
-- `e2e_ci_status=pending`：尚无当前统一标准下的通过记录。
+- `e2e_ci_status=pending`：尚未建立当前统一标准下的专用完整 E2E。
+- `e2e_ci_status=configured`：专用工作流已建立，尚未取得完整攻击链通过记录。
 - `e2e_ci_status=failed`：最近一次当前 E2E 失败；需区分靶机缺陷与测试 harness 缺陷。
 - `lab_ci_status`：历史 CI 分类，不代替当前统一 E2E 结果。
 
