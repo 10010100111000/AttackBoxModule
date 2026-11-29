@@ -7,15 +7,15 @@
 ## 当前总览
 
 - **30 台 Lab**
-- **29 台当前统一 E2E 通过**
-- **1 台待完成**
+- **30 台当前统一 E2E 通过**
+- **0 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
-- 旧字段 `lab_ci_status`：29 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：30 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 29 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 30 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -37,6 +37,7 @@
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
 | Headless | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223) | 单靶机三道复用 Challenge、两枚版本化 Flag。真实 User-Agent blind XSS -> 持久 Chromium 管理员会话 -> Dashboard 命令注入 -> User Flag；sudo syscheck 相对路径执行 -> Root Flag。CI 客户端 UID 65534，不发布。镜像 325,828,215 bytes，运行内存 278.1 MiB，117 PIDs。只交付靶机镜像。 |
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
+| Funnel | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) | 单靶机 E2E 通过：匿名 vsftpd FTP 下载邮件和密码策略 PDF -> SSH 凭据恢复 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL 15 数据库 Flag。单枚版本化 Flag 烘焙进镜像并同步 Challenge。镜像 142418142 bytes，运行内存 47.71 MiB，10 PIDs。只交付靶机镜像；临时攻击端 UID 65534，不发布。 |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) |
 | Nibbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
@@ -51,9 +52,7 @@
 
 ## 其余 main Lab
 
-| Lab | 当前 E2E | 备注 |
-|---|---|---|
-| Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
+当前没有待完成或 E2E 失败的 main Lab。
 
 ## 状态定义
 
@@ -65,7 +64,7 @@
 
 ## 下一步
 
-**Trick、Inject、BountyHunter、Headless 与 Forge 均已完成。** Funnel 仍按要求单独保留，是当前唯一待完成的 Lab。先完成 Funnel，再根据 21 个 planned 场景重新进行选题评审。
+**30 台 main Lab 已全部通过当前统一 E2E。** 现有靶机队列已清空。下一步回到 21 个 planned 场景，重新评估真实来源、轻量候选和教学增量，再选择下一台。
 
 ## 文档入口
 
