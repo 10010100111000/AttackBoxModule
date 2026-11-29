@@ -32,13 +32,13 @@ jobs:
         run: |
           python3 - "$RELEASE_VERSION" <<'PY'
           import pathlib, re, sys
-          match = re.fullmatch(r"(0|[1-9][0-9]+)\.(0|[1-9][0-9]+)\.(0|[1-9]*)", sys.argv[1])
+          match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", sys.argv[1])
           if not match:
               raise SystemExit("version must be numeric semver, e.g. 1.0.0")
           requested = tuple(map(int, match.groups()))
           versions = []
           for path in pathlib.Path("labs/soccer/flags/releases").glob("*.json"):
-              existing = re.fullmatch(r"(0|[1-9][0-9]+)\.(0|[1-9][0-9]+)\.(0|[1-9]*)", path.stem)
+              existing = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
               if existing:
                   versions.append(tuple(map(int, existing.groups())))
           if versions and requested < max(versions):
