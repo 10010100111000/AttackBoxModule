@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
- > 当前快照：main，2026-11-30。更新状态时先更新 catalog，再同步本文统计与下一台顺序。
+> 当前快照：main，2026-11-30。更新状态时先更新 catalog，再同步本文统计与下一台顺序。
 
 ## 当前总览
 
