@@ -1,0 +1,11 @@
+$TTL 60
+@ IN SOA trick.test. root.trick.test. (
+    2026112901
+    3600
+    900
+    1209600
+    60
+)
+@ IN NS trick.test.
+@ IN A __TARGET_IP__
+preprod-payroll IN CNAME trick.test.
