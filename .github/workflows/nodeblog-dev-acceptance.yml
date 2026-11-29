@@ -35,6 +35,25 @@ jobs:
             exit 1
           }
 
+      - name: Validate release version ordering
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$RELEASE_VERSION" <<'PY'
+          import pathlib, re, sys
+          match = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", sys.argv[1])
+          if not match:
+              raise SystemExit("version must be numeric semver, e.g. 1.0.0")
+          requested = tuple(map(int, match.groups()))
+          versions = []
+          for path in pathlib.Path("labs/nodeblog/flags/releases").glob("*.json"):
+              existing = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", path.stem)
+              if existing:
+                  versions.append(tuple(map(int, existing.groups())))
+          if versions and requested < max(versions):
+              raise SystemExit("Refusing to publish an older NodeBlog release version")
+          PY
+
       - name: Generate or reuse versioned Flags and Challenge Markdown
         env:
           RELEASE_VERSION: ${{ inputs.version }}
@@ -63,8 +82,8 @@ jobs:
             labs/nodeblog/flags/user.txt \
             challenges/authentication/nodeblog-nosql \
             challenges/file-security/nodeblog-xxe \
-            challenges/integrated/nodeblog
-          git rm -f challenges/integrated/nodeblog/NodeBlog.md || true
+            challenges/integrated/nodeblog-complete
+          
           if ! git diff --cached --quiet; then
             git commit -m "chore(nodeblog): generate Flags and Challenges for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
