@@ -1,0 +1,48 @@
+# syntax=docker/dockerfile:1.7
+FROM debian:bookworm-slim AS grav-fetch
+ARG GRAV_VERSION=1.7.43
+ARG PHPSYSINFO_VERSION=3.3.4
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl unzip \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /tmp/src
+RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/download/${GRAV_VERSION}/grav-admin-v${GRAV_VERSION}.zip" \
+ && unzip -q grav-admin.zip -d /tmp/grav \
+ && test -f /tmp/grav/grav-admin/index.php \
+ && curl -fsSLo phpsysinfo.zip "https://github.com/phpsysinfo/phpsysinfo/archive/refs/tags/v${PHPSYSINFO_VERSION}.zip" \
+ && unzip -q phpsysinfo.zip -d /tmp/phpsysinfo \
+ && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
+
+FROM php:8.1-apache-bookworm AS runtime
+ENV APACHE_DOCUMENT_ROOT=/var/www/html
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bash ca-certificates cron curl openssh-server procps sudo \
+ && docker-php-ext-install -j"$(nproc)" gd zip \
+ && a2enmod rewrite headers \
+ && sed -ri 's!/var/www/html!/var/www/html!g' /etc/apache2/sites-available/000-default.conf \
+ && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
+COPY --from=grav-fetch /tmp/phpsysinfo/phpsysinfo-3.3.4/ /var/www/html/sysinfo/
+
+COPY config/apache-racers.conf /etc/apache2/sites-available/racers.conf
+COPY config/php.ini /usr/local/etc/php/conf.d/race.ini
+COPY config/sshd_config /etc/ssh/sshd_config
+COPY config/supervisord.conf /etc/supervisor/conf.d/race.conf
+COPY scripts/entrypoint.sh /usr/local/bin/race-entrypoint
+COPY scripts/healthcheck.sh /usr/local/bin/race-healthcheck
+
+RUN set -eux; \
+    a2dissite 000-default; a2ensite racers; \
+    mkdir -p /var/www/html/racers/backup /var/www/html/sysinfo; \
+    cp /var/www/html/sysinfo/config.php.new /var/www/html/sysinfo/config.php; \
+    chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
+    chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
+    chmod 0755 /var/www/html/racers; \
+    php -m | grep -qi '^gd$'; php -m | grep -qi '^zip$'
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
