@@ -7,15 +7,15 @@
 ## 当前总览
 
 - **30 台 Lab**
-- **28 台当前统一 E2E 通过**
-- **2 台待完成**
+- **29 台当前统一 E2E 通过**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、3 个进行中、21 个计划中**
-- 旧字段 `lab_ci_status`：28 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：29 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 28 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 29 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -53,7 +53,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
-| Forge | pending | 单靶机五道复用 Challenge、四枚独立版本化 Flag：Internal Portal（真实重定向 SSRF -> 内部公告页 Flag）、FTP File Read（第二层 urllib FTP -> ftp.txt Flag）、SSH Foothold（FTP 私钥 -> SSH -> user.txt Flag）、Remote Manage（sudo Python pdb -> Root Flag）及综合题。FTP chroot 与 SSH 用户主目录分离，防止提前读取 User Flag。 |
+| Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 
 ## 状态定义
 
@@ -65,7 +65,7 @@
 
 ## 下一步
 
-**Trick、Inject、BountyHunter 与 Headless 均已完成。** Forge 正在制作；Funnel 仍按要求单独保留。Forge 的 SSRF、FTP、SSH 与 Root 阶段各有独立 Flag 和 Challenge。
+**Trick、Inject、BountyHunter、Headless 与 Forge 均已完成。** Funnel 仍按要求单独保留，当前是唯一待完成的 Lab。
 
 ## 文档入口
 
