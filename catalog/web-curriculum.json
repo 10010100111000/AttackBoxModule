@@ -2344,9 +2344,9 @@
       ],
       "signature": "file upload LFI -> real Spring-Cloud-Function CVE -> privileged Ansible",
       "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "supplemental_objective": "Recommended next candidate for focused review. Web-only scope: discover image-viewer path traversal, use file reads to identify the real Spring Cloud Function dependency/version, then reproduce CVE-2022-22963 through the actual /functionRouter endpoint to obtain the Web goal. Exclude SSH lateral movement, phil credential pivot and Ansible/root stages.",
-      "review_note": "HTB official synopsis confirms upload-related LFI revealing the vulnerable Spring-Cloud-Function-Web version and CVE-2022-22963 RCE. Public writeups independently identify the LFI file-read path, pom.xml dependency and routing-expression header. Before implementation pin the exact vulnerable upstream dependency version and compatible Spring Boot/JDK build, reproduce the actual HTTP behavior, then measure image size and runtime. Do not copy any source-specific claim as an original HTB app source."
+      "review_status": "in_progress",
+      "supplemental_objective": "Implementation in progress. Web-only scope: reproduce the Zodd Cloud upload flow and the real Spring UrlResource directory/file disclosure at /show_image?img=; the learner discovers pom.xml (Spring Boot 2.6.5, Java 11, spring-cloud-function-web 3.2.2), researches CVE-2022-22963, then exploits the genuine /functionRouter routing-expression header. Exclude SSH lateral movement, phil credential pivot and Ansible/root stages. One Web Flag only; no simulated RCE endpoint.",
+      "review_note": "Version pinned from the original public pom.xml transcription in 0xdf's writeup: Spring Boot 2.6.5, Java 11, spring-cloud-function-web 3.2.2. Spring's official advisory and GitHub Reviewed Advisory confirm 3.2.2 is affected and 3.2.3 is fixed. One secondary writeup claims 3.2.5, but that conflicts with the official affected range and is not used. Original application source is not public; reconstruct observable UI and UrlResource behavior, and use the real vulnerable upstream artifact. Verify actual routing-expression execution in CI before marking complete."
     },
     {
       "id": "codify",
