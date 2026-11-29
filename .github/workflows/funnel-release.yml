@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: funnel-release-${{ github.event_name == 'workflow_dispatch' && inputs.version || '0.1.0' }}
@@ -60,3 +61,9 @@ jobs:
             git commit -m "chore(funnel): generate database Flag for $VERSION"
             git push origin "HEAD:$BRANCH"
           fi
+      - name: Dispatch main-branch Funnel player-path E2E
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: gh api -X POST "repos/$GH_REPO/actions/workflows/funnel-e2e.yml/dispatches" -f ref="$BRANCH"
