@@ -39,7 +39,7 @@ jobs:
 
       - name: Generate a CI-only versioned Flag pair and synchronize Challenge answers
         env:
-          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: python3 scripts/generate_headless_release.py --version "$RELEASE_VERSION"
 
       - name: Validate Manifest, baked seeds and all Challenge mappings
@@ -106,8 +106,8 @@ jobs:
 
       - name: Run real browser XSS, dashboard command injection and sudo path hijack
         env:
-          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           docker run --rm --network headless-e2e --network-alias headless-player \
