@@ -52,18 +52,23 @@ jobs:
             python3 scripts/generate_funnel_release.py --version "$VERSION"
           else
             VERSION=$(python3 - <<'PY'
-          import json, pathlib, re
-          candidates = []
-          for path in pathlib.Path("labs/funnel/flags/releases").glob("*.json"):
-              match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
-              if not match:
-                  continue
-              manifest = json.loads(path.read_text())
-              if manifest.get("version") == path.stem and {"version", "flag"} <= set(manifest):
-                  candidates.append((tuple(map(int, match.groups())), path.stem))
-          if not candidates:
-              raise SystemExit("No committed Funnel release manifest; run the Funnel versioned release workflow first")
-          print(max(candidates)[1])
+          import json, pathlib, re, time
+          deadline = time.monotonic() + 120
+          while True:
+              candidates = []
+              for path in pathlib.Path("labs/funnel/flags/releases").glob("*.json"):
+                  match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+                  if not match:
+                      continue
+                  manifest = json.loads(path.read_text())
+                  if manifest.get("version") == path.stem and {"version", "flag"} <= set(manifest):
+                      candidates.append((tuple(map(int, match.groups())), path.stem))
+              if candidates:
+                  print(max(candidates)[1])
+                  break
+              if time.monotonic() >= deadline:
+                  raise SystemExit("No committed Funnel release manifest after waiting for the release workflow")
+              time.sleep(2)
           PY
           )
           fi
