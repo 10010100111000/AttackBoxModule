@@ -119,8 +119,8 @@ jobs:
           trap cleanup EXIT
 
           docker network create --internal django-debug-xss-e2e
-          docker run -d --name django-debug-xss-target --network django-debug-xss-e2e \\
-            --network-alias target --memory 512m --cpus 1 --pids-limit 256 \\
+          docker run -d --name django-debug-xss-target --network django-debug-xss-e2e \
+            --network-alias target --memory 512m --cpus 1 --pids-limit 256 \
             ttp-django-debug-xss:ci >/dev/null
 
           ready=0
@@ -137,9 +137,9 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --rm --name django-debug-xss-attacker --network django-debug-xss-e2e \\
-            --network-alias a --memory 128m --cpus 0.5 --pids-limit 96 \\
-            -e EXPECTED_FLAG="$EXPECTED_FLAG" \\
+          docker run --rm --name django-debug-xss-attacker --network django-debug-xss-e2e \
+            --network-alias a --memory 128m --cpus 0.5 --pids-limit 96 \
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" \
             ttp-django-debug-xss-attacker:ci
 
           docker stats --no-stream django-debug-xss-target --format "Django Debug XSS memory={{.MemUsage}} pids={{.PIDs}}"
