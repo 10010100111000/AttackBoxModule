@@ -149,7 +149,7 @@ jobs:
                   }
                   for path, names in challenge_paths.items():
                       challenge = (repo / path).read_text()
-                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                      answers = re.findall(r'answer: "([^"]+)"', challenge)
                       if 'lab: nodeblog' not in challenge or answers != [flags[name] for name in names]:
                           raise SystemExit(f'NodeBlog Challenge answers do not match release manifest: {path}')
                   print(f'NodeBlog image release {version}: Manifest = three baked seeds = all Challenge answers')
