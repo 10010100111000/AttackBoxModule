@@ -50,6 +50,14 @@ RUN set -eu; \
     chown -R root:root /var/www; \
     find /var/www -type d -exec chmod 0755 {} \;; \
     find /var/www -type f -exec chmod 0644 {} \;; \
+    chown root:root /opt/trick/flags/database.txt; \
+    chmod 0600 /opt/trick/flags/database.txt; \
+    chown root:mysql /opt/trick/flags/file-disclosure.txt; \
+    chmod 0640 /opt/trick/flags/file-disclosure.txt; \
+    chown michael:michael /home/michael/user.txt; \
+    chmod 0644 /home/michael/user.txt; \
+    chown root:root /root/root.txt; \
+    chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/trick-entrypoint /usr/local/bin/trick-healthcheck; \
     chmod 0440 /etc/sudoers.d/michael; \
     chown root:security /etc/fail2ban/action.d; \
