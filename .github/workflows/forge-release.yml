@@ -52,7 +52,7 @@ jobs:
           flags = manifest["flags"]
           assert manifest["version"] == version and set(flags) == {"ssrf", "ftp", "user", "root"}
           assert len(set(flags.values())) == 4
-          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
           for name in ("ssrf", "ftp", "user", "root"):
               assert (root / f"labs/forge/flags/{name}.txt").read_text().strip() == flags[name]
           checks = {
