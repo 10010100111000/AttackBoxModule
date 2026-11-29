@@ -3,3 +3,4 @@
 **/*.pyc
 tests/
 README.md
+flags/releases/
