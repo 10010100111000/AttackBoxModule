@@ -25,6 +25,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
+COPY site-root/index.php /var/www/html/index.php
 COPY --from=grav-fetch /tmp/phpsysinfo/phpsysinfo-3.3.4/ /var/www/html/sysinfo/
 
 COPY config/apache-racers.conf /etc/apache2/sites-available/racers.conf
@@ -33,10 +34,28 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/supervisord.conf /etc/supervisor/conf.d/race.conf
 COPY scripts/entrypoint.sh /usr/local/bin/race-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/race-healthcheck
+COPY scripts/offsite-backup.sh /usr/local/share/race-scripts/offsite-backup.sh
+COPY scripts/secure-cron-runner.sh /usr/local/bin/secure-cron-runner.sh
+COPY config/race-cron /etc/cron.d/race-backup
 
 RUN set -eux; \
     a2dissite 000-default; a2ensite racers; \
-    mkdir -p /var/www/html/racers/backup /var/www/html/sysinfo; \
+    groupadd --system racers; \
+    useradd --create-home --shell /bin/bash max; \
+    echo 'max:ruxai0GaemaS1Rah' | chpasswd; \
+    usermod -aG racers max; \
+    mkdir -p /var/www/html/racers/backup /var/www/html/sysinfo /usr/local/share/race-scripts/backup /root/conf; \
+    install -o root -g root -m 0644 /dev/null /root/conf/secure-cron-runner.env; \
+    printf '%s\\n' 'OFFSITE_USER=backup' 'OFFSITE_PASS=Wedobackupswithsecur3password5.Noonecanhackus!' > /root/conf/secure-cron-runner.env; \
+    chmod 0600 /root/conf/secure-cron-runner.env; \
+    printf '%s\\n' '192.0.2.1 offsite-backup.race.vl' >> /etc/hosts; \
+    cp /usr/local/share/race-scripts/offsite-backup.sh /usr/local/share/race-scripts/backup/offsite-backup.sh; \
+    chmod 0755 /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
+    chown root:racers /usr/local/share/race-scripts /usr/local/share/race-scripts/backup /usr/local/share/race-scripts/backup/offsite-backup.sh; \
+    chmod 2775 /usr/local/share/race-scripts; \
+    chmod 2755 /usr/local/share/race-scripts/backup; \
+    sed -i "s/REPLACE_WITH_BUILD_GENERATED_MD5/$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)/" /usr/local/bin/secure-cron-runner.sh; \
+    chmod 0644 /etc/cron.d/race-backup; \
     cp /var/www/html/sysinfo/phpsysinfo.ini.new /var/www/html/sysinfo/phpsysinfo.ini; \
     sed -i 's/^PLUGINS=false$/PLUGINS="PS"/' /var/www/html/sysinfo/phpsysinfo.ini; \
     htpasswd -bc /etc/apache2/race-sysinfo.htpasswd admin admin; \
