@@ -36,12 +36,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          repository: \${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: \${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Generate a fresh CI Flag set and synchronize the four Challenge answers
         env:
-          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: |
           set -euo pipefail
           python3 scripts/generate_trick_release.py --version "$RELEASE_VERSION"
@@ -127,10 +127,10 @@ jobs:
 
       - name: Verify all four Flags through the learner-visible attack path
         env:
-          EXPECTED_DATABASE_FLAG: \${{ steps.flags.outputs.database }}
-          EXPECTED_FILE_FLAG: \${{ steps.flags.outputs.file }}
-          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
+          EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           docker run --rm --network trick-e2e \
