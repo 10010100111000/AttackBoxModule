@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eux
+echo "LISTENERS"
+ss -lnt || true
 echo "CHECK Flask health"
 curl -fsS --max-time 3 http://127.0.0.1:5000/health | grep -qx ok
 echo "CHECK public Apache vhost"
