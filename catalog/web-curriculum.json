@@ -1656,6 +1656,48 @@
       "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
       "e2e_ci_commit": "812714e23eac0f21dd17b9f3d2b75a4879c0180e"
+    },
+    {
+      "id": "htb-headless",
+      "path": "labs/htb-headless",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "xss.blind",
+        "xss.cross-user-action",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "",
+      "note": "One target image backs three Challenges: integrated Headless, focused Report Review (blind XSS -> persistent admin Chromium context -> dashboard command injection -> User Flag), and focused Syscheck (sudo relative-path Root Flag). Reconstructs the real source-backed User-Agent report XSS, signed loopback admin cookie, os.popen dashboard command construction, and sudo /usr/bin/syscheck calling ./initdb.sh from the writable current directory. Real Chromium is controlled through one persistent DevTools Protocol session; no browser emulator or fake RCE. CI-generated versioned User/Root Flags are baked into the image and synchronized with three Challenge answers; no runtime injection. Current E2E and generic build pending.",
+      "variant_profile": {
+        "technology": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+        "initial_discovery": "Under-construction landing page -> support form -> inspect report behavior and request headers",
+        "key_constraint_or_mechanism": "User-Agent is concatenated into HTML rendered with Jinja safe; real Chromium reviewer uses loopback-signed admin cookie; dashboard date is passed into os.popen; sudo syscheck runs ./initdb.sh relative to caller's writable current directory",
+        "attack_path": "Recon -> support report -> blind stored XSS in User-Agent -> persistent admin browser context -> authenticated dashboard POST -> shell command injection as dvir -> User Flag -> sudo syscheck relative-path helper -> Root Flag",
+        "incremental_learning_value": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+        "confidence": "source_referenced_reconstruction_pending_first_current_e2e"
+      },
+      "skill_mapping_stage": "implementation_pending_single_target_real_chromium_xss_command_injection_sudo_path_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
     }
   ],
   "backlog": [
@@ -2377,8 +2419,9 @@
       ],
       "signature": "User-Agent blind XSS -> admin browser/session -> OS command injection",
       "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "review_note": "External alternative for a genuine User-Agent blind-XSS/admin-browser scenario. Review only if the existing Alert Lab cannot meet the required objective."
+      "review_status": "implementation_in_progress",
+      "review_note": "User approved Headless as the next existing candidate. Reconstruct the real vulnerable components and separate the Web User Flag objective from optional Linux privilege escalation; do not force learners to complete Root to finish the Web Challenge.",
+      "supplemental_objective": "Selected for implementation: source-backed blind XSS in the support report's User-Agent, persistent real Chromium admin review context, dashboard command injection, and sudo syscheck relative-path execution. Three Challenges share one target: User web path, Root privesc path, and integrated path."
     },
     {
       "id": "inject",
