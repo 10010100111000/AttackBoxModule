@@ -31,3 +31,5 @@ The real sudoers rule for www-data permits passwordless commands. Shell metachar
 All services run inside one target container. MariaDB listens only on loopback. The INPUT policy and SSH admission state are local to the target network namespace. The independent CI attacker is a separate non-root container on an internal-only network; the test does not use host-side file injection, docker exec, privileged mode or host mounts.
 
 The original private PHP source was not released. The reconstructed site follows the public behavior and writeups, while the vulnerable SQL, file, shell, sudo, firewall and SSH operations are implemented by real components.
+
+Full single-instance E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/46232304853. The test retrieved and compared all three exact release answers from the same target instance.
