@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-30",
-  "main_snapshot_commit": "95236645fae8f3c1a20d829fb3dd0713c00e51e6",
+  "main_snapshot_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1204,9 +1204,9 @@
         "service_pivot.ssh-tunneling",
         "service_pivot.db-service"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "",
-      "note": "当前已建立单靶机真实网络攻击链 E2E 与 CI 版本化 Flag 发布流程。验收路径：匿名 FTP 下载邮件/PDF -> 恢复 christine 凭据 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL secrets.public.flag 精确取值。尚待 PR CI 与 main release E2E 通过后再标记 passed。",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
+      "note": "Funnel 0.1.0 已通过 main 分支单实例独立攻击端 E2E：匿名 FTP 枚举并下载邮件/PDF -> 恢复 christine 默认凭据 -> 真实 OpenSSH 登录 -> SSH -L 转发仅监听 127.0.0.1 的 PostgreSQL 15 -> 通过 secrets.public.flag 取得与 Manifest/镜像种子/Challenge 答案完全一致的唯一 Flag。目标镜像 142,418,142 bytes；CI 运行内存约 47.71 MiB / 768 MiB、10 PIDs。无提权阶段，不添加 User/Root Flag。",
       "variant_profile": {
         "technology": "vsftpd, OpenSSH, PostgreSQL",
         "initial_discovery": "FTP 邮件/策略",
@@ -1225,10 +1225,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
+      "e2e_ci_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6"
     },
     {
       "id": "django-debug-xss",
