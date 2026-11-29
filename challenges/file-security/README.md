@@ -1,8 +1,12 @@
 # 文件处理与文件系统边界
 
-> 状态：专题占位。尚无可发布挑战或可运行靶机。
+> 状态：已有可运行 Challenge，靶机实现位于 `labs/zipping/`。
 
 规划重点：路径遍历、LFI、文件上传、文件写入、解析器差异与真实服务权限。
+
+## 当前可运行挑战
+
+- [Archive Exposure](zipping-archive-exposure/Archive%20Exposure.md)：复用 Zipping 单一靶机，考察真实 ZIP Unix Symlink 提取与 PHP 应用配置源码泄露。Flag 01 存储在实际使用的 PHP 配置文件中。
 
 ## 题目准入
 
