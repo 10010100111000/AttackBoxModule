@@ -6,6 +6,7 @@ FROM debian:bookworm-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends bash ca-certificates coreutils curl findutils iproute2 apache2 openssh-server python3 sudo util-linux vsftpd && rm -rf /var/lib/apt/lists/* && useradd --system --home /nonexistent --shell /usr/sbin/nologin forge-web && useradd --create-home --home-dir /home/user --shell /bin/bash user && echo 'user:heightofsecurity123!' | chpasswd && mkdir -p /run/sshd /var/run/vsftpd/empty /opt/forge/uploads /home/user/.ssh && chown -R user:user /home/user && chmod 0700 /home/user/.ssh
 COPY --from=python-deps /opt/venv /opt/venv
+COPY app.py /opt/forge/app.py
 COPY app/ /opt/forge/
 COPY config/vsftpd.conf /etc/vsftpd.conf
 COPY config/apache-forge.conf /etc/apache2/sites-available/forge.conf
