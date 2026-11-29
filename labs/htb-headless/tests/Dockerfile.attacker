@@ -1,0 +1,3 @@
+FROM python:3.12-alpine
+COPY acceptance.py /usr/local/bin/headless-acceptance.py
+ENTRYPOINT ["python3", "/usr/local/bin/headless-acceptance.py"]

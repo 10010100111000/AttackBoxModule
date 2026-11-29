@@ -1,0 +1,127 @@
+name: Headless real blind-XSS, command injection and sudo E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/htb-headless/**"
+      - "challenges/integrated/headless/**"
+      - "challenges/xss/headless/**"
+      - "challenges/linux-privilege-escalation/headless/**"
+      - "scripts/generate_headless_release.py"
+      - ".github/workflows/headless-e2e.yml"
+      - ".github/workflows/headless-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/htb-headless/**"
+      - "challenges/integrated/headless/**"
+      - "challenges/xss/headless/**"
+      - "challenges/linux-privilege-escalation/headless/**"
+      - "scripts/generate_headless_release.py"
+      - ".github/workflows/headless-e2e.yml"
+      - ".github/workflows/headless-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: headless-real-path-e2e
+  cancel-in-progress: false
+
+jobs:
+  headless-full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate a CI-only versioned Flag pair and synchronize Challenge answers
+        env:
+          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+        run: python3 scripts/generate_headless_release.py --version "$RELEASE_VERSION"
+
+      - name: Validate Manifest, baked seeds and all Challenge mappings
+        id: flags
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          lab = root / "labs/htb-headless"
+          manifest_path = next((lab / "flags/releases").glob("0.0.0-ci.*.json"))
+          manifest = json.loads(manifest_path.read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"user", "root"} and flags["user"] != flags["root"]
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
+          assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
+          expected = {
+              "challenges/integrated/headless/Headless.md": [flags["user"], flags["root"]],
+              "challenges/xss/headless/Report Review.md": [flags["user"]],
+              "challenges/linux-privilege-escalation/headless/Syscheck.md": [flags["root"]],
+          }
+          for filename, answers_expected in expected.items():
+              content = (root / filename).read_text()
+              assert "lab: htb-headless" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers_expected, filename
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name in ("user", "root"):
+                  output.write(f"{name}={flags[name]}\n")
+                  print(f"::add-mask::{flags[name]}")
+          print("PASS: Manifest = two baked seeds = three Challenge mappings")
+          PY
+
+      - name: Syntax-check generator and independent player
+        run: python3 -m py_compile scripts/generate_headless_release.py labs/htb-headless/tests/acceptance.py
+
+      - name: Build one Headless target image with baked Flags
+        run: |
+          docker build --pull --progress=plain -t ttp-headless:e2e -f labs/htb-headless/Dockerfile labs/htb-headless
+          docker image inspect ttp-headless:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Start one isolated target without runtime Flag variables
+        run: |
+          set -euo pipefail
+          docker network create --internal headless-e2e
+          docker run -d --name headless-target --network headless-e2e \
+            --network-alias headless-target --memory 768m --cpus 2 --pids-limit 192 \
+            ttp-headless:e2e >/dev/null
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' headless-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' headless-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs headless-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Build temporary independent player
+        run: docker build --pull --progress=plain -t ttp-headless-attacker:e2e -f labs/htb-headless/tests/Dockerfile.attacker labs/htb-headless/tests
+
+      - name: Run real browser XSS, dashboard command injection and sudo path hijack
+        env:
+          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network headless-e2e --network-alias headless-player \
+            -e TARGET_URL=http://headless-target:5000 \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-headless-attacker:e2e
+
+      - name: Record target resource use
+        run: docker stats --no-stream headless-target --format "Headless memory={{.MemUsage}} pids={{.PIDs}}"
+
+      - name: Clean up isolated test resources
+        if: always()
+        run: |
+          docker logs headless-target 2>/dev/null || true
+          docker rm -f headless-target 2>/dev/null || true
+          docker network rm headless-e2e 2>/dev/null || true
+          docker image rm ttp-headless:e2e ttp-headless-attacker:e2e 2>/dev/null || true
