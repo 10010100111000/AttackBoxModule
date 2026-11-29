@@ -102,7 +102,12 @@ jobs:
             if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
-          test "$ready" = 1
+          if [ "$ready" != 1 ]; then
+            docker inspect -f '{{json .State.Health.Log}}' forge-target || true
+            docker exec forge-target ss -lnt || true
+            docker logs forge-target || true
+            exit 1
+          fi
 
       - name: Build temporary independent non-root player
         run: docker build --pull --progress=plain -t ttp-forge-attacker:e2e -f labs/forge/tests/Dockerfile.attacker labs/forge/tests
