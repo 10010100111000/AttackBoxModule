@@ -8,7 +8,7 @@ lab: forge
 
 ## 前置条件
 
-先完成 Redirect and FTP，取得 user 的 SSH 立足点。本题只考察 SSH 之后的本地权限边界，不需要重新完成 SSRF。
+先完成 SSH Foothold，取得 user 的 SSH shell。本题只考察 SSH 之后的本地权限边界，不需要重新完成 SSRF 或 FTP。
 
 ## 场景
 
@@ -23,7 +23,7 @@ title: PDB
 kind: flag
 prompt: |
   利用 root 权限运行的 Python 调试器取得 Root Flag。
-answer: "TTP{bbbbbbbbbbbbbbbb}"
+answer: "TTP{dddddddddddddddd}"
 match: trim
 hint: 不要只看菜单功能。检查异常处理时调试器使用的标准输入、标准输出和进程权限。
 ~~~
