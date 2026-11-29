@@ -28,7 +28,7 @@ COPY --from=web-build /build/site/default/ /var/www/default/
 COPY --from=web-build /build/site/payroll/ /var/www/payroll/
 COPY --from=web-build /build/site/market/ /var/www/market/
 COPY flags/database.txt /opt/trick/flags/database.txt
-COPY flags/file-disclosure.txt /etc/nginx/http.d/payroll-audit.txt
+COPY flags/file-disclosure.txt /etc/nginx/audit/payroll-audit.txt
 COPY user_flag.txt /home/michael/user.txt
 COPY root_flag.txt /root/root.txt
 COPY config/named.conf /etc/bind/named.conf
@@ -52,8 +52,10 @@ RUN set -eu; \
     find /var/www -type f -exec chmod 0644 {} \;; \
     chown root:root /opt/trick/flags/database.txt; \
     chmod 0600 /opt/trick/flags/database.txt; \
-    chown mysql:mysql /etc/nginx/http.d/payroll-audit.txt; \
-    chmod 0600 /etc/nginx/http.d/payroll-audit.txt; \
+    chown root:mysql /etc/nginx/audit; \
+    chmod 0710 /etc/nginx/audit; \
+    chown root:root /etc/nginx/audit/payroll-audit.txt; \
+    chmod 0644 /etc/nginx/audit/payroll-audit.txt; \
     chown michael:michael /home/michael/user.txt; \
     chmod 0644 /home/michael/user.txt; \
     chown root:root /root/root.txt; \
