@@ -38,10 +38,10 @@ COPY scripts/start.sh /usr/local/bin/wcms-start
 COPY scripts/health.php /usr/local/bin/wcms-health.php
 COPY bot/review_bot.py /opt/wcms-bot/review_bot.py
 RUN set -eux; \
-    mkdir -p /srv/wcms/data/files /srv/wcms/plugins /opt/wcms-seed; \\
-    chown -R www-data:www-data /srv/wcms/data /srv/wcms/themes /srv/wcms/plugins; \\
+    mkdir -p /srv/wcms/data/files /srv/wcms/plugins /opt/wcms-seed; \
+    chown -R www-data:www-data /srv/wcms/data /srv/wcms/themes /srv/wcms/plugins; \
     chown root:www-data /opt/wcms-seed/user.txt; chmod 0440 /opt/wcms-seed/user.txt; \
-    chmod 0755 /usr/local/bin/wcms-start;
+    chmod 0755 /usr/local/bin/wcms-start; \
     php -l /srv/wcms/index.php; \
     php -l /srv/wcms/router.php; \
     php -l /srv/wcms/contact.php; \
