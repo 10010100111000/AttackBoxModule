@@ -9,7 +9,7 @@ FROM debian:bookworm-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      bash ca-certificates openssh-server openssh-client vsftpd postgresql-15 postgresql-client-15 \
+      bash ca-certificates openssh-server vsftpd postgresql-15 postgresql-client-15 \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* \
  && mkdir -p /run/sshd /srv/ftp/mail_backup /opt/funnel /var/run/vsftpd/empty
 

@@ -10,6 +10,12 @@ on:
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - "README.md"
       - "scripts/validate_web_curriculum.py"
+      - "labs/funnel/**"
+      - "challenges/startpoint/funnel/**"
+      - "scripts/generate_funnel_release.py"
+      - ".github/workflows/funnel-e2e.yml"
+      - ".github/workflows/funnel-release.yml"
+      - ".github/workflows/lab-images.yml"
       - "scripts/generate_bike_release.py"
       - "labs/bike/**"
       - "labs/base/**"
@@ -62,6 +68,12 @@ on:
       - "challenges/xss/harbor-registry/**"
       - "labs/nodeblog/**"
       - ".github/workflows/web-curriculum.yml"
+      - "labs/funnel/**"
+      - "challenges/startpoint/funnel/**"
+      - "scripts/generate_funnel_release.py"
+      - ".github/workflows/funnel-e2e.yml"
+      - ".github/workflows/funnel-release.yml"
+      - ".github/workflows/lab-images.yml"
       - "labs/**/Dockerfile"
       - "labs/usage/**"
       - "challenges/startpoint/usage/**"
@@ -94,6 +106,12 @@ on:
       - "README.md"
       - "scripts/validate_web_curriculum.py"
       - ".github/workflows/web-curriculum.yml"
+      - "labs/funnel/**"
+      - "challenges/startpoint/funnel/**"
+      - "scripts/generate_funnel_release.py"
+      - ".github/workflows/funnel-e2e.yml"
+      - ".github/workflows/funnel-release.yml"
+      - ".github/workflows/lab-images.yml"
       - "labs/**/Dockerfile"
   workflow_dispatch:
 
@@ -328,4 +346,26 @@ jobs:
             assert text.count("kind: flag") == count, (path, count)
             assert "lab: nodeblog" in text
           print("NodeBlog generator: 3 unique Flags, stable same-version manifest, Challenge stages 1/2/3: PASS")
+          PY
+
+      - name: Check Funnel versioned Flag generator and Challenge answer consistency
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_funnel_release.py --version 0.0.0-ci
+          manifest=labs/funnel/flags/releases/0.0.0-ci.json
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_funnel_release.py --version 0.0.0-ci
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/funnel/flags/releases/0.0.0-ci.json").read_text())
+          flag = manifest["flag"]
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/funnel/flags/flag.txt").read_text().strip() == flag
+          challenge = (root / "challenges/startpoint/funnel/Funnel.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          assert "lab: funnel" in challenge
+          print("Funnel generator: stable Manifest, PostgreSQL seed and Challenge answer: PASS")
           PY

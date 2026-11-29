@@ -205,6 +205,23 @@ jobs:
                   if 'SOCCER_USER_FLAG' in (repo / 'labs/soccer/scripts/start.sh').read_text():
                       raise SystemExit('Soccer must not inject its Flag at runtime')
                   print(f'Soccer image release {version}: Manifest = MariaDB account seed = Challenge answer')
+              if selected_path == root / 'funnel':
+                  import json
+                  manifest_path = repo / 'labs/funnel/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Funnel release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('Funnel release manifest is invalid or version-mismatched')
+                  seed = (repo / 'labs/funnel/flags/flag.txt').read_text().strip()
+                  if seed != flag:
+                      raise SystemExit('Funnel PostgreSQL seed does not match release manifest')
+                  challenge = (repo / 'challenges/startpoint/funnel/Funnel.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if 'lab: funnel' not in challenge or answers != [flag]:
+                      raise SystemExit('Funnel Challenge answer does not match release manifest')
+                  print(f'Funnel image release {version}: Manifest = PostgreSQL seed = Challenge answer')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':

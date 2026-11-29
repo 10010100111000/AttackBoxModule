@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssh-client sshpass postgresql-client poppler-utils \
+ && rm -rf /var/lib/apt/lists/*
+COPY acceptance.py /usr/local/bin/funnel-acceptance.py
+USER 65534:65534
+ENTRYPOINT ["python3", "/usr/local/bin/funnel-acceptance.py"]
