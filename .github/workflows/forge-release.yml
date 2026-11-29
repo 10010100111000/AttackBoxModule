@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Forge release version. Reusing a version reuses its Flag pair."
+        description: "Forge release version. Reusing a version reuses its four Flag values."
         required: true
         default: "0.1.0"
         type: string
@@ -14,7 +14,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: forge-release-\${{ inputs.version }}
+  group: forge-release-${{ inputs.version }}
   cancel-in-progress: false
 
 jobs:
@@ -24,12 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: Generate or reuse versioned Flags
         env:
-          RELEASE_VERSION: \${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           python3 scripts/generate_forge_release.py --version "$RELEASE_VERSION"
@@ -41,7 +41,7 @@ jobs:
 
       - name: Verify manifest, image seeds and Challenge answers
         env:
-          RELEASE_VERSION: \${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -56,15 +56,17 @@ jobs:
           assert (root / "labs/forge/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/forge/flags/root.txt").read_text().strip() == flags["root"]
           checks = {
-              "challenges/integrated/forge/Forge.md": [flags["user"], flags["root"]],
-              "challenges/ssrf/forge/Redirect and FTP.md": [flags["user"]],
+              "challenges/integrated/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
+              "challenges/ssrf/forge/Internal Portal.md": [flags["ssrf"]],
+              "challenges/file-security/forge/FTP File Read.md": [flags["ftp"]],
+              "challenges/network-services/forge/SSH Foothold.md": [flags["user"]],
               "challenges/linux-privilege-escalation/forge/Remote Manage.md": [flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
               assert "lab: forge" in content
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
-          print("PASS: release manifest = two baked seeds = three Challenge answers")
+          print("PASS: release manifest = four baked seeds = five Challenge answers")
           PY
 
       - uses: docker/setup-buildx-action@v3
@@ -94,12 +96,12 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: \${{ github.actor }}
-          password: \${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish only the target image
         env:
-          IMAGE: ghcr.io/\${{ github.repository_owner }}/attackbox-labs:forge-v\${{ inputs.version }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/attackbox-labs:forge-v${{ inputs.version }}
         run: |
           set -euo pipefail
           docker buildx build --pull --push -f labs/forge/Dockerfile -t "$IMAGE" labs/forge
@@ -107,16 +109,18 @@ jobs:
 
       - name: Commit release manifest, baked seeds and Challenge answers
         env:
-          RELEASE_VERSION: \${{ inputs.version }}
-          BRANCH_NAME: \${{ github.ref_name }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "labs/forge/flags/releases/$RELEASE_VERSION.json" \
-            labs/forge/flags/user.txt labs/forge/flags/root.txt \
+                        labs/forge/flags/ssrf.txt labs/forge/flags/ftp.txt labs/forge/flags/user.txt labs/forge/flags/root.txt \
             "challenges/integrated/forge/Forge.md" \
-            "challenges/ssrf/forge/Redirect and FTP.md" \
+            "challenges/ssrf/forge/Internal Portal.md" \
+            "challenges/file-security/forge/FTP File Read.md" \
+            "challenges/network-services/forge/SSH Foothold.md" \
             "challenges/linux-privilege-escalation/forge/Remote Manage.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(forge): generate baked Flags for $RELEASE_VERSION"
