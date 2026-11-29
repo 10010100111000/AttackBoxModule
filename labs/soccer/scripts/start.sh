@@ -1,11 +1,5 @@
 #!/bin/sh
 set -eu
-if [ -n "${SOCCER_USER_FLAG:-}" ]; then
- case "$SOCCER_USER_FLAG" in *[!A-Za-z0-9_{}]* ) echo "Invalid flag format" >&2; exit 1;; esac
- printf '%s\n' "$SOCCER_USER_FLAG" > /home/player/user.txt
- chmod 0400 /home/player/user.txt
-fi
-unset SOCCER_USER_FLAG
 mkdir -p /run/mysqld /run/php /data/mysql /var/www/html/tiny/uploads
 chown mysql:mysql /run/mysqld /data/mysql
 chown www-data:www-data /var/www/html/tiny/uploads
@@ -20,8 +14,6 @@ until mariadb-admin ping --socket=/run/mysqld/mysqld.sock --silent >/dev/null 2>
  sleep 1
 done
 mariadb --socket=/run/mysqld/mysqld.sock < /opt/soccer/init.sql
-flag=$(cat /home/player/user.txt)
-mariadb --socket=/run/mysqld/mysqld.sock soccer_db -e "UPDATE accounts SET goal = '$flag' WHERE username = 'player'"
 php-fpm8.2 -F &
 php_pid=$!
 su -s /bin/sh -c "exec /usr/local/bin/node /opt/soccer/server.js" soccerapp &
