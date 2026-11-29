@@ -1,6 +1,6 @@
 # Harbor Registry — real Django 1.11.4 reflected XSS (CVE-2017-12794)
 
-**Status: authentic Django 1.11.4 browser behavior and the patched 1.11.5 negative control have historical CI evidence. The current single-instance independent-attacker E2E is the remaining Lab acceptance gate.**
+**Status: single-instance independent-attacker full-chain E2E passed.** Real Django 1.11.4 and PostgreSQL path verified; the historical Django 1.11.5 patched-version negative control is retained. Worker deployment and platform grading are separate.
 
 ## Source fidelity
 
