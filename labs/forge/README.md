@@ -1,6 +1,6 @@
 # HTB Forge - four-stage SSRF, FTP, SSH and Python PDB
 
-**Status: four-stage implementation in progress; the first successful full-chain E2E is being used to verify the revised stages.** This is an independent reconstruction of the retired HTB machine's observable application and vulnerable behavior, not the original VM image.
+**Status: four-stage implementation and full single-target E2E passed.** This is an independent reconstruction of the retired HTB machine's observable application and vulnerable behavior, not the original VM image.
 
 ## Player path and Flags
 
