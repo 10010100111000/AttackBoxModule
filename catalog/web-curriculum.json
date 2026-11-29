@@ -1621,24 +1621,28 @@
       "secondary_categories": [
         "command_injection"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "file_read.lfi",
+        "command_injection.basic-rce"
+      ],
       "implemented_skills": [
         "file_read.path-traversal",
         "file_read.lfi",
         "command_injection.basic-rce"
       ],
-      "lab_ci_status": "unverified",
-      "evidence": "",
-      "note": "One Docker target and one Web Challenge. Reconstructs the Zodd Cloud upload and real Java UrlResource directory/file traversal, exposes the actual Maven pom.xml (Spring Boot 2.6.5, Java 11, spring-cloud-function-web 3.2.2), then uses the genuine Spring Cloud Function /functionRouter routing-expression vulnerability (CVE-2022-22963) to execute as frank and retrieve one Web Flag. CI loads the baked versioned seed into application memory and removes the filesystem seed so the LFI stage cannot shortcut the intended RCE objective. SSH lateral movement, phil credential pivot and Ansible/root stages are excluded.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+      "note": "One Docker target and one Web Challenge. Real Java UrlResource directory/file traversal -> pom.xml dependency identification -> genuine Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE as frank -> exact Web Flag retrieved from the in-memory goal vault. CI verifies normal upload, directory listing, /etc/passwd and pom.xml disclosure, exact Boot/Java/SCF versions, command execution and exact versioned Flag callback. Target image 110520594 bytes; runtime 118.2 MiB, 27 PIDs. Only the target image is a deliverable; temporary player is not published. Web-only; no SSH/phil/Ansible/root stage.",
       "variant_profile": {
         "technology": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
         "initial_discovery": "Zodd Cloud landing page -> upload normal image -> inspect returned /show_image?img= URL",
         "key_constraint_or_mechanism": "Real UrlResource path concatenation permits directory listing and traversal; pom.xml discloses the actual vulnerable Spring Cloud Function Web 3.2.2 dependency; routing-expression header triggers CVE-2022-22963 SpEL execution",
         "attack_path": "Web recon -> image upload -> /show_image directory listing -> path traversal to /etc/passwd and pom.xml -> identify Spring Cloud Function 3.2.2 -> POST /functionRouter with spring.cloud.function.routing-expression -> execute code as frank -> retrieve Web Flag",
         "incremental_learning_value": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
-        "confidence": "implementation_under_independent_ci"
+        "confidence": "single_target_real_lfi_spring_function_3_2_2_cve_2022_22963_rce_flag_e2e_passed"
       },
-      "skill_mapping_stage": "implementation_under_independent_ci",
+      "skill_mapping_stage": "single_target_urlresource_lfi_spring_function_spel_rce_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1648,10 +1652,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+      "e2e_ci_commit": "812714e23eac0f21dd17b9f3d2b75a4879c0180e"
     }
   ],
   "backlog": [
@@ -2385,9 +2389,9 @@
       ],
       "signature": "file upload LFI -> real Spring-Cloud-Function CVE -> privileged Ansible",
       "source_status": "official_synopsis_verified",
-      "review_status": "in_progress",
-      "supplemental_objective": "Implementation in progress. Web-only scope: reproduce the Zodd Cloud upload flow and the real Spring UrlResource directory/file disclosure at /show_image?img=; the learner discovers pom.xml (Spring Boot 2.6.5, Java 11, spring-cloud-function-web 3.2.2), researches CVE-2022-22963, then exploits the genuine /functionRouter routing-expression header. Exclude SSH lateral movement, phil credential pivot and Ansible/root stages. One Web Flag only; no simulated RCE endpoint.",
-      "review_note": "Version pinned from the original public pom.xml transcription in 0xdf's writeup: Spring Boot 2.6.5, Java 11, spring-cloud-function-web 3.2.2. Spring's official advisory and GitHub Reviewed Advisory confirm 3.2.2 is affected and 3.2.3 is fixed. One secondary writeup claims 3.2.5, but that conflicts with the official affected range and is not used. Original application source is not public; reconstruct observable UI and UrlResource behavior, and use the real vulnerable upstream artifact. Verify actual routing-expression execution in CI before marking complete."
+      "review_status": "lab_ci_verified",
+      "supplemental_objective": "Completed: single-target, single-Web-Challenge reconstruction. Real UrlResource directory/file traversal reveals pom.xml; actual Spring Boot 2.6.5 / Java 11 / spring-cloud-function-web 3.2.2 artifact is exploited through the genuine /functionRouter routing-expression path for CVE-2022-22963. E2E verifies real OS command execution and exact versioned Flag retrieval. SSH lateral movement, phil credential pivot and Ansible/root stages excluded.",
+      "review_note": "Full single-target E2E passed. The target image is 110520594 bytes; runtime 118.2 MiB, 27 PIDs. The original HTB app source is not public, so the UI and UrlResource controller are independently reconstructed; the vulnerable Spring Cloud Function artifact is the real upstream 3.2.2 release. A secondary writeup's 3.2.5 claim was rejected because it conflicts with the official affected range and 0xdf's original pom.xml transcription."
     },
     {
       "id": "codify",
