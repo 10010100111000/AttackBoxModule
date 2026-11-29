@@ -23,7 +23,7 @@ The release workflow generates one versioned Flag and synchronizes three represe
 
 At container startup, the entrypoint imports the baked seed into PostgreSQL and deletes the temporary plaintext copy. It does not generate or rotate a Flag at runtime. Rebuilding the same release reuses its Manifest; a new release version creates a new value.
 
-Use the Funnel versioned Flag release workflow to create or reuse a release. The player image is built separately from the temporary acceptance client.
+The first merge to main creates the initial 0.1.0 release automatically. For later rotations, dispatch the Funnel versioned Flag release workflow with a new version; reusing a version reuses its Manifest. The player image is built separately from the temporary acceptance client.
 
 ## Build and local run
 
