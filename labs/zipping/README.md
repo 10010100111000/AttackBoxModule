@@ -1,6 +1,6 @@
 # Zipping — Web-only reconstruction
 
-**Status: independently verified full Web attack-chain CI PASS** on two fresh isolated instances. This is not an official Hack The Box image or a copy of the unavailable original private source.
+**Status: historical single-Flag Web chain passed CI; the three-Challenge redesign is awaiting its new single-instance E2E.** This is not an official Hack The Box image or a copy of the unavailable original private source.
 
 ## Exploit route and source fidelity
 
@@ -47,7 +47,7 @@ References:
 
 The 2023 HTB machine used native p7zip `7z e`. Debian Bookworm's p7zip rewrites absolute symlink targets under the extraction directory, so this reconstruction uses genuine Info-ZIP `unzip -j -o`, which restores the archived absolute Unix symlink. The same PHP `ZipArchive` single-PDF check and Apache-served upload remain. This is a real unsafe archive-extraction path, not a simulated file-read endpoint, but the extractor differs from the original HTB machine; retain this disclosure in release notes.
 
-## Previous single-Flag CI evidence
+## Historical single-Flag CI evidence
 
 - [Independent Web full-chain CI: PASS](https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982)
 - Both fresh target instances were solved by a separate HTTP-only Python attacker. Proven route: native ZIP symlink extraction, source disclosure, regex rejection and newline bypass, real MariaDB UNION with FILE, PHP LFI executing `id` as `www-data`, and per-instance Web Flag recovery.
