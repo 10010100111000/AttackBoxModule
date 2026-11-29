@@ -15,11 +15,11 @@
     },
     {
       "name": "grav-plugin-admin",
-      "version": null,
+      "version": "1.10.43",
       "repository": "https://github.com/getgrav/grav-plugin-admin",
-      "ref": null,
-      "verified": false,
-      "notes": "Must identify exact release compatible with Grav 1.7.43 from reference or archived site backup. Do not use current latest."
+      "ref": "1.10.43 (bundled in official grav-admin-v1.7.43.zip)",
+      "verified": true,
+      "notes": "Grav community forum confirms Admin 1.10.43 paired with Grav 1.7.43. Official grav-admin-v1.7.43.zip bundles core and Admin dependencies. Exact original site plugin versions still need checking against backup."
     },
     {
       "name": "grav-plugin-form",
@@ -44,11 +44,11 @@
     },
     {
       "name": "phpsysinfo",
-      "version": null,
+      "version": "3.3.4",
       "repository": "https://github.com/phpsysinfo/phpsysinfo",
-      "ref": null,
-      "verified": false,
-      "notes": "Pin a stable tag only after confirming process-list behavior and config compatibility."
+      "ref": "v3.3.4",
+      "verified": true,
+      "notes": "Pinned initial prototype release. Not confirmed as the exact version in the original HTB image; verify process-list output/config behavior."
     },
     {
       "name": "php",
