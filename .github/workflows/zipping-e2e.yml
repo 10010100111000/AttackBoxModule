@@ -103,7 +103,9 @@ jobs:
 
       - name: Run one target and one disposable HTTP test client
         env:
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.flag }}
+          EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
+          EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
+          EXPECTED_FLAG_03: ${{ steps.flags.outputs.flag03 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -143,11 +145,11 @@ jobs:
             python:3.12-alpine python3 /tmp/attack.py
 
           docker stats --no-stream zipping-target --format "Zipping target memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one Zipping target completed real ZIP symlink source read -> regex newline bypass -> MariaDB UNION/FILE -> PHP LFI -> exact Web Flag"
+          echo "PASS: one Zipping target completed Archive Exposure -> Broken Query -> File to Execution and retrieved all three exact Flags"
 
       - name: Summarize
         run: |
-          echo "One Zipping target image completed the full Web attack chain and retrieved the exact versioned Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "One Zipping target image completed all three Challenge paths and retrieved their exact versioned Flags." >> "$GITHUB_STEP_SUMMARY"
           echo "Only the Zipping target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
           echo "Extractor divergence from original HTB is disclosed: Info-ZIP unzip is used instead of p7zip 7z." >> "$GITHUB_STEP_SUMMARY"
           echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged mode, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
