@@ -38,7 +38,7 @@ dig axfr trick.test @<TARGET_IP>
 title: Payroll Records
 kind: flag
 prompt: 利用 Payroll 登录功能中的 SQL 注入，提取数据库中的独立业务标记。
-answer: "TTP{pending_database_flag}"
+answer: "TTP{xorlezclchqfamyw}"
 match: trim
 hint: 从正常登录请求开始，观察输入如何影响查询结果；不要只停留在认证绕过。
 ```
