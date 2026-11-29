@@ -49,8 +49,7 @@ def upload():
             if url:
                 try:
                     data = fetch_admin_url(url)
-                    name = store_response(data)
-                    return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
+                    return data, 200, {"Content-Type": "text/plain; charset=utf-8"}
                 except Exception as exc:
                     return render_template("admin_upload.html", message=str(exc)), 400
             return render_template("admin_upload.html")
