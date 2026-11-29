@@ -1433,7 +1433,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
-      "note": "HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability.",
+      "note": "Zipping single-target E2E passed: genuine PHP ZipArchive validation and Info-ZIP Unix symlink extraction -> PHP source disclosure -> regex newline bypass -> MariaDB UNION/FILE -> PHP LFI -> exact versioned Web Flag. Manifest, baked image seed and Challenge answer match. Target image 123273921 bytes; runtime 92.35 MiB, 21 PIDs. Info-ZIP differs from original HTB p7zip 7z and this divergence is disclosed. Only target image is delivered; CI HTTP client is temporary. No SSH, sudo, Linux root, extra capabilities or runtime Flag injection.",
       "variant_profile": {
         "technology": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
         "initial_discovery": "Watch shop and job resume ZIP uploader",
@@ -1442,7 +1442,7 @@
         "incremental_learning_value": "Intermediate archive symlink read combined with SQLi and LFI; original Linux privilege escalation intentionally removed",
         "confidence": "independent_full_web_chain_ci_verified"
       },
-      "skill_mapping_stage": "independent_full_web_chain_ci_verified",
+      "skill_mapping_stage": "single_instance_zip_symlink_sqli_file_lfi_web_flag_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1452,10 +1452,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46246030560",
+      "e2e_ci_commit": "5b83913e0305494e2e31079d15774650a7520eca"
     },
     {
       "id": "soccer",
@@ -2386,9 +2386,9 @@
   "lightweight_selection_policy": {
     "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI。",
     "next_candidates": [
-      "zipping",
       "soccer",
-      "trick"
+      "trick",
+      "funnel"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2418,13 +2418,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台进入 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI，每次只处理一台。",
+    "preferred_start": "Zipping 已通过单靶机真实 ZIP Symlink -> MariaDB UNION/FILE -> PHP LFI 完整 E2E。下一台 Soccer，验证 Tiny File Manager 上传、Nginx 虚拟主机发现与 WebSocket Blind SQLi。",
     "next_candidates": [
       "zipping",
       "soccer",
       "trick"
     ],
-    "next_review": "NodeBlog 已完成单靶机三枚 Flag E2E：真实 MongoDB operator NoSQLi 取得受保护文章 Flag，libxml2 XXE 读取源代码与第二枚 Flag，node-serialize 0.0.4 Cookie IIFE 命令执行取得最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB / 1 GiB，65 PIDs。下一台 Zipping，核查 ZIP Symlink 提取、MariaDB UNION/FILE 与 PHP LFI 的单实例验收。",
+    "next_review": "Zipping 已完成单靶机完整 E2E：真实 PHP ZipArchive 单 PDF 校验、Info-ZIP Unix Symlink 源码读取、PHP 正则换行绕过、MariaDB UNION/FILE 写入 PHP 文件、真实 PHP LFI 执行并取回版本化 Web Flag。目标镜像 123273921 bytes，运行内存 92.35 MiB / 1 GiB，21 PIDs。需持续披露 Info-ZIP 与原 HTB p7zip 7z 的差异。下一台 Soccer，核查 TFM 上传、Nginx vhost 与 WebSocket Blind SQLi。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
