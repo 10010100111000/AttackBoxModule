@@ -6,16 +6,16 @@
 
 ## 当前总览
 
-- **28 台 Lab**
-- **27 台当前统一 E2E 通过**
+- **29 台 Lab**
+- **28 台当前统一 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
-- 旧字段 `lab_ci_status`：27 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：28 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 27 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 28 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -35,6 +35,7 @@
 | Devvortex | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203) |
 | Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.1 MiB，71 PIDs。Worker 部署不在本次验收范围。 |
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
+| Headless | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223) | 单靶机三道复用 Challenge、两枚版本化 Flag。真实 User-Agent blind XSS -> 持久 Chromium 管理员会话 -> Dashboard 命令注入 -> User Flag；sudo syscheck 相对路径执行 -> Root Flag。CI 客户端 UID 65534，不发布。镜像 325,828,215 bytes，运行内存 278.1 MiB，117 PIDs。只交付靶机镜像。 |
 | Goodgames | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390) |
 | Nibbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
@@ -63,7 +64,7 @@
 
 ## 下一步
 
-**Trick 与 Inject 均已完成。** Funnel 仍按要求单独保留，作为非 Web 靶机；Web 靶机清单当前没有其他待完成的既有项目。
+**Trick、Inject、BountyHunter 与 Headless 均已完成。** Funnel 仍按要求单独保留，当前是唯一待完成的 Lab。
 
 ## 文档入口
 
