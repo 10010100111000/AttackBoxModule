@@ -2,24 +2,11 @@
 set -euo pipefail
 umask 077
 
-user_flag="${TRICK_STATIC_USER_FLAG:-}"
-root_flag="${TRICK_STATIC_ROOT_FLAG:-}"
-if [[ -z "$user_flag" || -z "$root_flag" ]]; then
-  echo "Trick: Worker must inject both private User and Root Flags" >&2
-  exit 1
-fi
-if [[ "$user_flag" == "$root_flag" ]]; then
-  echo "Trick: User and Root Flags must be different" >&2
-  exit 1
-fi
-
-printf '%s\n' "$user_flag" > /home/michael/user.txt
-printf '%s\n' "$root_flag" > /root/root.txt
-chown michael:michael /home/michael/user.txt
-chmod 0644 /home/michael/user.txt
-chown root:root /root/root.txt
-chmod 0600 /root/root.txt
-unset user_flag root_flag TRICK_STATIC_USER_FLAG TRICK_STATIC_ROOT_FLAG
+# Flags are baked into this image by the versioned CI release generator.
+test -s /opt/trick/flags/database.txt
+test -s /opt/trick/flags/file-disclosure.txt
+test -s /home/michael/user.txt
+test -s /root/root.txt
 
 # The target's reverse DNS record follows its actual per-instance address.
 target_ip="${TRICK_TARGET_IPV4:-}"
@@ -92,9 +79,12 @@ for attempt in $(seq 1 75); do
 done
 mariadb-admin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping --silent >/dev/null
 
+database_flag="$(cat /opt/trick/flags/database.txt)"
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot <<SQL
 CREATE DATABASE payroll_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE payroll_db;
+CREATE TABLE challenge_flags (flag_name VARCHAR(32) PRIMARY KEY, flag_value VARCHAR(64) NOT NULL);
+INSERT INTO challenge_flags (flag_name, flag_value) VALUES ('payroll', '$database_flag');
 CREATE TABLE users (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   doctor_id INT NOT NULL DEFAULT 0,
@@ -122,6 +112,7 @@ GRANT SELECT ON payroll_db.* TO 'remo'@'127.0.0.1';
 GRANT FILE ON *.* TO 'remo'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
+unset database_flag
 
 cat > /var/www/payroll/db_connect.php <<EOF
 <?php
