@@ -346,3 +346,85 @@ Keep Connected and Interpreter as alternatives. Keep Open WebUI/LobeHub/Dify as 
 6. If the Camaleon composite cannot be reproduced cleanly, compare Connected and Interpreter against the planned Web skill gaps before choosing.
 
 No target implementation, Challenge, Flag or Worker code is changed by this research update.
+
+
+## Updated candidate review — Camaleon deprioritized (2026-11-30)
+
+The user is concerned that Camaleon CMS may be too large and lacks a sufficiently complete, trustworthy reference. **Do not proceed with Camaleon as the next Lab.** Its many CVE IDs are not enough to justify the Rails/Gem/ImageMagick and MinIO service footprint. Revisit only if a later measured prototype proves it small and a full reference chain is available.
+
+The new priority is to find a smaller, well-documented existing machine that also adds meaningful Web coverage. Current best candidates:
+
+### Candidate 1 — HTB Race (best current fit)
+
+- HTB Linux Hard machine, released/retired 2025-09-02; detailed public source walkthrough by 0xdf: https://0xdf.gitlab.io/2025/09/02/htb-race.html
+- The exact target Grav CMS version is **1.7.43** (verified from the exported backup's `system/defines.php`). Grav is a flat-file PHP CMS: no database required; its 1.x requirements are PHP 7.3.6+ plus a web server. This is a substantially simpler application stack than Camaleon Rails + MinIO.
+- Other Web surface: phpSysInfo protected by Basic Auth with default credentials, process-list/cron credential disclosure, Grav admin login as a restricted backup user, backup export exposing the full flat-file CMS account store, password-reset token leakage and takeover of the higher-privileged editor account.
+- Initial foothold: **CVE-2024-28116** Twig sandbox bypass (affected before Grav 1.7.45; advisory tested on Grav 1.7.43) gives RCE as www-data. The 0xdf article also documents an alternate malicious-theme/proxy route.
+- User pivot: credential left in offsite backup script comments → SSH as max.
+- Root: a real TOCTOU flaw in a root cron runner verifies an MD5 then executes a group-writable path; the writeup demonstrates a named-pipe/FIFO synchronization technique.
+- This is unusually content-rich for one machine and directly fills the planned `race-state-limit` gap while adding real SSTI, information disclosure, password-reset workflow abuse and foothold/privilege escalation.
+- Important CVE correction: Grav 1.7.43 is **not** affected by CVE-2024-27923, which was fixed in 1.7.43. Some secondary writeups incorrectly label the arbitrary file-write route as CVE-2024-27923 on this version. Use the verified CVE-2024-28116 route for the pinned 1.7.43 machine unless a different affected Grav version and path are proven. CVE-2024-28116 is fixed in 1.7.45.
+- Container concept: one Debian/Ubuntu target container can run Apache/PHP, Grav, phpSysInfo, OpenSSH and cron; no SQL database or MinIO. Still measure the actual Grav vendor tree, phpSysInfo and service footprint before approval. Preserve the real file-backed account store and backup behavior.
+- Potential Challenge organization: one main comprehensive Race challenge with Web/foothold/User/Root stage Flags; optionally a distinct Web reconnaissance or SSTI Challenge only if it has a genuinely independent learning objective. Do not split every disclosure into a separate challenge.
+
+Primary references:
+- 0xdf full walkthrough and version/path evidence: https://0xdf.gitlab.io/2025/09/02/htb-race.html
+- Grav 1.7 requirements (PHP 7.3.6+, no database): https://learn.getgrav.org/17/basics/requirements
+- CVE-2024-28116 advisory, tested on Grav 1.7.43, fixed 1.7.45: https://github.com/getgrav/grav/security/advisories/GHSA-c9gp-64c4-2rrh
+- Official Grav install options: https://learn.getgrav.org/17/basics/installation
+
+### Candidate 2 — HTB Environment (strong alternative)
+
+- HTB Linux Medium, released 2025-05-03; official machine page and multiple detailed writeups/video reference.
+- Laravel 11.30.0 is reported by public research as the pinned target version. CVE-2024-52301 permits environment selection via query string when `register_argc_argv` is enabled; the `preprod` branch bypasses login.
+- The profile-image upload then leads to a PHP foothold. IppSec's 2025 video identifies the relevant Laravel file validation bypass as **CVE-2025-27515**, not CVE-2024-2154/21546. The affected range includes Laravel 11.30.0 (<11.44.1). The HTB official synopsis currently labels the upload stage CVE-2024-2154, which does not match the vendor advisory; do not repeat that identifier without resolving the discrepancy.
+- Local path: readable GPG key material and encrypted vault → user credential → sudo `systeminfo` with preserved `BASH_ENV` → root.
+- Strong multi-stage chain: authentication/environment manipulation, file-upload validation bypass, GPG credential recovery, SSH/user pivot and environment-variable privilege escalation.
+- The stack is a Laravel/PHP app behind Nginx, not a heavyweight CMS + MinIO stack. Exact DB service, Composer lock and image footprint still need source/reference inspection.
+- It may be an easier first reconstruction than Race, but it does not cover the planned race-condition gap.
+
+References:
+- HTB official machine page: https://www.hackthebox.com/machines/environment
+- CVE-2024-52301 official Laravel advisory: https://github.com/laravel/framework/security/advisories/GHSA-gv7v-rgg6-548h
+- CVE-2025-27515 official Laravel advisory: https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4
+- IppSec walkthrough, explicitly identifies CVE-2025-27515: https://www.youtube.com/watch?v=XUEr-CM3Y6Q
+- Detailed writeup and Laravel 11.30.0 source/version notes: https://4xura.com/writeups-for-ctfs/htb-writeup-environment/
+- Additional full path: https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/
+
+### Candidate 3 — HTB Code (lightest likely fallback)
+
+- HTB Linux Easy machine, with extensive 0xdf and community writeups: https://0xdf.gitlab.io/2025/08/02/htb-code.html
+- Small Python/Flask code-editor application on Gunicorn, SQLAlchemy/SQLite, SSH and a custom backup utility.
+- Initial access: bypass the Python execution restrictions in the genuine code-execution feature (Python sandbox escape).
+- User pivot: credential hash in the application SQLite database, crack and reuse for another local user.
+- Root: sudo wrapper around `backy.sh` has a path validation/traversal flaw that allows backing up `/root`.
+- Likely small application footprint and easy single-container implementation, but it mainly provides one Web foothold technique plus local enumeration/credential and backup path traversal. It is less rich in distinct Web vulnerability families than Race or Environment.
+- Good fallback if Race/Environment reconstruction costs prove high; do not add artificial extra Web flaws just to pad it.
+
+References:
+- 0xdf full walkthrough: https://0xdf.gitlab.io/2025/08/02/htb-code.html
+- Additional walkthrough: https://blog.bravosec.net/posts/HackTheBox-Writeup-Code/
+
+### Candidate 4 — BoidCMS (small Web-only supplement)
+
+- PHP flat-file CMS using JSON storage; likely very small and simple.
+- CVE-2026-39387 / GHSA-45xp-xw54-6cv6: authenticated admin can abuse the `tpl` parameter path traversal to include an uploaded PHP file and achieve RCE; fixed in 2.1.3, affected <=2.1.2.
+- Good candidate for the planned `file-upload-parser` / path traversal skill and a small Web-only Lab. It has no established Linux user/root chain in the current evidence, so only choose it as a Web supplement or compose it with another authentic Linux service path after proving the relationship. Do not fabricate SSH/root.
+
+References:
+- Vendor advisory: https://github.com/BoidCMS/BoidCMS/security/advisories/GHSA-45xp-xw54-6cv6
+- CVE record: https://www.cve.org/CVERecord?id=CVE-2026-39387
+- Source: https://github.com/BoidCMS/BoidCMS
+
+### Other rich candidates — defer
+
+- **Browsed**: browser extension interception, internal Gitea/Flask command injection, pycache bytecode privilege escalation. Valuable for client-side/browser security, but browser/extension automation and Gitea service raise engineering cost. Official page: https://www.hackthebox.com/machines/browsed
+- **Kobold**: MCPJam Inspector RCE and PrivateBin/Arcane/Docker path. It has good Web/LLM content but relies on Docker group/host-container escape, which is outside the current desired direction; defer.
+- **Connected** and **Interpreter** remain candidates, but Race and Environment have better current fit for Web-gap coverage per target complexity.
+
+### Revised recommendation
+
+**Research Race and Environment side-by-side first.** Race is the current top candidate because Grav is flat-file/no-DB, exact version 1.7.43 is visible in the writeup, and the same target has a strong Web discovery → backup/password-reset → SSTI foothold → SSH → TOCTOU root chain. It directly covers the planned race-condition objective. Environment is the second choice because it has two distinct Web stages and a clear GPG/SSH/BASH_ENV continuation, with an IppSec video and multiple writeups. Code is the light fallback. BoidCMS is a Web-only option if we want a small separate skill lab.
+
+Before approval, compare actual dependency/image footprint and reproduce the vulnerable stages on the exact pinned versions. Do not start implementation just from a writeup. No candidate is approved yet.
+
