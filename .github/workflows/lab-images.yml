@@ -162,7 +162,7 @@ jobs:
                   flags = manifest.get('flags', {})
                   if manifest.get('version') != version or set(flags) != {'flag01', 'flag02', 'flag03'} or len(set(flags.values())) != 3:
                       raise SystemExit('Zipping release manifest is invalid or does not contain three distinct Flags')
-                  if any(not isinstance(value, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value) for value in flags.values()):
+                  if any(not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
                       raise SystemExit('Zipping release contains an invalid Flag')
                   config = (repo / 'labs/zipping/site/shop/config.php').read_text()
                   database = (repo / 'labs/zipping/db/init.sql').read_text()
