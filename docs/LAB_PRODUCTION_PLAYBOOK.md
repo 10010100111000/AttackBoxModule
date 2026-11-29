@@ -16,14 +16,18 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-29 main snapshot, twenty Labs have passed the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Editorial, GoodGames, Intense, Nibbles, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Union, Usage and Validation. Seven Labs remain pending and no current E2E is failed. This is a CI-status distinction, not a claim that all pending Labs are unimplemented.
+At the 2026-11-30 main snapshot, **29 of 30 Labs have passed** the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Django Debug XSS, Editorial, Forge, GoodGames, Headless, Inject, Intense, Nibbles, NodeBlog, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Soccer, Trick, Union, Usage, Validation, WonderCMS XSS and Zipping. **Funnel is the only remaining pending Lab**; no current E2E is failed.
 
-OpenAdmin, Pebbles, Photobomb and Validation have passed their single-instance independent-attacker E2E checks. Validation verified the exact User and Root Flags through the genuine second-order SQLi → MariaDB FILE → PHP-FPM → native `su` chain. Its versioned Flag workflow bakes the pair into the image and synchronizes the Challenge answers; no Worker runtime injection is used.
+Recent merged work:
+- PR #95 Trick: four independently completable Challenges and four versioned Flags; reserved `.test` hostname and progressive AttackBox hosts-file instructions.
+- PR #97 Inject: real UrlResource traversal and Spring Cloud Function Web 3.2.2 / CVE-2022-22963.
+- PR #98 BountyHunter: one target image, three reusable Challenges and two baked versioned Flags.
+- PR #99 Headless: persistent real Chromium admin session, blind XSS, command injection and sudo syscheck.
+- PR #100 Forge: one target image, five Challenges and four independent Flag stages covering redirect SSRF, FTP, SSH and sudo PDB.
 
-Union is complete. Its three Challenges share one target image and passed one independent-attacker E2E: MariaDB UNION qualifier extraction; MariaDB FILE / config disclosure and SSH credential reuse for the User Flag; authenticated HTTP Header command injection and sudo for the Root Flag. All three versioned Flags were baked into the image and matched their Challenge answers.
+The curated scenario backlog has **35 entries: 14 done, 0 in progress and 21 planned**. This is a selected scenario-variant queue, not a count of every one of the 219 fine-grained competency objectives. Inject, Trick and Forge provide current E2E evidence for the previously stale basic file-read, nested LFI and restricted SSRF entries; those backlog statuses have been synchronized.
 
-**Next action:** process Django Debug XSS. Inspect the real Django 1.11.4 DEBUG technical error page XSS, PostgreSQL uniqueness-error behavior and Chromium administrator session path, then complete one fresh single-instance independent-attacker E2E. Do not batch another Lab.
-
+**Next action: finish Funnel only.** Its real vsftpd/OpenSSH/PostgreSQL container already exists, but it still needs current Docker build/start/health validation, CI-generated versioned Flag synchronization, and a single-instance independent network E2E covering anonymous FTP discovery → SSH credential reuse → SSH local port forwarding → PostgreSQL Flag retrieval. Do not add a new Lab before Funnel is complete.
 ## 2. Non-negotiable user requirements
 
 1. Work **one Lab at a time**. Do not batch several Labs; long sessions may be interrupted.

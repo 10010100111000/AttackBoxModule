@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-11-29",
-  "main_snapshot_commit": "5f64402cb07603f586faaee2d1ebf44362b2af37",
+  "updated_on": "2026-11-30",
+  "main_snapshot_commit": "f81ce8127cf3f9551a711eca2b272de11806cf8c",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1780,8 +1780,8 @@
       "required_skill_coverage": [
         "file_read.path-traversal"
       ],
-      "status": "in_progress",
-      "candidate_status": "source_verified",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "objective": "Web 专项：真实下载/附件功能，路径遍历与文件读取；不得硬编码 Flag 返回",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
@@ -1789,7 +1789,8 @@
       "candidate_options": [
         "inject"
       ],
-      "note": "Trick and Zipping are already existing main Labs but do not replace this beginner traversal objective: Trick focuses nested filter bypass/LFI; Zipping focuses ZIP symlink disclosure and a composite SQLi/LFI chain. Keep this skill requirement open; Inject remains an external candidate for further source review."
+      "note": "Inject 已通过当前统一单靶机 E2E：真实 Java UrlResource 文件/目录遍历可读取 /etc/passwd 与 pom.xml，并通过真实 Spring Cloud Function 漏洞完成 Web Flag 获取。该场景覆盖本条基础路径遍历/文件读取目标；证据见 Inject E2E。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401"
     },
     {
       "id": "nosql-basic",
@@ -1923,8 +1924,8 @@
         "ssrf.url-parser-bypass",
         "ssrf.internal-service-chain"
       ],
-      "status": "in_progress",
-      "candidate_status": "implementation_started",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "objective": "在真实 URL 检查、重定向或解析器差异下完成 SSRF 内部服务链；不要复制 Editorial 的基本入口",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
@@ -1933,7 +1934,8 @@
       "candidate_options": [
         "forge"
       ],
-      "note": "Forge selected. Reconstruct public Requests URL import, redirect-following validation gap, localhost-only admin vhost, second-stage urllib FTP fetch and internal SSH file disclosure. Keep the separate sudo/PDB Root objective in its own Challenge; do not require Linux privesc to complete the Web SSRF objective."
+      "note": "Forge 已通过当前统一单靶机 E2E：真实 Requests 重定向 SSRF 绕过 URL 字符串黑名单，访问 localhost-only 管理虚拟主机；随后真实 urllib FTP handler 读取内部资源。此条 SSRF 内部服务链场景已完成；证据见 Forge E2E。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823"
     },
     {
       "id": "xss-reflected-attribute",
@@ -2367,14 +2369,15 @@
         "file_read.nested-traversal",
         "file_read.lfi"
       ],
-      "status": "in_progress",
-      "candidate_status": "implementation_started",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "objective": "HTB Trick reconstruction: real PHP nested traversal and local file inclusion, discovered through DNS, SQLi FILE and virtual-host enumeration",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "PHP str_replace('../','', path normalization; nested ....// traversal; PHP-FPM worker identity determines which files can be read",
       "selected_candidate": "trick",
-      "note": "Trick already exists in main with nested ....// traversal and PHP-FPM LFI. Keep this objective attached to that existing Lab; its current catalog status is unverified and it still needs dedicated isolated E2E."
+      "note": "Trick 已通过当前统一单靶机 E2E：DNS/虚拟主机发现、SQLi/LOAD_FILE 后进入真实 PHP nested traversal 与 PHP-FPM LFI 路径，并完成对应 Challenge Flag。该场景已完成；证据见 Trick E2E。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402"
     },
     {
       "id": "sqli-error-conditional-intense",
@@ -2590,12 +2593,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Soccer 已通过单靶机静态数据库 Flag E2E：真实 Tiny File Manager 2.4.3 上传、Nginx vhost 发现、WebSocket Boolean Blind SQLi。下一台 Trick，继续优先完成 main 中现有 Web/OSCP 靶机。",
+    "preferred_start": "main 当前 30 台 Lab 中 29 台已通过统一独立攻击端 E2E，唯一待完成的是 Funnel。先完成 Funnel；不要跳过现有 main 队列另起新 Lab。",
     "next_candidates": [
-      "trick",
-      "funnel"
+      "Funnel 完成后，按 backlog 中仍为 planned 的细分知识点重新评审真实来源与轻量候选；Open WebUI、Codify 等仅为研究候选，不预先承诺实施。"
     ],
-    "next_review": "Soccer 已完成单靶机 E2E：原版 Tiny File Manager 2.4.3 登录与真实 PHP 上传，读取 Nginx vhost，访问独立票务 WebSocket，使用 MariaDB Boolean oracle 枚举 player 用户并盲取 accounts.goal 中的精确版本化 Flag。Flag 由 CI 生成并烘焙在真实 MariaDB init seed，运行时无 Flag 环境变量、无独立 user.txt。镜像 165242999 bytes，运行内存 110.9 MiB / 1 GiB，36 PIDs。测试客户端为临时 Python 标准库实现，UID 65534，不构建或发布辅助镜像。下一台 Trick；Funnel 仍单独作为非 Web 题保留。",
+    "next_review": "2026-11-30：Trick、Inject、Forge 等近期 Lab 已通过统一 E2E。file-read-basic（Inject）、file-read-nested（Trick）与 ssrf-restricted（Forge）已由对应真实攻击链覆盖，更新为 done。当前 35 个精选场景变体中 14 个 done、21 个 planned、0 个 in_progress。机器队列仍只剩 Funnel pending。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }

@@ -10,7 +10,7 @@
 - **29 台当前统一 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
-- **35 个知识点/场景变体规划：11 个已完成、3 个进行中、21 个计划中**
+- **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
 - 旧字段 `lab_ci_status`：29 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
@@ -65,7 +65,7 @@
 
 ## 下一步
 
-**Trick、Inject、BountyHunter、Headless 与 Forge 均已完成。** Funnel 仍按要求单独保留，当前是唯一待完成的 Lab。
+**Trick、Inject、BountyHunter、Headless 与 Forge 均已完成。** Funnel 仍按要求单独保留，是当前唯一待完成的 Lab。先完成 Funnel，再根据 21 个 planned 场景重新进行选题评审。
 
 ## 文档入口
 
