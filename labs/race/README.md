@@ -16,7 +16,7 @@ The Grav Admin distribution is downloaded from the official 1.7.43 release asset
 ## Not yet implemented
 
 - Original Race site content, theme and Grav account YAMLs.
-- phpSysInfo configuration and the Basic Auth credential from the reference.
+- Original Race phpSysInfo Basic Auth credential and process-list disclosure; current prototype uses admin:admin pending confirmation against reference.
 - Real process-list disclosure and backup cron setup.
 - Exact Admin/Form/Login/Email dependency versions from the original exported site.
 - The backup account and working full-site export.
