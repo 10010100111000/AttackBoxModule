@@ -28,7 +28,7 @@ COPY --from=web-build /build/site/default/ /var/www/default/
 COPY --from=web-build /build/site/payroll/ /var/www/payroll/
 COPY --from=web-build /build/site/market/ /var/www/market/
 COPY config/named.conf /etc/bind/named.conf
-COPY config/trick.htb.zone /var/bind/trick.htb.zone
+COPY config/trick.test.zone /var/bind/trick.test.zone
 COPY config/nginx.conf /etc/nginx/nginx.conf
 COPY config/trick.conf /etc/nginx/http.d/trick.conf
 COPY config/mysql.cnf /etc/my.cnf.d/trick.cnf
@@ -52,13 +52,13 @@ RUN set -eu; \
     chmod 0770 /etc/fail2ban/action.d; \
     chown root:root /etc/fail2ban/action.d/iptables-multiport.conf; \
     chmod 0644 /etc/fail2ban/action.d/iptables-multiport.conf; \
-    chown named:named /var/bind /var/bind/trick.htb.zone /run/named; \
+    chown named:named /var/bind /var/bind/trick.test.zone /run/named; \
     chown mysql:mysql /run/mysqld /var/lib/mysql; \
     visudo -cf /etc/sudoers; \
     php-fpm84 -t; \
     nginx -t; \
     named-checkconf /etc/bind/named.conf; \
-    named-checkzone trick.htb /var/bind/trick.htb.zone
+    named-checkzone trick.test /var/bind/trick.test.zone
 
 EXPOSE 22/tcp 53/tcp 53/udp 80/tcp
 HEALTHCHECK --interval=15s --timeout=8s --start-period=90s --retries=4 \
