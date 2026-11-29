@@ -6,12 +6,12 @@
 
 ## 当前总览
 
-- **27 台 Lab**
+- **28 台 Lab**
 - **26 台当前统一 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
-- 旧字段 `lab_ci_status`：26 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：26 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
@@ -51,6 +51,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
+| Inject | pending | 单靶机、单 Web Challenge。真实 Java UrlResource 目录/文件遍历 -> pom.xml 依赖识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE。Web-only，不含 SSH lateral movement、phil 凭据复用或 Ansible/root。 |
 
 ## 状态定义
 
@@ -62,7 +63,7 @@
 
 ## 下一步
 
-**Trick 已完成。** Funnel 仍按要求单独保留，不纳入当前 Web 靶机制作顺序。下一台待确定。
+**Trick 已完成，Inject 正在制作。** Inject 聚焦真实 LFI 文件枚举与 Spring Cloud Function RCE。Funnel 仍按要求单独保留，作为非 Web 靶机。
 
 ## 文档入口
 
