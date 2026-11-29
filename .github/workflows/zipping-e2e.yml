@@ -101,7 +101,7 @@ jobs:
           config = (root / "labs/zipping/site/shop/config.php").read_text()
           database = (root / "labs/zipping/db/init.sql").read_text()
           execution = (root / "labs/zipping/flags/user.txt").read_text().strip()
-          assert f"ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}'" in config
+          assert f"CAREERS_AUDIT_TOKEN', '{flags['flag01']}'" in config
           assert f"VALUES (1, '{flags['flag02']}')" in database
           assert execution == flags["flag03"]
           challenge_paths = {
