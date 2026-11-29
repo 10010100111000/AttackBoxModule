@@ -16,7 +16,7 @@ lab: trick
 title: Marketing Access
 kind: flag
 prompt: 通过 Marketing 网站的文件包含漏洞取得 SSH 立足点，并提交 michael 用户的 Flag。
-answer: "TTP{pending_user_flag}"
+answer: "TTP{x4onlgicwazpqipo}"
 match: trim
 hint: 不要只检查过滤规则本身；还要理解字符串替换的执行顺序，以及 PHP-FPM 工作进程的身份。
 ```
