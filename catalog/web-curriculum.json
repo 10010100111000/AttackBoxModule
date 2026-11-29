@@ -1711,8 +1711,8 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "ssrf",
       "secondary_categories": [
-        "service_pivot",
-        "linux_privilege_escalation"
+        "file_read",
+        "information_disclosure"
       ],
       "validated_skills": [],
       "implemented_skills": [
