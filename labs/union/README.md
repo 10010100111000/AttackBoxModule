@@ -45,9 +45,12 @@ Bootstrap 4.1.1 is fetched from jsDelivr during the Docker build (MIT licensed).
 
 ## Build and isolated run
 
-Build from the repository root:
+Build from the repository root. For a reproducible release, first generate the three versioned Flags and synchronize the Challenge answers:
 
+    python3 scripts/generate_union_release.py --version 0.1.0
     docker build -f labs/union/Dockerfile -t ttp-union:dev labs/union
+
+The repository's initial flag files are valid local demo seeds; the release generator replaces them with the versioned release values.
 
 Run one isolated instance with its own internal network namespace and NET_ADMIN capability:
 
@@ -66,4 +69,4 @@ Do not publish ports to a public host, use --privileged, host networking or host
 Historical smoke evidence:
 - https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910
 
-Historical smoke checks are not considered proof of the new complete player path. Keep the current E2E status pending until the dedicated workflow passes.
+Historical smoke checks are not considered proof of the new complete player path. The dedicated E2E is configured; keep the status as configured until all three Challenge objectives pass on one fresh target.
