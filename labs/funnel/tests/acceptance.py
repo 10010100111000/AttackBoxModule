@@ -67,7 +67,7 @@ def main():
     assert re.search(r"uid=\d+\(christine\)", identity), identity
     print("PASS: recovered credential authenticates to the real OpenSSH service")
 
-    tunnel = subprocess.Popen(ssh_base + ["-f", "-N", "-o", "ExitOnForwardFailure=yes",
+    tunnel = subprocess.Popen(ssh_base + ["-N", "-o", "ExitOnForwardFailure=yes",
         "-L", f"127.0.0.1:{LOCAL_PORT}:127.0.0.1:5432", f"{SSH_USER}@{TARGET}"],
         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
     try:
