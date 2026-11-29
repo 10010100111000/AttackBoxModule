@@ -7,17 +7,18 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **22 台当前统一 E2E 通过**
-- **5 台待完成**
+- **23 台当前统一 E2E 通过**
+- **4 台待完成**
 - **0 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 22 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 23 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
+| Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
 | Wondercms Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046) | 单靶机完整 E2E 通过：真实 WonderCMS 3.4.2 contact form -> CVE-2023-41425 属性上下文 XSS -> 管理员 Chromium -> 受保护 Flag。正式交付仅靶机镜像；CI 辅助镜像不发布。 |
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) |
@@ -46,7 +47,6 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
-| Nodeblog | pending | HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and Web-only flag passed two fresh-instance independent HTTP attack-chain CI. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH, no additional capabilities. Build image 165215162 bytes; runtime ~135-137 MiB. |
 | Zipping | pending | HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability. |
 | Soccer | pending | Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB; |
 | Trick | pending | HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification. |
@@ -61,9 +61,9 @@
 
 ## 下一步
 
-**下一台：NodeBlog。** WonderCMS XSS 已通过单靶机完整攻击链 E2E：真实 WonderCMS 3.4.2 属性上下文 XSS 在靶机内部管理员 Chromium 会话中执行，并取得受保护 Flag。Flag 由 CI 版本化生成并同步镜像种子与 Challenge 答案。
+**下一台：Zipping。** NodeBlog 已通过单靶机三枚 Flag 完整攻击链 E2E：MongoDB NoSQLi、libxml2 XXE、node-serialize 0.0.4 Cookie RCE。三枚 Flag 均从真实攻击路径取得，Manifest、镜像种子和三个 Challenge 答案一致。
 
-接下来处理 NodeBlog，再评估 Zipping、Soccer 和 Trick。每次只处理一台。
+接下来处理 Zipping，再评估 Soccer 和 Trick。每次只处理一台。
 
 ## 文档入口
 
