@@ -159,17 +159,31 @@ jobs:
                   if not manifest_path.is_file():
                       raise SystemExit(f'Zipping release manifest does not exist: {version}')
                   manifest = json.loads(manifest_path.read_text())
-                  flag = manifest.get('flag')
-                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
-                      raise SystemExit('Zipping release manifest is invalid or version-mismatched')
-                  seed = repo / 'labs/zipping/flags/user.txt'
-                  if not seed.is_file() or seed.read_text().strip() != flag:
-                      raise SystemExit('Zipping image seed does not match release manifest')
-                  challenge = (repo / 'challenges/integrated/zipping/Zipping.md').read_text()
-                  answers = re.findall(r'answer: "([^"]+)"', challenge)
-                  if answers != [flag] or 'lab: zipping' not in challenge:
-                      raise SystemExit('Zipping Challenge answer does not match release manifest')
-                  print(f'Zipping image release {version}: Manifest = baked seed = Challenge answer')
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or set(flags) != {'flag01', 'flag02', 'flag03'} or len(set(flags.values())) != 3:
+                      raise SystemExit('Zipping release manifest is invalid or does not contain three distinct Flags')
+                  if any(not isinstance(value, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value) for value in flags.values()):
+                      raise SystemExit('Zipping release contains an invalid Flag')
+                  config = (repo / 'labs/zipping/site/shop/config.php').read_text()
+                  database = (repo / 'labs/zipping/db/init.sql').read_text()
+                  execution = (repo / 'labs/zipping/flags/user.txt').read_text().strip()
+                  if f"ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}'" not in config:
+                      raise SystemExit('Zipping archive-disclosure Flag does not match application config')
+                  if f"VALUES (1, '{flags['flag02']}')" not in database:
+                      raise SystemExit('Zipping database Flag does not match MariaDB seed')
+                  if execution != flags['flag03']:
+                      raise SystemExit('Zipping execution Flag does not match target seed')
+                  challenge_paths = {
+                      'flag01': 'challenges/file-security/zipping-archive-exposure/Archive Exposure.md',
+                      'flag02': 'challenges/sql-injection/zipping-broken-query/Broken Query.md',
+                      'flag03': 'challenges/integrated/zipping-file-to-execution/File to Execution.md',
+                  }
+                  for name, path in challenge_paths.items():
+                      challenge = (repo / path).read_text()
+                      answers = re.findall(r'answer: "([^"]+)"', challenge)
+                      if 'lab: zipping' not in challenge or answers != [flags[name]]:
+                          raise SystemExit(f'Zipping {name} Challenge answer does not match release Manifest: {path}')
+                  print(f'Zipping image release {version}: Manifest = config = database = execution seed = three Challenge answers')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
