@@ -136,15 +136,14 @@ jobs:
           done
           test "$ready" = 1
 
-          # Disposable stock Python client. Dependency installation is temporary; no project helper image is built or published.
-          docker run --rm --network soccer-e2e --user 0:0 \
+          # Disposable stock Python client; the script drops to UID/GID 65534 itself.
+          docker run --rm --network soccer-e2e --user 65534:65534 \
             --memory 192m --cpus 0.5 --pids-limit 96 \
             --mount "type=bind,src=$GITHUB_WORKSPACE/labs/soccer/tests/attack.py,dst=/tmp/attack.py,readonly" \
             -e TARGET_URL=http://soccer-target:8080 \
             -e TARGET_WS=ws://soccer-target:9091 \
             -e EXPECTED_USER_FLAG \
-            python:3.12-alpine sh -lc \
-            'apk add --no-cache su-exec >/dev/null && pip install --no-cache-dir websocket-client==1.9.0 >/dev/null && exec su-exec 65534:65534 python3 /tmp/attack.py'
+            python:3.12-alpine python3 /tmp/attack.py
 
           docker stats --no-stream soccer-target --format "Soccer target memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one Soccer target completed real Tiny File Manager upload -> nginx vhost discovery -> WebSocket MariaDB boolean-blind SQLi -> exact baked Flag"
