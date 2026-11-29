@@ -1,0 +1,103 @@
+name: Inject versioned Web Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Inject release version. Re-running the same version reuses its Flag."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inject-flag-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse the versioned Flag
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_inject_release.py --version "$RELEASE_VERSION"
+          manifest="labs/inject/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_inject_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, seed and Challenge answer
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/inject/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
+          challenge = (root / "challenges/integrated/inject-spring-function/Cloud Storage RCE.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          assert "lab: inject" in challenge
+          print("PASS: Manifest = image seed = Challenge answer")
+          PY
+
+      - name: Build and smoke-test the target image
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-inject:release -f labs/inject/Dockerfile labs/inject
+          docker run -d --name inject-release --memory 600m --cpus 2 --pids-limit 160 \
+            --security-opt no-new-privileges -p 127.0.0.1:18080:8080 ttp-inject:release
+          ready=0
+          for attempt in $(seq 1 75); do
+            state=$(docker inspect -f '{{.State.Status}}' inject-release)
+            health=$(docker inspect -f '{{.State.Health.Status}}' inject-release)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs inject-release; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          curl -fsS http://127.0.0.1:18080/ | grep -Fq "Zodd Cloud"
+          docker image inspect ttp-inject:release --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+          docker stats --no-stream inject-release
+          docker rm -f inject-release
+          docker image rm ttp-inject:release
+
+      - name: Commit generated release artifacts
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/inject/flags/releases/$RELEASE_VERSION.json" labs/inject/flags/user.txt "challenges/integrated/inject-spring-function/Cloud Storage RCE.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(inject): generate Web Flag for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release artifacts already match this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "One versioned random 80-bit Flag supplies the target's in-memory Web goal and Challenge answer." >> "$GITHUB_STEP_SUMMARY"
+          echo "Same-version runs reuse the Manifest; a new version generates a new Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the target image is a deliverable." >> "$GITHUB_STEP_SUMMARY"
