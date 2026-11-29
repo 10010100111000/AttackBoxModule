@@ -1,8 +1,9 @@
 <?php
+require_once __DIR__.'/config.php';
 function pdo_connect_mysql() {
     return new PDO(
-        'mysql:host=127.0.0.1;port=3306;dbname=zipping;charset=utf8mb4',
-        'shop', 'ZippingLocalDbOnly2023!',
+        'mysql:host='.SHOP_DB_HOST.';port=3306;dbname='.SHOP_DB_NAME.';charset=utf8mb4',
+        SHOP_DB_USER, SHOP_DB_PASSWORD,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
          PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
          PDO::ATTR_EMULATE_PREPARES => true]
