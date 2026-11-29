@@ -82,7 +82,7 @@ jobs:
                   flags = manifest.get('flags', {})
                   if manifest.get('version') != version or set(flags) != {'user', 'root'} or flags['user'] == flags['root']:
                       raise SystemExit('Validation release manifest is invalid or version-mismatched')
-                  if any(not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value) for value in flags.values()):
+                  if any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
                       raise SystemExit('Validation release contains a Flag with an invalid format')
                   for name, value in flags.items():
                       seed = repo / f'labs/validation/flags/{name}.txt'
