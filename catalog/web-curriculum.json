@@ -1611,6 +1611,47 @@
       "e2e_ci_workflow": ".github/workflows/intense-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
       "e2e_ci_commit": "7410abd7dd6cfbe1ce4222ad5234e5b062f24edf"
+    },
+    {
+      "id": "inject",
+      "path": "labs/inject",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "file_read.lfi",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "",
+      "note": "One Docker target and one Web Challenge. Reconstructs the Zodd Cloud upload and real Java UrlResource directory/file traversal, exposes the actual Maven pom.xml (Spring Boot 2.6.5, Java 11, spring-cloud-function-web 3.2.2), then uses the genuine Spring Cloud Function /functionRouter routing-expression vulnerability (CVE-2022-22963) to execute as frank and retrieve one Web Flag. CI loads the baked versioned seed into application memory and removes the filesystem seed so the LFI stage cannot shortcut the intended RCE objective. SSH lateral movement, phil credential pivot and Ansible/root stages are excluded.",
+      "variant_profile": {
+        "technology": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
+        "initial_discovery": "Zodd Cloud landing page -> upload normal image -> inspect returned /show_image?img= URL",
+        "key_constraint_or_mechanism": "Real UrlResource path concatenation permits directory listing and traversal; pom.xml discloses the actual vulnerable Spring Cloud Function Web 3.2.2 dependency; routing-expression header triggers CVE-2022-22963 SpEL execution",
+        "attack_path": "Web recon -> image upload -> /show_image directory listing -> path traversal to /etc/passwd and pom.xml -> identify Spring Cloud Function 3.2.2 -> POST /functionRouter with spring.cloud.function.routing-expression -> execute code as frank -> retrieve Web Flag",
+        "incremental_learning_value": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
+        "confidence": "implementation_under_independent_ci"
+      },
+      "skill_mapping_stage": "implementation_under_independent_ci",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
     }
   ],
   "backlog": [
