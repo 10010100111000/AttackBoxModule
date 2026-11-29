@@ -1,7 +1,5 @@
 #!/bin/sh
 set -eu
-if [ -n "$ZIPPING_USER_FLAG" ]; then
-  printf '%s\n' "$ZIPPING_USER_FLAG" > /home/rektsu/user.txt
   chmod 0400 /home/rektsu/user.txt
 fi
 unset ZIPPING_USER_FLAG
