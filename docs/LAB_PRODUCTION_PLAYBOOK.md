@@ -16,7 +16,7 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-30 main snapshot, **29 of 30 Labs have passed** the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Django Debug XSS, Editorial, Forge, GoodGames, Headless, Inject, Intense, Nibbles, NodeBlog, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Soccer, Trick, Union, Usage, Validation, WonderCMS XSS and Zipping. **Funnel is the only remaining pending Lab**; no current E2E is failed.
+At the 2026-11-30 main snapshot, **all 30 of 30 Labs have passed** the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Django Debug XSS, Editorial, Forge, Funnel, GoodGames, Headless, Inject, Intense, Nibbles, NodeBlog, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Soccer, Trick, Union, Usage, Validation, WonderCMS XSS and Zipping. There are no pending or failed Labs.
 
 Recent merged work:
 - PR #95 Trick: four independently completable Challenges and four versioned Flags; reserved `.test` hostname and progressive AttackBox hosts-file instructions.
@@ -24,10 +24,11 @@ Recent merged work:
 - PR #98 BountyHunter: one target image, three reusable Challenges and two baked versioned Flags.
 - PR #99 Headless: persistent real Chromium admin session, blind XSS, command injection and sudo syscheck.
 - PR #100 Forge: one target image, five Challenges and four independent Flag stages covering redirect SSRF, FTP, SSH and sudo PDB.
+- PR #102 Funnel: one target image, one database Flag, real anonymous FTP → OpenSSH → SSH local port forwarding → PostgreSQL 15; versioned release and single-instance E2E passed.
 
-The curated scenario backlog has **35 entries: 14 done, 0 in progress and 21 planned**. This is a selected scenario-variant queue, not a count of every one of the 219 fine-grained competency objectives. Inject, Trick and Forge provide current E2E evidence for the previously stale basic file-read, nested LFI and restricted SSRF entries; those backlog statuses have been synchronized.
+The curated scenario backlog has **35 entries: 14 done, 0 in progress and 21 planned**. This is a selected scenario-variant queue, not a count of every one of the 219 fine-grained competency objectives. Inject, Trick and Forge provide current E2E evidence for basic file-read, nested LFI and restricted SSRF.
 
-**Next action: finish Funnel only.** Its real vsftpd/OpenSSH/PostgreSQL container already exists, but it still needs current Docker build/start/health validation, CI-generated versioned Flag synchronization, and a single-instance independent network E2E covering anonymous FTP discovery → SSH credential reuse → SSH local port forwarding → PostgreSQL Flag retrieval. Do not add a new Lab before Funnel is complete.
+**Next action:** the existing main Lab queue is empty. Re-evaluate the 21 planned scenario variants against real upstream applications and reproducible sources, then select one next Lab with meaningful teaching value. Continue one Lab at a time; do not add a batch of new machines.
 ## 2. Non-negotiable user requirements
 
 1. Work **one Lab at a time**. Do not batch several Labs; long sessions may be interrupted.
