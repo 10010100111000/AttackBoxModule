@@ -26,7 +26,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: validation-flag-release-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  # Serialize all Validation runs so a main push cannot race a versioned release.
+  group: validation-flag-release
   cancel-in-progress: false
 
 jobs:
