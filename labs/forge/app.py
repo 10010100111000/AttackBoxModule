@@ -13,7 +13,7 @@ ALLOWED_PUBLIC_SCHEMES = {"http", "https"}
 ALLOWED_ADMIN_SCHEMES = {"http", "https", "ftp", "ftps"}
 
 def is_admin_request():
-    return request.remote_addr in {"127.0.0.1", "::1"}
+    return request.host.split(":")[0].lower() == "admin.forge.test"
 
 def store_response(data):
     name = secrets.token_urlsafe(18)
@@ -94,4 +94,4 @@ def not_found(_error):
     return render_template("404.html"), 404
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=80, threaded=True)
+    app.run(host="127.0.0.1", port=5000, threaded=True)
