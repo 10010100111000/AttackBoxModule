@@ -16,7 +16,7 @@ CHALLENGES = {
     "user": ROOT / "challenges/network-services/union/ssh-credential-reuse.md",
     "root": ROOT / "challenges/command-injection/union/http-header-firewall.md",
 }
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]+)\.(0|[1-9][0-9]*)\.(0|[1-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 QUALIFIER_RE = re.compile(r"^UHC\{[a-f0-9]{32}\}$")
 TTP_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
