@@ -11,8 +11,9 @@ bot = pwd.getpwnam("reviewbot")
 root = Path("/run/django")
 root.mkdir(parents=True, exist_ok=True)
 
-password = os.environ.get("DJANGO_EDITOR_PASSWORD") or secrets.token_urlsafe(32)
-flag = os.environ.get("DJANGO_XSS_FLAG") or (Path("/app/flags/user.txt")).read_text(encoding="utf-8").strip()
+password = secrets.token_urlsafe(32)
+# The release Flag is baked into the image by CI and must never be runtime-injected.
+flag = (Path("/app/flags/user.txt")).read_text(encoding="utf-8").strip()
 if len(password) < 12 or not flag.startswith("TTP{") or len(flag) > 256:
     raise SystemExit("Invalid instance editorial credentials or Flag")
 

@@ -1245,16 +1245,16 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45233000605",
-      "note": "Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending；",
+      "note": "Harbor Lights 已通过单靶机完整 E2E：真实 PostgreSQL duplicate-key -> Django 1.11.4 DEBUG 技术错误页 XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。版本化 Manifest、镜像 Flag 种子和 Challenge 答案一致；目标镜像 180482005 bytes，运行内存 155.1 MiB / 512 MiB，71 PIDs。Worker 部署与平台判题不属于本 Lab CI 验收。",
       "variant_profile": {
         "technology": "Django 1.11.4, Python, PostgreSQL",
         "initial_discovery": "Normal public registry form and repeated handle registration",
         "key_constraint_or_mechanism": "Framework technical 500 page error-message HTML context; upstream CVE-2017-12794",
         "attack_path": "Register username -> duplicate triggers native PostgreSQL IntegrityError -> real Django debug page XSS",
-        "incremental_learning_value": "Contrasts WonderCMS admin-session XSS by exercising Django's framework error-page context without an admin bot",
+        "incremental_learning_value": "Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser",
         "confidence": "verified_by_independent_black_box_ci"
       },
-      "skill_mapping_stage": "challenge_added_historical_browser_chain_ci_current_unified_e2e_pending",
+      "skill_mapping_stage": "single_instance_django_1_11_4_postgresql_editorial_chromium_xss_flag_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1264,10 +1264,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/django-debug-xss-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
+      "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf"
     },
     {
       "id": "wondercms-xss",
@@ -2384,11 +2384,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Union 三道 Challenge 已通过单实例完整 E2E。下一台 Django Debug XSS，验证真实 DEBUG 错误页 XSS 与 Chromium 管理员会话。",
+    "preferred_start": "Django Debug XSS 已通过单实例完整 E2E。下一台 WonderCMS XSS，验证真实属性上下文 XSS 与管理员浏览器会话。",
     "next_candidates": [
-      "django-debug-xss",
       "wondercms-xss",
-      "nodeblog"
+      "nodeblog",
+      "zipping"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2418,13 +2418,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Union 的三个 Challenge 已通过同一目标实例的完整独立攻击端 E2E。下一台进入 Django Debug XSS，验证真实 Django 1.11.4 DEBUG 技术错误页 XSS 与 Chromium 管理员会话链，每次只处理一台。",
+    "preferred_start": "Django Debug XSS 已通过单实例真实攻击链 E2E。下一台进入 WonderCMS XSS，验证真实属性上下文 XSS 与管理员浏览器会话链，每次只处理一台。",
     "next_candidates": [
-      "django-debug-xss",
       "wondercms-xss",
-      "nodeblog"
+      "nodeblog",
+      "zipping"
     ],
-    "next_review": "Union 已完成并通过单实例 E2E：Challenge 01 MariaDB UNION SQLi 提取 UHC qualifier；Challenge 02 LOAD_FILE 读取真实 config.php、凭据复用并 SSH 取得 User Flag；Challenge 03 已认证 X-Forwarded-For 命令注入结合 sudo 取得 UID 0 Root Flag。三个 Flag 由 CI 版本化生成并同步三个 Challenge，全部在同一个目标实例中验证。下一台 Django Debug XSS，重点检查真实 Django 1.11.4 DEBUG 技术错误页 XSS、PostgreSQL 唯一约束异常与真实 Chromium 管理员浏览器路径。",
+    "next_review": "Django Debug XSS 已完成单实例 E2E：真实 PostgreSQL 唯一约束异常触发 Django 1.11.4 DEBUG 技术错误页 XSS，编辑部 Chromium 会话读取受保护 Flag 并回调独立攻击端。下一台 WonderCMS XSS，重点检查真实 WonderCMS 3.4.2 属性上下文 XSS 和管理员浏览器路径。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }

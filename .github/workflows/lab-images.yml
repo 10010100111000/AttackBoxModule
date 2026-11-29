@@ -93,6 +93,23 @@ jobs:
                   if answers != [flags['user'], flags['root']] or 'lab: validation' not in challenge:
                       raise SystemExit('Validation Challenge answers do not match the selected release manifest')
                   print(f'Validation image release {version}: Manifest = baked seeds = Challenge answers')
+              if selected_path == root / 'django-debug-xss':
+                  import json
+                  manifest_path = repo / 'labs/django-debug-xss/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Django Debug XSS release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('Django Debug XSS release manifest is invalid or version-mismatched')
+                  seed = repo / 'labs/django-debug-xss/flags/user.txt'
+                  if not seed.is_file() or seed.read_text().strip() != flag:
+                      raise SystemExit('Django Debug XSS image seed does not match release manifest')
+                  challenge = (repo / 'challenges/xss/harbor-registry/Harbor-Lights.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if answers != [flag] or 'lab: django-debug-xss' not in challenge:
+                      raise SystemExit('Django Debug XSS Challenge answer does not match the selected release manifest')
+                  print(f'Django Debug XSS image release {version}: Manifest = baked seed = Challenge answer')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
