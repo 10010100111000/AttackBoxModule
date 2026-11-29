@@ -21,7 +21,7 @@ title: Sea Glass
 kind: flag
 prompt: |
   从公开网站开始调查投稿与编辑审阅流程，找到能够影响管理员浏览器的输入点，并取得隐藏的 Web 目标。
-answer: "TTP{wondercms_demo_xss_only}"
+answer: "TTP{glisdlnxtrr63pom}"
 match: trim
 hint: 留意 CMS 登录页面如何使用 URL 参数，以及编辑团队打开投稿链接时实际访问的站点和路径。
 ```

@@ -1,0 +1,162 @@
+name: WonderCMS XSS single-instance full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/wondercms-xss/**"
+      - "challenges/xss/wondercms-review/**"
+      - "scripts/generate_wondercms_release.py"
+      - ".github/workflows/wondercms-xss-e2e.yml"
+      - ".github/workflows/wondercms-xss-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/wondercms-xss/**"
+      - "challenges/xss/wondercms-review/**"
+      - "scripts/generate_wondercms_release.py"
+      - ".github/workflows/wondercms-xss-e2e.yml"
+      - ".github/workflows/wondercms-xss-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wondercms-xss-e2e
+  cancel-in-progress: false
+
+jobs:
+  wondercms-single-instance-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Generate temporary PR Flag or select committed release
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+            python3 scripts/generate_wondercms_release.py --version "$RELEASE_VERSION"
+          else
+            RELEASE_VERSION=$(python3 - <<'PY'
+          import json, pathlib, re
+          versions = []
+          for path in pathlib.Path("labs/wondercms-xss/flags/releases").glob("*.json"):
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+              if not match:
+                  continue
+              manifest = json.loads(path.read_text())
+              if manifest.get("version") != path.stem:
+                  raise SystemExit(f"Manifest version mismatch: {path}")
+              versions.append((tuple(map(int, match.groups())), path.stem))
+          if not versions:
+              raise SystemExit("No committed WonderCMS release manifest exists")
+          print(max(versions)[1])
+          PY
+          )
+          fi
+          manifest="labs/wondercms-xss/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          if [ "$EVENT_NAME" = pull_request ]; then
+            python3 scripts/generate_wondercms_release.py --version "$RELEASE_VERSION"
+          fi
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_wondercms_release.py labs/wondercms-xss/bot/review_bot.py labs/wondercms-xss/tests/attack_path.py
+          php -l labs/wondercms-xss/scripts/seed.php
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "same-version release idempotency: PASS"
+
+      - name: Verify Manifest, baked Flag seed and Challenge answer
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/wondercms-xss/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest["version"] == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/wondercms-xss/flags/user.txt").read_text().strip() == flag
+          challenge = (root / "challenges/xss/wondercms-review/Sea-Glass.md").read_text()
+          answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+          assert answers == [flag]
+          assert re.search(r"(?m)^lab: wondercms-xss$", challenge)
+          print("::add-mask::" + flag)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"flag={flag}\n")
+          print("Manifest = image-baked Flag seed = Sea Glass Challenge answer: PASS")
+          PY
+
+      - name: Generate per-run admin password
+        id: admin
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          echo "password=$password" >> "$GITHUB_OUTPUT"
+
+      - name: Build target and disposable CI test image
+        run: |
+          docker build --pull --progress=plain -t ttp-wondercms-xss:ci -f labs/wondercms-xss/Dockerfile labs/wondercms-xss
+          docker image inspect ttp-wondercms-xss:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          # This helper image exists only on the GitHub runner for this test; it is never pushed or delivered.
+          docker build --pull --progress=plain -t ttp-wondercms-xss-attacker:ci -f labs/wondercms-xss/tests/Dockerfile.attacker labs/wondercms-xss/tests
+
+      - name: Run one target and one independent network test client
+        env:
+          EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
+          ADMIN_PASSWORD: ${{ steps.admin.outputs.password }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 120 wondercms-target 2>/dev/null || true
+            docker rm -f wondercms-attacker wondercms-target 2>/dev/null || true
+            docker network rm wondercms-xss-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal wondercms-xss-e2e
+          docker run -d --name wondercms-target --network wondercms-xss-e2e \
+            --network-alias wondercms-target --memory 512m --cpus 1 --pids-limit 256 \
+            -e WONDERCMS_REQUIRE_PRIVATE_FLAGS=1 \
+            -e WONDERCMS_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+            ttp-wondercms-xss:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' wondercms-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' wondercms-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs wondercms-target
+              echo "WonderCMS target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm --name wondercms-attacker --network wondercms-xss-e2e \
+            --network-alias wondercms-attacker --memory 128m --cpus 0.5 --pids-limit 96 \
+            -e EXPECTED_FLAG="$EXPECTED_FLAG" \
+            ttp-wondercms-xss-attacker:ci
+
+          docker stats --no-stream wondercms-target --format "WonderCMS target memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one WonderCMS target completed public contact form -> original reflected attribute XSS -> target-local admin Chromium session -> protected Flag -> CI callback"
+
+      - name: Summarize
+        run: |
+          echo "One WonderCMS 3.4.2 target image completed the full real player-to-Flag path." >> "$GITHUB_STEP_SUMMARY"
+          echo "The attacker helper image was local to this CI runner only. It was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged target, Worker deployment or platform grading is used." >> "$GITHUB_STEP_SUMMARY"

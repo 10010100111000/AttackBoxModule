@@ -1,6 +1,6 @@
 # WonderCMS 3.4.2 — reflected XSS with an in-container administrator review bot
 
-**Status: real player-to-Flag path implemented; awaiting final CI and actual Worker-network smoke.** This is an independent training reconstruction, not an official HTB/OffSec image.
+**Status: real player-to-Flag path implemented; awaiting the dedicated single-target E2E CI.** This is an independent training reconstruction, not an official HTB/OffSec image.
 
 ## Training objective
 
@@ -11,14 +11,14 @@
 
 ## Correct runtime architecture
 
-The Worker starts **one target image/container**. This image runs two unprivileged service processes:
+The platform starts **one target image/container**. This image runs two unprivileged service processes:
 
 1. **PHP / WonderCMS** (www-data): public site, real contact form, original vulnerable CMS, and /review-proof.php. The Flag endpoint is protected by the native WonderCMS administrator PHP session.
 2. **Admin Review Bot** (wcmsbot): a separate Python process with a real Chromium Headless Shell (controlled via DevTools Protocol). It polls the contact queue, logs into WonderCMS with the instance's private admin account, and visits each submitted website URL in the admin browser.
 
 The bot extracts only the submitted URL's path/query and visits it on the local WonderCMS origin; it never navigates to the submitted hostname. The injected script can read the admin-only Flag using the admin session and exfiltrate it to the player's listener on the same private per-user lab network. The player then submits that Flag to trytopwn.
 
-**No Worker code changes or Worker-side browser/Flag logic are needed.** Worker only starts/stops the target image, supplies resource limits, and provides the per-user isolated lab network. The Web backend checks the player's submitted answer.
+The target image owns the review bot and browser. The external test client exists only in CI to verify the real network path; it is not part of the target image or delivery. Platform orchestration and answer checking are outside this repository-side CI.
 
 ### Process isolation inside the target
 
@@ -44,28 +44,27 @@ The bot extracts only the submitted URL's path/query and visits it on the local 
     docker run -d --name wcms-target --network wcms-lab --memory 512m --cpus 1 --pids-limit 256 \
       -e WONDERCMS_REQUIRE_PRIVATE_FLAGS=1 \
       -e WONDERCMS_ADMIN_PASSWORD='use-a-private-test-password' \
-      -e WONDERCMS_STATIC_XSS_FLAG='TTP{local_test_value}' \
       ttp-wondercms-xss:dev
 
 Connect the AttackBox to the same private per-user lab network and submit a URL through /contact.php. Do not publish the target's vulnerable HTTP port to the public Internet.
 
 ## Acceptance criteria
 
-The independent attacker container must:
+The disposable CI client must:
 1. Browse the public site and contact form without knowing the admin password.
 2. Confirm direct anonymous requests to /review-proof.php are forbidden and /data/database.js is not public.
 3. Submit a URL containing the original WonderCMS reflected-XSS vector through the normal contact form.
-4. Receive the private per-instance Flag at its own listener after the target-local admin bot visits the URL. The attacker container must never receive the admin password or read target files.
-5. Repeat after destroying/recreating the target with a different admin password and Flag.
+4. Receive the private per-instance Flag at its own listener after the target-local admin bot visits the URL. The CI client must never receive the admin password or read target files.
+5. Verify Flag rotation by building a new versioned target image, then recreating the target sequentially with the new image and answer.
 
-The Headless Shell is part of the **target image**, not the CI-only tester. ChromeDriver and the full Chromium browser are deliberately omitted from the target image; the bot uses Pyppeteer over the Chrome DevTools Protocol. The separate CI-only browser test container may still use full Chromium. The Headless Shell still materially increases the image size; the CI reports the measured image size and memory snapshot rather than assuming it is small.
+The Headless Shell is part of the **target image**, not the CI-only tester. ChromeDriver and the full Chromium browser are deliberately omitted from the target image; the bot uses Pyppeteer over the Chrome DevTools Protocol. Separate CI-only attacker/browser test images may be built locally on the GitHub runner to test the target. They are never pushed to a registry or delivered. The Headless Shell still materially increases the target image size; CI reports the measured target image size and memory snapshot.
 
-## Release boundary
+## CI and delivery boundary
 
-The source-level target-to-bot-to-Flag path must pass the full black-box CI. Before removing .release-blocked, also verify the existing Worker can start this single image with the configured memory limit and that the bot's callback reaches only the same user's AttackBox over the existing private lab network. This is a Worker deployment/network smoke test, **not a request for Worker to implement a bot or Flag judge**.
+The dedicated black-box CI must pass the complete target-to-bot-to-Flag path. Only the WonderCMS target image is a deliverable. The attacker and browser helper images are disposable CI-only test fixtures and must never be published to GHCR or treated as Lab images. Worker deployment and runtime verification are handled separately.
 
 ## Headless Shell optimization
 
 The runtime image is based on Alpine 3.23 to use the stable `chromium-headless-shell` package. It deliberately does **not** install `chromium-chromedriver`, since that package depends on the full `chromium` browser. Bot automation uses `pyppeteer==2.0.0` with the explicit system executable `/usr/bin/chromium-headless-shell`; it does not download another browser. The bot remains in the same target container and does not use Worker for reviews or Flags.
 
-Run the CI end-to-end attacker-path test before removing `.release-blocked`. Actual image-size and memory savings must be measured from built images; they have not been verified locally.
+Run the CI end-to-end attacker-path test before marking the Lab complete. Actual target image size and memory must be measured from the built target image; do not include CI helper image sizes in the Lab's delivery metrics.
