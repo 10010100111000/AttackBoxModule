@@ -44,7 +44,6 @@ The target image owns the review bot and browser. The external test client exist
     docker run -d --name wcms-target --network wcms-lab --memory 512m --cpus 1 --pids-limit 256 \
       -e WONDERCMS_REQUIRE_PRIVATE_FLAGS=1 \
       -e WONDERCMS_ADMIN_PASSWORD='use-a-private-test-password' \
-      -e WONDERCMS_STATIC_XSS_FLAG='TTP{local_test_value}' \
       ttp-wondercms-xss:dev
 
 Connect the AttackBox to the same private per-user lab network and submit a URL through /contact.php. Do not publish the target's vulnerable HTTP port to the public Internet.
