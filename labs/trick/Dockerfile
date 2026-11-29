@@ -52,8 +52,8 @@ RUN set -eu; \
     find /var/www -type f -exec chmod 0644 {} \;; \
     chown root:root /opt/trick/flags/database.txt; \
     chmod 0600 /opt/trick/flags/database.txt; \
-    chown root:mysql /opt/trick/flags/file-disclosure.txt; \
-    chmod 0640 /opt/trick/flags/file-disclosure.txt; \
+    chown mysql:mysql /opt/trick/flags/file-disclosure.txt; \
+    chmod 0600 /opt/trick/flags/file-disclosure.txt; \
     chown michael:michael /home/michael/user.txt; \
     chmod 0644 /home/michael/user.txt; \
     chown root:root /root/root.txt; \
