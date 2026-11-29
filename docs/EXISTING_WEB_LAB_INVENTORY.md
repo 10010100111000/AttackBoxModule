@@ -7,14 +7,14 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **20 台当前统一 E2E 通过**
-- **7 台待完成**
+- **21 台当前统一 E2E 通过**
+- **6 台待完成**
 - **0 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 19 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 21 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -44,7 +44,6 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
-| Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239194586) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.7 MiB，73 PIDs。Worker 部署不在本次验收范围。 |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
 | Nodeblog | pending | HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and Web-only flag passed two fresh-instance independent HTTP attack-chain CI. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH, no additional capabilities. Build image 165215162 bytes; runtime ~135-137 MiB. |
 | Zipping | pending | HTB Zipping Web-only reconstruction: real PHP ZipArchive and Info-ZIP symlink extraction (different from original 7z), genuine MariaDB UNION/FILE plus PHP LFI. Two isolated fresh HTTP attack chains passed with distinct Web Flags. No SSH, sudo, Linux root or added Capability. |
