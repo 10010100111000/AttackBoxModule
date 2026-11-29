@@ -60,9 +60,9 @@ The disposable CI client must:
 
 The Headless Shell is part of the **target image**, not the CI-only tester. ChromeDriver and the full Chromium browser are deliberately omitted from the target image; the bot uses Pyppeteer over the Chrome DevTools Protocol. Separate CI-only attacker/browser test images may be built locally on the GitHub runner to test the target. They are never pushed to a registry or delivered. The Headless Shell still materially increases the target image size; CI reports the measured target image size and memory snapshot.
 
-## Release boundary
+## CI and delivery boundary
 
-The source-level target-to-bot-to-Flag path must pass the full black-box CI. Before removing .release-blocked, also verify the existing Worker can start this single image with the configured memory limit and that the bot's callback reaches only the same user's AttackBox over the existing private lab network. This is a Worker deployment/network smoke test, **not a request for Worker to implement a bot or Flag judge**.
+The dedicated black-box CI must pass the complete target-to-bot-to-Flag path. Only the WonderCMS target image is a deliverable. The attacker and browser helper images are disposable CI-only test fixtures and must never be published to GHCR or treated as Lab images. Worker deployment and runtime verification are handled separately.
 
 ## Headless Shell optimization
 
