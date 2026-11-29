@@ -80,7 +80,7 @@ jobs:
                       raise SystemExit(f'Validation release manifest does not exist: {version}')
                   manifest = json.loads(manifest_path.read_text())
                   flags = manifest.get('flags', {})
-                  if manifest.get('version') != version or set(flags) != {'user', 'root'} or flags['user'] == flags['root']:
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
                       raise SystemExit('Validation release manifest is invalid or version-mismatched')
                   if any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
                       raise SystemExit('Validation release contains a Flag with an invalid format')
@@ -117,7 +117,7 @@ jobs:
                       raise SystemExit(f'WonderCMS release manifest does not exist: {version}')
                   manifest = json.loads(manifest_path.read_text())
                   flag = manifest.get('flag')
-                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', flag):
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
                       raise SystemExit('WonderCMS release manifest is invalid or version-mismatched')
                   seed = repo / 'labs/wondercms-xss/flags/user.txt'
                   if not seed.is_file() or seed.read_text().strip() != flag:
