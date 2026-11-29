@@ -17,7 +17,7 @@ FROM php:8.1-apache-bookworm AS runtime
 ENV APACHE_DOCUMENT_ROOT=/var/www/html
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor sudo \
+      apache2-utils bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor sudo \
  && docker-php-ext-install -j"$(nproc)" curl gd mbstring xml zip \
  && a2enmod rewrite headers \
  && sed -ri 's!/var/www/html!/var/www/html!g' /etc/apache2/sites-available/000-default.conf \
@@ -37,6 +37,9 @@ COPY scripts/healthcheck.sh /usr/local/bin/race-healthcheck
 RUN set -eux; \
     a2dissite 000-default; a2ensite racers; \
     mkdir -p /var/www/html/racers/backup /var/www/html/sysinfo; \
+    cp /var/www/html/sysinfo/phpsysinfo.ini.new /var/www/html/sysinfo/phpsysinfo.ini; \
+    sed -i 's/^PLUGINS=false$/PLUGINS="PS"/' /var/www/html/sysinfo/phpsysinfo.ini; \
+    htpasswd -bc /etc/apache2/race-sysinfo.htpasswd admin admin; \
     chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
     chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
     chmod 0755 /var/www/html/racers; \
