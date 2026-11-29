@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Create per-instance Django sessions secret, private editorial account and Flag."""
-import os
 import json
 import secrets
 import pwd
