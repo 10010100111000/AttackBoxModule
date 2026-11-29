@@ -47,7 +47,7 @@ There are no mock SQL parsers, fake file-read endpoints, simulated shell outputs
 
 ## Player DNS setup
 
-The lab uses the reserved `.test` namespace. It does not use `trytopwn.com`, a public domain or an HTB `.htb` name. The target runs its own authoritative BIND service; no public DNS registration is required.
+The lab uses the reserved `.test` namespace. It does not use `trytopwn.com`, a public domain. The target runs its own authoritative BIND service; no public DNS registration is required.
 
 When the platform starts the target, it displays the target IP. On the Linux AttackBox, add only the initial hostname:
 
