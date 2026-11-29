@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/wondercms-xss/flags/user.txt"
 MANIFEST_DIR = ROOT / "labs/wondercms-xss/flags/releases"
 CHALLENGE = ROOT / "challenges/xss/wondercms-review/Sea-Glass.md"
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
 def new_flag() -> str:
@@ -44,17 +44,17 @@ def main() -> None:
             "format": "TTP{16-lowercase-base32}",
             "flag": flag,
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
     FLAG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    FLAG_FILE.write_text(flag + "\\n", encoding="utf-8")
+    FLAG_FILE.write_text(flag + "\n", encoding="utf-8")
 
     challenge = CHALLENGE.read_text(encoding="utf-8")
     if not re.search(r"(?m)^lab: wondercms-xss$", challenge):
         raise SystemExit("Sea Glass Challenge is not mapped to WonderCMS")
     updated, count = re.subn(
-        r'(?m)^answer: "TTP\\{[a-z2-7]{16}\\}"$',
+        r'(?m)^answer: "TTP\{[a-z2-7]{16}\}"$',
         f'answer: "{flag}"',
         challenge,
     )
