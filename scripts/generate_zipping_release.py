@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate three versioned Zipping Challenge Flags and sync real target data."""
+"""Generate three versioned Zipping Challenge Flags and synchronize real target data."""
 from __future__ import annotations
 
 import argparse
@@ -20,21 +20,13 @@ CHALLENGES = {
     "flag03": ROOT / "challenges/integrated/zipping-file-to-execution/File to Execution.md",
 }
 FLAG_NAMES = ("flag01", "flag02", "flag03")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
 def new_flag() -> str:
     token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
     return f"TTP{{{token}}}"
-
-
-def replace_once(path: Path, pattern: str, replacement: str, label: str) -> None:
-    content = path.read_text(encoding="utf-8")
-    updated, count = re.subn(pattern, replacement, content, count=1)
-    if count != 1:
-        raise SystemExit(f"expected exactly one {label} placeholder in {path}")
-    path.write_text(updated, encoding="utf-8")
 
 
 def main() -> None:
@@ -65,34 +57,39 @@ def main() -> None:
             "format": "TTP{16-lowercase-base32}",
             "flags": flags,
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
-    php = ARCHIVE_CONFIG.read_text(encoding="utf-8")
-    php_updated, php_count = re.subn(
-        r"(?m)^define\\('ARCHIVE_DISCLOSURE_FLAG', '[^']*'\\);$",
+    config = ARCHIVE_CONFIG.read_text(encoding="utf-8")
+    config_updated, config_count = re.subn(
+        r"(?m)^define\('ARCHIVE_DISCLOSURE_FLAG', '[^']*'\);$",
         f"define('ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}');",
-        php,
+        config,
         count=1,
     )
-    if php_count != 1:
+    if config_count != 1:
         raise SystemExit("expected exactly one ARCHIVE_DISCLOSURE_FLAG definition")
-    ARCHIVE_CONFIG.write_text(php_updated, encoding="utf-8")
+    ARCHIVE_CONFIG.write_text(config_updated, encoding="utf-8")
 
-    replace_once(
-        DATABASE_SEED,
-        r"(?m)^INSERT IGNORE INTO internal_notes \\(id, note\\) VALUES \\(1, '[^']*'\\);$",
+    database = DATABASE_SEED.read_text(encoding="utf-8")
+    database_updated, database_count = re.subn(
+        r"(?m)^INSERT IGNORE INTO internal_notes \(id, note\) VALUES \(1, '[^']*'\);$",
         f"INSERT IGNORE INTO internal_notes (id, note) VALUES (1, '{flags['flag02']}');",
-        "internal database Flag",
+        database,
+        count=1,
     )
-    EXECUTION_SEED.write_text(flags["flag03"] + "\\n", encoding="utf-8")
+    if database_count != 1:
+        raise SystemExit("expected exactly one internal_notes Flag seed")
+    DATABASE_SEED.write_text(database_updated, encoding="utf-8")
+
+    EXECUTION_SEED.write_text(flags["flag03"] + "\n", encoding="utf-8")
 
     for name, path in CHALLENGES.items():
         content = path.read_text(encoding="utf-8")
         if not re.search(r"(?m)^lab: zipping$", content):
             raise SystemExit(f"{path} is not mapped to the Zipping Lab")
         updated, count = re.subn(
-            r'(?m)^answer: "TTP\\{[a-z2-7]{16}\\}"$',
+            r'(?m)^answer: "TTP\{[a-z2-7]{16}\}"$',
             f'answer: "{flags[name]}"',
             content,
             count=1,
@@ -103,7 +100,7 @@ def main() -> None:
 
     print(f"Zipping release {version}: {action}; three distinct random 80-bit Web Flags")
     print(f"Manifest: {manifest_path.relative_to(ROOT)}")
-    print("Config source, MariaDB seed, execution-stage file and three Challenge answers synchronized; values not printed.")
+    print("PHP config, MariaDB seed, execution-stage file and three Challenge answers synchronized; values not printed.")
 
 
 if __name__ == "__main__":
