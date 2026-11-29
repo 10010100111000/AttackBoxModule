@@ -1,3 +1,4 @@
 FROM python:3.12-alpine
 COPY acceptance.py /usr/local/bin/headless-acceptance.py
+USER 65534:65534
 ENTRYPOINT ["python3", "/usr/local/bin/headless-acceptance.py"]
