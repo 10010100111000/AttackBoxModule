@@ -1,4 +1,6 @@
 FROM python:3.12-alpine
+RUN addgroup -S attacker && adduser -S -D -G attacker attacker
 WORKDIR /test
 COPY attacker_chain.py /test/attacker_chain.py
+USER attacker
 CMD ["python","-u","/test/attacker_chain.py"]
