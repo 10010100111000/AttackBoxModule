@@ -1718,20 +1718,21 @@
       "implemented_skills": [
         "ssrf.redirect-bypass",
         "ssrf.url-parser-bypass",
-        "ssrf.internal-service-chain"
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal"
       ],
       "lab_ci_status": "unverified",
       "evidence": "",
-      "note": "One target image backs three Challenges: integrated Forge, focused Redirect and FTP (public URL fetch -> redirect filter bypass -> localhost-only admin vhost -> second-stage FTP file retrieval -> User Flag), and focused Remote Manage (SSH foothold -> sudo-authorized Python pdb.post_mortem -> Root Flag). Reconstructs the real Requests redirect behavior, URL substring denylist, urllib FTP handler, vsftpd, OpenSSH and Python debugger. Two versioned Flags are baked into the target image and synchronized with all three Challenge answers; no runtime injection. First dedicated single-target E2E pending.",
+      "note": "One target image backs five Challenges and four distinct Flags: Internal Portal (first-stage public URL import redirect SSRF -> localhost-only admin announcements -> SSRF Flag), FTP File Read (second-stage urllib FTP fetch -> ftp.txt Flag), SSH Foothold (FTP key backup -> real OpenSSH login -> /home/user/user.txt Flag), Remote Manage (sudo Python pdb.post_mortem -> Root Flag), plus integrated Forge. FTP is chrooted to /home/user/ftp so the User Flag remains a post-SSH objective. All four versioned Flags are baked into the image and synchronized with five Challenge answers; no runtime injection.",
       "variant_profile": {
         "technology": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
         "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.test",
         "key_constraint_or_mechanism": "Public URL fetcher validates only the submitted URL and follows redirects; admin vhost is localhost-only and exposes a second FTP-capable URL fetcher",
-        "attack_path": "Recon -> URL import SSRF -> redirect to internal admin vhost -> announcements disclose FTP credentials -> admin urllib FTP fetch -> recover SSH private key and User Flag -> SSH as user -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> Root Flag",
-        "incremental_learning_value": "Teaches SSRF redirect validation gaps, internal virtual-host access, protocol pivot from HTTP to FTP, file retrieval, SSH foothold and a separate Python debugger privilege escalation. The Web Flag is independently completable without the Root stage.",
+        "attack_path": "Recon -> public Upload from URL -> Requests redirect SSRF -> internal admin announcements -> first SSRF Flag -> admin urllib FTP fetch -> ftp.txt second Flag and SSH key backup -> real SSH user foothold -> user.txt third Flag -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> fourth Root Flag",
+        "incremental_learning_value": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
         "confidence": "source_verified_reconstruction_pending_first_e2e"
       },
-      "skill_mapping_stage": "implementation_started_single_target_ssrf_redirect_ftp_ssh_pdb_e2e_pending",
+      "skill_mapping_stage": "four_distinct_flag_stages_and_five_challenge_mappings_implementation_pending_full_e2e",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2547,8 +2548,8 @@
       "signature": "public URL fetch -> redirect/blacklist bypass -> internal admin vhost -> FTP URL fetch -> SSH -> sudo pdb.post_mortem",
       "source_status": "source_verified",
       "review_status": "in_progress",
-      "supplemental_objective": "Selected for implementation: source-backed SSRF redirect and blacklist bypass, localhost-only admin virtual host, second-stage FTP file retrieval, SSH foothold and sudo Python debugger privilege escalation. One shared target, three Challenges; Web User Flag is independent from Root privesc.",
-      "review_note": "Cross-checked 0xdf's detailed source/behavior writeup and evyatar9's independent full-chain writeup. The original web application source is not published as a complete repository; preserve disclosed behavior and actual vulnerable libraries/services without claiming a byte-for-byte clone."
+      "supplemental_objective": "One shared target, five Challenges and four distinct Flags: first-stage SSRF retrieves a Flag directly from internal announcements; second-stage admin URL fetch reads a separate FTP Flag; FTP key backup yields an SSH foothold Flag; sudo Python PDB yields Root Flag.",
+      "review_note": "Cross-checked 0xdf's detailed source/behavior writeup and evyatar9's independent full-chain writeup. The first SSRF objective now ends at an announcement-page Flag, rather than forcing FTP or Linux privesc. FTP is chrooted to a separate directory so the SSH-only User Flag cannot be read before the SSH foothold."
     }
   ],
   "lightweight_selection_policy": {
