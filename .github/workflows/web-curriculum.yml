@@ -356,7 +356,7 @@ jobs:
           root = pathlib.Path(".")
           manifest = json.loads((root / "labs/funnel/flags/releases/0.0.0-ci.json").read_text())
           flag = manifest["flag"]
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/funnel/flags/flag.txt").read_text().strip() == flag
           challenge = (root / "challenges/startpoint/funnel/Funnel.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
