@@ -23,6 +23,7 @@ class Callback(BaseHTTPRequestHandler):
         data = query.get("data", [""])[0]
         callbacks.put((stage, data))
         self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(b"ok")
 
