@@ -1,64 +1,67 @@
 # Funnel - real-service Docker lab
 
-A single-container recreation of the service chain in the provided **Funnel Write-up**. It uses real vsftpd, OpenSSH and PostgreSQL 15, not fake sockets or simulated services.
+A single-container reconstruction of the service chain in the supplied Funnel walkthrough. It uses real vsftpd, OpenSSH and PostgreSQL 15; no simulated services or mock database endpoints.
 
-## Original path
+## Intended player path
 
-1. Anonymous FTP on port 21 reveals `mail_backup/welcome_28112022` and `password_policy.pdf`.
-2. The message exposes usernames; the policy exposes the default password.
-3. `christine` can authenticate over SSH (port 22).
-4. PostgreSQL only listens on `127.0.0.1:5432` inside the container.
-5. SSH local port forwarding exposes the real database to the attacker's `psql` client.
-6. The `secrets` database contains the final `flag` table.
+1. Anonymous FTP exposes the mail backup and password-policy PDF.
+2. The email identifies team accounts; the PDF discloses the default password.
+3. The recovered credential authenticates to the real OpenSSH service as christine.
+4. PostgreSQL listens only on 127.0.0.1 inside the target container.
+5. SSH local port forwarding exposes that loopback-only service through the authenticated SSH session.
+6. The secrets database contains the final flag table.
 
-**Flag design:** This box does not have a privilege escalation / root step in the supplied walkthrough. Therefore it has ONE final database flag, not an invented root flag. The flag is authored in `flags/flag.txt` **outside application code** and copied with `COPY flags/flag.txt ...` during build. The entrypoint imports it into PostgreSQL then deletes its temporary plaintext copy.
+This scenario has one database Flag. The supplied walkthrough has no privilege-escalation stage, so no artificial User or Root Flag is added.
 
-The FTP email and password-policy PDF are newly recreated teaching materials. They preserve the relevant clues but are not claimed to be original source assets.
+## Flag lifecycle
 
-## Build
+The release workflow generates one versioned Flag and synchronizes three representations from the same Manifest:
 
-Prerequisites: Docker Engine with Compose plugin.
+- labs/funnel/flags/releases/<version>.json
+- labs/funnel/flags/flag.txt, copied into the target image at build time
+- the single answer in challenges/startpoint/funnel/Funnel.md
 
-Change `flags/flag.txt` **before building** to your own single-line value. A rebuild is required when the flag changes:
+At container startup, the entrypoint imports the baked seed into PostgreSQL and deletes the temporary plaintext copy. It does not generate or rotate a Flag at runtime. Rebuilding the same release reuses its Manifest; a new release version creates a new value.
 
-```sh
-docker compose up -d --build
-docker compose ps
-bash tests/smoke.sh
-```
+Use the Funnel versioned Flag release workflow to create or reuse a release. The player image is built separately from the temporary acceptance client.
 
-All mapped ports listen on `127.0.0.1` by default to limit exposure to the local machine. For testing from another lab machine, edit Compose port bindings and allow TCP 21, 22, 30000-30009 in an isolated lab network. The FTP passive port range is needed for clients using passive mode; EPSV is recommended behind NAT.
+## Build and local run
 
-## Guided verification
+Build the target image:
 
-```sh
-# Anonymous FTP (host port 2121). Enter username anonymous, any password if asked.
-ftp 127.0.0.1 2121
-# cd mail_backup; ls; get welcome_28112022; get password_policy.pdf
+    docker build -t ttp-funnel:local -f Dockerfile .
 
-# SSH (host port 2222); the password comes from the FTP policy.
-ssh -p 2222 christine@127.0.0.1
+Run it only on an isolated lab network. Example local port mappings:
 
-# In a SECOND terminal, create a local tunnel to the service bound inside container.
-ssh -p 2222 -N -L 127.0.0.1:1234:127.0.0.1:5432 christine@127.0.0.1
+    docker run -d --name funnel-lab \
+      -p 127.0.0.1:2121:21 \
+      -p 127.0.0.1:2222:22 \
+      -p 127.0.0.1:30000-30009:30000-30009 \
+      ttp-funnel:local
 
-# Client machine needs postgresql-client installed.
-psql -h 127.0.0.1 -p 1234 -U christine -d secrets
-# Password from the FTP policy. In psql: SELECT * FROM flag;
-```
+The FTP passive range is required for passive-mode clients. EPSV is recommended behind NAT. Do not expose this intentionally weak target to the public Internet.
 
-### Healthcheck
+## Healthcheck
 
-The built-in Docker healthcheck confirms the real FTP and SSH banners, PostgreSQL readiness and the final table's existence. Inspect with:
+The Docker healthcheck verifies:
 
-```sh
-docker inspect -f '{{json .State.Health}}' funnel-lab
-```
+- FTP and SSH protocol banners respond.
+- PostgreSQL is ready on its loopback listener.
+- The database Flag table has been initialized.
 
-### Multi-stage / image minimization
+Inspect the result with:
 
-Stage 1 uses temporary Python to generate the real policy PDF. Stage 2 uses Debian slim with `--no-install-recommends`, contains only runtime packages, and clears APT caches and unneeded documentation. This is not an Alpine mockup: the services actually run. Note PostgreSQL and SSH/FTP make the image larger than a single-process web container.
+    docker inspect -f '{{json .State.Health}}' funnel-lab
 
-### Security and fidelity
+The ordinary smoke helper is intended for local diagnostics only. The dedicated GitHub Actions E2E verifies the learner path through the target's network services and does not retrieve the Flag with docker exec or target filesystem access.
 
-The weak password and anonymous FTP are intentional. Do not expose this container to public networks. This is a service-misconfiguration lab rather than a software-CVE exploit. The version of vsftpd packaged in Debian may differ from the 3.0.3 version listed by the original write-up; the vulnerable configuration and exploitation sequence are the same. This package has not been Docker-built or end-to-end tested in the creation environment; run `tests/smoke.sh` after building.
+## Implementation notes
+
+- Build stage: temporary Python generates the genuine PDF document.
+- Runtime stage: Debian Bookworm slim with real vsftpd, OpenSSH and PostgreSQL 15.
+- PostgreSQL is configured to listen only on 127.0.0.1.
+- SSH password authentication and TCP forwarding are enabled for the intended learning path.
+- FTP email and PDF are recreated training assets based on the supplied walkthrough; they are not claimed to be original HTB assets.
+- Debian's packaged vsftpd version may differ from the version cited by the original walkthrough. This is a service-misconfiguration scenario, not a software-CVE reproduction.
+
+See writeup.md for the discovery-led walkthrough and technical explanation.
