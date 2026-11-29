@@ -1,5 +1,5 @@
 FROM debian:bookworm-slim
-ENV DEBIAN_FRONTEND=noninteractive APACHE_RUN_DIR=/var/run/apache2 APACHE_LOCK_DIR=/var/lock/apache2 APACHE_LOG_DIR=/var/log/apache2 ZIPPING_USER_FLAG=""
+ENV DEBIAN_FRONTEND=noninteractive APACHE_RUN_DIR=/var/run/apache2 APACHE_LOCK_DIR=/var/lock/apache2 APACHE_LOG_DIR=/var/log/apache2
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends apache2 libapache2-mod-php8.2 php8.2-cli php8.2-mysql php8.2-zip mariadb-server unzip ca-certificates curl; \
