@@ -1,0 +1,58 @@
+name: Funnel versioned Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version; reusing a version reuses its Flag."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: funnel-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Generate or reuse the versioned database Flag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_funnel_release.py --version "$VERSION"
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["VERSION"]
+          root = pathlib.Path(".")
+          manifest = json.loads((root / f"labs/funnel/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest.get("version") == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert (root / "labs/funnel/flags/flag.txt").read_text().strip() == flag
+          challenge = (root / "challenges/startpoint/funnel/Funnel.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          print("Funnel versioned release consistency: PASS")
+          PY
+      - name: Commit the Manifest, image seed and Challenge answer
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/funnel/flags challenges/startpoint/funnel/Funnel.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(funnel): generate database Flag for $VERSION"
+            git push origin "HEAD:$BRANCH"
+          fi
