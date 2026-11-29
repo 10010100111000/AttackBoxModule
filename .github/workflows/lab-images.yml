@@ -153,6 +153,23 @@ jobs:
                       if 'lab: nodeblog' not in challenge or answers != [flags[name] for name in names]:
                           raise SystemExit(f'NodeBlog Challenge answers do not match release manifest: {path}')
                   print(f'NodeBlog image release {version}: Manifest = three baked seeds = all Challenge answers')
+              if selected_path == root / 'zipping':
+                  import json
+                  manifest_path = repo / 'labs/zipping/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Zipping release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', flag):
+                      raise SystemExit('Zipping release manifest is invalid or version-mismatched')
+                  seed = repo / 'labs/zipping/flags/user.txt'
+                  if not seed.is_file() or seed.read_text().strip() != flag:
+                      raise SystemExit('Zipping image seed does not match release manifest')
+                  challenge = (repo / 'challenges/integrated/zipping/Zipping.md').read_text()
+                  answers = re.findall(r'answer: \"([^\"]+)\"', challenge)
+                  if answers != [flag] or 'lab: zipping' not in challenge:
+                      raise SystemExit('Zipping Challenge answer does not match release manifest')
+                  print(f'Zipping image release {version}: Manifest = baked seed = Challenge answer')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
