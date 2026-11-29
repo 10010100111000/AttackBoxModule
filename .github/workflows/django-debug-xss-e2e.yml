@@ -50,7 +50,7 @@ jobs:
           import json, pathlib, re
           versions = []
           for path in pathlib.Path("labs/django-debug-xss/flags/releases").glob("*.json"):
-              match = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?", path.stem)
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?", path.stem)
               if not match:
                   continue
               data = json.loads(path.read_text())
@@ -86,7 +86,7 @@ jobs:
           manifest = json.loads((root / f"labs/django-debug-xss/flags/releases/{version}.json").read_text())
           flag = manifest["flag"]
           assert manifest["version"] == version
-          assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag)
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/django-debug-xss/flags/user.txt").read_text().strip() == flag
           challenge = (root / "challenges/xss/harbor-registry/Harbor-Lights.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
@@ -94,7 +94,7 @@ jobs:
           assert re.search(r"(?m)^lab: django-debug-xss$", challenge)
           print("::add-mask::" + flag)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"flag={flag}\\n")
+              output.write(f"flag={flag}\n")
           print("Manifest = image-baked Flag seed = Challenge answer: PASS")
           PY
 
