@@ -428,3 +428,59 @@ References:
 
 Before approval, compare actual dependency/image footprint and reproduce the vulnerable stages on the exact pinned versions. Do not start implementation just from a writeup. No candidate is approved yet.
 
+
+
+## Comparative review of the remaining candidates (2026-11-30)
+
+The user agrees that Race is promising but also likes the other candidates. Do not narrow the search to Race alone. Keep a candidate pool and compare them by Web-coverage gain, authentic attack-chain quality, reference quality, likely service footprint, and whether one target image can host all required stages.
+
+**No final image sizes or memory figures have been measured for these candidates.** The relative footprint labels below are engineering estimates from the required components, not measured facts.
+
+| Candidate | Web learning value / planned-gap fit | Full attack chain | Likely stack footprint (unmeasured) | Research priority |
+|---|---|---|---|---|
+| Race | High: password-reset workflow, SSTI, disclosure; directly adds a real race/TOCTOU case | Web → www-data → SSH user → TOCTOU root | Low–medium: PHP/Apache, Grav flat files, phpSysInfo, SSH, cron; no DB, no browser | 1 |
+| Environment | High: auth/environment manipulation + file-upload validation bypass | Web → PHP foothold → GPG credential → SSH → BASH_ENV root | Low–medium: PHP/Laravel, web server, app DB (exact driver to verify), SSH | 1 |
+| Browsed | High: browser-extension behavior, browser-context SSRF, internal Gitea/Flask, Bash arithmetic injection | extension upload → browser SSRF → internal source discovery → user → pycache root | Medium–high: headless Chromium, Gitea, Flask, Nginx, SSH, Python | 2 |
+| Code | Moderate: sandboxed Python execution and application/database discovery | Python sandbox escape → DB hash → user → backup path traversal root | Low: Flask/Gunicorn, SQLite, SSH, backup utility | 2 |
+| Interpreter | High: Java deserialization and internal service attack | Mirth RCE → DB/config credentials → SSH → local Python service → root | High: Java/Mirth, embedded Derby or MariaDB, Flask, SSH | 3 |
+| BoidCMS | Focused file-upload/LFI-to-RCE Web gap | Admin → uploaded PHP file → template include RCE; no verified user/root continuation | Low: PHP flat-file app | Web-only fallback |
+| Connected | Adds a FreePBX SQLi/RCE + incron chain, but SQLi is already well represented | FreePBX RCE → asterisk → incron root | Very high: FreePBX/Asterisk/PHP/DB and associated modules | Defer |
+| Cobblestone | Rich advanced mix: second-order SQLi, file read, stored XSS, Twig SSTI | Web chain → SSH → Cobbler XML-RPC root | High / multi-service; Insane difficulty | Later advanced capstone |
+
+### Additional candidate evidence
+
+**Browsed**
+- Official HTB synopsis: https://www.hackthebox.com/machines/browsed
+- 0xdf detailed walkthrough: https://0xdf.gitlab.io/2026/03/28/htb-browsed.html
+- IppSec video: https://www.youtube.com/watch?v=duyqJWbzQQk
+- It is particularly interesting because the public upload feature executes a browser extension in a real headless Chrome instance. A malicious extension can observe browser context, discover an internal Gitea instance and reach a localhost-only Flask app. The app's route passes data to a shell script with a Bash arithmetic injection. Root comes from writable Python bytecode cache used by a sudo Python program.
+- Main engineering risk is Chromium and the Gitea service. It may have the richest browser/SSRF learning experience, but likely costs more image and memory than Race or Environment. Do not dismiss it until a minimal build is measured.
+
+**Environment**
+- IppSec video: https://www.youtube.com/watch?v=XUEr-CM3Y6Q
+- Public detailed source/version writeup: https://4xura.com/writeups-for-ctfs/htb-writeup-environment/
+- Laravel advisory for CVE-2024-52301: https://github.com/laravel/framework/security/advisories/GHSA-gv7v-rgg6-548h
+- Laravel advisory for CVE-2025-27515: https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4
+- The video explicitly shows the environment-selection issue and the file-upload validation bypass, followed by GPG recovery and BASH_ENV root. The HTB synopsis' CVE label for the upload issue conflicts with the vendor advisory; use CVE-2025-27515 only after verifying the exact vulnerable method in the pinned 11.30.0 source.
+
+**Code**
+- 0xdf detailed walkthrough: https://0xdf.gitlab.io/2025/08/02/htb-code.html
+- Its application is a Python-in-browser code editor, which makes the actual initial foothold a meaningful Python sandbox escape, followed by credential hash recovery and a custom backup path traversal. It is the low-footprint fallback but not the best option if we want multiple distinct Web vulnerability families.
+
+### Revised shortlist decision
+
+Keep the shortlist open:
+1. **Race and Environment** — compare first for the best balance of Web-gap coverage, mature writeups, and likely small single-container deployment.
+2. **Browsed and Code** — retain as serious alternatives; Browsed adds browser-context/SSRF content but may be heavier, Code is the light fallback.
+3. **Interpreter** — keep for a Java deserialization-focused Lab if the Java/Mirth image cost is acceptable.
+4. **BoidCMS** — reserve for a compact Web-only Lab, not a full Linux machine unless a genuine continuation is found.
+5. Connected and Cobblestone remain deferred for stack weight or overlap/advanced difficulty.
+
+The next action is a source-and-build feasibility comparison, not immediate implementation:
+- Pin source versions / immutable commits.
+- Obtain at least one complete writeup and one independent corroborating reference per shortlisted machine.
+- Inspect actual application dependencies and data stores.
+- Build minimal app-only prototypes for Race, Environment and Code; prototype Browsed's Chromium path separately to quantify the browser cost.
+- Add only the genuinely required services, then measure image size, idle/peak memory and startup.
+- Map each candidate to the 21 planned scenario variants and explicitly state which gaps it fills or does not fill.
+- Select only after comparing those results. No candidate is approved solely because it has many stages or CVE identifiers.
