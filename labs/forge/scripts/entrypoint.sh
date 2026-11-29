@@ -4,6 +4,7 @@ test -s /home/user/user.txt
 test -s /root/root.txt
 test -s /home/user/.ssh/id_rsa
 printf '127.0.0.1 forge.test admin.forge.test\n' >> /etc/hosts
+printf '127.0.0.1 forge.test admin.forge.test\n' >> /etc/hosts
 mkdir -p /run/sshd /var/run/vsftpd/empty /opt/forge/uploads
 ssh-keygen -A
 /usr/sbin/sshd
