@@ -117,6 +117,7 @@ def main():
         DATABASE_FLAG,
     )
     assert database_flag == DATABASE_FLAG
+    print("PASS: database Flag recovered")
     file_flag = extract_blind(
         "TRIM(LOAD_FILE('/opt/trick/flags/file-disclosure.txt'))",
         FILE_FLAG,
