@@ -12,8 +12,12 @@ if ($strict && ($admin === '' || $flag === '')) {
     exit(1);
 }
 if ($admin === '') $admin = bin2hex(random_bytes(16));
-if ($flag === '') $flag = 'TTP{wondercms_demo_xss_only}';
-if (strlen($admin) < 12 || strlen($flag) > 256) {
+if (!is_file($flagSeed) || !is_readable($flagSeed)) {
+    fwrite(STDERR, "WonderCMS: baked release Flag seed is missing or unreadable\\n");
+    exit(1);
+}
+$flag = trim((string)file_get_contents($flagSeed));
+if (!preg_match('/^TTP\\{[a-z2-7]{16}\\}$/', $flag) || strlen($admin) < 12) {
     fwrite(STDERR, "WonderCMS: invalid instance values\n");
     exit(1);
 }
