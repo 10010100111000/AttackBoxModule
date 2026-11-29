@@ -1759,8 +1759,7 @@
       "secondary_categories": [
         "auth_session",
         "information_disclosure",
-        "file_read",
-        "linux_privilege_escalation"
+        "file_read"
       ],
       "validated_skills": [],
       "implemented_skills": [],
