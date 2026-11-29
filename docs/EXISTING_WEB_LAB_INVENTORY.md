@@ -11,7 +11,7 @@
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
-- 旧字段 `lab_ci_status`：26 台 `full_chain_ci`、1 台待完成
+- 旧字段 `lab_ci_status`：26 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
