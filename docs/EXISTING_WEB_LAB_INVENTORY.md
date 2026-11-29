@@ -6,12 +6,12 @@
 
 ## 当前总览
 
-- **28 台 Lab**
+- **29 台 Lab**
 - **27 台当前统一 E2E 通过**
-- **1 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
-- 旧字段 `lab_ci_status`：27 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：27 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
@@ -52,6 +52,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
+| Headless | pending | 单靶机三道复用 Challenge：Report Review（真实 Chromium 管理员会话中的 blind XSS -> Dashboard 命令注入 -> User Flag）、Syscheck（sudo 相对路径提权 -> Root Flag）、Headless 综合题。CI 需验证浏览器持久会话、真实命令执行和 sudo syscheck；两枚版本化 Flag 烘焙进同一镜像。 |
 
 ## 状态定义
 
@@ -63,7 +64,7 @@
 
 ## 下一步
 
-**Trick 与 Inject 均已完成。** Funnel 仍按要求单独保留，作为非 Web 靶机；Web 靶机清单当前没有其他待完成的既有项目。
+**Trick、Inject 与 BountyHunter 已完成。** Headless 正在制作，Funnel 仍按要求单独保留。Headless 的 Web Flag 与 Root Flag 分成独立 Challenge，不要求学员必须完成提权才能完成 Web 目标。
 
 ## 文档入口
 
