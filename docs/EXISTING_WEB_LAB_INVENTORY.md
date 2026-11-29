@@ -7,18 +7,19 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **23 台当前统一 E2E 通过**
-- **4 台待完成**
+- **24 台当前统一 E2E 通过**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 23 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 24 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
+| Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46248006352) | 单靶机三枚 Flag 完整 E2E 通过：Archive Exposure（真实 PHP 配置读取）、Broken Query（MariaDB UNION 读取 internal_notes）、File to Execution（FILE + PHP LFI，以 www-data 执行）。镜像 123276253 bytes，运行内存 92.71 MiB，21 PIDs。Info-ZIP 与原 HTB p7zip 7z 的差异已披露。只交付靶机镜像。 |
 | Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
 | Wondercms Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046) | 单靶机完整 E2E 通过：真实 WonderCMS 3.4.2 contact form -> CVE-2023-41425 属性上下文 XSS -> 管理员 Chromium -> 受保护 Flag。正式交付仅靶机镜像；CI 辅助镜像不发布。 |
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
@@ -62,7 +63,7 @@
 
 ## 下一步
 
-**当前处理：Zipping 三 Challenge 拆分。** 原单 Flag 攻击链已有历史 CI 通过记录；本次将它拆为 Archive Exposure、Broken Query、File to Execution，分别归入文件处理、SQL 注入和综合利用分类。新版三 Flag 单实例 E2E 通过后，再继续 Soccer。Funnel 单独作为非 Web 题保留。每次只处理一台。
+**下一台：Soccer。** Zipping 已完成三 Challenge 拆分并通过单靶机三 Flag E2E：Archive Exposure、Broken Query、File to Execution。三题分别归入文件处理、SQL 注入和综合利用分类，共用一个靶机镜像。接下来处理 Soccer；Funnel 单独作为非 Web 题保留。每次只处理一台。
 
 ## 文档入口
 
