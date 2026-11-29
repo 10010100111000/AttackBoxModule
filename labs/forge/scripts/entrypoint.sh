@@ -14,7 +14,7 @@ web_pid=$!
 apache2ctl -D FOREGROUND &
 apache_pid=$!
 cleanup() {
-  kill "$web_pid" "$ftp_pid" 2>/dev/null || true
+  kill "$web_pid" "$ftp_pid" "$apache_pid" 2>/dev/null || true
   kill "$(cat /run/sshd.pid 2>/dev/null)" 2>/dev/null || true
   wait 2>/dev/null || true
 }
