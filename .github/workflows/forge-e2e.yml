@@ -95,6 +95,7 @@ jobs:
             state=$(docker inspect -f '{{.State.Status}}' forge-target)
             health=$(docker inspect -f '{{.State.Health.Status}}' forge-target)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker inspect -f '{{json .State.Health.Log}}' forge-target || true
               docker logs forge-target
               exit 1
             fi
