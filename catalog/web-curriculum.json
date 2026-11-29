@@ -1245,7 +1245,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45233000605",
-      "note": "Harbor Lights 已通过单靶机完整 E2E：真实 PostgreSQL duplicate-key -> Django 1.11.4 DEBUG 技术错误页 XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。版本化 Manifest、镜像 Flag 种子和 Challenge 答案一致；目标镜像 180482005 bytes，运行内存 155.7 MiB / 512 MiB，73 PIDs。Worker 部署与平台判题不属于本 Lab CI 验收。",
+      "note": "Harbor Lights 已通过单靶机完整 E2E：真实 PostgreSQL duplicate-key -> Django 1.11.4 DEBUG 技术错误页 XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。版本化 Manifest、镜像 Flag 种子和 Challenge 答案一致；目标镜像 180482005 bytes，运行内存 155.1 MiB / 512 MiB，71 PIDs。Worker 部署与平台判题不属于本 Lab CI 验收。",
       "variant_profile": {
         "technology": "Django 1.11.4, Python, PostgreSQL",
         "initial_discovery": "Normal public registry form and repeated handle registration",
@@ -1266,8 +1266,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/django-debug-xss-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239194586",
-      "e2e_ci_commit": "4dcea857706891588b55f2ce372e26397a2ffe9a"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
+      "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf"
     },
     {
       "id": "wondercms-xss",
