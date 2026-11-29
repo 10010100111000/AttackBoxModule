@@ -52,11 +52,11 @@
     },
     {
       "name": "php",
-      "version": null,
+      "version": "8.1-apache-bookworm",
       "repository": null,
-      "ref": null,
-      "verified": false,
-      "notes": "Choose a supported runtime compatible with the exact Grav 1.7.43 lockfile and CVE-2024-28116."
+      "ref": "php:8.1-apache-bookworm",
+      "verified": true,
+      "notes": "Initial prototype base tag. Exact patch digest should be pinned after successful build; required Grav extensions include curl, dom, gd, mbstring, simplexml, xml and zip."
     },
     {
       "name": "openssh-server",
@@ -79,6 +79,30 @@
       "ref": "v3.3.4/plugins/PS",
       "verified": true,
       "notes": "Bundled with phpSysInfo v3.3.4; enabled through phpsysinfo.ini."
+    },
+    {
+      "name": "apache",
+      "version": "2.4 (Debian Bookworm package)",
+      "repository": "https://packages.debian.org/bookworm/apache2",
+      "ref": "bookworm",
+      "verified": true,
+      "notes": "Provided by the official php:8.1-apache-bookworm base."
+    },
+    {
+      "name": "secure-cron-runner",
+      "version": "prototype",
+      "repository": null,
+      "ref": "labs/race/scripts/secure-cron-runner.sh",
+      "verified": false,
+      "notes": "Mirrors reference MD5-check then path execution. Exact permissions/hash/cron race not yet validated."
+    },
+    {
+      "name": "offsite-backup",
+      "version": "prototype",
+      "repository": null,
+      "ref": "labs/race/scripts/offsite-backup.sh",
+      "verified": false,
+      "notes": "Uses reference curl SFTP invocation and commented max credentials. Process-list visibility must be verified."
     }
   ],
   "vulnerability": {
