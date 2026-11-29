@@ -1,0 +1,95 @@
+# Next Web Lab Build Plan
+
+**Updated:** 2026-11-30  
+**Status:** Active planning; Race prototype started  
+**Scope:** Web curriculum coverage first, with high content density per target image.
+
+## Current baseline
+
+- Existing Labs: 30; all 30 pass the current independent-attacker E2E.
+- Selected Web scenario backlog: 21 planned variants remain.
+- No Worker deployment or platform grading work is part of this build plan.
+- A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
+
+## Next Lab portfolio
+
+All five candidates are retained. This is a build sequence, not a competition where four must be discarded.
+
+| Order | Lab | Primary Web learning | Additional path | Current status |
+|---:|---|---|---|---|
+| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Prototype started |
+| 2 | Environment | Laravel environment/authentication handling, file upload validation | GPG, SSH, BASH_ENV root | Planned; upload CVE attribution requires source verification |
+| 3 | Browsed | Browser extension security, browser-context SSRF, internal service access | Bash arithmetic injection, Python bytecode privesc | Planned; Chromium/Manifest V3 feasibility gate |
+| 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
+| 5 | Interpreter | Java/XStream deserialization, internal service discovery | Database credentials, SSH, local Python service | Planned; Java/Mirth footprint gate |
+
+BoidCMS remains a small Web-only supplement. Connected and Cobblestone remain later candidates.
+
+## Portfolio design rules
+
+1. Do not impose a fixed number of vulnerabilities, Challenges or Flags.
+2. Prefer multiple meaningful attack paths and stages per target image.
+3. Do not split near-identical impacts of one vulnerability into artificial Challenges.
+4. Use one comprehensive Challenge with multiple stage Flags where that is the clearest learning experience; add focused Challenges only for genuinely distinct objectives.
+5. Use real affected versions, real components and real vulnerability/misconfiguration mechanics.
+6. Composite construction is allowed; disclose it as a TryToPwn composite and preserve authentic component behavior.
+7. Do not fabricate footholds, SSH credentials, sudo rules, root mechanisms or Flag locations.
+8. CI generates versioned Flags and synchronizes manifests, image seeds and Challenge answers. No runtime randomization.
+9. Build one Lab at a time; no parallel implementation branches for all five.
+10. CI checks build/startup/health and each Lab's dedicated independent-attacker E2E checks the intended player path. Test attacker artifacts are temporary and never published.
+
+## Race — first implementation
+
+### Reference and pinned facts
+
+- Primary reference: https://0xdf.gitlab.io/2025/09/02/htb-race.html
+- Grav core tag: 1.7.43.
+- Grav composer.json blob: cf446dad68eb3dc8dfd26df5c2da4b72069f30b4.
+- Grav composer.lock blob: 3eac3563b4161ca4f340a9a9fbc12ece0a2f78f8.
+- Grav system/defines.php blob: dbce23997ef13a8392c8d355bb1d2d1a43018827; confirms 1.7.43.
+- Grav is flat-file; no external database is required by the reference path.
+- Base Grav requires PHP 7.3.6+ and GD; ImageMagick, MinIO, Redis and browser are not base requirements.
+- CVE-2024-28116 affects Grav before 1.7.45 and is the verified Twig sandbox route for 1.7.43.
+- Do not claim CVE-2024-27923 affects Grav 1.7.43; that issue is fixed in 1.7.43.
+- The root stage is a local filesystem TOCTOU/FIFO race, not Web business-state race-condition coverage.
+
+### Target components to pin
+
+- Grav 1.7.43 core and exact lockfile.
+- Grav Admin plugin and its required Form/Login/Email dependencies: exact compatible tags still to be confirmed from the original reference/artifacts; do not use latest blindly.
+- phpSysInfo stable release: exact tag still to be pinned.
+- Apache + PHP runtime with only required extensions.
+- OpenSSH server and cron.
+- Original-style site content, account YAMLs, backup profile and secure cron runner.
+- No database, MinIO, browser, or unnecessary build tooling in runtime.
+
+### Player path and Flags
+
+The reference path is:
+1. phpSysInfo Basic Auth and process list reveal the backup service credential.
+2. The credential authenticates to the restricted Grav backup account.
+3. Grav Admin backup exports the file-backed CMS tree and account YAMLs.
+4. A fresh password-reset token for the higher-privilege editor account is recovered from a new backup.
+5. Editor access reaches Twig sandbox bypass (CVE-2024-28116) and a www-data foothold.
+6. Backup script comments reveal SSH credentials for max.
+7. max obtains User Flag and uses the original secure-cron-runner FIFO/TOCTOU flaw to obtain Root Flag.
+
+Flag count follows the exact reproduced path. Likely Web/User/Root stages, but do not add a Flag for each information disclosure. Keep a comprehensive integrated Challenge; add a separate focused Web Challenge only if it represents an independently useful objective.
+
+### Build gates
+
+- Gate A: exact Admin/plugin dependencies and phpSysInfo version pinned.
+- Gate B: minimal multi-stage target image builds and boots; record compressed image size, runtime image size, idle memory, PID count and startup time.
+- Gate C: verify default Basic Auth and process-list disclosure through the real phpSysInfo service.
+- Gate D: verify Grav Admin backup export, account YAML/reset token flow and exact vulnerable plugin/core versions.
+- Gate E: verify CVE-2024-28116 against the pinned Grav 1.7.43 source and actual admin permissions.
+- Gate F: verify SSH pivot and root cron runner/FIFO race using the real scripts.
+- Gate G: CI versioned Flag synchronization and one-instance independent network E2E.
+- If any source/version behavior cannot be reproduced, stop and correct the design rather than simulate it.
+
+## Later candidate research
+
+Environment: verify Laravel 11.30.0 source and the upload-handler/CVE attribution conflict before implementation.  
+Browsed: test real Manifest V3 extension loading and service-worker behavior using the existing Headless Chromium baseline; measure memory.  
+Code: pin exact Flask/Python/SQLAlchemy dependencies and reproduce the SQLite/backup path.  
+Interpreter: pin Mirth Connect 4.4.0, Java and the real local Flask path; measure footprint before implementation.
