@@ -136,7 +136,7 @@ jobs:
                   flags = manifest.get('flags', {})
                   if manifest.get('version') != version or set(flags) != {'flag01', 'flag02', 'flag03'}:
                       raise SystemExit('NodeBlog release manifest is invalid or version-mismatched')
-                  if len(set(flags.values())) != 3 or any(not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value) for value in flags.values()):
+                  if len(set(flags.values())) != 3 or any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
                       raise SystemExit('NodeBlog release contains invalid or duplicate Flags')
                   seed_paths = {'flag01': 'labs/nodeblog/flags/flag01.txt', 'flag02': 'labs/nodeblog/flags/flag02.txt', 'flag03': 'labs/nodeblog/flags/user.txt'}
                   for name, path in seed_paths.items():
