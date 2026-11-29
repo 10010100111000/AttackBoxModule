@@ -19,7 +19,7 @@ title: UHC Qualifier
 kind: flag
 prompt: |
   从公开的选手资格查询开始调查，取得数据库中的 UHC Token 并提交。
-answer: "UHC{replace-during-ci-release}"
+answer: "UHC{a22c70eda421a5a85a717e713de61e91}"
 match: trim
 hint: 比较已登记与未登记选手的响应。注意查询结果的列数，以及服务端如何处理特殊输入。
 ~~~

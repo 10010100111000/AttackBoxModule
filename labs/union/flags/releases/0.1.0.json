@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "formats": {
+    "qualifier": "UHC{32-lowercase-hex}",
+    "user_root": "TTP{16-lowercase-base32}"
+  },
+  "flags": {
+    "qualifier": "UHC{a22c70eda421a5a85a717e713de61e91}",
+    "user": "TTP{llta4fodpet5jrox}",
+    "root": "TTP{xjnnz7atrypene5w}"
+  }
+}

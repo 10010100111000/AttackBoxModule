@@ -19,7 +19,7 @@ title: Firewall Header
 kind: flag
 prompt: |
   审计已认证的防火墙管理功能，利用其输入处理与系统权限边界问题取得 UID 0，并读取 /root/root.txt。
-answer: "TTP{replace-during-ci-release}"
+answer: "TTP{xjnnz7atrypene5w}"
 match: trim
 hint: 不要只检查页面表单。关注请求头、服务端命令调用方式，以及 Web 运行账户实际拥有的系统权限。
 ~~~
