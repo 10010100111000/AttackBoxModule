@@ -94,8 +94,6 @@ No persistent data volume is declared. A new container generates a new MariaDB d
 
 ## Independent acceptance
 
-`labs/trick/tests/acceptance.py` is the existing network-only acceptance client. It now uses the reserved `.test` names and exercises DNS PTR/AXFR, distinct HTTP virtual hosts, SQLi Boolean behavior, MariaDB file-permission boundaries, nested PHP traversal, SSH and the real Fail2ban action.
+`.github/workflows/trick-e2e.yml` builds one isolated target and a temporary independent acceptance client. It checks PTR/AXFR, then extracts the database Flag and the separate `LOAD_FILE()` Flag through the real SQLi Boolean oracle, obtains the SSH key through the Marketing PHP include, reads the User Flag and triggers the real Fail2ban action to read the Root Flag. All four values are compared with the versioned Challenge answers. Only the target image is a deliverable; the temporary acceptance image is not published.
 
-**The dedicated four-Flag E2E is still pending.** The existing client has not yet been extended to extract and compare the new database and `LOAD_FILE()` Flags. Do not mark Trick complete or merge this work as fully verified until one isolated target instance yields all four exact versioned Flags through the intended player paths. Only the target image is a deliverable; no test/attacker image is published.
-
-A passing image build/startup/health check does not prove the complete attack chain or Worker deployment.
+A passing image build/startup/health check does not prove the full chain. Trick is complete only when the dedicated four-Flag E2E also passes.
