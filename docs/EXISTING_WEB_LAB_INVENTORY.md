@@ -2,25 +2,26 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main，2026-11-29。更新状态时先更新 catalog，再同步本文统计与下一台顺序。
+> 当前快照：main，2026-11-30。更新状态时先更新 catalog，再同步本文统计与下一台顺序。
 
 ## 当前总览
 
-- **27 台 Lab**
-- **26 台当前统一 E2E 通过**
+- **28 台 Lab**
+- **27 台当前统一 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
-- 旧字段 `lab_ci_status`：26 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：27 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 25 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 27 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
+| Inject | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401) | 单靶机、单 Web Challenge 完整 E2E 通过：真实 Java UrlResource 上传目录枚举与路径遍历 -> pom.xml 指纹识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE -> Web Flag 回调提取。镜像 110520594 bytes，运行内存 118.2 MiB，27 PIDs。只交付靶机镜像，测试客户端不发布；不包含 SSH、phil 或 Root 阶段。 |
 | Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921) | 单靶机三枚 Flag 完整 E2E 通过：Archive Exposure（真实 PHP 配置读取）、Broken Query（MariaDB UNION 读取 internal_notes）、File to Execution（FILE + PHP LFI，以 www-data 执行）。镜像 123275607 bytes，运行内存 92.89 MiB，23 PIDs。Info-ZIP 与原 HTB p7zip 7z 的差异已披露。只交付靶机镜像。 |
 | Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
 | Wondercms Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046) | 单靶机完整 E2E 通过：真实 WonderCMS 3.4.2 contact form -> CVE-2023-41425 属性上下文 XSS -> 管理员 Chromium -> 受保护 Flag。正式交付仅靶机镜像；CI 辅助镜像不发布。 |
@@ -62,7 +63,7 @@
 
 ## 下一步
 
-**Trick 已完成。** Funnel 仍按要求单独保留，不纳入当前 Web 靶机制作顺序。下一台待确定。
+**Trick 与 Inject 均已完成。** Funnel 仍按要求单独保留，作为非 Web 靶机；Web 靶机清单当前没有其他待完成的既有项目。
 
 ## 文档入口
 
