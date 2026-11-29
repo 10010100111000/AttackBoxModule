@@ -32,7 +32,7 @@
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
-| Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232658254) |
+| Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382) |
 | Validation | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157) |
 | Intense | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921) |
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
