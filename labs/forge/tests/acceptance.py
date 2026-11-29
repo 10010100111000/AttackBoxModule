@@ -73,6 +73,8 @@ def main():
         assert home.status_code == 200 and "Forge Gallery" in home.text
         upload_page = requests.get(TARGET + "/upload", timeout=10)
         assert upload_page.status_code == 200 and "Upload from URL" in upload_page.text
+        direct_admin = requests.get(TARGET + "/announcements", headers={"Host": "admin.forge.test"}, timeout=10)
+        assert direct_admin.status_code == 403, f"admin vhost should reject non-loopback clients, got {direct_admin.status_code}"
         blocked = requests.post(TARGET + "/upload", data={"url": "http://localhost/"}, timeout=10)
         assert blocked.status_code == 400 and "blacklisted" in blocked.text.lower()
         print("PASS: public gallery, URL import and direct blacklist check", flush=True)
