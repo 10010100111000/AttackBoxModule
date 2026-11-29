@@ -69,4 +69,4 @@ Do not publish ports to a public host, use --privileged, host networking or host
 Historical smoke evidence:
 - https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910
 
-Historical smoke checks are not considered proof of the new complete player path. The dedicated E2E is configured; keep the status as configured until all three Challenge objectives pass on one fresh target.
+All three Challenge objectives passed on one fresh target in [GitHub Actions run 46232304853](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232304853). The independent attacker extracted the qualifier through real UNION SQLi, read config.php through MariaDB FILE and retrieved the User Flag over SSH, then exploited the authenticated X-Forwarded-For command path and sudo boundary to retrieve the exact Root Flag. The target image was 89,370,158 bytes; runtime usage was 73.27 MiB and 23 PIDs.
