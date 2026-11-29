@@ -45,7 +45,6 @@ RUN set -eu; \
     chmod 0755 /usr/bin/syscheck /usr/local/bin/headless-entrypoint /usr/local/bin/headless-healthcheck /usr/local/bin/headless-smoke-test; \
     chown root:root /usr/bin/syscheck /etc/sudoers.d/dvir; \
     chmod 0440 /etc/sudoers.d/dvir; \
-    php=false; \
     visudo -cf /etc/sudoers
 
 WORKDIR /home/dvir/app
