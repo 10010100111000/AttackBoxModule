@@ -17,7 +17,7 @@ title: 获取数据库 Flag
 kind: flag
 prompt: |
   连接匿名 FTP 服务获取备份邮件与密码策略，推导出 SSH 登录凭据；通过 SSH 本地端口转发建立连接至内部仅监听 127.0.0.1 的 PostgreSQL 数据库（secrets 库），查询 flag 表并提交其中的 Flag。
-answer: "FLAG{replace_this_with_your_own_funnel_database_flag}"
+answer: "TTP{4jqp6sz6nw6hi2kk}"
 match: trim
 hint: 使用 ssh -L 本地端口:127.0.0.1:5432 建立本地隧道后通过 psql 查询。
 ```
