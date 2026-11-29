@@ -160,7 +160,7 @@ jobs:
                       raise SystemExit(f'Zipping release manifest does not exist: {version}')
                   manifest = json.loads(manifest_path.read_text())
                   flag = manifest.get('flag')
-                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', flag):
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
                       raise SystemExit('Zipping release manifest is invalid or version-mismatched')
                   seed = repo / 'labs/zipping/flags/user.txt'
                   if not seed.is_file() or seed.read_text().strip() != flag:
