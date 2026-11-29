@@ -62,13 +62,13 @@ def main() -> None:
 
     config = ARCHIVE_CONFIG.read_text(encoding="utf-8")
     config_updated, config_count = re.subn(
-        r"(?m)^define\('ARCHIVE_DISCLOSURE_FLAG', '[^']*'\);$",
-        f"define('ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}');",
+        r"(?m)^define\('CAREERS_AUDIT_TOKEN', '[^']*'\);$",
+        f"define('CAREERS_AUDIT_TOKEN', '{flags['flag01']}');",
         config,
         count=1,
     )
     if config_count != 1:
-        raise SystemExit("expected exactly one ARCHIVE_DISCLOSURE_FLAG definition")
+        raise SystemExit("expected exactly one CAREERS_AUDIT_TOKEN definition")
     ARCHIVE_CONFIG.write_text(config_updated, encoding="utf-8")
 
     database = DATABASE_SEED.read_text(encoding="utf-8")
