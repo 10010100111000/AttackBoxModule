@@ -127,6 +127,32 @@ jobs:
                   if answers != [flag] or 'lab: wondercms-xss' not in challenge:
                       raise SystemExit('WonderCMS Challenge answer does not match the selected release manifest')
                   print(f'WonderCMS image release {version}: Manifest = baked seed = Challenge answer')
+              if selected_path == root / 'nodeblog':
+                  import json
+                  manifest_path = repo / 'labs/nodeblog/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'NodeBlog release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or set(flags) != {'flag01', 'flag02', 'flag03'}:
+                      raise SystemExit('NodeBlog release manifest is invalid or version-mismatched')
+                  if len(set(flags.values())) != 3 or any(not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value) for value in flags.values()):
+                      raise SystemExit('NodeBlog release contains invalid or duplicate Flags')
+                  seed_paths = {'flag01': 'labs/nodeblog/flags/flag01.txt', 'flag02': 'labs/nodeblog/flags/flag02.txt', 'flag03': 'labs/nodeblog/flags/user.txt'}
+                  for name, path in seed_paths.items():
+                      if not (repo / path).is_file() or (repo / path).read_text().strip() != flags[name]:
+                          raise SystemExit(f'NodeBlog {name} image seed does not match release manifest')
+                  challenge_paths = {
+                      'challenges/authentication/nodeblog-nosql/Backstage Pass.md': ['flag01'],
+                      'challenges/file-security/nodeblog-xxe/Paper Trail.md': ['flag01', 'flag02'],
+                      'challenges/integrated/nodeblog-complete/Ghost Session.md': ['flag01', 'flag02', 'flag03'],
+                  }
+                  for path, names in challenge_paths.items():
+                      challenge = (repo / path).read_text()
+                      answers = re.findall(r'answer: \"([^\"]+)\"', challenge)
+                      if 'lab: nodeblog' not in challenge or answers != [flags[name] for name in names]:
+                          raise SystemExit(f'NodeBlog Challenge answers do not match release manifest: {path}')
+                  print(f'NodeBlog image release {version}: Manifest = three baked seeds = all Challenge answers')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
