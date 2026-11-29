@@ -4,7 +4,7 @@ umask 077
 
 # Flags are baked into this image by the versioned CI release generator.
 test -s /opt/trick/flags/database.txt
-test -s /etc/nginx/http.d/payroll-audit.txt
+test -s /etc/nginx/audit/payroll-audit.txt
 test -s /home/michael/user.txt
 test -s /root/root.txt
 
