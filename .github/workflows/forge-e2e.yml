@@ -18,6 +18,8 @@ on:
       - "labs/forge/**"
       - "challenges/integrated/forge/**"
       - "challenges/ssrf/forge/**"
+      - "challenges/file-security/forge/**"
+      - "challenges/network-services/forge/**"
       - "challenges/linux-privilege-escalation/forge/**"
       - "scripts/generate_forge_release.py"
       - ".github/workflows/forge-e2e.yml"
