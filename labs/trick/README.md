@@ -1,6 +1,10 @@
 # Trick — DNS / SQLi FILE / nested traversal / Fail2ban
 
-**Status: implementation under independent Docker acceptance.** This is an independent training reconstruction of the retired HTB Trick machine, not the original VM or original private application source. It preserves the observable attack sequence and uses real services and real OS permissions; it does not claim byte-for-byte source fidelity.
+**Status: four-Flag single-target E2E passed.** One target image is shared by four independently completable Challenges. This is an independent training reconstruction of the retired HTB Trick machine, not the original VM or original private application source. It preserves the observable attack sequence and uses real services and real OS permissions; it does not claim byte-for-byte source fidelity.
+
+## Challenge set
+
+This Lab backs four Challenges: **Payroll Records** (SQL injection and a database Flag), **File Disclosure** (MariaDB FILE/LOAD_FILE and a file Flag), **Marketing Access** (nested PHP traversal, SSH key and User Flag), and **Service Recovery** (Fail2ban privilege escalation and Root Flag). The first three can be completed independently of the Linux privilege-escalation Challenge. All four reuse the same target image.
 
 ## Learning objectives
 
@@ -13,14 +17,15 @@
 
 ## Observable attack path
 
-1. Query the target's reverse DNS record and request an AXFR transfer for trick.htb.
-2. Discover the payroll virtual host from the transferred zone.
-3. Inspect the normal payroll login request and identify the unsafe SQL query.
-4. Use boolean conditions against LOAD_FILE('/etc/nginx/http.d/trick.conf') to discover the separate Marketing virtual host. The test proves both true and false responses and also proves MariaDB cannot read michael's mode-0600 SSH private key.
-5. Browse the Marketing site and inspect its page parameter. The PHP application removes ../ once, so a nested ....// path reaches real files.
-6. Read the actual michael SSH private key through PHP-FPM, then authenticate to the target's real OpenSSH server.
-7. Inspect the security group, the Fail2ban action directory and the exact sudo command.
-8. Replace the active iptables-multiport wrapper's inherited actionban command, restart Fail2ban, trigger the SSH jail and read the Root Flag after the temporary ban expires.
+1. Add only the initial `trick.test` name to the AttackBox `/etc/hosts` file using the target IP shown by the platform.
+2. Query the target's reverse DNS record and request an AXFR transfer for `trick.test`.
+3. Discover `preprod-payroll.trick.test` from the transferred zone, then add that discovered name to `/etc/hosts`.
+4. Inspect the normal payroll login request and identify the unsafe SQL query.
+5. Use boolean conditions against LOAD_FILE('/etc/nginx/http.d/trick.conf') and follow its audit-artifact path to `/etc/nginx/audit/payroll-audit.txt` to discover the separate Marketing virtual host. The test proves both true and false responses and also proves MariaDB cannot read michael's mode-0600 SSH private key.
+6. Browse the Marketing site and inspect its page parameter. The PHP application removes ../ once, so a nested ....// path reaches real files.
+7. Read the actual michael SSH private key through PHP-FPM, then authenticate to the target's real OpenSSH server.
+8. Inspect the security group, the Fail2ban action directory and the exact sudo command.
+9. Replace the active iptables-multiport wrapper's inherited actionban command, restart Fail2ban, trigger the SSH jail and read the Root Flag after the temporary ban expires.
 
 The root-stage behavior follows the public Trick writeup's Fail2ban action misconfiguration. The action copies the protected Root Flag to a temporary path while running as root; this reconstruction proves the Root Flag read rather than claiming that the player receives a persistent root shell.
 
@@ -40,16 +45,28 @@ The original machine used an older Linux/web stack. This reconstruction uses a s
 
 There are no mock SQL parsers, fake file-read endpoints, simulated shell outputs or fake privilege-escalation helpers. SQL injection reaches MariaDB; LOAD_FILE() reads files as the MariaDB OS user; PHP include() executes in a real PHP-FPM worker; SSH uses a real private key; Fail2ban runs its actual action as root.
 
+## Player DNS setup
+
+The lab uses the reserved `.test` namespace. It does not use `trytopwn.com`, a public domain. The target runs its own authoritative BIND service; no public DNS registration is required.
+
+When the platform starts the target, it displays the target IP. On the Linux AttackBox, add only the initial hostname:
+
+```sh
+echo '<TARGET_IP> trick.test' | sudo tee -a /etc/hosts
+```
+
+Replace `<TARGET_IP>` with the actual target IP. Do not add the Payroll or Marketing names yet. Discover Payroll with AXFR and add it only after enumeration. Discover Marketing later through the SQLi/FILE stage and then add it to `/etc/hosts`. The Challenge instructions repeat this setup so learners do not have to guess how name-based virtual hosting works.
+
+The `/etc/hosts` file provides local name-to-IP resolution only. It does not implement DNS queries or AXFR; use `dig @<TARGET_IP>` to query the target's BIND service.
+
 ## Build and isolated run
 
     docker build -f labs/trick/Dockerfile -t ttp-trick:dev labs/trick
 
     docker network create --internal trick-lab
     docker run -d --name trick-target --network trick-lab \
-      --network-alias trick.htb --network-alias preprod-payroll.trick.htb \
+      --network-alias trick.test \
       --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
-      -e TRICK_STATIC_USER_FLAG='TTP{private_user_flag}' \
-      -e TRICK_STATIC_ROOT_FLAG='TTP{private_root_flag}' \
       ttp-trick:dev
 
     docker inspect -f '{{.State.Health.Status}}' trick-target
@@ -58,14 +75,14 @@ Do not publish the container ports to the public Internet. The platform's privat
 
 ## Flag and reset contract
 
-The Worker passes TRICK_STATIC_USER_FLAG and TRICK_STATIC_ROOT_FLAG as opaque per-instance values. The target receives CAP_NET_ADMIN only inside its own network namespace so Fail2ban can execute the real iptables-multiport action. This does not grant access to the host network namespace. The target writes them to:
+The four versioned Flags are generated by CI and synchronized with four Challenge answers. The database Flag is inserted into a real MariaDB table during initialization; the File Disclosure Flag is baked into `/etc/nginx/audit/payroll-audit.txt` (the directory is `root:mysql` mode `0710`, the file is `root:root` mode `0644`, so MariaDB can traverse and read it while the `michael` PHP-FPM user cannot); the User and Root Flags are copied to their intended paths. No Flag is injected through runtime environment variables. The target receives CAP_NET_ADMIN only inside its own network namespace so Fail2ban can execute the real iptables-multiport action. This does not grant access to the host network namespace. The target writes the foothold and Root Flags to:
 
 - /home/michael/user.txt — michael can read the User Flag.
 - /root/root.txt — root-only, mode 0600.
 
 The Web backend validates submitted values. Worker only schedules and starts/stops the target; it does not inspect the exploit or judge Flags.
 
-No persistent data volume is declared. A new container generates a new MariaDB database, database credential, SSH account password, SSH keypair and host keys. Destroy/recreate resets the challenge state and receives a new Flag pair.
+No persistent data volume is declared. A new container generates a new MariaDB database, database credential, SSH account password, SSH keypair and host keys. Destroying and recreating a container from the same image resets mutable challenge state but keeps that release's four Flag values. A new versioned image release generates a new four-Flag set.
 
 ## Resource and security requirements
 
@@ -74,19 +91,9 @@ No persistent data volume is declared. A new container generates a new MariaDB d
 - Healthcheck covers MariaDB, all three HTTP virtual hosts, BIND AXFR/PTR, PHP-FPM, SSH and the Fail2ban jail.
 - Independent acceptance measures image bytes, memory and PIDs.
 - The target needs NET_ADMIN for Fail2ban's iptables action. This capability must be granted only to this target and only inside its private network namespace. It must not be generalized to other labs or combined with host networking/privileged mode.
-- Production release remains blocked until the actual Worker can apply this per-target capability and isolation policy, and the platform's static answer mapping is checked.
 
 ## Independent acceptance
 
-.github/workflows/trick.yml uses a separate attacker container and must prove:
+`.github/workflows/trick-e2e.yml` builds one isolated target and a temporary independent acceptance client. It checks PTR/AXFR, then extracts the database Flag and the separate `LOAD_FILE()` Flag through the real SQLi Boolean oracle, obtains the SSH key through the Marketing PHP include, reads the User Flag and triggers the real Fail2ban action to read the Root Flag. All four values are compared with the versioned Challenge answers. Only the target image is a deliverable; the temporary acceptance image is not published.
 
-1. PTR and AXFR discovery.
-2. Distinct default, Payroll and Marketing vhosts.
-3. True/false SQLi behavior and actual MariaDB LOAD_FILE() access to the Nginx config.
-4. MariaDB cannot read michael's mode-0600 SSH key.
-5. Nested traversal reads /etc/passwd, confirms the PHP-FPM UID and retrieves the actual SSH private key.
-6. SSH as michael, User Flag access, group membership, writable action directory and the exact sudo rule.
-7. The real Fail2ban action executes as root and exposes the Root Flag.
-8. A fresh instance starts with different Flags and no prior /tmp/root.txt state.
-
-A passing lab CI does not prove actual Worker deployment or release readiness.
+**Passed:** [four-Flag player-path E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402). DNS PTR/AXFR, database SQLi Flag extraction, `LOAD_FILE()` Flag extraction, nested PHP traversal, SSH User Flag and real Fail2ban Root Flag action all passed against one target instance. Image size: 105,895,687 bytes; runtime: 109.3 MiB; 45 PIDs. Only the target image is deliverable.

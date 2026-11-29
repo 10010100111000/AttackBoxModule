@@ -1515,27 +1515,35 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "file_read",
       "secondary_categories": [
-        "sqli"
+        "sqli",
+        "service_pivot"
       ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "file_read.nested-traversal",
-        "file_read.lfi",
+      "validated_skills": [
         "sqli.auth-bypass",
-        "sqli.file-operations"
+        "sqli.boolean-blind",
+        "sqli.file-operations",
+        "file_read.nested-traversal",
+        "file_read.lfi"
       ],
-      "lab_ci_status": "unverified",
-      "evidence": "",
-      "note": "HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification.",
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "sqli.boolean-blind",
+        "sqli.file-operations",
+        "file_read.nested-traversal",
+        "file_read.lfi"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+      "note": "One Trick target image backs four independently completable Challenges: Payroll Records (real MariaDB Boolean-blind SQLi database Flag), File Disclosure (real LOAD_FILE file Flag), Marketing Access (PHP nested traversal, SSH and User Flag), and Service Recovery (real Fail2ban action Root Flag). All four Flags are versioned, baked into the image and synchronized with their own Challenge answers. Reserved trick.test DNS namespace; players add only the initial hostname to /etc/hosts, then add Payroll and Marketing as discovered. Full single-target E2E passed. Target image 105895687 bytes; runtime 109.3 MiB, 45 PIDs. Only the target image is a deliverable; the temporary test client is not published.",
       "variant_profile": {
         "technology": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-        "initial_discovery": "Reverse DNS and AXFR reveal the Payroll virtual host; the Marketing vhost is discovered from the real Nginx configuration",
+        "initial_discovery": "Learner maps only trick.test to the supplied target IP in /etc/hosts, then uses BIND AXFR to discover preprod-payroll.trick.test; preprod-marketing.trick.test is discovered later from the real Nginx config via SQLi/FILE.",
         "key_constraint_or_mechanism": "MariaDB FILE access is limited by the mysql Unix identity; Marketing PHP-FPM runs as michael; a one-pass ../ removal is bypassed with nested ....//; Fail2ban action directory is group-writable and service restart is narrowly allowed by sudo",
-        "attack_path": "PTR/AXFR -> Payroll login SQLi -> MariaDB LOAD_FILE of Nginx config -> Marketing vhost -> nested PHP include -> michael SSH key -> Fail2ban action replacement -> root-run action discloses Root Flag",
+        "attack_path": "trick.test /etc/hosts setup -> DNS PTR/AXFR -> Payroll SQLi -> extract database Flag -> MariaDB LOAD_FILE extracts file Flag and reveals Marketing vhost -> nested PHP include -> michael SSH key and User Flag -> Fail2ban action replacement -> Root Flag",
         "incremental_learning_value": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
-        "confidence": "implementation_under_independent_ci"
+        "confidence": "single_target_four_challenge_four_flag_full_chain_e2e_passed"
       },
-      "skill_mapping_stage": "implementation_under_independent_ci",
+      "skill_mapping_stage": "single_target_four_flag_dns_sqli_load_file_lfi_ssh_fail2ban_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1545,10 +1553,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/trick-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+      "e2e_ci_commit": "714048f8b63c66cf13f4dbd9ec54e8f44d674392"
     },
     {
       "id": "intense",

@@ -27,8 +27,12 @@ RUN apk add --no-cache \
 COPY --from=web-build /build/site/default/ /var/www/default/
 COPY --from=web-build /build/site/payroll/ /var/www/payroll/
 COPY --from=web-build /build/site/market/ /var/www/market/
+COPY flags/database.txt /opt/trick/flags/database.txt
+COPY flags/file-disclosure.txt /etc/nginx/audit/payroll-audit.txt
+COPY user_flag.txt /home/michael/user.txt
+COPY root_flag.txt /root/root.txt
 COPY config/named.conf /etc/bind/named.conf
-COPY config/trick.htb.zone /var/bind/trick.htb.zone
+COPY config/trick.test.zone /var/bind/trick.test.zone
 COPY config/nginx.conf /etc/nginx/nginx.conf
 COPY config/trick.conf /etc/nginx/http.d/trick.conf
 COPY config/mysql.cnf /etc/my.cnf.d/trick.cnf
@@ -46,19 +50,29 @@ RUN set -eu; \
     chown -R root:root /var/www; \
     find /var/www -type d -exec chmod 0755 {} \;; \
     find /var/www -type f -exec chmod 0644 {} \;; \
+    chown root:root /opt/trick/flags/database.txt; \
+    chmod 0600 /opt/trick/flags/database.txt; \
+    chown root:mysql /etc/nginx/audit; \
+    chmod 0710 /etc/nginx/audit; \
+    chown root:root /etc/nginx/audit/payroll-audit.txt; \
+    chmod 0644 /etc/nginx/audit/payroll-audit.txt; \
+    chown michael:michael /home/michael/user.txt; \
+    chmod 0644 /home/michael/user.txt; \
+    chown root:root /root/root.txt; \
+    chmod 0600 /root/root.txt; \
     chmod 0755 /usr/local/bin/trick-entrypoint /usr/local/bin/trick-healthcheck; \
     chmod 0440 /etc/sudoers.d/michael; \
     chown root:security /etc/fail2ban/action.d; \
     chmod 0770 /etc/fail2ban/action.d; \
     chown root:root /etc/fail2ban/action.d/iptables-multiport.conf; \
     chmod 0644 /etc/fail2ban/action.d/iptables-multiport.conf; \
-    chown named:named /var/bind /var/bind/trick.htb.zone /run/named; \
+    chown named:named /var/bind /var/bind/trick.test.zone /run/named; \
     chown mysql:mysql /run/mysqld /var/lib/mysql; \
     visudo -cf /etc/sudoers; \
     php-fpm84 -t; \
     nginx -t; \
     named-checkconf /etc/bind/named.conf; \
-    named-checkzone trick.htb /var/bind/trick.htb.zone
+    named-checkzone trick.test /var/bind/trick.test.zone
 
 EXPOSE 22/tcp 53/tcp 53/udp 80/tcp
 HEALTHCHECK --interval=15s --timeout=8s --start-period=90s --retries=4 \

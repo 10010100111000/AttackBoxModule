@@ -1,0 +1,158 @@
+name: Trick four-Flag player-path E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/trick/**"
+      - "challenges/sql-injection/trick-payroll-records/**"
+      - "challenges/file-security/trick-file-disclosure/**"
+      - "challenges/startpoint/trick-marketing-access/**"
+      - "challenges/linux-privilege-escalation/trick-service-recovery/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/trick/**"
+      - "challenges/sql-injection/trick-payroll-records/**"
+      - "challenges/file-security/trick-file-disclosure/**"
+      - "challenges/startpoint/trick-marketing-access/**"
+      - "challenges/linux-privilege-escalation/trick-service-recovery/**"
+      - "scripts/generate_trick_release.py"
+      - ".github/workflows/trick-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trick-four-flag-e2e
+  cancel-in-progress: false
+
+jobs:
+  trick-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Generate a fresh CI Flag set and synchronize the four Challenge answers
+        env:
+          RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_trick_release.py --version "$RELEASE_VERSION"
+
+      - name: Validate all four unique Flags, baked seeds and Challenge mappings
+        id: flags
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          lab = root / "labs/trick"
+          manifest_path = next((lab / "flags/releases").glob("0.0.0-ci.*.json"))
+          manifest = json.loads(manifest_path.read_text())
+          flags = manifest["flags"]
+          names = ("database", "file", "user", "root")
+          assert set(flags) == set(names)
+          assert len(set(flags.values())) == 4
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flags[name]) for name in names)
+          seeds = {
+              "database": lab / "flags/database.txt",
+              "file": lab / "flags/file-disclosure.txt",
+              "user": lab / "user_flag.txt",
+              "root": lab / "root_flag.txt",
+          }
+          for name, path in seeds.items():
+              assert path.read_text().strip() == flags[name], f"{name} image seed mismatch"
+          challenges = {
+              "database": root / "challenges/sql-injection/trick-payroll-records/Payroll Records.md",
+              "file": root / "challenges/file-security/trick-file-disclosure/File Disclosure.md",
+              "user": root / "challenges/startpoint/trick-marketing-access/Marketing Access.md",
+              "root": root / "challenges/linux-privilege-escalation/trick-service-recovery/Service Recovery.md",
+          }
+          for name, path in challenges.items():
+              content = path.read_text()
+              assert "lab: trick" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [flags[name]]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name in names:
+                  output.write(f"{name}={flags[name]}\n")
+                  print(f"::add-mask::{flags[name]}")
+          print("PASS: four unique Flags = four baked seeds = four Challenge answers")
+          PY
+
+      - name: Syntax-check generator and acceptance client
+        run: python3 -m py_compile scripts/generate_trick_release.py labs/trick/tests/acceptance.py
+
+      - name: Build the single Trick target image
+        run: |
+          docker build --pull --progress=plain -t ttp-trick:e2e -f labs/trick/Dockerfile labs/trick
+          docker image inspect ttp-trick:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Start one isolated target instance
+        run: |
+          set -euo pipefail
+          docker network create --internal trick-e2e
+          docker run -d --name trick-target --network trick-e2e --network-alias trick-target \
+            --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
+            ttp-trick:e2e >/dev/null
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' trick-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' trick-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs trick-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker stats --no-stream trick-target
+
+      - name: Verify the baked file Flag is readable by the MariaDB OS account
+        run: |
+          set -euo pipefail
+          docker exec trick-target sh -ec '
+            id mysql
+            stat -c "%U:%G %a %s %n" /etc/nginx /etc/nginx/audit /etc/nginx/audit/payroll-audit.txt
+            su mysql -s /bin/sh -c "test -r /etc/nginx/audit/payroll-audit.txt && cat /etc/nginx/audit/payroll-audit.txt >/dev/null"
+            mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT @@secure_file_priv, LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f687474702e642f747269636b2e636f6e66)), LENGTH(LOAD_FILE(0x2f6574632f6e67696e782f61756469742f706179726f6c6c2d61756469742e747874))"
+          '
+
+      - name: Build temporary independent acceptance client
+        run: docker build --pull --progress=plain -t ttp-trick-attacker:e2e -f labs/trick/tests/Dockerfile.attacker labs/trick/tests
+
+      - name: Verify all four Flags through the learner-visible attack path
+        env:
+          EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
+          EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network trick-e2e \
+            -e TARGET=trick-target \
+            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-trick-attacker:e2e
+
+      - name: Clean up isolated test resources
+        if: always()
+        run: |
+          docker logs trick-target 2>/dev/null || true
+          docker rm -f trick-target 2>/dev/null || true
+          docker network rm trick-e2e 2>/dev/null || true
+          docker image rm ttp-trick:e2e ttp-trick-attacker:e2e 2>/dev/null || true
+
+      - name: Record acceptance scope
+        if: always()
+        run: |
+          echo "One Trick target instance was tested through DNS PTR/AXFR, SQLi database Flag extraction, MariaDB LOAD_FILE file Flag extraction, nested PHP traversal, SSH User Flag and the real Fail2ban Root Flag action." >> "$GITHUB_STEP_SUMMARY"
+          echo "All four expected values were compared exactly with the four versioned Challenge answers. The temporary acceptance image is not published." >> "$GITHUB_STEP_SUMMARY"
+          echo "Worker deployment and platform grading are outside this repository-side acceptance." >> "$GITHUB_STEP_SUMMARY"

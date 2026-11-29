@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "database": "TTP{xorlezclchqfamyw}",
+    "file": "TTP{rkauwb2tx4wdmj6p}",
+    "user": "TTP{x4onlgicwazpqipo}",
+    "root": "TTP{ofyezogqp77u3gng}"
+  }
+}
