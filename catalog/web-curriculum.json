@@ -1254,7 +1254,7 @@
         "incremental_learning_value": "Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser",
         "confidence": "verified_by_independent_black_box_ci"
       },
-      "skill_mapping_stage": "challenge_added_historical_browser_chain_ci_current_unified_e2e_pending",
+      "skill_mapping_stage": "single_instance_django_1_11_4_postgresql_editorial_chromium_xss_flag_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
