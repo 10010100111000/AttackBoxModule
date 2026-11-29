@@ -1286,7 +1286,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45229393592",
-      "note": "真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。",
+      "note": "WonderCMS 3.4.2 单靶机完整 E2E 通过：真实 contact form -> CVE-2023-41425 loginURL 属性上下文 XSS -> 靶机内部管理员 Chromium 会话 -> 受保护 Flag -> 临时 CI 客户端回调。版本化 Manifest、镜像种子与 Sea Glass Challenge 答案一致。正式交付仅包含靶机镜像；CI 辅助镜像不发布。",
       "variant_profile": {
         "technology": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
         "initial_discovery": "正常出版网站 → Contact 表单 Website 字段 → 站点技术识别",
@@ -1295,7 +1295,7 @@
         "incremental_learning_value": "真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习",
         "confidence": "real_browser_and_black_box_player_to_flag_ci_verified"
       },
-      "skill_mapping_stage": "browser_and_full_chain_ci_verified",
+      "skill_mapping_stage": "single_instance_wondercms_3_4_2_admin_browser_xss_flag_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1305,10 +1305,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/wondercms-xss-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
+      "e2e_ci_commit": "b5e730673bbd0ee29e724c65e76f3d0fb6beb8d8"
     },
     {
       "id": "usage",
@@ -2384,11 +2384,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "Django Debug XSS 已通过单实例完整 E2E。下一台 WonderCMS XSS，验证真实属性上下文 XSS 与管理员浏览器会话。",
+    "preferred_start": "WonderCMS XSS 已通过单靶机完整 E2E。下一台 NodeBlog，完成现有 NoSQLi、XXE、node-serialize Web 攻击链的统一 E2E 验收。",
     "next_candidates": [
-      "wondercms-xss",
       "nodeblog",
-      "zipping"
+      "zipping",
+      "soccer"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2418,13 +2418,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Django Debug XSS 已通过单实例真实攻击链 E2E。下一台进入 WonderCMS XSS，验证真实属性上下文 XSS 与管理员浏览器会话链，每次只处理一台。",
+    "preferred_start": "WonderCMS XSS 已通过单靶机真实攻击链 E2E。下一台进入 NodeBlog，验证 NoSQLi、XXE 与 node-serialize Web 攻击链，每次只处理一台。",
     "next_candidates": [
       "wondercms-xss",
       "nodeblog",
       "zipping"
     ],
-    "next_review": "Django Debug XSS 已完成单实例 E2E：真实 PostgreSQL 唯一约束异常触发 Django 1.11.4 DEBUG 技术错误页 XSS，编辑部 Chromium 会话读取受保护 Flag 并回调独立攻击端。下一台 WonderCMS XSS，重点检查真实 WonderCMS 3.4.2 属性上下文 XSS 和管理员浏览器路径。",
+    "next_review": "WonderCMS XSS 已完成单靶机 E2E：真实 WonderCMS 3.4.2 属性上下文 XSS 在靶机内部管理员 Chromium 会话中执行，并通过受保护 Flag 端点完成精确回调。下一台 NodeBlog：已有真实 MongoDB NoSQLi、libxml2 XXE、node-serialize 0.0.4 Cookie RCE 的 Web-only 重建和历史攻击链证据，当前缺统一 E2E 工作流。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
