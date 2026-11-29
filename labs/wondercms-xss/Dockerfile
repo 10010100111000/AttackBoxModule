@@ -31,7 +31,7 @@ COPY --from=upstream /src/themes /srv/wcms/themes
 COPY --from=upstream /src/.htaccess /srv/wcms/.htaccess
 COPY --from=upstream /src/license /srv/wcms/LICENSE-WonderCMS
 COPY --from=upstream /src/version /srv/wcms/version
-COPY site/router.php site/review-proof.php site/contact.php /srv/wcms/
+COPY site/router.php site/review-proof.php site/contact.php /srv/wcms/\nCOPY flags/user.txt /opt/wcms-seed/user.txt
 COPY scripts/seed.php /usr/local/bin/wcms-seed.php
 COPY scripts/start.sh /usr/local/bin/wcms-start
 COPY scripts/health.php /usr/local/bin/wcms-health.php
