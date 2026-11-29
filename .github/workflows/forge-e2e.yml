@@ -6,6 +6,8 @@ on:
       - "labs/forge/**"
       - "challenges/integrated/forge/**"
       - "challenges/ssrf/forge/**"
+      - "challenges/file-security/forge/**"
+      - "challenges/network-services/forge/**"
       - "challenges/linux-privilege-escalation/forge/**"
       - "scripts/generate_forge_release.py"
       - ".github/workflows/forge-e2e.yml"
@@ -37,7 +39,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate a CI-only versioned Flag pair and synchronize Challenge answers
+      - name: Generate four CI-only versioned Flags and synchronize Challenge answers
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
         run: python3 scripts/generate_forge_release.py --version "$RELEASE_VERSION"
@@ -53,13 +55,15 @@ jobs:
           manifest_path = next((lab / "flags/releases").glob("0.0.0-ci.*.json"))
           manifest = json.loads(manifest_path.read_text())
           flags = manifest["flags"]
-          assert set(flags) == {"user", "root"} and flags["user"] != flags["root"]
+          assert set(flags) == {"ssrf", "ftp", "user", "root"} and len(set(flags.values())) == 4
           assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
-          assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
-          assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
+          for name in ("ssrf", "ftp", "user", "root"):
+              assert (lab / f"flags/{name}.txt").read_text().strip() == flags[name]
           expected = {
-              "challenges/integrated/forge/Forge.md": [flags["user"], flags["root"]],
-              "challenges/ssrf/forge/Redirect and FTP.md": [flags["user"]],
+              "challenges/integrated/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
+              "challenges/ssrf/forge/Internal Portal.md": [flags["ssrf"]],
+              "challenges/file-security/forge/FTP File Read.md": [flags["ftp"]],
+              "challenges/network-services/forge/SSH Foothold.md": [flags["user"]],
               "challenges/linux-privilege-escalation/forge/Remote Manage.md": [flags["root"]],
           }
           for filename, answers in expected.items():
@@ -67,10 +71,10 @@ jobs:
               assert "lab: forge" in content
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name in ("user", "root"):
+              for name in ("ssrf", "ftp", "user", "root"):
                   output.write(f"{name}={flags[name]}\n")
                   print(f"::add-mask::{flags[name]}")
-          print("PASS: release manifest = two baked seeds = three Challenge mappings")
+          print("PASS: release manifest = four baked seeds = five Challenge mappings")
           PY
 
       - name: Syntax-check generator, target and independent player
@@ -112,15 +116,17 @@ jobs:
       - name: Build temporary independent non-root player
         run: docker build --pull --progress=plain -t ttp-forge-attacker:e2e -f labs/forge/tests/Dockerfile.attacker labs/forge/tests
 
-      - name: Run real redirect SSRF, FTP retrieval, SSH and root PDB path
+      - name: Run four real Flag stages: SSRF, FTP, SSH and root PDB
         env:
+          EXPECTED_SSRF_FLAG: ${{ steps.flags.outputs.ssrf }}
+          EXPECTED_FTP_FLAG: ${{ steps.flags.outputs.ftp }}
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
           EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           docker run --rm --network forge-e2e --network-alias forge-player \
             -e TARGET_URL=http://forge-target \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            -e EXPECTED_SSRF_FLAG -e EXPECTED_FTP_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-forge-attacker:e2e
 
       - name: Record target resource use
