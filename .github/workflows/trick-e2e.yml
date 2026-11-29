@@ -98,13 +98,6 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal trick-e2e
-          cleanup() {
-            docker logs trick-target 2>/dev/null || true
-            docker rm -f trick-target 2>/dev/null || true
-            docker network rm trick-e2e 2>/dev/null || true
-            docker image rm ttp-trick:e2e ttp-trick-attacker:e2e 2>/dev/null || true
-          }
-          trap cleanup EXIT
           docker run -d --name trick-target --network trick-e2e --network-alias trick-target \
             --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
             ttp-trick:e2e >/dev/null
@@ -138,6 +131,14 @@ jobs:
             -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
             -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-trick-attacker:e2e
+
+      - name: Clean up isolated test resources
+        if: always()
+        run: |
+          docker logs trick-target 2>/dev/null || true
+          docker rm -f trick-target 2>/dev/null || true
+          docker network rm trick-e2e 2>/dev/null || true
+          docker image rm ttp-trick:e2e ttp-trick-attacker:e2e 2>/dev/null || true
 
       - name: Record acceptance scope
         if: always()
