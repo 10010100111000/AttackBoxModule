@@ -98,12 +98,12 @@ jobs:
           print("Manifest = image-baked Flag seed = Challenge answer: PASS")
           PY
 
-      - name: Build authentic target and non-root network attacker
+      - name: Build target image and ephemeral CI test image
         run: |
           docker build --pull --progress=plain --build-arg DJANGO_VERSION=1.11.4 -t ttp-django-debug-xss:ci -f labs/django-debug-xss/Dockerfile labs/django-debug-xss
-          docker build --pull --progress=plain -t ttp-django-debug-xss-attacker:ci -f labs/django-debug-xss/tests/Dockerfile.attacker labs/django-debug-xss/tests
           docker image inspect ttp-django-debug-xss:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker image inspect ttp-django-debug-xss-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+          # CI-only helper image: local to this runner, never tagged for or pushed to a registry.
+          docker build --pull --progress=plain -t ttp-django-debug-xss-attacker:ci -f labs/django-debug-xss/tests/Dockerfile.attacker labs/django-debug-xss/tests
 
       - name: Run one target and one independent attacker on an internal network
         env:
@@ -147,5 +147,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "One Django 1.11.4 target and one non-root attacker completed the real network-only XSS-to-Flag path." >> "$GITHUB_STEP_SUMMARY"
-          echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged container, Worker deployment or platform grading is used." >> "$GITHUB_STEP_SUMMARY"
+          echo "One Django 1.11.4 target image completed the real network-only XSS-to-Flag path. A separate attacker helper image was built locally only for this CI run; it is never published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged target container, Worker deployment or platform grading is used." >> "$GITHUB_STEP_SUMMARY"
