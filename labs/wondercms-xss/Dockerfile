@@ -31,15 +31,17 @@ COPY --from=upstream /src/themes /srv/wcms/themes
 COPY --from=upstream /src/.htaccess /srv/wcms/.htaccess
 COPY --from=upstream /src/license /srv/wcms/LICENSE-WonderCMS
 COPY --from=upstream /src/version /srv/wcms/version
-COPY site/router.php site/review-proof.php site/contact.php /srv/wcms/\nCOPY flags/user.txt /opt/wcms-seed/user.txt
+COPY site/router.php site/review-proof.php site/contact.php /srv/wcms/
+COPY flags/user.txt /opt/wcms-seed/user.txt
 COPY scripts/seed.php /usr/local/bin/wcms-seed.php
 COPY scripts/start.sh /usr/local/bin/wcms-start
 COPY scripts/health.php /usr/local/bin/wcms-health.php
 COPY bot/review_bot.py /opt/wcms-bot/review_bot.py
 RUN set -eux; \
-    mkdir -p /srv/wcms/data/files /srv/wcms/plugins; \
-    chown -R www-data:www-data /srv/wcms/data /srv/wcms/themes /srv/wcms/plugins; \
-    chmod 0755 /usr/local/bin/wcms-start; \
+    mkdir -p /srv/wcms/data/files /srv/wcms/plugins /opt/wcms-seed; \\
+    chown -R www-data:www-data /srv/wcms/data /srv/wcms/themes /srv/wcms/plugins; \\
+    chown root:www-data /opt/wcms-seed/user.txt; chmod 0440 /opt/wcms-seed/user.txt; \
+    chmod 0755 /usr/local/bin/wcms-start;
     php -l /srv/wcms/index.php; \
     php -l /srv/wcms/router.php; \
     php -l /srv/wcms/contact.php; \
