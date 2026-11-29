@@ -5,19 +5,19 @@
  */
 declare(strict_types=1);
 $admin = getenv('WONDERCMS_ADMIN_PASSWORD') ?: '';
-$flag = getenv('WONDERCMS_STATIC_XSS_FLAG') ?: '';
 $strict = getenv('WONDERCMS_REQUIRE_PRIVATE_FLAGS') === '1';
-if ($strict && ($admin === '' || $flag === '')) {
-    fwrite(STDERR, "WonderCMS: admin password and instance XSS flag are required\n");
+$flagSeed = '/opt/wcms-seed/user.txt';
+if ($strict && $admin === '') {
+    fwrite(STDERR, "WonderCMS: an instance admin password is required\n");
     exit(1);
 }
 if ($admin === '') $admin = bin2hex(random_bytes(16));
 if (!is_file($flagSeed) || !is_readable($flagSeed)) {
-    fwrite(STDERR, "WonderCMS: baked release Flag seed is missing or unreadable\\n");
+    fwrite(STDERR, "WonderCMS: baked release Flag seed is missing or unreadable\n");
     exit(1);
 }
 $flag = trim((string)file_get_contents($flagSeed));
-if (!preg_match('/^TTP\\{[a-z2-7]{16}\\}$/', $flag) || strlen($admin) < 12) {
+if (!preg_match('/^TTP\{[a-z2-7]{16}\}$/', $flag) || strlen($admin) < 12) {
     fwrite(STDERR, "WonderCMS: invalid instance values\n");
     exit(1);
 }
