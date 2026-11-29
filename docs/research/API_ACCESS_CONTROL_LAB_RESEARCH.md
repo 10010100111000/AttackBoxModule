@@ -438,7 +438,7 @@ The user agrees that Race is promising but also likes the other candidates. Do n
 
 | Candidate | Web learning value / planned-gap fit | Full attack chain | Likely stack footprint (unmeasured) | Research priority |
 |---|---|---|---|---|
-| Race | High: password-reset workflow, SSTI, disclosure; directly adds a real race/TOCTOU case | Web → www-data → SSH user → TOCTOU root | Low–medium: PHP/Apache, Grav flat files, phpSysInfo, SSH, cron; no DB, no browser | 1 |
+| Race | High: password-reset workflow, SSTI, disclosure; adds a local filesystem TOCTOU/FIFO privesc case (not the planned Web business-state race) | Web → www-data → SSH user → TOCTOU root | Low–medium: PHP/Apache, Grav flat files, phpSysInfo, SSH, cron; no DB, no browser | 1 |
 | Environment | High: auth/environment manipulation + file-upload validation bypass | Web → PHP foothold → GPG credential → SSH → BASH_ENV root | Low–medium: PHP/Laravel, web server, app DB (exact driver to verify), SSH | 1 |
 | Browsed | High: browser-extension behavior, browser-context SSRF, internal Gitea/Flask, Bash arithmetic injection | extension upload → browser SSRF → internal source discovery → user → pycache root | Medium–high: headless Chromium, Gitea, Flask, Nginx, SSH, Python | 2 |
 | Code | Moderate: sandboxed Python execution and application/database discovery | Python sandbox escape → DB hash → user → backup path traversal root | Low: Flask/Gunicorn, SQLite, SSH, backup utility | 2 |
