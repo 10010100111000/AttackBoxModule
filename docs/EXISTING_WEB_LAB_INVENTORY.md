@@ -8,7 +8,8 @@
 
 - **27 台 Lab**
 - **19 台当前统一 E2E 通过**
-- **8 台待完成**
+- **7 台待完成**
+- **1 台 E2E 已配置、等待首次完整运行**
 - **0 台当前 E2E 失败**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
@@ -42,7 +43,7 @@
 
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
-| Union | pending | 真实 MariaDB UNION 与 LOAD_FILE → iptables / SSH → HTTP 头 sudo UID0； |
+| Union | configured | 一个镜像复用三道 Challenge：UHC Qualifier（UNION SQLi）、Hidden Credentials（LOAD_FILE / SSH User）、Firewall Header（HTTP Header command injection / sudo Root）。三枚 Flag 由 CI 版本化生成、烘焙到镜像并同步三个 Challenge；单实例独立攻击端 E2E 已配置，等待完整运行。 |
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Django Debug Xss | pending | Harbor Registry Challenge 与 writeup 已补齐。真实 Django 1.11.4 DEBUG 技术错误页 XSS（CVE-2017-12794）、PostgreSQL 唯一约束异常、编辑审阅 bot 的真实 Chromium 会话与受保护 Flag 回调路径保留；历史 full-chain CI 和 Django 1.11.5 修复版负向对照通过。当前统一 E2E 仍 pending； |
 | Wondercms Xss | pending | 真实 WonderCMS 3.4.2 属性上下文 XSS；容器内非特权 Bot、独立玩家提交表单、真实管理员浏览器访问、受保护 Flag 经 XSS 回传完整链 CI 通过。 |
@@ -60,9 +61,9 @@
 
 ## 下一步
 
-**下一台：Union。** Validation 已通过单实例完整攻击链 E2E：注册 prepared INSERT → 账户页二阶 SQLi → MariaDB `LOAD_FILE` → `INTO OUTFILE` 写入 PHP → PHP-FPM `apache` User Flag → 凭据复用与原生 `su` UID 0 Root Flag。CI 版本化生成两枚 Flag，烘焙到镜像并同步 Challenge answer，不使用 Worker 运行时注入。
+**当前处理：Union。** 已拆分为三道 Challenge，共用同一个 Lab 镜像与目标实例：UHC Qualifier（UNION SQLi）、Hidden Credentials（LOAD_FILE / SSH User）、Firewall Header（HTTP Header 命令注入 / sudo Root）。CI 版本化生成三枚 Flag，烘焙进镜像并同步三个 Challenge answer。单实例独立攻击端 E2E 已配置，等待完整运行通过。
 
-接下来处理 Union 的 MariaDB UNION / FILE、iptables / SSH 与 HTTP Header sudo 提权完整链，再评估 Django Debug XSS、WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
+Union 完成后进入 Django Debug XSS，再评估 WonderCMS、NodeBlog、Zipping、Soccer 和 Trick。每次只处理一台。
 
 ## 文档入口
 
