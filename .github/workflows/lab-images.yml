@@ -184,6 +184,27 @@ jobs:
                       if 'lab: zipping' not in challenge or answers != [flags[name]]:
                           raise SystemExit(f'Zipping {name} Challenge answer does not match release Manifest: {path}')
                   print(f'Zipping image release {version}: Manifest = config = database = execution seed = three Challenge answers')
+              if selected_path == root / 'soccer':
+                  import json
+                  manifest_path = repo / 'labs/soccer/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Soccer release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', flag):
+                      raise SystemExit('Soccer release manifest is invalid or version-mismatched')
+                  database = (repo / 'labs/soccer/db/init.sql').read_text()
+                  if f"player@player.htb','{flag}')" not in database:
+                      raise SystemExit('Soccer MariaDB player goal seed does not match release manifest')
+                  challenge = (repo / 'challenges/integrated/soccer/Soccer.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if 'lab: soccer' not in challenge or answers != [flag]:
+                      raise SystemExit('Soccer Challenge answer does not match release manifest')
+                  if (repo / 'labs/soccer/flags/user.txt').exists():
+                      raise SystemExit('Soccer must not use a standalone runtime Flag file')
+                  if 'SOCCER_USER_FLAG' in (repo / 'labs/soccer/scripts/start.sh').read_text():
+                      raise SystemExit('Soccer must not inject its Flag at runtime')
+                  print(f'Soccer image release {version}: Manifest = MariaDB account seed = Challenge answer')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
