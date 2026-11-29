@@ -19,5 +19,5 @@ CREATE TABLE IF NOT EXISTS internal_notes (
  id INT PRIMARY KEY,
  note VARCHAR(160) NOT NULL
 );
-INSERT IGNORE INTO internal_notes (id, note) VALUES (1, '__ZIPPING_DATABASE_FLAG__');
+INSERT IGNORE INTO internal_notes (id, note) VALUES (1, 'TTP{qp2azynnoy42yge4}');
 FLUSH PRIVILEGES;
