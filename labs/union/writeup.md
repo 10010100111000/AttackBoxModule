@@ -32,4 +32,4 @@ All services run inside one target container. MariaDB listens only on loopback. 
 
 The original private PHP source was not released. The reconstructed site follows the public behavior and writeups, while the vulnerable SQL, file, shell, sudo, firewall and SSH operations are implemented by real components.
 
-Full single-instance E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/46232658254. The test retrieved and compared all three exact release answers from the same target instance.
+Full single-instance E2E evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382. The test retrieved and compared all three exact release answers from the same target instance.
