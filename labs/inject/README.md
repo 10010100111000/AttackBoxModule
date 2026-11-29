@@ -1,6 +1,6 @@
 # Inject — LFI reconnaissance to Spring Cloud Function RCE
 
-<badge>not applicable</badge> **Status: single-target Web E2E passed.** This is a Web-only reconstruction of retired HTB Inject. One Linux Docker target and one Web Flag. The original HTB application source is not public; this lab reconstructs its observable Zodd Cloud upload flow and the vulnerable Spring components from public writeups. It does not claim byte-for-byte source fidelity.
+**Status: single-target Web E2E passed.** This is a Web-only reconstruction of retired HTB Inject. One Linux Docker target and one Web Flag. The original HTB application source is not public; this lab reconstructs its observable Zodd Cloud upload flow and the vulnerable Spring components from public writeups. It does not claim byte-for-byte source fidelity.
 
 ## Verified upstream stack
 
