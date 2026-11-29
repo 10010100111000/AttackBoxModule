@@ -1,8 +1,5 @@
 #!/bin/sh
 set -eu
-  chmod 0400 /home/rektsu/user.txt
-fi
-unset ZIPPING_USER_FLAG
 mkdir -p /run/mysqld /data/mysql /var/www/html/uploads
 chown mysql:mysql /run/mysqld /data/mysql
 chown www-data:www-data /var/www/html/uploads
