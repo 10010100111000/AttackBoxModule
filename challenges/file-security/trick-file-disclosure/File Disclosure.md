@@ -26,7 +26,7 @@ echo '<TARGET_IP> <DISCOVERED_HOSTNAME>' | sudo tee -a /etc/hosts
 title: File Disclosure
 kind: flag
 prompt: 利用 SQL 注入触发 MariaDB LOAD_FILE()，读取数据库服务账户可访问的文件并提交其中的标记。
-answer: "TTP{pending_file_flag}"
+answer: "TTP{rkauwb2tx4wdmj6p}"
 match: trim
 hint: 数据库账户的 FILE 权限与 MariaDB 进程的 Linux 文件权限共同决定了可以读取什么。
 ```
