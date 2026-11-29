@@ -17,7 +17,7 @@ title: Web 目标
 kind: flag
 prompt: |
   调查商城及相关功能，利用发现的问题取得 Web 服务的执行能力并提交 Flag。
-answer: "TTP{zipping_default_web_flag}"
+answer: "TTP{m7q2v5k3n6p4x2az}"
 match: trim
 hint: 观察上传的压缩文件在服务器内如何处理，以及如何重新访问其中的文件。
 ```
