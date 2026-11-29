@@ -10,7 +10,7 @@ Required target policy:
 - Keep the container on its per-instance private bridge/network namespace.
 - Do not use host networking, privileged mode, host filesystem mounts or a Docker socket.
 - Do not add NET_ADMIN to generic target defaults or other lab images.
-- Worker continues to schedule/start/stop targets and pass opaque Flag values; it does not inspect target files or judge Flags.
-- The Web backend validates User/Root Flag submissions.
+- Worker continues to schedule/start/stop targets; it does not inspect target files or judge Flags. All four Challenge answers are associated with this one Lab image.
+- The Web backend validates each Challenge's own Flag submission.
 
 The independent CI verifies that the target has only the intended extra capability, no privileged mode, no host mounts and no published ports. The real Worker deployment still needs to apply the same per-target policy before release.
