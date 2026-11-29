@@ -409,3 +409,16 @@ These are dependency declarations and published artifact sizes, not completed Do
 ### What has not been measured
 
 No candidate target image has been built in this research phase. The Gitea and Chrome numbers above are vendor download artifact sizes; the Headless figures are from an existing different Lab. They must not be presented as final Race, Environment or Browsed image sizes. A proper comparison still requires building the pinned application and its actual vulnerable configuration, then measuring the final target image, idle/peak memory, PIDs and startup.
+
+
+### Race source pin is now reproducible from upstream Git metadata
+
+The exact Grav 1.7.43 tag is available with both composer.json and composer.lock:
+- composer.json blob: cf446dad68eb3dc8dfd26df5c2da4b72069f30b4
+- composer.lock blob: 3eac3563b4161ca4f340a9a9fbc12ece0a2f78f8 (231,544 bytes)
+- system/defines.php blob: dbce23997ef13a8392c8d355bb1d2d1a43018827; it explicitly defines GRAV_VERSION as 1.7.43 and GRAV_PHP_MIN as 7.3.6.
+- composer.json's required PHP extensions include GD, not Imagick; ImageMagick is not a base Grav runtime requirement.
+- Grav's own README describes it as a file-based platform with zero installation required.
+
+This confirms that the CMS base can be pinned reproducibly and does not inherently require Camaleon-like ImageMagick or a database stack. It does not yet establish the exact size of a full Grav release ZIP, the additional Grav Admin plugin footprint, or the final Race target image. Those still require an actual pinned build.
+
