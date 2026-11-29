@@ -1,0 +1,100 @@
+{
+  "lab": "race",
+  "status": "prototype",
+  "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
+  "components": [
+    {
+      "name": "grav-core",
+      "version": "1.7.43",
+      "repository": "https://github.com/getgrav/grav",
+      "ref": "1.7.43",
+      "verified": true,
+      "composer_json_blob": "cf446dad68eb3dc8dfd26df5c2da4b72069f30b4",
+      "composer_lock_blob": "3eac3563b4161ca4f340a9a9fbc12ece0a2f78f8",
+      "defines_blob": "dbce23997ef13a8392c8d355bb1d2d1a43018827"
+    },
+    {
+      "name": "grav-plugin-admin",
+      "version": null,
+      "repository": "https://github.com/getgrav/grav-plugin-admin",
+      "ref": null,
+      "verified": false,
+      "notes": "Must identify exact release compatible with Grav 1.7.43 from reference or archived site backup. Do not use current latest."
+    },
+    {
+      "name": "grav-plugin-form",
+      "version": null,
+      "repository": "https://github.com/getgrav/grav-plugin-form",
+      "ref": null,
+      "verified": false
+    },
+    {
+      "name": "grav-plugin-login",
+      "version": null,
+      "repository": "https://github.com/getgrav/grav-plugin-login",
+      "ref": null,
+      "verified": false
+    },
+    {
+      "name": "grav-plugin-email",
+      "version": null,
+      "repository": "https://github.com/getgrav/grav-plugin-email",
+      "ref": null,
+      "verified": false
+    },
+    {
+      "name": "phpsysinfo",
+      "version": null,
+      "repository": "https://github.com/phpsysinfo/phpsysinfo",
+      "ref": null,
+      "verified": false,
+      "notes": "Pin a stable tag only after confirming process-list behavior and config compatibility."
+    },
+    {
+      "name": "php",
+      "version": null,
+      "repository": null,
+      "ref": null,
+      "verified": false,
+      "notes": "Choose a supported runtime compatible with the exact Grav 1.7.43 lockfile and CVE-2024-28116."
+    },
+    {
+      "name": "openssh-server",
+      "version": null,
+      "repository": null,
+      "ref": null,
+      "verified": false
+    },
+    {
+      "name": "cron",
+      "version": null,
+      "repository": null,
+      "ref": null,
+      "verified": false
+    }
+  ],
+  "vulnerability": {
+    "id": "CVE-2024-28116",
+    "component": "Grav Twig sandbox",
+    "affected": "before 1.7.45",
+    "fixed": "1.7.45",
+    "verified_for_pinned_core": true
+  },
+  "rejected_attribution": {
+    "id": "CVE-2024-27923",
+    "reason": "Do not attribute to Grav 1.7.43; it is fixed in that version."
+  },
+  "privilege_escalation": {
+    "type": "filesystem TOCTOU via FIFO/named pipe",
+    "web_business_state_race_coverage": false
+  },
+  "flags": [
+    "user",
+    "root"
+  ],
+  "notes": [
+    "No external database required by the reference path.",
+    "No MinIO, Redis, ImageMagick or browser unless source evidence establishes a requirement.",
+    "No final image size or memory measurement exists yet."
+  ]
+}
