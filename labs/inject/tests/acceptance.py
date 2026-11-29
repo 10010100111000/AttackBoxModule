@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import base64
 import http.server
+import http.client
 import os
 import queue
 import re
@@ -34,9 +35,17 @@ def request(path, data=None, headers=None, timeout=12):
     req = urllib.request.Request(TARGET + path, data=data, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
-            return response.status, response.read()
+            try:
+                return response.status, response.read()
+            except http.client.IncompleteRead as error:
+                # UrlResource on a directory advertises File.length() but streams
+                # the shorter native directory listing; preserve the actual bytes.
+                return response.status, error.partial
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
+        try:
+            return error.code, error.read()
+        except http.client.IncompleteRead as partial:
+            return error.code, partial.partial
 
 def multipart_upload():
     boundary = "----TTPInjectBoundary"
