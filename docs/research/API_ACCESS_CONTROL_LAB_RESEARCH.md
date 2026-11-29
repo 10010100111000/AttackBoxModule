@@ -220,13 +220,110 @@ Potential natural Flag placement needs one design pass before implementation:
 6. Do not add DoS, RegexDOS or brute-force exercises to the first release.
 7. Validate each Challenge over HTTP using two real accounts. Use the upstream API behavior; no fake endpoints or simulated authorization logic.
 
-## Next work sequence
+## Revised priority: fill Web coverage first, then maximize Lab density
 
-1. Finish Alert's outstanding end-to-end Web Flag acceptance. Current evidence proves genuine Chromium stored-XSS execution and local source disclosure, but the README still marks final Flag extraction as pending. Do not mark Alert complete until the actual Flag reaches the external test player on two clean instances and the result is submitted to the platform.
-2. Create a separate VAmPI Lab implementation branch from the pinned upstream commit.
-3. Build the smallest viable one-container image, preserve the actual Flask/Connexion app and Swagger UI, and add deterministic startup/health checks.
-4. Implement only the approved access-control Challenge set and versioned Flag generation.
-5. Add a manual GitHub-hosted Linux Runner acceptance that exercises each objective with separate user accounts and verifies the generated Flag answers.
-6. Sync separate Challenge Markdown files into AttackBox; all share one target template and user-selected progress remains per Challenge.
+User direction (2026-11-30): prioritize meaningful gaps in the Web curriculum first, but do not force one vulnerability per machine. Prefer a candidate that naturally covers several currently planned skills in one real application or a coherent composite. If an appropriate full machine already exists, use it; otherwise compose compatible real components and disclose the result as a TryToPwn composite. Linux foothold and privilege escalation are welcome where authentic, but are not mandatory for every Web Lab.
 
-**No runtime code, challenge content, Dockerfile or Flag has been changed by this research document.**
+The current structured backlog has 21 planned scenario variants (from `catalog/web-curriculum.json`). Highest-value candidates should be judged against those exact objectives, not just by the number of CVEs.
+
+### Candidate A — Facts / Camaleon CMS composite (highest research priority)
+
+HTB Facts is a strong base-machine candidate because its public walkthrough describes a complete Linux chain:
+- Camaleon CMS 2.9.0 on the Web surface.
+- Registration and CVE-2025-2304 mass-assignment role escalation.
+- MinIO/S3 credential discovery and an encrypted SSH private key.
+- SSH user foothold and sudo `facter` custom-fact privilege escalation.
+
+However, **the commonly cited Facts writeup has a version/CVE inconsistency**: it attributes CVE-2024-46987 to Camaleon CMS 2.9.0, while the official advisory says CVE-2024-46987 was fixed in 2.8.1 (some mirrors say 2.8.2). Therefore 2.9.0 should not be claimed vulnerable to CVE-2024-46987. Do not copy that claim into our Lab.
+
+A more promising approach is to use the exact Camaleon CMS 2.9.0 release and investigate the later advisories whose affected ranges include that version:
+
+| Advisory | Real issue | Reported affected range / fix | Potential teaching value |
+|---|---|---|---|
+| CVE-2025-2304 | Mass assignment in user update; role escalation | before 2.9.1 | `api-mass-assignment` |
+| CVE-2026-120429 | Missing authorization in Admin::MediaController | before 2.9.2 | Media permission bypass, private media access, upload |
+| CVE-2026-120430 | Category IDOR in Admin::CategoriesController | before 2.9.2 | `idor` / object-level authorization |
+| CVE-2026-102261 | Authorization bypass through `saved_avatar` in media crop | 2.9.0–2.9.2; fixed 2.9.3 | Additional media-object authorization variant; assess overlap with 120429 rather than automatically counting separately |
+| CVE-2026-116009 | Media crop URL path traversal / arbitrary file write to ERB view | before 2.9.3 | File-write-to-template-execution foothold |
+| CVE-2026-66748 | Authenticated `select_eval` custom-field Ruby expression evaluation | 2.1.1–2.9.1; fixed 2.9.2 | A second, distinct authenticated RCE route |
+| CVE-2026-1776 | Path traversal in AWS S3 uploader backend | 2.4.5.0–2.9.1, prior to fix commit | File read if the target is explicitly configured for the AWS S3 uploader |
+
+This creates a potentially rich single-application Web surface on one pinned version (2.9.0), with mass assignment, object authorization, media authorization, path traversal/file write and authenticated code execution. It may also reuse the Facts MinIO/SSH/Facter continuation. **These are candidate paths, not yet verified in a built image.** Verify each advisory's actual source diff, required role/permission, route and configuration on the exact 2.9.0 source before selecting it.
+
+Potential cohesive design:
+1. Recon and normal CMS browsing; discover registration, media, categories and custom-field behavior.
+2. Use one or more genuinely distinct authorization flaws to reach protected application functionality.
+3. Obtain a Web foothold through the real media path traversal or custom-field RCE, if verified.
+4. Continue through the actual MinIO/S3 and SSH credential path.
+5. Use the original sudo `facter` configuration for the Root stage.
+
+Do not create a separate Challenge for every closely related media authorization bypass. Prefer distinct objectives such as mass assignment, category IDOR, media/file handling, and a real RCE/foothold, with one comprehensive Challenge tying the path together. Multiple stage Flags can be stored in existing application records, files, MinIO objects, and the real user/root locations where appropriate.
+
+Primary evidence:
+- Facts attack chain: https://hackpuntes.com/posts/hackthebox/machines/facts-writeup/ and https://sckull.github.io/en/facts/
+- CVE-2025-2304: https://nvd.nist.gov/vuln/detail/CVE-2025-2304
+- CVE-2024-46987 fixed before 2.9.0: https://github.com/advisories/GHSA-cp65-5m9r-vc2c
+- CVE-2026-120429: https://github.com/owen2345/camaleon-cms/pull/1147
+- CVE-2026-120430: https://github.com/owen2345/camaleon-cms/pull/1148
+- CVE-2026-102261: https://nvd.nist.gov/vuln/detail/CVE-2026-102261
+- CVE-2026-116009: https://nvd.nist.gov/vuln/detail/CVE-2026-116009
+- CVE-2026-66748: https://github.com/advisories/GHSA-7xm9-634w-f5r7
+- CVE-2026-1776: https://github.com/advisories/GHSA-jw5g-f64p-6x78
+
+### Candidate B — Connected / FreePBX
+
+HTB Connected has a coherent real Web-to-root chain:
+- FreePBX Endpoint Manager CVE-2025-57819 (unauthenticated database manipulation / SQLi leading to RCE).
+- Shell as the Asterisk service account.
+- Root-owned incron/service hook path for privilege escalation.
+
+This is a credible full-machine candidate, but it primarily adds another SQLi-to-RCE variant (SQLi already has substantial representation in the existing Labs), and FreePBX is a comparatively heavy/complex telephony stack. Keep it as a full-machine fallback if its build/resource cost is acceptable.
+
+Evidence:
+- NVD affected/fixed endpoint versions: https://nvd.nist.gov/vuln/detail/CVE-2025-57819
+- HTB Connected path: https://lankylukeaus.github.io/machines/connected.html
+- Additional writeup: https://thecyberzilla.com/htb/connected/
+
+### Candidate C — Interpreter / Mirth Connect
+
+HTB Interpreter offers:
+- Mirth Connect 4.4.0, vulnerable to CVE-2023-43208 unauthenticated RCE (Java deserialization / patch bypass).
+- Configuration and credential discovery after foothold.
+- A local Flask service with Python `eval` leading to root.
+
+This is a strong coherent full-machine chain and adds Java deserialization plus Python expression-evaluation behavior. It is less directly aligned with the current 21-item planned backlog, but adds valuable Web-to-host content.
+
+Evidence:
+- NVD: https://nvd.nist.gov/vuln/detail/CVE-2023-43208
+- NHS England advisory: https://digital.nhs.uk/cyber-alerts/2023/cc-4400
+- HTB Interpreter writeup: https://0x00jeff.github.io/posts/HackTheBox-interpreter-writeup-linux-medium/
+
+### Candidate D — Cobblestone (later / advanced)
+
+A rich but Insane-level multi-stage chain:
+- Second-order SQLi and MySQL file read.
+- Stored XSS.
+- Twig SSTI to RCE.
+- SSH credential movement.
+- Local Cobbler XML-RPC CVE-2024-47533 for root.
+
+This is an excellent example of a coherent composite/advanced Lab, but most techniques overlap skills already represented and the service/dependency footprint is likely higher. Defer until a higher-difficulty slot is needed.
+
+Evidence: https://bitbytelab.io/writeups/htb-cobblestone/
+
+### Current recommendation
+
+**Research Facts/Camaleon CMS first**, because it appears to combine an existing full Linux foothold/root path with several currently relevant Web gaps, especially mass assignment and object-level authorization. The 2.9.0 source is a promising common version for several 2026 advisories, but no candidate is approved until the actual route-level behavior and dependency compatibility are tested.
+
+Keep Connected and Interpreter as alternatives. Keep Open WebUI/LobeHub/Dify as application-only candidates rather than automatically selecting them for the next Lab.
+
+### Required next research checks (no implementation yet)
+
+1. Pin Camaleon CMS 2.9.0 source and inspect the exact fix commits for each candidate advisory.
+2. Confirm which findings coexist in that exact source tree and which require the AWS S3 uploader / MinIO configuration.
+3. Build a minimal throwaway prototype and measure the actual target image and memory; do not include a local model or unrelated services.
+4. Map each selected flaw to a distinct player objective and a Flag only when the real response/business state can expose it.
+5. Reproduce the MinIO → SSH → Facter continuation and verify the original Facts path independently of the incorrect CVE-2024-46987 claim.
+6. If the Camaleon composite cannot be reproduced cleanly, compare Connected and Interpreter against the planned Web skill gaps before choosing.
+
+No target implementation, Challenge, Flag or Worker code is changed by this research update.
