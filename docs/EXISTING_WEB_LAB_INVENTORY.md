@@ -29,7 +29,7 @@
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) |
 | Bashed | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172107125) |
 | Bike | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45899322346) |
-| Bountyhunter | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066236397) |
+| Bountyhunter | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048) | 单靶机、三个复用 Challenge、两枚版本化 Flag。真实 PHP/libxml XXE + php://filter -> development SSH/User Flag -> sudo Skytrain Python eval/Root Flag。Flag 由 CI 生成并烘焙进镜像，Manifest 与三个 Challenge 答案同步；entrypoint 不接受运行时 Flag 注入。镜像 30,141,287 bytes，运行内存 9.238 MiB，31 PIDs。只交付靶机镜像。 |
 | Cap | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029) |
 | Cursed Stale Policy | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010) |
 | Devvortex | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203) |
