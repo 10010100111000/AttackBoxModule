@@ -1438,14 +1438,14 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
-      "note": "One Zipping target image supports three independently assignable Challenges and three distinct versioned Flags. Archive Exposure (file-security): a genuine ZIP Unix symlink discloses the real PHP config's CAREERS_AUDIT_TOKEN; Broken Query (sqli): the multiline filter bypass and MariaDB UNION retrieve a real internal_notes record; File to Execution (integrated): MariaDB FILE writes PHP and the existing LFI executes it as www-data to retrieve the final Flag. The three-Flag single-target E2E passed; Manifest, PHP config, MariaDB seed, execution file and all Challenge answers match. Target image 123276253 bytes; runtime 92.71 MiB, 21 PIDs. Info-ZIP differs from original HTB p7zip 7z and this divergence is disclosed. Only target image is delivered; CI client is temporary. No runtime Flag injection, SSH, sudo, Linux root or extra capabilities.",
+      "note": "One Zipping target image supports three independently assignable Challenges and three distinct versioned Flags. Archive Exposure (file-security): a genuine ZIP Unix symlink discloses the real PHP config's CAREERS_AUDIT_TOKEN; Broken Query (sqli): the multiline filter bypass and MariaDB UNION retrieve a real internal_notes record; File to Execution (integrated): MariaDB FILE writes PHP and the existing LFI executes it as www-data to retrieve the final Flag. The three-Flag single-target E2E passed; Manifest, PHP config, MariaDB seed, execution file and all Challenge answers match. Target image 123275607 bytes; runtime 92.89 MiB, 23 PIDs. Info-ZIP differs from original HTB p7zip 7z and this divergence is disclosed. Only target image is delivered; CI client is temporary. No runtime Flag injection, SSH, sudo, Linux root or extra capabilities.",
       "variant_profile": {
         "technology": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
         "initial_discovery": "Watch shop and job resume ZIP uploader",
         "key_constraint_or_mechanism": "Real Info-ZIP extracts Unix ZIP symlink (original p7zip differs); PHP regex newline bypass -> real MariaDB FILE INTO OUTFILE -> PHP LFI include",
         "attack_path": "Challenge 01: ZIP Unix symlink -> PHP config CAREERS_AUDIT_TOKEN disclosure; Challenge 02: product query multiline filter bypass -> MariaDB UNION -> internal_notes record; Challenge 03: MariaDB FILE INTO OUTFILE -> existing PHP LFI -> www-data command execution -> final Flag",
         "incremental_learning_value": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-        "confidence": "independent_full_web_chain_ci_verified"
+        "confidence": "single_instance_three_challenge_e2e_passed"
       },
       "skill_mapping_stage": "single_instance_three_challenge_archive_disclosure_sqli_file_to_execution_e2e_passed",
       "manual_validation": {
@@ -1459,8 +1459,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248006352",
-      "e2e_ci_commit": "744d71a345913c063292c7d86db517973faf3106"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+      "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
     },
     {
       "id": "soccer",
