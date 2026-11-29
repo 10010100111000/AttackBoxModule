@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "flag01": "TTP{mp7ztqv52tvhweu6}",
+    "flag02": "TTP{qp2azynnoy42yge4}",
+    "flag03": "TTP{m7q2v5k3n6p4x2az}"
+  }
+}
