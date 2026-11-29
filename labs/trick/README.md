@@ -13,14 +13,15 @@
 
 ## Observable attack path
 
-1. Query the target's reverse DNS record and request an AXFR transfer for trick.htb.
-2. Discover the payroll virtual host from the transferred zone.
+1. Add only the initial `trick.test` name to the AttackBox `/etc/hosts` file using the target IP shown by the platform.
+2. Query the target's reverse DNS record and request an AXFR transfer for `trick.test`.
+3. Discover `preprod-payroll.trick.test` from the transferred zone, then add that discovered name to `/etc/hosts`.
 3. Inspect the normal payroll login request and identify the unsafe SQL query.
-4. Use boolean conditions against LOAD_FILE('/etc/nginx/http.d/trick.conf') to discover the separate Marketing virtual host. The test proves both true and false responses and also proves MariaDB cannot read michael's mode-0600 SSH private key.
-5. Browse the Marketing site and inspect its page parameter. The PHP application removes ../ once, so a nested ....// path reaches real files.
-6. Read the actual michael SSH private key through PHP-FPM, then authenticate to the target's real OpenSSH server.
-7. Inspect the security group, the Fail2ban action directory and the exact sudo command.
-8. Replace the active iptables-multiport wrapper's inherited actionban command, restart Fail2ban, trigger the SSH jail and read the Root Flag after the temporary ban expires.
+5. Use boolean conditions against LOAD_FILE('/etc/nginx/http.d/trick.conf') to discover the separate Marketing virtual host. The test proves both true and false responses and also proves MariaDB cannot read michael's mode-0600 SSH private key.
+6. Browse the Marketing site and inspect its page parameter. The PHP application removes ../ once, so a nested ....// path reaches real files.
+7. Read the actual michael SSH private key through PHP-FPM, then authenticate to the target's real OpenSSH server.
+8. Inspect the security group, the Fail2ban action directory and the exact sudo command.
+9. Replace the active iptables-multiport wrapper's inherited actionban command, restart Fail2ban, trigger the SSH jail and read the Root Flag after the temporary ban expires.
 
 The root-stage behavior follows the public Trick writeup's Fail2ban action misconfiguration. The action copies the protected Root Flag to a temporary path while running as root; this reconstruction proves the Root Flag read rather than claiming that the player receives a persistent root shell.
 
@@ -40,13 +41,27 @@ The original machine used an older Linux/web stack. This reconstruction uses a s
 
 There are no mock SQL parsers, fake file-read endpoints, simulated shell outputs or fake privilege-escalation helpers. SQL injection reaches MariaDB; LOAD_FILE() reads files as the MariaDB OS user; PHP include() executes in a real PHP-FPM worker; SSH uses a real private key; Fail2ban runs its actual action as root.
 
+## Player DNS setup
+
+The lab uses the reserved `.test` namespace. It does not use `trytopwn.com`, a public domain or an HTB `.htb` name. The target runs its own authoritative BIND service; no public DNS registration is required.
+
+When the platform starts the target, it displays the target IP. On the Linux AttackBox, add only the initial hostname:
+
+```sh
+printf '%s\\t%s\\n' '<TARGET_IP>' 'trick.test' | sudo tee -a /etc/hosts
+```
+
+Replace `<TARGET_IP>` with the actual target IP. Do not add the Payroll or Marketing names yet. Discover Payroll with AXFR and add it only after enumeration. Discover Marketing later through the SQLi/FILE stage and then add it to `/etc/hosts`. The Challenge instructions repeat this setup so learners do not have to guess how name-based virtual hosting works.
+
+The `/etc/hosts` file provides local name-to-IP resolution only. It does not implement DNS queries or AXFR; use `dig @<TARGET_IP>` to query the target's BIND service.
+
 ## Build and isolated run
 
     docker build -f labs/trick/Dockerfile -t ttp-trick:dev labs/trick
 
     docker network create --internal trick-lab
     docker run -d --name trick-target --network trick-lab \
-      --network-alias trick.htb --network-alias preprod-payroll.trick.htb \
+      --network-alias trick.test \
       --cap-add NET_ADMIN --memory 512m --cpus 2 --pids-limit 256 \
       -e TRICK_STATIC_USER_FLAG='TTP{private_user_flag}' \
       -e TRICK_STATIC_ROOT_FLAG='TTP{private_root_flag}' \
@@ -58,7 +73,7 @@ Do not publish the container ports to the public Internet. The platform's privat
 
 ## Flag and reset contract
 
-The Worker passes TRICK_STATIC_USER_FLAG and TRICK_STATIC_ROOT_FLAG as opaque per-instance values. The target receives CAP_NET_ADMIN only inside its own network namespace so Fail2ban can execute the real iptables-multiport action. This does not grant access to the host network namespace. The target writes them to:
+The current implementation passes TRICK_STATIC_USER_FLAG and TRICK_STATIC_ROOT_FLAG as opaque per-instance values. The target receives CAP_NET_ADMIN only inside its own network namespace so Fail2ban can execute the real iptables-multiport action. This does not grant access to the host network namespace. The target writes them to:
 
 - /home/michael/user.txt — michael can read the User Flag.
 - /root/root.txt — root-only, mode 0600.
