@@ -1385,7 +1385,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45466022851",
-      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and three separate Challenge Flags. Historical two fresh-instance independent HTTP attack-chain CI exists; the current single-instance three-Flag E2E is being added. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH or additional capabilities. Historical target image 165215162 bytes; runtime ~135-137 MiB.",
+      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and three separate Challenge Flags. Single-target three-Flag E2E passed: Manifest/seeds/Challenge answers matched; all three Flags retrieved over HTTP through their intended paths. Target image 165559342 bytes; runtime 135.5 MiB, 65 PIDs. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH or additional capabilities. Only target image is a deliverable; CI client is temporary.",
       "variant_profile": {
         "technology": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
         "initial_discovery": "Plain blog index with login; admin-only article creation and XML upload exposed after JSON NoSQLi",
@@ -1394,7 +1394,7 @@
         "incremental_learning_value": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
         "confidence": "independent_full_web_chain_ci_verified"
       },
-      "skill_mapping_stage": "independent_full_web_chain_ci_verified",
+      "skill_mapping_stage": "single_instance_three_flag_nosql_xxe_deserialization_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1404,10 +1404,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nodeblog-e2e.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
+      "e2e_ci_commit": "e2c885bad421fbeea2b61b8d23ae2cfe4bcbb9c5"
     },
     {
       "id": "zipping",
@@ -2384,11 +2384,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "WonderCMS XSS 已通过单靶机完整 E2E。下一台 NodeBlog，完成现有 NoSQLi、XXE、node-serialize Web 攻击链的统一 E2E 验收。",
+    "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI。",
     "next_candidates": [
-      "nodeblog",
       "zipping",
-      "soccer"
+      "soccer",
+      "trick"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2418,13 +2418,13 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "WonderCMS XSS 已通过单靶机真实攻击链 E2E。下一台进入 NodeBlog，验证 NoSQLi、XXE 与 node-serialize Web 攻击链，每次只处理一台。",
+    "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台进入 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI，每次只处理一台。",
     "next_candidates": [
       "nodeblog",
       "zipping",
       "soccer"
     ],
-    "next_review": "WonderCMS XSS 已完成单靶机 E2E：真实 WonderCMS 3.4.2 属性上下文 XSS 在靶机内部管理员 Chromium 会话中执行，并通过受保护 Flag 端点完成精确回调。下一台 NodeBlog：已有真实 MongoDB NoSQLi、libxml2 XXE、node-serialize 0.0.4 Cookie RCE 的 Web-only 重建和历史攻击链证据，当前缺统一 E2E 工作流。",
+    "next_review": "NodeBlog 已完成单靶机三枚 Flag E2E：真实 MongoDB operator NoSQLi 取得受保护文章 Flag，libxml2 XXE 读取源代码与第二枚 Flag，node-serialize 0.0.4 Cookie IIFE 命令执行取得最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB / 1 GiB，65 PIDs。下一台 Zipping，核查 ZIP Symlink 提取、MariaDB UNION/FILE 与 PHP LFI 的单实例验收。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
   }
 }
