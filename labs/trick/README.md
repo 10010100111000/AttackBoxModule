@@ -91,7 +91,6 @@ No persistent data volume is declared. A new container generates a new MariaDB d
 - Healthcheck covers MariaDB, all three HTTP virtual hosts, BIND AXFR/PTR, PHP-FPM, SSH and the Fail2ban jail.
 - Independent acceptance measures image bytes, memory and PIDs.
 - The target needs NET_ADMIN for Fail2ban's iptables action. This capability must be granted only to this target and only inside its private network namespace. It must not be generalized to other labs or combined with host networking/privileged mode.
-- Production release remains blocked until the actual Worker can apply this per-target capability and isolation policy, and the platform's static answer mapping is checked.
 
 ## Independent acceptance
 
