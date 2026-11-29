@@ -64,15 +64,22 @@ def upload():
             return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
         except Exception as exc:
             return render_template("admin_upload.html", message=str(exc)), 400
-    url = request.form.get("url", "")
-    if not url:
-        return render_template("upload.html", message="Please provide an image URL.")
-    try:
-        data = fetch_public_url(url)
-        name = store_response(data)
-        return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
-    except Exception as exc:
-        return render_template("upload.html", message=str(exc)), 400
+    if request.form.get("remote") == "1":
+        url = request.form.get("url", "")
+        if not url:
+            return render_template("upload.html", message="Please provide an image URL.")
+        try:
+            data = fetch_public_url(url)
+            name = store_response(data)
+            return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
+        except Exception as exc:
+            return render_template("upload.html", message=str(exc)), 400
+
+    uploaded_file = request.files.get("file")
+    if not uploaded_file or not uploaded_file.filename:
+        return render_template("upload.html", message="Choose a file or select Upload from URL.")
+    name = store_response(uploaded_file.read())
+    return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
 
 @app.route("/announcements")
 def announcements():
