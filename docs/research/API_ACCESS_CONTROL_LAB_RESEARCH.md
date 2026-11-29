@@ -379,3 +379,33 @@ No candidate is approved yet. Race's filesystem TOCTOU does not fill the planned
 - Map each candidate to the 21 planned scenario variants in catalog/web-curriculum.json; only mark coverage when the corresponding behavior is independently tested.
 
 No target implementation, Challenge, Flag or Worker code is changed by this research review.
+
+
+### Dependency facts checked against upstream metadata
+
+These are dependency declarations and published artifact sizes, not completed Docker-image measurements.
+
+**Race / Grav 1.7.43**
+- The exact upstream composer.json at tag 1.7.43 requires PHP ^7.3.6 or ^8.0.
+- Required PHP extensions declared by Grav: json, openssl, curl, zip, dom, libxml and gd. The official Grav 1.7 requirements page also lists mbstring, simplexml and XML support for a smooth installation.
+- The base Grav 1.7.43 application does **not** require ImageMagick, a database server, MinIO, Redis or a model runtime. Grav is flat-file and uses GD for image operations.
+- This materially lowers the concern that Race might inherit the Camaleon dependency footprint. It still includes Grav's vendor tree, the Admin plugin, phpSysInfo, Apache, SSH and cron; measure the actual image rather than infer from PHP package count.
+- Upstream source metadata: https://github.com/getgrav/grav/blob/1.7.43/composer.json
+- Official 1.7 requirements: https://learn.getgrav.org/17/basics/requirements
+
+**Environment / Laravel 11.30.0**
+- Upstream laravel/framework composer.json at v11.30.0 requires PHP ^8.2, Composer runtime API ^2.2, and a set of Symfony 7, Guzzle, Flysystem, Carbon, Monolog, UUID and other runtime libraries.
+- The HTB target writeup identifies SQLite, so no external MariaDB/PostgreSQL service is needed for the observed path.
+- This is still only the framework dependency list. The exact HTB app's composer.lock and application-specific dependencies have not been recovered from an authoritative source, so no full app image estimate is available.
+- Upstream metadata: https://github.com/laravel/framework/blob/v11.30.0/composer.json
+
+**Browsed / Gitea + Chrome**
+- The writeup identifies Gitea 1.24.5. Official Gitea downloads list the Linux amd64 binary at about 107.9 MiB unpacked / 39.0 MiB xz-compressed. Gitea can use embedded SQLite; no external DB is inherently required for this lab.
+- Chrome for Testing Linux x64 full Chrome archive is about 191 MB compressed in the checked mirror; chrome-headless-shell is about 120 MB but must not be assumed to support the required extension workflow. Manifest V3 extension loading and service-worker behavior must be tested with the actual selected browser build.
+- The existing trytopwn Headless target provides a real Debian Bookworm Chromium baseline: its current Dockerfile installs Debian's chromium package and its README records a measured image of about 325.8 MB and runtime memory about 278 MiB. This is not a measurement of Browsed.
+- Gitea artifact index: https://dl.gitea.com/gitea/1.24.5/
+- Chrome for Testing artifact size reference: https://mirror.yandex.ru/mirrors/storage.googleapis.com/chrome-for-testing-public/151.0.7911.0/linux64/
+
+### What has not been measured
+
+No candidate target image has been built in this research phase. The Gitea and Chrome numbers above are vendor download artifact sizes; the Headless figures are from an existing different Lab. They must not be presented as final Race, Environment or Browsed image sizes. A proper comparison still requires building the pinned application and its actual vulnerable configuration, then measuring the final target image, idle/peak memory, PIDs and startup.
