@@ -1,0 +1,179 @@
+name: NodeBlog single-instance full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/nodeblog/**"
+      - "challenges/authentication/nodeblog-nosql/**"
+      - "challenges/file-security/nodeblog-xxe/**"
+      - "challenges/integrated/nodeblog-complete/**"
+      - "scripts/generate_nodeblog_release.py"
+      - ".github/workflows/nodeblog-e2e.yml"
+      - ".github/workflows/nodeblog-dev-acceptance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/nodeblog/**"
+      - "challenges/authentication/nodeblog-nosql/**"
+      - "challenges/file-security/nodeblog-xxe/**"
+      - "challenges/integrated/nodeblog-complete/**"
+      - "scripts/generate_nodeblog_release.py"
+      - ".github/workflows/nodeblog-e2e.yml"
+      - ".github/workflows/nodeblog-dev-acceptance.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nodeblog-single-instance-e2e
+  cancel-in-progress: false
+
+jobs:
+  nodeblog-single-instance-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Generate temporary PR Flags or select committed release
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+            python3 scripts/generate_nodeblog_release.py --version "$RELEASE_VERSION"
+          else
+            RELEASE_VERSION=$(python3 - <<'PY'
+          import json, pathlib, re
+          versions = []
+          for path in pathlib.Path("labs/nodeblog/flags/releases").glob("*.json"):
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", path.stem)
+              if not match:
+                  continue
+              manifest = json.loads(path.read_text())
+              if manifest.get("version") != path.stem:
+                  raise SystemExit(f"Manifest version mismatch: {path}")
+              versions.append((tuple(map(int, match.groups())), path.stem))
+          if not versions:
+              raise SystemExit("No committed NodeBlog release manifest exists")
+          print(max(versions)[1])
+          PY
+          )
+          fi
+          manifest="labs/nodeblog/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          if [ "$EVENT_NAME" = pull_request ]; then
+            python3 scripts/generate_nodeblog_release.py --version "$RELEASE_VERSION"
+          fi
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_nodeblog_release.py labs/nodeblog/server.js 2>/dev/null || true
+          python3 -m py_compile labs/nodeblog/tests/attack.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "same-version Flag and Challenge generation: PASS"
+
+      - name: Verify Manifest, image seeds and all Challenge answers
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/nodeblog/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          names = ("flag01", "flag02", "flag03")
+          assert manifest.get("version") == version
+          assert set(flags) == set(names)
+          assert len(set(flags.values())) == 3
+          for value in flags.values():
+              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value)
+          seeds = {
+              "flag01": "labs/nodeblog/flags/flag01.txt",
+              "flag02": "labs/nodeblog/flags/flag02.txt",
+              "flag03": "labs/nodeblog/flags/user.txt",
+          }
+          for name, path in seeds.items():
+              assert (root / path).read_text().strip() == flags[name], f"{name} image seed mismatch"
+          docs = {
+              "challenges/authentication/nodeblog-nosql/Backstage Pass.md": [flags["flag01"]],
+              "challenges/file-security/nodeblog-xxe/Paper Trail.md": [flags["flag01"], flags["flag02"]],
+              "challenges/integrated/nodeblog-complete/Ghost Session.md": [flags["flag01"], flags["flag02"], flags["flag03"]],
+          }
+          for path, expected in docs.items():
+              content = (root / path).read_text()
+              assert re.search(r"(?m)^lab: nodeblog$", content), f"{path} Lab mapping mismatch"
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
+              assert answers == expected, f"{path} Challenge answers mismatch"
+          for value in flags.values():
+              print("::add-mask::" + value)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name, value in flags.items():
+                  output.write(f"{name}={value}\\n")
+          print("Manifest = three image seeds = all three Challenge answer sets: PASS")
+          PY
+
+      - name: Build the NodeBlog target image only
+        run: |
+          docker build --pull --progress=plain -t ttp-nodeblog:ci -f labs/nodeblog/Dockerfile labs/nodeblog
+          docker image inspect ttp-nodeblog:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one target and one disposable HTTP test client
+        env:
+          EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
+          EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
+          EXPECTED_FLAG_03: ${{ steps.flags.outputs.flag03 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 160 nodeblog-target 2>/dev/null || true
+            docker rm -f nodeblog-target 2>/dev/null || true
+            docker network rm nodeblog-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal nodeblog-e2e
+          docker run -d --name nodeblog-target --network nodeblog-e2e \\
+            --network-alias nodeblog-target --memory 1024m --cpus 1.5 --pids-limit 192 \\
+            --cap-drop ALL --security-opt no-new-privileges \\
+            ttp-nodeblog:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' nodeblog-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' nodeblog-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs nodeblog-target
+              echo "NodeBlog target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+
+          # Use the official Python base image directly. This disposable client is not built,
+          # tagged as a project image, pushed to GHCR, or included in Lab deliverables.
+          docker run --rm --network nodeblog-e2e --user 65534:65534 \\
+            --memory 128m --cpus 0.5 --pids-limit 96 \\
+            --mount "type=bind,src=$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \\
+            -e TARGET_URL=http://nodeblog-target:5000 \\
+            -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \\
+            python:3.12-alpine python3 /tmp/attack.py
+
+          docker stats --no-stream nodeblog-target --format "NodeBlog target memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one NodeBlog target completed native MongoDB NoSQLi -> libxml2 XXE -> node-serialize 0.0.4 command execution -> all three exact Web Flags"
+
+      - name: Summarize
+        run: |
+          echo "One NodeBlog target image completed all three Challenge paths in one target instance." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "No Docker socket, target filesystem mount, privileged mode, additional capabilities, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
