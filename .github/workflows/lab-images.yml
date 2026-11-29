@@ -191,7 +191,7 @@ jobs:
                       raise SystemExit(f'Soccer release manifest does not exist: {version}')
                   manifest = json.loads(manifest_path.read_text())
                   flag = manifest.get('flag')
-                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', flag):
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
                       raise SystemExit('Soccer release manifest is invalid or version-mismatched')
                   database = (repo / 'labs/soccer/db/init.sql').read_text()
                   if f"player@player.htb','{flag}')" not in database:
