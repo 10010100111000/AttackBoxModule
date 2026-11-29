@@ -47,8 +47,7 @@
 ## 其余 main Lab
 
 | Lab | 当前 E2E | 备注 |
-|---|---|
-| Zipping | pending | 正在扩展为三个独立 Challenge：Archive Exposure（PHP 配置文件读取）、Broken Query（MariaDB UNION）、File to Execution（FILE + LFI）。共用一个目标镜像，三枚 Flag；新版三阶段 E2E 尚待通过。保留 Info-ZIP 与原 HTB p7zip 7z 的差异说明。 |---|
+|---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Soccer | pending | Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB; |
 | Trick | pending | HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification. |
