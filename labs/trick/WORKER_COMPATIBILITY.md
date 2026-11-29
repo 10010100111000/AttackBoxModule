@@ -13,4 +13,4 @@ Required target policy:
 - Worker continues to schedule/start/stop targets; it does not inspect target files or judge Flags. All four Challenge answers are associated with this one Lab image.
 - The Web backend validates each Challenge's own Flag submission.
 
-The independent CI verifies that the target has only the intended extra capability, no privileged mode, no host mounts and no published ports. The real Worker deployment still needs to apply the same per-target policy before release.
+This file documents the per-target runtime requirement only. This repository validates the target image and its player path; Worker deployment and platform integration are managed separately and are not acceptance gates for this Lab.
