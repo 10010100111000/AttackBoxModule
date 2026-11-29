@@ -37,7 +37,6 @@ COPY scripts/healthcheck.sh /usr/local/bin/race-healthcheck
 RUN set -eux; \
     a2dissite 000-default; a2ensite racers; \
     mkdir -p /var/www/html/racers/backup /var/www/html/sysinfo; \
-    cp /var/www/html/sysinfo/config.php.new /var/www/html/sysinfo/config.php; \
     chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
     chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
     chmod 0755 /var/www/html/racers; \
