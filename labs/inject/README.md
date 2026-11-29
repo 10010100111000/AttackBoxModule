@@ -1,6 +1,6 @@
 # Inject — LFI reconnaissance to Spring Cloud Function RCE
 
-**Scope: Web-only reconstruction of retired HTB Inject.** One Linux Docker target and one Web Flag. The original HTB application source is not public; this lab reconstructs its observable Zodd Cloud upload flow and the vulnerable Spring components from public writeups. It does not claim byte-for-byte source fidelity.
+<badge>not applicable</badge> **Status: single-target Web E2E passed.** This is a Web-only reconstruction of retired HTB Inject. One Linux Docker target and one Web Flag. The original HTB application source is not public; this lab reconstructs its observable Zodd Cloud upload flow and the vulnerable Spring components from public writeups. It does not claim byte-for-byte source fidelity.
 
 ## Verified upstream stack
 
@@ -41,7 +41,7 @@ The Web process runs as the unprivileged frank account. SSH lateral movement to 
 
 ## Independent acceptance
 
-.github/workflows/inject-e2e.yml builds one target and a temporary Python HTTP player. The player uploads an image, checks the real directory listing and file traversal, reads the actual pom.xml, verifies the exposed dependency versions, exercises the vulnerable routing-expression header, confirms command execution, and retrieves the exact versioned Flag through the in-memory goal vault. The player image is temporary and is not published.
+**Passed:** [Inject real LFI and Spring Cloud Function RCE E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401). The target image is 110,520,594 bytes; runtime is 118.2 MiB with 27 PIDs. .github/workflows/inject-e2e.yml builds one target and a temporary Python HTTP player. The player uploads an image, checks the real directory listing and file traversal, reads the actual pom.xml, verifies the exposed dependency versions, exercises the vulnerable routing-expression header, confirms command execution, and retrieves the exact versioned Flag through the in-memory goal vault. The player image is temporary and is not published.
 
 ## Public references
 
