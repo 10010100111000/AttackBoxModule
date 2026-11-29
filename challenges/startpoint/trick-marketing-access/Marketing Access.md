@@ -10,7 +10,7 @@ lab: trick
 
 # 任务
 
-调查页面参数与服务端文件加载行为，绕过路径过滤，利用真实 PHP-FPM 进程的文件访问权限读取 michael 的 SSH 私钥。使用该密钥登录 SSH，读取用户目录中的 Flag。
+访问 Marketing 站点前，确认你已按前一题的说明，将实际发现的 Marketing 主机名映射到靶机 IP 的 `/etc/hosts`；不要提前猜测子域名。\n\n调查页面参数与服务端文件加载行为，绕过路径过滤，利用真实 PHP-FPM 进程的文件访问权限读取 michael 的 SSH 私钥。使用该密钥登录 SSH，读取用户目录中的 Flag。
 
 ```quiz
 title: Marketing Access
