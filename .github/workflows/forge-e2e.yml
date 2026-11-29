@@ -118,7 +118,7 @@ jobs:
       - name: Build temporary independent non-root player
         run: docker build --pull --progress=plain -t ttp-forge-attacker:e2e -f labs/forge/tests/Dockerfile.attacker labs/forge/tests
 
-      - name: Run four real Flag stages: SSRF, FTP, SSH and root PDB
+      - name: "Run four real Flag stages: SSRF, FTP, SSH and root PDB"
         env:
           EXPECTED_SSRF_FLAG: ${{ steps.flags.outputs.ssrf }}
           EXPECTED_FTP_FLAG: ${{ steps.flags.outputs.ftp }}
