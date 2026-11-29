@@ -13,15 +13,15 @@ COPY app/package.json ./package.json
 RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 
 FROM debian:bookworm-slim AS runtime
-ENV DEBIAN_FRONTEND=noninteractive SOCCER_USER_FLAG="" NODE_ENV=production
+ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=production
 RUN set -eux; \
  apt-get update; \
  apt-get install -y --no-install-recommends nginx php8.2-fpm php8.2-cli php8.2-mbstring php8.2-zip mariadb-server ca-certificates curl tini libatomic1; \
  rm -rf /var/lib/apt/lists/* /var/cache/apt/* /usr/share/doc/* /usr/share/man/*; \
- mkdir -p /var/www/html/tiny/uploads /opt/soccer /run/mysqld /run/php /data/mysql /home/player; \
+ mkdir -p /var/www/html/tiny/uploads /opt/soccer /run/mysqld /run/php /data/mysql; \
  groupadd -g 10001 soccerapp; useradd -u 10001 -g 10001 -M -s /usr/sbin/nologin soccerapp; \
  chown mysql:mysql /run/mysqld /data/mysql; \
- chown www-data:www-data /var/www/html/tiny/uploads /home/player; \
+ chown www-data:www-data /var/www/html/tiny/uploads; \
  sed -i 's/^listen = .*/listen = 127.0.0.1:9000/' /etc/php/8.2/fpm/pool.d/www.conf
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-deps /opt/soccer/node_modules /opt/soccer/node_modules
@@ -34,18 +34,17 @@ COPY app/server.js /opt/soccer/server.js
 COPY db/init.sql /opt/soccer/init.sql
 COPY scripts/start.sh /usr/local/bin/soccer-start
 COPY scripts/healthcheck.sh /usr/local/bin/soccer-healthcheck
-COPY flags/user.txt /home/player/user.txt
 RUN set -eux; \
  chmod 0755 /usr/local/bin/soccer-start /usr/local/bin/soccer-healthcheck; \
- chmod 0400 /home/player/user.txt; \
- chown root:root /home/player/user.txt; \
  chown -R root:root /var/www/html; \
  chown www-data:www-data /var/www/html/tiny/uploads; \
  chmod 0775 /var/www/html/tiny/uploads; \
  chmod -R a+rX /var/www/html; \
  chown -R root:root /opt/soccer; \
  chown soccerapp:soccerapp /opt/soccer/server.js; \
- chmod 0400 /opt/soccer/server.js
+ chmod 0400 /opt/soccer/server.js; \
+ chown root:root /opt/soccer/init.sql; \
+ chmod 0400 /opt/soccer/init.sql
 WORKDIR /opt/soccer
 EXPOSE 8080 9091
 HEALTHCHECK --interval=20s --timeout=5s --start-period=60s --retries=4 CMD ["/usr/local/bin/soccer-healthcheck"]
