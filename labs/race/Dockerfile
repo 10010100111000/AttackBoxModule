@@ -18,7 +18,7 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       apache2-utils bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor sudo \
- && docker-php-ext-install -j"$(nproc)" curl gd mbstring xml zip \
+ && docker-php-ext-install -j"$(nproc)" curl dom gd mbstring simplexml xml zip \
  && a2enmod rewrite headers \
  && sed -ri 's!/var/www/html!/var/www/html!g' /etc/apache2/sites-available/000-default.conf \
  && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers \
@@ -43,7 +43,27 @@ RUN set -eux; \
     chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
     chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
     chmod 0755 /var/www/html/racers; \
-    php -m | grep -qi '^gd$'; php -m | grep -qi '^zip$'
+    php -m | grep -qi '^gd
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+; php -m | grep -qi '^zip
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+; php -m | grep -qi '^dom
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+; php -m | grep -qi '^SimpleXML
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
