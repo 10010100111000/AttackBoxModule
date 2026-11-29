@@ -1,10 +1,12 @@
-name: Zipping single-instance full-chain E2E
+name: Zipping single-instance three-Challenge E2E
 
 on:
   pull_request:
     paths:
       - "labs/zipping/**"
-      - "challenges/integrated/zipping/**"
+      - "challenges/file-security/zipping-archive-exposure/**"
+      - "challenges/sql-injection/zipping-broken-query/**"
+      - "challenges/integrated/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
       - ".github/workflows/zipping-e2e.yml"
       - ".github/workflows/zipping-release.yml"
@@ -12,7 +14,9 @@ on:
     branches: [main]
     paths:
       - "labs/zipping/**"
-      - "challenges/integrated/zipping/**"
+      - "challenges/file-security/zipping-archive-exposure/**"
+      - "challenges/sql-injection/zipping-broken-query/**"
+      - "challenges/integrated/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
       - ".github/workflows/zipping-e2e.yml"
       - ".github/workflows/zipping-release.yml"
@@ -35,7 +39,7 @@ jobs:
           repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-      - name: Generate temporary PR Flag or select committed release
+      - name: Generate temporary PR Flags or select committed release
         id: release
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -55,9 +59,11 @@ jobs:
               manifest = json.loads(path.read_text())
               if manifest.get("version") != path.stem:
                   raise SystemExit(f"Manifest version mismatch: {path}")
+              if set(manifest.get("flags", {})) != {"flag01", "flag02", "flag03"}:
+                  continue
               versions.append((tuple(map(int, match.groups())), path.stem))
           if not versions:
-              raise SystemExit("No committed Zipping release manifest exists")
+              raise SystemExit("No committed three-Flag Zipping release manifest exists")
           print(max(versions)[1])
           PY
           )
@@ -70,10 +76,12 @@ jobs:
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
           python3 -m py_compile scripts/generate_zipping_release.py labs/zipping/tests/attack.py
+          php -l labs/zipping/site/shop/config.php
+          php -l labs/zipping/site/shop/functions.php
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "same-version release idempotency: PASS"
+          echo "same-version three-Flag release idempotency: PASS"
 
-      - name: Verify Manifest, baked seed and Challenge answer
+      - name: Verify Manifest, real target data and three Challenge answers
         id: flags
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
@@ -83,17 +91,32 @@ jobs:
           root = pathlib.Path(".")
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads((root / f"labs/zipping/flags/releases/{version}.json").read_text())
-          flag = manifest["flag"]
+          flags = manifest["flags"]
           assert manifest.get("version") == version
-          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
-          assert (root / "labs/zipping/flags/user.txt").read_text().strip() == flag
-          challenge = (root / "challenges/integrated/zipping/Zipping.md").read_text()
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
-          assert re.search(r"(?m)^lab: zipping$", challenge)
-          print("::add-mask::" + flag)
+          assert set(flags) == {"flag01", "flag02", "flag03"}
+          assert len(set(flags.values())) == 3
+          for flag in flags.values():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+              print("::add-mask::" + flag)
+          config = (root / "labs/zipping/site/shop/config.php").read_text()
+          database = (root / "labs/zipping/db/init.sql").read_text()
+          execution = (root / "labs/zipping/flags/user.txt").read_text().strip()
+          assert f"ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}'" in config
+          assert f"VALUES (1, '{flags['flag02']}')" in database
+          assert execution == flags["flag03"]
+          challenge_paths = {
+              "flag01": "challenges/file-security/zipping-archive-exposure/Archive Exposure.md",
+              "flag02": "challenges/sql-injection/zipping-broken-query/Broken Query.md",
+              "flag03": "challenges/integrated/zipping-file-to-execution/File to Execution.md",
+          }
+          for name, path in challenge_paths.items():
+              challenge = (root / path).read_text()
+              assert re.search(r"(?m)^lab: zipping$", challenge)
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flags[name]]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"flag={flag}\n")
-          print("Manifest = baked target seed = Zipping Challenge answer: PASS")
+              for name, flag in flags.items():
+                  output.write(f"{name}={flag}\n")
+          print("Manifest = PHP config = MariaDB seed = execution file = three Challenge answers: PASS")
           PY
 
       - name: Build the Zipping target image only
@@ -141,7 +164,7 @@ jobs:
             --memory 128m --cpus 0.5 --pids-limit 96 \
             --mount "type=bind,src=$GITHUB_WORKSPACE/labs/zipping/tests/attack.py,dst=/tmp/attack.py,readonly" \
             -e TARGET_URL=http://zipping-target:8080 \
-            -e EXPECTED_USER_FLAG \
+            -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
             python:3.12-alpine python3 /tmp/attack.py
 
           docker stats --no-stream zipping-target --format "Zipping target memory={{.MemUsage}} pids={{.PIDs}}"
@@ -149,7 +172,7 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "One Zipping target image completed all three Challenge paths and retrieved their exact versioned Flags." >> "$GITHUB_STEP_SUMMARY"
+          echo "One Zipping target image completed all three independent Challenge paths and retrieved their exact versioned Flags." >> "$GITHUB_STEP_SUMMARY"
           echo "Only the Zipping target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
           echo "Extractor divergence from original HTB is disclosed: Info-ZIP unzip is used instead of p7zip 7z." >> "$GITHUB_STEP_SUMMARY"
           echo "No runtime Flag injection, target filesystem mount, Docker socket, privileged mode, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
