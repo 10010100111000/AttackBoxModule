@@ -18,7 +18,7 @@ lab: trick
 title: Service Recovery
 kind: flag
 prompt: 利用 Fail2ban 动作配置与服务管理权限完成提权，提交 Root Flag。
-answer: "TTP{pending_root_flag}"
+answer: "TTP{ofyezogqp77u3gng}"
 match: trim
 hint: 检查动作文件所在目录的写权限、服务重启权限，以及动作最终由哪个身份执行。
 ```
