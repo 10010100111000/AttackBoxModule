@@ -1,0 +1,5 @@
+FROM python:3.12-alpine
+RUN pip install --no-cache-dir requests==2.32.3 paramiko==3.5.1
+COPY acceptance.py /usr/local/bin/forge-acceptance.py
+USER 65534:65534
+ENTRYPOINT ["python3", "/usr/local/bin/forge-acceptance.py"]
