@@ -1,0 +1,129 @@
+name: Forge real SSRF redirect, FTP, SSH and PDB E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/forge/**"
+      - "challenges/integrated/forge/**"
+      - "challenges/ssrf/forge/**"
+      - "challenges/linux-privilege-escalation/forge/**"
+      - "scripts/generate_forge_release.py"
+      - ".github/workflows/forge-e2e.yml"
+      - ".github/workflows/forge-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/forge/**"
+      - "challenges/integrated/forge/**"
+      - "challenges/ssrf/forge/**"
+      - "challenges/linux-privilege-escalation/forge/**"
+      - "scripts/generate_forge_release.py"
+      - ".github/workflows/forge-e2e.yml"
+      - ".github/workflows/forge-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-real-path-e2e
+  cancel-in-progress: false
+
+jobs:
+  forge-full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate a CI-only versioned Flag pair and synchronize Challenge answers
+        env:
+          RELEASE_VERSION: 0.0.0-ci.\${{ github.run_id }}
+        run: python3 scripts/generate_forge_release.py --version "$RELEASE_VERSION"
+
+      - name: Validate Manifest, baked seeds and all Challenge mappings
+        id: flags
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          lab = root / "labs/forge"
+          manifest_path = next((lab / "flags/releases").glob("0.0.0-ci.*.json"))
+          manifest = json.loads(manifest_path.read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"user", "root"} and flags["user"] != flags["root"]
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
+          assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
+          expected = {
+              "challenges/integrated/forge/Forge.md": [flags["user"], flags["root"]],
+              "challenges/ssrf/forge/Redirect and FTP.md": [flags["user"]],
+              "challenges/linux-privilege-escalation/forge/Remote Manage.md": [flags["root"]],
+          }
+          for filename, answers in expected.items():
+              content = (root / filename).read_text()
+              assert "lab: forge" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name in ("user", "root"):
+                  output.write(f"{name}={flags[name]}\n")
+                  print(f"::add-mask::{flags[name]}")
+          print("PASS: release manifest = two baked seeds = three Challenge mappings")
+          PY
+
+      - name: Syntax-check generator, target and independent player
+        run: |
+          python3 -m py_compile scripts/generate_forge_release.py labs/forge/app.py labs/forge/scripts/remote-manage.py labs/forge/tests/acceptance.py
+          sh -n labs/forge/scripts/entrypoint.sh labs/forge/scripts/healthcheck.sh
+
+      - name: Build one Forge target image with baked Flags
+        run: |
+          docker build --pull --progress=plain -t ttp-forge:e2e -f labs/forge/Dockerfile labs/forge
+          docker image inspect ttp-forge:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Start one isolated target without runtime Flag variables
+        run: |
+          set -euo pipefail
+          docker network create --internal forge-e2e
+          docker run -d --name forge-target --network forge-e2e \
+            --network-alias forge-target --memory 384m --cpus 1 --pids-limit 128 \
+            ttp-forge:e2e >/dev/null
+          ready=0
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Status}}' forge-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' forge-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs forge-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Build temporary independent non-root player
+        run: docker build --pull --progress=plain -t ttp-forge-attacker:e2e -f labs/forge/tests/Dockerfile.attacker labs/forge/tests
+
+      - name: Run real redirect SSRF, FTP retrieval, SSH and root PDB path
+        env:
+          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network forge-e2e --network-alias forge-player \
+            -e TARGET_URL=http://forge-target \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-forge-attacker:e2e
+
+      - name: Record target resource use
+        run: docker stats --no-stream forge-target --format "Forge memory={{.MemUsage}} pids={{.PIDs}}"
+
+      - name: Clean up isolated test resources
+        if: always()
+        run: |
+          docker logs forge-target 2>/dev/null || true
+          docker rm -f forge-target 2>/dev/null || true
+          docker network rm forge-e2e 2>/dev/null || true
+          docker image rm ttp-forge:e2e ttp-forge-attacker:e2e 2>/dev/null || true
