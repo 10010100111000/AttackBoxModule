@@ -106,7 +106,7 @@ jobs:
                   if not seed.is_file() or seed.read_text().strip() != flag:
                       raise SystemExit('Django Debug XSS image seed does not match release manifest')
                   challenge = (repo / 'challenges/xss/harbor-registry/Harbor-Lights.md').read_text()
-                  answers = re.findall(r'answer: \"([^\"]+)\"', challenge)
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
                   if answers != [flag] or 'lab: django-debug-xss' not in challenge:
                       raise SystemExit('Django Debug XSS Challenge answer does not match the selected release manifest')
                   print(f'Django Debug XSS image release {version}: Manifest = baked seed = Challenge answer')
