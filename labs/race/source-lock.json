@@ -48,7 +48,7 @@
       "repository": "https://github.com/phpsysinfo/phpsysinfo",
       "ref": "v3.3.4",
       "verified": true,
-      "notes": "Pinned initial prototype release. Not confirmed as the exact version in the original HTB image; verify process-list output/config behavior."
+      "notes": "Pinned v3.3.4. Upstream installation docs require copying phpsysinfo.ini.new to phpsysinfo.ini. The PS plugin is explicitly enabled (PLUGINS=PS) to expose the real process tree. Apache Basic Auth protects /sysinfo; admin:admin is an intentional training credential. Exact original HTB version/credential remains to be confirmed."
     },
     {
       "name": "php",
@@ -71,6 +71,14 @@
       "repository": null,
       "ref": null,
       "verified": false
+    },
+    {
+      "name": "phpSysInfo-PS-plugin",
+      "version": "3.3.4",
+      "repository": "https://github.com/phpsysinfo/phpsysinfo",
+      "ref": "v3.3.4/plugins/PS",
+      "verified": true,
+      "notes": "Bundled with phpSysInfo v3.3.4; enabled through phpsysinfo.ini."
     }
   ],
   "vulnerability": {
