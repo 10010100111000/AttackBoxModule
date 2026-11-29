@@ -2420,9 +2420,9 @@
   "selection_policy": {
     "preferred_start": "WonderCMS XSS 已通过单靶机真实攻击链 E2E。下一台进入 NodeBlog，验证 NoSQLi、XXE 与 node-serialize Web 攻击链，每次只处理一台。",
     "next_candidates": [
-      "wondercms-xss",
       "nodeblog",
-      "zipping"
+      "zipping",
+      "soccer"
     ],
     "next_review": "WonderCMS XSS 已完成单靶机 E2E：真实 WonderCMS 3.4.2 属性上下文 XSS 在靶机内部管理员 Chromium 会话中执行，并通过受保护 Flag 端点完成精确回调。下一台 NodeBlog：已有真实 MongoDB NoSQLi、libxml2 XXE、node-serialize 0.0.4 Cookie RCE 的 Web-only 重建和历史攻击链证据，当前缺统一 E2E 工作流。",
     "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
