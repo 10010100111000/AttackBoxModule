@@ -120,8 +120,9 @@ jobs:
           set -euo pipefail
           docker exec trick-target sh -ec '
             id mysql
-            stat -c "%U:%G %a %s %n" /opt /opt/trick /opt/trick/flags /etc/nginx/http.d/payroll-audit.txt
-            su mysql -s /bin/sh -c "test -r /opt/trick/flags/file-disclosure.txt && cat /opt/trick/flags/file-disclosure.txt >/dev/null"
+            stat -c "%U:%G %a %s %n" /etc /etc/nginx /etc/nginx/http.d /etc/nginx/http.d/payroll-audit.txt
+            su mysql -s /bin/sh -c "test -r /etc/nginx/http.d/payroll-audit.txt && cat /etc/nginx/http.d/payroll-audit.txt >/dev/null"
+            mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT CONCAT('secure_file_priv=', COALESCE(@@secure_file_priv, 'NULL')), CONCAT('load_file_bytes=', COALESCE(LENGTH(LOAD_FILE('/etc/nginx/http.d/payroll-audit.txt')), 'NULL'))"
           '
 
       - name: Build temporary independent acceptance client
