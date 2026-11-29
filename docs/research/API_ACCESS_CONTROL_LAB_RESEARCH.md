@@ -422,3 +422,36 @@ The exact Grav 1.7.43 tag is available with both composer.json and composer.lock
 
 This confirms that the CMS base can be pinned reproducibly and does not inherently require Camaleon-like ImageMagick or a database stack. It does not yet establish the exact size of a full Grav release ZIP, the additional Grav Admin plugin footprint, or the final Race target image. Those still require an actual pinned build.
 
+
+### Race follow-up: original reference and exact Grav source pin
+
+The 0xdf Race writeup provides a particularly strong reconstruction reference. It explicitly documents:
+- phpSysInfo protected by Basic Auth with admin:admin; the process tree exposes the backup cron command and credential.
+- Grav admin under /racers/admin; the leaked credential authenticates as the restricted backup CMS account.
+- The backup feature exports the full Grav tree, including user/accounts/*.yaml.
+- The exported system/defines.php confirms Grav 1.7.43.
+- The account YAML contains password hashes, role/access configuration and reset-token data.
+- Editor access enables the documented Twig RCE path; the writeup also includes an alternate malicious-theme path.
+- SSH credentials for the next user are found in a backup script comment.
+- The root cron runner hashes then executes a path that can be swapped using a FIFO/named pipe.
+
+Reference: https://0xdf.gitlab.io/2025/09/02/htb-race.html
+
+The exact upstream Grav 1.7.43 tag has been pinned:
+- composer.json blob: cf446dad68eb3dc8dfd26df5c2da4b72069f30b4
+- composer.lock blob: 3eac3563b4161ca4f340a9a9fbc12ece0a2f78f8
+- system/defines.php blob: dbce23997ef13a8392c8d355bb1d2d1a43018827
+
+The lockfile is 231,544 bytes of metadata; this is not the installed vendor-tree size. The Grav core package does not include the complete Race CMS state: the exact Admin plugin, theme, phpSysInfo release, site content, user accounts and vulnerable host-side cron scripts still need to be pinned from the reference/source artifacts.
+
+### Race-specific remaining dependency questions
+
+1. Admin plugin: identify the exact 1.x release compatible with Grav 1.7.43 and verify the vulnerable backup/export behavior. Do not install the latest Admin plugin blindly.
+2. phpSysInfo: identify a stable tagged release and only include the required PHP modules; the reference confirms the observable default-auth/process-list behavior, but the exact upstream tag is not yet pinned.
+3. PHP runtime: build with a PHP 8.x version compatible with Grav 1.7.43's composer lock and Twig sandbox advisory. Do not upgrade Grav or Twig independently; use the exact locked dependency set.
+4. Host services: Apache/PHP-FPM, OpenSSH and cron can coexist in one target container with a small init/supervisor. No DB server, MinIO, Redis or browser is required by this path.
+5. Data volume: preserve the real exported CMS content and user account YAML, but remove irrelevant docs/tests/cache/build artifacts from the final runtime image. Do not remove files required by GPM/Admin backup or the intended attack path.
+6. Root race: reproduce the original root cron runner's actual hash/execute behavior and FIFO timing. Do not replace it with a simplified fake root command.
+
+The next Race feasibility step should be a minimal pinned build with the exact Grav core + Admin plugin + phpSysInfo + Apache/PHP + SSH/cron. Measure the app-only target before adding challenge-specific backup content. This is a prototype measurement task, not a release image.
+
