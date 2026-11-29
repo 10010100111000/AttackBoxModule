@@ -166,7 +166,7 @@ jobs:
                   if not seed.is_file() or seed.read_text().strip() != flag:
                       raise SystemExit('Zipping image seed does not match release manifest')
                   challenge = (repo / 'challenges/integrated/zipping/Zipping.md').read_text()
-                      answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
                   if answers != [flag] or 'lab: zipping' not in challenge:
                       raise SystemExit('Zipping Challenge answer does not match release manifest')
                   print(f'Zipping image release {version}: Manifest = baked seed = Challenge answer')
