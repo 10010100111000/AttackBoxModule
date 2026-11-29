@@ -62,7 +62,7 @@
 
 ## 下一步
 
-**下一台：Soccer。** Zipping 已完成三 Challenge 拆分并通过单靶机三 Flag E2E：Archive Exposure、Broken Query、File to Execution。三题分别归入文件处理、SQL 注入和综合利用分类，共用一个靶机镜像。接下来处理 Soccer；Funnel 单独作为非 Web 题保留。每次只处理一台。
+**当前处理：Soccer。** 使用一个靶机镜像与一个 Challenge，Flag 放在真实 MariaDB `accounts.goal` 记录中，由 CI 生成并烘焙进镜像，不做运行时注入。重点验收 Tiny File Manager 2.4.3 上传、Nginx 虚拟主机发现和 WebSocket Boolean Blind SQLi。Funnel 单独作为非 Web 题保留。每次只处理一台。
 
 ## 文档入口
 
