@@ -1,0 +1,103 @@
+name: Soccer versioned Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Soccer release version, e.g. 1.0.0. Reusing a version reuses its Flag."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soccer-release
+  cancel-in-progress: false
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Validate release version ordering
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - "$RELEASE_VERSION" <<'PY'
+          import pathlib, re, sys
+          match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", sys.argv[1])
+          if not match:
+              raise SystemExit("version must be numeric semver, e.g. 1.0.0")
+          requested = tuple(map(int, match.groups()))
+          versions = []
+          for path in pathlib.Path("labs/soccer/flags/releases").glob("*.json"):
+              existing = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+              if existing:
+                  versions.append(tuple(map(int, existing.groups())))
+          if versions and requested < max(versions):
+              raise SystemExit("Refusing to publish an older Soccer release version")
+          PY
+
+      - name: Generate or reuse versioned Flag
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_soccer_release.py --version "$RELEASE_VERSION"
+          manifest="labs/soccer/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_soccer_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Flag generation and same-version idempotency: PASS"
+
+      - name: Verify Manifest, MariaDB seed and Challenge answer
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          manifest = json.loads((root / f"labs/soccer/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest.get("version") == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          assert f"player@player.htb','{flag}')" in (root / "labs/soccer/db/init.sql").read_text()
+          challenge = (root / "challenges/integrated/soccer/Soccer.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          assert "lab: soccer" in challenge
+          assert not (root / "labs/soccer/flags/user.txt").exists()
+          print("Manifest, real database seed and Challenge answer match: PASS")
+          PY
+
+      - name: Commit generated release artifacts
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "labs/soccer/flags/releases/$RELEASE_VERSION.json" \
+            labs/soccer/db/init.sql \
+            challenges/integrated/soccer/Soccer.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(soccer): generate Flag for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release content already matches this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "Generated/reused one random 80-bit Flag and synchronized the MariaDB account seed and Challenge answer." >> "$GITHUB_STEP_SUMMARY"
+          echo "The workflow updates release content only. Image building/publishing is a separate explicit action." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,155 @@
+name: Soccer single-target WebSocket SQLi E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/soccer/**"
+      - "challenges/integrated/soccer/**"
+      - "scripts/generate_soccer_release.py"
+      - ".github/workflows/soccer-e2e.yml"
+      - ".github/workflows/soccer-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/soccer/**"
+      - "challenges/integrated/soccer/**"
+      - "scripts/generate_soccer_release.py"
+      - ".github/workflows/soccer-e2e.yml"
+      - ".github/workflows/soccer-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soccer-single-target-e2e
+  cancel-in-progress: false
+
+jobs:
+  soccer-single-target-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Generate temporary PR Flag or select committed release
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            RELEASE_VERSION=0.0.0-ci
+            python3 scripts/generate_soccer_release.py --version "$RELEASE_VERSION"
+          else
+            RELEASE_VERSION=$(python3 - <<'PY'
+          import json, pathlib, re
+          versions = []
+          for path in pathlib.Path("labs/soccer/flags/releases").glob("*.json"):
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+              if not match:
+                  continue
+              manifest = json.loads(path.read_text())
+              if manifest.get("version") != path.stem:
+                  raise SystemExit(f"Manifest version mismatch: {path}")
+              versions.append((tuple(map(int, match.groups())), path.stem))
+          if not versions:
+              raise SystemExit("No committed Soccer release manifest exists")
+          print(max(versions)[1])
+          PY
+          )
+          fi
+          manifest="labs/soccer/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          if [ "$EVENT_NAME" = pull_request ]; then
+            python3 scripts/generate_soccer_release.py --version "$RELEASE_VERSION"
+          fi
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_soccer_release.py labs/soccer/tests/attack.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "same-version release idempotency: PASS"
+
+      - name: Verify Manifest, MariaDB seed and Challenge answer
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/soccer/flags/releases/{version}.json").read_text())
+          flag = manifest["flag"]
+          assert manifest.get("version") == version
+          assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+          database = (root / "labs/soccer/db/init.sql").read_text()
+          assert f"player@player.htb','{flag}')" in database
+          challenge = (root / "challenges/integrated/soccer/Soccer.md").read_text()
+          assert re.search(r"(?m)^lab: soccer$", challenge)
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
+          assert not (root / "labs/soccer/flags/user.txt").exists()
+          print("::add-mask::" + flag)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"flag={flag}\n")
+          print("Manifest = real MariaDB account seed = Challenge answer: PASS")
+          PY
+
+      - name: Build the Soccer target image only
+        run: |
+          docker build --pull --progress=plain -t ttp-soccer:ci -f labs/soccer/Dockerfile labs/soccer
+          docker image inspect ttp-soccer:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one target and one disposable HTTP/WebSocket client
+        env:
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.flag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 160 soccer-target 2>/dev/null || true
+            docker rm -f soccer-target 2>/dev/null || true
+            docker network rm soccer-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal soccer-e2e
+          docker run -d --name soccer-target --network soccer-e2e \
+            --network-alias soccer-target --security-opt no-new-privileges \
+            --memory 1g --cpus 1.5 --pids-limit 220 \
+            ttp-soccer:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' soccer-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' soccer-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs soccer-target
+              echo "Soccer target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          # Disposable stock Python client; the script drops to UID/GID 65534 itself.
+          docker run --rm --network soccer-e2e --user 65534:65534 \
+            --memory 192m --cpus 0.5 --pids-limit 96 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/labs/soccer/tests/attack.py,dst=/tmp/attack.py,readonly" \
+            -e TARGET_URL=http://soccer-target:8080 \
+            -e TARGET_WS=ws://soccer-target:9091 \
+            -e EXPECTED_USER_FLAG \
+            python:3.12-alpine python3 /tmp/attack.py
+
+          docker stats --no-stream soccer-target --format "Soccer target memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one Soccer target completed real Tiny File Manager upload -> nginx vhost discovery -> WebSocket MariaDB boolean-blind SQLi -> exact baked Flag"
+
+      - name: Summarize
+        run: |
+          echo "One Soccer target image completed the real HTTP + WebSocket attack path and retrieved the exact versioned database Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the Soccer target image was built as a project image. The test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "No runtime Flag injection, standalone user.txt, Docker socket, privileged mode, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
