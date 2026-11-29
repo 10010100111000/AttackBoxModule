@@ -1417,29 +1417,34 @@
       "primary_category": "file_read",
       "secondary_categories": [
         "sqli",
-        "file_upload"
+        "file_upload",
+        "command_injection"
       ],
       "validated_skills": [
-        "file_read.file-to-rce",
+        "file_upload.parser-mismatch",
+        "file_read.path-traversal",
         "sqli.union",
         "sqli.filter-bypass",
-        "sqli.file-operations"
+        "sqli.file-operations",
+        "file_read.file-to-rce"
       ],
       "implemented_skills": [
-        "file_read.file-to-rce",
+        "file_upload.parser-mismatch",
+        "file_read.path-traversal",
         "sqli.union",
         "sqli.filter-bypass",
-        "sqli.file-operations"
+        "sqli.file-operations",
+        "file_read.file-to-rce"
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
-      "note": "Zipping single-target E2E passed: genuine PHP ZipArchive validation and Info-ZIP Unix symlink extraction -> PHP source disclosure -> regex newline bypass -> MariaDB UNION/FILE -> PHP LFI -> exact versioned Web Flag. Manifest, baked image seed and Challenge answer match. Target image 123273921 bytes; runtime 92.35 MiB, 21 PIDs. Info-ZIP differs from original HTB p7zip 7z and this divergence is disclosed. Only target image is delivered; CI HTTP client is temporary. No SSH, sudo, Linux root, extra capabilities or runtime Flag injection.",
+      "note": "One Zipping target image supports three independently assignable Challenges and three distinct Flags: Archive Exposure (file-security; Flag 01 in the real PHP application config, disclosed via ZIP Unix symlink), Broken Query (sqli; Flag 02 in a real internal MariaDB record), and File to Execution (integrated; Flag 03 retrieved after MariaDB FILE write + real PHP LFI as www-data). CI synchronizes Manifest, config, database seed, execution file and all three Challenge answers. The single-instance E2E must pass before this three-Challenge redesign is marked complete. The extractor remains Info-ZIP, differing from original HTB p7zip 7z.",
       "variant_profile": {
         "technology": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
         "initial_discovery": "Watch shop and job resume ZIP uploader",
         "key_constraint_or_mechanism": "Real Info-ZIP extracts Unix ZIP symlink (original p7zip differs); PHP regex newline bypass -> real MariaDB FILE INTO OUTFILE -> PHP LFI include",
-        "attack_path": "Recon -> ZIP symlink read source -> newline SQLi -> MariaDB FILE into /dev/shm -> LFI PHP execution -> Web flag",
-        "incremental_learning_value": "Intermediate archive symlink read combined with SQLi and LFI; original Linux privilege escalation intentionally removed",
+        "attack_path": "Challenge 01: ZIP Unix symlink -> PHP config disclosure; Challenge 02: product query filter bypass -> MariaDB UNION -> internal_notes record; Challenge 03: MariaDB FILE INTO OUTFILE -> existing PHP LFI -> www-data command execution -> final Flag",
+        "incremental_learning_value": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
         "confidence": "independent_full_web_chain_ci_verified"
       },
       "skill_mapping_stage": "single_instance_zip_symlink_sqli_file_lfi_web_flag_e2e_passed",
@@ -1452,10 +1457,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46246030560",
-      "e2e_ci_commit": "5b83913e0305494e2e31079d15774650a7520eca"
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
     },
     {
       "id": "soccer",
