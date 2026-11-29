@@ -53,7 +53,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
-| Forge | pending | 单靶机三道复用 Challenge：Redirect and FTP（真实 Requests 重定向绕过 -> 内部 admin vhost -> urllib FTP 文件读取 -> User Flag）、Remote Manage（SSH 后 sudo Python pdb.post_mortem -> Root Flag）、Forge 综合题。两枚版本化 Flag 烘焙进镜像，E2E 验证一台目标实例。 |
+| Forge | pending | 单靶机五道复用 Challenge、四枚独立版本化 Flag：Internal Portal（真实重定向 SSRF -> 内部公告页 Flag）、FTP File Read（第二层 urllib FTP -> ftp.txt Flag）、SSH Foothold（FTP 私钥 -> SSH -> user.txt Flag）、Remote Manage（sudo Python pdb -> Root Flag）及综合题。FTP chroot 与 SSH 用户主目录分离，防止提前读取 User Flag。 |
 
 ## 状态定义
 
@@ -65,7 +65,7 @@
 
 ## 下一步
 
-**Trick、Inject、BountyHunter 与 Headless 均已完成。** Forge 正在制作；Funnel 仍按要求单独保留。Forge 的 Web User Flag 与 Root Flag 分属独立 Challenge。
+**Trick、Inject、BountyHunter 与 Headless 均已完成。** Forge 正在制作；Funnel 仍按要求单独保留。Forge 的 SSRF、FTP、SSH 与 Root 阶段各有独立 Flag 和 Challenge。
 
 ## 文档入口
 
