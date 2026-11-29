@@ -26,7 +26,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: validation-flag-release-${{ inputs.version || (github.event_name == 'pull_request' && '0.0.0-ci' || '0.1.0') }}
+  # Serialize all Validation runs so a main push cannot race a versioned release.
+  group: validation-flag-release
   cancel-in-progress: false
 
 jobs:
@@ -37,6 +38,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Fetch the actual PR head repository and SHA, including fork PRs.
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Generate or reuse the versioned User and Root Flags
         id: release
@@ -47,8 +51,38 @@ jobs:
           set -euo pipefail
           if [ "$EVENT_NAME" = pull_request ]; then
             RELEASE_VERSION=0.0.0-ci
+            python3 scripts/generate_validation_release.py --version "$RELEASE_VERSION"
+          elif [ "$EVENT_NAME" = workflow_dispatch ]; then
+            RELEASE_VERSION="$INPUT_VERSION"
+            test -n "$RELEASE_VERSION"
+            python3 - "$RELEASE_VERSION" <<'PY'
+          import json, pathlib, re, sys
+          requested = tuple(map(int, sys.argv[1].split(".")))
+          versions = []
+          for path in pathlib.Path("labs/validation/flags/releases").glob("*.json"):
+              if re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem):
+                  versions.append(tuple(map(int, path.stem.split("."))))
+          if versions and requested < max(versions):
+              raise SystemExit("Refusing to publish an older Validation release version")
+          PY
+            python3 scripts/generate_validation_release.py --version "$RELEASE_VERSION"
           else
-            RELEASE_VERSION="${INPUT_VERSION:-0.1.0}"
+            # Ordinary pushes reuse the newest committed release; never fall back to 0.1.0.
+            RELEASE_VERSION=$(python3 - <<'PY'
+          import json, pathlib, re
+          paths = pathlib.Path("labs/validation/flags/releases").glob("*.json")
+          versions = []
+          for path in paths:
+              if re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem):
+                  data = json.loads(path.read_text())
+                  if data.get("version") != path.stem:
+                      raise SystemExit(f"Manifest version mismatch: {path}")
+                  versions.append((tuple(map(int, path.stem.split("."))), path.stem))
+          if not versions:
+              raise SystemExit("No committed Validation release manifest exists")
+          print(max(versions)[1])
+          PY
+          )
           fi
           python3 scripts/generate_validation_release.py --version "$RELEASE_VERSION"
           manifest="labs/validation/flags/releases/$RELEASE_VERSION.json"
@@ -137,7 +171,7 @@ jobs:
           echo "PASS: one real target completed second-order SQLi -> MariaDB FILE -> PHP-FPM apache -> exact User Flag -> native su -> UID 0 -> exact Root Flag"
 
       - name: Commit verified versioned release artifacts
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch'
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
           BRANCH_NAME: ${{ github.ref_name }}

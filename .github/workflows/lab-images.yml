@@ -73,6 +73,26 @@ jobs:
                   raise SystemExit('发布时必须指定包含 Dockerfile 的靶机目录')
               if len(version) > 32 or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
                   raise SystemExit('版本号使用三段数字，例如 1.0.0，不含 v 前缀')
+              if selected_path == root / 'validation':
+                  import json
+                  manifest_path = repo / 'labs/validation/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Validation release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or set(flags) != {'user', 'root'} or flags['user'] == flags['root']:
+                      raise SystemExit('Validation release manifest is invalid or version-mismatched')
+                  if any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
+                      raise SystemExit('Validation release contains a Flag with an invalid format')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/validation/flags/{name}.txt'
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Validation {name} seed does not match release manifest')
+                  challenge = (repo / 'challenges/sql-injection/10-validation/Validation.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if answers != [flags['user'], flags['root']] or 'lab: validation' not in challenge:
+                      raise SystemExit('Validation Challenge answers do not match the selected release manifest')
+                  print(f'Validation image release {version}: Manifest = baked seeds = Challenge answers')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
