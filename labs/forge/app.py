@@ -7,6 +7,7 @@ import requests
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 UPLOADS = Path("/opt/forge/uploads")
+FLAG_DIR = Path("/opt/forge/flags")
 UPLOADS.mkdir(parents=True, exist_ok=True)
 DENYLIST = ["forge.test", "127.0.0.1", "10.10.10.10", "::1", "localhost", "0.0.0.0", "[0:0:0:0:0:0:0:0]"]
 ALLOWED_PUBLIC_SCHEMES = {"http", "https"}
@@ -85,7 +86,7 @@ def upload():
 def announcements():
     if not is_admin_request():
         return "Only localhost is allowed!", 403
-    return render_template("announcements.html")
+    return render_template("announcements.html", ssrf_flag=(FLAG_DIR / "ssrf.txt").read_text().strip())
 
 @app.route("/uploads/<name>")
 def uploaded(name):
