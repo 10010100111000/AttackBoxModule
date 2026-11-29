@@ -1,0 +1,59 @@
+name: Trick versioned four-Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version; reusing a version reuses its four Flags."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trick-release-\${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Generate or reuse four versioned Flags
+        env:
+          VERSION: \${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_trick_release.py --version "$VERSION"
+          python3 - <<'PY'
+          import json, pathlib, re, os
+          version = os.environ["VERSION"]
+          root = pathlib.Path(".")
+          manifest = json.loads((root / f"labs/trick/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"database", "file", "user", "root"} and len(set(flags.values())) == 4
+          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value) for value in flags.values())
+          print("Versioned four-Flag release consistency: PASS")
+          PY
+      - name: Commit generated image seeds, manifest and Challenge answers
+        env:
+          VERSION: \${{ inputs.version }}
+          BRANCH: \${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/trick/flags labs/trick/user_flag.txt labs/trick/root_flag.txt \
+            challenges/sql-injection/trick-payroll-records \
+            challenges/file-security/trick-file-disclosure \
+            challenges/startpoint/trick-marketing-access \
+            challenges/linux-privilege-escalation/trick-service-recovery
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(trick): generate four Flags for $VERSION"
+            git push origin "HEAD:$BRANCH"
+          fi
