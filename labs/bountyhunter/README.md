@@ -29,26 +29,27 @@ The focused Challenges reuse the corresponding User or Root Flag from the integr
 - The container uses Alpine 3.20, Apache, PHP 8.3 FPM, OpenSSH, sudo and Python.
 - Do not expose the vulnerable HTTP/SSH services to the public Internet. Run each instance on a dedicated isolated internal bridge.
 
+## Flags and release lifecycle
+
+BountyHunter has two distinct Flags shared by three Challenges:
+
+- User Flag: `/home/development/user.txt`; used by the integrated BountyHunter and focused XML External Entity Challenges.
+- Root Flag: `/root/root.txt`; used by the integrated BountyHunter and focused Skytrain Ticket Validation Challenges.
+
+CI generates a versioned pair, stores the immutable values in `flags/releases/<version>.json`, writes the two image seeds, and synchronizes the three Challenge answers. The Dockerfile bakes both seeds into the target image. The entrypoint only verifies their presence, ownership and permissions; it does not accept or inject runtime Flag environment variables. Re-running the generator with the same version reuses its manifest; a new release version generates a new pair.
+
 ## Build
 
-~~~sh
+```sh
 docker build -f labs/bountyhunter/Dockerfile -t ttp-bountyhunter:dev labs/bountyhunter
 docker network create --internal bountyhunter-dev
 docker run -d --name bountyhunter-target --network bountyhunter-dev \
-  --memory 192m --pids-limit 128 \
-  -e BOUNTYHUNTER_REQUIRE_PRIVATE_FLAGS=1 \
-  -e BOUNTYHUNTER_STATIC_USER_FLAG='TTP{private_user}' \
-  -e BOUNTYHUNTER_STATIC_ROOT_FLAG='TTP{private_root}' \
-  ttp-bountyhunter:dev
+  --memory 192m --cpus 1 --pids-limit 128 ttp-bountyhunter:dev
 docker inspect -f '{{.State.Health.Status}}' bountyhunter-target
-~~~
-
-## Flags
-
-Development seeds are stored in flags/user.txt and flags/root.txt. Each isolated instance should receive BOUNTYHUNTER_STATIC_USER_FLAG, BOUNTYHUNTER_STATIC_ROOT_FLAG and BOUNTYHUNTER_REQUIRE_PRIVATE_FLAGS=1. The entrypoint writes the values with the intended ownership and permissions, then unsets the variables before starting services.
+```
 
 ## Automated acceptance
 
-The dedicated .github/workflows/bountyhunter-e2e.yml builds the target and a separate non-root attacker, generates one random User/Root Flag pair, and runs the complete HTTP XXE -> credential recovery -> SSH -> sudo Skytrain eval path against one clean instance on an internal-only Docker network. The attacker compares the exact values recovered through the real path. No second target instance is started.
+The dedicated `.github/workflows/bountyhunter-e2e.yml` generates a CI-only versioned Flag pair, synchronizes all three Challenge answers, builds one target image containing both Flags, and tests the complete HTTP XXE → credential recovery → SSH → sudo Skytrain eval path against one clean target instance. The temporary attacker is separate and non-root; it is not a deliverable.
 
-The Lab E2E is separate from Worker lifecycle, platform scheduling and backend grading.
+The Lab E2E is separate from Worker lifecycle, platform scheduling and backend grading. Only the BountyHunter target image is a deliverable.

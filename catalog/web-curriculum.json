@@ -599,17 +599,17 @@
         "xxe.file-read"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066236397",
-      "note": "Single-instance main E2E passed: real PHP SimpleXML/libxml XXE and php://filter read db.php, recover development SSH credential, exact User Flag, then actual sudo Skytrain ticketValidator.py Python eval as UID 0 and exact Root Flag. Integrated BountyHunter Challenge plus focused XML External Entity and Skytrain Ticket Validation Challenges all reuse this Lab and same image. CI generates one random User/Root Flag pair per run; Challenge answers remain static release seeds.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
+      "note": "One target image backs three Challenges: integrated BountyHunter, focused XML External Entity and focused Skytrain Ticket Validation. CI generates two distinct versioned Flags, synchronizes the release manifest, baked image seeds and all three Challenge answers. The entrypoint verifies immutable image Flags only; no runtime Flag environment variables. Single-instance E2E passes the real PHP/libxml XXE + php://filter credential recovery, SSH User Flag, and sudo Skytrain Python eval as UID 0 for the Root Flag. Latest baked-Flag E2E: image 30,141,287 bytes, runtime 9.238 MiB, 31 PIDs. Only the target image is deliverable.",
       "variant_profile": {
         "technology": "Apache, PHP SimpleXML",
         "initial_discovery": "表单的 Base64 XML",
         "key_constraint_or_mechanism": "真实外部实体",
         "attack_path": "XML 解析→本地配置→SSH→Python eval",
         "incremental_learning_value": "与反序列化不同，不以 eval 当反序列化覆盖",
-        "confidence": "from_repository_readme_or_existing_tests"
+        "confidence": "single_target_baked_versioned_flags_and_full_chain_e2e_passed"
       },
-      "skill_mapping_stage": "authentic_php_simplexml_xxe_php_filter_ssh_and_sudo_python_eval_single_instance_e2e_verified",
+      "skill_mapping_stage": "authentic_php_simplexml_xxe_php_filter_ssh_and_sudo_python_eval_single_instance_e2e_verified_with_baked_flags",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -621,8 +621,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/bountyhunter-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066236397",
-      "e2e_ci_commit": "e79452293a27629f9dd02a092bcfddcf0977d634"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
+      "e2e_ci_commit": "d07d94fc9cc67896a766909ad303e4d031feb35a"
     },
     {
       "id": "cap",
