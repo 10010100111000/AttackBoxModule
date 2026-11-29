@@ -6,12 +6,12 @@
 
 ## 当前总览
 
-- **29 台 Lab**
+- **30 台 Lab**
 - **28 台当前统一 E2E 通过**
-- **1 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
-- **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
-- 旧字段 `lab_ci_status`：28 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- **35 个知识点/场景变体规划：11 个已完成、3 个进行中、21 个计划中**
+- 旧字段 `lab_ci_status`：28 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
@@ -53,6 +53,7 @@
 | Lab | 当前 E2E | 备注 |
 |---|---|---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
+| Forge | pending | 单靶机三道复用 Challenge：Redirect and FTP（真实 Requests 重定向绕过 -> 内部 admin vhost -> urllib FTP 文件读取 -> User Flag）、Remote Manage（SSH 后 sudo Python pdb.post_mortem -> Root Flag）、Forge 综合题。两枚版本化 Flag 烘焙进镜像，E2E 验证一台目标实例。 |
 
 ## 状态定义
 
@@ -64,7 +65,7 @@
 
 ## 下一步
 
-**Trick、Inject、BountyHunter 与 Headless 均已完成。** Funnel 仍按要求单独保留，当前是唯一待完成的 Lab。
+**Trick、Inject、BountyHunter 与 Headless 均已完成。** Forge 正在制作；Funnel 仍按要求单独保留。Forge 的 Web User Flag 与 Root Flag 分属独立 Challenge。
 
 ## 文档入口
 
