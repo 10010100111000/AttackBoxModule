@@ -19,7 +19,7 @@ if [[ ! "$target_ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
   exit 1
 fi
 IFS=. read -r oct1 oct2 oct3 oct4 <<< "$target_ip"
-sed -i "s/__TARGET_IP__/$target_ip/" /var/bind/trick.test.zone
+sed -i "s/192\\.0\\.2\\.10/$target_ip/" /var/bind/trick.test.zone
 cat > /var/bind/reverse.zone <<EOF
 \$TTL 60
 @ IN SOA trick.test. root.trick.test. (
