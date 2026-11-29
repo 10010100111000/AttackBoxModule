@@ -167,7 +167,7 @@ jobs:
                   config = (repo / 'labs/zipping/site/shop/config.php').read_text()
                   database = (repo / 'labs/zipping/db/init.sql').read_text()
                   execution = (repo / 'labs/zipping/flags/user.txt').read_text().strip()
-                  if f"ARCHIVE_DISCLOSURE_FLAG', '{flags['flag01']}'" not in config:
+                  if f"CAREERS_AUDIT_TOKEN', '{flags['flag01']}'" not in config:
                       raise SystemExit('Zipping archive-disclosure Flag does not match application config')
                   if f"VALUES (1, '{flags['flag02']}')" not in database:
                       raise SystemExit('Zipping database Flag does not match MariaDB seed')
