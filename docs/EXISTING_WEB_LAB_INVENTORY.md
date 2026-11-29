@@ -7,19 +7,18 @@
 ## 当前总览
 
 - **27 台 Lab**
-- **24 台当前统一 E2E 通过**
-- **3 台待完成**
+- **23 台当前统一 E2E 通过**
+- **4 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个知识点/场景变体规划：11 个已完成、2 个进行中、22 个计划中**
 - 旧字段 `lab_ci_status`：25 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ## 已通过当前统一 E2E
 
-以下 24 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 23 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
-| Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46246030560) | 单靶机完整 E2E 通过：真实 PHP ZipArchive -> Info-ZIP Unix Symlink 源码读取 -> 正则换行绕过 -> MariaDB UNION/FILE -> PHP LFI -> 精确 Web Flag。镜像 123273921 bytes，运行内存 92.35 MiB，21 PIDs。Info-ZIP 与原 HTB p7zip 7z 有差异，已披露。仅交付靶机镜像。 |
 | Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
 | Wondercms Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046) | 单靶机完整 E2E 通过：真实 WonderCMS 3.4.2 contact form -> CVE-2023-41425 属性上下文 XSS -> 管理员 Chromium -> 受保护 Flag。正式交付仅靶机镜像；CI 辅助镜像不发布。 |
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
@@ -47,7 +46,8 @@
 ## 其余 main Lab
 
 | Lab | 当前 E2E | 备注 |
-|---|---|---|
+|---|---|
+| Zipping | pending | 正在扩展为三个独立 Challenge：Archive Exposure（PHP 配置文件读取）、Broken Query（MariaDB UNION）、File to Execution（FILE + LFI）。共用一个目标镜像，三枚 Flag；新版三阶段 E2E 尚待通过。保留 Info-ZIP 与原 HTB p7zip 7z 的差异说明。 |---|
 | Funnel | pending | FTP/SSH/PostgreSQL 数据库隧道；并非主要 Web 题，单枚数据库 Flag |
 | Soccer | pending | Web-only Soccer reconstruction CI PASS: original TFM 2.4.3 native PHP upload -> real nginx vhost discovery -> WebSocket and MariaDB boolean blind SQLi -> per-instance Web Flag. Two separate fresh instances solved by network-only attacker. Image 165242892 bytes, memory 118 MiB / 117.3 MiB; |
 | Trick | pending | HTB Trick independent reconstruction. Real BIND AXFR/PTR, PHP/MariaDB SQLi and FILE privilege, PHP-FPM LFI under michael, OpenSSH key foothold and real Fail2ban action misconfiguration. NET_ADMIN is required only inside this target's private network namespace. Awaiting independent CI verification. |
@@ -62,9 +62,7 @@
 
 ## 下一步
 
-**下一台：Soccer。** Zipping 已通过单靶机完整攻击链 E2E：真实 ZIP Symlink 源码读取、MariaDB UNION/FILE、PHP LFI，并取得精确版本化 Web Flag。Manifest、镜像种子和 Challenge 答案一致。Info-ZIP 与原 HTB p7zip 7z 的差异已记录。
-
-接下来处理 Soccer，再评估 Trick。Funnel 单独作为非 Web 题保留。每次只处理一台。
+**当前处理：Zipping 三 Challenge 拆分。** 原单 Flag 攻击链已有历史 CI 通过记录；本次将它拆为 Archive Exposure、Broken Query、File to Execution，分别归入文件处理、SQL 注入和综合利用分类。新版三 Flag 单实例 E2E 通过后，再继续 Soccer。Funnel 单独作为非 Web 题保留。每次只处理一台。
 
 ## 文档入口
 
