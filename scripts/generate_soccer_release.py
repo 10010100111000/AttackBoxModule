@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DIR = ROOT / "labs/soccer/flags/releases"
 DATABASE_SEED = ROOT / "labs/soccer/db/init.sql"
 CHALLENGE = ROOT / "challenges/integrated/soccer/Soccer.md"
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
