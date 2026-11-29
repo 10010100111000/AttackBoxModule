@@ -1,5 +1,5 @@
-#!/bin/sh
-set -eu
+#!/bin/bash
+set -euo pipefail
 test -s /home/user/user.txt
 test -s /root/root.txt
 test -s /home/user/.ssh/id_rsa
