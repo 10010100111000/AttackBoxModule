@@ -6,12 +6,12 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl unzip \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /tmp/src
-RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/download/\${GRAV_VERSION}/grav-admin-v\${GRAV_VERSION}.zip" \
+RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/download/${GRAV_VERSION}/grav-admin-v${GRAV_VERSION}.zip" \
  && unzip -q grav-admin.zip -d /tmp/grav \
  && test -f /tmp/grav/grav-admin/index.php \
- && curl -fsSLo phpsysinfo.zip "https://github.com/phpsysinfo/phpsysinfo/archive/refs/tags/v\${PHPSYSINFO_VERSION}.zip" \
+ && curl -fsSLo phpsysinfo.zip "https://github.com/phpsysinfo/phpsysinfo/archive/refs/tags/v${PHPSYSINFO_VERSION}.zip" \
  && unzip -q phpsysinfo.zip -d /tmp/phpsysinfo \
- && test -d "/tmp/phpsysinfo/phpsysinfo-\${PHPSYSINFO_VERSION}"
+ && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
 
 FROM php:8.1-apache-bookworm AS runtime
 RUN apt-get update \
