@@ -11,7 +11,7 @@ Use one Lab image for two independent objectives. Do not duplicate the Laravel a
 | Challenge | Category | Tags | Objective | Flags |
 |---|---|---|---|---|
 | Environment Web | Web Security | Auth Bypass, File Upload | Discover the Laravel app, manipulate the framework environment to reach the pre-production login path, abuse the profile-image upload and obtain PHP execution as www-data | One Web Flag |
-| Environment | Linux Privilege Escalation | GPG, BASH_ENV | Continue from the Web foothold, inspect the exposed GPG key material, pivot to hish over SSH, and exploit the sudo-preserved BASH_ENV when running systeminfo | User + Root |
+| Environment | Linux Privilege Escalation | Credential Access, Sudo | Continue from the Web foothold, inspect the exposed GPG key material, pivot to hish over SSH, and exploit the sudo-preserved BASH_ENV when running systeminfo | User + Root |
 
 The Web Challenge ends at the actual www-data execution boundary. The integrated Challenge keeps the full path through hish and Root. Both use `lab: environment`.
 
