@@ -385,6 +385,10 @@ jobs:
             docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
           fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" mkdir -p /opt/race-tests
+            docker cp labs/race/tests/. "$test_container:/opt/race-tests/"
+          fi
           cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
           trap cleanup EXIT
           export TEST_CONTAINER="$test_container"
