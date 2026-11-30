@@ -103,7 +103,7 @@
       "repository": null,
       "ref": "0xdf HTB Race walkthrough",
       "verified": true,
-      "notes": "MD5-check then execute by pathname; original environment file under /root/conf."
+      "notes": "Source-derived runner installed at /usr/local/bin and scheduled by cron. Credentials are exported from /root/conf/secure-cron-runner.env. Independent FIFO/TOCTOU validation remains pending."
     }
   ],
   "vulnerability": {
