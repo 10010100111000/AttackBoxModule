@@ -404,6 +404,7 @@ jobs:
           PY
           if [ "$LAB_SLUG" = "race" ]; then
             docker exec "$test_container" sh /opt/race-tests/smoke.sh
+            docker exec "$test_container" sh /opt/race-tests/inspect-login.sh
             RACE_BASE_URL="http://127.0.0.1:18080" python3 labs/race/tests/web-flow.py
             docker exec "$test_container" sh /opt/race-tests/check-backups.sh
             docker exec "$test_container" bash /opt/race-tests/rce.sh
