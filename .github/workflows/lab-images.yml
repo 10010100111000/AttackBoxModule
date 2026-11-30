@@ -504,4 +504,4 @@ jobs:
           if [ -n "$VERSION_IMAGE" ]; then
             printf '%s\n' "正式版本标签：$VERSION_IMAGE" >> "$GITHUB_STEP_SUMMARY"
           fi
-          printf '%s\n' '复制镜像地址到 AttackBox 后台登记。' >> "$GITHUB_STEP_SUMMARY""
+          printf '%s\n' '复制镜像地址到 AttackBox 后台登记。' >> "$GITHUB_STEP_SUMMARY"
