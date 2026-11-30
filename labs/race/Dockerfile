@@ -24,7 +24,7 @@ RUN apt-get update \
       apache2 apache2-utils bash ca-certificates cron curl \
       openssh-server php8.1 php8.1-cli libapache2-mod-php8.1 \
       php8.1-curl php8.1-gd php8.1-mbstring php8.1-xml php8.1-zip \
-      procps supervisor \
+      procps sudo supervisor \
  && a2enmod rewrite headers php8.1 \
  && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers/backup \
       /usr/local/share/race-scripts /root/conf \
@@ -75,6 +75,10 @@ RUN set -eux; \
     chmod 0644 /etc/cron.d/race-backup; \
     cp /var/www/html/sysinfo/phpsysinfo.ini.new /var/www/html/sysinfo/phpsysinfo.ini; \
     sed -i 's/^PLUGINS=false$/PLUGINS="PS"/' /var/www/html/sysinfo/phpsysinfo.ini; \
+    sed -i 's/^SUDO_COMMANDS=false$/SUDO_COMMANDS="ps"/' /var/www/html/sysinfo/phpsysinfo.ini; \
+    printf '%s\\n' 'www-data ALL=(root) NOPASSWD: /usr/bin/ps' > /etc/sudoers.d/phpsysinfo-ps; \
+    chmod 0440 /etc/sudoers.d/phpsysinfo-ps; \
+    visudo -cf /etc/sudoers.d/phpsysinfo-ps; \
     htpasswd -bc /etc/apache2/race-sysinfo.htpasswd admin admin; \
     chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
     chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
