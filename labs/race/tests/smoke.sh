@@ -22,14 +22,16 @@ cleanup_process_probe() {
 trap cleanup_process_probe EXIT
 found=0
 for attempt in $(seq 1 15); do
-    curl -fsS -u admin:admin "$base/phpsysinfo/" -o /tmp/race-ps-active.html
-    if grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.html; then
+    # phpSysInfo renders the process tree from its XML endpoint; the landing
+    # HTML is only the UI shell and does not contain the live process data.
+    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=complete" -o /tmp/race-ps-active.xml
+    if grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.xml; then
         found=1
         break
     fi
     sleep 1
 done
-grep -qi "phpSysInfo" /tmp/race-ps-active.html
+grep -qi "phpSysInfo" /tmp/race-ps-active.xml
 if [ "$found" != 1 ]; then
     echo "DEBUG curl process count: $(pgrep -xc curl || true)"
     if kill -0 "$runner_pid" 2>/dev/null; then
