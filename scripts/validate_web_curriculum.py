@@ -130,15 +130,19 @@ def main() -> None:
          "inventory historical CI totals do not match catalog")
 
     passed = [m for m in catalog["machines"] if m.get("e2e_ci_status") == "passed"]
+    dedicated = [m for m in passed if m.get("e2e_ci_type") == "dedicated_lab_full_chain"]
+    standard = [m for m in passed if m.get("e2e_ci_type") != "dedicated_lab_full_chain"]
     pending = [m for m in catalog["machines"] if m.get("e2e_ci_status", "pending") not in {"passed", "failed"}]
-    need(f"- **{len(passed)} 台当前统一 E2E 通过**" in inventory,
-         "inventory passed E2E total does not match catalog")
+    need(f"- **{len(standard)} 台统一 E2E 通过**" in inventory,
+         "inventory standard E2E total does not match catalog")
+    need(f"- **{len(dedicated)} 台专用完整攻击链 CI 通过**" in inventory,
+         "inventory dedicated full-chain CI total does not match catalog")
     need(f"- **{len(pending)} 台待完成**" in inventory,
          "inventory pending E2E total does not match catalog")
     need(f"- **{sum(m.get('e2e_ci_status') == 'failed' for m in catalog['machines'])} 台当前 E2E 失败**" in inventory,
          "inventory failed E2E total does not match catalog")
 
-    completed_section = inventory.split("## 已通过当前统一 E2E", 1)[1].split("\n## 其余 main Lab", 1)[0]
+    completed_section = inventory.split("## 已通过 E2E（统一或 Lab 专用）", 1)[1].split("\n## 其余 main Lab", 1)[0]
     completed_rows = [
         line for line in completed_section.splitlines()
         if line.startswith("|") and "[CI](" in line
