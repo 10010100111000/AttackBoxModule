@@ -51,3 +51,35 @@ Record image size, idle memory, PID count and startup/health time only after a s
 7. Obtain User Flag and reproduce the authentic secure-cron-runner MD5/FIFO/TOCTOU Root path.
 
 No external database, MinIO, Redis, ImageMagick or browser is assumed necessary; verify against the original artifacts before finalizing.
+
+## Source-backed reconstruction details recovered from the primary walkthrough
+
+The 0xdf article contains the following concrete site/account behavior. These are reference observations; the original exported site archive itself is not included in this repository yet.
+
+- The landing page returns HTTP 200 and uses JavaScript to redirect to `/racers/`.
+- phpSysInfo is at `/phpsysinfo`, protected by HTTP Basic Auth. The documented working credential is `admin:admin`.
+- The process tree reveals a cron-launched curl SFTP backup command. The command-line credential is for the restricted Grav account named `backup`; it does not authenticate over SSH.
+- Grav Admin is at `/racers/admin`. The backup account has only `admin.login` and `admin.maintenance`, enough to use Tools > Backup.
+- The backup exports the Grav file tree, including `user/accounts/admin.yaml`, `backup.yaml` and `patrick.yaml`.
+- The backup identifies Grav core as 1.7.43.
+- The Patrick account contains an expired reset value. Requesting a new password reset and downloading another backup exposes a fresh one-hour token in the updated YAML.
+- Patrick has page-editing rights but is not a super administrator. This permission level is sufficient for the Twig sandbox issue below.
+- The primary writeup uses CVE-2024-28116 for the intended Twig sandbox bypass to a www-data shell. It also demonstrates a separate malicious-theme/proxy route.
+- The backup script comments contain the SSH password reused by the local account `max`.
+- `max` belongs to group `racers`; `/usr/local/share/race-scripts` is group-writable and setgid. The root cron runner checks an MD5 and then executes a path in that directory. The FIFO/named-pipe technique stalls the hash operation while the path is swapped.
+- The exact reference writeup and its code excerpts are at https://0xdf.gitlab.io/2025/09/02/htb-race.html.
+
+### CVE correction — important
+
+The earlier project note that CVE-2024-27923 was fixed in Grav 1.7.43 is correct. The vendor advisory and OSV both state that CVE-2024-27923 affects versions **before** 1.7.43 and is fixed in 1.7.43. It must **not** be used as the RCE explanation for this pinned release.
+
+For Grav 1.7.43, the primary Race writeup uses **CVE-2024-28116** (Twig sandbox bypass, fixed in 1.7.45). The source walkthrough explicitly says this was the intended route; the malicious-theme route is an alternative. Keep the two findings distinct.
+
+Sources:
+- Race full walkthrough: https://0xdf.gitlab.io/2025/09/02/htb-race.html
+- CVE-2024-27923 affected range and fixed version: https://osv.dev/vulnerability/GHSA-f6g2-h7qv-3m5v
+- Grav CVE-2024-27923 vendor advisory: https://github.com/getgrav/grav/security/advisories/GHSA-f6g2-h7qv-3m5v
+
+### Reconstruction policy
+
+Do not copy the original account hashes/reset tokens into a static seed and assume they remain valid. The original Patrick reset token is expired. Build the account YAMLs from a clearly documented source-derived template, then initialize a fresh token through Grav's real password-reset controller during the lab's controlled setup. Preserve the observable behavior (failed email delivery is acceptable if the token is still persisted) and verify the token can be recovered from the next genuine Grav backup. The actual CMS account and backup data should be seeded into Grav's native file-backed structure, not exposed through a substitute API.
