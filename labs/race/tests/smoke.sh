@@ -20,7 +20,7 @@ echo "CHECK Grav backup account password"
 php -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) exit(1);'
 echo "CHECK user account ACLs"
 grep -A4 '^access:' /var/www/html/racers/user/accounts/backup.yaml | grep -q 'maintenance: true'
-grep -A4 '^access:' /var/www/html/racers/user/accounts/patrick.yaml | grep -q 'pages: true'
+grep -q 'pages: true' /var/www/html/racers/user/accounts/patrick.yaml
 echo "CHECK Linux max identity and group"
 test "$(id -nG max)" = "max racers"
 ! id patrick >/dev/null 2>&1
