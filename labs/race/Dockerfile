@@ -76,8 +76,7 @@ RUN set -eux; \
     test -f /var/www/html/racers/user/accounts/patrick.yaml; \
     test -f /var/www/html/racers/user/config/plugins/email.yaml; \
     test -f /var/www/html/racers/user/config/plugins/login.yaml; \
-    test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"; \
-
+    test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
