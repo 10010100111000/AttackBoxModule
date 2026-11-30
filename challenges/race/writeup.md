@@ -2,7 +2,8 @@
 
 > 适用于当前 TryToPwn Race 镜像。目标栈：Ubuntu 22.04、Apache/PHP 8.1、Grav 1.7.43、phpSysInfo 3.3.4。本文按玩家实际发现顺序组织，不包含 Flag 答案。
 >
-> 上游参考：<https://0xdf.gitlab.io/2025/09/02/htb-race.html>
+> 上游参考：<https://0xdf.gitlab.io/2025/09/02/htb-race.html>  
+> Web 专项 Challenge 与独立题解：[`Race Web`](../race-web/Race%20Web.md) · [`Race Web Writeup`](../race-web/writeup.md)
 
 ## 1. 侦察与 Web 服务发现
 
