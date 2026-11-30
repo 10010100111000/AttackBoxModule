@@ -104,6 +104,15 @@
       "ref": "0xdf HTB Race walkthrough",
       "verified": true,
       "notes": "Source-derived runner installed root-owned at /usr/local/bin and scheduled every minute. It sources the protected environment file and exports OFFSITE_USER/OFFSITE_PASS to the curl child process. Dedicated FIFO/TOCTOU CI test added; pending execution."
+    },
+    {
+      "name": "curl",
+      "version": "7.88.1",
+      "repository": "https://github.com/curl/curl",
+      "ref": "curl-7.88.1",
+      "verified": true,
+      "sha256": "1dae31b2a7c1fe269de99c0c31bb488346aab3459b5ffca909d6938249ae415f",
+      "notes": "Built in a separate Debian Bookworm stage with curl_cv_writable_argv=no. This preserves the real upstream curl CLI and SFTP behavior while matching the credential-visible argv behavior observed in the Ubuntu 22.04 reference environment. Only the curl executable is copied into the runtime image; build toolchain is discarded."
     }
   ],
   "vulnerability": {
@@ -132,6 +141,7 @@
     "The target uses a single Linux image. Grav is flat-file; no external DB is needed.",
     "The original offsite SFTP destination remains external; it is not emulated as an extra target service.",
     "Backup account login, native backup export, reset-token recovery, Twig RCE and FIFO/TOCTOU have dedicated CI checks; do not mark validated until the PR workflow passes.",
-    "No final image size or idle/peak memory measurement has been recorded."
+    "No final image size or idle/peak memory measurement has been recorded.",
+    "The runtime remains Debian Bookworm slim. The curl CLI is built separately with writable-argv scrubbing disabled because stock Debian curl 7.88.1 clears the -u argument, unlike the Ubuntu 22.04 curl 7.81.0 behavior observed in CI. This preserves the actual process-list disclosure without replacing the OS."
   ]
 }
