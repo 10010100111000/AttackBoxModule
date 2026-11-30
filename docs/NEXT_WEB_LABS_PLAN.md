@@ -4,6 +4,10 @@
 **Status:** Race full-chain CI passed; versioned Flags 1.0.0 prepared; GHCR publication pending  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
+## Challenge category policy
+
+TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Fundamentals、Linux Privilege Escalation、Windows Fundamentals、Windows Privilege Escalation、Active Directory。分类按 Challenge 的主要学习目标确定，不是固定的 OS 枚举；未来有稳定内容方向时可以新增。Tag 通常 1–3 个，优先行业通用英文缩写。完整规则见 [Challenge Taxonomy](CHALLENGE_TAXONOMY.md)。
+
 ## Current baseline
 
 - Existing main Labs: 30; all 30 pass the current independent-attacker E2E.
@@ -65,9 +69,16 @@ BoidCMS remains a small Web-only supplement. Connected and Cobblestone remain la
 - Original-style site content, account YAMLs, backup profile and secure cron runner.
 - No database, MinIO, browser, or unnecessary build tooling in runtime.
 
-### Player path and Flags
+### Player path and Challenges
 
-The reference path is:
+The same Race image now serves two independent Challenge objectives:
+
+- `Race Web` — category `Web Security`, tags `Info Disclosure` and `SSTI`, one Web Flag at the real `www-data` execution boundary. It stops after the Grav Twig sandbox bypass.
+- `Race` — category `Linux Privilege Escalation`, tag `TOCTOU`, User and Root Flags. It retains the complete chain and continues from the Web foothold through SSH `max` to FIFO/TOCTOU Root.
+
+Both Challenges use `lab: race`; no duplicate app image or separate runtime is created.
+
+The integrated reference path is:
 1. phpSysInfo Basic Auth and process list reveal the backup service credential.
 2. The credential authenticates to the restricted Grav backup account.
 3. Grav Admin backup exports the file-backed CMS tree and account YAMLs.
@@ -86,9 +97,26 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 - Gate G passed for versioned Flag preparation: release workflow run 46490999184 generated User/Root Flags 1.0.0, synchronized manifest/seeds/Challenge answers, rebuilt the image and passed the complete player-path checks. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
 - GHCR publication remains disabled by default and requires a separate explicit `publish_image=true` run after approval.
 
+## Next Lab: Environment
+
+**Next implementation candidate: Environment (HTB, Linux, Medium).** Keep the same one-Lab-at-a-time rule. Its official synopsis and public writeups suggest a strong dual-Challenge design sharing one Linux image:
+
+- `Environment Web` — category `Web Security`; Laravel environment manipulation (CVE-2024-52301), management login, profile-image upload and PHP execution; one Web Flag at the Web execution boundary.
+- `Environment` — category `Linux Privilege Escalation`; continue from the Web foothold through GPG key material, SSH user `hish`, and sudo `BASH_ENV` to Root; User/Root Flags.
+
+**Research gates before implementation:**
+1. Pin the exact Laravel 11.30.0 and PHP 8.2 runtime, and reproduce CVE-2024-52301 with the real `register_argc_argv`/Laravel argv behavior.
+2. Resolve the upload vulnerability attribution from the actual Environment app and package lock. HTB's synopsis labels the upload issue `CVE-2024-2154` (likely a truncated/mistyped `CVE-2024-21546`); IppSec's walkthrough refers to `CVE-2025-27515`; other writeups describe a profile-image polyglot/trailing-dot upload. Do not choose an ID until the real controller, dependency and affected code path are inspected.
+3. Reproduce the GPG keyring/backup and credential pivot without hardcoding a shell or fake SSH access.
+4. Verify the exact sudoers `env_keep` entry and real `/usr/bin/systeminfo` behavior for `BASH_ENV` on the selected base OS.
+5. Measure the full image before committing to the target; keep Nginx/PHP/Laravel and GPG/SSH/sudo dependencies minimal.
+6. Generate Web/User/Root Flags through CI and validate both focused and integrated Challenge objectives against one image.
+
+References: [HTB Environment](https://www.hackthebox.com/machines/environment), [IppSec walkthrough](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [0xJB writeup](https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/).
+
 ## Later candidate research
 
-Environment: verify Laravel 11.30.0 source and the upload-handler/CVE attribution conflict before implementation.  
+Browsed: test real Manifest V3 extension loading and service-worker behavior using the existing Headless Chromium baseline; measure memory.  
 Browsed: test real Manifest V3 extension loading and service-worker behavior using the existing Headless Chromium baseline; measure memory.  
 Code: pin exact Flask/Python/SQLAlchemy dependencies and reproduce the SQLite/backup path.  
 Interpreter: pin Mirth Connect 4.4.0, Java and the real local Flask path; measure footprint before implementation.
