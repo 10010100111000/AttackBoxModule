@@ -72,14 +72,13 @@ The 0xdf article contains the following concrete site/account behavior. These ar
 
 ### CVE correction — important
 
-The earlier project note that CVE-2024-27923 was fixed in Grav 1.7.43 is correct. The vendor advisory and OSV both state that CVE-2024-27923 affects versions **before** 1.7.43 and is fixed in 1.7.43. It must **not** be used as the RCE explanation for this pinned release.
+CVE-2024-27923 is **not a Grav core version advisory**: the official Grav security advisory identifies the affected package as the separate Grav Form plugin (versions <= 7.2.1, fixed in 7.2.2). Do not infer its status from the Grav core version alone. The 0xdf Race walkthrough documents CVE-2024-28116 as the intended SSTI/RCE route for Grav core 1.7.43. It also describes a separate malicious-theme/proxy path. Keep these distinct; do not add the Form-plugin CVE unless the exact Form plugin version and original Race site configuration are verified.
 
 For Grav 1.7.43, the primary Race writeup uses **CVE-2024-28116** (Twig sandbox bypass, fixed in 1.7.45). The source walkthrough explicitly says this was the intended route; the malicious-theme route is an alternative. Keep the two findings distinct.
 
 Sources:
 - Race full walkthrough: https://0xdf.gitlab.io/2025/09/02/htb-race.html
-- CVE-2024-27923 affected range and fixed version: https://osv.dev/vulnerability/GHSA-f6g2-h7qv-3m5v
-- Grav CVE-2024-27923 vendor advisory: https://github.com/getgrav/grav/security/advisories/GHSA-f6g2-h7qv-3m5v
+- CVE-2024-27923 Form plugin advisory (separate package): https://github.com/getgrav/grav/security/advisories/GHSA-f6g2-h7qv-3m5v
 
 ### Reconstruction policy
 
