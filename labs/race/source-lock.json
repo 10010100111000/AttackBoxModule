@@ -1,6 +1,6 @@
 {
   "lab": "race",
-  "status": "prototype",
+  "status": "full_chain_ci_passed_pending_versioned_flag_release",
   "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
   "components": [
     {
@@ -78,7 +78,7 @@
       "repository": "https://github.com/phpsysinfo/phpsysinfo",
       "ref": "v3.3.4/plugins/PS",
       "verified": true,
-      "notes": "Bundled with phpSysInfo v3.3.4; enabled through phpsysinfo.ini."
+      "notes": "Bundled with phpSysInfo v3.3.4; enabled through phpsysinfo.ini. The process tree is exposed through the real XML plugin endpoint and its root-owned process view uses a command-scoped sudo rule for /usr/bin/ps."
     },
     {
       "name": "apache",
@@ -95,7 +95,7 @@
       "ref": "0xdf HTB Race walkthrough",
       "verified": true,
       "md5": "d15804b944b40ca8540d37ed6bd80906",
-      "notes": "Exact source script and MD5 from the public walkthrough. The script is duplicated under backup/ as the legitimate FIFO content source."
+      "notes": "Reference-derived backup script with the original MD5 and SFTP command. The file is duplicated under backup/ as the legitimate FIFO content source. Both ownership/path layout and MD5 validation were checked by CI."
     },
     {
       "name": "secure-cron-runner.sh",
@@ -103,7 +103,7 @@
       "repository": null,
       "ref": "0xdf HTB Race walkthrough",
       "verified": true,
-      "notes": "Source-derived runner installed root-owned at /usr/local/bin and scheduled every minute. It sources the protected environment file and exports OFFSITE_USER/OFFSITE_PASS to the curl child process. Dedicated FIFO/TOCTOU CI test added; pending execution."
+      "notes": "Source-derived runner installed root-owned at /usr/local/bin and scheduled every minute. It sources the protected environment file and exports OFFSITE_USER/OFFSITE_PASS to the curl child process. The original MD5/FIFO/TOCTOU path passed the dedicated CI test."
     },
     {
       "name": "curl",
@@ -145,12 +145,13 @@
     "root"
   ],
   "notes": [
-    "The target uses a single Linux image. Grav is flat-file; no external DB is needed.",
-    "The original offsite SFTP destination remains external; it is not emulated as an extra target service.",
-    "Backup account login, native backup export, reset-token recovery, Twig RCE and FIFO/TOCTOU have dedicated CI checks; do not mark validated until the PR workflow passes.",
-    "No final image size or idle/peak memory measurement has been recorded.",
-    "Runtime and fetch stages use Ubuntu 22.04. The custom curl build has been removed; the image uses the distribution-provided curl package whose process-argument behavior was verified in CI.",
-    "The final image remains a single target container with a multi-stage build; build-only unzip and fetch-stage dependencies do not enter the runtime stage.",
-    "phpSysInfo uses its native SUDO_COMMANDS=ps option and a command-specific NOPASSWD sudoers rule so its Process Tree plugin can read root-owned process arguments. Apache remains unprivileged as www-data; no general root shell or unrestricted sudo is granted."
+    "The target uses a single Ubuntu 22.04 Linux image. Grav is flat-file; no external database is needed.",
+    "The original offsite SFTP destination is external and intentionally not emulated as a second target service.",
+    "Dedicated full-chain CI passed: phpSysInfo credential disclosure, Grav backup and reset-token recovery, Twig RCE, SSH max pivot, and FIFO/TOCTOU Root.",
+    "Final runtime image size measured by Docker Image Inspect: 123297726 bytes (117.6 MiB). Compressed registry transfer size has not yet been measured.",
+    "Runtime and fetch stages use Ubuntu 22.04. The custom curl build was removed; the image uses the distribution-provided curl package with SFTP support.",
+    "The final image is one target container built with multiple stages; fetch/build-only unzip dependencies are excluded from the runtime stage.",
+    "phpSysInfo uses native SUDO_COMMANDS=ps and a command-specific NOPASSWD sudoers rule so its PS plugin can read root-owned process arguments. Apache remains unprivileged as www-data.",
+    "Versioned User/Root Flag generation and Challenge synchronization are implemented in the manual release workflow but have not been run. Current seed files and Challenge answers remain placeholders; do not publish this image."
   ]
 }
