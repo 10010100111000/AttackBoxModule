@@ -1,6 +1,6 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Ubuntu 22.04 full-chain CI passed; versioned Flags 1.0.0 prepared and validated ([release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46487236541)); Draft PR, image not published.  
+**Status:** Ubuntu 22.04 full-chain CI passed; versioned Flags 1.0.0 prepared and validated ([release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46488131317)); Draft PR, image not published.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
@@ -44,14 +44,14 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46483831129) passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. The [versioned Flag 1.0.0 release validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/46487236541) also rebuilt the target and passed the same full player path with the final generated Flags. The final image was rebuilt with the CI harness excluded and protected Flag seeds, then the full versioned release chain passed in run 46487236541. GHCR publication was skipped; no production image has been published.
+Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46483831129) passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. The [versioned Flag 1.0.0 release validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/46488131317) also rebuilt the target and passed the same full player path with the final generated Flags. The final image was rebuilt with the CI harness excluded and protected Flag seeds, then the full versioned release chain passed in run 46488131317. GHCR publication was skipped; no production image has been published.
 
 ## Build and local smoke
 
     docker build -t ttp-race:local -f labs/race/Dockerfile labs/race
     docker run --rm --name race-local -p 8080:80 -p 2222:22 ttp-race:local
 
-The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. Run 46487236541 completed successfully: the versioned Flag pair 1.0.0 was generated, the manifest/seeds/Challenge answers matched, and the target was rebuilt and full-chain tested. The workflow committed the release artifacts. It also confirmed that `/opt/race-tests` and `/opt/race-flags` are absent and that unprivileged users cannot read `/root/root.txt`. `publish_image=false`, so the GHCR publish step was skipped and no production image has been published.
+The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. Run 46488131317 completed successfully: the versioned Flag pair 1.0.0 was generated, the manifest/seeds/Challenge answers matched, and the target was rebuilt and full-chain tested. The workflow committed the release artifacts. It also confirmed that `/opt/race-tests` and `/opt/race-flags` are absent and that unprivileged users cannot read `/root/root.txt`. `publish_image=false`, so the GHCR publish step was skipped and no production image has been published.
 
 ## Version and CVE notes
 
