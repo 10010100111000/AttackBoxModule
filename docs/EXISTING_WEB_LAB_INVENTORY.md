@@ -76,8 +76,7 @@
 - [x] 已以 `publish_image=false` 完成 1.1.0 镜像构建、Race Web 的 www-data Flag 读取、Linux User/Root 完整链路验证；最终镜像 123,289,994 bytes（117.6 MiB），未发布 GHCR。
 - [x] Challenge 已按新版分类体系拆为 `challenges/race-web/Race Web.md`（Web Security）与 `challenges/race/Race.md`（Linux Privilege Escalation）；两者复用同一个 Lab。
 - [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
-- [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像。
-- [ ] 仅在明确批准后发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
+- [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
 ## 下一台靶机：Environment
 
