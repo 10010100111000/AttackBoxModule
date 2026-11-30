@@ -10,7 +10,7 @@
 - phpSysInfo 3.3.4 with the real PS process-tree plugin enabled.
 - Apache Basic Auth on `/sysinfo/` using the reference training credential `admin:admin`.
 - Root cron invokes a secure-cron-runner wrapper every minute.
-- A backup script uses curl's real SFTP protocol and resolves the backup hostname to the target's own SSH/SFTP service with `--resolve`; the process list exposes the active backup credentials while cron runs. This is a deliberate self-contained reconstruction of the backup endpoint, not a claim that the original external host runs inside the target.
+- A backup script uses curl's real SFTP protocol against the external backup hostname from the reference. The runner exports its environment credentials to the child process; the SFTP destination itself is not bundled into the target image.
 - Linux user `max` and the `racers` group are present; the group-writable script directory is prepared for the later TOCTOU stage.
 - The site root redirects to `/racers/`.
 
