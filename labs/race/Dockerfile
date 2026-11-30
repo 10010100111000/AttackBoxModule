@@ -92,7 +92,28 @@ RUN set -eux; \
     htpasswd -bc /etc/apache2/race-sysinfo.htpasswd admin admin; \
     chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
     chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
-    php -m | grep -qi '^gd$'; \
+    ldd /usr/local/bin/curl | tee /tmp/race-curl-ldd.txt; \
+    ! grep -q 'not found' /tmp/race-curl-ldd.txt; \
+    curl --version | grep -q 'sftp'; \
+    php -m | grep -qi '^gd    php -m | grep -qi '^zip$'; \
+    php -m | grep -qi '^dom$'; \
+    php -m | grep -qi '^SimpleXML$'; \
+    php -m | grep -qi '^curl$'; \
+    grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
+    test -f /var/www/html/racers/user/plugins/login/login.php; \
+    test -f /var/www/html/racers/user/accounts/admin.yaml; \
+    test -f /var/www/html/racers/user/accounts/backup.yaml; \
+    test -f /var/www/html/racers/user/accounts/patrick.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/email.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/login.yaml; \
+    php -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) { fwrite(STDERR, "backup Grav password hash mismatch\n"); exit(1); }'; \
+    test "$(id -nG max)" = 'max racers'; \
+    test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+; \
     php -m | grep -qi '^zip$'; \
     php -m | grep -qi '^dom$'; \
     php -m | grep -qi '^SimpleXML$'; \
