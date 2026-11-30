@@ -69,6 +69,10 @@ test -s /home/max/user.txt
 test -s /root/root.txt
 test "$(stat -c '%U:%G:%a' /home/max/user.txt)" = "root:max:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+test ! -e /opt/race-flags
+test ! -e /opt/race-tests
+/usr/bin/sudo -u www-data test ! -r /root/root.txt
+/usr/bin/sudo -u max test ! -r /root/root.txt
 echo "CHECK authentic backup script hash"
 test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
 echo "CHECK TOCTOU directory permissions"
