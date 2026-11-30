@@ -67,8 +67,8 @@ jobs:
           for value in flags.values():
               print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"RACE_USER_FLAG={flags['user']}\\n")
-              env.write(f"RACE_ROOT_FLAG={flags['root']}\\n")
+              env.write(f"RACE_USER_FLAG={flags['user']}\n")
+              env.write(f"RACE_ROOT_FLAG={flags['root']}\n")
           print("Race Flag consistency: PASS")
           PY
 
