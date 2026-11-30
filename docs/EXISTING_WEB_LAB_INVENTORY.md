@@ -13,9 +13,9 @@
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
 - 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
-## 已通过当前统一 E2E
+## 已通过 E2E（统一或 Lab 专用）
 
-以下 30 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 30 台既有 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。Race 通过独立的 Lab 专用完整攻击链 CI；其余状态不要与统一 E2E 混为一谈。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -49,14 +49,13 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
+| Race | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021) | Ubuntu 22.04 专用完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,297,726 bytes（117.6 MiB）。版本化 User/Root Flag 发布仍待执行，当前答案为占位符，不得发布。 |
 
-## Race — 专用完整攻击链 CI 已通过
+## 其余 main Lab
 
-| Lab | E2E 证据 | 当前结果 |
-|---|---|---|
-| Race | [专用 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021) | Ubuntu 22.04；phpSysInfo 凭据泄露、Grav 原生备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root 全链路通过。最终镜像 123,297,726 bytes（117.6 MiB）。版本化 User/Root Flag 尚未生成，当前 Challenge 答案仍为占位符，因此不得发布。 |
+当前没有其他待完成或 E2E 失败的 main Lab。
 
-## 当前待办
+## 状态定义
 
 Race 的实现与专用完整攻击链 CI 已通过。剩余工作是确认 Grav 插件依赖锁定、执行版本化 Flag 准备/发布流程，并在正式发布前复核 Challenge 答案与镜像内 Flag 一致。当前没有其他待制作的 main Lab。
 
@@ -71,6 +70,13 @@ Race 的实现与专用完整攻击链 CI 已通过。剩余工作是确认 Grav
 ## 下一步
 
 **30 台既有 main Lab 已通过当前统一 E2E；Race 是新增的第 31 台原型，尚未完成。** 当前先完成 Race，不并行启动其他候选。
+
+## Race 发布门槛
+
+- [ ] 核对 Grav Admin distribution 内 Form/Login/Email 插件的实际版本，并更新 source-lock。
+- [ ] 执行版本化 Flag 生成，确认 manifest、镜像 seed 与两个 Challenge 答案一致。
+- [ ] 运行版本化 release workflow；只有完整验证通过后才发布 GHCR 镜像。
+- [ ] 发布后复核镜像标签与 Challenge 答案，不在本 PR 阶段提前合并或发布。
 
 ## 文档入口
 
