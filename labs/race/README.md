@@ -9,12 +9,13 @@
 - PHP 8.1 Apache runtime with curl, DOM, GD, mbstring, SimpleXML and ZIP extensions.
 - phpSysInfo 3.3.4 with the real PS process-tree plugin enabled.
 - Apache Basic Auth on `/phpsysinfo/`; the current smoke credential is `admin:admin`.
-- OpenSSH and cron packages are present; they are not yet configured with reconstructed player accounts or attack-chain jobs.
+- OpenSSH and cron are supervised; the source-derived secure-cron-runner is scheduled every minute.
+- The `max` SSH account and `racers` group are provisioned; the group-writable setgid script directory and root-owned MD5 runner are in place.
 - Site root redirects to `/racers/`.
 
 ## Important: not yet reconstructed
 
-The previous prototype briefly contained placeholder backup credentials, a made-up local SFTP destination, a `max` account and a simplified secure-cron-runner. Those were removed from the Docker build because they had not been verified against the original machine artifacts. Do not treat them as part of the intended player path.
+The backup script, secure-cron-runner and Linux account layout are now restored from the public Race reference. The external SFTP destination is intentionally not emulated inside the target. The credentials are stored in a root-only environment file and exported to the curl child process so the actual command line is visible in phpSysInfo's process tree.
 
 Still required:
 - Original Race site pages, assets and theme.
@@ -25,7 +26,7 @@ Still required:
 - Actual offsite backup service relationship and working Grav backup export.
 - Password-reset request and fresh token recovery workflow.
 - Verification of CVE-2024-28116 against the actual bundled Twig version and editor role.
-- Original SSH credential pivot and account permissions.
+- SSH credential pivot is seeded from the public walkthrough; validate access and exact file ownership through independent E2E.
 - FIFO/TOCTOU behavior has not yet been reproduced by an independent attacker; the runner and permissions are source-derived but need the race E2E.
 - CI-generated versioned User/Root Flags and independent attacker E2E.
 
