@@ -16,13 +16,13 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-30 main snapshot, all 30 existing Labs pass the current independent-attacker E2E. The previous queue is empty.
+At the 2026-11-30 main snapshot, all 30 existing Labs pass the current independent-attacker E2E. PR #104 adds Race as Lab 31; its dedicated CI passed the complete intended chain on Ubuntu 22.04 (run 46478221021). Race is implementation-verified but not released: the versioned User/Root Flag manifest and non-placeholder Challenge answers are still pending.
 
 The next Lab portfolio is documented in docs/NEXT_WEB_LABS_PLAN.md. Five candidates are retained rather than treated as mutually exclusive: Race, Environment, Browsed, Code and Interpreter. The goal is to fill meaningful Web curriculum gaps while maximizing useful content per target image. One Lab may contain several real vulnerabilities/services and multiple stage Flags; do not force a fixed OSCP template or split one flaw into artificial Challenges.
 
-Current implementation: Race. Build one Lab at a time. Pin Grav 1.7.43, its composer.lock, compatible Admin dependencies, phpSysInfo, Apache/PHP, OpenSSH and cron. Do not include database, MinIO, browser or ImageMagick unless the verified original path requires them. Race's Root stage is filesystem TOCTOU/FIFO, not Web business-state race coverage. Do not claim CVE-2024-27923 affects Grav 1.7.43; use the verified CVE-2024-28116 path if reproduced.
+Current implementation: Race. Its Ubuntu 22.04 image and dedicated full-chain CI are complete. The CI verified phpSysInfo credential disclosure, native Grav backup/reset-token flow, CVE-2024-28116 Twig RCE, SSH pivot and FIFO/TOCTOU Root. Runtime image size is 123,297,726 bytes (117.6 MiB). Exact versions of the bundled Grav Form/Login/Email dependencies remain recorded as unverified in `labs/race/source-lock.json`; do not silently claim those versions are pinned. Do not include database, MinIO, browser or ImageMagick unless the verified original path requires them. Race's Root stage is filesystem TOCTOU/FIFO, not Web business-state race coverage. Do not claim CVE-2024-27923 affects Grav core 1.7.43.
 
-The immediate next action is to pin the exact Grav Admin plugin/dependencies and phpSysInfo release, then build the minimal Race prototype and measure it. No publishable target image is approved until the complete authentic path passes CI.
+The immediate next action is release preparation: confirm the remaining bundled plugin versions, generate a versioned static User/Root Flag pair, synchronize the image seeds and Challenge answers, and run the versioned release workflow only when publication is explicitly approved. The current Challenge still contains placeholder answers and is not publishable.
 ## 2. Non-negotiable user requirements
 
 1. Work **one Lab at a time**. Do not batch several Labs; long sessions may be interrupted.
