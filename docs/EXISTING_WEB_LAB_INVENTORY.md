@@ -6,12 +6,12 @@
 
 ## 当前总览
 
-- **30 台 Lab**
+- **31 台 Lab**
 - **30 台当前统一 E2E 通过**
-- **0 台待完成**
+- **1 台原型制作中**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
-- 旧字段 `lab_ci_status`：30 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：30 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
@@ -50,6 +50,12 @@
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 
+## 原型制作中
+
+| Lab | 当前状态 | 说明 |
+|---|---|---|
+| Race | Prototype / E2E pending | Grav 1.7.43、phpSysInfo 3.3.4、Apache/PHP、OpenSSH/Cron 的原型骨架已提交。真实 CMS 账户、备份与密码重置流程、Twig RCE、SSH pivot 和 FIFO/TOCTOU 攻击链尚未完成。不得标记完成或发布。 |
+
 ## 其余 main Lab
 
 当前没有待完成或 E2E 失败的 main Lab。
@@ -64,7 +70,7 @@
 
 ## 下一步
 
-**30 台 main Lab 已全部通过当前统一 E2E。** 现有靶机队列已清空。下一步回到 21 个 planned 场景，重新评估真实来源、轻量候选和教学增量，再选择下一台。
+**30 台既有 main Lab 已通过当前统一 E2E；Race 是新增的第 31 台原型，尚未完成。** 当前先完成 Race，不并行启动其他候选。
 
 ## 文档入口
 
