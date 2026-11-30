@@ -67,6 +67,8 @@ test "$(id -nG max)" = "max racers"
 echo "CHECK User and Root Flag paths"
 test -s /home/max/user.txt
 test -s /root/root.txt
+test "$(stat -c '%U:%G:%a' /var/lib/race/web.txt)" = "root:www-data:640"
+/usr/bin/sudo -u max test ! -r /var/lib/race/web.txt
 test "$(stat -c '%U:%G:%a' /home/max/user.txt)" = "root:max:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
 test ! -e /opt/race-flags
