@@ -44,12 +44,7 @@ RUN set -eux; \
     php -m | grep -qi '^gd$'; \
     php -m | grep -qi '^zip$'; \
     php -m | grep -qi '^dom$'; \
-    php -m | grep -qi '^SimpleXML
-
-EXPOSE 22 80
-HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
-ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
-; \
+    php -m | grep -qi '^SimpleXML$'; \
     php /var/www/html/racers/bin/grav version | grep -q '1.7.43'; \
     php /var/www/html/racers/bin/plugin login list | grep -q 'new-user'
 
