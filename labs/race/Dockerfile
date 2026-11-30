@@ -9,12 +9,12 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /tmp/src
-RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/download/\${GRAV_VERSION}/grav-admin-v\${GRAV_VERSION}.zip" \
+RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/download/${GRAV_VERSION}/grav-admin-v${GRAV_VERSION}.zip" \
  && unzip -q grav-admin.zip -d /tmp/grav \
  && test -f /tmp/grav/grav-admin/index.php \
- && curl -fsSLo phpsysinfo.zip "https://github.com/phpsysinfo/phpsysinfo/archive/refs/tags/v\${PHPSYSINFO_VERSION}.zip" \
+ && curl -fsSLo phpsysinfo.zip "https://github.com/phpsysinfo/phpsysinfo/archive/refs/tags/v${PHPSYSINFO_VERSION}.zip" \
  && unzip -q phpsysinfo.zip -d /tmp/phpsysinfo \
- && test -d "/tmp/phpsysinfo/phpsysinfo-\${PHPSYSINFO_VERSION}"
+ && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
 
 FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
@@ -79,6 +79,7 @@ RUN set -eux; \
     chown -R www-data:www-data /var/www/html/racers /var/www/html/sysinfo; \
     chmod 0755 /usr/local/bin/race-entrypoint /usr/local/bin/race-healthcheck; \
     curl --version | grep -q 'sftp'; \
+    test "$(dpkg-query -W -f='${Version}' curl | cut -d: -f2 | cut -d- -f1)" = '7.81.0'; \
     php8.1 -m | grep -qi '^gd$'; \
     php8.1 -m | grep -qi '^zip$'; \
     php8.1 -m | grep -qi '^dom$'; \
