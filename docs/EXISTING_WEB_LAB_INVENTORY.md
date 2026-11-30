@@ -50,7 +50,7 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
-| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46483831129) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | Ubuntu 22.04 完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,290,675 bytes（117.6 MiB）。版本化 User/Root Flag 1.0.0 已同步并通过 CI；测试脚本不进入镜像，Root Flag 仅保留于权限为 0600 的 /root/root.txt。GHCR 尚未发布。 |
+| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | Ubuntu 22.04 完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,290,675 bytes（117.6 MiB）。版本化 User/Root Flag 1.0.0 已同步并通过 CI；测试脚本不进入镜像，Root Flag 仅保留于权限为 0600 的 /root/root.txt。GHCR 尚未发布。 |
 
 ## 其余 main Lab
 
