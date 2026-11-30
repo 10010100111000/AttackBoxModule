@@ -40,7 +40,7 @@ def main():
     (flags_dir / "root.txt").write_text(flags["root"] + "\n")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
-    challenge_path = ROOT / "challenges/integrated/race/Race.md"
+    challenge_path = ROOT / "challenges/race/Race.md"
     challenge = challenge_path.read_text()
     answers = list(re.finditer(r'(?m)^answer:\s*"([^"]+)"$', challenge))
     if len(answers) != 2:
