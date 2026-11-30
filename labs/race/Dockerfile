@@ -24,6 +24,7 @@ RUN apt-get update \
 
 COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
 COPY site-root/index.php /var/www/html/index.php
+COPY site-data/user/accounts/ /var/www/html/racers/user/accounts/
 COPY --from=grav-fetch /tmp/phpsysinfo/phpsysinfo-3.3.4/ /var/www/html/sysinfo/
 
 COPY config/apache-racers.conf /etc/apache2/sites-available/racers.conf
