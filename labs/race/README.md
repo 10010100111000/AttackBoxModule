@@ -15,6 +15,9 @@
 
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
+**Player guide:** [`writeup.md`](writeup.md)  
+**Runtime image size:** 123,297,726 bytes (117.6 MiB, uncompressed Docker image size).
+
 ## Intended player path
 
 1. Discover /phpsysinfo and authenticate with the documented default Basic Auth credential.
@@ -47,11 +50,11 @@ Latest Ubuntu 22.04 CI passed the live phpSysInfo process-disclosure check, SSH 
     docker build -t ttp-race:prototype -f labs/race/Dockerfile labs/race
     docker run --rm --name race-prototype -p 8080:80 -p 2222:22 ttp-race:prototype
 
-A versioned release workflow now generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and only then publishes the versioned image to GHCR. No production image is published from this Draft PR.
+A versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and only then publishes the versioned image to GHCR. This workflow has not been run. The current `flags/user.txt`, `flags/root.txt` and Challenge answers are placeholders (`TTP{pending_ci_release}`); do not merge as a releasable Challenge or publish this prototype until a versioned release has replaced them.
 
 ## Version and CVE notes
 
-- Grav core is pinned to 1.7.43 with its upstream composer metadata/lockfile recorded in source-lock.json.
+- Grav core is pinned to 1.7.43 with its upstream composer metadata/lockfile recorded in source-lock.json. The official Admin distribution is used; individual bundled Form/Login/Email plugin versions are not yet independently recorded and remain a release-preparation check.
 - The primary Race walkthrough documents CVE-2024-28116 as the intended Twig sandbox bypass.
 - CVE-2024-27923 is a separate Grav Form plugin advisory; do not attribute it to Grav core without pinning and verifying the Form plugin.
 - Race's final privilege escalation is a filesystem TOCTOU/FIFO issue, not Web business-state race-condition coverage.
