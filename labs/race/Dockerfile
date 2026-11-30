@@ -19,7 +19,7 @@ RUN apt-get update \
       apache2-utils bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor \
  && docker-php-ext-install -j"$(nproc)" curl dom gd mbstring simplexml xml zip \
  && a2enmod rewrite headers \
- && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers /usr/local/share/race-scripts /root/conf \
+ && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers/backup /usr/local/share/race-scripts /root/conf \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
@@ -56,6 +56,9 @@ RUN set -eux; \
     chmod 2775 /usr/local/share/race-scripts; \
     chmod 2755 /usr/local/share/race-scripts/backup; \
     chmod 0755 /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
+    chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
+    chown root:root /root/conf/secure-cron-runner.env; \
+    chmod 0600 /root/conf/secure-cron-runner.env; \
     chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh /root/conf/secure-cron-runner.env; \
     chmod 0600 /root/conf/secure-cron-runner.env; \
     chmod 0644 /etc/cron.d/race-backup; \
