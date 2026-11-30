@@ -1,6 +1,6 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Ubuntu 22.04 full-chain CI passed; versioned Flags 1.0.0 prepared and validated; Draft PR, image not published.  
+**Status:** Ubuntu 22.04 full-chain CI passed; versioned Flags 1.0.0 prepared and validated ([release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481925021)); Draft PR, image not published.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
