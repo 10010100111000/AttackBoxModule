@@ -3,6 +3,7 @@
 ## If scripts need environment variables put them into below file
 ## so that no one can see them.
 . /root/conf/secure-cron-runner.env
+export OFFSITE_USER OFFSITE_PASS
 
 declare -a scripts
 declare -a sigs
