@@ -6,7 +6,7 @@
 ## Reconstructed stack
 
 - Ubuntu 22.04, Grav Admin distribution 1.7.43, PHP 8.1 and Apache.
-- phpSysInfo 3.3.4 with the real Process Tree plugin and HTTP Basic Auth.
+- phpSysInfo 3.3.4 with the real Process Tree plugin, HTTP Basic Auth and a command-scoped sudo rule for `ps` so it can read root-owned process arguments without running Apache as root.
 - Grav flat-file accounts: admin, backup and patrick.
 - Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
 - OpenSSH, cron and Supervisor.
@@ -31,7 +31,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 
 The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Grav landing route, admin login route and exact core version.
-- phpSysInfo Basic Auth 401/200 behavior, enabled PS process-tree plugin and live backup credential disclosure from the actual curl process.
+- phpSysInfo Basic Auth 401/200 behavior, enabled PS process-tree plugin, command-scoped `sudo ps` permission and live backup credential disclosure from the actual curl process.
 - Backup account password hash and native account ACLs.
 - Native Grav Admin login as backup.
 - Two native Grav backup actions around a real Patrick Forgot Password request.
