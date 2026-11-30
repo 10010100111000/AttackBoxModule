@@ -87,6 +87,23 @@
       "ref": "bookworm",
       "verified": true,
       "notes": "Provided by the official php:8.1-apache-bookworm base."
+    },
+    {
+      "name": "offsite-backup.sh",
+      "version": "reference-derived",
+      "repository": null,
+      "ref": "0xdf HTB Race walkthrough",
+      "verified": true,
+      "md5": "d15804b944b40ca8540d37ed6bd80906",
+      "notes": "Exact source script and hash from the public walkthrough."
+    },
+    {
+      "name": "secure-cron-runner.sh",
+      "version": "reference-derived",
+      "repository": null,
+      "ref": "0xdf HTB Race walkthrough",
+      "verified": true,
+      "notes": "MD5-check then execute by pathname; original environment file under /root/conf."
     }
   ],
   "vulnerability": {
@@ -103,7 +120,9 @@
   },
   "privilege_escalation": {
     "type": "filesystem TOCTOU via FIFO/named pipe",
-    "web_business_state_race_coverage": false
+    "web_business_state_race_coverage": false,
+    "runner_md5": "d15804b944b40ca8540d37ed6bd80906",
+    "cron_schedule": "every minute"
   },
   "flags": [
     "user",
