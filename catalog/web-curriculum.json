@@ -1765,7 +1765,7 @@
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "Ubuntu 22.04 Race target built and dedicated full-chain CI passed: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297831 bytes (117.6 MiB). Versioned User/Root Flags 1.0.0 were generated, baked into the image seeds, synchronized to the Challenge answers, and validated by the versioned release workflow. Bundled plugin versions were recorded from the built image (Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4). A subsequent PR CI run reconfirmed the full chain and reported the final image size. The CI harness is excluded from the runtime image; Root Flag seed is copied only to its protected final path. The integrated Challenge is categorized as Linux Privilege Escalation. A separate Race Web Challenge is categorized as Web Security and reuses the same image; it ends at www-data with a dedicated Web Flag. The full Race Challenge continues to SSH max and FIFO/TOCTOU Root. Versioned three-Flag release 1.1.0 has generated and checked manifest/Challenge consistency; image build and Web/full-chain E2E are pending in CI run 46500666505. GHCR publishing was explicitly skipped; no image has been published.",
+      "note": "Ubuntu 22.04 Race target built and dedicated full-chain CI passed: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297831 bytes (117.6 MiB). Versioned User/Root Flags 1.0.0 were generated, baked into the image seeds, synchronized to the Challenge answers, and validated by the versioned release workflow. Bundled plugin versions were recorded from the built image (Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4). A subsequent PR CI run reconfirmed the full chain and reported the final image size. The CI harness is excluded from the runtime image; Root Flag seed is copied only to its protected final path. The integrated Challenge is categorized as Linux Privilege Escalation. A separate Race Web Challenge is categorized as Web Security and reuses the same image; it ends at www-data with a dedicated Web Flag. The full Race Challenge continues to SSH max and FIFO/TOCTOU Root. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed CI run 46501844699. Lab image CI run 46501857422 passed; image size 123289994 bytes (117.6 MiB). GHCR publication was skipped. GHCR publishing was explicitly skipped; no image has been published.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
@@ -1786,8 +1786,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46487246438;https://github.com/10010100111000/AttackBoxModule/actions/runs/46488131317;https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184;https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398;https://github.com/10010100111000/AttackBoxModule/actions/runs/46500666505",
-      "e2e_ci_commit": "430d83e8cd20d756f6b2a1899a8b4663f17fb242",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422",
+      "e2e_ci_commit": "f6e9262e5ca1e6a3164c96b4f574807a9eab45f5",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "race-web",
@@ -1797,7 +1797,7 @@
         "race-web": "Web Security",
         "race": "Linux Privilege Escalation"
       },
-      "web_challenge_status": "pending_versioned_flag_1.1.0_e2e",
+      "web_challenge_status": "passed_versioned_release_1.1.0",
       "web_challenge_flag_version": "1.1.0"
     }
   ],
