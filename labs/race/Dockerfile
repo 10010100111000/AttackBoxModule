@@ -15,11 +15,27 @@ RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/downloa
  && unzip -q phpsysinfo.zip -d /tmp/phpsysinfo \
  && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
 
+FROM debian:bookworm-slim AS curl-build
+ARG CURL_VERSION=7.88.1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends build-essential ca-certificates curl pkg-config libssl-dev libssh2-1-dev zlib1g-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /tmp
+RUN curl -fsSLO "https://curl.se/download/curl-${CURL_VERSION}.tar.xz" \
+ && echo "1dae31b2a7c1fe269de99c0c31bb488346aab3459b5ffca909d6938249ae415f  curl-${CURL_VERSION}.tar.xz" | sha256sum -c - \
+ && tar -xf "curl-${CURL_VERSION}.tar.xz" \
+ && cd "curl-${CURL_VERSION}" \
+ && curl_cv_writable_argv=no ./configure --prefix=/usr/local --with-openssl --with-libssh2 --disable-shared --enable-static --without-brotli --without-zstd --without-libpsl --without-nghttp2 --without-librtmp --without-libidn2 --without-ldap --disable-manual \
+ && make -j"$(nproc)" \
+ && make install
+
 FROM php:8.1-apache-bookworm AS runtime
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      apache2-utils bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev \
+      apache2-utils bash ca-certificates cron libssh2-1 libssl3 zlib1g libpng-dev \
       libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor \
  && docker-php-ext-install -j"$(nproc)" dom gd mbstring simplexml xml zip \
  && a2enmod rewrite headers \
@@ -27,6 +43,7 @@ RUN apt-get update \
       /usr/local/share/race-scripts /root/conf \
  && rm -rf /var/lib/apt/lists/*
 
+COPY --from=curl-build /usr/local/bin/curl /usr/local/bin/curl
 COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
 COPY site-root/index.php /var/www/html/index.php
 COPY site-data/user/accounts/ /var/www/html/racers/user/accounts/
