@@ -58,7 +58,7 @@ BoidCMS remains a small Web-only supplement. Connected and Cobblestone remain la
 
 - Grav 1.7.43 core and exact lockfile.
 - Official Grav Admin distribution paired with Grav core 1.7.43; Admin reports 1.10.43 in the current source lock.
-- Form/Login/Email plugin versions remain unverified individually in `labs/race/source-lock.json`; inspect the bundled distribution before claiming they are pinned.
+- Actual bundled versions were read from the built image in CI and pinned: Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4.
 - phpSysInfo 3.3.4 is pinned and used by the current passing CI.
 - Apache + PHP runtime with only required extensions.
 - OpenSSH server and cron.
@@ -82,7 +82,7 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 
 - Gates B–F passed in [Race full-chain CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348): Ubuntu 22.04 image build/startup, phpSysInfo process disclosure, native Grav backup/reset flow, Twig RCE, SSH pivot and FIFO/TOCTOU Root.
 - Runtime image size: 123,297,689 bytes (117.6 MiB), measured with `docker image inspect`.
-- Gate A is partially open: Grav core 1.7.43, Admin distribution and phpSysInfo 3.3.4 are recorded; individual bundled Form/Login/Email plugin versions still need source-lock verification.
+- Gate A passed: Grav core 1.7.43, Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4 and phpSysInfo 3.3.4 are recorded from the actual built image.
 - Gate G passed for versioned Flag preparation: release workflow run 46481925021 generated User/Root Flags 1.0.0, synchronized manifest/seeds/Challenge answers, rebuilt the image and passed the complete player-path checks. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
 - Do not publish until the remaining bundled Form/Login/Email version records are checked and publication is explicitly approved.
 
