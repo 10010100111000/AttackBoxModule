@@ -50,7 +50,7 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
-| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | Ubuntu 22.04 完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,290,675 bytes（117.6 MiB）。版本化 User/Root Flag 1.0.0 已同步并通过 CI；测试脚本不进入镜像，Root Flag 仅保留于权限为 0600 的 /root/root.txt。GHCR 尚未发布。 |
+| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | 一个 Ubuntu 22.04 Lab 复用两道 Challenge：Race Web（Web Security，独立 Web Flag，止于 www-data）和 Race（Linux Privilege Escalation，User/Root，继续至 FIFO/TOCTOU Root）。新增 Web Flag 1.1.0 的版本化生成与 E2E 验证正在接入；GHCR 未发布。 |
 
 ## 其余 main Lab
 
@@ -66,7 +66,7 @@
 
 ## 下一步
 
-**31 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI。** Race 的 Challenge 已迁移到 AttackBox 新版平铺目录，并补齐 category/tags；官方 writeup 已放在 Challenge 同目录。当前仅 GHCR 镜像发布待明确批准。
+**31 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI。** Race 现在由同一镜像提供 Web Security 与 Linux Privilege Escalation 两道 Challenge；分类规则见 [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md)。当前在接入 Web Flag 1.1.0 的版本化验证，GHCR 发布仍需明确批准。
 
 ## Race 发布门槛
 
