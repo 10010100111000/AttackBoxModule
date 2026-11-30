@@ -15,7 +15,7 @@ on:
       - labs/race/site-data/**
       - labs/race/flags/**
       - labs/race/source-lock.json
-      - challenges/race/Race.md
+      - challenges/race/**
   workflow_dispatch:
     inputs:
       version:
