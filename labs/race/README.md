@@ -1,6 +1,6 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Ubuntu 22.04 full-chain CI passed; Draft PR, not yet published.  
+**Status:** Ubuntu 22.04 full-chain CI passed; versioned Flags 1.0.0 prepared and validated; Draft PR, image not published.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
@@ -50,7 +50,7 @@ Latest Ubuntu 22.04 CI passed the live phpSysInfo process-disclosure check, SSH 
     docker build -t ttp-race:prototype -f labs/race/Dockerfile labs/race
     docker run --rm --name race-prototype -p 8080:80 -p 2222:22 ttp-race:prototype
 
-The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. This workflow has not been run. The current `flags/user.txt`, `flags/root.txt` and Challenge answers are placeholders (`TTP{pending_ci_release}`); do not merge as a releasable Challenge or publish this prototype until a versioned release has replaced them.
+The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. Run 46481925021 completed successfully: the versioned Flag pair 1.0.0 was generated, the manifest/seeds/Challenge answers matched, and the target was rebuilt and full-chain tested. The workflow committed the release artifacts. `publish_image=false`, so the GHCR publish step was skipped and no production image has been published.
 
 ## Version and CVE notes
 
