@@ -381,6 +381,7 @@ jobs:
               ;;
             race) ;;
           esac
+          if [ "$LAB_SLUG" = "race" ]; then args+=(-p 127.0.0.1:18080:80); fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
           cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
           trap cleanup EXIT
@@ -403,7 +404,9 @@ jobs:
           PY
           if [ "$LAB_SLUG" = "race" ]; then
             docker exec "$test_container" sh /opt/race-tests/smoke.sh
-            echo "PASS: Race Grav, account, phpSysInfo, cron, SSH and filesystem smoke checks"
+            RACE_BASE_URL="http://127.0.0.1:18080" python3 labs/race/tests/web-flow.py
+            docker exec "$test_container" sh /opt/race-tests/check-backups.sh
+            echo "PASS: Race Grav login, two native backups, Patrick reset token, phpSysInfo, cron, SSH and filesystem checks"
           fi
           if [ "$LAB_SLUG" = "intense" ]; then
             docker exec "$test_container" sh -ec '
