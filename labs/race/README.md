@@ -16,7 +16,7 @@
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
 **Player guide:** [`writeup.md`](writeup.md)  
-**Runtime image size:** 123,297,726 bytes (117.6 MiB, uncompressed Docker image size).
+**Runtime image size:** 123,297,689 bytes (117.6 MiB, uncompressed Docker image size).
 
 ## Intended player path
 
