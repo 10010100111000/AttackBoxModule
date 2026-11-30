@@ -54,7 +54,7 @@ The versioned release workflow generates or reuses a static User/Root Flag pair,
 
 ## Version and CVE notes
 
-- Grav core is pinned to 1.7.43 with its upstream composer metadata/lockfile recorded in source-lock.json. The official Admin distribution is used; individual bundled Form/Login/Email plugin versions are not yet independently recorded and remain a release-preparation check.
+- Grav core is pinned to 1.7.43 with its upstream composer metadata/lockfile recorded in source-lock.json. The actual bundled plugin versions were read from the built image during CI: Admin 1.10.43, Form 7.2.1, Login 3.7.6 and Email 4.0.4.
 - The primary Race walkthrough documents CVE-2024-28116 as the intended Twig sandbox bypass.
 - CVE-2024-27923 is a separate Grav Form plugin advisory; do not attribute it to Grav core without pinning and verifying the Form plugin.
 - Race's final privilege escalation is a filesystem TOCTOU/FIFO issue, not Web business-state race-condition coverage.
