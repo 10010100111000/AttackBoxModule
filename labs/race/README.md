@@ -11,13 +11,15 @@
 - Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
 - OpenSSH, cron and Supervisor.
 - The original offsite backup script using Ubuntu 22.04's native curl 7.81.0/SFTP client, and the MD5 secure-cron-runner from the reference. CI verified that this curl build leaves the `-u` credential visible in the real process arguments.
-- Linux user max, racers group, group-writable setgid script directory, User/Root flag paths. Flag seeds are copied from a separate build stage directly to their final protected paths; no temporary world-readable seed directory remains.
+- Dedicated Web Flag at `/var/lib/race/web.txt` (`root:www-data:0640`), plus Linux User/Root flags. The Web Flag is readable by the actual Twig RCE process (`www-data`) but not by `max`; seeds are copied from a separate build stage directly to their final protected paths.
+- One image serves two Challenges: a focused Web Security objective ending at `www-data`, and the integrated Linux Privilege Escalation objective continuing through SSH `max` to Root.
 - CI test scripts are copied into `/tmp/race-ci-tests` only in the disposable validation container. They are not part of the target image.
 
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
-**AttackBox Challenge:** [`Race.md`](../../challenges/race/Race.md)  
-**Player guide:** [`Challenge 官方题解`](../../challenges/race/writeup.md)  
+**AttackBox Challenges:** [`Race Web`](../../challenges/race-web/Race%20Web.md) (Web Security) · [`Race`](../../challenges/race/Race.md) (Linux Privilege Escalation)  
+**Web writeup:** [`Race Web 官方题解`](../../challenges/race-web/writeup.md)  
+**Full-chain writeup:** [`Race 官方题解`](../../challenges/race/writeup.md)  
 **Runtime image size:** 123,290,675 bytes (117.6 MiB, uncompressed Docker image size; measured after excluding CI tests and duplicate Flag seeds).
 
 ## Intended player path
@@ -41,18 +43,18 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Native Grav Admin login as backup.
 - Two native Grav backup actions around a real Patrick Forgot Password request.
 - Fresh Patrick reset token present in the second backup archive.
-- CVE-2024-28116 payload executing as www-data.
+- CVE-2024-28116 payload executing as www-data and reading the exact Web Flag through that real execution context.
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. The [versioned Flag 1.0.0 release validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) also rebuilt the target and passed the same full player path with the final generated Flags. The final image was rebuilt with the CI harness excluded and protected Flag seeds, then the full versioned release chain passed in run 46490999184. GHCR publication was skipped; no production image has been published.
+Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. The [versioned Flags 1.1.0 release validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) also rebuilt the target and passed the same full player path with the final generated Flags. The final image was rebuilt with the CI harness excluded and protected Flag seeds, then the full versioned release chain passed in run 46490999184. GHCR publication was skipped; no production image has been published.
 
 ## Build and local smoke
 
     docker build -t ttp-race:local -f labs/race/Dockerfile labs/race
     docker run --rm --name race-local -p 8080:80 -p 2222:22 ttp-race:local
 
-The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. Run 46490999184 completed successfully: the versioned Flag pair 1.0.0 was generated, the manifest/seeds/Challenge answers matched, and the target was rebuilt and full-chain tested. The workflow committed the release artifacts. It also confirmed that `/opt/race-tests` and `/opt/race-flags` are absent and that unprivileged users cannot read `/root/root.txt`. `publish_image=false`, so the GHCR publish step was skipped and no production image has been published.
+The versioned release workflow generates or reuses a static Web/User/Root Flag set, synchronizes the image seeds and both Challenge answers, runs the Web and full-chain E2E checks, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. Run 46490999184 completed successfully: the versioned Flag pair 1.0.0 was generated, the manifest/seeds/Challenge answers matched, and the target was rebuilt and full-chain tested. The workflow committed the release artifacts. It also confirmed that `/opt/race-tests` and `/opt/race-flags` are absent and that unprivileged users cannot read `/root/root.txt`. `publish_image=false`, so the GHCR publish step was skipped and no production image has been published.
 
 ## Version and CVE notes
 
