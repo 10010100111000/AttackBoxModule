@@ -1765,16 +1765,16 @@
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "Ubuntu 22.04 Race target built successfully and dedicated CI passed the complete intended player path: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297689 bytes (117.6 MiB). The versioned User/Root Flag release remains pending; placeholder answers must not be published.",
+      "note": "Ubuntu 22.04 Race target built and dedicated full-chain CI passed: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297689 bytes (117.6 MiB). Versioned User/Root Flags 1.0.0 were generated, baked into the image seeds, synchronized to the Challenge answers, and validated by the versioned release workflow. GHCR publishing was explicitly skipped; no image has been published.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
         "key_constraint_or_mechanism": "Grav Admin backup exports account YAMLs; fresh reset token; CVE-2024-28116 Twig sandbox bypass; filesystem FIFO/TOCTOU cron race",
         "attack_path": "Recon -> backup account -> CMS backup/reset token -> editor -> www-data -> SSH max -> FIFO TOCTOU -> root",
         "incremental_learning_value": "Password-reset workflow, flat-file CMS backup exposure, Twig SSTI, credential pivot and a real Linux filesystem race",
-        "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flag_release_pending"
+        "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flags_1.0.0_prepared_and_validated; image_not_published"
       },
-      "skill_mapping_stage": "dedicated_full_chain_ci_passed_versioned_flag_release_pending",
+      "skill_mapping_stage": "dedicated_full_chain_ci_passed_versioned_flags_1.0.0_prepared_not_published",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1786,8 +1786,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348",
-      "e2e_ci_commit": "28ad31dc52fe1f70e9847b6b7b19baa17481f4a9",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46481925021",
+      "e2e_ci_commit": "9855f6023de5d92e62997383dc084a67ac50a646",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
