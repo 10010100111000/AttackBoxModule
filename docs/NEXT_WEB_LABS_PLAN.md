@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan
 
 **Updated:** 2026-11-30  
-**Status:** Race full-chain CI passed; versioned Flags 1.0.0 prepared; GHCR publication pending  
+**Status:** Race Web and integrated Linux Challenges pass CI; versioned Flags 1.1.0 validated; Environment is next  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
 ## Challenge category policy
@@ -22,7 +22,7 @@ All five candidates are retained. This is a build sequence, not a competition wh
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
-| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Full-chain CI passed; versioned Flags 1.0.0 prepared; GHCR publish pending |
+| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Two Challenges validated; Web/User/Root Flags 1.1.0 passed CI; GHCR not published |
 | 2 | Environment | Laravel environment/authentication handling, file upload validation | GPG, SSH, BASH_ENV root | Planned; upload CVE attribution requires source verification |
 | 3 | Browsed | Browser extension security, browser-context SSRF, internal service access | Bash arithmetic injection, Python bytecode privesc | Planned; Chromium/Manifest V3 feasibility gate |
 | 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
@@ -76,7 +76,7 @@ The same Race image now serves two independent Challenge objectives:
 - `Race Web` — category `Web Security`, tags `Info Disclosure` and `SSTI`, one Web Flag at the real `www-data` execution boundary. It stops after the Grav Twig sandbox bypass.
 - `Race` — category `Linux Privilege Escalation`, tag `TOCTOU`, User and Root Flags. It retains the complete chain and continues from the Web foothold through SSH `max` to FIFO/TOCTOU Root.
 
-The new three-Flag release is 1.1.0; the prior two-Flag manifest 1.0.0 is retained as historical evidence. [Release CI 46500666505](https://github.com/10010100111000/AttackBoxModule/actions/runs/46500666505) has generated and checked the new manifest and Challenge answers; build and E2E are still running.
+The three-Flag release 1.1.0 passed [versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) and [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422). The prior two-Flag manifest 1.0.0 remains historical. GHCR publishing was skipped.
 
 Both Challenges use `lab: race`; no duplicate app image or separate runtime is created.
 
@@ -89,14 +89,14 @@ The integrated reference path is:
 6. Backup script comments reveal SSH credentials for max.
 7. max obtains User Flag and uses the original secure-cron-runner FIFO/TOCTOU flaw to obtain Root Flag.
 
-Flag count follows the exact reproduced path. Likely Web/User/Root stages, but do not add a Flag for each information disclosure. Keep a comprehensive integrated Challenge; add a separate focused Web Challenge only if it represents an independently useful objective.
+Flag count follows each Challenge objective. Race Web has one Web Flag at the www-data boundary; the integrated Race has User and Root Flags. Do not add a Flag for every information disclosure or intermediate step. A focused Challenge is justified when it offers a distinct, independently useful learning objective.
 
 ### Build gates
 
 - Gates B–F passed in [Race full-chain CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348): Ubuntu 22.04 image build/startup, phpSysInfo process disclosure, native Grav backup/reset flow, Twig RCE, SSH pivot and FIFO/TOCTOU Root.
-- Final runtime image after excluding CI tests and duplicate Flag seeds: 123,290,675 bytes (117.6 MiB), measured in CI run 46487246438.
+- Final runtime image after excluding CI tests and duplicate Flag seeds and adding the restricted Web Flag: 123,289,994 bytes (117.6 MiB), measured in CI run 46501857422.
 - Gate A passed: Grav core 1.7.43, Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4 and phpSysInfo 3.3.4 are recorded from the actual built image.
-- Gate G passed for versioned Flag preparation: release workflow run 46490999184 generated User/Root Flags 1.0.0, synchronized manifest/seeds/Challenge answers, rebuilt the image and passed the complete player-path checks. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
+- Gate G passed: release workflow run 46501844699 generated Web/User/Root Flags 1.1.0, synchronized manifest/seeds and both Challenge answer sets, rebuilt the image and passed the focused Web plus integrated Linux player paths. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
 - GHCR publication remains disabled by default and requires a separate explicit `publish_image=true` run after approval.
 
 ## Next Lab: Environment
