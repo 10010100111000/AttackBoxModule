@@ -12,13 +12,12 @@ curl -fsS "$base/racers/admin/login" | grep -qi "password"
 echo "CHECK phpSysInfo requires authentication"
 code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/phpsysinfo/")
 test "$code" = 401
-echo "CHECK phpSysInfo authenticates and renders"
-curl -fsS -u admin:admin "$base/phpsysinfo/" | tee /tmp/race-ps.html | grep -qi "phpSysInfo"
 echo "CHECK real PS process list exposes active backup credentials"
 /usr/local/bin/secure-cron-runner.sh >/tmp/race-backup-e2e.log 2>&1 &
 runner_pid=$!
 sleep 2
 curl -fsS -u admin:admin "$base/phpsysinfo/" -o /tmp/race-ps-active.html
+grep -qi "phpSysInfo" /tmp/race-ps-active.html
 grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.html
 pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" || true
 kill "$runner_pid" 2>/dev/null || true
