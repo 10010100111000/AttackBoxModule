@@ -50,8 +50,8 @@ jobs:
           manifest = json.loads(pathlib.Path(f"labs/race/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
           challenge = pathlib.Path("challenges/integrated/race/Race.md").read_text()
-          answers = re.findall(r'(?m)^answer:\\s*"([^"]+)"$', challenge)
-          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+          answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
+          pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
           assert set(flags) == {"user", "root"}
           assert re.fullmatch(pattern, flags["user"]) and re.fullmatch(pattern, flags["root"])
