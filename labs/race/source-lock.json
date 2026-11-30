@@ -1,6 +1,6 @@
 {
   "lab": "race",
-  "status": "Race Web and integrated Linux Challenge implemented; versioned Flags 1.1.0 validation pending",
+  "status": "Race Web Challenge and three-Flag release 1.1.0 implemented; CI validation pending",
   "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
   "components": [
     {
@@ -168,6 +168,8 @@
     "After migrating the AttackBox Challenge to challenges/race/Race.md and placing writeup.md beside it, versioned release workflow run 46490999184 passed Flag synchronization, image build and the complete Race player path. GHCR publication was skipped.",
     "The same Race image now serves two AttackBox Challenges: Race Web (Web Security, one Web Flag, ends at www-data) and Race (Linux Privilege Escalation, User and Root Flags, continues through SSH max and FIFO/TOCTOU).",
     "The Web Flag is stored at /var/lib/race/web.txt as root:www-data:0640. The actual Grav Twig sandbox-bypass execution as www-data reads this file; max is not a member of www-data and cannot read it.",
-    "Versioned release schema is moving to 1.1.0 with three distinct values (web/user/root), synchronized to the Race Web quiz, Race User/Root quizzes and three image seeds. The release E2E must verify the Web Flag through the real Twig execution context."
+    "Versioned release schema is moving to 1.1.0 with three distinct values (web/user/root), synchronized to the Race Web quiz, Race User/Root quizzes and three image seeds. The release E2E must verify the Web Flag through the real Twig execution context.",
+    "Version 1.1.0 adds a separate Web Flag and Race Web Challenge. The 1.0.0 manifest remains historical and unchanged; the 1.1.0 release workflow generates web/user/root values and verifies both Challenge files.",
+    "Latest three-Flag release validation is GitHub Actions run 46500666505. It generated and consistency-checked all three Flags; image build and Web/full-chain E2E are still in progress. GHCR publishing is disabled by default."
   ]
 }
