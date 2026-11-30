@@ -47,7 +47,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Latest [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed all three Flag checks, built the Ubuntu 22.04 image, validated the dedicated Web Flag through real Twig RCE as www-data, and completed the integrated Grav backup/reset, SSH, FIFO/TOCTOU Root path. The [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) also passed. Final runtime image size is 123,289,994 bytes (117.6 MiB). GHCR publication was skipped; no production image has been published.
+Latest [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed all three Flag checks, built the Ubuntu 22.04 image, validated the dedicated Web Flag through real Twig RCE as www-data, and completed the integrated Grav backup/reset, SSH, FIFO/TOCTOU Root path. The CI harness exercises the backup and Forgot Password requests over HTTP, inspects the generated reset token, and serves a CI-injected Twig page through Grav; the Admin UI page-creation interaction itself is documented for the player but is not browser-automated by CI. The [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) also passed. Final runtime image size is 123,289,994 bytes (117.6 MiB). GHCR publication was skipped; no production image has been published.
 
 ## Build and local smoke
 
