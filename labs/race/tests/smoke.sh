@@ -12,8 +12,12 @@ curl -fsS "$base/racers/admin/login" | grep -qi "password"
 echo "CHECK phpSysInfo requires authentication"
 code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/phpsysinfo/")
 test "$code" = 401
-echo "CHECK phpSysInfo may read the real process list through its restricted sudo rule"
-grep -q '^SUDO_COMMANDS="ps"
+echo "CHECK phpSysInfo restricted process-list permission"
+grep -Fq 'SUDO_COMMANDS="ps"' /var/www/html/sysinfo/phpsysinfo.ini
+grep -Fq 'www-data ALL=(root) NOPASSWD: /usr/bin/ps' /etc/sudoers.d/phpsysinfo-ps
+/usr/bin/sudo -u www-data /usr/bin/sudo -n /usr/bin/ps -axo pid,ppid,pmem,pcpu,args >/dev/null
+echo "CHECK real PS process list exposes active backup credentials"
+/usr/local/bin/secure-cron-runner.sh >/tmp/race-backup-e2e.log 2>&1 &
 runner_pid=$!
 cleanup_process_probe() {
     pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" 2>/dev/null || true
