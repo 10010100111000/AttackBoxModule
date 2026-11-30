@@ -1,10 +1,9 @@
 ---
-category: 综合渗透
+category: Web 综合
 tags:
-  - 信息泄露
-  - CMS 账户恢复
-  - Twig Sandbox Bypass
-  - TOCTOU 提权
+  - Info Disclosure
+  - SSTI
+  - Linux Privesc
 summary: 从系统信息页面和 Grav CMS 站点开始，调查备份流程、账户恢复机制与 Linux 主机上的权限边界。
 level: hard
 lab: race
