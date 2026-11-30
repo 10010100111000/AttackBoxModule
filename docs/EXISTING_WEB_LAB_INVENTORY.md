@@ -70,7 +70,7 @@
 
 ## Race 发布门槛
 
-- [ ] 核对 Grav Admin distribution 内 Form/Login/Email 插件的实际版本，并更新 source-lock。
+- [x] CI 已从实际镜像读取并锁定 Grav Admin 1.10.43、Form 7.2.1、Login 3.7.6、Email 4.0.4，并更新 source-lock。
 - [x] CI 已生成版本化 Flag 1.0.0，并验证 manifest、镜像 seed 与两个 Challenge 答案一致。
 - [x] 已以 `publish_image=false` 完成版本化 Flag 1.0.0 的生成、镜像构建和完整链路验证；未发布 GHCR 镜像。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像。
