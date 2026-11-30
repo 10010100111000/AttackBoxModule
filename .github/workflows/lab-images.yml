@@ -402,6 +402,26 @@ jobs:
               raise SystemExit('靶机启动检查超时')
           PY
           if [ "$LAB_SLUG" = "race" ]; then
+            # Diagnostic only: compare the actual curl argv behavior on the
+            # reference OS family and the current prototype OS family.
+            for base in ubuntu:22.04 debian:bookworm; do
+              echo "CHECK curl process arguments on $base"
+              docker run --rm "$base" sh -ec '
+                apt-get update -qq
+                DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl python3 >/dev/null
+                python3 -c "import socket,time; s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind((\"127.0.0.1\",2222)); s.listen(1); c,_=s.accept(); time.sleep(8)" &
+                listener=$!
+                curl --connect-timeout 60 -u probeuser:probe-secret sftp://127.0.0.1:2222/backups/ >/dev/null 2>&1 &
+                client=$!
+                sleep 1
+                printf "curl version: "; curl --version | head -n1
+                printf "process argv: "
+                tr "\\000" " " < "/proc/$client/cmdline" || true
+                echo
+                kill "$client" "$listener" 2>/dev/null || true
+                wait "$client" 2>/dev/null || true
+              '
+            done
             docker exec "$test_container" sh /opt/race-tests/smoke.sh
             docker exec "$test_container" bash /opt/race-tests/web-flow.sh
             docker exec "$test_container" sh /opt/race-tests/check-backups.sh
