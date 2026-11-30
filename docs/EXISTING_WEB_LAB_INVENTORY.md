@@ -7,11 +7,11 @@
 ## 当前总览
 
 - **31 台 Lab**
-- **30 台当前统一 E2E 通过**
-- **1 台待完成**
-- **0 台当前 E2E 失败**
+- **30 台既有 Lab 通过统一独立攻击端 E2E**
+- **1 台 Race 通过专用完整攻击链 CI**
+- **0 台待完成或 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
-- 旧字段 `lab_ci_status`：30 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
 ## 已通过当前统一 E2E
 
@@ -50,17 +50,15 @@
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 
-## 原型制作中
+## Race — 专用完整攻击链 CI 已通过
 
-| Lab | 当前状态 | 说明 |
+| Lab | E2E 证据 | 当前结果 |
 |---|---|---|
-| Race | Prototype / E2E pending | Grav 1.7.43、phpSysInfo 3.3.4、Apache/PHP 的基础运行原型已提交。此前未验证的备份凭据、本地 SFTP 替代服务、max 账户和简化 TOCTOU 脚手架已从 Docker 构建中移除。原始 CMS 账户、真实备份/密码重置、Twig RCE、SSH pivot 和原始 FIFO/TOCTOU 仍未实现。不得标记完成或发布。 |
+| Race | [专用 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021) | Ubuntu 22.04；phpSysInfo 凭据泄露、Grav 原生备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root 全链路通过。最终镜像 123,297,726 bytes（117.6 MiB）。版本化 User/Root Flag 尚未生成，当前 Challenge 答案仍为占位符，因此不得发布。 |
 
-## 其余 main Lab
+## 当前待办
 
-| Lab | E2E | 说明 |
-|---|---|---|
-| Race | pending | 完整攻击链原型已实现并加入专用 CI：Grav 账户、原生备份/密码重置、Twig RCE、max/racers 和 FIFO/TOCTOU。等待完整 E2E 结果，不得提前标记完成或发布。 |
+Race 的实现与专用完整攻击链 CI 已通过。剩余工作是确认 Grav 插件依赖锁定、执行版本化 Flag 准备/发布流程，并在正式发布前复核 Challenge 答案与镜像内 Flag 一致。当前没有其他待制作的 main Lab。
 
 ## 状态定义
 
