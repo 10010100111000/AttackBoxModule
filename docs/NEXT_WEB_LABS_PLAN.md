@@ -84,7 +84,7 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 - Runtime image size: 123,297,831 bytes (117.6 MiB), measured with `docker image inspect`.
 - Gate A passed: Grav core 1.7.43, Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4 and phpSysInfo 3.3.4 are recorded from the actual built image.
 - Gate G passed for versioned Flag preparation: release workflow run 46481925021 generated User/Root Flags 1.0.0, synchronized manifest/seeds/Challenge answers, rebuilt the image and passed the complete player-path checks. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
-- Do not publish until the remaining bundled Form/Login/Email version records are checked and publication is explicitly approved.
+- GHCR publication remains disabled by default and requires a separate explicit `publish_image=true` run after approval.
 
 ## Later candidate research
 
