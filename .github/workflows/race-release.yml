@@ -15,7 +15,7 @@ on:
       - labs/race/site-data/**
       - labs/race/flags/**
       - labs/race/source-lock.json
-      - challenges/integrated/race/Race.md
+      - challenges/race/Race.md
   workflow_dispatch:
     inputs:
       version:
@@ -69,7 +69,7 @@ jobs:
           version = os.environ["RELEASE_VERSION"]
           manifest = json.loads(pathlib.Path(f"labs/race/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
-          challenge = pathlib.Path("challenges/integrated/race/Race.md").read_text()
+          challenge = pathlib.Path("challenges/race/Race.md").read_text()
           answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version
@@ -126,7 +126,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/race/flags/releases/$RELEASE_VERSION.json" labs/race/flags/user.txt labs/race/flags/root.txt challenges/integrated/race/Race.md
+          git add "labs/race/flags/releases/$RELEASE_VERSION.json" labs/race/flags/user.txt labs/race/flags/root.txt challenges/race/Race.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(race): generate User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
