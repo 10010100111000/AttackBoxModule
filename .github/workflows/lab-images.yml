@@ -291,6 +291,413 @@ jobs:
                   release_version = manifest.get('version')
                   if release_version != manifests[-1].stem:
                       raise SystemExit('Race release manifest version does not match its filename')
+                  flags = manifest.get('flags', {})
+                  if set(flags) != {'web', 'user', 'root'} or len(set(flags.values())) != 3:
+                      raise SystemExit('Race release manifest must contain three distinct Web/User/Root Flags')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/race/flags/{name}.txt'
+                      if not isinstance(value, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value):
+                          raise SystemExit(f'Race {name} Flag has an invalid format')
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Race {name} image seed does not match release manifest')
+                  race = (repo / 'challenges/race/Race.md').read_text()
+                  web = (repo / 'challenges/race-web/Race Web.md').read_text()
+                  race_answers = re.findall(r'(?m)^answer:\\s*\"([^\"]+)\"
+              items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
+                  'image': image, 'sha_image': sha_image, 'version_image': version_image,
+                  'version': version if publishing else ''})
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'version': ''}]
+              output.write('matrix=' + json.dumps({'include': matrix_items}) + '\n')
+              output.write('has_labs=' + ('true' if items else 'false') + '\n')
+          print('Selected lab builds:', ', '.join(item['context'] for item in items) or '(none)')
+          PY
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_labs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency:
+      group: lab-image-${{ matrix.slug }}-${{ matrix.version || github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check release version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 <<'PY'
+          import base64, json, os
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          repository, tag = os.environ['IMAGE'].removeprefix('ghcr.io/').rsplit(':', 1)
+          credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
+          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull,push'})
+          request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
+          try:
+              with urlopen(request, timeout=30) as response:
+                  result = json.load(response)
+              token = result.get('token') or result.get('access_token')
+              if not isinstance(token, str) or not token:
+                  raise SystemExit('GHCR 未返回有效凭据，停止发布')
+              request = Request(f'https://ghcr.io/v2/{repository}/manifests/{tag}', method='HEAD', headers={
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'})
+              try:
+                  with urlopen(request, timeout=30):
+                      pass
+              except HTTPError as error:
+                  if error.code == 404:
+                      raise SystemExit(0)
+                  raise
+              raise SystemExit(f'版本 {tag} 已发布，请使用新版本号')
+          except HTTPError as error:
+              raise SystemExit(f'GHCR 版本检查失败（HTTP {error.code}），停止发布')
+          except (OSError, ValueError):
+              raise SystemExit('GHCR 版本检查失败，请检查网络或凭据，停止发布')
+          PY
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: ${{ matrix.image }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ matrix.version }}
+          cache-from: type=gha,scope=lab-${{ matrix.slug }}
+          cache-to: type=gha,mode=max,scope=lab-${{ matrix.slug }}
+      - name: Check startup and health
+        env:
+          IMAGE: ${{ matrix.image }}
+          LAB_SLUG: ${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          # Keep all smoke-test containers disconnected from external networks.
+          # Only the explicitly selected lab receives its required capability.
+          args=(--network none)
+          case "$LAB_SLUG" in
+            trick)
+              args+=(--cap-add NET_ADMIN -e TRICK_TARGET_IPV4="192.0.2.10")
+              ;;
+            union)
+              args+=(--cap-add NET_ADMIN)
+              ;;
+            usage) ;;
+            intense)
+              args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
+              ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1) ;;
+          esac
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
+          test_container=$(docker run -d "${args[@]}" "$IMAGE")
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" mkdir -p /tmp/race-ci-tests
+            docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
+          fi
+          cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
+          trap cleanup EXIT
+          export TEST_CONTAINER="$test_container"
+          python3 <<'PY'
+          import json, os, subprocess, time
+          started = time.monotonic()
+          while time.monotonic() - started < 120:
+              state = json.loads(subprocess.check_output(['docker', 'inspect', os.environ['TEST_CONTAINER']]))[0]['State']
+              if state['Status'] in ('exited', 'dead', 'removing'):
+                  raise SystemExit('靶机进程提前退出')
+              health = state.get('Health', {}).get('Status')
+              if health == 'unhealthy':
+                  raise SystemExit('Docker HEALTHCHECK 失败')
+              if state['Status'] == 'running' and (health == 'healthy' or (not health and time.monotonic() - started >= 5)):
+                  break
+              time.sleep(1)
+          else:
+              raise SystemExit('靶机启动检查超时')
+          PY
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
+            docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            expected_user_flag="$(cat labs/race/flags/user.txt)"
+            expected_root_flag="$(cat labs/race/flags/root.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec 'test "$(cat /var/lib/race/web.txt)" = "$EXPECTED_WEB_FLAG"; test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" bash /tmp/race-ci-tests/rce.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/toctou.sh
+            echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
+          fi
+          if [ "$LAB_SLUG" = "intense" ]; then
+            docker exec "$test_container" sh -ec '
+              set -eux
+              base="http://127.0.0.1:8080"
+              echo "CHECK homepage"
+              curl -fsS "$base/" -o /tmp/intense-home.html
+              grep -q "A small community space" /tmp/intense-home.html
+              echo "CHECK login form"
+              curl -fsS "$base/login" -o /tmp/intense-login.html
+              grep -Fq username /tmp/intense-login.html
+              echo "CHECK source archive"
+              curl -fsS "$base/src.zip" -o /tmp/intense-source.zip
+              test -s /tmp/intense-source.zip
+              echo "CHECK guest login"
+              curl -fsS -c /tmp/intense-cookies -b /tmp/intense-cookies -d "username=guest&password=guest" "$base/postlogin" -o /tmp/intense-login-result.txt
+              grep -Fq "OK" /tmp/intense-login-result.txt
+              echo "CHECK normal message submission"
+              curl -fsS -b /tmp/intense-cookies -d "message=ordinary+community+message" "$base/submitmessage" -o /tmp/intense-submit-result.txt
+              grep -Fq "OK" /tmp/intense-submit-result.txt
+              echo "CHECK guest admin denied"
+              code=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/intense-cookies "$base/admin")
+              test "$code" = "403"
+            '
+            echo "PASS: Intense homepage, login form, source archive, guest login, normal message submission and guest admin access control"
+          fi
+      - name: Publish tested image
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+          SHA_IMAGE: ${{ matrix.sha_image }}
+          VERSION_IMAGE: ${{ matrix.version_image }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          if [ -n "$SHA_IMAGE" ]; then
+            docker tag "$IMAGE" "$SHA_IMAGE"
+            docker push "$SHA_IMAGE"
+          fi
+          if [ -n "$VERSION_IMAGE" ]; then
+            docker tag "$IMAGE" "$VERSION_IMAGE"
+            docker push "$VERSION_IMAGE"
+          fi
+          printf '### 镜像已发布\\n\\n`%s`\\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$SHA_IMAGE" ]; then
+            printf '\\n不可变提交标签：`%s`\\n' "$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf '\\n复制镜像地址到 AttackBox 后台登记。\\n' >> "$GITHUB_STEP_SUMMARY"
+, race)
+                  web_answers = re.findall(r'(?m)^answer:\\s*\"([^\"]+)\"
+              items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
+                  'image': image, 'sha_image': sha_image, 'version_image': version_image,
+                  'version': version if publishing else ''})
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'version': ''}]
+              output.write('matrix=' + json.dumps({'include': matrix_items}) + '\n')
+              output.write('has_labs=' + ('true' if items else 'false') + '\n')
+          print('Selected lab builds:', ', '.join(item['context'] for item in items) or '(none)')
+          PY
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_labs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency:
+      group: lab-image-${{ matrix.slug }}-${{ matrix.version || github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check release version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 <<'PY'
+          import base64, json, os
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          repository, tag = os.environ['IMAGE'].removeprefix('ghcr.io/').rsplit(':', 1)
+          credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
+          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull,push'})
+          request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
+          try:
+              with urlopen(request, timeout=30) as response:
+                  result = json.load(response)
+              token = result.get('token') or result.get('access_token')
+              if not isinstance(token, str) or not token:
+                  raise SystemExit('GHCR 未返回有效凭据，停止发布')
+              request = Request(f'https://ghcr.io/v2/{repository}/manifests/{tag}', method='HEAD', headers={
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'})
+              try:
+                  with urlopen(request, timeout=30):
+                      pass
+              except HTTPError as error:
+                  if error.code == 404:
+                      raise SystemExit(0)
+                  raise
+              raise SystemExit(f'版本 {tag} 已发布，请使用新版本号')
+          except HTTPError as error:
+              raise SystemExit(f'GHCR 版本检查失败（HTTP {error.code}），停止发布')
+          except (OSError, ValueError):
+              raise SystemExit('GHCR 版本检查失败，请检查网络或凭据，停止发布')
+          PY
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: ${{ matrix.image }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ matrix.version }}
+          cache-from: type=gha,scope=lab-${{ matrix.slug }}
+          cache-to: type=gha,mode=max,scope=lab-${{ matrix.slug }}
+      - name: Check startup and health
+        env:
+          IMAGE: ${{ matrix.image }}
+          LAB_SLUG: ${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          # Keep all smoke-test containers disconnected from external networks.
+          # Only the explicitly selected lab receives its required capability.
+          args=(--network none)
+          case "$LAB_SLUG" in
+            trick)
+              args+=(--cap-add NET_ADMIN -e TRICK_TARGET_IPV4="192.0.2.10")
+              ;;
+            union)
+              args+=(--cap-add NET_ADMIN)
+              ;;
+            usage) ;;
+            intense)
+              args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
+              ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1) ;;
+          esac
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
+          test_container=$(docker run -d "${args[@]}" "$IMAGE")
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" mkdir -p /tmp/race-ci-tests
+            docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
+          fi
+          cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
+          trap cleanup EXIT
+          export TEST_CONTAINER="$test_container"
+          python3 <<'PY'
+          import json, os, subprocess, time
+          started = time.monotonic()
+          while time.monotonic() - started < 120:
+              state = json.loads(subprocess.check_output(['docker', 'inspect', os.environ['TEST_CONTAINER']]))[0]['State']
+              if state['Status'] in ('exited', 'dead', 'removing'):
+                  raise SystemExit('靶机进程提前退出')
+              health = state.get('Health', {}).get('Status')
+              if health == 'unhealthy':
+                  raise SystemExit('Docker HEALTHCHECK 失败')
+              if state['Status'] == 'running' and (health == 'healthy' or (not health and time.monotonic() - started >= 5)):
+                  break
+              time.sleep(1)
+          else:
+              raise SystemExit('靶机启动检查超时')
+          PY
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
+            docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            expected_user_flag="$(cat labs/race/flags/user.txt)"
+            expected_root_flag="$(cat labs/race/flags/root.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec 'test "$(cat /var/lib/race/web.txt)" = "$EXPECTED_WEB_FLAG"; test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" bash /tmp/race-ci-tests/rce.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/toctou.sh
+            echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
+          fi
+          if [ "$LAB_SLUG" = "intense" ]; then
+            docker exec "$test_container" sh -ec '
+              set -eux
+              base="http://127.0.0.1:8080"
+              echo "CHECK homepage"
+              curl -fsS "$base/" -o /tmp/intense-home.html
+              grep -q "A small community space" /tmp/intense-home.html
+              echo "CHECK login form"
+              curl -fsS "$base/login" -o /tmp/intense-login.html
+              grep -Fq username /tmp/intense-login.html
+              echo "CHECK source archive"
+              curl -fsS "$base/src.zip" -o /tmp/intense-source.zip
+              test -s /tmp/intense-source.zip
+              echo "CHECK guest login"
+              curl -fsS -c /tmp/intense-cookies -b /tmp/intense-cookies -d "username=guest&password=guest" "$base/postlogin" -o /tmp/intense-login-result.txt
+              grep -Fq "OK" /tmp/intense-login-result.txt
+              echo "CHECK normal message submission"
+              curl -fsS -b /tmp/intense-cookies -d "message=ordinary+community+message" "$base/submitmessage" -o /tmp/intense-submit-result.txt
+              grep -Fq "OK" /tmp/intense-submit-result.txt
+              echo "CHECK guest admin denied"
+              code=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/intense-cookies "$base/admin")
+              test "$code" = "403"
+            '
+            echo "PASS: Intense homepage, login form, source archive, guest login, normal message submission and guest admin access control"
+          fi
+      - name: Publish tested image
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+          SHA_IMAGE: ${{ matrix.sha_image }}
+          VERSION_IMAGE: ${{ matrix.version_image }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          if [ -n "$SHA_IMAGE" ]; then
+            docker tag "$IMAGE" "$SHA_IMAGE"
+            docker push "$SHA_IMAGE"
+          fi
+          if [ -n "$VERSION_IMAGE" ]; then
+            docker tag "$IMAGE" "$VERSION_IMAGE"
+            docker push "$VERSION_IMAGE"
+          fi
+          printf '### 镜像已发布\\n\\n`%s`\\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$SHA_IMAGE" ]; then
+            printf '\\n不可变提交标签：`%s`\\n' "$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf '\\n复制镜像地址到 AttackBox 后台登记。\\n' >> "$GITHUB_STEP_SUMMARY"
+, web)
+                  if race_answers != [flags['user'], flags['root']] or web_answers != [flags['web']]:
+                      raise SystemExit('Race Challenge answers do not match the selected release manifest')
                   version_image = f'ghcr.io/{owner}/attackbox-labs:race-v{release_version}'
               items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
                   'image': image, 'sha_image': sha_image, 'version_image': version_image,
