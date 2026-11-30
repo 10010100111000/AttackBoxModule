@@ -1765,7 +1765,7 @@
       "implemented_skills": [],
       "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "Race initial prototype only: Grav 1.7.43 + PHP/Apache + phpSysInfo 3.3.4 + OpenSSH/cron/Supervisor. Root redirect, process-list plugin, Basic Auth and backup cron scaffolding added. Build and full attack path still under validation; CMS site/accounts, backup/reset flow, Twig RCE, SSH pivot and FIFO/TOCTOU acceptance are incomplete. Do not publish or mark complete.",
+      "note": "Base runtime prototype only: Grav Admin 1.7.43 + PHP/Apache + phpSysInfo 3.3.4. Unverified backup credentials, made-up local SFTP service, max account and simplified TOCTOU scaffolding were removed. Original site/account data, real backup/reset flow, Twig RCE, SSH pivot and exact FIFO/TOCTOU remain unimplemented. Do not publish or mark complete.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
