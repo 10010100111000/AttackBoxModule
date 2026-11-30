@@ -95,7 +95,7 @@
       "ref": "0xdf HTB Race walkthrough",
       "verified": true,
       "md5": "d15804b944b40ca8540d37ed6bd80906",
-      "notes": "Exact source script and hash from the public walkthrough."
+      "notes": "Exact source script and MD5 from the public walkthrough. The script is duplicated under backup/ as the legitimate FIFO content source."
     },
     {
       "name": "secure-cron-runner.sh",
@@ -103,7 +103,7 @@
       "repository": null,
       "ref": "0xdf HTB Race walkthrough",
       "verified": true,
-      "notes": "Source-derived runner installed at /usr/local/bin and scheduled by cron. Credentials are exported from /root/conf/secure-cron-runner.env. Independent FIFO/TOCTOU validation remains pending."
+      "notes": "Source-derived runner installed root-owned at /usr/local/bin and scheduled every minute. It sources the protected environment file and exports OFFSITE_USER/OFFSITE_PASS to the curl child process. Dedicated FIFO/TOCTOU CI test added; pending execution."
     }
   ],
   "vulnerability": {
@@ -129,9 +129,9 @@
     "root"
   ],
   "notes": [
-    "No external database required by the reference path.",
-    "No MinIO, Redis, ImageMagick or browser unless source evidence establishes a requirement.",
-    "No final image size or memory measurement exists yet.",
-    "Only the base runtime is currently scaffolded. No backup service or TOCTOU runner is included until exact original artifacts are recovered."
+    "The target uses a single Linux image. Grav is flat-file; no external DB is needed.",
+    "The original offsite SFTP destination remains external; it is not emulated as an extra target service.",
+    "Backup account login, native backup export, reset-token recovery, Twig RCE and FIFO/TOCTOU have dedicated CI checks; do not mark validated until the PR workflow passes.",
+    "No final image size or idle/peak memory measurement has been recorded."
   ]
 }
