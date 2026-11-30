@@ -58,7 +58,9 @@
 
 ## 其余 main Lab
 
-当前没有待完成或 E2E 失败的 main Lab。
+| Lab | E2E | 说明 |
+|---|---|---|
+| Race | pending | 基础运行原型；尚未恢复原始 Grav 账户、备份/重置流程、Twig RCE、SSH 和 FIFO/TOCTOU 攻击链。 |
 
 ## 状态定义
 
