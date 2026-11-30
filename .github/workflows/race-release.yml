@@ -1,0 +1,121 @@
+name: Race versioned release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 1.0.0"
+        required: true
+        default: "1.0.0"
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: race-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse versioned User and Root Flags
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_race_release.py --version "$RELEASE_VERSION"
+          manifest="labs/race/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_race_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Race same-version Flag pair is deterministic: PASS"
+
+      - name: Verify manifest, image seeds and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads(pathlib.Path(f"labs/race/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          challenge = pathlib.Path("challenges/integrated/race/Race.md").read_text()
+          answers = re.findall(r'(?m)^answer:\\s*"([^"]+)"$', challenge)
+          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+          assert manifest["version"] == version
+          assert set(flags) == {"user", "root"}
+          assert re.fullmatch(pattern, flags["user"]) and re.fullmatch(pattern, flags["root"])
+          assert flags["user"] != flags["root"]
+          assert pathlib.Path("labs/race/flags/user.txt").read_text().strip() == flags["user"]
+          assert pathlib.Path("labs/race/flags/root.txt").read_text().strip() == flags["root"]
+          assert answers == [flags["user"], flags["root"]]
+          for value in flags.values():
+              print(f"::add-mask::{value}")
+          print("Race Flag consistency: PASS")
+          PY
+
+      - name: Build target image
+        run: docker build --pull --progress=plain -t ttp-race:release -f labs/race/Dockerfile labs/race
+
+      - name: Run full Race chain validation
+        run: |
+          set -euo pipefail
+          docker run -d --name race-release --network none --memory 700m --cpus 2 --pids-limit 200 ttp-race:release
+          cleanup() {
+            docker logs race-release 2>/dev/null || true
+            docker rm -f race-release 2>/dev/null || true
+            docker image rm ttp-race:release 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Status}}' race-release)
+            health=$(docker inspect -f '{{.State.Health.Status}}' race-release)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs race-release; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker exec race-release sh /opt/race-tests/smoke.sh
+          docker exec race-release bash /opt/race-tests/web-flow.sh
+          docker exec race-release sh /opt/race-tests/check-backups.sh
+          docker exec race-release bash /opt/race-tests/rce.sh
+          docker exec race-release bash /opt/race-tests/toctou.sh
+          echo "Race complete player-path E2E: PASS"
+
+      - name: Publish tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
+          image="ghcr.io/${OWNER,,}/attackbox-labs:race-v$RELEASE_VERSION"
+          docker tag ttp-race:release "$image"
+          docker push "$image"
+          echo "Published tested image: $image" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit release manifest, Flag seeds and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/race/flags/releases/$RELEASE_VERSION.json" labs/race/flags/user.txt labs/race/flags/root.txt challenges/integrated/race/Race.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(race): generate User and Root Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
