@@ -43,7 +43,6 @@ COPY flags/ /opt/race-flags/
 RUN set -eux; \
     a2dissite 000-default; a2ensite racers; \
     groupadd --gid 1002 racers; \
-    useradd --uid 1000 --create-home --shell /bin/bash patrick; \
     useradd --uid 1001 --create-home --shell /bin/bash max; \
     usermod -aG racers max; \
     echo 'max:ruxai0GaemaS1Rah' | chpasswd; \
@@ -56,7 +55,6 @@ RUN set -eux; \
     chmod 2775 /usr/local/share/race-scripts; \
     chmod 2755 /usr/local/share/race-scripts/backup; \
     chmod 0755 /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
-    chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
     chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh /root/conf/secure-cron-runner.env; \
     chmod 0600 /root/conf/secure-cron-runner.env; \
     chmod 0644 /etc/cron.d/race-backup; \
@@ -68,7 +66,34 @@ RUN set -eux; \
     php -m | grep -qi '^gd$'; \
     php -m | grep -qi '^zip$'; \
     php -m | grep -qi '^dom$'; \
-    php -m | grep -qi '^SimpleXML$'; \
+    php -m | grep -qi '^SimpleXML    grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
+    test -f /var/www/html/racers/user/plugins/login/login.php; \
+    test -f /var/www/html/racers/user/accounts/admin.yaml; \
+    test -f /var/www/html/racers/user/accounts/backup.yaml; \
+    test -f /var/www/html/racers/user/accounts/patrick.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/email.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/login.yaml; \
+    test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+; \
+    php -m | grep -qi '^curl    grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
+    test -f /var/www/html/racers/user/plugins/login/login.php; \
+    test -f /var/www/html/racers/user/accounts/admin.yaml; \
+    test -f /var/www/html/racers/user/accounts/backup.yaml; \
+    test -f /var/www/html/racers/user/accounts/patrick.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/email.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/login.yaml; \
+    test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
+
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
+ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
+; \
+    test "$(sed -n 's/^hashed_password: //p' /var/www/html/racers/user/accounts/backup.yaml | tr -d "'\"")" != ''; \
+    test "$(id -nG max)" = 'max racers'; \
     grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
     test -f /var/www/html/racers/user/plugins/login/login.php; \
     test -f /var/www/html/racers/user/accounts/admin.yaml; \
