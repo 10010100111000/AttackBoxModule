@@ -1,9 +1,7 @@
 ---
-category: Web 综合
+category: Linux Privilege Escalation
 tags:
-  - Info Disclosure
-  - SSTI
-  - Linux Privesc
+  - TOCTOU
 summary: 从系统信息页面和 Grav CMS 站点开始，调查备份流程、账户恢复机制与 Linux 主机上的权限边界。
 level: hard
 lab: race
