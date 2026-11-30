@@ -8,7 +8,7 @@
 - Official Grav Admin distribution 1.7.43.
 - PHP 8.1 Apache runtime with curl, DOM, GD, mbstring, SimpleXML and ZIP extensions.
 - phpSysInfo 3.3.4 with the real PS process-tree plugin enabled.
-- Apache Basic Auth on `/sysinfo/`; the current smoke credential is `admin:admin`.
+- Apache Basic Auth on `/phpsysinfo/`; the current smoke credential is `admin:admin`.
 - OpenSSH and cron packages are present; they are not yet configured with reconstructed player accounts or attack-chain jobs.
 - Site root redirects to `/racers/`.
 
