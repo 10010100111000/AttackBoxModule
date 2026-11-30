@@ -1,4 +1,4 @@
-name: Race versioned release
+name: Race versioned Flag preparation
 
 on:
   push:
@@ -21,15 +21,9 @@ on:
         required: true
         default: "1.1.0"
         type: string
-      publish_image:
-        description: "Publish the GHCR image after validation (leave disabled to prepare validated Flags without publishing)"
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: write
-  packages: write
 
 concurrency:
   group: race-release-${{ inputs.version || '1.1.0' }}
@@ -89,36 +83,7 @@ jobs:
           print("Race Web/User/Root Flag consistency: PASS")
           PY
 
-      - name: Build target image
-        run: docker build --pull --progress=plain -t ttp-race:release -f labs/race/Dockerfile labs/race
-
-      - name: Run Race Web and full-chain validation
-        run: |
-          set -euo pipefail
-          docker run -d --name race-release --network bridge --add-host offsite-backup.race.vl:10.255.255.1 --memory 700m --cpus 2 --pids-limit 200 ttp-race:release
-          docker exec race-release mkdir -p /tmp/race-ci-tests
-          docker cp labs/race/tests/. race-release:/tmp/race-ci-tests/
-          cleanup() {
-            docker logs race-release 2>/dev/null || true
-            docker rm -f race-release 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' race-release)
-            health=$(docker inspect -f '{{.State.Health.Status}}' race-release)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs race-release; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker exec race-release sh /tmp/race-ci-tests/smoke.sh
-          docker exec -e EXPECTED_WEB_FLAG="$RACE_WEB_FLAG" -e EXPECTED_USER_FLAG="$RACE_USER_FLAG" -e EXPECTED_ROOT_FLAG="$RACE_ROOT_FLAG" race-release sh -ec 'test "$(cat /var/lib/race/web.txt)" = "$EXPECTED_WEB_FLAG"; test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
-          docker exec race-release bash /tmp/race-ci-tests/web-flow.sh
-          docker exec race-release sh /tmp/race-ci-tests/check-backups.sh
-          docker exec -e EXPECTED_WEB_FLAG="$RACE_WEB_FLAG" race-release bash /tmp/race-ci-tests/rce.sh
-          docker exec race-release bash /tmp/race-ci-tests/toctou.sh
-          echo "Race Web Challenge and integrated Linux chain E2E: PASS"
+      # The shared lab-images.yml workflow builds, runs full Race E2E, and publishes all image tags.
 
       - name: Commit validated release manifest, Flag seeds and Challenge answers
         env:
@@ -134,16 +99,3 @@ jobs:
             git push origin "HEAD:$BRANCH_NAME"
           fi
 
-      - name: Publish tested image
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish_image)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
-          RELEASE_VERSION: ${{ inputs.version || '1.1.0' }}
-        run: |
-          set -euo pipefail
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
-          image="ghcr.io/${OWNER,,}/attackbox-labs:race-v$RELEASE_VERSION"
-          docker tag ttp-race:release "$image"
-          docker push "$image"
-          echo "Published tested image: $image" >> "$GITHUB_STEP_SUMMARY"
