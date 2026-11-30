@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan
 
 **Updated:** 2026-11-30  
-**Status:** Race full-chain CI passed; versioned release preparation pending  
+**Status:** Race full-chain CI passed; versioned Flags 1.0.0 prepared; GHCR publication pending  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
 ## Current baseline
@@ -84,7 +84,7 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 - Runtime image size: 123,297,689 bytes (117.6 MiB), measured with `docker image inspect`.
 - Gate A is partially open: Grav core 1.7.43, Admin distribution and phpSysInfo 3.3.4 are recorded; individual bundled Form/Login/Email plugin versions still need source-lock verification.
 - Gate G passed for versioned Flag preparation: release workflow run 46481925021 generated User/Root Flags 1.0.0, synchronized manifest/seeds/Challenge answers, rebuilt the image and passed the complete player-path checks. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
-- Do not publish while Challenge answers remain `TTP{pending_ci_release}`.
+- Do not publish until the remaining bundled Form/Login/Email version records are checked and publication is explicitly approved.
 
 ## Later candidate research
 
