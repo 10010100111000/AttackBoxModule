@@ -406,7 +406,9 @@ jobs:
             docker exec "$test_container" sh /opt/race-tests/smoke.sh
             RACE_BASE_URL="http://127.0.0.1:18080" python3 labs/race/tests/web-flow.py
             docker exec "$test_container" sh /opt/race-tests/check-backups.sh
-            echo "PASS: Race Grav login, two native backups, Patrick reset token, phpSysInfo, cron, SSH and filesystem checks"
+            docker exec "$test_container" bash /opt/race-tests/rce.sh
+            docker exec "$test_container" bash /opt/race-tests/toctou.sh
+            echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
           fi
           if [ "$LAB_SLUG" = "intense" ]; then
             docker exec "$test_container" sh -ec '
