@@ -72,7 +72,7 @@
 
 - [ ] 核对 Grav Admin distribution 内 Form/Login/Email 插件的实际版本，并更新 source-lock。
 - [ ] 执行版本化 Flag 生成，确认 manifest、镜像 seed 与两个 Challenge 答案一致。
-- [ ] 运行版本化 release workflow；只有完整验证通过后才发布 GHCR 镜像。
+- [ ] 先以 `publish_image=false` 运行版本化 release workflow，生成并验证最终 Flags、Manifest、镜像 seeds 和 Challenge 答案；仅在明确批准后，再以 `publish_image=true` 发布 GHCR 镜像。
 - [ ] 发布后复核镜像标签与 Challenge 答案，不在本 PR 阶段提前合并或发布。
 
 ## 文档入口
