@@ -16,6 +16,10 @@ RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/downloa
  && unzip -q phpsysinfo.zip -d /tmp/phpsysinfo \
  && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
 
+FROM scratch AS flag-seeds
+COPY flags/user.txt /user.txt
+COPY flags/root.txt /root.txt
+
 FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -46,13 +50,6 @@ COPY scripts/offsite-backup.sh /usr/local/share/race-scripts/offsite-backup.sh
 COPY scripts/secure-cron-runner.sh /usr/local/bin/secure-cron-runner.sh
 COPY config/race-cron /etc/cron.d/race-backup
 COPY config/secure-cron-runner.env /root/conf/secure-cron-runner.env
-COPY flags/user.txt /opt/race-flags/user.txt
-COPY flags/root.txt /opt/race-flags/root.txt
-COPY tests/smoke.sh /opt/race-tests/smoke.sh
-COPY tests/check-backups.sh /opt/race-tests/check-backups.sh
-COPY tests/rce.sh /opt/race-tests/rce.sh
-COPY tests/toctou.sh /opt/race-tests/toctou.sh
-COPY tests/web-flow.sh /opt/race-tests/web-flow.sh
 
 RUN set -eux; \
     a2dissite 000-default; \
@@ -63,8 +60,6 @@ RUN set -eux; \
     echo 'max:ruxai0GaemaS1Rah' | chpasswd; \
     mkdir -p /home/max/bin /usr/local/share/race-scripts/backup /var/www/html/sysinfo; \
     ln -s /usr/local/share/race-scripts /home/max/race-scripts; \
-    install -o root -g max -m 0640 /opt/race-flags/user.txt /home/max/user.txt; \
-    install -o root -g root -m 0600 /opt/race-flags/root.txt /root/root.txt; \
     cp /usr/local/share/race-scripts/offsite-backup.sh /usr/local/share/race-scripts/backup/offsite-backup.sh; \
     chown root:racers /usr/local/share/race-scripts /usr/local/share/race-scripts/backup /usr/local/share/race-scripts/backup/offsite-backup.sh; \
     chmod 2775 /usr/local/share/race-scripts; \
@@ -99,6 +94,10 @@ RUN set -eux; \
     php8.1 -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) { fwrite(STDERR, "backup Grav password hash mismatch\n"); exit(1); }'; \
     test "$(id -nG max)" = 'max racers'; \
     test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
+
+COPY --from=flag-seeds --chown=0:1001 --chmod=0640 /user.txt /home/max/user.txt
+COPY --from=flag-seeds --chown=0:0 --chmod=0600 /root.txt /root/root.txt
+
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
