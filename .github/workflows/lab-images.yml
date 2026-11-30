@@ -379,7 +379,7 @@ jobs:
             intense)
               args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
               ;;
-            race) ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1) ;;
           esac
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
           cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
