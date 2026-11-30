@@ -99,7 +99,7 @@
   },
   "rejected_attribution": {
     "id": "CVE-2024-27923",
-    "reason": "Affected versions are before 1.7.43; fixed in 1.7.43. Do not claim it affects the pinned Grav 1.7.43."
+    "reason": "This advisory applies to the separate Grav Form plugin (<=7.2.1, fixed 7.2.2), not Grav core. Do not infer applicability from Grav core 1.7.43; pin and inspect the actual Form plugin version before considering this CVE. The primary Race writeup uses CVE-2024-28116 for the intended Grav 1.7.43 SSTI route."
   },
   "privilege_escalation": {
     "type": "filesystem TOCTOU via FIFO/named pipe",
