@@ -54,7 +54,7 @@
 
 | Lab | 当前状态 | 说明 |
 |---|---|---|
-| Race | Prototype / E2E pending | Grav 1.7.43、phpSysInfo 3.3.4、Apache/PHP、OpenSSH/Cron 的原型骨架已提交。真实 CMS 账户、备份与密码重置流程、Twig RCE、SSH pivot 和 FIFO/TOCTOU 攻击链尚未完成。不得标记完成或发布。 |
+| Race | Prototype / E2E pending | Grav 1.7.43、phpSysInfo 3.3.4、Apache/PHP 的基础运行原型已提交。此前未验证的备份凭据、本地 SFTP 替代服务、max 账户和简化 TOCTOU 脚手架已从 Docker 构建中移除。原始 CMS 账户、真实备份/密码重置、Twig RCE、SSH pivot 和原始 FIFO/TOCTOU 仍未实现。不得标记完成或发布。 |
 
 ## 其余 main Lab
 
