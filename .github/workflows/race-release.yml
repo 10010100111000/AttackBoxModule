@@ -70,7 +70,7 @@ jobs:
       - name: Run full Race chain validation
         run: |
           set -euo pipefail
-          docker run -d --name race-release --network none --memory 700m --cpus 2 --pids-limit 200 ttp-race:release
+          docker run -d --name race-release --network bridge --add-host offsite-backup.race.vl:10.255.255.1 --memory 700m --cpus 2 --pids-limit 200 ttp-race:release
           cleanup() {
             docker logs race-release 2>/dev/null || true
             docker rm -f race-release 2>/dev/null || true
