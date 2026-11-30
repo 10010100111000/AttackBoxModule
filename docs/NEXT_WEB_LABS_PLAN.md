@@ -108,7 +108,7 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 Reuse one Environment image for two distinct objectives:
 
 - `Environment Web` — category `Web Security`; tags `Auth Bypass` and `File Upload`. One Web Flag at the real `www-data` execution boundary. The objective covers public-site reconnaissance, Laravel environment disclosure/override, the preprod login path, and the profile-image upload leading to PHP execution.
-- `Environment` — category `Linux Privilege Escalation`; tags `GPG` and `BASH_ENV`. Keep the integrated User/Root path: inspect the accessible Hish home directory and GPG key vault, pivot to SSH as hish, then exploit the preserved `BASH_ENV` variable in the sudo-authorized `/usr/bin/systeminfo` command.
+- `Environment` — category `Linux Privilege Escalation`; tags `Credential Access` and `Sudo`. Keep the integrated User/Root path: inspect the accessible Hish home directory and GPG key vault, pivot to SSH as hish, then exploit the preserved `BASH_ENV` variable in the sudo-authorized `/usr/bin/systeminfo` command.
 
 Both Challenges use the same `lab: environment` image. The focused Web Challenge ends at www-data; the integrated Challenge continues through the GPG credential pivot and sudo BASH_ENV to Root. Preserve the original early-readable User Flag behavior if the source confirms it; do not artificially hide it to force an extra stage.
 
