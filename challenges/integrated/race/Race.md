@@ -20,7 +20,7 @@ title: User Flag
 kind: flag
 prompt: |
   完成 Web 初始访问并通过凭据发现建立 SSH 用户立足点，提交 max 用户的 Flag。
-answer: "TTP{pending_ci_release}"
+answer: "TTP{qhtgg7narqdr262u}"
 match: trim
 hint: 先检查系统信息页面中的进程列表，再研究 Grav 管理后台的备份与账户恢复功能。
 ~~~
@@ -30,7 +30,7 @@ title: Root Flag
 kind: flag
 prompt: |
   从 max 用户继续审计系统定时任务与脚本校验流程，取得 root 权限并提交 Root Flag。
-answer: "TTP{pending_ci_release}"
+answer: "TTP{siibp7ktejv6zibw}"
 match: trim
 hint: 关注校验与执行之间的文件路径是否可能发生变化，以及命名管道对读取行为的影响。
 ~~~
