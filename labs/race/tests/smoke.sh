@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+
+base=http://127.0.0.1
+echo "CHECK root landing response"
+curl -fsS "$base/" | grep -q "/racers/"
+echo "CHECK Grav application"
+curl -fsS "$base/racers/" >/dev/null
+grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php
+echo "CHECK Grav admin login route"
+curl -fsS "$base/racers/admin/login" | grep -qi "password"
+echo "CHECK phpSysInfo requires authentication"
+code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/phpsysinfo/")
+test "$code" = 401
+echo "CHECK phpSysInfo authenticates and renders"
+curl -fsS -u admin:admin "$base/phpsysinfo/" | grep -qi "phpSysInfo"
+echo "CHECK actual process-tree plugin enabled"
+grep -Eq '^PLUGINS="PS"$' /var/www/html/sysinfo/phpsysinfo.ini
+echo "CHECK Grav backup account password"
+php -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) exit(1);'
+echo "CHECK user account ACLs"
+grep -A4 '^access:' /var/www/html/racers/user/accounts/backup.yaml | grep -q 'maintenance: true'
+grep -A4 '^access:' /var/www/html/racers/user/accounts/patrick.yaml | grep -q 'pages: true'
+echo "CHECK Linux max identity and group"
+test "$(id -nG max)" = "max racers"
+! id patrick >/dev/null 2>&1
+echo "CHECK User and Root Flag paths"
+test -s /home/max/user.txt
+test -s /root/root.txt
+test "$(stat -c '%U:%G:%a' /home/max/user.txt)" = "root:max:640"
+test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+echo "CHECK authentic backup script hash"
+test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
+echo "CHECK TOCTOU directory permissions"
+test "$(stat -c '%U:%G:%a' /usr/local/share/race-scripts)" = "root:racers:2775"
+test "$(stat -c '%U:%G:%a' /usr/local/share/race-scripts/backup)" = "root:racers:2755"
+test "$(stat -c '%U:%G:%a' /usr/local/share/race-scripts/offsite-backup.sh)" = "root:root:755"
+echo "CHECK secure cron runner and cron schedule"
+test -x /usr/local/bin/secure-cron-runner.sh
+grep -q 'secure-cron-runner.sh' /etc/cron.d/race-backup
+pgrep -x cron >/dev/null
+echo "CHECK SSH listener"
+bash -c 'echo > /dev/tcp/127.0.0.1/22'
+echo "PASS: Race base runtime, Grav accounts, phpSysInfo, cron layout, SSH and flag permissions"
