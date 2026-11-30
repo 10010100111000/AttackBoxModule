@@ -57,8 +57,6 @@ RUN set -eux; \
     chmod 2755 /usr/local/share/race-scripts/backup; \
     chmod 0755 /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
     chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
-    chown root:root /root/conf/secure-cron-runner.env; \
-    chmod 0600 /root/conf/secure-cron-runner.env; \
     chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh /root/conf/secure-cron-runner.env; \
     chmod 0600 /root/conf/secure-cron-runner.env; \
     chmod 0644 /etc/cron.d/race-backup; \
