@@ -23,7 +23,7 @@ title: Web Flag
 kind: flag
 prompt: |
   完成 Web 应用的初始访问与服务器端执行，读取目标主机上的 Web Flag 并提交。
-answer: "TTP{pending_ci_release}"
+answer: "TTP{c7phakkr35x7pi3i}"
 match: trim
 hint: 从公开系统信息入口和站点正常管理功能入手，留意备份与账户恢复之间的信息流。
 ~~~
