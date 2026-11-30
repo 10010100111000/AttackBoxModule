@@ -8,6 +8,14 @@ on:
       - main
     paths:
       - .github/workflows/race-release.yml
+      - labs/race/Dockerfile
+      - labs/race/tests/**
+      - labs/race/scripts/**
+      - labs/race/config/**
+      - labs/race/site-data/**
+      - labs/race/flags/**
+      - labs/race/source-lock.json
+      - challenges/integrated/race/Race.md
   workflow_dispatch:
     inputs:
       version:
