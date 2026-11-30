@@ -313,10 +313,8 @@ jobs:
 
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'version': ''}]
-              output.write('matrix=' + json.dumps({'include': matrix_items}) + '
-')
-              output.write('has_labs=' + ('true' if items else 'false') + '
-')
+              output.write('matrix=' + json.dumps({'include': matrix_items}) + '\n')
+              output.write('has_labs=' + ('true' if items else 'false') + '\n')
           print('Selected lab builds:', ', '.join(item['context'] for item in items) or '(none)')
           PY
 
@@ -499,15 +497,8 @@ jobs:
             docker tag "$IMAGE" "$VERSION_IMAGE"
             docker push "$VERSION_IMAGE"
           fi
-          printf '### 镜像已发布\
-\
-`%s`\
-' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          printf '### 镜像已发布\\n\\n`%s`\\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$SHA_IMAGE" ]; then
-            printf '\
-不可变提交标签：`%s`\
-' "$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+            printf '\\n不可变提交标签：`%s`\\n' "$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
           fi
-          printf '\
-复制镜像地址到 AttackBox 后台登记。\
-' >> "$GITHUB_STEP_SUMMARY"
+          printf '\\n复制镜像地址到 AttackBox 后台登记。\\n' >> "$GITHUB_STEP_SUMMARY"
