@@ -1787,7 +1787,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021",
-      "e2e_ci_commit": "b5edf182d89efae42c84594db19851e5d67ed1ca"
+      "e2e_ci_commit": "b5edf182d89efae42c84594db19851e5d67ed1ca",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
