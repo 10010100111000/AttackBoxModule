@@ -31,8 +31,10 @@ RUN apt-get update \
       php8.1-curl php8.1-gd php8.1-mbstring php8.1-xml php8.1-zip \
       procps sudo supervisor \
  && a2enmod rewrite headers php8.1 \
+ && chown root:www-data /var/lib/race \
+ && chmod 0750 /var/lib/race \
  && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers/backup \
-      /usr/local/share/race-scripts /root/conf \
+      /usr/local/share/race-scripts /root/conf /var/lib/race \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
