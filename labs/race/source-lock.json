@@ -87,22 +87,6 @@
       "ref": "bookworm",
       "verified": true,
       "notes": "Provided by the official php:8.1-apache-bookworm base."
-    },
-    {
-      "name": "secure-cron-runner",
-      "version": "prototype",
-      "repository": null,
-      "ref": "labs/race/scripts/secure-cron-runner.sh",
-      "verified": false,
-      "notes": "Mirrors reference MD5-check then path execution. Exact permissions/hash/cron race not yet validated."
-    },
-    {
-      "name": "offsite-backup",
-      "version": "prototype",
-      "repository": null,
-      "ref": "labs/race/scripts/offsite-backup.sh",
-      "verified": false,
-      "notes": "Uses reference curl SFTP invocation and commented max credentials. Process-list visibility must be verified."
     }
   ],
   "vulnerability": {
@@ -127,6 +111,7 @@
   "notes": [
     "No external database required by the reference path.",
     "No MinIO, Redis, ImageMagick or browser unless source evidence establishes a requirement.",
-    "No final image size or memory measurement exists yet."
+    "No final image size or memory measurement exists yet.",
+    "Only the base runtime is currently scaffolded. No backup service or TOCTOU runner is included until exact original artifacts are recovered."
   ]
 }
