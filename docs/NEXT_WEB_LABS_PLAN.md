@@ -101,7 +101,7 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 
 ## Next Lab: Environment
 
-**Next implementation candidate: Environment (HTB, Linux, Medium).** This is the next Lab after Race. Use the newly defined Challenge taxonomy and the same one-Lab-at-a-time workflow. Public references show a compact Debian 12 target with Nginx, OpenSSH and a Laravel application; it offers a useful Web-to-Linux progression.
+**Next implementation candidate: Environment (HTB, Linux, Medium).** This is the next Lab after Race. Use the newly defined Challenge taxonomy and the same one-Lab-at-a-time workflow. The detailed implementation brief is [ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md). Public references show a compact Debian 12 target with Nginx, OpenSSH and Laravel; it offers a useful Web-to-Linux progression.
 
 ### Proposed Challenge structure
 
