@@ -17,6 +17,7 @@ RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/downloa
  && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
 
 FROM scratch AS flag-seeds
+COPY flags/web.txt /web.txt
 COPY flags/user.txt /user.txt
 COPY flags/root.txt /root.txt
 
@@ -95,6 +96,7 @@ RUN set -eux; \
     test "$(id -nG max)" = 'max racers'; \
     test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
 
+COPY --from=flag-seeds --chown=0:33 --chmod=0640 /web.txt /var/lib/race/web.txt
 COPY --from=flag-seeds --chown=0:1001 --chmod=0640 /user.txt /home/max/user.txt
 COPY --from=flag-seeds --chown=0:0 --chmod=0600 /root.txt /root/root.txt
 
