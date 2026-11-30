@@ -112,6 +112,14 @@
       "ref": "Ubuntu Jammy curl package",
       "verified": true,
       "notes": "Use the distribution-provided curl binary and libcurl build. CI directly observed Ubuntu 22.04 curl 7.81.0 preserving the -u user:password argument in /proc/PID/cmdline, matching the reference disclosure behavior. SFTP support is checked during image build."
+    },
+    {
+      "name": "sudo-ps-readonly",
+      "version": "Ubuntu 22.04 sudo package",
+      "repository": "https://packages.ubuntu.com/jammy/sudo",
+      "ref": "Jammy sudo package; /etc/sudoers.d/phpsysinfo-ps",
+      "verified": true,
+      "notes": "phpSysInfo's built-in SUDO_COMMANDS setting allows only the /usr/bin/ps executable to run as root for its Process Tree plugin. This is required to read complete command arguments of the root-owned backup process while keeping Apache/PHP running as www-data."
     }
   ],
   "vulnerability": {
@@ -142,6 +150,7 @@
     "Backup account login, native backup export, reset-token recovery, Twig RCE and FIFO/TOCTOU have dedicated CI checks; do not mark validated until the PR workflow passes.",
     "No final image size or idle/peak memory measurement has been recorded.",
     "Runtime and fetch stages use Ubuntu 22.04. The custom curl build has been removed; the image uses the distribution-provided curl package whose process-argument behavior was verified in CI.",
-    "The final image remains a single target container with a multi-stage build; build-only unzip and fetch-stage dependencies do not enter the runtime stage."
+    "The final image remains a single target container with a multi-stage build; build-only unzip and fetch-stage dependencies do not enter the runtime stage.",
+    "phpSysInfo uses its native SUDO_COMMANDS=ps option and a command-specific NOPASSWD sudoers rule so its Process Tree plugin can read root-owned process arguments. Apache remains unprivileged as www-data; no general root shell or unrestricted sudo is granted."
   ]
 }
