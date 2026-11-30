@@ -1,0 +1,13 @@
+state: enabled
+email: backup@race.vl
+fullname: 'Ba C. Kup'
+language: en
+content_editor: default
+twofa_enabled: false
+twofa_secret: SMIJEB7XFJ7AEO6RPCKDWXUZ2MW4MOY4
+avatar: { }
+hashed_password: '$2y$10$drGaFWuga2r3uPcQXqSEueEEru4hlWvYu.BixWiisEHdgFNi.BwYK'
+access:
+  admin:
+    login: true
+    maintenance: true

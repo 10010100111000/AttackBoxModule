@@ -1,0 +1,178 @@
+{
+  "lab": "race",
+  "status": "full_chain_ci_passed; Race Web and Race Challenges validated with versioned Flags 1.1.0; image not published",
+  "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
+  "components": [
+    {
+      "name": "grav-core",
+      "version": "1.7.43",
+      "repository": "https://github.com/getgrav/grav",
+      "ref": "1.7.43",
+      "verified": true,
+      "composer_json_blob": "cf446dad68eb3dc8dfd26df5c2da4b72069f30b4",
+      "composer_lock_blob": "3eac3563b4161ca4f340a9a9fbc12ece0a2f78f8",
+      "defines_blob": "dbce23997ef13a8392c8d355bb1d2d1a43018827"
+    },
+    {
+      "name": "grav-plugin-admin",
+      "version": "1.10.43",
+      "repository": "https://github.com/getgrav/grav-plugin-admin",
+      "ref": "1.10.43",
+      "verified": true,
+      "notes": "Actual bundled plugin blueprints.yaml version read from the built official grav-admin-v1.7.43.zip image during CI (run 46483831129)."
+    },
+    {
+      "name": "grav-plugin-form",
+      "version": "7.2.1",
+      "repository": "https://github.com/getgrav/grav-plugin-form",
+      "ref": "7.2.1",
+      "verified": true,
+      "notes": "Actual bundled plugin blueprints.yaml version read from the built official grav-admin-v1.7.43.zip image during CI (run 46483831129)."
+    },
+    {
+      "name": "grav-plugin-login",
+      "version": "3.7.6",
+      "repository": "https://github.com/getgrav/grav-plugin-login",
+      "ref": "3.7.6",
+      "verified": true,
+      "notes": "Actual bundled plugin blueprints.yaml version read from the built official grav-admin-v1.7.43.zip image during CI (run 46483831129)."
+    },
+    {
+      "name": "grav-plugin-email",
+      "version": "4.0.4",
+      "repository": "https://github.com/getgrav/grav-plugin-email",
+      "ref": "4.0.4",
+      "verified": true,
+      "notes": "Actual bundled plugin blueprints.yaml version read from the built official grav-admin-v1.7.43.zip image during CI (run 46483831129)."
+    },
+    {
+      "name": "phpsysinfo",
+      "version": "3.3.4",
+      "repository": "https://github.com/phpsysinfo/phpsysinfo",
+      "ref": "v3.3.4",
+      "verified": true,
+      "notes": "Pinned v3.3.4. Upstream installation docs require copying phpsysinfo.ini.new to phpsysinfo.ini. The PS plugin is explicitly enabled (PLUGINS=PS) to expose the real process tree. Apache Basic Auth protects /sysinfo; admin:admin is an intentional training credential. Exact original HTB version/credential remains to be confirmed."
+    },
+    {
+      "name": "php",
+      "version": "8.1 (Ubuntu 22.04 Jammy packages)",
+      "repository": "https://packages.ubuntu.com/jammy/php8.1",
+      "ref": "php8.1 / libapache2-mod-php8.1",
+      "verified": true,
+      "notes": "Installed from Ubuntu 22.04 Jammy repositories. Required extensions are php8.1-curl, php8.1-gd, php8.1-mbstring, php8.1-xml and php8.1-zip."
+    },
+    {
+      "name": "openssh-server",
+      "version": null,
+      "repository": null,
+      "ref": null,
+      "verified": false
+    },
+    {
+      "name": "cron",
+      "version": null,
+      "repository": null,
+      "ref": null,
+      "verified": false
+    },
+    {
+      "name": "phpSysInfo-PS-plugin",
+      "version": "3.3.4",
+      "repository": "https://github.com/phpsysinfo/phpsysinfo",
+      "ref": "v3.3.4/plugins/PS",
+      "verified": true,
+      "notes": "Bundled with phpSysInfo v3.3.4; enabled through phpsysinfo.ini. The process tree is exposed through the real XML plugin endpoint and its root-owned process view uses a command-scoped sudo rule for /usr/bin/ps."
+    },
+    {
+      "name": "apache",
+      "version": "2.4 (Ubuntu 22.04 Jammy package)",
+      "repository": "https://packages.ubuntu.com/jammy/apache2",
+      "ref": "jammy",
+      "verified": true,
+      "notes": "Installed from Ubuntu 22.04 Jammy repositories; PHP 8.1 is provided by libapache2-mod-php8.1."
+    },
+    {
+      "name": "offsite-backup.sh",
+      "version": "reference-derived",
+      "repository": null,
+      "ref": "0xdf HTB Race walkthrough",
+      "verified": true,
+      "md5": "d15804b944b40ca8540d37ed6bd80906",
+      "notes": "Reference-derived backup script with the original MD5 and SFTP command. The file is duplicated under backup/ as the legitimate FIFO content source. Both ownership/path layout and MD5 validation were checked by CI."
+    },
+    {
+      "name": "secure-cron-runner.sh",
+      "version": "reference-derived",
+      "repository": null,
+      "ref": "0xdf HTB Race walkthrough",
+      "verified": true,
+      "notes": "Source-derived runner installed root-owned at /usr/local/bin and scheduled every minute. It sources the protected environment file and exports OFFSITE_USER/OFFSITE_PASS to the curl child process. The original MD5/FIFO/TOCTOU path passed the dedicated CI test."
+    },
+    {
+      "name": "curl",
+      "version": "7.81.0 (Ubuntu 22.04 Jammy)",
+      "repository": "https://packages.ubuntu.com/jammy/curl",
+      "ref": "Ubuntu Jammy curl package",
+      "verified": true,
+      "notes": "Use the distribution-provided curl binary and libcurl build. CI directly observed Ubuntu 22.04 curl 7.81.0 preserving the -u user:password argument in /proc/PID/cmdline, matching the reference disclosure behavior. SFTP support is checked during image build."
+    },
+    {
+      "name": "sudo-ps-readonly",
+      "version": "Ubuntu 22.04 sudo package",
+      "repository": "https://packages.ubuntu.com/jammy/sudo",
+      "ref": "Jammy sudo package; /etc/sudoers.d/phpsysinfo-ps",
+      "verified": true,
+      "notes": "phpSysInfo's built-in SUDO_COMMANDS setting allows only the /usr/bin/ps executable to run as root for its Process Tree plugin. This is required to read complete command arguments of the root-owned backup process while keeping Apache/PHP running as www-data."
+    }
+  ],
+  "vulnerability": {
+    "id": "CVE-2024-28116",
+    "component": "Grav Twig sandbox bypass",
+    "affected": "before 1.7.45",
+    "fixed": "1.7.45",
+    "verified_for_pinned_core": true,
+    "reference_path": "The 0xdf Race walkthrough uses this as the intended RCE route for Grav 1.7.43."
+  },
+  "rejected_attribution": {
+    "id": "CVE-2024-27923",
+    "reason": "This advisory applies to the separate Grav Form plugin (<=7.2.1, fixed 7.2.2), not Grav core. Do not infer applicability from Grav core 1.7.43; pin and inspect the actual Form plugin version before considering this CVE. The primary Race writeup uses CVE-2024-28116 for the intended Grav 1.7.43 SSTI route."
+  },
+  "privilege_escalation": {
+    "type": "filesystem TOCTOU via FIFO/named pipe",
+    "web_business_state_race_coverage": false,
+    "runner_md5": "d15804b944b40ca8540d37ed6bd80906",
+    "cron_schedule": "every minute"
+  },
+  "flags": [
+    "web",
+    "user",
+    "root"
+  ],
+  "notes": [
+    "The target uses a single Ubuntu 22.04 Linux image. Grav is flat-file; no external database is needed.",
+    "The original offsite SFTP destination is external and intentionally not emulated as a second target service.",
+    "Dedicated full-chain CI passed: phpSysInfo credential disclosure, Grav backup and reset-token recovery, Twig RCE, SSH max pivot, and FIFO/TOCTOU Root.",
+    "Final runtime image size measured by Docker Image Inspect: 123290675 bytes (117.6 MiB). Compressed registry transfer size has not yet been measured.",
+    "Runtime and fetch stages use Ubuntu 22.04. The custom curl build was removed; the image uses the distribution-provided curl package with SFTP support.",
+    "The final image is one target container built with multiple stages; fetch/build-only unzip dependencies are excluded from the runtime stage.",
+    "phpSysInfo uses native SUDO_COMMANDS=ps and a command-specific NOPASSWD sudoers rule so its PS plugin can read root-owned process arguments. Apache remains unprivileged as www-data.",
+    "Versioned User/Root Flag pair 1.0.0 has been generated by the release workflow. Manifest, labs/race/flags/user.txt, labs/race/flags/root.txt and both Race.md quiz answers were compared and matched.",
+    "Versioned release workflow run 46490999184 built the image and passed the complete player-path checks with the generated Flag pair, then committed the release manifest/seeds/Challenge answers. The GHCR publish step was skipped because publish_image=false; no production image has been published.",
+    "The bundled Grav plugin versions were read from the actual built image's user/plugins/*/blueprints.yaml during CI run 46483831129: Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4.",
+    "Latest PR image CI run 46483831129 reconfirmed the full player path and reported final runtime image size 123290675 bytes (117.6 MiB). It also printed the actual bundled plugin versions: Admin 1.10.43, Form 7.2.1, Login 3.7.6 and Email 4.0.4.",
+    "Flag seeds are built from a separate scratch stage and copied directly to /home/max/user.txt (root:max:0640) and /root/root.txt (root:root:0600). No duplicate /opt/race-flags directory is present in the final image.",
+    "Race test scripts are excluded from the Docker image. CI copies them into /tmp/race-ci-tests in the disposable container after startup, runs them, then removes the container. The production image contains no /opt/race-tests harness.",
+    "After removing CI test scripts from the target image and copying Flag seeds directly to their final permission-restricted paths, the rebuilt runtime image measured 123290675 bytes (117.6 MiB) in CI run 46487246438.",
+    "Release validation run 46490999184 passed after excluding test scripts from the target image and removing duplicate Flag seed copies. The disposable CI container received tests under /tmp; smoke checks confirmed no test/seed directories remain in the image and unprivileged users cannot read the Root Flag.",
+    "Latest versioned release revalidation: CI run 46490999184 passed Flag manifest/seed/Challenge consistency, rebuilt the cleaned image, and completed the full Race player path. GHCR publication remained skipped.",
+    "After migrating the AttackBox Challenge to challenges/race/Race.md and placing writeup.md beside it, versioned release workflow run 46490999184 passed Flag synchronization, image build and the complete Race player path. GHCR publication was skipped.",
+    "The same Race image now serves two AttackBox Challenges: Race Web (Web Security, one Web Flag, ends at www-data) and Race (Linux Privilege Escalation, User and Root Flags, continues through SSH max and FIFO/TOCTOU).",
+    "The Web Flag is stored at /var/lib/race/web.txt as root:www-data:0640. The actual Grav Twig sandbox-bypass execution as www-data reads this file; max is not a member of www-data and cannot read it.",
+    "Versioned release schema is moving to 1.1.0 with three distinct values (web/user/root), synchronized to the Race Web quiz, Race User/Root quizzes and three image seeds. The release E2E must verify the Web Flag through the real Twig execution context.",
+    "Version 1.1.0 adds a separate Web Flag and Race Web Challenge. The 1.0.0 manifest remains historical and unchanged; the 1.1.0 release workflow generates web/user/root values and verifies both Challenge files.",
+    "Latest three-Flag release validation is GitHub Actions run 46500666505. It generated and consistency-checked all three Flags; image build and Web/full-chain E2E are still in progress. GHCR publishing is disabled by default.",
+    "Versioned release CI run 46501844699 passed: generated Web/User/Root Flags 1.1.0, verified the manifest, all three image seeds, Race Web answer and Race User/Root answers, built the target image, verified the Web Flag through Twig RCE as www-data, and passed the integrated Linux path to Root. GHCR publish step was skipped.",
+    "Final Ubuntu 22.04 runtime image size after adding the Web Flag and its restricted directory: 123289994 bytes (117.6 MiB), measured in Lab image CI run 46501857422.",
+    "CI coverage boundary: web-flow.sh performs the backup login, native backup request and Forgot Password request over HTTP; check-backups.sh inspects the generated token in the native archive. rce.sh installs a Twig test page into the actual Grav page tree from the disposable CI harness, then fetches it through Grav and confirms www-data execution plus Web Flag read. The Admin UI's manual page-creation interaction is not browser-automated by CI."
+  ]
+}

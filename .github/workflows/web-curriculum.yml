@@ -124,6 +124,10 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: Lint the changed Lab publishing workflows
+        uses: raven-actions/actionlint@v2
+        with:
+          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml
       - name: Validate Academy taxonomy, existing labs and planned scenarios
         run: python3 scripts/validate_web_curriculum.py
       - name: Check Bike versioned Flag generator and answer consistency

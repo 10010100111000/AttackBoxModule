@@ -1,0 +1,6 @@
+enabled: true
+max_pw_resets_count: 0
+max_login_count: 5
+max_login_interval: 10
+max_token_attempts_count: 5
+max_token_attempts_interval: 60

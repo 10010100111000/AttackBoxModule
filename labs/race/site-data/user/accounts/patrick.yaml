@@ -1,0 +1,28 @@
+state: enabled
+email: patrick@race.vl
+fullname: 'Patrick P. Rick'
+language: en
+content_editor: default
+twofa_enabled: false
+twofa_secret: LW35AG7V4U4NLOBVU5P6NG35GP5YWJKT
+avatar: { }
+hashed_password: '$2y$10$TWyPZQDqMZJJ/0pLdWUbY.TxVKVMHP3LzfUTo3BYWFRID7uXaoXcC'
+reset: '553e7719d2674ae2bfb29eb0aaa806d0::1701718773'
+access:
+  site:
+    login: true
+  admin:
+    login: true
+    super: false
+    cache: false
+    configuration:
+      system: true
+      site: true
+      media: false
+      security: false
+      info: false
+      pages: false
+      users: false
+    pages: true
+    maintenance: true
+    themes: true

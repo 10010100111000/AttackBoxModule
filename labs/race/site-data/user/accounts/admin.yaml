@@ -1,0 +1,11 @@
+state: enabled
+email: admin@race.vl
+fullname: 'Admin I. Strator'
+title: Administrator
+access:
+  admin:
+    login: true
+    super: true
+  site:
+    login: true
+hashed_password: '$2y$10$/e6nnqGJ6un4X6wKPpyeNecHf8wyZ.G//0Q7XhLLuQ15v7sEzKVzS'

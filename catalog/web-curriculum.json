@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-11-30",
-  "main_snapshot_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6",
+  "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1749,6 +1749,56 @@
       "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
       "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a"
+    },
+    {
+      "id": "race",
+      "path": "labs/race",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "ssti",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure",
+        "file_read"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
+      "note": "Race uses one Ubuntu 22.04 image for two independently assessed Challenges: Race Web (Web Security; Info Disclosure/SSTI; one Web Flag at www-data) and Race (Linux Privilege Escalation; TOCTOU; User/Root Flags). Both Challenges reuse lab: race. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI run 46501844699; Lab image CI run 46501857422 passed. Runtime image size is 123289994 bytes (117.6 MiB). CI tests are excluded from the image; Root Flag is only installed at /root/root.txt with root-only permissions. GHCR publishing was skipped and no image has been published.",
+      "variant_profile": {
+        "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
+        "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
+        "key_constraint_or_mechanism": "Grav Admin backup exports account YAMLs; fresh reset token; CVE-2024-28116 Twig sandbox bypass; filesystem FIFO/TOCTOU cron race",
+        "attack_path": "Recon -> backup account -> CMS backup/reset token -> editor -> www-data -> SSH max -> FIFO TOCTOU -> root",
+        "incremental_learning_value": "Password-reset workflow, flat-file CMS backup exposure, Twig SSTI, credential pivot and a real Linux filesystem race",
+        "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flags_1.1.0_prepared_and_validated; image_not_published"
+      },
+      "skill_mapping_stage": "race_web_and_linux_privesc_challenges_full_chain_ci_passed_versioned_flags_1.1.0",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/lab-images.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422",
+      "e2e_ci_commit": "f6e9262e5ca1e6a3164c96b4f574807a9eab45f5",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "race-web",
+        "race"
+      ],
+      "challenge_categories": {
+        "race-web": "Web Security",
+        "race": "Linux Privilege Escalation"
+      },
+      "web_challenge_status": "passed_versioned_release_1.1.0",
+      "web_challenge_flag_version": "1.1.0"
     }
   ],
   "backlog": [

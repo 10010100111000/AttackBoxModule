@@ -6,16 +6,17 @@
 
 ## 当前总览
 
-- **30 台 Lab**
-- **30 台当前统一 E2E 通过**
+- **31 台 Lab**
+- **30 台统一 E2E 通过**
+- **1 台专用完整攻击链 CI 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
-- 旧字段 `lab_ci_status`：30 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
-## 已通过当前统一 E2E
+## 已通过 E2E（统一或 Lab 专用）
 
-以下 30 台已经由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。不要重复制作或重新排入待办。
+以下 30 台既有 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。Race 通过专用完整攻击链 CI；它与既有 Lab 的统一 E2E 标准不同，但已验证其完整预期路径。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -49,10 +50,11 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
+| Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 
 ## 其余 main Lab
 
-当前没有待完成或 E2E 失败的 main Lab。
+当前没有其他待完成或 E2E 失败的 main Lab。
 
 ## 状态定义
 
@@ -64,7 +66,21 @@
 
 ## 下一步
 
-**30 台 main Lab 已全部通过当前统一 E2E。** 现有靶机队列已清空。下一步回到 21 个 planned 场景，重新评估真实来源、轻量候选和教学增量，再选择下一台。
+**31 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。下一台靶机是 Environment。
+
+## Race 发布门槛
+
+- [x] CI 已从实际镜像读取并锁定 Grav Admin 1.10.43、Form 7.2.1、Login 3.7.6、Email 4.0.4，并更新 source-lock。
+- [x] 旧版双 Flag Manifest 1.0.0 保留为历史记录。
+- [x] CI 已生成 Web/User/Root 三枚版本化 Flag 1.1.0，并验证 manifest、三个镜像 seed 与两个 Challenge 答案一致。
+- [x] 已以 `publish_image=false` 完成 1.1.0 镜像构建、Race Web 的 www-data Flag 读取、Linux User/Root 完整链路验证；最终镜像 123,289,994 bytes（117.6 MiB），未发布 GHCR。
+- [x] Challenge 已按新版分类体系拆为 `challenges/race-web/Race Web.md`（Web Security）与 `challenges/race/Race.md`（Linux Privilege Escalation）；两者复用同一个 Lab。
+- [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
+- [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
+
+## 下一台靶机：Environment
+
+按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。CVE-2024-52301 已有明确依据；上传漏洞归因仍待核实：HTB 标注的 CVE-2024-2154 与目标无关，CVE-2025-27515 只有在真实请求使用 files.* 数组通配验证时才成立。先还原上传请求、Controller 和 Composer 依赖，再决定正确漏洞描述；同时保留 www-data 可读取的原始 User Flag 权限，不为分阶段而人为修改。不要在源码/组件版本核实前开始镜像实现。
 
 ## 文档入口
 

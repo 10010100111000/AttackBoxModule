@@ -1,0 +1,101 @@
+name: Race versioned Flag preparation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/race-release.yml
+      - labs/race/Dockerfile
+      - labs/race/tests/**
+      - labs/race/scripts/**
+      - labs/race/config/**
+      - labs/race/site-data/**
+      - labs/race/flags/**
+      - labs/race/source-lock.json
+      - challenges/race/**
+      - challenges/race-web/**
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 1.1.0"
+        required: true
+        default: "1.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: race-release-${{ inputs.version || '1.1.0' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse versioned Web, User and Root Flags
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '1.1.0' }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_race_release.py --version "$RELEASE_VERSION"
+          manifest="labs/race/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_race_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Race same-version Flag pair is deterministic: PASS"
+
+      - name: Verify manifest, image seeds and both Challenge files
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '1.1.0' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads(pathlib.Path(f"labs/race/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          race = pathlib.Path("challenges/race/Race.md").read_text()
+          web = pathlib.Path("challenges/race-web/Race Web.md").read_text()
+          race_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', race)
+          web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web)
+          pattern = r"TTP\{[a-z2-7]{16}\}"
+          assert manifest["version"] == version
+          assert set(flags) == {"web", "user", "root"}
+          assert all(re.fullmatch(pattern, flags[name]) for name in ("web", "user", "root"))
+          assert len(set(flags.values())) == 3
+          assert race_answers == [flags["user"], flags["root"]]
+          assert web_answers == [flags["web"]]
+          for name in ("web", "user", "root"):
+              assert pathlib.Path(f"labs/race/flags/{name}.txt").read_text().strip() == flags[name]
+          for value in flags.values():
+              print(f"::add-mask::{value}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"RACE_WEB_FLAG={flags['web']}\n")
+              env.write(f"RACE_USER_FLAG={flags['user']}\n")
+              env.write(f"RACE_ROOT_FLAG={flags['root']}\n")
+          print("Race Web/User/Root Flag consistency: PASS")
+          PY
+
+      # The shared lab-images.yml workflow builds, runs full Race E2E, and publishes all image tags.
+
+      - name: Commit validated release manifest, Flag seeds and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '1.1.0' }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/race/flags/releases/$RELEASE_VERSION.json" labs/race/flags/web.txt labs/race/flags/user.txt labs/race/flags/root.txt challenges/race/Race.md "challenges/race-web/Race Web.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(race): generate Web, User and Root Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
+

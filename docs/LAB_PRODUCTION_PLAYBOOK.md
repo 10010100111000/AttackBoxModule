@@ -8,7 +8,8 @@
 - Work only from the current `main` inventory. Do not start a new Lab while existing main-branch Labs remain in the agreed queue.
 - `catalog/web-curriculum.json` is the structured source of truth for Lab state, E2E status, workflow path, evidence URL and commit SHA.
 - `docs/EXISTING_WEB_LAB_INVENTORY.md` is the human-readable inventory and next-Lab queue.
-- `docs/WEB_LAB_DESIGN.md` is the broader curriculum and design plan.
+- `docs/WEB_LAB_DESIGN.md` is the broader Web curriculum and design plan.
+- `docs/CHALLENGE_TAXONOMY.md` defines the extensible Challenge categories and Tag rules.
 - `catalog/web-competencies.json` is the canonical skill taxonomy.
 - This playbook defines the execution procedure and user constraints.
 
@@ -16,19 +17,13 @@
 
 The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
 
-At the 2026-11-30 main snapshot, **all 30 of 30 Labs have passed** the current independent-attacker E2E: Alert, Base, Bashed, Bike, BountyHunter, Cap, Cursed Stale Policy, Devvortex, Django Debug XSS, Editorial, Forge, Funnel, GoodGames, Headless, Inject, Intense, Nibbles, NodeBlog, OpenAdmin, Pebbles, Photobomb, Precious, Shocker, Soccer, Trick, Union, Usage, Validation, WonderCMS XSS and Zipping. There are no pending or failed Labs.
+At the 2026-11-30 main snapshot, all 30 existing Labs pass the current independent-attacker E2E. PR #104 adds Race as Lab 31. The same Race image now serves two Challenge objectives: Race Web (Web Security) and Race (Linux Privilege Escalation). Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI run 46501844699; Lab image CI run 46501857422 also passed. GHCR publication remains intentionally skipped.
 
-Recent merged work:
-- PR #95 Trick: four independently completable Challenges and four versioned Flags; reserved `.test` hostname and progressive AttackBox hosts-file instructions.
-- PR #97 Inject: real UrlResource traversal and Spring Cloud Function Web 3.2.2 / CVE-2022-22963.
-- PR #98 BountyHunter: one target image, three reusable Challenges and two baked versioned Flags.
-- PR #99 Headless: persistent real Chromium admin session, blind XSS, command injection and sudo syscheck.
-- PR #100 Forge: one target image, five Challenges and four independent Flag stages covering redirect SSRF, FTP, SSH and sudo PDB.
-- PR #102 Funnel: one target image, one database Flag, real anonymous FTP → OpenSSH → SSH local port forwarding → PostgreSQL 15; versioned release and single-instance E2E passed.
+The next Lab portfolio is documented in docs/NEXT_WEB_LABS_PLAN.md. Five candidates are retained rather than treated as mutually exclusive: Race, Environment, Browsed, Code and Interpreter. **The immediate next implementation is Environment; use `docs/ENVIRONMENT_LAB_PLAN.md` as the approved research/design brief.** The goal is to fill meaningful Web curriculum gaps while maximizing useful content per target image. One Lab may contain several real vulnerabilities/services and multiple stage Flags; do not force a fixed OSCP template or split one flaw into artificial Challenges.
 
-The curated scenario backlog has **35 entries: 14 done, 0 in progress and 21 planned**. This is a selected scenario-variant queue, not a count of every one of the 219 fine-grained competency objectives. Inject, Trick and Forge provide current E2E evidence for basic file-read, nested LFI and restricted SSRF.
+Current implementation: Race. Its Ubuntu 22.04 image and both Challenge objectives passed dedicated CI. CI coverage boundary: the Grav backup/Forgot Password requests are HTTP-driven and the Twig engine executes through Grav, but the Admin UI page-creation interaction is currently validated by the player writeup rather than a browser-driven CI test. Race Web (Web Security, one Web Flag) ends at www-data after the Grav/Twig RCE path; Race (Linux Privilege Escalation, User/Root Flags) continues through SSH max and FIFO/TOCTOU Root. The taxonomy is documented in `docs/CHALLENGE_TAXONOMY.md`. Versioned Flags 1.1.0 and both Challenge answer sets passed release CI run 46501844699; Lab image CI run 46501857422 passed. Runtime image size is 123,289,994 bytes (117.6 MiB). The bundled Grav Admin/Form/Login/Email plugin versions were read from the actual built image during CI and are pinned in `labs/race/source-lock.json`. Do not include database, MinIO, browser or ImageMagick unless the verified original path requires them. Race's Root stage is filesystem TOCTOU/FIFO, not Web business-state race coverage. Do not claim CVE-2024-27923 affects Grav core 1.7.43.
 
-**Next action:** the existing main Lab queue is empty. Re-evaluate the 21 planned scenario variants against real upstream applications and reproducible sources, then select one next Lab with meaningful teaching value. Continue one Lab at a time; do not add a batch of new machines.
+Versioned Flags 1.1.0 and both Challenge answer sets are synchronized and validated by release workflow run 46501844699. The actual bundled Grav plugin versions have also been read from the built image and pinned. Test scripts are excluded from the target image and copied only into `/tmp` in disposable CI containers. The Web Flag is root:www-data:0640 in a root:www-data:0750 directory; User and Root Flags remain protected. GHCR publication was skipped; publish only after explicit approval.
 ## 2. Non-negotiable user requirements
 
 1. Work **one Lab at a time**. Do not batch several Labs; long sessions may be interrupted.
