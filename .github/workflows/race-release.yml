@@ -2,8 +2,7 @@ name: Race versioned release
 
 on:
   push:
-    branches-ignore:
-      - main
+    branches: [main]
     paths:
       - .github/workflows/race-release.yml
       - labs/race/Dockerfile
@@ -136,7 +135,7 @@ jobs:
           fi
 
       - name: Publish tested image
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_image
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish_image)
         env:
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
