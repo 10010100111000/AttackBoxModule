@@ -45,7 +45,6 @@ RUN set -eux; \
     mkdir -p /var/www/html/racers/backup /var/www/html/sysinfo /usr/local/share/race-scripts/backup; \
     printf '%s\n' 'OFFSITE_USER=backup' 'OFFSITE_PASS=Wedobackupswithsecur3password5.Noonecanhackus!' > /root/conf/secure-cron-runner.env; \
     chmod 0600 /root/conf/secure-cron-runner.env; \
-    printf '%s\n' '192.0.2.1 offsite-backup.race.vl' >> /etc/hosts; \
     cp /usr/local/share/race-scripts/offsite-backup.sh /usr/local/share/race-scripts/backup/offsite-backup.sh; \
     chmod 0755 /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
     chown root:racers /usr/local/share/race-scripts /usr/local/share/race-scripts/backup /usr/local/share/race-scripts/backup/offsite-backup.sh; \
