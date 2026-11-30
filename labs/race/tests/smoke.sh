@@ -20,7 +20,7 @@ runner_pid=$!
 sleep 2
 curl -fsS -u admin:admin "$base/phpsysinfo/" -o /tmp/race-ps-active.html
 grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.html
-pkill -f "curl.*offsite-backup.race.vl" || true
+pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" || true
 kill "$runner_pid" 2>/dev/null || true
 echo "CHECK actual process-tree plugin enabled"
 grep -Eq '^PLUGINS="PS"$' /var/www/html/sysinfo/phpsysinfo.ini
