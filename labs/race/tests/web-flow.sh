@@ -21,7 +21,7 @@ curl -sS -b "$cookies" -c "$cookies" -D /tmp/race-login.headers -o /tmp/race-log
 
 echo "CHECK backup account reaches Tools page"
 curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools.html
-backup_url=$(grep -oE 'data-ajax="[^"]*backup/[^"]*"' /tmp/race-tools.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
+backup_url=$(grep -oE 'data-ajax="[^"]*backup.json[^"]*"' /tmp/race-tools.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
 test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-first.response
 echo "PASS backup account login and first native backup request"
@@ -34,7 +34,7 @@ echo "PASS real Grav Forgot Password controller accepted Patrick request"
 
 echo "CHECK second native Grav backup"
 curl -fsS -b "$cookies" "$base/racers/admin/tools" -o /tmp/race-tools-after-reset.html
-backup_url=$(grep -oE 'data-ajax="[^"]*backup/[^"]*"' /tmp/race-tools-after-reset.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
+backup_url=$(grep -oE 'data-ajax="[^"]*backup.json[^"]*"' /tmp/race-tools-after-reset.html | head -n1 | sed 's/^data-ajax="//;s/"$//' | sed 's/&amp;/\&/g')
 test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-second.response
 echo "PASS: two native Grav backups around the real password-reset request"
