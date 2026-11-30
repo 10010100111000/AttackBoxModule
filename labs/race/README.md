@@ -50,7 +50,7 @@ Latest Ubuntu 22.04 CI passed the live phpSysInfo process-disclosure check, SSH 
     docker build -t ttp-race:prototype -f labs/race/Dockerfile labs/race
     docker run --rm --name race-prototype -p 8080:80 -p 2222:22 ttp-race:prototype
 
-A versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and only then publishes the versioned image to GHCR. This workflow has not been run. The current `flags/user.txt`, `flags/root.txt` and Challenge answers are placeholders (`TTP{pending_ci_release}`); do not merge as a releasable Challenge or publish this prototype until a versioned release has replaced them.
+The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. This workflow has not been run. The current `flags/user.txt`, `flags/root.txt` and Challenge answers are placeholders (`TTP{pending_ci_release}`); do not merge as a releasable Challenge or publish this prototype until a versioned release has replaced them.
 
 ## Version and CVE notes
 
