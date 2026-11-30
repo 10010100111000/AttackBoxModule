@@ -7,6 +7,13 @@ curl -fsS "$base/" | grep -q "/racers/"
 echo "CHECK Grav application"
 curl -fsS "$base/racers/" >/dev/null
 grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php
+for plugin in admin form login email; do
+    blueprint="/var/www/html/racers/user/plugins/$plugin/blueprints.yaml"
+    test -f "$blueprint"
+    version=$(sed -n 's/^version:[[:space:]]*//p' "$blueprint" | head -n1)
+    test -n "$version"
+    echo "Grav plugin $plugin version $version"
+done
 echo "CHECK Grav admin login route"
 curl -fsS "$base/racers/admin/login" | grep -qi "password"
 echo "CHECK phpSysInfo requires authentication"
