@@ -26,11 +26,12 @@ test -n "$backup_url"
 curl -fsS -b "$cookies" "$base$backup_url" -o /tmp/race-backup-first.response
 echo "PASS backup account login and first native backup request"
 
-echo "CHECK Patrick real Forgot Password request"
-curl -fsS -b "$cookies" -c "$cookies" "$base/racers/admin/forgot" -o /tmp/race-forgot.html
+echo "CHECK Patrick real Forgot Password request in a separate unauthenticated session"
+forgot_cookies=/tmp/race-forgot.cookies
+curl -fsS -c "$forgot_cookies" "$base/racers/admin/forgot" -o /tmp/race-forgot.html
 grep -oE '<input[^>]*>' /tmp/race-forgot.html
 mapfile -t nonce < <(get_nonce /tmp/race-forgot.html)
-curl -sS -b "$cookies" -c "$cookies" -D /tmp/race-forgot.headers -o /tmp/race-forgot.response     --data-urlencode 'data[username]=patrick'     --data-urlencode 'task=forgot'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/forgot"
+curl -sS -b "$forgot_cookies" -c "$forgot_cookies" -D /tmp/race-forgot.headers -o /tmp/race-forgot.response     --data-urlencode 'data[username]=patrick'     --data-urlencode 'task=forgot'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/forgot"
 echo "PASS real Grav Forgot Password controller accepted Patrick request"
 
 echo "CHECK second native Grav backup"
