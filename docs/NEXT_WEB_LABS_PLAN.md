@@ -83,7 +83,7 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 - Gates B–F passed in [Race full-chain CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021): Ubuntu 22.04 image build/startup, phpSysInfo process disclosure, native Grav backup/reset flow, Twig RCE, SSH pivot and FIFO/TOCTOU Root.
 - Runtime image size: 123,297,726 bytes (117.6 MiB), measured with `docker image inspect`.
 - Gate A is partially open: Grav core 1.7.43, Admin distribution and phpSysInfo 3.3.4 are recorded; individual bundled Form/Login/Email plugin versions still need source-lock verification.
-- Gate G is pending: generate a versioned static User/Root Flag pair, synchronize the manifest, image seeds and Challenge answers, then run the versioned release workflow when publication is approved.
+- Gate G is pending: run the versioned release workflow with `publish_image=false` to generate a static User/Root Flag pair, synchronize the manifest, image seeds and Challenge answers, and validate the release without publishing. GHCR publication requires a separate explicit `publish_image=true` run.
 - Do not publish while Challenge answers remain `TTP{pending_ci_release}`.
 
 ## Later candidate research
