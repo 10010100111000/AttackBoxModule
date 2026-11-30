@@ -60,7 +60,7 @@
 
 | Lab | E2E | 说明 |
 |---|---|---|
-| Race | pending | 基础运行原型；尚未恢复原始 Grav 账户、备份/重置流程、Twig RCE、SSH 和 FIFO/TOCTOU 攻击链。 |
+| Race | pending | 完整攻击链原型已实现并加入专用 CI：Grav 账户、原生备份/密码重置、Twig RCE、max/racers 和 FIFO/TOCTOU。等待完整 E2E 结果，不得提前标记完成或发布。 |
 
 ## 状态定义
 
