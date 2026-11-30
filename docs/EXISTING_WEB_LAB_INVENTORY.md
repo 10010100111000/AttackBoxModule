@@ -73,7 +73,7 @@
 - [x] CI 已从实际镜像读取并锁定 Grav Admin 1.10.43、Form 7.2.1、Login 3.7.6、Email 4.0.4，并更新 source-lock。
 - [x] CI 已生成版本化 Flag 1.0.0，并验证 manifest、镜像 seed 与两个 Challenge 答案一致。
 - [x] 已以 `publish_image=false` 完成版本化 Flag 1.0.0 的生成、镜像构建和完整链路验证；未发布 GHCR 镜像。
-- [x] Challenge 已迁移为 `challenges/race/Race.md`，填写 `category: 综合渗透` 与 8 个知识点标签；官方题解位于 `challenges/race/writeup.md`。
+- [x] Challenge 已迁移为 `challenges/race/Race.md`，填写 `category: 综合渗透` 与 4 个核心知识点标签；官方题解位于 `challenges/race/writeup.md`。
 - [x] 版本化 Flag 生成器与发布工作流已改为读取新版 Challenge 路径。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像。
 - [ ] 发布后复核镜像标签与 Challenge 答案，不在本 PR 阶段提前合并或发布。
