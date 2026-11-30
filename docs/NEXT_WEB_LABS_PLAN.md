@@ -1,12 +1,13 @@
 # Next Web Lab Build Plan
 
 **Updated:** 2026-11-30  
-**Status:** Active planning; Race prototype started  
+**Status:** Race full-chain CI passed; versioned release preparation pending  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
 ## Current baseline
 
-- Existing Labs: 30; all 30 pass the current independent-attacker E2E.
+- Existing main Labs: 30; all 30 pass the current independent-attacker E2E.
+- Race is the 31st Lab under PR #104; its dedicated full-chain CI passed on Ubuntu 22.04.
 - Selected Web scenario backlog: 21 planned variants remain.
 - No Worker deployment or platform grading work is part of this build plan.
 - A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
@@ -17,7 +18,7 @@ All five candidates are retained. This is a build sequence, not a competition wh
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
-| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Prototype started |
+| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Full-chain CI passed; versioned Flag release pending |
 | 2 | Environment | Laravel environment/authentication handling, file upload validation | GPG, SSH, BASH_ENV root | Planned; upload CVE attribution requires source verification |
 | 3 | Browsed | Browser extension security, browser-context SSRF, internal service access | Bash arithmetic injection, Python bytecode privesc | Planned; Chromium/Manifest V3 feasibility gate |
 | 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
@@ -56,8 +57,9 @@ BoidCMS remains a small Web-only supplement. Connected and Cobblestone remain la
 ### Target components to pin
 
 - Grav 1.7.43 core and exact lockfile.
-- Grav Admin plugin and its required Form/Login/Email dependencies: exact compatible tags still to be confirmed from the original reference/artifacts; do not use latest blindly.
-- phpSysInfo stable release: exact tag still to be pinned.
+- Official Grav Admin distribution paired with Grav core 1.7.43; Admin reports 1.10.43 in the current source lock.
+- Form/Login/Email plugin versions remain unverified individually in `labs/race/source-lock.json`; inspect the bundled distribution before claiming they are pinned.
+- phpSysInfo 3.3.4 is pinned and used by the current passing CI.
 - Apache + PHP runtime with only required extensions.
 - OpenSSH server and cron.
 - Original-style site content, account YAMLs, backup profile and secure cron runner.
@@ -78,14 +80,11 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 
 ### Build gates
 
-- Gate A: exact Admin/plugin dependencies and phpSysInfo version pinned.
-- Gate B: minimal multi-stage target image builds and boots; record compressed image size, runtime image size, idle memory, PID count and startup time.
-- Gate C: verify default Basic Auth and process-list disclosure through the real phpSysInfo service.
-- Gate D: verify Grav Admin backup export, account YAML/reset token flow and exact vulnerable plugin/core versions.
-- Gate E: verify CVE-2024-28116 against the pinned Grav 1.7.43 source and actual admin permissions.
-- Gate F: verify SSH pivot and root cron runner/FIFO race using the real scripts.
-- Gate G: CI versioned Flag synchronization and one-instance independent network E2E.
-- If any source/version behavior cannot be reproduced, stop and correct the design rather than simulate it.
+- Gates B–F passed in [Race full-chain CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021): Ubuntu 22.04 image build/startup, phpSysInfo process disclosure, native Grav backup/reset flow, Twig RCE, SSH pivot and FIFO/TOCTOU Root.
+- Runtime image size: 123,297,726 bytes (117.6 MiB), measured with `docker image inspect`.
+- Gate A is partially open: Grav core 1.7.43, Admin distribution and phpSysInfo 3.3.4 are recorded; individual bundled Form/Login/Email plugin versions still need source-lock verification.
+- Gate G is pending: generate a versioned static User/Root Flag pair, synchronize the manifest, image seeds and Challenge answers, then run the versioned release workflow when publication is approved.
+- Do not publish while Challenge answers remain `TTP{pending_ci_release}`.
 
 ## Later candidate research
 
