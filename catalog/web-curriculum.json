@@ -1765,7 +1765,7 @@
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "Ubuntu 22.04 Race target built and dedicated full-chain CI passed: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297689 bytes (117.6 MiB). Versioned User/Root Flags 1.0.0 were generated, baked into the image seeds, synchronized to the Challenge answers, and validated by the versioned release workflow. GHCR publishing was explicitly skipped; no image has been published.",
+      "note": "Ubuntu 22.04 Race target built and dedicated full-chain CI passed: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297689 bytes (117.6 MiB). Versioned User/Root Flags 1.0.0 were generated, baked into the image seeds, synchronized to the Challenge answers, and validated by the versioned release workflow. Bundled plugin versions were recorded from the built image (Admin 1.10.43, Form 7.2.1, Login 3.7.6, Email 4.0.4). GHCR publishing was explicitly skipped; no image has been published.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
