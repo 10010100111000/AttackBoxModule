@@ -10,7 +10,7 @@ declare -a sigs
 
 ## 0 = offsite-backup by max
 scripts[0]="/usr/local/share/race-scripts/offsite-backup.sh"
-sigs[0]="dd776ec051900a0564fac512360b32e5"
+sigs[0]="d15804b944b40ca8540d37ed6bd80906"
 ## add other scripts below
 # scripts[1]="<path-to-script>"
 # sigs[1]="<md5sum>"
