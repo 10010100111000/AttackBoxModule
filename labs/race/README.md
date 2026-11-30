@@ -47,8 +47,8 @@ Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actio
 
 ## Build and local smoke
 
-    docker build -t ttp-race:prototype -f labs/race/Dockerfile labs/race
-    docker run --rm --name race-prototype -p 8080:80 -p 2222:22 ttp-race:prototype
+    docker build -t ttp-race:local -f labs/race/Dockerfile labs/race
+    docker run --rm --name race-local -p 8080:80 -p 2222:22 ttp-race:local
 
 The versioned release workflow generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and commits the validated release artifacts. Its `publish_image` input defaults to `false`, so the first validated run can prepare the final Flags without publishing to GHCR; publishing requires an explicit `true` selection. Run 46481925021 completed successfully: the versioned Flag pair 1.0.0 was generated, the manifest/seeds/Challenge answers matched, and the target was rebuilt and full-chain tested. The workflow committed the release artifacts. `publish_image=false`, so the GHCR publish step was skipped and no production image has been published.
 
