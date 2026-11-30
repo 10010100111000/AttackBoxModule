@@ -46,6 +46,8 @@ COPY config/secure-cron-runner.env /root/conf/secure-cron-runner.env
 COPY flags/ /opt/race-flags/
 COPY tests/smoke.sh /opt/race-tests/smoke.sh
 COPY tests/check-backups.sh /opt/race-tests/check-backups.sh
+COPY tests/rce.sh /opt/race-tests/rce.sh
+COPY tests/toctou.sh /opt/race-tests/toctou.sh
 
 RUN set -eux; \
     a2dissite 000-default; \
