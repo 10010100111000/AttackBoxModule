@@ -379,7 +379,7 @@ jobs:
             intense)
               args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
               ;;
-            race) ;;
+            race) args=(--network bridge) ;;
           esac
           if [ "$LAB_SLUG" = "race" ]; then args+=(-p 127.0.0.1:18080:80); fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
