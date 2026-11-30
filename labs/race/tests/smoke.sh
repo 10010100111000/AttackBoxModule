@@ -30,7 +30,15 @@ for attempt in $(seq 1 15); do
     sleep 1
 done
 grep -qi "phpSysInfo" /tmp/race-ps-active.html
-test "$found" = 1
+if [ "$found" != 1 ]; then
+    echo "DEBUG curl process count: $(pgrep -xc curl || true)"
+    if kill -0 "$runner_pid" 2>/dev/null; then
+        echo "DEBUG secure runner is still active"
+    else
+        echo "DEBUG secure runner has exited"
+    fi
+    exit 1
+fi
 cleanup_process_probe
 trap - EXIT
 echo "CHECK actual process-tree plugin enabled"
