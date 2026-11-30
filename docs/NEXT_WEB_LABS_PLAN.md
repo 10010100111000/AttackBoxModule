@@ -101,20 +101,40 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 
 ## Next Lab: Environment
 
-**Next implementation candidate: Environment (HTB, Linux, Medium).** Keep the same one-Lab-at-a-time rule. Its official synopsis and public writeups suggest a strong dual-Challenge design sharing one Linux image:
+**Next implementation candidate: Environment (HTB, Linux, Medium).** This is the next Lab after Race. Use the newly defined Challenge taxonomy and the same one-Lab-at-a-time workflow. Public references show a compact Debian 12 target with Nginx, OpenSSH and a Laravel application; it offers a useful Web-to-Linux progression.
 
-- `Environment Web` — category `Web Security`; Laravel environment manipulation (CVE-2024-52301), management login, profile-image upload and PHP execution; one Web Flag at the Web execution boundary.
-- `Environment` — category `Linux Privilege Escalation`; continue from the Web foothold through GPG key material, SSH user `hish`, and sudo `BASH_ENV` to Root; User/Root Flags.
+### Proposed Challenge structure
 
-**Research gates before implementation:**
-1. Pin the exact Laravel 11.30.0 and PHP 8.2 runtime, and reproduce CVE-2024-52301 with the real `register_argc_argv`/Laravel argv behavior.
-2. Resolve the upload vulnerability attribution from the actual Environment app and package lock. HTB's synopsis labels the upload issue `CVE-2024-2154` (likely a truncated/mistyped `CVE-2024-21546`); IppSec's walkthrough refers to `CVE-2025-27515`; other writeups describe a profile-image polyglot/trailing-dot upload. Do not choose an ID until the real controller, dependency and affected code path are inspected.
-3. Reproduce the GPG keyring/backup and credential pivot without hardcoding a shell or fake SSH access.
-4. Verify the exact sudoers `env_keep` entry and real `/usr/bin/systeminfo` behavior for `BASH_ENV` on the selected base OS.
-5. Measure the full image before committing to the target; keep Nginx/PHP/Laravel and GPG/SSH/sudo dependencies minimal.
-6. Generate Web/User/Root Flags through CI and validate both focused and integrated Challenge objectives against one image.
+Reuse one Environment image for two distinct objectives:
 
-References: [HTB Environment](https://www.hackthebox.com/machines/environment), [IppSec walkthrough](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [0xJB writeup](https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/).
+- `Environment Web` — category `Web Security`; tags `Auth Bypass` and `File Upload`. One Web Flag at the real `www-data` execution boundary. The objective covers public-site reconnaissance, Laravel environment disclosure/override, the preprod login path, and the profile-image upload leading to PHP execution.
+- `Environment` — category `Linux Privilege Escalation`; tags `GPG` and `BASH_ENV`. Keep the integrated User/Root path: inspect the accessible Hish home directory and GPG key vault, pivot to SSH as hish, then exploit the preserved `BASH_ENV` variable in the sudo-authorized `/usr/bin/systeminfo` command.
+
+Both Challenges use the same `lab: environment` image. The focused Web Challenge ends at www-data; the integrated Challenge continues through the GPG credential pivot and sudo BASH_ENV to Root. Preserve the original early-readable User Flag behavior if the source confirms it; do not artificially hide it to force an extra stage.
+
+### Reference facts to reproduce
+
+- Target OS: Debian 12.
+- Observed services: Nginx 1.22.1 and OpenSSH 9.2p1 (Debian 12 package line).
+- Web runtime: PHP 8.2.28 and Laravel 11.30.0.
+- CVE-2024-52301 is the confirmed Laravel environment manipulation issue: Laravel 11 versions before 11.31.0 are affected when `register_argc_argv` is enabled and the request supplies crafted argv/environment parameters. The vulnerable app's `preprod` branch creates a session for the privileged Hish account.
+- The upload path shown in public writeups is the app's own profile-image endpoint: a GIF89a/GIF89a-like polyglot passes the image check, and a trailing-dot filename such as `.php.` is normalized into an executable PHP file. Treat this as a custom upload-validation/filename-normalization flaw unless the actual application source proves a separate vulnerable package.
+- Do **not** blindly attribute the upload path to CVE-2024-21546 (UniSharp Laravel Filemanager before 2.9.1) or CVE-2025-27515 (a separate Laravel validation issue). The HTB machine synopsis appears to abbreviate the upload CVE as CVE-2024-2154; that label is not sufficient evidence that UniSharp is installed. Inspect the actual route, controller, composer.lock and affected code path before assigning any CVE.
+- After www-data, the documented path exposes Hish's `/home/hish/backup/keyvault.gpg` and GPG keyring material. Use real GPG decryption, not a fake credential file or simulated command.
+- The sudo rule preserves `BASH_ENV` and permits `/usr/bin/systeminfo`; verify the exact sudoers entry and ensure the command is a real Bash-executed script so the environment startup behavior is genuine.
+
+### Research and implementation gates
+
+1. Reproduce CVE-2024-52301 on the pinned Laravel 11.30.0 source with the real PHP SAPI and `register_argc_argv` setting. Verify both the harmless environment display change and the actual preprod login branch.
+2. Reconstruct the profile upload controller from the real route/behavior. Verify the MIME/polyglot check, filename sanitization and Nginx/PHP execution behavior. Do not add UniSharp or claim a CVE unless the package/source proves it.
+3. Pin the exact Laravel dependencies from composer.lock and build the actual application with production dependencies only. Preserve the original page, login and profile flow; do not replace them with mock endpoints.
+4. Reproduce GPG with real key material and a real encrypted key vault. Verify www-data can read the intended keyring and vault, and that the decrypted credential authenticates to hish over SSH.
+5. Reproduce the exact sudoers `env_keep` behavior and real `/usr/bin/systeminfo` script. The BASH_ENV path must work because of Bash startup semantics, not a wrapper or fabricated SUID helper.
+6. Build one compact Debian 12 image with Nginx/PHP, SSH, GPG and sudo. Use multi-stage dependency installation, remove Composer/build tooling from runtime, add healthcheck and resource limits.
+7. Add a Web Flag readable by www-data after the actual PHP execution boundary; keep User/Root flags in their authentic target locations. Generate all three through CI and synchronize both Challenge answer sets.
+8. CI validates the focused Web objective and integrated Linux objective against the same fresh image. Test scripts and attacker helpers remain outside the published target image.
+
+References: [HTB Environment](https://www.hackthebox.com/machines/environment), [Ryuki's Environment writeup](https://blog.ryuki.dev/ctf/htb/machines/environment), [Axura's Environment writeup](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/), [CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h), [CVE-2024-21546 UniSharp advisory](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/).
 
 ## Later candidate research
 
