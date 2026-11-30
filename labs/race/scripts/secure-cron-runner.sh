@@ -3,6 +3,7 @@ set -e
 
 # Environment values are deliberately stored outside this script.
 . /root/conf/secure-cron-runner.env
+export OFFSITE_USER OFFSITE_PASS
 
 declare -a scripts
 declare -a sigs
