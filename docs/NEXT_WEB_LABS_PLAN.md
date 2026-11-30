@@ -1,6 +1,6 @@
 # Next Web Lab Build Plan
 
-**Updated:** 2026-11-30  
+**Updated:** 2026-12-01  
 **Status:** Race Web and integrated Linux Challenges pass CI; versioned Flags 1.1.0 validated; Environment is next  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
@@ -101,7 +101,7 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 
 ## Next Lab: Environment
 
-**Next implementation candidate: Environment (HTB, Linux, Medium).** This is the next Lab after Race. Use the newly defined Challenge taxonomy and the same one-Lab-at-a-time workflow. The detailed implementation brief is [ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md). Public references show a compact Debian 12 target with Nginx, OpenSSH and Laravel; it offers a useful Web-to-Linux progression.
+**Next implementation candidate: Environment (HTB, Linux, Medium).** This is the next Lab after Race and is approved for research/design, not yet for implementation. Use the extensible Challenge taxonomy and the same one-Lab-at-a-time workflow. The detailed brief is [ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md). The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). Before building, verify the exact upload request/controller and CVE attribution: HTB's `CVE-2024-2154` label is unrelated to Laravel, while CVE-2025-27515 only applies if the actual wildcard-array validation path is present. Preserve the original early-readable User Flag if confirmed; do not alter permissions to manufacture a later stage.
 
 ### Proposed Challenge structure
 
@@ -118,7 +118,7 @@ Both Challenges use the same `lab: environment` image. The focused Web Challenge
 - Observed services: Nginx 1.22.1 and OpenSSH 9.2p1 (Debian 12 package line).
 - Web runtime: PHP 8.2.28 and Laravel 11.30.0.
 - CVE-2024-52301 is the confirmed Laravel environment manipulation issue: Laravel 11 versions before 11.31.0 are affected when `register_argc_argv` is enabled and the request supplies crafted argv/environment parameters. The vulnerable app's `preprod` branch creates a session for the privileged Hish account.
-- The upload path shown in public writeups is the app's own profile-image endpoint: a GIF89a/GIF89a-like polyglot passes the image check, and a trailing-dot filename such as `.php.` is normalized into an executable PHP file. Treat this as a custom upload-validation/filename-normalization flaw unless the actual application source proves a separate vulnerable package.
+- The upload path shown in public writeups is the app's own profile-image endpoint: a GIF89a/GIF89a-like polyglot passes the image check, and a trailing-dot filename such as `.php.` is normalized into an executable PHP file. The CVE attribution is unresolved: HTB's CVE-2024-2154 identifier is unrelated, and CVE-2025-27515 requires wildcard-array validation. Treat this as an application upload-validation/filename-normalization flaw until the actual controller and request prove the advisory match.
 - Do **not** blindly attribute the upload path to CVE-2024-21546 (UniSharp Laravel Filemanager before 2.9.1) or CVE-2025-27515 (a separate Laravel validation issue). The HTB machine synopsis appears to abbreviate the upload CVE as CVE-2024-2154; that label is not sufficient evidence that UniSharp is installed. Inspect the actual route, controller, composer.lock and affected code path before assigning any CVE.
 - After www-data, the documented path exposes Hish's `/home/hish/backup/keyvault.gpg` and GPG keyring material. Use real GPG decryption, not a fake credential file or simulated command.
 - The sudo rule preserves `BASH_ENV` and permits `/usr/bin/systeminfo`; verify the exact sudoers entry and ensure the command is a real Bash-executed script so the environment startup behavior is genuine.
