@@ -6,6 +6,5 @@ if [ ! -f /etc/ssh/ssh_host_ed25519_key ]; then
     ssh-keygen -A
 fi
 
-# Temporary prototype defaults only. The final Lab account database and
-# service credentials must be reconstructed from the pinned reference data.
+# Start the target services under Supervisor after ensuring SSH host keys exist.
 exec /usr/bin/supervisord -c /etc/supervisor/conf.d/race.conf
