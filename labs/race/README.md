@@ -45,7 +45,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46483831129) passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. The [versioned Flag 1.0.0 release validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) also rebuilt the target and passed the same full player path with the final generated Flags. The final image was rebuilt with the CI harness excluded and protected Flag seeds, then the full versioned release chain passed in run 46490999184. GHCR publication was skipped; no production image has been published.
+Latest [Ubuntu 22.04 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. The [versioned Flag 1.0.0 release validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) also rebuilt the target and passed the same full player path with the final generated Flags. The final image was rebuilt with the CI harness excluded and protected Flag seeds, then the full versioned release chain passed in run 46490999184. GHCR publication was skipped; no production image has been published.
 
 ## Build and local smoke
 
