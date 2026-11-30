@@ -145,7 +145,7 @@ def main() -> None:
     completed_section = inventory.split("## 已通过 E2E（统一或 Lab 专用）", 1)[1].split("\n## 其余 main Lab", 1)[0]
     completed_rows = [
         line for line in completed_section.splitlines()
-        if line.startswith("|") and "[CI](" in line
+        if line.startswith("|") and "github.com/" in line and "/actions/runs/" in line
     ]
     need(len(completed_rows) == len(passed),
          "inventory completed-Lab list does not match catalog E2E passes")
