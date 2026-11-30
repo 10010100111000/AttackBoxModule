@@ -1765,7 +1765,7 @@
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "Ubuntu 22.04 Race target built successfully and dedicated CI passed the complete intended player path: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297726 bytes (117.6 MiB). The versioned User/Root Flag release remains pending; placeholder answers must not be published.",
+      "note": "Ubuntu 22.04 Race target built successfully and dedicated CI passed the complete intended player path: phpSysInfo PS process-list credential disclosure, native Grav backup and Patrick reset-token recovery, CVE-2024-28116 Twig RCE as www-data, SSH max pivot, and FIFO/TOCTOU root. Runtime image size: 123297689 bytes (117.6 MiB). The versioned User/Root Flag release remains pending; placeholder answers must not be published.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
@@ -1786,8 +1786,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021",
-      "e2e_ci_commit": "b5edf182d89efae42c84594db19851e5d67ed1ca",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348",
+      "e2e_ci_commit": "28ad31dc52fe1f70e9847b6b7b19baa17481f4a9",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
