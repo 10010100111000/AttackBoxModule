@@ -497,8 +497,11 @@ jobs:
             docker tag "$IMAGE" "$VERSION_IMAGE"
             docker push "$VERSION_IMAGE"
           fi
-          printf '### 镜像已发布\\n\\n`%s`\\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n\\n' '### 镜像已发布' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$SHA_IMAGE" ]; then
-            printf '\\n不可变提交标签：`%s`\\n' "$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' "不可变提交标签：$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
           fi
-          printf '\\n复制镜像地址到 AttackBox 后台登记。\\n' >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$VERSION_IMAGE" ]; then
+            printf '%s\\n' "正式版本标签：$VERSION_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf '%s\\n' '复制镜像地址到 AttackBox 后台登记。' >> "$GITHUB_STEP_SUMMARY""
