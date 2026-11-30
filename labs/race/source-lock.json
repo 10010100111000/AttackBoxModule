@@ -1,6 +1,6 @@
 {
   "lab": "race",
-  "status": "full_chain_ci_passed_flags_1.0.0_prepared_image_not_published",
+  "status": "Race Web and integrated Linux Challenge implemented; versioned Flags 1.1.0 validation pending",
   "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
   "components": [
     {
@@ -144,6 +144,7 @@
     "cron_schedule": "every minute"
   },
   "flags": [
+    "web",
     "user",
     "root"
   ],
@@ -164,6 +165,9 @@
     "After removing CI test scripts from the target image and copying Flag seeds directly to their final permission-restricted paths, the rebuilt runtime image measured 123290675 bytes (117.6 MiB) in CI run 46487246438.",
     "Release validation run 46490999184 passed after excluding test scripts from the target image and removing duplicate Flag seed copies. The disposable CI container received tests under /tmp; smoke checks confirmed no test/seed directories remain in the image and unprivileged users cannot read the Root Flag.",
     "Latest versioned release revalidation: CI run 46490999184 passed Flag manifest/seed/Challenge consistency, rebuilt the cleaned image, and completed the full Race player path. GHCR publication remained skipped.",
-    "After migrating the AttackBox Challenge to challenges/race/Race.md and placing writeup.md beside it, versioned release workflow run 46490999184 passed Flag synchronization, image build and the complete Race player path. GHCR publication was skipped."
+    "After migrating the AttackBox Challenge to challenges/race/Race.md and placing writeup.md beside it, versioned release workflow run 46490999184 passed Flag synchronization, image build and the complete Race player path. GHCR publication was skipped.",
+    "The same Race image now serves two AttackBox Challenges: Race Web (Web Security, one Web Flag, ends at www-data) and Race (Linux Privilege Escalation, User and Root Flags, continues through SSH max and FIFO/TOCTOU).",
+    "The Web Flag is stored at /var/lib/race/web.txt as root:www-data:0640. The actual Grav Twig sandbox-bypass execution as www-data reads this file; max is not a member of www-data and cannot read it.",
+    "Versioned release schema is moving to 1.1.0 with three distinct values (web/user/root), synchronized to the Race Web quiz, Race User/Root quizzes and three image seeds. The release E2E must verify the Web Flag through the real Twig execution context."
   ]
 }
