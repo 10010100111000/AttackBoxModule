@@ -82,7 +82,6 @@ jobs:
           cleanup() {
             docker logs race-release 2>/dev/null || true
             docker rm -f race-release 2>/dev/null || true
-            docker image rm ttp-race:release 2>/dev/null || true
           }
           trap cleanup EXIT
           ready=0
