@@ -76,7 +76,7 @@ RUN set -eux; \
     cp /var/www/html/sysinfo/phpsysinfo.ini.new /var/www/html/sysinfo/phpsysinfo.ini; \
     sed -i 's/^PLUGINS=false$/PLUGINS="PS"/' /var/www/html/sysinfo/phpsysinfo.ini; \
     sed -i 's/^SUDO_COMMANDS=false$/SUDO_COMMANDS="ps"/' /var/www/html/sysinfo/phpsysinfo.ini; \
-    printf '%s\\n' 'www-data ALL=(root) NOPASSWD: /usr/bin/ps' > /etc/sudoers.d/phpsysinfo-ps; \
+    echo 'www-data ALL=(root) NOPASSWD: /usr/bin/ps' > /etc/sudoers.d/phpsysinfo-ps; \
     chmod 0440 /etc/sudoers.d/phpsysinfo-ps; \
     visudo -cf /etc/sudoers.d/phpsysinfo-ps; \
     htpasswd -bc /etc/apache2/race-sysinfo.htpasswd admin admin; \
