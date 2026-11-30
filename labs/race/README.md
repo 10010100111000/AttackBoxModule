@@ -1,6 +1,6 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Ubuntu 22.04 rebuild under CI validation; not yet releasable.  
+**Status:** Ubuntu 22.04 full-chain CI passed; Draft PR, not yet published.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
@@ -40,7 +40,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-An earlier prototype passed the core backup/reset-token, Twig RCE and FIFO/TOCTOU path once. That result does not validate this Ubuntu rebuild. The current branch must pass the live phpSysInfo process-disclosure check, SSH login check and the complete player-path checks before release. A green image-build job alone is not sufficient.
+Latest Ubuntu 22.04 CI passed the live phpSysInfo process-disclosure check, SSH login, two native backups around Patrick's password reset, fresh reset-token recovery, Twig RCE as www-data, and FIFO/TOCTOU root execution. This validates the current full player path. The image is still a CI-only local build; the workflow reports the final runtime image size, and no GHCR release is made from this Draft PR.
 
 ## Build and local smoke
 
