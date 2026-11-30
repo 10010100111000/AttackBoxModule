@@ -50,7 +50,7 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
-| Race | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46478221021) | Ubuntu 22.04 专用完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,297,726 bytes（117.6 MiB）。版本化 User/Root Flag 发布仍待执行，当前答案为占位符，不得发布。 |
+| Race | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348) | Ubuntu 22.04 专用完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,297,689 bytes（117.6 MiB）。版本化 User/Root Flag 发布仍待执行，当前答案为占位符，不得发布。 |
 
 ## 其余 main Lab
 
