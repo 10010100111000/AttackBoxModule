@@ -76,7 +76,7 @@ RUN set -eux; \
     test -f /var/www/html/racers/user/config/plugins/email.yaml; \
     test -f /var/www/html/racers/user/config/plugins/login.yaml; \
     test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"; \
-    php -r 'exit(password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", file_get_contents("/var/www/html/racers/user/accounts/backup.yaml")) ? 0 : 1);' || true
+
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
