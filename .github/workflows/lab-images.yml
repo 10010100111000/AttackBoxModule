@@ -381,6 +381,9 @@ jobs:
               ;;
             race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1) ;;
           esac
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
           cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
           trap cleanup EXIT
