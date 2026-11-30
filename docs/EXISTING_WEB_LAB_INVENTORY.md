@@ -81,7 +81,7 @@
 
 ## 下一台靶机：Environment
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。先验证 CVE-2024-52301 和自定义上传校验绕过，再复现 GPG 凭据链与 sudo BASH_ENV；不要在源码/组件版本未核实前开始镜像实现。
+按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。先验证 CVE-2024-52301 和真实 profile upload 的 polyglot/尾随点绕过，再复现 GPG 凭据链与 sudo BASH_ENV；不要在源码/组件版本未核实前开始镜像实现。
 
 ## 文档入口
 
