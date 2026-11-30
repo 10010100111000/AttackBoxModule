@@ -386,8 +386,8 @@ jobs:
           fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
           if [ "$LAB_SLUG" = "race" ]; then
-            docker exec "$test_container" mkdir -p /opt/race-tests
-            docker cp labs/race/tests/. "$test_container:/opt/race-tests/"
+            docker exec "$test_container" mkdir -p /tmp/race-ci-tests
+            docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
           fi
           cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
           trap cleanup EXIT
@@ -409,11 +409,11 @@ jobs:
               raise SystemExit('靶机启动检查超时')
           PY
           if [ "$LAB_SLUG" = "race" ]; then
-            docker exec "$test_container" sh /opt/race-tests/smoke.sh
-            docker exec "$test_container" bash /opt/race-tests/web-flow.sh
-            docker exec "$test_container" sh /opt/race-tests/check-backups.sh
-            docker exec "$test_container" bash /opt/race-tests/rce.sh
-            docker exec "$test_container" bash /opt/race-tests/toctou.sh
+            docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
+            docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/rce.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/toctou.sh
             echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
           fi
           if [ "$LAB_SLUG" = "intense" ]; then
