@@ -1786,8 +1786,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/lab-images.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46487246438;https://github.com/10010100111000/AttackBoxModule/actions/runs/46488131317;https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184",
-      "e2e_ci_commit": "ea6a74151a2901899b2e02e34496e0ecddf49cfe",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46487246438;https://github.com/10010100111000/AttackBoxModule/actions/runs/46488131317;https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184;https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398",
+      "e2e_ci_commit": "430d83e8cd20d756f6b2a1899a8b4663f17fb242",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
