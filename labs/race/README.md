@@ -10,7 +10,7 @@
 - Grav flat-file accounts: admin, backup and patrick.
 - Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
 - OpenSSH, cron and Supervisor.
-- The original offsite backup script using Ubuntu's native curl/SFTP client, and the MD5 secure-cron-runner from the reference.
+- The original offsite backup script using Ubuntu 22.04's native curl 7.81.0/SFTP client, and the MD5 secure-cron-runner from the reference. CI verified that this curl build leaves the `-u` credential visible in the real process arguments.
 - Linux user max, racers group, group-writable setgid script directory, User/Root flag paths.
 
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
@@ -40,7 +40,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-The full-chain CI passed once on the current implementation (backup login, two backups around Patrick reset, fresh token in the second archive, Twig RCE as www-data, and FIFO/TOCTOU to root). The Ubuntu 22.04 rebuild must pass the live phpSysInfo process-disclosure check, SSH login check and the complete player-path checks before release. A green image-build job alone is not sufficient.
+An earlier prototype passed the core backup/reset-token, Twig RCE and FIFO/TOCTOU path once. That result does not validate this Ubuntu rebuild. The current branch must pass the live phpSysInfo process-disclosure check, SSH login check and the complete player-path checks before release. A green image-build job alone is not sufficient.
 
 ## Build and local smoke
 
