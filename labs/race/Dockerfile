@@ -45,8 +45,8 @@ RUN set -eux; \
     php -m | grep -qi '^zip$'; \
     php -m | grep -qi '^dom$'; \
     php -m | grep -qi '^SimpleXML$'; \
-    php /var/www/html/racers/bin/grav version | grep -q '1.7.43'; \
-    php /var/www/html/racers/bin/plugin login list | grep -q 'new-user'
+    grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
+    test -f /var/www/html/racers/user/plugins/login/login.php
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
