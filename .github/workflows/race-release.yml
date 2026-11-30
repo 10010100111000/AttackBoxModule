@@ -116,7 +116,7 @@ jobs:
             git push origin "HEAD:$BRANCH_NAME"
           fi
 
-- name: Publish tested image
+      - name: Publish tested image
         if: inputs.publish_image
         env:
           GH_TOKEN: ${{ github.token }}
