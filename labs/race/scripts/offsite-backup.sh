@@ -8,4 +8,4 @@ SOURCE_DIR="/var/www/html/racers/backup/"
 # OFFSITE_USER="max"
 # OFFSITE_PASS="ruxai0GaemaS1Rah"
 
-/usr/bin/curl --resolve offsite-backup.race.vl:22:127.0.0.1 --insecure --connect-timeout 60 -u "${OFFSITE_USER}:${OFFSITE_PASS}" -T "${SOURCE_DIR}" "sftp://${OFFSITE_HOST}/backups/"
+/usr/bin/curl --insecure --connect-timeout 60 -u "${OFFSITE_USER}:${OFFSITE_PASS}" -T "${SOURCE_DIR}" "sftp://${OFFSITE_HOST}/backups/"
