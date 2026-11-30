@@ -296,13 +296,17 @@ jobs:
                       raise SystemExit('Race release manifest must contain three distinct Web/User/Root Flags')
                   for name, value in flags.items():
                       seed = repo / f'labs/race/flags/{name}.txt'
-                      if not isinstance(value, str) or not re.fullmatch(r'TTP\\{[a-z2-7]{16}\\}', value):
+                      if not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value):
                           raise SystemExit(f'Race {name} Flag has an invalid format')
                       if not seed.is_file() or seed.read_text().strip() != value:
                           raise SystemExit(f'Race {name} image seed does not match release manifest')
                   race = (repo / 'challenges/race/Race.md').read_text()
                   web = (repo / 'challenges/race-web/Race Web.md').read_text()
-                  race_answers = re.findall(r'(?m)^answer:\\s*\"([^\"]+)\"
+                  race_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', race)
+                  web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web)
+                  if race_answers != [flags['user'], flags['root']] or web_answers != [flags['web']]:
+                      raise SystemExit('Race Challenge answers do not match the selected release manifest')
+                  version_image = f'ghcr.io/{owner}/attackbox-labs:race-v{release_version}'
               items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
                   'image': image, 'sha_image': sha_image, 'version_image': version_image,
                   'version': version if publishing else ''})
