@@ -18,7 +18,7 @@ All five candidates are retained. This is a build sequence, not a competition wh
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
-| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Full-chain CI passed; versioned Flag release pending |
+| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Full-chain CI passed; versioned Flags 1.0.0 prepared; GHCR publish pending |
 | 2 | Environment | Laravel environment/authentication handling, file upload validation | GPG, SSH, BASH_ENV root | Planned; upload CVE attribution requires source verification |
 | 3 | Browsed | Browser extension security, browser-context SSRF, internal service access | Bash arithmetic injection, Python bytecode privesc | Planned; Chromium/Manifest V3 feasibility gate |
 | 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
@@ -83,7 +83,7 @@ Flag count follows the exact reproduced path. Likely Web/User/Root stages, but d
 - Gates B–F passed in [Race full-chain CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348): Ubuntu 22.04 image build/startup, phpSysInfo process disclosure, native Grav backup/reset flow, Twig RCE, SSH pivot and FIFO/TOCTOU Root.
 - Runtime image size: 123,297,689 bytes (117.6 MiB), measured with `docker image inspect`.
 - Gate A is partially open: Grav core 1.7.43, Admin distribution and phpSysInfo 3.3.4 are recorded; individual bundled Form/Login/Email plugin versions still need source-lock verification.
-- Gate G is pending: run the versioned release workflow with `publish_image=false` to generate a static User/Root Flag pair, synchronize the manifest, image seeds and Challenge answers, and validate the release without publishing. GHCR publication requires a separate explicit `publish_image=true` run.
+- Gate G passed for versioned Flag preparation: release workflow run 46481925021 generated User/Root Flags 1.0.0, synchronized manifest/seeds/Challenge answers, rebuilt the image and passed the complete player-path checks. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
 - Do not publish while Challenge answers remain `TTP{pending_ci_release}`.
 
 ## Later candidate research
