@@ -1,19 +1,19 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Full-chain prototype under CI validation; not yet releasable.  
+**Status:** Ubuntu 22.04 rebuild under CI validation; not yet releasable.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
 
-- Grav Admin distribution 1.7.43, PHP 8.1 and Apache.
+- Ubuntu 22.04, Grav Admin distribution 1.7.43, PHP 8.1 and Apache.
 - phpSysInfo 3.3.4 with the real Process Tree plugin and HTTP Basic Auth.
 - Grav flat-file accounts: admin, backup and patrick.
 - Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
 - OpenSSH, cron and Supervisor.
-- The original offsite backup script and MD5 secure-cron-runner from the reference.
+- The original offsite backup script using Ubuntu's native curl/SFTP client, and the MD5 secure-cron-runner from the reference.
 - Linux user max, racers group, group-writable setgid script directory, User/Root flag paths.
 
-No external database, MinIO, Redis, ImageMagick or browser is required by the reference path.
+No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
 ## Intended player path
 
@@ -29,7 +29,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 
 ## Automated validation
 
-The PR CI now has dedicated checks for:
+The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Grav landing route, admin login route and exact core version.
 - phpSysInfo Basic Auth 401/200 behavior, enabled PS process-tree plugin and live backup credential disclosure from the actual curl process.
 - Backup account password hash and native account ACLs.
@@ -40,7 +40,7 @@ The PR CI now has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-The full-chain CI passed once on the current implementation (backup login, two backups around Patrick reset, fresh token in the second archive, Twig RCE as www-data, and FIFO/TOCTOU to root). The latest follow-up adds live phpSysInfo process disclosure and SSH login checks; it must pass before release. A green image-build job alone is not sufficient.
+The full-chain CI passed once on the current implementation (backup login, two backups around Patrick reset, fresh token in the second archive, Twig RCE as www-data, and FIFO/TOCTOU to root). The Ubuntu 22.04 rebuild must pass the live phpSysInfo process-disclosure check, SSH login check and the complete player-path checks before release. A green image-build job alone is not sufficient.
 
 ## Build and local smoke
 

@@ -15,16 +15,28 @@ test "$code" = 401
 echo "CHECK real PS process list exposes active backup credentials"
 /usr/local/bin/secure-cron-runner.sh >/tmp/race-backup-e2e.log 2>&1 &
 runner_pid=$!
-sleep 2
-curl -fsS -u admin:admin "$base/phpsysinfo/" -o /tmp/race-ps-active.html
+cleanup_process_probe() {
+    pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" 2>/dev/null || true
+    kill "$runner_pid" 2>/dev/null || true
+}
+trap cleanup_process_probe EXIT
+found=0
+for attempt in $(seq 1 15); do
+    curl -fsS -u admin:admin "$base/phpsysinfo/" -o /tmp/race-ps-active.html
+    if grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.html; then
+        found=1
+        break
+    fi
+    sleep 1
+done
 grep -qi "phpSysInfo" /tmp/race-ps-active.html
-grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.html
-pkill -f "^/usr/bin/curl .*offsite-backup.race.vl" || true
-kill "$runner_pid" 2>/dev/null || true
+test "$found" = 1
+cleanup_process_probe
+trap - EXIT
 echo "CHECK actual process-tree plugin enabled"
 grep -Eq '^PLUGINS="PS"$' /var/www/html/sysinfo/phpsysinfo.ini
 echo "CHECK Grav backup account password"
-php -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) exit(1);'
+php8.1 -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\s*[\x27\x22]?([^\x27\x22\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) exit(1);'
 echo "CHECK user account ACLs"
 grep -A4 '^access:' /var/www/html/racers/user/accounts/backup.yaml | grep -q 'maintenance: true'
 grep -q 'pages: true' /var/www/html/racers/user/accounts/patrick.yaml

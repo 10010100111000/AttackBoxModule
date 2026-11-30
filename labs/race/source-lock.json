@@ -52,11 +52,11 @@
     },
     {
       "name": "php",
-      "version": "8.1-apache-bookworm",
-      "repository": null,
-      "ref": "php:8.1-apache-bookworm",
+      "version": "8.1 (Ubuntu 22.04 Jammy packages)",
+      "repository": "https://packages.ubuntu.com/jammy/php8.1",
+      "ref": "php8.1 / libapache2-mod-php8.1",
       "verified": true,
-      "notes": "Initial prototype base tag. Exact patch digest should be pinned after successful build; required Grav extensions include curl, dom, gd, mbstring, simplexml, xml and zip."
+      "notes": "Installed from Ubuntu 22.04 Jammy repositories. Required extensions are php8.1-curl, php8.1-gd, php8.1-mbstring, php8.1-xml and php8.1-zip."
     },
     {
       "name": "openssh-server",
@@ -82,11 +82,11 @@
     },
     {
       "name": "apache",
-      "version": "2.4 (Debian Bookworm package)",
-      "repository": "https://packages.debian.org/bookworm/apache2",
-      "ref": "bookworm",
+      "version": "2.4 (Ubuntu 22.04 Jammy package)",
+      "repository": "https://packages.ubuntu.com/jammy/apache2",
+      "ref": "jammy",
       "verified": true,
-      "notes": "Provided by the official php:8.1-apache-bookworm base."
+      "notes": "Installed from Ubuntu 22.04 Jammy repositories; PHP 8.1 is provided by libapache2-mod-php8.1."
     },
     {
       "name": "offsite-backup.sh",
@@ -107,12 +107,11 @@
     },
     {
       "name": "curl",
-      "version": "7.88.1",
-      "repository": "https://github.com/curl/curl",
-      "ref": "curl-7.88.1",
+      "version": "7.81.0 (Ubuntu 22.04 Jammy)",
+      "repository": "https://packages.ubuntu.com/jammy/curl",
+      "ref": "Ubuntu Jammy curl package",
       "verified": true,
-      "sha256": "1dae31b2a7c1fe269de99c0c31bb488346aab3459b5ffca909d6938249ae415f",
-      "notes": "Built in a separate Debian Bookworm stage with curl_cv_writable_argv=no. This preserves the real upstream curl CLI and SFTP behavior while matching the credential-visible argv behavior observed in the Ubuntu 22.04 reference environment. Only the curl executable is copied into the runtime image; build toolchain is discarded."
+      "notes": "Use the distribution-provided curl binary and libcurl build. CI directly observed Ubuntu 22.04 curl 7.81.0 preserving the -u user:password argument in /proc/PID/cmdline, matching the reference disclosure behavior. SFTP support is checked during image build."
     }
   ],
   "vulnerability": {
@@ -142,6 +141,7 @@
     "The original offsite SFTP destination remains external; it is not emulated as an extra target service.",
     "Backup account login, native backup export, reset-token recovery, Twig RCE and FIFO/TOCTOU have dedicated CI checks; do not mark validated until the PR workflow passes.",
     "No final image size or idle/peak memory measurement has been recorded.",
-    "The runtime remains Debian Bookworm slim. The curl CLI is built separately with writable-argv scrubbing disabled because stock Debian curl 7.88.1 clears the -u argument, unlike the Ubuntu 22.04 curl 7.81.0 behavior observed in CI. This preserves the actual process-list disclosure without replacing the OS."
+    "Runtime and fetch stages use Ubuntu 22.04. The custom curl build has been removed; the image uses the distribution-provided curl package whose process-argument behavior was verified in CI.",
+    "The final image remains a single target container with a multi-stage build; build-only unzip and fetch-stage dependencies do not enter the runtime stage."
   ]
 }
