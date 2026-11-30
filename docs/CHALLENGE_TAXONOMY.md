@@ -1,6 +1,6 @@
 # TryToPwn Challenge 分类规范
 
-**状态：** 第一阶段采用；分类可随内容方向扩展，不是永久封闭枚举。
+**状态：** 第一阶段采用；分类可随内容方向扩展，不是永久封闭枚举。产品侧规范同步维护于 [AttackBox 内容规范](https://github.com/10010100111000/attackbox/blob/main/docs/challenge-taxonomy.md)，本文作为靶机与 Challenge 制作时的执行约定。
 
 ## 设计原则
 
