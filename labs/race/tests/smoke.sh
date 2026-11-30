@@ -13,7 +13,15 @@ echo "CHECK phpSysInfo requires authentication"
 code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/phpsysinfo/")
 test "$code" = 401
 echo "CHECK phpSysInfo authenticates and renders"
-curl -fsS -u admin:admin "$base/phpsysinfo/" | grep -qi "phpSysInfo"
+curl -fsS -u admin:admin "$base/phpsysinfo/" | tee /tmp/race-ps.html | grep -qi "phpSysInfo"
+echo "CHECK real PS process list exposes active backup credentials"
+/usr/local/bin/secure-cron-runner.sh >/tmp/race-backup-e2e.log 2>&1 &
+runner_pid=$!
+sleep 2
+curl -fsS -u admin:admin "$base/phpsysinfo/" -o /tmp/race-ps-active.html
+grep -Fq "Wedobackupswithsecur3password5.Noonecanhackus!" /tmp/race-ps-active.html
+pkill -f "curl.*offsite-backup.race.vl" || true
+kill "$runner_pid" 2>/dev/null || true
 echo "CHECK actual process-tree plugin enabled"
 grep -Eq '^PLUGINS="PS"$' /var/www/html/sysinfo/phpsysinfo.ini
 echo "CHECK Grav backup account password"
