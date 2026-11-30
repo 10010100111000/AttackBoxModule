@@ -47,7 +47,10 @@ RUN set -eux; \
     php -m | grep -qi '^dom$'; \
     php -m | grep -qi '^SimpleXML$'; \
     grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
-    test -f /var/www/html/racers/user/plugins/login/login.php
+    test -f /var/www/html/racers/user/plugins/login/login.php; \
+    test -f /var/www/html/racers/user/accounts/admin.yaml; \
+    test -f /var/www/html/racers/user/accounts/backup.yaml; \
+    test -f /var/www/html/racers/user/accounts/patrick.yaml
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
