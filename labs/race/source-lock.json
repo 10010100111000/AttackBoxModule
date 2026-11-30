@@ -91,14 +91,15 @@
   ],
   "vulnerability": {
     "id": "CVE-2024-28116",
-    "component": "Grav Twig sandbox",
+    "component": "Grav Twig sandbox bypass",
     "affected": "before 1.7.45",
     "fixed": "1.7.45",
-    "verified_for_pinned_core": true
+    "verified_for_pinned_core": true,
+    "reference_path": "The 0xdf Race walkthrough uses this as the intended RCE route for Grav 1.7.43."
   },
   "rejected_attribution": {
     "id": "CVE-2024-27923",
-    "reason": "Do not attribute to Grav 1.7.43; it is fixed in that version."
+    "reason": "Affected versions are before 1.7.43; fixed in 1.7.43. Do not claim it affects the pinned Grav 1.7.43."
   },
   "privilege_escalation": {
     "type": "filesystem TOCTOU via FIFO/named pipe",
