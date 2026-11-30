@@ -39,6 +39,11 @@ echo "CHECK secure cron runner and cron schedule"
 test -x /usr/local/bin/secure-cron-runner.sh
 grep -q 'secure-cron-runner.sh' /etc/cron.d/race-backup
 pgrep -x cron >/dev/null
-echo "CHECK SSH listener"
+echo "CHECK SSH listener and max login"
 bash -c 'echo > /dev/tcp/127.0.0.1/22'
+ssh-keygen -q -t ed25519 -N "" -f /tmp/race-e2e-key
+install -d -o max -g max -m 0700 /home/max/.ssh
+install -o max -g max -m 0600 /tmp/race-e2e-key.pub /home/max/.ssh/authorized_keys
+ssh -i /tmp/race-e2e-key -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null max@127.0.0.1 'id -un' | grep -qx max
+rm -rf /home/max/.ssh /tmp/race-e2e-key /tmp/race-e2e-key.pub
 echo "PASS: Race base runtime, Grav accounts, phpSysInfo, cron layout, SSH and flag permissions"
