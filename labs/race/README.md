@@ -31,7 +31,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 
 The PR CI now has dedicated checks for:
 - Grav landing route, admin login route and exact core version.
-- phpSysInfo Basic Auth 401/200 behavior and enabled PS process-tree plugin.
+- phpSysInfo Basic Auth 401/200 behavior, enabled PS process-tree plugin and live backup credential disclosure from the actual curl process.
 - Backup account password hash and native account ACLs.
 - Native Grav Admin login as backup.
 - Two native Grav backup actions around a real Patrick Forgot Password request.
@@ -40,14 +40,14 @@ The PR CI now has dedicated checks for:
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-These tests are not considered passed until the latest PR workflow finishes successfully. A green image-build job alone is not sufficient.
+The full-chain CI passed once on the current implementation (backup login, two backups around Patrick reset, fresh token in the second archive, Twig RCE as www-data, and FIFO/TOCTOU to root). The latest follow-up adds live phpSysInfo process disclosure and SSH login checks; it must pass before release. A green image-build job alone is not sufficient.
 
 ## Build and local smoke
 
     docker build -t ttp-race:prototype -f labs/race/Dockerfile labs/race
     docker run --rm --name race-prototype -p 8080:80 -p 2222:22 ttp-race:prototype
 
-CI-generated release Flags still need a versioned release manifest and Challenge-answer synchronization before a publishable image is created. No production image is being published from this Draft PR.
+A versioned release workflow now generates or reuses a static User/Root Flag pair, synchronizes the image seeds and Challenge answers, runs the full-chain E2E, and only then publishes the versioned image to GHCR. No production image is published from this Draft PR.
 
 ## Version and CVE notes
 
