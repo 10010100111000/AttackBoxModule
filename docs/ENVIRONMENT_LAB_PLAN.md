@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Next Lab after Race; research/design only, implementation not started.  
+**Status:** Approved next Lab after Race; research/design only, implementation not started. Do not begin image implementation until the upload-validation behavior and exact vulnerable code path are verified.  
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 
@@ -50,7 +50,7 @@ The public site is themed as an environmental-awareness/mailing-list page. The l
 5. Verify that `/usr/bin/systeminfo` is a real Bash-executed script. The Root path must rely on Bash's non-interactive startup behavior with the preserved BASH_ENV, not on a wrapper that simulates the effect.
 6. Retrieve Root Flag.
 
-The original writeup notes that the User Flag may already be readable from the www-data foothold because of the permissions on Hish's home directory. Preserve this if confirmed in the reconstructed source; do not artificially hide the file just to force a later stage.
+The User Flag is reported as readable directly from the www-data foothold: `/home/hish/user.txt` is owned by `root:hish` with mode `0644`, and `/home/hish` is traversable. Multiple independent writeups confirm this behavior. Preserve the original location and permissions; do not artificially hide the file or delay its discovery to force an SSH stage. The Linux Challenge may therefore expose its User Flag before the GPG/SSH pivot, while Root remains gated by the BASH_ENV escalation.
 
 ## 4. CVE and upload-attribution rules
 
@@ -70,13 +70,21 @@ The detailed public Environment writeups describe the app's own profile-image up
 
 This is enough to plan a real custom upload-validation/filename-normalization flaw. It is not enough to assign a CVE.
 
-Do not conflate it with these separate advisories:
+### CVE attribution remains unresolved — do not copy the machine synopsis blindly
 
-- **CVE-2024-21546** is a UniSharp Laravel Filemanager code-injection issue affecting `unisharp/laravel-filemanager` before 2.9.1. No evidence currently proves that Environment uses this package.
-- **CVE-2025-27515** is Laravel's wildcard file-validation bypass when validating an array field such as `files.*`, fixed in Laravel 11.44.1. The public Environment upload request shown in writeups uses a single `upload` field, so the match is not established.
-- The HTB machine synopsis has been quoted as `CVE-2024-2154`; do not silently correct or reuse that identifier without verifying the original synopsis and target package.
+The HTB synopsis currently labels the upload issue as **CVE-2024-2154**. That identifier is demonstrably unrelated: the NVD record describes SQL injection in SourceCodester Online Mobile Management Store 1.0, not Laravel or file upload. Treat the HTB synopsis identifier as an apparent typo/misattribution unless primary evidence establishes otherwise.
 
-Before implementation, inspect the actual controller/request validation and dependency lock, then decide whether the intended upload path is only the custom trailing-dot/polyglot bug or whether a separate framework/package CVE is genuinely involved.
+A separate source, IppSec's walkthrough, identifies **CVE-2025-27515** for the upload stage. The official advisory describes a Laravel file-validation bypass specifically when wildcard validation is used for an array field such as `files.*`; it is fixed in Laravel 11.44.1. The public Environment upload descriptions often show a single profile-image field, and other writeups describe a trailing-dot filename / GIF polyglot path. The relationship is not yet proven. Do not claim CVE-2025-27515 solely because the target's Laravel 11.30.0 falls within its affected version range.
+
+Keep these separate issues distinct:
+
+- **CVE-2024-52301**: confirmed Laravel environment manipulation via `register_argc_argv` and crafted `--env` query arguments; this is the login bypass.
+- **CVE-2025-27515**: candidate for the upload stage only if the actual request uses the vulnerable wildcard array validation path.
+- **Trailing-dot / GIF polyglot behavior**: a reported application upload-validation/filename-normalization weakness; reproduce the exact behavior before deciding whether it is the same root cause as CVE-2025-27515 or a separate custom flaw.
+- **CVE-2024-2154**: unrelated SourceCodester SQL injection identifier; do not use it for this Lab.
+- **CVE-2024-21546**: UniSharp Laravel Filemanager code injection before 2.9.1; no evidence currently proves that Environment uses this package.
+
+Before implementation, inspect the real profile-upload request (including field name and multipart structure), route/controller, validation rules, filename normalization, Composer lockfile and Nginx/PHP handling. Then reproduce the behavior on the exact pinned source and assign a CVE only if the vulnerable code path matches the advisory. If it does not, document the flaw as the application's own upload-validation bug rather than inventing a CVE.
 
 References: [UniSharp CVE-2024-21546 advisory](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/), [Laravel CVE-2025-27515 advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4).
 
@@ -117,6 +125,10 @@ Required CI gates:
 ## 7. Source references
 
 - [HTB Environment](https://www.hackthebox.com/machines/environment)
+- [IppSec — HTB Environment walkthrough](https://www.youtube.com/watch?v=XUEr-CM3Y6Q)
+- [0xJB — Environment writeup](https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/)
+- [NVD — CVE-2024-2154 (unrelated SourceCodester SQL injection)](https://nvd.nist.gov/vuln/detail/CVE-2024-2154)
+- [Laravel — CVE-2025-27515 wildcard file validation advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4)
 - [Ryuki — Environment](https://blog.ryuki.dev/ctf/htb/machines/environment)
 - [Axura — HTB Environment](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/)
 - [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h)
