@@ -92,7 +92,7 @@ EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/race-entrypoint"]
 ; \
-    test "$(sed -n 's/^hashed_password: //p' /var/www/html/racers/user/accounts/backup.yaml | tr -d "'\"")" != ''; \
+    php -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (empty($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) { fwrite(STDERR, "backup Grav password hash mismatch\\n"); exit(1); }'; \
     test "$(id -nG max)" = 'max racers'; \
     grep -q "define('GRAV_VERSION', '1.7.43')" /var/www/html/racers/system/defines.php; \
     test -f /var/www/html/racers/user/plugins/login/login.php; \
