@@ -76,6 +76,8 @@ The same Race image now serves two independent Challenge objectives:
 - `Race Web` — category `Web Security`, tags `Info Disclosure` and `SSTI`, one Web Flag at the real `www-data` execution boundary. It stops after the Grav Twig sandbox bypass.
 - `Race` — category `Linux Privilege Escalation`, tag `TOCTOU`, User and Root Flags. It retains the complete chain and continues from the Web foothold through SSH `max` to FIFO/TOCTOU Root.
 
+The new three-Flag release is 1.1.0; the prior two-Flag manifest 1.0.0 is retained as historical evidence. [Release CI 46500666505](https://github.com/10010100111000/AttackBoxModule/actions/runs/46500666505) has generated and checked the new manifest and Challenge answers; build and E2E are still running.
+
 Both Challenges use `lab: race`; no duplicate app image or separate runtime is created.
 
 The integrated reference path is:
