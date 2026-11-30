@@ -50,7 +50,7 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
-| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | 一个 Ubuntu 22.04 Lab 复用两道 Challenge：Race Web（Web Security，独立 Web Flag，止于 www-data）和 Race（Linux Privilege Escalation，User/Root，继续至 FIFO/TOCTOU Root）。新增 Web Flag 1.1.0 的版本化生成与 E2E 验证正在接入；GHCR 未发布。 |
+| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | 一个 Ubuntu 22.04 Lab 复用两道 Challenge：Race Web（Web Security，独立 Web Flag，止于 www-data）和 Race（Linux Privilege Escalation，User/Root，继续至 FIFO/TOCTOU Root）。Web Flag 1.1.0 已加入 manifest、镜像种子和 Race Web Challenge；[三 Flag 版本化 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46500666505) 已通过生成与一致性检查，镜像构建和完整 Web/Linux E2E 仍在运行；GHCR 未发布。 |
 
 ## 其余 main Lab
 
@@ -73,8 +73,8 @@
 - [x] CI 已从实际镜像读取并锁定 Grav Admin 1.10.43、Form 7.2.1、Login 3.7.6、Email 4.0.4，并更新 source-lock。
 - [x] CI 已生成版本化 Flag 1.0.0，并验证 manifest、镜像 seed 与两个 Challenge 答案一致。
 - [x] 已以 `publish_image=false` 完成版本化 Flag 1.0.0 的生成、镜像构建和完整链路验证；未发布 GHCR 镜像。
-- [x] Challenge 已迁移为 `challenges/race/Race.md`，填写 `category: Web 综合` 与 4 个核心知识点标签；官方题解位于 `challenges/race/writeup.md`。
-- [x] 版本化 Flag 生成器与发布工作流已改为读取新版 Challenge 路径。
+- [x] Challenge 已按新版分类体系拆为 `challenges/race-web/Race Web.md`（Web Security）与 `challenges/race/Race.md`（Linux Privilege Escalation）；两者复用同一个 Lab。
+- [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像。
 - [ ] 发布后复核镜像标签与 Challenge 答案，不在本 PR 阶段提前合并或发布。
 
