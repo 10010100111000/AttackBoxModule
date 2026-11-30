@@ -102,20 +102,6 @@ jobs:
           docker exec race-release bash /opt/race-tests/toctou.sh
           echo "Race complete player-path E2E: PASS"
 
-      - name: Publish tested image
-        if: inputs.publish_image
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
-          RELEASE_VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
-          image="ghcr.io/${OWNER,,}/attackbox-labs:race-v$RELEASE_VERSION"
-          docker tag ttp-race:release "$image"
-          docker push "$image"
-          echo "Published tested image: $image" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Commit validated release manifest, Flag seeds and Challenge answers
         env:
           RELEASE_VERSION: ${{ inputs.version }}
@@ -129,3 +115,18 @@ jobs:
             git commit -m "chore(race): generate User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
           fi
+
+- name: Publish tested image
+        if: inputs.publish_image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$OWNER" --password-stdin
+          image="ghcr.io/${OWNER,,}/attackbox-labs:race-v$RELEASE_VERSION"
+          docker tag ttp-race:release "$image"
+          docker push "$image"
+          echo "Published tested image: $image" >> "$GITHUB_STEP_SUMMARY"
+
