@@ -11,7 +11,8 @@
 - Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
 - OpenSSH, cron and Supervisor.
 - The original offsite backup script using Ubuntu 22.04's native curl 7.81.0/SFTP client, and the MD5 secure-cron-runner from the reference. CI verified that this curl build leaves the `-u` credential visible in the real process arguments.
-- Linux user max, racers group, group-writable setgid script directory, User/Root flag paths.
+- Linux user max, racers group, group-writable setgid script directory, User/Root flag paths. Flag seeds are copied from a separate build stage directly to their final protected paths; no temporary world-readable seed directory remains.
+- CI test scripts are copied into `/tmp/race-ci-tests` only in the disposable validation container. They are not part of the target image.
 
 No external database, MinIO, Redis, ImageMagick or browser is required by the reference path. The final runtime image uses Ubuntu 22.04 with system PHP 8.1, Apache and curl; fetch/build-only packages are excluded.
 
