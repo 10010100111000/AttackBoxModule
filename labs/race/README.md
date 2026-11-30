@@ -17,7 +17,8 @@
 The previous prototype briefly contained placeholder backup credentials, a made-up local SFTP destination, a `max` account and a simplified secure-cron-runner. Those were removed from the Docker build because they had not been verified against the original machine artifacts. Do not treat them as part of the intended player path.
 
 Still required:
-- Original Race site pages, assets, theme and Grav account YAMLs.
+- Original Race site pages, assets and theme.
+- Source-derived `admin`, `backup` and `patrick` account YAMLs are now seeded into Grav's native `user/accounts/` directory. Patrick's checked-in reset token is the expired reference token; the live token must be generated through the real Forgot Password controller.
 - Exact Admin/Form/Login/Email plugin versions from the original exported site.
 - phpSysInfo credential and real process-list command from the reference.
 - Actual offsite backup service relationship and working Grav backup export.
