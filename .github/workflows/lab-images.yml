@@ -412,7 +412,8 @@ jobs:
             docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
             docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
             docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
-            docker exec "$test_container" bash /tmp/race-ci-tests/rce.sh
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" bash /tmp/race-ci-tests/rce.sh
             docker exec "$test_container" bash /tmp/race-ci-tests/toctou.sh
             echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
           fi
