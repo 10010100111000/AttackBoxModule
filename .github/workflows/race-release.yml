@@ -86,8 +86,8 @@ jobs:
         run: |
           set -euo pipefail
           docker run -d --name race-release --network bridge --add-host offsite-backup.race.vl:10.255.255.1 --memory 700m --cpus 2 --pids-limit 200 ttp-race:release
-          docker exec race-release mkdir -p /opt/race-tests
-          docker cp labs/race/tests/. race-release:/opt/race-tests/
+          docker exec race-release mkdir -p /tmp/race-ci-tests
+          docker cp labs/race/tests/. race-release:/tmp/race-ci-tests/
           cleanup() {
             docker logs race-release 2>/dev/null || true
             docker rm -f race-release 2>/dev/null || true
@@ -102,12 +102,12 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          docker exec race-release sh /opt/race-tests/smoke.sh
+          docker exec race-release sh /tmp/race-ci-tests/smoke.sh
           docker exec -e EXPECTED_USER_FLAG="$RACE_USER_FLAG" -e EXPECTED_ROOT_FLAG="$RACE_ROOT_FLAG" race-release sh -ec 'test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
-          docker exec race-release bash /opt/race-tests/web-flow.sh
-          docker exec race-release sh /opt/race-tests/check-backups.sh
-          docker exec race-release bash /opt/race-tests/rce.sh
-          docker exec race-release bash /opt/race-tests/toctou.sh
+          docker exec race-release bash /tmp/race-ci-tests/web-flow.sh
+          docker exec race-release sh /tmp/race-ci-tests/check-backups.sh
+          docker exec race-release bash /tmp/race-ci-tests/rce.sh
+          docker exec race-release bash /tmp/race-ci-tests/toctou.sh
           echo "Race complete player-path E2E: PASS"
 
       - name: Commit validated release manifest, Flag seeds and Challenge answers
