@@ -26,7 +26,7 @@ Still required:
 - Password-reset request and fresh token recovery workflow.
 - Verification of CVE-2024-28116 against the actual bundled Twig version and editor role.
 - Original SSH credential pivot and account permissions.
-- Exact root cron runner, script ownership/modes, hash verification and FIFO/TOCTOU behavior.
+- FIFO/TOCTOU behavior has not yet been reproduced by an independent attacker; the runner and permissions are source-derived but need the race E2E.
 - CI-generated versioned User/Root Flags and independent attacker E2E.
 
 No fake vulnerability endpoint, arbitrary SSH credential, local replacement backup service or simplified Root shortcut is accepted.
