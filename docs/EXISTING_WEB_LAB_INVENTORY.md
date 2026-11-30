@@ -50,7 +50,7 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
-| Race | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348) | Ubuntu 22.04 专用完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,297,689 bytes（117.6 MiB）。版本化 User/Root Flag 发布仍待执行，当前答案为占位符，不得发布。 |
+| Race | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348) | Ubuntu 22.04 专用完整攻击链通过：phpSysInfo 凭据泄露、Grav 备份/密码重置、Twig RCE、SSH max、FIFO/TOCTOU Root。镜像 123,297,689 bytes（117.6 MiB）。版本化 User/Root Flag 1.0.0 已由 CI 生成并同步，镜像与 Challenge 答案一致；版本化完整链路 CI 通过。GHCR 发布步骤跳过，尚未发布镜像。 |
 
 ## 其余 main Lab
 
@@ -71,8 +71,9 @@
 ## Race 发布门槛
 
 - [ ] 核对 Grav Admin distribution 内 Form/Login/Email 插件的实际版本，并更新 source-lock。
-- [ ] 执行版本化 Flag 生成，确认 manifest、镜像 seed 与两个 Challenge 答案一致。
-- [ ] 先以 `publish_image=false` 运行版本化 release workflow，生成并验证最终 Flags、Manifest、镜像 seeds 和 Challenge 答案；仅在明确批准后，再以 `publish_image=true` 发布 GHCR 镜像。
+- [x] CI 已生成版本化 Flag 1.0.0，并验证 manifest、镜像 seed 与两个 Challenge 答案一致。
+- [x] 已以 `publish_image=false` 完成版本化 Flag 1.0.0 的生成、镜像构建和完整链路验证；未发布 GHCR 镜像。
+- [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像。
 - [ ] 发布后复核镜像标签与 Challenge 答案，不在本 PR 阶段提前合并或发布。
 
 ## 文档入口
