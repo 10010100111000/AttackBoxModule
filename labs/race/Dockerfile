@@ -19,13 +19,12 @@ RUN apt-get update \
       apache2-utils bash ca-certificates cron curl libcurl4-openssl-dev libpng-dev libxml2-dev libonig-dev libzip-dev openssh-server procps supervisor \
  && docker-php-ext-install -j"$(nproc)" curl dom gd mbstring simplexml xml zip \
  && a2enmod rewrite headers \
- && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers \
+ && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers /usr/local/share/race-scripts /root/conf \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=grav-fetch /tmp/grav/grav-admin/ /var/www/html/racers/
 COPY site-root/index.php /var/www/html/index.php
 COPY site-data/user/accounts/ /var/www/html/racers/user/accounts/
-COPY site-data/user/config/ /var/www/html/racers/user/config/
 COPY site-data/user/config/ /var/www/html/racers/user/config/
 COPY --from=grav-fetch /tmp/phpsysinfo/phpsysinfo-3.3.4/ /var/www/html/sysinfo/
 
@@ -35,10 +34,31 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/supervisord.conf /etc/supervisor/conf.d/race.conf
 COPY scripts/entrypoint.sh /usr/local/bin/race-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/race-healthcheck
+COPY scripts/offsite-backup.sh /usr/local/share/race-scripts/offsite-backup.sh
+COPY scripts/secure-cron-runner.sh /usr/local/bin/secure-cron-runner.sh
+COPY config/race-cron /etc/cron.d/race-backup
+COPY config/secure-cron-runner.env /root/conf/secure-cron-runner.env
+COPY flags/ /opt/race-flags/
 
 RUN set -eux; \
     a2dissite 000-default; a2ensite racers; \
-    mkdir -p /var/www/html/sysinfo; \
+    groupadd --gid 1002 racers; \
+    useradd --uid 1000 --create-home --shell /bin/bash patrick; \
+    useradd --uid 1001 --create-home --shell /bin/bash max; \
+    usermod -aG racers max; \
+    echo 'max:ruxai0GaemaS1Rah' | chpasswd; \
+    mkdir -p /home/max/bin /usr/local/share/race-scripts/backup /var/www/html/sysinfo; \
+    ln -s /usr/local/share/race-scripts /home/max/race-scripts; \
+    install -o root -g max -m 0640 /opt/race-flags/user.txt /home/max/user.txt; \
+    install -o root -g root -m 0600 /opt/race-flags/root.txt /root/root.txt; \
+    cp /usr/local/share/race-scripts/offsite-backup.sh /usr/local/share/race-scripts/backup/offsite-backup.sh; \
+    chown root:racers /usr/local/share/race-scripts /usr/local/share/race-scripts/backup /usr/local/share/race-scripts/backup/offsite-backup.sh; \
+    chmod 2775 /usr/local/share/race-scripts; \
+    chmod 2755 /usr/local/share/race-scripts/backup; \
+    chmod 0755 /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh; \
+    chown root:root /usr/local/share/race-scripts/offsite-backup.sh /usr/local/bin/secure-cron-runner.sh /root/conf/secure-cron-runner.env; \
+    chmod 0600 /root/conf/secure-cron-runner.env; \
+    chmod 0644 /etc/cron.d/race-backup; \
     cp /var/www/html/sysinfo/phpsysinfo.ini.new /var/www/html/sysinfo/phpsysinfo.ini; \
     sed -i 's/^PLUGINS=false$/PLUGINS="PS"/' /var/www/html/sysinfo/phpsysinfo.ini; \
     htpasswd -bc /etc/apache2/race-sysinfo.htpasswd admin admin; \
@@ -52,7 +72,11 @@ RUN set -eux; \
     test -f /var/www/html/racers/user/plugins/login/login.php; \
     test -f /var/www/html/racers/user/accounts/admin.yaml; \
     test -f /var/www/html/racers/user/accounts/backup.yaml; \
-    test -f /var/www/html/racers/user/accounts/patrick.yaml
+    test -f /var/www/html/racers/user/accounts/patrick.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/email.yaml; \
+    test -f /var/www/html/racers/user/config/plugins/login.yaml; \
+    test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"; \
+    php -r 'exit(password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", file_get_contents("/var/www/html/racers/user/accounts/backup.yaml")) ? 0 : 1);' || true
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["/usr/local/bin/race-healthcheck"]
