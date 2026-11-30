@@ -50,7 +50,7 @@
 | OpenAdmin | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173) |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
-| Race | [完整链路 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46491614398) / [Flag 1.0.0 发布验证](https://github.com/10010100111000/AttackBoxModule/actions/runs/46490999184) | 一个 Ubuntu 22.04 Lab 复用两道 Challenge：Race Web（Web Security，独立 Web Flag，止于 www-data）和 Race（Linux Privilege Escalation，User/Root，继续至 FIFO/TOCTOU Root）。Web Flag 1.1.0 已加入 manifest、镜像种子和 Race Web Challenge；[三 Flag 版本化 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46500666505) 已通过生成与一致性检查，镜像构建和完整 Web/Linux E2E 仍在运行；GHCR 未发布。 |
+| Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 
 ## 其余 main Lab
 
