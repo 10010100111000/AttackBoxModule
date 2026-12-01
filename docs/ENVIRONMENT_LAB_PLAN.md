@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Approved next Lab after Race; research baseline established and initial Laravel/UniSharp runtime implementation created. Docker build/startup/health, Composer lock installation and the non-exploit UniSharp filename-parser smoke passed (CI run 46662149794). Runtime image: 212,846,459 bytes (202.99 MiB); smoke-container memory: 60.16 MiB. The actual multipart upload execution and complete player path still require development verification.  
+**Status:** Implementation and full single-target E2E are complete in PR #105; all six relevant PR workflows passed on commit `c54c829`. The independent non-root attacker completed Laravel preprod login bypass → real UniSharp v2.8.1 upload/PHP execution → Web Flag → GPG vault recovery → SSH as hish/User Flag → sudo-preserved BASH_ENV/Root Flag. Runtime image: 212,852,620 bytes (203.0 MiB); E2E target memory: 65.5 MiB; 66 PIDs. Awaiting PR merge and main-branch image publication. 
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 
@@ -78,7 +78,7 @@ The upload bypass combines two relevant validation behaviors; the multipart head
 
 The file is stored under `storage/app/public/files/shell.php`, exposed at `/storage/files/shell.php`. Apache `mod_mime` passes the PHP file to PHP-FPM, executing as `www-data`.
 
-The upstream UniSharp v2.8.1 source is a candidate affected pin: its validator checks executable MIME types and extensions, while its filename construction uses Symfony's original filename parsing. The fix in 2.9.1 adds non-alphanumeric extension validation. However, v2.8.1 is a reproduction candidate, not yet evidence of the exact version installed on the original HTB target. Before choosing the final pin, verify the target's exposed Composer metadata or another source artifact. Do not silently describe the candidate pin as the original package version.
+The TryToPwn reproduction pins the real UniSharp v2.8.1 package. Its validator and filename parser are exercised by the dedicated E2E: a real multipart PNG/PHP polyglot with a trailing-dot PHP filename is uploaded through the package controller and executed by Apache/PHP. The upstream fix in 2.9.1 adds non-alphanumeric extension validation. The exact package patch installed on the original HTB image remains unconfirmed; describe v2.8.1 as the verified reproduction pin, not as a proven original-image version.
 
 References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/GHSA-6569-3785-r3v6), [NVD CVE-2024-21546](https://nvd.nist.gov/vuln/detail/CVE-2024-21546), [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b), [Foobarto's detailed Environment reconstruction](https://foobarto.me/htb/machines/environment/), [Disturbante's raw upload request capture](https://github.com/Disturbante/HTB-writeups/blob/main/environment.md).
 
@@ -109,7 +109,7 @@ References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/
 - Keep the training hostname under a reserved test domain and explain the hosts-file mapping in each relevant Challenge.
 - Use a single multi-stage build and a healthcheck. No Worker deployment or platform scheduling changes are in scope.
 
-## 6. Flag design and CI gates
+## 6. Flag design and CI acceptance
 
 Generate three distinct static Flags during the versioned CI release:
 
@@ -119,18 +119,21 @@ Generate three distinct static Flags during the versioned CI release:
 
 The focused Web Challenge receives only the Web Flag answer. The integrated Environment Challenge receives all three answers in progression order: Web, User, Root. The release manifest, image seeds and both Challenge files must be synchronized.
 
-Required CI gates (aligned with the platform's lightweight CI policy):
+**Dedicated full-chain E2E passed** in [run #46680975483](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). It uses one fresh target and a disposable UID 65534 attacker on an internal-only Docker network. It exercises the actual player path through the public HTTP/SSH interfaces and compares all three exact Flags with the release manifest.
 
-1. Build and start the single target image; healthcheck passes.
-2. Verify the Nginx/Apache/PHP-FPM services start and the expected ports are available.
-3. Verify the actual pinned Laravel and UniSharp package versions from Composer metadata.
-4. Verify the public landing page, virtual-host mapping, login page, dashboard/profile routes and static assets are reachable; do not run a full player attack chain in CI.
-5. Verify the versioned Flag manifest, three image seeds, intended file ownership/modes and both Challenge answer sets are consistent.
-6. Verify the GPG keyvault and `systeminfo` script exist at their intended paths, and sudoers configuration is syntactically valid.
-7. Measure final image size and runtime memory. Do not include CI scripts or temporary attacker files in the image.
+Required automated checks:
 
-The vulnerable login and upload behaviors must be source-reviewed and manually reproduced during development against the pinned real packages. They are not a reason to add an offensive attack-chain CI worker.
+1. Build the single target image and disposable attacker image; the attacker image is temporary and is never published.
+2. Start one clean target; verify Nginx, Apache, PHP-FPM, OpenSSH, healthcheck and expected ports.
+3. Verify pinned Laravel/UniSharp packages and the real UniSharp upload parser smoke.
+4. Use the real HTTP request to reach the Laravel preprod login branch and authenticated profile page.
+5. Upload the real PNG/PHP polyglot through the actual UniSharp controller and prove PHP executes as www-data; compare the exact Web Flag.
+6. Read the actual GPG keyring/vault through the Web foothold, decrypt the credential, authenticate to OpenSSH as hish and compare the exact User Flag.
+7. Exercise the actual sudoers environment preservation and BASH_ENV behavior through `/usr/bin/systeminfo`; compare the exact Root Flag.
+8. Verify the versioned Flag manifest, three image seeds, file ownership/modes and both Challenge answer sets.
+9. Record image bytes, target memory and PID count. The successful run measured 212,852,620 image bytes, 65.5 MiB target memory and 66 PIDs.
 
+The CI attacker is not part of the deliverable image. No Worker deployment, platform grading, Docker socket, privileged mode or host filesystem mount is involved.
 ## 7. Source references
 
 - [HTB Environment](https://www.hackthebox.com/machines/environment)
