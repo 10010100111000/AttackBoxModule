@@ -319,3 +319,81 @@ PG Walkthroughs 的 115 台机器目录还包含大量并非“先打 Web”的 
 - 现阶段“候选”包含 writeup_verified 和 discovered 两种状态。只有前者有可追溯的公开攻击路径摘要；仍需原始版本/依赖和 Docker 可行性审查。
 - 对已完成的 AttackBoxModule 原题（如 OpenAdmin、Nibbles）只保留参考，不作为新建复刻项目。
 - 不按漏洞类别重复性淘汰；同源同版本同攻击体验的重复复刻才需要合并/排除。
+
+
+---
+
+## 14. 第五轮候选扩充：服务入口与跨服务关联（Round 05）
+
+本轮继续采用“服务优先”的筛选方式，并直接读取 PG Walkthroughs 的逐台 README。机器不要求以 Web 为初始入口；只要单机内存在有价值的 Web/API/管理服务，或有机会与 Web 应用合理组合，就保留。
+
+### 14.1 OffSec PG：本轮逐台 README 已核对
+
+| 机器 | OS / 难度 | 公开攻击路径摘要 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Djinn3](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Djinn3) | Linux / Intermediate | 原始 TCP ticket 服务 → 工单同步到 Flask Web → Jinja2 SSTI → RCE | 非 HTTP 服务是入口，数据同步到 Web 应用；两个服务有真实业务关联 | writeup_verified |
+| [Fowsniff](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Fowsniff) | Linux / Easy | security.txt / OSINT → POP3 邮箱 → 邮件泄露 SSH 凭据 → 内核提权 | 邮件服务是核心信息源；适合邮件与 Web 公告/OSINT 的组合 | writeup_verified |
+| [ICMP](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/ICMP) | Linux / Intermediate | Monitorr 1.7.6 RCE → 配置/解密脚本发现密码 → SSH → sudo hping3 通过 ICMP 外带 Root SSH Key | 监控 Web、凭据发现和原始网络协议结合 | writeup_verified |
+| [Katana](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Katana) | Linux / Easy | 多 HTTP 端口枚举 → 一个端口上传、另一个端口提供文件 → Web Shell → sudo Python | 同一主机多个 Web 服务的文件落点关系；玩家必须完整枚举端口 | writeup_verified |
+| [Moneybox](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Moneybox) | Linux / Intermediate | Web 页面源码隐藏 stego passphrase → 匿名 FTP 下载图片 → steganography → SSH → loopback 用户切换 → sudo Perl | Web、FTP、隐写和本机用户切换组合 | writeup_verified |
+| [LazySysAdmin](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/LazySysAdmin) | Linux / Easy | SMB notes 文件泄露密码 → WordPress 用户名 → SSH → sudo | SMB 是初始信息来源，Web 与系统账户共享身份线索 | writeup_verified |
+| [Election1](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Election1) | Linux / Easy | Web 递归目录枚举 → 日志泄露 SSH 凭据 → Serv-U 本机提权 | 日志文件和服务版本线索串联，Web 不是直接 RCE 入口 | writeup_verified |
+| [Empire-breakout](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Empire-breakout) | Linux / Easy | 页面源码 Brainfuck 解码 → SMB 用户枚举 → Webmin Terminal → 备份密码 → Root | Webmin 管理面与 SMB 用户枚举互相补充 | writeup_verified |
+| [Lampiao](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Lampiao) | Linux / Easy | 非标准端口 Drupal 7 / CVE-2018-7600 → 配置凭据 → 内核提权 | 经典 CMS 单机 Boot2Root；与 DC-1 技术重叠但原题体验不同 | writeup_verified |
+| [Bratarina](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Bratarina) | Linux / Intermediate | SMB 备份泄露账户 → SMTPD 文件覆盖漏洞 → SSH/UID 0 | SMB + SMTP 的服务组合，完全不依赖 Web-first 入口 | writeup_verified |
+| [Seppuku](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Seppuku) | Linux / Hard | Web 目录泄露主机名 → SSH 受限 Shell → 多用户凭据/密钥切换 → sudo 路径遍历 | 多用户横向移动与受限 Shell；Web 仅提供侦察线索 | writeup_verified |
+| [Sona](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sona) | Linux / Intermediate | Telnet 安全问题问答 → Sonatype Nexus Repository Manager RCE → PwnKit | Telnet 是初始信息/认证服务，制品仓库管理面是 Web 入口 | writeup_verified |
+| [Sorcerer](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sorcerer) | Linux / Intermediate | Web ZIP 文件泄露 SSH Key 和 scp wrapper → 受限 SCP 覆盖脚本 → SUID start-stop-daemon | 文件下载、受限传输协议和本机 SUID 组合 | writeup_verified |
+| [Sumo](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sumo) | Linux / Easy | CGI ShellShock / CVE-2014-6271 → 旧内核 Dirty COW | 经典 CGI 与系统漏洞链；适合作为历史漏洞训练候选 | writeup_verified |
+| [SunsetTwilight](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/SunsetTwilight) | Linux / Intermediate | FTP 匿名 + SMB → 多端口 Gallery 上传绕过 → 本机凭据/权限问题 | FTP、SMB 和 Web 上传跨服务发现 | writeup_verified |
+| [Surf](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Surf) | Linux / Intermediate | PHPFusion 客户端 Token 篡改 → Authenticated RCE → 配置凭据复用 → sudo PHP 脚本 | 客户端认证状态与服务端授权边界；Web foothold 后仍有用户权限链 | writeup_verified |
+| [Twiggy](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Twiggy) | Linux / Easy | SaltStack Master 服务 → CVE-2020-11651/11652 类文件读写 → SSH | Salt 管理服务是主要入口，不需要传统 Web 首页 | writeup_verified |
+| [Y0usef](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Y0usef) | Linux / Easy | 管理路径 IP 限制 → X-Forwarded-For 绕过 → 默认凭据/上传 → SSH/sudo | 反向代理信任头与管理面访问控制 | writeup_verified |
+
+> 这些路径来自社区 PG Walkthroughs README 摘要，不等于对原始镜像的独立复现。旧内核漏洞、弱口令、暴力破解等元素是否保留，应在设计阶段单独判断；用户偏好不是纯暴力破解题，不能把 Hydra 作为唯一教学内容。
+
+### 14.2 HTB：补充服务型观察池
+
+| 机器 | 关注点 | 初步研究价值 | 状态 |
+|---|---|---|---|
+| [Broker](https://www.hackthebox.com/machines/broker) | ActiveMQ / 消息队列管理面 | 消息队列管理控制台、协议和配置边界 | discovered |
+| [CozyHosting](https://www.hackthebox.com/machines/cozyhosting) | Spring Boot / PostgreSQL | 现代 Java Web 与数据库凭据链 | writeup_verified |
+| [Chemistry](https://www.hackthebox.com/machines/chemistry) | CIF 文件解析 / SQLite / aiohttp | 文件格式解析器与本机服务 | writeup_verified |
+| [BoardLight](https://www.hackthebox.com/machines/boardlight) | Dolibarr ERP | 企业应用、子域名与本机权限 | writeup_verified |
+| [Analytics](https://www.hackthebox.com/machines/analytics) | Metabase | 数据分析平台、配置和数据库凭据 | writeup_verified |
+| [Bank](https://www.hackthebox.com/machines/bank) | Web/FTP/上传 | 经典多服务入口和文件处理 | writeup_verified |
+| [Blocky](https://www.hackthebox.com/machines/blocky) | WordPress + Java 插件 | Web 与 Java 配置凭据关联 | writeup_verified |
+| [Editor](https://www.hackthebox.com/machines/editor) | XWiki / Java 服务 | 文档协作应用和服务端执行边界 | writeup_verified |
+| [TwoMillion](https://www.hackthebox.com/machines/twomillion) | 邀请 API / 命令执行 | API 业务逻辑、请求处理和内部服务 | writeup_verified |
+
+### 14.3 VulnHub / OSCP-like 补充观察池
+
+| 机器 | 主要方向 | 研究价值 | 状态 |
+|---|---|---|---|
+| [Kioptrix: Level 1](https://www.vulnhub.com/entry/kioptrix-level-1-1,22/) | Samba / HTTP / 旧服务 | 经典服务枚举与单机入门 | discovered |
+| [Kioptrix: Level 1.2](https://www.vulnhub.com/entry/kioptrix-level-12-3,24/) | LotusCMS / Web RCE / 内核提权 | Web 与老系统组合 | discovered |
+| [Kioptrix: Level 1.3](https://www.vulnhub.com/entry/kioptrix-level-13-4,25/) | SQLi / SSH / MySQL UDF | Web 到数据库再到系统执行 | discovered |
+| [DC-3](https://www.vulnhub.com/series/dc,199/) | Joomla SQLi / 密码恢复 / Kernel | CMS 数据库攻击与系统权限 | discovered |
+| [ICA: 1](https://www.vulnhub.com/) | Web 配置文件 / 数据库 / sudo PATH | 服务凭据与本机权限 | discovered |
+| [Worst Western Hotel](https://www.vulnhub.com/) | 配置泄露 / SOCKS5 / CRM-QloApps | 代理与内部业务应用的单机组合线索 | discovered |
+| [CengBox: 1](https://www.vulnhub.com/) | SQLi / 文件上传 / Cron | 完整 Web kill chain 的 OSCP-like 参考 | discovered |
+| [The Library: 1](https://www.vulnhub.com/) | SQLi / FTP 上传 / 凭据 | 数据库和文件服务组合 | discovered |
+| [Tommy Boy: 1](https://www.vulnhub.com/) | OSINT / 多阶段凭据 / Web Shell | OSINT 和服务枚举 | discovered |
+| [BlueSky: 1](https://www.vulnhub.com/) | 注册应用 / package.json 劫持 | Node 依赖/应用供应链路径 | discovered |
+
+> VulnHub 观察池中部分名称仅从社区 OSCP walkthrough 索引发现，当前没有逐台核对官方下载条目和原始镜像版本，因此先标为 discovered。不能把第三方 Walkthrough 的归类当成 VulnHub 官方难度。
+
+## 15. 本轮候选观察结论
+
+本轮最值得进一步研究的场景：
+
+1. **PG Djinn3**：TCP Ticket 服务和 Flask Web 应用之间存在真实数据同步，Web SSTI 是后续攻击面。
+2. **PG Sona**：Telnet 先给认证线索，Nexus Repository Manager 才是 Web 管理面入口。
+3. **PG Bratarina**：SMB 与 SMTP 服务组合，适合完全非 Web-first 的场景。
+4. **PG ICMP**：监控 Web 应用 + ICMP 数据通道 + 本机权限。
+5. **PG Katana**：多个 HTTP 端口间的上传/文件服务关系。
+6. **PG Moneybox**：Web 页面线索 + FTP 文件 + steganography + SSH。
+7. **PG Twiggy**：SaltStack 管理服务本身就是攻击入口。
+8. **PG Seppuku**：多用户凭据/受限 Shell 的系统型综合题，Web 只承担线索发现。
+
+本轮候选扩充后，目录涵盖 HTB、PG、THM、VulnHub 和服务型单机 Boot2Root。所有候选仍须经过原题版本、攻击路径、资源和 Docker 可行性核实。
