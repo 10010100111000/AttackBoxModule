@@ -2727,22 +2727,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "不要等待全部 HTB/PG 候选审查完成。下一台 Lab 从 catalog/machine-research.json 的 production_queue 选择；当前推荐 HTB Conversor，待用户确认后开始正式 Lab Design。",
-    "next_candidates": [
-      "Conversor (HTB Easy) — 推荐下一台，工程风险相对可控",
-      "Bamboo (HTB Medium) — 多服务发现，工程风险较高",
-      "Artificial (HTB Easy) — 特色应用与备份服务，工程风险较高",
-      "DevArea (HTB Medium) — API/服务组合",
-      "Eureka (HTB Hard) — 高级 Java/Spring 综合题"
-    ],
-    "excluded_by_user": [
-      "Browsed"
-    ],
-    "separate_tracking": [
-      "Environment"
-    ],
-    "next_review": "2026-12-02：机器统计、来源、难度、候选状态和制作队列统一见 catalog/machine-research.json。HTB/PG 候选库继续滚动补充，不作为开始实现的阻断条件。",
-    "selection_reason": "用户希望尽快进入靶机实现。优先 HTB 与 OffSec PG；单目标主机允许多个真实服务/应用和多个 Challenge/Flag；不因考点重复淘汰；按产品价值与 Docker 工程风险安排制作顺序。"
+    "preferred_start": "暂停新增 Lab 制作。先完成 HTB/OffSec PG 候选资料统计、底层架构分类、基础镜像/运行时复用评估和单机组合研究。",
+    "next_candidates": [],
+    "next_review": "2026-12-02：用户已确认先完成机器资料与架构复用研究。当前阶段只更新目录、技术栈指纹、来源证据和组合方案；不创建新 Lab、不制作镜像。完成架构与组合评估后，再单独提出制作队列供用户确认。",
+    "selection_reason": "先从整体资源库判断哪些候选可共享基础层、共享运行环境或自然组合成一个 Lab，避免按候选机器逐台制作造成镜像和维护成本浪费。",
+    "research_phase": "architecture_and_composition_analysis",
+    "production_queue_status": "paused"
   },
   "machine_research_catalog": "catalog/machine-research.json"
 }
