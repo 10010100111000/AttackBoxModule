@@ -542,3 +542,32 @@ SecureStay 核查：
 - C92 Pterodactyl：Game Server Panel / PEAR LFI / openSUSE PAM/Polkit（条件候选）。
 
 本轮没有搜索通用开源漏洞应用；仅研究完整 HTB 原题及其公开 Writeup。没有启动靶机制作。
+## Round 16 — 2026-12-02
+
+本轮继续检查 PG Walkthroughs 的 CTF 系列与 Proving-Grounds-CTF-200 系列，并交叉审查 HTB 近期机器索引。
+
+新增 PG 候选：
+- CTF2（Intermediate/Linux）：Blaze Web 登录 SQLi → 用户凭据/Base64 信息 → 第二个 9090 Web 面板 → SSH 公钥植入 → sudo tar。
+- Proving-Grounds-CTF-200-01（Intermediate/Linux）：Node.js PDF 生成 → gzip 响应识别 → PDF 元数据识别 wkhtmltopdf 0.12.6.1 → PDFKit/wkhtmltopdf SSRF/RCE → sudo Ruby 脚本。
+
+PG 系列筛选：
+- CTF1 Grav CMS authenticated RCE + SUID PHP：保留 Easy 参考，路径较直接。
+- CTF3 README 只有枚举摘要，后续 PDF 以图片为主：攻击链证据不足。
+- CTF4 默认文件管理器凭据 + 上传 + disk group：依赖默认凭据/密码破解，低优先级。
+- PG-CTF-200-02 默认 CMS 凭据/上传/密码复用：组合增量低。
+- PG-CTF-200-03 Gerapy 默认凭据 + RCE + Python capability：作为管理平台参考，P2 观察。
+- PG-CTF-200-04 FuguHub 上传 LUA 直接 Root：缺少独立多阶段链，低优先级。
+
+HTB 同批候选交叉筛选：
+- Kobold：Docker group + host root bind mount，排除容器/宿主机逃逸。
+- AirTouch：依赖真实无线网卡、Monitor Mode、Evil Twin 和 VPN，不适合当前普通单机 Docker Lab。
+- Eighteen：Windows Server 2025 / AD，保留未来 Windows 方向。
+- Pirate：双网络段、多主机 AD pivot，不符合单机目标范围。
+- PingPong：双森林 AD、多域控制器，不符合当前 Linux 单机范围。
+- MonitorsFour：Docker API/容器逃逸，排除。
+
+新增组合设计：
+- C93：Node.js PDF Renderer / Gzip Fetch / wkhtmltopdf / Ruby sudo。
+- C94：SQLi Credential Discovery / Secondary Web Panel / SSH / sudo tar。
+
+研究边界保持：一台 Lab 一台目标主机；允许多服务、多 Web 面板和多个 Challenge/Flag；不因技能点重复淘汰；不考虑多机、容器逃逸、宿主机逃逸；不再主动研究通用开源漏洞应用。
