@@ -1,0 +1,2693 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-02",
+  "purpose": "将 PR #109 的 148 项单机组合研究整理为可检索的结构化索引；完整研究细节保留在 Markdown 原文。",
+  "policy": {
+    "total_research_entries": 148,
+    "all_entries_are_implementation_approved": false,
+    "one_target_host_per_lab": true,
+    "multiple_services_and_challenges_allowed": true,
+    "combination_requires_real_business_data_identity_or_service_relationship": true,
+    "do_not_merge_only_because_tags_overlap": true,
+    "source_priority": [
+      "HTB",
+      "OffSec PG",
+      "VulnHub supplemental",
+      "THM/other supplemental"
+    ],
+    "status": "research_only"
+  },
+  "summary": {
+    "total_entries": 148,
+    "architecture_patterns": 6,
+    "source_based_candidates": 137,
+    "early_hypotheses": 5,
+    "by_source_priority": {
+      "HTB": 59,
+      "PG": 38,
+      "VulnHub": 25,
+      "THM": 1,
+      "mixed": 5,
+      "other": 15,
+      "pattern": 5
+    }
+  },
+  "entries": [
+    {
+      "id": "C01",
+      "title": "Internal Application via SSRF",
+      "research_round": "第一轮",
+      "kind": "early_composition_hypothesis",
+      "source_priority": "HTB",
+      "source_reference": "HTB Health、Forge、Editorial；内部 Gogs 真实案例参考 Health。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Health、Forge、Editorial；内部 Gogs 真实案例参考 Health。\n**拟议单机环境：**\n- 对外 Web 应用提供真实 URL fetch / webhook 功能。\n- 同一目标上运行内部代码托管/管理应用（例如经版本核实的 Gogs 或其他轻量应用）。\n- 内部应用只监听 loopback 或目标内部接口，不直接暴露给玩家。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C01 — Internal Application via SSRF"
+    },
+    {
+      "id": "C02",
+      "title": "DNS / VHost Discovery to Web Compromise",
+      "research_round": "第一轮",
+      "kind": "early_composition_hypothesis",
+      "source_priority": "HTB",
+      "source_reference": "HTB Cronos、Trick 和其他多 VHost 案例。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Cronos、Trick 和其他多 VHost 案例。\n**拟议单机环境：**\n- 一个目标 IP 同时提供 DNS（若可轻量复现）、HTTP 和 SSH。\n- IP 首页可以是默认站点或有限信息。\n- 通过 DNS 配置/枚举自然发现额外 VHost。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C02 — DNS / VHost Discovery to Web Compromise"
+    },
+    {
+      "id": "C03",
+      "title": "Multiple Business Applications on One Host",
+      "research_round": "第一轮",
+      "kind": "early_composition_hypothesis",
+      "source_priority": "HTB",
+      "source_reference": "HTB Delivery、Horizontall、Facts。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Delivery、Horizontall、Facts。\n**拟议单机环境：**\n- 同机运行一个主要业务网站和一个协作/存储/管理应用。\n- 应用之间存在真实的账户、邮件、工单、文件或凭据关联。\n- 玩家从主站发现信息，再主动识别另一个服务。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C03 — Multiple Business Applications on One Host"
+    },
+    {
+      "id": "C04",
+      "title": "Modern Framework and Local Service Chain",
+      "research_round": "第一轮",
+      "kind": "early_composition_hypothesis",
+      "source_priority": "HTB",
+      "source_reference": "HTB Previous、Interpreter。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Previous、Interpreter。\n**拟议单机环境：**\n- 现代 Web 框架或 Java 企业应用作为外部入口。\n- 应用配置、源码、数据库或服务凭据自然暴露。\n- 本机存在只监听 loopback 的辅助服务。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C04 — Modern Framework and Local Service Chain"
+    },
+    {
+      "id": "C05",
+      "title": "File Management / Upload to System Access",
+      "research_round": "第一轮",
+      "kind": "early_composition_hypothesis",
+      "source_priority": "mixed",
+      "source_reference": "PG Amaterasu、Apex、Banzai、Assertion101；HTB Nineveh、Down。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Amaterasu、Apex、Banzai、Assertion101；HTB Nineveh、Down。\n**拟议单机环境：**\n- 真实文件管理器、上传端点、FTP 或下载/转换功能。\n- 文件处理逻辑存在路径规范化、扩展名、MIME 或参数边界问题。\n- 文件写入/读取影响真实 Webroot、配置或 SSH 凭据。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C05 — File Management / Upload to System Access"
+    },
+    {
+      "id": "C06",
+      "title": "WordPress / LFI → Redis → Web Shell",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Readys。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Readys。\n**原题观察：**\n- WordPress + Site Editor 插件的真实 LFI。\n- LFI 读取本机 Redis 配置，发现 Redis 认证信息。\n- Redis 可写入 Web 可访问位置，形成 Web Shell。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C06 — WordPress / LFI → Redis → Web Shell"
+    },
+    {
+      "id": "C07",
+      "title": "双 Web 应用 / 多端口枚举",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Silicon。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Silicon。\n**原题观察：**\n- 同一目标开放 SSH、HTTP 和另一个非标准 HTTP 端口。\n- 默认 Web 站点运行 Winter CMS。\n- 另一个端口运行 Kortex Lite 法律事务管理应用。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C07 — 双 Web 应用 / 多端口枚举"
+    },
+    {
+      "id": "C08",
+      "title": "源码泄露 → PHP 逻辑缺陷 → LFI / Log Poisoning",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Lunar。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Lunar。\n**原题观察：**\n- 备份 ZIP 意外暴露 PHP 源码。\n- PHP strcmp 数组类型处理导致认证绕过。\n- 应用文件展示参数存在 LFI。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C08 — 源码泄露 → PHP 逻辑缺陷 → LFI / Log Poisoning"
+    },
+    {
+      "id": "C09",
+      "title": "SSRF / Gopher → 内部 Next.js → 认证与 2FA",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "THM",
+      "source_reference": "TryHackMe Extract。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** TryHackMe Extract。\n**原题观察：**\n- 外部 PHP 预览功能存在 SSRF。\n- 使用 gopher 协议与内部服务交互。\n- 内部 Next.js 应用的 Middleware 认证绕过（CVE-2025-29927）。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C09 — SSRF / Gopher → 内部 Next.js → 认证与 2FA"
+    },
+    {
+      "id": "C10",
+      "title": "SQLi → LFI → Port Knocking → SSH",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub DC-9。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** VulnHub DC-9。\n**原题观察：**\n- 外部 Web 搜索功能 SQLi，枚举数据库和用户凭据。\n- 管理界面进一步暴露文件读取/LFI。\n- 读取 knockd 配置发现 SSH 端口开放序列。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C10 — SQLi → LFI → Port Knocking → SSH"
+    },
+    {
+      "id": "C11",
+      "title": "HTTP Proxy → CMS → Credentials → SSH",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub SickOS 1.1。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery"
+      ],
+      "summary_excerpt": "**参考来源：** VulnHub SickOS 1.1。\n**原题观察：**\n- 外部端口枚举发现 Squid Proxy。\n- 通过代理访问原本不可直接访问的 Web 服务。\n- 发现 Wolf CMS 管理入口和上传能力。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C11 — HTTP Proxy → CMS → Credentials → SSH"
+    },
+    {
+      "id": "C12",
+      "title": "WebDAV PUT → PHP 执行 → Cron 提权",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub SickOS 1.2。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** VulnHub SickOS 1.2。\n**原题观察：**\n- WebDAV 目录暴露 PUT 等 HTTP 方法。\n- 玩家通过 HTTP 方法枚举发现可写目录。\n- 上传真实 PHP 文件并取得 Web 执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C12 — WebDAV PUT → PHP 执行 → Cron 提权"
+    },
+    {
+      "id": "C13",
+      "title": "多端口多服务综合枚举",
+      "research_round": "第二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Stapler: 1。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** VulnHub Stapler: 1。\n**原题观察：**\n- 同一主机开放 FTP、SSH、DNS、HTTP、SMB、MySQL 等服务。\n- Web/WordPress 插件、FTP/SMB 文件线索、数据库配置之间存在多个发现路径。\n- 不同 Writeup 可能采用不同初始入口和提权方式。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C13 — 多端口多服务综合枚举"
+    },
+    {
+      "id": "C14",
+      "title": "File Parser → Local Database / Service",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Chemistry。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Chemistry。\n**构想：**\n- 对外提供真实文件上传/预览/转换功能。\n- 文件由真实解析器处理（例如 CIF 解析器），不使用模拟处理逻辑。\n- 应用数据保存在 SQLite 或其他真实数据库。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C14 — File Parser → Local Database / Service"
+    },
+    {
+      "id": "C15",
+      "title": "Enterprise ERP → Local Privilege Boundary",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB BoardLight。",
+      "architecture_pattern_tags": [
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB BoardLight。\n**构想：**\n- 一个真实 ERP/业务管理系统作为入口。\n- 玩家自行通过子域名、目录或应用指纹识别 ERP。\n- 利用真实 CMS/ERP 版本漏洞或应用配置泄露取得初始权限。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C15 — Enterprise ERP → Local Privilege Boundary"
+    },
+    {
+      "id": "C16",
+      "title": "Monitoring Platform → Secrets → Host",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "mixed",
+      "source_reference": "PG Fantastic、PG Monitoring、HTB Analytics。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "devops_and_management_plane"
+      ],
+      "summary_excerpt": "**参考来源：** PG Fantastic、PG Monitoring、HTB Analytics。\n**构想：**\n- 真实监控/数据分析 Web 管理平台作为公开服务。\n- 通过默认配置、已认证接口或真实文件读取漏洞发现监控数据和密钥。\n- 利用配置中的数据库/服务凭据访问同机服务。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C16 — Monitoring Platform → Secrets → Host"
+    },
+    {
+      "id": "C17",
+      "title": "API Gateway → Application Service",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Flimsy（Apache APISIX）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "proxy_and_discovery"
+      ],
+      "summary_excerpt": "**参考来源：** PG Flimsy（Apache APISIX）。\n**构想：**\n- 对外暴露真实 API Gateway，而不是传统网站首页。\n- 通过响应头、路由行为、管理接口和配置枚举发现 API Gateway。\n- 真实 Gateway 漏洞或管理面配置缺陷导致执行/访问应用服务。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C17 — API Gateway → Application Service"
+    },
+    {
+      "id": "C18",
+      "title": "Real-time Collaboration App → Identity / Admin Boundary",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Chatty（Rocket.Chat）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** PG Chatty（Rocket.Chat）。\n**构想：**\n- 以真实即时通信/协作平台作为 Web 服务入口。\n- 通过注册、用户角色、邀请或管理工作流发现身份边界。\n- 结合应用真实漏洞、管理员操作或配置暴露继续推进。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C18 — Real-time Collaboration App → Identity / Admin Boundary"
+    },
+    {
+      "id": "C19",
+      "title": "GraphQL / Development Server → Host",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Catto。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Catto。\n**构想：**\n- 同机提供 Gatsby/GraphQL 开发服务或真实应用 API。\n- 玩家通过端口枚举和 GraphQL introspection 发现 schema 与隐藏数据。\n- 利用真实应用泄露的凭据/配置取得系统入口。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C19 — GraphQL / Development Server → Host"
+    },
+    {
+      "id": "C20",
+      "title": "Raw TCP / Credentials → Web Template Engine",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Djinn3。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "identity_and_credentials"
+      ],
+      "summary_excerpt": "**参考来源：** PG Djinn3。\n**构想：**\n- 初始扫描发现一个非 HTTP TCP 服务，玩家先分析协议和身份认证。\n- 从服务获得的线索指向同机 Web 应用或模板处理接口。\n- Jinja2 SSTI 通过真实 Python Web 应用执行，进一步取得系统权限。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C20 — Raw TCP / Credentials → Web Template Engine"
+    },
+    {
+      "id": "C21",
+      "title": "Mail / OSINT / Webmail → Credentials → Host",
+      "research_round": "第三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "mixed",
+      "source_reference": "PG Fowsniff、HTB Delivery。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Fowsniff、HTB Delivery。\n**构想：**\n- 同机运行真实邮件服务（例如 POP3/SMTP）和一个轻量 Webmail/业务 Web 应用。\n- 玩家通过公开信息、邮件内容或服务枚举获得身份线索。\n- 邮件/协作应用之间存在真实账号或重置流程关系。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C21 — Mail / OSINT / Webmail → Credentials → Host"
+    },
+    {
+      "id": "C22",
+      "title": "Gitea / Git Hooks → Scheduled Task",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Roquefort。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Roquefort。\n- 同机运行真实 Gitea 和 SSH。\n- 玩家通过端口扫描发现代码托管服务，自行注册普通账户。\n- Git Hook 功能/真实受影响版本允许执行命令，取得应用服务权限。\n- 后续通过系统任务枚举发现 Cron/run-parts 配置错误。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C22 — Gitea / Git Hooks → Scheduled Task"
+    },
+    {
+      "id": "C23",
+      "title": "Monitoring / Analytics Console → Host",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "mixed",
+      "source_reference": "PG Sirol、Fantastic、Sar；HTB Analytics。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Sirol、Fantastic、Sar；HTB Analytics。\n- 目标只暴露监控/日志分析平台，不需要普通网站首页。\n- 玩家通过服务指纹识别 Kibana/Grafana/sar2HTML 等实际应用。\n- 通过真实版本漏洞或配置错误取得初始执行/文件读取。\n- 后续根据原题路径探索配置密钥、数据库连接或 Cron。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C23 — Monitoring / Analytics Console → Host"
+    },
+    {
+      "id": "C24",
+      "title": "Bug Tracker + Database Adminer → Credentials",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Tre。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** PG Tre。\n- 同机运行 MantisBT 和 Adminer。\n- 玩家通过目录/配置枚举发现 Bug Tracker 配置文件。\n- 数据库凭据被用于另一个真实数据库管理界面。\n- 数据库中的用户信息与 SSH 账户存在真实关联。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C24 — Bug Tracker + Database Adminer → Credentials"
+    },
+    {
+      "id": "C25",
+      "title": "SMB / Logs → Booking Application → Cron",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Zino。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Zino。\n- 同机提供 SMB 文件共享和 Booked Scheduler Web 应用。\n- 玩家先从 SMB 共享/日志发现业务账户或管理凭据。\n- 登录预约管理应用，利用真实应用漏洞或错误配置取得 Web 执行。\n- 本机 Cron 脚本提供后续提权路径。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C25 — SMB / Logs → Booking Application → Cron"
+    },
+    {
+      "id": "C26",
+      "title": "FTP + Redis Module Loading → Host",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Sybaris。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Sybaris。\n- 同机提供匿名/可写 FTP 与未授权 Redis。\n- FTP 写入路径与 Redis 可读取的模块路径存在真实文件系统关联。\n- Redis MODULE LOAD 加载实际构建的模块，执行命令。\n- 后续系统提权机制单独核实。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C26 — FTP + Redis Module Loading → Host"
+    },
+    {
+      "id": "C27",
+      "title": "OpenLiteSpeed Admin + Webmin Service Control",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Thor。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "devops_and_management_plane"
+      ],
+      "summary_excerpt": "**参考来源：** PG Thor。\n- 同机运行 OpenLiteSpeed Web Server、管理端和 Webmin。\n- 玩家通过非标准管理端口发现服务。\n- 真实认证后的文件上传功能触发代码执行。\n- 后续服务重启权限、受限脚本和 Webmin 管理权限形成系统攻击链。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C27 — OpenLiteSpeed Admin + Webmin Service Control"
+    },
+    {
+      "id": "C28",
+      "title": "SMB / FTP / PCAP → File Parser Vulnerability",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Exghost。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考来源：** PG Exghost。\n- 玩家从文件共享/FTP 获取网络流量或文件样本。\n- 分析 PCAP 和文件元数据，发现 ExifTool 处理路径。\n- 真实 ExifTool 受影响版本解析恶意文件元数据触发 CVE-2021-22204。\n- 后续系统权限阶段依据原题机制。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C28 — SMB / FTP / PCAP → File Parser Vulnerability"
+    },
+    {
+      "id": "C29",
+      "title": "Management Console → Built-in Command Runner",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Walla。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Walla。\n- 不提供普通网站首页；目标暴露一个真实数据库/服务管理 Console。\n- 玩家通过端口和产品指纹识别管理服务。\n- 弱口令/默认配置进入控制台，真实系统命令功能导致初始权限。\n- 本机提权采用真实 OS 组件漏洞或配置问题。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C29 — Management Console → Built-in Command Runner"
+    },
+    {
+      "id": "C30",
+      "title": "API / Ping Utility → Command Injection",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Shakabrah、Hetemit。",
+      "architecture_pattern_tags": [
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Shakabrah、Hetemit。\n- 一个真实诊断/网络工具 Web 页面或 API。\n- 玩家通过功能和参数测试发现 ping/诊断操作。\n- 输入被传入原生系统程序，真实命令参数/解释器边界产生执行。\n- 本机提权由真实 SUID 或其他配置条件完成。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C30 — API / Ping Utility → Command Injection"
+    },
+    {
+      "id": "C31",
+      "title": "File Upload Name → Backup / rsync Argument Injection",
+      "research_round": "第四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "PG Vanity。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** PG Vanity。\n- 对外提供真实文件上传/收集功能。\n- 文件名进入后台备份/同步任务。\n- 真实 rsync 参数解析对恶意文件名产生执行影响。\n- root Cron 定期运行备份任务，完成权限提升。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C31 — File Upload Name → Backup / rsync Argument Injection"
+    },
+    {
+      "id": "C32",
+      "title": "TCP Ticket Service → Flask Application → SSTI",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Djinn3。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Djinn3。\n- 同一主机运行原始 TCP ticket 服务和 Flask Web 工单应用。\n- TCP 服务创建的工单真实同步到 Web 应用数据库/队列。\n- 玩家从 TCP 服务发现凭据或功能，再从 Web 端发现工单内容被 Jinja2 渲染。\n- SSTI 的实际影响来自真实模板引擎，不使用模拟渲染器。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C32 — TCP Ticket Service → Flask Application → SSTI"
+    },
+    {
+      "id": "C33",
+      "title": "Telnet Authentication Clue → Repository Manager",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Sona。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "network_service_entry",
+        "devops_and_management_plane"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Sona。\n- 同机运行 Telnet 服务和 Sonatype Nexus Repository Manager。\n- Telnet 问答/服务流程提供后续认证线索。\n- Nexus 管理面是玩家通过端口枚举发现的 Web 入口。\n- 后续执行路径依赖真实 Nexus 受影响版本和真实 exploit 前置条件。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C33 — Telnet Authentication Clue → Repository Manager"
+    },
+    {
+      "id": "C34",
+      "title": "SMB Backup → SMTP File Operation → Host",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Bratarina。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Bratarina。\n- 同机提供 SMB 文件共享与 SMTP 服务。\n- SMB 备份暴露账户/系统文件线索。\n- SMTP 守护进程的真实漏洞或配置行为允许写入目标文件。\n- 后续通过真实系统认证获得访问。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C34 — SMB Backup → SMTP File Operation → Host"
+    },
+    {
+      "id": "C35",
+      "title": "Monitoring Dashboard → ICMP Side Channel → Root Credential",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG ICMP。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG ICMP。\n- Monitorr 真实监控应用作为公开入口。\n- 从应用/配置线索获得普通系统账户。\n- sudo 允许的 hping3 ICMP 功能用于真实数据传输，读取 Root SSH Key。\n- 后续使用真实 SSH Key 认证。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C35 — Monitoring Dashboard → ICMP Side Channel → Root Credential"
+    },
+    {
+      "id": "C36",
+      "title": "Multi-Port Upload / File Serving Separation",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Katana。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Katana。\n- 同机运行多个 HTTP 服务/端口。\n- 一个 Web 入口负责上传，另一个服务实际托管上传文件。\n- 玩家通过端口枚举和文件路径/响应信息发现上传落点与触发位置不同。\n- 取得 Web 执行后继续走真实 sudo Python 等本机权限路径。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C36 — Multi-Port Upload / File Serving Separation"
+    },
+    {
+      "id": "C37",
+      "title": "Web Clue → FTP Artifact → Steganography → SSH",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Moneybox。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Moneybox。\n- 同机提供 Web 页面和匿名 FTP 文件服务。\n- Web 页面源码/公开文件中包含真实 steganography passphrase。\n- FTP 提供图片或文件样本。\n- 玩家使用真实 steganography 工具恢复凭据，再通过 SSH 登录。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C37 — Web Clue → FTP Artifact → Steganography → SSH"
+    },
+    {
+      "id": "C38",
+      "title": "SMB → Webmin / Admin Console → Backup Credentials",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Empire-breakout。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Empire-breakout。\n- 同机运行 SMB、Webmin 管理面和 SSH。\n- Web 页面/源码提供编码线索，SMB 枚举提供用户身份线索。\n- 两种信息共同用于发现 Webmin 登录入口。\n- Webmin Terminal 或真实管理功能形成 foothold，备份文件提供后续凭据。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C38 — SMB → Webmin / Admin Console → Backup Credentials"
+    },
+    {
+      "id": "C39",
+      "title": "FTP / SMB / Gallery Upload → Web Shell",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG SunsetTwilight。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG SunsetTwilight。\n- 同机提供 FTP、SMB 和 Gallery Web 应用。\n- FTP/SMB 先提供用户、文件或业务上下文。\n- Web Gallery 的真实上传逻辑存在扩展名/解析差异。\n- 上传文件由真实 Web Server/PHP Handler 执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C39 — FTP / SMB / Gallery Upload → Web Shell"
+    },
+    {
+      "id": "C40",
+      "title": "SaltStack Master → File Read/Write → SSH",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Twiggy。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Twiggy。\n- Salt Master 服务作为主要攻击面，不要求传统 Web 首页。\n- 真实 Salt API/ZeroMQ 请求处理存在 CVE-2020-11651/11652 类文件读写/认证绕过。\n- 通过真实文件写入/读取获取系统访问。\n- SSH 用于稳定访问。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C40 — SaltStack Master → File Read/Write → SSH"
+    },
+    {
+      "id": "C41",
+      "title": "Client-side Auth Token → CMS RCE → Sudo Script",
+      "research_round": "第五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Surf。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** OffSec PG Surf。\n- 一个真实 PHPFusion 应用使用客户端可修改的认证状态。\n- 玩家通过检查浏览器存储/Cookie 理解认证与授权边界。\n- 登录后利用真实 PHPFusion 受影响功能获得 Web 执行。\n- 配置文件凭据和可写 sudo 脚本形成后续权限链。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C41 — Client-side Auth Token → CMS RCE → Sudo Script"
+    },
+    {
+      "id": "C42",
+      "title": "Git / Reverse Proxy / Cache / H2C / Internal File Service / Thrift",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Caption（Hard / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Caption（Hard / Linux）。\n**原题攻击链摘要：**\n- GitBucket 仓库历史暴露应用凭据。\n- HAProxy 与 Varnish 形成反向代理和缓存边界。\n- 缓存投毒结合管理员浏览器 XSS 获取会话。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C42 — Git / Reverse Proxy / Cache / H2C / Internal File Service / Thrift"
+    },
+    {
+      "id": "C43",
+      "title": "Business Logic / Blockchain / SSRF / TOCTOU",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB BlockSynergy（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考来源：** HTB BlockSynergy（Insane / Linux）。\n**原题攻击链摘要：**\n- Flask 区块链应用存在奖励/交易业务逻辑缺陷。\n- 伪造奖励后访问 VIP 节点测试功能。\n- SSRF 访问本机管理面，URL userinfo 处理引入命令注入。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C43 — Business Logic / Blockchain / SSRF / TOCTOU"
+    },
+    {
+      "id": "C44",
+      "title": "Industrial Web Management / H2 / OPC UA",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Helix（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Helix（Medium / Linux）。\n**原题攻击链摘要：**\n- DNS/VHost 发现 Apache NiFi 管理界面。\n- NiFi ExecuteSQL Processor 与 H2 JDBC 触发 Java 代码执行。\n- 从 NiFi 支持文件/工作目录发现 SSH Key。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C44 — Industrial Web Management / H2 / OPC UA"
+    },
+    {
+      "id": "C45",
+      "title": "Stored XSS / Internal SSRF / MongoDB / Browser Credential Boundary",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Mailroom（Hard / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Mailroom（Hard / Linux）。\n**原题公开线索：**\n- Stored XSS。\n- 内部 SSRF。\n- MongoDB Injection。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C45 — Stored XSS / Internal SSRF / MongoDB / Browser Credential Boundary"
+    },
+    {
+      "id": "C46",
+      "title": "Neo4j / WebAuthn / Kafka / FreeIPA",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Sorcery（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Sorcery（Insane / Linux）。\n**原题公开攻击链摘要：**\n- Neo4j/Cypher Injection。\n- WebAuthn Passkey 注册流程与 XSS。\n- Kafka 协议/消息队列阶段。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C46 — Neo4j / WebAuthn / Kafka / FreeIPA"
+    },
+    {
+      "id": "C47",
+      "title": "Multi-Flag Fortress Pattern: Jet / Akerva / Context",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Fortresses。",
+      "architecture_pattern_tags": [
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Fortresses。\n**设计参考：**\n- Jet：11 Flags，多个服务和不同攻击向量。\n- Akerva：8 Flags，WordPress 与 SNMP 等跨服务场景。\n- Context：7 Flags，Web 与基础设施方向。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C47 — Multi-Flag Fortress Pattern: Jet / Akerva / Context"
+    },
+    {
+      "id": "C48",
+      "title": "Monitoring / Identity / Internal Service",
+      "research_round": "第六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "mixed",
+      "source_reference": "HTB Sorcery、PG Fantastic/Monitoring、HTB Analytics。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "devops_and_management_plane"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Sorcery、PG Fantastic/Monitoring、HTB Analytics。\n**构想：**\n- 选一个真实监控/身份管理 Web 产品作为入口。\n- 同机运行一个真实数据库、消息服务或身份服务。\n- 管理平台配置或服务连接暴露下一个真实攻击面。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C48 — Monitoring / Identity / Internal Service"
+    },
+    {
+      "id": "C49",
+      "title": "HTTP Request Smuggling → Secrets / KMS",
+      "research_round": "第七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Sink（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "proxy_and_discovery"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Sink（Insane / Linux）。\n**原题公开攻击链方向：**\n- HTTP request smuggling 影响前端/后端请求边界。\n- 利用请求走私影响管理员会话或后台请求。\n- 继续枚举云兼容的 Secrets Manager / KMS 服务，恢复加密凭据或访问材料。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C49 — HTTP Request Smuggling → Secrets / KMS"
+    },
+    {
+      "id": "C50",
+      "title": "Protobuf / Twirp API → Firmware Update → Binary Boundary",
+      "research_round": "第七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB PlayerTwo（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing"
+      ],
+      "summary_excerpt": "**参考来源：** HTB PlayerTwo（Insane / Linux）。\n**原题公开攻击面：**\n- Twirp/Protobuf RPC API。\n- 固件更新机制与固件文件分析。\n- 自定义服务端二进制/内存安全问题。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C50 — Protobuf / Twirp API → Firmware Update → Binary Boundary"
+    },
+    {
+      "id": "C51",
+      "title": "Java Thick Client → Server Deserialization",
+      "research_round": "第七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Fatty（Insane / Linux）。",
+      "architecture_pattern_tags": [],
+      "summary_excerpt": "**参考来源：** HTB Fatty（Insane / Linux）。\n**原题公开攻击面：**\n- Java 厚客户端与服务器端通信。\n- 客户端逆向分析、Classpath/客户端配置操纵。\n- 服务端不安全反序列化或类加载边界。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C51 — Java Thick Client → Server Deserialization"
+    },
+    {
+      "id": "C52",
+      "title": "LDAP / OTP / Token Authentication Chain",
+      "research_round": "第七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB CTF（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB CTF（Insane / Linux）。\n**原题公开攻击面：**\n- Web 认证流程依赖 LDAP。\n- LDAP Injection 影响用户/认证查询。\n- OTP 和 Token 状态存在逻辑边界问题。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C52 — LDAP / OTP / Token Authentication Chain"
+    },
+    {
+      "id": "C53",
+      "title": "SQL Truncation → SNMP Service → Custom Binary",
+      "research_round": "第七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Intense（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Intense（Insane / Linux）。\n**原题公开攻击面：**\n- Web 注册/认证中的 SQL truncation。\n- SNMP 认证服务和服务端执行路径。\n- 自定义 SUID/本机二进制利用。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C53 — SQL Truncation → SNMP Service → Custom Binary"
+    },
+    {
+      "id": "C54",
+      "title": "Fortress Multi-Flag Single Host Pattern",
+      "research_round": "第七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Jet、Akerva、Context、Synacktiv Dojo、Faraday。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Jet、Akerva、Context、Synacktiv Dojo、Faraday。\n**设计目标：**\n- 一台主机、多种真实服务、多个可独立发现的攻击面。\n- 允许 Flag 分布在不同服务、应用和权限阶段。\n- 可以有多条独立初始路径，也可以有一条路径逐步解锁后续目标。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C54 — Fortress Multi-Flag Single Host Pattern"
+    },
+    {
+      "id": "C55",
+      "title": "SQLi File Read → SMTP Processing → Package Hook",
+      "research_round": "第八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Writer。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Writer。\n**原题公开攻击链：**\n- Web 应用 SQL Injection 用于读取服务器文件。\n- 通过读取应用配置/文件发现 Postfix 或邮件处理路径。\n- SMTP 邮件处理脚本存在命令注入条件。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C55 — SQLi File Read → SMTP Processing → Package Hook"
+    },
+    {
+      "id": "C56",
+      "title": "Monitoring Web + Backup Management Service",
+      "research_round": "第八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB MonitorsThree。",
+      "architecture_pattern_tags": [
+        "database_and_data",
+        "devops_and_management_plane"
+      ],
+      "summary_excerpt": "**参考来源：** HTB MonitorsThree。\n**原题公开攻击链：**\n- Cacti Web 管理应用存在 SQLi。\n- 取得应用管理权限后，发现 Duplicati 备份服务。\n- 利用备份管理服务的认证/恢复流程取得更高权限。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C56 — Monitoring Web + Backup Management Service"
+    },
+    {
+      "id": "C57",
+      "title": "XXE → Redis → Prototype Pollution",
+      "research_round": "第八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Pollution。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Pollution。\n**原题公开攻击链：**\n- Web XML 处理功能存在 XXE。\n- XXE 提供文件读取/内部服务访问线索。\n- Redis 服务参与后续应用状态或数据流。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C57 — XXE → Redis → Prototype Pollution"
+    },
+    {
+      "id": "C58",
+      "title": "DNS / SSH Trust / Git Hook",
+      "research_round": "第八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Snoopy。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "proxy_and_discovery"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Snoopy。\n**原题公开攻击链：**\n- DNS Zone Transfer 和记录枚举发现主机名。\n- BIND9 更新/配置漏洞改变 DNS 解析结果。\n- 通过 DNS 解析路径影响 SSH 信任/连接。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C58 — DNS / SSH Trust / Git Hook"
+    },
+    {
+      "id": "C59",
+      "title": "JWT / Background Jobs / rsync",
+      "research_round": "第八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Yummy。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Yummy。\n**原题公开攻击链：**\n- Web 应用 JWT 认证/签名处理存在缺陷。\n- 管理功能暴露后台任务或任务调度行为。\n- Cron/后台任务中的竞态与 rsync 文件同步机制结合。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C59 — JWT / Background Jobs / rsync"
+    },
+    {
+      "id": "C60",
+      "title": "Multiple Web Applications + Mail Client + Deployment Boundary",
+      "research_round": "第八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Seventeen。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Seventeen。\n**原题公开攻击链方向：**\n- 考试/业务管理 Web 应用存在 SQLi。\n- Roundcube Webmail 中的 Stored XSS 提供浏览器上下文。\n- 后续发现 Docker Compose/部署配置与服务权限边界。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C60 — Multiple Web Applications + Mail Client + Deployment Boundary"
+    },
+    {
+      "id": "C61",
+      "title": "SNMP Enumeration → Web Document Management → Host",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Pit。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Pit。\n- 同机运行 SNMP 服务和 SeedDMS 文档管理 Web 应用。\n- 玩家从 SNMP 枚举发现系统、服务或文件线索，再识别 Web 文档管理入口。\n- 文档应用的真实版本/配置问题提供初始权限或敏感信息。\n- 后续系统权限来自原题中真实服务/凭据路径。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C61 — SNMP Enumeration → Web Document Management → Host"
+    },
+    {
+      "id": "C62",
+      "title": "SNMP → Monitoring Platform → Linux Access",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Pandora。",
+      "architecture_pattern_tags": [
+        "database_and_data",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Pandora。\n- 同机运行 SNMP 和 Pandora FMS Web 管理平台。\n- 通过 SNMP 枚举服务、进程或配置线索，识别监控应用。\n- 监控平台存在真实漏洞/配置问题，继续进入 Linux。\n- Flag 可按监控应用数据和系统权限阶段划分，但不强制每步设置 Flag。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C62 — SNMP → Monitoring Platform → Linux Access"
+    },
+    {
+      "id": "C63",
+      "title": "Redis → SSH Key → Web Management Plane",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Postman。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Postman。\n- 同机运行 Redis、SSH 和 Webmin 管理面。\n- Redis 的真实未授权/错误配置允许文件写入。\n- 文件写入影响 SSH 认证材料或其他真实系统文件。\n- Webmin 管理面提供另一个可发现的攻击入口/版本漏洞参考。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C63 — Redis → SSH Key → Web Management Plane"
+    },
+    {
+      "id": "C64",
+      "title": "Web Information Disclosure → Rocket.Chat Discovery",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Paper。",
+      "architecture_pattern_tags": [
+        "proxy_and_discovery",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** HTB Paper。\n- 对外站点通过真实 HTTP 响应/页面行为暴露额外应用线索。\n- 玩家通过端口、VHost 或应用指纹发现同机 Rocket.Chat。\n- Rocket.Chat 的用户/管理功能成为下一阶段攻击面。\n- 后续系统访问按原题真实漏洞/配置链实现。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C64 — Web Information Disclosure → Rocket.Chat Discovery"
+    },
+    {
+      "id": "C65",
+      "title": "gRPC / Protobuf API → Application Logic → Host",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB PC。",
+      "architecture_pattern_tags": [],
+      "summary_excerpt": "**参考来源：** HTB PC。\n- 同机暴露真实 gRPC 服务，玩家通过端口枚举和协议识别发现 RPC 接口。\n- 通过真实 Protobuf schema/反射或客户端二进制分析理解服务功能。\n- 应用 API/认证/输入处理问题提供初始访问。\n- 后续 Linux 服务/权限路径依原题核实。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C65 — gRPC / Protobuf API → Application Logic → Host"
+    },
+    {
+      "id": "C66",
+      "title": "Java Web Application Multi-Challenge Source",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "JavaVulnerableLab + VulnerableSpring。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** JavaVulnerableLab + VulnerableSpring。\n- 以真实 Java/Tomcat 应用为主体，MySQL 为真实数据层。\n- 从同一业务应用中选择真实的认证、访问控制、文件处理、SQL、XXE、反序列化和 OTP 功能。\n- 以一个 Lab 多 Challenge 方式组织，而不是把每个菜单项目拆成独立靶机。\n- 可考虑增加第二个真实 Spring 应用，但只有在业务、认证或服务关系自然时才加入。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C66 — Java Web Application Multi-Challenge Source"
+    },
+    {
+      "id": "C67",
+      "title": "API Business Logic / BOLA Composite Source",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "OWASP crAPI。",
+      "architecture_pattern_tags": [
+        "multi_application"
+      ],
+      "summary_excerpt": "**参考来源：** OWASP crAPI。\n- crAPI 的汽车业务模型包含账户、车辆、订单/业务操作和多种 API。\n- 重点研究 BOLA、Mass Assignment、认证与业务逻辑之间的关系。\n- crAPI 原始 Compose 是多微服务环境；本项目当前不采用多目标/多机环境，因此只抽取真实业务功能和漏洞机制，重新构建单机应用版本。\n- 不直接复制其多服务拓扑或假设多个容器就是一个目标。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C67 — API Business Logic / BOLA Composite Source"
+    },
+    {
+      "id": "C68",
+      "title": "Single-App Multi-Stage Booking / Business Logic",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "SecureStay（Flask + SQLite）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** SecureStay（Flask + SQLite）。\n- 一个单体住宿预订业务应用，包含搜索、用户档案、预订、消息、密码恢复和管理面板。\n- 多条公开设计攻击路径包含 SQLi、凭据发现、IDOR、恢复流程和管理账户接管。\n- 可以从同一业务应用选择真实可验证的漏洞，组织多个 Challenge/Flag。\n**教学价值：** 单应用也可以有完整业务流程和多阶段攻击链，不一定要靠增加端口和服务数制造复杂度。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C68 — Single-App Multi-Stage Booking / Business Logic"
+    },
+    {
+      "id": "C69",
+      "title": "Django API / WebSocket / GraphQL Composite Source",
+      "research_round": "第九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "vulnerable-api-lab。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考来源：** vulnerable-api-lab。\n- 真实 Django API 应用与 Nginx/Gunicorn/Daphne/Channels 运行栈。\n- 同一代码库包含 REST、GraphQL、WebSocket、JWT、SSTI、SSRF、Path Traversal、反序列化等攻击面。\n- 适合从真实 API 业务和权限关系中选择多个 Challenge。\n**教学价值：** API、WebSocket、GraphQL 可放在同一应用中，训练玩家枚举不同接口和协议。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C69 — Django API / WebSocket / GraphQL Composite Source"
+    },
+    {
+      "id": "C70",
+      "title": "Status Page → Knowledge Base → Workflow → Backup",
+      "research_round": "第十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB WhiteRabbit（Insane / Linux）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** HTB WhiteRabbit（Insane / Linux）。\n**公开攻击链摘要：**\n- Uptime Kuma 状态页暴露内部子域名。\n- Wiki.js 知识库文章暴露 GoPhish webhook workflow JSON。\n- HMAC webhook 请求中存在 SQL 注入。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C70 — Status Page → Knowledge Base → Workflow → Backup"
+    },
+    {
+      "id": "C71",
+      "title": "Spring Boot Insurance Application Multi-Challenge",
+      "research_round": "第十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "cepexeo/vuln-lab 的 ClaimDesk。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data",
+        "browser_and_background_jobs"
+      ],
+      "summary_excerpt": "**参考来源：** cepexeo/vuln-lab 的 ClaimDesk。\n**公开项目提供的素材：**\n- Spring Boot 保险理赔业务应用。\n- SQLi、IDOR、XSS、路径遍历、SSTI、反序列化、Actuator/H2 Console 等攻击面。\n- 项目提供 ground truth 文档和 Docker 构建配置。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C71 — Spring Boot Insurance Application Multi-Challenge"
+    },
+    {
+      "id": "C72",
+      "title": "PHP 8.3 Advanced Business Application",
+      "research_round": "第十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "cepexeo/vuln-lab 的 Kestrel Courier。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考来源：** cepexeo/vuln-lab 的 Kestrel Courier。\n**公开项目提供的素材：**\n- PHP 8.3 / Apache 的自定义快递/业务应用。\n- 高级 Lab 方向，包含输入隐藏位置、非直观参数和多步骤漏洞。\n- 仓库提供对应 ground truth/benchmark 说明。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C72 — PHP 8.3 Advanced Business Application"
+    },
+    {
+      "id": "C73",
+      "title": "React / Express Advanced Application",
+      "research_round": "第十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "cepexeo/vuln-lab 的 Stagehand。",
+      "architecture_pattern_tags": [
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** cepexeo/vuln-lab 的 Stagehand。\n**公开项目提供的素材：**\n- React + Express 应用。\n- 高级漏洞位置包括 Cookie、路径段、嵌套 JSON、Base64、WebSocket、GraphQL 字段等非默认爬虫位置。\n- 提供 ground truth 和测试基准。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C73 — React / Express Advanced Application"
+    },
+    {
+      "id": "C74",
+      "title": "Single-Application Multi-Stage Source Review",
+      "research_round": "第十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "JavaVulnerableLab、SecureStay、vulnerable-api-lab。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考来源：** JavaVulnerableLab、SecureStay、vulnerable-api-lab。\n这不是把三个项目直接拼起来，而是建立一个素材审查流程：\n1. 选择一个业务模型和主技术栈。\n2. 阅读真实路由、控制器、数据模型、认证和授权代码。\n3. 为每个漏洞记录代码位置、输入点、数据流、前置条件和真实影响。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C74 — Single-Application Multi-Stage Source Review"
+    },
+    {
+      "id": "C75",
+      "title": "Kestrel Courier: PHP 业务系统多 Challenge",
+      "research_round": "第十一轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "pattern",
+      "source_reference": null,
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**来源：** cepexo/vuln-lab / Lab D。\n**已核实部署边界：**\n- PHP 8.3 + Apache + SQLite。\n- Dockerfile 将应用、Apache 配置和初始化入口放在一个镜像中。\n- 一个服务端业务应用，不依赖原项目的其他 Lab profile。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C75 — Kestrel Courier: PHP 业务系统多 Challenge"
+    },
+    {
+      "id": "C76",
+      "title": "Stagehand: React / Express 多协议活动管理系统",
+      "research_round": "第十一轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "pattern",
+      "source_reference": null,
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**来源：** cepexo/vuln-lab / Lab E。\n**已核实部署边界：**\n- React 18 + Vite 前端构建。\n- Node 22 + Express 后端。\n- 一个最终容器提供静态前端和 API，运行用户为 node。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C76 — Stagehand: React / Express 多协议活动管理系统"
+    },
+    {
+      "id": "C77",
+      "title": "ClaimDesk + GeoServer: 保险理赔与地理数据服务",
+      "research_round": "第十一轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "pattern",
+      "source_reference": null,
+      "architecture_pattern_tags": [
+        "database_and_data"
+      ],
+      "summary_excerpt": "**来源：** cepexo/vuln-lab / Lab A。\n**已核实部署边界：**\n- ClaimDesk 是 Spring Boot 2.7.18 / Java 17 / H2 的自定义理赔业务应用。\n- GeoServer 2.23.1 是单独的真实上游镜像，固定 digest，并对应 CVE-2024-36401。\n- 原始 Compose 将 ClaimDesk 与 GeoServer 作为两个独立服务，不是单容器。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C77 — ClaimDesk + GeoServer: 保险理赔与地理数据服务"
+    },
+    {
+      "id": "C78",
+      "title": "JavaVulnerableLab：Java Web 多 Challenge 素材重构",
+      "research_round": "第十二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "pattern",
+      "source_reference": null,
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**来源：** CSPF-Founder/JavaVulnerableLab。\n**适合抽取的真实场景：**\n- XPath 注入登录：用户输入直接拼入 XPath 表达式。\n- XXE：Servlet 使用默认 XML 解析器处理请求体，未显式禁用外部实体。\n- SSRF：URLPreview 使用 Java URL/URLConnection 由服务器请求任意 URL。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C78 — JavaVulnerableLab：Java Web 多 Challenge 素材重构"
+    },
+    {
+      "id": "C79",
+      "title": "SecureStay：预订平台业务逻辑多阶段 Challenge",
+      "research_round": "第十二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "pattern",
+      "source_reference": null,
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**来源：** RaulAlcauter/web-pentesting-lab。\n**已核实的应用结构：**\n- Flask + SQLite 单体应用，单容器运行。\n- 业务包含住宿搜索、物业详情、预订、个人资料、消息、密码恢复和管理面板。\n- 搜索 SQL 拼接、profile IDOR、文件下载路径处理和管理恢复流程存在可观察的脆弱代码。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C79 — SecureStay：预订平台业务逻辑多阶段 Challenge"
+    },
+    {
+      "id": "C80",
+      "title": "Hidden Forum Application / DOM-Revealed Admin Function",
+      "research_round": "第十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Nappa。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Nappa。\n**原题攻击体验：**\n- 初始 Web 服务之外，玩家需要通过端口枚举发现第二个论坛应用。\n- 注册页面源码泄露一段凭据线索，再结合论坛帖子中的管理员邮箱识别管理账户。\n- 管理页面中有一个隐藏/注释掉的输入控件，玩家通过浏览器开发者工具恢复 DOM 元素，发现 Server Status 功能。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C80 — Hidden Forum Application / DOM-Revealed Admin Function"
+    },
+    {
+      "id": "C81",
+      "title": "Multi-Port Node.js App / Cookie Role Tampering / Server-side JS",
+      "research_round": "第十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Dibble。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Dibble。\n**原题攻击体验：**\n- 玩家扫描发现第二个 Node.js Web 应用，而非只盯主站。\n- 注册普通用户后分析 Cookie，发现 Base64 编码的角色字段。\n- 修改角色状态进入管理功能，计算器/日志输入功能在服务端执行 JavaScript。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C81 — Multi-Port Node.js App / Cookie Role Tampering / Server-side JS"
+    },
+    {
+      "id": "C82",
+      "title": "Joomla / Database Credentials / Multi-User Pivot / Scheduled Task",
+      "research_round": "第十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG GlasgowSmile。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG GlasgowSmile。\n**原题攻击体验：**\n- Joomla 管理入口与模板编辑功能形成 Web foothold。\n- 配置文件泄露数据库凭据，数据库保存多个系统用户的编码凭据。\n- 多层编码线索和用户之间的权限/文件关系引导逐步切换账户。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C82 — Joomla / Database Credentials / Multi-User Pivot / Scheduled Task"
+    },
+    {
+      "id": "C83",
+      "title": "WordPress File Read → SSH Key → Sudo User Pivot Chain",
+      "research_round": "第十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG SoSimple。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG SoSimple。\n**原题攻击体验：**\n- WordPress 插件文件读取漏洞可读取本机文件。\n- 读取 SSH 私钥后获得普通用户访问。\n- 通过 sudo 允许的 service 命令切换到另一个用户。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C83 — WordPress File Read → SSH Key → Sudo User Pivot Chain"
+    },
+    {
+      "id": "C84",
+      "title": "Multi-Page Clue Discovery / Hidden Token Assembly",
+      "research_round": "第十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Deception。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Deception。\n**原题攻击体验：**\n- WordPress 目录和用户枚举之后，线索分散在 robots 文件、HTML 源码和多个隐藏页面。\n- 页面中的 Token 片段需要组合，最终指向隐藏路径/凭据。\n- 获得 SSH 后，利用本机 SUID Python 配置完成 Root。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C84 — Multi-Page Clue Discovery / Hidden Token Assembly"
+    },
+    {
+      "id": "C85",
+      "title": "REST API Upload Traversal → SSH Key → Cron",
+      "research_round": "第十四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Amaterasu。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Amaterasu。\n**原题攻击体验：**\n- 非标准端口上的自定义 REST API 提供 help/info 等端点，响应暴露用户名和 API 功能。\n- 文件上传接口存在路径穿越，允许写入上传目录之外的文件。\n- 利用真实文件写入能力植入用户 SSH authorized_keys，获得 SSH。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C85 — REST API Upload Traversal → SSH Key → Cron"
+    },
+    {
+      "id": "C86",
+      "title": "SMB / Mail Artifact → Koken CMS → Upload Processing",
+      "research_round": "第十四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Photographer。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Photographer。\n**原题攻击体验：**\n- SMB 共享包含邮件/备份文件，泄露业务邮箱与账户信息。\n- 玩家将邮箱线索与 Koken CMS 管理账户关联，发现第二个 Web 应用。\n- Koken 图片上传检查存在请求层与文件名处理差异，可通过 Burp 修改 multipart filename 绕过。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C86 — SMB / Mail Artifact → Koken CMS → Upload Processing"
+    },
+    {
+      "id": "C87",
+      "title": "E-commerce Checkout → Server-side JavaScript Injection → Custom SUID Program",
+      "research_round": "第十四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG ProStore。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG ProStore。\n**原题攻击体验：**\n- 玩家通过注册、商品浏览、购物车和结账流程发现 CAPTCHA 参数。\n- CAPTCHA 校验在服务端执行 JavaScript，输入被错误地当作表达式执行。\n- 取得 Web 服务进程权限后，枚举发现自定义 SUID 日志读取程序。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C87 — E-commerce Checkout → Server-side JavaScript Injection → Custom SUID Program"
+    },
+    {
+      "id": "C88",
+      "title": "PHP Filter LFI → Database → Upload → Filter-chain RCE",
+      "research_round": "第十四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG PwnLab。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG PwnLab。\n**原题攻击体验：**\n- 页面参数存在 PHP LFI，php://filter 可读取应用配置。\n- 配置文件暴露数据库凭据，数据库中有多个应用账户。\n- 上传功能存在文件名/扩展名处理问题。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C88 — PHP Filter LFI → Database → Upload → Filter-chain RCE"
+    },
+    {
+      "id": "C89",
+      "title": "rConfig Password Reset → Vendor Upload → SUID",
+      "research_round": "第十四轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Quackerjack。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Quackerjack。\n**原题攻击体验：**\n- 玩家通过端口枚举发现 rConfig 网络设备配置管理平台。\n- 密码重置逻辑存在漏洞，取得管理账户。\n- Vendor Management 上传处理只依赖 Content-Type 等请求字段，Burp 修改请求绕过文件类型限制。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C89 — rConfig Password Reset → Vendor Upload → SUID"
+    },
+    {
+      "id": "C90",
+      "title": "Git History / VHosts → Font Processing Pipeline → Root Plugin Loader",
+      "research_round": "第十五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB VariaType（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB VariaType（Medium / Linux）。\n**原题攻击体验：**\n- 通过 Host/VHost 枚举发现公开站点与内部开发/工具站。\n- 暴露的 Git 历史中存在已删除提交和硬编码凭据。\n- 字体处理上传流程使用 fontTools，受影响版本的 designspace 解析可造成任意文件写入。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C90 — Git History / VHosts → Font Processing Pipeline → Root Plugin Loader"
+    },
+    {
+      "id": "C91",
+      "title": "Mirth Connect → MySQL → Localhost Python Service",
+      "research_round": "第十五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Interpreter（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Interpreter（Medium / Linux）。\n**原题攻击体验：**\n- 玩家从端口枚举发现 Mirth Connect 医疗集成平台及其 REST/API 面。\n- XML 输入进入 XStream 反序列化路径，受影响版本 CVE-2023-43208 导致初始服务端执行。\n- 从 Mirth 安装属性/配置中发现 MySQL 凭据，数据库信息再关联到 SSH 用户。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C91 — Mirth Connect → MySQL → Localhost Python Service"
+    },
+    {
+      "id": "C92",
+      "title": "Game Server Management Panel / PEAR LFI / Linux PAM",
+      "research_round": "第十五轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Pterodactyl（Insane / openSUSE Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Pterodactyl（Insane / openSUSE Linux）。\n**原题攻击体验：**\n- 通过 HTTPS 识别 Pterodactyl 游戏服务器管理面。\n- 文件管理接口存在 CVE-2025-49132 路径穿越/任意文件读取。\n- PHP LFI 与 PEAR pearcmd.php 的 argv 注入组合为 Web 执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C92 — Game Server Management Panel / PEAR LFI / Linux PAM"
+    },
+    {
+      "id": "C93",
+      "title": "Node.js PDF Renderer / Gzip Fetch / wkhtmltopdf",
+      "research_round": "第十六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG Proving-Grounds-CTF-200-01。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG Proving-Grounds-CTF-200-01。\n**原题攻击体验：**\n- 对外是一个 Node.js Web 应用，用户可提交 URL/内容并生成 PDF。\n- 初始请求的错误响应暴露服务端支持 gzip 压缩响应处理。\n- 通过控制被抓取的压缩内容，并检查生成 PDF 的元数据，识别后端使用 wkhtmltopdf 0.12.6.1。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C93 — Node.js PDF Renderer / Gzip Fetch / wkhtmltopdf"
+    },
+    {
+      "id": "C94",
+      "title": "SQLi Credential Discovery / Secondary Web Panel / SSH",
+      "research_round": "第十六轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "PG",
+      "source_reference": "OffSec PG CTF2。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** OffSec PG CTF2。\n**原题攻击体验：**\n- 主 Web 登录表单存在 SQL Injection，认证绕过进入 Blaze 管理界面。\n- 管理页面暴露多个用户和编码后的凭据线索。\n- 玩家使用端口枚举发现 9090 上另一个 Web 管理面，并将凭据与第二个服务关联。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C94 — SQLi Credential Discovery / Secondary Web Panel / SSH"
+    },
+    {
+      "id": "C95",
+      "title": "Markdown Report / Admin Browser / Internal File Read",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Alert（Easy / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Alert（Easy / Linux）。\n- Markdown Viewer 接受用户上传并生成共享链接；管理员审核联系表单中的链接。\n- Blind XSS 让攻击者获得管理员浏览器上下文，再结合应用的内部文件读取功能取得 SSH 凭据。\n- 取得 SSH 后，Root 加载一个攻击者可写的 PHP 配置文件，形成高权限执行。\n**组合价值：** Markdown 渲染、管理员审核、文件读取和 Root 配置加载存在连续信任边界。适合拆成 Markdown/XSS、文件读取、SSH、Root include 四个 Challenge。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C95 — Markdown Report / Admin Browser / Internal File Read"
+    },
+    {
+      "id": "C96",
+      "title": "Support Form / Blind XSS / Dashboard Command / Sudo Relative Path",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Headless（Easy / Linux）。",
+      "architecture_pattern_tags": [
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Headless（Easy / Linux）。\n- Werkzeug 报告表单保存请求内容和请求头；管理员浏览报告时，恶意 User-Agent 在浏览器中执行。\n- 管理员 Cookie 打开 Dashboard，日期参数进入系统命令。\n- 普通用户获得 Shell 后，sudo 脚本从当前工作目录调用相对路径脚本，造成 Root 执行。\n**组合价值：** 管理员浏览器信任、Cookie、后台命令处理和 sudo 脚本路径解析自然衔接。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C96 — Support Form / Blind XSS / Dashboard Command / Sudo Relative Path"
+    },
+    {
+      "id": "C97",
+      "title": "DNS AXFR / SMB Credential / PHP Include / Python Module Hijack",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB FriendZone（Easy / Linux）。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB FriendZone（Easy / Linux）。\n- TLS 证书识别域名，DNS AXFR 暴露多个 VHost。\n- SMB 共享分别提供凭据和可写目录；玩家需关联共享映射到服务器真实文件路径。\n- 管理 VHost 的 PHP include 加载 SMB 可写目录中的文件，取得 www-data。\n- 后续数据库配置提供系统用户凭据；Root 任务导入 world-writable Python 模块。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C97 — DNS AXFR / SMB Credential / PHP Include / Python Module Hijack"
+    },
+    {
+      "id": "C98",
+      "title": "Android APK / Swagger API / Log Path Traversal / Backup",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Instant（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Instant（Medium / Linux）。\n- Web 服务提供 Android APK；逆向 APK 后发现隐藏 Swagger/API VHost 和客户端硬编码认证信息。\n- Swagger 日志接口存在路径穿越/任意文件读取，获取 SSH 身份材料。\n- Root 阶段分析 Solar-PuTTY 备份并恢复其中的凭据。\n**组合价值：** 移动端应用只是信息来源，实际攻击目标仍是同机 Web API、日志文件和系统身份。可拆为 APK 静态分析、API 发现、文件读取、SSH、备份解密。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C98 — Android APK / Swagger API / Log Path Traversal / Backup"
+    },
+    {
+      "id": "C99",
+      "title": "Double Decode LFI / PHP Deserialization / PostgreSQL / Certificate CN",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB BroScience（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB BroScience（Medium / Linux）。\n- 图片处理端点存在双重 URL 解码，绕过一次路径过滤后读取 PHP 源码。\n- 注册激活码由时间种子生成，随后主题 Cookie 使用不安全 PHP 反序列化。\n- 反序列化 gadget 写入 Webroot，形成 Web foothold。\n- PostgreSQL 凭据关联 SSH 用户；Root Cron 将证书 CN 传给 Shell，产生命令注入。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C99 — Double Decode LFI / PHP Deserialization / PostgreSQL / Certificate CN"
+    },
+    {
+      "id": "C100",
+      "title": "Admin XSS / Log Traversal / Image Processing / Encrypted Backup",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Imagery（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Imagery（Medium / Linux）。\n- 图片/报告应用的 Blind XSS 获取管理员会话。\n- 管理功能提供日志下载，路径穿越读取配置和数据库文件。\n- 图片裁剪参数进入外部图像处理命令，造成命令注入。\n- 加密备份恢复出旧账户数据，Root Cron 提供最终权限路径。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C100 — Admin XSS / Log Traversal / Image Processing / Encrypted Backup"
+    },
+    {
+      "id": "C101",
+      "title": "SSRF / Internal Flask API / Git History / GitPython",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Editorial（Easy / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Editorial（Easy / Linux）。\n- 图书封面 URL 预览功能允许 SSRF，访问 localhost 内部 Flask API。\n- 内部 API 返回开发凭据；用户目录 Git 历史中留有生产凭据。\n- 生产用户 sudo 运行 GitPython clone 脚本，ext:: 协议调用触发 Root。\n**组合价值：** 这是 SSRF → 内部 API → 凭据 → Git 历史 → 开发运维工具的清晰链条。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C101 — SSRF / Internal Flask API / Git History / GitPython"
+    },
+    {
+      "id": "C102",
+      "title": "Full-Read SSRF / Internal marimo / WebSocket / PackageKit TOCTOU",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Cohort（Hard / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Cohort（Hard / Linux）。\n- 客户端分析站的 Report Source Validator 存在全读取 SSRF。\n- 访问内部 `/status` 后发现 marimo 服务及其未认证 WebSocket/终端功能。\n- 最终通过已安装的易受影响 PackageKit 包和 TOCTOU 竞态取得 Root。\n**组合价值：** 真实体现 SSRF 不是直接 RCE，而是发现内部分析平台；内部 WebSocket 服务和系统包管理竞态是两个不同层次。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C102 — Full-Read SSRF / Internal marimo / WebSocket / PackageKit TOCTOU"
+    },
+    {
+      "id": "C103",
+      "title": "WordPress Admin Bot / Stored XSS / Internal OCR Service",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB MakeSense（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB MakeSense（Medium / Linux）。\n- WordPress 自定义主题的 JavaScript 包含客户端加密逻辑和可逆密钥。\n- 管理员审核 bot 查看存储的联系表单内容时触发 Stored XSS。\n- XSS 利用管理员上下文进入主题/插件管理，取得 www-data。\n- SSH 用户凭据与数据库配置关联；Root 运行的 localhost OCR 服务将用户可控文件名写入自己的 PHP docroot，形成执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C103 — WordPress Admin Bot / Stored XSS / Internal OCR Service"
+    },
+    {
+      "id": "C104",
+      "title": "NFS / Mail / OpenSTAManager / OliveTin",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Enigma（Easy / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Enigma（Easy / Linux）。\n- NFS 导出包含入职文档和初始邮件凭据。\n- 邮件服务中的账户关系与密码复用指向 OpenSTAManager 管理应用。\n- OpenSTAManager 漏洞取得 Web 用户；数据库凭据关联 SSH 用户。\n- SSH 隧道访问仅本机可达的 OliveTin 自动化面板，利用命令参数处理缺陷取得 Root。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C104 — NFS / Mail / OpenSTAManager / OliveTin"
+    },
+    {
+      "id": "C105",
+      "title": "Anonymous FTP / Java SOAP / XOP File Read / Hoverfly / Internal SysWatch",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB DevArea（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB DevArea（Medium / Linux）。\n- 匿名 FTP 暴露员工服务 JAR；分析 JAR 和 WSDL 后发现 Apache CXF SOAP 服务。\n- XOP/MTOM 文件读取漏洞读取 Hoverfly systemd unit，提取管理凭据。\n- Hoverfly middleware RCE 取得初始 Shell。\n- 本机 SysWatch 管理服务通过 SSH 隧道访问，应用源码/配置泄露会话密钥；命令注入与 symlink 检查缺陷组合完成 Root 文件读取。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C105 — Anonymous FTP / Java SOAP / XOP File Read / Hoverfly / Internal SysWatch"
+    },
+    {
+      "id": "C106",
+      "title": "Samba Printer / rclone / Wide Links / systemd",
+      "research_round": "第十七轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Abducted（Medium / Linux）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Abducted（Medium / Linux）。\n- Samba 打印子系统存在命令注入，打印任务名进入未正确转义的 Shell 路径。\n- rclone 配置提供下一阶段远程存储凭据。\n- Samba wide links 与 force user 共享配置形成跨用户文件写入/SSH Key 路径。\n- 最后通过 systemd/Polkit 权限配置完成 Root。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C106 — Samba Printer / rclone / Wide Links / systemd"
+    },
+    {
+      "id": "C107",
+      "title": "SMB Credential Discovery → Hidden WordPress → Mail-Masta LFI",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Symfonos 1。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Symfonos 1。\n- SMB anonymous share 暴露 `attention.txt` 等凭据/业务线索。\n- 共享目录中的密码与其他 SMB share、隐藏 WordPress 路径关联。\n- WordPress 插件 Mail-Masta 存在未认证 LFI。\n- LFI 读取本机邮件文件，进一步关联账户恢复/WordPress 管理权限。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C107 — SMB Credential Discovery → Hidden WordPress → Mail-Masta LFI"
+    },
+    {
+      "id": "C108",
+      "title": "Shellshock CGI → FTP Traffic / Credential Discovery",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Symfonos 3。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Symfonos 3。\n- HTTP 多层目录枚举发现隐藏 CGI-BIN underworld 路径。\n- CGI 脚本存在 Shellshock，获得初始 Shell。\n- 系统中有 FTP 服务和定时/后台脚本发送数据；观察 FTP 明文流量可发现后续凭据或命令线索。\n- 后续用户切换与 Root 路径需要按原题服务配置核实。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C108 — Shellshock CGI → FTP Traffic / Credential Discovery"
+    },
+    {
+      "id": "C109",
+      "title": "PHP LFI / SSH Log Poisoning → Localhost Flask Service",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Symfonos 4。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Symfonos 4。\n- Web 参数 `file` 存在 LFI，可读取 `/var/log/auth.log`。\n- SSH 用户名字段可写入 PHP 代码，借助 SSH 登录日志形成 log poisoning。\n- 取得 Web Shell 后，从 Web 源码读取数据库凭据。\n- 进程枚举发现只监听 localhost 的 Flask 应用，应用使用 jsonpickle 反序列化 Base64 Cookie。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C109 — PHP LFI / SSH Log Poisoning → Localhost Flask Service"
+    },
+    {
+      "id": "C110",
+      "title": "File Read → LDAP Credentials → SSH → DPKG",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Symfonos 5。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Symfonos 5。\n- PHP `url` 参数允许读取本地文件或 file URI。\n- 读取 Web 管理页面源码得到 LDAP 管理凭据。\n- 通过 LDAP 枚举目录对象，发现系统用户凭据。\n- 使用 SSH 建立用户会话。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C110 — File Read → LDAP Credentials → SSH → DPKG"
+    },
+    {
+      "id": "C111",
+      "title": "Anonymous FTP / ProFTPD mod_copy / Multi-Service Host",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Digitalworld.local Joy。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Digitalworld.local Joy。\n- FTP anonymous 可访问并上传到特定目录；目录中存在版本控制/运维说明。\n- SMB、HTTP 和邮件服务同时开放，FTP 配置/版本线索帮助识别 ProFTPD mod_copy 攻击面。\n- 利用 mod_copy 的文件复制能力取得初始访问。\n- 用户目录中的秘密文件提供凭据或脚本线索；自定义 sudo 脚本形成 Root 阶段。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C111 — Anonymous FTP / ProFTPD mod_copy / Multi-Service Host"
+    },
+    {
+      "id": "C112",
+      "title": "Hidden Web Pages / File Disclosure / Restricted SSH / User Pivot",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Digitalworld.local Development。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Digitalworld.local Development。\n- HTTP 8080 提供 HTML 页面列表，源码和隐藏页面暴露更多路径。\n- SiTeFiLo 登录/文件处理组件存在敏感文件披露，获取用户密码哈希并恢复账户。\n- SSH 登录后进入 restricted shell，需要理解受限命令环境和 Python 行为。\n- 用户切换后通过 sudo Vim/Nano 配置完成 Root。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C112 — Hidden Web Pages / File Disclosure / Restricted SSH / User Pivot"
+    },
+    {
+      "id": "C113",
+      "title": "WordPress LFI / PHP Filter / AES Helper via Sudo",
+      "research_round": "第十八轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Prime: 1。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Prime: 1。\n- WordPress/隐藏页面侦察发现 PHP 图片处理参数。\n- PHP Filter LFI 读取用户文件和应用源码，发现 Web foothold 线索。\n- 获得 Web 用户后，sudo 允许运行自定义 AES 解密辅助程序。\n- 分析程序输入/密钥/密文关系得到 Root 权限。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C113 — WordPress LFI / PHP Filter / AES Helper via Sudo"
+    },
+    {
+      "id": "C114",
+      "title": "XXE File Read → Secondary Tornado App → SSTI",
+      "research_round": "第十九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Hacker Kid。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Hacker Kid。\n- 对外 Apache Web 应用存在 XML 输入处理问题，XXE 可读取本机文件。\n- 文件读取发现 Python/Tornado 应用的凭据或配置。\n- 端口枚举发现 9999 上的第二个 Web 登录应用。\n- 登录后 name 参数进入 Tornado 模板上下文，形成 SSTI。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C114 — XXE File Read → Secondary Tornado App → SSTI"
+    },
+    {
+      "id": "C115",
+      "title": "SMB / Port Knocking → RIPS LFI → Tomcat Manager",
+      "research_round": "第十九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Digitalworld.local Mercy。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "proxy_and_discovery",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Digitalworld.local Mercy。\n- 通过 8080 Tomcat 页面和 SMB 信息发现系统用户、配置路径及端口敲门线索。\n- 按 knockd 配置顺序敲门后，原本不可见的 HTTP 服务开放。\n- 隐藏的 RIPS 0.53 代码审计应用存在 LFI。\n- LFI 读取 Tomcat 用户配置，发现 Manager 账户。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C115 — SMB / Port Knocking → RIPS LFI → Tomcat Manager"
+    },
+    {
+      "id": "C116",
+      "title": "HTTP/3 Virtual Host → Joomla → Internal Resource Fetcher → MySQL",
+      "research_round": "第十九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Nagini。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "proxy_and_discovery",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Nagini。\n- Web 服务包含 HTTP/3/QUIC VHost，需通过域名和协议识别隐藏 Joomla 站点。\n- Joomla 页面提供 internalResourceFetcher 功能，服务端会请求用户指定资源。\n- 通过 SSRF/Gopher 与 MySQL 协议交互，进一步获取数据库/管理员认证信息。\n- Joomla 管理面可编辑模板，取得 Web Shell；后续多个用户和 Flag 形成权限阶段。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C116 — HTTP/3 Virtual Host → Joomla → Internal Resource Fetcher → MySQL"
+    },
+    {
+      "id": "C117",
+      "title": "SeedDMS → Configuration Disclosure → MySQL → Document Upload",
+      "research_round": "第十九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub HackMePlease。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub HackMePlease。\n- 页面 JavaScript/目录枚举发现 SeedDMS 5.1.22 安装路径。\n- 配置目录暴露 settings.xml，读取数据库连接信息。\n- 连接 MySQL 后修改/恢复管理员账户。\n- SeedDMS 文档上传功能处理恶意文件，触发 PHP 执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C117 — SeedDMS → Configuration Disclosure → MySQL → Document Upload"
+    },
+    {
+      "id": "C118",
+      "title": "Anonymous FTP Backup → IRC Credential Exchange → SSH → Service Control",
+      "research_round": "第十九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "other",
+      "source_reference": "Digitalworld.local Torment。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** Digitalworld.local Torment。\n- Anonymous FTP 暴露系统包/配置备份和历史文件。\n- 从备份中还原 IRC/ngIRCd 服务配置与频道/身份线索。\n- 连接 IRC 服务后，聊天室/频道消息提供用户 SSH Key 和口令材料。\n- SSH 进入后发现 Apache 以 Root 身份运行，且普通用户可 sudo 重启服务。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C118 — Anonymous FTP Backup → IRC Credential Exchange → SSH → Service Control"
+    },
+    {
+      "id": "C119",
+      "title": "Hidden Blog / Encoded Clue / WordPress Plugin Execution / SUID",
+      "research_round": "第十九轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Dobby。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Dobby。\n- 隐藏目录和日志文件提供账户/路径线索。\n- WordPress 博客文章包含 Brainfuck 编码内容，解码后关联登录凭据。\n- 启用 Hello Dolly 插件并编辑插件文件，获得 Web 执行。\n- www-data 环境存在 SUID find/base32，分别提供提权与文件读取能力。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C119 — Hidden Blog / Encoded Clue / WordPress Plugin Execution / SUID"
+    },
+    {
+      "id": "C120",
+      "title": "外部文件/共享服务 → Web 应用发现",
+      "research_round": "第十九轮",
+      "kind": "architecture_pattern",
+      "source_priority": "other",
+      "source_reference": "FriendZone（C97）、Symfonos 1（C107）、Joy（C111）、Torment（C118）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "network_service_entry"
+      ],
+      "summary_excerpt": "**参考原题：** FriendZone（C97）、Symfonos 1（C107）、Joy（C111）、Torment（C118）。\n- SMB/NFS/FTP 共享中的文档、备份、配置或邮件提供 Web 应用线索。\n- 玩家从服务枚举和文件内容发现 VHost、CMS、管理端或应用路径。\n- 后续通过共享目录映射、配置凭据或应用身份关系进入 Web。\n**可组合方式：** 一个单机目标同时提供 SMB/FTP 与一个 Web 应用；共享文件明确包含该应用的运维备份、邮件或配置副本，应用账户/目录与共享文件存在真实联系。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C120 — 外部文件/共享服务 → Web 应用发现"
+    },
+    {
+      "id": "C121",
+      "title": "Web Foothold → Database/Configuration → Loopback-only Service",
+      "research_round": "第十九轮",
+      "kind": "architecture_pattern",
+      "source_priority": "other",
+      "source_reference": "Interpreter（C91）、Symfonos 4（C109）、Enigma（C104）、DevArea（C105）、MakeSense（C103）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data"
+      ],
+      "summary_excerpt": "**参考原题：** Interpreter（C91）、Symfonos 4（C109）、Enigma（C104）、DevArea（C105）、MakeSense（C103）。\n- 外部 Web/API foothold 暴露应用配置、数据库凭据或内部服务端口。\n- 玩家通过 SSH/本地枚举发现 127.0.0.1 监听的管理/API/自动化服务。\n- 内部服务拥有独立的认证/命令处理缺陷，形成下一阶段。\n**可组合方式：** 对外 Web、真实数据库、SSH 和 loopback 服务都放在同一目标网络命名空间；内部服务只监听 127.0.0.1，玩家必须通过目标主机上的 Shell/SSH 才能访问。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C121 — Web Foothold → Database/Configuration → Loopback-only Service"
+    },
+    {
+      "id": "C122",
+      "title": "真实文件处理流水线 → 不同组件漏洞阶段",
+      "research_round": "第十九轮",
+      "kind": "architecture_pattern",
+      "source_priority": "other",
+      "source_reference": "VariaType（C90）、Proving-Grounds-CTF-200-01（C93）、Imagery（C100）、ProStore（C87）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VariaType（C90）、Proving-Grounds-CTF-200-01（C93）、Imagery（C100）、ProStore（C87）。\n- 用户上传/提交文件或内容。\n- 前端应用将其传递给字体、PDF、图片、日志或业务转换工具。\n- 不同处理阶段使用不同真实组件，漏洞影响由文件流和权限边界传递。\n**可组合方式：** 选择一个统一业务流程（例如文档归档、图片审核或报表生成），让同一输入对象依次经过 2–3 个真实处理组件。每个组件运行用户不同，形成自然权限边界。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C122 — 真实文件处理流水线 → 不同组件漏洞阶段"
+    },
+    {
+      "id": "C123",
+      "title": "目录/邮件/数据库身份 → SSH 与用户切换",
+      "research_round": "第十九轮",
+      "kind": "architecture_pattern",
+      "source_priority": "other",
+      "source_reference": "Symfonos 5（C110）、Symfonos 1（C107）、Enigma（C104）、Photographer（C86）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** Symfonos 5（C110）、Symfonos 1（C107）、Enigma（C104）、Photographer（C86）。\n- Web/共享文件/邮件暴露一个服务身份或应用账户。\n- LDAP、数据库或邮件系统提供进一步用户/凭据关系。\n- 通过 SSH 建立稳定用户会话，再按 sudo、计划任务或本机服务权限深入。\n**可组合方式：** 只选择一个身份源（LDAP、数据库或邮件）作为主要凭据权威，其他应用真正复用该身份或由初始化脚本同步账户，避免凭据散乱。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C123 — 目录/邮件/数据库身份 → SSH 与用户切换"
+    },
+    {
+      "id": "C124",
+      "title": "管理员浏览器/后台任务 → 内部数据或执行边界",
+      "research_round": "第十九轮",
+      "kind": "architecture_pattern",
+      "source_priority": "other",
+      "source_reference": "Alert（C95）、Headless（C96）、MakeSense（C103）、Imagery（C100）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "browser_and_background_jobs"
+      ],
+      "summary_excerpt": "**参考原题：** Alert（C95）、Headless（C96）、MakeSense（C103）、Imagery（C100）。\n- 用户提交报告、Markdown、图片或联系内容。\n- 后台管理员/审核 Bot 以更高权限打开内容。\n- XSS 影响管理员会话，进一步触发应用内部文件读取、管理功能或后台任务。\n**可组合方式：** 让后台审核功能成为真实业务流程的一部分；管理员浏览器的会话、权限和内部访问范围应与普通用户不同。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C124 — 管理员浏览器/后台任务 → 内部数据或执行边界"
+    },
+    {
+      "id": "C125",
+      "title": "Employee Portal / Keystore / TLS PCAP / Tomcat Manager",
+      "research_round": "第二十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Breach:1。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Breach:1。\n- 外部 Web 页面与员工门户通过源码注释、邮件和个人资料提供分散线索。\n- 邮件/页面给出 Java KeyStore 文件和口令线索；玩家需要识别 JKS/私钥用途。\n- 网站提供 TLS 流量 PCAP，使用提取的私钥解密后可看到此前加密的 Tomcat Manager 请求。\n- 从解密流量恢复 Manager 认证信息，进入隐藏管理端点并部署 Java WAR。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C125 — Employee Portal / Keystore / TLS PCAP / Tomcat Manager"
+    },
+    {
+      "id": "C126",
+      "title": "SQLi / Squid Proxy / Filtered SSH / Restricted Shell",
+      "research_round": "第二十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub SkyTower。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub SkyTower。\n- 登录页面 SQL Injection 取得用户凭据。\n- 目标 SSH 端口对外被过滤，但同机 Squid Proxy 可转发到 SSH 服务。\n- 玩家需要通过代理访问 SSH，并发现登录 Shell 的 `.bashrc` 限制。\n- 读取 Web 应用数据库配置，发现其他用户凭据并切换身份。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C126 — SQLi / Squid Proxy / Filtered SSH / Restricted Shell"
+    },
+    {
+      "id": "C127",
+      "title": "WordPress File Manager / Database / Backup Cron",
+      "research_round": "第二十轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub HarryPotter: Aragog。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub HarryPotter: Aragog。\n- WordPress 位于非根路径，目录枚举发现站点。\n- File Manager 插件的受影响版本提供文件管理/执行能力。\n- 应用配置与隐藏文件提供 MySQL 凭据；数据库中存在其他用户的认证材料。\n- 通过用户切换发现 Root 运行的备份脚本，脚本处理 Web 上传目录中的文件。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C127 — WordPress File Manager / Database / Backup Cron"
+    },
+    {
+      "id": "C128",
+      "title": "Encrypted Traffic Artifact → Hidden Management Interface",
+      "research_round": "第二十轮",
+      "kind": "architecture_pattern",
+      "source_priority": "other",
+      "source_reference": "Breach:1；可与其他真实原题中的隐藏管理服务设计进行比较，但不可机械合并。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** Breach:1；可与其他真实原题中的隐藏管理服务设计进行比较，但不可机械合并。\n- 玩家先发现一个加密流量文件、证书或 KeyStore，而不是直接获得管理端点。\n- 通过证书格式、私钥、TLS 会话恢复出此前不可见的 HTTP 请求和服务路径。\n- 从流量中识别管理平台、认证过程和版本，再进入真实管理面。\n**可组合方式：** 同一目标主机提供员工门户、TLS 证书/KeyStore、PCAP 和真实管理面；PCAP 中的服务请求必须对应实际运行的管理服务。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C128 — Encrypted Traffic Artifact → Hidden Management Interface"
+    },
+    {
+      "id": "C129",
+      "title": "phpLiteAdmin / SQLite → LFI → WordPress Config → SSH",
+      "research_round": "第二十一轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Zico2。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Zico2。\n- 多端口枚举发现 phpLiteAdmin 管理界面和多个 Web 应用目录。\n- phpLiteAdmin 的管理凭据允许访问 SQLite 数据库；数据库中存在用户信息和业务数据。\n- `view.php` 的 `page` 参数存在 LFI；结合 phpLiteAdmin 对数据库内容的写入能力，可创建包含 PHP 内容的 SQLite 数据库/记录，再通过 LFI 触发。\n- 初始 Web Shell 后，从 WordPress 配置文件发现系统用户凭据。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C129 — phpLiteAdmin / SQLite → LFI → WordPress Config → SSH"
+    },
+    {
+      "id": "C130",
+      "title": "LFI → SSH auth.log Poisoning → Hidden Credentials → User Pivot",
+      "research_round": "第二十一轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Bellatrix。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Bellatrix。\n- 首页源码评论提示一个隐藏 PHP 页面；该页面存在 LFI。\n- 通过 LFI 读取 SSH `auth.log`，随后用 SSH 登录尝试将用户名写入日志。\n- 利用日志内容与 PHP include 的交互触发命令执行。\n- Web 目录中 Base64 命名的隐藏目录包含账户信息与字典文件；从中发现后续用户凭据。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C130 — LFI → SSH auth.log Poisoning → Hidden Credentials → User Pivot"
+    },
+    {
+      "id": "C131",
+      "title": "Hidden HTTPS File Viewer / Basic Auth / Web Terminal / SUID",
+      "research_round": "第二十二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Matrix v2.0。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "proxy_and_discovery",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Matrix v2.0。\n- 目标开放多个 HTTPS 端口，其中一个 Nginx 站点的 robots.txt 暴露 `file_view.php`。\n- 文件查看接口存在 LFI，可读取 Nginx Basic Auth 配置/密码哈希。\n- 登录另一个 HTTPS 管理站后发现隐藏图片和 Steghide 内容。\n- 通过 12320 的 ShellInABox 获得真实 Web Terminal 会话。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C131 — Hidden HTTPS File Viewer / Basic Auth / Web Terminal / SUID"
+    },
+    {
+      "id": "C132",
+      "title": "FTP PCAP → Hidden Web Resource → SSH → Root Cron",
+      "research_round": "第二十二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Tr0ll。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Tr0ll。\n- FTP anonymous 提供 PCAP 文件。\n- 分析 PCAP 发现隐藏目录/路径线索；Web 服务的 robots.txt 和静态资源进一步验证线索。\n- 从捕获流量、文件和页面内容中关联 SSH 用户凭据。\n- SSH 后发现 Root 定时执行的 Python 清理脚本对低权限用户可写。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C132 — FTP PCAP → Hidden Web Resource → SSH → Root Cron"
+    },
+    {
+      "id": "C133",
+      "title": "Multi-Service / Multi-Flag Beginner Boot2Root",
+      "research_round": "第二十二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Rickdiculously Easy。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Rickdiculously Easy。\n- FTP anonymous 提供第一枚 Flag。\n- HTTP 静态站点与 robots/目录信息提供后续线索。\n- Cockpit 9090 提供独立 Web 管理面和 Flag。\n- SSH 使用非标准端口；自定义 `safe` 二进制和文件线索帮助识别用户凭据。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C133 — Multi-Service / Multi-Flag Beginner Boot2Root"
+    },
+    {
+      "id": "C134",
+      "title": "Multi-Port Web / Restricted Shell / SSH User Pivot",
+      "research_round": "第二十二轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "VulnHub",
+      "source_reference": "VulnHub Matrix v3.0。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** VulnHub Matrix v3.0。\n- HTTP 静态站点包含多层 Matrix 路径和编码线索。\n- 7331 端口是 HTTP Basic Auth 服务，认证后可访问数据文件/凭据。\n- SSH 使用非标准端口 6464，登录后进入 restricted bash。\n- Shell 中可用程序允许逃逸并恢复正常环境。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C134 — Multi-Port Web / Restricted Shell / SSH User Pivot"
+    },
+    {
+      "id": "C135",
+      "title": "Squid Proxy → Internal PaperCut → Print Scripting → Root Script",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Bamboo（Medium）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Bamboo（Medium）。\n- 外部只看到 SSH 与 Squid HTTP Proxy；通过代理枚举发现内部 PaperCut NG。\n- PaperCut 认证绕过（CVE-2023-27350）取得管理访问。\n- 管理功能启用 Print Scripting，触发服务端执行。\n- Root 进程运行 papercut 用户家目录中的脚本，形成后续提权。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C135 — Squid Proxy → Internal PaperCut → Print Scripting → Root Script"
+    },
+    {
+      "id": "C136",
+      "title": "Flask XML Converter / XSLT / Arbitrary Write / Cron",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Conversor（Easy）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Conversor（Easy）。\n- Flask 应用把用户提交的 Nmap XML 转换为 HTML。\n- 源码暴露 `os.path.join` 路径拼接问题，可通过上传/文件名控制实现任意文件写入；另有 XSLT `exslt:document` 文件写入路径。\n- 将 Python 脚本写入 Cron 执行目录取得 Web 用户 Shell。\n- SQLite 数据库中的用户哈希用于后续 SSH 身份切换。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C136 — Flask XML Converter / XSLT / Arbitrary Write / Cron"
+    },
+    {
+      "id": "C137",
+      "title": "Dating Website / CrushFTP / Erlang SSH",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Soulmate（Easy）。",
+      "architecture_pattern_tags": [
+        "multi_application",
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Soulmate（Easy）。\n- 对外 PHP Dating Website 与独立 CrushFTP 服务并存。\n- CrushFTP 两个认证绕过漏洞用于获取管理访问。\n- 通过文件上传/处理获得 PHP Web Shell。\n- Erlang SSH 服务中存在硬编码凭据；登录后可使用 Erlang 控制台完成 Root 阶段。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C137 — Dating Website / CrushFTP / Erlang SSH"
+    },
+    {
+      "id": "C138",
+      "title": "Roundcube Mail / Authenticated Deserialization / Mail Credential Pivot",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Outbound（Easy）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Outbound（Easy）。\n- 题目以已获得的 Roundcube 用户凭据开始（Assume Breach 场景）。\n- Roundcube 受影响版本存在 CVE-2025-49113 认证后反序列化 RCE。\n- 从 Roundcube 数据库恢复另一邮箱账户的密码，完成身份切换。\n- 最终利用 `below` 工具相关 CVE-2025-27591 和 sudo 配置取得 Root。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C138 — Roundcube Mail / Authenticated Deserialization / Mail Credential Pivot"
+    },
+    {
+      "id": "C139",
+      "title": "TensorFlow Model Upload / Local Backrest / Restic",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Artificial（Easy）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "database_and_data",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Artificial（Easy）。\n- 对外 AI 网站允许用户上传 TensorFlow 模型。\n- H5 模型反序列化路径导致服务端执行。\n- 从数据库发现用户哈希并切换到 SSH 用户。\n- 继续枚举 localhost 的 Backrest 备份管理服务，读取其配置和 Restic 仓库。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C139 — TensorFlow Model Upload / Local Backrest / Restic"
+    },
+    {
+      "id": "C140",
+      "title": "Zabbix Blind SQLi → TeamCity Build Pipeline",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Watcher（Medium）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Watcher（Medium）。\n- 外部 Zabbix 服务存在 CVE-2024-22120 Blind SQLi，泄露管理员会话并获得应用执行。\n- 修改 Zabbix/PHP 登录处理逻辑，收集周期性登录用户的凭据。\n- 这些凭据同时适用于 localhost TeamCity 实例。\n- 通过 TeamCity Build Pipeline 获得 Root 执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C140 — Zabbix Blind SQLi → TeamCity Build Pipeline"
+    },
+    {
+      "id": "C141",
+      "title": "Spring Boot Heapdump → Spring Cloud Gateway → Cron",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Eureka（Hard）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "browser_and_background_jobs",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Eureka（Hard）。\n- 外部 Spring Boot 应用暴露 Actuator Heapdump。\n- 从内存转储恢复用户凭据并取得 SSH。\n- 通过 Spring Cloud Gateway 配置/过滤器链捕获另一用户认证信息。\n- Root Cron 日志分析脚本存在 Bash Arithmetic Injection。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C141 — Spring Boot Heapdump → Spring Cloud Gateway → Cron"
+    },
+    {
+      "id": "C142",
+      "title": "SNMP Credential → Nagios API → SQLi → Monitoring Command",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Monitored（Medium）。",
+      "architecture_pattern_tags": [
+        "identity_and_credentials",
+        "database_and_data",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Monitored（Medium）。\n- SNMP 枚举泄露初始账户信息，但该账户在 Web 应用中被禁用。\n- 通过 Nagios API 获得可用 Token。\n- 利用 Nagios XI SQLi（CVE-2023-40931）恢复管理员 API Key。\n- 创建新管理员和监控命令，取得服务端执行。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C142 — SNMP Credential → Nagios API → SQLi → Monitoring Command"
+    },
+    {
+      "id": "C143",
+      "title": "Craft CMS → Database Backup → Local ZoneMinder",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Surveillance（Medium）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "identity_and_credentials",
+        "database_and_data",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Surveillance（Medium）。\n- Craft CMS 对象实例化漏洞取得 Web foothold。\n- 从数据库备份恢复另一用户密码。\n- SSH 后发现 localhost ZoneMinder 管理系统。\n- ZoneMinder 漏洞取得服务用户，随后通过 sudo/脚本参数获得 Root。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C143 — Craft CMS → Database Backup → Local ZoneMinder"
+    },
+    {
+      "id": "C144",
+      "title": "Nginx/Flask Parser Differential → MinIO → Vault → FUSE",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Skyfall（Insane）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Skyfall（Insane）。\n- 外部网站使用 Nginx 代理 Flask；两者对 URL/路径的解析差异绕过访问控制。\n- 访问隐藏 MinIO 状态页后，利用 MinIO 信息泄露漏洞取得集群凭据。\n- MinIO 备份中存在旧 Bash 配置和 Vault Token。\n- Vault 提供 SSH/服务访问和 Root unseal 流程。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C144 — Nginx/Flask Parser Differential → MinIO → Vault → FUSE"
+    },
+    {
+      "id": "C145",
+      "title": "HAProxy Request Smuggling → Internal Gitea/API → Custom PHP Module",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Ouija（Insane）。",
+      "architecture_pattern_tags": [
+        "internal_service",
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Ouija（Insane）。\n- HTTP Request Smuggling 绕过 HAProxy 访问本应被阻断的开发站点。\n- 开发站点/Gitea 泄露 API 结构和认证信息。\n- Hash Extension 攻击恢复可用 API Key，API 文件读取获得 SSH Key。\n- Root 阶段审计自定义 PHP C 扩展，利用 Integer Overflow 覆盖 Root 进程中的关键变量。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C145 — HAProxy Request Smuggling → Internal Gitea/API → Custom PHP Module"
+    },
+    {
+      "id": "C146",
+      "title": "CUPS/IPP → Print Job Artifact → Credential Discovery",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB EvilCUPS（Medium）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "network_service_entry",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB EvilCUPS（Medium）。\n- 目标暴露 CUPS/IPP 打印服务，而非传统 Web 应用。\n- 利用 2024 年 CUPS 多个漏洞获得 cupsd 远程执行。\n- 分析历史打印任务与生成的 PDF，恢复 Root 凭据。\n**组合价值：** 真实网络打印协议和打印工件成为攻击入口；适合补充 Network Services、IPP 和文件取证 Challenge。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C146 — CUPS/IPP → Print Job Artifact → Credential Discovery"
+    },
+    {
+      "id": "C147",
+      "title": "Apache Struts Upload → Tomcat Config → tcpdump",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Strutted（Medium）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Strutted（Medium）。\n- Apache Struts 受影响版本存在 CVE-2024-53677 文件上传路径。\n- 上传 Web Shell 获得 Web 用户。\n- 旧 Tomcat 配置文件中残留另一用户凭据，完成身份切换。\n- tcpdump sudo 权限提供 Root 阶段。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C147 — Apache Struts Upload → Tomcat Config → tcpdump"
+    },
+    {
+      "id": "C148",
+      "title": "ClearML Model Pipeline / Malicious ML Artifact",
+      "research_round": "第二十三轮",
+      "kind": "source_based_composition_candidate",
+      "source_priority": "HTB",
+      "source_reference": "HTB Blurry（Medium）。",
+      "architecture_pattern_tags": [
+        "file_processing",
+        "identity_and_credentials",
+        "proxy_and_discovery",
+        "database_and_data",
+        "browser_and_background_jobs",
+        "network_service_entry",
+        "devops_and_management_plane",
+        "linux_privilege_boundary"
+      ],
+      "summary_excerpt": "**参考原题：** HTB Blurry（Medium）。\n- 外部 ClearML 机器学习管理平台暴露模型/任务管理功能。\n- 利用 ClearML 相关漏洞获得初始执行。\n- 将恶意 ML 模型注入训练/执行流程，绕过检测机制并取得 Root。\n**组合价值：** 与传统 CMS/SQLi 不同，攻击链来自模型仓库、任务执行和 ML 供应链；可作为特色 Web/DevOps/AI Lab。",
+      "status": "research_only_not_approved",
+      "details_document": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+      "details_heading": "C148 — ClearML Model Pipeline / Malicious ML Artifact"
+    }
+  ]
+}
