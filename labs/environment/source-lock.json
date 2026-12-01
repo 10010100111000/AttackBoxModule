@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "initial_runtime_implementation; Docker build/startup/health passed in CI run 46653822962; full attack-chain validation pending",
+  "status": "initial_runtime_implementation; Docker build/startup/health and lightweight asset smoke passed in CI run 46655250717; full attack-chain validation pending",
   "components": [
     {
       "name": "OS",
@@ -161,5 +161,9 @@
     "No Worker deployment or platform scheduling work.",
     "CI remains lightweight: build, startup, health, service ports, package/version checks, Flag seed/answer consistency, key files and sudoers syntax.",
     "Manually reproduce vulnerable login and upload behavior during development; do not add an offensive full-chain CI worker."
-  ]
+  ],
+  "runtime": {
+    "image_size_bytes": 212842115,
+    "smoke_container_memory": "60.67 MiB"
+  }
 }
