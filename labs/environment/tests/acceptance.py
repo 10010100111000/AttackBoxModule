@@ -55,7 +55,7 @@ def main():
     # The GPG material and encrypted vault are collected through the same web foothold.
     with tempfile.TemporaryDirectory(prefix="environment-e2e-") as temporary:
         work = Path(temporary)
-        staged = session.get(shell, params={"cmd": "tar -czf /var/www/app/storage/app/public/ci-gnupg.tar.gz -C /home/hish .gnupg && cp /home/hish/backup/keyvault.gpg /var/www/app/storage/app/public/ci-keyvault.gpg && chmod 0644 /var/www/app/storage/app/public/ci-gnupg.tar.gz /var/www/app/storage/app/public/ci-keyvault.gpg"}, timeout=timeout)
+        staged = session.get(shell, params={"cmd": "tar -czf /var/www/app/storage/app/public/ci-gnupg.tar.gz -C /home/hish .gnupg && cp /home/hish/backup/keyvault.gpg /var/www/app/storage/app/public/ci-keyvault.gpg && chmod 0644 /var/www/app/storage/app/public/ci-gnupg.tar.gz /var/www/app/storage/app/public/ci-keyvault.gpg && echo ci-gnupg.tar.gz ci-keyvault.gpg"}, timeout=timeout)
         staged.raise_for_status()
         assert "ci-gnupg.tar.gz" in staged.text and "ci-keyvault.gpg" in staged.text, "GPG staging did not create both files in the public disk"
         archive = session.get(f"{base}/storage/ci-gnupg.tar.gz", timeout=timeout)
