@@ -125,7 +125,7 @@ jobs:
           docker network create --internal "$network"
           docker run -d --name "$target" --network "$network" --network-alias environment-target --memory 768m --cpus 2 --pids-limit 256 ttp-environment:e2e >/dev/null
           ready=0
-          for attempt in $(seq 1 90); do
+          for _ in $(seq 1 90); do
             state=$(docker inspect -f '{{.State.Status}}' "$target")
             health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
             if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
@@ -144,6 +144,8 @@ jobs:
       - name: Summarize acceptance scope
         if: always()
         run: |
-          echo "Environment E2E exercises Laravel preprod authentication, the real UniSharp upload route, PHP execution, GPG vault recovery, SSH as hish, and sudo-preserved BASH_ENV through systeminfo." >> "$GITHUB_STEP_SUMMARY"
-          echo "All three exact Flags are compared with the versioned Manifest, image seeds and Challenge answers." >> "$GITHUB_STEP_SUMMARY"
-          echo "The attacker is a disposable UID 65534 container. Only the target image is a deliverable; no Worker or platform changes are included." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "Environment E2E exercises Laravel preprod authentication, the real UniSharp upload route, PHP execution, GPG vault recovery, SSH as hish, and sudo-preserved BASH_ENV through systeminfo."
+            echo "All three exact Flags are compared with the versioned Manifest, image seeds and Challenge answers."
+            echo "The attacker is a disposable UID 65534 container. Only the target image is a deliverable; no Worker or platform changes are included."
+          } >> "$GITHUB_STEP_SUMMARY"
