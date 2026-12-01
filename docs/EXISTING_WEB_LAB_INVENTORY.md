@@ -68,7 +68,7 @@
 
 ## 下一步
 
-**32 台 Lab 当前状态：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI，Environment 已开始初始实现但尚未通过镜像构建与启动检查。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。下一台靶机是 Environment。
+**32 台 Lab 当前状态：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI，Environment 已通过 Docker 构建、启动、健康检查及轻量文件名解析 smoke；完整攻击链仍待人工开发验证。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。下一台靶机是 Environment。
 
 ## Race 发布门槛
 
