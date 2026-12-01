@@ -541,6 +541,7 @@ jobs:
               su -s /bin/sh www-data -c "test -r /home/hish/backup/keyvault.gpg && test -r /home/hish/.gnupg"
               test -x /usr/bin/systeminfo
               test "$(head -n 1 /usr/bin/systeminfo)" = "#!/bin/bash"
+              grep -Fq 'BASH_ENV' /etc/sudoers.d/hish-systeminfo
               visudo -cf /etc/sudoers
               sudo -l -U hish | grep -Fq "/usr/bin/systeminfo"
               echo "PASS: Environment startup, real package versions, public routes, three Flag seeds, GPG assets and sudo configuration"
