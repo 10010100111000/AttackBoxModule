@@ -1230,3 +1230,34 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 6. **Dobby**：隐藏目录、Brainfuck、WordPress 与 SUID，适合 Easy。
 
 本轮只收集完整 VulnHub VM 原题，不搜索通用漏洞应用，不启动靶机制作。
+---
+
+## 31. 第二十轮候选扩充：VulnHub TLS、代理访问与后台任务原题（Round 20）
+
+本轮继续审查 A70xa/Vulnhub-Writeups 中尚未记录的完整 Linux VM，优先保留具有真实信息收集、协议/证书分析、服务访问边界和后台任务关系的原题。
+
+### 31.1 新增候选
+
+| 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Breach: 1](https://www.vulnhub.com/entry/breach-1,152/) | Beginner–Intermediate | 多页面/员工门户线索 → 邮箱发现 keystore 与 TLS 抓包 → 提取私钥解密 PCAP → 发现 Tomcat Manager 请求与凭据 → Java WAR 上传 → 用户凭据 → sudo tee 覆盖 Root 定时清理脚本 | TLS 私钥、PCAP、隐藏管理端点、Java Web 与定时任务，攻击链独特且信息关联丰富 | P1；本轮最值得研究 |
+| [SkyTower](https://www.vulnhub.com/entry/skytower-1,96/) | Intermediate | Web 登录 SQLi → SSH 凭据 → SSH 被防火墙过滤 → Squid 代理转发访问 → Shell 限制绕过 → MySQL 账户数据 → sudo cat/ls 受限读取 | SQLi 后需要理解代理与网络访问控制，不是直接连 SSH | P2；网络边界教学价值高 |
+| [Aragog](https://www.vulnhub.com/entry/harrypotter-aragog-102,688/) | Easy–Intermediate | WordPress 隐藏目录 → File Manager 插件 RCE → MySQL 凭据/用户哈希 → 用户切换 → Root Cron 备份脚本 | CMS、数据库、用户和后台备份任务有真实关系；适合多 Flag | P2；路径相对直接，注意避免口令破解成为主门槛 |
+
+> 攻击链依据 A70xa/Vulnhub-Writeups 对应 README。Breach:1 的 TLS/PCAP 解密和 Tomcat Manager 路径来自公开攻略；原始 VM 的端口行为、证书材料和任务脚本需正式设计时核实。
+
+### 31.2 本轮复核但不提升优先级
+
+- **Digitalworld.local FALL**：LFI 读取 SSH 私钥 → SSH → sudo ALL，链路太短，作为 LFI 入门参考即可。
+- **Digitalworld.local SNAKEOIL**：8080 URL 参数命令注入 → SSH → sudo ALL，初始路径过于直接。
+- **Corrosion**：LFI/SSH log poisoning → 用户拥有目录中的 SUID 程序替换，保留参考；需特别核实 SUID 文件与父目录权限模型。
+- **HMS**：匿名 FTP、7080 管理面上传、SUID bash、Cron、sudo tar，服务数量多但 Web foothold 过于直接，P2 观察。
+- **Fawkes**：FTP/HTTP/自定义 TCP 服务、缓冲区溢出和多 Flag，偏二进制服务方向；如果后续扩展非 Web 类别可单独研究。
+
+### 31.3 本轮优先顺序
+
+1. **Breach:1**：证书/keystore → 解密 TLS PCAP → Tomcat Manager → Java 上传 → sudo 定时任务。
+2. **SkyTower**：SQLi → Squid Proxy → 受限 SSH → MySQL → 受限 sudo 文件读取。
+3. **Aragog**：WordPress → MySQL → 用户切换 → Root 备份 Cron。
+
+本轮只收集完整 VulnHub VM 原题，不搜索通用漏洞应用，不启动靶机制作。
