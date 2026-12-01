@@ -683,3 +683,28 @@ HTB 同批候选交叉筛选：
 组合关系分析原则：不因技术相似就机械合并；必须有真实业务、文件、凭据、数据流或信任关系。C120–C124 是设计模式，不是已批准的具体 Lab。
 
 本轮继续遵循：单台目标主机；允许多服务、多应用、loopback 服务和多个 Challenge/Flag；不考虑多机、容器逃逸或宿主机逃逸；不再主动研究通用开源漏洞应用；本轮只研究，不启动制作。
+## Round 20 — 2026-12-02
+
+继续审查 A70xa/Vulnhub-Writeups 中尚未收录的完整 Linux VM，重点关注 TLS/证书工件、加密流量、代理访问边界和 Root 后台任务。
+
+新增候选：
+- Breach:1（Beginner–Intermediate）：员工门户/邮件线索 → Java KeyStore → TLS PCAP 解密 → Tomcat Manager 凭据/隐藏端点 → Java WAR 上传 → sudo tee 覆盖 Root 定时清理脚本。
+- SkyTower（Intermediate）：Web SQLi → SSH 凭据 → SSH 外部过滤 → Squid Proxy → Shell 限制 → MySQL 用户凭据 → sudo cat/ls 受限读取。
+- Aragog（Easy–Intermediate）：WordPress File Manager 插件 → MySQL 凭据/用户哈希 → 用户切换 → Root 备份 Cron。
+
+本轮复核但不提升优先级：
+- Digitalworld.local FALL：LFI 读取 SSH Key → SSH → sudo ALL，路径较短。
+- Digitalworld.local SNAKEOIL：URL 参数命令注入 → SSH → sudo ALL，入口较直接。
+- Corrosion：LFI/SSH log poisoning → SUID 工具目录替换，需核实父目录和 SUID 权限模型。
+- HMS：匿名 FTP/7080 上传/SUID bash/Cron/tar，Web foothold 较直接。
+- Fawkes：FTP/HTTP/自定义 TCP/缓冲区溢出/多 Flag，偏二进制服务方向。
+
+新增组合设计：
+- C125 Breach:1：Employee Portal / Keystore / TLS PCAP / Tomcat Manager。
+- C126 SkyTower：SQLi / Squid Proxy / Filtered SSH / Restricted Shell。
+- C127 Aragog：WordPress File Manager / Database / Backup Cron。
+- C128 Encrypted Traffic Artifact → Hidden Management Interface：从真实 KeyStore/PCAP 恢复管理端点的设计模式。
+
+本轮重要结论：Breach:1 适合 Beginner–Intermediate，不应只因包含多个步骤就评为 Hard；TLS 解密、流量分析、Tomcat 管理面和定时任务之间存在真实信息关系。C128 是模式参考，不是批准制作的具体 Lab。
+
+本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。单目标主机、多服务、多 Challenge/Flag 的研究边界保持不变。
