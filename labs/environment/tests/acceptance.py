@@ -55,7 +55,7 @@ def main():
     # The GPG material and encrypted vault are collected through the same web foothold.
     with tempfile.TemporaryDirectory(prefix="environment-e2e-") as temporary:
         work = Path(temporary)
-        staged = session.get(shell, params={"cmd": "tar -czf /var/www/app/public/ci-gnupg.tar.gz -C /home/hish .gnupg && cp /home/hish/backup/keyvault.gpg /var/www/app/public/ci-keyvault.gpg && chmod 0644 /var/www/app/public/ci-gnupg.tar.gz /var/www/app/public/ci-keyvault.gpg"}, timeout=timeout)
+        staged = session.get(shell, params={"cmd": "tar -czf /var/www/app/storage/app/public/ci-gnupg.tar.gz -C /home/hish .gnupg && cp /home/hish/backup/keyvault.gpg /var/www/app/storage/app/public/ci-keyvault.gpg && chmod 0644 /var/www/app/storage/app/public/ci-gnupg.tar.gz /var/www/app/storage/app/public/ci-keyvault.gpg"}, timeout=timeout)
         staged.raise_for_status()
         archive = session.get(f"{base}/ci-gnupg.tar.gz", timeout=timeout)
         archive.raise_for_status()
@@ -74,7 +74,7 @@ def main():
         password_match = re.search(r"ENVIRONMENT\.HTB\s*->\s*(\S+)", plaintext)
         assert password_match, "GPG vault did not reveal the expected credential"
         password = password_match.group(1)
-        session.get(shell, params={"cmd": "rm -f /var/www/app/public/ci-gnupg.tar.gz /var/www/app/public/ci-keyvault.gpg"}, timeout=timeout)
+        session.get(shell, params={"cmd": "rm -f /var/www/app/storage/app/public/ci-gnupg.tar.gz /var/www/app/storage/app/public/ci-keyvault.gpg"}, timeout=timeout)
 
     ssh = ["sshpass", "-p", password, "ssh", "-o", "StrictHostKeyChecking=no",
            "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR"]
