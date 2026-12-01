@@ -2191,3 +2191,87 @@
 | C89 Quackerjack | rConfig + 上传管理 | 管理平台枚举 | Intermediate | P2 |
 
 以上设计均以原题公开攻击路径为依据，不代表原始镜像已在 TryToPwn Docker 环境独立复现。
+---
+
+## 44. 第十五轮组合研究：字体处理链、医疗集成平台与游戏服务器管理面（Round 15）
+
+### C90 — Git History / VHosts → Font Processing Pipeline → Root Plugin Loader
+
+**参考原题：** HTB VariaType（Medium / Linux）。
+
+**原题攻击体验：**
+- 通过 Host/VHost 枚举发现公开站点与内部开发/工具站。
+- 暴露的 Git 历史中存在已删除提交和硬编码凭据。
+- 字体处理上传流程使用 fontTools，受影响版本的 designspace 解析可造成任意文件写入。
+- 后续 FontForge 处理 ZIP 文件名时存在命令注入，获得另一个系统用户。
+- Root 权限 Python 插件下载器使用受影响 setuptools 路径，最终可写入 Root SSH authorized_keys。
+
+**组合价值：**
+- 多 VHost 与 Git 历史提供自然发现路径，不直接给出漏洞入口。
+- 三个真实软件组件在不同阶段被利用，适合拆成多个 Challenge。
+- 文件上传、字体格式、ZIP 处理和 Python 插件安装形成有业务关联的处理流水线。
+
+**Docker Gate：**
+- 锁定 fontTools、FontForge、setuptools 的真实受影响版本和系统依赖。
+- 字体/ZIP 上传必须经过真实处理程序；不能用 shell wrapper 模拟文件解析。
+- 不同阶段的文件权限和运行用户必须真实；Root 插件加载器应只影响目标容器。
+- 确保字体工具及其依赖可在当前基础镜像稳定构建，控制镜像体积。
+
+**建议：** P1。作为 Medium 难度的多应用/多组件综合靶机非常有价值。
+
+### C91 — Mirth Connect → MySQL → Localhost Python Service
+
+**参考原题：** HTB Interpreter（Medium / Linux）。
+
+**原题攻击体验：**
+- 玩家从端口枚举发现 Mirth Connect 医疗集成平台及其 REST/API 面。
+- XML 输入进入 XStream 反序列化路径，受影响版本 CVE-2023-43208 导致初始服务端执行。
+- 从 Mirth 安装属性/配置中发现 MySQL 凭据，数据库信息再关联到 SSH 用户。
+- 获得 SSH 后继续枚举 localhost 监听端口，发现仅绑定 127.0.0.1 的 Python Channel 服务。
+- Channel 处理用户可控输入时使用 eval，形成最终 Root 阶段。
+
+**组合价值：**
+- 对外 Web 管理平台只是第一层；真正的 Root 攻击面隐藏在本机 loopback 服务。
+- 真实数据库和 SSH 身份构成中间阶段，不是直接从 Web RCE 跳 Root。
+- 非常适合设计多个 Flag：Mirth foothold、数据库/凭据、SSH 用户、内部服务 Root。
+
+**Docker Gate：**
+- 固定 Mirth Connect 4.4.0 和对应 XStream 依赖，确认 CVE 利用前置条件。
+- MySQL 必须是真实服务；如果平台要求单容器目标，需在同一目标容器内管理 MySQL 与 Mirth 进程。
+- Python Channel 服务必须只监听 127.0.0.1，并由独立低权限/目标权限用户运行；不能通过额外目标容器模拟 localhost。
+- CI 验证端口绑定、数据库初始化、服务健康和 Flag 文件/答案同步。
+- Java 内存与启动耗时需实测，避免对 Worker 造成过大负担。
+
+**建议：** P1。特别适合服务枚举和内部监听服务发现训练。
+
+### C92 — Game Server Management Panel / PEAR LFI / Linux PAM
+
+**参考原题：** HTB Pterodactyl（Insane / openSUSE Linux）。
+
+**原题攻击体验：**
+- 通过 HTTPS 识别 Pterodactyl 游戏服务器管理面。
+- 文件管理接口存在 CVE-2025-49132 路径穿越/任意文件读取。
+- PHP LFI 与 PEAR pearcmd.php 的 argv 注入组合为 Web 执行。
+- 后续通过 openSUSE 特有的 PAM/Polkit 配置完成权限提升。
+
+**组合价值：**
+- 企业/游戏运维管理面与普通 CMS 不同，能训练对真实运维平台的识别。
+- 发行版差异影响提权，适合高级 Linux 环境理解。
+
+**Docker Gate：**
+- 先核实原题 Pterodactyl Panel 是否依赖 Wings、Docker daemon、独立游戏容器或其他节点。
+- 如果需要 Docker socket、宿主机文件系统或额外目标主机，不纳入当前复刻。
+- 如果可以在单目标边界内只运行 Panel 与必要依赖，才继续研究 CVE-2025-49132 和 PEAR 路径。
+- openSUSE 基础镜像、PAM/Polkit 行为需真实复现，不能简单换成 Debian 后假设攻击链相同。
+
+**建议：** P3 条件候选。先完成部署拓扑核实，不批准制作。
+
+## 45. 第十五轮组合对比
+
+| 组合 | 核心服务 | 发现过程 | 难度 | 当前建议 |
+|---|---|---|---|---|
+| C90 VariaType | 多 VHost / Git / fontTools / FontForge / setuptools | VHost 与 Git 历史发现 | Medium | P1 |
+| C91 Interpreter | Mirth / MySQL / SSH / localhost Python | 对外管理平台到内部服务枚举 | Medium | P1 |
+| C92 Pterodactyl | Game Panel / PHP PEAR / PAM / Polkit | 管理面识别与文件管理漏洞 | Insane | P3 conditional |
+
+以上为原题攻击路径的单机重构研究，不代表已在 TryToPwn 镜像中复现。
