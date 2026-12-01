@@ -8933,5 +8933,104 @@
       "Main PHP/Laravel is already split across Environment (Debian 12/PHP 8.2) and Usage (Oracle Linux 9/PHP 8.1); these are distinct base-image families.",
       "Main NodeBlog uses node:20-bookworm-slim, while FormulaX uses Node 20.2.0 on an Ubuntu 22.04 host family; a shared Node runtime is only a candidate if the base OS and exact runtime pin are aligned."
     ]
-  }
+  },
+  "os_family_clusters": [
+    {
+      "id": "ubuntu-20.04",
+      "confidence": "package_fingerprint_inferred_for_candidates",
+      "records": [
+        "code",
+        "codetwo",
+        "epsilon",
+        "noter",
+        "ransom",
+        "altered",
+        "academy",
+        "bookworm",
+        "stocker",
+        "vessel"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "high_for_root_os_layers",
+      "note": "Multiple Python/PHP/Node candidates expose OpenSSH Ubuntu 4ubuntu0.x package signatures consistent with Ubuntu 20.04. Confirm /etc/os-release or upstream image before pinning a shared base."
+    },
+    {
+      "id": "ubuntu-22.04",
+      "confidence": "package_fingerprint_or_os_release_inferred",
+      "records": [
+        "conversor",
+        "codify",
+        "formulax",
+        "intentions",
+        "sandworm",
+        "socket"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "high_for_root_os_layers",
+      "note": "Several candidates expose OpenSSH Ubuntu 3ubuntu0.x; Intentions/Sandworm are explicitly identified as Ubuntu 22.04. Keep the OS-family inference per-machine until confirmed."
+    },
+    {
+      "id": "ubuntu-24.04",
+      "confidence": "package_fingerprint_inferred",
+      "records": [
+        "imagery",
+        "yummy"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "medium_for_root_os_layers",
+      "note": "OpenSSH 9.7p1/9.6p1 Ubuntu package signatures suggest Ubuntu 24.04; confirm exact release for each."
+    },
+    {
+      "id": "debian-12-bookworm",
+      "confidence": "confirmed_in_current_main_dockerfiles",
+      "records": [
+        "editorial",
+        "forge",
+        "headless",
+        "environment",
+        "nodeblog"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "already_used_in_main",
+      "note": "Editorial/Forge/Headless use Debian Bookworm-family bases; Environment and NodeBlog also use Bookworm base images."
+    },
+    {
+      "id": "ubuntu-16.04",
+      "confidence": "legacy_os_fingerprint",
+      "records": [
+        "cronos",
+        "node"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "legacy_only",
+      "note": "Old Ubuntu base and legacy service versions; keep isolated from modern base images."
+    },
+    {
+      "id": "debian-11",
+      "confidence": "writeup_os_release_confirmed",
+      "records": [
+        "pollution"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "single_candidate",
+      "note": "Pollution uses Debian 11 and contains a PHP public app plus internal Node/Redis services."
+    },
+    {
+      "id": "oraclelinux-9",
+      "confidence": "confirmed_in_current_main_dockerfile",
+      "records": [
+        "usage"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "single_existing_lab",
+      "note": "Usage uses Oracle Linux 9 and is not a Debian/Ubuntu base peer."
+    }
+  ],
+  "reuse_principles": [
+    "OS-family reuse is independent of language/runtime reuse: Ubuntu 20.04 root layers can potentially be shared across PHP, Python and Node Labs if the same base image digest is used.",
+    "Runtime layers require compatible OS/libc/ABI and pinned language versions; a shared Ubuntu root layer does not make Python, PHP and Node dependencies interchangeable.",
+    "Same framework but different OS or PHP/Python/Node major/minor version does not imply a shared runtime layer.",
+    "A common base image is useful only if it removes repeated layers; do not install every candidate's dependencies into a universal image.",
+    "Measure actual registry and worker layer digests before claiming MB savings."
+  ]
 }
