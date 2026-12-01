@@ -571,3 +571,44 @@ HTB 同批候选交叉筛选：
 - C94：SQLi Credential Discovery / Secondary Web Panel / SSH / sudo tar。
 
 研究边界保持：一台 Lab 一台目标主机；允许多服务、多 Web 面板和多个 Challenge/Flag；不因技能点重复淘汰；不考虑多机、容器逃逸、宿主机逃逸；不再主动研究通用开源漏洞应用。
+## Round 17 — 2026-12-02
+
+本轮将研究范围从 PG 回到 HTB 近期退休 Linux 单机原题，并使用多篇公开 Writeup 交叉核对攻击路径。已排除候选库中重复出现的 Nineveh、Cronos、Delivery、Era、MonitorsThree、Paperwork 等。
+
+新增候选：
+- Alert（Easy）：Markdown Viewer / 管理员 Blind XSS / 内部文件读取 / SSH / Root 加载的可写 PHP 配置。
+- Headless（Easy）：Werkzeug 报告表单 / User-Agent Blind XSS / 管理员 Cookie / Dashboard 命令注入 / sudo 相对路径。
+- FriendZone（Easy）：DNS AXFR / VHost / SMB 凭据与可写共享 / PHP include / Python 模块劫持。
+- Instant（Medium）：Android APK 逆向 / Swagger API VHost / 日志路径穿越 / SSH Key / Solar-PuTTY 备份。
+- BroScience（Medium）：双重编码 LFI / 时间种子激活码 / PHP 反序列化 / PostgreSQL / SSH / 证书 CN 命令注入。
+- Imagery（Medium）：Blind XSS / 管理员会话 / 日志路径穿越 / 图片处理命令注入 / 加密备份 / Cron。
+- Editorial（Easy）：SSRF / 内部 Flask API / 开发凭据 / Git 历史 / sudo GitPython。
+- Cohort（Hard）：Full-read SSRF / 内部 marimo WebSocket / PackageKit TOCTOU。
+- MakeSense（Medium）：WordPress 自定义主题 / 管理员 bot Stored XSS / SSH / localhost Root OCR 服务。
+- Enigma（Easy）：NFS / 邮件服务 / OpenSTAManager / 数据库 / localhost OliveTin。
+- DevArea（Medium）：匿名 FTP / Java JAR / Apache CXF SOAP XOP file read / Hoverfly RCE / localhost SysWatch。
+- Abducted（Medium）：Samba 打印子系统命令注入 / rclone / Samba wide links / systemd/Polkit；作为非 Web service-first 参考。
+
+本轮候选排除/暂缓：
+- Bedside：公开攻击链涉及容器 pivot，不符合当前不做容器/宿主机逃逸的约束。
+- Altered：保留观察，当前公开路径的账户/密码攻击占比较高。
+- Principal：JWT/SSH CA 值得关注，但本轮未取得足够完整的交叉攻击路径证据。
+- Paperwork、Nineveh、Cronos、Delivery、Era、MonitorsThree：旧候选库已有记录，不重复计数。
+
+新增组合设计：
+- C95 Alert：Markdown Report / Admin Browser / Internal File Read。
+- C96 Headless：Support Form / Blind XSS / Dashboard Command / Sudo Relative Path。
+- C97 FriendZone：DNS AXFR / SMB / PHP Include / Python Module Hijack。
+- C98 Instant：Android APK / Swagger API / Log Traversal / Backup。
+- C99 BroScience：Double Decode LFI / PHP Deserialization / PostgreSQL / Certificate CN。
+- C100 Imagery：Admin XSS / Log Traversal / Image Processing / Encrypted Backup。
+- C101 Editorial：SSRF / Internal Flask API / Git History / GitPython。
+- C102 Cohort：Full-read SSRF / Internal marimo / WebSocket / PackageKit TOCTOU。
+- C103 MakeSense：WordPress Admin Bot / Stored XSS / Internal OCR Service。
+- C104 Enigma：NFS / Mail / OpenSTAManager / OliveTin。
+- C105 DevArea：Anonymous FTP / Java SOAP / XOP File Read / Hoverfly / SysWatch。
+- C106 Abducted：Samba Printer / rclone / Wide Links / systemd。
+
+本轮来源交叉核对包括 HTB 机器页面、0xdf、Ilias Georgopoulos、Peter Rakolcza、独立研究者的机器 Writeup。公开 Writeup 只用于研究候选，不等于在 TryToPwn Docker 中独立复现。
+
+研究边界保持：一台 Lab 一台目标主机；允许多个服务、应用、VHost、内部 loopback 服务和多 Flag；不因技能重复淘汰；不考虑多机环境、容器逃逸或宿主机逃逸；不再主动研究通用开源漏洞应用。
