@@ -215,3 +215,49 @@
 - 不使用 privileged 容器、Docker socket 或宿主机逃逸作为普通靶机攻击链。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 07 — 2026-12-02
+
+本轮继续深入 HTB Insane / Hard Linux，并研究 HTB Fortresses 的单机多 Flag 设计。来源包括 momenbasel/htb-writeups 的 Insane、Hard 和 Fortresses 索引。
+
+新增/补充 HTB 候选：
+- PlayerTwo：Twirp/Protobuf API、固件更新、二进制/堆利用。
+- Dyplesher：Git 凭据、Minecraft 插件、Wireshark 组流量分析。
+- Fatty：Java 厚客户端、协议逆向、反序列化/Classpath。
+- CTF：LDAP Injection、OTP 绕过、Token。
+- Intense：SQL truncation、SNMP、定制 SUID 二进制。
+- Undetected：Apache 模块和内核模块后门分析。
+- Sink：HTTP Request Smuggling、Secrets Manager/KMS。
+- Nightmare：Second-order SQLi。
+- Jail、Rope 作为系统/二进制方向参考。
+- Brainfuck、Fulcrum、CrossFitTwo、Stacked 按容器逃逸、多主机或 BSD 等限制标记 deferred。
+
+Fortress 深入参考：
+- Jet：11 Flags，多服务、多攻击向量。
+- Akerva：8 Flags，WordPress + SNMP。
+- Context：7 Flags，Web + Infrastructure。
+- Synacktiv Dojo：Symfony、PHP、Profiler、VHost、AppSec。
+- Faraday：7 Flags，多攻击向量。
+
+新增组合设计：
+- C49 Sink：HTTP Request Smuggling → Secrets/KMS。
+- C50 PlayerTwo：Protobuf/Twirp → Firmware → Binary。
+- C51 Fatty：Java Thick Client → Server Deserialization。
+- C52 CTF：LDAP → OTP → Token。
+- C53 Intense：SQL Truncation → SNMP → Custom Binary。
+- C54 Fortress Multi-Flag Single Host Pattern。
+
+新增候选评价机制：
+- 原题复刻价值（1–5）。
+- 组合重构价值（1–5）。
+- source_confidence、docker_feasibility、single_host_fit、container_escape_dependency 独立记录。
+- 两项价值不合并为唯一总分。
+
+研究边界：
+- 只研究单台目标主机；同机多服务、多应用、多 Flag 允许。
+- 不考虑多机 ProLab/Endgame。
+- 不因知识点重复排除候选。
+- 不使用容器逃逸、privileged 或 Docker socket 作为普通题目攻击链。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
