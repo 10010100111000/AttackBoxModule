@@ -8481,10 +8481,10 @@
     {
       "machine_id": "intentions",
       "platform": "htb",
-      "classification": "target_laravel_application",
-      "confidence": "framework_os_db_confirmed",
-      "runtime": "PHP patch version not confirmed; Laravel 9.46.0",
-      "framework": "Laravel 9.46.0",
+      "classification": "target_php_application_framework_unconfirmed",
+      "confidence": "php_os_db_and_imagemagick_confirmed_laravel_unverified",
+      "runtime": "PHP minor version not confirmed",
+      "framework": "Laravel not confirmed; database account is named laravel@localhost, but that alone is not framework evidence",
       "web_server": "Nginx 1.18.0",
       "os": "Ubuntu 22.04.2",
       "data_store": "MariaDB 10.6.12",
@@ -8492,7 +8492,8 @@
         "ImageMagick / Imagick image processing"
       ],
       "source_url": "https://0xdf.gitlab.io/2023/10/14/htb-intentions.html",
-      "reuse": "Potential PHP 8.1 family only after PHP version and extension checks; MariaDB and ImageMagick add distinct service layers."
+      "reuse": "Potential PHP 8.1 family only after PHP version and extension checks; MariaDB and ImageMagick add distinct service layers.",
+      "notes": "Do not treat the php+laravel tag as proof of Laravel. The reviewed writeup shows a DB account laravel@localhost and PHP/Nginx/MariaDB/ImageMagick, but no verified composer.json or Laravel framework version."
     },
     {
       "machine_id": "ransom",
@@ -8569,16 +8570,17 @@
     {
       "machine_id": "earlyaccess",
       "platform": "htb",
-      "classification": "multi_container_php_laravel_out_of_scope",
-      "confidence": "scope_exclusion",
+      "classification": "multi_container_php_application_out_of_scope",
+      "confidence": "framework_unconfirmed_scope_exclusion",
       "runtime": "PHP version not pinned in this review",
-      "framework": "Laravel cookie/application",
+      "framework": "PHP app; Laravel not confirmed",
       "other": [
         "Multiple Docker containers",
-        "original chain includes container escape"
+        "original chain includes container/host boundary"
       ],
       "source_url": "https://0xdf.gitlab.io/2022/02/12/htb-earlyaccess.html",
-      "reuse": "Keep as research reference only; exclude the container escape-dependent target from current production scope."
+      "reuse": "Keep as research reference only; exclude the container escape-dependent target from current production scope.",
+      "notes": "Keep as research reference only; exclude container-boundary/escape-dependent path from current production scope."
     },
     {
       "machine_id": "environment",
@@ -8772,7 +8774,29 @@
       "spider",
       "ellingson"
     ],
-    "conclusion": "Python+Flask tag co-occurrence is not a target component manifest. At least seven records are confirmed writeup helper-only; Werkzeug alone is insufficient to prove Flask."
+    "conclusion": "Python+Flask tag co-occurrence is not a target component manifest. At least seven records are confirmed writeup helper-only; Werkzeug alone is insufficient to prove Flask.",
+    "php_laravel": {
+      "raw_tag_cooccurrence_count": 8,
+      "confirmed_primary_laravel": [
+        "ransom",
+        "altered"
+      ],
+      "confirmed_secondary_laravel": [
+        "academy",
+        "cronos"
+      ],
+      "confirmed_multi_container_laravel": [
+        "cybermonday"
+      ],
+      "existing_main": [
+        "environment"
+      ],
+      "unconfirmed_or_scope_excluded": [
+        "intentions",
+        "earlyaccess"
+      ],
+      "notes": "The laravel tag is not proof of a primary Laravel app. Intentions has a MariaDB account named laravel@localhost but no verified framework source; Academy/Cronos use secondary Laravel apps; CyberMonday is multi-container and its root path depends on Docker/container boundaries."
+    }
   },
   "verified_runtime_families": [
     {
@@ -8830,15 +8854,6 @@
       "reuse": "Potential Ubuntu 20.04 base-layer family; exact PHP package versions and framework dependencies must be verified. Academy uses Laravel only on a secondary vhost."
     },
     {
-      "id": "php81_ubuntu22_candidate",
-      "runtime": "PHP version not confirmed; Laravel 9.46.0",
-      "os_family": "Ubuntu 22.04",
-      "records": [
-        "intentions"
-      ],
-      "reuse": "Do not yet assign to PHP 8.1 solely from OS; verify php-fpm package/version."
-    },
-    {
       "id": "php82_debian12_existing",
       "runtime": "PHP 8.2.28",
       "os_family": "Debian 12",
@@ -8882,6 +8897,15 @@
         "node"
       ],
       "reuse": "Keep legacy Node/Mongo versions separate."
+    },
+    {
+      "id": "php_unknown_ubuntu22_candidate",
+      "runtime": "PHP minor not confirmed",
+      "os_family": "Ubuntu 22.04.2",
+      "records": [
+        "intentions"
+      ],
+      "reuse": "Potential Ubuntu 22.04 OS base only; do not assign a Laravel/PHP minor family without package evidence."
     }
   ],
   "main_lab_reuse_reference": {
