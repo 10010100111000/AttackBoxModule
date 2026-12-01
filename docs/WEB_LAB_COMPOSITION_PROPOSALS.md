@@ -2275,3 +2275,65 @@
 | C92 Pterodactyl | Game Panel / PHP PEAR / PAM / Polkit | 管理面识别与文件管理漏洞 | Insane | P3 conditional |
 
 以上为原题攻击路径的单机重构研究，不代表已在 TryToPwn 镜像中复现。
+---
+
+## 46. 第十六轮组合研究：PDF 生成服务与双 Web 面板（Round 16）
+
+### C93 — Node.js PDF Renderer / Gzip Fetch / wkhtmltopdf
+
+**参考原题：** OffSec PG Proving-Grounds-CTF-200-01。
+
+**原题攻击体验：**
+- 对外是一个 Node.js Web 应用，用户可提交 URL/内容并生成 PDF。
+- 初始请求的错误响应暴露服务端支持 gzip 压缩响应处理。
+- 通过控制被抓取的压缩内容，并检查生成 PDF 的元数据，识别后端使用 wkhtmltopdf 0.12.6.1。
+- PDFKit/wkhtmltopdf 对特定 URL/本地资源处理方式存在可利用的 SSRF/RCE 路径。
+- 初始 Shell 后，sudo 允许执行 Ruby 脚本，脚本权限/内容处理问题形成 Root 阶段。
+
+**组合价值：**
+- 攻击入口隐藏在文件生成/转换功能中，而不是常见登录表单或 CMS 插件。
+- gzip 响应、PDF 元数据和渲染引擎指纹识别构成真实侦察过程。
+- 可拆成 HTTP 响应处理、PDF 元数据识别、渲染器漏洞、Ruby sudo 脚本四个 Challenge。
+
+**Docker Gate：**
+- 固定 Node.js、PDFKit 和 wkhtmltopdf 版本；确认实际二进制构建是否仍受对应问题影响。
+- 必须由真实 wkhtmltopdf 处理 PDF，不使用 mock PDF 或静态元数据。
+- 限制渲染器可访问的网络与文件系统，确保 RCE 仅影响目标容器。
+- 生成 PDF 的工作目录、临时文件、字体和依赖必须在镜像中稳定存在。
+- Ruby sudo 脚本需要真实权限和可重复的执行条件。
+
+**建议：** P1。非常适合 Web + 文件处理 + Linux 权限的综合题。
+
+### C94 — SQLi Credential Discovery / Secondary Web Panel / SSH
+
+**参考原题：** OffSec PG CTF2。
+
+**原题攻击体验：**
+- 主 Web 登录表单存在 SQL Injection，认证绕过进入 Blaze 管理界面。
+- 管理页面暴露多个用户和编码后的凭据线索。
+- 玩家使用端口枚举发现 9090 上另一个 Web 管理面，并将凭据与第二个服务关联。
+- 第二个面板允许植入 SSH 公钥，建立稳定 SSH 会话。
+- 最后通过 sudo tar 的 checkpoint-action 参数形成 Root。
+
+**组合价值：**
+- 两个 Web 服务不是重复站点，而是凭据和功能关系形成的前后阶段。
+- 可以让玩家通过 Nmap、页面内容和凭据关联自行发现第二个面板。
+- Challenge 可分为 SQLi/Auth、凭据发现与解码、第二管理面、SSH、sudo tar。
+
+**Docker Gate：**
+- 两个 Web 应用/端口应由同一目标主机提供；不把它们部署成两个独立目标。
+- 认证 SQLi 必须来自真实查询代码；凭据数据和第二面板账户必须有一致关系。
+- SSH 公钥写入应由真实应用功能/文件权限控制。
+- sudo tar 规则固定并限制在容器内；不要让脚本写入宿主机路径。
+- 不要把 Base64 解码本身作为主要难点，重点是发现凭据与第二服务的关联。
+
+**建议：** P2。适合 Intermediate 多 Web 面板发现式体验，但原题初始 SQLi 较直白。
+
+## 47. 第十六轮组合对比
+
+| 组合 | 核心应用/服务 | 关键发现过程 | 难度 | 当前建议 |
+|---|---|---|---|---|
+| C93 | Node.js + PDFKit + wkhtmltopdf + Ruby | PDF 元数据识别真实渲染器 | Intermediate | P1 |
+| C94 | Blaze Web + 第二管理面 + SSH + tar | SQLi 凭据线索引导发现第二 Web 服务 | Intermediate | P2 |
+
+以上设计来自完整 PG 原题的公开攻击路径，尚未在 TryToPwn 镜像中独立复现。
