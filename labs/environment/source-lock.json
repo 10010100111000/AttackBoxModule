@@ -89,18 +89,25 @@
   "uploadImplementationEvidence": {
     "package": "unisharp/laravel-filemanager",
     "packageVersionPlanned": "2.8.1",
+    "packageVersionStatus": "candidate affected pin; exact original target version not yet verified",
     "routeName": "unisharp.lfm.upload",
     "path": "POST /upload",
     "multipartField": "upload",
-    "validationInVulnerableRelease": [
-      "sizeLowerThanIniMaximum",
-      "uploadWasSuccessful",
-      "nameIsNotDuplicate",
-      "mimetypeIsNotExcutable",
-      "extensionIsNotExcutable",
-      "mimeTypeIsValid when should_validate_mime=true"
+    "multipartContentType": "image/png",
+    "requiredMagicBytes": "PNG signature",
+    "filename": "shell.php.",
+    "parserResult": {
+      "extension": "",
+      "basename": "shell.php"
+    },
+    "storedPath": "storage/app/public/files/shell.php",
+    "publicPath": "/storage/files/shell.php",
+    "execution": "Apache mod_mime -> PHP-FPM as www-data",
+    "validationChecks": [
+      "image magic bytes",
+      "multipart Content-Type image/png",
+      "extension blocklist before trailing-dot filename parsing"
     ],
-    "filenameBehavior": "Symfony original filename parsing sees an empty extension for shell.php.; the package's filename portion retains shell.php and saves the executable destination.",
     "patchedIn": "2.9.1",
     "patch": "https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b"
   },
