@@ -57,7 +57,7 @@ COPY flags/web.txt /var/lib/environment/web.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
-    mkdir -p /run/sshd /var/lib/environment /home/hish/backup; \
+    mkdir -p /run/sshd /var/lib/environment /home/hish/.gnupg /home/hish/backup; \
     password_hash="$(cat /tmp/hish-password.hash)"; \
     test -n "$password_hash"; \
     useradd --create-home --home-dir /home/hish --shell /bin/bash --password "$password_hash" hish; \
