@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-11-30",
+  "updated_on": "2026-12-02",
   "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -1212,10 +1212,10 @@
         "initial_discovery": "FTP 邮件/策略",
         "key_constraint_or_mechanism": "非 Web 网络服务",
         "attack_path": "FTP→SSH隧道→数据库",
-        "incremental_learning_value": "不计入 Web 覆盖",
+        "incremental_learning_value": "Network Services / Service Pivot only: anonymous FTP discovery, credential recovery, SSH access, local port forwarding and loopback-only PostgreSQL access. It is intentionally outside the 31-topic Web Academy taxonomy.",
         "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "legacy_association_needs_skill_specific_test_review",
+      "skill_mapping_stage": "reviewed_outside_web_academy_scope",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1324,26 +1324,23 @@
         "sqli.boolean-blind",
         "sqli.time-blind",
         "sqli.db-enumeration",
-        "file_upload.unrestricted-upload"
+        "file_upload.polyglot"
       ],
       "implemented_skills": [
         "sqli.boolean-blind",
         "sqli.time-blind",
         "sqli.db-enumeration",
-        "auth_session.password-reset",
-        "file_upload.unrestricted-upload",
-        "file_upload.polyglot",
-        "file_upload.extension-bypass"
+        "file_upload.polyglot"
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45386437038",
-      "note": "Usage 0.1.0 versioned Flag release and single-instance independent network E2E passed. Three distinct baked Flags match the Manifest and four Challenge answer mappings: database Flag extracted from Laravel-admin admin_users.remember_token via blind SQLi, User Flag from dash user file, Root Flag through real sudo p7zip 16.02 @listfile path. Verified boolean/time SQLi, bcrypt extraction/cracking, real Laravel-admin avatar upload to dash, SSH, Monit credential reuse to xander and Root Flag disclosure.",
+      "note": "Usage 0.1.0 versioned Flag release and independent network E2E passed. Four Challenge mappings share one image: Blind Recovery extracts a Flag from the native admin_users.remember_token column through boolean/time blind SQLi; Admin Avatar Upload uses the genuine Laravel-admin 1.8.19 Image field and executable GIF/PHP polyglot as dash; integrated Usage continues through SSH/Monit credential reuse to xander and sudo p7zip 16.02 @listfile Root Flag; 7za Listfile focuses the Linux privilege boundary. The avatar upload is authenticated and constrained to an image field, so it is not classified as unrestricted upload or a generic extension-filter bypass. Normal password reset is the SQLi input workflow, not a password-reset-token vulnerability.",
       "variant_profile": {
         "technology": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
         "initial_discovery": "Daily Blogs registration and password-recovery form; admin.usage.htb vhost",
         "key_constraint_or_mechanism": "POST /forget-password email parameter, Laravel CSRF/session, genuine MySQL boolean and time conditions; real vulnerable Laravel-admin Image upload polyglot",
         "attack_path": "register -> blind SQLi -> extract admin bcrypt -> crack -> admin Laravel-admin login -> avatar upload PHP execution as dash -> SSH key -> Monit credential reuse -> xander -> sudo 7za @listfile root flag read",
-        "incremental_learning_value": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
+        "incremental_learning_value": "Password-recovery parameter as a genuine MySQL boolean/time blind-SQLi oracle, followed by a vulnerable Laravel-admin Image field accepting an executable image/PHP polyglot; Linux credential pivot is a separate downstream Challenge path.",
         "confidence": "independent_full_chain_ci_verified"
       },
       "skill_mapping_stage": "ci_baked_versioned_database_user_root_flags_full_chain_e2e_passed",
@@ -1761,17 +1758,29 @@
         "information_disclosure",
         "file_read"
       ],
-      "validated_skills": [],
-      "implemented_skills": [],
+      "validated_skills": [
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential",
+        "auth_session.password-reset",
+        "ssti.code-execution",
+        "ssti.sandbox-escape"
+      ],
+      "implemented_skills": [
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential",
+        "auth_session.password-reset",
+        "ssti.code-execution",
+        "ssti.sandbox-escape"
+      ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "Race uses one Ubuntu 22.04 image for two independently assessed Challenges: Race Web (Web Security; Info Disclosure/SSTI; one Web Flag at www-data) and Race (Linux Privilege Escalation; TOCTOU; User/Root Flags). Both Challenges reuse lab: race. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI run 46501844699; Lab image CI run 46501857422 passed. Runtime image size is 123289994 bytes (117.6 MiB). CI tests are excluded from the image; Root Flag is only installed at /root/root.txt with root-only permissions. GHCR publishing was skipped and no image has been published.",
+      "note": "One Ubuntu 22.04 image backs two independently assessed Challenges. Race Web (Web Security) is mapped to backup-file disclosure, credential-chain disclosure, password-reset token exposure and Twig sandbox escape/code execution; its dedicated E2E validates the web foothold and www-data Web Flag. Race (Linux Privilege Escalation) continues through SSH max and FIFO/TOCTOU Root Flag. The filesystem TOCTOU stage is Linux local privilege escalation, not a Web request-race or Business Logic skill. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI; GHCR publishing was skipped.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
         "key_constraint_or_mechanism": "Grav Admin backup exports account YAMLs; fresh reset token; CVE-2024-28116 Twig sandbox bypass; filesystem FIFO/TOCTOU cron race",
         "attack_path": "Recon -> backup account -> CMS backup/reset token -> editor -> www-data -> SSH max -> FIFO TOCTOU -> root",
-        "incremental_learning_value": "Password-reset workflow, flat-file CMS backup exposure, Twig SSTI, credential pivot and a real Linux filesystem race",
+        "incremental_learning_value": "Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill.",
         "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flags_1.1.0_prepared_and_validated; image_not_published"
       },
       "skill_mapping_stage": "race_web_and_linux_privesc_challenges_full_chain_ci_passed_versioned_flags_1.1.0",
