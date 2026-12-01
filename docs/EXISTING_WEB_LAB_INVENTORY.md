@@ -54,9 +54,9 @@
 
 ## 其余 main Lab
 
-| Lab | 状态 | 当前门槛 |
+| Lab | E2E 状态 | 当前进度与门槛 |
 |---|---|---|
-| Environment | 初始 Laravel 应用与真实 UniSharp 上传处理器已接入；镜像构建/启动验证中 | 先通过构建、服务启动、健康检查、包版本和 Flag 一致性检查；完整攻击链不加入 CI。 |
+| Environment | pending | Laravel 应用与真实 UniSharp 上传处理器已接入；先通过构建、服务启动、健康检查、包版本和 Flag 一致性检查；完整攻击链不加入 CI。 |
 
 ## 状态定义
 
