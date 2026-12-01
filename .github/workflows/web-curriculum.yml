@@ -10,6 +10,11 @@ on:
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - "README.md"
       - "scripts/validate_web_curriculum.py"
+      - "labs/environment/**"
+      - "challenges/environment/**"
+      - "challenges/environment-web/**"
+      - "scripts/generate_environment_release.py"
+      - ".github/workflows/environment-release.yml"
       - "labs/funnel/**"
       - "challenges/startpoint/funnel/**"
       - "scripts/generate_funnel_release.py"
@@ -127,7 +132,7 @@ jobs:
       - name: Lint the changed Lab publishing workflows
         uses: raven-actions/actionlint@v2
         with:
-          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml
+          files: .github/workflows/lab-images.yml,.github/workflows/race-release.yml,.github/workflows/environment-release.yml
       - name: Validate Academy taxonomy, existing labs and planned scenarios
         run: python3 scripts/validate_web_curriculum.py
       - name: Check Bike versioned Flag generator and answer consistency
