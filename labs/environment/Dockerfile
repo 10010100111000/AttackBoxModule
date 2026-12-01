@@ -27,7 +27,7 @@ FROM php:8.2.28-fpm-bookworm AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      apache2 nginx supervisor openssh-server sudo gnupg sqlite3 curl ca-certificates \
+      apache2 nginx supervisor openssh-server sudo gnupg sqlite3 procps curl ca-certificates \
       libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" exif gd mbstring zip \
