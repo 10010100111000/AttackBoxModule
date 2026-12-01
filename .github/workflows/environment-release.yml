@@ -102,8 +102,8 @@ jobs:
           print("Environment Web/User/Root Flag consistency: PASS")
           PY
 
-      - name: Commit validated release manifest, Flag seeds and Challenge answers
-        if: github.event_name != 'pull_request'
+      - name: Commit dependency lock and validated release artifacts
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           RELEASE_VERSION: ${{ inputs.version || '1.0.0' }}
           BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
