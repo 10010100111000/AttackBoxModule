@@ -261,3 +261,41 @@ Fortress 深入参考：
 - 不使用容器逃逸、privileged 或 Docker socket 作为普通题目攻击链。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 08 — 2026-12-02
+
+本轮研究 HTB Hard Linux 机器索引，重点筛选多应用、多协议、服务管理和自定义应用链；不因 Web 不是初始入口而排除。
+
+新增候选：
+- Writer：SQLi 文件读取 → Postfix/SMTP 邮件处理 → apt Pre-Invoke。
+- MonitorsThree：Cacti SQLi → Duplicati 备份服务。
+- Compiled：Gitea → Go 二进制 → Git Hook。
+- Snoopy：DNS Zone Transfer/BIND9 → SSH → Git Hook。
+- Vessel：PyInstaller → Node.js ReDoS → PDF 服务。
+- Extension：Gitea → Shared Snippet → Browser Extension。
+- Moderators：WordPress 自定义插件 → VNC 凭据 → SSH。
+- Pollution：XXE → Redis → Prototype Pollution。
+- Yummy：JWT → Cron 竞态 → rsync。
+- Lantern：Blazor/.NET → 内部自定义服务。
+- Resource：ITDB → SSH CA 私钥/证书。
+- Seventeen：考试管理 Web + Roundcube Stored XSS + 部署配置。
+- Falafel、Chainsaw、Usage 等作为补充参考。
+
+新增组合研究：
+- C55 Writer：SQLi File Read → SMTP Processing → Package Hook。
+- C56 MonitorsThree：Monitoring Web + Backup Management Service。
+- C57 Pollution：XXE → Redis → Prototype Pollution。
+- C58 Snoopy：DNS / SSH Trust / Git Hook。
+- C59 Yummy：JWT / Background Jobs / rsync。
+- C60 Seventeen：Multiple Web Applications + Mail Client + Deployment Boundary。
+
+本轮补充候选评价：分别记录原题复刻价值和组合重构价值，避免将两者混为一个总分。容器逃逸依赖、Docker socket、外部云依赖仍需单独标记；不符合单机约束的原题可保留技术参考，不进入完整复刻队列。
+
+研究边界：
+- 一个 Lab 只有一台目标主机；同机允许多个服务、应用、VHost、数据库和 loopback 服务。
+- 不考虑多机 ProLab/Endgame。
+- 不因技能重复排除候选。
+- Web 不必是初始入口或主要类别。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
