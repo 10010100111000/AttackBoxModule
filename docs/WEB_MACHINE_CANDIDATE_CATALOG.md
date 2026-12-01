@@ -263,3 +263,59 @@ PG Walkthroughs 的 115 台机器目录还包含大量并非“先打 Web”的 
 10. **PG Djinn3**：原始 TCP 服务 + Web SSTI。
 
 本轮候选库已从“Web-first”扩展为“service-aware single-host labs”：Web 可以是初始入口、中间发现的内部服务、管理界面、API，也可以是组合环境中的一个应用；不要求它一定是第一步。
+
+
+---
+
+## 12. 第四轮候选扩充：更多服务入口与管理应用（Round 04）
+
+本轮主要依据 PG Walkthroughs 的逐台 README，而不是只看机器名。选择标准是：单台 Linux 目标、存在真实服务/管理界面/API/Web 应用，并且公开攻略能看出较完整的枚举和攻击过程。Web 不必是初始入口。
+
+### 12.1 OffSec PG：本轮逐台 README 已核对的候选
+
+| 机器 | OS / 难度 | 公开攻击路径摘要 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Roquefort](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Roquefort) | Linux / Intermediate | Gitea 注册用户 → CVE-2020-14144 Git Hooks RCE → SSH 稳定访问 → run-parts Cron | 真实代码托管平台、注册流程和 Git Hook 执行边界 | writeup_verified |
+| [Sar](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sar) | Linux / Easy | sar2HTML 公开 RCE → root Cron 脚本 | 轻量监控/统计 Web 应用和命令执行 | writeup_verified |
+| [Sirol](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sirol) | Linux / Easy | Kibana Timelion / CVE-2019-7609 Prototype Pollution RCE | 监控/日志分析平台直接成为入口；可研究真实 Kibana 版本和 Canvas 路径 | writeup_verified |
+| [Snookums](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Snookums) | Linux / Intermediate | Simple PHP Photo Gallery RFI → MySQL 凭据 → SSH → 本机权限配置 | 图片管理应用、RFI、数据库与系统账户关联 | writeup_verified |
+| [Tre](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Tre) | Linux / Intermediate | MantisBT 配置泄露 → Adminer → 数据库用户凭据 → SSH | Bug Tracker + DB Adminer 两个 Web 管理应用；凭据关系自然 | writeup_verified |
+| [Sybaris](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sybaris) | Linux / Intermediate | 匿名 FTP 上传模块 → 未授权 Redis MODULE LOAD → RCE → PwnKit | FTP 与 Redis 两个非 Web 服务之间的文件落点关系 | writeup_verified |
+| [Thor](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Thor) | Linux / Hard | OpenLiteSpeed 管理面 → 已认证上传 RCE → SSH → Webmin 服务重启/密码重置 | Web 服务器管理面、Webmin 和 sudo 服务管理关系；原链含口令猜测，需考虑是否保留 | writeup_verified |
+| [Zino](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Zino) | Linux / Intermediate | SMB 日志泄露凭据 → Booked Scheduler 管理端 → 已认证 RCE → Cron | SMB 文件共享和预约管理 Web 应用之间的信息关系 | writeup_verified |
+| [Vanity](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Vanity) | Linux / Intermediate | 文件上传文件名命令注入 → rsync 备份脚本参数注入 → Root Cron | 文件名处理与备份服务的参数边界，单机链条紧凑 | writeup_verified |
+| [Walla](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Walla) | Linux / Easy | 8091 管理登录 → 内置 System Console 命令执行 → PwnKit | 没有传统网站首页；管理服务本身就是攻击入口 | writeup_verified |
+| [Shakabrah](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Shakabrah) | Linux / Easy | Ping Web 功能 → OS Command Injection → SUID Vim | 简单 Web 管理功能与本机工具权限结合 | writeup_verified |
+| [Nukem](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Nukem) | Linux / Intermediate | WordPress Simple File List RCE → 配置凭据复用 → SUID DOSBox | CMS 插件、数据库配置和特殊 SUID 程序 | writeup_verified |
+| [Exghost](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Exghost) | Linux / Intermediate | FTP/PCAP → ExifTool CVE-2021-22204 → 系统权限 | 文件元数据解析与网络服务入口；可考虑增加真实 Web 上传入口，但不得改变原漏洞机制 | writeup_verified |
+
+> 以上攻击路径来自社区 walkthrough README 的摘要，尚不等同于对原始镜像的独立复现。PG 原题软件版本、漏洞前置条件和下载/再分发许可仍需逐台核验。
+
+### 12.2 HTB：服务优先候选的补充研究方向
+
+以下机器可进入候选观察池；在取得完整可信 Writeup 前，只记录研究方向，不把未经核实的攻击链写成事实。
+
+| 机器 | 关注点 | 研究问题 | 状态 |
+|---|---|---|---|
+| [Broker](https://www.hackthebox.com/machines/broker) | ActiveMQ / 消息队列与 Web 管理面 | 管理控制台、消息服务与本机凭据/执行边界是否可形成轻量单机链？ | discovered |
+| [Nineveh](https://www.hackthebox.com/machines/nineveh) | Web 管理面、phpLiteAdmin、LFI | 继续补齐原题版本、Web 服务和 SSH/NFS 条件 | discovered |
+| [Jeeves](https://www.hackthebox.com/machines/jeeves) | Jenkins / Windows 服务 | 是否有适合单机 Docker/Linux 的部分？若必须 Windows 则仅保留参考 | deferred |
+| [OpenAdmin](https://www.hackthebox.com/machines/openadmin) | OpenNetAdmin、内部服务、凭据 | 现有 Lab 已完成；只作为原题参考，不新建同源复刻 | existing_reference |
+| [Nibbles](https://www.hackthebox.com/machines/nibbles) | Nibbleblog、文件上传、sudo | 现有 Lab 已完成；作为技术/难度参考 | existing_reference |
+| [Monitoring](https://www.hackthebox.com/machines/monitoring) | Zabbix / 监控管理面 | 与 PG Monitoring 区分原题；需核对具体版本与攻击路径 | discovered |
+
+### 12.3 本轮候选分组观察
+
+- **代码托管/开发平台：** Roquefort（Gitea）。适合研究注册用户、Git Hook 和代码托管权限。
+- **监控/运维平台：** Sirol（Kibana）、Fantastic（Grafana）、Sar（sar2HTML）、Clue（Cassandra Web）。这类服务不是普通 CMS，但管理界面往往持有高权限和敏感配置。
+- **业务管理平台：** Tre（MantisBT + Adminer）、Zino（Booked Scheduler）、Thor（OpenLiteSpeed + Webmin）。适合把管理应用、配置凭据和系统服务联系起来。
+- **文件与备份链：** Snookums、Vanity、Nukem。适合研究上传/文件处理/备份任务与系统权限之间的真实关系。
+- **纯服务入口：** Sybaris（FTP + Redis）、Walla（管理 Console）、Exghost（FTP/PCAP/ExifTool）。Web 可以不作为初始入口。
+
+## 13. 当前候选库规模与质量说明
+
+- 候选库已覆盖 HTB、OffSec PG、TryHackMe、VulnHub 和 GitHub/开源应用方向。
+- PG Walkthroughs 的 115 台机器索引提供了大量后续研究线索；不能将其 115 台全部视为适合 Docker 复刻的候选。
+- 现阶段“候选”包含 writeup_verified 和 discovered 两种状态。只有前者有可追溯的公开攻击路径摘要；仍需原始版本/依赖和 Docker 可行性审查。
+- 对已完成的 AttackBoxModule 原题（如 OpenAdmin、Nibbles）只保留参考，不作为新建复刻项目。
+- 不按漏洞类别重复性淘汰；同源同版本同攻击体验的重复复刻才需要合并/排除。
