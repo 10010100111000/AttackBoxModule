@@ -1,7 +1,7 @@
 # Resolve and lock the real Laravel/UniSharp application in a PHP 8.2.28 build stage.
 FROM php:8.2.28-cli-bookworm AS app-build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git unzip gnupg openssl libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev \
+ && apt-get install -y --no-install-recommends git unzip gnupg libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" exif gd mbstring zip \
  && rm -rf /var/lib/apt/lists/*
@@ -41,9 +41,7 @@ RUN apt-get update \
 WORKDIR /var/www/app
 COPY --from=app-build /var/www/app /var/www/app
 RUN useradd --create-home --home-dir /home/hish --shell /bin/bash hish
-COPY --from=app-build /out/hish-password.hash /tmp/hish-password.hash
 COPY --from=app-build /out/gnupg/ /home/hish/.gnupg/
-COPY --from=app-build /out/keyvault.gpg /home/hish/backup/keyvault.gpg
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-ports.conf /etc/apache2/ports.conf
@@ -58,17 +56,11 @@ COPY flags/web.txt /var/lib/environment/web.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
-    mkdir -p /run/sshd /var/lib/environment; \
-    password_hash="$(cat /tmp/hish-password.hash)"; \
-    test -n "$password_hash"; \
-    usermod --password "$password_hash" hish; \
-    unset password_hash; \
-    rm -f /tmp/hish-password.hash; \
+    mkdir -p /run/sshd /var/lib/environment /home/hish/backup; \
     chown -R hish:hish /home/hish; \
     chmod 0755 /home/hish /home/hish/.gnupg; \
     find /home/hish/.gnupg -type d -exec chmod 0755 {} \;; \
     find /home/hish/.gnupg -type f -exec chmod 0644 {} \;; \
-    chmod 0644 /home/hish/backup/keyvault.gpg; \
     chmod 0750 /var/lib/environment; \
     chown root:www-data /var/lib/environment; \
     chmod 0640 /var/lib/environment/web.txt; \
