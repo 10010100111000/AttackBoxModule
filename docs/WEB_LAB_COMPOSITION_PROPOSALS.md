@@ -2657,3 +2657,177 @@
 | C113 Prime: 1 | WordPress / PHP Filter / AES helper | Intermediate | P2 |
 
 本轮组合均来源于完整 VulnHub VM 原题。正式设计前仍需核对官方镜像版本、服务配置、原题预期解法与当前 Docker 单目标边界。
+---
+
+## 52. 第十九轮组合研究：VulnHub 多 Web 服务、端口敲门与非典型服务链（Round 19）
+
+### C114 — XXE File Read → Secondary Tornado App → SSTI
+
+**参考原题：** VulnHub Hacker Kid。
+
+- 对外 Apache Web 应用存在 XML 输入处理问题，XXE 可读取本机文件。
+- 文件读取发现 Python/Tornado 应用的凭据或配置。
+- 端口枚举发现 9999 上的第二个 Web 登录应用。
+- 登录后 name 参数进入 Tornado 模板上下文，形成 SSTI。
+- 初始 Shell 后，利用 sys_ptrace capability 与本机进程关系完成高权限阶段。
+
+**组合价值：** XXE 的主要价值是发现另一套 Web 应用；两个服务使用不同技术栈，适合多个 Challenge：XML 处理、凭据发现、第二 Web 应用、Tornado SSTI、Linux capability。
+
+**Docker Gate：** Apache/PHP 与 Tornado 必须同属一个目标主机；Tornado 端口可对外或按原题绑定策略；sys_ptrace capability 需要在容器内验证，不允许授予影响宿主机的额外权限；若必须 `--cap-add=SYS_PTRACE` 才可复现，需确认 Worker 隔离策略允许，否则仅保留 Web 阶段。
+
+**建议：** P1。很适合 Easy/Intermediate 之间的双 Web 应用综合题。
+
+### C115 — SMB / Port Knocking → RIPS LFI → Tomcat Manager
+
+**参考原题：** VulnHub Digitalworld.local Mercy。
+
+- 通过 8080 Tomcat 页面和 SMB 信息发现系统用户、配置路径及端口敲门线索。
+- 按 knockd 配置顺序敲门后，原本不可见的 HTTP 服务开放。
+- 隐藏的 RIPS 0.53 代码审计应用存在 LFI。
+- LFI 读取 Tomcat 用户配置，发现 Manager 账户。
+- Tomcat Manager 部署 WAR 获得 Web Shell；后续切换用户并利用 Root 定时脚本。
+
+**组合价值：** 端口敲门不是孤立谜题，而是将 SMB/服务配置发现与隐藏 Web 面连接起来；RIPS 的文件读取又引导发现 Tomcat 管理面。
+
+**Docker Gate：** knockd/firewall 规则、Tomcat 和 Apache/PHP 必须在同一目标网络命名空间；容器内防火墙/端口动态开放行为需评估。若容器网络无法安全稳定模拟端口敲门，可改为同机 loopback-only 服务发现，不伪造外部端口状态。
+
+**建议：** P1。跨服务发现体验非常好，网络实现是关键 Gate。
+
+### C116 — HTTP/3 Virtual Host → Joomla → Internal Resource Fetcher → MySQL
+
+**参考原题：** VulnHub Nagini。
+
+- Web 服务包含 HTTP/3/QUIC VHost，需通过域名和协议识别隐藏 Joomla 站点。
+- Joomla 页面提供 internalResourceFetcher 功能，服务端会请求用户指定资源。
+- 通过 SSRF/Gopher 与 MySQL 协议交互，进一步获取数据库/管理员认证信息。
+- Joomla 管理面可编辑模板，取得 Web Shell；后续多个用户和 Flag 形成权限阶段。
+
+**组合价值：** HTTP/3 是入口识别特点；SSRF 不直接拿 Shell，而是连接内部数据库服务，体现协议层转换和服务发现。
+
+**Docker Gate：** HTTP/3/QUIC 需要 UDP 端口映射和 TLS/证书配置；Gopher SSRF 需确认 PHP/HTTP 客户端的真实协议支持；MySQL 仅作为同机内部服务；若当前 Worker/平台入口不支持 UDP/QUIC，不能假称复现完整原题。
+
+**建议：** P2 高特色候选。先验证平台对 UDP/QUIC 的支持，再决定是否采用。
+
+### C117 — SeedDMS → Configuration Disclosure → MySQL → Document Upload
+
+**参考原题：** VulnHub HackMePlease。
+
+- 页面 JavaScript/目录枚举发现 SeedDMS 5.1.22 安装路径。
+- 配置目录暴露 settings.xml，读取数据库连接信息。
+- 连接 MySQL 后修改/恢复管理员账户。
+- SeedDMS 文档上传功能处理恶意文件，触发 PHP 执行。
+- 后续利用应用用户的 sudo 配置完成 Root。
+
+**组合价值：** 文档管理业务、配置泄露、数据库身份和上传处理自然关联；Challenge 可以覆盖配置文件保护、数据库账户、文档上传与 Linux 权限。
+
+**Docker Gate：** 固定 SeedDMS 版本、PHP/数据库兼容版本和文件存储布局；上传后执行行为必须来自真实 Web Server/PHP Handler；不能将数据库作为独立目标主机；管理员账户和 Flag 数据由初始化逻辑创建。
+
+**建议：** P2。原题路径较直接，适合提取文档管理服务场景。
+
+### C118 — Anonymous FTP Backup → IRC Credential Exchange → SSH → Service Control
+
+**参考原题：** Digitalworld.local Torment。
+
+- Anonymous FTP 暴露系统包/配置备份和历史文件。
+- 从备份中还原 IRC/ngIRCd 服务配置与频道/身份线索。
+- 连接 IRC 服务后，聊天室/频道消息提供用户 SSH Key 和口令材料。
+- SSH 进入后发现 Apache 以 Root 身份运行，且普通用户可 sudo 重启服务。
+- 利用服务配置和 Web 文件形成高权限执行路径。
+
+**组合价值：** FTP 与 IRC 之间通过备份配置和聊天室信息关联，随后再连接 SSH 与 Apache 服务控制；非典型服务入口，适合高级枚举。
+
+**Docker Gate：** FTP、ngIRCd、SSH、Apache 和 systemd 服务控制必须在同一目标主机边界；如果需要完整 systemd 或 root-run Apache，需评估容器 PID 1/服务管理方式。不得通过 privileged 容器或宿主机挂载实现。
+
+**建议：** P1/P2。服务链独特，但 Root Apache 运行方式需要安全重构。
+
+### C119 — Hidden Blog / Encoded Clue / WordPress Plugin Execution / SUID
+
+**参考原题：** VulnHub Dobby。
+
+- 隐藏目录和日志文件提供账户/路径线索。
+- WordPress 博客文章包含 Brainfuck 编码内容，解码后关联登录凭据。
+- 启用 Hello Dolly 插件并编辑插件文件，获得 Web 执行。
+- www-data 环境存在 SUID find/base32，分别提供提权与文件读取能力。
+- 后续用户切换后获得额外 Flag。
+
+**组合价值：** 隐藏内容、编码线索、CMS 管理功能与 Linux SUID 工具结合；适合 Easy 多 Flag 题，但不应把 Brainfuck 解码本身做成唯一门槛。
+
+**Docker Gate：** 固定 WordPress/PHP 版本和插件编辑能力；SUID 文件权限必须由镜像构建/初始化正确设置；容器内 SUID 不能影响宿主机；多个 Flag 与用户目录权限需要真实对应。
+
+**建议：** P2。适合初级多 Challenge，但需要避免单纯复制过于直接的 GTFOBins 路径。
+
+## 53. 第十九轮组合关系分析：哪些原题可以共享一个单机设计模式
+
+本节不是把原题机械合并，而是识别可复用的真实关系结构。相同模式可以借鉴，但每个新 Lab 仍需有独立业务背景和合理的组件关系。
+
+### C120 — 外部文件/共享服务 → Web 应用发现
+
+**参考原题：** FriendZone（C97）、Symfonos 1（C107）、Joy（C111）、Torment（C118）。
+
+- SMB/NFS/FTP 共享中的文档、备份、配置或邮件提供 Web 应用线索。
+- 玩家从服务枚举和文件内容发现 VHost、CMS、管理端或应用路径。
+- 后续通过共享目录映射、配置凭据或应用身份关系进入 Web。
+
+**可组合方式：** 一个单机目标同时提供 SMB/FTP 与一个 Web 应用；共享文件明确包含该应用的运维备份、邮件或配置副本，应用账户/目录与共享文件存在真实联系。
+
+**不应做：** 仅仅开放 SMB + HTTP，却没有文件/身份关系；或者把两台原题的入口并列摆放而没有共同业务背景。
+
+### C121 — Web Foothold → Database/Configuration → Loopback-only Service
+
+**参考原题：** Interpreter（C91）、Symfonos 4（C109）、Enigma（C104）、DevArea（C105）、MakeSense（C103）。
+
+- 外部 Web/API foothold 暴露应用配置、数据库凭据或内部服务端口。
+- 玩家通过 SSH/本地枚举发现 127.0.0.1 监听的管理/API/自动化服务。
+- 内部服务拥有独立的认证/命令处理缺陷，形成下一阶段。
+
+**可组合方式：** 对外 Web、真实数据库、SSH 和 loopback 服务都放在同一目标网络命名空间；内部服务只监听 127.0.0.1，玩家必须通过目标主机上的 Shell/SSH 才能访问。
+
+**不应做：** 把 localhost 服务部署到另一容器却称其为同一主机内部服务；通过题目说明直接告知内部端口。
+
+### C122 — 真实文件处理流水线 → 不同组件漏洞阶段
+
+**参考原题：** VariaType（C90）、Proving-Grounds-CTF-200-01（C93）、Imagery（C100）、ProStore（C87）。
+
+- 用户上传/提交文件或内容。
+- 前端应用将其传递给字体、PDF、图片、日志或业务转换工具。
+- 不同处理阶段使用不同真实组件，漏洞影响由文件流和权限边界传递。
+
+**可组合方式：** 选择一个统一业务流程（例如文档归档、图片审核或报表生成），让同一输入对象依次经过 2–3 个真实处理组件。每个组件运行用户不同，形成自然权限边界。
+
+**不应做：** 将无关 CVE 拼成组件清单；用模拟脚本代替真实 parser/converter；无理由地把所有处理程序都以 Root 运行。
+
+### C123 — 目录/邮件/数据库身份 → SSH 与用户切换
+
+**参考原题：** Symfonos 5（C110）、Symfonos 1（C107）、Enigma（C104）、Photographer（C86）。
+
+- Web/共享文件/邮件暴露一个服务身份或应用账户。
+- LDAP、数据库或邮件系统提供进一步用户/凭据关系。
+- 通过 SSH 建立稳定用户会话，再按 sudo、计划任务或本机服务权限深入。
+
+**可组合方式：** 只选择一个身份源（LDAP、数据库或邮件）作为主要凭据权威，其他应用真正复用该身份或由初始化脚本同步账户，避免凭据散乱。
+
+**不应做：** 同一靶机放置多组互不相关的明文密码；要求学员对多个无关服务暴力破解。
+
+### C124 — 管理员浏览器/后台任务 → 内部数据或执行边界
+
+**参考原题：** Alert（C95）、Headless（C96）、MakeSense（C103）、Imagery（C100）。
+
+- 用户提交报告、Markdown、图片或联系内容。
+- 后台管理员/审核 Bot 以更高权限打开内容。
+- XSS 影响管理员会话，进一步触发应用内部文件读取、管理功能或后台任务。
+
+**可组合方式：** 让后台审核功能成为真实业务流程的一部分；管理员浏览器的会话、权限和内部访问范围应与普通用户不同。
+
+**不应做：** 仅为了触发 XSS 而加入无业务意义的浏览器 Bot；把管理员 Cookie 直接作为唯一 Flag。
+
+### 53.1 组合模式的推荐优先级
+
+| 模式 | 研究价值 | 代表原题 | 推荐用途 |
+|---|---|---|---|
+| C121 Loopback 内部服务 | 极高 | Interpreter、Symfonos 4、Enigma、DevArea | 中高级综合题 |
+| C120 共享服务发现 Web | 极高 | FriendZone、Symfonos 1、Joy、Torment | 入门到高级 |
+| C122 文件处理流水线 | 高 | VariaType、PDF CTF、Imagery、ProStore | 中高级 Web |
+| C123 身份与凭据链 | 高 | Symfonos 5、Enigma、Photographer | 中级 Linux/服务 |
+| C124 管理员浏览器边界 | 高 | Alert、Headless、MakeSense、Imagery | 初级到高级 Web |
+
+本轮模式分析只提供设计参考，不把 C120–C124 视为已批准的具体靶机。
