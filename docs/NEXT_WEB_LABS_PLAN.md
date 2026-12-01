@@ -1,48 +1,50 @@
-# Next Web Lab Build Plan
+# Next Lab Implementation Queue
 
 **Updated:** 2026-12-02  
-**Status:** Race is merged into main; all 32 main Labs pass E2E; Environment is merged and awaits main image publication; Browsed is next after publication confirmation  
-**Scope:** Web curriculum coverage first, with high content density per target image.
+**Machine inventory:** `catalog/machine-research.json`  
+**Web skill coverage:** `catalog/web-curriculum.json`
 
-## Challenge category policy
+## Current decision
 
-TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Fundamentals、Linux Privilege Escalation、Windows Fundamentals、Windows Privilege Escalation、Active Directory。分类按 Challenge 的主要学习目标确定，不是固定的 OS 枚举；未来有稳定内容方向时可以新增。Tag 通常 1–3 个，优先行业通用英文缩写。完整规则见 [Challenge Taxonomy](CHALLENGE_TAXONOMY.md)。
+Stop expanding long-form research reports. Machine names, source, difficulty, status, statistics and queue are maintained in JSON. The backlog is rolling and must not block implementation.
 
-## Current baseline
+- Build one Lab at a time.
+- One target host per Lab; multiple real services/apps and multiple Challenges/Flags are allowed.
+- Do not reject a candidate because its skills overlap with existing Labs.
+- Do not use pure brute force as the main learning gate.
+- Do not include container/host escape-dependent targets.
+- Worker deployment and platform operations remain outside this repository's Lab build scope.
 
-- Existing main Labs: 32; all 32 pass their recorded independent-attacker E2E or dedicated full-chain CI.
-- Race is Lab 31 and Environment is Lab 32; both dedicated full-chain CI paths passed.
-- Selected Web scenario backlog: 21 planned variants remain.
-- Environment is now in the main inventory. Its full Web → GPG → SSH → BASH_ENV path and six relevant PR workflows passed; main image publication is pending confirmation.
-- No Worker deployment or platform grading work is part of this build plan.
-- A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
+## Next implementation queue
 
-## Next Lab portfolio
+| Order | Candidate | Difficulty | Product fit | Engineering risk | Status |
+|---:|---|---|---|---|---|
+| 1 | **Conversor (HTB)** | Easy | High | Low | Recommended; awaiting user approval |
+| 2 | Bamboo (HTB) | Medium | High | High | Queued |
+| 3 | Artificial (HTB) | Easy | High | High | Queued |
+| 4 | DevArea (HTB) | Medium | High | Medium | Queued |
+| 5 | Eureka (HTB) | Hard | High | High | Queued |
 
-All five candidates are retained. This is a build sequence, not a competition where four must be discarded.
+The queue is a proposed build order, not a claim that these machines have already been reproduced. Candidate metadata and source links are in `catalog/machine-research.json`.
 
-| Order | Lab | Primary Web learning | Additional path | Current status |
-|---:|---|---|---|---|
-| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Merged into main; two Challenges and Web/User/Root Flags 1.1.0 pass CI; GHCR publication remains a separate release action |
-| 2 | Environment | Laravel environment/authentication handling, real UniSharp upload, GPG credential recovery | SSH pivot, sudo-preserved BASH_ENV root | Merged into main; full Web/GPG/SSH/Root E2E and all PR CI checks pass; main image publication pending |
-| 3 | Browsed | Manifest V3 browser-extension security, browser-context internal fetch, source discovery | Bash arithmetic injection, CPython 3.12 bytecode-cache privilege escalation | Next design plan written; implementation waits for Environment main image publication confirmation; Chrome/Manifest V3 and resource gates remain |
-| 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
-| 5 | Interpreter | Java/XStream deserialization, internal service discovery | Database credentials, SSH, local Python service | Planned; Java/Mirth footprint gate |
+## Explicit exclusions and separate tracking
 
-BoidCMS remains a small Web-only supplement. Connected and Cobblestone remain later candidates.
+- **Browsed:** excluded by explicit user decision; do not schedule.
+- **Environment:** tracked separately; it is not a new candidate and does not block the next Lab.
+- **VulnHub:** supplemental research only. Prefer HTB and OffSec PG for product-facing candidates.
 
-## Portfolio design rules
+## Build workflow
 
-1. Do not impose a fixed number of vulnerabilities, Challenges or Flags.
-2. Prefer multiple meaningful attack paths and stages per target image.
-3. Do not split near-identical impacts of one vulnerability into artificial Challenges.
-4. Use one comprehensive Challenge with multiple stage Flags where that is the clearest learning experience; add focused Challenges only for genuinely distinct objectives.
-5. Use real affected versions, real components and real vulnerability/misconfiguration mechanics.
-6. Composite construction is allowed; disclose it as a TryToPwn composite and preserve authentic component behavior.
-7. Do not fabricate footholds, SSH credentials, sudo rules, root mechanisms or Flag locations.
-8. CI generates versioned Flags and synchronizes manifests, image seeds and Challenge answers. No runtime randomization.
-9. Build one Lab at a time; no parallel implementation branches for all five.
-10. CI checks build/startup/health and each Lab's dedicated independent-attacker E2E checks the intended player path. Test attacker artifacts are temporary and never published.
+1. Select one queue item.
+2. Write a short Lab Design with real component/version, same-host service boundaries, Challenge/Flag objectives and Docker risk.
+3. Implement the target image and initialization.
+4. CI checks image build, startup, health, exposed ports/critical routes and the Lab-specific intended player path.
+5. Synchronize CI-generated fixed Flags with Challenge answers.
+6. Merge and move to the next candidate.
+
+Do not write lengthy per-machine attack-path reports before the user has selected a Lab for implementation.
+
+## Existing implementation records
 
 ## Race — first implementation
 
