@@ -109,18 +109,18 @@ def build_outputs() -> tuple[str, str]:
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
 **Snapshot:** {catalog.get('updated_on', 'unknown')}  
-**Source of truth:** \`catalog/web-curriculum.json\` and \`catalog/web-competencies.json\`
+**Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
 - **{len(machines)}** Labs in the current catalog.
-- **{labs_with_declared_skills}** Labs declare \`validated_skills\`; **{labs_without_declared_skills}** Labs have no granular validated-skill mapping recorded.
+- **{labs_with_declared_skills}** Labs declare `validated_skills`; **{labs_without_declared_skills}** Labs have no granular validated-skill mapping recorded.
 - **{len(verified_skill_ids)} / {total_skills}** Academy granular skills map to at least one Lab with a passing full E2E.
 - **{total_mappings}** passing Lab-to-skill mappings across those {len(verified_skill_ids)} skills.
 - **{topics_with_coverage} / {len(topics)}** Academy topics currently have at least one verified skill mapping.
-- \`implemented_skills\` not present in \`validated_skills\` are shown separately and are not counted as verified coverage.
+- `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
 
 ## Coverage by Academy topic
@@ -131,7 +131,7 @@ def build_outputs() -> tuple[str, str]:
 
 ## Lab-to-skill matrix
 
-**Validated skills** are taken from each Lab's \`validated_skills\`. **Implemented but not individually mapped** are present in \`implemented_skills\` but absent from \`validated_skills\`; they are audit leads, not verified coverage.
+**Validated skills** are taken from each Lab's `validated_skills`. **Implemented but not individually mapped** are present in `implemented_skills` but absent from `validated_skills`; they are audit leads, not verified coverage.
 
 | Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
 |---|---|---|---|---|---|
@@ -147,10 +147,10 @@ The following tags are cross-cutting catalog labels, not part of the {total_skil
 
 1. A Lab can cover multiple skills; a skill can be covered by multiple Labs.
 2. One Lab may back multiple Challenges. This table describes Lab-level coverage; Challenge-level learning objectives remain in their Challenge files.
-3. Only a Lab's \`validated_skills\` plus a passing E2E count as verified mapping.
-4. \`implemented_skills\` without an explicit validated mapping remain audit leads.
+3. Only a Lab's `validated_skills` plus a passing E2E count as verified mapping.
+4. `implemented_skills` without an explicit validated mapping remain audit leads.
 5. Never infer adjacent skills (for example UNION column-count/type probing, CSRF, CORS, JWT, API authorization, or business-logic race) without an explicit Lab mapping and evidence.
-6. Update \`catalog/web-curriculum.json\` when a Lab's actual learning objectives change. This report is generated; do not edit it manually.
+6. Update `catalog/web-curriculum.json` when a Lab's actual learning objectives change. This report is generated; do not edit it manually.
 """
 
     passed = [m for m in machines if m.get("e2e_ci_status") == "passed"]
@@ -171,7 +171,7 @@ The following tags are cross-cutting catalog labels, not part of the {total_skil
 - **{len(pending)} 台待完成**
 - **{len(failed)} 台当前 E2E 失败**
 - **{len(backlog)} 个精选知识点/场景变体：{backlog_counts['done']} 个已完成、{backlog_counts['in_progress']} 个进行中、{backlog_counts['planned']} 个计划中、{backlog_counts['blocked']} 个阻塞**
-- 旧字段 \`lab_ci_status\`：{legacy['full_chain_ci']} 台 \`full_chain_ci\`、{legacy['partial']} 台 \`partial\`、{legacy['unverified']} 台 \`unverified\`
+- 旧字段 `lab_ci_status`：{legacy['full_chain_ci']} 台 `full_chain_ci`、{legacy['partial']} 台 `partial`、{legacy['unverified']} 台 `unverified`
 
 ### Full Web skill coverage
 
