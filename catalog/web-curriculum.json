@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-11-30",
+  "updated_on": "2026-12-01",
   "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -2580,6 +2580,21 @@
       "supplemental_objective": "Completed: one shared target and three Challenges. The real User-Agent report XSS executes in a persistent Chromium admin session, reaches the vulnerable dashboard command construction, and retrieves User Flag. The optional focused Syscheck Challenge exercises the genuine sudo relative-path root stage. Full single-target E2E passes both Flags."
     },
     {
+      "id": "browsed",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/browsed",
+      "skills": [
+        "ssrf.internal-enumeration",
+        "ssrf.internal-service-chain",
+        "command_injection.basic-rce"
+      ],
+      "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
+      "source_status": "official_synopsis_verified",
+      "review_status": "research_required",
+      "review_note": "HTB retired Linux Medium. Official synopsis and independent writeups corroborate the extension-upload/headless-Chrome path, Gitea 1.24.5, localhost Flask on 127.0.0.1:5000, Bash [[ \"$1\" -eq N ]] arithmetic injection, and sudo extension_tool.py importing into world-writable __pycache__ under CPython 3.12. Full original app repository is not independently public; reconstruct the observed app and disclose that. Preliminary selection score 85/100. Before implementation, pin the exact Chrome for Testing build and Flask/Werkzeug dependencies, prove Manifest V3 service-worker loading in --headless=new, and measure Gitea+Chrome resource use. Implementation must wait for Environment PR #105 merge and main release.",
+      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary."
+    },
+    {
       "id": "inject",
       "platform": "HTB",
       "url": "https://www.hackthebox.com/machines/inject",
@@ -2656,11 +2671,11 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI。",
+    "preferred_start": "当前 main 有 31 台 Lab，全部通过统一独立攻击端 E2E。Environment PR #105 的完整 Web→GPG→SSH→BASH_ENV 攻击链也已通过，等待合并和 main 发布。下一台候选为 Browsed，详见 docs/BROWSED_LAB_PLAN.md。",
     "next_candidates": [
-      "soccer",
-      "trick",
-      "funnel"
+      "Browsed（Environment 合并并发布后实施）",
+      "Code（后续研究）",
+      "Interpreter（后续研究）"
     ],
     "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
     "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
@@ -2690,11 +2705,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "main 当前 30 台 Lab 中 29 台已通过统一独立攻击端 E2E，唯一待完成的是 Funnel。先完成 Funnel；不要跳过现有 main 队列另起新 Lab。",
+    "preferred_start": "main 当前 31 台 Lab 全部通过统一独立攻击端 E2E。Environment PR #105 的完整三 Flag 攻击链已通过，当前仅待合并及 main 发布。不要在 Environment 发布前开启第二个 Lab 实现分支。",
     "next_candidates": [
-      "Funnel 完成后，按 backlog 中仍为 planned 的细分知识点重新评审真实来源与轻量候选；Open WebUI、Codify 等仅为研究候选，不预先承诺实施。"
+      "Environment 合并并完成 main 发布后，开始 Browsed；其完整研究和实现方案见 docs/BROWSED_LAB_PLAN.md。",
+      "Browsed 之后再评审 Code 与 Interpreter；保留候选，不预先承诺全部实施。"
     ],
-    "next_review": "2026-11-30：Trick、Inject、Forge 等近期 Lab 已通过统一 E2E。file-read-basic（Inject）、file-read-nested（Trick）与 ssrf-restricted（Forge）已由对应真实攻击链覆盖，更新为 done。当前 35 个精选场景变体中 14 个 done、21 个 planned、0 个 in_progress。机器队列仍只剩 Funnel pending。",
-    "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
+    "next_review": "2026-12-01：Race 已进入 main，main 31 台 Lab 全部通过独立攻击端 E2E。Environment PR #105 的 Laravel→GPG→SSH→BASH_ENV 完整 E2E 通过，所有 PR CI 检查通过，等待合并/发布。下一台计划为 Browsed；Chrome for Testing/Manifest V3 兼容性和资源实测仍是实现前 Gate。",
+    "selection_reason": "现有 main Lab 队列已完成。Environment 已完成完整 CI 验收但尚未进入 main；先完成其合并和自动发布，再按一台一台的节奏实施 Browsed。Browsed 的新知识增量是 Manifest V3 浏览器扩展内部访问、Bash 算术注入和 CPython 字节码缓存提权。"
   }
 }
