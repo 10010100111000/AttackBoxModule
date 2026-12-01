@@ -1,6 +1,6 @@
 # Environment Lab
 
-**Status:** Initial Laravel application and target image implementation are in place. First build/startup CI is pending; the exact original UniSharp patch version remains unverified.
+**Status:** Initial Laravel application and target image implementation are in place. First Docker build, container startup and healthcheck passed in CI run 46653822962; the full player attack chain remains unverified and the exact original UniSharp patch version remains unknown.
 
 ## Planned Challenge split
 
