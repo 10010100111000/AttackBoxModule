@@ -93,8 +93,8 @@
     "routeName": "unisharp.lfm.upload",
     "path": "POST /upload",
     "multipartField": "upload",
-    "multipartContentType": "image/png",
-    "requiredMagicBytes": "PNG signature",
+    "multipartContentType": "image/png (observed request header; validator uses server-detected MIME)",
+    "requiredMagicBytes": "valid PNG/polyglot; Symfony UploadedFile::getMimeType() must detect image/png",
     "filename": "shell.php.",
     "parserResult": {
       "extension": "",
@@ -104,9 +104,9 @@
     "publicPath": "/storage/files/shell.php",
     "execution": "Apache mod_mime -> PHP-FPM as www-data",
     "validationChecks": [
-      "image magic bytes",
-      "multipart Content-Type image/png",
-      "extension blocklist before trailing-dot filename parsing"
+      "server-detected MIME via UploadedFile::getMimeType() must be an allowed image/png",
+      "trailing-dot filename shell.php. yields empty getClientOriginalExtension() and basename shell.php",
+      "observed multipart part declares Content-Type: image/png, but validator does not rely on this client header"
     ],
     "patchedIn": "2.9.1",
     "patch": "https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b"
