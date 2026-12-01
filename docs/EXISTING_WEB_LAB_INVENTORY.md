@@ -56,7 +56,7 @@
 
 | Lab | E2E 状态 | 当前进度与门槛 |
 |---|---|---|
-| Environment | pending | Laravel 应用与真实 UniSharp 上传处理器已接入；Docker 构建、容器启动、健康检查及轻量资源检查已通过 CI run 46655250717；镜像 212,842,115 bytes（203.0 MiB），运行内存 60.67 MiB。当前 E2E 仍为 pending；完整攻击链不加入 CI。 |
+| Environment | pending | Laravel 应用与真实 UniSharp 上传处理器已接入；Docker 构建、容器启动、健康检查及轻量资源检查已通过 CI run 46655690688；镜像 212,842,115 bytes（203.0 MiB），运行内存 60.68 MiB。当前 E2E 仍为 pending；完整攻击链不加入 CI。 |
 
 ## 状态定义
 
