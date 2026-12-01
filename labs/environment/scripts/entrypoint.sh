@@ -26,6 +26,7 @@ printf 'ENVIRONMENT.HTB -> %s\n' "$hish_password" \
 
 chown hish:hish /home/hish/backup/keyvault.gpg
 chmod 0644 /home/hish/backup/keyvault.gpg
+rm -f /home/hish/.gnupg/random_seed
 unset hish_password hish_hash
 
 ssh-keygen -A
