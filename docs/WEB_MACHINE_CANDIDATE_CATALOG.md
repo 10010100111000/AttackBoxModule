@@ -1151,3 +1151,45 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 9. Instant / BroScience：分别补移动端/API 和 PHP 深层处理链。
 
 本轮不搜索通用开源漏洞应用，不启动靶机制作；只增加完整 HTB 原题和可追溯 Writeup。
+---
+
+## 29. 第十八轮候选扩充：VulnHub 经典 Boot2Root 单机原题（Round 18）
+
+本轮从 VulnHub 完整 VM 原题和社区 Writeup 中筛选，优先保留多服务、Web 与其他协议之间存在自然关系、以及具有多阶段发现过程的 Linux 目标。DC 系列已在历史候选/现有 Lab 中出现的机器不重复添加。
+
+### 29.1 新增候选
+
+| 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Symfonos 1](https://www.vulnhub.com/entry/symfonos-1,322/) | Intermediate | SMB anonymous share → 凭据线索 → 发现隐藏 WordPress VHost/path → Mail-Masta LFI → 邮件/账户恢复线索 → Web foothold → Linux 提权 | SMB、邮件、WordPress 与文件读取自然关联；需要 VHost 发现 | P1；多服务发现体验好 |
+| [Symfonos 3](https://www.vulnhub.com/entry/symfonos-3, (check official entry)) | Intermediate | 多层隐藏目录枚举 → CGI-BIN Shellshock → Shell → FTP 被动流量/凭据线索 → 用户切换与 Root | 深层目录发现、Shellshock 与 FTP 流量之间存在连续线索 | P1；重点研究 FTP 后半段 |
+| [Symfonos 4](https://www.vulnhub.com/entry/symfonos-4,347/) | Intermediate | PHP LFI → SSH auth.log poisoning → Shell → DB 凭据 → localhost Flask/jsonpickle 服务 → Cookie 反序列化/Root | Web LFI、日志、数据库和仅本机服务组合；内部 Flask 是亮点 | P1；适合多 Flag 单机设计 |
+| [Symfonos 5](https://www.vulnhub.com/entry/symfonos-5, (check official entry)) | Intermediate | PHP URL/file read → 读取 LDAP 管理凭据 → LDAP 枚举用户凭据 → SSH → sudo dpkg | Web 文件读取不是终点，而是通往 LDAP 目录服务；服务型链完整 | P1；很适合 Web + LDAP |
+| [Joy](https://www.vulnhub.com/entry/digitalworldlocal-joy,298/) | Intermediate | Anonymous FTP → 上传/读取路径与版本控制线索 → ProFTPD mod_copy → Shell → Patrick 文件/凭据 → 自定义 sudo 脚本 | FTP、SMB、HTTP、邮件多服务；服务之间有真实文件关系 | P1；需审查 ProFTPD 版本与脚本边界 |
+| [Development](https://www.vulnhub.com/entry/digitalworldlocal-development,280/) | Intermediate | HTTP 8080 隐藏页面/源码线索 → SiTeFiLo 文件披露/LFI → 凭据 → restricted SSH shell → Python/命令执行 → 用户切换 → sudo Vim/Nano | 隐藏页面、文件披露、受限 Shell 和多用户权限链 | P1/P2；多阶段体验好 |
+| [Prime: 1](https://www.vulnhub.com/entry/prime-1,358/) | Intermediate | WordPress/隐藏页面 → PHP Filter LFI → 读取用户密码/应用源码 → Web foothold → sudo 自定义 AES 解密程序 → Root | LFI、源码阅读、加密业务逻辑和 sudo 程序组合 | P2；需使用预期 AES 路径，不采用旧内核非预期解法 |
+| [WestWild: 1.1](https://www.vulnhub.com/entry/westwild-11,338/) | Easy | SMB share → Flag/用户凭据 → SSH → sudo ALL | 适合初级 SMB/SSH 枚举，但 Root 过于直接 | P3；仅作入门参考 |
+
+> Symfonos 3/5 的 VulnHub 官方入口编号需在正式设计前再次核对；本轮攻击链摘要来自社区 Writeup。Symfonos 1/3/4/5 的原始镜像、服务版本和权限关系均未在 TryToPwn Docker 中独立复现。
+
+### 29.2 本轮筛选但不进入优先队列
+
+- **Symfonos 2**：包含 SMB、ProFTPD、内部 LibreNMS 等好素材，但公开路径依赖 FTP 口令暴力破解；保留参考，不列 P1。
+- **Pumpkin Raising**：多层网页、GPG、Morse 等谜题和密码猜测占比较高；可作为侦察/谜题参考，不优先制作。
+- **DC-5、DC-7、DC-8、DC-9**：候选库已有相关 DC 系列记录，不重复计数。
+- **Wordy**：候选库已有记录，不重复计数。
+- **Sunset**：匿名 FTP 和凭据线索值得入门参考，但后续 sudo ed 较直接；低于 Joy/Development。
+- **2Much**：Node.js eval 有趣，但后续 Docker/容器边界与权限关系需审查；当前不优先。
+- **CyberSploit1、DriftingBlues6、Loly**：主要依赖旧内核本地提权或口令破解，组合价值较低。
+
+### 29.3 本轮优先顺序
+
+1. **Symfonos 4**：LFI → SSH 日志 → 内部 Flask/jsonpickle，内部服务发现特别好。
+2. **Symfonos 5**：文件读取 → LDAP → SSH → dpkg，跨服务链自然。
+3. **Joy**：匿名 FTP/多服务 → ProFTPD → 自定义 sudo 脚本。
+4. **Symfonos 1**：SMB 凭据 → 隐藏 WordPress → Mail-Masta LFI。
+5. **Development**：隐藏 Web 页面 → 文件披露 → restricted shell → 用户切换。
+6. **Symfonos 3**：Shellshock → FTP 流量线索 → 用户/Root。
+7. **Prime: 1**：PHP Filter LFI → AES sudo 程序。
+
+本轮只收集完整 VulnHub 原题，不搜索通用漏洞应用，不启动靶机制作。
