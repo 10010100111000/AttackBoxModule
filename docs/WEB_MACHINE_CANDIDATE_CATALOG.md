@@ -1193,3 +1193,40 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 7. **Prime: 1**：PHP Filter LFI → AES sudo 程序。
 
 本轮只收集完整 VulnHub 原题，不搜索通用漏洞应用，不启动靶机制作。
+---
+
+## 30. 第十九轮候选扩充：VulnHub 多 Web 服务与服务发现型原题（Round 19）
+
+本轮继续审查 A70xa/Vulnhub-Writeups 中未进入候选库的完整 VM。优先选择多 Web 服务、内部 API、端口敲门、目录服务、数据库和文件处理之间存在自然关系的 Linux 原题。
+
+### 30.1 新增候选
+
+| 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Hacker Kid](https://www.vulnhub.com/entry/hacker-kid-101,719/) | Intermediate | Apache 页面/XXE 文件读取 → 发现 Python 凭据 → 9999 Tornado 登录应用 → SSTI → Shell → sys_ptrace capability/进程调试提权 | 两个 Web 服务、XXE 与 Tornado SSTI 形成发现链，提权还涉及 Linux capabilities | P1；多 Web/不同技术栈组合值得研究 |
+| [Mercy](https://www.vulnhub.com/entry/digitalworldlocal-mercy-v2,263/) | Intermediate | 8080 Tomcat 提示 → SMB 用户/配置 → port knocking 开启 HTTP → RIPS 0.53 LFI → 读取 Tomcat 用户配置 → Manager WAR 上传 → 用户切换 → 定时脚本 | SMB、端口敲门、RIPS、Tomcat Manager 与后台脚本自然关联 | P1；服务发现过程很完整 |
+| [Nagini](https://www.vulnhub.com/entry/harrypotter-nagini,689/) | Hard | HTTP/3 VHost → Joomla → internalResourceFetcher SSRF → Gopher/MySQL → Joomla 管理面 → 多用户/多 Flag → SSH 与 sudo | HTTP/3、SSRF、Gopher/MySQL、Joomla 多阶段链；有多 Flag 设计 | P1/P2；技术独特，HTTP/3 部署成本需评估 |
+| [HackMePlease](https://www.vulnhub.com/entry/hack-me-please-1,731/) | Intermediate | JS/路径枚举 → SeedDMS 5.1.22 → settings.xml 配置泄露 → MySQL 用户/管理员数据 → 文档上传 → PHP 执行 → sudo | 文档管理应用、数据库与上传处理组成真实业务链 | P2；配置泄露过于直接，需评估原题体验 |
+| [Dobby](https://www.vulnhub.com/entry/hogwarts-dobby,597/) | Easy | 隐藏目录/日志线索 → Brainfuck 博客内容 → WordPress 凭据 → 插件编辑执行 → SUID find/base32 → 用户切换 | 目录发现、编码线索、WordPress 与双 SUID 工具 | P2；适合初级信息收集和 Linux 权限 |
+| [Torment](https://www.vulnhub.com/entry/digitalworldlocal-torment,299/) | Hard | Anonymous FTP 暴露系统备份/配置 → IRC/ngIRCd 聊天室发现凭据与 SSH Key → 用户登录 → Root Apache 配置/服务重启 → 多用户权限 | FTP、IRC、Apache、SSH 与 systemd 服务控制组成非典型服务链 | P1/P2；设计有特色，需检查 Root Apache 运行边界 |
+
+> 攻击链摘要来自社区逐台 Writeup。公开攻略不等于原始 VM 已在 TryToPwn Docker 中复现；HTTP/3、Tomcat、SeedDMS、ngIRCd、sudo/capability 等版本和运行条件需正式设计前核对。
+
+### 30.2 本轮保留观察但不优先
+
+- **HMS**：FTP 匿名、7080 管理面、上传图片、SUID bash、Cron、sudo tar；攻击路径可用，但上传后直接获得 Shell，Web 发现和业务逻辑深度一般，P2。
+- **Corrosion**：LFI/SSH 日志投毒后覆盖用户拥有目录中的 SUID 工具源码；可作为日志投毒和 SUID 编译参考，但组合关系较单薄，P2。
+- **SkyTower**：SQLi、Squid 代理访问被过滤的 SSH、用户 Shell 约束和 MySQL 配置；适合代理/网络边界教学，但 Root 链较弱，P2。
+- **Fawkes**：自定义服务缓冲区溢出、SSH、sudo 与多 Flag；偏二进制/服务方向，不作为 Web 主候选。
+- **Hackable II/III**：FTP 上传映射 Web、端口敲门等可作入门服务参考，但整体路径较直或包含猜测环节，P3。
+
+### 30.3 本轮优先顺序
+
+1. **Mercy**：端口敲门、SMB、RIPS、Tomcat Manager，多服务发现和凭据关联完整。
+2. **Hacker Kid**：XXE 发现另一 Web 应用，Tornado SSTI 与 Linux capability 提权。
+3. **Torment**：匿名 FTP 备份与 IRC 凭据/SSH Key，服务入口很有特色。
+4. **Nagini**：HTTP/3、Joomla、SSRF、Gopher/MySQL，多 Flag；部署成本偏高。
+5. **HackMePlease**：SeedDMS、配置文件、MySQL、文档上传，适合文档管理应用方向。
+6. **Dobby**：隐藏目录、Brainfuck、WordPress 与 SUID，适合 Easy。
+
+本轮只收集完整 VulnHub VM 原题，不搜索通用漏洞应用，不启动靶机制作。
