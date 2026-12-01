@@ -1,4 +1,8 @@
 ---
+category: Web Security
+tags:
+  - Auth Bypass
+  - File Upload
 summary: 从一个环境保护倡议网站开始，调查其公开页面、会员入口与文件上传功能，找到通往 Web 服务端的真实立足点。
 level: medium
 lab: environment
