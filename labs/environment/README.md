@@ -1,6 +1,6 @@
 # Environment Lab
 
-**Status:** Research baseline recorded; runtime implementation not started.
+**Status:** Initial Laravel application, target Dockerfile, service configuration and three-Flag Challenge definitions are in place; first image build and runtime verification pending.
 
 This Lab will reproduce the HTB Environment Linux machine as one Debian 12 target image, shared by two AttackBox Challenges:
 
@@ -17,4 +17,4 @@ The research baseline and source-level decisions are tracked in [source-lock.jso
 - The original User Flag permission is deliberately adjusted to `hish:hish 0600` so the integrated Challenge has three progressive submissions. This is a documented deviation from the original machine.
 - CI verifies image build/startup, health, service availability, component versions, Flag consistency, key paths and sudoers syntax. Full player attack-chain verification is a development activity, not a CI worker.
 
-No Dockerfile or production image is published from this directory yet.
+The Dockerfile is an initial implementation and has not yet passed GitHub Actions build/startup validation. No production image has been published.
