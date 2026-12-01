@@ -11,6 +11,8 @@ One eventual Linux target image will be reused by two Challenges:
 
 The full Challenge submits the Web Flag first, then the User Flag after SSH login as `hish`, and finally the Root Flag after the BASH_ENV escalation.
 
+After merge to `main`, the existing `lab-images.yml` workflow automatically builds and publishes the tested image as `environment-latest`, an immutable commit-SHA tag, and the versioned tag from the release manifest (currently `environment-v1.0.0`). Publication occurs only after the manifest, image seeds and both Challenge answer sets pass validation and the container smoke checks succeed.
+
 ## Current research baseline
 
 See [source-lock.json](source-lock.json) for the evidence status of the target components and vulnerabilities, and [ENVIRONMENT_LAB_PLAN.md](../../docs/ENVIRONMENT_LAB_PLAN.md) for the reconstruction plan.
