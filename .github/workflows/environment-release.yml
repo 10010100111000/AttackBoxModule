@@ -46,6 +46,21 @@ jobs:
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
 
+      - name: Set up PHP for the pinned Composer dependency graph
+        if: github.event_name != 'pull_request'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: exif, gd, pdo_sqlite, zip
+          coverage: none
+
+      - name: Resolve and lock exact Composer dependencies
+        if: github.event_name != 'pull_request'
+        working-directory: labs/environment/app
+        run: |
+          composer update --no-scripts --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+          composer validate --strict
+
       - name: Generate or reuse versioned Web, User and Root Flags
         if: github.event_name != 'pull_request'
         env:
@@ -96,7 +111,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/environment/flags/releases/$RELEASE_VERSION.json" labs/environment/flags/web.txt labs/environment/flags/user.txt labs/environment/flags/root.txt challenges/environment-web/Environment\ Web.md challenges/environment/Environment.md
+          git add labs/environment/app/composer.lock "labs/environment/flags/releases/$RELEASE_VERSION.json" labs/environment/flags/web.txt labs/environment/flags/user.txt labs/environment/flags/root.txt challenges/environment-web/Environment\ Web.md challenges/environment/Environment.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(environment): generate Web, User and Root Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"
