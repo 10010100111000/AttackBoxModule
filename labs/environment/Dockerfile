@@ -12,7 +12,8 @@ RUN composer create-project --no-install --no-scripts --prefer-dist laravel/lara
  && rm -rf /tmp/laravel
 COPY app/ /var/www/app/
 RUN cp .env.example .env \
- && composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+ && composer update --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+ && php artisan package:discover --ansi -vvv \
  && php artisan key:generate --force \
  && mkdir -p database \
  && touch database/database.sqlite \
