@@ -202,5 +202,12 @@
       "PKSA-gwgj-6f7y-bmcx"
     ],
     "reason": "Only the intentionally vulnerable pinned Laravel and UniSharp training packages are exempted from Composer's advisory blocking during lock generation."
+  },
+  "credentialDesign": {
+    "hishPassword": "random 192-bit value generated per image build; no plaintext credential is stored in tracked source files",
+    "database": "bcrypt hash generated from the same build-local password",
+    "keyvault": "password encrypted to the generated Hish GPG encryption subkey",
+    "privateKeyring": "copied into /home/hish/.gnupg with directory/file permissions readable from the www-data foothold",
+    "buildBoundary": "plaintext exists only in the intermediate app-build stage and is not copied into the final runtime image"
   }
 }
