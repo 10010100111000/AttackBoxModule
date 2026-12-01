@@ -1324,3 +1324,23 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 4. **Matrix v3.0**：restricted shell 与 sudo 用户切换路径值得保留。
 
 本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。
+---
+
+## 34. 研究来源优先级调整：以 HTB 与 OffSec PG 为主（用户决策）
+
+用户明确：后续研究应优先关注 Hack The Box（HTB）和 OffSec Proving Grounds（PG/OSCP 风格）完整单机靶机。VulnHub 仍可研究，但定位为补充来源和设计灵感，不作为主要候选扩充方向，因为它不如 HTB/PG 适合建立 TryToPwn 面向用户推广的产品认知。
+
+### 新的来源优先级
+1. **HTB Machines**：主要来源。优先研究有真实应用、服务枚举、发现式攻击路径和多阶段 Linux 权限链的 Easy–Insane 单机机器。
+2. **OffSec Proving Grounds**：主要来源。重点研究 PG Play/OSCP 风格 Linux 单机机器，尤其是符合 OSCP 实战方法、枚举和利用节奏的题目。
+3. **VulnHub**：辅助来源。用于补充经典 Boot2Root 思路、独特服务组合、历史漏洞和多 Flag/发现式设计；只有明显有价值时才进入高优先级。
+4. **TryHackMe 与其他社区来源**：补充来源。只挑选具有完整单机攻击体验、可信 Writeup 和可迁移设计价值的原题。
+
+### 对产品候选库的影响
+- 候选库优先级不等于机器难度；HTB/PG 原题即使与现有知识点重复，也可以因攻击体验和品牌认知价值而保留。
+- 产品正式候选与设计参考分开标注：HTB/PG 优先进入产品候选评审；VulnHub 原题更多作为设计素材，除非其独特体验值得单独推广。
+- 不直接照搬专有题目内容、名称、Flag 或 Writeup；研究公开攻击路径和设计理念后，制作原创的单机组合与业务背景。
+- 优先挑选能展示 TryToPwn 产品特色的机器：玩家自主侦察、隐藏服务发现、真实服务关系、多阶段推进、多 Challenge/Flag，而不是简单复刻单一 CVE。
+- 后续每轮候选扩充以 HTB 和 PG 为主；VulnHub 不再作为默认的主要研究来源。
+
+该优先级自 Round 23 起生效；Round 18–22 的 VulnHub 研究保留为历史资料。
