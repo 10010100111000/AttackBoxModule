@@ -1,7 +1,7 @@
-# Resolve the exact Laravel and UniSharp dependency set in a PHP 8.2.28 build environment.
+# Resolve and lock the real Laravel/UniSharp application in a PHP 8.2.28 build stage.
 FROM php:8.2.28-cli-bookworm AS app-build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git unzip libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev \
+ && apt-get install -y --no-install-recommends git unzip gnupg openssl libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" exif gd mbstring zip \
  && rm -rf /var/lib/apt/lists/*
@@ -12,18 +12,19 @@ RUN composer create-project --no-install --no-scripts --prefer-dist laravel/lara
  && rm -rf /tmp/laravel
 COPY app/ /var/www/app/
 COPY build/initialize_database.php /tmp/initialize_database.php
-COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
+COPY build/create_hish_identity.sh /tmp/create_hish_identity.sh
 COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
 RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs database \
  && cp .env.example .env \
  && composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
  && app_key="$(php -r 'echo base64_encode(random_bytes(32));')" \
- && sed -i "s|^APP_KEY=.*|APP_KEY=base64:${app_key}|" .env \
- && php /tmp/initialize_database.php /var/www/app/database/database.sqlite \
+ && sed -i "s|^APP_KEY=.*|APP_KEY=base64:\${app_key}|" .env \
+ && chmod 0755 /tmp/create_hish_identity.sh \
+ && /tmp/create_hish_identity.sh \
  && php /tmp/verify_lfm_filename.php \
  && mkdir -p storage/app/public \
  && ln -s ../storage/app/public public/storage \
- && rm -rf /tmp/initialize_database.php /tmp/verify_lfm_filename.php tests .git
+ && rm -rf /tmp/initialize_database.php /tmp/create_hish_identity.sh /tmp/verify_lfm_filename.php tests .git
 
 # Debian 12 runtime: Nginx edge -> Apache -> PHP-FPM; OpenSSH for the Linux stage.
 FROM php:8.2.28-fpm-bookworm AS runtime
@@ -39,6 +40,9 @@ RUN apt-get update \
 
 WORKDIR /var/www/app
 COPY --from=app-build /var/www/app /var/www/app
+COPY --from=app-build /out/hish-password.hash /tmp/hish-password.hash
+COPY --from=app-build /out/keyvault.gpg /tmp/keyvault.gpg
+COPY --from=app-build /out/gnupg/ /tmp/environment-gnupg/
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-ports.conf /etc/apache2/ports.conf
@@ -53,28 +57,19 @@ COPY flags/web.txt /var/lib/environment/web.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
-    mkdir -p /run/sshd /var/lib/environment /tmp/environment-gnupg; \
-    useradd --create-home --home-dir /home/hish --shell /bin/bash hish; \
-    echo 'hish:marineSPm@ster!!' | chpasswd; \
-    mkdir -p /home/hish/.gnupg /home/hish/backup; \
-    chown hish:hish /home/hish; \
-    chmod 0755 /home/hish; \
-    chmod 0700 /tmp/environment-gnupg; \
-    gpg --batch --homedir /tmp/environment-gnupg --pinentry-mode loopback --passphrase '' \
-      --quick-generate-key 'hish_ <hish@environment.test>' rsa2048 cert 0; \
-    fingerprint="$(gpg --batch --homedir /tmp/environment-gnupg --with-colons --list-keys 'hish@environment.test' | awk -F: '$1 == "fpr" { print $10; exit }')"; \
-    test -n "$fingerprint"; \
-    gpg --batch --homedir /tmp/environment-gnupg --pinentry-mode loopback --passphrase '' --quick-add-key "$fingerprint" rsa2048 encr 0; \
-    printf '%s\n' 'PAYPAL.COM -> Ihaves0meMon$yhere123' 'ENVIRONMENT.HTB -> marineSPm@ster!!' 'FACEBOOK.COM -> summerSunnyB3ACH!!' \
-      | gpg --batch --homedir /tmp/environment-gnupg --trust-model always \
-        --encrypt --recipient 'hish@environment.test' --output /home/hish/backup/keyvault.gpg; \
+    mkdir -p /run/sshd /var/lib/environment /home/hish/backup; \
+    password_hash="$(cat /tmp/hish-password.hash)"; \
+    test -n "$password_hash"; \
+    useradd --create-home --home-dir /home/hish --shell /bin/bash --password "$password_hash" hish; \
+    unset password_hash; \
     cp -a /tmp/environment-gnupg/. /home/hish/.gnupg/; \
+    cp /tmp/keyvault.gpg /home/hish/backup/keyvault.gpg; \
     chown -R hish:hish /home/hish/.gnupg /home/hish/backup; \
-    chmod 0755 /home/hish/.gnupg; \
+    chmod 0755 /home/hish /home/hish/.gnupg; \
     find /home/hish/.gnupg -type d -exec chmod 0755 {} \;; \
     find /home/hish/.gnupg -type f -exec chmod 0644 {} \;; \
     chmod 0644 /home/hish/backup/keyvault.gpg; \
-    rm -rf /tmp/environment-gnupg; \
+    rm -rf /tmp/environment-gnupg /tmp/keyvault.gpg /tmp/hish-password.hash; \
     chmod 0750 /var/lib/environment; \
     chown root:www-data /var/lib/environment; \
     chmod 0640 /var/lib/environment/web.txt; \
