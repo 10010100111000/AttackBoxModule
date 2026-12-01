@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-11-23",
+  "snapshot": "2026-12-02",
   "source_index": "https://portswigger.net/web-security/all-topics",
   "source_learning_materials": "https://portswigger.net/web-security/all-materials",
   "attribution": "基于 PortSwigger Web Security Academy 的 31 个公开专题，自行撰写分层目标，不复制官方题目解答或声称官方认证",
@@ -11,12 +11,14 @@
   },
   "coverage_definition": {
     "topic_present": "专题已纳入规划，不代表完成",
-    "skill_status": "not_audited 表示未进行细分技能专项验收，即使现有综合靶机拥有相关标签",
+    "skill_status": "not_audited 表示尚未在技能矩阵中建立可追溯的独立场景映射；lab_ci_verified 表示至少一台真实 Lab 的独立攻击端完整 E2E 已验证该技能。技能映射不代表所有输入面、数据库或变体均已覆盖，也不代表生产 Worker 验收。",
     "associated_labs": "对应旧台源码/综合 CI 的线索，不能直接作为细分技能已掌握的证据",
     "verified_scenario": "必须有独立可重复的攻击步骤、技术条件、主/次结果与 CI/人工验收证据",
     "practice_depth": "一个知识点可有多个不同版本、环境、限制、结果通道的训练变体；不设置唯一靶机数量上限",
     "competition": "初级/中级/高级是每个场景的综合体验评级，不是该技术天生的固定等级",
-    "criteria": "同一知识点若改变输入面、DB/框架、回显方式、过滤或权限边界，可以重复收录；仅换页面皮肤不计新场景"
+    "criteria": "同一知识点若改变输入面、DB/框架、回显方式、过滤或权限边界，可以重复收录；仅换页面皮肤不计新场景",
+    "lab_ci_verified": "细分技能已由至少一台真实 Lab 的独立攻击端完整 E2E 覆盖；不代表所有输入面/数据库/变体均已覆盖，也不代表生产 Worker 验收。",
+    "not_audited": "尚未在技能矩阵中建立可追溯的独立场景映射；即使某台综合靶机可能涉及，也不自动计为已验证。"
   },
   "scenario_dimensions": {
     "input_surface": [
@@ -109,7 +111,31 @@
           "id": "sqli.auth-bypass",
           "title": "SQL 查询逻辑与认证绕过",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "goodgames-auth-bypass",
+              "source_lab": "labs/goodgames",
+              "level": "beginner",
+              "input_surface": "Flask 登录表单",
+              "output_context": "认证状态变化与受保护应用功能",
+              "environment": "真实 Flask 与 SQLite",
+              "proof": "真实登录查询的 SQL 逻辑绕过，进入应用认证后的受保护功能。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "trick-auth-bypass",
+              "source_lab": "labs/trick",
+              "level": "beginner",
+              "input_surface": "Payroll 登录/查询表单",
+              "output_context": "认证状态变化与受保护应用功能",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "真实登录查询的 SQL 逻辑绕过，进入应用认证后的受保护功能。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.where-hidden",
@@ -121,7 +147,42 @@
           "id": "sqli.union",
           "title": "UNION 可见数据回显",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "union-union",
+              "source_lab": "labs/union",
+              "level": "beginner",
+              "input_surface": "PHP 数据查询参数",
+              "output_context": "查询响应中的真实数据库记录",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "真实数据库 UNION 查询返回业务记录或 Challenge Flag；不据此推断已专项验证列数探测和类型匹配。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "validation-union",
+              "source_lab": "labs/validation",
+              "level": "beginner",
+              "input_surface": "账户注册与后续账户查询",
+              "output_context": "查询响应中的真实数据库记录",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "真实数据库 UNION 查询返回业务记录或 Challenge Flag；不据此推断已专项验证列数探测和类型匹配。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "zipping-union",
+              "source_lab": "labs/zipping",
+              "level": "beginner",
+              "input_surface": "真实应用查询接口",
+              "output_context": "查询响应中的真实数据库记录",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "真实数据库 UNION 查询返回业务记录或 Challenge Flag；不据此推断已专项验证列数探测和类型匹配。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.union-column-count",
@@ -139,43 +200,200 @@
           "id": "sqli.db-enumeration",
           "title": "数据库版本、表与列枚举",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "usage-db-enumeration",
+              "source_lab": "labs/usage",
+              "level": "intermediate",
+              "input_surface": "Laravel 密码恢复/数据库查询流程",
+              "output_context": "数据库版本、结构或记录信息",
+              "environment": "真实 Laravel 与 MySQL",
+              "proof": "通过真实 SQL 注入路径枚举数据库结构，并提取实际数据库记录。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.error-based",
           "title": "显式数据库报错提取",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "intense-error-based",
+              "source_lab": "labs/intense",
+              "level": "intermediate",
+              "input_surface": "SQLite INSERT 错误反馈与管理员查询",
+              "output_context": "数据库错误响应",
+              "environment": "真实应用与 SQLite",
+              "proof": "利用 SQLite 错误反馈构建可观察的数据提取通道。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.conditional-error",
           "title": "条件错误型盲注",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "intense-conditional-error",
+              "source_lab": "labs/intense",
+              "level": "intermediate",
+              "input_surface": "SQLite INSERT 错误反馈与管理员查询",
+              "output_context": "条件错误响应差异",
+              "environment": "真实应用与 SQLite",
+              "proof": "利用 SQLite 条件错误差异建立 oracle，提取管理员 secret。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.boolean-blind",
           "title": "布尔差异盲注",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "usage-boolean-blind",
+              "source_lab": "labs/usage",
+              "level": "intermediate",
+              "input_surface": "Laravel 密码恢复/数据库查询流程",
+              "output_context": "响应/业务结果的布尔差异",
+              "environment": "真实 Laravel 与 MySQL",
+              "proof": "通过真实数据库查询的布尔结果差异提取业务记录或 Flag。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "soccer-boolean-blind",
+              "source_lab": "labs/soccer",
+              "level": "intermediate",
+              "input_surface": "WebSocket JSON ticket 查询",
+              "output_context": "响应/业务结果的布尔差异",
+              "environment": "真实 Tiny File Manager、WebSocket 与 MariaDB",
+              "proof": "通过真实数据库查询的布尔结果差异提取业务记录或 Flag。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "trick-boolean-blind",
+              "source_lab": "labs/trick",
+              "level": "intermediate",
+              "input_surface": "Payroll 登录/查询表单",
+              "output_context": "响应/业务结果的布尔差异",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "通过真实数据库查询的布尔结果差异提取业务记录或 Flag。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.time-blind",
           "title": "时间差异盲注",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "usage-time-blind",
+              "source_lab": "labs/usage",
+              "level": "intermediate",
+              "input_surface": "Laravel 密码恢复/数据库查询流程",
+              "output_context": "真实数据库执行延迟",
+              "environment": "真实 Laravel 与 MySQL",
+              "proof": "通过 MySQL SLEEP() 的真实时间差异验证并提取数据。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.second-order",
           "title": "二阶注入与后续消费点",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "validation-second-order",
+              "source_lab": "labs/validation",
+              "level": "intermediate",
+              "input_surface": "账户注册与后续账户查询",
+              "output_context": "后续页面查询产生的可观察差异",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "注册阶段写入的数据在后续账户查询中被再次消费，触发二阶 SQL 注入。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.file-operations",
           "title": "数据库文件读取与写入",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "pebbles-file-operations",
+              "source_lab": "labs/pebbles",
+              "level": "intermediate",
+              "input_surface": "ZoneMinder 原生查询参数",
+              "output_context": "数据库文件读取/写入的真实副作用",
+              "environment": "真实 ZoneMinder 与 MySQL",
+              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "union-file-operations",
+              "source_lab": "labs/union",
+              "level": "intermediate",
+              "input_surface": "PHP 数据查询参数",
+              "output_context": "数据库文件读取/写入的真实副作用",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "validation-file-operations",
+              "source_lab": "labs/validation",
+              "level": "intermediate",
+              "input_surface": "账户注册与后续账户查询",
+              "output_context": "数据库文件读取/写入的真实副作用",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "zipping-file-operations",
+              "source_lab": "labs/zipping",
+              "level": "intermediate",
+              "input_surface": "真实应用查询接口",
+              "output_context": "数据库文件读取/写入的真实副作用",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "trick-file-operations",
+              "source_lab": "labs/trick",
+              "level": "intermediate",
+              "input_surface": "Payroll 登录/查询表单",
+              "output_context": "数据库文件读取/写入的真实副作用",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.oast",
@@ -187,7 +405,20 @@
           "id": "sqli.filter-bypass",
           "title": "不同编码/上下文的过滤绕过",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "zipping-filter-bypass",
+              "source_lab": "labs/zipping",
+              "level": "advanced",
+              "input_surface": "真实应用查询接口",
+              "output_context": "过滤约束下仍可观察的 UNION 查询结果",
+              "environment": "真实 PHP 与 MariaDB",
+              "proof": "绕过真实 SQL 输入过滤/规范化限制，完成 UNION 查询。",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "sqli.stacked-query",
