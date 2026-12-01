@@ -69,12 +69,22 @@ NodeBlog 是仓库内的既有示例：`Backstage Pass`、`Paper Trail` 和 `Gho
 
 | 入口 | 唯一职责 |
 | --- | --- |
-| **本文件** | Web 分类、教学/训练梯度、历史候选与选择规则、覆盖及选题优先级、交付边界 |
-| `catalog/web-competencies.json` | 31 类/219 个细分技能的结构化权威列表，包含每个 skill 的验收要求 |
-| `catalog/web-curriculum.json` | 当前机器、候选、backlog、CI 状态与证据（唯一结构化状态来源） |
-| `labs/<slug>/README.md` | 该靶机真实源码/配置、利用路径、Docker、镜像、测试与风险证据 |
+| **本文件** | Web 分类、教学/训练梯度、选题原则和交付边界 |
+| `catalog/web-competencies.json` | 31 个主题、219 个细分技能的定义、层级和验收要求；不存储 Lab 关联 |
+| `catalog/web-curriculum.json` | Lab、Challenge 关联、每台 Lab 的 `validated_skills` / `implemented_skills`、候选、backlog、CI 状态与证据；Lab-to-skill 关系的唯一数据来源 |
+| `docs/LAB_SKILL_COVERAGE.md` | 从两个 JSON 自动生成的全 Web 覆盖矩阵；禁止手工编辑 |
+| `docs/EXISTING_WEB_LAB_INVENTORY.md` | 人类可读的 Lab 清单；统计摘要由生成脚本自动同步，CI 检查是否过期 |
+| `labs/<slug>/README.md` | 该靶机真实源码/配置、利用路径、Docker、镜像、测试与风险证据；不重复维护技能统计 |
 | `challenges/<category>/<slug>/<title>.md` | 平台实际给学员的题面（不暴露答案） |
 | `.github/workflows/` | CI 与发布门禁；不通过不能声称靶机完成 |
+
+### Lab 知识点记录规则
+
+- 以 `catalog/web-curriculum.json` 中每台 Lab 的技能映射为准，不为每台 Lab 新增一份重复的考察点清单。
+- `validated_skills` 记录该 Lab 已通过完整独立攻击端 E2E 的细分技能；`implemented_skills` 记录已实现但尚未单独验证的技能线索。
+- 技能 ID 必须来自 `web-competencies.json`；CMS、暴露接口、服务枢纽等跨专题标签保留为补充标签。
+- 更新 Lab 映射后运行 `python3 scripts/generate_lab_skill_coverage.py`，自动刷新覆盖矩阵和清单统计。
+- CI 运行同一脚本的 `--check` 模式，确保生成视图与两个 JSON 一致。
 
 ## 技术分类与训练梯度
 

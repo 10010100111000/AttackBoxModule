@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -65,7 +66,11 @@ def main() -> None:
     category_ids = {x["id"] for x in catalog["categories"]}
     need(set(topic_names) <= category_ids, "missing Academy topic from machine categories")
     machine_ids: set[str] = set()
+    supplemental_prefixes = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "http_protocol.")
     for machine in catalog["machines"]:
+        for skill_id in machine.get("validated_skills", []) + machine.get("implemented_skills", []):
+            need(skill_id in skill_ids or skill_id.startswith(supplemental_prefixes),
+                 f"{machine['id']}: unknown skill/tag {skill_id}")
         name = machine["id"]
         need(name not in machine_ids, f"duplicate machine: {name}")
         machine_ids.add(name)
@@ -203,6 +208,12 @@ def main() -> None:
 
     for path in ("README.md", "docs/WEB_LAB_DESIGN.md", "docs/EXISTING_WEB_LAB_INVENTORY.md"):
         need((ROOT / path).is_file(), f"missing curriculum documentation: {path}")
+
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/generate_lab_skill_coverage.py"), "--check"],
+        cwd=ROOT,
+        check=True,
+    )
 
     print(f"PASS: {len(topic_names)} topics, {len(skill_ids)} skill objectives, "
           f"{len(machine_ids)} lab directories, {len(requirement_ids)} backlog requirements, "
