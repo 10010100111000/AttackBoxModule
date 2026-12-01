@@ -1859,3 +1859,71 @@
 | vuln-lab 的 benchmark decoys / AI bait | 不进入正式玩家题目 | 属于扫描器评测/提示注入鲁棒性设计，不是玩家漏洞目标 |
 
 **重要：** “进入 Lab Design 候选”不等于批准制作。下一步仍需审查上游许可、源码、依赖、Flag 位置、实际攻击请求和 Docker 运行稳定性。
+
+---
+
+## 37. 第十二轮组合研究：Java 与轻量单体业务应用素材（Round 12）
+
+### C78 — JavaVulnerableLab：Java Web 多 Challenge 素材重构
+
+**来源：** CSPF-Founder/JavaVulnerableLab。
+
+**适合抽取的真实场景：**
+- XPath 注入登录：用户输入直接拼入 XPath 表达式。
+- XXE：Servlet 使用默认 XML 解析器处理请求体，未显式禁用外部实体。
+- SSRF：URLPreview 使用 Java URL/URLConnection 由服务器请求任意 URL。
+- 不安全文件上传：头像上传将文件写入 Webroot，未限制类型/扩展名。
+- Java 反序列化：客户端状态传入 ObjectInputStream，Commons Collections gadget 位于 classpath。
+- 业务逻辑：转账先 credit 后 debit，缺少事务/rollback。
+
+**推荐重构方向：**
+- 不复制整个 OWASP 菜单。选一个统一业务，例如账户门户/在线钱包/客户管理。
+- 选择 3–4 个共享用户、数据或文件流的 Challenge，例如 XPath 登录 → 用户资料/文件访问 → 转账业务逻辑。
+- XXE/SSRF 可作为独立 Web Challenge，只有当它们自然共享同机内部服务时才组合。
+- Log4Shell 需要独立固定 Log4j 版本和真实触发路径，不要把“依赖存在”当作漏洞已可触发。
+
+**Docker Gate：**
+- 当前原题运行时为 Tomcat 7.0.82 + MySQL 5.7，依赖旧 Java/Servlet 生态，风险高。
+- 需要自动化 MySQL schema/seed，不依赖玩家访问安装页面。
+- 将 MySQL 作为目标内部服务时，需明确仍然只有一个目标实例/IP；若项目规范要求单容器，则必须整合进同一容器并管理进程。
+- Tomcat 以非 root 运行，限制上传目录和可写路径；不把 RCE 变成宿主机影响。
+- GPL-2.0 代码派生与分发需履行许可义务。
+
+**建议：** P2 素材。抽取场景并重构，不原样复刻整个项目。
+
+### C79 — SecureStay：预订平台业务逻辑多阶段 Challenge
+
+**来源：** RaulAlcauter/web-pentesting-lab。
+
+**已核实的应用结构：**
+- Flask + SQLite 单体应用，单容器运行。
+- 业务包含住宿搜索、物业详情、预订、个人资料、消息、密码恢复和管理面板。
+- 搜索 SQL 拼接、profile IDOR、文件下载路径处理和管理恢复流程存在可观察的脆弱代码。
+
+**推荐重构方向：**
+- 保留住宿预订业务模型，不保留 README 中所有固定秘密。
+- Challenge A：公开搜索 → SQLi → 用户/业务数据发现。
+- Challenge B：登录后 profile IDOR → 业务对象/账户关系。
+- Challenge C：文件下载 → 路径处理 → 内部支持资料。
+- Challenge D：账户恢复 → 管理员身份边界，但必须重做 reset token 生成、存储和验证流程，使线索来自真实业务缺陷，而不是静态 SUPPORT_CODE。
+- 不要求必须取得 Root；多个 Web Challenge 可以共用一个 Lab。
+
+**Docker Gate：**
+- Flask 版本必须 pin，Python 镜像与系统包版本固定。
+- 固定 session secret、ADMIN_PASSWORD、SUPPORT_CODE 和 reset token 必须改为构建/初始化时生成的稳定 Lab 数据，且不能让玩家直接从公开源码或 Compose 环境文件读到答案。
+- 保持数据库初始化可重复，Flag 在 CI 生成后同步到平台答案。
+- 修复/重构日志 IP 来源逻辑，避免把任意请求头伪装成可信代理头。
+- 逐项黑盒验证 SQLi、IDOR、Traversal 和恢复链；README 声明不能替代验证。
+
+**建议：** P2 轻量应用素材。业务模型不错，但需要先重构秘密管理和恢复链。
+
+## 38. 第十二轮素材采用结论
+
+| 来源 | 可复用内容 | 不建议照搬的部分 | 优先级 |
+|---|---|---|---|
+| JavaVulnerableLab | XPath、XXE、SSRF、上传、反序列化、业务转账逻辑 | 旧 Tomcat/MySQL 组合、人工安装、默认公开绑定、全部漏洞菜单 | P2 |
+| SecureStay | 住宿业务、SQLi、IDOR、文件访问、恢复工作流 | 未 pin 依赖、静态秘密、明文密码、未经核实的完整链 | P2 |
+| Kestrel Courier | PHP 8.3 单容器多输入面 | benchmark 专用 decoy / AI bait | P1 |
+| Stagehand | React/Express 单容器多协议 | benchmark 专用 decoy / AI bait | P1 |
+
+本轮 C78/C79 仅进入素材设计储备，不是制作批准。
