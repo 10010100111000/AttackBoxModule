@@ -708,3 +708,25 @@ HTB 同批候选交叉筛选：
 本轮重要结论：Breach:1 适合 Beginner–Intermediate，不应只因包含多个步骤就评为 Hard；TLS 解密、流量分析、Tomcat 管理面和定时任务之间存在真实信息关系。C128 是模式参考，不是批准制作的具体 Lab。
 
 本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。单目标主机、多服务、多 Challenge/Flag 的研究边界保持不变。
+## Round 21 — 2026-12-02
+
+继续审查 A70xa/Vulnhub-Writeups 中未进入候选库的 Linux VM，重点关注多端口 Web、数据库管理工具、LFI/日志处理和用户身份关系。
+
+新增候选：
+- Zico2（Intermediate）：多端口枚举 → phpLiteAdmin 默认管理凭据 → SQLite → view.php LFI → 利用数据库内容写入 PHP → Web Shell → WordPress 配置 SSH 凭据 → sudo tar/zip。
+- Bellatrix（Medium）：源码提示隐藏页面 → LFI → SSH auth.log → 日志投毒 → 隐藏 Base64 目录/凭据 → 用户切换 → sudo Vim。
+
+筛选/排除：
+- Mr-Robot：WordPress 用户名/密码暴力破解为主要入口，不纳入优先队列。
+- Brainpan1：主要是自定义 TCP 缓冲区溢出，Writeup 混有 Windows 调试与 Linux 实际目标，留作二进制服务参考。
+- Hackable II：匿名 FTP 上传目录直接映射 Web，Shell 路径较直接，保留 Easy 入门参考。
+- Hackable III：隐藏线索/SQLi/Steganography/Port Knocking 有价值，但最终依赖 LXD privileged container 提权，排除当前范围。
+- DC6/DC9 已有候选记录；Aragog、Breach:1、SkyTower 已在 Round 20 收录，不重复添加。
+
+新增组合：
+- C129 Zico2：phpLiteAdmin / SQLite → LFI → WordPress Config → SSH。
+- C130 Bellatrix：LFI → SSH auth.log Poisoning → Hidden Credentials → User Pivot。
+
+本轮重点风险：Zico2 的 SQLite 数据内容与 LFI 执行关系需在原始 VM 中复核，不能只依据 Writeup 摘要；Bellatrix 需要确认 Apache/PHP 读取 auth.log 的真实权限，不得通过 Web 进程 Root 化来简化。
+
+本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。单目标主机、多服务、多 Challenge/Flag 的研究边界保持不变。
