@@ -34,7 +34,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/*
 
 WORKDIR /var/www/app
-COPY --from=app-build --chown=www-data:www-data /var/www/app /var/www/app
+COPY --from=app-build /var/www/app /var/www/app
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-ports.conf /etc/apache2/ports.conf
@@ -68,6 +68,8 @@ RUN set -eux; \
     find /home/hish/.gnupg -type f -exec chmod 0644 {} \;; \
     chmod 0644 /home/hish/backup/keyvault.gpg; \
     rm -rf /tmp/environment-gnupg; \
+    chmod 0750 /var/lib/environment; \
+    chown root:www-data /var/lib/environment; \
     chmod 0640 /var/lib/environment/web.txt; \
     chown root:www-data /var/lib/environment/web.txt; \
     chmod 0600 /root/root.txt; \
