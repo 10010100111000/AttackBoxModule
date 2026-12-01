@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "initial_runtime_implementation; first Docker build and startup validation pending",
+  "status": "initial_runtime_implementation; Docker build/startup/health passed in CI run 46653822962; full attack-chain validation pending",
   "components": [
     {
       "name": "OS",
