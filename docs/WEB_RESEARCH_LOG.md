@@ -299,3 +299,55 @@ Fortress 深入参考：
 - Web 不必是初始入口或主要类别。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 09 — 2026-12-02
+
+本轮补足 Easy/Medium 服务型单机候选，并开始记录带有源码和 Docker Compose 的真实业务应用项目，作为 TryToPwn Composite 的素材来源。
+
+新增 HTB 候选：
+- Underpass：SNMP/daloRADIUS/Mosh。
+- Postman：Redis 文件写入/SSH/Webmin。
+- Valentine：Heartbleed/SSH Key/tmux。
+- Lame：FTP/SMB/distcc/SUID。
+- Paper：网站信息泄露/Rocket.Chat。
+- Pit：SNMP/SeedDMS。
+- Pandora：SNMP/Pandora FMS。
+- Admirer：备份文件/Adminer/数据库/SSH。
+- Doctor：Flask/SSTI/系统服务。
+- PC：gRPC/RPC（标记 service_reference_only，是否有 Web 需另核）。
+- Ellingson：Web/凭据/SUID ROP。
+- Chainsaw：区块链/IPFS/SUID（标记 service_reference_only，不强行归为 Web）。
+
+新增 GitHub 应用素材：
+- OWASP crAPI：真实业务 API；原始多微服务 Compose 仅作架构参考，不直接当作单机目标。
+- JavaVulnerableLab / VulnerableSpring：Java/Tomcat/Spring + MySQL 应用素材。
+- WebSploit Labs：大量漏洞练习与自定义 Flask labs；整体平台不搬入 TryToPwn，且不把 Juice Shop 作为默认素材。
+- SecureStay：Flask/SQLite 预订业务、多条攻击路径；待审查代码真实性。
+- vulnerable-api-lab：Django REST/GraphQL/WebSocket 应用素材；其云元数据模拟需排除或核实。
+- VulnWeb：PHP/MariaDB 23 个 OWASP 练习；仓库成熟度需审查。
+
+新增组合设计：
+- C61 Pit：SNMP Enumeration → SeedDMS → Host。
+- C62 Pandora：SNMP → Monitoring Platform → Linux Access。
+- C63 Postman：Redis → SSH Key → Web Management Plane。
+- C64 Paper：Web Information Disclosure → Rocket.Chat Discovery。
+- C65 PC：gRPC/Protobuf API → Application Logic → Host。
+- C66 JavaVulnerableLab：Java Web Application Multi-Challenge Source。
+- C67 crAPI：API Business Logic/BOLA 单机重构素材。
+- C68 SecureStay：Single-App Multi-Stage Booking/Business Logic。
+- C69 vulnerable-api-lab：Django API/WebSocket/GraphQL 素材。
+
+本轮根据 main 的 EXISTING_WEB_LAB_INVENTORY.md 修正去重：
+- Usage 与 Intense 已是 AttackBoxModule 完成 Lab，状态改为 existing_reference，不再视为新建候选。
+- MonitorsThree 的难度修正为 Medium（此前误写 Hard）。
+- PC 与 Chainsaw 标记 service_reference_only，避免在没有 Web 证据时强行纳入 Web 候选。
+- OpenAdmin、Nibbles、Bashed 等现有 Lab 继续只保留原题参考。
+
+研究边界：
+- 一个 Lab 只有一台目标主机；同机多服务/多应用允许。
+- 不考虑多机 ProLab/Endgame 或原始多目标微服务拓扑。
+- 不因技能重复排除候选。
+- Web 不必是初始入口，但若无 Web/API/管理面，只作为服务参考，不强行归类为 Web Lab。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
