@@ -1344,3 +1344,86 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - 后续每轮候选扩充以 HTB 和 PG 为主；VulnHub 不再作为默认的主要研究来源。
 
 该优先级自 Round 23 起生效；Round 18–22 的 VulnHub 研究保留为历史资料。
+---
+
+## 35. 第二十三轮：HTB 主线候选扩充与 PG 覆盖盘点（Round 23）
+
+本轮改变研究方式：不再只按每轮随手找几台机器，而是建立 HTB/PG Linux 主索引，再从待审查队列中按难度和产品价值筛选。
+
+### 35.1 HTB 主索引盘点
+
+来源：`momenbasel/htb-writeups` 的 `0xdf-htb-machines.json` 快照，合计 500 条机器记录，其中 Linux 340 条。
+
+| 难度 | Linux 条目 | 已有 Lab | 候选库已有记录（不含 Lab） | 待逐台审查 |
+|---|---:|---:|---:|---:|
+| Easy | 107 | 18 | 30 | 59 |
+| Medium | 125 | 4 | 29 | 92 |
+| Hard | 75 | 2 | 27 | 46 |
+| Insane | 33 | 0 | 18 | 15 |
+| **总计** | **340** | **24** | **104** | **212** |
+
+说明：
+- “已有 Lab”按 AttackBoxModule main 分支 `labs/` 目录同名匹配；不等于每个 Lab 当前均已完成或通过所有验收。
+- “候选库已有记录”仅表示机器名称已在本候选文档出现，不代表已经逐篇复核全部攻击步骤。
+- “待逐台审查”是当前 0xdf 索引中尚未出现在候选库、且没有同名现有 Lab 的机器。
+- 340 是该公开社区索引中的 Linux 数量，不是 HTB 官方所有历史/当前机器总数。
+- 完整 340 台逐条名称、难度、发布日期、标签、Writeup 和状态见 [HTB / PG Linux Machines 总索引](HTB_PG_LINUX_MASTER_INDEX.md)。
+
+### 35.2 本轮新增 HTB 候选
+
+| 机器 | 难度 | 公开攻击链摘要 | 产品/组合价值 | 当前建议 |
+|---|---|---|---|---|
+| [Bamboo](https://www.hackthebox.com/machines/bamboo) | Medium | Squid Proxy → 发现内部 PaperCut NG → CVE-2023-27350 认证绕过 → Print Scripting RCE → Root 进程执行 papercut 用户目录脚本 | 代理发现内部业务管理面；Web 不直接暴露，是服务优先的内部应用链 | P1 |
+| [Conversor](https://www.hackthebox.com/machines/conversor) | Easy | Flask Nmap XML 转 HTML → 源码发现 `os.path.join` 任意写入/XSLT `exslt:document` → Cron foothold → SQLite 凭据 → needrestart CVE-2024-48990 | 真实文件转换流水线，适合文件上传/解析/写入和后台任务多 Challenge | P1 |
+| [Soulmate](https://www.hackthebox.com/machines/soulmate) | Easy | PHP Dating Site + CrushFTP → 两个认证绕过 CVE → 上传 PHP Shell → Erlang SSH 服务硬编码凭据 → Erlang Console | 两套真实应用和独立 SSH 服务，跨应用身份关系清楚 | P1 |
+| [Outbound](https://www.hackthebox.com/machines/outbound) | Easy | Assume-breach Roundcube → CVE-2025-49113 反序列化 RCE → Roundcube DB 邮箱凭据恢复 → `below` CVE-2025-27591 sudo 提权 | 邮件应用与凭据恢复路径；适合作为现代 Roundcube 版本/反序列化参考 | P2 |
+| [Artificial](https://www.hackthebox.com/machines/artificial) | Easy | TensorFlow H5 模型上传反序列化 RCE → 数据库哈希 → SSH → localhost Backrest → Restic 备份/配置 → Root | AI 模型处理与内部备份管理面自然关联，具有独特产品体验 | P1 |
+| [Watcher](https://www.hackthebox.com/machines/watcher) | Medium | Zabbix CVE-2024-22120 Blind SQLi → Admin Session/RCE → 修改登录 PHP 收集凭据 → localhost TeamCity Admin → Build Pipeline RCE | 两套真实管理平台和凭据复用，适合多阶段 Challenge | P1 |
+| [Eureka](https://www.hackthebox.com/machines/eureka) | Hard | Spring Boot Actuator Heapdump → 凭据/SSH → Spring Cloud Gateway 配置投毒捕获另一用户凭据 → Cron 日志脚本 Bash Arithmetic Injection | 多个 Spring 服务/配置链，难度和信息关联都很有价值 | P1 |
+| [Monitored](https://www.hackthebox.com/machines/monitored) | Medium | SNMP 泄露初始凭据（账户被禁用）→ Nagios API Token → Nagios XI SQLi 获取管理员 API Key → 新建管理员/命令执行 → sudo | SNMP、API、监控平台和权限配置结合；服务优先入口 | P1 |
+| [Surveillance](https://www.hackthebox.com/machines/surveillance) | Medium | Craft CMS 对象注入 RCE → 数据库备份/用户凭据 → localhost ZoneMinder → 服务漏洞 → sudo/命令注入 | 对外 CMS 与内部视频监控系统同机，业务关系自然 | P1 |
+| [Skyfall](https://www.hackthebox.com/machines/skyfall) | Insane | Nginx/Flask Parser Differential → 隐藏 MinIO → MinIO 凭据泄露 → 备份中的 Vault Token → Vault/SSH → FUSE 内存文件系统 | MinIO、Vault、SSH、FUSE 的长链高级单机题 | P1 |
+| [Ouija](https://www.hackthebox.com/machines/ouija) | Insane | HTTP Request Smuggling 绕过 HAProxy → 内部 Dev Site/Gitea API → Hash Extension 伪造 API Key → 文件读取/SSH → 自定义 PHP C Module Integer Overflow | 反向代理、内部 API、哈希扩展和自定义二进制，专家级设计参考 | P1 |
+| [EvilCUPS](https://www.hackthebox.com/machines/evilcups) | Medium | CUPS/IPP 多个 2024 CVE 链 → cupsd RCE → 分析历史 Print Job/PDF 获取 Root 凭据 | 非 Web-first 的打印服务攻击面，适合补充 Network Services 类 | P1/P2 |
+| [Strutted](https://www.hackthebox.com/machines/strutted) | Medium | Apache Struts CVE-2024-53677 文件上传 → Web Shell → 旧 Tomcat 配置凭据 → 用户切换 → tcpdump sudo | 真实 Java Web 框架和配置凭据，适合中级 | P2 |
+| [Blurry](https://www.hackthebox.com/machines/blurry) | Medium | ClearML 机器学习平台 CVE-2024-24590 → 恶意 ML Model → 任务执行 → 模型/检测流程绕过 → Root | 机器学习训练/模型部署业务背景独特；适合作为特色题 | P1/P2 |
+
+> 以上攻击链摘要来自 0xdf 等公开 Writeup；机器页面和镜像版本、CVE 前置条件、后台服务绑定、Docker 单目标适配仍需进入正式 Lab Design 前核实。候选加入不等于原题已复现。
+
+### 35.3 本轮 HTB 暂缓/排除
+
+- **Forgotten**：LimeSurvey 容器 RCE 后通过共享目录写 SUID 文件影响宿主机，依赖容器/宿主机边界，不符合当前约束。
+- **Planning**：Grafana 容器 foothold 后再凭据 pivot 到宿主机 Crontab UI；先保留参考，确认容器与宿主机关系后再决定。
+- **CodeTwo**：JS2Py sandbox escape 与备份工具链有价值，但与已有 Python/JS sandbox 题材接近，暂缓到 Easy 候选覆盖阶段再审查。
+- **Build**：Gitea → Jenkins → rsync/凭据链有价值，下一批继续审查。
+- **Checker / BigBang / Intuition / FormulaX / MagicGardens**：保留为下一批 Hard/Insane/复杂 Web 应用审查对象。
+- **PikaTwoo / Reddish / RegistryTwo**：涉及 OpenStack、多容器/网络层或容器 pivot，先核实是否违反单目标和容器逃逸边界。
+
+### 35.4 PG / OSCP 来源覆盖复核
+
+**TheNorthernLights/ProvingGrounds-Walkthroughs**
+- 公开仓库有 115 个机器目录；此前 108 个名称已在候选库出现，本轮补查剩余 7 台 Linux 机器。
+- BossPlayersCTF：隐藏 Base64 endpoint → 命令注入 → SUID find；P3，攻击链较短。
+- DepthB2R：JSP 页面直接提供命令执行 → sudo ALL；排除优先队列。
+- Five86.2：WordPress 暴力破解 → 插件 RCE → PwnKit；P3，暴力破解比重较高。
+- Geisha：Web 暴露 passwd/shadow → SSH 暴力破解 → SUID base32；P3。
+- Ha-natraj：已确认 LFI，但公开 README 未覆盖完整后半段；暂缓。
+- KeyVault：默认凭据 → 参数信息泄露 → SSH；P3。
+- PyExp：MySQL 暴力破解 → Fernet 解密 → SSH → 可编辑 sudo Python；P3。
+
+**adarsh-hue799/pgplay-oscp-writeups**
+- 该仓库记录 17 台 PG Play 机器，并明确说明这些机器源自 VulnHub VM、由 PG Play 托管；不能把它们误称为 OffSec 原创机器。
+- 额外筛出 Katana、TRE:1、Blogger-1、JIS-CTF、Funbox: Rookie、EvilBox:1。
+- **TRE:1**：隐藏目录发现 Adminer/MantisBT → 配置凭据 → DB/SSH → 每秒 Cron；P1/P2，值得继续研究。
+- **Katana**：多个 Web/FTP 端口、CMS 默认凭据、上传、Python capability；P2。
+- **Blogger-1**：隐藏 WordPress、wpDiscuz 上传、凭据解码、tar wildcard Cron；P2。
+- **JIS-CTF**：源码隐藏凭据、文件上传、SSH/用户切换；P2。
+- Funbox: Rookie 与 EvilBox:1 依赖 ZIP/SSH 口令破解或明文凭据/直接 passwd 修改，P3。
+- 这些机器作为 PG Play 的 OSCP 风格补充参考，不替代 HTB 与 PG Practice/原创机器主线。
+
+### 35.5 下一批优先顺序
+
+1. **HTB**：继续审查 2025–2026 待审查机器，优先 `Build`、`Dump`、`Store`、`Forgotten`（只评估不复刻容器逃逸）、`Nocturnal`、`Heal`、`Unrested`、`Runner`、`BigBang`、`FormulaX`。
+2. **HTB Hard/Insane**：继续补 `Checker`、`BlockBlock`、`Intuition`、`Ouija`、`Skyfall`、`MagicGardens` 等。
+3. **OffSec PG**：继续寻找 TheNorthernLights 以外的 PG Practice/Play 机器索引，区分 PG Play 的 VulnHub 来源和 PG Practice 原创/独立机器。
+4. 不因某项技能已存在就淘汰候选；只要攻击体验、真实服务关系或产品价值有差异，仍可保留。
