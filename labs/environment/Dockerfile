@@ -7,7 +7,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/app
-RUN composer create-project --no-install --prefer-dist laravel/laravel /tmp/laravel 11.3.0 \
+RUN composer create-project --no-install --no-scripts --prefer-dist laravel/laravel /tmp/laravel 11.3.0 \
  && cp -a /tmp/laravel/. /var/www/app/ \
  && rm -rf /tmp/laravel
 COPY app/ /var/www/app/
