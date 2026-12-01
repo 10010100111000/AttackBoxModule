@@ -55,39 +55,39 @@
 
 **Validated skills** are taken directly from each Lab's `validated_skills` and linked to its E2E evidence. **Implemented but not individually mapped** are present in `implemented_skills` but absent from `validated_skills`; they are useful audit leads, not verified coverage.
 
-| Lab | Category | Validated skill IDs | Implemented, not individually mapped | E2E |
-|---|---|---|---|---|
-| **alert** | xss, file_read, auth_session | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **base** | auth_session, file_upload | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
-| **bashed** | exposed_interface | `exposed_interface.webshell-discovery` | — | E2E 通过 |
-| **bike** | ssti | `ssti.object-access` | — | E2E 通过 |
-| **bountyhunter** | xxe | `xxe.file-read` | — | E2E 通过 |
-| **cap** | idor, auth_session | `idor.direct-object-access` | — | E2E 通过 |
-| **cursed-stale-policy** | xss, http_protocol | `xss.stored`<br>`xss.csp-bypass`<br>`xss.blind`<br>`xss.cross-user-action` | — | E2E 通过 |
-| **devvortex** | cms_vulnerability, auth_session | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
-| **editorial** | ssrf | `ssrf.basic`<br>`ssrf.internal-enumeration` | — | E2E 通过 |
-| **goodgames** | sqli, ssti, auth_session | `sqli.auth-bypass`<br>`ssti.object-access` | — | E2E 通过 |
-| **nibbles** | file_upload, cms_vulnerability | `file_upload.unrestricted-upload`<br>`cms_vulnerability.plugin-rce` | — | E2E 通过 |
-| **openadmin** | command_injection, cms_vulnerability | `command_injection.basic-rce`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
-| **pebbles** | sqli, cms_vulnerability | `sqli.file-operations`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
-| **photobomb** | command_injection, auth_session | `command_injection.basic-rce`<br>`command_injection.environment-manipulation` | — | E2E 通过 |
-| **precious** | command_injection | `command_injection.basic-rce` | — | E2E 通过 |
-| **shocker** | command_injection, exposed_interface | `command_injection.shellshock` | — | E2E 通过 |
-| **union** | sqli, command_injection | `sqli.union`<br>`sqli.file-operations`<br>`command_injection.basic-rce` | — | E2E 通过 |
-| **validation** | sqli, auth_session | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
-| **funnel** | service_pivot | 未建立 validated_skills 映射 | `service_pivot.ftp-discovery`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service` | E2E 通过 |
-| **django-debug-xss** | xss | `xss.reflected` | — | E2E 通过 |
-| **wondercms-xss** | xss, auth_session | `xss.reflected-attribute` | — | E2E 通过 |
-| **usage** | sqli, file_upload, auth_session | `sqli.boolean-blind`<br>`sqli.time-blind`<br>`sqli.db-enumeration`<br>`file_upload.unrestricted-upload` | `auth_session.password-reset`<br>`file_upload.polyglot`<br>`file_upload.extension-bypass` | E2E 通过 |
-| **nodeblog** | nosql, xxe, deserialization | `nosql.operator-auth-bypass`<br>`xxe.file-read`<br>`deserialization.unsafe-parse`<br>`deserialization.dependency-gadget` | — | E2E 通过 |
-| **zipping** | file_read, sqli, file_upload, command_injection | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
-| **soccer** | websockets, sqli, file_upload | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
-| **trick** | file_read, sqli, service_pivot | `sqli.auth-bypass`<br>`sqli.boolean-blind`<br>`sqli.file-operations`<br>`file_read.nested-traversal`<br>`file_read.lfi` | — | E2E 通过 |
-| **intense** | sqli, auth_session, file_read | `sqli.error-based`<br>`sqli.conditional-error`<br>`auth_session.login-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **inject** | file_read, command_injection | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
-| **htb-headless** | xss, command_injection | `xss.blind`<br>`xss.cross-user-action`<br>`command_injection.basic-rce`<br>`command_injection.argument-injection` | — | E2E 通过 |
-| **forge** | ssrf, file_read, information_disclosure | `ssrf.redirect-bypass`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **race** | ssti, auth_session, information_disclosure, file_read | 未建立 validated_skills 映射 | — | E2E 通过 |
+| Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
+|---|---|---|---|---|---|
+| **alert** | xss, file_read, auth_session | Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **base** | auth_session, file_upload | PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
+| **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
+| **bike** | ssti | 需要补原版 Handlebars 利用的独立验收 | `ssti.object-access` | — | E2E 通过 |
+| **bountyhunter** | xxe | 与反序列化不同，不以 eval 当反序列化覆盖 | `xxe.file-read` | — | E2E 通过 |
+| **cap** | idor, auth_session | IDOR 对象授权场景 | `idor.direct-object-access` | — | E2E 通过 |
+| **cursed-stale-policy** | xss, http_protocol | 不将存在 CSP 代码当成功绕过 | `xss.stored`<br>`xss.csp-bypass`<br>`xss.blind`<br>`xss.cross-user-action` | — | E2E 通过 |
+| **devvortex** | cms_vulnerability, auth_session | CMS version fingerprinting, unauthenticated configuration disclosure and authenticated template modification | `information_disclosure.config-leak`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
+| **editorial** | ssrf | 与 URL 校验绕过或 Blind SSRF 不同 | `ssrf.basic`<br>`ssrf.internal-enumeration` | — | E2E 通过 |
+| **goodgames** | sqli, ssti, auth_session | Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account | `sqli.auth-bypass`<br>`ssti.object-access` | — | E2E 通过 |
+| **nibbles** | file_upload, cms_vulnerability | 与 Base 的无限制上传处于不同授权边界 | `file_upload.unrestricted-upload`<br>`cms_vulnerability.plugin-rce` | — | E2E 通过 |
+| **openadmin** | command_injection, cms_vulnerability | 依赖原始 ONA 受影响版本 | `command_injection.basic-rce`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
+| **pebbles** | sqli, cms_vulnerability | 历史版本栈与普通 UNION 不同 | `sqli.file-operations`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
+| **photobomb** | command_injection, auth_session | 文件处理输入面的命令注入 | `command_injection.basic-rce`<br>`command_injection.environment-manipulation` | — | E2E 通过 |
+| **precious** | command_injection | 识别生成文件元数据并将组件版本线索映射到真实依赖漏洞 | `command_injection.basic-rce` | — | E2E 通过 |
+| **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
+| **union** | sqli, command_injection | 同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界 | `sqli.union`<br>`sqli.file-operations`<br>`command_injection.basic-rce` | — | E2E 通过 |
+| **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
+| **funnel** | service_pivot | 不计入 Web 覆盖 | 未建立 validated_skills 映射 | `service_pivot.ftp-discovery`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service` | E2E 通过 |
+| **django-debug-xss** | xss | Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser | `xss.reflected` | — | E2E 通过 |
+| **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
+| **usage** | sqli, file_upload, auth_session | First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary | `sqli.boolean-blind`<br>`sqli.time-blind`<br>`sqli.db-enumeration`<br>`file_upload.unrestricted-upload` | `auth_session.password-reset`<br>`file_upload.polyglot`<br>`file_upload.extension-bypass` | E2E 通过 |
+| **nodeblog** | nosql, xxe, deserialization | First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation | `nosql.operator-auth-bypass`<br>`xxe.file-read`<br>`deserialization.unsafe-parse`<br>`deserialization.dependency-gadget` | — | E2E 通过 |
+| **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
+| **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
+| **trick** | file_read, sqli, service_pivot | Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective | `sqli.auth-bypass`<br>`sqli.boolean-blind`<br>`sqli.file-operations`<br>`file_read.nested-traversal`<br>`file_read.lfi` | — | E2E 通过 |
+| **intense** | sqli, auth_session, file_read | Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application | `sqli.error-based`<br>`sqli.conditional-error`<br>`auth_session.login-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **inject** | file_read, command_injection | File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation. | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
+| **htb-headless** | xss, command_injection | Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image. | `xss.blind`<br>`xss.cross-user-action`<br>`command_injection.basic-rce`<br>`command_injection.argument-injection` | — | E2E 通过 |
+| **forge** | ssrf, file_read, information_disclosure | Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root. | `ssrf.redirect-bypass`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal` | — | E2E 通过 |
+| **race** | ssti, auth_session, information_disclosure, file_read | Password-reset workflow, flat-file CMS backup exposure, Twig SSTI, credential pivot and a real Linux filesystem race | 未建立 validated_skills 映射 | — | E2E 通过 |
 
 ## Labs needing mapping review
 
@@ -98,7 +98,7 @@ These Labs have a passing E2E but no explicit `validated_skills` mapping. Their 
 
 ## Cross-cutting tags outside the 31 Academy topics
 
-The following catalog skill IDs are supplemental tags, not part of the 219 granular Academy skills. They remain visible in the Lab matrix but are not included in the 43-skill Academy coverage count:
+The following catalog skill IDs are supplemental tags, not part of the 219 granular Academy skills. They remain visible in the Lab matrix but are not included in the 40-skill Academy coverage count:
 
 - `cms_vulnerability.*`
 - `exposed_interface.*`
