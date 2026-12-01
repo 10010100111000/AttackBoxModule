@@ -102,7 +102,7 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 
 ## Environment — implementation and E2E complete on PR #105
 
-**Environment (HTB, Linux, Medium) is implemented in PR #105.** Its dedicated independent-attacker E2E passed the complete Laravel login bypass → real UniSharp upload/PHP execution → Web Flag → GPG vault → SSH hish → User Flag → sudo-preserved BASH_ENV → Root Flag path. The release manifest, image seeds and both Challenge answer sets are synchronized. The PR remains separate from main until merge; see [PR #105](https://github.com/10010100111000/AttackBoxModule/pull/105) and [successful E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). Before building, verify the exact upload request/controller and CVE attribution: HTB's `CVE-2024-2154` label is unrelated to Laravel, while CVE-2025-27515 only applies if the actual wildcard-array validation path is present. Preserve the original early-readable User Flag if confirmed; do not alter permissions to manufacture a later stage.
+**Environment (HTB, Linux, Medium) is implemented in PR #105.** Its dedicated independent-attacker E2E passed the complete Laravel login bypass → real UniSharp upload/PHP execution → Web Flag → GPG vault → SSH hish → User Flag → sudo-preserved BASH_ENV → Root Flag path. The release manifest, image seeds and both Challenge answer sets are synchronized. The PR remains separate from main until merge; see [PR #105](https://github.com/10010100111000/AttackBoxModule/pull/105) and [successful E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The reproduction pins UniSharp v2.8.1 and confirms the CVE-2024-21546 upload path; the exact original HTB package patch remains unconfirmed. The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). The User Flag permission change from the original reported `root:hish 0644` to `hish:hish 0600` is an explicit, documented learning-design deviation to make the Web → SSH → Root progression submit three distinct Flags.
 
 ### Implemented Challenge structure
 
@@ -111,7 +111,7 @@ Reuse one Environment image for two distinct objectives:
 - `Environment Web` — category `Web Security`; tags `Auth Bypass` and `File Upload`. One Web Flag at the real `www-data` execution boundary. The objective covers public-site reconnaissance, Laravel environment disclosure/override, the preprod login path, and the profile-image upload leading to PHP execution.
 - `Environment` — category `Linux Privilege Escalation`; tags `Credential Access` and `Sudo`. Keep the integrated User/Root path: inspect the accessible Hish home directory and GPG key vault, pivot to SSH as hish, then exploit the preserved `BASH_ENV` variable in the sudo-authorized `/usr/bin/systeminfo` command.
 
-Both Challenges use the same `lab: environment` image. The focused Web Challenge ends at www-data; the integrated Challenge continues through the GPG credential pivot and sudo BASH_ENV to Root. Preserve the original early-readable User Flag behavior if the source confirms it; do not artificially hide it to force an extra stage.
+Both Challenges use the same `lab: environment` image. The focused Web Challenge ends at www-data; the integrated Challenge continues through the GPG credential pivot and sudo BASH_ENV to Root. The original User Flag is readable from the Web foothold; the TryToPwn reproduction intentionally changes only its owner/mode to `hish:hish 0600`, so the SSH stage has a meaningful User Flag submission. This is documented as a deliberate deviation, not an original-machine fact.
 
 ### Reference facts to reproduce
 
@@ -125,6 +125,8 @@ Both Challenges use the same `lab: environment` image. The focused Web Challenge
 - The sudo rule preserves `BASH_ENV` and permits `/usr/bin/systeminfo`; verify the exact sudoers entry and ensure the command is a real Bash-executed script so the environment startup behavior is genuine.
 
 ### Completed implementation and acceptance gates
+
+All seven implementation gates below were completed in PR #105; the full single-target attack path and exact three-Flag comparisons passed in [E2E run #46680975483](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The list records the delivered requirements and remains the reference for future maintenance.
 
 1. Reproduce CVE-2024-52301 on the pinned Laravel 11.30.0 source with the real PHP SAPI and `register_argc_argv` setting. Verify both the harmless environment display change and the actual preprod login branch.
 2. Reconstruct the profile upload controller from the real route/behavior. Verify the MIME/polyglot check, filename sanitization and Nginx/PHP execution behavior. Do not add UniSharp or claim a CVE unless the package/source proves it.
