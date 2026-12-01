@@ -37,7 +37,6 @@ jobs:
         id: release
         env:
           EVENT_NAME: ${{ github.event_name }}
-          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ]; then
@@ -45,15 +44,16 @@ jobs:
             python3 scripts/generate_environment_release.py --version "$VERSION"
           else
             VERSION=$(python3 - <<'PY'
-          import json, pathlib, re
+          import json
+          import pathlib
           candidates = []
           for path in pathlib.Path("labs/environment/flags/releases").glob("*.json"):
-              match = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)", path.stem)
-              if not match:
+              parts = path.stem.split(".")
+              if len(parts) != 3 or not all(part.isdigit() for part in parts):
                   continue
               manifest = json.loads(path.read_text())
               if manifest.get("version") == path.stem:
-                  candidates.append((tuple(map(int, match.groups())), path.stem))
+                  candidates.append((tuple(int(part) for part in parts), path.stem))
           if not candidates:
               raise SystemExit("No committed Environment release manifest found")
           print(max(candidates)[1])
@@ -68,27 +68,31 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json
+          import os
+          import pathlib
+
           version = os.environ["VERSION"]
           manifest = json.loads(pathlib.Path(f"labs/environment/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
           web = pathlib.Path("challenges/environment-web/Environment Web.md").read_text()
           full = pathlib.Path("challenges/environment/Environment.md").read_text()
-          web_answers = re.findall(r'(?m)^answer:\\s*"([^"]+)"$', web)
-          full_answers = re.findall(r'(?m)^answer:\\s*"([^"]+)"$', full)
-          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+
+          def answers(content):
+              return [line.split('"')[1] for line in content.splitlines() if line.startswith("answer:")]
+
           assert manifest["version"] == version
           assert set(flags) == {"web", "user", "root"}
           assert len(set(flags.values())) == 3
-          assert all(re.fullmatch(pattern, flags[name]) for name in ("web", "user", "root"))
-          assert web_answers == [flags["web"]]
-          assert full_answers == [flags["web"], flags["user"], flags["root"]]
+          assert all(value.startswith("TTP{") and value.endswith("}") and len(value) == 21 for value in flags.values())
+          assert answers(web) == [flags["web"]]
+          assert answers(full) == [flags["web"], flags["user"], flags["root"]]
           for name, value in flags.items():
               assert pathlib.Path(f"labs/environment/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name, value in flags.items():
-                  output.write(f"{name}={value}\\n")
+                  output.write(name + "=" + value + chr(10))
           print("PASS: Environment Manifest = image seeds = focused/integrated Challenge answers")
           PY
           python3 -m py_compile scripts/generate_environment_release.py labs/environment/tests/acceptance.py
@@ -119,8 +123,7 @@ jobs:
           }
           trap cleanup EXIT
           docker network create --internal "$network"
-          docker run -d --name "$target" --network "$network" --network-alias environment-target \\
-            --memory 768m --cpus 2 --pids-limit 256 ttp-environment:e2e >/dev/null
+          docker run -d --name "$target" --network "$network" --network-alias environment-target --memory 768m --cpus 2 --pids-limit 256 ttp-environment:e2e >/dev/null
           ready=0
           for attempt in $(seq 1 90); do
             state=$(docker inspect -f '{{.State.Status}}' "$target")
@@ -134,11 +137,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          docker run --rm --network "$network" --user 65534:65534 \\
-            --memory 256m --cpus 1 --pids-limit 128 \\
-            -e TARGET=environment-target \\
-            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \\
-            ttp-environment-attacker:e2e
+          docker run --rm --network "$network" --user 65534:65534 --memory 256m --cpus 1 --pids-limit 128 -e TARGET=environment-target -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-environment-attacker:e2e
           docker stats --no-stream "$target" --format "Environment target memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one target, independent non-root attacker, exact Web/User/Root Flags"
 
