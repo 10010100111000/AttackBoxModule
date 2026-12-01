@@ -108,3 +108,8 @@
 - 不新增 Dockerfile、靶机应用或测试攻击链。
 - 不生成或发布新镜像。
 - 不修改 Worker、部署、平台调度和运行时架构。
+
+
+## 第一轮架构复用研究结果
+
+第一轮 Python/Flask 研究见 [`docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md`](MACHINE_ARCHITECTURE_REUSE_RESEARCH.md)。重点结论：社区 tags 混合目标组件与 Writeup 辅助脚本；不能把 Python+Flask 标签共现数直接当作目标环境数。main 已有 Editorial、Forge、Headless 作为 Python 3.11 / Debian Bookworm 基线；新候选必须先按 `platform:id` 去重，再评估共享基础层。
