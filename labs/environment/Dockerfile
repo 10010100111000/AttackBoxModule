@@ -12,15 +12,17 @@ RUN composer create-project --no-install --no-scripts --prefer-dist laravel/lara
  && rm -rf /tmp/laravel
 COPY app/ /var/www/app/
 COPY build/initialize_database.php /tmp/initialize_database.php
+COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
 RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs database \
  && cp .env.example .env \
  && composer update --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
  && app_key="$(php -r 'echo base64_encode(random_bytes(32));')" \
  && sed -i "s|^APP_KEY=.*|APP_KEY=base64:${app_key}|" .env \
  && php /tmp/initialize_database.php /var/www/app/database/database.sqlite \
+ && php /tmp/verify_lfm_filename.php \
  && mkdir -p storage/app/public \
  && ln -s ../storage/app/public public/storage \
- && rm -rf /tmp/initialize_database.php tests .git
+ && rm -rf /tmp/initialize_database.php /tmp/verify_lfm_filename.php tests .git
 
 # Debian 12 runtime: Nginx edge -> Apache -> PHP-FPM; OpenSSH for the Linux stage.
 FROM php:8.2.28-fpm-bookworm AS runtime
