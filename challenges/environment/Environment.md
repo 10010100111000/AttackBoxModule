@@ -27,7 +27,7 @@ title: Web Foothold
 kind: flag
 prompt: |
   从公开网站开始枚举，分析 Laravel 登录逻辑并利用真实文件上传组件取得 www-data 执行能力，读取 Web Flag。
-answer: "TTP{r7m2k9q4v6x3p5az}"
+answer: "TTP{r7m2k7q4v6x3p5az}"
 match: trim
 hint: 注意 Laravel 环境检测行为，以及会员资料页使用的文件上传组件。
 ```
@@ -37,7 +37,7 @@ title: SSH User
 kind: flag
 prompt: |
   从 www-data 立足点继续枚举 hish 的 GPG 密钥材料，解密 keyvault.gpg，恢复 SSH 凭据并以 hish 登录，读取 User Flag。
-answer: "TTP{m5q2x7v9k4p6r3az}"
+answer: "TTP{m5q2x7v7k4p6r3az}"
 match: trim
 hint: GPG 需要可写的 GNUPGHOME。复制密钥目录到临时位置后再操作。
 ```
@@ -47,7 +47,7 @@ title: Root
 kind: flag
 prompt: |
   以 hish 身份检查 sudo 权限，分析 systeminfo 脚本及其保留的环境变量，完成本地权限提升并读取 Root Flag。
-answer: "TTP{p4x7m2q9v5k3r6az}"
+answer: "TTP{p4x7m2q7v5k3r6az}"
 match: trim
 hint: 关注 sudoers 中保留的 BASH_ENV，以及 systeminfo 的实际解释器。
 ```
