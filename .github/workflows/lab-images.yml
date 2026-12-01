@@ -520,6 +520,15 @@ jobs:
               test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("laravel/framework");'\'')" = "v11.30.0"
               test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("unisharp/laravel-filemanager");'\'')" = "v2.8.1"
               echo "CHECK public routes and seeded application state"
+              for route in / /login; do
+                status=$(curl -sS -o /tmp/environment-response.html -w "%{http_code}" "http://127.0.0.1$route")
+                if [ "$status" != "200" ]; then
+                  echo "Unexpected HTTP $status from $route"
+                  docker exec "$test_container" sh -c "tail -n 100 /var/www/app/storage/logs/laravel.log 2>/dev/null || true; tail -n 100 /var/log/apache2/environment-error.log 2>/dev/null || true"
+                  exit 1
+                fi
+              done
+              grep -q "Save the Environment" /tmp/environment-response.html
               curl -fsS http://127.0.0.1/ | grep -q "Save the Environment"
               curl -fsS http://127.0.0.1/login | grep -q "remember"
               code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/management/dashboard)
