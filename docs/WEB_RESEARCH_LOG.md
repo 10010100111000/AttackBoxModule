@@ -1,0 +1,263 @@
+# Web 靶机研究记录
+
+本文件记录每轮研究新增了哪些候选和设计产物。候选详情和组合分析分别维护在独立文档中。
+
+## Round 01 — 2026-12-02
+
+- [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB 与 OffSec PG 第一批单机候选。
+- [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：SSRF 内部应用、DNS/VHost、多业务应用、现代框架/本机服务、文件管理/上传等组合假设。
+- PR：[ #109 ](https://github.com/10010100111000/AttackBoxModule/pull/109)。
+
+## Round 02 — 2026-12-02
+
+新增来源和候选：
+- OffSec PG：Readys、Silicon、Lunar、My-CMSMS、Photographer、Potato、ProStore、PwnLab、Quackerjack、CTF-200-01/03/04。
+- TryHackMe：Extract、SSRF 房间及 Web Application Pentesting 路线。
+- VulnHub：DC 系列、SickOS 1.1/1.2、Stapler。
+- 读取 PG Walkthroughs 仓库逐台 README，交叉检查 Amaterasu、Apex、Banzai、Lunar、Readys 的攻击链摘要。
+
+新增组合研究：
+- C06 Readys：WordPress LFI → Redis → Web Shell。
+- C07 Silicon：Winter CMS + Kortex Lite 双 Web 应用。
+- C08 Lunar：源码泄露 → PHP 逻辑缺陷 → LFI / Log Poisoning。
+- C09 Extract：SSRF/gopher → 内部 Next.js → 认证与 2FA。
+- C10 DC-9：SQLi → LFI → Port Knocking → SSH。
+- C11 SickOS 1.1：Squid Proxy → Wolf CMS → SSH。
+- C12 SickOS 1.2：WebDAV PUT → PHP 执行 → Cron。
+- C13 Stapler：多端口多服务综合枚举。
+
+研究边界继续遵守：
+- 一个 Lab 只有一台目标主机；允许同机多服务、多应用和内部监听服务。
+- 不因知识点重复排除候选。
+- 不考虑多机网络环境。
+- Environment 沿用已有分支，Browsed 排除。
+- 本轮只扩充研究文档，不启动靶机实现。
+
+## 后续轮次
+
+每轮新增候选和组合分析都追加独立轮次记录，并同步更新候选库与组合研究文档。正式 Lab Design 与制作队列另行审批。
+
+
+## Round 03 — 2026-12-02
+
+研究方向调整：不要求 Web 是初始入口，也不要求 Web 是主要漏洞类别。服务类攻击面（FTP、SMB、Redis、数据库、监控、API Gateway、邮件、代理、DNS、原始 TCP 等）均可进入候选；只要同一目标主机上有值得研究的 Web 应用/管理面/API，或可与 Web 场景合理组合即可。
+
+新增 HTB 候选：
+- Chemistry、CozyHosting、BoardLight、Analytics、Bank、Blocky、Paperwork、Slonik、Editor、TwoMillion、Nexus、Orion、Reactor、Fireflow。
+
+新增 PG 服务优先候选：
+- Clue、Fantastic、Monitoring、Flimsy、Chatty、Catto、Djinn3、Hetemit、Election1、Exfiltrated、GLPI、Pelican、Fowsniff、Bratarina、Exghost。
+
+新增组合研究：
+- C14 Chemistry：文件解析器 → SQLite / 本机服务。
+- C15 BoardLight：ERP → 本机权限边界。
+- C16 Monitoring：监控平台 → Secrets → Host。
+- C17 APISIX：API Gateway → 后端服务。
+- C18 Rocket.Chat：协作应用 → 身份/管理边界。
+- C19 Catto：GraphQL / Development Server → Host。
+- C20 Djinn3：原始 TCP 凭据 → Web SSTI。
+- C21 Mail/Webmail：邮件服务 → Webmail/凭据 → Host。
+
+本轮新增参考来源：
+- [PG Walkthroughs 索引](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs)：读取 README 中 Clue、Fantastic、Monitoring、Flimsy、Chatty、Catto、Djinn3 等条目。
+- [HTB Writeups Knowledge Graph](https://github.com/momenbasel/htb-writeups)：按 Web、服务、二进制和系统方向发现机器。
+- [TryHackMe Network Services](https://tryhackme.com/room/networkservices)：服务枚举和利用方向。
+- [TryHackMe Linux PrivEsc](https://tryhackme.com/module/privilege-escalation-and-shells)：单机本地提权机制参考。
+
+研究边界：
+- 每个 Lab 仍只有一台目标主机；不考虑多机网络环境。
+- 不因 Web 技能点或服务技术重复而排除候选。
+- Web 可为初始入口、中间服务、管理面、API 或 Webmail。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮仅更新研究文档，不启动靶机实现。
+
+
+## Round 04 — 2026-12-02
+
+研究范围继续扩展：不要求 Web 是初始入口，也不要求靶机必须以 Web 为主要类别。优先从 PG Walkthroughs 115 台目录中读取逐台 README，补充服务优先、管理平台、数据库、代码托管、文件/备份和网络协议场景。
+
+本轮逐台读取并加入候选：
+- Roquefort：Gitea Git Hooks RCE → Cron。
+- Sar：sar2HTML RCE → Cron。
+- Sirol：Kibana Timelion Prototype Pollution。
+- Snookums：Photo Gallery RFI → MySQL → SSH。
+- Tre：MantisBT 配置泄露 → Adminer → DB 凭据。
+- Sybaris：FTP 文件写入 → Redis MODULE LOAD。
+- Thor：OpenLiteSpeed 管理面 → Webmin 服务权限链。
+- Zino：SMB 日志凭据 → Booked Scheduler RCE。
+- Vanity：上传文件名命令注入 → rsync 参数注入。
+- Walla：管理 Console → 命令执行。
+- Shakabrah：Ping 功能 → 命令注入 → SUID Vim。
+- Nukem：WordPress 插件 RCE → 凭据复用 → SUID DOSBox。
+- Exghost：FTP/PCAP → ExifTool CVE-2021-22204。
+
+补充 HTB 观察池：
+- Broker、Monitoring、Nineveh。
+- Jeeves 标记 deferred（Windows 服务环境，需评估是否符合当前 Linux Docker 约束）。
+- OpenAdmin、Nibbles 标记 existing_reference，不重复制作。
+
+新增组合研究：
+- C22 Roquefort：Gitea / Git Hooks → Scheduled Task。
+- C23 Monitoring：监控/分析平台 → Secrets → Host。
+- C24 Tre：Bug Tracker + Adminer → Credentials。
+- C25 Zino：SMB / Logs → Booking Application → Cron。
+- C26 Sybaris：FTP + Redis Module Loading。
+- C27 Thor：OpenLiteSpeed Admin + Webmin Service Control。
+- C28 Exghost：SMB/FTP/PCAP → File Parser Vulnerability。
+- C29 Walla：Management Console → Built-in Command Runner。
+- C30 Shakabrah：API/Ping Utility → Command Injection。
+- C31 Vanity：File Upload Name → Backup/rsync Argument Injection。
+
+本轮直接核对的 PG README 包括 Roquefort、Sar、Sirol、Snookums、Tre、Sybaris、Thor、Zino、Vanity、Walla、Shakabrah、Nukem。候选攻击链依据社区 README 摘要，原始镜像版本和独立 Docker 复现仍未完成。
+
+边界：
+- 每个 Lab 只有一台目标主机。
+- 同机可以包含多个服务、应用、管理面和内部监听服务。
+- 不因 Web 或服务技术重复排除候选。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 05 — 2026-12-02
+
+本轮继续从 PG Walkthroughs 逐台 README 中扩充服务优先候选，不要求 Web 是初始入口。
+
+新增逐台核对候选：
+- Djinn3：原始 TCP ticket service → Flask/Jinja2 SSTI。
+- Fowsniff：OSINT/security.txt → POP3 → SSH。
+- ICMP：Monitorr → SSH → sudo hping3 / ICMP key exfiltration。
+- Katana：多个 HTTP 端口、上传与文件托管分离。
+- Moneybox：Web 线索 → 匿名 FTP → steganography → SSH。
+- LazySysAdmin：SMB notes → WordPress 用户线索 → SSH。
+- Election1：Web 日志泄露凭据 → SSH → Serv-U 本机提权。
+- Empire-breakout：Web 源码编码线索 + SMB 枚举 → Webmin。
+- Lampiao：非标准端口 Drupal → 配置凭据 → Linux。
+- Bratarina：SMB 备份 → SMTPD 文件覆盖。
+- Seppuku：Web 线索 → SSH restricted shell → 多用户凭据/密钥链。
+- Sona：Telnet 线索 → Nexus Repository Manager。
+- Sorcerer：Web ZIP → SSH Key / SCP wrapper → SUID。
+- Sumo：CGI ShellShock → 旧内核。
+- SunsetTwilight：FTP + SMB + Gallery 上传。
+- Surf：PHPFusion 客户端认证 Token → RCE → sudo PHP。
+- Twiggy：SaltStack Master 服务 → 文件读写 → SSH。
+- Y0usef：X-Forwarded-For 管理路径绕过 → 管理面上传。
+
+新增组合研究：
+- C32 Djinn3：TCP Ticket Service → Flask / SSTI。
+- C33 Sona：Telnet → Nexus Repository Manager。
+- C34 Bratarina：SMB → SMTP 文件操作。
+- C35 ICMP：Monitorr → ICMP side channel。
+- C36 Katana：多端口上传/文件托管分离。
+- C37 Moneybox：Web clue → FTP → Steganography → SSH。
+- C38 Empire-breakout：SMB → Webmin / Backup。
+- C39 SunsetTwilight：FTP / SMB → Gallery Upload。
+- C40 Twiggy：SaltStack Master → File Read/Write → SSH。
+- C41 Surf：Client-side Auth Token → CMS RCE → Sudo Script。
+
+新增 VulnHub / OSCP-like 观察池：Kioptrix 系列、DC-3、ICA:1、Worst Western Hotel、CengBox:1、The Library:1、Tommy Boy:1、BlueSky:1。部分只取得社区索引线索，仍标记为 discovered。
+
+研究边界：
+- 每个 Lab 只有一台目标主机；同机可有多个服务、应用、端口和内部监听服务。
+- Web 不必是初始入口或主要漏洞类别。
+- 不因技术重复排除候选。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只扩充研究文档，不启动靶机实现。
+
+
+## Round 06 — 2026-12-02
+
+本轮聚焦 HTB Hard/Insane Linux 单机机器和 HTB Fortresses 的单主机多 Flag 设计。Fortress 与 ProLab/Endgame 区分：只纳入单主机 Fortress，不纳入多机环境。
+
+新增 HTB Hard/Insane 候选：
+- Caption：GitBucket、HAProxy、Varnish、管理员 XSS、H2C Smuggling、copyparty、Apache Thrift。
+- Mailroom：Stored XSS、SSRF、MongoDB、KeePass；待核实容器执行是否依赖容器逃逸。
+- BlockSynergy：Flask 区块链业务逻辑、SSRF、命令注入、路径遍历、FTP、TOCTOU。
+- Helix：Apache NiFi、H2 JDBC、SSH Key、OPC UA、维护控制台。
+- Sorcery：Neo4j、WebAuthn、Kafka、FreeIPA。
+- NanoCorp：自定义协议与二进制分析。
+- Oouch：OAuth/CSRF、SSRF、D-Bus、uWSGI。
+- Travel：Gopher SSRF、Memcached、PHP 反序列化、LDAP。
+- Response：SSRF、Socket.IO、内部应用、LDAP。
+- Derailed：Rails/XSS/CSRF/Ruby pipe injection。
+- Corporate：CSP XSS、Bitwarden、Gitea、LDAP。
+- Laser：打印/文档服务、gRPC/Protobuf、Solr、Pickle。
+- Unbalanced：rsync、EncFS、Squid、XPath、Pi-hole。
+- Zetta：FTP bounce、IPv6、rsync、PostgreSQL。
+- Quick：QUIC/HTTP3、ESI、SSRF、竞态。
+- Mischief：SNMP、IPv6、命令注入。
+- CrossFit：XSS、CORS、CSRF、FTP。
+- Nightmare：二阶 SQLi。
+- Patents：DOCX XXE、LFI、自定义二进制。
+- Gofer：Gopher SSRF、代理、文档宏、tcpdump。
+- Barrier、Guardian、Giveback、Gavel、Fries、Snapped、RustyKey 作为 Hard 候选补充；Giveback 因 Kubernetes 依赖标记 deferred。
+
+新增 HTB Fortress 单主机多 Flag 参考：
+- Jet（11 Flags，多服务、多攻击向量）。
+- Akerva（8 Flags，WordPress、SNMP、Web）。
+- Context（7 Flags，Web + Infrastructure）。
+- Synacktiv（Symfony、PHP、子域名、AppSec）。
+- Faraday（7 Flags，多攻击向量）。
+- AWS Fortress（云服务专用，标记 deferred）。
+
+新增组合研究：
+- C42 Caption：Git/Proxy/Cache/H2C/Internal File Service/Thrift。
+- C43 BlockSynergy：Business Logic/Blockchain/SSRF/TOCTOU。
+- C44 Helix：NiFi/H2/OPC UA。
+- C45 Mailroom：Stored XSS/SSRF/MongoDB/Browser Credential Boundary。
+- C46 Sorcery：Neo4j/WebAuthn/Kafka/FreeIPA。
+- C47 Jet/Akerva/Context Fortress 多 Flag 单机模式。
+- C48 Monitoring/Identity/Internal Service Composite 模板。
+
+重要边界：
+- Fortress 单机多 Flag 可以作为产品设计参考；不纳入多机 ProLab/Endgame。
+- 不复刻受限 Fortress 的专有代码、Flag、题面或原始素材，只独立重建公开技术机制和设计理念。
+- 不考虑容器逃逸；Mailroom 需先核实容器阶段性质。
+- 不使用 privileged 容器、Docker socket 或宿主机逃逸作为普通靶机攻击链。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 07 — 2026-12-02
+
+本轮继续深入 HTB Insane / Hard Linux，并研究 HTB Fortresses 的单机多 Flag 设计。来源包括 momenbasel/htb-writeups 的 Insane、Hard 和 Fortresses 索引。
+
+新增/补充 HTB 候选：
+- PlayerTwo：Twirp/Protobuf API、固件更新、二进制/堆利用。
+- Dyplesher：Git 凭据、Minecraft 插件、Wireshark 组流量分析。
+- Fatty：Java 厚客户端、协议逆向、反序列化/Classpath。
+- CTF：LDAP Injection、OTP 绕过、Token。
+- Intense：SQL truncation、SNMP、定制 SUID 二进制。
+- Undetected：Apache 模块和内核模块后门分析。
+- Sink：HTTP Request Smuggling、Secrets Manager/KMS。
+- Nightmare：Second-order SQLi。
+- Jail、Rope 作为系统/二进制方向参考。
+- Brainfuck、Fulcrum、CrossFitTwo、Stacked 按容器逃逸、多主机或 BSD 等限制标记 deferred。
+
+Fortress 深入参考：
+- Jet：11 Flags，多服务、多攻击向量。
+- Akerva：8 Flags，WordPress + SNMP。
+- Context：7 Flags，Web + Infrastructure。
+- Synacktiv Dojo：Symfony、PHP、Profiler、VHost、AppSec。
+- Faraday：7 Flags，多攻击向量。
+
+新增组合设计：
+- C49 Sink：HTTP Request Smuggling → Secrets/KMS。
+- C50 PlayerTwo：Protobuf/Twirp → Firmware → Binary。
+- C51 Fatty：Java Thick Client → Server Deserialization。
+- C52 CTF：LDAP → OTP → Token。
+- C53 Intense：SQL Truncation → SNMP → Custom Binary。
+- C54 Fortress Multi-Flag Single Host Pattern。
+
+新增候选评价机制：
+- 原题复刻价值（1–5）。
+- 组合重构价值（1–5）。
+- source_confidence、docker_feasibility、single_host_fit、container_escape_dependency 独立记录。
+- 两项价值不合并为唯一总分。
+
+研究边界：
+- 只研究单台目标主机；同机多服务、多应用、多 Flag 允许。
+- 不考虑多机 ProLab/Endgame。
+- 不因知识点重复排除候选。
+- 不使用容器逃逸、privileged 或 Docker socket 作为普通题目攻击链。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。

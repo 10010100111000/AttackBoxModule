@@ -1,0 +1,1300 @@
+# 单机综合靶机组合研究（第一轮）
+
+> 状态：架构假设 / 待验证，不是制作批准  
+> 研究轮次：2026-12-02 / Round 01  
+> 候选总表：[WEB_MACHINE_CANDIDATE_CATALOG.md](WEB_MACHINE_CANDIDATE_CATALOG.md)
+
+## 1. 范围约束
+
+本文件只研究**一台目标主机组成一个 Lab** 的组合设计。
+
+- 不考虑多台独立目标主机、多个 IP 的网络靶场、ProLab 或 AD 域环境。
+- 一个 Lab 可以包含多个真实 Web 应用、VHost、端口、数据库、内部监听服务和系统服务，但它们必须属于同一个目标主机/实例边界。
+- 组合可以来自多个 HTB、PG、THM 或开源项目，但不意味着必须照搬原题全部内容。
+- 不因技能重复而排除候选。组合依据是应用/服务之间的关系、技术栈兼容性、攻击路径连贯性和资源成本。
+- 不强制所有攻击步骤线性串联；可以保留多个可发现入口和可选路径。
+- 不将题面写成攻略。玩家只获得目标 IP 和必要实验说明，自行发现 VHost、端口、路径、内部站点及漏洞。
+- 所有组合必须在正式设计前核实上游版本、真实漏洞行为、依赖和复现证据。
+
+## 2. 组合判断标准
+
+| 维度 | 可以组合的条件 | 不应强行组合的情况 |
+|---|---|---|
+| 应用关系 | 同一产品、同一业务流程、真实前后端关系 | 两个应用没有业务/数据/权限联系 |
+| 技术栈 | 运行时和依赖可在一个镜像内稳定共存 | 版本冲突严重、需要完全不同 OS/内核 |
+| 网络关系 | 同机 localhost、不同端口、VHost、Unix socket 等 | 必须依赖第二台目标主机或真实外部服务 |
+| 攻击路径 | 前一步自然暴露下一服务/凭据/接口 | 只能靠题面提示或人为塞入线索连接 |
+| 真实性 | 每一段使用真实组件与真实漏洞/配置错误 | 模拟漏洞、伪接口、虚构提权条件 |
+| 资源成本 | Docker 镜像与运行资源可接受 | 需要大型桌面环境、多个重型服务且无教学必要 |
+| 教学增量 | 多个阶段有独立发现或利用价值 | 仅为了多 Flag 把一次漏洞拆成许多步骤 |
+
+## 3. 优先组合假设
+
+### C01 — Internal Application via SSRF
+
+**参考来源：** HTB Health、Forge、Editorial；内部 Gogs 真实案例参考 Health。
+
+**拟议单机环境：**
+- 对外 Web 应用提供真实 URL fetch / webhook 功能。
+- 同一目标上运行内部代码托管/管理应用（例如经版本核实的 Gogs 或其他轻量应用）。
+- 内部应用只监听 loopback 或目标内部接口，不直接暴露给玩家。
+- 通过真实 SSRF 访问内部应用；后续由内部应用自身的真实漏洞、配置泄露或授权缺陷继续推进。
+- 根据原题证据决定是否存在数据库、SSH 或本地提权阶段。
+
+**玩家体验：** 玩家先发现外部应用的 URL 请求功能，自行测试 SSRF；通过响应、错误或行为差异发现内部服务；再枚举内部服务，不在题面给出内部域名/路径。
+
+**可能的 Challenge 划分：**
+- 外部 Web 入口与 SSRF
+- 内部应用访问/数据获取
+- 综合 Web compromise
+- 若原始路径确实存在，再独立设计 Linux foothold / privesc Challenge
+
+**研究重点：**
+- Gogs 或替代应用的真实受影响版本、漏洞和数据库行为。
+- SSRF 目标限制、重定向和 URL 解析行为。
+- 单机网络绑定和隔离；内部服务不能从攻击端直连。
+- 不能简单复制 Forge 已有的 SSRF→FTP→SSH 路径；应保留 Health 的内部代码托管应用和 SQLi 增量。
+
+**初步判断：** 高价值，优先做原题复现研究。不要在没有验证时预先承诺某个 CVE。
+
+### C02 — DNS / VHost Discovery to Web Compromise
+
+**参考来源：** HTB Cronos、Trick 和其他多 VHost 案例。
+
+**拟议单机环境：**
+- 一个目标 IP 同时提供 DNS（若可轻量复现）、HTTP 和 SSH。
+- IP 首页可以是默认站点或有限信息。
+- 通过 DNS 配置/枚举自然发现额外 VHost。
+- 隐藏站点提供真实业务登录/管理功能，漏洞继续导向命令执行或文件访问。
+- 后续 Linux 阶段必须使用原题或可核实的真实权限机制。
+
+**玩家体验：** 不告诉玩家域名；需要从服务枚举、DNS 记录、Zone Transfer、证书或应用线索中自行发现。
+
+**可能的 Challenge 划分：**
+- External Recon / Virtual Host Discovery
+- Hidden Application Exploitation
+- Integrated foothold / privilege escalation
+
+**研究重点：**
+- 与 Trick 已有 DNS、VHost、SQLi、LFI 内容的场景差异。
+- DNS 服务是否值得和 Web 同机运行；是否可用轻量 authoritative DNS。
+- 保持不同 VHost 对应真实应用和不同内容，不仅是同一个页面换 Host header。
+
+**初步判断：** 高价值。即使技术主题与已有 Lab 重叠，也允许保留，因为侦察和应用上下文可能不同。
+
+### C03 — Multiple Business Applications on One Host
+
+**参考来源：** HTB Delivery、Horizontall、Facts。
+
+**拟议单机环境：**
+- 同机运行一个主要业务网站和一个协作/存储/管理应用。
+- 应用之间存在真实的账户、邮件、工单、文件或凭据关联。
+- 玩家从主站发现信息，再主动识别另一个服务。
+- 通过真实授权缺陷、信息泄露或凭据复用推进。
+
+**可能的组合：**
+- Helpdesk + collaboration app（Delivery 风格）
+- CMS + S3-compatible object storage（Facts 风格）
+- CMS + 内部框架应用（Horizontall 风格）
+
+**研究重点：**
+- 每个应用的最低可运行依赖、数据库和运行内存。
+- 是否能在同一 Linux Docker 镜像/同一实例中部署。
+- 不同应用间是否有真实数据流或凭据关系。
+- 只组合存在关系的应用，不为增加服务数量而堆叠。
+
+**初步判断：** 高价值，但需要控制镜像体积和进程数量。
+
+### C04 — Modern Framework and Local Service Chain
+
+**参考来源：** HTB Previous、Interpreter。
+
+**拟议单机环境：**
+- 现代 Web 框架或 Java 企业应用作为外部入口。
+- 应用配置、源码、数据库或服务凭据自然暴露。
+- 本机存在只监听 loopback 的辅助服务。
+- 初始权限后玩家通过本机枚举发现辅助服务，并利用真实输入处理问题取得更高权限。
+
+**研究重点：**
+- Next.js / Node 与 Python、Java 服务是否值得组合；不要无理由混搭。
+- Interpreter 的 Mirth Connect 依赖和 Java 运行时资源。
+- 内部 Flask 服务应是真实应用，不是专门伪造的提权后门。
+- 对照现有 Inject、NodeBlog、Headless，保留新技术栈和新攻击边界。
+
+**初步判断：** 高价值，适合中高级单机综合题。
+
+### C05 — File Management / Upload to System Access
+
+**参考来源：** PG Amaterasu、Apex、Banzai、Assertion101；HTB Nineveh、Down。
+
+**拟议单机环境：**
+- 真实文件管理器、上传端点、FTP 或下载/转换功能。
+- 文件处理逻辑存在路径规范化、扩展名、MIME 或参数边界问题。
+- 文件写入/读取影响真实 Webroot、配置或 SSH 凭据。
+- 后续系统权限链依据真实 sudo、Cron 或凭据路径。
+
+**研究重点：**
+- Amaterasu 的上传路径遍历与 SSH authorized_keys 写入行为。
+- Apex 的文件读取、SMB 凭据与 MySQL 关系。
+- Banzai 的 FTP/Webroot 关系。
+- Nineveh 的 phpLiteAdmin/LFI 路径。
+- 不要把多个不同文件上传 CVE 混成一个虚构漏洞；每个场景固定真实版本与实际代码路径。
+
+**初步判断：** 高价值，适合轻量 Docker 复现；候选之间可比较，也可在技术栈兼容时组合。
+
+## 4. 暂不组合 / 应保持独立的场景
+
+| 场景 | 原因 | 处理 |
+|---|---|---|
+| HTB Interpreter | Mirth Connect + Java 依赖有鲜明整体性，且内部 Flask 提权链已自然闭环 | 优先考虑忠实单机复刻，不为增加漏洞混入 CMS |
+| HTB Cobblestone | 原题本身是高密度高级 Web 攻击链 | 先做原题研究，保留原始复杂度 |
+| HTB Down | SSRF/curl/参数注入/密码库链条本身完整 | 优先保持原题体验，后续再考虑真实旁支 |
+| PG Apex | SMB 与 MySQL 的凭据关系是场景特色 | 若依赖和网络模型无法同机稳定复现则保持独立 |
+| PG BlackGate | Redis 模块加载机制是关键点 | 不为 Web 标签强行加入不相关 Web 应用 |
+
+## 5. 单机部署约束
+
+每个候选组合必须在设计前明确：
+
+- 一个 Lab 对应一个目标实例/IP。
+- 允许同机多个监听端口、VHost、loopback 服务、数据库及系统服务。
+- 不依赖第二台目标主机、外部公网服务或真实云元数据。
+- 内部服务对玩家的不可达性必须由真实网络绑定/访问控制实现，而不是题面隐藏。
+- 不使用 privileged 容器、宿主机逃逸或不必要的宿主机 capability。
+- 优先单镜像、少进程、multi-stage 构建和健康检查。
+- CI 检查镜像能启动、服务健康、预期端口可用；独立攻击端只验证预期真实攻击路径和精确 Flag。
+- CI 辅助攻击端和测试工具不进入正式靶机镜像。
+- Worker 部署与平台调度不在本研究文档范围。
+
+## 6. 当前推荐顺序
+
+| 顺序 | 组合方向 | 代表来源 | 下一步 |
+|---:|---|---|---|
+| 1 | SSRF → 内部应用 | Health | 核实 Gogs 版本、SQLi 路径、单机网络拓扑 |
+| 2 | DNS → 隐藏 VHost | Cronos | 对照 Trick，寻找新的真实应用和攻击路径 |
+| 3 | 多业务应用关联 | Delivery / Facts / Horizontall | 比较应用依赖、数据关联和资源成本 |
+| 4 | 现代框架 → 本机服务 | Previous / Interpreter | 优先研究单机可行性和真实依赖 |
+| 5 | 文件管理 → 系统访问 | Amaterasu / Apex / Banzai / Nineveh | 逐台核实原题和依赖，选轻量方案 |
+
+## 7. 下一轮研究要求
+
+1. 先完成候选库扩充，不启动靶机实现。
+2. 每个组合假设至少找到两个可靠来源或一个原题 + 一个独立交叉验证 Writeup。
+3. 写出单机服务拓扑，不允许出现第二台目标主机。
+4. 标明哪些内容忠实复刻、哪些是组合新增。
+5. 对组合新增部分说明上游组件、版本、漏洞机制和真实可复现证据。
+6. 完成后再单独提交正式 Lab Design，不直接把组合假设写进开发 backlog。
+
+
+---
+
+## 8. 第二轮组合研究（Round 02）
+
+本轮以逐台 Writeup 的实际链路为依据，新增以下组合模式。所有方案均为**单机**；不依赖多台目标主机。
+
+### C06 — WordPress / LFI → Redis → Web Shell
+
+**参考来源：** OffSec PG Readys。
+
+**原题观察：**
+- WordPress + Site Editor 插件的真实 LFI。
+- LFI 读取本机 Redis 配置，发现 Redis 认证信息。
+- Redis 可写入 Web 可访问位置，形成 Web Shell。
+- 本机 Cron/Tar 通配符处理形成后续提权条件。
+
+**为什么值得研究：**
+- WordPress、Redis、文件系统和 Cron 都在同一目标内。
+- 玩家需要从插件枚举进入 LFI，再由配置文件发现 Redis；不是题目直接告诉玩家 Redis 密码。
+- 具有多个可独立教学的边界：插件漏洞、文件读取、配置凭据、Redis 文件写入、Cron。
+
+**实现注意：**
+- 固定真实 WordPress 和 Site Editor 插件版本。
+- Redis 认证、目录权限和 Webroot 写入必须真实生效。
+- 不要用模拟 Redis 接口或脚本代替 Redis。
+- 检查与现有 WordPress/CMS 场景的应用复用可能，但技能重复不是淘汰原因。
+
+**初步判断：** 高优先级；轻量服务组合值得优先做 Docker 可行性评估。
+
+### C07 — 双 Web 应用 / 多端口枚举
+
+**参考来源：** OffSec PG Silicon。
+
+**原题观察：**
+- 同一目标开放 SSH、HTTP 和另一个非标准 HTTP 端口。
+- 默认 Web 站点运行 Winter CMS。
+- 另一个端口运行 Kortex Lite 法律事务管理应用。
+- 通过第二个应用中的 SQLi 获得 SSH 凭据，再通过 sudo Ruby 提权。
+
+**为什么值得研究：**
+- 一台主机内存在两个不同业务 Web 应用。
+- 玩家必须扫描完整端口并识别第二个应用；主站不直接暴露攻击入口。
+- 两个应用有各自技术栈和入口，适合 Challenge 拆分，也适合做一个综合 Challenge。
+
+**实现注意：**
+- Winter CMS 与 Kortex Lite 的实际依赖和版本需锁定。
+- 核实 SQLi 是否来自可公开复现的真实源码/版本；不能只复刻 Writeup 页面描述。
+- 评估两个 Web 应用能否同机稳定运行，以及数据库/进程开销。
+
+**初步判断：** 高优先级；是“一个目标 IP、多个 Web 应用”的直接参考。
+
+### C08 — 源码泄露 → PHP 逻辑缺陷 → LFI / Log Poisoning
+
+**参考来源：** OffSec PG Lunar。
+
+**原题观察：**
+- 备份 ZIP 意外暴露 PHP 源码。
+- PHP strcmp 数组类型处理导致认证绕过。
+- 应用文件展示参数存在 LFI。
+- Apache 日志投毒与 LFI 组合形成代码执行。
+- 后续通过 SSH 私钥和 NFS 配置完成权限提升。
+
+**为什么值得研究：**
+- 一个应用中串联信息泄露、认证、文件读取和日志处理。
+- 需要玩家先理解源码，而不是直接套用一个 CVE。
+- 同一应用不同功能之间的漏洞关系比较自然。
+
+**实现注意：**
+- PHP 版本必须匹配原始类型比较语义。
+- LFI 必须包含真实 Apache 日志文件。
+- NFS 是否值得同机模拟需要独立评估；如果 Docker 无法忠实复现，则保留其他真实提权路径或仅做 Web 专项 Challenge，不伪造 NFS 行为。
+- 原题公开资料对难度标注存在差异，最终难度按复现体验重新评定。
+
+**初步判断：** 高优先级研究；可做单 Web 应用多阶段靶机。
+
+### C09 — SSRF / Gopher → 内部 Next.js → 认证与 2FA
+
+**参考来源：** TryHackMe Extract。
+
+**原题观察：**
+- 外部 PHP 预览功能存在 SSRF。
+- 使用 gopher 协议与内部服务交互。
+- 内部 Next.js 应用的 Middleware 认证绕过（CVE-2025-29927）。
+- 发现凭据后继续访问管理界面。
+- PHP 序列化 Cookie 的状态验证缺陷导致 2FA 绕过。
+
+**为什么值得研究：**
+- SSRF 的结果是发现并访问另一个真实 Web 应用，而非只读 /etc/passwd。
+- 内部应用与外部应用在同一目标上形成清晰信任边界。
+- 后半段仍然是 Web 认证和会话问题，没有强行添加系统提权。
+
+**实现注意：**
+- 核实 Next.js 受影响版本及 Middleware 配置条件。
+- gopher 支持必须来自真实 URL fetch 实现。
+- PHP 序列化对象必须真实参与认证状态判断。
+- 不应将不同语言应用做成虚假 API；需要保留各自真实运行时。
+- 该房间的专有题目素材不可直接复制；只重建漏洞机制与独立业务应用。
+
+**初步判断：** 非常高价值；是单机内部 Web 服务和 Web-only 多阶段 Challenge 的优秀参考。
+
+### C10 — SQLi → LFI → Port Knocking → SSH
+
+**参考来源：** VulnHub DC-9。
+
+**原题观察：**
+- 外部 Web 搜索功能 SQLi，枚举数据库和用户凭据。
+- 管理界面进一步暴露文件读取/LFI。
+- 读取 knockd 配置发现 SSH 端口开放序列。
+- 玩家自行发现 SSH 原先不可用的原因并完成 Port Knocking。
+- 通过用户凭据/本机文件线索继续到 sudo 自定义程序提权。
+
+**为什么值得研究：**
+- 初始扫描时 SSH 可能表现为 filtered；玩家必须保存和解释枚举结果。
+- LFI 的价值不是立即 RCE，而是揭示另一个服务的访问条件。
+- 具有清晰的侦察、Web、网络服务和系统权限阶段。
+
+**实现注意：**
+- knockd/防火墙行为必须真实；若 Docker 网络模型不能准确表达 filtered/open 状态，不应假装实现了 Port Knocking。
+- SQLi、LFI 和 sudo 程序必须是不同真实功能，不要为了多个 Flag 人为拆段。
+- 评估是否能在单个容器内以受限 capability 实现端口规则；优先考虑不需要宿主机网络管理权限的设计。
+
+**初步判断：** 教学价值高，但 Docker 网络与防火墙可行性是关键 Gate。
+
+### C11 — HTTP Proxy → CMS → Credentials → SSH
+
+**参考来源：** VulnHub SickOS 1.1。
+
+**原题观察：**
+- 外部端口枚举发现 Squid Proxy。
+- 通过代理访问原本不可直接访问的 Web 服务。
+- 发现 Wolf CMS 管理入口和上传能力。
+- Web Shell 获得 foothold，配置文件泄露凭据后 SSH 登录。
+
+**为什么值得研究：**
+- 代理本身是初始攻击面，玩家需要理解代理和目标服务之间的关系。
+- CMS、上传、配置凭据与 SSH 构成自然的完整链。
+- 与单纯 CMS 漏洞题的入口体验不同。
+
+**实现注意：**
+- Squid 必须是实际代理服务，访问控制要真实。
+- 确认 Wolf CMS 版本和上传功能行为。
+- 评估代理与 Web 应用同机运行是否能保持预期访问边界。
+
+**初步判断：** 中高优先级；适合初中级综合环境。
+
+### C12 — WebDAV PUT → PHP 执行 → Cron 提权
+
+**参考来源：** VulnHub SickOS 1.2。
+
+**原题观察：**
+- WebDAV 目录暴露 PUT 等 HTTP 方法。
+- 玩家通过 HTTP 方法枚举发现可写目录。
+- 上传真实 PHP 文件并取得 Web 执行。
+- 利用本机 chkrootkit Cron 执行路径提权。
+
+**为什么值得研究：**
+- 不需要把漏洞入口直接写在题面；HTTP OPTIONS/方法枚举是发现过程。
+- 适合将 WebDAV、上传和 Linux 服务配置连成一台轻量机器。
+
+**实现注意：**
+- WebDAV 方法与文件权限必须真实生效。
+- 锁定实际 WebDAV 服务及配置。
+- chkrootkit 利用条件要固定到真实受影响版本。
+
+**初步判断：** 轻量、适合早期候选，但需要与现有上传类场景比较实现增量。
+
+### C13 — 多端口多服务综合枚举
+
+**参考来源：** VulnHub Stapler: 1。
+
+**原题观察：**
+- 同一主机开放 FTP、SSH、DNS、HTTP、SMB、MySQL 等服务。
+- Web/WordPress 插件、FTP/SMB 文件线索、数据库配置之间存在多个发现路径。
+- 不同 Writeup 可能采用不同初始入口和提权方式。
+
+**为什么值得研究：**
+- 很接近 OSCP 单机综合枚举：不能只盯着 80 端口。
+- 有多条可探索路径，适合训练信息收集和攻击面优先级判断。
+
+**实现注意：**
+- 只保留确实有教学价值的服务，不机械复制所有端口。
+- 优先选择一条主路径和一条可选旁路，避免镜像体积和维护成本失控。
+- 必须明确哪些攻击路径是预期路径，哪些是允许的替代路径。
+
+**初步判断：** 高教学价值；适合作为初级/中级综合实战参考。
+
+## 9. 第二轮组合对比与建议
+
+| 组合 | 应用/服务数量 | Web 阶段密度 | Docker 风险 | 当前建议 |
+|---|---:|---|---|---|
+| C06 Readys | WordPress + Redis + SSH/Cron | 高 | 低至中 | 优先评估 |
+| C07 Silicon | Winter CMS + Kortex + SSH | 高 | 中至高（双应用） | 优先评估 |
+| C08 Lunar | PHP 应用 + Apache + SSH/NFS | 高 | 中至高（NFS） | 先做 Web 端研究 |
+| C09 Extract | PHP SSRF + Next.js + PHP 管理端 | 很高 | 中（多运行时） | 优先评估 |
+| C10 DC-9 | Web + DB + knockd + SSH | 高 | 高（网络规则） | 先验证网络模型 |
+| C11 SickOS 1.1 | Squid + Wolf CMS + SSH | 中高 | 中 | 候选 |
+| C12 SickOS 1.2 | WebDAV + PHP + Cron | 中 | 低至中 | 候选 |
+| C13 Stapler | 多服务 + WordPress + DB | 高 | 高（服务较多） | 评估裁剪 |
+
+## 10. 当前组合研究优先顺序（更新）
+
+1. **C09 Extract**：内部 Web 应用发现与 SSRF/gopher/认证链。
+2. **C06 Readys**：WordPress LFI、Redis 配置、真实文件写入和 Cron。
+3. **C07 Silicon**：同机多个真实 Web 应用，隐藏非标准端口入口。
+4. **C01 Health**：SSRF 进入 Gogs 内部应用。
+5. **C08 Lunar**：源码泄露、PHP 逻辑缺陷和 LFI。
+6. **C10 DC-9**：SQLi/LFI/Port Knocking，先验证 Docker 网络行为。
+7. **C11 SickOS 1.1**：代理与 CMS。
+8. **C13 Stapler**：多服务枚举，谨慎控制范围。
+
+以上仅是研究优先级。正式进入 Lab Design 前，必须锁定原题组件/版本、验证真实利用条件、确认单机网络边界和 Docker 资源成本。
+
+
+---
+
+## 11. 第三轮组合研究：服务优先的单机环境（Round 03）
+
+本轮不再要求 Web 是初始入口。服务可以是攻击链起点，Web 可以在中途被发现；也可以直接把真实 Web 管理平台作为一个服务组件。每个方案仍然只有一台目标主机。
+
+### C14 — File Parser → Local Database / Service
+
+**参考来源：** HTB Chemistry。
+
+**构想：**
+- 对外提供真实文件上传/预览/转换功能。
+- 文件由真实解析器处理（例如 CIF 解析器），不使用模拟处理逻辑。
+- 应用数据保存在 SQLite 或其他真实数据库。
+- 本机存在真实的辅助 Web/API 服务，玩家从应用文件、数据库或本机枚举中发现。
+
+**研究价值：** 上传不只是扩展名绕过，还可训练文件格式解析、解析器漏洞、数据库文件分析和本机服务发现。
+
+**关键 Gate：** 固定解析器和 aiohttp 等依赖的真实受影响版本；区分应用层文件处理漏洞与后续本机服务漏洞。
+
+**建议：** 高优先级，单机 Docker 资源预计可控。
+
+### C15 — Enterprise ERP → Local Privilege Boundary
+
+**参考来源：** HTB BoardLight。
+
+**构想：**
+- 一个真实 ERP/业务管理系统作为入口。
+- 玩家自行通过子域名、目录或应用指纹识别 ERP。
+- 利用真实 CMS/ERP 版本漏洞或应用配置泄露取得初始权限。
+- 后续从用户环境、SUID 或桌面组件发现真实提权条件。
+
+**研究价值：** 企业软件不一定是博客或 CMS；ERP 有真实业务功能、用户角色和管理端。
+
+**关键 Gate：** 固定 Dolibarr 和相关插件/依赖版本，核实 CVE-2023-30253 的触发条件；Enlightenment SUID 是否适合容器内复现需单独评估。
+
+**建议：** 高优先级，考虑保留原题链条。
+
+### C16 — Monitoring Platform → Secrets → Host
+
+**参考来源：** PG Fantastic、PG Monitoring、HTB Analytics。
+
+**构想：**
+- 真实监控/数据分析 Web 管理平台作为公开服务。
+- 通过默认配置、已认证接口或真实文件读取漏洞发现监控数据和密钥。
+- 利用配置中的数据库/服务凭据访问同机服务。
+- 通过真实本机权限配置完成后续阶段。
+
+**可选应用：** Grafana、Nagios XI、Metabase。不要在一个 Lab 中无意义地部署三个监控产品；应挑选一个主应用，再根据攻击路径增加一个轻量真实服务。
+
+**研究价值：** 让玩家认识监控系统本身也是高价值攻击面，而非只把 Web 当作普通网站。
+
+**关键 Gate：** 版本、插件、认证方式、密钥加密/解密机制和运行资源。
+
+**建议：** 高优先级；优先研究 Fantastic 或 Analytics 的轻量路径。
+
+### C17 — API Gateway → Application Service
+
+**参考来源：** PG Flimsy（Apache APISIX）。
+
+**构想：**
+- 对外暴露真实 API Gateway，而不是传统网站首页。
+- 通过响应头、路由行为、管理接口和配置枚举发现 API Gateway。
+- 真实 Gateway 漏洞或管理面配置缺陷导致执行/访问应用服务。
+- 同机应用服务、配置和凭据提供后续可探索路径。
+
+**研究价值：** 服务优先入口；训练 API Gateway、反向代理和后端服务信任边界。
+
+**关键 Gate：** 固定 APISIX 版本、插件和 etcd/配置依赖；评估依赖能否单机运行且不引入多目标环境。
+
+**建议：** 中高优先级，先研究最小真实部署。
+
+### C18 — Real-time Collaboration App → Identity / Admin Boundary
+
+**参考来源：** PG Chatty（Rocket.Chat）。
+
+**构想：**
+- 以真实即时通信/协作平台作为 Web 服务入口。
+- 通过注册、用户角色、邀请或管理工作流发现身份边界。
+- 结合应用真实漏洞、管理员操作或配置暴露继续推进。
+- 后续系统阶段由原题真实权限配置决定。
+
+**研究价值：** 与博客、CMS 不同，协作平台的账户、消息、附件和管理权限提供更丰富的业务面。
+
+**关键 Gate：** Rocket.Chat 对 MongoDB、Node 版本和多进程资源要求；需评估镜像体积与启动时间。
+
+**建议：** 中优先级，资源评估后再决定。
+
+### C19 — GraphQL / Development Server → Host
+
+**参考来源：** PG Catto。
+
+**构想：**
+- 同机提供 Gatsby/GraphQL 开发服务或真实应用 API。
+- 玩家通过端口枚举和 GraphQL introspection 发现 schema 与隐藏数据。
+- 利用真实应用泄露的凭据/配置取得系统入口。
+- 后续 Linux 提权使用独立真实机制。
+
+**研究价值：** GraphQL 不一定是独立小练习，可以成为完整单机攻击面的一部分。
+
+**关键 Gate：** Gatsby 开发服务器是否适合生产式容器复现；需固定依赖和配置，确保 introspection 是真实框架行为。
+
+**建议：** 中高优先级。
+
+### C20 — Raw TCP / Credentials → Web Template Engine
+
+**参考来源：** PG Djinn3。
+
+**构想：**
+- 初始扫描发现一个非 HTTP TCP 服务，玩家先分析协议和身份认证。
+- 从服务获得的线索指向同机 Web 应用或模板处理接口。
+- Jinja2 SSTI 通过真实 Python Web 应用执行，进一步取得系统权限。
+- 不把原始 TCP 服务伪装成 HTTP；两个服务各自保留真实协议。
+
+**研究价值：** Web 可以是第二阶段入口。玩家必须先理解非 Web 服务，再发现 Web 模板攻击面。
+
+**关键 Gate：** TCP 服务实现、认证流程和 Web 应用的真实数据/凭据关联必须有证据；不能为了连接两个场景硬编码一个毫无业务关系的口令。
+
+**建议：** 中高优先级，适合单机多端口环境。
+
+### C21 — Mail / OSINT / Webmail → Credentials → Host
+
+**参考来源：** PG Fowsniff、HTB Delivery。
+
+**构想：**
+- 同机运行真实邮件服务（例如 POP3/SMTP）和一个轻量 Webmail/业务 Web 应用。
+- 玩家通过公开信息、邮件内容或服务枚举获得身份线索。
+- 邮件/协作应用之间存在真实账号或重置流程关系。
+- 凭据复用或应用配置导致 SSH/本机访问。
+
+**研究价值：** 让邮件协议成为攻击链的重要组成部分，Webmail 可以是第二入口，而不是所有题都从 HTTP 开始。
+
+**关键 Gate：** SMTP/POP3 与 Webmail 的真实数据共享、认证方式、消息持久化和资源成本。
+
+**建议：** 中优先级；若无法形成自然数据关联，则保留为纯服务靶机参考，不强行拼接。
+
+## 12. 第三轮组合的优先级
+
+| 组合 | Web 是否初始入口 | 关键服务 | 资源/实现风险 | 建议 |
+|---|---|---|---|---|
+| C14 Chemistry | 是 | 文件解析器、SQLite、aiohttp | 中 | 高 |
+| C15 BoardLight | 是 | ERP、SUID/本机组件 | 低至中 | 高 |
+| C16 Monitoring | 是 | Grafana/Nagios/Metabase、DB | 中至高 | 高 |
+| C17 APISIX | 是（Gateway） | API Gateway、配置存储 | 中至高 | 中高 |
+| C18 Rocket.Chat | 是 | Node、MongoDB、协作服务 | 高 | 中 |
+| C19 Catto | 是 | Gatsby、GraphQL、SSH | 中 | 中高 |
+| C20 Djinn3 | 否，Web 为后续入口 | 原始 TCP、Python/Jinja2 | 中 | 中高 |
+| C21 Mail/Webmail | 不一定 | SMTP、POP3、Webmail | 中至高 | 中 |
+
+## 13. 候选与组合设计的共同规则
+
+- 不以“Web-first”作为候选准入条件。
+- Web 可以是初始入口、中间服务、管理界面、API、Webmail 或内部 loopback 服务。
+- FTP、SMB、SSH、DNS、SMTP/POP3、Redis、PostgreSQL/MySQL、Cassandra、FreeSWITCH、Grafana、Nagios、APISIX 等服务都可以成为攻击链的重要部分。
+- 只要单台目标主机的服务关系合理，就可以研究组合。
+- 不因知识点和现有 Lab 重叠而排除；不复刻同一台原题的同一实现即可。
+- 不把无关服务堆在一起。必须有业务关系、配置关系、凭据关系、数据流关系或可发现的信任边界。
+- Docker 复现必须真实：实际服务、实际版本、实际协议和实际权限；不能用模拟 API 替代。
+- 对需要网络管理权限的技术（例如 Port Knocking、防火墙）必须先做容器网络可行性验证，不能依赖 privileged 容器。
+
+## 14. 下一步
+
+1. 继续从 PG 115 台索引、HTB Writeups Knowledge Graph 和 VulnHub 官方目录发现更多服务型单机。
+2. 优先获取每个候选的逐台 README/Writeup，不仅凭机器名或标签入库。
+3. 对 C14–C21 分别补充技术栈、服务拓扑、原题版本、真实漏洞条件、Docker 资源估算。
+4. 候选研究与正式制作队列保持分离；用户批准具体 Lab Design 后再制作。
+
+
+---
+
+## 15. 第四轮组合研究：运维平台、代码托管、文件服务与备份（Round 04）
+
+### C22 — Gitea / Git Hooks → Scheduled Task
+
+**参考来源：** OffSec PG Roquefort。
+
+- 同机运行真实 Gitea 和 SSH。
+- 玩家通过端口扫描发现代码托管服务，自行注册普通账户。
+- Git Hook 功能/真实受影响版本允许执行命令，取得应用服务权限。
+- 后续通过系统任务枚举发现 Cron/run-parts 配置错误。
+
+**研究价值：** 代码托管平台不仅是网站；Git 仓库、Hook、用户注册与后台任务可以构成自然链条。
+
+**Gate：** 核实 CVE-2020-14144 的真实影响范围、Gitea 版本和配置要求；不把其他版本漏洞混用。
+
+**建议：** 中高优先级，适合独立单机复刻。
+
+### C23 — Monitoring / Analytics Console → Host
+
+**参考来源：** PG Sirol、Fantastic、Sar；HTB Analytics。
+
+- 目标只暴露监控/日志分析平台，不需要普通网站首页。
+- 玩家通过服务指纹识别 Kibana/Grafana/sar2HTML 等实际应用。
+- 通过真实版本漏洞或配置错误取得初始执行/文件读取。
+- 后续根据原题路径探索配置密钥、数据库连接或 Cron。
+
+**研究价值：** 让玩家将监控平台当作高价值攻击面；适合不同难度和技术栈的多种变体。
+
+**Gate：** 不把 Kibana、Grafana、Nagios 混在同一机器只为增加服务数。选一个真实主应用，锁定版本和依赖。
+
+**建议：** 高优先级，先比较 Sirol、Fantastic、Analytics 的资源成本。
+
+### C24 — Bug Tracker + Database Adminer → Credentials
+
+**参考来源：** PG Tre。
+
+- 同机运行 MantisBT 和 Adminer。
+- 玩家通过目录/配置枚举发现 Bug Tracker 配置文件。
+- 数据库凭据被用于另一个真实数据库管理界面。
+- 数据库中的用户信息与 SSH 账户存在真实关联。
+
+**研究价值：** 两个 Web 管理应用之间存在自然配置/凭据关系，适合不提示第二个站点的发现式题目。
+
+**Gate：** MantisBT 和 Adminer 的实际版本、数据库 schema、凭据关系、SSH 账户复用都需要固定并有证据。
+
+**建议：** 高优先级；Docker 依赖相对可控。
+
+### C25 — SMB / Logs → Booking Application → Cron
+
+**参考来源：** PG Zino。
+
+- 同机提供 SMB 文件共享和 Booked Scheduler Web 应用。
+- 玩家先从 SMB 共享/日志发现业务账户或管理凭据。
+- 登录预约管理应用，利用真实应用漏洞或错误配置取得 Web 执行。
+- 本机 Cron 脚本提供后续提权路径。
+
+**研究价值：** Web 不是入口；SMB 文件共享是发现 Web 管理应用的线索来源。
+
+**Gate：** SMB 与 Web 服务必须共享真实的业务日志/配置关系；Booked Scheduler 版本和漏洞条件需要核实。
+
+**建议：** 中高优先级。
+
+### C26 — FTP + Redis Module Loading → Host
+
+**参考来源：** PG Sybaris。
+
+- 同机提供匿名/可写 FTP 与未授权 Redis。
+- FTP 写入路径与 Redis 可读取的模块路径存在真实文件系统关联。
+- Redis MODULE LOAD 加载实际构建的模块，执行命令。
+- 后续系统提权机制单独核实。
+
+**研究价值：** 典型的跨服务文件落点组合，初始入口完全可以不是 Web。
+
+**Gate：** Redis 版本、模块 ABI、FTP chroot/写入目录和 Redis 进程文件权限需要真实配置。模块必须是真实 Redis module，不使用模拟命令接口。
+
+**建议：** 高优先级，但需评估 Redis module 编译与镜像架构。
+
+### C27 — OpenLiteSpeed Admin + Webmin Service Control
+
+**参考来源：** PG Thor。
+
+- 同机运行 OpenLiteSpeed Web Server、管理端和 Webmin。
+- 玩家通过非标准管理端口发现服务。
+- 真实认证后的文件上传功能触发代码执行。
+- 后续服务重启权限、受限脚本和 Webmin 管理权限形成系统攻击链。
+
+**研究价值：** 两个管理平台与系统服务权限之间的关系，比普通 CMS 登录页更贴近真实运维环境。
+
+**Gate：** 原题含口令猜测/暴力破解成分；若保留需确认与用户不喜欢的纯暴力破解题型不冲突。优先研究非暴力发现路径是否存在，不能人为改写成原题没有的漏洞。
+
+**建议：** 中优先级，先做原题路径研究。
+
+### C28 — SMB / FTP / PCAP → File Parser Vulnerability
+
+**参考来源：** PG Exghost。
+
+- 玩家从文件共享/FTP 获取网络流量或文件样本。
+- 分析 PCAP 和文件元数据，发现 ExifTool 处理路径。
+- 真实 ExifTool 受影响版本解析恶意文件元数据触发 CVE-2021-22204。
+- 后续系统权限阶段依据原题机制。
+
+**研究价值：** 网络服务枚举、离线文件分析、解析器漏洞形成不同于常规 Web 的攻击体验。
+
+**Gate：** 固定 ExifTool 真实受影响版本；如果需要 Web 上传入口，必须作为额外真实功能设计，不改变 CVE 的触发机制。
+
+**建议：** 中高优先级；适合服务优先的单机综合题。
+
+### C29 — Management Console → Built-in Command Runner
+
+**参考来源：** PG Walla。
+
+- 不提供普通网站首页；目标暴露一个真实数据库/服务管理 Console。
+- 玩家通过端口和产品指纹识别管理服务。
+- 弱口令/默认配置进入控制台，真实系统命令功能导致初始权限。
+- 本机提权采用真实 OS 组件漏洞或配置问题。
+
+**研究价值：** 训练服务枚举和管理面识别；证明综合靶机不一定从 Web 首页开始。
+
+**Gate：** 核实原题 Couchbase/管理产品的具体身份与版本。若产品真实 Console 的命令执行能力依赖特定管理员权限，必须忠实保留权限条件。
+
+**建议：** 初级候选；需评估弱口令路径是否过于简单。
+
+### C30 — API / Ping Utility → Command Injection
+
+**参考来源：** PG Shakabrah、Hetemit。
+
+- 一个真实诊断/网络工具 Web 页面或 API。
+- 玩家通过功能和参数测试发现 ping/诊断操作。
+- 输入被传入原生系统程序，真实命令参数/解释器边界产生执行。
+- 本机提权由真实 SUID 或其他配置条件完成。
+
+**研究价值：** Web 功能本身像正常运维工具，玩家需要理解参数如何到达原生程序。
+
+**Gate：** 必须明确区分 shell command injection 与 argument injection；CI 要观察真实进程/副作用，不只看页面回显。
+
+**建议：** 初级至中级候选，适合小镜像。
+
+### C31 — File Upload Name → Backup / rsync Argument Injection
+
+**参考来源：** PG Vanity。
+
+- 对外提供真实文件上传/收集功能。
+- 文件名进入后台备份/同步任务。
+- 真实 rsync 参数解析对恶意文件名产生执行影响。
+- root Cron 定期运行备份任务，完成权限提升。
+
+**研究价值：** 文件名不是单纯扩展名过滤问题；上传数据会进入另一个系统服务/备份流程。
+
+**Gate：** rsync 版本、调用参数、Cron 权限和文件名处理必须真实；不能用 shell wrapper 伪造 rsync 行为。
+
+**建议：** 高优先级，适合与现有上传靶机形成不同攻击机制的训练变体。
+
+## 16. 第四轮组合优先级
+
+| 组合 | 核心应用/服务 | 初始入口 | Docker 关注点 | 优先级 |
+|---|---|---|---|---|
+| C24 Tre | MantisBT + Adminer + DB + SSH | Web | 两个轻量 Web 应用和 DB | P1 |
+| C25 Zino | SMB + Booked Scheduler + Cron | SMB | SMB 文件共享与 Web 数据关联 | P1 |
+| C26 Sybaris | FTP + Redis | FTP/Redis | Redis module ABI、文件路径 | P1 |
+| C22 Roquefort | Gitea + SSH + Cron | Web | Gitea 版本与 Hook 权限 | P1 |
+| C23 Monitoring | Kibana/Grafana/sar2HTML | 管理 Web | Java/Node 资源和依赖 | P1 |
+| C31 Vanity | Upload + rsync + Cron | Web | 文件名和 rsync 参数行为 | P1 |
+| C28 Exghost | FTP/SMB + PCAP + ExifTool | FTP/SMB | ExifTool 依赖和样本 | P2 |
+| C30 Shakabrah | Ping API + SUID Vim | Web/API | 轻量应用和真实原生进程 | P2 |
+| C27 Thor | OpenLiteSpeed + Webmin | 管理 Web | 多管理服务和原题口令路径 | P2 |
+| C29 Walla | Management Console | 管理服务 | 产品识别、认证与命令权限 | P2 |
+
+## 17. 第四轮筛选原则补充
+
+- 服务优先候选不需要为了满足 Web 标签而添加 Web 应用。
+- 如果原题本身是优秀的服务型 Boot2Root，先作为服务型候选保存；只有存在自然的 Web/API/管理界面关系时才纳入 Web 组合设计。
+- 可以把真实的 FTP、SMB、Redis、数据库、监控平台、代码托管、预约系统和备份任务放在同一目标主机，但要有可观察的文件、凭据、配置或业务关联。
+- 不能仅仅因为多个服务都能安装在 Debian 上，就认定它们适合组合。
+- 对每个组合保留“原题忠实复刻”和“TryToPwn Composite”两种设计选项；先研究原题，再决定是否扩展。
+
+
+---
+
+## 18. 第五轮组合研究：非 Web 初始入口与多协议关联（Round 05）
+
+### C32 — TCP Ticket Service → Flask Application → SSTI
+
+**参考来源：** OffSec PG Djinn3。
+
+- 同一主机运行原始 TCP ticket 服务和 Flask Web 工单应用。
+- TCP 服务创建的工单真实同步到 Web 应用数据库/队列。
+- 玩家从 TCP 服务发现凭据或功能，再从 Web 端发现工单内容被 Jinja2 渲染。
+- SSTI 的实际影响来自真实模板引擎，不使用模拟渲染器。
+
+**教学价值：** 先枚举非 HTTP 端口，理解服务功能，再发现 Web 应用和模板注入；非常符合“Web 可以是第二个入口”的目标。
+
+**实现 Gate：** 必须核实原题 TCP 服务的协议、数据持久化/同步方式和模板渲染路径；不要只把一个 TCP banner 和 Flask 页面拼在一起。
+
+**优先级：** P1。
+
+### C33 — Telnet Authentication Clue → Repository Manager
+
+**参考来源：** OffSec PG Sona。
+
+- 同机运行 Telnet 服务和 Sonatype Nexus Repository Manager。
+- Telnet 问答/服务流程提供后续认证线索。
+- Nexus 管理面是玩家通过端口枚举发现的 Web 入口。
+- 后续执行路径依赖真实 Nexus 受影响版本和真实 exploit 前置条件。
+
+**教学价值：** Telnet 并非直接拿 Shell，而是成为 Web 管理平台的身份/秘密发现渠道。
+
+**实现 Gate：** 精确核实 Nexus 版本、漏洞影响范围、Telnet 服务逻辑和两者之间的凭据关系。若原题只是独立谜题线索，不应虚构为应用集成。
+
+**优先级：** P2。
+
+### C34 — SMB Backup → SMTP File Operation → Host
+
+**参考来源：** OffSec PG Bratarina。
+
+- 同机提供 SMB 文件共享与 SMTP 服务。
+- SMB 备份暴露账户/系统文件线索。
+- SMTP 守护进程的真实漏洞或配置行为允许写入目标文件。
+- 后续通过真实系统认证获得访问。
+
+**教学价值：** 非 Web 服务之间的组合，适合扩展平台的服务型 Boot2Root 题库。
+
+**实现 Gate：** 核实 SMTPD 产品、版本、漏洞和目标文件覆盖条件；不能把原题的危险文件覆盖行为做成假 API。若复现需要不安全网络权限，先评估隔离和容器约束。
+
+**优先级：** P2。
+
+### C35 — Monitoring Dashboard → ICMP Side Channel → Root Credential
+
+**参考来源：** OffSec PG ICMP。
+
+- Monitorr 真实监控应用作为公开入口。
+- 从应用/配置线索获得普通系统账户。
+- sudo 允许的 hping3 ICMP 功能用于真实数据传输，读取 Root SSH Key。
+- 后续使用真实 SSH Key 认证。
+
+**教学价值：** Web 管理平台、Linux sudo 和网络协议工具串联；Root 阶段不是常见 SUID/Cron。
+
+**实现 Gate：** hping3 的 raw socket/capability 行为必须在 Docker 中安全复现；不允许通过 privileged 容器解决。若无法在普通容器 capability 范围内复现，保留原题研究但不做镜像。
+
+**优先级：** P2。
+
+### C36 — Multi-Port Upload / File Serving Separation
+
+**参考来源：** OffSec PG Katana。
+
+- 同机运行多个 HTTP 服务/端口。
+- 一个 Web 入口负责上传，另一个服务实际托管上传文件。
+- 玩家通过端口枚举和文件路径/响应信息发现上传落点与触发位置不同。
+- 取得 Web 执行后继续走真实 sudo Python 等本机权限路径。
+
+**教学价值：** 不同端口不是简单重复站点，而是具有真实文件存储和服务职责关系。
+
+**实现 Gate：** 两个 HTTP 服务必须共享真实文件存储目录或经过真实后端文件传递；不能仅把同一个目录映射到两个 mock 页面。核实原题具体服务和权限。
+
+**优先级：** P1。
+
+### C37 — Web Clue → FTP Artifact → Steganography → SSH
+
+**参考来源：** OffSec PG Moneybox。
+
+- 同机提供 Web 页面和匿名 FTP 文件服务。
+- Web 页面源码/公开文件中包含真实 steganography passphrase。
+- FTP 提供图片或文件样本。
+- 玩家使用真实 steganography 工具恢复凭据，再通过 SSH 登录。
+- 后续本机用户切换和 sudo 权限按原题机制。
+
+**教学价值：** Web 仅提供线索；FTP 和离线文件分析是关键阶段。适合低资源的初级/中级综合题。
+
+**实现 Gate：** 文件内容和 passphrase 必须对应；FTP 匿名访问与文件权限真实生效。不要使用在线第三方解码服务作为靶机依赖。
+
+**优先级：** P2。
+
+### C38 — SMB → Webmin / Admin Console → Backup Credentials
+
+**参考来源：** OffSec PG Empire-breakout。
+
+- 同机运行 SMB、Webmin 管理面和 SSH。
+- Web 页面/源码提供编码线索，SMB 枚举提供用户身份线索。
+- 两种信息共同用于发现 Webmin 登录入口。
+- Webmin Terminal 或真实管理功能形成 foothold，备份文件提供后续凭据。
+
+**教学价值：** 不同服务的线索需要交叉关联，玩家不能只做 Web 路径扫描。
+
+**实现 Gate：** 确认 Webmin 版本、管理功能、SMB 服务及备份文件内容；编码谜题不应成为唯一难点，重点是服务间信息关联。
+
+**优先级：** P2。
+
+### C39 — FTP / SMB / Gallery Upload → Web Shell
+
+**参考来源：** OffSec PG SunsetTwilight。
+
+- 同机提供 FTP、SMB 和 Gallery Web 应用。
+- FTP/SMB 先提供用户、文件或业务上下文。
+- Web Gallery 的真实上传逻辑存在扩展名/解析差异。
+- 上传文件由真实 Web Server/PHP Handler 执行。
+
+**教学价值：** 多协议信息收集 + Web 上传，玩家需要自行发现不同协议的关联。
+
+**实现 Gate：** 固定真实 Gallery 应用和 PHP/Nginx/Apache 处理行为。原题中通过 Burp 修改 multipart filename 的机制需要准确重现，不得简单写成“上传绕过”。
+
+**优先级：** P1。
+
+### C40 — SaltStack Master → File Read/Write → SSH
+
+**参考来源：** OffSec PG Twiggy。
+
+- Salt Master 服务作为主要攻击面，不要求传统 Web 首页。
+- 真实 Salt API/ZeroMQ 请求处理存在 CVE-2020-11651/11652 类文件读写/认证绕过。
+- 通过真实文件写入/读取获取系统访问。
+- SSH 用于稳定访问。
+
+**教学价值：** 运维自动化控制平面也是攻击面；适合服务型单机综合题。
+
+**实现 Gate：** 固定 Salt 版本、Master 配置、认证模式和实际协议。需核实当前发行包和 Python 依赖是否能稳定构建；不得以简单文件上传接口模拟 Salt API。
+
+**优先级：** P1。
+
+### C41 — Client-side Auth Token → CMS RCE → Sudo Script
+
+**参考来源：** OffSec PG Surf。
+
+- 一个真实 PHPFusion 应用使用客户端可修改的认证状态。
+- 玩家通过检查浏览器存储/Cookie 理解认证与授权边界。
+- 登录后利用真实 PHPFusion 受影响功能获得 Web 执行。
+- 配置文件凭据和可写 sudo 脚本形成后续权限链。
+
+**教学价值：** 认证状态错误、应用漏洞、凭据复用和 sudo 脚本权限的组合。
+
+**实现 Gate：** 必须使用真实 PHPFusion 版本和真实认证代码路径；不要用前端按钮判断模拟后端认证。需核实公开 exploit 对应版本。
+
+**优先级：** P2。
+
+## 19. 第五轮组合比较
+
+| 组合 | 初始入口 | 发现的后续攻击面 | 主要教学价值 | Docker 风险 |
+|---|---|---|---|---|
+| C32 Djinn3 | TCP ticket service | Flask / Jinja2 | 协议理解、服务数据同步、SSTI | 中 |
+| C33 Sona | Telnet | Nexus Repository Manager | 非 Web 线索进入 Web 管理平台 | 高 |
+| C34 Bratarina | SMB | SMTPD | 跨服务文件/账户关系 | 中高 |
+| C35 ICMP | Monitorr Web | ICMP / hping3 / SSH | 网络协议外带和 sudo | 高 |
+| C36 Katana | HTTP 多端口 | 独立文件服务端口 | 上传与文件托管分离 | 低至中 |
+| C37 Moneybox | Web clue / FTP | Steganography / SSH | 离线文件分析和多协议枚举 | 低 |
+| C38 Empire-breakout | Web / SMB | Webmin / Backup | 交叉线索与管理面 | 中 |
+| C39 SunsetTwilight | FTP / SMB | Gallery Web upload | 多协议与上传处理 | 中 |
+| C40 Twiggy | Salt Master | SSH / 文件系统 | 运维控制平面攻击 | 中高 |
+| C41 Surf | Web CMS | SSH / sudo PHP | 客户端状态、CMS 和本机权限 | 中 |
+
+## 20. 第五轮推荐顺序
+
+1. **C32 Djinn3**：TCP 服务与 Flask Web 工单之间有真实同步关系，设计独特。
+2. **C36 Katana**：多端口 Web 服务和文件托管分离，Docker 复现预计较轻。
+3. **C39 SunsetTwilight**：FTP/SMB/Web Gallery 多协议发现。
+4. **C37 Moneybox**：Web 线索、FTP、steganography、SSH，资源低。
+5. **C40 Twiggy**：SaltStack 运维控制面，需认真核实依赖。
+6. **C35 ICMP**：Monitorr + ICMP 原始套接字，先过容器 capability Gate。
+7. **C34 Bratarina**：SMB/SMTP，先核实 SMTPD 漏洞与文件写入。
+8. **C33 Sona**：Telnet + Nexus，Java 服务资源可能较高。
+9. **C38 Empire-breakout**：Webmin/SMB 线索关联。
+10. **C41 Surf**：PHPFusion 认证逻辑和系统权限。
+
+这些组合均为研究假设。正式设计前必须核对原题版本、依赖、服务关系、漏洞触发条件和 Docker 权限模型；不能仅凭 Writeup 摘要进入制作。
+
+
+---
+
+## 21. 第六轮组合研究：高密度单机攻击链与多 Flag Fortress（Round 06）
+
+### C42 — Git / Reverse Proxy / Cache / H2C / Internal File Service / Thrift
+
+**参考来源：** HTB Caption（Hard / Linux）。
+
+**原题攻击链摘要：**
+- GitBucket 仓库历史暴露应用凭据。
+- HAProxy 与 Varnish 形成反向代理和缓存边界。
+- 缓存投毒结合管理员浏览器 XSS 获取会话。
+- H2C Smuggling 绕过代理对内部路由的限制。
+- 内部 copyparty 文件服务路径遍历读取 SSH Key。
+- root-owned Apache Thrift 服务的日志/命令处理存在命令注入。
+
+**为什么值得研究：**
+- 单机上多个真实产品协同，攻击者需要理解每个组件的职责。
+- 不同阶段使用 Git、HTTP cache、浏览器、HTTP/2、文件服务和 RPC。
+- 不是简单堆叠漏洞；前一步取得的会话和代理访问能力自然打开下一阶段。
+
+**Docker 研究 Gate：**
+- GitBucket/Jetty、HAProxy、Varnish、Flask、copyparty、Apache Thrift 版本与依赖。
+- H2C Smuggling 必须通过真实 HTTP/2 cleartext 代理行为实现。
+- Thrift 服务必须真实运行并由 root 身份启动；不使用模拟 RPC。
+- 评估是否可以同一目标容器内通过 loopback/不同端口实现；不允许第二台目标主机。
+- 控制运行内存和镜像体积，可能需要选择性保留原题组件，但不能伪造被删去的攻击阶段。
+
+**初步判断：** 极高价值，作为 Hard 单机综合靶机的首选研究对象。
+
+### C43 — Business Logic / Blockchain / SSRF / TOCTOU
+
+**参考来源：** HTB BlockSynergy（Insane / Linux）。
+
+**原题攻击链摘要：**
+- Flask 区块链应用存在奖励/交易业务逻辑缺陷。
+- 伪造奖励后访问 VIP 节点测试功能。
+- SSRF 访问本机管理面，URL userinfo 处理引入命令注入。
+- 智能合约调试 Hook 的路径遍历写入 SSH authorized_keys。
+- FTP 暴露凭据。
+- 备份恢复流程中 sha256sum 与 tar 之间存在 TOCTOU 竞态。
+
+**为什么值得研究：**
+- 玩家必须先理解业务规则，而不是直接扫描 CVE。
+- 同一 Web 应用中业务逻辑、SSRF 和命令注入彼此关联。
+- 后续文件写入、FTP 和备份竞态继续延伸攻击面。
+
+**Docker 研究 Gate：**
+- 真实 Flask 应用和区块链/交易逻辑必须实现；不能用固定响应模拟余额或奖励。
+- FTP 与备份服务需要真实文件关系。
+- TOCTOU 需要稳定、可重复的 CI 证明，避免依赖偶然竞态。
+- 不依赖 Docker socket、privileged 或宿主机逃逸。
+
+**初步判断：** 专家级优秀案例，适合做独立原题复刻或独立业务逻辑 Composite。
+
+### C44 — Industrial Web Management / H2 / OPC UA
+
+**参考来源：** HTB Helix（Medium / Linux）。
+
+**原题攻击链摘要：**
+- DNS/VHost 发现 Apache NiFi 管理界面。
+- NiFi ExecuteSQL Processor 与 H2 JDBC 触发 Java 代码执行。
+- 从 NiFi 支持文件/工作目录发现 SSH Key。
+- 通过 SSH 获得操作员账户。
+- 本机 OPC UA 工业协议服务暴露状态节点。
+- 通过协议操作使设备进入维护状态，满足 sudo 维护控制台的安全条件。
+
+**为什么值得研究：**
+- Web 管理面只是入口，真正的后半段是工业协议和业务安全状态。
+- 训练玩家从 Web 管理平台转向本机协议枚举，而不是继续寻找传统提权脚本。
+- 很适合展示“服务优先、Web 只是其中一环”的思路。
+
+**Docker 研究 Gate：**
+- Apache NiFi + H2 依赖和内存成本。
+- OPC UA 服务必须是实际协议栈实现；不能用 HTTP API 假装 OPC UA。
+- 控制台的状态判断逻辑和 OPC UA 节点状态必须真实关联。
+- 评估 Java 运行时和 OPC UA 服务是否可在同一目标实例稳定启动。
+
+**初步判断：** 高价值；难度可调整为 Intermediate/Advanced，资源风险中高。
+
+### C45 — Stored XSS / Internal SSRF / MongoDB / Browser Credential Boundary
+
+**参考来源：** HTB Mailroom（Hard / Linux）。
+
+**原题公开线索：**
+- Stored XSS。
+- 内部 SSRF。
+- MongoDB Injection。
+- 容器内命令执行。
+- KeePass/键盘记录相关阶段。
+
+**为什么值得研究：**
+- 管理员浏览器、内部服务和 NoSQL 数据库之间有多种信任边界。
+- 可研究多种浏览器上下文、后台任务和内部服务之间的真实关联。
+
+**Docker 研究 Gate：**
+- 必须进一步取得完整 Writeup，核实每一阶段和服务拓扑。
+- 明确“容器内命令执行”是否仅为目标应用进程内执行，还是依赖容器逃逸；后者不纳入当前项目。
+- KeePass 是否需要真实 GUI、浏览器自动化或键盘记录工具，必须评估轻量实现方案。
+- 不为了复刻原题而引入无头浏览器/桌面环境，除非它是不可替代的核心教学机制。
+
+**初步判断：** 高价值但研究未完成，先不批准制作。
+
+### C46 — Neo4j / WebAuthn / Kafka / FreeIPA
+
+**参考来源：** HTB Sorcery（Insane / Linux）。
+
+**原题公开攻击链摘要：**
+- Neo4j/Cypher Injection。
+- WebAuthn Passkey 注册流程与 XSS。
+- Kafka 协议/消息队列阶段。
+- FreeIPA 身份管理与权限配置。
+
+**为什么值得研究：**
+- 图数据库、浏览器身份验证、消息队列和身份服务是很少在普通靶机中同时出现的技术。
+- 可作为专家级候选，研究多组件同机是否可行。
+
+**Docker 研究 Gate：**
+- Neo4j、Kafka、FreeIPA 资源消耗和启动复杂度可能过高。
+- 必须确认原题是同机运行还是依赖其他节点；若无法单机复现，就不纳入当前单机范围。
+- 只保留真实协议与真实身份关系，不使用替代接口。
+
+**初步判断：** 专家级储备，先研究，不优先实现。
+
+### C47 — Multi-Flag Fortress Pattern: Jet / Akerva / Context
+
+**参考来源：** HTB Fortresses。
+
+**设计参考：**
+- Jet：11 Flags，多个服务和不同攻击向量。
+- Akerva：8 Flags，WordPress 与 SNMP 等跨服务场景。
+- Context：7 Flags，Web 与基础设施方向。
+
+**为什么值得研究：**
+- Fortress 的重点不只是单条 root 攻击链，而是在同一主机内提供多个可独立发现的攻击目标和 Flag。
+- 这与 TryToPwn 的一台 Lab 对应多个 Challenge、多个 Flag 的模式高度一致。
+- 不同 Flag 可以分别考察 Web、SNMP、服务配置、信息泄露和本机权限，但要保持目标之间的真实关系。
+
+**设计建议：**
+- 不按“每个 Flag 一个漏洞”机械拆分。
+- 允许一条完整路径有多个阶段 Flag，也允许多个独立攻击面分别对应 Challenge。
+- 题面只给主机 IP 和目标要求；不提前列出端口、站点和漏洞。
+- 先研究 Jet/Akerva 的公开材料，再设计独立的 TryToPwn 多 Flag 单机环境。
+
+**初步判断：** 极高价值。建议新增一个“Multi-Flag Single Host”设计类别，作为综合靶机与普通 Boot2Root 之间的产品形态。
+
+### C48 — Monitoring / Identity / Internal Service
+
+**参考来源：** HTB Sorcery、PG Fantastic/Monitoring、HTB Analytics。
+
+**构想：**
+- 选一个真实监控/身份管理 Web 产品作为入口。
+- 同机运行一个真实数据库、消息服务或身份服务。
+- 管理平台配置或服务连接暴露下一个真实攻击面。
+- 允许多个 Challenge 从不同功能和协议开始，但共用同一目标主机。
+
+**研究价值：** 作为可复用架构模板，未来可将不同真实应用放进同一主机；并非要求一定同时部署 Grafana、Neo4j、Kafka、FreeIPA。
+
+**Gate：** 先确定主应用和一个确实有数据/身份关系的后端服务，再决定是否添加第三个组件。禁止无关系堆栈。
+
+**初步判断：** 适合做 Composite 的设计模板，不是独立原题复刻。
+
+## 22. 第六轮方案优先级
+
+| 方案 | 来源 | 教学密度 | 资源风险 | 当前建议 |
+|---|---|---|---|---|
+| C42 Caption | HTB Hard | 极高 | 高 | P1 研究 |
+| C43 BlockSynergy | HTB Insane | 极高 | 中高 | P1 研究 |
+| C44 Helix | HTB Medium | 高 | 高 | P1 研究 |
+| C45 Mailroom | HTB Hard | 极高 | 高 | P2，先核实容器边界 |
+| C46 Sorcery | HTB Insane | 极高 | 极高 | P3 专家储备 |
+| C47 Fortress Pattern | Jet/Akerva/Context | 多 Flag / 多路径 | 视选题而定 | P1 研究 |
+| C48 Monitoring/Identity Composite | 多来源 | 高 | 中高 | P2 架构储备 |
+
+## 23. 单机 Fortress 设计原则
+
+- 一个 Fortress-style Lab 仍然只有一个目标主机/IP。
+- 同机可以开放多个端口、多个 VHost、多个真实应用、数据库、消息队列和管理服务。
+- 可以存在多个相互独立的 Challenge 和多枚 Flag。
+- Flag 的位置与权限边界必须有真实意义，不为了数量制造虚假步骤。
+- 可以有多个初始入口和多条可选攻击路径。
+- 玩家只得到目标 IP 和必要环境说明，不提前得知攻击面列表。
+- 不把多机 ProLab/Endgame 当作单机 Fortress。
+- 不复刻受限 Fortress 的专有代码、Flag、题面或原始素材；只借鉴公开介绍中的设计理念并独立实现。
+
+
+
+---
+
+## 24. 第七轮组合研究：高级服务、协议与多 Flag 设计（Round 07）
+
+### C49 — HTTP Request Smuggling → Secrets / KMS
+
+**参考来源：** HTB Sink（Insane / Linux）。
+
+**原题公开攻击链方向：**
+- HTTP request smuggling 影响前端/后端请求边界。
+- 利用请求走私影响管理员会话或后台请求。
+- 继续枚举云兼容的 Secrets Manager / KMS 服务，恢复加密凭据或访问材料。
+
+**研究价值：**
+- 让 HTTP 协议层漏洞成为通往真实密钥管理服务的入口。
+- 同一目标内可以运行反向代理、应用和本机 secrets 服务。
+- 不需要把 KMS 当成独立云环境；可以研究真实本地兼容服务，但必须明确它是独立部署的服务，而不是 AWS 真云。
+
+**实现 Gate：**
+- 固定前后端 HTTP 解析差异和代理版本。
+- 必须用真实代理/应用请求解析行为复现，不用 mock endpoint。
+- Secrets Manager/KMS 若用本地兼容实现，记录产品、版本和与 AWS API 的兼容范围。
+- 不依赖公网 AWS 账户或真实云凭据。
+
+**建议：** 高级候选，优先研究；如果协议走私无法在 CI 稳定验证，则先保留研究状态。
+
+### C50 — Protobuf / Twirp API → Firmware Update → Binary Boundary
+
+**参考来源：** HTB PlayerTwo（Insane / Linux）。
+
+**原题公开攻击面：**
+- Twirp/Protobuf RPC API。
+- 固件更新机制与固件文件分析。
+- 自定义服务端二进制/内存安全问题。
+
+**研究价值：**
+- 非传统 REST API 的完整训练场景。
+- 玩家需要先理解 RPC schema 和固件更新数据流，再发现服务端漏洞。
+- 可将固件文件、RPC API 和本机服务放在同一个目标主机中。
+
+**实现 Gate：**
+- 使用真实 Twirp/Protobuf 服务端实现，提供真实 .proto schema。
+- 固件更新文件必须参与实际解析/验证流程。
+- 二进制漏洞必须来自真实构建的服务端程序，不用脚本模拟崩溃或命令执行。
+- 评估二进制利用在不同 CPU 架构和 ASLR 条件下的 CI 稳定性。
+
+**建议：** 专家级储备；可以先做 API/固件分析 Challenge，再评估是否包含二进制利用 Flag。
+
+### C51 — Java Thick Client → Server Deserialization
+
+**参考来源：** HTB Fatty（Insane / Linux）。
+
+**原题公开攻击面：**
+- Java 厚客户端与服务器端通信。
+- 客户端逆向分析、Classpath/客户端配置操纵。
+- 服务端不安全反序列化或类加载边界。
+
+**研究价值：**
+- 超出传统浏览器 Web 的应用安全训练。
+- 适合让玩家从下载客户端/协议分析开始，最终攻击同机服务端。
+- 可以用真实 Java 客户端和服务端组成单机环境。
+
+**实现 Gate：**
+- 客户端必须是可交付的真实 Java 程序，不能只提供伪造协议文本。
+- 服务器端真实反序列化/类加载路径与版本固定。
+- 评估是否需要 GUI；优先提供 CLI Java 客户端或可逆向 JAR，避免引入完整桌面环境。
+- 保证客户端和服务端协议可独立分析。
+
+**建议：** 高价值专家级候选；优先研究轻量 CLI 客户端方案。
+
+### C52 — LDAP / OTP / Token Authentication Chain
+
+**参考来源：** HTB CTF（Insane / Linux）。
+
+**原题公开攻击面：**
+- Web 认证流程依赖 LDAP。
+- LDAP Injection 影响用户/认证查询。
+- OTP 和 Token 状态存在逻辑边界问题。
+
+**研究价值：**
+- 将身份认证、目录服务、二次验证和会话状态组合成一台完整应用。
+- 可以形成多个 Challenge：身份枚举、LDAP 过滤器理解、OTP 状态、Token 处理。
+- 与普通 JWT 单点实验不同，涉及真实目录服务。
+
+**实现 Gate：**
+- LDAP 必须是真实目录服务，认证请求真实查询 LDAP。
+- OTP 状态和 Token 验证在后端实现，不使用前端假状态。
+- 锁定 LDAP schema、应用版本和认证代码路径。
+- 不强制加入 SSH/Root，若 Web 认证链本身已形成完整训练目标，可只设计多个 Web Flag。
+
+**建议：** 高优先级，适合中高级 Web/Identity 综合题。
+
+### C53 — SQL Truncation → SNMP Service → Custom Binary
+
+**参考来源：** HTB Intense（Insane / Linux）。
+
+**原题公开攻击面：**
+- Web 注册/认证中的 SQL truncation。
+- SNMP 认证服务和服务端执行路径。
+- 自定义 SUID/本机二进制利用。
+
+**研究价值：**
+- Web 认证漏洞与 SNMP 这种非 Web 服务之间形成攻击面转换。
+- 玩家需要从 Web 进入，再主动枚举 SNMP 和本机服务。
+- 适合同时训练应用逻辑、网络服务和二进制基础。
+
+**实现 Gate：**
+- SQL truncation 必须由真实数据库字符集、列长度和查询逻辑产生。
+- SNMP 必须使用真实 SNMP daemon/扩展，不使用伪接口。
+- 自定义二进制必须固定源码、编译选项和权限位。
+- 不把整个 Insane 难度机械照搬；可拆出一条更稳定的主路径。
+
+**建议：** 高级储备，优先研究 Web 与 SNMP 的前半段组合。
+
+### C54 — Fortress Multi-Flag Single Host Pattern
+
+**参考来源：** HTB Jet、Akerva、Context、Synacktiv Dojo、Faraday。
+
+**设计目标：**
+- 一台主机、多种真实服务、多个可独立发现的攻击面。
+- 允许 Flag 分布在不同服务、应用和权限阶段。
+- 可以有多条独立初始路径，也可以有一条路径逐步解锁后续目标。
+- Flag 不必等同于 Root；Web Flag、Service Flag、User Flag、Root Flag 可按实际权限边界设计。
+
+**建议的单机组织方式：**
+
+| Challenge 形态 | 设计方式 | Flag 关系 |
+|---|---|---|
+| 独立攻击面 | 例如一个 Web 应用和一个 SNMP 服务各有独立漏洞 | 各自可独立完成 |
+| 链式攻击 | 外部应用 → 内部服务 → 凭据 → 系统权限 | 后续 Flag 可能依赖前一阶段 |
+| 同一应用多阶段 | 认证绕过 → 管理操作 → 服务端执行 | Flag 按真实阶段设置 |
+| 多协议组合 | SMB/FTP/Redis/HTTP/SSH 共享真实文件或凭据关系 | 由玩家自行发现关系 |
+| 高级隐藏目标 | 通过源码、配置、VHost、管理端口或服务指纹发现 | 题面不提前揭示 |
+
+**关键设计要求：**
+- 先确定 3–6 个真实攻击面，再决定 Flag 数量；不要先定 11 个 Flag 再硬凑漏洞。
+- 允许某些 Challenge 独立完成，允许另一些 Challenge 有依赖关系。
+- 同一个服务可以支撑多个 Challenge，但每个 Challenge 应有独立目标和答案。
+- 不同 Flag 可以由同一个 Lab 镜像生成/固定，并同步到平台 Challenge。
+- 题目只提供目标 IP 和必要实验说明；不要列出服务清单、站点名和攻击入口。
+- CI 检查所有服务启动、Flag 存在和预期 Challenge 目标可达；攻击链测试不需要做成平台 Worker 的端到端验收。
+
+**建议：** 作为 TryToPwn 的长期综合靶机形态，而不是单独制作一个叫 Fortress 的靶机。
+
+## 25. 第七轮组合优先级
+
+| 组合 | 主题 | 难度方向 | 当前建议 |
+|---|---|---|---|
+| C49 Sink | HTTP Smuggling + Secrets/KMS | Advanced | P1 研究 |
+| C50 PlayerTwo | Protobuf/Twirp + Firmware + Binary | Expert | P2 储备 |
+| C51 Fatty | Java Client + Deserialization | Advanced/Expert | P2 储备 |
+| C52 CTF | LDAP + OTP + Token | Intermediate/Advanced | P1 研究 |
+| C53 Intense | SQL truncation + SNMP + Binary | Expert | P2 储备 |
+| C54 Fortress Pattern | 多服务、多入口、多 Flag 单机 | 全难度 | P1 设计规范 |
+
+## 26. 原题复刻价值 / 组合重构价值的评价方法
+
+从本轮开始，候选评价采用两个独立维度，避免把“原题不好复刻”误判为“没有组合价值”。
+
+**原题复刻价值（1–5）：**
+- 5：原题攻击体验独特、链条完整、来源清楚，值得忠实复现。
+- 4：大部分攻击链有价值，少量依赖可合理替换或裁剪。
+- 3：有若干优秀阶段，但完整复刻成本偏高。
+- 2：主要价值在某一个技术点，完整原题不值得优先复刻。
+- 1：资料不足、依赖不可行或原题体验不适合当前目标。
+
+**组合重构价值（1–5）：**
+- 5：可与其他真实应用/服务形成自然、连贯的新单机环境。
+- 4：有明确可复用的应用、服务或攻击机制。
+- 3：可以抽取一两个阶段，但组合增量有限。
+- 2：主要依赖原题特定环境，难以自然组合。
+- 1：没有明显可复用组件或组合关系。
+
+**额外独立记录：**
+- source_confidence：官方/原始资料、多个独立 Writeup、单一 Writeup、社区索引。
+- docker_feasibility：low / medium / high risk。
+- single_host_fit：yes / conditional / no。
+- container_escape_dependency：yes / no / unknown。
+
+两个价值评分不得简单相加成唯一总分；由用户结合成本和教学目标决定。
