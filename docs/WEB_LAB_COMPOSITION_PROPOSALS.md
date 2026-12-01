@@ -2973,3 +2973,97 @@
 | C130 Bellatrix | LFI / SSH auth.log / PHP include / 用户切换 / sudo Vim | Medium | P2 |
 
 本轮设计来源为完整 VulnHub 原题，不是通用漏洞应用。正式制作前必须复核数据库文件与 LFI 的真实交互、日志权限、SSH 行为和 sudoers 配置。
+---
+
+## 59. 第二十二轮组合研究：Web Terminal、FTP/PCAP 与多 Flag 入门链（Round 22）
+
+### C131 — Hidden HTTPS File Viewer / Basic Auth / Web Terminal / SUID
+
+**参考原题：** VulnHub Matrix v2.0。
+
+- 目标开放多个 HTTPS 端口，其中一个 Nginx 站点的 robots.txt 暴露 `file_view.php`。
+- 文件查看接口存在 LFI，可读取 Nginx Basic Auth 配置/密码哈希。
+- 登录另一个 HTTPS 管理站后发现隐藏图片和 Steghide 内容。
+- 通过 12320 的 ShellInABox 获得真实 Web Terminal 会话。
+- 最终利用 SUID `morpheus` 程序的 awk-like 表达式处理行为获得 Root。
+
+**组合价值：** 多 HTTPS 端口不是简单重复；LFI 提供认证材料，认证后站点提供图像线索，ShellInABox 是实际终端服务。适合分为 LFI、Basic Auth、隐写线索、Web Terminal、SUID 二进制五个 Challenge。
+
+**Docker Gate：**
+- Nginx 多 TLS vhost/端口和 ShellInABox 必须在同一目标网络命名空间。
+- `file_view.php` 需要真实 LFI；认证配置文件必须是实际 Nginx/htpasswd 配置。
+- Steghide 文件必须真实包含隐藏内容，密码线索需从站点业务/文件中发现。
+- SUID morpheus 必须审查源码/二进制行为，确认不依赖宿主机路径；ShellInABox 以低权限用户提供真实终端。
+- 原题含哈希破解，正式重构时可将哈希材料放入真实线索链，避免纯字典暴力破解成为主要门槛。
+
+**建议：** P1/P2。特色在于多个 Web 服务与 Web Terminal，而不是漏洞复杂度。
+
+### C132 — FTP PCAP → Hidden Web Resource → SSH → Root Cron
+
+**参考原题：** VulnHub Tr0ll。
+
+- FTP anonymous 提供 PCAP 文件。
+- 分析 PCAP 发现隐藏目录/路径线索；Web 服务的 robots.txt 和静态资源进一步验证线索。
+- 从捕获流量、文件和页面内容中关联 SSH 用户凭据。
+- SSH 后发现 Root 定时执行的 Python 清理脚本对低权限用户可写。
+
+**组合价值：** FTP 不是单独拿 Flag，而是提供网络情报工件；PCAP 与 Web 隐藏路径、SSH 和 Cron 形成连续线索。适合 Easy 级多 Flag 训练。
+
+**Docker Gate：**
+- FTP、HTTP、SSH 和 Cron 在同一目标主机；PCAP 内容必须与目标服务/历史操作对应。
+- Cron 真实运行且执行间隔可控；脚本权限和用户归属必须明确。
+- 避免无意义的误导目录和纯谜题噪声，保留能够通过技术证据验证的 troll 线索。
+
+**建议：** P1。可作为入门服务枚举、PCAP 分析和 Linux 定时任务组合题。
+
+### C133 — Multi-Service / Multi-Flag Beginner Boot2Root
+
+**参考原题：** VulnHub Rickdiculously Easy。
+
+- FTP anonymous 提供第一枚 Flag。
+- HTTP 静态站点与 robots/目录信息提供后续线索。
+- Cockpit 9090 提供独立 Web 管理面和 Flag。
+- SSH 使用非标准端口；自定义 `safe` 二进制和文件线索帮助识别用户凭据。
+- 多用户身份与 sudo 权限完成 Root 阶段。
+
+**组合价值：** 重点不是高难度漏洞，而是多服务、多端口、多 Flag 的学习节奏。可以让每个 Flag 对应独立 Challenge，玩家能在 Root 之前获得阶段性反馈。
+
+**Docker Gate：**
+- FTP、HTTP、Cockpit、SSH 必须同机运行；Cockpit/systemd 依赖需评估容器兼容性。
+- `safe` 二进制必须真实编译/运行并有可审查源码。
+- 原题后半段包含 SSH 暴力破解；重构时优先改为由前序服务线索发现凭据，不把大字典破解作为必经门槛。
+- 多 Flag 由 CI 构建阶段生成并同步 Challenge 答案；镜像运行时保持固定答案。
+
+**建议：** P2。适合参考其多 Flag 和服务分布，不建议原样复制。
+
+### C134 — Multi-Port Web / Restricted Shell / SSH User Pivot
+
+**参考原题：** VulnHub Matrix v3.0。
+
+- HTTP 静态站点包含多层 Matrix 路径和编码线索。
+- 7331 端口是 HTTP Basic Auth 服务，认证后可访问数据文件/凭据。
+- SSH 使用非标准端口 6464，登录后进入 restricted bash。
+- Shell 中可用程序允许逃逸并恢复正常环境。
+- `sudo -u trinity /bin/cp` 允许将 SSH 公钥写入下一用户 authorized_keys；Trinity 的 sudo 规则指向用户可创建的缺失 `oracle` 路径。
+
+**组合价值：** 多端口发现、HTTP Basic Auth、受限 Shell、SSH Key 身份切换和 sudo 路径配置，是一条完整 Linux 身份边界训练链。
+
+**Docker Gate：**
+- HTTP 与 SSH 非标准端口同机；Basic Auth 与数据文件需真实关联。
+- restricted bash 使用真实用户 shell 配置；不要用仅限制命令输出的假 Shell。
+- SSH Key 写入与 sudo cp 必须遵循真实用户目录权限。
+- 缺失 `oracle` 文件路径的父目录写权限必须精确；CI 验证 sudoers 与目录权限，而不是执行攻击链。
+- 原题部分线索涉及哈希破解，正式重构时评估是否改为从 Web 文件中自然获得完整凭据。
+
+**建议：** P2。适合中级 Linux 权限边界与用户切换题。
+
+## 60. 第二十二轮候选比较
+
+| 组合 | 主要价值 | 难度方向 | 建议 |
+|---|---|---|---|
+| C132 Tr0ll | FTP/PCAP/Web/SSH/Cron | Beginner | P1 |
+| C131 Matrix v2.0 | 多 HTTPS/LFI/Basic Auth/ShellInABox/SUID | Intermediate | P1/P2 |
+| C133 Rickdiculously Easy | 多服务/多 Flag/Cockpit/SSH | Beginner | P2 |
+| C134 Matrix v3.0 | Basic Auth/Restricted Shell/SSH Key/Sudo Pivot | Intermediate | P2 |
+
+以上是完整原题的组合设计储备，不代表已批准制作。
