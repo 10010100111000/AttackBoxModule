@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "initial_runtime_implementation; Docker build/startup/health and UniSharp filename-parser smoke passed in CI run 46662149794; full player attack-chain validation pending",
+  "status": "implemented; versioned release, full single-target independent-attacker E2E and all relevant PR regression workflows passed; merged into main; main image publication pending",
   "components": [
     {
       "name": "OS",

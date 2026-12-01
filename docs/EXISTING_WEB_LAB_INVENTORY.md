@@ -2,23 +2,36 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main，2026-12-01。Environment PR #105 尚未合并，不计入 main 统计；主线状态以 catalog/web-curriculum.json 为准。
+> 当前快照：main，2026-12-02。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
+<!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
+## Current snapshot
+
 - **32 台 Lab**
-- 其中 31 台已在 main；Environment 位于 PR #105，尚未合并。
 - **30 台统一 E2E 通过**
 - **2 台专用完整攻击链 CI 通过**
 - **0 台待完成**
-- **1 个待合并 PR：Environment #105，完整攻击链 E2E 已通过；PR 尚未进入 main**
 - **0 台当前 E2E 失败**
-- **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
+- **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
 - 旧字段 `lab_ci_status`：32 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+
+### Full Web skill coverage
+
+- **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
+- **31 / 31 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
+- 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
+- **46 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
+- **79 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
+- 只实现但未明确映射的技能不计入已验证覆盖。
+
+完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
+<!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-以下 30 台既有 Lab 已通过统一独立攻击端 E2E；Race 与 Environment 通过各自专用完整攻击链 CI。Environment 位于尚未合并的 PR #105，不计入 main 的 31 台，但已在该 PR 最新提交通过完整 E2E。
+以下 30 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。Race 与 Environment 通过各自专用完整攻击链 CI；两者均已验证各自 Challenge 的完整预期路径。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -53,12 +66,11 @@
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 | Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
-| Environment（PR #105，E2E 通过，待合并） | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46687775032) | Laravel 11.30.0/CVE-2024-52301 登录绕过 → 真实 UniSharp v2.8.1/CVE-2024-21546 上传与 PHP RCE → Web Flag → GPG → SSH hish/User Flag → sudo BASH_ENV/Root Flag。一个目标、独立 UID 65534 攻击者，三个 Flag 与 Manifest/镜像种子/两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限改为 hish:hish 0600 是已披露的教学偏差。 |
+| Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 
 ## 其余 main Lab
 
-| Lab | E2E 状态 | 当前进度与门槛 |
-|---|---|---|
+当前没有其他待完成或 E2E 失败的 main Lab。
 
 ## 状态定义
 
@@ -70,7 +82,7 @@
 
 ## 下一步
 
-**31 台 main Lab 全部验收通过：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI。** Environment 已在 PR #105 通过最新完整 E2E，尚未合并，因此当前总清单为 32 台、32 台验收通过；main 队列没有待完成 Lab。Environment 合并后由 main 自动构建和发布。下一台候选为 Browsed，详见 [Browsed 专项计划](BROWSED_LAB_PLAN.md)。
+**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台候选为 Browsed。
 
 ## Race 发布门槛
 
@@ -84,7 +96,7 @@
 
 ## 下一台靶机：Browsed
 
-Environment 已在 PR #105 完成实现和完整 E2E，待合并及 main 发布。下一台计划为 Browsed：真实 Manifest V3 扩展上传/浏览器上下文内网访问、Bash 算术注入、CPython 3.12 pycache 提权；具体来源、架构、Flag、挑战拆分和 CI 门槛见 [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md)。按一台一台制作：Environment 发布完成后才创建 Browsed 实现分支。
+按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。CVE-2024-52301 已有明确依据；上传漏洞归因仍待核实：HTB 标注的 CVE-2024-2154 与目标无关，CVE-2025-27515 只有在真实请求使用 files.* 数组通配验证时才成立。先还原上传请求、Controller 和 Composer 依赖，再决定正确漏洞描述；同时保留 www-data 可读取的原始 User Flag 权限，不为分阶段而人为修改。不要在源码/组件版本核实前开始镜像实现。
 
 ## 文档入口
 

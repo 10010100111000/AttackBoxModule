@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan
 
-**Updated:** 2026-12-01  
-**Status:** Race is merged into main; all 31 main Labs pass unified E2E; Environment PR #105 has passed its complete Web → GPG → SSH → BASH_ENV attack-chain E2E and awaits merge/main release; Browsed is next  
+**Updated:** 2026-12-02  
+**Status:** Race is merged into main; all 32 main Labs pass E2E; Environment is merged and awaits main image publication; Browsed is next after publication confirmation  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
 ## Challenge category policy
@@ -10,10 +10,10 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 
 ## Current baseline
 
-- Existing main Labs: 31; all 31 pass the current independent-attacker E2E.
-- Race is merged as the 31st main Lab; its dedicated full-chain CI passed on Ubuntu 22.04.
+- Existing main Labs: 32; all 32 pass their recorded independent-attacker E2E or dedicated full-chain CI.
+- Race is Lab 31 and Environment is Lab 32; both dedicated full-chain CI paths passed.
 - Selected Web scenario backlog: 21 planned variants remain.
-- Environment is not counted in the main inventory until PR #105 merges; its head commit `c54c829` passed all six relevant CI workflows, including the full three-stage attack path.
+- Environment is now in the main inventory. Its full Web → GPG → SSH → BASH_ENV path and six relevant PR workflows passed; main image publication is pending confirmation.
 - No Worker deployment or platform grading work is part of this build plan.
 - A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
 
@@ -24,8 +24,8 @@ All five candidates are retained. This is a build sequence, not a competition wh
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
 | 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Merged into main; two Challenges and Web/User/Root Flags 1.1.0 pass CI; GHCR publication remains a separate release action |
-| 2 | Environment | Laravel environment/authentication handling, real UniSharp upload, GPG credential recovery | SSH pivot, sudo-preserved BASH_ENV root | PR #105 complete; full Web/GPG/SSH/Root E2E and all PR CI checks pass; merge/main release pending |
-| 3 | Browsed | Manifest V3 browser-extension security, browser-context internal fetch, source discovery | Bash arithmetic injection, CPython 3.12 bytecode-cache privilege escalation | Next design plan written; implementation waits for Environment main release; Chrome/Manifest V3 and resource gates remain |
+| 2 | Environment | Laravel environment/authentication handling, real UniSharp upload, GPG credential recovery | SSH pivot, sudo-preserved BASH_ENV root | Merged into main; full Web/GPG/SSH/Root E2E and all PR CI checks pass; main image publication pending |
+| 3 | Browsed | Manifest V3 browser-extension security, browser-context internal fetch, source discovery | Bash arithmetic injection, CPython 3.12 bytecode-cache privilege escalation | Next design plan written; implementation waits for Environment main image publication confirmation; Chrome/Manifest V3 and resource gates remain |
 | 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
 | 5 | Interpreter | Java/XStream deserialization, internal service discovery | Database credentials, SSH, local Python service | Planned; Java/Mirth footprint gate |
 
@@ -100,9 +100,9 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 - Gate G passed: release workflow run 46501844699 generated Web/User/Root Flags 1.1.0, synchronized manifest/seeds and both Challenge answer sets, rebuilt the image and passed the focused Web plus integrated Linux player paths. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
 - GHCR publication remains disabled by default and requires a separate explicit `publish_image=true` run after approval.
 
-## Environment — implementation and E2E complete on PR #105
+## Environment — merged; main image publication pending
 
-**Environment (HTB, Linux, Medium) is implemented in PR #105.** Its dedicated independent-attacker E2E passed the complete Laravel login bypass → real UniSharp upload/PHP execution → Web Flag → GPG vault → SSH hish → User Flag → sudo-preserved BASH_ENV → Root Flag path. The release manifest, image seeds and both Challenge answer sets are synchronized. The PR remains separate from main until merge; see [PR #105](https://github.com/10010100111000/AttackBoxModule/pull/105) and [successful E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The reproduction pins UniSharp v2.8.1 and confirms the CVE-2024-21546 upload path; the exact original HTB package patch remains unconfirmed. The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). The User Flag permission change from the original reported `root:hish 0644` to `hish:hish 0600` is an explicit, documented learning-design deviation to make the Web → SSH → Root progression submit three distinct Flags.
+**Environment (HTB, Linux, Medium) is implemented and merged into main.** Its dedicated independent-attacker E2E passed the complete Laravel login bypass → real UniSharp upload/PHP execution → Web Flag → GPG vault → SSH hish → User Flag → sudo-preserved BASH_ENV → Root Flag path. The release manifest, image seeds and both Challenge answer sets are synchronized. The implementation is merged; see [PR #105](https://github.com/10010100111000/AttackBoxModule/pull/105) and [successful E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The reproduction pins UniSharp v2.8.1 and confirms the CVE-2024-21546 upload path; the exact original HTB package patch remains unconfirmed. The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). The User Flag permission change from the original reported `root:hish 0644` to `hish:hish 0600` is an explicit, documented learning-design deviation to make the Web → SSH → Root progression submit three distinct Flags.
 
 ### Implemented Challenge structure
 

@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Implementation and full single-target E2E are complete in PR #105; all six relevant PR workflows passed on commit `c54c829`. The independent non-root attacker completed Laravel preprod login bypass → real UniSharp v2.8.1 upload/PHP execution → Web Flag → GPG vault recovery → SSH as hish/User Flag → sudo-preserved BASH_ENV/Root Flag. Runtime image: 212,852,620 bytes (203.0 MiB); E2E target memory: 65.5 MiB; 66 PIDs. Awaiting PR merge and main-branch image publication. 
+**Status:** Implementation and full single-target E2E are complete in PR #105; all six relevant PR workflows passed on final PR commit `12caa05`. The independent non-root attacker completed Laravel preprod login bypass → real UniSharp v2.8.1 upload/PHP execution → Web Flag → GPG vault recovery → SSH as hish/User Flag → sudo-preserved BASH_ENV/Root Flag. Runtime image: 212,852,620 bytes (203.0 MiB); E2E target memory: 65.5 MiB; 66 PIDs. Merged into main; awaiting main-branch image publication. 
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 

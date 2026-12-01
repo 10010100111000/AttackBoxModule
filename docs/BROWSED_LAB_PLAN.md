@@ -1,6 +1,6 @@
 # Browsed Lab — Research and Production Plan
 
-> Status: **research/design approved; implementation waits for Environment PR #105 to merge and release**.
+> Status: **research/design approved; implementation waits for Environment main-branch image publication to be confirmed**.
 >
 > Candidate: Hack The Box **Browsed** · Linux · Medium · retired 2026-03-28.
 >
