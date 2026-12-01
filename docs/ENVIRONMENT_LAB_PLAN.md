@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Approved next Lab after Race; public-reference research completed, implementation not started. Do not begin image implementation until the upload-validation behavior and exact vulnerable code path are independently reconstructed.  
+**Status:** Approved next Lab after Race; research baseline established and initial Laravel/UniSharp runtime implementation created. Docker build and runtime verification pending.  
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 
