@@ -40,9 +40,10 @@ RUN apt-get update \
 
 WORKDIR /var/www/app
 COPY --from=app-build /var/www/app /var/www/app
+RUN useradd --create-home --home-dir /home/hish --shell /bin/bash hish
 COPY --from=app-build /out/hish-password.hash /tmp/hish-password.hash
-COPY --from=app-build /out/keyvault.gpg /tmp/keyvault.gpg
-COPY --from=app-build /out/gnupg/ /tmp/environment-gnupg/
+COPY --from=app-build /out/gnupg/ /home/hish/.gnupg/
+COPY --from=app-build /out/keyvault.gpg /home/hish/backup/keyvault.gpg
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-ports.conf /etc/apache2/ports.conf
@@ -60,17 +61,15 @@ RUN set -eux; \
     mkdir -p /run/sshd /var/lib/environment; \
     password_hash="$(cat /tmp/hish-password.hash)"; \
     test -n "$password_hash"; \
-    useradd --create-home --home-dir /home/hish --shell /bin/bash --password "$password_hash" hish; \
+    usermod --password "$password_hash" hish; \
     unset password_hash; \
-    mkdir -p /home/hish/.gnupg /home/hish/backup; \
-    cp -a /tmp/environment-gnupg/. /home/hish/.gnupg/; \
-    cp /tmp/keyvault.gpg /home/hish/backup/keyvault.gpg; \
-    chown -R hish:hish /home/hish/.gnupg /home/hish/backup; \
+    rm -f /tmp/hish-password.hash; \
+    chown -R hish:hish /home/hish; \
     chmod 0755 /home/hish /home/hish/.gnupg; \
     find /home/hish/.gnupg -type d -exec chmod 0755 {} \;; \
     find /home/hish/.gnupg -type f -exec chmod 0644 {} \;; \
     chmod 0644 /home/hish/backup/keyvault.gpg; \
-    rm -rf /tmp/environment-gnupg /tmp/keyvault.gpg /tmp/hish-password.hash; \
+    
     chmod 0750 /var/lib/environment; \
     chown root:www-data /var/lib/environment; \
     chmod 0640 /var/lib/environment/web.txt; \
