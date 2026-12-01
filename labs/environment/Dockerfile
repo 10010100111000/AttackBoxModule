@@ -57,11 +57,12 @@ COPY flags/web.txt /var/lib/environment/web.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
-    mkdir -p /run/sshd /var/lib/environment /home/hish/.gnupg /home/hish/backup; \
+    mkdir -p /run/sshd /var/lib/environment; \
     password_hash="$(cat /tmp/hish-password.hash)"; \
     test -n "$password_hash"; \
     useradd --create-home --home-dir /home/hish --shell /bin/bash --password "$password_hash" hish; \
     unset password_hash; \
+    mkdir -p /home/hish/.gnupg /home/hish/backup; \
     cp -a /tmp/environment-gnupg/. /home/hish/.gnupg/; \
     cp /tmp/keyvault.gpg /home/hish/backup/keyvault.gpg; \
     chown -R hish:hish /home/hish/.gnupg /home/hish/backup; \
