@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "research_baseline; runtime implementation not yet built",
+  "status": "initial_implementation; image build and runtime validation pending",
   "components": [
     {
       "name": "OS",
