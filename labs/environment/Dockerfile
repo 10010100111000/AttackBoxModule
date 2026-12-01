@@ -18,7 +18,7 @@ RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions 
  && cp .env.example .env \
  && composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
  && app_key="$(php -r 'echo base64_encode(random_bytes(32));')" \
- && sed -i "s|^APP_KEY=.*|APP_KEY=base64:\${app_key}|" .env \
+ && sed -i "s|^APP_KEY=.*|APP_KEY=base64:${app_key}|" .env \
  && chmod 0755 /tmp/create_hish_identity.sh \
  && /tmp/create_hish_identity.sh \
  && php /tmp/verify_lfm_filename.php \
