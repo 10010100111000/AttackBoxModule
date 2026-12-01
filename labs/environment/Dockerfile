@@ -58,8 +58,11 @@ RUN set -eux; \
     chmod 0755 /home/hish; \
     chmod 0700 /tmp/environment-gnupg; \
     gpg --batch --homedir /tmp/environment-gnupg --pinentry-mode loopback --passphrase '' \
-      --quick-generate-key 'Hish Environment <hish@environment.test>' rsa2048 default 0; \
-    printf '%s\n' 'PAYPAL.COM -> IhaveS0meMon$yhere123' 'ENVIRONMENT.HTB -> marineSPm@ster!!' 'FACEBOOK.COM -> summerSunnyB3ACH!!' \
+      --quick-generate-key 'hish_ <hish@environment.test>' rsa2048 cert 0; \
+    fingerprint="$(gpg --batch --homedir /tmp/environment-gnupg --with-colons --list-keys 'hish@environment.test' | awk -F: '$1 == "fpr" { print $10; exit }')"; \
+    test -n "$fingerprint"; \
+    gpg --batch --homedir /tmp/environment-gnupg --pinentry-mode loopback --passphrase '' --quick-add-key "$fingerprint" rsa2048 encr 0; \
+    printf '%s\n' 'PAYPAL.COM -> Ihaves0meMon$yhere123' 'ENVIRONMENT.HTB -> marineSPm@ster!!' 'FACEBOOK.COM -> summerSunnyB3ACH!!' \
       | gpg --batch --homedir /tmp/environment-gnupg --trust-model always \
         --encrypt --recipient 'hish@environment.test' --output /home/hish/backup/keyvault.gpg; \
     cp -a /tmp/environment-gnupg/. /home/hish/.gnupg/; \
