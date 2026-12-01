@@ -1,4 +1,8 @@
 ---
+category: Linux Privilege Escalation
+tags:
+  - Credential Access
+  - Sudo
 summary: 从 Environment 的 Web 入口开始，逐步取得服务端立足点、恢复 hish 的 SSH 凭据，并利用 sudo 环境变量配置完成 Root 提权。
 level: medium
 lab: environment
