@@ -646,3 +646,40 @@ HTB 同批候选交叉筛选：
 本轮参考 mzfr/vulnhub-writeups 中 Symfonos、DC、Joy、Development、Prime 等逐台 Writeup，并对照对应 VulnHub 原题页面。公开 Writeup 不是 TryToPwn Docker 独立复现；Symfonos 3 后半段与部分组件版本仍需进一步核对。
 
 研究边界保持：一台 Lab 一台目标主机；同机允许多个服务、应用、VHost、loopback 服务和多个 Challenge/Flag；不因知识点重复而淘汰；不考虑多机、容器逃逸或宿主机逃逸；不再主动研究通用开源漏洞应用。
+## Round 19 — 2026-12-02
+
+继续从 A70xa/Vulnhub-Writeups 检查 VulnHub 完整 Linux VM，补充具有多 Web 服务、端口敲门、内部 API、目录服务和文件处理关系的原题。
+
+新增候选：
+- Hacker Kid：Apache XXE 文件读取 → Python/Tornado 第二 Web 应用 → SSTI → sys_ptrace capability/进程调试提权。
+- Digitalworld.local Mercy：Tomcat 8080/SMB 线索 → port knocking → 隐藏 RIPS 0.53 → LFI 读取 Tomcat Manager 凭据 → WAR 上传 → 定时脚本。
+- Nagini：HTTP/3 VHost → Joomla → internalResourceFetcher SSRF/Gopher → MySQL → Joomla 管理面/多 Flag。
+- HackMePlease：SeedDMS 5.1.22 → settings.xml 配置泄露 → MySQL → 文档上传执行 → sudo。
+- Dobby：隐藏目录/日志 → Brainfuck 博客线索 → WordPress 插件编辑 → SUID find/base32 → 用户切换。
+- Digitalworld.local Torment：Anonymous FTP 备份 → IRC/ngIRCd 配置/频道凭据 → SSH → Apache 服务控制。
+
+观察但不优先：
+- HMS：FTP/7080 管理面/上传/SUID bash/Cron/sudo tar，链较直接。
+- Corrosion：LFI/SSH log poisoning/用户拥有目录中的 SUID 工具源码覆盖，组合较单薄。
+- SkyTower：SQLi/Squid/被过滤 SSH，适合代理边界但 Root 链较弱。
+- Fawkes：自定义服务缓冲区溢出、SSH、多 Flag，偏二进制服务方向。
+- Hackable II/III：FTP/Web 映射、port knocking 等入门服务参考，整体路径较直。
+
+新增具体组合：
+- C114 Hacker Kid：XXE File Read → Secondary Tornado App → SSTI。
+- C115 Mercy：SMB/Port Knocking → RIPS LFI → Tomcat Manager。
+- C116 Nagini：HTTP/3 VHost → Joomla → Internal Resource Fetcher → MySQL。
+- C117 HackMePlease：SeedDMS → Configuration Disclosure → MySQL → Document Upload。
+- C118 Torment：Anonymous FTP Backup → IRC Credential Exchange → SSH → Service Control。
+- C119 Dobby：Hidden Blog / Encoded Clue / WordPress Plugin Execution / SUID。
+
+新增组合模式分析：
+- C120 外部共享/文件服务 → Web 应用发现（FriendZone、Symfonos 1、Joy、Torment）。
+- C121 Web foothold → DB/配置 → localhost-only 内部服务（Interpreter、Symfonos 4、Enigma、DevArea、MakeSense）。
+- C122 真实文件处理流水线（VariaType、PDF CTF、Imagery、ProStore）。
+- C123 LDAP/邮件/数据库身份 → SSH/用户切换（Symfonos 5、Enigma、Photographer）。
+- C124 管理员浏览器/后台任务 → 内部数据或执行边界（Alert、Headless、MakeSense、Imagery）。
+
+组合关系分析原则：不因技术相似就机械合并；必须有真实业务、文件、凭据、数据流或信任关系。C120–C124 是设计模式，不是已批准的具体 Lab。
+
+本轮继续遵循：单台目标主机；允许多服务、多应用、loopback 服务和多个 Challenge/Flag；不考虑多机、容器逃逸或宿主机逃逸；不再主动研究通用开源漏洞应用；本轮只研究，不启动制作。
