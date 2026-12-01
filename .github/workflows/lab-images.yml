@@ -506,6 +506,39 @@ jobs:
             '
             echo "PASS: Intense homepage, login form, source archive, guest login, normal message submission and guest admin access control"
           fi
+          if [ "$LAB_SLUG" = "environment" ]; then
+            expected_web_flag="$(cat labs/environment/flags/web.txt)"
+            expected_user_flag="$(cat labs/environment/flags/user.txt)"
+            expected_root_flag="$(cat labs/environment/flags/root.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec '
+              set -eu
+              echo "CHECK Laravel and UniSharp installed versions"
+              php -r '\''require "/var/www/app/vendor/autoload.php"; foreach (["laravel/framework", "unisharp/laravel-filemanager"] as $p) { echo $p, "=", Composer\\InstalledVersions::getPrettyVersion($p), PHP_EOL; }'\'' 
+              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\\InstalledVersions::getPrettyVersion("laravel/framework");'\'')" = "v11.30.0"
+              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\\InstalledVersions::getPrettyVersion("unisharp/laravel-filemanager");'\'')" = "v2.8.1"
+              echo "CHECK public routes"
+              curl -fsS http://127.0.0.1/ | grep -q "Save the Environment"
+              curl -fsS http://127.0.0.1/login | grep -q "remember"
+              code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/management/dashboard)
+              test "$code" = "302"
+              echo "CHECK baked Flag seeds and intended permissions"
+              test "$(cat /var/lib/environment/web.txt)" = "$EXPECTED_WEB_FLAG"
+              test "$(cat /home/hish/user.txt)" = "$EXPECTED_USER_FLAG"
+              test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
+              test "$(stat -c "%U:%G:%a" /var/lib/environment/web.txt)" = "root:www-data:640"
+              test "$(stat -c "%U:%G:%a" /home/hish/user.txt)" = "hish:hish:600"
+              test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:600"
+              echo "CHECK GPG and sudo privilege-escalation assets"
+              test -s /home/hish/backup/keyvault.gpg
+              test -d /home/hish/.gnupg/private-keys-v1.d
+              su -s /bin/sh www-data -c "test -r /home/hish/backup/keyvault.gpg && test -r /home/hish/.gnupg"
+              test -x /usr/bin/systeminfo
+              test "$(head -n 1 /usr/bin/systeminfo)" = "#!/bin/bash"
+              visudo -cf /etc/sudoers
+              sudo -l -U hish | grep -Fq "/usr/bin/systeminfo"
+              echo "PASS: Environment startup, real package versions, public routes, three Flag seeds, GPG assets and sudo configuration"
+            '
+          fi
       - name: Publish tested image
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
