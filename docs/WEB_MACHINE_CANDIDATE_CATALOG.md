@@ -957,3 +957,45 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 8. **SunsetMidnight**：WordPress、MySQL 和 PATH Hijacking，但暴力破解环节降低优先级。
 
 本轮仍只增加完整原题候选，不收集通用开源漏洞应用，不启动靶机制作。
+---
+
+## 25. 第十四轮候选扩充：PG 单机 Web/API 与多服务原题（Round 14）
+
+本轮继续核对 PG Walkthroughs 中尚未纳入候选库的 Linux 目标。重点关注 API 文件操作、SMB/邮件与 Web 凭据关联、Node.js 业务应用、CMS/数据库链以及 LFI/上传的组合。仅记录具有可学习攻击路径的完整原题。
+
+### 25.1 新增候选
+
+| 机器 | PG 难度 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Amaterasu](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Amaterasu) | Intermediate | 自定义 REST API 信息枚举 → 文件上传路径穿越 → 写入 SSH authorized_keys → SSH → Cron 脚本劫持 | API 文件处理、任意文件写入和后台任务之间形成自然链条 | P1；很适合单机 Docker 重建 |
+| [Photographer](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Photographer) | Intermediate | SMB 共享泄露邮件/备份 → 邮件泄露 Koken CMS 凭据 → Burp 修改上传文件名 → PHP Shell → SUID PHP | SMB、邮件、CMS 和文件上传跨服务关联，入口发现体验较好 | P1；高组合价值 |
+| [ProStore](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/ProStore) | Intermediate | Node.js 电商注册/购物车/结账 → CAPTCHA 字段服务端 JavaScript 注入 → 自定义 SUID 日志程序参数注入 | 真实业务流程中的服务端 JS 执行，Web 与自定义本机程序结合 | P1；需审查自定义 SUID 二进制源码 |
+| [PwnLab](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/PwnLab) | Hard | PHP Filter LFI → 配置/数据库凭据 → 多用户凭据 → 上传绕过 → Filter Chain LFI-to-RCE → 自定义 SUID 程序/PATH | LFI、PHP Filter、数据库、上传与自定义二进制形成完整高级链 | P1；高价值但复现和维护成本较高 |
+| [Quackerjack](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Quackerjack) | Intermediate | rConfig 管理应用 → 密码重置漏洞 → 文件上传 Content-Type 绕过 → Shell → SUID find | 网络设备配置管理平台、账户恢复与上传处理 | P2；需要固定 rConfig 真实版本 |
+| [My-CMSMS](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/My-CMSMS) | Intermediate | CMS Made Simple + MySQL → 数据库修改管理员凭据 → User Defined Tags RCE → 编码凭据 → sudo Python | CMS、数据库和系统账户之间的关系清楚 | P2；原攻略依赖弱 MySQL 凭据，需评估 |
+| [Apex](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Apex) | Intermediate | 文件管理器任意文件读取 → SMB 中 OpenEMR 配置 → MySQL → OpenEMR 管理面 RCE → 密码复用 | 文件管理器、SMB、医疗记录 Web 应用和数据库组成多服务链 | P2；破解/口令复用成分较重，资源和依赖较大 |
+| [HAWordy](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/HAWordy) | Easy | WordPress + Reflex Gallery 插件上传 RCE → SUID wget/cp 文件读取 | CMS 插件漏洞与系统文件读取 | P3；路径直接，组合增量一般 |
+
+> 以上摘要来自对应 PG Walkthroughs README。尚未独立复现原始镜像；版本、漏洞前置条件和 Docker 可行性仍需正式设计前核实。
+
+### 25.2 低优先级或不纳入主候选
+
+- BTRSys2.1、JISCTF、Exfiltrated、ZenPhoto：主要是默认凭据/简单上传或公开 CMS RCE，再接旧内核漏洞；可以保留入门参考，但当前组合增量有限。
+- Banzai、Born2Root、Funbox、Potato、Covfefe、SunsetDecoy、SunsetNoontide、Vegeta1：公开攻略中口令暴力破解、弱密码或直接修改系统关键文件占比较高，不作为当前优先候选。
+- OnSystemShellDredd：主要为匿名 FTP 获取 SSH Key + SUID mawk 文件读取，服务链有参考价值，但 Web 关联较弱。
+- Inclusiveness：当前 README 只覆盖初始匿名 FTP 枚举，攻击链证据不足，暂不升级为正式候选。
+- Flimsy：此前轮次已收录 APISIX + APT hook，不重复计数。
+- Windows 目标（Billyboss、Helpdesk 等）继续保留未来参考，不进入当前 Linux Docker 队列。
+
+### 25.3 本轮优先研究顺序
+
+1. **Photographer**：SMB → 邮件 → Koken，跨服务发现关系清楚。
+2. **Amaterasu**：REST API 文件上传路径穿越 → SSH Key → Cron，适合真实 API 安全与 Linux 组合。
+3. **ProStore**：Node.js 业务逻辑流程 → 服务端 JS 注入 → 自定义 SUID 程序。
+4. **PwnLab**：经典高级 PHP Filter LFI-to-RCE，攻击链技术密度高。
+5. **Quackerjack**：rConfig 管理应用与上传校验绕过。
+6. **My-CMSMS**：CMS/数据库/用户凭据链。
+
+### 25.4 与现有 Lab 去重
+
+本轮新增候选与 main 的 EXISTING_WEB_LAB_INVENTORY.md 名称核对，未发现上述优先候选已作为现有完成 Lab 记录。正式排期前仍需再检查结构化 Lab catalog 和 Challenge 映射，避免只按名称漏掉别名或复刻来源重复。
