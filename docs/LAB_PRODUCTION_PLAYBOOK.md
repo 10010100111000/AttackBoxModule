@@ -185,4 +185,4 @@ When continuing this project in a new conversation:
 6. Do not ask the user to repeat the requirements in this document.
 7. At the end, report only the meaningful result: what changed, E2E evidence, merge/main status, and the next Lab.
 
-**Handoff rule:** always read the live catalog and inventory at the start of a session. They are the only source for completed/pending status and next-Lab selection.\n
+**Handoff rule:** always read the live catalog and inventory at the start of a session. They are the only source for completed/pending status and next-Lab selection.
