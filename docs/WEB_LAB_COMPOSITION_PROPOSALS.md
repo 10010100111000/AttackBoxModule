@@ -397,3 +397,171 @@
 8. **C13 Stapler**：多服务枚举，谨慎控制范围。
 
 以上仅是研究优先级。正式进入 Lab Design 前，必须锁定原题组件/版本、验证真实利用条件、确认单机网络边界和 Docker 资源成本。
+
+
+---
+
+## 11. 第三轮组合研究：服务优先的单机环境（Round 03）
+
+本轮不再要求 Web 是初始入口。服务可以是攻击链起点，Web 可以在中途被发现；也可以直接把真实 Web 管理平台作为一个服务组件。每个方案仍然只有一台目标主机。
+
+### C14 — File Parser → Local Database / Service
+
+**参考来源：** HTB Chemistry。
+
+**构想：**
+- 对外提供真实文件上传/预览/转换功能。
+- 文件由真实解析器处理（例如 CIF 解析器），不使用模拟处理逻辑。
+- 应用数据保存在 SQLite 或其他真实数据库。
+- 本机存在真实的辅助 Web/API 服务，玩家从应用文件、数据库或本机枚举中发现。
+
+**研究价值：** 上传不只是扩展名绕过，还可训练文件格式解析、解析器漏洞、数据库文件分析和本机服务发现。
+
+**关键 Gate：** 固定解析器和 aiohttp 等依赖的真实受影响版本；区分应用层文件处理漏洞与后续本机服务漏洞。
+
+**建议：** 高优先级，单机 Docker 资源预计可控。
+
+### C15 — Enterprise ERP → Local Privilege Boundary
+
+**参考来源：** HTB BoardLight。
+
+**构想：**
+- 一个真实 ERP/业务管理系统作为入口。
+- 玩家自行通过子域名、目录或应用指纹识别 ERP。
+- 利用真实 CMS/ERP 版本漏洞或应用配置泄露取得初始权限。
+- 后续从用户环境、SUID 或桌面组件发现真实提权条件。
+
+**研究价值：** 企业软件不一定是博客或 CMS；ERP 有真实业务功能、用户角色和管理端。
+
+**关键 Gate：** 固定 Dolibarr 和相关插件/依赖版本，核实 CVE-2023-30253 的触发条件；Enlightenment SUID 是否适合容器内复现需单独评估。
+
+**建议：** 高优先级，考虑保留原题链条。
+
+### C16 — Monitoring Platform → Secrets → Host
+
+**参考来源：** PG Fantastic、PG Monitoring、HTB Analytics。
+
+**构想：**
+- 真实监控/数据分析 Web 管理平台作为公开服务。
+- 通过默认配置、已认证接口或真实文件读取漏洞发现监控数据和密钥。
+- 利用配置中的数据库/服务凭据访问同机服务。
+- 通过真实本机权限配置完成后续阶段。
+
+**可选应用：** Grafana、Nagios XI、Metabase。不要在一个 Lab 中无意义地部署三个监控产品；应挑选一个主应用，再根据攻击路径增加一个轻量真实服务。
+
+**研究价值：** 让玩家认识监控系统本身也是高价值攻击面，而非只把 Web 当作普通网站。
+
+**关键 Gate：** 版本、插件、认证方式、密钥加密/解密机制和运行资源。
+
+**建议：** 高优先级；优先研究 Fantastic 或 Analytics 的轻量路径。
+
+### C17 — API Gateway → Application Service
+
+**参考来源：** PG Flimsy（Apache APISIX）。
+
+**构想：**
+- 对外暴露真实 API Gateway，而不是传统网站首页。
+- 通过响应头、路由行为、管理接口和配置枚举发现 API Gateway。
+- 真实 Gateway 漏洞或管理面配置缺陷导致执行/访问应用服务。
+- 同机应用服务、配置和凭据提供后续可探索路径。
+
+**研究价值：** 服务优先入口；训练 API Gateway、反向代理和后端服务信任边界。
+
+**关键 Gate：** 固定 APISIX 版本、插件和 etcd/配置依赖；评估依赖能否单机运行且不引入多目标环境。
+
+**建议：** 中高优先级，先研究最小真实部署。
+
+### C18 — Real-time Collaboration App → Identity / Admin Boundary
+
+**参考来源：** PG Chatty（Rocket.Chat）。
+
+**构想：**
+- 以真实即时通信/协作平台作为 Web 服务入口。
+- 通过注册、用户角色、邀请或管理工作流发现身份边界。
+- 结合应用真实漏洞、管理员操作或配置暴露继续推进。
+- 后续系统阶段由原题真实权限配置决定。
+
+**研究价值：** 与博客、CMS 不同，协作平台的账户、消息、附件和管理权限提供更丰富的业务面。
+
+**关键 Gate：** Rocket.Chat 对 MongoDB、Node 版本和多进程资源要求；需评估镜像体积与启动时间。
+
+**建议：** 中优先级，资源评估后再决定。
+
+### C19 — GraphQL / Development Server → Host
+
+**参考来源：** PG Catto。
+
+**构想：**
+- 同机提供 Gatsby/GraphQL 开发服务或真实应用 API。
+- 玩家通过端口枚举和 GraphQL introspection 发现 schema 与隐藏数据。
+- 利用真实应用泄露的凭据/配置取得系统入口。
+- 后续 Linux 提权使用独立真实机制。
+
+**研究价值：** GraphQL 不一定是独立小练习，可以成为完整单机攻击面的一部分。
+
+**关键 Gate：** Gatsby 开发服务器是否适合生产式容器复现；需固定依赖和配置，确保 introspection 是真实框架行为。
+
+**建议：** 中高优先级。
+
+### C20 — Raw TCP / Credentials → Web Template Engine
+
+**参考来源：** PG Djinn3。
+
+**构想：**
+- 初始扫描发现一个非 HTTP TCP 服务，玩家先分析协议和身份认证。
+- 从服务获得的线索指向同机 Web 应用或模板处理接口。
+- Jinja2 SSTI 通过真实 Python Web 应用执行，进一步取得系统权限。
+- 不把原始 TCP 服务伪装成 HTTP；两个服务各自保留真实协议。
+
+**研究价值：** Web 可以是第二阶段入口。玩家必须先理解非 Web 服务，再发现 Web 模板攻击面。
+
+**关键 Gate：** TCP 服务实现、认证流程和 Web 应用的真实数据/凭据关联必须有证据；不能为了连接两个场景硬编码一个毫无业务关系的口令。
+
+**建议：** 中高优先级，适合单机多端口环境。
+
+### C21 — Mail / OSINT / Webmail → Credentials → Host
+
+**参考来源：** PG Fowsniff、HTB Delivery。
+
+**构想：**
+- 同机运行真实邮件服务（例如 POP3/SMTP）和一个轻量 Webmail/业务 Web 应用。
+- 玩家通过公开信息、邮件内容或服务枚举获得身份线索。
+- 邮件/协作应用之间存在真实账号或重置流程关系。
+- 凭据复用或应用配置导致 SSH/本机访问。
+
+**研究价值：** 让邮件协议成为攻击链的重要组成部分，Webmail 可以是第二入口，而不是所有题都从 HTTP 开始。
+
+**关键 Gate：** SMTP/POP3 与 Webmail 的真实数据共享、认证方式、消息持久化和资源成本。
+
+**建议：** 中优先级；若无法形成自然数据关联，则保留为纯服务靶机参考，不强行拼接。
+
+## 12. 第三轮组合的优先级
+
+| 组合 | Web 是否初始入口 | 关键服务 | 资源/实现风险 | 建议 |
+|---|---|---|---|---|
+| C14 Chemistry | 是 | 文件解析器、SQLite、aiohttp | 中 | 高 |
+| C15 BoardLight | 是 | ERP、SUID/本机组件 | 低至中 | 高 |
+| C16 Monitoring | 是 | Grafana/Nagios/Metabase、DB | 中至高 | 高 |
+| C17 APISIX | 是（Gateway） | API Gateway、配置存储 | 中至高 | 中高 |
+| C18 Rocket.Chat | 是 | Node、MongoDB、协作服务 | 高 | 中 |
+| C19 Catto | 是 | Gatsby、GraphQL、SSH | 中 | 中高 |
+| C20 Djinn3 | 否，Web 为后续入口 | 原始 TCP、Python/Jinja2 | 中 | 中高 |
+| C21 Mail/Webmail | 不一定 | SMTP、POP3、Webmail | 中至高 | 中 |
+
+## 13. 候选与组合设计的共同规则
+
+- 不以“Web-first”作为候选准入条件。
+- Web 可以是初始入口、中间服务、管理界面、API、Webmail 或内部 loopback 服务。
+- FTP、SMB、SSH、DNS、SMTP/POP3、Redis、PostgreSQL/MySQL、Cassandra、FreeSWITCH、Grafana、Nagios、APISIX 等服务都可以成为攻击链的重要部分。
+- 只要单台目标主机的服务关系合理，就可以研究组合。
+- 不因知识点和现有 Lab 重叠而排除；不复刻同一台原题的同一实现即可。
+- 不把无关服务堆在一起。必须有业务关系、配置关系、凭据关系、数据流关系或可发现的信任边界。
+- Docker 复现必须真实：实际服务、实际版本、实际协议和实际权限；不能用模拟 API 替代。
+- 对需要网络管理权限的技术（例如 Port Knocking、防火墙）必须先做容器网络可行性验证，不能依赖 privileged 容器。
+
+## 14. 下一步
+
+1. 继续从 PG 115 台索引、HTB Writeups Knowledge Graph 和 VulnHub 官方目录发现更多服务型单机。
+2. 优先获取每个候选的逐台 README/Writeup，不仅凭机器名或标签入库。
+3. 对 C14–C21 分别补充技术栈、服务拓扑、原题版本、真实漏洞条件、Docker 资源估算。
+4. 候选研究与正式制作队列保持分离；用户批准具体 Lab Design 后再制作。
