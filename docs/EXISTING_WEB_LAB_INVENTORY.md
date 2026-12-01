@@ -14,15 +14,17 @@
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
 - 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
-### SQL Injection 覆盖快照
+### 全 Web 知识点覆盖
 
-当前有 **9 台 Lab** 明确映射 SQL Injection 技能：Goodgames、Pebbles、Union、Validation、Usage、Zipping、Soccer、Trick、Intense。
+完整的 31 个 Academy 主题、219 个细分技能已按 Lab 维度重新统计，见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 
-- **10 / 15 个细分 SQL 技能**已有明确 Lab 映射和完整 E2E 证据。
-- 已映射：认证绕过、UNION 回显、数据库枚举、Error-based、Conditional Error、Boolean Blind、Time Blind、二阶注入、数据库文件操作、过滤绕过。
-- 尚未明确映射：WHERE 隐藏数据获取、UNION 列数探测、UNION 类型匹配、OAST、Stacked Queries。
-- 这 5 项是专项映射缺口，不代表现有靶机一定完全没有相关操作；不应据此重复制作已覆盖的 SQL 场景。
-- 技能状态与每台 Lab 的 E2E 证据已同步到 [web-competencies.json](../catalog/web-competencies.json)。数据库文件操作等技能允许由多台机器重复训练。
+- **31 台 Lab**；29 台已有明确的 `validated_skills` 映射，2 台需要补充映射审计。
+- **40 / 219 个细分技能**已有至少一台 Lab 的明确映射和完整 E2E 证据。
+- **69 条 Lab-to-Skill 映射**，允许同一技能由多台不同场景重复训练。
+- 目前 14 / 31 个 Academy 主题至少有一个已映射技能。
+- `implemented_skills` 与 `validated_skills` 分开统计；只实现/涉及但未明确专项映射的技能不计入已验证覆盖。
+- SQL Injection 是其中覆盖较充分的方向，不再单独作为近期新增靶机的优先缺口。
+
 
 ## 已通过 E2E（统一或 Lab 专用）
 
