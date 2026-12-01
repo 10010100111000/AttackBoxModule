@@ -1,25 +1,28 @@
 # Web 靶机研究入口
 
-本目录采用“先收集真实推荐靶机，再研究单机组合方案”的流程。**本轮只做研究文档，不启动靶机制作。**
+本目录采用“先收集真实推荐靶机，再研究单机组合方案”的流程。**当前只做研究文档，不启动靶机制作。**
 
 ## 研究文档
 
-1. [Web 综合靶机候选库（第一轮）](WEB_MACHINE_CANDIDATE_CATALOG.md)
-   - HTB、OffSec PG 等单机候选
-   - 难度、公开攻击链、研究价值与来源
-   - Environment 已在其他分支；Browsed 已排除
-2. [单机综合靶机组合研究（第一轮）](WEB_LAB_COMPOSITION_PROPOSALS.md)
+1. [研究轮次记录](WEB_RESEARCH_LOG.md)
+   - 每轮候选扩充、组合分析和研究边界。
+2. [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)
+   - HTB、OffSec PG、TryHackMe、VulnHub 等单机候选。
+   - 难度、公开攻击链、研究价值与来源。
+   - Environment 已在其他分支；Browsed 已排除。
+3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)
    - SSRF → 内部应用
    - DNS / VHost → 隐藏站点
    - 多业务应用
    - 现代框架 → 本机服务
    - 文件管理 / 上传 → 系统访问
+   - Readys、Silicon、Lunar、Extract、DC-9 等第二轮组合分析。
 
 ## 研究边界
 
 - 仅规划单台目标主机组成一个 Lab；同一主机可有多个 Web 应用、VHost、端口、数据库和 loopback 服务。
-- 不考虑多台目标主机组成的环境、ProLab 或多机 Challenge Lab。
-- 不因技能点重复而排除候选；重复技能在不同应用、版本、侦察过程和攻击路径下仍有研究价值。
+- 不考虑多台目标主机组成的环境、ProLabs 或多机 Challenge Lab。
+- 不因技能点重复而排除候选；同一技能在不同应用、版本、侦察过程和攻击路径下仍有研究价值。
 - 组合来源可以不同，但必须逐段核实真实组件、版本、漏洞机制和技术栈兼容性。
 - 玩家只获得目标 IP 和必要实验说明；不提前透露隐藏站点、漏洞入口或攻击步骤。
 - 候选状态不等于复现通过，也不代表已批准制作。
