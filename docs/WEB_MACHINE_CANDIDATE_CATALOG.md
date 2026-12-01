@@ -1093,3 +1093,61 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 3. **CTF1 / Proving-Grounds-CTF-200-03**：只作为轻量 CMS/管理面技术参考，不进入优先复刻。
 
 本轮仍只研究完整原题，不收集通用开源漏洞应用，不启动靶机制作。
+---
+
+## 28. 第十七轮候选扩充：HTB 近期退休 Linux 单机原题（Round 17）
+
+本轮从近期可公开完整 Writeup 的 HTB 退休 Linux 机器中筛选，优先选择跨服务发现、内部服务、后台任务、文件处理和真实业务应用链。已在旧候选库出现的 Nineveh、Cronos、Delivery、Era、MonitorsThree、Paperwork 等不重复添加。
+
+### 28.1 新增候选
+
+| 机器 | 难度 / OS | 公开攻击路径摘要 | 原题复刻价值 | 组合重构价值 | 当前判断 |
+|---|---|---|---:|---:|---|
+| [Alert](https://www.hackthebox.com/machines/alert) | Easy / Linux | Markdown Viewer → 管理员盲 XSS → 内部文件读取 → SSH 凭据 → Root 加载的可写 PHP 配置 | 4/5 | 5/5 | P1；XSS 与文件读取跨信任边界 |
+| [Headless](https://www.hackthebox.com/machines/headless) | Easy / Linux | Werkzeug 报告表单 → User-Agent Blind XSS → 管理员 Cookie → Dashboard 命令注入 → sudo 相对路径脚本 | 4/5 | 5/5 | P1；浏览器审核流程和 Linux sudo 关系自然 |
+| [FriendZone](https://www.hackthebox.com/machines/friendzone) | Easy / Linux | DNS AXFR → VHost → SMB 凭据/可写共享 → PHP include → Python 模块劫持 | 5/5 | 5/5 | P1；DNS/SMB/Web 三服务发现链优秀 |
+| [Instant](https://www.hackthebox.com/machines/instant) | Medium / Linux | Android APK 逆向 → 隐藏 Swagger/API VHost → 日志路径穿越读 SSH Key → Solar-PuTTY 备份解密 → Root | 4/5 | 5/5 | P1；移动端工件与 Web API/文件读取组合 |
+| [BroScience](https://www.hackthebox.com/machines/broscience) | Medium / Linux | 双重编码 LFI → PHP 源码 → 时间种子激活码 → PHP 反序列化 → PostgreSQL 凭据 → SSH → 证书 CN 命令注入 | 5/5 | 5/5 | P1；多阶段 PHP/数据库/证书链 |
+| [Imagery](https://www.hackthebox.com/machines/imagery) | Medium / Linux | 报告功能 Blind XSS → 管理员会话 → 日志路径穿越 → 源码/账户发现 → 图片裁剪命令注入 → 加密备份 → Cron | 5/5 | 5/5 | P1；自定义业务应用与后台处理链 |
+| [Editorial](https://www.hackthebox.com/machines/editorial) | Easy / Linux | 图书封面 URL SSRF → 内部 Flask API → 开发凭据 → Git 历史生产凭据 → sudo GitPython ext:: 命令执行 | 5/5 | 5/5 | P1；典型 SSRF → 内部 API → Git 工作流链 |
+| [Cohort](https://www.hackthebox.com/machines/cohort) | Hard / Linux | 客户端分析站 SSRF 全读取 → 内部 marimo WebSocket/终端 → PackageKit TOCTOU | 5/5 | 5/5 | P1；高级内部服务发现，需稳定复现竞态 |
+| [MakeSense](https://www.hackthebox.com/machines/makesense) | Medium / Linux | WordPress 自定义主题 JS/客户端加密 → 管理员 Stored XSS → 管理员插件/文件操作 → SSH 用户 → localhost Root OCR 服务 | 5/5 | 5/5 | P1；浏览器机器人与内部服务链 |
+| [Enigma](https://www.hackthebox.com/machines/enigma) | Easy / Linux | NFS 暴露入职文档 → 邮件凭据/账户关联 → OpenSTAManager RCE → 数据库凭据 → SSH → localhost OliveTin 命令注入 | 5/5 | 5/5 | P1；NFS/邮件/Web/内部管理服务自然关联 |
+| [DevArea](https://www.hackthebox.com/machines/devarea) | Medium / Linux | 匿名 FTP JAR → Apache CXF SOAP/XOP 文件读取 → Hoverfly 凭据与 RCE → 内部 SysWatch 管理服务 → sudo 日志工具 symlink 绕过 | 5/5 | 5/5 | P1；FTP/JAR/SOAP/管理 API/loopback 组合极佳 |
+| [Abducted](https://www.hackthebox.com/machines/abducted) | Medium / Linux | Samba 打印子系统命令注入 → rclone 凭据 → Samba wide links/force user → SSH Key → systemd/Polkit | 4/5 | 4/5 | Service-first；无主要 Web 入口，保留作跨服务组合参考 |
+
+> 难度和攻击链依据 HTB 官方机器页面及多篇公开 Writeup 摘要。公开 Writeup 不是原始镜像独立复现；竞态、浏览器 bot、内部服务绑定和依赖版本仍需在正式设计前核实。
+
+### 28.2 重点候选观察
+
+**FriendZone**：TLS 证书与 DNS AXFR 发现多个 VHost，SMB 提供管理员凭据和可写目录，PHP include 连接文件写入，最终再利用 root 定时任务导入可写 Python 模块。多服务之间存在明确文件系统关系。
+
+**Editorial**：SSRF 并不直接拿 Shell，而是访问内部 Flask API 获取开发凭据，再通过 Git 历史找到生产凭据，最后利用 GitPython 的 sudo 工作流。适合设计 Web → 内部 API → 开发流程 → Linux 权限的多 Challenge。
+
+**DevArea**：匿名 FTP 暴露 JAR，分析 SOAP 服务后利用 Apache CXF XOP/MTOM 读取 systemd 配置，获得 Hoverfly 凭据；再进入内部 SysWatch 管理面。它的初始入口是 FTP，不是 Web 首页，符合 service-first 设计。
+
+**Enigma**：NFS、邮件、OpenSTAManager 和 OliveTin 多个服务组成单机环境。公开站点本身不是攻击入口，玩家必须从 NFS 和邮件材料开始发现业务应用。
+
+**Cohort**：全读取 SSRF 将玩家带入内部 marimo 服务，再利用 WebSocket/终端接口和 PackageKit TOCTOU。高级候选，需评估竞态可重复性，但不依赖容器逃逸。
+
+### 28.3 不纳入或暂缓
+
+- **Bedside**：公开攻击链涉及容器 pivot / 容器边界，不符合当前不做容器逃逸和宿主机逃逸的要求。
+- **Altered**：PHP 类型混淆、SQLi、密码恢复等路径价值存在，但公开链包含多项账户/密码攻击；本轮不优先。
+- **Principal**：JWT 与 SSH CA 链值得保留观察，但本轮缺少足够完整的独立攻击路径核对，暂不正式计入。
+- **Paperwork**：已在旧候选库收录，本轮只补充近期 Writeup 交叉证据，不重复计数。
+- **Nineveh、Cronos、Delivery、Era、MonitorsThree**：旧候选库已有记录，不重复添加。
+
+### 28.4 本轮优先级
+
+1. FriendZone：DNS + SMB + 多 VHost + PHP include，发现过程完整。
+2. DevArea：FTP + JAR + SOAP + Hoverfly + 内部管理服务，服务型攻击链质量很高。
+3. Enigma：NFS + Mail + Web + localhost 自动化服务，多应用关系自然。
+4. Editorial：SSRF + 内部 API + Git 历史 + GitPython。
+5. MakeSense：管理员 bot + 自定义主题 + 内部 OCR 服务。
+6. Imagery：XSS + 日志读取 + 图片处理 + 备份 + Cron。
+7. Cohort：高级 SSRF + 内部 WebSocket + TOCTOU。
+8. Alert / Headless：适合 Easy 难度浏览器信任边界和后台任务题。
+9. Instant / BroScience：分别补移动端/API 和 PHP 深层处理链。
+
+本轮不搜索通用开源漏洞应用，不启动靶机制作；只增加完整 HTB 原题和可追溯 Writeup。
