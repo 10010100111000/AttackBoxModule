@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Approved next Lab after Race; research/design only, implementation not started. Do not begin image implementation until the upload-validation behavior and exact vulnerable code path are verified.  
+**Status:** Approved next Lab after Race; public-reference research completed, implementation not started. Do not begin image implementation until the upload-validation behavior and exact vulnerable code path are independently reconstructed.  
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 
@@ -25,6 +25,7 @@ Public writeups consistently identify the following target stack:
 - PHP 8.2.28.
 - Laravel 11.30.0.
 - Laravel session cookies and CSRF-protected forms.
+- Public request captures show a single multipart field named `upload` for the profile-image endpoint; treat this as writeup evidence, not proof of the original controller implementation.
 - SQLite application database is mentioned in one detailed writeup; verify the actual app schema and PHP PDO requirements before deciding whether SQLite is required in the final runtime.
 
 The public site is themed as an environmental-awareness/mailing-list page. The login portal and profile page are part of the same Laravel application. A useful player path begins with the mailing form and a method-discovery clue, not a pre-announced vulnerable endpoint.
@@ -50,7 +51,7 @@ The public site is themed as an environmental-awareness/mailing-list page. The l
 5. Verify that `/usr/bin/systeminfo` is a real Bash-executed script. The Root path must rely on Bash's non-interactive startup behavior with the preserved BASH_ENV, not on a wrapper that simulates the effect.
 6. Retrieve Root Flag.
 
-The User Flag is reported as readable directly from the www-data foothold: `/home/hish/user.txt` is owned by `root:hish` with mode `0644`, and `/home/hish` is traversable. Multiple independent writeups confirm this behavior. Preserve the original location and permissions; do not artificially hide the file or delay its discovery to force an SSH stage. The Linux Challenge may therefore expose its User Flag before the GPG/SSH pivot, while Root remains gated by the BASH_ENV escalation.
+The User Flag is reported as readable directly from the www-data foothold: `/home/hish/user.txt` is owned by `root:hish` with mode `0644`, and `/home/hish` is traversable. Multiple independent writeups confirm this behavior. Preserve the original location and permissions; do not artificially hide the file or delay its discovery to force an SSH stage. The integrated Linux Challenge must not imply that SSH is required to read User Flag: it may be found immediately after the Web foothold, while the GPG/SSH pivot is a separate credential-access learning objective and Root remains gated by the BASH_ENV escalation.
 
 ## 4. CVE and upload-attribution rules
 
@@ -72,21 +73,28 @@ This is enough to plan a real custom upload-validation/filename-normalization fl
 
 ### CVE attribution remains unresolved — do not copy the machine synopsis blindly
 
-The HTB synopsis currently labels the upload issue as **CVE-2024-2154**. That identifier is demonstrably unrelated: the NVD record describes SQL injection in SourceCodester Online Mobile Management Store 1.0, not Laravel or file upload. Treat the HTB synopsis identifier as an apparent typo/misattribution unless primary evidence establishes otherwise.
+The HTB synopsis currently labels the upload issue as **CVE-2024-2154**. That identifier is demonstrably unrelated: the NVD record describes SQL injection in SourceCodester Online Mobile Management Store 1.0, not Laravel or file upload. Treat the HTB synopsis identifier as an apparent typo/misattribution.
 
-A separate source, IppSec's walkthrough, identifies **CVE-2025-27515** for the upload stage. The official advisory describes a Laravel file-validation bypass specifically when wildcard validation is used for an array field such as `files.*`; it is fixed in Laravel 11.44.1. The public Environment upload descriptions often show a single profile-image field, and other writeups describe a trailing-dot filename / GIF polyglot path. The relationship is not yet proven. Do not claim CVE-2025-27515 solely because the target's Laravel 11.30.0 falls within its affected version range.
+IppSec's walkthrough labels the upload stage **CVE-2025-27515** (timestamp 14:30). However, the official Laravel advisory is narrower: it concerns bypassing validation for wildcard-validated array file fields such as `files.*`, and is fixed in Laravel 11.44.1. Public Environment request captures instead show a single multipart field named `upload`, with a filename such as `shell.php.`, an image MIME type, and a GIF header. Independent writeups describe a filename blocklist / trailing-dot normalization sequence. These observations do not currently demonstrate the advisory's vulnerable wildcard-array code path. IppSec's CVE attribution is therefore a lead to investigate, not sufficient evidence to label the reproduced upload bug as CVE-2025-27515.
 
-Keep these separate issues distinct:
+The strongest public reconstruction currently available is:
+- The upload request is `POST /upload` and the multipart field is shown as `upload`.
+- The body begins with `GIF87a` or `GIF89a` to satisfy an image-signature check; the part is sent with an image MIME type.
+- A filename ending in `.php.` passes the reported extension blocklist and is later normalized to a served `.php` filename under `/storage/files/`.
+- The file is then interpreted by the configured PHP handler as `www-data`.
 
-- **CVE-2024-52301**: confirmed Laravel environment manipulation via `register_argc_argv` and crafted `--env` query arguments; this is the login bypass.
-- **CVE-2025-27515**: candidate for the upload stage only if the actual request uses the vulnerable wildcard array validation path.
-- **Trailing-dot / GIF polyglot behavior**: a reported application upload-validation/filename-normalization weakness; reproduce the exact behavior before deciding whether it is the same root cause as CVE-2025-27515 or a separate custom flaw.
-- **CVE-2024-2154**: unrelated SourceCodester SQL injection identifier; do not use it for this Lab.
-- **CVE-2024-21546**: UniSharp Laravel Filemanager code injection before 2.9.1; no evidence currently proves that Environment uses this package.
+This points toward an application-level mismatch between filename validation and later filename normalization, combined with weak content-type/signature validation. It is not yet a verified root-cause statement: the actual controller, Laravel validation calls, storage operation, normalization code and Nginx/PHP mapping still need to be reconstructed and tested.
 
-Before implementation, inspect the real profile-upload request (including field name and multipart structure), route/controller, validation rules, filename normalization, Composer lockfile and Nginx/PHP handling. Then reproduce the behavior on the exact pinned source and assign a CVE only if the vulnerable code path matches the advisory. If it does not, document the flaw as the application's own upload-validation bug rather than inventing a CVE.
+Keep these issues distinct:
+- **CVE-2024-52301**: confirmed Laravel environment manipulation via `register_argc_argv` and crafted `--env` query arguments; this is the login bypass. Laravel 11.30.0 is affected; 11.31.0 is the fixed release.
+- **CVE-2025-27515**: IppSec attributes the upload stage to this CVE, but the public single-field request examples do not establish the required wildcard array validation path. Do not assign it unless the reconstructed code proves that path is present.
+- **Trailing-dot / GIF polyglot behavior**: the observed upload technique; provisionally treat it as an application-specific validation/normalization flaw until source-level evidence establishes a framework CVE.
+- **CVE-2024-2154**: unrelated SourceCodester Online Mobile Management Store SQL injection; do not use it for this upload.
+- **CVE-2024-21546**: UniSharp Laravel Filemanager code injection before 2.9.1; no evidence currently proves that Environment uses this package. Do not add the package or claim this CVE.
 
-References: [UniSharp CVE-2024-21546 advisory](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/), [Laravel CVE-2025-27515 advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4).
+Before implementation, inspect the actual request field and multipart structure, route/controller, validation rules, filename normalization, Composer lockfile, storage path and Nginx/PHP handling. Reproduce the same sequence against the pinned app. Attribute a CVE only if the source-level vulnerable code matches the official advisory; otherwise document the weakness as the application's own upload-validation bug.
+
+References: [IppSec walkthrough (upload CVE section at 14:30)](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [TechnoWiz4rds request capture](https://blog.technowiz4rds.com/posts/environment/), [0xJB upload-path analysis](https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/), [Laravel CVE-2025-27515 advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4), [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h), [NVD CVE-2024-2154](https://nvd.nist.gov/vuln/detail/CVE-2024-2154).
 
 ## 5. Implementation constraints
 
@@ -131,6 +139,7 @@ Required CI gates:
 - [Laravel — CVE-2025-27515 wildcard file validation advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4)
 - [Ryuki — Environment](https://blog.ryuki.dev/ctf/htb/machines/environment)
 - [Axura — HTB Environment](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/)
+- [TechnoWiz4rds — Environment upload request and GIF/trailing-dot behavior](https://blog.technowiz4rds.com/posts/environment/)
 - [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h)
 - [CVE-2024-21546 — UniSharp Laravel Filemanager](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/)
 - [CVE-2025-27515 — Laravel wildcard file validation](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4)
