@@ -415,3 +415,34 @@ Fortress 深入参考：
 - 原始多服务 Compose 不等于单目标容器；必须重新明确目标实例边界。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+## Round 12 — 2026-12-02
+
+本轮继续对 JavaVulnerableLab 和 SecureStay 做源码级审查，重点核对 Docker 部署、依赖版本、初始化流程和真实服务端处理代码。
+
+JavaVulnerableLab 核查：
+- Java 8 Maven 构建、Tomcat 7.0.82 运行时、MySQL 5.7 独立 Compose 服务。
+- 依赖包含 MySQL Connector/J 5.1.26、Hibernate 4.0.1.Final、Log4j 2.12.1、Commons Collections 3.1、Commons FileUpload 1.3.3。
+- 手动安装页面初始化数据库；默认 Compose 将 9080 绑定所有接口。
+- 抽查 LoginValidator SQL 拼接、XPathQuery XPath 拼接、xxe Servlet 默认 XML 解析、AvatarUpload Webroot 上传、URLPreview 任意 URLConnection、preferences.jsp ObjectInputStream 反序列化、Transfer 无事务转账。
+- README 说明 Log4Shell CVE-2021-44228、OTP、JWT、CSRF、日志注入和业务逻辑等内容；这些需分别核实触发条件，不能仅凭依赖存在认定全部可利用。
+- GPL-2.0；派生分发需履行对应许可义务。
+- 结论：教学覆盖广，原题复刻价值 4/5、组合重构价值 5/5，但 Docker 风险高；不原样部署，抽取少数真实 Java 场景重新设计。
+
+SecureStay 核查：
+- Python 3.12 slim + Flask + SQLite 单容器；requirements 只声明 Flask，未 pin 版本。
+- 自动 init_db；包含固定用户、静态 reset token、固定 ADMIN_PASSWORD、SUPPORT_CODE 和 Flask session secret。
+- 抽查 property search SQL 拼接、profile IDOR、download 路径处理、admin/support 静态码返回 reset token、管理员密码恢复流程。
+- 日志使用 X-Lab-Source-IP 请求头作为来源 IP；没有可信代理清洗时可伪造。
+- 结论：原题复刻价值 3/5、组合重构价值 4/5、Docker 风险低；业务模型轻量，但需重构秘密管理/账户恢复并独立验证攻击链。
+
+新增组合设计：
+- C78 JavaVulnerableLab：Java Web 多 Challenge 素材重构。
+- C79 SecureStay：预订平台业务逻辑多阶段 Challenge。
+
+本轮采用结论：
+- Kestrel Courier 与 Stagehand 仍是更贴合当前单容器目标的 P1 素材。
+- JavaVulnerableLab 和 SecureStay 进入 P2 素材储备，不是制作批准。
+- 不照搬 benchmark decoy/AI bait；不照搬人工安装、浮动依赖、默认公开端口绑定或静态秘密。
+- 每个正式 Lab 仍需固定依赖、自动初始化、健康检查和 CI 固定 Flag 同步。
+- Environment 沿用已有分支；Browsed 排除；本轮未启动靶机实现。
