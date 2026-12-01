@@ -17,12 +17,12 @@ After merge to `main`, the existing `lab-images.yml` workflow automatically buil
 
 See [source-lock.json](source-lock.json) for the evidence status of the target components and vulnerabilities, and [ENVIRONMENT_LAB_PLAN.md](../../docs/ENVIRONMENT_LAB_PLAN.md) for the reconstruction plan.
 
-The public application shell is reconstructed from the observed Environment landing page, login flow and management routes; it is not presented as the original source tree. The upload endpoint invokes the actual UniSharp `UploadController` and its real validator/storage code, not a hand-written upload imitation. The original User Flag is reported readable by www-data; the agreed reproduction deliberately changes only its permissions to `hish:hish 0600` so that the SSH stage has a distinct Flag submission. This deviation must remain documented.
+The public application shell is reconstructed from the observed Environment landing page, login flow and management routes; it is not presented as the original source tree. The upload endpoint invokes the actual UniSharp `UploadController` and its real validator/storage code, not a hand-written upload imitation. `app/composer.lock` pins the complete dependency graph; the Docker build uses `composer install`, not a fresh dependency resolution. Composer advisory exceptions are limited to the exact intentionally vulnerable Laravel and UniSharp package releases. The original User Flag is reported readable by www-data; the agreed reproduction deliberately changes only its permissions to `hish:hish 0600` so that the SSH stage has a distinct Flag submission. This deviation must remain documented.
 
 ## Next implementation gate
 
-1. Pass the first real Docker build and container startup/health checks.
-2. Verify the installed Composer versions and record the resolved dependency lock.
-3. Manually reproduce the Laravel environment switch and the real UniSharp upload path against the pinned upstream package.
-4. Verify GPG keyring permissions, SSH, sudoers and the BASH_ENV script behavior.
-5. Keep CI limited to build, startup, health, service ports, file/permission and Flag consistency checks; do not add a full offensive attack-chain CI worker.
+1. Manually reproduce the Laravel environment switch using the observed login request and literal `remember=False` field.
+2. Manually verify the real UniSharp upload request, server-detected MIME, trailing-dot filename, stored path and PHP-FPM execution.
+3. Verify the GPG keyring can be read from the www-data foothold, decrypt the vault as a development check, and confirm SSH login as hish.
+4. Verify the sudoers environment preservation and BASH_ENV execution through the real `/usr/bin/systeminfo` script.
+5. Keep CI limited to build, startup, health, service ports, package versions, parser smoke, file/permission and Flag consistency checks; do not add a full offensive attack-chain CI worker.
