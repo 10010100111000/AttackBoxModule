@@ -929,3 +929,190 @@
 10. **C41 Surf**：PHPFusion 认证逻辑和系统权限。
 
 这些组合均为研究假设。正式设计前必须核对原题版本、依赖、服务关系、漏洞触发条件和 Docker 权限模型；不能仅凭 Writeup 摘要进入制作。
+
+
+---
+
+## 21. 第六轮组合研究：高密度单机攻击链与多 Flag Fortress（Round 06）
+
+### C42 — Git / Reverse Proxy / Cache / H2C / Internal File Service / Thrift
+
+**参考来源：** HTB Caption（Hard / Linux）。
+
+**原题攻击链摘要：**
+- GitBucket 仓库历史暴露应用凭据。
+- HAProxy 与 Varnish 形成反向代理和缓存边界。
+- 缓存投毒结合管理员浏览器 XSS 获取会话。
+- H2C Smuggling 绕过代理对内部路由的限制。
+- 内部 copyparty 文件服务路径遍历读取 SSH Key。
+- root-owned Apache Thrift 服务的日志/命令处理存在命令注入。
+
+**为什么值得研究：**
+- 单机上多个真实产品协同，攻击者需要理解每个组件的职责。
+- 不同阶段使用 Git、HTTP cache、浏览器、HTTP/2、文件服务和 RPC。
+- 不是简单堆叠漏洞；前一步取得的会话和代理访问能力自然打开下一阶段。
+
+**Docker 研究 Gate：**
+- GitBucket/Jetty、HAProxy、Varnish、Flask、copyparty、Apache Thrift 版本与依赖。
+- H2C Smuggling 必须通过真实 HTTP/2 cleartext 代理行为实现。
+- Thrift 服务必须真实运行并由 root 身份启动；不使用模拟 RPC。
+- 评估是否可以同一目标容器内通过 loopback/不同端口实现；不允许第二台目标主机。
+- 控制运行内存和镜像体积，可能需要选择性保留原题组件，但不能伪造被删去的攻击阶段。
+
+**初步判断：** 极高价值，作为 Hard 单机综合靶机的首选研究对象。
+
+### C43 — Business Logic / Blockchain / SSRF / TOCTOU
+
+**参考来源：** HTB BlockSynergy（Insane / Linux）。
+
+**原题攻击链摘要：**
+- Flask 区块链应用存在奖励/交易业务逻辑缺陷。
+- 伪造奖励后访问 VIP 节点测试功能。
+- SSRF 访问本机管理面，URL userinfo 处理引入命令注入。
+- 智能合约调试 Hook 的路径遍历写入 SSH authorized_keys。
+- FTP 暴露凭据。
+- 备份恢复流程中 sha256sum 与 tar 之间存在 TOCTOU 竞态。
+
+**为什么值得研究：**
+- 玩家必须先理解业务规则，而不是直接扫描 CVE。
+- 同一 Web 应用中业务逻辑、SSRF 和命令注入彼此关联。
+- 后续文件写入、FTP 和备份竞态继续延伸攻击面。
+
+**Docker 研究 Gate：**
+- 真实 Flask 应用和区块链/交易逻辑必须实现；不能用固定响应模拟余额或奖励。
+- FTP 与备份服务需要真实文件关系。
+- TOCTOU 需要稳定、可重复的 CI 证明，避免依赖偶然竞态。
+- 不依赖 Docker socket、privileged 或宿主机逃逸。
+
+**初步判断：** 专家级优秀案例，适合做独立原题复刻或独立业务逻辑 Composite。
+
+### C44 — Industrial Web Management / H2 / OPC UA
+
+**参考来源：** HTB Helix（Medium / Linux）。
+
+**原题攻击链摘要：**
+- DNS/VHost 发现 Apache NiFi 管理界面。
+- NiFi ExecuteSQL Processor 与 H2 JDBC 触发 Java 代码执行。
+- 从 NiFi 支持文件/工作目录发现 SSH Key。
+- 通过 SSH 获得操作员账户。
+- 本机 OPC UA 工业协议服务暴露状态节点。
+- 通过协议操作使设备进入维护状态，满足 sudo 维护控制台的安全条件。
+
+**为什么值得研究：**
+- Web 管理面只是入口，真正的后半段是工业协议和业务安全状态。
+- 训练玩家从 Web 管理平台转向本机协议枚举，而不是继续寻找传统提权脚本。
+- 很适合展示“服务优先、Web 只是其中一环”的思路。
+
+**Docker 研究 Gate：**
+- Apache NiFi + H2 依赖和内存成本。
+- OPC UA 服务必须是实际协议栈实现；不能用 HTTP API 假装 OPC UA。
+- 控制台的状态判断逻辑和 OPC UA 节点状态必须真实关联。
+- 评估 Java 运行时和 OPC UA 服务是否可在同一目标实例稳定启动。
+
+**初步判断：** 高价值；难度可调整为 Intermediate/Advanced，资源风险中高。
+
+### C45 — Stored XSS / Internal SSRF / MongoDB / Browser Credential Boundary
+
+**参考来源：** HTB Mailroom（Hard / Linux）。
+
+**原题公开线索：**
+- Stored XSS。
+- 内部 SSRF。
+- MongoDB Injection。
+- 容器内命令执行。
+- KeePass/键盘记录相关阶段。
+
+**为什么值得研究：**
+- 管理员浏览器、内部服务和 NoSQL 数据库之间有多种信任边界。
+- 可研究多种浏览器上下文、后台任务和内部服务之间的真实关联。
+
+**Docker 研究 Gate：**
+- 必须进一步取得完整 Writeup，核实每一阶段和服务拓扑。
+- 明确“容器内命令执行”是否仅为目标应用进程内执行，还是依赖容器逃逸；后者不纳入当前项目。
+- KeePass 是否需要真实 GUI、浏览器自动化或键盘记录工具，必须评估轻量实现方案。
+- 不为了复刻原题而引入无头浏览器/桌面环境，除非它是不可替代的核心教学机制。
+
+**初步判断：** 高价值但研究未完成，先不批准制作。
+
+### C46 — Neo4j / WebAuthn / Kafka / FreeIPA
+
+**参考来源：** HTB Sorcery（Insane / Linux）。
+
+**原题公开攻击链摘要：**
+- Neo4j/Cypher Injection。
+- WebAuthn Passkey 注册流程与 XSS。
+- Kafka 协议/消息队列阶段。
+- FreeIPA 身份管理与权限配置。
+
+**为什么值得研究：**
+- 图数据库、浏览器身份验证、消息队列和身份服务是很少在普通靶机中同时出现的技术。
+- 可作为专家级候选，研究多组件同机是否可行。
+
+**Docker 研究 Gate：**
+- Neo4j、Kafka、FreeIPA 资源消耗和启动复杂度可能过高。
+- 必须确认原题是同机运行还是依赖其他节点；若无法单机复现，就不纳入当前单机范围。
+- 只保留真实协议与真实身份关系，不使用替代接口。
+
+**初步判断：** 专家级储备，先研究，不优先实现。
+
+### C47 — Multi-Flag Fortress Pattern: Jet / Akerva / Context
+
+**参考来源：** HTB Fortresses。
+
+**设计参考：**
+- Jet：11 Flags，多个服务和不同攻击向量。
+- Akerva：8 Flags，WordPress 与 SNMP 等跨服务场景。
+- Context：7 Flags，Web 与基础设施方向。
+
+**为什么值得研究：**
+- Fortress 的重点不只是单条 root 攻击链，而是在同一主机内提供多个可独立发现的攻击目标和 Flag。
+- 这与 TryToPwn 的一台 Lab 对应多个 Challenge、多个 Flag 的模式高度一致。
+- 不同 Flag 可以分别考察 Web、SNMP、服务配置、信息泄露和本机权限，但要保持目标之间的真实关系。
+
+**设计建议：**
+- 不按“每个 Flag 一个漏洞”机械拆分。
+- 允许一条完整路径有多个阶段 Flag，也允许多个独立攻击面分别对应 Challenge。
+- 题面只给主机 IP 和目标要求；不提前列出端口、站点和漏洞。
+- 先研究 Jet/Akerva 的公开材料，再设计独立的 TryToPwn 多 Flag 单机环境。
+
+**初步判断：** 极高价值。建议新增一个“Multi-Flag Single Host”设计类别，作为综合靶机与普通 Boot2Root 之间的产品形态。
+
+### C48 — Monitoring / Identity / Internal Service
+
+**参考来源：** HTB Sorcery、PG Fantastic/Monitoring、HTB Analytics。
+
+**构想：**
+- 选一个真实监控/身份管理 Web 产品作为入口。
+- 同机运行一个真实数据库、消息服务或身份服务。
+- 管理平台配置或服务连接暴露下一个真实攻击面。
+- 允许多个 Challenge 从不同功能和协议开始，但共用同一目标主机。
+
+**研究价值：** 作为可复用架构模板，未来可将不同真实应用放进同一主机；并非要求一定同时部署 Grafana、Neo4j、Kafka、FreeIPA。
+
+**Gate：** 先确定主应用和一个确实有数据/身份关系的后端服务，再决定是否添加第三个组件。禁止无关系堆栈。
+
+**初步判断：** 适合做 Composite 的设计模板，不是独立原题复刻。
+
+## 22. 第六轮方案优先级
+
+| 方案 | 来源 | 教学密度 | 资源风险 | 当前建议 |
+|---|---|---|---|---|
+| C42 Caption | HTB Hard | 极高 | 高 | P1 研究 |
+| C43 BlockSynergy | HTB Insane | 极高 | 中高 | P1 研究 |
+| C44 Helix | HTB Medium | 高 | 高 | P1 研究 |
+| C45 Mailroom | HTB Hard | 极高 | 高 | P2，先核实容器边界 |
+| C46 Sorcery | HTB Insane | 极高 | 极高 | P3 专家储备 |
+| C47 Fortress Pattern | Jet/Akerva/Context | 多 Flag / 多路径 | 视选题而定 | P1 研究 |
+| C48 Monitoring/Identity Composite | 多来源 | 高 | 中高 | P2 架构储备 |
+
+## 23. 单机 Fortress 设计原则
+
+- 一个 Fortress-style Lab 仍然只有一个目标主机/IP。
+- 同机可以开放多个端口、多个 VHost、多个真实应用、数据库、消息队列和管理服务。
+- 可以存在多个相互独立的 Challenge 和多枚 Flag。
+- Flag 的位置与权限边界必须有真实意义，不为了数量制造虚假步骤。
+- 可以有多个初始入口和多条可选攻击路径。
+- 玩家只得到目标 IP 和必要环境说明，不提前得知攻击面列表。
+- 不把多机 ProLab/Endgame 当作单机 Fortress。
+- 不复刻受限 Fortress 的专有代码、Flag、题面或原始素材；只借鉴公开介绍中的设计理念并独立实现。
+
