@@ -54,8 +54,10 @@ def build_outputs() -> tuple[str, str]:
         any(skill["id"] in verified_skill_ids for skill in topic["skills"])
         for topic in topics
     )
-    labs_with_declared_skills = sum(bool(machine.get("validated_skills")) for machine in machines)
-    labs_without_declared_skills = len(machines) - labs_with_declared_skills
+    web_machines = [machine for machine in machines if machine.get("track") == "web"]
+    non_web_machines = [machine for machine in machines if machine.get("track") != "web"]
+    labs_with_declared_skills = sum(bool(machine.get("validated_skills")) for machine in web_machines)
+    labs_without_declared_skills = len(web_machines) - labs_with_declared_skills
 
     topic_rows = []
     for topic in topics:
@@ -115,8 +117,9 @@ def build_outputs() -> tuple[str, str]:
 
 ## Overall coverage
 
-- **{len(machines)}** Labs in the current catalog.
-- **{labs_with_declared_skills}** Labs declare `validated_skills`; **{labs_without_declared_skills}** Labs have no granular validated-skill mapping recorded.
+- **{len(machines)}** Labs in the current catalog: **{len(web_machines)} Web Labs** and **{len(non_web_machines)} non-Web/service Labs**.
+- **{labs_with_declared_skills} / {len(web_machines)}** Web Labs declare `validated_skills`; **{labs_without_declared_skills}** Web Labs have no granular validated-skill mapping recorded.
+- Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **{len(verified_skill_ids)} / {total_skills}** Academy granular skills map to at least one Lab with a passing full E2E.
 - **{total_mappings}** passing Lab-to-skill mappings across those {len(verified_skill_ids)} skills.
 - **{topics_with_coverage} / {len(topics)}** Academy topics currently have at least one verified skill mapping.
@@ -176,7 +179,8 @@ The following tags are cross-cutting catalog labels, not part of the {total_skil
 ### Full Web skill coverage
 
 - **{len(topics)} 个 Academy 主题、{total_skills} 个细分技能**，以 Lab 为单位统计。
-- **{labs_with_declared_skills} / {len(machines)} 台 Lab** 已声明细分技能；{labs_without_declared_skills} 台仍需映射审计。
+- **{labs_with_declared_skills} / {len(web_machines)} 台 Web Lab** 已声明细分技能；{labs_without_declared_skills} 台 Web Lab 仍需映射审计。
+- 另有 **{len(non_web_machines)} 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **{len(verified_skill_ids)} / {total_skills} 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **{total_mappings} 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 {topics_with_coverage} / {len(topics)} 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
