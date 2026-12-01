@@ -8,7 +8,7 @@
 2. [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB、OffSec PG、TryHackMe、VulnHub 等单机候选。
    - 采用 service-aware 发现策略：Web 不必是初始入口，FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等服务也可作为主要攻击面。
    - 第四、第五轮加入 Gitea、Kibana、MantisBT、Adminer、Booked Scheduler、OpenLiteSpeed、Webmin、Redis、rsync、Flask Ticket Service、Nexus、Monitorr、SaltStack 等。
-   - 第六轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses：Caption、BlockSynergy、Helix、Mailroom、Sorcery、Laser、Jet、Akerva、Synacktiv 等。
+   - 第六、第七轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses：Caption、BlockSynergy、Helix、Mailroom、Sorcery、Laser、Sink、PlayerTwo、Fatty、Intense、Jet、Akerva、Synacktiv 等。
    - Environment 已在其他分支；Browsed 已排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：每轮的单机架构假设与 Docker 研究重点。
    - SSRF → 内部应用、DNS/VHost、多业务应用、现代框架/本机服务、文件管理/上传。
@@ -17,6 +17,7 @@
    - Roquefort、Tre、Zino、Sybaris、Thor、Exghost、Walla、Shakabrah、Vanity。
    - Djinn3、Sona、Bratarina、ICMP、Katana、Moneybox、Empire-breakout、SunsetTwilight、Twiggy、Surf。
    - Caption、BlockSynergy、Helix、Mailroom、Sorcery 与 Fortress 多 Flag 单机模式。
+   - Sink、PlayerTwo、Fatty、CTF、Intense 与 Fortress 设计评价体系。
 
 ## 研究边界
 
@@ -28,6 +29,18 @@
 - 玩家只获得目标 IP 和必要实验说明；不提前透露隐藏站点、漏洞入口或攻击步骤。
 - 候选状态不等于复现通过，也不代表已批准制作。
 - 单机 Fortress 多 Flag 设计可以参考；不纳入多机 ProLab/Endgame，也不复制其专有素材。
+
+## 候选评价
+
+每个候选独立记录：
+- 原题复刻价值（1–5）
+- 组合重构价值（1–5）
+- 来源可信度
+- Docker 可行性风险
+- 单机适配性
+- 是否依赖容器逃逸
+
+两项价值不合并为唯一总分。
 
 ## 后续研究流程
 
