@@ -328,7 +328,7 @@ jobs:
                           raise SystemExit(f'Environment {name} image seed does not match release manifest')
                   web = (repo / 'challenges/environment-web/Environment Web.md').read_text()
                   full = (repo / 'challenges/environment/Environment.md').read_text()
-                  web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"{'context': directory.relative_to(repo).as_posix(), 'slug': slug,
+                  web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"
                   'image': image, 'sha_image': sha_image, 'version_image': version_image,
                   'version': version if publishing else ''})
 
@@ -526,7 +526,7 @@ jobs:
             printf '%s\n' "正式版本标签：$VERSION_IMAGE" >> "$GITHUB_STEP_SUMMARY"
           fi
           printf '%s\n' '复制镜像地址到 AttackBox 后台登记。' >> "$GITHUB_STEP_SUMMARY", web)
-                  full_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"{'context': directory.relative_to(repo).as_posix(), 'slug': slug,
+                  full_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"
                   'image': image, 'sha_image': sha_image, 'version_image': version_image,
                   'version': version if publishing else ''})
 
