@@ -999,3 +999,54 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 ### 25.4 与现有 Lab 去重
 
 本轮新增候选与 main 的 EXISTING_WEB_LAB_INVENTORY.md 名称核对，未发现上述优先候选已作为现有完成 Lab 记录。正式排期前仍需再检查结构化 Lab catalog 和 Challenge 映射，避免只按名称漏掉别名或复刻来源重复。
+---
+
+## 26. 第十五轮候选扩充：HTB 2026 Linux 多服务原题（Round 15）
+
+本轮从 HTB 2026 Season 10 机器中筛选 Linux 单机目标，重点关注多 VHost、真实上游 CVE、内部监听服务和管理平台。候选来自逐台公开 Writeup，不把机器索引中的技术标签当作独立复现证明。
+
+### 26.1 新增候选
+
+| 机器 | 难度 / OS | 公开攻击路径摘要 | 原题复刻价值 | 组合重构价值 | 状态 |
+|---|---|---|---:|---:|---|
+| [VariaType](https://www.hackthebox.com/machines/variatype) | Medium / Linux | Git VHost 历史泄露凭据 → fontTools CVE-2025-66034 任意文件写入 → FontForge CVE-2024-25082 命令注入 → setuptools CVE-2025-47273 路径穿越写入 Root SSH Key | 5/5 | 5/5 | writeup_verified |
+| [Interpreter](https://www.hackthebox.com/machines/interpreter) | Medium / Linux | Mirth Connect CVE-2023-43208 XStream 反序列化 RCE → 安装配置泄露 MySQL 凭据 → 数据库哈希/SSH → localhost-only Python Channel 服务 eval 注入 → Root | 5/5 | 5/5 | writeup_verified |
+| [Pterodactyl](https://www.hackthebox.com/machines/pterodactyl) | Insane / openSUSE Linux | Pterodactyl Panel CVE-2025-49132 文件路径穿越/文件读取 → PEAR pearcmd LFI-to-RCE → PAM/Polkit 权限链 | 4/5 | 4/5 | conditional_review |
+
+### 26.2 重点研究价值
+
+**VariaType**
+- 两个 VHost（公开站点与内部开发/工具站）形成发现过程，`.git` 历史是凭据来源。
+- 字体处理链不是简单的 CMS 插件：fontTools、FontForge、setuptools 分别在不同阶段产生真实文件写入/命令执行影响。
+- 适合多 Challenge：Git 历史/凭据发现、字体文件解析、跨用户服务利用、Root Python 插件加载。
+- 需要确认字体工具的系统依赖、文件格式样本和不同组件版本在单容器中的可重复构建。
+
+**Interpreter**
+- 对外暴露的是 Mirth Connect 医疗集成平台，而不是普通 CMS。
+- CVE-2023-43208 通过 XStream 处理 XML 产生初始执行；随后从真实安装属性中发现数据库连接信息。
+- Root 阶段不是公开端口上的另一个网站，而是只监听 localhost 的 Python Channel 服务，玩家需要主动枚举本机端口。
+- 适合组合成 Mirth Web 管理面 → MySQL → SSH → loopback service 的单机综合题。
+- 需要固定 Mirth 4.4.0/XStream 相关依赖和 Python 服务代码；评估 Java 服务的内存占用。
+
+**Pterodactyl**
+- 真实游戏服务器管理平台，攻击面与常见 CMS 明显不同。
+- 面板文件管理/路径穿越与 PHP PEAR 参数注入形成 Web 执行链。
+- 原题运行在 openSUSE，PAM/Polkit 配置与 Debian/Ubuntu 不同，适合保留发行版差异。
+- Pterodactyl 常见部署还涉及 Wings/容器运行环境；必须先核实原题是否依赖 Docker daemon、额外节点或宿主机边界。当前标记 conditional_review，不进入优先复刻队列。
+
+> 公开来源：HTB Writeups Knowledge Graph 的逐台机器 README，分别记录 VariaType、Interpreter、Pterodactyl 的版本、技术路径和多个外部 Writeup。公开 Writeup 不等于原始镜像独立复现。
+
+### 26.3 本轮优先顺序
+
+1. **VariaType**：多 VHost + Git 历史 + 三个不同真实组件漏洞，教学密度很高。
+2. **Interpreter**：医疗集成平台 + 数据库 + localhost 内部服务，特别适合训练服务枚举。
+3. **Pterodactyl**：保留为 Insane 级储备，先确认单机 Docker 部署和宿主机边界。
+
+### 26.4 本轮排除/保留说明
+
+- Facts 已在前轮候选库中，不重复计数；本轮仅作为近期 HTB Easy 机器索引交叉参考。
+- Code 已在前轮候选库中，不重复计数；其 Python sandbox + Backy sudo 路径可作为服务端执行与备份配置参考。
+- Helix、Sorcery、Cobblestone 已在前轮收录，不重复计数。
+- Pterodactyl 不因其名称包含 Panel 就直接认定适合单机 Docker；需先审查 Wings/Docker 依赖。
+
+本轮只增加完整 HTB 原题候选，不搜索通用开源漏洞应用，不启动靶机制作。
