@@ -6,7 +6,8 @@
 
 ## 当前总览
 
-- **32 台 Lab（31 台已在 main，Environment 在 PR #105）**
+- **32 台 Lab**
+- 其中 31 台已在 main；Environment 位于 PR #105，尚未合并。
 - **30 台统一 E2E 通过**
 - **1 台专用完整攻击链 CI 通过**
 - **1 台 E2E 状态待当前提交复核：Environment（PR #105；上一版完整链已通过）**
