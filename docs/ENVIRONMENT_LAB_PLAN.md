@@ -26,7 +26,7 @@ Public writeups consistently identify the following target stack:
 - PHP 8.2.28.
 - Laravel 11.30.0.
 - Laravel session cookies and CSRF-protected forms.
-- UniSharp Laravel Filemanager route naming is visible in a leaked route snippet (`unisharp.lfm.upload`). The upload behavior and vulnerable validator match `unisharp/laravel-filemanager` before 2.9.1; pin the real package at v2.8.0 after validating dependency compatibility.
+- UniSharp Laravel Filemanager route naming is visible in a leaked route snippet (`unisharp.lfm.upload`). The upload behavior and vulnerable validator match `unisharp/laravel-filemanager` before 2.9.1; pin the real package at v2.8.1 after validating dependency compatibility.
 - Public request captures show a single multipart field named `upload` for the profile-image endpoint.
 - SQLite application database is mentioned in one detailed writeup; verify the actual app schema and PHP PDO requirements before deciding whether SQLite is required in the final runtime.
 
@@ -79,10 +79,10 @@ The upload route is identified in a leaked route snippet as `unisharp.lfm.upload
 
 The upstream v2.8.0 source confirms the relevant implementation:
 - `LfmPath::validateUploadedFile()` calls the executable-MIME check, executable-extension blocklist, and configured MIME validation.
-- `LfmPath::getNewName()` derives the stored base name and extension from Symfony's original filename parsing. With the trailing-dot form, the original extension can be empty while the filename portion retains the PHP-looking suffix; the package then saves the resulting executable filename.
+- `LfmPath::getNewName()` derives the stored base name and extension from Symfony's original filename parsing. With the trailing-dot form (`shell.php.`), the original extension is empty while the filename portion becomes `shell.php`; the package then saves that executable filename without an extension suffix.
 - The default config disallows executable MIME types and extensions, and validates allowed MIME types. The magic bytes and multipart MIME therefore need to satisfy the package's image checks as well as the vulnerable filename handling.
 
-Pin `unisharp/laravel-filemanager` v2.8.0 (or another verified affected release compatible with Laravel 11.30.0), not a hand-written imitation of its upload validator. The CI must test the actual Composer-installed package and assert both the vulnerable behavior and the expected resulting executable path.
+Pin `unisharp/laravel-filemanager` v2.8.1 (or another verified affected release compatible with Laravel 11.30.0), not a hand-written imitation of its upload validator. The source-level reproduction must use the actual Composer-installed package and confirm the vulnerable behavior and expected resulting filename. Do not replace the package with a hand-written imitation.
 
 ### CVE-2025-27515 — do not attribute without matching code
 
@@ -102,7 +102,7 @@ References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/
 
 - Keep the target to one Linux Docker image. Use Debian 12 slim as the starting point and measure actual final size before deciding whether additional packages are justified.
 - Preserve the observed Nginx edge and Apache/PHP backend relationship; verify whether PHP runs through mod_php or PHP-FPM before pinning the service layout. Do not simplify the deployment to a single server merely for convenience.
-- Install the real `unisharp/laravel-filemanager` v2.8.0 package (or a source-verified affected version) and keep its actual upload route, validation and storage behavior; do not replace it with a fake upload controller.
+- Install the real `unisharp/laravel-filemanager` v2.8.1 package (or a source-verified affected version) and keep its actual upload route, validation and storage behavior; do not replace it with a fake upload controller.
 - Pin Laravel 11.30.0, PHP 8.2.x and the exact Composer dependency lock. Record the precise versions of any upload-related package after inspecting composer.lock.
 - Use production Composer dependencies only. Exclude Composer, build dependencies, test harnesses and attack-client tools from the final runtime image.
 - Install only the required PHP extensions. If SQLite is used, include only the PDO SQLite runtime extension and its necessary libraries.
@@ -121,18 +121,17 @@ Generate three distinct static Flags during the versioned CI release:
 
 The focused Web Challenge receives only the Web Flag answer. The integrated Environment Challenge receives all three answers in progression order: Web, User, Root. The release manifest, image seeds and both Challenge files must be synchronized.
 
-Required CI gates:
+Required CI gates (aligned with the platform's lightweight CI policy):
 
 1. Build and start the single target image; healthcheck passes.
-2. Verify the public site, virtual-host mapping, Laravel version disclosure and normal mailing/login requests.
-3. Verify the actual Laravel environment override, literal `remember=False` requirement and preprod authentication branch.
-4. Verify Composer installed UniSharp Filemanager v2.8.0 and that the actual package route handles the profile upload.
-5. Upload the real image/polyglot with the trailing-dot filename through that route and confirm the package's resulting PHP path executes as www-data.
-6. Read the Web Flag through that execution path.
-7. Read the real GPG keyring and decrypt the vault; confirm SSH login as hish and read the User Flag there.
-8. Confirm the exact sudoers environment preservation and exploit the real systeminfo script via BASH_ENV to obtain Root.
-9. Confirm all three versioned Flags match the manifest and the two Challenge answer sets.
-10. Measure final image size and runtime memory. Do not include CI scripts or temporary attacker files in the image.
+2. Verify the Nginx/Apache/PHP-FPM services start and the expected ports are available.
+3. Verify the actual pinned Laravel and UniSharp package versions from Composer metadata.
+4. Verify the public landing page, virtual-host mapping, login page, dashboard/profile routes and static assets are reachable; do not run a full player attack chain in CI.
+5. Verify the versioned Flag manifest, three image seeds, intended file ownership/modes and both Challenge answer sets are consistent.
+6. Verify the GPG keyvault and `systeminfo` script exist at their intended paths, and sudoers configuration is syntactically valid.
+7. Measure final image size and runtime memory. Do not include CI scripts or temporary attacker files in the image.
+
+The vulnerable login and upload behaviors must be source-reviewed and manually reproduced during development against the pinned real packages. They are not a reason to add an offensive attack-chain CI worker.
 
 ## 7. Source references
 
