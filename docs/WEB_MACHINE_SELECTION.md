@@ -12,11 +12,12 @@
    - 第十六轮补充 PG CTF2、Proving-Grounds-CTF-200-01。
    - 第十七轮新增 HTB：Alert、Headless、FriendZone、Instant、BroScience、Imagery、Editorial、Cohort、MakeSense、Enigma、DevArea、Abducted。
    - 第十八至二十一轮新增 VulnHub：Symfonos 1/3/4/5、Joy、Development、Prime:1、WestWild:1.1、Hacker Kid、Mercy、Nagini、HackMePlease、Dobby、Torment、Breach:1、SkyTower、Aragog、Zico2、Bellatrix。
+   - 第二十二轮新增 VulnHub：Matrix v2.0、Matrix v3.0、Tr0ll、Rickdiculously Easy。
    - 第十一、十二轮的通用开源漏洞应用源码研究保留为历史资料；后续不再主动搜索或审查通用开源漏洞应用。
    - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 只作参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：从完整原题提取真实攻击阶段，设计单机多服务、多应用、多 Challenge 组合。
-   - C01–C128：既有 Web-first、服务优先、高难度、多 Flag、HTB/PG/VulnHub 原题组合与模式分析。
-   - C129–C130：Zico2 phpLiteAdmin/SQLite/LFI/WordPress，以及 Bellatrix LFI/SSH 日志投毒/用户切换。
+   - C01–C130：既有 Web-first、服务优先、高难度、多 Flag、HTB/PG/VulnHub 原题组合与模式分析。
+   - C131–C134：Matrix v2.0、Tr0ll、Rickdiculously Easy、Matrix v3.0。
 
 ## 研究重点
 
