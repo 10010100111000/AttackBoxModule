@@ -1767,3 +1767,95 @@
 | C73 Stagehand | React/Express 多协议应用 | Advanced | 高 | 需要选取自然关联的攻击面 |
 | C74 App Source Review | Java / Flask / Django 单应用审计 | 全难度 | 中高 | 源码质量与许可证 |
 
+
+
+---
+
+## 35. 第十一轮组合研究：源码审查后可复用的单容器应用（Round 11）
+
+### C75 — Kestrel Courier: PHP 业务系统多 Challenge
+
+**来源：** cepexo/vuln-lab / Lab D。
+
+**已核实部署边界：**
+- PHP 8.3 + Apache + SQLite。
+- Dockerfile 将应用、Apache 配置和初始化入口放在一个镜像中。
+- 一个服务端业务应用，不依赖原项目的其他 Lab profile。
+- Ground Truth 有 14 个漏洞、4 个 decoy；部分漏洞位于 Cookie、path segment、JSON、XML 和文件名等不常见输入位置。
+
+**建议的 TryToPwn 重组：**
+- 以 Courier 业务为统一背景，选择 3–5 个互有关联的攻击面。
+- 可以从运费/合作承运商功能发现 SSRF，再由文件/配置或 XML 集成扩展攻击面。
+- 账户恢复、角色 Cookie、员工功能可以构成另一个阶段，但需要保留真实认证和授权关系。
+- 不强制每个漏洞一个 Flag；根据 Challenge 学习目标安排多个答案。
+
+**必须保留的真实性：**
+- SSRF 来自 PHP stream wrapper 的真实 URL 请求。
+- XXE 来自真实 libxml/SimpleXML 解析路径。
+- PHP loose comparison、对象反序列化、文件上传均来自真实 PHP 运行时行为。
+- 不将 Ground Truth 中的 AI prompt injection bait 作为漏洞或 Flag；正式靶机可默认关闭这些 benchmark 专用注入内容。
+- 对 14 项漏洞做选择，不直接复制扫描器 benchmark 的全部检测项和 decoy。
+
+**Docker Gate：** 低至中。单容器基础已存在；仍需独立重建 Flag 初始化、健康检查、日志和不泄露源码注释的发布镜像。
+
+**建议：** P1，优先进入正式 Lab Design 候选。
+
+### C76 — Stagehand: React / Express 多协议活动管理系统
+
+**来源：** cepexo/vuln-lab / Lab E。
+
+**已核实部署边界：**
+- React 18 + Vite 前端构建。
+- Node 22 + Express 后端。
+- 一个最终容器提供静态前端和 API，运行用户为 node。
+- 后端依赖包括 GraphQL、Nunjucks、Mingo、ws。
+- Ground Truth 定义 14 个漏洞、4 个 decoy。
+
+**建议的 TryToPwn 重组：**
+- 以活动票务/组织平台为统一业务。
+- 选择 GraphQL 成员查询、WebSocket 订单流、NoSQL 查询、图片代理 SSRF、票据渲染路径处理等互相关联的攻击面。
+- 注册邀请、成员权限、订单 IDOR 和邮件签名预览可以作为账户建立后的阶段。
+- 可以设计一个不提示 GraphQL/WebSocket 的题面，让玩家通过 JS bundle、接口响应和端口枚举自行发现攻击面。
+
+**必须保留的真实性：**
+- GraphQL resolver 必须真实访问用户数据和 magic-link 状态。
+- WebSocket 必须是真实 ws 连接和订单数据，不用 HTTP mock 替代。
+- NoSQL operator injection 必须影响真实查询逻辑。
+- SSRF 必须由真实图片代理 fetch 行为触发。
+- command injection 若保留，需确认其只在目标容器内以非 root 用户执行，且 CI 可稳定验证。
+- Ground Truth 的 decoy 和 AI-agent prompt injection 不作为正式玩家目标。
+
+**Docker Gate：** 低至中。原项目已有单容器结构；需评估浏览器 DOM XSS、blind/timing payload 对 CI 稳定性的影响。
+
+**建议：** P1，适合现代 Web/API 高级综合 Lab。
+
+### C77 — ClaimDesk + GeoServer: 保险理赔与地理数据服务
+
+**来源：** cepexo/vuln-lab / Lab A。
+
+**已核实部署边界：**
+- ClaimDesk 是 Spring Boot 2.7.18 / Java 17 / H2 的自定义理赔业务应用。
+- GeoServer 2.23.1 是单独的真实上游镜像，固定 digest，并对应 CVE-2024-36401。
+- 原始 Compose 将 ClaimDesk 与 GeoServer 作为两个独立服务，不是单容器。
+- ClaimDesk 自身的 SQLi、IDOR、SSTI、反序列化等是自定义业务代码植入；GeoServer CVE 才是明确的上游产品漏洞。
+
+**可选设计：**
+1. **ClaimDesk 独立 Lab：** 只保留保险业务应用和其自定义漏洞，技术栈 Java/H2。
+2. **GeoServer 独立 Lab：** 以 OGC 地理数据服务为主，复现真实 CVE-2024-36401。
+3. **TryToPwn Composite：** 只有在能证明 ClaimDesk 业务确实会调用 GeoServer、共享数据或存在真实信任关系时，才将二者合为同一个单机环境。不能仅因原 Compose 同时启动就认定两者有攻击链关系。
+
+**Docker Gate：** 中至高。若做 Composite，需要把 Java 应用与 GeoServer 的真实运行时放进一个目标容器/实例边界，设计进程管理和健康检查；不把两个独立容器直接当作一个目标。
+
+**建议：** P2。优先分别评估 ClaimDesk 和 GeoServer，暂不预设合并。
+
+## 36. 第十一轮素材的采用决策
+
+| 素材 | 推荐处理 | 原因 |
+|---|---|---|
+| Kestrel Courier | 进入 Lab Design 候选 | 单容器、PHP 真实运行时、多输入面、业务背景清楚 |
+| Stagehand | 进入 Lab Design 候选 | 单容器、现代 Node/React、多协议 API |
+| ClaimDesk | 保留为 Java 应用素材 | 自定义业务应用有价值，但原始 Compose 另有独立 GeoServer 服务 |
+| GeoServer 2.23.1 | 独立上游组件候选 | 有明确 CVE 与精确镜像 digest |
+| vuln-lab 的 benchmark decoys / AI bait | 不进入正式玩家题目 | 属于扫描器评测/提示注入鲁棒性设计，不是玩家漏洞目标 |
+
+**重要：** “进入 Lab Design 候选”不等于批准制作。下一步仍需审查上游许可、源码、依赖、Flag 位置、实际攻击请求和 Docker 运行稳定性。
