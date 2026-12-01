@@ -58,7 +58,7 @@
 
 | Lab | E2E 状态 | 当前进度与门槛 |
 |---|---|---|
-| Environment（PR #105，未合并） | full-chain E2E passed | 完整 Laravel 登录绕过 → UniSharp v2.8.1 上传/PHP RCE → Web Flag → GPG → SSH hish/User Flag → sudo BASH_ENV/Root Flag 已由独立非 root 攻击端在单靶机验证。PR head `c54c829` 的六项相关 CI 全部通过。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs；待合并后由 main 自动发布。 |
+| Environment（PR #105，未合并） | pending | 上一实现提交 `c54c829` 的 Laravel 登录绕过 → UniSharp 上传/PHP RCE → Web Flag → GPG → SSH hish/User Flag → sudo BASH_ENV/Root Flag 完整链已通过；后续文档变更触发当前提交重新验收，等待最新 E2E 与课程一致性 CI 全部通过。镜像 212,852,620 bytes，已测运行内存 65.5 MiB，66 PIDs。 |
 
 ## 状态定义
 
