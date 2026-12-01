@@ -671,3 +671,66 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - Environment 继续沿用已有分支；Browsed 明确排除。
 - Paper、Pit、Pandora、Postman、Valentine、Underpass 等当前清单未列为已完成 Lab，进入候选研究；正式排期前仍需核对结构化 catalog。
 
+
+
+---
+
+## 20. 第十轮候选扩充：HTB 新型多应用链与可审查源码素材（Round 10）
+
+本轮重点是两类来源：
+1. 新近公开的 HTB 高难度单机攻击链，尤其是由状态页、文档、Webhook、工作流和备份服务串联起来的多应用环境。
+2. GitHub 上提供 Docker Compose、源码和明确 ground truth 的真实漏洞应用项目。
+
+### 20.1 HTB：新增高密度单机候选
+
+| 机器 | 难度 / OS | 公开攻击链摘要 | 原题复刻价值 | 组合重构价值 | 状态 |
+|---|---|---|---:|---:|---|
+| [WhiteRabbit](https://www.hackthebox.com/machines/whiterabbit) | Insane / Linux | Uptime Kuma 状态页泄露内部子域名 → Wiki.js 暴露 GoPhish webhook workflow JSON → HMAC webhook SQLi → restic 备份凭据 → 7z/SSH Key → SSH → 自定义 PRNG 时间种子恢复 root 密码 | 5/5 | 5/5 | writeup_verified |
+
+**WhiteRabbit 特别值得研究：**
+- 玩家从一个看似普通的状态页开始，不会被题面告知 Wiki.js、GoPhish 或 n8n 工作流存在。
+- 状态页泄露内部子域名，Wiki 文档再暴露工作流结构，工作流 HMAC 校验和 SQL 拼接共同形成注入。
+- SQLi 的结果是发现备份服务和加密档案，而不是简单读取一个 Flag。
+- 后半段涉及 SSH Key、备份工具和自定义 PRNG，适合高级/专家级综合训练。
+
+公开 Writeup：[WhiteRabbit — HTB Insane Linux](https://asbawy.com/writeups/htb-whiterabbit)。该文章于 2026-08 发布，记录了上述攻击链。原始机器版本、各服务版本、单机部署关系仍需独立核实。
+
+### 20.2 GitHub：有源码、Compose 和 ground truth 的候选素材
+
+| 项目 | 仓库 | 可用内容 | 推荐用途 | 状态 |
+|---|---|---|---|---|
+| **vuln-lab** | [cepxeo/vuln-lab](https://github.com/cepxeo/vuln-lab) | Docker Compose 多个 Lab；ClaimDesk（Spring Boot）、LarderList、Metabase、Nginx、Redis、Kestrel Courier（PHP）、Stagehand（React/Express）；有 ground_truth/ 和版本化 Lab 文档 | 优先研究 ClaimDesk/Kestrel/Stagehand 单个应用的源码和漏洞真实路径；不能把整套多 Lab/多目标环境直接当作一个 Lab | app_source |
+| **JavaVulnerableLab** | [CSPF-Founder/JavaVulnerableLab](https://github.com/CSPF-Founder/JavaVulnerableLab) | Java/Tomcat、MySQL Compose；OWASP Top 10:2025 分类；访问控制、SQLi、XXE、反序列化、上传、OTP 等 | Java 单应用多 Challenge 素材；审查后抽取真实业务功能 | app_source |
+| **SecureStay** | [RaulAlcauter/web-pentesting-lab](https://github.com/RaulAlcauter/web-pentesting-lab) | Flask/SQLite Compose；住宿搜索、预订、消息、账户恢复、管理功能；README 声称多条漏洞链 | 单体业务应用多阶段场景；必须逐条审查源码，不把 README 声明视为验证证据 | app_source |
+| **OWASP crAPI** | [OWASP/crAPI](https://github.com/OWASP/crAPI) | 汽车业务 API、Docker Compose、真实用户流程、REST API 安全挑战 | BOLA、身份认证、业务逻辑和对象关系设计参考；原始多服务拓扑需单机化重构 | architecture_reference |
+| **vulnerable-api-lab** | [vkj-007/vulnerable-api-lab](https://github.com/vkj-007/vulnerable-api-lab) | Django、Nginx、Gunicorn、Daphne/Channels、REST、GraphQL、WebSocket | API 与多协议应用素材；审查 cloud metadata SSRF 是否为模拟服务 | app_source |
+| **OWASP AttackForge** | [hackThacker/OWASP-AttackForge](https://github.com/hackThacker/OWASP-AttackForge) | 多个常见 Web/API 应用经 Nginx 统一入口；Compose 自动初始化和健康检查 | 研究多应用入口、反向代理、初始化和隔离方式；项目较新且包含大量容器，不直接作为单 Lab | reference_only |
+| **VulnLabV2 / LabVulnerabilities** | [AnonShield/LabVulnerabilities](https://github.com/AnonShield/LabVulnerabilities) | 158 个容器化服务、CVE/数据库/DevOps 类别、选择性启动 | 作为服务和 CVE 发现目录，不直接搬入平台；逐项筛选真实上游服务 | reference_only |
+| **WebSploit Labs** | [The-Art-of-Hacking/websploit](https://github.com/The-Art-of-Hacking/websploit) | 多个 Docker 化 Web/CTF/自定义 Flask 实验 | 漏洞实现与训练内容参考；不整体部署，不默认采用 Juice Shop | reference_only |
+
+**vuln-lab 是本轮最值得做源码审查的项目。** 它明确提供：
+- 每个 Lab 的 Docker 部署方式；
+- 部分应用的精确上游版本（例如 GeoServer 2.23.1、Metabase 0.46.6）；
+- ClaimDesk、Kestrel、Stagehand 等自定义应用源码；
+- ground_truth/ 中的漏洞真值；
+- 一些高级场景把输入藏在 Cookie、路径段、嵌套 JSON、Base64、WebSocket 或 GraphQL 字段中。
+
+但它整体是多 Lab/多服务的扫描器基准，不是一个单机靶机。只把其中某个真实应用作为素材研究，不将多个独立目标拼成一台目标主机。
+
+### 20.3 本轮推荐顺序
+
+1. **WhiteRabbit**：高难度、多业务应用、状态页/文档/工作流/备份的完整发现链。
+2. **vuln-lab ClaimDesk**：Spring Boot 业务应用、ground truth、真实服务端漏洞。
+3. **vuln-lab Kestrel Courier**：PHP 8.3 高级应用，适合研究盲测和多步骤漏洞。
+4. **JavaVulnerableLab**：Java/Tomcat 单应用多 Challenge。
+5. **SecureStay**：单体预订业务、多条攻击路径；先源码审查。
+6. **vulnerable-api-lab**：REST/GraphQL/WebSocket 多协议 API。
+7. **crAPI**：业务逻辑与 API 安全参考，单机化后再决定。
+8. **AttackForge / LabVulnerabilities**：只作为应用和服务发现目录。
+
+### 20.4 本轮质量说明
+
+- WhiteRabbit 的攻击链来自一篇近期公开 Writeup，状态标记为 writeup_verified，不是原始镜像独立复现。
+- vuln-lab README 提供了 Compose、ground truth 和版本信息，但仍需读取 Dockerfile、应用源码和测试代码，才能升级为 source_verified。
+- GitHub 项目的漏洞列表仅作为检索线索；只有实际源码路径和可重复请求验证后才可确认。
+- 多容器平台不等于单机目标。抽取素材时必须明确单一目标服务边界，不考虑多台目标主机。
