@@ -2687,8 +2687,8 @@
       ],
       "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
       "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "review_note": "HTB retired Linux Medium. Official synopsis and independent writeups corroborate the extension-upload/headless-Chrome path, Gitea 1.24.5, localhost Flask on 127.0.0.1:5000, Bash [[ \"$1\" -eq N ]] arithmetic injection, and sudo extension_tool.py importing into world-writable __pycache__ under CPython 3.12. Full original app repository is not independently public; reconstruct the observed app and disclose that. Qualitative review prioritizes it for its distinct Manifest V3 browser-context internal-fetch, Bash arithmetic injection and CPython bytecode-cache stages. Before implementation, pin the exact Chrome for Testing build and Flask/Werkzeug dependencies, prove Manifest V3 service-worker loading in --headless=new, and measure Gitea+Chrome resource use. Implementation must wait for Environment PR #105 merge and main release.",
+      "review_status": "excluded_by_user",
+      "review_note": "用户明确要求不考虑 Browsed；保留历史资料，不进入当前制作队列。",
       "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary."
     }
   ],
@@ -2727,12 +2727,22 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "main 当前 32 台 Lab 全部通过独立攻击端 E2E。Environment 已合并；等待 main 分支镜像构建与 GHCR 发布确认后，再开始下一台 Lab。",
+    "preferred_start": "不要等待全部 HTB/PG 候选审查完成。下一台 Lab 从 catalog/machine-research.json 的 production_queue 选择；当前推荐 HTB Conversor，待用户确认后开始正式 Lab Design。",
     "next_candidates": [
-      "Environment main 镜像发布并确认后，开始 Browsed；完整研究和实现方案见 docs/BROWSED_LAB_PLAN.md。",
-      "Browsed 之后再评审 Code 与 Interpreter；保留候选，不预先承诺全部实施。"
+      "Conversor (HTB Easy) — 推荐下一台，工程风险相对可控",
+      "Bamboo (HTB Medium) — 多服务发现，工程风险较高",
+      "Artificial (HTB Easy) — 特色应用与备份服务，工程风险较高",
+      "DevArea (HTB Medium) — API/服务组合",
+      "Eureka (HTB Hard) — 高级 Java/Spring 综合题"
     ],
-    "next_review": "2026-12-02：Environment PR #105 已通过完整单目标 Web→GPG→SSH→BASH_ENV E2E、版本化 Flag 检查、课程一致性、镜像构建及 Funnel/Precious 回归 CI，并已并入 main。main 自动镜像发布仍需确认。下一台候选为 Browsed；Chrome for Testing/Manifest V3 兼容性与资源实测仍是实现前 Gate。",
-    "selection_reason": "现有 main Lab 已完成。Environment 已通过完整自动化验收并合并，先确认 main 分支自动构建与发布，再按一台一台的节奏实施 Browsed。"
-  }
+    "excluded_by_user": [
+      "Browsed"
+    ],
+    "separate_tracking": [
+      "Environment"
+    ],
+    "next_review": "2026-12-02：机器统计、来源、难度、候选状态和制作队列统一见 catalog/machine-research.json。HTB/PG 候选库继续滚动补充，不作为开始实现的阻断条件。",
+    "selection_reason": "用户希望尽快进入靶机实现。优先 HTB 与 OffSec PG；单目标主机允许多个真实服务/应用和多个 Challenge/Flag；不因考点重复淘汰；按产品价值与 Docker 工程风险安排制作顺序。"
+  },
+  "machine_research_catalog": "catalog/machine-research.json"
 }
