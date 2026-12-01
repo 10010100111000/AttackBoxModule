@@ -9,6 +9,7 @@
    - 采用 service-aware 发现策略：Web 不必是初始入口，FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等服务也可作为主要攻击面。
    - 第四、第五轮加入 Gitea、Kibana、MantisBT、Adminer、Booked Scheduler、OpenLiteSpeed、Webmin、Redis、rsync、Flask Ticket Service、Nexus、Monitorr、SaltStack 等。
    - 第六、第七轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses：Caption、BlockSynergy、Helix、Mailroom、Sorcery、Laser、Sink、PlayerTwo、Fatty、Intense、Jet、Akerva、Synacktiv 等。
+   - 第八轮增加 HTB Hard Linux：Writer、MonitorsThree、Compiled、Snoopy、Vessel、Extension、Pollution、Yummy、Lantern、Resource、Seventeen 等。
    - Environment 已在其他分支；Browsed 已排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：每轮的单机架构假设与 Docker 研究重点。
    - SSRF → 内部应用、DNS/VHost、多业务应用、现代框架/本机服务、文件管理/上传。
@@ -18,6 +19,7 @@
    - Djinn3、Sona、Bratarina、ICMP、Katana、Moneybox、Empire-breakout、SunsetTwilight、Twiggy、Surf。
    - Caption、BlockSynergy、Helix、Mailroom、Sorcery 与 Fortress 多 Flag 单机模式。
    - Sink、PlayerTwo、Fatty、CTF、Intense 与 Fortress 设计评价体系。
+   - Writer、MonitorsThree、Pollution、Snoopy、Yummy、Seventeen 等 Hard Linux 组合。
 
 ## 研究边界
 
