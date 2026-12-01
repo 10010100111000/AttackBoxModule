@@ -493,3 +493,33 @@ SecureStay 核查：
 - C84 Deception：多页面线索 / 隐藏 Token 组合。
 
 研究边界保持：单台目标主机；允许多服务、多应用、多 Challenge 和多 Flag；Web 不必是初始入口；不考虑多机环境、容器逃逸或宿主机逃逸；不再主动搜集通用开源漏洞应用。
+## Round 14 — 2026-12-02
+
+继续审查 PG Walkthroughs 中未纳入的 Linux 单机原题，关注 API 文件处理、SMB/邮件与 Web 凭据关系、Node.js 业务应用和高级 PHP 链。
+
+新增候选：
+- Amaterasu：REST API 枚举 → 上传路径穿越/任意文件写入 → SSH authorized_keys → Cron。
+- Photographer：SMB 共享邮件/备份 → Koken CMS 凭据 → Burp multipart filename 上传绕过 → PHP Shell。
+- ProStore：Node.js 电商结账 → 服务端 JavaScript 注入 → 自定义 SUID 日志程序。
+- PwnLab：PHP Filter LFI → 配置/数据库凭据 → 上传绕过 → Filter Chain RCE → 自定义二进制。
+- Quackerjack：rConfig 密码重置 → Vendor Management 上传 Content-Type 绕过 → SUID find。
+- My-CMSMS：CMS Made Simple + MySQL → 管理员凭据修改 → User Defined Tags RCE → sudo Python。
+- Apex：文件管理器任意文件读取 → SMB/OpenEMR 配置 → MySQL → OpenEMR RCE（口令破解成分较重）。
+- HAWordy：WordPress Reflex Gallery 上传 RCE → SUID wget/cp。
+
+本轮低优先级/排除：
+- BTRSys2.1、JISCTF、Exfiltrated、ZenPhoto：主要为默认凭据/简单 CMS RCE + 旧内核提权，组合增量较低。
+- Banzai、Born2Root、Funbox、Potato、Covfefe、SunsetDecoy、SunsetNoontide、Vegeta1：暴力破解/弱口令/直接修改系统关键文件占比较高。
+- OnSystemShellDredd：FTP + SSH Key + mawk 文件读取，保留为服务参考，Web 关联较弱。
+- Inclusiveness：README 仅有初始 FTP 枚举，攻击链证据不足。
+- Flimsy 已在之前轮次收录，不重复计数。
+- Windows 目标不进入当前 Linux Docker 候选；Docker 组挂载宿主机提权不纳入。
+
+新增组合设计：
+- C85 Amaterasu：REST API Upload Traversal → SSH Key → Cron。
+- C86 Photographer：SMB/Mail Artifact → Koken CMS → Upload Processing。
+- C87 ProStore：E-commerce Checkout → Server-side JavaScript Injection → Custom SUID Program。
+- C88 PwnLab：PHP Filter LFI → Database → Upload → Filter-chain RCE。
+- C89 Quackerjack：rConfig Password Reset → Vendor Upload → SUID。
+
+本轮仍只研究完整原题和公开 Writeup；不主动搜集通用开源漏洞应用，不启动靶机制作。单台目标主机、多服务、多 Challenge/Flag 的边界保持不变。
