@@ -3067,3 +3067,239 @@
 | C134 Matrix v3.0 | Basic Auth/Restricted Shell/SSH Key/Sudo Pivot | Intermediate | P2 |
 
 以上是完整原题的组合设计储备，不代表已批准制作。
+---
+
+## 61. 第二十三轮组合研究：HTB 2025–2026 现代服务与内部应用链（Round 23）
+
+### C135 — Squid Proxy → Internal PaperCut → Print Scripting → Root Script
+
+**参考原题：** HTB Bamboo（Medium）。
+
+- 外部只看到 SSH 与 Squid HTTP Proxy；通过代理枚举发现内部 PaperCut NG。
+- PaperCut 认证绕过（CVE-2023-27350）取得管理访问。
+- 管理功能启用 Print Scripting，触发服务端执行。
+- Root 进程运行 papercut 用户家目录中的脚本，形成后续提权。
+
+**组合价值：** 入口不是 Web 首页，而是代理服务；玩家必须理解 HTTP Proxy、内部服务发现和打印管理业务。适合分成 Proxy 枚举、PaperCut 发现、认证绕过、Print Scripting、后台脚本权限多个 Challenge。
+
+**Docker Gate：** Squid 与 PaperCut 必须在同一目标主机/网络命名空间；PaperCut 版本与 Java 依赖需固定；确认 PaperCut 可在单容器资源预算内运行；Print Scripting 必须使用真实功能，不用假接口；Root 脚本的目录权限严格限定。
+
+**建议：** P1。适合中级 service-first 综合题。
+
+### C136 — Flask XML Converter / XSLT / Arbitrary Write / Cron
+
+**参考原题：** HTB Conversor（Easy）。
+
+- Flask 应用把用户提交的 Nmap XML 转换为 HTML。
+- 源码暴露 `os.path.join` 路径拼接问题，可通过上传/文件名控制实现任意文件写入；另有 XSLT `exslt:document` 文件写入路径。
+- 将 Python 脚本写入 Cron 执行目录取得 Web 用户 Shell。
+- SQLite 数据库中的用户哈希用于后续 SSH 身份切换。
+- Root 阶段利用 needrestart CVE-2024-48990 或 Perl 配置路径。
+
+**组合价值：** 统一文件转换业务承载 XML、XSLT、路径拼接、后台 Cron 与系统更新工具。一个业务入口可拆多个 Challenge，而不需要多个目标实例。
+
+**Docker Gate：** 固定 Flask、lxml/libxslt、Python 和 needrestart 版本；上传文件必须经过真实 XML/XSLT 解析；Cron 真实执行且运行用户明确；CI 验证文件路径、Cron 与 Flag 初始化。
+
+**建议：** P1。适合 Easy 的真实文件处理链。
+
+### C137 — Dating Website / CrushFTP / Erlang SSH
+
+**参考原题：** HTB Soulmate（Easy）。
+
+- 对外 PHP Dating Website 与独立 CrushFTP 服务并存。
+- CrushFTP 两个认证绕过漏洞用于获取管理访问。
+- 通过文件上传/处理获得 PHP Web Shell。
+- Erlang SSH 服务中存在硬编码凭据；登录后可使用 Erlang 控制台完成 Root 阶段。
+
+**组合价值：** 同一目标主机上多个真实服务、不同协议和不同身份边界；Web 站点并不是唯一攻击面。
+
+**Docker Gate：** PHP/Apache、CrushFTP、Erlang/SSH 必须同机运行；锁定 CVE 对应版本和 Java/Erlang 依赖；验证 CrushFTP 文件写入与 PHP Webroot 的真实关系；Erlang SSH 只绑定目标主机地址。
+
+**建议：** P1。适合 Easy–Intermediate 多服务题。
+
+### C138 — Roundcube Mail / Authenticated Deserialization / Mail Credential Pivot
+
+**参考原题：** HTB Outbound（Easy）。
+
+- 题目以已获得的 Roundcube 用户凭据开始（Assume Breach 场景）。
+- Roundcube 受影响版本存在 CVE-2025-49113 认证后反序列化 RCE。
+- 从 Roundcube 数据库恢复另一邮箱账户的密码，完成身份切换。
+- 最终利用 `below` 工具相关 CVE-2025-27591 和 sudo 配置取得 Root。
+
+**组合价值：** 邮件系统中的多个用户和凭据关系可以拆成多个 Challenge；适合训练应用数据恢复与认证后漏洞。
+
+**Docker Gate：** 固定 Roundcube、PHP 和 `below` 版本；邮件/数据库用户必须真实关联；Assume Breach 初始凭据需要在 TryToPwn 题面中作为明确的初始授权条件，而不能假装为纯黑盒无凭据题。
+
+**建议：** P2。更适合 Assume Breach / 已知初始凭据专题，不作为默认侦察式入口。
+
+### C139 — TensorFlow Model Upload / Local Backrest / Restic
+
+**参考原题：** HTB Artificial（Easy）。
+
+- 对外 AI 网站允许用户上传 TensorFlow 模型。
+- H5 模型反序列化路径导致服务端执行。
+- 从数据库发现用户哈希并切换到 SSH 用户。
+- 继续枚举 localhost 的 Backrest 备份管理服务，读取其配置和 Restic 仓库。
+- 备份/恢复功能提供 Root 阶段。
+
+**组合价值：** 真实 ML 模型处理和本机备份管理工具形成业务关系；内部 Backrest 不是另一个目标主机。
+
+**Docker Gate：** 固定 TensorFlow/HDF5/Backrest/Restic 版本；模型必须由真实 TensorFlow loader 加载；Backrest 仅监听 127.0.0.1；Restic 仓库和 Flag 由初始化流程创建；限制模型上传大小与启动内存。
+
+**建议：** P1。特色鲜明的 Easy 多阶段题。
+
+### C140 — Zabbix Blind SQLi → TeamCity Build Pipeline
+
+**参考原题：** HTB Watcher（Medium）。
+
+- 外部 Zabbix 服务存在 CVE-2024-22120 Blind SQLi，泄露管理员会话并获得应用执行。
+- 修改 Zabbix/PHP 登录处理逻辑，收集周期性登录用户的凭据。
+- 这些凭据同时适用于 localhost TeamCity 实例。
+- 通过 TeamCity Build Pipeline 获得 Root 执行。
+
+**组合价值：** 监控系统与 CI/CD 系统共享身份；从 Zabbix 到 TeamCity 的内部应用发现过程自然，适合多 Challenge。
+
+**Docker Gate：** Zabbix 与 TeamCity 必须在同一目标主机，TeamCity 仅绑定 loopback；锁定 Zabbix CVE 版本与 TeamCity 版本；构建任务必须真实执行；Java/数据库资源开销需测量。
+
+**建议：** P1。适合 Medium 内部管理平台链。
+
+### C141 — Spring Boot Heapdump → Spring Cloud Gateway → Cron
+
+**参考原题：** HTB Eureka（Hard）。
+
+- 外部 Spring Boot 应用暴露 Actuator Heapdump。
+- 从内存转储恢复用户凭据并取得 SSH。
+- 通过 Spring Cloud Gateway 配置/过滤器链捕获另一用户认证信息。
+- Root Cron 日志分析脚本存在 Bash Arithmetic Injection。
+
+**组合价值：** 多个 Spring 服务之间有配置和身份关系；Heapdump、Gateway 和后台日志任务形成复杂但连贯的攻击链。
+
+**Docker Gate：** 固定 JDK/Spring Boot/Actuator/Spring Cloud Gateway 版本；Heapdump 必须来自真实运行进程；Gateway 需要真实请求链和配置持久化；Cron 脚本在 Root 下执行但输入/日志路径必须精确控制。
+
+**建议：** P1。适合 Hard Java/Spring 综合题。
+
+### C142 — SNMP Credential → Nagios API → SQLi → Monitoring Command
+
+**参考原题：** HTB Monitored（Medium）。
+
+- SNMP 枚举泄露初始账户信息，但该账户在 Web 应用中被禁用。
+- 通过 Nagios API 获得可用 Token。
+- 利用 Nagios XI SQLi（CVE-2023-40931）恢复管理员 API Key。
+- 创建新管理员和监控命令，取得服务端执行。
+- 后续利用 Nagios 用户的 sudo 权限完成 Root。
+
+**组合价值：** SNMP 不只是额外端口，而是 Web API 身份链的第一段；监控应用的 API、数据库和命令执行构成多个独立 Challenge。
+
+**Docker Gate：** SNMP、Nagios XI、数据库与 SSH 同机；SNMP 公开信息和 Web 用户状态需真实一致；API Token 与 SQLi 结果必须可重复；锁定受影响 Nagios XI 版本。
+
+**建议：** P1。适合服务枚举与 Web API 组合题。
+
+### C143 — Craft CMS → Database Backup → Local ZoneMinder
+
+**参考原题：** HTB Surveillance（Medium）。
+
+- Craft CMS 对象实例化漏洞取得 Web foothold。
+- 从数据库备份恢复另一用户密码。
+- SSH 后发现 localhost ZoneMinder 管理系统。
+- ZoneMinder 漏洞取得服务用户，随后通过 sudo/脚本参数获得 Root。
+
+**组合价值：** 外部内容管理站与内部视频监控平台有真实凭据和业务联系；Web 初始入口后还要发现内部管理服务。
+
+**Docker Gate：** Craft CMS、数据库和 ZoneMinder 同机；ZoneMinder 仅绑定 loopback；锁定 CVE 对应版本；视频服务依赖与图像处理组件可能增加镜像体积，需要评估。
+
+**建议：** P1。很适合多应用单机综合题。
+
+### C144 — Nginx/Flask Parser Differential → MinIO → Vault → FUSE
+
+**参考原题：** HTB Skyfall（Insane）。
+
+- 外部网站使用 Nginx 代理 Flask；两者对 URL/路径的解析差异绕过访问控制。
+- 访问隐藏 MinIO 状态页后，利用 MinIO 信息泄露漏洞取得集群凭据。
+- MinIO 备份中存在旧 Bash 配置和 Vault Token。
+- Vault 提供 SSH/服务访问和 Root unseal 流程。
+- 使用 FUSE 内存文件系统读取 Root 写入但普通用户不可读的日志数据。
+
+**组合价值：** 多个真实基础设施组件共享备份、Token 和用户身份；难度来自协议解析、对象存储、Vault 生命周期和 Linux 文件系统。
+
+**Docker Gate：** Nginx/Flask/MinIO/Vault 必须同一目标主机；MinIO 与 Vault 版本/配置固定；Vault 初始化与 unseal 流程可重复；FUSE 需要内核能力/设备支持，必须确认当前 Worker 容器策略允许，否则保留前半段作为独立 Challenge。
+
+**建议：** P1 高级储备；FUSE 是关键实现 Gate。
+
+### C145 — HAProxy Request Smuggling → Internal Gitea/API → Custom PHP Module
+
+**参考原题：** HTB Ouija（Insane）。
+
+- HTTP Request Smuggling 绕过 HAProxy 访问本应被阻断的开发站点。
+- 开发站点/Gitea 泄露 API 结构和认证信息。
+- Hash Extension 攻击恢复可用 API Key，API 文件读取获得 SSH Key。
+- Root 阶段审计自定义 PHP C 扩展，利用 Integer Overflow 覆盖 Root 进程中的关键变量。
+
+**组合价值：** 反向代理、内部开发站、API、凭据、SSH 和自定义二进制是完整的专家级单机链。
+
+**Docker Gate：** HAProxy 与后端 HTTP 服务必须真实运行；Request Smuggling 对代理版本和连接复用敏感；PHP C 扩展必须源码可审计、固定编译参数；Integer Overflow 利用需可重复且只影响容器内进程。
+
+**建议：** P1 专家级参考，Docker/代理复现成本高。
+
+### C146 — CUPS/IPP → Print Job Artifact → Credential Discovery
+
+**参考原题：** HTB EvilCUPS（Medium）。
+
+- 目标暴露 CUPS/IPP 打印服务，而非传统 Web 应用。
+- 利用 2024 年 CUPS 多个漏洞获得 cupsd 远程执行。
+- 分析历史打印任务与生成的 PDF，恢复 Root 凭据。
+
+**组合价值：** 真实网络打印协议和打印工件成为攻击入口；适合补充 Network Services、IPP 和文件取证 Challenge。
+
+**Docker Gate：** 固定 CUPS 2.4.x 受影响版本和相关依赖；真实启用 IPP/打印队列；打印任务/PDF 由 CUPS 生成；不要以模拟 HTTP 页面替代 IPP 服务。
+
+**建议：** P1/P2。独特的服务型候选，适合非 Web-first 题库。
+
+### C147 — Apache Struts Upload → Tomcat Config → tcpdump
+
+**参考原题：** HTB Strutted（Medium）。
+
+- Apache Struts 受影响版本存在 CVE-2024-53677 文件上传路径。
+- 上传 Web Shell 获得 Web 用户。
+- 旧 Tomcat 配置文件中残留另一用户凭据，完成身份切换。
+- tcpdump sudo 权限提供 Root 阶段。
+
+**组合价值：** Java Web 框架、Tomcat 配置、用户切换和系统抓包工具串联，适合 Java 应用方向。
+
+**Docker Gate：** 固定 Struts/Tomcat/PHP/Java 依赖版本；上传漏洞必须对应真实受影响版本；Tomcat 配置文件和 SSH 用户凭据关联；tcpdump sudoers 只影响目标容器。
+
+**建议：** P2。作为真实 Java 框架漏洞题。
+
+### C148 — ClearML Model Pipeline / Malicious ML Artifact
+
+**参考原题：** HTB Blurry（Medium）。
+
+- 外部 ClearML 机器学习管理平台暴露模型/任务管理功能。
+- 利用 ClearML 相关漏洞获得初始执行。
+- 将恶意 ML 模型注入训练/执行流程，绕过检测机制并取得 Root。
+
+**组合价值：** 与传统 CMS/SQLi 不同，攻击链来自模型仓库、任务执行和 ML 供应链；可作为特色 Web/DevOps/AI Lab。
+
+**Docker Gate：** 固定 ClearML、Python、PyTorch/模型依赖；模型必须由真实任务执行，不使用 mock；确认任务 Worker 与主机的边界在单目标容器内，不依赖外部多机 worker。
+
+**建议：** P1/P2。特色明显，但资源占用和任务执行隔离是关键 Gate。
+
+## 62. 第二十三轮 HTB 候选优先级
+
+| 优先级 | 组合 | 价值 |
+|---|---|---|
+| P1 | C135 Bamboo | Squid 代理发现内部 PaperCut |
+| P1 | C136 Conversor | XSLT/文件写入/后台任务 |
+| P1 | C137 Soulmate | PHP + CrushFTP + Erlang SSH |
+| P1 | C139 Artificial | TensorFlow + Backrest + Restic |
+| P1 | C140 Watcher | Zabbix + TeamCity 内部服务 |
+| P1 | C141 Eureka | Spring Boot Heapdump + Gateway + Cron |
+| P1 | C142 Monitored | SNMP + Nagios API + SQLi |
+| P1 | C143 Surveillance | Craft CMS + ZoneMinder |
+| P1 | C144 Skyfall | MinIO + Vault + FUSE |
+| P1 | C145 Ouija | Request Smuggling + Gitea/API + C 扩展 |
+| P1/P2 | C146 EvilCUPS | CUPS/IPP 打印服务 |
+| P2 | C138 Outbound | Roundcube Assume Breach / Deserialization |
+| P2 | C147 Strutted | Struts + Tomcat + tcpdump |
+| P1/P2 | C148 Blurry | ClearML / ML Model Pipeline |
+
+本轮新增组合均基于完整 HTB 原题公开 Writeup。它们是原创 Lab Design 的参考，不意味着照搬 HTB 原题内容或已经完成 TryToPwn Docker 复现。
