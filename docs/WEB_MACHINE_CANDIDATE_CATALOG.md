@@ -505,8 +505,6 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | [Nightmare](https://www.hackthebox.com/machines/nightmare) | Insane / Linux | 注册时写入、登录时触发的 Second-order SQLi | 4/5 | 5/5 | writeup_verified |
 | [Jail](https://www.hackthebox.com/machines/jail) | Insane / Linux | NFS、定制二进制、受限 Vim 环境/逃逸 | 3/5 | 3/5 | discovered |
 | [Rope](https://www.hackthebox.com/machines/rope) | Insane / Linux | 格式化字符串、栈溢出、Canary、ret2libc | 4/5 | 2/5 | writeup_verified |
-| [PlayerTwo](https://www.hackthebox.com/machines/playertwo) | Insane / Linux | Twirp API、固件分析和堆利用 | 4/5 | 5/5 | writeup_verified |
-| [Fatty](https://www.hackthebox.com/machines/fatty) | Insane / Linux | Java 客户端逆向与服务端反序列化 | 4/5 | 5/5 | writeup_verified |
 
 > 评分是研究优先级判断，不是平台难度或质量评级。PlayerTwo、Fatty 在本表重复出现的技术视角已合并，实际只算一台候选。HTB 页面和公开 Writeup 应在正式设计前再次核对。
 
