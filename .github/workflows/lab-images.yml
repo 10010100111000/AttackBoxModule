@@ -537,6 +537,7 @@ jobs:
               echo "CHECK GPG and sudo privilege-escalation assets"
               test -s /home/hish/backup/keyvault.gpg
               test -d /home/hish/.gnupg/private-keys-v1.d
+              su -s /bin/sh hish -c "gpg --homedir /home/hish/.gnupg --batch --list-secret-keys --with-colons | grep -q '^sec:'"
               su -s /bin/sh www-data -c "test -r /home/hish/backup/keyvault.gpg && test -r /home/hish/.gnupg"
               test -x /usr/bin/systeminfo
               test "$(head -n 1 /usr/bin/systeminfo)" = "#!/bin/bash"
