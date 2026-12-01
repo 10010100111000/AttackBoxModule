@@ -41,7 +41,7 @@ The public site is themed as an environmental-awareness/mailing-list page. The l
 3. Discover the login and upload routes through content discovery. A method mismatch on the mailing endpoint returns a verbose Laravel exception, disclosing PHP 8.2.28 and Laravel 11.30.0.
 4. Inspect the login request and error behavior to discover the application's preprod-only session bypass. The `remember` form field must be the literal string `False` or `True`; use `remember=False` for the bypass request, otherwise the controller can fail on an undefined `$keep_loggedin` variable before reaching the preprod branch.
 5. Reproduce CVE-2024-52301 on Laravel 11.30.0. The framework's environment detection can be influenced by crafted request arguments when `register_argc_argv` is enabled. The application contains a preprod branch that creates a session for the privileged Hish account.
-6. Use the management profile page's UniSharp upload endpoint (`POST /upload`, multipart field `upload`). Reproduce CVE-2024-21546 against the vulnerable Filemanager validator: satisfy its image MIME/magic checks and use the trailing-dot filename form so the package derives an executable `.php` destination. Verify the exact multipart MIME, `getClientOriginalExtension()` result, stored filename, route middleware and Apache/PHP handler behavior.
+6. Use the management profile page's UniSharp upload endpoint (`POST /upload`, multipart field `upload`). Reproduce CVE-2024-21546 against the vulnerable Filemanager validator: use a genuine PNG magic header, declare `Content-Type: image/png` on the multipart part, and submit a filename such as `shell.php.`. The vulnerable filename parser sees an empty extension while retaining `shell.php` as the base name, so the stored file becomes executable `shell.php`. Verify the exact multipart MIME, `getClientOriginalExtension()` result, stored filename, route middleware and Apache/PHP handler behavior.
 7. Read the Web Flag through the actual PHP execution context. Do not fake command execution or add a debug endpoint.
 
 ### Linux path
@@ -67,9 +67,10 @@ Reference: [Laravel GHSA-gv7v-rgg6-548h](https://github.com/advisories/GHSA-gv7v
 
 The detailed public Environment writeups describe the app's own profile-image upload route. The reported behavior is:
 
-- A GIF89a prefix is used to satisfy the image-content check.
-- A filename with a trailing dot after the PHP extension passes the extension filter.
-- The application normalizes the trailing dot, and Nginx/PHP executes the uploaded file.
+- The file body starts with a valid PNG signature and the multipart file part declares `Content-Type: image/png`.
+- The upload filename ends in a trailing dot after the PHP extension, for example `shell.php.`. Symfony's filename parsing yields an empty extension and a base name of `shell.php`.
+- UniSharp's vulnerable filename handling therefore stores the executable name `shell.php` in `storage/app/public/files/`; the public URL is `/storage/files/shell.php`.
+- Apache `mod_mime` hands the `.php` file to PHP-FPM for execution as `www-data`.
 
 This is enough to plan a real custom upload-validation/filename-normalization flaw. It is not enough to assign a CVE.
 
@@ -142,7 +143,7 @@ The vulnerable login and upload behaviors must be source-reviewed and manually r
 - [Laravel — CVE-2025-27515 wildcard file validation advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4)
 - [Ryuki — Environment](https://blog.ryuki.dev/ctf/htb/machines/environment)
 - [Axura — HTB Environment](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/)
-- [TechnoWiz4rds — Environment upload request and GIF/trailing-dot behavior](https://blog.technowiz4rds.com/posts/environment/)
+- [Foobarto — Environment controller, three upload filters and Apache/PHP-FPM path](https://foobarto.me/htb/machines/environment/)
 - [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h)
 - [CVE-2024-21546 — UniSharp Laravel Filemanager](https://github.com/advisories/GHSA-6569-3785-r3v6)
 - [UniSharp Laravel Filemanager v2.8.0 source](https://github.com/UniSharp/laravel-filemanager/tree/v2.8.0)
