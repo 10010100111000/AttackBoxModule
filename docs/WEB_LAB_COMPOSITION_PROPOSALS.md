@@ -2921,3 +2921,55 @@
 | C128 Encrypted Traffic Discovery | TLS artifact → hidden management interface | Intermediate | Pattern |
 
 本轮组合仍以完整 VulnHub 原题为依据，未启动靶机制作。
+---
+
+## 57. 第二十一轮组合研究：SQLite 管理界面与 SSH 日志投毒（Round 21）
+
+### C129 — phpLiteAdmin / SQLite → LFI → WordPress Config → SSH
+
+**参考原题：** VulnHub Zico2。
+
+- 多端口枚举发现 phpLiteAdmin 管理界面和多个 Web 应用目录。
+- phpLiteAdmin 的管理凭据允许访问 SQLite 数据库；数据库中存在用户信息和业务数据。
+- `view.php` 的 `page` 参数存在 LFI；结合 phpLiteAdmin 对数据库内容的写入能力，可创建包含 PHP 内容的 SQLite 数据库/记录，再通过 LFI 触发。
+- 初始 Web Shell 后，从 WordPress 配置文件发现系统用户凭据。
+- 最后通过 sudo tar/zip 的权限配置完成 Root。
+
+**组合价值：** 数据库管理面不是独立摆设，它和 LFI 共享同一目标文件系统；WordPress 配置提供后续 SSH 身份。适合拆分为服务枚举、SQLite 管理、LFI、凭据发现、SSH、sudo 程序六个 Challenge。
+
+**Docker Gate：**
+- 固定 phpLiteAdmin 真实版本、PHP 版本与 SQLite 文件路径；确认数据库内容写入后能否由 PHP LFI 解释/执行，不能只按 Writeup 描述假定。
+- SQLite 数据库必须是实际文件；管理面写入和 LFI 读取需要共享同一容器文件系统。
+- WordPress 配置与 SSH 用户账户必须由初始化流程保持一致。
+- sudo tar/zip 规则严格限制在目标容器；不使用宿主机 bind mount。
+
+**建议：** P2。默认管理凭据降低入口难度，但数据库/LFI/WordPress 的组合有研究价值。
+
+### C130 — LFI → SSH auth.log Poisoning → Hidden Credentials → User Pivot
+
+**参考原题：** VulnHub Bellatrix。
+
+- 首页源码评论提示一个隐藏 PHP 页面；该页面存在 LFI。
+- 通过 LFI 读取 SSH `auth.log`，随后用 SSH 登录尝试将用户名写入日志。
+- 利用日志内容与 PHP include 的交互触发命令执行。
+- Web 目录中 Base64 命名的隐藏目录包含账户信息与字典文件；从中发现后续用户凭据。
+- 用户切换后通过 sudo Vim 获得更高权限。
+
+**组合价值：** LFI 的影响从读取文件扩展到日志投毒；隐藏目录再提供身份材料，形成 Web → SSH 日志 → 系统用户 → sudo 的单机链。
+
+**Docker Gate：**
+- Apache/PHP 与 OpenSSH 必须共享同一目标文件系统和真实 auth.log；SSH 登录日志的实际格式由 sshd 版本决定。
+- PHP 进程必须有读取 auth.log 的权限；若为此将 Web 进程设为 Root，则设计不合格。
+- 日志投毒必须由真实 SSH 认证日志与 PHP include 共同触发。
+- 用户凭据和 sudoers 必须真实初始化；字典文件不能把暴力破解变成唯一门槛。
+
+**建议：** P2。技术模式与 Symfonos 4 相近，但可用于不同的学习场景和 Challenge 组合。
+
+## 58. 第二十一轮组合对比
+
+| 组合 | 核心技术 | 难度方向 | 优先级 |
+|---|---|---|---|
+| C129 Zico2 | phpLiteAdmin / SQLite / LFI / WordPress / SSH / tar | Intermediate | P2 |
+| C130 Bellatrix | LFI / SSH auth.log / PHP include / 用户切换 / sudo Vim | Medium | P2 |
+
+本轮设计来源为完整 VulnHub 原题，不是通用漏洞应用。正式制作前必须复核数据库文件与 LFI 的真实交互、日志权限、SSH 行为和 sudoers 配置。
