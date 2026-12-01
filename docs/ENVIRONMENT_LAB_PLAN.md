@@ -20,12 +20,14 @@ The focused Web Challenge ends at the actual www-data execution boundary and sub
 Public writeups consistently identify the following target stack:
 
 - Debian 12.
-- Nginx 1.22.1.
+- Nginx 1.22.1 at the public edge.
+- Public writeup evidence indicates an Apache/PHP backend behind Nginx; Apache's PHP handler executes the uploaded file. Reconstruct the exact proxy/backend split rather than replacing it with a single Nginx/PHP-FPM stack.
 - OpenSSH 9.2p1 (Debian 12 package line).
 - PHP 8.2.28.
 - Laravel 11.30.0.
 - Laravel session cookies and CSRF-protected forms.
-- Public request captures show a single multipart field named `upload` for the profile-image endpoint; treat this as writeup evidence, not proof of the original controller implementation.
+- UniSharp Laravel Filemanager route naming is visible in a leaked route snippet (`unisharp.lfm.upload`). The upload behavior and vulnerable validator match `unisharp/laravel-filemanager` before 2.9.1; pin the real package at v2.8.0 after validating dependency compatibility.
+- Public request captures show a single multipart field named `upload` for the profile-image endpoint.
 - SQLite application database is mentioned in one detailed writeup; verify the actual app schema and PHP PDO requirements before deciding whether SQLite is required in the final runtime.
 
 The public site is themed as an environmental-awareness/mailing-list page. The login portal and profile page are part of the same Laravel application. A useful player path begins with the mailing form and a method-discovery clue, not a pre-announced vulnerable endpoint.
@@ -37,9 +39,9 @@ The public site is themed as an environmental-awareness/mailing-list page. The l
 1. Recon identifies HTTP and SSH. The HTTP service redirects to a virtual host. For TryToPwn, use a reserved training name such as `environment.test`, not the original `.htb` hostname; the Challenge must explain the required `/etc/hosts` mapping.
 2. Browse the public mailing-list form and inspect its normal request/response behavior.
 3. Discover the login and upload routes through content discovery. A method mismatch on the mailing endpoint returns a verbose Laravel exception, disclosing PHP 8.2.28 and Laravel 11.30.0.
-4. Inspect the login request and error behavior to discover the application's preprod-only session bypass.
+4. Inspect the login request and error behavior to discover the application's preprod-only session bypass. The `remember` form field must be the literal string `False` or `True`; use `remember=False` for the bypass request, otherwise the controller can fail on an undefined `$keep_loggedin` variable before reaching the preprod branch.
 5. Reproduce CVE-2024-52301 on Laravel 11.30.0. The framework's environment detection can be influenced by crafted request arguments when `register_argc_argv` is enabled. The application contains a preprod branch that creates a session for the privileged Hish account.
-6. Use the management profile page's actual image upload. Public writeups describe a GIF89a polyglot and a trailing-dot filename normalization issue that allows a PHP file to be saved and executed from the storage path. Verify the exact route, filename normalization, content-type check, Nginx/PHP handler behavior and resulting www-data context.
+6. Use the management profile page's UniSharp upload endpoint (`POST /upload`, multipart field `upload`). Reproduce CVE-2024-21546 against the vulnerable Filemanager validator: satisfy its image MIME/magic checks and use the trailing-dot filename form so the package derives an executable `.php` destination. Verify the exact multipart MIME, `getClientOriginalExtension()` result, stored filename, route middleware and Apache/PHP handler behavior.
 7. Read the Web Flag through the actual PHP execution context. Do not fake command execution or add a debug endpoint.
 
 ### Linux path
@@ -71,35 +73,36 @@ The detailed public Environment writeups describe the app's own profile-image up
 
 This is enough to plan a real custom upload-validation/filename-normalization flaw. It is not enough to assign a CVE.
 
-### CVE attribution remains unresolved — do not copy the machine synopsis blindly
+### Confirmed: CVE-2024-21546 — UniSharp Laravel Filemanager
 
-The HTB synopsis currently labels the upload issue as **CVE-2024-2154**. That identifier is demonstrably unrelated: the NVD record describes SQL injection in SourceCodester Online Mobile Management Store 1.0, not Laravel or file upload. Treat the HTB synopsis identifier as an apparent typo/misattribution.
+The upload route is identified in a leaked route snippet as `unisharp.lfm.upload`, and the upload behavior matches the affected UniSharp Laravel Filemanager package. The official advisory states that `unisharp/laravel-filemanager` versions before 2.9.1 permit RCE when a valid MIME type is used with a dot appended after the PHP extension. The security fix is commit `8170760`, which adds validation rejecting non-alphanumeric extension characters.
 
-IppSec's walkthrough labels the upload stage **CVE-2025-27515** (timestamp 14:30). However, the official Laravel advisory is narrower: it concerns bypassing validation for wildcard-validated array file fields such as `files.*`, and is fixed in Laravel 11.44.1. Public Environment request captures instead show a single multipart field named `upload`, with a filename such as `shell.php.`, an image MIME type, and a GIF header. Independent writeups describe a filename blocklist / trailing-dot normalization sequence. These observations do not currently demonstrate the advisory's vulnerable wildcard-array code path. IppSec's CVE attribution is therefore a lead to investigate, not sufficient evidence to label the reproduced upload bug as CVE-2025-27515.
+The upstream v2.8.0 source confirms the relevant implementation:
+- `LfmPath::validateUploadedFile()` calls the executable-MIME check, executable-extension blocklist, and configured MIME validation.
+- `LfmPath::getNewName()` derives the stored base name and extension from Symfony's original filename parsing. With the trailing-dot form, the original extension can be empty while the filename portion retains the PHP-looking suffix; the package then saves the resulting executable filename.
+- The default config disallows executable MIME types and extensions, and validates allowed MIME types. The magic bytes and multipart MIME therefore need to satisfy the package's image checks as well as the vulnerable filename handling.
 
-The strongest public reconstruction currently available is:
-- The upload request is `POST /upload` and the multipart field is shown as `upload`.
-- The body begins with `GIF87a` or `GIF89a` to satisfy an image-signature check; the part is sent with an image MIME type.
-- A filename ending in `.php.` passes the reported extension blocklist and is later normalized to a served `.php` filename under `/storage/files/`.
-- The file is then interpreted by the configured PHP handler as `www-data`.
+Pin `unisharp/laravel-filemanager` v2.8.0 (or another verified affected release compatible with Laravel 11.30.0), not a hand-written imitation of its upload validator. The CI must test the actual Composer-installed package and assert both the vulnerable behavior and the expected resulting executable path.
 
-This points toward an application-level mismatch between filename validation and later filename normalization, combined with weak content-type/signature validation. It is not yet a verified root-cause statement: the actual controller, Laravel validation calls, storage operation, normalization code and Nginx/PHP mapping still need to be reconstructed and tested.
+### CVE-2025-27515 — do not attribute without matching code
 
-Keep these issues distinct:
-- **CVE-2024-52301**: confirmed Laravel environment manipulation via `register_argc_argv` and crafted `--env` query arguments; this is the login bypass. Laravel 11.30.0 is affected; 11.31.0 is the fixed release.
-- **CVE-2025-27515**: IppSec attributes the upload stage to this CVE, but the public single-field request examples do not establish the required wildcard array validation path. Do not assign it unless the reconstructed code proves that path is present.
-- **Trailing-dot / GIF polyglot behavior**: the observed upload technique; provisionally treat it as an application-specific validation/normalization flaw until source-level evidence establishes a framework CVE.
-- **CVE-2024-2154**: unrelated SourceCodester Online Mobile Management Store SQL injection; do not use it for this upload.
-- **CVE-2024-21546**: UniSharp Laravel Filemanager code injection before 2.9.1; no evidence currently proves that Environment uses this package. Do not add the package or claim this CVE.
+IppSec's video labels the upload stage CVE-2025-27515, but the public upload request and the route naming point to UniSharp Laravel Filemanager, and the exact trailing-dot/mimetype behavior is directly covered by CVE-2024-21546. Do not add CVE-2025-27515 to the Challenge unless a separate source-level vulnerable code path is found. It is not needed to explain the reproduced upload exploit.
 
-Before implementation, inspect the actual request field and multipart structure, route/controller, validation rules, filename normalization, Composer lockfile, storage path and Nginx/PHP handling. Reproduce the same sequence against the pinned app. Attribute a CVE only if the source-level vulnerable code matches the official advisory; otherwise document the weakness as the application's own upload-validation bug.
+### Confirmed: CVE-2024-52301 — Laravel environment override
 
-References: [IppSec walkthrough (upload CVE section at 14:30)](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [TechnoWiz4rds request capture](https://blog.technowiz4rds.com/posts/environment/), [0xJB upload-path analysis](https://01xjb.github.io/writeups/hackthebox/linux/medium/environment/), [Laravel CVE-2025-27515 advisory](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4), [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h), [NVD CVE-2024-2154](https://nvd.nist.gov/vuln/detail/CVE-2024-2154).
+Laravel 11.30.0 is within the affected range; the fix was released in 11.31.0. When `register_argc_argv` is enabled, crafted request arguments can influence Laravel's environment detection. The application-specific `preprod` login branch turns that into authentication bypass. The application also requires the exact `remember=False` form value to avoid an undefined-variable error before the bypass branch.
+
+### Incorrect identifier: CVE-2024-2154
+
+The HTB synopsis labels the upload issue CVE-2024-2154, but that identifier is an unrelated SQL injection in SourceCodester Online Mobile Management Store 1.0. Do not use it for this Lab.
+
+References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/GHSA-6569-3785-r3v6), [NVD CVE-2024-21546](https://nvd.nist.gov/vuln/detail/CVE-2024-21546), [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b), [UniSharp v2.8.0 upload validator](https://github.com/UniSharp/laravel-filemanager/blob/v2.8.0/src/LfmUploadValidator.php), [IppSec walkthrough](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [Foobarto detailed Environment reconstruction](https://foobarto.me/htb/machines/environment/).
 
 ## 5. Implementation constraints
 
 - Keep the target to one Linux Docker image. Use Debian 12 slim as the starting point and measure actual final size before deciding whether additional packages are justified.
-- Preserve the observed Nginx/PHP deployment model; do not replace it with Apache merely for convenience.
+- Preserve the observed Nginx edge and Apache/PHP backend relationship; verify whether PHP runs through mod_php or PHP-FPM before pinning the service layout. Do not simplify the deployment to a single server merely for convenience.
+- Install the real `unisharp/laravel-filemanager` v2.8.0 package (or a source-verified affected version) and keep its actual upload route, validation and storage behavior; do not replace it with a fake upload controller.
 - Pin Laravel 11.30.0, PHP 8.2.x and the exact Composer dependency lock. Record the precise versions of any upload-related package after inspecting composer.lock.
 - Use production Composer dependencies only. Exclude Composer, build dependencies, test harnesses and attack-client tools from the final runtime image.
 - Install only the required PHP extensions. If SQLite is used, include only the PDO SQLite runtime extension and its necessary libraries.
@@ -122,13 +125,14 @@ Required CI gates:
 
 1. Build and start the single target image; healthcheck passes.
 2. Verify the public site, virtual-host mapping, Laravel version disclosure and normal mailing/login requests.
-3. Verify the actual Laravel environment override and preprod authentication branch.
-4. Upload the real polyglot/trailing-dot file through the actual profile endpoint and confirm PHP execution as www-data.
-5. Read the Web Flag through that execution path.
-6. Read/decrypt the real GPG key vault and confirm the credential pivot to hish over SSH.
-7. Confirm the exact sudoers environment preservation and exploit the real systeminfo script via BASH_ENV to obtain Root.
-8. Confirm all three versioned Flags match the manifest and the two Challenge answer sets.
-9. Measure final image size and runtime memory. Do not include CI scripts or temporary attacker files in the image.
+3. Verify the actual Laravel environment override, literal `remember=False` requirement and preprod authentication branch.
+4. Verify Composer installed UniSharp Filemanager v2.8.0 and that the actual package route handles the profile upload.
+5. Upload the real image/polyglot with the trailing-dot filename through that route and confirm the package's resulting PHP path executes as www-data.
+6. Read the Web Flag through that execution path.
+7. Read the real GPG keyring and decrypt the vault; confirm SSH login as hish and read the User Flag there.
+8. Confirm the exact sudoers environment preservation and exploit the real systeminfo script via BASH_ENV to obtain Root.
+9. Confirm all three versioned Flags match the manifest and the two Challenge answer sets.
+10. Measure final image size and runtime memory. Do not include CI scripts or temporary attacker files in the image.
 
 ## 7. Source references
 
@@ -141,5 +145,7 @@ Required CI gates:
 - [Axura — HTB Environment](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/)
 - [TechnoWiz4rds — Environment upload request and GIF/trailing-dot behavior](https://blog.technowiz4rds.com/posts/environment/)
 - [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h)
-- [CVE-2024-21546 — UniSharp Laravel Filemanager](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/)
+- [CVE-2024-21546 — UniSharp Laravel Filemanager](https://github.com/advisories/GHSA-6569-3785-r3v6)
+- [UniSharp Laravel Filemanager v2.8.0 source](https://github.com/UniSharp/laravel-filemanager/tree/v2.8.0)
+- [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b)
 - [CVE-2025-27515 — Laravel wildcard file validation](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4)
