@@ -1,43 +1,39 @@
-# 靶机候选与制作选择
-
-> **唯一机器统计来源：** [`catalog/machine-research.json`](../catalog/machine-research.json)
-
-本文件只说明规则，不再维护重复的机器清单或逐台攻击路径。
+# 靶机候选与架构复用研究
 
 ## 数据职责
 
-- `catalog/machine-research.json`：HTB / OffSec PG / VulnHub 候选、难度、来源、当前状态、统计和制作队列。
-- `catalog/web-curriculum.json`：Web 技能覆盖、现有 Lab 与 CI 验收状态。
-- `docs/EXISTING_WEB_LAB_INVENTORY.md`：由现有 JSON 生成的可读摘要，不手工维护机器统计。
+- `catalog/machine-research.json`：机器候选、来源、难度、状态和总量统计的唯一来源。
+- `catalog/machine-architecture.json`：从机器标签生成的技术栈指纹、组件统计和潜在复用家族；不是逐台技术审计结论。
+- `catalog/machine-compositions.json`：PR #109 的 148 项单机组合研究索引；所有条目均为研究资料，不代表已批准制作。
+- `catalog/web-curriculum.json`：现有 Lab、Challenge、Web 技能覆盖和 CI 证据。
+- `docs/WEB_LAB_COMPOSITION_PROPOSALS.md`：组合研究完整说明。
+- `docs/WEB_MACHINE_CANDIDATE_CATALOG.md`、`docs/HTB_PG_LINUX_MASTER_INDEX.md`、`docs/WEB_RESEARCH_LOG.md`：保留的详细候选、来源和历史研究资料。当前机器数量和状态以 machine-research.json 为准。
 
 ## 来源优先级
 
 1. HTB Machines
-2. OffSec Proving Grounds（优先 OSCP 风格单机）
-3. VulnHub（辅助参考；PG Play 中源自 VulnHub 的题目需标明来源）
+2. OffSec Proving Grounds，优先 OSCP 风格 Linux 单机
+3. VulnHub 作为补充；PG Play 中明确源自 VulnHub 的机器必须标注原始来源
 
-## 制作原则
+## 当前阶段
 
-- 一台 Lab 对应一台目标主机；同一目标允许多个真实服务、应用、数据库和 loopback 服务。
-- 一台机器允许多个独立或链式 Challenge / Flag。
-- 不因知识点重复而淘汰好题。
-- Web 不必是初始入口；服务枚举、隐藏管理面和内部服务发现都可以成为主要体验。
-- 不把纯暴力破解作为主要推进门槛。
+**暂停新增 Lab 制作。** 先完成资料统计、架构指纹、基础镜像/Runtime 复用分析和单机组合研究。不得直接按候选列表启动制作。
+
+## 复用原则
+
+- 相同 OS/发行版可评估共享基础镜像层，但不能据此认定应用环境相同。
+- 相同 Runtime/框架可评估共享构建层，必须核对版本、扩展、系统库和依赖。
+- 多个 Challenge 可复用一个 Lab；只有真实服务、数据、身份或业务关系支持时才组合。
+- 不因知识点重复而淘汰好候选；也不因标签相同而机械合并。
+- Web 不必是初始入口；网络服务、代理、邮件、数据库和管理面都可以成为主要攻击面。
 - 不制作依赖容器逃逸或宿主机逃逸的题目。
-- 不研究通用可配置漏洞演示应用；优先完整真实靶机和有可信来源的单机攻击体验。
-- 不等待所有候选审查完成才开始实现；按 JSON 中的制作队列一台一台推进。
+- 不把纯暴力破解作为主要推进门槛。
+- 不再主动研究用户可自行配置的通用漏洞演示应用；优先真实完整靶机。
 
-## 当前用户决策
+## 证据和状态
 
-- Browsed：明确排除，不进入当前制作队列。
-- Environment：单独跟踪，不作为新候选或当前排期阻断项。
-- HTB / PG：主要研究来源。
-- VulnHub：只作补充，不占用主要研究时间。
+候选已收录不等于完成逐台技术审查。社区标签只能用于提出架构假设；确认复用前，必须核实真实组件/版本、服务拓扑、文件和凭据关系、Docker 可行性及资源成本。
 
-## 状态定义
+## 恢复制作的准入条件
 
-具体状态字段和计数口径以 JSON 的 `status_definitions` 为准。候选已收录不等于已完成技术复现，也不等于已批准制作。
-
-## 制作准入
-
-进入实现前，只需要完成该候选自己的简短 Lab Design：目标体验、真实组件/版本、同机服务关系、Challenge/Flag 划分、Docker 风险和 CI 验收目标。无需为所有候选预先写完整攻击链报告。
+完成主要候选统计、现有 Lab 去重、架构家族分析和组合方案评估后，再提出制作顺序。制作队列恢复前必须单独获得用户确认。
