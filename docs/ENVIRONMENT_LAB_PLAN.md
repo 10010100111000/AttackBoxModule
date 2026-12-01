@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Approved next Lab after Race; research baseline established and initial Laravel/UniSharp runtime implementation created. Docker build/startup/health and lightweight asset checks passed (CI run 46655250717). Runtime image: 212,842,115 bytes (203.0 MiB); smoke-container memory: 60.67 MiB. Package exploit behavior and the full player path still require development verification.  
+**Status:** Approved next Lab after Race; research baseline established and initial Laravel/UniSharp runtime implementation created. Docker build/startup/health and lightweight asset checks passed (CI run 46655690688). Runtime image: 212,842,115 bytes (203.0 MiB); smoke-container memory: 60.68 MiB. Package exploit behavior and the full player path still require development verification.  
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 
