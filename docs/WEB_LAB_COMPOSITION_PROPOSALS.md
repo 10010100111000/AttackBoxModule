@@ -2532,3 +2532,128 @@
 | P2 | C106 Abducted | SMB 打印服务与系统服务链；非 Web 入口 |
 
 以上组合均来自完整 HTB 原题的公开攻击路径。正式设计前仍需核对镜像版本、真实服务拓扑、运行用户和单机 Docker 可行性。
+---
+
+## 50. 第十八轮组合研究：VulnHub 多服务与内部目录服务（Round 18）
+
+### C107 — SMB Credential Discovery → Hidden WordPress → Mail-Masta LFI
+
+**参考原题：** VulnHub Symfonos 1。
+
+- SMB anonymous share 暴露 `attention.txt` 等凭据/业务线索。
+- 共享目录中的密码与其他 SMB share、隐藏 WordPress 路径关联。
+- WordPress 插件 Mail-Masta 存在未认证 LFI。
+- LFI 读取本机邮件文件，进一步关联账户恢复/WordPress 管理权限。
+- 后续从 Web foothold 进入 Linux 权限阶段。
+
+**组合价值：** SMB、文件、邮件和 WordPress 不是并列摆放，而是共享账户/邮件线索；适合多 Flag：SMB 情报、隐藏站点发现、LFI、Web 用户、系统权限。
+
+**Docker Gate：** SMB 与 Apache/PHP/WordPress 需共享真实文件/凭据；Mail-Masta 插件版本及 LFI 路由需固定；邮件文件和账户恢复流程需可重复初始化。
+
+**建议：** P1。作为 SMB→Web 的入门/中级综合靶机。
+
+### C108 — Shellshock CGI → FTP Traffic / Credential Discovery
+
+**参考原题：** VulnHub Symfonos 3。
+
+- HTTP 多层目录枚举发现隐藏 CGI-BIN underworld 路径。
+- CGI 脚本存在 Shellshock，获得初始 Shell。
+- 系统中有 FTP 服务和定时/后台脚本发送数据；观察 FTP 明文流量可发现后续凭据或命令线索。
+- 后续用户切换与 Root 路径需要按原题服务配置核实。
+
+**组合价值：** Web 目录发现与 CGI 漏洞之后，玩家需要转向 FTP 协议和流量分析；不是单纯 Shellshock 练习。
+
+**Docker Gate：** CGI 必须由真实 Bash/HTTP Server 调用；固定易受影响 Bash 版本或可验证的受影响行为；FTP 与后台脚本在同一目标网络栈运行；若流量捕获依赖额外网络权限，优先设计可观察的 FTP 服务端日志/文件数据而不是要求 privileged。
+
+**建议：** P2。先复核后半段原题预期路径，避免把 Writeup 中未完整记录的细节写成正式攻击链。
+
+### C109 — PHP LFI / SSH Log Poisoning → Localhost Flask Service
+
+**参考原题：** VulnHub Symfonos 4。
+
+- Web 参数 `file` 存在 LFI，可读取 `/var/log/auth.log`。
+- SSH 用户名字段可写入 PHP 代码，借助 SSH 登录日志形成 log poisoning。
+- 取得 Web Shell 后，从 Web 源码读取数据库凭据。
+- 进程枚举发现只监听 localhost 的 Flask 应用，应用使用 jsonpickle 反序列化 Base64 Cookie。
+- 利用内部应用的反序列化边界完成 Root 阶段。
+
+**组合价值：** 非常符合“外部 Web → 系统日志 → 数据库 → localhost 内部 Web 服务”的发现式链条。可拆为 LFI、日志投毒、配置/DB 凭据、内部服务发现、反序列化等 Challenge。
+
+**Docker Gate：** SSH、Apache/PHP、MySQL/数据库和 Flask 必须属于同一目标主机；auth.log 必须由真实 sshd 产生；Flask 仅绑定 127.0.0.1；jsonpickle 版本/类加载行为固定；不要为简化部署将 Flask 放到另一台目标容器。
+
+**建议：** P1。优先研究的内部服务综合题。
+
+### C110 — File Read → LDAP Credentials → SSH → DPKG
+
+**参考原题：** VulnHub Symfonos 5。
+
+- PHP `url` 参数允许读取本地文件或 file URI。
+- 读取 Web 管理页面源码得到 LDAP 管理凭据。
+- 通过 LDAP 枚举目录对象，发现系统用户凭据。
+- 使用 SSH 建立用户会话。
+- sudo 允许执行 dpkg，利用真实包安装生命周期脚本形成 Root。
+
+**组合价值：** Web 文件读取带来 LDAP 凭据，LDAP 再成为 SSH 用户发现/身份来源；很适合 Web 与目录服务结合。
+
+**Docker Gate：** LDAP 必须是真实目录服务，Web 页面读取到的凭据必须能认证该 LDAP；目录中的用户/SSH 账户需要一致；dpkg sudoers 和包安装脚本在目标容器内运行。
+
+**建议：** P1。适合中级多服务、多 Flag 单机靶机。
+
+### C111 — Anonymous FTP / ProFTPD mod_copy / Multi-Service Host
+
+**参考原题：** VulnHub Digitalworld.local Joy。
+
+- FTP anonymous 可访问并上传到特定目录；目录中存在版本控制/运维说明。
+- SMB、HTTP 和邮件服务同时开放，FTP 配置/版本线索帮助识别 ProFTPD mod_copy 攻击面。
+- 利用 mod_copy 的文件复制能力取得初始访问。
+- 用户目录中的秘密文件提供凭据或脚本线索；自定义 sudo 脚本形成 Root 阶段。
+
+**组合价值：** 多服务枚举、FTP 版本隐藏、配置文件和用户文件线索组成自然链；比单纯 FTP 暴露更有综合训练价值。
+
+**Docker Gate：** 固定 ProFTPD 受影响版本/模块和真实 FTP 配置；匿名上传路径、SMB share、Web 根目录之间的文件关系必须真实；自定义 sudo 脚本有源码并限定容器内影响。
+
+**建议：** P1。值得研究原题并提取多服务组织方式。
+
+### C112 — Hidden Web Pages / File Disclosure / Restricted SSH / User Pivot
+
+**参考原题：** VulnHub Digitalworld.local Development。
+
+- HTTP 8080 提供 HTML 页面列表，源码和隐藏页面暴露更多路径。
+- SiTeFiLo 登录/文件处理组件存在敏感文件披露，获取用户密码哈希并恢复账户。
+- SSH 登录后进入 restricted shell，需要理解受限命令环境和 Python 行为。
+- 用户切换后通过 sudo Vim/Nano 配置完成 Root。
+
+**组合价值：** 隐藏页面、源码、文件披露、受限 Shell 和多用户 sudo 形成完整过程；适合多个 Challenge 分阶段。
+
+**Docker Gate：** 锁定旧版 SiTeFiLo 组件和 PHP 环境；restricted shell 必须由真实 shell 配置/命令限制实现；用户之间的文件权限和 sudoers 必须真实。
+
+**建议：** P1/P2。适合中级 Linux + Web 综合题。
+
+### C113 — WordPress LFI / PHP Filter / AES Helper via Sudo
+
+**参考原题：** VulnHub Prime: 1。
+
+- WordPress/隐藏页面侦察发现 PHP 图片处理参数。
+- PHP Filter LFI 读取用户文件和应用源码，发现 Web foothold 线索。
+- 获得 Web 用户后，sudo 允许运行自定义 AES 解密辅助程序。
+- 分析程序输入/密钥/密文关系得到 Root 权限。
+
+**组合价值：** LFI 不只是读配置，而是辅助理解应用和加密辅助程序；后半段可独立设计成一个 Linux 程序审计 Challenge。
+
+**Docker Gate：** 固定 PHP 版本和 Filter 行为；AES helper 必须是真实程序，固定编译/解释环境；仅保留原题预期的 AES/sudo 路径，不采用旧内核漏洞的非预期解法。
+
+**建议：** P2。作为 Web LFI + 本机程序分析参考。
+
+## 51. 第十八轮组合优先级
+
+| 组合 | 主要服务/技术 | 难度方向 | 研究优先级 |
+|---|---|---|---|
+| C109 Symfonos 4 | PHP LFI / SSH log / DB / localhost Flask/jsonpickle | Intermediate | P1 |
+| C110 Symfonos 5 | PHP file read / LDAP / SSH / dpkg | Intermediate | P1 |
+| C111 Joy | FTP / SMB / HTTP / ProFTPD / sudo script | Intermediate | P1 |
+| C107 Symfonos 1 | SMB / WordPress / Mail-Masta / mail | Intermediate | P1 |
+| C112 Development | Hidden Web / file disclosure / restricted SSH / sudo | Intermediate | P1/P2 |
+| C108 Symfonos 3 | CGI Shellshock / FTP traffic | Intermediate | P2 |
+| C113 Prime: 1 | WordPress / PHP Filter / AES helper | Intermediate | P2 |
+
+本轮组合均来源于完整 VulnHub VM 原题。正式设计前仍需核对官方镜像版本、服务配置、原题预期解法与当前 Docker 单目标边界。
