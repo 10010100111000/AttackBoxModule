@@ -499,7 +499,7 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | [Dyplesher](https://www.hackthebox.com/machines/dyplesher) | Insane / Linux | 暴露 Git 凭据、Minecraft 插件 RCE、Wireshark 组流量分析 | 4/5 | 4/5 | writeup_verified |
 | [Fatty](https://www.hackthebox.com/machines/fatty) | Insane / Linux | Java 厚客户端逆向、客户端/服务端协议、不安全反序列化、Classpath 注入 | 4/5 | 5/5 | writeup_verified |
 | [CTF](https://www.hackthebox.com/machines/ctf) | Insane / Linux | LDAP Injection、OTP 绕过、Token 操作 | 4/5 | 5/5 | writeup_verified |
-| [Intense](https://www.hackthebox.com/machines/intense) | Insane / Linux | SQL truncation、SNMP 认证/RCE、定制 SUID 二进制 | 4/5 | 5/5 | writeup_verified |
+| [Intense](https://www.hackthebox.com/machines/intense) | Insane / Linux | SQL truncation、SNMP 认证/RCE、定制 SUID 二进制 | 4/5 | 5/5 | existing_reference |
 | [Undetected](https://www.hackthebox.com/machines/undetected) | Insane / Linux | Apache 模块后门分析、自定义内核模块/后门分析 | 4/5 | 3/5 | writeup_verified |
 | [Sink](https://www.hackthebox.com/machines/sink) | Insane / Linux | HTTP Request Smuggling、管理员会话、AWS Secrets Manager/KMS | 5/5 | 5/5 | writeup_verified |
 | [Nightmare](https://www.hackthebox.com/machines/nightmare) | Insane / Linux | 注册时写入、登录时触发的 Second-order SQLi | 4/5 | 5/5 | writeup_verified |
@@ -574,13 +574,13 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | [CarpeDiem](https://www.hackthebox.com/machines/carpediem) | Hard / Linux | Backdrop CMS → Trudesk 工单系统 → VoIP CDR 分析 | CMS、工单平台和电话记录之间的业务关联；原题 Docker pivot 部分不纳入 | 3/5 | 5/5 | deferred |
 | [RainyDay](https://www.hackthebox.com/machines/rainyday) | Hard / Linux | API 利用 → Python Pickle 反序列化 → Docker Secret | API、Python 序列化和 Secret 管理；需核实是否涉及容器边界 | 4/5 | 4/5 | discovered |
 | [Falafel](https://www.hackthebox.com/machines/falafel) | Hard / Linux | PHP Type Juggling → Boolean Blind SQLi → 文件写入/系统提权 | 同一 Web 应用多个输入/认证缺陷，适合多 Challenge | 4/5 | 4/5 | writeup_verified |
-| [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | 智能合约/区块链应用 → IPFS → SUID 程序 | Web3 应用、内容寻址存储和本机权限 | 4/5 | 4/5 | writeup_verified |
+| [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | 智能合约/区块链应用 → IPFS → SUID 程序 | Web3 应用、内容寻址存储和本机权限 | 4/5 | 4/5 | service_reference_only |
 
 ### 18.2 其他 Hard Linux 参考
 
 | 机器 | 技术方向 | 研究价值 | 状态 |
 |---|---|---|---|
-| [Usage](https://www.hackthebox.com/machines/usage) | Laravel Blind SQLi、laravel-admin 文件上传、Cron | 现代 PHP 框架和后台管理组件组合 | writeup_verified |
+| [Usage](https://www.hackthebox.com/machines/usage) | Laravel Blind SQLi、laravel-admin 文件上传、Cron | 现有 AttackBox Lab；只保留原题参考 | existing_reference |
 | [Writer](https://www.hackthebox.com/machines/writer) | SQLi、SMTP、apt hook | 已列入优先研究，不重复计数 | existing_candidate |
 | [Compiled](https://www.hackthebox.com/machines/compiled) | Gitea、Go、Git Hooks | 已列入优先研究，不重复计数 | existing_candidate |
 | [Undetected](https://www.hackthebox.com/machines/undetected) | Apache/Kernel Module 后门分析 | 逆向与防御性分析、服务完整性 | existing_candidate |
