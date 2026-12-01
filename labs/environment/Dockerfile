@@ -14,7 +14,7 @@ COPY app/ /var/www/app/
 COPY build/initialize_database.php /tmp/initialize_database.php
 COPY build/create_hish_identity.sh /tmp/create_hish_identity.sh
 COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
-RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs database \
+RUN mkdir -p bootstrap/cache storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs database \
  && cp .env.example .env \
  && composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
  && php /tmp/initialize_database.php /var/www/app/database/database.sqlite \
