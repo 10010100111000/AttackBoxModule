@@ -1635,3 +1635,135 @@
 3. **架构/业务参考**：crAPI、WebSploit Labs。
 
 只有第一类直接进入机器候选；第二类必须代码审查后才能成为正式 Lab 素材；第三类用于设计参考，不直接部署为 TryToPwn 靶机。
+
+
+---
+
+## 33. 第十轮组合研究：状态页、工作流、备份与可审查应用源码（Round 10）
+
+### C70 — Status Page → Knowledge Base → Workflow → Backup
+
+**参考来源：** HTB WhiteRabbit（Insane / Linux）。
+
+**公开攻击链摘要：**
+- Uptime Kuma 状态页暴露内部子域名。
+- Wiki.js 知识库文章暴露 GoPhish webhook workflow JSON。
+- HMAC webhook 请求中存在 SQL 注入。
+- 注入结果暴露 restic 备份仓库地址和密码。
+- 恢复备份后发现加密 7z 档案及 SSH Key。
+- SSH 进入后，通过分析自定义 PRNG 的时间种子恢复高权限凭据。
+
+**为什么值得研究：**
+- 玩家从看似无害的状态页开始，自行发现多个隐藏 Web 应用。
+- 文档内容、工作流配置、Webhook、数据库、备份和 SSH 之间存在连续的数据关系。
+- SQLi 的作用是发现备份材料，后续还需要理解 restic、加密档案和自定义 PRNG。
+- 这是一台很好的高级综合靶机，而不是单漏洞练习。
+
+**Docker 研究 Gate：**
+- 核实 Uptime Kuma、Wiki.js、GoPhish/n8n 工作流实际由哪些进程/服务承担；公开 Writeup 中的产品与流程名称需要对照原始机器复核，不能仅凭描述混为同一个产品。
+- 备份必须由真实 restic 仓库生成并可恢复。
+- 7z 加密档案与 SSH Key 必须真实关联。
+- PRNG 算法必须从真实自定义程序/源码行为中恢复，不能直接写死密码。
+- 所有服务属于同一目标主机/实例边界；如果必须依赖第二台目标主机则不纳入当前方案。
+
+**建议：** P1 原题复刻研究，专家级；组合重构价值也很高。
+
+### C71 — Spring Boot Insurance Application Multi-Challenge
+
+**参考来源：** cepexeo/vuln-lab 的 ClaimDesk。
+
+**公开项目提供的素材：**
+- Spring Boot 保险理赔业务应用。
+- SQLi、IDOR、XSS、路径遍历、SSTI、反序列化、Actuator/H2 Console 等攻击面。
+- 项目提供 ground truth 文档和 Docker 构建配置。
+
+**建议的单机设计：**
+- 将 ClaimDesk 作为唯一主要业务 Web 应用。
+- 真实数据库作为同一目标内部服务/进程，应用和数据共享真实业务关系。
+- 选择多个有因果关系的 Challenge，例如用户理赔记录访问控制、文件附件处理、管理接口/Actuator、模板或反序列化链。
+- 不要求把项目中所有漏洞都塞进一台机器；先审查源码和 ground truth，再选择有价值的路径。
+
+**Gate：**
+- 逐个读取源码确认漏洞实际代码位置、路由和数据库操作。
+- 锁定 Spring Boot、Java、数据库和依赖版本。
+- 核实 ground truth 与当前分支代码是否一致。
+- 检查是否存在仅为扫描器测试而设计的简单回显或不完整漏洞。
+- 许可证、Dockerfile、初始化数据、Flag 初始化和健康检查需要单独审查。
+
+**建议：** P1 源码审计；不把整个 vuln-lab 的多 Lab Compose 当作单个目标。
+
+### C72 — PHP 8.3 Advanced Business Application
+
+**参考来源：** cepexeo/vuln-lab 的 Kestrel Courier。
+
+**公开项目提供的素材：**
+- PHP 8.3 / Apache 的自定义快递/业务应用。
+- 高级 Lab 方向，包含输入隐藏位置、非直观参数和多步骤漏洞。
+- 仓库提供对应 ground truth/benchmark 说明。
+
+**建议的单机设计：**
+- 以一个真实业务流程（寄件、查询、账户、管理）组织应用。
+- 把漏洞放在 Cookie、路径段、嵌套 JSON、编码字段或多步骤业务操作中，让玩家从黑盒侦察发现。
+- 可将 Web Flag 放在真实业务数据或权限边界中，不强制加入 SSH/Root。
+
+**Gate：**
+- 审查 PHP 源码和 Ground Truth，确认漏洞不是只对扫描器制造的测试回显。
+- 确认 PHP 8.3 和 Apache 配置真实固定。
+- 将 CI 测试与正式靶机分离；测试辅助工具不进入镜像。
+- 确认单个应用可独立运行，不依赖 vuln-lab 其他目标服务。
+
+**建议：** P1 源码审计；可能适合高级 Web 多 Challenge Lab。
+
+### C73 — React / Express Advanced Application
+
+**参考来源：** cepexeo/vuln-lab 的 Stagehand。
+
+**公开项目提供的素材：**
+- React + Express 应用。
+- 高级漏洞位置包括 Cookie、路径段、嵌套 JSON、Base64、WebSocket、GraphQL 字段等非默认爬虫位置。
+- 提供 ground truth 和测试基准。
+
+**建议的单机设计：**
+- 让 React 前端与 Express API 构成一个真实应用。
+- 保留 REST、WebSocket 或 GraphQL 中有业务关系的接口。
+- 让玩家自行识别不同请求协议和隐藏输入位置。
+- Challenge 可以分别考察 API 权限、WebSocket 消息处理、GraphQL resolver 和后台业务流程。
+
+**Gate：**
+- 读取 ground_truth 和 Express handler，确认漏洞实际处理路径。
+- 不将所有输入位置都塞进一个 Lab；选取 2–4 个自然关联的攻击面。
+- 锁定 Node、React、Express 和 GraphQL/WebSocket 依赖版本。
+- 确保只需一个目标主机；应用内部数据库/队列不能变成额外目标。
+
+**建议：** P1 源码审计；适合现代 Web/API 高级综合训练。
+
+### C74 — Single-Application Multi-Stage Source Review
+
+**参考来源：** JavaVulnerableLab、SecureStay、vulnerable-api-lab。
+
+这不是把三个项目直接拼起来，而是建立一个素材审查流程：
+
+1. 选择一个业务模型和主技术栈。
+2. 阅读真实路由、控制器、数据模型、认证和授权代码。
+3. 为每个漏洞记录代码位置、输入点、数据流、前置条件和真实影响。
+4. 只组合共享业务数据/身份/文件/任务流的漏洞。
+5. 固定依赖版本，编写独立黑盒测试和 CI。
+6. 最后才决定 Challenge 与 Flag 的划分。
+
+**优先审查顺序：**
+- JavaVulnerableLab：检查 Java 业务页面、反序列化、Log4j 和访问控制路径。
+- SecureStay：检查 SQLi → 凭据 → IDOR → 账户恢复链是否由当前代码真实实现。
+- vulnerable-api-lab：检查 REST/GraphQL/WebSocket 是否共享真实业务模型，排除伪造云元数据接口。
+
+**建议：** P2 方法论与素材研究，不作为直接靶机。
+
+## 34. 第十轮组合优先级
+
+| 组合 | 主题 | 难度方向 | 原题/素材价值 | 主要风险 |
+|---|---|---|---|---|
+| C70 WhiteRabbit | Status → Knowledge Base → Workflow → Backup → SSH | Expert | 极高 | 多服务依赖、PRNG 复现 |
+| C71 ClaimDesk | Spring Boot 业务应用多 Challenge | Medium–Advanced | 高 | 需要源码/ground truth 审计 |
+| C72 Kestrel Courier | PHP 8.3 高级业务应用 | Advanced | 高 | 需要确认漏洞不是 benchmark mock |
+| C73 Stagehand | React/Express 多协议应用 | Advanced | 高 | 需要选取自然关联的攻击面 |
+| C74 App Source Review | Java / Flask / Django 单应用审计 | 全难度 | 中高 | 源码质量与许可证 |
+
