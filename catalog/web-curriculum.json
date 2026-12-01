@@ -759,6 +759,45 @@
       "release_manifest": "labs/devvortex/flags/releases/0.1.0.json"
     },
     {
+      "id": "django-debug-xss",
+      "path": "labs/django-debug-xss",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "xss",
+      "secondary_categories": [],
+      "validated_skills": [
+        "xss.reflected"
+      ],
+      "implemented_skills": [
+        "xss.reflected"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45233000605",
+      "note": "Harbor Lights 已通过单靶机完整 E2E：真实 PostgreSQL duplicate-key -> Django 1.11.4 DEBUG 技术错误页 XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。版本化 Manifest、镜像 Flag 种子和 Challenge 答案一致；目标镜像 180482005 bytes，运行内存 155.1 MiB / 512 MiB，71 PIDs。Worker 部署与平台判题不属于本 Lab CI 验收。",
+      "variant_profile": {
+        "technology": "Django 1.11.4, Python, PostgreSQL",
+        "initial_discovery": "Normal public registry form and repeated handle registration",
+        "key_constraint_or_mechanism": "Framework technical 500 page error-message HTML context; upstream CVE-2017-12794",
+        "attack_path": "Register username -> duplicate triggers native PostgreSQL IntegrityError -> real Django debug page XSS",
+        "incremental_learning_value": "Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser",
+        "confidence": "verified_by_independent_black_box_ci"
+      },
+      "skill_mapping_stage": "single_instance_django_1_11_4_postgresql_editorial_chromium_xss_flag_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/django-debug-xss-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
+      "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf"
+    },
+    {
       "id": "editorial",
       "path": "labs/editorial",
       "track": "web",
@@ -798,6 +837,151 @@
       "e2e_ci_workflow": ".github/workflows/editorial-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
       "e2e_ci_commit": "c6b20198c8e0310f489e3c0c9741320bdaab147c"
+    },
+    {
+      "id": "environment",
+      "path": "labs/environment",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "file_upload",
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [
+        "auth_session.login-bypass",
+        "file_upload.polyglot",
+        "file_upload.extension-bypass",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "implemented_skills": [
+        "auth_session.login-bypass",
+        "file_upload.polyglot",
+        "file_upload.extension-bypass",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://foobarto.me/htb/machines/environment/",
+      "note": "Environment is implemented in PR #105 as one Debian 12 target image shared by Environment Web (Web Flag) and Environment (Web/User/Root Flags). Dedicated single-target E2E passed on commit a4046368897d81e883b53fac9f754282f71f4c29: Laravel 11.30.0 CVE-2024-52301 preprod login bypass -> real UniSharp Laravel Filemanager v2.8.1 CVE-2024-21546 upload/PHP execution as www-data -> Web Flag -> GPG keyvault recovery -> SSH hish/User Flag -> sudo-preserved BASH_ENV through systeminfo/Root Flag. The exact original HTB UniSharp patch remains unconfirmed; v2.8.1 is the verified TryToPwn reproduction pin. The User Flag is deliberately changed from the original reported root:hish 0644 to hish:hish 0600 so SSH is a distinct Flag stage. Image 212,852,620 bytes; runtime 65.5 MiB; 66 PIDs. Merged into main; main image publication pending.",
+      "variant_profile": {
+        "technology": "Debian 12, Nginx 1.22.1, Apache/PHP-FPM, PHP 8.2.28, Laravel 11.30.0, UniSharp Laravel Filemanager candidate 2.8.1, OpenSSH, GPG, sudo",
+        "initial_discovery": "Save the Environment public landing page -> mailing route method error -> Laravel debug disclosure -> Marketing Management Portal login",
+        "key_constraint_or_mechanism": "CVE-2024-52301 environment override; literal remember=False; CVE-2024-21546 PNG magic + image/png multipart + trailing-dot PHP filename; readable GPG keyring; sudo-preserved BASH_ENV",
+        "attack_path": "Recon -> Laravel environment-based login bypass -> UniSharp profile upload -> www-data Web Flag -> GPG keyvault -> SSH hish User Flag -> sudo systeminfo/BASH_ENV -> Root Flag",
+        "incremental_learning_value": "A progressive three-Flag path combines Web authentication, real package upload validation, credential recovery, SSH foothold and Linux environment-variable privilege escalation.",
+        "confidence": "real_laravel_and_unisharp_components;single_target_independent_attacker_full_chain_e2e_passed;versioned_web_user_root_flags_synced;original_unisharp_patch_unconfirmed"
+      },
+      "skill_mapping_stage": "laravel_preprod_auth_bypass_unisharp_upload_php_rce_gpg_ssh_bash_env_root_single_target_full_chain_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/environment-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671",
+      "e2e_ci_commit": "12caa05ef00a30ef19866bf35f51bf202b22b698",
+      "challenge_slugs": [
+        "environment-web",
+        "environment"
+      ],
+      "challenge_categories": {
+        "environment-web": "Web Security",
+        "environment": "Linux Privilege Escalation"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "forge",
+      "path": "labs/forge",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal"
+      ],
+      "implemented_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+      "note": "One target image backs five Challenges and four distinct Flags: Internal Portal (first-stage public URL import redirect SSRF -> localhost-only admin announcements -> SSRF Flag), FTP File Read (second-stage urllib FTP fetch -> ftp.txt Flag), SSH Foothold (FTP key backup -> real OpenSSH login -> /home/user/user.txt Flag), Remote Manage (sudo Python pdb.post_mortem -> Root Flag), plus integrated Forge. FTP is chrooted to /home/user/ftp so the User Flag remains a post-SSH objective. All four versioned Flags are baked into the image and synchronized with five Challenge answers; no runtime injection. Full single-target E2E and generic build/start/health passed. Image 92,356,422 bytes; runtime 35.96 MiB; 61 PIDs.",
+      "variant_profile": {
+        "technology": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
+        "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.test",
+        "key_constraint_or_mechanism": "Public URL fetcher validates only the submitted URL and follows redirects; admin vhost is localhost-only and exposes a second FTP-capable URL fetcher",
+        "attack_path": "Recon -> public Upload from URL -> Requests redirect SSRF -> internal admin announcements -> first SSRF Flag -> admin urllib FTP fetch -> ftp.txt second Flag and SSH key backup -> real SSH user foothold -> user.txt third Flag -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> fourth Root Flag",
+        "incremental_learning_value": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
+        "confidence": "four_stage_single_target_real_ssrf_ftp_ssh_pdb_full_e2e_passed"
+      },
+      "skill_mapping_stage": "four_distinct_flag_stages_and_five_challenge_mappings_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+      "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a"
+    },
+    {
+      "id": "funnel",
+      "path": "labs/funnel",
+      "track": "service",
+      "provisional_difficulty": "beginner",
+      "primary_category": "service_pivot",
+      "secondary_categories": [],
+      "validated_skills": [],
+      "implemented_skills": [
+        "service_pivot.ftp-discovery",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.db-service"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
+      "note": "Funnel 0.1.0 已通过 main 分支单实例独立攻击端 E2E：匿名 FTP 枚举并下载邮件/PDF -> 恢复 christine 默认凭据 -> 真实 OpenSSH 登录 -> SSH -L 转发仅监听 127.0.0.1 的 PostgreSQL 15 -> 通过 secrets.public.flag 取得与 Manifest/镜像种子/Challenge 答案完全一致的唯一 Flag。目标镜像 142,418,142 bytes；CI 运行内存约 47.71 MiB / 768 MiB、10 PIDs。无提权阶段，不添加 User/Root Flag。",
+      "variant_profile": {
+        "technology": "vsftpd, OpenSSH, PostgreSQL",
+        "initial_discovery": "FTP 邮件/策略",
+        "key_constraint_or_mechanism": "非 Web 网络服务",
+        "attack_path": "FTP→SSH隧道→数据库",
+        "incremental_learning_value": "Network Services / Service Pivot only: anonymous FTP discovery, credential recovery, SSH access, local port forwarding and loopback-only PostgreSQL access. It is intentionally outside the 31-topic Web Academy taxonomy.",
+        "confidence": "from_repository_readme_or_existing_tests"
+      },
+      "skill_mapping_stage": "reviewed_outside_web_academy_scope",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
+      "e2e_ci_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6"
     },
     {
       "id": "goodgames",
@@ -844,6 +1028,152 @@
       "e2e_ci_commit": "15f616bfbb1c1b0a4d76e99cb207c59797469095"
     },
     {
+      "id": "htb-headless",
+      "path": "labs/htb-headless",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "command_injection"
+      ],
+      "validated_skills": [
+        "xss.blind",
+        "xss.cross-user-action",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "implemented_skills": [
+        "xss.blind",
+        "xss.cross-user-action",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+      "note": "One target image backs three Challenges: integrated Headless, focused Report Review (blind User-Agent XSS -> persistent real Chromium admin context -> dashboard command injection -> User Flag), and focused Syscheck (sudo relative-path Root Flag). E2E passes the real stored XSS, browser session, authenticated command execution as dvir, and actual sudo /usr/bin/syscheck -> ./initdb.sh execution as UID 0. CI generates two distinct versioned Flags, synchronizes the release manifest, baked image seeds and all three Challenge answers; no runtime injection. Target image 325,828,215 bytes; runtime 278.1 MiB; 117 PIDs. Temporary attacker runs as UID 65534 and is not published. Only target image is a deliverable.",
+      "variant_profile": {
+        "technology": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+        "initial_discovery": "Under-construction landing page -> support form -> inspect report behavior and request headers",
+        "key_constraint_or_mechanism": "User-Agent is concatenated into HTML rendered with Jinja safe; real Chromium reviewer uses loopback-signed admin cookie; dashboard date is passed into os.popen; sudo syscheck runs ./initdb.sh relative to caller's writable current directory",
+        "attack_path": "Recon -> support report -> blind stored XSS in User-Agent -> persistent admin browser context -> authenticated dashboard POST -> shell command injection as dvir -> User Flag -> sudo syscheck relative-path helper -> Root Flag",
+        "incremental_learning_value": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+        "confidence": "single_target_real_chromium_blind_xss_command_injection_sudo_relative_path_full_e2e_passed"
+      },
+      "skill_mapping_stage": "real_user_agent_stored_xss_persistent_admin_browser_command_injection_sudo_relative_path_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+      "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
+    },
+    {
+      "id": "inject",
+      "path": "labs/inject",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "command_injection"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "file_read.lfi",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "file_read.lfi",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+      "note": "One Docker target and one Web Challenge. Real Java UrlResource directory/file traversal -> pom.xml dependency identification -> genuine Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE as frank -> exact Web Flag retrieved from the in-memory goal vault. CI verifies normal upload, directory listing, /etc/passwd and pom.xml disclosure, exact Boot/Java/SCF versions, command execution and exact versioned Flag callback. Target image 110520594 bytes; runtime 118.2 MiB, 27 PIDs. Only the target image is a deliverable; temporary player is not published. Web-only; no SSH/phil/Ansible/root stage.",
+      "variant_profile": {
+        "technology": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
+        "initial_discovery": "Zodd Cloud landing page -> upload normal image -> inspect returned /show_image?img= URL",
+        "key_constraint_or_mechanism": "Real UrlResource path concatenation permits directory listing and traversal; pom.xml discloses the actual vulnerable Spring Cloud Function Web 3.2.2 dependency; routing-expression header triggers CVE-2022-22963 SpEL execution",
+        "attack_path": "Web recon -> image upload -> /show_image directory listing -> path traversal to /etc/passwd and pom.xml -> identify Spring Cloud Function 3.2.2 -> POST /functionRouter with spring.cloud.function.routing-expression -> execute code as frank -> retrieve Web Flag",
+        "incremental_learning_value": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
+        "confidence": "single_target_real_lfi_spring_function_3_2_2_cve_2022_22963_rce_flag_e2e_passed"
+      },
+      "skill_mapping_stage": "single_target_urlresource_lfi_spring_function_spel_rce_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+      "e2e_ci_commit": "812714e23eac0f21dd17b9f3d2b75a4879c0180e"
+    },
+    {
+      "id": "intense",
+      "path": "labs/intense",
+      "track": "web",
+      "provisional_difficulty": "advanced",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "auth_session",
+        "file_read"
+      ],
+      "validated_skills": [
+        "sqli.error-based",
+        "sqli.conditional-error",
+        "auth_session.login-bypass",
+        "file_read.path-traversal"
+      ],
+      "implemented_skills": [
+        "sqli.error-based",
+        "sqli.conditional-error",
+        "auth_session.login-bypass",
+        "file_read.path-traversal"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": [
+        "https://romanh.de/writeup/htb-intense",
+        "https://www.willsroot.io/2020/11/intense-hackthebox-writeup.html",
+        "https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md",
+        "https://github.com/10010100111000/AttackBoxModule/actions/runs/46027395934",
+        "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921"
+      ],
+      "note": "Web-only Intense 已通过独立攻击端 E2E：真实 SQLite 条件错误 oracle 提取管理员 secret，SHA-256 长度扩展伪造 LWT 管理员会话，日志路径遍历读取精确随机 Web Flag。Docker build、普通功能 smoke、题库一致性均通过；镜像 26.5 MB。SNMP、SSH、native binary、Root 和",
+      "variant_profile": {
+        "technology": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
+        "initial_discovery": "Community message board, guest login, public src.zip source archive and 140-character message submission",
+        "key_constraint_or_mechanism": "SQLite INSERT interpolation with direct native error feedback; conditional CASE oracle using a genuine SQLite error; SHA-256 secret-prefix MAC length extension; duplicate session-key overwrite; admin log path traversal",
+        "attack_path": "Recon/source review -> guest login -> message SQLi -> extract admin secret -> forge admin LWT cookie -> admin log viewer -> path traversal -> Web Flag",
+        "incremental_learning_value": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
+        "confidence": "public_writeups_cross_checked; real SQLite and SHA-256 path independently E2E verified"
+      },
+      "skill_mapping_stage": "real_sqlite_conditional_error_sha256_length_extension_admin_log_traversal_e2e_verified",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/intense-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
+      "e2e_ci_commit": "7410abd7dd6cfbe1ce4222ad5234e5b062f24edf"
+    },
+    {
       "id": "nibbles",
       "path": "labs/nibbles",
       "track": "web",
@@ -885,6 +1215,54 @@
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
       "e2e_ci_commit": "0e331a7f39b0d11e1b08c931a77c9087c04fc370"
+    },
+    {
+      "id": "nodeblog",
+      "path": "labs/nodeblog",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "nosql",
+      "secondary_categories": [
+        "xxe",
+        "deserialization"
+      ],
+      "validated_skills": [
+        "nosql.operator-auth-bypass",
+        "xxe.file-read",
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget"
+      ],
+      "implemented_skills": [
+        "nosql.operator-auth-bypass",
+        "xxe.file-read",
+        "deserialization.unsafe-parse",
+        "deserialization.dependency-gadget"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45466022851",
+      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and three separate Challenge Flags. Single-target three-Flag E2E passed: Manifest/seeds/Challenge answers matched; all three Flags retrieved over HTTP through their intended paths. Target image 165559342 bytes; runtime 135.5 MiB, 65 PIDs. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH or additional capabilities. Only target image is a deliverable; CI client is temporary.",
+      "variant_profile": {
+        "technology": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
+        "initial_discovery": "Plain blog index with login; admin-only article creation and XML upload exposed after JSON NoSQLi",
+        "key_constraint_or_mechanism": "JSON nested MongoDB operators bypass auth; libxml2 external entity reveals server.js; node-serialize IIFE executes before signed cookie check",
+        "attack_path": "recon -> JSON $ne auth bypass -> authenticated XML XXE source disclosure -> unsafe cookie deserialization RCE -> Web user flag",
+        "incremental_learning_value": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
+        "confidence": "independent_full_web_chain_ci_verified"
+      },
+      "skill_mapping_stage": "single_instance_three_flag_nosql_xxe_deserialization_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/nodeblog-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
+      "e2e_ci_commit": "e2c885bad421fbeea2b61b8d23ae2cfe4bcbb9c5"
     },
     {
       "id": "openadmin",
@@ -1055,6 +1433,68 @@
       "e2e_ci_commit": "e4d1777b2c42f344b0fe8ff31193f907055b25d2"
     },
     {
+      "id": "race",
+      "path": "labs/race",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "ssti",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure",
+        "file_read"
+      ],
+      "validated_skills": [
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential",
+        "auth_session.password-reset",
+        "ssti.code-execution",
+        "ssti.sandbox-escape"
+      ],
+      "implemented_skills": [
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential",
+        "auth_session.password-reset",
+        "ssti.code-execution",
+        "ssti.sandbox-escape"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
+      "note": "One Ubuntu 22.04 image backs two independently assessed Challenges. Race Web (Web Security) is mapped to backup-file disclosure, credential-chain disclosure, password-reset token exposure and Twig sandbox escape/code execution; its dedicated E2E validates the web foothold and www-data Web Flag. Race (Linux Privilege Escalation) continues through SSH max and FIFO/TOCTOU Root Flag. The filesystem TOCTOU stage is Linux local privilege escalation, not a Web request-race or Business Logic skill. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI; GHCR publishing was skipped.",
+      "variant_profile": {
+        "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
+        "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
+        "key_constraint_or_mechanism": "Grav Admin backup exports account YAMLs; fresh reset token; CVE-2024-28116 Twig sandbox bypass; filesystem FIFO/TOCTOU cron race",
+        "attack_path": "Recon -> backup account -> CMS backup/reset token -> editor -> www-data -> SSH max -> FIFO TOCTOU -> root",
+        "incremental_learning_value": "Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill.",
+        "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flags_1.1.0_prepared_and_validated; image_not_published"
+      },
+      "skill_mapping_stage": "race_web_and_linux_privesc_challenges_full_chain_ci_passed_versioned_flags_1.1.0",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/lab-images.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422",
+      "e2e_ci_commit": "f6e9262e5ca1e6a3164c96b4f574807a9eab45f5",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "race-web",
+        "race"
+      ],
+      "challenge_categories": {
+        "race-web": "Web Security",
+        "race": "Linux Privilege Escalation"
+      },
+      "web_challenge_status": "passed_versioned_release_1.1.0",
+      "web_challenge_flag_version": "1.1.0"
+    },
+    {
       "id": "shocker",
       "path": "labs/shocker",
       "track": "web",
@@ -1094,370 +1534,6 @@
       "e2e_ci_workflow": ".github/workflows/shocker-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248",
       "e2e_ci_commit": "f6b3d0eb94a8aa956121ed75cbbf14acbab3bce3"
-    },
-    {
-      "id": "union",
-      "path": "labs/union",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "command_injection"
-      ],
-      "validated_skills": [
-        "sqli.union",
-        "sqli.file-operations",
-        "command_injection.basic-rce"
-      ],
-      "implemented_skills": [
-        "sqli.union",
-        "sqli.file-operations",
-        "command_injection.basic-rce"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910",
-      "note": "一个真实 MariaDB / PHP / Nginx / OpenSSH / iptables Lab 复用三道 Challenge：01 UNION SQLi 从 november.flag 提取 UHC 资格 Flag；02 MariaDB FILE / LOAD_FILE 读取 config.php，复用凭据经 SSH 取得 User Flag；03 已认证 firewall.php 的 X-Forwarded-For 命令注入结合真实 sudo 权限取得 UID 0 Root Flag。三枚答案由 CI 版本化生成，烘焙进镜像并同步各自 Challenge。单实例独立攻击端完整 E2E 已通过，目标镜像约 89.4 MB，实测内存约 73.27 MiB、23 PIDs。",
-      "variant_profile": {
-        "technology": "PHP, MariaDB, Nginx, iptables",
-        "initial_discovery": "UHC 资格查询页面；SSH 初始被真实 iptables INPUT policy 阻断",
-        "key_constraint_or_mechanism": "单列 MariaDB UNION / FILE；资格 session 驱动 iptables 放行；X-Forwarded-For 被拼接进 system()",
-        "attack_path": "Challenge 01 数据库 qualifier → Challenge 02 config FILE / SSH User → Challenge 03 HTTP Header / sudo Root",
-        "incremental_learning_value": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
-        "confidence": "from_repository_readme_or_existing_tests"
-      },
-      "skill_mapping_stage": "three_reused_challenges_union_sqli_file_ssh_http_header_sudo_single_instance_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/union-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
-      "e2e_ci_commit": "2517372fc3bfdf4f8083ad81b40f11778653d78d",
-      "challenge_count": 3,
-      "challenge_paths": [
-        "challenges/sql-injection/12-union-qualifier/uhc-qualifier.md",
-        "challenges/network-services/union/ssh-credential-reuse.md",
-        "challenges/command-injection/union/http-header-firewall.md"
-      ]
-    },
-    {
-      "id": "validation",
-      "path": "labs/validation",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "auth_session"
-      ],
-      "validated_skills": [
-        "sqli.second-order",
-        "sqli.union",
-        "sqli.file-operations"
-      ],
-      "implemented_skills": [
-        "sqli.second-order",
-        "sqli.union",
-        "sqli.file-operations"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166657712",
-      "note": "真实 Alpine 3.20 / MariaDB / PHP-FPM / Apache / su 实现。单实例独立攻击端完整验证：真实注册流程 prepared INSERT 保存 country，账户页后续 SELECT 触发二阶 SQLi；UNION / LOAD_FILE 读取真实 config.php，恢复数据库与 root 复用凭据；INTO OUTFILE 写入 PHP 命令端点，以 apache 身份读取精确 User Flag；通过 PTY 原生 su 取得 UID 0 并读取精确 Root Flag。CI 按版本生成 User/Root Flag，烘焙到镜像并同步 Challenge answer，无 Worker 运行时注入。",
-      "variant_profile": {
-        "technology": "PHP, MariaDB",
-        "initial_discovery": "先提交国家字段、后面 Cookie 引用",
-        "key_constraint_or_mechanism": "真实二阶 SQLi",
-        "attack_path": "持久字段→后续查询→FILE→su Root",
-        "incremental_learning_value": "二阶与普通即时 UNION 的时间/状态不同",
-        "confidence": "from_repository_readme_or_existing_tests"
-      },
-      "skill_mapping_stage": "single_instance_second_order_sqli_mariadb_file_php_fpm_native_su_root_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/validation-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-      "e2e_ci_commit": "70e893451d70e093ac227ae86a0d0bdc9c5fd5b9"
-    },
-    {
-      "id": "funnel",
-      "path": "labs/funnel",
-      "track": "service",
-      "provisional_difficulty": "beginner",
-      "primary_category": "service_pivot",
-      "secondary_categories": [],
-      "validated_skills": [],
-      "implemented_skills": [
-        "service_pivot.ftp-discovery",
-        "service_pivot.ssh-tunneling",
-        "service_pivot.db-service"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "note": "Funnel 0.1.0 已通过 main 分支单实例独立攻击端 E2E：匿名 FTP 枚举并下载邮件/PDF -> 恢复 christine 默认凭据 -> 真实 OpenSSH 登录 -> SSH -L 转发仅监听 127.0.0.1 的 PostgreSQL 15 -> 通过 secrets.public.flag 取得与 Manifest/镜像种子/Challenge 答案完全一致的唯一 Flag。目标镜像 142,418,142 bytes；CI 运行内存约 47.71 MiB / 768 MiB、10 PIDs。无提权阶段，不添加 User/Root Flag。",
-      "variant_profile": {
-        "technology": "vsftpd, OpenSSH, PostgreSQL",
-        "initial_discovery": "FTP 邮件/策略",
-        "key_constraint_or_mechanism": "非 Web 网络服务",
-        "attack_path": "FTP→SSH隧道→数据库",
-        "incremental_learning_value": "Network Services / Service Pivot only: anonymous FTP discovery, credential recovery, SSH access, local port forwarding and loopback-only PostgreSQL access. It is intentionally outside the 31-topic Web Academy taxonomy.",
-        "confidence": "from_repository_readme_or_existing_tests"
-      },
-      "skill_mapping_stage": "reviewed_outside_web_academy_scope",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
-      "e2e_ci_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6"
-    },
-    {
-      "id": "django-debug-xss",
-      "path": "labs/django-debug-xss",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "xss",
-      "secondary_categories": [],
-      "validated_skills": [
-        "xss.reflected"
-      ],
-      "implemented_skills": [
-        "xss.reflected"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45233000605",
-      "note": "Harbor Lights 已通过单靶机完整 E2E：真实 PostgreSQL duplicate-key -> Django 1.11.4 DEBUG 技术错误页 XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。版本化 Manifest、镜像 Flag 种子和 Challenge 答案一致；目标镜像 180482005 bytes，运行内存 155.1 MiB / 512 MiB，71 PIDs。Worker 部署与平台判题不属于本 Lab CI 验收。",
-      "variant_profile": {
-        "technology": "Django 1.11.4, Python, PostgreSQL",
-        "initial_discovery": "Normal public registry form and repeated handle registration",
-        "key_constraint_or_mechanism": "Framework technical 500 page error-message HTML context; upstream CVE-2017-12794",
-        "attack_path": "Register username -> duplicate triggers native PostgreSQL IntegrityError -> real Django debug page XSS",
-        "incremental_learning_value": "Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser",
-        "confidence": "verified_by_independent_black_box_ci"
-      },
-      "skill_mapping_stage": "single_instance_django_1_11_4_postgresql_editorial_chromium_xss_flag_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/django-debug-xss-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
-      "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf"
-    },
-    {
-      "id": "wondercms-xss",
-      "path": "labs/wondercms-xss",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "xss",
-      "secondary_categories": [
-        "auth_session"
-      ],
-      "validated_skills": [
-        "xss.reflected-attribute"
-      ],
-      "implemented_skills": [
-        "xss.reflected-attribute"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
-      "note": "WonderCMS 3.4.2 单靶机完整 E2E 通过：真实 contact form -> CVE-2023-41425 loginURL 属性上下文 XSS -> 靶机内部管理员 Chromium 会话 -> 受保护 Flag -> 临时 CI 客户端回调。版本化 Manifest、镜像种子与 Sea Glass Challenge 答案一致。正式交付仅包含靶机镜像；CI 辅助镜像不发布。",
-      "variant_profile": {
-        "technology": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
-        "initial_discovery": "正常出版网站 → Contact 表单 Website 字段 → 站点技术识别",
-        "key_constraint_or_mechanism": "CVE-2023-41425 原版 loginURL 表单 action 属性反射型 XSS，需要管理员真实浏览器访问",
-        "attack_path": "侦察 → 提交带 XSS 的 Website URL → 同一靶机容器内 admin bot 登录并巡查 → XSS 读取管理员 Flag → 回连玩家私网监听",
-        "incremental_learning_value": "真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习",
-        "confidence": "real_browser_and_black_box_player_to_flag_ci_verified"
-      },
-      "skill_mapping_stage": "single_instance_wondercms_3_4_2_admin_browser_xss_flag_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/wondercms-xss-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
-      "e2e_ci_commit": "b5e730673bbd0ee29e724c65e76f3d0fb6beb8d8"
-    },
-    {
-      "id": "usage",
-      "path": "labs/usage",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "file_upload",
-        "auth_session"
-      ],
-      "validated_skills": [
-        "sqli.boolean-blind",
-        "sqli.time-blind",
-        "sqli.db-enumeration",
-        "file_upload.polyglot"
-      ],
-      "implemented_skills": [
-        "sqli.boolean-blind",
-        "sqli.time-blind",
-        "sqli.db-enumeration",
-        "file_upload.polyglot"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45386437038",
-      "note": "Usage 0.1.0 versioned Flag release and independent network E2E passed. Four Challenge mappings share one image: Blind Recovery extracts a Flag from the native admin_users.remember_token column through boolean/time blind SQLi; Admin Avatar Upload uses the genuine Laravel-admin 1.8.19 Image field and executable GIF/PHP polyglot as dash; integrated Usage continues through SSH/Monit credential reuse to xander and sudo p7zip 16.02 @listfile Root Flag; 7za Listfile focuses the Linux privilege boundary. The avatar upload is authenticated and constrained to an image field, so it is not classified as unrestricted upload or a generic extension-filter bypass. Normal password reset is the SQLi input workflow, not a password-reset-token vulnerability.",
-      "variant_profile": {
-        "technology": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
-        "initial_discovery": "Daily Blogs registration and password-recovery form; admin.usage.htb vhost",
-        "key_constraint_or_mechanism": "POST /forget-password email parameter, Laravel CSRF/session, genuine MySQL boolean and time conditions; real vulnerable Laravel-admin Image upload polyglot",
-        "attack_path": "register -> blind SQLi -> extract admin bcrypt -> crack -> admin Laravel-admin login -> avatar upload PHP execution as dash -> SSH key -> Monit credential reuse -> xander -> sudo 7za @listfile root flag read",
-        "incremental_learning_value": "Password-recovery parameter as a genuine MySQL boolean/time blind-SQLi oracle, followed by a vulnerable Laravel-admin Image field accepting an executable image/PHP polyglot; Linux credential pivot is a separate downstream Challenge path.",
-        "confidence": "independent_full_chain_ci_verified"
-      },
-      "skill_mapping_stage": "ci_baked_versioned_database_user_root_flags_full_chain_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/usage-release.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-      "e2e_ci_commit": "7eb10a455539a59cb19500240c4d4d475d49180f"
-    },
-    {
-      "id": "nodeblog",
-      "path": "labs/nodeblog",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "nosql",
-      "secondary_categories": [
-        "xxe",
-        "deserialization"
-      ],
-      "validated_skills": [
-        "nosql.operator-auth-bypass",
-        "xxe.file-read",
-        "deserialization.unsafe-parse",
-        "deserialization.dependency-gadget"
-      ],
-      "implemented_skills": [
-        "nosql.operator-auth-bypass",
-        "xxe.file-read",
-        "deserialization.unsafe-parse",
-        "deserialization.dependency-gadget"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45466022851",
-      "note": "HTB NodeBlog Web-only reconstruction; native MongoDB operator NoSQLi, real libxml2 XXE, vulnerable node-serialize 0.0.4 Cookie RCE and three separate Challenge Flags. Single-target three-Flag E2E passed: Manifest/seeds/Challenge answers matched; all three Flags retrieved over HTTP through their intended paths. Target image 165559342 bytes; runtime 135.5 MiB, 65 PIDs. Real source based on 2022 writeups, not original HTB private app. No root/sudo/SSH or additional capabilities. Only target image is a deliverable; CI client is temporary.",
-      "variant_profile": {
-        "technology": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
-        "initial_discovery": "Plain blog index with login; admin-only article creation and XML upload exposed after JSON NoSQLi",
-        "key_constraint_or_mechanism": "JSON nested MongoDB operators bypass auth; libxml2 external entity reveals server.js; node-serialize IIFE executes before signed cookie check",
-        "attack_path": "recon -> JSON $ne auth bypass -> authenticated XML XXE source disclosure -> unsafe cookie deserialization RCE -> Web user flag",
-        "incremental_learning_value": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
-        "confidence": "independent_full_web_chain_ci_verified"
-      },
-      "skill_mapping_stage": "single_instance_three_flag_nosql_xxe_deserialization_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/nodeblog-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
-      "e2e_ci_commit": "e2c885bad421fbeea2b61b8d23ae2cfe4bcbb9c5"
-    },
-    {
-      "id": "zipping",
-      "path": "labs/zipping",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_read",
-      "secondary_categories": [
-        "sqli",
-        "file_upload",
-        "command_injection"
-      ],
-      "validated_skills": [
-        "file_upload.parser-mismatch",
-        "file_read.path-traversal",
-        "sqli.union",
-        "sqli.filter-bypass",
-        "sqli.file-operations",
-        "file_read.file-to-rce"
-      ],
-      "implemented_skills": [
-        "file_upload.parser-mismatch",
-        "file_read.path-traversal",
-        "sqli.union",
-        "sqli.filter-bypass",
-        "sqli.file-operations",
-        "file_read.file-to-rce"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
-      "note": "One Zipping target image supports three independently assignable Challenges and three distinct versioned Flags. Archive Exposure (file-security): a genuine ZIP Unix symlink discloses the real PHP config's CAREERS_AUDIT_TOKEN; Broken Query (sqli): the multiline filter bypass and MariaDB UNION retrieve a real internal_notes record; File to Execution (integrated): MariaDB FILE writes PHP and the existing LFI executes it as www-data to retrieve the final Flag. The three-Flag single-target E2E passed; Manifest, PHP config, MariaDB seed, execution file and all Challenge answers match. Target image 123275607 bytes; runtime 92.89 MiB, 23 PIDs. Info-ZIP differs from original HTB p7zip 7z and this divergence is disclosed. Only target image is delivered; CI client is temporary. No runtime Flag injection, SSH, sudo, Linux root or extra capabilities.",
-      "variant_profile": {
-        "technology": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-        "initial_discovery": "Watch shop and job resume ZIP uploader",
-        "key_constraint_or_mechanism": "Real Info-ZIP extracts Unix ZIP symlink (original p7zip differs); PHP regex newline bypass -> real MariaDB FILE INTO OUTFILE -> PHP LFI include",
-        "attack_path": "Challenge 01: ZIP Unix symlink -> PHP config CAREERS_AUDIT_TOKEN disclosure; Challenge 02: product query multiline filter bypass -> MariaDB UNION -> internal_notes record; Challenge 03: MariaDB FILE INTO OUTFILE -> existing PHP LFI -> www-data command execution -> final Flag",
-        "incremental_learning_value": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-        "confidence": "single_instance_three_challenge_e2e_passed"
-      },
-      "skill_mapping_stage": "single_instance_three_challenge_archive_disclosure_sqli_file_to_execution_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-      "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
     },
     {
       "id": "soccer",
@@ -1556,90 +1632,36 @@
       "e2e_ci_commit": "714048f8b63c66cf13f4dbd9ec54e8f44d674392"
     },
     {
-      "id": "intense",
-      "path": "labs/intense",
-      "track": "web",
-      "provisional_difficulty": "advanced",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "auth_session",
-        "file_read"
-      ],
-      "validated_skills": [
-        "sqli.error-based",
-        "sqli.conditional-error",
-        "auth_session.login-bypass",
-        "file_read.path-traversal"
-      ],
-      "implemented_skills": [
-        "sqli.error-based",
-        "sqli.conditional-error",
-        "auth_session.login-bypass",
-        "file_read.path-traversal"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": [
-        "https://romanh.de/writeup/htb-intense",
-        "https://www.willsroot.io/2020/11/intense-hackthebox-writeup.html",
-        "https://github.com/zweilosec/htb-writeups/blob/master/linux-machines/hard/intense-write-up.md",
-        "https://github.com/10010100111000/AttackBoxModule/actions/runs/46027395934",
-        "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921"
-      ],
-      "note": "Web-only Intense 已通过独立攻击端 E2E：真实 SQLite 条件错误 oracle 提取管理员 secret，SHA-256 长度扩展伪造 LWT 管理员会话，日志路径遍历读取精确随机 Web Flag。Docker build、普通功能 smoke、题库一致性均通过；镜像 26.5 MB。SNMP、SSH、native binary、Root 和",
-      "variant_profile": {
-        "technology": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
-        "initial_discovery": "Community message board, guest login, public src.zip source archive and 140-character message submission",
-        "key_constraint_or_mechanism": "SQLite INSERT interpolation with direct native error feedback; conditional CASE oracle using a genuine SQLite error; SHA-256 secret-prefix MAC length extension; duplicate session-key overwrite; admin log path traversal",
-        "attack_path": "Recon/source review -> guest login -> message SQLi -> extract admin secret -> forge admin LWT cookie -> admin log viewer -> path traversal -> Web Flag",
-        "incremental_learning_value": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
-        "confidence": "public_writeups_cross_checked; real SQLite and SHA-256 path independently E2E verified"
-      },
-      "skill_mapping_stage": "real_sqlite_conditional_error_sha256_length_extension_admin_log_traversal_e2e_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/intense-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-      "e2e_ci_commit": "7410abd7dd6cfbe1ce4222ad5234e5b062f24edf"
-    },
-    {
-      "id": "inject",
-      "path": "labs/inject",
+      "id": "union",
+      "path": "labs/union",
       "track": "web",
       "provisional_difficulty": "intermediate",
-      "primary_category": "file_read",
+      "primary_category": "sqli",
       "secondary_categories": [
         "command_injection"
       ],
       "validated_skills": [
-        "file_read.path-traversal",
-        "file_read.lfi",
+        "sqli.union",
+        "sqli.file-operations",
         "command_injection.basic-rce"
       ],
       "implemented_skills": [
-        "file_read.path-traversal",
-        "file_read.lfi",
+        "sqli.union",
+        "sqli.file-operations",
         "command_injection.basic-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
-      "note": "One Docker target and one Web Challenge. Real Java UrlResource directory/file traversal -> pom.xml dependency identification -> genuine Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE as frank -> exact Web Flag retrieved from the in-memory goal vault. CI verifies normal upload, directory listing, /etc/passwd and pom.xml disclosure, exact Boot/Java/SCF versions, command execution and exact versioned Flag callback. Target image 110520594 bytes; runtime 118.2 MiB, 27 PIDs. Only the target image is a deliverable; temporary player is not published. Web-only; no SSH/phil/Ansible/root stage.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166660910",
+      "note": "一个真实 MariaDB / PHP / Nginx / OpenSSH / iptables Lab 复用三道 Challenge：01 UNION SQLi 从 november.flag 提取 UHC 资格 Flag；02 MariaDB FILE / LOAD_FILE 读取 config.php，复用凭据经 SSH 取得 User Flag；03 已认证 firewall.php 的 X-Forwarded-For 命令注入结合真实 sudo 权限取得 UID 0 Root Flag。三枚答案由 CI 版本化生成，烘焙进镜像并同步各自 Challenge。单实例独立攻击端完整 E2E 已通过，目标镜像约 89.4 MB，实测内存约 73.27 MiB、23 PIDs。",
       "variant_profile": {
-        "technology": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
-        "initial_discovery": "Zodd Cloud landing page -> upload normal image -> inspect returned /show_image?img= URL",
-        "key_constraint_or_mechanism": "Real UrlResource path concatenation permits directory listing and traversal; pom.xml discloses the actual vulnerable Spring Cloud Function Web 3.2.2 dependency; routing-expression header triggers CVE-2022-22963 SpEL execution",
-        "attack_path": "Web recon -> image upload -> /show_image directory listing -> path traversal to /etc/passwd and pom.xml -> identify Spring Cloud Function 3.2.2 -> POST /functionRouter with spring.cloud.function.routing-expression -> execute code as frank -> retrieve Web Flag",
-        "incremental_learning_value": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
-        "confidence": "single_target_real_lfi_spring_function_3_2_2_cve_2022_22963_rce_flag_e2e_passed"
+        "technology": "PHP, MariaDB, Nginx, iptables",
+        "initial_discovery": "UHC 资格查询页面；SSH 初始被真实 iptables INPUT policy 阻断",
+        "key_constraint_or_mechanism": "单列 MariaDB UNION / FILE；资格 session 驱动 iptables 放行；X-Forwarded-For 被拼接进 system()",
+        "attack_path": "Challenge 01 数据库 qualifier → Challenge 02 config FILE / SSH User → Challenge 03 HTTP Header / sudo Root",
+        "incremental_learning_value": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
+        "confidence": "from_repository_readme_or_existing_tests"
       },
-      "skill_mapping_stage": "single_target_urlresource_lfi_spring_function_spel_rce_e2e_passed",
+      "skill_mapping_stage": "three_reused_challenges_union_sqli_file_ssh_http_header_sudo_single_instance_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1650,43 +1672,189 @@
         "failure_reason": null
       },
       "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/inject-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
-      "e2e_ci_commit": "812714e23eac0f21dd17b9f3d2b75a4879c0180e"
+      "e2e_ci_workflow": ".github/workflows/union-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
+      "e2e_ci_commit": "2517372fc3bfdf4f8083ad81b40f11778653d78d",
+      "challenge_count": 3,
+      "challenge_paths": [
+        "challenges/sql-injection/12-union-qualifier/uhc-qualifier.md",
+        "challenges/network-services/union/ssh-credential-reuse.md",
+        "challenges/command-injection/union/http-header-firewall.md"
+      ]
     },
     {
-      "id": "htb-headless",
-      "path": "labs/htb-headless",
+      "id": "usage",
+      "path": "labs/usage",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "file_upload",
+        "auth_session"
+      ],
+      "validated_skills": [
+        "sqli.boolean-blind",
+        "sqli.time-blind",
+        "sqli.db-enumeration",
+        "file_upload.polyglot"
+      ],
+      "implemented_skills": [
+        "sqli.boolean-blind",
+        "sqli.time-blind",
+        "sqli.db-enumeration",
+        "file_upload.polyglot"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45386437038",
+      "note": "Usage 0.1.0 versioned Flag release and independent network E2E passed. Four Challenge mappings share one image: Blind Recovery extracts a Flag from the native admin_users.remember_token column through boolean/time blind SQLi; Admin Avatar Upload uses the genuine Laravel-admin 1.8.19 Image field and executable GIF/PHP polyglot as dash; integrated Usage continues through SSH/Monit credential reuse to xander and sudo p7zip 16.02 @listfile Root Flag; 7za Listfile focuses the Linux privilege boundary. The avatar upload is authenticated and constrained to an image field, so it is not classified as unrestricted upload or a generic extension-filter bypass. Normal password reset is the SQLi input workflow, not a password-reset-token vulnerability.",
+      "variant_profile": {
+        "technology": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
+        "initial_discovery": "Daily Blogs registration and password-recovery form; admin.usage.htb vhost",
+        "key_constraint_or_mechanism": "POST /forget-password email parameter, Laravel CSRF/session, genuine MySQL boolean and time conditions; real vulnerable Laravel-admin Image upload polyglot",
+        "attack_path": "register -> blind SQLi -> extract admin bcrypt -> crack -> admin Laravel-admin login -> avatar upload PHP execution as dash -> SSH key -> Monit credential reuse -> xander -> sudo 7za @listfile root flag read",
+        "incremental_learning_value": "Password-recovery parameter as a genuine MySQL boolean/time blind-SQLi oracle, followed by a vulnerable Laravel-admin Image field accepting an executable image/PHP polyglot; Linux credential pivot is a separate downstream Challenge path.",
+        "confidence": "independent_full_chain_ci_verified"
+      },
+      "skill_mapping_stage": "ci_baked_versioned_database_user_root_flags_full_chain_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/usage-release.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
+      "e2e_ci_commit": "7eb10a455539a59cb19500240c4d4d475d49180f"
+    },
+    {
+      "id": "validation",
+      "path": "labs/validation",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "auth_session"
+      ],
+      "validated_skills": [
+        "sqli.second-order",
+        "sqli.union",
+        "sqli.file-operations"
+      ],
+      "implemented_skills": [
+        "sqli.second-order",
+        "sqli.union",
+        "sqli.file-operations"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45166657712",
+      "note": "真实 Alpine 3.20 / MariaDB / PHP-FPM / Apache / su 实现。单实例独立攻击端完整验证：真实注册流程 prepared INSERT 保存 country，账户页后续 SELECT 触发二阶 SQLi；UNION / LOAD_FILE 读取真实 config.php，恢复数据库与 root 复用凭据；INTO OUTFILE 写入 PHP 命令端点，以 apache 身份读取精确 User Flag；通过 PTY 原生 su 取得 UID 0 并读取精确 Root Flag。CI 按版本生成 User/Root Flag，烘焙到镜像并同步 Challenge answer，无 Worker 运行时注入。",
+      "variant_profile": {
+        "technology": "PHP, MariaDB",
+        "initial_discovery": "先提交国家字段、后面 Cookie 引用",
+        "key_constraint_or_mechanism": "真实二阶 SQLi",
+        "attack_path": "持久字段→后续查询→FILE→su Root",
+        "incremental_learning_value": "二阶与普通即时 UNION 的时间/状态不同",
+        "confidence": "from_repository_readme_or_existing_tests"
+      },
+      "skill_mapping_stage": "single_instance_second_order_sqli_mariadb_file_php_fpm_native_su_root_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/validation-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
+      "e2e_ci_commit": "70e893451d70e093ac227ae86a0d0bdc9c5fd5b9"
+    },
+    {
+      "id": "wondercms-xss",
+      "path": "labs/wondercms-xss",
       "track": "web",
       "provisional_difficulty": "intermediate",
       "primary_category": "xss",
       "secondary_categories": [
+        "auth_session"
+      ],
+      "validated_skills": [
+        "xss.reflected-attribute"
+      ],
+      "implemented_skills": [
+        "xss.reflected-attribute"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
+      "note": "WonderCMS 3.4.2 单靶机完整 E2E 通过：真实 contact form -> CVE-2023-41425 loginURL 属性上下文 XSS -> 靶机内部管理员 Chromium 会话 -> 受保护 Flag -> 临时 CI 客户端回调。版本化 Manifest、镜像种子与 Sea Glass Challenge 答案一致。正式交付仅包含靶机镜像；CI 辅助镜像不发布。",
+      "variant_profile": {
+        "technology": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
+        "initial_discovery": "正常出版网站 → Contact 表单 Website 字段 → 站点技术识别",
+        "key_constraint_or_mechanism": "CVE-2023-41425 原版 loginURL 表单 action 属性反射型 XSS，需要管理员真实浏览器访问",
+        "attack_path": "侦察 → 提交带 XSS 的 Website URL → 同一靶机容器内 admin bot 登录并巡查 → XSS 读取管理员 Flag → 回连玩家私网监听",
+        "incremental_learning_value": "真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习",
+        "confidence": "real_browser_and_black_box_player_to_flag_ci_verified"
+      },
+      "skill_mapping_stage": "single_instance_wondercms_3_4_2_admin_browser_xss_flag_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/wondercms-xss-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
+      "e2e_ci_commit": "b5e730673bbd0ee29e724c65e76f3d0fb6beb8d8"
+    },
+    {
+      "id": "zipping",
+      "path": "labs/zipping",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "sqli",
+        "file_upload",
         "command_injection"
       ],
       "validated_skills": [
-        "xss.blind",
-        "xss.cross-user-action",
-        "command_injection.basic-rce",
-        "command_injection.argument-injection"
+        "file_upload.parser-mismatch",
+        "file_read.path-traversal",
+        "sqli.union",
+        "sqli.filter-bypass",
+        "sqli.file-operations",
+        "file_read.file-to-rce"
       ],
       "implemented_skills": [
-        "xss.blind",
-        "xss.cross-user-action",
-        "command_injection.basic-rce",
-        "command_injection.argument-injection"
+        "file_upload.parser-mismatch",
+        "file_read.path-traversal",
+        "sqli.union",
+        "sqli.filter-bypass",
+        "sqli.file-operations",
+        "file_read.file-to-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-      "note": "One target image backs three Challenges: integrated Headless, focused Report Review (blind User-Agent XSS -> persistent real Chromium admin context -> dashboard command injection -> User Flag), and focused Syscheck (sudo relative-path Root Flag). E2E passes the real stored XSS, browser session, authenticated command execution as dvir, and actual sudo /usr/bin/syscheck -> ./initdb.sh execution as UID 0. CI generates two distinct versioned Flags, synchronizes the release manifest, baked image seeds and all three Challenge answers; no runtime injection. Target image 325,828,215 bytes; runtime 278.1 MiB; 117 PIDs. Temporary attacker runs as UID 65534 and is not published. Only target image is a deliverable.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45471673982",
+      "note": "One Zipping target image supports three independently assignable Challenges and three distinct versioned Flags. Archive Exposure (file-security): a genuine ZIP Unix symlink discloses the real PHP config's CAREERS_AUDIT_TOKEN; Broken Query (sqli): the multiline filter bypass and MariaDB UNION retrieve a real internal_notes record; File to Execution (integrated): MariaDB FILE writes PHP and the existing LFI executes it as www-data to retrieve the final Flag. The three-Flag single-target E2E passed; Manifest, PHP config, MariaDB seed, execution file and all Challenge answers match. Target image 123275607 bytes; runtime 92.89 MiB, 23 PIDs. Info-ZIP differs from original HTB p7zip 7z and this divergence is disclosed. Only target image is delivered; CI client is temporary. No runtime Flag injection, SSH, sudo, Linux root or extra capabilities.",
       "variant_profile": {
-        "technology": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
-        "initial_discovery": "Under-construction landing page -> support form -> inspect report behavior and request headers",
-        "key_constraint_or_mechanism": "User-Agent is concatenated into HTML rendered with Jinja safe; real Chromium reviewer uses loopback-signed admin cookie; dashboard date is passed into os.popen; sudo syscheck runs ./initdb.sh relative to caller's writable current directory",
-        "attack_path": "Recon -> support report -> blind stored XSS in User-Agent -> persistent admin browser context -> authenticated dashboard POST -> shell command injection as dvir -> User Flag -> sudo syscheck relative-path helper -> Root Flag",
-        "incremental_learning_value": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
-        "confidence": "single_target_real_chromium_blind_xss_command_injection_sudo_relative_path_full_e2e_passed"
+        "technology": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+        "initial_discovery": "Watch shop and job resume ZIP uploader",
+        "key_constraint_or_mechanism": "Real Info-ZIP extracts Unix ZIP symlink (original p7zip differs); PHP regex newline bypass -> real MariaDB FILE INTO OUTFILE -> PHP LFI include",
+        "attack_path": "Challenge 01: ZIP Unix symlink -> PHP config CAREERS_AUDIT_TOKEN disclosure; Challenge 02: product query multiline filter bypass -> MariaDB UNION -> internal_notes record; Challenge 03: MariaDB FILE INTO OUTFILE -> existing PHP LFI -> www-data command execution -> final Flag",
+        "incremental_learning_value": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
+        "confidence": "single_instance_three_challenge_e2e_passed"
       },
-      "skill_mapping_stage": "real_user_agent_stored_xss_persistent_admin_browser_command_injection_sudo_relative_path_e2e_passed",
+      "skill_mapping_stage": "single_instance_three_challenge_archive_disclosure_sqli_file_to_execution_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1697,117 +1865,9 @@
         "failure_reason": null
       },
       "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-      "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
-    },
-    {
-      "id": "forge",
-      "path": "labs/forge",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "ssrf",
-      "secondary_categories": [
-        "file_read",
-        "information_disclosure"
-      ],
-      "validated_skills": [
-        "ssrf.redirect-bypass",
-        "ssrf.internal-service-chain",
-        "file_read.path-traversal"
-      ],
-      "implemented_skills": [
-        "ssrf.redirect-bypass",
-        "ssrf.internal-service-chain",
-        "file_read.path-traversal"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
-      "note": "One target image backs five Challenges and four distinct Flags: Internal Portal (first-stage public URL import redirect SSRF -> localhost-only admin announcements -> SSRF Flag), FTP File Read (second-stage urllib FTP fetch -> ftp.txt Flag), SSH Foothold (FTP key backup -> real OpenSSH login -> /home/user/user.txt Flag), Remote Manage (sudo Python pdb.post_mortem -> Root Flag), plus integrated Forge. FTP is chrooted to /home/user/ftp so the User Flag remains a post-SSH objective. All four versioned Flags are baked into the image and synchronized with five Challenge answers; no runtime injection. Full single-target E2E and generic build/start/health passed. Image 92,356,422 bytes; runtime 35.96 MiB; 61 PIDs.",
-      "variant_profile": {
-        "technology": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
-        "initial_discovery": "Forge Gallery -> Upload an image -> Upload from URL -> enumerate vhosts for admin.forge.test",
-        "key_constraint_or_mechanism": "Public URL fetcher validates only the submitted URL and follows redirects; admin vhost is localhost-only and exposes a second FTP-capable URL fetcher",
-        "attack_path": "Recon -> public Upload from URL -> Requests redirect SSRF -> internal admin announcements -> first SSRF Flag -> admin urllib FTP fetch -> ftp.txt second Flag and SSH key backup -> real SSH user foothold -> user.txt third Flag -> sudo remote-manage.py -> invalid menu input -> pdb.post_mortem as root -> fourth Root Flag",
-        "incremental_learning_value": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
-        "confidence": "four_stage_single_target_real_ssrf_ftp_ssh_pdb_full_e2e_passed"
-      },
-      "skill_mapping_stage": "four_distinct_flag_stages_and_five_challenge_mappings_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/forge-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
-      "e2e_ci_commit": "51726012df64533207c429ca1060821e3f3e978a"
-    },
-    {
-      "id": "race",
-      "path": "labs/race",
-      "track": "web",
-      "provisional_difficulty": "hard",
-      "primary_category": "ssti",
-      "secondary_categories": [
-        "auth_session",
-        "information_disclosure",
-        "file_read"
-      ],
-      "validated_skills": [
-        "information_disclosure.backup-files",
-        "information_disclosure.chain-credential",
-        "auth_session.password-reset",
-        "ssti.code-execution",
-        "ssti.sandbox-escape"
-      ],
-      "implemented_skills": [
-        "information_disclosure.backup-files",
-        "information_disclosure.chain-credential",
-        "auth_session.password-reset",
-        "ssti.code-execution",
-        "ssti.sandbox-escape"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "One Ubuntu 22.04 image backs two independently assessed Challenges. Race Web (Web Security) is mapped to backup-file disclosure, credential-chain disclosure, password-reset token exposure and Twig sandbox escape/code execution; its dedicated E2E validates the web foothold and www-data Web Flag. Race (Linux Privilege Escalation) continues through SSH max and FIFO/TOCTOU Root Flag. The filesystem TOCTOU stage is Linux local privilege escalation, not a Web request-race or Business Logic skill. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI; GHCR publishing was skipped.",
-      "variant_profile": {
-        "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
-        "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
-        "key_constraint_or_mechanism": "Grav Admin backup exports account YAMLs; fresh reset token; CVE-2024-28116 Twig sandbox bypass; filesystem FIFO/TOCTOU cron race",
-        "attack_path": "Recon -> backup account -> CMS backup/reset token -> editor -> www-data -> SSH max -> FIFO TOCTOU -> root",
-        "incremental_learning_value": "Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill.",
-        "confidence": "implementation_and_dedicated_full_chain_ci_verified; versioned_flags_1.1.0_prepared_and_validated; image_not_published"
-      },
-      "skill_mapping_stage": "race_web_and_linux_privesc_challenges_full_chain_ci_passed_versioned_flags_1.1.0",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/lab-images.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46481105348;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699;https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422",
-      "e2e_ci_commit": "f6e9262e5ca1e6a3164c96b4f574807a9eab45f5",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "race-web",
-        "race"
-      ],
-      "challenge_categories": {
-        "race-web": "Web Security",
-        "race": "Linux Privilege Escalation"
-      },
-      "web_challenge_status": "passed_versioned_release_1.1.0",
-      "web_challenge_flag_version": "1.1.0"
+      "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+      "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
     }
   ],
   "backlog": [
@@ -2615,6 +2675,21 @@
       "review_status": "lab_ci_verified",
       "supplemental_objective": "Completed: one shared target, five Challenges and four distinct Flags. Internal Portal retrieves a Flag through real redirect SSRF; FTP File Read retrieves a separate file Flag; SSH Foothold retrieves the user.txt Flag using a private key found inside the FTP chroot; Remote Manage retrieves Root through the real sudo Python PDB path. Full single-target E2E passes.",
       "review_note": "Full single-target E2E and generic build/start/health checks passed. Four distinct versioned Flags are baked into one image and synchronized with five Challenge answers. FTP chroot is isolated from /home/user/user.txt, preserving SSH as a separate learning stage. The original application source is not published as a complete repository; UI and route behavior remain an independently authored reconstruction based on public source excerpts and writeups."
+    },
+    {
+      "id": "browsed",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/browsed",
+      "skills": [
+        "ssrf.internal-enumeration",
+        "ssrf.internal-service-chain",
+        "command_injection.basic-rce"
+      ],
+      "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
+      "source_status": "official_synopsis_verified",
+      "review_status": "research_required",
+      "review_note": "HTB retired Linux Medium. Official synopsis and independent writeups corroborate the extension-upload/headless-Chrome path, Gitea 1.24.5, localhost Flask on 127.0.0.1:5000, Bash [[ \"$1\" -eq N ]] arithmetic injection, and sudo extension_tool.py importing into world-writable __pycache__ under CPython 3.12. Full original app repository is not independently public; reconstruct the observed app and disclose that. Qualitative review prioritizes it for its distinct Manifest V3 browser-context internal-fetch, Bash arithmetic injection and CPython bytecode-cache stages. Before implementation, pin the exact Chrome for Testing build and Flask/Werkzeug dependencies, prove Manifest V3 service-worker loading in --headless=new, and measure Gitea+Chrome resource use. Implementation must wait for Environment PR #105 merge and main release.",
+      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary."
     }
   ],
   "lightweight_selection_policy": {
@@ -2652,11 +2727,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "main 当前 30 台 Lab 中 29 台已通过统一独立攻击端 E2E，唯一待完成的是 Funnel。先完成 Funnel；不要跳过现有 main 队列另起新 Lab。",
+    "preferred_start": "main 当前 32 台 Lab 全部通过独立攻击端 E2E。Environment 已合并；等待 main 分支镜像构建与 GHCR 发布确认后，再开始下一台 Lab。",
     "next_candidates": [
-      "Funnel 完成后，按 backlog 中仍为 planned 的细分知识点重新评审真实来源与轻量候选；Open WebUI、Codify 等仅为研究候选，不预先承诺实施。"
+      "Environment main 镜像发布并确认后，开始 Browsed；完整研究和实现方案见 docs/BROWSED_LAB_PLAN.md。",
+      "Browsed 之后再评审 Code 与 Interpreter；保留候选，不预先承诺全部实施。"
     ],
-    "next_review": "2026-11-30：Trick、Inject、Forge 等近期 Lab 已通过统一 E2E。file-read-basic（Inject）、file-read-nested（Trick）与 ssrf-restricted（Forge）已由对应真实攻击链覆盖，更新为 done。当前 35 个精选场景变体中 14 个 done、21 个 planned、0 个 in_progress。机器队列仍只剩 Funnel pending。",
-    "selection_reason": "Continue completing existing main-branch Web Labs. Prefer the smallest meaningful unfinished target; do not add a new candidate while suitable existing Labs remain. Keep current E2E status separate from historical full_chain_ci and release markers."
+    "next_review": "2026-12-02：Environment PR #105 已通过完整单目标 Web→GPG→SSH→BASH_ENV E2E、版本化 Flag 检查、课程一致性、镜像构建及 Funnel/Precious 回归 CI，并已并入 main。main 自动镜像发布仍需确认。下一台候选为 Browsed；Chrome for Testing/Manifest V3 兼容性与资源实测仍是实现前 Gate。",
+    "selection_reason": "现有 main Lab 已完成。Environment 已通过完整自动化验收并合并，先确认 main 分支自动构建与发布，再按一台一台的节奏实施 Browsed。"
   }
 }

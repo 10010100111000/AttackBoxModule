@@ -1,0 +1,5 @@
+#!/bin/bash
+printf 'System: %s\n' "$(hostname)"
+printf 'Kernel: %s\n' "$(uname -sr)"
+printf 'Uptime: %s\n' "$(uptime -p)"
+printf 'Memory: %s\n' "$(free -h | awk '/^Mem:/ {print $3 " / " $2}')"

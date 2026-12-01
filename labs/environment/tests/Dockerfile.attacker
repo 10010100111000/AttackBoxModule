@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gnupg openssh-client sshpass tar ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir requests==2.32.5
+COPY acceptance.py /usr/local/bin/environment-attack-path.py
+USER 65534:65534
+ENTRYPOINT ["python3", "/usr/local/bin/environment-attack-path.py"]

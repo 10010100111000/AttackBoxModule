@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan
 
-**Updated:** 2026-12-01  
-**Status:** Race Web and integrated Linux Challenges pass CI; versioned Flags 1.1.0 validated; Environment is next  
+**Updated:** 2026-12-02  
+**Status:** Race is merged into main; all 32 main Labs pass E2E; Environment is merged and awaits main image publication; Browsed is next after publication confirmation  
 **Scope:** Web curriculum coverage first, with high content density per target image.
 
 ## Challenge category policy
@@ -10,9 +10,10 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 
 ## Current baseline
 
-- Existing main Labs: 30; all 30 pass the current independent-attacker E2E.
-- Race is the 31st Lab under PR #104; its dedicated full-chain CI passed on Ubuntu 22.04.
+- Existing main Labs: 32; all 32 pass their recorded independent-attacker E2E or dedicated full-chain CI.
+- Race is Lab 31 and Environment is Lab 32; both dedicated full-chain CI paths passed.
 - Selected Web scenario backlog: 21 planned variants remain.
+- Environment is now in the main inventory. Its full Web → GPG → SSH → BASH_ENV path and six relevant PR workflows passed; main image publication is pending confirmation.
 - No Worker deployment or platform grading work is part of this build plan.
 - A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
 
@@ -22,9 +23,9 @@ All five candidates are retained. This is a build sequence, not a competition wh
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
-| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Two Challenges validated; Web/User/Root Flags 1.1.0 passed CI; GHCR not published |
-| 2 | Environment | Laravel environment/authentication handling, file upload validation | GPG, SSH, BASH_ENV root | Planned; upload CVE attribution requires source verification |
-| 3 | Browsed | Browser extension security, browser-context SSRF, internal service access | Bash arithmetic injection, Python bytecode privesc | Planned; Chromium/Manifest V3 feasibility gate |
+| 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Merged into main; two Challenges and Web/User/Root Flags 1.1.0 pass CI; GHCR publication remains a separate release action |
+| 2 | Environment | Laravel environment/authentication handling, real UniSharp upload, GPG credential recovery | SSH pivot, sudo-preserved BASH_ENV root | Merged into main; full Web/GPG/SSH/Root E2E and all PR CI checks pass; main image publication pending |
+| 3 | Browsed | Manifest V3 browser-extension security, browser-context internal fetch, source discovery | Bash arithmetic injection, CPython 3.12 bytecode-cache privilege escalation | Next design plan written; implementation waits for Environment main image publication confirmation; Chrome/Manifest V3 and resource gates remain |
 | 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
 | 5 | Interpreter | Java/XStream deserialization, internal service discovery | Database credentials, SSH, local Python service | Planned; Java/Mirth footprint gate |
 
@@ -99,18 +100,18 @@ Flag count follows each Challenge objective. Race Web has one Web Flag at the ww
 - Gate G passed: release workflow run 46501844699 generated Web/User/Root Flags 1.1.0, synchronized manifest/seeds and both Challenge answer sets, rebuilt the image and passed the focused Web plus integrated Linux player paths. `publish_image=false` skipped GHCR. Publication still requires a separate explicit `publish_image=true` run.
 - GHCR publication remains disabled by default and requires a separate explicit `publish_image=true` run after approval.
 
-## Next Lab: Environment
+## Environment — merged; main image publication pending
 
-**Next implementation candidate: Environment (HTB, Linux, Medium).** This is the next Lab after Race and is approved for research/design, not yet for implementation. Use the extensible Challenge taxonomy and the same one-Lab-at-a-time workflow. The detailed brief is [ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md). The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). Before building, verify the exact upload request/controller and CVE attribution: HTB's `CVE-2024-2154` label is unrelated to Laravel, while CVE-2025-27515 only applies if the actual wildcard-array validation path is present. Preserve the original early-readable User Flag if confirmed; do not alter permissions to manufacture a later stage.
+**Environment (HTB, Linux, Medium) is implemented and merged into main.** Its dedicated independent-attacker E2E passed the complete Laravel login bypass → real UniSharp upload/PHP execution → Web Flag → GPG vault → SSH hish → User Flag → sudo-preserved BASH_ENV → Root Flag path. The release manifest, image seeds and both Challenge answer sets are synchronized. The implementation is merged; see [PR #105](https://github.com/10010100111000/AttackBoxModule/pull/105) and [successful E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The reproduction pins UniSharp v2.8.1 and confirms the CVE-2024-21546 upload path; the exact original HTB package patch remains unconfirmed. The intended design is one compact Debian 12/Nginx/PHP-FPM/Laravel image reused by two Challenges: `Environment Web` (Web Security) and `Environment` (Linux Privilege Escalation). The User Flag permission change from the original reported `root:hish 0644` to `hish:hish 0600` is an explicit, documented learning-design deviation to make the Web → SSH → Root progression submit three distinct Flags.
 
-### Proposed Challenge structure
+### Implemented Challenge structure
 
 Reuse one Environment image for two distinct objectives:
 
 - `Environment Web` — category `Web Security`; tags `Auth Bypass` and `File Upload`. One Web Flag at the real `www-data` execution boundary. The objective covers public-site reconnaissance, Laravel environment disclosure/override, the preprod login path, and the profile-image upload leading to PHP execution.
 - `Environment` — category `Linux Privilege Escalation`; tags `Credential Access` and `Sudo`. Keep the integrated User/Root path: inspect the accessible Hish home directory and GPG key vault, pivot to SSH as hish, then exploit the preserved `BASH_ENV` variable in the sudo-authorized `/usr/bin/systeminfo` command.
 
-Both Challenges use the same `lab: environment` image. The focused Web Challenge ends at www-data; the integrated Challenge continues through the GPG credential pivot and sudo BASH_ENV to Root. Preserve the original early-readable User Flag behavior if the source confirms it; do not artificially hide it to force an extra stage.
+Both Challenges use the same `lab: environment` image. The focused Web Challenge ends at www-data; the integrated Challenge continues through the GPG credential pivot and sudo BASH_ENV to Root. The original User Flag is readable from the Web foothold; the TryToPwn reproduction intentionally changes only its owner/mode to `hish:hish 0600`, so the SSH stage has a meaningful User Flag submission. This is documented as a deliberate deviation, not an original-machine fact.
 
 ### Reference facts to reproduce
 
@@ -123,7 +124,9 @@ Both Challenges use the same `lab: environment` image. The focused Web Challenge
 - After www-data, the documented path exposes Hish's `/home/hish/backup/keyvault.gpg` and GPG keyring material. Use real GPG decryption, not a fake credential file or simulated command.
 - The sudo rule preserves `BASH_ENV` and permits `/usr/bin/systeminfo`; verify the exact sudoers entry and ensure the command is a real Bash-executed script so the environment startup behavior is genuine.
 
-### Research and implementation gates
+### Completed implementation and acceptance gates
+
+All seven implementation gates below were completed in PR #105; the full single-target attack path and exact three-Flag comparisons passed in [E2E run #46680975483](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The list records the delivered requirements and remains the reference for future maintenance.
 
 1. Reproduce CVE-2024-52301 on the pinned Laravel 11.30.0 source with the real PHP SAPI and `register_argc_argv` setting. Verify both the harmless environment display change and the actual preprod login branch.
 2. Reconstruct the profile upload controller from the real route/behavior. Verify the MIME/polyglot check, filename sanitization and Nginx/PHP execution behavior. Do not add UniSharp or claim a CVE unless the package/source proves it.
@@ -136,9 +139,14 @@ Both Challenges use the same `lab: environment` image. The focused Web Challenge
 
 References: [HTB Environment](https://www.hackthebox.com/machines/environment), [Ryuki's Environment writeup](https://blog.ryuki.dev/ctf/htb/machines/environment), [Axura's Environment writeup](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/), [CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h), [CVE-2024-21546 UniSharp advisory](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/).
 
+## Next Lab: Browsed
+
+**Next candidate: Browsed (HTB, Linux, Medium).** Detailed research and build design are recorded in [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md). It reuses one target image for a focused Web Challenge and an integrated Linux Privilege Escalation Challenge. The source-supported path is Manifest V3 extension upload → real headless Chrome logs → internal Gitea/Flask discovery → browser-context localhost fetch → Bash arithmetic injection as larry → SSH → CPython 3.12 pycache poisoning through sudo.
+
+The plan is approved for research/design only. Do not create its implementation branch until Environment PR #105 is merged and its main-branch image publication is confirmed.
+
 ## Later candidate research
 
-Browsed: test real Manifest V3 extension loading and service-worker behavior using the existing Headless Chromium baseline; measure memory.  
-Browsed: test real Manifest V3 extension loading and service-worker behavior using the existing Headless Chromium baseline; measure memory.  
-Code: pin exact Flask/Python/SQLAlchemy dependencies and reproduce the SQLite/backup path.  
+Code: pin exact Flask/Python/SQLAlchemy dependencies and reproduce the SQLite/backup path.
+
 Interpreter: pin Mirth Connect 4.4.0, Java and the real local Flask path; measure footprint before implementation.

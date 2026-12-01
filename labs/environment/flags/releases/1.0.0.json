@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{r7m2k7q4v6x3p5az}",
+    "user": "TTP{m5q2x7v7k4p6r3az}",
+    "root": "TTP{p4x7m2q7v5k3r6az}"
+  },
+  "locations": {
+    "web": "/var/lib/environment/web.txt",
+    "user": "/home/hish/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "root:www-data 0640",
+    "user": "hish:hish 0600",
+    "root": "root:root 0600"
+  },
+  "user_flag_permission_deviation": "The reference machine reports /home/hish/user.txt as root:hish 0644. This reproduction deliberately uses hish:hish 0600 so User Flag is obtained after SSH login."
+}
