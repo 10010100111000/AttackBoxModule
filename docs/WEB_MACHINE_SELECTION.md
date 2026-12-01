@@ -13,12 +13,13 @@
    - 第十七轮新增 HTB：Alert、Headless、FriendZone、Instant、BroScience、Imagery、Editorial、Cohort、MakeSense、Enigma、DevArea、Abducted。
    - 第十八轮新增 VulnHub：Symfonos 1/3/4/5、Joy、Development、Prime:1、WestWild:1.1。
    - 第十九轮新增 VulnHub：Hacker Kid、Mercy、Nagini、HackMePlease、Dobby、Torment。
+   - 第二十轮新增 VulnHub：Breach:1、SkyTower、Aragog。
    - 第十一、十二轮的通用开源漏洞应用源码研究保留为历史资料；后续不再主动搜索或审查通用开源漏洞应用。
    - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 只作参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：从完整原题提取真实攻击阶段，设计单机多服务、多应用、多 Challenge 组合。
-   - C01–C113：既有 Web-first、服务优先、高难度、多 Flag、HTB/PG/VulnHub 原题组合研究。
-   - C114–C119：Hacker Kid、Mercy、Nagini、HackMePlease、Torment、Dobby。
-   - C120–C124：共享服务发现 Web、loopback 内部服务、文件处理流水线、身份凭据链、管理员浏览器信任边界等组合模式。
+   - C01–C124：既有 Web-first、服务优先、高难度、多 Flag、HTB/PG/VulnHub 原题组合与模式分析。
+   - C125–C127：Breach:1 TLS/PCAP/Tomcat、SkyTower SQLi/Proxy、Aragog WordPress/DB/Cron。
+   - C128：加密流量工件 → 隐藏管理接口的组合模式。
 
 ## 研究重点
 
