@@ -604,3 +604,70 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - CarpeDiem：原题依赖 Docker pivot 的阶段不纳入；只可研究可独立成立的真实应用部分。
 - RainyDay：先核实 Docker Secret 的访问模型，不能引入容器逃逸。
 - 其他涉及容器逃逸、Docker socket 或多主机 pivot 的机器，不进入当前实现范围。
+
+
+---
+
+## 19. 第九轮候选扩充：Easy/Medium 服务型机器与可复用开源项目（Round 09）
+
+本轮补足低/中难度单机服务入口，同时收集有源码、Docker Compose 和真实业务功能的开源项目，作为 TryToPwn Composite 的应用素材。开源漏洞练习项目不自动等同于完整 Boot2Root 机器；需区分原题候选、应用素材和架构参考。
+
+### 19.1 HTB Easy / Medium：服务优先与 Web 组合候选
+
+| 机器 | 难度 / OS | 公开攻击链摘要 | 原题复刻价值 | 组合重构价值 | 状态 |
+|---|---|---|---:|---:|---|
+| [Underpass](https://www.hackthebox.com/machines/underpass) | Easy / Linux | UDP/SNMP 枚举 → daloRADIUS 默认凭据/管理面 → 哈希恢复 → Mosh 服务权限 | 4/5 | 5/5 | writeup_verified |
+| [Postman](https://www.hackthebox.com/machines/postman) | Easy / Linux | Redis 未授权访问/文件写入 → SSH Key → Webmin 管理面 CVE-2019-12840 | 4/5 | 5/5 | writeup_verified |
+| [Valentine](https://www.hackthebox.com/machines/valentine) | Easy / Linux | Heartbleed 信息泄露 → SSH Key 恢复 → tmux socket 权限 | 4/5 | 3/5 | writeup_verified |
+| [Lame](https://www.hackthebox.com/machines/lame) | Easy / Linux | FTP/SMB/SSH 服务枚举 → distcc RCE → SUID nmap | 3/5 | 3/5 | writeup_verified |
+| [Paper](https://www.hackthebox.com/machines/paper) | Easy / Linux | HTTP 站点信息泄露 → Rocket.Chat 服务发现 → 内部应用和管理功能 → Linux 权限 | 4/5 | 5/5 | writeup_verified |
+| [Pit](https://www.hackthebox.com/machines/pit) | Medium / Linux | SNMP 枚举 → SeedDMS Web 管理应用 → 配置/凭据 → 本机服务提权 | 4/5 | 5/5 | writeup_verified |
+| [Pandora](https://www.hackthebox.com/machines/pandora) | Easy / Linux | SNMP 枚举 → Pandora FMS Web 管理平台 → CVE/凭据 → SSH → SUID | 4/5 | 5/5 | writeup_verified |
+| [Admirer](https://www.hackthebox.com/machines/admirer) | Easy / Linux | Web 目录/备份泄露 → Adminer/数据库管理 → 凭据 → SSH → sudo | 4/5 | 4/5 | writeup_verified |
+| [Doctor](https://www.hackthebox.com/machines/doctor) | Easy / Linux | Flask Web → SSTI → 日志/邮件线索 → 本机服务与权限 | 4/5 | 4/5 | writeup_verified |
+| [PC](https://www.hackthebox.com/machines/pc) | Easy / Linux | gRPC 服务枚举 → RPC/API 利用 → SSH/本机服务 | 4/5 | 5/5 | writeup_verified |
+| [Ellingson](https://www.hackthebox.com/machines/ellingson) | Hard / Linux | Web 应用/凭据线索 → SSH → 定制 SUID ROP 利用 | 4/5 | 3/5 | writeup_verified |
+| [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | Solidity 智能合约 → Ganache/区块链状态 → IPFS → SUID | 4/5 | 4/5 | writeup_verified |
+
+> 攻击链摘要来自公开机器 Writeup/整理索引，最终仍需核对原始机器页面和具体版本。Paper、Pit、Pandora、PC 尤其值得研究：它们从信息泄露、SNMP 或 gRPC 等服务发现进入 Web/API，而不是传统 CMS 首页。
+
+### 19.2 GitHub 开源项目：可复用应用素材
+
+这些项目主要用于发现真实业务应用、Docker 配置和多漏洞代码路径。它们不是全部适合直接作为一台 TryToPwn Lab。
+
+| 项目 | 技术栈 / 部署 | 主要内容 | 推荐用途 | 评估 |
+|---|---|---|---|---|
+| [OWASP crAPI](https://github.com/OWASP/crAPI) | 多服务 Docker Compose | 汽车业务 API、REST、账户/车辆/业务逻辑、邮件流程 | 研究真实业务 API、BOLA 和业务逻辑；抽取为单目标时需重新设计部署边界 | architecture_reference |
+| [JavaVulnerableLab](https://github.com/CSPF-Founder/JavaVulnerableLab) | Java/Tomcat + MySQL Docker Compose | Broken Access Control、JWT、SSRF、XXE、SQLi、反序列化、文件上传、OTP 等 | Java Web 应用素材；适合抽取真实页面/功能组成 Challenge，不直接等同 Boot2Root | app_source |
+| [WebSploit Labs](https://github.com/The-Art-of-Hacking/websploit) | 大型 Docker 环境，多独立容器 | 500+ 练习、OWASP 应用、自定义 Flask labs、SSRF、XXE、JWT、SSTI、GraphQL 等 | 漏洞实现和学习目标索引；不整体搬入 TryToPwn，不采用 Juice Shop 作为默认方向 | reference_only |
+| [SecureStay](https://github.com/RaulAlcauter/web-pentesting-lab) | Flask + SQLite + Docker Compose | 住宿预订业务、多攻击路径、SQLi、凭据、IDOR、恢复流程、文件处理 | 单应用多阶段业务逻辑参考；需审查代码质量、真实漏洞和 CI 可重复性 | app_source |
+| [vulnerable-api-lab](https://github.com/vkj-007/vulnerable-api-lab) | Django + Nginx/Gunicorn/Daphne + Docker Compose | REST/GraphQL、BOLA、Mass Assignment、SQLi/NoSQLi、Pickle、SSTI、SSRF、Path Traversal、WebSocket | API 应用素材；其 SSRF-to-cloud-metadata 场景需核实是否为模拟服务，不照搬伪云接口 | app_source |
+| [VulnWeb](https://github.com/tnsk/vulnweb) | PHP 8.4 + MariaDB 11.8 + Docker Compose | 23 个 OWASP Top 10:2025 练习，每个有不同难度层级 | PHP/MariaDB 组件和测试用例参考；仓库提交历史较短，先做代码审查 | app_source |
+| [VulnerableSpring](https://github.com/CSPF-Founder/VulnerableSpring) | Spring 应用 | JavaVulnerableLab 配套 Spring 漏洞应用 | Java 生态应用素材；检查能否独立运行与版本锁定 | app_source |
+
+**选择原则：**
+- 优先从项目中抽取真实业务功能和漏洞机制，再构建一个有统一业务关系的单机 Lab。
+- 不把多容器练习平台直接当成单目标靶机；若拆分后仍需要多个独立目标，就不纳入当前单机实现。
+- 不照搬 fake cloud metadata、mock API、模拟服务或只有演示性质的漏洞接口。
+- 必须审查 Dockerfile、Compose、初始化脚本、依赖版本、Flag/数据生成、健康检查和许可。
+- 项目有源码不代表漏洞真实或高质量；需要独立验证其实际执行路径。
+
+### 19.3 本轮最值得深入研究
+
+1. **Paper**：Rocket.Chat 业务应用的发现路径，适合多应用/服务组合。
+2. **Pit**：SNMP 先发现信息，再进入 SeedDMS，服务与 Web 自然关联。
+3. **Pandora**：SNMP 与 Pandora FMS 监控平台，适合运维管理面题目。
+4. **Postman**：Redis 文件写入与 Webmin 管理面，轻量服务链。
+5. **PC**：gRPC 非传统 API 入口，可作为服务优先的中级题。
+6. **JavaVulnerableLab**：Java/Tomcat 应用素材，可按真实业务功能组合多 Challenge。
+7. **crAPI**：业务逻辑与 API 安全参考，但需要避免直接引入多目标微服务拓扑。
+8. **SecureStay**：单应用多阶段业务攻击链，值得先做代码审查。
+
+### 19.4 与现有 main 的去重状态
+
+根据 docs/EXISTING_WEB_LAB_INVENTORY.md 的 main 快照：
+- **Usage** 和 **Intense** 已是完成 Lab，不应再作为新建候选；只保留原题/技能参考。
+- **OpenAdmin、Nibbles、Bashed** 等已完成 Lab 同理。
+- Environment 继续沿用已有分支；Browsed 明确排除。
+- Paper、Pit、Pandora、Postman、Valentine、Underpass 等当前清单未列为已完成 Lab，进入候选研究；正式排期前仍需核对结构化 catalog。
+
