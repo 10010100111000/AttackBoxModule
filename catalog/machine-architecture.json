@@ -8477,6 +8477,243 @@
       ],
       "source_url": "https://0xdf.gitlab.io/2026/03/28/htb-browsed.html",
       "reuse": "Architecture reference only; user has excluded Browsed from production planning."
+    },
+    {
+      "machine_id": "intentions",
+      "platform": "htb",
+      "classification": "target_laravel_application",
+      "confidence": "framework_os_db_confirmed",
+      "runtime": "PHP patch version not confirmed; Laravel 9.46.0",
+      "framework": "Laravel 9.46.0",
+      "web_server": "Nginx 1.18.0",
+      "os": "Ubuntu 22.04.2",
+      "data_store": "MariaDB 10.6.12",
+      "other": [
+        "ImageMagick / Imagick image processing"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/10/14/htb-intentions.html",
+      "reuse": "Potential PHP 8.1 family only after PHP version and extension checks; MariaDB and ImageMagick add distinct service layers."
+    },
+    {
+      "machine_id": "ransom",
+      "platform": "htb",
+      "classification": "target_laravel_application",
+      "confidence": "framework_and_os_confirmed",
+      "runtime": "PHP constraint ^7.3|^8.0; actual minor not proven",
+      "framework": "Laravel 8.75+",
+      "web_server": "Apache 2.4.41",
+      "os": "Ubuntu 20.04.4",
+      "data_store": "not confirmed in reviewed writeup",
+      "source_url": "https://0xdf.gitlab.io/2022/03/15/htb-ransom.html",
+      "reuse": "Ubuntu 20.04 base candidate; do not claim exact PHP 7.4 until package evidence is found."
+    },
+    {
+      "machine_id": "altered",
+      "platform": "htb",
+      "classification": "target_laravel_application",
+      "confidence": "framework_and_os_confirmed",
+      "runtime": "PHP minor not confirmed",
+      "framework": "Laravel (exact version not established)",
+      "web_server": "Nginx 1.18.0",
+      "os": "Ubuntu 20.04 likely",
+      "data_store": "not confirmed in reviewed writeup",
+      "source_url": "https://0xdf.gitlab.io/2022/03/30/htb-altered.html",
+      "reuse": "Potential Ubuntu 20.04 base-layer peer with Ransom; exact PHP and Laravel versions still need verification."
+    },
+    {
+      "machine_id": "academy",
+      "platform": "htb",
+      "classification": "secondary_laravel_virtual_host",
+      "confidence": "topology_and_db_confirmed",
+      "runtime": "PHP minor not confirmed",
+      "framework": "Laravel on hidden dev-staging-01 vhost; primary academy app is custom PHP",
+      "web_server": "Apache 2.4.41",
+      "os": "Ubuntu 20.04 likely",
+      "data_store": "MySQL 8.0.23",
+      "source_url": "https://0xdf.gitlab.io/2021/02/27/htb-academy.html",
+      "reuse": "Do not treat Laravel as the only target application; multiple vhosts/apps share one host."
+    },
+    {
+      "machine_id": "cronos",
+      "platform": "htb",
+      "classification": "secondary_laravel_cron_application",
+      "confidence": "topology_and_os_db_confirmed",
+      "runtime": "PHP package version not confirmed",
+      "framework": "Separate /var/www/laravel app; original Laravel version not established",
+      "web_server": "Apache 2.4.18",
+      "os": "Ubuntu 16.04",
+      "data_store": "MySQL 5.7.17 for the primary PHP admin app",
+      "other": [
+        "BIND 9.10.3-P4",
+        "root cron executes Laravel artisan scheduler"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
+      "reuse": "Legacy PHP 7.x/Ubuntu 16.04 family; Laravel is a secondary cron target, not the initial web application. CVE-2018-15133 was not the intended path."
+    },
+    {
+      "machine_id": "cybermonday",
+      "platform": "htb",
+      "classification": "multi_container_laravel_target_out_of_scope",
+      "confidence": "framework_and_service_topology_confirmed",
+      "runtime": "PHP 8.1.20 front web container and PHP 8.2.7 API container",
+      "framework": "Laravel 9.46.0",
+      "web_server": "Nginx 1.25.1 across separate services",
+      "data_store": "MySQL and Redis",
+      "other": [
+        "Docker Compose multi-container topology",
+        "root stage depends on container/host boundary"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/12/02/htb-cybermonday.html",
+      "reuse": "Do not put into current single-target Docker priority because the original privilege path depends on container boundary/escape."
+    },
+    {
+      "machine_id": "earlyaccess",
+      "platform": "htb",
+      "classification": "multi_container_php_laravel_out_of_scope",
+      "confidence": "scope_exclusion",
+      "runtime": "PHP version not pinned in this review",
+      "framework": "Laravel cookie/application",
+      "other": [
+        "Multiple Docker containers",
+        "original chain includes container escape"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2022/02/12/htb-earlyaccess.html",
+      "reuse": "Keep as research reference only; exclude the container escape-dependent target from current production scope."
+    },
+    {
+      "machine_id": "environment",
+      "platform": "htb",
+      "classification": "existing_main_lab_laravel",
+      "confidence": "implementation_pinned",
+      "runtime": "PHP 8.2.28",
+      "framework": "Laravel 11.30.0",
+      "web_server": "Nginx 1.22.1",
+      "os": "Debian 12",
+      "data_store": "SQLite application database",
+      "source_url": "https://github.com/10010100111000/AttackBoxModule/blob/main/labs/environment/Dockerfile",
+      "reuse": "Existing main Lab; reference only, not a new candidate."
+    },
+    {
+      "machine_id": "usage",
+      "platform": "htb",
+      "classification": "existing_main_lab_laravel",
+      "confidence": "implementation_pinned",
+      "runtime": "PHP 8.1.0",
+      "framework": "Laravel 10.18.0",
+      "web_server": "Nginx + PHP-FPM",
+      "os": "Oracle Linux 9",
+      "data_store": "MySQL 8.0.46",
+      "source_url": "https://github.com/10010100111000/AttackBoxModule/blob/main/labs/usage/Dockerfile",
+      "reuse": "Existing main Lab; distinct from Environment and not a new candidate."
+    },
+    {
+      "machine_id": "formulax",
+      "platform": "htb",
+      "classification": "multi_node_application_host",
+      "confidence": "runtime_and_db_confirmed",
+      "runtime": "Node.js 20.2.0",
+      "framework": "Node/Express services",
+      "web_server": "Nginx 1.18.0",
+      "os": "Ubuntu 22.04 likely",
+      "data_store": "MongoDB 4.4.8",
+      "other": [
+        "LibreNMS",
+        "LibreOffice",
+        "SNMP and multiple application services"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2024/08/17/htb-formulax.html",
+      "reuse": "Node 20 runtime candidate, but MongoDB 4.4.8 and monitoring/document-processing services dominate the environment."
+    },
+    {
+      "machine_id": "codify",
+      "platform": "htb",
+      "classification": "target_node_express_application",
+      "confidence": "framework_and_dependencies_confirmed",
+      "runtime": "Node.js minor not confirmed",
+      "framework": "Express",
+      "web_server": "Apache 2.4.52 front; Express on port 3000",
+      "os": "Ubuntu 22.04 likely",
+      "data_store": "SQLite 3.37.2",
+      "components": [
+        "vm2 3.9.16"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2024/04/06/htb-codify.html",
+      "reuse": "Node base family requires exact Node version; vm2 is a separate pinned app dependency."
+    },
+    {
+      "machine_id": "bookworm",
+      "platform": "htb",
+      "classification": "target_node_express_application",
+      "confidence": "framework_and_db_confirmed",
+      "runtime": "Node.js version not confirmed",
+      "framework": "Express + Sequelize",
+      "web_server": "Nginx 1.18.0",
+      "os": "Ubuntu 20.04 likely",
+      "data_store": "MariaDB via Sequelize",
+      "other": [
+        "Local document/ebook conversion path"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2024/01/20/htb-bookworm.html",
+      "reuse": "The Flask tag is writeup-side helper only; Node/Express is the target app. MariaDB and converter dependencies are separate."
+    },
+    {
+      "machine_id": "pollution",
+      "platform": "htb",
+      "classification": "internal_node_express_service",
+      "confidence": "source_and_topology_confirmed",
+      "runtime": "Node.js version not confirmed",
+      "framework": "Express internal API",
+      "web_server": "Apache 2.4.54 exposes PHP/MyBB site; Express listens on 127.0.0.1:3000",
+      "os": "Debian 11",
+      "data_store": "Redis for PHP sessions",
+      "other": [
+        "Node API process runs as root in original host"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
+      "reuse": "A good same-host multi-runtime pattern; Express is an internal service, not the initial public web application."
+    },
+    {
+      "machine_id": "stocker",
+      "platform": "htb",
+      "classification": "target_node_express_application",
+      "confidence": "runtime_and_db_confirmed",
+      "runtime": "Node.js 18.12.1",
+      "framework": "Express",
+      "web_server": "Nginx 1.18.0",
+      "os": "Ubuntu 20.04 likely",
+      "data_store": "MongoDB",
+      "source_url": "https://0xdf.gitlab.io/2023/06/24/htb-stocker.html",
+      "reuse": "Node 18 runtime family; MongoDB service is separate and the Express app is on a hidden dev vhost."
+    },
+    {
+      "machine_id": "vessel",
+      "platform": "htb",
+      "classification": "target_node_express_multi_runtime",
+      "confidence": "framework_db_and_os_confirmed",
+      "runtime": "Node.js version not confirmed",
+      "framework": "Express",
+      "web_server": "Apache 2.4.41",
+      "os": "Ubuntu 20.04 likely",
+      "data_store": "MySQL via mysqljs",
+      "other": [
+        "PHP Open Web Analytics",
+        "PyInstaller-built Python GUI/utility",
+        "CRI-O"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/03/25/htb-vessel.html",
+      "reuse": "Multiple language runtimes and CRI-O make it a distinct heavy environment; not a simple Node image."
+    },
+    {
+      "machine_id": "node",
+      "platform": "htb",
+      "classification": "legacy_node_express_application",
+      "confidence": "framework_and_db_confirmed",
+      "runtime": "Node.js version not confirmed",
+      "framework": "Express",
+      "os": "Ubuntu 16.04",
+      "data_store": "MongoDB 3.2.16",
+      "source_url": "https://0xdf.gitlab.io/2021/06/08/htb-node.html",
+      "reuse": "Legacy runtime/database family; not compatible with current Node 18/20 base without preserving old versions."
     }
   ],
   "tag_role_reviews": {
@@ -8580,6 +8817,71 @@
         "imagery"
       ],
       "reuse": "Separate runtime family; do not force onto Python 3.11 base."
+    },
+    {
+      "id": "php74_ubuntu20_candidate",
+      "runtime": "PHP 7.x family (actual minor unconfirmed for most)",
+      "os_family": "Ubuntu 20.04",
+      "records": [
+        "ransom",
+        "altered",
+        "academy"
+      ],
+      "reuse": "Potential Ubuntu 20.04 base-layer family; exact PHP package versions and framework dependencies must be verified. Academy uses Laravel only on a secondary vhost."
+    },
+    {
+      "id": "php81_ubuntu22_candidate",
+      "runtime": "PHP version not confirmed; Laravel 9.46.0",
+      "os_family": "Ubuntu 22.04",
+      "records": [
+        "intentions"
+      ],
+      "reuse": "Do not yet assign to PHP 8.1 solely from OS; verify php-fpm package/version."
+    },
+    {
+      "id": "php82_debian12_existing",
+      "runtime": "PHP 8.2.28",
+      "os_family": "Debian 12",
+      "records": [
+        "environment"
+      ],
+      "reuse": "Existing main Lab reference only."
+    },
+    {
+      "id": "php81_oraclelinux9_existing",
+      "runtime": "PHP 8.1.0",
+      "os_family": "Oracle Linux 9",
+      "records": [
+        "usage"
+      ],
+      "reuse": "Existing main Lab reference only; not compatible with Ubuntu/Debian base layers."
+    },
+    {
+      "id": "node20_candidate",
+      "runtime": "Node.js 20.2.0",
+      "os_family": "Ubuntu 22.04 likely",
+      "records": [
+        "formulax"
+      ],
+      "reuse": "Potential Node 20 runtime family; main NodeBlog uses node:20-bookworm-slim but OS and exact patch digest differ."
+    },
+    {
+      "id": "node18_candidate",
+      "runtime": "Node.js 18.12.1",
+      "os_family": "Ubuntu 20.04 likely",
+      "records": [
+        "stocker"
+      ],
+      "reuse": "Potential Node 18 runtime family; no matching Node 18 base in main identified."
+    },
+    {
+      "id": "node_legacy",
+      "runtime": "Node.js version unconfirmed",
+      "os_family": "Ubuntu 16.04",
+      "records": [
+        "node"
+      ],
+      "reuse": "Keep legacy Node/Mongo versions separate."
     }
   ],
   "main_lab_reuse_reference": {
@@ -8604,12 +8906,32 @@
         "base_image": "debian:bookworm-slim",
         "runtime": "Debian Python 3.11 venv",
         "packages": "Flask 2.2.2 / Werkzeug 2.2.2 / itsdangerous 2.1.2 / websocket-client 1.8.0 / Chromium"
+      },
+      {
+        "lab": "environment",
+        "base_image": "debian:bookworm-slim",
+        "runtime": "PHP 8.2.28",
+        "packages": "Laravel 11.30.0 / Nginx 1.22.1 / SQLite"
+      },
+      {
+        "lab": "usage",
+        "base_image": "oraclelinux:9-slim",
+        "runtime": "PHP 8.1.0",
+        "packages": "Laravel 10.18.0 / MySQL 8.0.46 / Nginx"
+      },
+      {
+        "lab": "nodeblog",
+        "base_image": "node:20-bookworm-slim",
+        "runtime": "Node 20",
+        "packages": "Express / MongoDB 8.0"
       }
     ],
     "findings": [
       "Forge and Headless use the same Debian Bookworm base family; application dependency and runtime service layers differ.",
       "Editorial uses python:3.11-slim-bookworm and is a reference for future Python 3.11 candidates.",
-      "Do not claim full image-layer dedup without comparing built manifests and layer digests; Dockerfile text similarity is insufficient."
+      "Do not claim full image-layer dedup without comparing built manifests and layer digests; Dockerfile text similarity is insufficient.",
+      "Main PHP/Laravel is already split across Environment (Debian 12/PHP 8.2) and Usage (Oracle Linux 9/PHP 8.1); these are distinct base-image families.",
+      "Main NodeBlog uses node:20-bookworm-slim, while FormulaX uses Node 20.2.0 on an Ubuntu 22.04 host family; a shared Node runtime is only a candidate if the base OS and exact runtime pin are aligned."
     ]
   }
 }
