@@ -524,7 +524,8 @@ jobs:
                 status=$(curl -sS -o /tmp/environment-response.html -w "%{http_code}" "http://127.0.0.1$route")
                 if [ "$status" != "200" ]; then
                   echo "Unexpected HTTP $status from $route"
-                  docker exec "$test_container" sh -c "tail -n 100 /var/www/app/storage/logs/laravel.log 2>/dev/null || true; tail -n 100 /var/log/apache2/environment-error.log 2>/dev/null || true"
+                  tail -n 100 /var/www/app/storage/logs/laravel.log 2>/dev/null || true
+                  tail -n 100 /var/log/apache2/environment-error.log 2>/dev/null || true
                   exit 1
                 fi
               done
