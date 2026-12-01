@@ -612,3 +612,37 @@ HTB 同批候选交叉筛选：
 本轮来源交叉核对包括 HTB 机器页面、0xdf、Ilias Georgopoulos、Peter Rakolcza、独立研究者的机器 Writeup。公开 Writeup 只用于研究候选，不等于在 TryToPwn Docker 中独立复现。
 
 研究边界保持：一台 Lab 一台目标主机；允许多个服务、应用、VHost、内部 loopback 服务和多 Flag；不因技能重复淘汰；不考虑多机环境、容器逃逸或宿主机逃逸；不再主动研究通用开源漏洞应用。
+## Round 18 — 2026-12-02
+
+本轮从 VulnHub 完整 Linux Boot2Root 原题与社区 Writeup 中筛选，重点关注多服务发现、Web 与 SMB/FTP/LDAP/邮件关系、内部服务和多阶段权限链。通用开源漏洞应用不在本轮研究范围。
+
+新增候选：
+- Symfonos 1：SMB anonymous share → 凭据线索 → 隐藏 WordPress → Mail-Masta LFI → 邮件/账户恢复 → Web foothold。
+- Symfonos 3：多层隐藏目录 → CGI-BIN Shellshock → Shell → FTP 流量/凭据线索 → 后续用户/Root 阶段（后半段需进一步核实）。
+- Symfonos 4：PHP LFI → SSH auth.log poisoning → DB 凭据 → localhost Flask/jsonpickle 服务 → Root。
+- Symfonos 5：PHP URL/file read → LDAP 凭据 → LDAP 用户枚举 → SSH → sudo dpkg。
+- Digitalworld.local Joy：Anonymous FTP → ProFTPD mod_copy → Shell → 用户秘密/自定义 sudo 脚本；另有 SMB/HTTP/邮件服务。
+- Digitalworld.local Development：HTTP 8080 隐藏页面/源码 → SiTeFiLo 文件披露 → restricted SSH shell → 用户切换 → sudo Vim/Nano。
+- Prime: 1：WordPress/隐藏页面 → PHP Filter LFI → Web foothold → sudo AES 解密辅助程序。
+- WestWild:1.1：SMB 凭据 → SSH → sudo ALL，保留为低优先级入门参考。
+
+筛选/去重：
+- Symfonos 2 保留参考但降低优先级，因公开路径依赖 FTP 口令暴力破解。
+- Pumpkin Raising 的 GPG/谜题/密码猜测比重较高，不优先。
+- DC-5、DC-7、DC-8、DC-9 与 Wordy 已在候选/现有记录中，不重复计数。
+- Sunset 的匿名 FTP 有参考价值，但 sudo ed 较直接，低于 Joy/Development。
+- 2Much 后续容器边界需审查，当前不优先。
+- CyberSploit1、DriftingBlues6、Loly 主要依赖旧内核提权/密码破解，组合价值较低。
+
+新增组合设计：
+- C107 Symfonos 1：SMB Credential Discovery → Hidden WordPress → Mail-Masta LFI。
+- C108 Symfonos 3：Shellshock CGI → FTP Traffic / Credential Discovery。
+- C109 Symfonos 4：PHP LFI / SSH Log Poisoning → Localhost Flask Service。
+- C110 Symfonos 5：File Read → LDAP Credentials → SSH → DPKG。
+- C111 Joy：Anonymous FTP / ProFTPD mod_copy / Multi-Service Host。
+- C112 Development：Hidden Web Pages / File Disclosure / Restricted SSH / User Pivot。
+- C113 Prime: 1：WordPress LFI / PHP Filter / AES Helper via Sudo。
+
+本轮参考 mzfr/vulnhub-writeups 中 Symfonos、DC、Joy、Development、Prime 等逐台 Writeup，并对照对应 VulnHub 原题页面。公开 Writeup 不是 TryToPwn Docker 独立复现；Symfonos 3 后半段与部分组件版本仍需进一步核对。
+
+研究边界保持：一台 Lab 一台目标主机；同机允许多个服务、应用、VHost、loopback 服务和多个 Challenge/Flag；不因知识点重复而淘汰；不考虑多机、容器逃逸或宿主机逃逸；不再主动研究通用开源漏洞应用。
