@@ -116,3 +116,49 @@
 - 不因 Web 或服务技术重复排除候选。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 05 — 2026-12-02
+
+本轮继续从 PG Walkthroughs 逐台 README 中扩充服务优先候选，不要求 Web 是初始入口。
+
+新增逐台核对候选：
+- Djinn3：原始 TCP ticket service → Flask/Jinja2 SSTI。
+- Fowsniff：OSINT/security.txt → POP3 → SSH。
+- ICMP：Monitorr → SSH → sudo hping3 / ICMP key exfiltration。
+- Katana：多个 HTTP 端口、上传与文件托管分离。
+- Moneybox：Web 线索 → 匿名 FTP → steganography → SSH。
+- LazySysAdmin：SMB notes → WordPress 用户线索 → SSH。
+- Election1：Web 日志泄露凭据 → SSH → Serv-U 本机提权。
+- Empire-breakout：Web 源码编码线索 + SMB 枚举 → Webmin。
+- Lampiao：非标准端口 Drupal → 配置凭据 → Linux。
+- Bratarina：SMB 备份 → SMTPD 文件覆盖。
+- Seppuku：Web 线索 → SSH restricted shell → 多用户凭据/密钥链。
+- Sona：Telnet 线索 → Nexus Repository Manager。
+- Sorcerer：Web ZIP → SSH Key / SCP wrapper → SUID。
+- Sumo：CGI ShellShock → 旧内核。
+- SunsetTwilight：FTP + SMB + Gallery 上传。
+- Surf：PHPFusion 客户端认证 Token → RCE → sudo PHP。
+- Twiggy：SaltStack Master 服务 → 文件读写 → SSH。
+- Y0usef：X-Forwarded-For 管理路径绕过 → 管理面上传。
+
+新增组合研究：
+- C32 Djinn3：TCP Ticket Service → Flask / SSTI。
+- C33 Sona：Telnet → Nexus Repository Manager。
+- C34 Bratarina：SMB → SMTP 文件操作。
+- C35 ICMP：Monitorr → ICMP side channel。
+- C36 Katana：多端口上传/文件托管分离。
+- C37 Moneybox：Web clue → FTP → Steganography → SSH。
+- C38 Empire-breakout：SMB → Webmin / Backup。
+- C39 SunsetTwilight：FTP / SMB → Gallery Upload。
+- C40 Twiggy：SaltStack Master → File Read/Write → SSH。
+- C41 Surf：Client-side Auth Token → CMS RCE → Sudo Script。
+
+新增 VulnHub / OSCP-like 观察池：Kioptrix 系列、DC-3、ICA:1、Worst Western Hotel、CengBox:1、The Library:1、Tommy Boy:1、BlueSky:1。部分只取得社区索引线索，仍标记为 discovered。
+
+研究边界：
+- 每个 Lab 只有一台目标主机；同机可有多个服务、应用、端口和内部监听服务。
+- Web 不必是初始入口或主要漏洞类别。
+- 不因技术重复排除候选。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只扩充研究文档，不启动靶机实现。
