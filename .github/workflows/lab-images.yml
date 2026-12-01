@@ -1,0 +1,533 @@
+name: Build and publish lab images
+# CI validates build/startup/health; each Lab's dedicated E2E workflow validates its full player path.
+
+on:
+  pull_request:
+    paths:
+      - "labs/**"
+      - ".github/workflows/lab-images.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/**"
+      - ".github/workflows/lab-images.yml"
+  workflow_dispatch:
+    inputs:
+      directory:
+        description: "发布的靶机目录，例如 labs/bike"
+        required: true
+        type: string
+      version:
+        description: "版本号，例如 1.0.0；已发布的版本不能重复使用"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# 在教材仓库中只需调整镜像根目录。目录内每个 Dockerfile 对应一台靶机。
+env:
+  IMAGE_ROOT: labs
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_labs: ${{ steps.plan.outputs.has_labs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          SELECTED_DIRECTORY: ${{ inputs.directory }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          python3 <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          repo = Path.cwd().resolve()
+          root = (repo / os.environ['IMAGE_ROOT']).resolve()
+          root.relative_to(repo)
+          if not root.is_dir():
+              raise SystemExit('IMAGE_ROOT 目录不存在，请修改工作流中的 IMAGE_ROOT')
+
+          event = os.environ['EVENT_NAME']
+          selected = os.environ.get('SELECTED_DIRECTORY', '').strip()
+          selected_path = (repo / selected).resolve() if selected else None
+          if selected_path:
+              selected_path.relative_to(root)
+
+          owner = os.environ['GITHUB_REPOSITORY_OWNER'].lower()
+          publishing = event == 'workflow_dispatch'
+          automatic_publish = event == 'push'
+          version = os.environ.get('RELEASE_VERSION', '').strip()
+
+          if publishing:
+              if not selected_path or not (selected_path / 'Dockerfile').is_file():
+                  raise SystemExit('发布时必须指定包含 Dockerfile 的靶机目录')
+              if len(version) > 32 or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
+                  raise SystemExit('版本号使用三段数字，例如 1.0.0，不含 v 前缀')
+              if selected_path == root / 'validation':
+                  import json
+                  manifest_path = repo / 'labs/validation/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Validation release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('Validation release manifest is invalid or version-mismatched')
+                  if any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
+                      raise SystemExit('Validation release contains a Flag with an invalid format')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/validation/flags/{name}.txt'
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Validation {name} seed does not match release manifest')
+                  challenge = (repo / 'challenges/sql-injection/10-validation/Validation.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if answers != [flags['user'], flags['root']] or 'lab: validation' not in challenge:
+                      raise SystemExit('Validation Challenge answers do not match the selected release manifest')
+                  print(f'Validation image release {version}: Manifest = baked seeds = Challenge answers')
+              if selected_path == root / 'django-debug-xss':
+                  import json
+                  manifest_path = repo / 'labs/django-debug-xss/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Django Debug XSS release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('Django Debug XSS release manifest is invalid or version-mismatched')
+                  seed = repo / 'labs/django-debug-xss/flags/user.txt'
+                  if not seed.is_file() or seed.read_text().strip() != flag:
+                      raise SystemExit('Django Debug XSS image seed does not match release manifest')
+                  challenge = (repo / 'challenges/xss/harbor-registry/Harbor-Lights.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if answers != [flag] or 'lab: django-debug-xss' not in challenge:
+                      raise SystemExit('Django Debug XSS Challenge answer does not match the selected release manifest')
+                  print(f'Django Debug XSS image release {version}: Manifest = baked seed = Challenge answer')
+              if selected_path == root / 'wondercms-xss':
+                  import json
+                  manifest_path = repo / 'labs/wondercms-xss/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'WonderCMS release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('WonderCMS release manifest is invalid or version-mismatched')
+                  seed = repo / 'labs/wondercms-xss/flags/user.txt'
+                  if not seed.is_file() or seed.read_text().strip() != flag:
+                      raise SystemExit('WonderCMS image seed does not match release manifest')
+                  challenge = (repo / 'challenges/xss/wondercms-review/Sea-Glass.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if answers != [flag] or 'lab: wondercms-xss' not in challenge:
+                      raise SystemExit('WonderCMS Challenge answer does not match the selected release manifest')
+                  print(f'WonderCMS image release {version}: Manifest = baked seed = Challenge answer')
+              if selected_path == root / 'nodeblog':
+                  import json
+                  manifest_path = repo / 'labs/nodeblog/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'NodeBlog release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or set(flags) != {'flag01', 'flag02', 'flag03'}:
+                      raise SystemExit('NodeBlog release manifest is invalid or version-mismatched')
+                  if len(set(flags.values())) != 3 or any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
+                      raise SystemExit('NodeBlog release contains invalid or duplicate Flags')
+                  seed_paths = {'flag01': 'labs/nodeblog/flags/flag01.txt', 'flag02': 'labs/nodeblog/flags/flag02.txt', 'flag03': 'labs/nodeblog/flags/user.txt'}
+                  for name, path in seed_paths.items():
+                      if not (repo / path).is_file() or (repo / path).read_text().strip() != flags[name]:
+                          raise SystemExit(f'NodeBlog {name} image seed does not match release manifest')
+                  challenge_paths = {
+                      'challenges/authentication/nodeblog-nosql/Backstage Pass.md': ['flag01'],
+                      'challenges/file-security/nodeblog-xxe/Paper Trail.md': ['flag01', 'flag02'],
+                      'challenges/integrated/nodeblog-complete/Ghost Session.md': ['flag01', 'flag02', 'flag03'],
+                  }
+                  for path, names in challenge_paths.items():
+                      challenge = (repo / path).read_text()
+                      answers = re.findall(r'answer: "([^"]+)"', challenge)
+                      if 'lab: nodeblog' not in challenge or answers != [flags[name] for name in names]:
+                          raise SystemExit(f'NodeBlog Challenge answers do not match release manifest: {path}')
+                  print(f'NodeBlog image release {version}: Manifest = three baked seeds = all Challenge answers')
+              if selected_path == root / 'zipping':
+                  import json
+                  manifest_path = repo / 'labs/zipping/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Zipping release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or set(flags) != {'flag01', 'flag02', 'flag03'} or len(set(flags.values())) != 3:
+                      raise SystemExit('Zipping release manifest is invalid or does not contain three distinct Flags')
+                  if any(not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
+                      raise SystemExit('Zipping release contains an invalid Flag')
+                  config = (repo / 'labs/zipping/site/shop/config.php').read_text()
+                  database = (repo / 'labs/zipping/db/init.sql').read_text()
+                  execution = (repo / 'labs/zipping/flags/user.txt').read_text().strip()
+                  if f"CAREERS_AUDIT_TOKEN', '{flags['flag01']}'" not in config:
+                      raise SystemExit('Zipping archive-disclosure Flag does not match application config')
+                  if f"VALUES (1, '{flags['flag02']}')" not in database:
+                      raise SystemExit('Zipping database Flag does not match MariaDB seed')
+                  if execution != flags['flag03']:
+                      raise SystemExit('Zipping execution Flag does not match target seed')
+                  challenge_paths = {
+                      'flag01': 'challenges/file-security/zipping-archive-exposure/Archive Exposure.md',
+                      'flag02': 'challenges/sql-injection/zipping-broken-query/Broken Query.md',
+                      'flag03': 'challenges/integrated/zipping-file-to-execution/File to Execution.md',
+                  }
+                  for name, path in challenge_paths.items():
+                      challenge = (repo / path).read_text()
+                      answers = re.findall(r'answer: "([^"]+)"', challenge)
+                      if 'lab: zipping' not in challenge or answers != [flags[name]]:
+                          raise SystemExit(f'Zipping {name} Challenge answer does not match release Manifest: {path}')
+                  print(f'Zipping image release {version}: Manifest = config = database = execution seed = three Challenge answers')
+              if selected_path == root / 'soccer':
+                  import json
+                  manifest_path = repo / 'labs/soccer/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Soccer release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('Soccer release manifest is invalid or version-mismatched')
+                  database = (repo / 'labs/soccer/db/init.sql').read_text()
+                  if f"player@player.htb','{flag}')" not in database:
+                      raise SystemExit('Soccer MariaDB player goal seed does not match release manifest')
+                  challenge = (repo / 'challenges/integrated/soccer/Soccer.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if 'lab: soccer' not in challenge or answers != [flag]:
+                      raise SystemExit('Soccer Challenge answer does not match release manifest')
+                  if (repo / 'labs/soccer/flags/user.txt').exists():
+                      raise SystemExit('Soccer must not use a standalone runtime Flag file')
+                  if 'SOCCER_USER_FLAG' in (repo / 'labs/soccer/scripts/start.sh').read_text():
+                      raise SystemExit('Soccer must not inject its Flag at runtime')
+                  print(f'Soccer image release {version}: Manifest = MariaDB account seed = Challenge answer')
+              if selected_path == root / 'funnel':
+                  import json
+                  manifest_path = repo / 'labs/funnel/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Funnel release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flag = manifest.get('flag')
+                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                      raise SystemExit('Funnel release manifest is invalid or version-mismatched')
+                  seed = (repo / 'labs/funnel/flags/flag.txt').read_text().strip()
+                  if seed != flag:
+                      raise SystemExit('Funnel PostgreSQL seed does not match release manifest')
+                  challenge = (repo / 'challenges/startpoint/funnel/Funnel.md').read_text()
+                  answers = re.findall(r'answer: "([^"]+)"', challenge)
+                  if 'lab: funnel' not in challenge or answers != [flag]:
+                      raise SystemExit('Funnel Challenge answer does not match release manifest')
+                  print(f'Funnel image release {version}: Manifest = PostgreSQL seed = Challenge answer')
+              selected_dirs = {selected_path}
+          else:
+              if event == 'pull_request':
+                  base = os.environ.get('PR_BASE_SHA', '')
+                  head = os.environ['HEAD_SHA']
+              elif event == 'push':
+                  base = os.environ.get('PUSH_BEFORE_SHA', '')
+                  head = os.environ['HEAD_SHA']
+                  if not base or set(base) == {'0'}:
+                      base = subprocess.check_output(['git', 'rev-parse', f'{head}^'], text=True).strip()
+              else:
+                  raise SystemExit(f'不支持的事件类型: {event}')
+
+              changed = subprocess.check_output(
+                  ['git', 'diff', '--name-only', '--diff-filter=ACMRT', f'{base}...{head}'],
+                  text=True
+              ).splitlines()
+              selected_dirs = set()
+              root_rel = root.relative_to(repo)
+              for name in changed:
+                  path = Path(name)
+                  try:
+                      rel = path.relative_to(root_rel)
+                  except ValueError:
+                      continue
+                  candidate = root / rel
+                  if candidate.is_file():
+                      candidate = candidate.parent
+                  while candidate != root and root in candidate.parents:
+                      if (candidate / 'Dockerfile').is_file():
+                          selected_dirs.add(candidate.resolve())
+                          break
+                      candidate = candidate.parent
+                  if candidate == root and (root / 'Dockerfile').is_file():
+                      selected_dirs.add(root)
+
+          items, slugs = [], set()
+          for directory in sorted(selected_dirs):
+              directory = directory.resolve()
+              directory.relative_to(root)
+              dockerfile = directory / 'Dockerfile'
+              if not dockerfile.is_file() or dockerfile.is_symlink():
+                  continue
+              relative = directory.relative_to(root).as_posix()
+              slug = relative.replace('/', '-') if relative != '.' else root.name
+              if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug) or len(slug) > 64:
+                  raise SystemExit(f'{directory}: 靶机目录使用小写英文、数字和连字符，最多 64 字符')
+              if slug in slugs:
+                  raise SystemExit(f'靶机标识重复: {slug}')
+              slugs.add(slug)
+              if publishing:
+                  image = f'ghcr.io/{owner}/attackbox-labs:{slug}-v{version}'
+              elif automatic_publish:
+                  image = f'ghcr.io/{owner}/attackbox-labs:{slug}-latest'
+              else:
+                  image = f'attackbox-lab-check:{slug}'
+              sha_image = f'ghcr.io/{owner}/attackbox-labs:{slug}-sha-{os.environ["HEAD_SHA"][:12]}' if automatic_publish else ''
+              version_image = ''
+              if automatic_publish and slug == 'race':
+                  releases = repo / 'labs/race/flags/releases'
+                  manifests = sorted(releases.glob('*.json'), key=lambda item: tuple(int(part) for part in item.stem.split('.')))
+                  if not manifests:
+                      raise SystemExit('Race release manifest is missing; refusing to publish an unversioned Race image')
+                  import json
+                  manifest = json.loads(manifests[-1].read_text())
+                  release_version = manifest.get('version')
+                  if release_version != manifests[-1].stem:
+                      raise SystemExit('Race release manifest version does not match its filename')
+                  flags = manifest.get('flags', {})
+                  if set(flags) != {'web', 'user', 'root'} or len(set(flags.values())) != 3:
+                      raise SystemExit('Race release manifest must contain three distinct Web/User/Root Flags')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/race/flags/{name}.txt'
+                      if not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value):
+                          raise SystemExit(f'Race {name} Flag has an invalid format')
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Race {name} image seed does not match release manifest')
+                  race = (repo / 'challenges/race/Race.md').read_text()
+                  web = (repo / 'challenges/race-web/Race Web.md').read_text()
+                  race_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', race)
+                  web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web)
+                  if race_answers != [flags['user'], flags['root']] or web_answers != [flags['web']]:
+                      raise SystemExit('Race Challenge answers do not match the selected release manifest')
+                  version_image = f'ghcr.io/{owner}/attackbox-labs:race-v{release_version}'
+              elif automatic_publish and slug == 'environment':
+                  releases = repo / 'labs/environment/flags/releases'
+                  manifests = sorted(releases.glob('*.json'), key=lambda item: tuple(int(part) for part in item.stem.split('.')))
+                  if not manifests:
+                      raise SystemExit('Environment release manifest is missing; refusing to publish an unversioned image')
+                  import json
+                  manifest = json.loads(manifests[-1].read_text())
+                  release_version = manifest.get('version')
+                  if release_version != manifests[-1].stem:
+                      raise SystemExit('Environment release manifest version does not match its filename')
+                  flags = manifest.get('flags', {})
+                  if set(flags) != {'web', 'user', 'root'} or len(set(flags.values())) != 3:
+                      raise SystemExit('Environment manifest must contain three distinct Web/User/Root Flags')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/environment/flags/{name}.txt'
+                      if not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value):
+                          raise SystemExit(f'Environment {name} Flag has an invalid format')
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Environment {name} image seed does not match release manifest')
+                  web = (repo / 'challenges/environment-web/Environment Web.md').read_text()
+                  full = (repo / 'challenges/environment/Environment.md').read_text()
+                  web_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', web)
+                  full_answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', full)
+                  if web_answers != [flags['web']] or full_answers != [flags['web'], flags['user'], flags['root']]:
+                      raise SystemExit('Environment Challenge answers do not match the selected release manifest')
+                  version_image = f'ghcr.io/{owner}/attackbox-labs:environment-v{release_version}'
+              items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
+                  'image': image, 'sha_image': sha_image, 'version_image': version_image,
+                  'version': version if publishing else ''})
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              matrix_items = items or [{'context': '', 'slug': 'none', 'image': 'none', 'version': ''}]
+              output.write('matrix=' + json.dumps({'include': matrix_items}) + '\n')
+              output.write('has_labs=' + ('true' if items else 'false') + '\n')
+          print('Selected lab builds:', ', '.join(item['context'] for item in items) or '(none)')
+          PY
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_labs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency:
+      group: lab-image-${{ matrix.slug }}-${{ matrix.version || github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check release version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 <<'PY'
+          import base64, json, os
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          repository, tag = os.environ['IMAGE'].removeprefix('ghcr.io/').rsplit(':', 1)
+          credentials = base64.b64encode((os.environ['REGISTRY_USER'] + ':' + os.environ['REGISTRY_TOKEN']).encode()).decode()
+          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{repository}:pull,push'})
+          request = Request('https://ghcr.io/token?' + query, headers={'Authorization': 'Basic ' + credentials})
+          try:
+              with urlopen(request, timeout=30) as response:
+                  result = json.load(response)
+              token = result.get('token') or result.get('access_token')
+              if not isinstance(token, str) or not token:
+                  raise SystemExit('GHCR 未返回有效凭据，停止发布')
+              request = Request(f'https://ghcr.io/v2/{repository}/manifests/{tag}', method='HEAD', headers={
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'})
+              try:
+                  with urlopen(request, timeout=30):
+                      pass
+              except HTTPError as error:
+                  if error.code == 404:
+                      raise SystemExit(0)
+                  raise
+              raise SystemExit(f'版本 {tag} 已发布，请使用新版本号')
+          except HTTPError as error:
+              raise SystemExit(f'GHCR 版本检查失败（HTTP {error.code}），停止发布')
+          except (OSError, ValueError):
+              raise SystemExit('GHCR 版本检查失败，请检查网络或凭据，停止发布')
+          PY
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: ${{ matrix.image }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ matrix.version }}
+          cache-from: type=gha,scope=lab-${{ matrix.slug }}
+          cache-to: type=gha,mode=max,scope=lab-${{ matrix.slug }}
+      - name: Check startup and health
+        env:
+          IMAGE: ${{ matrix.image }}
+          LAB_SLUG: ${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          # Keep all smoke-test containers disconnected from external networks.
+          # Only the explicitly selected lab receives its required capability.
+          args=(--network none)
+          case "$LAB_SLUG" in
+            trick)
+              args+=(--cap-add NET_ADMIN -e TRICK_TARGET_IPV4="192.0.2.10")
+              ;;
+            union)
+              args+=(--cap-add NET_ADMIN)
+              ;;
+            usage) ;;
+            intense)
+              args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
+              ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1) ;;
+          esac
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
+          test_container=$(docker run -d "${args[@]}" "$IMAGE")
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" mkdir -p /tmp/race-ci-tests
+            docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
+          fi
+          cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
+          trap cleanup EXIT
+          export TEST_CONTAINER="$test_container"
+          python3 <<'PY'
+          import json, os, subprocess, time
+          started = time.monotonic()
+          while time.monotonic() - started < 120:
+              state = json.loads(subprocess.check_output(['docker', 'inspect', os.environ['TEST_CONTAINER']]))[0]['State']
+              if state['Status'] in ('exited', 'dead', 'removing'):
+                  raise SystemExit('靶机进程提前退出')
+              health = state.get('Health', {}).get('Status')
+              if health == 'unhealthy':
+                  raise SystemExit('Docker HEALTHCHECK 失败')
+              if state['Status'] == 'running' and (health == 'healthy' or (not health and time.monotonic() - started >= 5)):
+                  break
+              time.sleep(1)
+          else:
+              raise SystemExit('靶机启动检查超时')
+          PY
+          if [ "$LAB_SLUG" = "race" ]; then
+            docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
+            docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
+            expected_web_flag="$(cat labs/race/flags/web.txt)"
+            expected_user_flag="$(cat labs/race/flags/user.txt)"
+            expected_root_flag="$(cat labs/race/flags/root.txt)"
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec 'test "$(cat /var/lib/race/web.txt)" = "$EXPECTED_WEB_FLAG"; test "$(cat /home/max/user.txt)" = "$EXPECTED_USER_FLAG"; test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"'
+            docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" "$test_container" bash /tmp/race-ci-tests/rce.sh
+            docker exec "$test_container" bash /tmp/race-ci-tests/toctou.sh
+            echo "PASS: Race login, backup/reset token leak, Twig RCE, SSH, FIFO/TOCTOU root and runtime checks"
+          fi
+          if [ "$LAB_SLUG" = "intense" ]; then
+            docker exec "$test_container" sh -ec '
+              set -eux
+              base="http://127.0.0.1:8080"
+              echo "CHECK homepage"
+              curl -fsS "$base/" -o /tmp/intense-home.html
+              grep -q "A small community space" /tmp/intense-home.html
+              echo "CHECK login form"
+              curl -fsS "$base/login" -o /tmp/intense-login.html
+              grep -Fq username /tmp/intense-login.html
+              echo "CHECK source archive"
+              curl -fsS "$base/src.zip" -o /tmp/intense-source.zip
+              test -s /tmp/intense-source.zip
+              echo "CHECK guest login"
+              curl -fsS -c /tmp/intense-cookies -b /tmp/intense-cookies -d "username=guest&password=guest" "$base/postlogin" -o /tmp/intense-login-result.txt
+              grep -Fq "OK" /tmp/intense-login-result.txt
+              echo "CHECK normal message submission"
+              curl -fsS -b /tmp/intense-cookies -d "message=ordinary+community+message" "$base/submitmessage" -o /tmp/intense-submit-result.txt
+              grep -Fq "OK" /tmp/intense-submit-result.txt
+              echo "CHECK guest admin denied"
+              code=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/intense-cookies "$base/admin")
+              test "$code" = "403"
+            '
+            echo "PASS: Intense homepage, login form, source archive, guest login, normal message submission and guest admin access control"
+          fi
+      - name: Publish tested image
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          IMAGE: ${{ matrix.image }}
+          SHA_IMAGE: ${{ matrix.sha_image }}
+          VERSION_IMAGE: ${{ matrix.version_image }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          if [ -n "$SHA_IMAGE" ]; then
+            docker tag "$IMAGE" "$SHA_IMAGE"
+            docker push "$SHA_IMAGE"
+          fi
+          if [ -n "$VERSION_IMAGE" ]; then
+            docker tag "$IMAGE" "$VERSION_IMAGE"
+            docker push "$VERSION_IMAGE"
+          fi
+          printf '%s\n\n' '### 镜像已发布' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$SHA_IMAGE" ]; then
+            printf '%s\n' "不可变提交标签：$SHA_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -n "$VERSION_IMAGE" ]; then
+            printf '%s\n' "正式版本标签：$VERSION_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf '%s\n' '复制镜像地址到 AttackBox 后台登记。' >> "$GITHUB_STEP_SUMMARY"
