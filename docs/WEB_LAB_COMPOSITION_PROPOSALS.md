@@ -1116,3 +1116,185 @@
 - 不把多机 ProLab/Endgame 当作单机 Fortress。
 - 不复刻受限 Fortress 的专有代码、Flag、题面或原始素材；只借鉴公开介绍中的设计理念并独立实现。
 
+
+
+---
+
+## 24. 第七轮组合研究：高级服务、协议与多 Flag 设计（Round 07）
+
+### C49 — HTTP Request Smuggling → Secrets / KMS
+
+**参考来源：** HTB Sink（Insane / Linux）。
+
+**原题公开攻击链方向：**
+- HTTP request smuggling 影响前端/后端请求边界。
+- 利用请求走私影响管理员会话或后台请求。
+- 继续枚举云兼容的 Secrets Manager / KMS 服务，恢复加密凭据或访问材料。
+
+**研究价值：**
+- 让 HTTP 协议层漏洞成为通往真实密钥管理服务的入口。
+- 同一目标内可以运行反向代理、应用和本机 secrets 服务。
+- 不需要把 KMS 当成独立云环境；可以研究真实本地兼容服务，但必须明确它是独立部署的服务，而不是 AWS 真云。
+
+**实现 Gate：**
+- 固定前后端 HTTP 解析差异和代理版本。
+- 必须用真实代理/应用请求解析行为复现，不用 mock endpoint。
+- Secrets Manager/KMS 若用本地兼容实现，记录产品、版本和与 AWS API 的兼容范围。
+- 不依赖公网 AWS 账户或真实云凭据。
+
+**建议：** 高级候选，优先研究；如果协议走私无法在 CI 稳定验证，则先保留研究状态。
+
+### C50 — Protobuf / Twirp API → Firmware Update → Binary Boundary
+
+**参考来源：** HTB PlayerTwo（Insane / Linux）。
+
+**原题公开攻击面：**
+- Twirp/Protobuf RPC API。
+- 固件更新机制与固件文件分析。
+- 自定义服务端二进制/内存安全问题。
+
+**研究价值：**
+- 非传统 REST API 的完整训练场景。
+- 玩家需要先理解 RPC schema 和固件更新数据流，再发现服务端漏洞。
+- 可将固件文件、RPC API 和本机服务放在同一个目标主机中。
+
+**实现 Gate：**
+- 使用真实 Twirp/Protobuf 服务端实现，提供真实 .proto schema。
+- 固件更新文件必须参与实际解析/验证流程。
+- 二进制漏洞必须来自真实构建的服务端程序，不用脚本模拟崩溃或命令执行。
+- 评估二进制利用在不同 CPU 架构和 ASLR 条件下的 CI 稳定性。
+
+**建议：** 专家级储备；可以先做 API/固件分析 Challenge，再评估是否包含二进制利用 Flag。
+
+### C51 — Java Thick Client → Server Deserialization
+
+**参考来源：** HTB Fatty（Insane / Linux）。
+
+**原题公开攻击面：**
+- Java 厚客户端与服务器端通信。
+- 客户端逆向分析、Classpath/客户端配置操纵。
+- 服务端不安全反序列化或类加载边界。
+
+**研究价值：**
+- 超出传统浏览器 Web 的应用安全训练。
+- 适合让玩家从下载客户端/协议分析开始，最终攻击同机服务端。
+- 可以用真实 Java 客户端和服务端组成单机环境。
+
+**实现 Gate：**
+- 客户端必须是可交付的真实 Java 程序，不能只提供伪造协议文本。
+- 服务器端真实反序列化/类加载路径与版本固定。
+- 评估是否需要 GUI；优先提供 CLI Java 客户端或可逆向 JAR，避免引入完整桌面环境。
+- 保证客户端和服务端协议可独立分析。
+
+**建议：** 高价值专家级候选；优先研究轻量 CLI 客户端方案。
+
+### C52 — LDAP / OTP / Token Authentication Chain
+
+**参考来源：** HTB CTF（Insane / Linux）。
+
+**原题公开攻击面：**
+- Web 认证流程依赖 LDAP。
+- LDAP Injection 影响用户/认证查询。
+- OTP 和 Token 状态存在逻辑边界问题。
+
+**研究价值：**
+- 将身份认证、目录服务、二次验证和会话状态组合成一台完整应用。
+- 可以形成多个 Challenge：身份枚举、LDAP 过滤器理解、OTP 状态、Token 处理。
+- 与普通 JWT 单点实验不同，涉及真实目录服务。
+
+**实现 Gate：**
+- LDAP 必须是真实目录服务，认证请求真实查询 LDAP。
+- OTP 状态和 Token 验证在后端实现，不使用前端假状态。
+- 锁定 LDAP schema、应用版本和认证代码路径。
+- 不强制加入 SSH/Root，若 Web 认证链本身已形成完整训练目标，可只设计多个 Web Flag。
+
+**建议：** 高优先级，适合中高级 Web/Identity 综合题。
+
+### C53 — SQL Truncation → SNMP Service → Custom Binary
+
+**参考来源：** HTB Intense（Insane / Linux）。
+
+**原题公开攻击面：**
+- Web 注册/认证中的 SQL truncation。
+- SNMP 认证服务和服务端执行路径。
+- 自定义 SUID/本机二进制利用。
+
+**研究价值：**
+- Web 认证漏洞与 SNMP 这种非 Web 服务之间形成攻击面转换。
+- 玩家需要从 Web 进入，再主动枚举 SNMP 和本机服务。
+- 适合同时训练应用逻辑、网络服务和二进制基础。
+
+**实现 Gate：**
+- SQL truncation 必须由真实数据库字符集、列长度和查询逻辑产生。
+- SNMP 必须使用真实 SNMP daemon/扩展，不使用伪接口。
+- 自定义二进制必须固定源码、编译选项和权限位。
+- 不把整个 Insane 难度机械照搬；可拆出一条更稳定的主路径。
+
+**建议：** 高级储备，优先研究 Web 与 SNMP 的前半段组合。
+
+### C54 — Fortress Multi-Flag Single Host Pattern
+
+**参考来源：** HTB Jet、Akerva、Context、Synacktiv Dojo、Faraday。
+
+**设计目标：**
+- 一台主机、多种真实服务、多个可独立发现的攻击面。
+- 允许 Flag 分布在不同服务、应用和权限阶段。
+- 可以有多条独立初始路径，也可以有一条路径逐步解锁后续目标。
+- Flag 不必等同于 Root；Web Flag、Service Flag、User Flag、Root Flag 可按实际权限边界设计。
+
+**建议的单机组织方式：**
+
+| Challenge 形态 | 设计方式 | Flag 关系 |
+|---|---|---|
+| 独立攻击面 | 例如一个 Web 应用和一个 SNMP 服务各有独立漏洞 | 各自可独立完成 |
+| 链式攻击 | 外部应用 → 内部服务 → 凭据 → 系统权限 | 后续 Flag 可能依赖前一阶段 |
+| 同一应用多阶段 | 认证绕过 → 管理操作 → 服务端执行 | Flag 按真实阶段设置 |
+| 多协议组合 | SMB/FTP/Redis/HTTP/SSH 共享真实文件或凭据关系 | 由玩家自行发现关系 |
+| 高级隐藏目标 | 通过源码、配置、VHost、管理端口或服务指纹发现 | 题面不提前揭示 |
+
+**关键设计要求：**
+- 先确定 3–6 个真实攻击面，再决定 Flag 数量；不要先定 11 个 Flag 再硬凑漏洞。
+- 允许某些 Challenge 独立完成，允许另一些 Challenge 有依赖关系。
+- 同一个服务可以支撑多个 Challenge，但每个 Challenge 应有独立目标和答案。
+- 不同 Flag 可以由同一个 Lab 镜像生成/固定，并同步到平台 Challenge。
+- 题目只提供目标 IP 和必要实验说明；不要列出服务清单、站点名和攻击入口。
+- CI 检查所有服务启动、Flag 存在和预期 Challenge 目标可达；攻击链测试不需要做成平台 Worker 的端到端验收。
+
+**建议：** 作为 TryToPwn 的长期综合靶机形态，而不是单独制作一个叫 Fortress 的靶机。
+
+## 25. 第七轮组合优先级
+
+| 组合 | 主题 | 难度方向 | 当前建议 |
+|---|---|---|---|
+| C49 Sink | HTTP Smuggling + Secrets/KMS | Advanced | P1 研究 |
+| C50 PlayerTwo | Protobuf/Twirp + Firmware + Binary | Expert | P2 储备 |
+| C51 Fatty | Java Client + Deserialization | Advanced/Expert | P2 储备 |
+| C52 CTF | LDAP + OTP + Token | Intermediate/Advanced | P1 研究 |
+| C53 Intense | SQL truncation + SNMP + Binary | Expert | P2 储备 |
+| C54 Fortress Pattern | 多服务、多入口、多 Flag 单机 | 全难度 | P1 设计规范 |
+
+## 26. 原题复刻价值 / 组合重构价值的评价方法
+
+从本轮开始，候选评价采用两个独立维度，避免把“原题不好复刻”误判为“没有组合价值”。
+
+**原题复刻价值（1–5）：**
+- 5：原题攻击体验独特、链条完整、来源清楚，值得忠实复现。
+- 4：大部分攻击链有价值，少量依赖可合理替换或裁剪。
+- 3：有若干优秀阶段，但完整复刻成本偏高。
+- 2：主要价值在某一个技术点，完整原题不值得优先复刻。
+- 1：资料不足、依赖不可行或原题体验不适合当前目标。
+
+**组合重构价值（1–5）：**
+- 5：可与其他真实应用/服务形成自然、连贯的新单机环境。
+- 4：有明确可复用的应用、服务或攻击机制。
+- 3：可以抽取一两个阶段，但组合增量有限。
+- 2：主要依赖原题特定环境，难以自然组合。
+- 1：没有明显可复用组件或组合关系。
+
+**额外独立记录：**
+- source_confidence：官方/原始资料、多个独立 Writeup、单一 Writeup、社区索引。
+- docker_feasibility：low / medium / high risk。
+- single_host_fit：yes / conditional / no。
+- container_escape_dependency：yes / no / unknown。
+
+两个价值评分不得简单相加成唯一总分；由用户结合成本和教学目标决定。
