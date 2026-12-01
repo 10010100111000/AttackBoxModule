@@ -56,7 +56,7 @@
 
 | Lab | E2E 状态 | 当前进度与门槛 |
 |---|---|---|
-| Environment | pending | Laravel 应用与真实 UniSharp 上传处理器已接入；先通过构建、服务启动、健康检查、包版本和 Flag 一致性检查；完整攻击链不加入 CI。 |
+| Environment | pending | Laravel 应用与真实 UniSharp 上传处理器已接入；Docker 构建、容器启动与健康检查已通过 CI run 46653822962。当前 E2E 仍为 pending；完整攻击链不加入 CI。 |
 
 ## 状态定义
 
