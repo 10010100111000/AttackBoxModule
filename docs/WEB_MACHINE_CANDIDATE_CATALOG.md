@@ -105,3 +105,83 @@
 3. 每台候选补充至少一个原题官方页面或可信 Writeup；关键漏洞尽可能交叉核实。
 4. 第二份文档单独维护可组合的应用/服务场景，不在本目录直接决定缝合。
 5. 对进入设计的候选，新增完整攻击链、同机服务拓扑、技术栈、Docker 可行性和 Challenge/Flag 草案。
+
+
+---
+
+## 8. 第二轮候选扩充（Round 02）
+
+本轮新增来源：PG Walkthroughs 的逐台 README、TryHackMe Extract、VulnHub DC 系列 / SickOS / Stapler，以及公开独立 Writeup。优先记录能看到具体攻击步骤的项目；仍未核实原始镜像和上游版本的候选不升级为 source_verified。
+
+### 8.1 OffSec PG：补充 Linux 单机候选
+
+| 机器 | 平台难度 | 公开攻击路径 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Readys](https://www.offsec.com/products/proving-grounds/) | Intermediate / Linux | WordPress Site Editor LFI → 读取 Redis 配置/口令 → Redis 写入 Web Shell → Cron/Tar 提权 | 同机 WordPress、Redis、文件读写和 Cron；非常适合完整 Web-to-Root | writeup_verified |
+| [Silicon](https://routezero.io/2025/02/05/proving-grounds-practice-silicon-walkthrough/) | Intermediate / Linux | Winter CMS（80）+ Kortex Lite（8000）→ SQLi → SSH 凭据 → sudo Ruby 提权 | 同机两个不同 Web 应用；玩家需要枚举非标准端口并发现第二个业务应用 | writeup_verified |
+| [Lunar](https://hekk.one/posts/offsec/pg_practice/lunar/) | Intermediate / Linux（来源页面标注 Hard，需复核） | Backup ZIP 源码泄露 → PHP strcmp 类型绕过 → LFI → Apache log poisoning → SSH Key → NFS no_root_squash | 单个 PHP 应用内多个真实阶段，适合源码泄露与 LFI 组合 | writeup_verified |
+| [My-CMSMS](https://hackerunder.dev/proving-grounds-my-cmsms-writeup/) | Intermediate / Linux | CMS Made Simple 应用攻击（具体链以原文为准） | CMS 真实应用场景，适合评估旧版本依赖和 Docker 复现 | discovered |
+| [Photographer](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Intermediate / Linux | SMB 枚举 → 邮件凭据泄露 → Koken CMS 管理入口 | Web CMS 与文件/邮件线索的组合 | writeup_verified |
+| [Potato](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Intermediate / Linux | FTP 源码泄露 → PHP strcmp 类型绕过 → LFI | 适合 PHP 类型比较与文件包含的真实应用场景 | writeup_verified |
+| [ProStore](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Intermediate / Linux | Node.js 服务端 JavaScript 注入 → 命令执行 | Node 应用与服务端代码执行场景 | writeup_verified |
+| [PwnLab](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Hard / Linux | php://filter LFI → MySQL 凭据 → 上传过滤绕过 | PHP 文件包装器、数据库和上传的复合链 | writeup_verified |
+| [Quackerjack](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Intermediate / Linux | rConfig 密码重置 → Content-Type 上传绕过 | 网络设备管理应用与文件上传边界 | writeup_verified |
+| [CTF-200-01](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Intermediate / Linux | PDF 渲染器指纹 → PDFKit / wkhtmltopdf 本地文件读取或执行路径 | 文件预览/转换服务、PDF 渲染器攻击面 | writeup_verified |
+| [CTF-200-03](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Easy / Linux | Gerapy 默认凭据 → 已认证 RCE | 真实 Python 管理应用，适合轻量 Docker 评估 | writeup_verified |
+| [CTF-200-04](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs) | Easy / Linux | FuguHub 文件服务器 → Lua 服务端脚本执行 | 文件服务与服务端脚本执行 | writeup_verified |
+
+来源：PG Walkthroughs 目录和对应逐台 README；Readys 另有 OffSec Live 官方公开演示，Silicon、Lunar 有独立公开 Writeup。PG Practice 机器的复刻与内容再分发需另行遵守平台条款，不复制受限 walkthrough 内容。
+
+### 8.2 TryHackMe：可作为完整场景参考的房间
+
+| 房间 | 难度/类型 | 攻击路径与价值 | 适用方式 | 状态 |
+|---|---|---|---|---|
+| [Extract](https://tryhackme.com/room/extract) | Hard / Web Application Red Teaming | 外部 PHP preview SSRF → gopher 访问内部 Next.js → CVE-2025-29927 Middleware 绕过 → 凭据 → 管理端 IP 限制绕过 → PHP 序列化 Cookie 2FA 绕过 | 优先研究为单机综合 Web 场景；核实其房间是否仍可访问及版本条件 | writeup_verified |
+| [SSRF](https://tryhackme.com/room/ssrfhr) | Web 专项 | SSRF 原理、常见利用方式、工具和防护 | 用于补充 SSRF 变体，不要求独立制作成 Boot2Root | discovered |
+| [Web Application Pentesting Path](https://tryhackme.com/path/outline/webapppentesting) | 学习路径 | 覆盖 Web 应用侦察、漏洞发现和利用 | 作为候选发现和课程覆盖参考，不是单一机器 | discovered |
+
+Extract 特别符合“玩家从一个公开入口开始，自行发现内部 Web 应用”的设计理念。它是房间/实验场景参考，不代表 TryHackMe 已授权复刻其专有内容；TryToPwn 只可重建真实漏洞机制和独立应用实现。
+
+### 8.3 VulnHub：经典单机 Boot2Root 候选
+
+| 机器 | 难度参考 | 公开攻击路径 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [DC-1](https://www.vulnhub.com/entry/dc-1,292/) | Easy | Drupal 7 / CVE-2018-7600 → PHP foothold → SUID 提权 | Drupal 真实 CMS 入门；与 DC 系列其他机器可比较不同攻击机制 | writeup_verified |
+| [DC-2](https://www.vulnhub.com/entry/dc-2,311/) | Easy | WordPress 枚举/口令线索 → rbash 限制 Shell → 提权 | WordPress、口令线索和受限 Shell | discovered |
+| [DC-4](https://www.vulnhub.com/entry/dc-4,313/) | Easy | 登录口令发现 → 命令执行面板 → 本机提权 | 管理面板和命令执行 | discovered |
+| [DC-5](https://www.vulnhub.com/entry/dc-5, Bug) | Easy | LFI → Log Poisoning → SUID 提权 | LFI 与日志执行链；原始下载链接需复核 | writeup_verified |
+| [DC-6](https://www.vulnhub.com/entry/dc-6,315/) | Easy | WordPress 插件 RCE → 用户间移动 → sudo | CMS 插件、Linux 用户权限和提权 | discovered |
+| [DC-7](https://www.vulnhub.com/entry/dc-7,356/) | Easy | OSINT/凭据线索 → Drupal 管理 → Drush/cron | 应用管理接口、凭据发现和计划任务 | discovered |
+| [DC-8](https://www.vulnhub.com/entry/dc-8,388/) | Beginner–Intermediate | Drupal 自定义模块 SQLi → 密码恢复 → PHP 执行 → Exim CVE-2019-10149 | 真实自定义模块漏洞，不依赖常见 Drupal Core CVE | writeup_verified |
+| [DC-9](https://www.vulnhub.com/entry/dc-9,412/) | Intermediate | SQLi → 管理端 → LFI 读取 knockd 配置 → Port Knocking → SSH → 自定义 sudo 程序提权 | 很好的侦察、隐藏 SSH 和信息关联训练 | writeup_verified |
+| [SickOS 1.1](https://www.vulnhub.com/entry/sickos-11,132/) | Intermediate | Squid Proxy → Wolf CMS → 上传 → 配置凭据 → SSH | 代理发现和 CMS/SSH 关系 | writeup_verified |
+| [SickOS 1.2](https://www.vulnhub.com/entry/sickos-12,144/) | Intermediate | HTTP WebDAV PUT → PHP 执行 → chkrootkit Cron 提权 | HTTP 方法枚举、WebDAV 和系统提权 | writeup_verified |
+| [Stapler: 1](https://www.vulnhub.com/entry stapler-1,150/) | Easy | 多端口服务枚举 → WordPress 插件 → 配置凭据 → Shell → Cron/历史记录提权 | FTP、SMB、HTTP、MySQL 多服务同机综合环境 | writeup_verified |
+
+> VulnHub 条目中的下载地址和难度标注需在正式研究时再次核对。DC-5、Stapler 的 URL 若无法访问，应以 VulnHub 官方目录搜索确认，不要直接据此下载第三方镜像。
+
+### 8.4 新增来源证据
+
+- [PG Walkthroughs 目录](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs)：115 台机器的索引；本轮读取 Amaterasu、Apex、Banzai、Lunar、Readys 等逐台 README。
+- [OffSec Live: Readys](https://www.youtube.com/watch?v=fmFVxEgNE88)：官方公开视频演示 WordPress 插件 LFI、Redis 配置读取和 Redis 利用。
+- [Silicon Walkthrough](https://routezero.io/2025/02/05/proving-grounds-practice-silicon-walkthrough/)：Winter CMS + Kortex Lite 双 Web 应用、SQLi、SSH、sudo Ruby。
+- [Lunar Walkthrough](https://hekk.one/posts/offsec/pg_practice/lunar/)：源码泄露、PHP strcmp、LFI、日志投毒、NFS。
+- [THM Extract Walkthrough](https://classroom.anir0y.in/post/thm-room-extract/)：SSRF/gopher、Next.js Middleware 绕过和序列化 Cookie 2FA。
+- [VulnHub DC-9 IppSec 视频](https://www.youtube.com/watch?v=_Aa8125CQ0g)：SQLi、LFI、Port Knocking、SSH 和 sudo 程序。
+- [VulnHub SickOS 1.2 Walkthrough](https://sv-zeroone.github.io/writeups/vh_sickos.html)：WebDAV PUT 与 chkrootkit。
+- [VulnHub Stapler Walkthrough](https://steflan-security.com/vulnhub-stapler-1-walkthrough/)：多端口、多服务与 WordPress。
+
+## 9. 第二轮候选小结
+
+本轮优先进入下一步详细研究的对象：
+
+1. **Readys**：WordPress LFI → Redis → Web Shell → Cron/Tar。
+2. **Silicon**：同机 Winter CMS + Kortex Lite 两个 Web 应用。
+3. **Lunar**：PHP 源码泄露、类型绕过、LFI、日志投毒和 NFS。
+4. **THM Extract**：SSRF/gopher 进入内部 Next.js，再到认证/2FA。
+5. **VulnHub DC-9**：SQLi、LFI、Port Knocking、SSH。
+6. **SickOS 1.1**：Squid Proxy、Wolf CMS、FTP/SSH 线索。
+7. **Stapler**：多个真实网络服务和 Web 应用同机共存。
+8. **PG Apex**：文件管理器、OpenEMR、SMB/MySQL 凭据链。
+
+本轮新增候选均为研究对象，不代表批准复刻。正式设计时核实原题镜像、软件版本、漏洞条件、依赖许可和 Docker 单机可行性。
