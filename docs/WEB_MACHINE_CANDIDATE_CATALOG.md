@@ -185,3 +185,81 @@ Extract 特别符合“玩家从一个公开入口开始，自行发现内部 We
 8. **PG Apex**：文件管理器、OpenEMR、SMB/MySQL 凭据链。
 
 本轮新增候选均为研究对象，不代表批准复刻。正式设计时核实原题镜像、软件版本、漏洞条件、依赖许可和 Docker 单机可行性。
+
+
+---
+
+## 10. 第三轮候选扩充：服务优先、Web 不限于主入口（Round 03）
+
+本轮调整发现策略：**不要求 Web 是机器的第一个入口，也不要求 Web 是主要漏洞类别。** 只要单机环境中存在有教学价值的 Web 应用/管理面/API，或能与服务攻击面形成合理组合，就纳入候选研究。FTP、SMB、Redis、数据库、监控面板、代理、消息服务、DNS、邮件和自定义 TCP 服务都可以是主要入口或中间环节。
+
+### 10.1 HTB：Web + 网络服务 / 数据库 / 管理平台
+
+| 机器 | 难度 / OS（参考） | 主要服务与攻击线索 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Chemistry](https://www.hackthebox.com/machines/chemistry) | Easy / Linux | CIF 文件上传/解析 → SQLite 数据库发现 → 凭据/服务访问 → aiohttp 本地服务漏洞 | 文件格式解析器、数据库和本机服务结合；Web 上传不是唯一考点 | writeup_verified |
+| [CozyHosting](https://www.hackthebox.com/machines/cozyhosting) | Easy / Linux | Spring Boot Web → Cookie/命令注入 → JAR 配置/凭据 → PostgreSQL → SSH/提权 | Web 应用、数据库和本机凭据关系；适合现代 Java 单机应用 | writeup_verified |
+| [BoardLight](https://www.hackthebox.com/machines/boardlight) | Easy / Linux | 子域名发现 → Dolibarr ERP CVE-2023-30253 → 配置/凭据 → Enlightenment SUID | 企业 ERP 与桌面组件/本机提权的关联 | writeup_verified |
+| [Analytics](https://www.hackthebox.com/machines/analytics) | Easy / Linux | Metabase CVE-2023-38646 → 环境/凭据 → SSH → OverlayFS 提权 | 数据分析平台、数据库连接配置和系统权限 | writeup_verified |
+| [Bank](https://www.hackthebox.com/machines/bank) | Easy / Linux | DNS/网站入口 → 银行 Web 应用信息泄露 → 文件上传绕过 → SUID | 站点信息、上传和系统权限；经典单机综合题 | writeup_verified |
+| [Blocky](https://www.hackthebox.com/machines/blocky) | Easy / Linux | WordPress → 插件/源码线索 → Java JAR 配置凭据 → SSH → sudo | Web 与 Java 服务配置文件之间的关系 | writeup_verified |
+| [Paperwork](https://www.hackthebox.com/machines/paperwork) | Medium / Linux | PaperCut/nginx 或文档应用攻击面、打印/本地守护进程和权限链（细节待核） | 文档/打印类服务和 Web 管理面的组合 | discovered |
+| [Slonik](https://www.hackthebox.com/machines/slonik) | Medium / Linux | NFS、PostgreSQL、备份自动化与本机服务 | 服务优先的单机环境；Web 可作为额外管理/状态面评估 | discovered |
+| [Editor](https://www.hackthebox.com/machines/editor) | Easy / Linux | XWiki / Web 编辑平台 → 依赖/模板或代码执行 → SSH/本机提权 | 文档协作 Web 应用、Java 服务和系统边界 | writeup_verified |
+| [TwoMillion](https://www.hackthebox.com/machines/twomillion) | Easy / Linux | HTB 风格 Web 邀请/API → 命令注入 → 内部服务/凭据 → SSH/提权 | API、业务逻辑、内部服务与系统链 | writeup_verified |
+| [Nexus](https://www.hackthebox.com/machines/nexus) | Linux / Hard（需核对） | Nexus Repository Manager / 软件仓库服务、凭据和本机权限 | 软件供应链/制品仓库管理面；需核实单机依赖 | discovered |
+| [Orion](https://www.hackthebox.com/machines/orion) | Linux / Hard（需核对） | Web 应用、PHP 对象注入/反序列化、CVE 链和系统权限 | 适合高级应用与服务链研究 | discovered |
+| [Reactor](https://www.hackthebox.com/machines/reactor) | Linux / Hard（需核对） | Web 应用 RCE、凭据/服务和本机提权 | 自定义应用和服务组合，待补原题 Writeup | discovered |
+| [Fireflow](https://www.hackthebox.com/machines/fireflow) | Linux / Hard（需核对） | Web RCE、容器/自动化相关攻击面 | 仅研究非容器逃逸的真实 Web/服务部分；不引入容器逃逸题 | discovered |
+
+> Paperwork、Slonik、Nexus、Orion、Reactor、Fireflow 的官方页面/公开索引线索尚不足以锁定完整攻击路径，本表不将推测写成已核实事实。正式进入研究时必须补充原题 Writeup 和准确服务清单。若机器没有有价值的 Web 面/API，则只作为服务场景参考，不强行归为 Web Lab。
+
+### 10.2 OffSec PG：服务本身就是入口，Web 可以是其中一环
+
+PG Walkthroughs 的 115 台机器目录还包含大量并非“先打 Web”的 Linux 场景。以下候选特别适合研究服务枚举、管理平台、数据库、监控系统和 Web 的组合：
+
+| 机器 | OS / 难度（PG 索引参考） | 服务 / 攻击线索 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Clue](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Clue) | Linux / Hard | Cassandra Web 任意文件读取 → FreeSWITCH Event Socket RCE → sudo | 数据库管理 Web 与电话服务组合；服务发现和凭据/权限边界 | writeup_verified |
+| [Fantastic](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Fantastic) | Linux / Intermediate | Grafana CVE-2021-43798 任意文件读取 → secret 解密 → 本机服务/权限 | 监控平台、配置密钥和本机服务 | writeup_verified |
+| [Monitoring](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Monitoring) | Linux / Intermediate | Nagios XI 默认/弱凭据 → 已认证 RCE → Linux 提权 | 监控管理平台就是主要攻击面 | writeup_verified |
+| [Flimsy](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Flimsy) | Linux / Intermediate | HTTP Header 指纹 → Apache APISIX RCE → 主机枚举 | API Gateway/代理是入口，不是传统网站 | writeup_verified |
+| [Chatty](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Chatty) | Linux / Intermediate | Rocket.Chat 应用 → 注册/权限边界 → 管理员目标利用 | 实时通信平台和管理端应用 | writeup_verified |
+| [Catto](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Catto) | Linux / Intermediate | Gatsby 开发服务 GraphQL introspection → SSH 凭据/提权 | GraphQL 是服务的一部分；适合现代前端开发服务暴露 | writeup_verified |
+| [Djinn3](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Djinn3) | Linux / Intermediate | 原始 TCP 服务默认凭据 → Jinja2 SSTI → 系统权限 | 非 Web 初始入口，后续发现 Web 模板/应用边界 | writeup_verified |
+| [Hetemit](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Hetemit) | Linux / Easy | 自定义 API 参数 → Python 代码注入 → Shell | API 是服务入口；适合单机轻量自定义应用 | writeup_verified |
+| [Election1](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Election1) | Linux / Easy | Web 目录/日志信息 → 凭据 → Serv-U 服务利用 | Web 与 FTP 服务/本地权限关系 | writeup_verified |
+| [Exfiltrated](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Exfiltrated) | Linux / Easy | Subrion CMS 默认凭据/上传绕过 → 本机 CVE-2021-4034 | CMS 与系统组件漏洞组合 | writeup_verified |
+| [GLPI](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/GLPI) | Linux / Intermediate | GLPI ITSM → htmlawed / CVE-2022-35914 RCE | IT 服务管理平台是主攻击面 | writeup_verified |
+| [Pelican](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Pelican) | Linux / Easy | Apache Exhibitor 配置编辑器 RCE → PwnKit | ZooKeeper 管理界面/配置服务是入口 | writeup_verified |
+| [Fowsniff](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Fowsniff) | Linux / Easy | OSINT 泄露凭据 → POP3 邮件枚举 → SSH | 邮件服务为主入口；Web 不是必要条件，可作为服务类候选参考 | writeup_verified |
+| [Bratarina](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Bratarina) | Linux / Intermediate | SMB 匿名枚举 → 备份文件/密码哈希 → 用户权限 | SMB/文件共享和 Web 信息可组合，但先核实目标是否有有效 Web 面 | writeup_verified |
+| [Exghost](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Exghost) | Linux / Intermediate | FTP/PCAP → CVE-2021-22204 ExifTool → 系统权限 | 文件元数据处理与服务入口；可研究是否有同机 Web 上传面 | writeup_verified |
+
+来源：PG Walkthroughs 的机器索引与逐台 README。上述技术链仅作为候选筛选依据；例如 Clue 的 Cassandra Web 与 FreeSWITCH 是否能在单容器内忠实复现、服务端口和权限配置，仍需进一步研究。
+
+### 10.3 HTB 以外的服务型学习资源
+
+| 资源/房间 | 重点 | 如何用于候选库 |
+|---|---|---|
+| [THM Network Services](https://tryhackme.com/room/networkservices) | FTP、SMB、SSH、数据库等服务枚举和利用 | 作为服务入口和组合场景的技术参考，不直接等同一台综合机器 |
+| [THM Linux PrivEsc](https://tryhackme.com/module/privilege-escalation-and-shells) | sudo、SUID、PATH、Cron、Capabilities、NFS 等 | 作为每台 Boot2Root 后半段提权机制的参考 |
+| [THM Linux PrivEsc Basics](https://tryhackme.com/room/linprivbasics) | sudo、SUID、PATH、Capabilities、Cron、NFS | 用于设计不同难度的本机权限阶段 |
+| [HTB Writeups Knowledge Graph](https://github.com/momenbasel/htb-writeups) | 500+ 机器、服务/技能分类、攻击路径图 | 继续按服务和攻击机制发现候选，而不是只搜 Web 标签 |
+
+## 11. 第三轮筛选结论
+
+本轮应优先深入的候选：
+
+1. **HTB Chemistry**：文件上传解析器 + SQLite + 本机 aiohttp 服务。
+2. **HTB CozyHosting**：Spring Boot + PostgreSQL + 凭据与 SSH。
+3. **HTB BoardLight**：企业 ERP + 子域名 + Linux 权限。
+4. **PG Clue**：Cassandra Web + FreeSWITCH 服务。
+5. **PG Fantastic**：Grafana + 文件读取 + 密钥解密。
+6. **PG Monitoring**：Nagios XI 管理面 + RCE。
+7. **PG Flimsy**：APISIX API Gateway + RCE。
+8. **PG Chatty**：Rocket.Chat 实时通信应用。
+9. **PG Catto**：GraphQL/Gatsby + SSH。
+10. **PG Djinn3**：原始 TCP 服务 + Web SSTI。
+
+本轮候选库已从“Web-first”扩展为“service-aware single-host labs”：Web 可以是初始入口、中间发现的内部服务、管理界面、API，也可以是组合环境中的一个应用；不要求它一定是第一步。
