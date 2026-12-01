@@ -31,7 +31,7 @@ title: Web Foothold
 kind: flag
 prompt: |
   完成 Web 入口利用，并通过实际 PHP 执行上下文读取 Web Flag。
-answer: "TTP{r7m2k9q4v6x3p5az}"
+answer: "TTP{r7m2k7q4v6x3p5az}"
 match: trim
 hint: 从公开页面、错误响应和会员资料上传功能逐步调查，不要假设漏洞入口。
 ```
