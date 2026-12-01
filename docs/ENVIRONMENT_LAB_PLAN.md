@@ -76,14 +76,19 @@ This is enough to plan a real custom upload-validation/filename-normalization fl
 
 ### Confirmed: CVE-2024-21546 — UniSharp Laravel Filemanager
 
-The upload route is identified in a leaked route snippet as `unisharp.lfm.upload`, and the upload behavior matches the affected UniSharp Laravel Filemanager package. The official advisory states that `unisharp/laravel-filemanager` versions before 2.9.1 permit RCE when a valid MIME type is used with a dot appended after the PHP extension. The security fix is commit `8170760`, which adds validation rejecting non-alphanumeric extension characters.
+The upload route is identified in the leaked Laravel route table as `unisharp.lfm.upload`. The actual endpoint is `POST /upload`, with multipart field `upload`. Public reconstructions identify the vulnerable component as UniSharp Laravel Filemanager, affected before 2.9.1. The official advisory and upstream security fix establish the CVE attribution.
 
-The upstream v2.8.0 source confirms the relevant implementation:
-- `LfmPath::validateUploadedFile()` calls the executable-MIME check, executable-extension blocklist, and configured MIME validation.
-- `LfmPath::getNewName()` derives the stored base name and extension from Symfony's original filename parsing. With the trailing-dot form (`shell.php.`), the original extension is empty while the filename portion becomes `shell.php`; the package then saves that executable filename without an extension suffix.
-- The default config disallows executable MIME types and extensions, and validates allowed MIME types. The magic bytes and multipart MIME therefore need to satisfy the package's image checks as well as the vulnerable filename handling.
+The upload bypass is not just a trailing-dot trick. The request must satisfy three independent checks:
 
-Pin `unisharp/laravel-filemanager` v2.8.1 (or another verified affected release compatible with Laravel 11.30.0), not a hand-written imitation of its upload validator. The source-level reproduction must use the actual Composer-installed package and confirm the vulnerable behavior and expected resulting filename. Do not replace the package with a hand-written imitation.
+1. **Image magic bytes:** the uploaded body begins with a genuine PNG signature.
+2. **Multipart MIME:** the file part declares `Content-Type: image/png`.
+3. **Filename parsing:** a filename such as `shell.php.` reaches the vulnerable extension parser with an empty extension and a basename of `shell.php`; the package stores the resulting executable filename.
+
+The file is stored under `storage/app/public/files/shell.php`, exposed at `/storage/files/shell.php`. Apache `mod_mime` passes the PHP file to PHP-FPM, executing as `www-data`.
+
+The upstream UniSharp v2.8.1 source is a candidate affected pin: its validator checks executable MIME types and extensions, while its filename construction uses Symfony's original filename parsing. The fix in 2.9.1 adds non-alphanumeric extension validation. However, v2.8.1 is a reproduction candidate, not yet evidence of the exact version installed on the original HTB target. Before choosing the final pin, verify the target's exposed Composer metadata or another source artifact. Do not silently describe the candidate pin as the original package version.
+
+References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/GHSA-6569-3785-r3v6), [NVD CVE-2024-21546](https://nvd.nist.gov/vuln/detail/CVE-2024-21546), [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b), [Foobarto's detailed Environment reconstruction](https://foobarto.me/htb/machines/environment/), [Disturbante's raw upload request capture](https://github.com/Disturbante/HTB-writeups/blob/main/environment.md).
 
 ### CVE-2025-27515 — do not attribute without matching code
 
@@ -91,7 +96,7 @@ IppSec's video labels the upload stage CVE-2025-27515, but the public upload req
 
 ### Confirmed: CVE-2024-52301 — Laravel environment override
 
-Laravel 11.30.0 is within the affected range; the fix was released in 11.31.0. When `register_argc_argv` is enabled, crafted request arguments can influence Laravel's environment detection. The application-specific `preprod` login branch turns that into authentication bypass. The application also requires the exact `remember=False` form value to avoid an undefined-variable error before the bypass branch.
+Laravel 11.30.0 is within the affected range; the fix was released in 11.31.0. When `register_argc_argv` is enabled, crafted request arguments can influence Laravel's environment detection. The application-specific `preprod` login branch turns that into authentication bypass. The login controller only initializes `$keep_loggedin` for the literal strings `False` or `True`; use `remember=False` on the bypass request. Values such as `on`, `1` or `true` cause an undefined-variable error before the environment branch.
 
 ### Incorrect identifier: CVE-2024-2154
 
