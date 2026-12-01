@@ -1,6 +1,6 @@
 # Environment Lab
 
-**Status:** Research and Challenge design only. Runtime implementation is intentionally on hold until the exact vulnerable application components, dependency versions and request behavior are verified from source evidence.
+**Status:** Initial Laravel application and target image implementation are in place. First build/startup CI is pending; the exact original UniSharp patch version remains unverified.
 
 ## Planned Challenge split
 
@@ -15,11 +15,12 @@ The full Challenge submits the Web Flag first, then the User Flag after SSH logi
 
 See [source-lock.json](source-lock.json) for the evidence status of the target components and vulnerabilities, and [ENVIRONMENT_LAB_PLAN.md](../../docs/ENVIRONMENT_LAB_PLAN.md) for the reconstruction plan.
 
-No application UI, upload handler, Dockerfile or production image should be authored from guesses. The original User Flag is reported readable by www-data; the agreed reproduction will deliberately change only its permissions to `hish:hish 0600` so that the SSH stage has a distinct Flag submission. This deviation must remain documented.
+The public application shell is reconstructed from the observed Environment landing page, login flow and management routes; it is not presented as the original source tree. The upload endpoint invokes the actual UniSharp `UploadController` and its real validator/storage code, not a hand-written upload imitation. The original User Flag is reported readable by www-data; the agreed reproduction deliberately changes only its permissions to `hish:hish 0600` so that the SSH stage has a distinct Flag submission. This deviation must remain documented.
 
 ## Next implementation gate
 
-1. Verify the actual Laravel login controller and preprod branch.
-2. Verify the exact UniSharp Laravel Filemanager package version and upload route used by the target.
-3. Reproduce the two vulnerable behaviors against the real affected upstream components.
-4. Only then reconstruct the application shell and Docker image.
+1. Pass the first real Docker build and container startup/health checks.
+2. Verify the installed Composer versions and record the resolved dependency lock.
+3. Manually reproduce the Laravel environment switch and the real UniSharp upload path against the pinned upstream package.
+4. Verify GPG keyring permissions, SSH, sudoers and the BASH_ENV script behavior.
+5. Keep CI limited to build, startup, health, service ports, file/permission and Flag consistency checks; do not add a full offensive attack-chain CI worker.
