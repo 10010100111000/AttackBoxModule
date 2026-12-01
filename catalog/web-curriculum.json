@@ -1799,6 +1799,53 @@
       },
       "web_challenge_status": "passed_versioned_release_1.1.0",
       "web_challenge_flag_version": "1.1.0"
+    },
+    {
+      "id": "environment",
+      "path": "labs/environment",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "file_upload",
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "unverified",
+      "evidence": "https://foobarto.me/htb/machines/environment/",
+      "note": "Initial runtime reconstruction is in progress. One Debian 12 target is planned for two Challenges: Environment Web (Web Flag only) and Environment (Web, SSH User, Root). Public evidence identifies Laravel 11.30.0/CVE-2024-52301 and UniSharp Laravel Filemanager/CVE-2024-21546. User Flag permissions will deliberately be changed from the original reported root:hish 0644 to hish:hish 0600 to make SSH a distinct submission stage. Do not mark verified until the real package path and all service startup checks pass.",
+      "variant_profile": {
+        "technology": "Debian 12, Nginx 1.22.1, Apache/PHP-FPM, PHP 8.2.28, Laravel 11.30.0, UniSharp Laravel Filemanager candidate 2.8.1, OpenSSH, GPG, sudo",
+        "initial_discovery": "Save the Environment public landing page -> mailing route method error -> Laravel debug disclosure -> Marketing Management Portal login",
+        "key_constraint_or_mechanism": "CVE-2024-52301 environment override; literal remember=False; CVE-2024-21546 PNG magic + image/png multipart + trailing-dot PHP filename; readable GPG keyring; sudo-preserved BASH_ENV",
+        "attack_path": "Recon -> Laravel environment-based login bypass -> UniSharp profile upload -> www-data Web Flag -> GPG keyvault -> SSH hish User Flag -> sudo systeminfo/BASH_ENV -> Root Flag",
+        "incremental_learning_value": "A progressive three-Flag path combines Web authentication, real package upload validation, credential recovery, SSH foothold and Linux environment-variable privilege escalation.",
+        "confidence": "research_sources_agree_on_attack_path; exact_original_UniSharp_patch_version_and_runtime_reproduction_pending"
+      },
+      "skill_mapping_stage": "research_and_challenge_design; runtime_build_and_smoke_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": null,
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
+      "challenge_slugs": [
+        "environment-web",
+        "environment"
+      ],
+      "challenge_categories": {
+        "environment-web": "Web Security",
+        "environment": "Linux Privilege Escalation"
+      }
     }
   ],
   "backlog": [
