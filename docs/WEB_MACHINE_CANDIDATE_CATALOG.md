@@ -146,17 +146,17 @@ Extract 特别符合“玩家从一个公开入口开始，自行发现内部 We
 
 | 机器 | 难度参考 | 公开攻击路径 | 研究价值 | 状态 |
 |---|---|---|---|---|
-| [DC-1](https://www.vulnhub.com/entry/dc-1,292/) | Easy | Drupal 7 / CVE-2018-7600 → PHP foothold → SUID 提权 | Drupal 真实 CMS 入门；与 DC 系列其他机器可比较不同攻击机制 | writeup_verified |
-| [DC-2](https://www.vulnhub.com/entry/dc-2,311/) | Easy | WordPress 枚举/口令线索 → rbash 限制 Shell → 提权 | WordPress、口令线索和受限 Shell | discovered |
-| [DC-4](https://www.vulnhub.com/entry/dc-4,313/) | Easy | 登录口令发现 → 命令执行面板 → 本机提权 | 管理面板和命令执行 | discovered |
-| [DC-5](https://www.vulnhub.com/entry/dc-5, Bug) | Easy | LFI → Log Poisoning → SUID 提权 | LFI 与日志执行链；原始下载链接需复核 | writeup_verified |
-| [DC-6](https://www.vulnhub.com/entry/dc-6,315/) | Easy | WordPress 插件 RCE → 用户间移动 → sudo | CMS 插件、Linux 用户权限和提权 | discovered |
-| [DC-7](https://www.vulnhub.com/entry/dc-7,356/) | Easy | OSINT/凭据线索 → Drupal 管理 → Drush/cron | 应用管理接口、凭据发现和计划任务 | discovered |
-| [DC-8](https://www.vulnhub.com/entry/dc-8,388/) | Beginner–Intermediate | Drupal 自定义模块 SQLi → 密码恢复 → PHP 执行 → Exim CVE-2019-10149 | 真实自定义模块漏洞，不依赖常见 Drupal Core CVE | writeup_verified |
-| [DC-9](https://www.vulnhub.com/entry/dc-9,412/) | Intermediate | SQLi → 管理端 → LFI 读取 knockd 配置 → Port Knocking → SSH → 自定义 sudo 程序提权 | 很好的侦察、隐藏 SSH 和信息关联训练 | writeup_verified |
+| [DC-1](https://www.vulnhub.com/series/dc,199/) | Easy | Drupal 7 / CVE-2018-7600 → PHP foothold → SUID 提权 | Drupal 真实 CMS 入门；与 DC 系列其他机器可比较不同攻击机制 | writeup_verified |
+| [DC-2](https://www.vulnhub.com/series/dc,199/) | Easy | WordPress 枚举/口令线索 → rbash 限制 Shell → 提权 | WordPress、口令线索和受限 Shell | discovered |
+| [DC-4](https://www.vulnhub.com/series/dc,199/) | Easy | 登录口令发现 → 命令执行面板 → 本机提权 | 管理面板和命令执行 | discovered |
+| [DC-5](https://www.vulnhub.com/entry/dc_5,314/) | Easy | LFI → Log Poisoning → SUID 提权 | LFI 与日志执行链；原始下载链接需复核 | writeup_verified |
+| [DC-6](https://www.vulnhub.com/series/dc,199/) | Easy | WordPress 插件 RCE → 用户间移动 → sudo | CMS 插件、Linux 用户权限和提权 | discovered |
+| [DC-7](https://www.vulnhub.com/series/dc,199/) | Easy | OSINT/凭据线索 → Drupal 管理 → Drush/cron | 应用管理接口、凭据发现和计划任务 | discovered |
+| [DC-8](https://www.vulnhub.com/series/dc,199/) | Beginner–Intermediate | Drupal 自定义模块 SQLi → 密码恢复 → PHP 执行 → Exim CVE-2019-10149 | 真实自定义模块漏洞，不依赖常见 Drupal Core CVE | writeup_verified |
+| [DC-9](https://www.vulnhub.com/series/dc,199/) | Intermediate | SQLi → 管理端 → LFI 读取 knockd 配置 → Port Knocking → SSH → 自定义 sudo 程序提权 | 很好的侦察、隐藏 SSH 和信息关联训练 | writeup_verified |
 | [SickOS 1.1](https://www.vulnhub.com/entry/sickos-11,132/) | Intermediate | Squid Proxy → Wolf CMS → 上传 → 配置凭据 → SSH | 代理发现和 CMS/SSH 关系 | writeup_verified |
 | [SickOS 1.2](https://www.vulnhub.com/entry/sickos-12,144/) | Intermediate | HTTP WebDAV PUT → PHP 执行 → chkrootkit Cron 提权 | HTTP 方法枚举、WebDAV 和系统提权 | writeup_verified |
-| [Stapler: 1](https://www.vulnhub.com/entry stapler-1,150/) | Easy | 多端口服务枚举 → WordPress 插件 → 配置凭据 → Shell → Cron/历史记录提权 | FTP、SMB、HTTP、MySQL 多服务同机综合环境 | writeup_verified |
+| [Stapler: 1](https://www.vulnhub.com/?q=Stapler) | Easy | 多端口服务枚举 → WordPress 插件 → 配置凭据 → Shell → Cron/历史记录提权 | FTP、SMB、HTTP、MySQL 多服务同机综合环境 | writeup_verified |
 
 > VulnHub 条目中的下载地址和难度标注需在正式研究时再次核对。DC-5、Stapler 的 URL 若无法访问，应以 VulnHub 官方目录搜索确认，不要直接据此下载第三方镜像。
 
