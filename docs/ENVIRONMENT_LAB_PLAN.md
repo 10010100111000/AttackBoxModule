@@ -11,9 +11,9 @@ Use one Lab image for two independent objectives. Do not duplicate the Laravel a
 | Challenge | Category | Tags | Objective | Flags |
 |---|---|---|---|---|
 | Environment Web | Web Security | Auth Bypass, File Upload | Discover the Laravel app, manipulate the framework environment to reach the pre-production login path, abuse the profile-image upload and obtain PHP execution as www-data | One Web Flag |
-| Environment | Linux Privilege Escalation | Credential Access, Sudo | Continue from the Web foothold, inspect the exposed GPG key material, pivot to hish over SSH, and exploit the sudo-preserved BASH_ENV when running systeminfo | User + Root |
+| Environment | Integrated (Web Security + Linux Privilege Escalation) | Auth Bypass, File Upload, Credential Access, Sudo | Complete the Web foothold, obtain the Web Flag, decrypt the GPG key material, pivot to hish over SSH for the User Flag, then exploit the sudo-preserved BASH_ENV when running systeminfo for the Root Flag | Web + User + Root |
 
-The Web Challenge ends at the actual www-data execution boundary. The integrated Challenge keeps the full path through hish and Root. Both use `lab: environment`.
+The focused Web Challenge ends at the actual www-data execution boundary and submits only the Web Flag. The integrated Environment Challenge contains the complete progressive path and submits all three Flags in order: Web (www-data foothold), User (SSH as hish), and Root (BASH_ENV privilege escalation). Both Challenges reuse the same single image and use `lab: environment`.
 
 ## 2. Reference stack and observed behavior
 
@@ -51,7 +51,7 @@ The public site is themed as an environmental-awareness/mailing-list page. The l
 5. Verify that `/usr/bin/systeminfo` is a real Bash-executed script. The Root path must rely on Bash's non-interactive startup behavior with the preserved BASH_ENV, not on a wrapper that simulates the effect.
 6. Retrieve Root Flag.
 
-The User Flag is reported as readable directly from the www-data foothold: `/home/hish/user.txt` is owned by `root:hish` with mode `0644`, and `/home/hish` is traversable. Multiple independent writeups confirm this behavior. Preserve the original location and permissions; do not artificially hide the file or delay its discovery to force an SSH stage. The integrated Linux Challenge must not imply that SSH is required to read User Flag: it may be found immediately after the Web foothold, while the GPG/SSH pivot is a separate credential-access learning objective and Root remains gated by the BASH_ENV escalation.
+The User Flag is intended to represent the SSH foothold as `hish`, so in our reproduction it will be readable by `hish` after SSH login and not by `www-data`. Public writeups report the original `/home/hish/user.txt` as `root:hish` mode `0644`, which makes it readable from the Web foothold. We will deliberately adjust this one file to `hish:hish` mode `0600` to support the agreed three-stage learning progression. This is an explicit deviation from the original machine's Flag permission, not a claim about the original. Keep the original GPG/SSH and BASH_ENV escalation behavior unchanged.
 
 ## 4. CVE and upload-attribution rules
 
@@ -113,10 +113,10 @@ References: [IppSec walkthrough (upload CVE section at 14:30)](https://www.youtu
 Generate three distinct static Flags during the versioned CI release:
 
 - Web Flag: readable by the actual www-data execution context after the upload-based PHP RCE.
-- User Flag: preserve the original location and permissions if confirmed from the reference behavior.
+- User Flag: `/home/hish/user.txt`, owned by `hish:hish` with mode `0600`; readable after SSH login as hish.
 - Root Flag: `/root/root.txt`, root-only.
 
-The focused Web Challenge receives only the Web Flag answer. The integrated Environment Challenge receives the User and Root answers. The release manifest, image seeds and both Challenge files must be synchronized.
+The focused Web Challenge receives only the Web Flag answer. The integrated Environment Challenge receives all three answers in progression order: Web, User, Root. The release manifest, image seeds and both Challenge files must be synchronized.
 
 Required CI gates:
 
