@@ -91,66 +91,10 @@
     "combined_records": 460
   },
   "production_queue": {
-    "status": "proposed",
-    "recommended_next": "conversor",
-    "note": "候选盘点持续进行，但不再等待所有机器审查完成；先做一台、验证制作流程，再滚动补充候选。",
-    "items": [
-      {
-        "order": 1,
-        "id": "conversor",
-        "platform": "htb",
-        "difficulty": "Easy",
-        "priority": "P1",
-        "product_fit": "high",
-        "implementation_risk": "low",
-        "status": "awaiting_user_approval",
-        "reason": "工程复杂度相对可控，适合先启动单机多阶段制作"
-      },
-      {
-        "order": 2,
-        "id": "bamboo",
-        "platform": "htb",
-        "difficulty": "Medium",
-        "priority": "P1",
-        "product_fit": "high",
-        "implementation_risk": "high",
-        "status": "queued",
-        "reason": "代理入口与内部业务服务，突出单机多服务发现"
-      },
-      {
-        "order": 3,
-        "id": "artificial",
-        "platform": "htb",
-        "difficulty": "Easy",
-        "priority": "P1",
-        "product_fit": "high",
-        "implementation_risk": "high",
-        "status": "queued",
-        "reason": "特色应用与本机备份服务组合"
-      },
-      {
-        "order": 4,
-        "id": "devarea",
-        "platform": "htb",
-        "difficulty": "Medium",
-        "priority": "P1",
-        "product_fit": "high",
-        "implementation_risk": "medium",
-        "status": "queued",
-        "reason": "真实 API 与服务组件组合"
-      },
-      {
-        "order": 5,
-        "id": "eureka",
-        "platform": "htb",
-        "difficulty": "Hard",
-        "priority": "P1",
-        "product_fit": "high",
-        "implementation_risk": "high",
-        "status": "queued",
-        "reason": "高级 Java/Spring 单机综合题"
-      }
-    ]
+    "status": "paused_for_architecture_and_reuse_analysis",
+    "recommended_next": null,
+    "note": "用户已明确同意：先完成 HTB/OffSec PG 机器资料统计、底层架构指纹、基础镜像/运行时复用分析和单机组合评估；在分析完成前不启动新的 Lab 制作。",
+    "items": []
   },
   "inventories": {
     "htb_linux": [
@@ -13071,5 +13015,14 @@
         "writeup_url": "https://github.com/adarsh-hue799/pgplay-oscp-writeups/tree/main/EVILBOX1"
       }
     ]
+  },
+  "research_outputs": {
+    "architecture_catalog": "catalog/machine-architecture.json",
+    "composition_catalog": "catalog/machine-compositions.json",
+    "detailed_composition_research": "docs/WEB_LAB_COMPOSITION_PROPOSALS.md",
+    "candidate_research_reference": "docs/WEB_MACHINE_CANDIDATE_CATALOG.md",
+    "master_index_reference": "docs/HTB_PG_LINUX_MASTER_INDEX.md",
+    "research_log": "docs/WEB_RESEARCH_LOG.md",
+    "authority_note": "machine-research.json remains the canonical source for machine counts and status; architecture/composition files are analysis indexes, while Markdown files preserve detailed evidence and research history."
   }
 }
