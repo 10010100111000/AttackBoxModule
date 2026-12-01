@@ -162,3 +162,56 @@
 - 不因技术重复排除候选。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只扩充研究文档，不启动靶机实现。
+
+
+## Round 06 — 2026-12-02
+
+本轮聚焦 HTB Hard/Insane Linux 单机机器和 HTB Fortresses 的单主机多 Flag 设计。Fortress 与 ProLab/Endgame 区分：只纳入单主机 Fortress，不纳入多机环境。
+
+新增 HTB Hard/Insane 候选：
+- Caption：GitBucket、HAProxy、Varnish、管理员 XSS、H2C Smuggling、copyparty、Apache Thrift。
+- Mailroom：Stored XSS、SSRF、MongoDB、KeePass；待核实容器执行是否依赖容器逃逸。
+- BlockSynergy：Flask 区块链业务逻辑、SSRF、命令注入、路径遍历、FTP、TOCTOU。
+- Helix：Apache NiFi、H2 JDBC、SSH Key、OPC UA、维护控制台。
+- Sorcery：Neo4j、WebAuthn、Kafka、FreeIPA。
+- NanoCorp：自定义协议与二进制分析。
+- Oouch：OAuth/CSRF、SSRF、D-Bus、uWSGI。
+- Travel：Gopher SSRF、Memcached、PHP 反序列化、LDAP。
+- Response：SSRF、Socket.IO、内部应用、LDAP。
+- Derailed：Rails/XSS/CSRF/Ruby pipe injection。
+- Corporate：CSP XSS、Bitwarden、Gitea、LDAP。
+- Laser：打印/文档服务、gRPC/Protobuf、Solr、Pickle。
+- Unbalanced：rsync、EncFS、Squid、XPath、Pi-hole。
+- Zetta：FTP bounce、IPv6、rsync、PostgreSQL。
+- Quick：QUIC/HTTP3、ESI、SSRF、竞态。
+- Mischief：SNMP、IPv6、命令注入。
+- CrossFit：XSS、CORS、CSRF、FTP。
+- Nightmare：二阶 SQLi。
+- Patents：DOCX XXE、LFI、自定义二进制。
+- Gofer：Gopher SSRF、代理、文档宏、tcpdump。
+- Barrier、Guardian、Giveback、Gavel、Fries、Snapped、RustyKey 作为 Hard 候选补充；Giveback 因 Kubernetes 依赖标记 deferred。
+
+新增 HTB Fortress 单主机多 Flag 参考：
+- Jet（11 Flags，多服务、多攻击向量）。
+- Akerva（8 Flags，WordPress、SNMP、Web）。
+- Context（7 Flags，Web + Infrastructure）。
+- Synacktiv（Symfony、PHP、子域名、AppSec）。
+- Faraday（7 Flags，多攻击向量）。
+- AWS Fortress（云服务专用，标记 deferred）。
+
+新增组合研究：
+- C42 Caption：Git/Proxy/Cache/H2C/Internal File Service/Thrift。
+- C43 BlockSynergy：Business Logic/Blockchain/SSRF/TOCTOU。
+- C44 Helix：NiFi/H2/OPC UA。
+- C45 Mailroom：Stored XSS/SSRF/MongoDB/Browser Credential Boundary。
+- C46 Sorcery：Neo4j/WebAuthn/Kafka/FreeIPA。
+- C47 Jet/Akerva/Context Fortress 多 Flag 单机模式。
+- C48 Monitoring/Identity/Internal Service Composite 模板。
+
+重要边界：
+- Fortress 单机多 Flag 可以作为产品设计参考；不纳入多机 ProLab/Endgame。
+- 不复刻受限 Fortress 的专有代码、Flag、题面或原始素材，只独立重建公开技术机制和设计理念。
+- 不考虑容器逃逸；Mailroom 需先核实容器阶段性质。
+- 不使用 privileged 容器、Docker socket 或宿主机逃逸作为普通靶机攻击链。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
