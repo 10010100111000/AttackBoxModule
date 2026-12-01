@@ -10,8 +10,7 @@
     "ext-gd": "*",
     "ext-pdo_sqlite": "*",
     "laravel/framework": "11.30.0",
-    "unisharp/laravel-filemanager": "2.8.1",
-    "symfony/console": "7.2.6"
+    "unisharp/laravel-filemanager": "2.8.1"
   },
   "autoload": {
     "psr-4": {
