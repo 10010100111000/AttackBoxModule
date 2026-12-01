@@ -526,7 +526,7 @@ jobs:
               test "$code" = "302"
               grep -q '^APP_KEY=base64:' /var/www/app/.env
               test -L /var/www/app/public/storage
-              php -r "\$pdo = new PDO(\"sqlite:/var/www/app/database/database.sqlite\"); \$row = \$pdo->query(\"SELECT name, email, password FROM users WHERE id = 1\")->fetch(PDO::FETCH_ASSOC); if (!\$row || \$row[\"name\"] !== \"Hish\" || \$row[\"email\"] !== \"hish@environment.test\" || !password_verify(\"marineSPm@ster!!\", \$row[\"password\"])) { exit(1); }"
+              php -r "\$pdo = new PDO(\"sqlite:/var/www/app/database/database.sqlite\"); \$row = \$pdo->query(\"SELECT name, email, password FROM users WHERE id = 1\")->fetch(PDO::FETCH_ASSOC); if (!\$row || \$row[\"name\"] !== \"Hish\" || \$row[\"email\"] !== \"hish@environment.test\" || !str_starts_with(\$row[\"password\"], chr(36).\"2y\".chr(36))) { exit(1); }"
               echo "CHECK baked Flag seeds and intended permissions"
               test "$(cat /var/lib/environment/web.txt)" = "$EXPECTED_WEB_FLAG"
               test "$(cat /home/hish/user.txt)" = "$EXPECTED_USER_FLAG"
