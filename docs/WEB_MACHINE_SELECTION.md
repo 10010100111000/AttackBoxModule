@@ -1,57 +1,48 @@
 # Web 靶机研究入口
 
-本目录采用“先收集真实推荐靶机，再研究单机组合方案”的流程。**当前只做研究与设计储备，不启动靶机制作。**
+本目录采用“先收集优秀完整原题，再研究单机组合方案”的流程。**当前只做研究与设计储备，不启动靶机制作。**
 
 ## 研究文档
 
-1. [研究轮次记录](WEB_RESEARCH_LOG.md)：每轮候选扩充、组合分析和研究边界。
-2. [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB、OffSec PG、TryHackMe、VulnHub 等单机候选，以及可复用开源应用素材。
-   - 采用 service-aware 发现策略：Web 不必是初始入口，FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等服务也可作为主要攻击面。
-   - 第六至第八轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses。
-   - 第九轮补充 Underpass、Postman、Valentine、Paper、Pit、Pandora、Admirer、Doctor 等 Easy/Medium 服务型机器，以及 JavaVulnerableLab、crAPI、SecureStay、vulnerable-api-lab 等源码素材。
-   - 第十轮增加 WhiteRabbit，以及 vuln-lab 的 ClaimDesk、Kestrel Courier、Stagehand 等源码审查素材。
-   - 第十一轮核对 vuln-lab 的源码、Ground Truth、Dockerfile 和运行时依赖。
-   - 第十二轮审查 JavaVulnerableLab 和 SecureStay 的源码、依赖、初始化与 Docker 风险；两者作为 P2 素材，不原样制作。
-   - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 标记为参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
-3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：每轮的单机架构假设与 Docker 研究重点。
-   - C01–C60：SSRF/内部应用、DNS/VHost、多业务应用、现代框架、文件管理、服务优先、高级协议与 Hard Linux 组合。
-   - C61–C69：SNMP、Redis、Rocket.Chat、gRPC、Java 多 Challenge、API 业务逻辑、预订业务链、Django API/WebSocket/GraphQL。
-   - C70–C74：WhiteRabbit、ClaimDesk、Kestrel Courier、Stagehand 等源码素材。
-   - C75–C77：Kestrel PHP、Stagehand React/Express、ClaimDesk 与 GeoServer 的独立/组合边界。
-   - C78–C79：JavaVulnerableLab 与 SecureStay 的源码重构方案。
+1. [研究轮次记录](WEB_RESEARCH_LOG.md)：每轮候选扩充、组合分析和研究范围决策。
+2. [综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB、OffSec PG、TryHackMe、VulnHub 等完整单机靶机及可信 Writeup。
+   - 采用 service-aware 发现策略：Web 不必是初始入口；FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等都可以是主要攻击面。
+   - 第六至第十轮增加 HTB Hard/Insane、Fortress 多 Flag 参考及多服务单机原题。
+   - 第十一、十二轮的开源漏洞应用源码研究保留为历史资料；根据用户决策，后续不再主动搜索或审查通用开源漏洞应用。
+   - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 只作参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
+3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：从完整原题提取真实攻击阶段，设计单机多服务、多应用、多 Challenge 组合。
 
-## 研究边界
+## 研究重点
 
-- 仅规划单台目标主机组成一个 Lab；同一主机可有多个 Web 应用、VHost、端口、数据库和 loopback 服务。
-- 不考虑多台目标主机组成的环境、ProLabs 或多机 Challenge Lab。
-- 不因技能点重复而排除候选；同一技能在不同应用、版本、侦察过程和攻击路径下仍有研究价值。
-- Web 可以是初始入口、中间服务、管理界面、API 或 Webmail；也可以是组合环境中的一个服务，甚至不是初始入口。
-- 如果候选没有 Web/API/管理面，只作为服务型攻击链参考，不强行标记为 Web Lab。
-- 组合来源可以不同，但必须逐段核实真实组件、版本、漏洞机制和技术栈兼容性。
-- 玩家只获得目标 IP 和必要实验说明；不提前透露隐藏站点、漏洞入口或攻击步骤。
-- 候选状态不等于复现通过，也不代表已批准制作。
-- 单机 Fortress 多 Flag 设计可以参考；不纳入多机 ProLab/Endgame，也不复制其专有素材。
-- 多容器参考平台只作为源码/应用素材来源，不把多目标拓扑混成一个目标主机。
+- HTB、OffSec Proving Grounds、TryHackMe、VulnHub 和其他有完整攻击体验的单机靶机。
+- 优先选择有可信 Writeup、可追溯服务清单、技术栈、版本和完整攻击路径的候选。
+- Web 可以是初始入口、中间发现的服务、管理界面或 API；不要求 Web-first。
+- 可以跨不同原题组合真实应用/服务，但必须有自然的业务、文件、凭据、数据流或信任关系。
+- 允许一台靶机包含多个独立或链式 Challenge 和多个 Flag。
+- 不因技能点重复而排除候选；不考虑多机环境或容器逃逸。
+
+## 不再主动研究
+
+- 通用开源漏洞演示应用、可配置漏洞菜单、扫描器 benchmark 和多目标练习平台。
+- JavaVulnerableLab、SecureStay、crAPI、vuln-lab、WebSploit 等已有记录只保留为历史资料；除非用户明确指定，不继续源码审计或作为制作队列来源。
 
 ## 候选评价
 
-每个候选独立记录：
+每个完整原题独立记录：
 - 原题复刻价值（1–5）
 - 组合重构价值（1–5）
-- 来源可信度
+- 来源可信度与 Writeup 质量
 - Docker 可行性风险
 - 单机适配性
 - 是否依赖容器逃逸
-- 质量类型：upstream_vulnerable_component / intentionally_vulnerable_custom_app / benchmark_fixture / reference_only
 
 两项价值不合并为唯一总分。
 
 ## 后续研究流程
 
-1. 扩充 HTB、PG、THM、VulnHub 和 GitHub 候选库。
-2. 为每台机器补充原题页面、可信 Writeup、攻击链和技术栈。
-3. 对开源应用素材审查真实路由、数据流、Dockerfile、依赖和 ground truth。
-4. 单独分析哪些应用/服务可以在同一目标实例中合理组合。
-5. 对有价值的方案建立正式 Lab Design，再决定是否进入制作队列。
+1. 扩充 HTB、PG、THM、VulnHub 等完整单机原题候选。
+2. 核对官方页面、可信 Writeup、服务拓扑、技术栈和攻击路径。
+3. 分析哪些原题阶段可以自然组合成一台更丰富的目标主机。
+4. 为优质组合建立正式 Lab Design，再决定是否进入制作队列。
 
 原有选题评审和复现门槛仍参考 [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md#选题评审与真实靶机候选)。
