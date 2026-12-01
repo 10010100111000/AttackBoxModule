@@ -116,3 +116,49 @@ Werkzeug 标头也只能证明 Python/Werkzeug WSGI 服务，不能在没有源�
 5. 最后输出共享基础层、共享 Runtime、同一 Lab 多 Challenge、保持独立四种建议，并估算 Registry/Worker 实际节省空间。
 
 **本轮只研究，不制作新靶机，不修改 Dockerfile，不构建或发布镜像。**
+
+
+## 8. 第二轮：PHP / Laravel 架构家族
+
+当前索引有 8 条 `php + laravel` 标签共现记录，其中 Environment 已经是 main 的现有 Lab。其余记录并非同一种 Laravel 环境：
+
+| 机器 | 实际角色与栈 | 复用/范围判断 |
+|---|---|---|
+| Ransom | Ubuntu 20.04、Apache 2.4.41、Laravel 8.75+；composer.json 允许 PHP ^7.3 / ^8.0 | Ubuntu 20.04 基础层候选，实际 PHP minor 仍需核实 |
+| Altered | Ubuntu 20.04、Nginx 1.18.0、Laravel 应用 | 与 Ransom 可能共用 OS 层，Laravel/PHP 版本尚未核实 |
+| Intentions | Ubuntu 22.04.2、Nginx 1.18.0、Laravel 9.46.0、MariaDB 10.6.12、ImageMagick | PHP 版本仍需确认；MariaDB 与 ImageMagick 是额外成本 |
+| Academy | Ubuntu 20.04、Apache 2.4.41、MySQL 8.0.23；主站为自定义 PHP，Laravel 位于隐藏 dev-staging vhost | Laravel 是同机次级应用，不应将整台机器归为单一 Laravel 应用 |
+| Cronos | Ubuntu 16.04、Apache 2.4.18、MySQL 5.7.17、BIND 9.10.3；另有 `/var/www/laravel` 被 Root Cron 调用 | Laravel 是后续定时任务应用，不是初始 Web 入口；CVE-2018-15133 被 Writeup 明确视为非预期路径 |
+| CyberMonday | Laravel 9.46.0；PHP 8.1.20 Web 容器 + PHP 8.2.7 API 容器；Nginx 1.25.1、MySQL、Redis | 多容器/容器边界是原题关键；当前排除依赖容器逃逸的路径 |
+| EarlyAccess | PHP/Laravel、多容器 Docker 环境 | 原题链涉及容器逃逸，当前范围排除 |
+| Environment | main 已有：Debian 12、PHP 8.2.28、Laravel 11.30.0、Nginx 1.22.1、SQLite | 只作为现有基础层参考，不得重新进入候选制作队列 |
+
+main 还已有 Usage：Oracle Linux 9、PHP 8.1.0、Laravel 10.18.0、MySQL 8.0.46、Nginx。它与 Environment 不是同一基础镜像家族，说明即使同属 Laravel，OS/PHP 版本也可能不同。
+
+**结论：** PHP/Laravel 不适合做一个通用运行镜像。Ransom/Altered/Academy 值得继续核对 Ubuntu 20.04/PHP 7.x 兼容性；Intentions 是 Ubuntu 22.04 + MariaDB + ImageMagick；main 的 Environment/Usage 已经代表两种不同的 PHP 运行时基础。
+
+## 9. 第三轮：Node.js / Express 架构家族
+
+当前索引有 7 条 `nodejs + express` 标签共现记录。它们的服务角色和依赖差异同样很大：
+
+| 机器 | 实际栈/服务角色 | 复用判断 |
+|---|---|---|
+| FormulaX | Ubuntu 22.04 系列、Node.js 20.2.0、MongoDB 4.4.8、Nginx 1.18.0；另有 LibreNMS、LibreOffice、SNMP 与多项服务 | Node 20 Runtime 候选，但完整镜像很重 |
+| Codify | Ubuntu 22.04、Apache 2.4.52、Express、vm2 3.9.16、SQLite 3.37.2 | Node 版本尚未确认；vm2 版本必须独立锁定 |
+| Bookworm | Ubuntu 20.04、Nginx 1.18.0、Express + Sequelize、MariaDB | Flask tag 是 Writeup 辅助脚本；目标是 Node/Express |
+| Pollution | Debian 11、Apache 2.4.54、PHP/MyBB、Redis；内部 Express API 监听 127.0.0.1:3000 | Node 是同机内部服务，不是公开入口；API 进程在原题中以 Root 运行 |
+| Stocker | Ubuntu 20.04、Nginx 1.18.0、Node.js 18.12.1、Express、MongoDB | Node 18 Runtime 候选；Express 位于隐藏 dev vhost |
+| Vessel | Ubuntu 20.04、Apache 2.4.41、Express、MySQL/mysqljs、PHP Open Web Analytics、PyInstaller Python 工具、CRI-O | 多 Runtime 与 CRI-O 使它成为独立重型环境 |
+| Node | Ubuntu 16.04、Express、MongoDB 3.2.16 | 旧 Node/Mongo 运行时，不能直接复用 Node 18/20 基础层 |
+
+main 已有 NodeBlog，使用 `node:20-bookworm-slim` + Express + MongoDB 8.0；Soccer 也使用 Node 20 构建阶段。FormulaX 虽然同属 Node 20，但原题为 Ubuntu 22.04、Node 20.2.0、MongoDB 4.4.8，不能在未核对 OS/运行时 ABI 前直接认定与 NodeBlog 共用完整基础层。
+
+**结论：** Node/Express 也不适合做单一通用镜像。FormulaX 与 main NodeBlog 是潜在 Node 20 Runtime 复用方向，但要先解决精确 Node 版本和 Debian/Ubuntu 基础层差异。Stocker 是 Node 18；Codify 版本未知；Bookworm/Pollution/Vessel 则由不同数据库或其他 Runtime 主导。
+
+## 10. 当前跨家族观察
+
+- PHP/Laravel 标签需要区分主应用、隐藏 VHost、同机定时任务和多容器应用。
+- Node/Express 标签需要区分公网入口、隐藏 dev vhost 和 localhost 内部 API。
+- 同一语言/框架不是同一服务拓扑；相同 Runtime 只有在基础 OS、ABI 和版本可兼容时才能共享最终镜像层。
+- 当前 main 已经有 Python 3.11、PHP 8.1/8.2、Node 20 的运行时参考，但各自基础 OS 不同。
+- 下一轮继续核对 PG 原题，不能把 PG 标签缺失当成没有对应技术栈。
