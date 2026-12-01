@@ -11,14 +11,14 @@
   },
   "coverage_definition": {
     "topic_present": "专题已纳入规划，不代表完成",
-    "skill_status": "not_audited 表示尚未在技能矩阵中建立可追溯的独立场景映射；lab_ci_verified 表示至少一台真实 Lab 的独立攻击端完整 E2E 已验证该技能。技能映射不代表所有输入面、数据库或变体均已覆盖，也不代表生产 Worker 验收。",
+    "skill_status": "以 Lab 为统计单位：只有某 Lab 的 validated_skills 明确映射到该技能，且该 Lab 的完整 E2E 通过，才将技能标记为 lab_ci_verified。implemented_skills 仅代表实现/涉及线索，不自动计入已验证。",
     "associated_labs": "对应旧台源码/综合 CI 的线索，不能直接作为细分技能已掌握的证据",
     "verified_scenario": "必须有独立可重复的攻击步骤、技术条件、主/次结果与 CI/人工验收证据",
     "practice_depth": "一个知识点可有多个不同版本、环境、限制、结果通道的训练变体；不设置唯一靶机数量上限",
     "competition": "初级/中级/高级是每个场景的综合体验评级，不是该技术天生的固定等级",
     "criteria": "同一知识点若改变输入面、DB/框架、回显方式、过滤或权限边界，可以重复收录；仅换页面皮肤不计新场景",
-    "lab_ci_verified": "细分技能已由至少一台真实 Lab 的独立攻击端完整 E2E 覆盖；不代表所有输入面/数据库/变体均已覆盖，也不代表生产 Worker 验收。",
-    "not_audited": "尚未在技能矩阵中建立可追溯的独立场景映射；即使某台综合靶机可能涉及，也不自动计为已验证。"
+    "lab_ci_verified": "至少一台 Lab 在 validated_skills 中明确映射该细分技能，且该 Lab 有完整独立攻击端 E2E 证据；不代表该技能所有变体、输入面或技术栈均已覆盖，也不代表生产 Worker 验收。",
+    "not_audited": "尚无 Lab 以 validated_skills 明确声明并提供完整 E2E 证据的技能映射；implemented_skills 或攻击链文字仅作为待审计线索。"
   },
   "scenario_dimensions": {
     "input_surface": [
@@ -119,10 +119,11 @@
               "level": "beginner",
               "input_surface": "Flask 登录表单",
               "output_context": "认证状态变化与受保护应用功能",
-              "environment": "真实 Flask 与 SQLite",
-              "proof": "真实登录查询的 SQL 逻辑绕过，进入应用认证后的受保护功能。",
+              "environment": "Flask, SQLite, Jinja2, Game Warrior frontend and Volt admin UI",
+              "proof": "Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "trick-auth-bypass",
@@ -130,10 +131,11 @@
               "level": "beginner",
               "input_surface": "Payroll 登录/查询表单",
               "output_context": "认证状态变化与受保护应用功能",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "真实登录查询的 SQL 逻辑绕过，进入应用认证后的受保护功能。",
+              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
+              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -155,10 +157,11 @@
               "level": "beginner",
               "input_surface": "PHP 数据查询参数",
               "output_context": "查询响应中的真实数据库记录",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "真实数据库 UNION 查询返回业务记录或 Challenge Flag；不据此推断已专项验证列数探测和类型匹配。",
+              "environment": "PHP, MariaDB, Nginx, iptables",
+              "proof": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "validation-union",
@@ -166,10 +169,11 @@
               "level": "beginner",
               "input_surface": "账户注册与后续账户查询",
               "output_context": "查询响应中的真实数据库记录",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "真实数据库 UNION 查询返回业务记录或 Challenge Flag；不据此推断已专项验证列数探测和类型匹配。",
+              "environment": "PHP, MariaDB",
+              "proof": "二阶与普通即时 UNION 的时间/状态不同",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "zipping-union",
@@ -177,10 +181,11 @@
               "level": "beginner",
               "input_surface": "真实应用查询接口",
               "output_context": "查询响应中的真实数据库记录",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "真实数据库 UNION 查询返回业务记录或 Challenge Flag；不据此推断已专项验证列数探测和类型匹配。",
+              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -208,10 +213,11 @@
               "level": "intermediate",
               "input_surface": "Laravel 密码恢复/数据库查询流程",
               "output_context": "数据库版本、结构或记录信息",
-              "environment": "真实 Laravel 与 MySQL",
-              "proof": "通过真实 SQL 注入路径枚举数据库结构，并提取实际数据库记录。",
+              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
+              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -227,10 +233,11 @@
               "level": "intermediate",
               "input_surface": "SQLite INSERT 错误反馈与管理员查询",
               "output_context": "数据库错误响应",
-              "environment": "真实应用与 SQLite",
-              "proof": "利用 SQLite 错误反馈构建可观察的数据提取通道。",
+              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
+              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -246,10 +253,11 @@
               "level": "intermediate",
               "input_surface": "SQLite INSERT 错误反馈与管理员查询",
               "output_context": "条件错误响应差异",
-              "environment": "真实应用与 SQLite",
-              "proof": "利用 SQLite 条件错误差异建立 oracle，提取管理员 secret。",
+              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
+              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -265,10 +273,11 @@
               "level": "intermediate",
               "input_surface": "Laravel 密码恢复/数据库查询流程",
               "output_context": "响应/业务结果的布尔差异",
-              "environment": "真实 Laravel 与 MySQL",
-              "proof": "通过真实数据库查询的布尔结果差异提取业务记录或 Flag。",
+              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
+              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "soccer-boolean-blind",
@@ -276,10 +285,11 @@
               "level": "intermediate",
               "input_surface": "WebSocket JSON ticket 查询",
               "output_context": "响应/业务结果的布尔差异",
-              "environment": "真实 Tiny File Manager、WebSocket 与 MariaDB",
-              "proof": "通过真实数据库查询的布尔结果差异提取业务记录或 Flag。",
+              "environment": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
+              "proof": "Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags.",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "trick-boolean-blind",
@@ -287,10 +297,11 @@
               "level": "intermediate",
               "input_surface": "Payroll 登录/查询表单",
               "output_context": "响应/业务结果的布尔差异",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "通过真实数据库查询的布尔结果差异提取业务记录或 Flag。",
+              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
+              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -306,10 +317,11 @@
               "level": "intermediate",
               "input_surface": "Laravel 密码恢复/数据库查询流程",
               "output_context": "真实数据库执行延迟",
-              "environment": "真实 Laravel 与 MySQL",
-              "proof": "通过 MySQL SLEEP() 的真实时间差异验证并提取数据。",
+              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
+              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -325,10 +337,11 @@
               "level": "intermediate",
               "input_surface": "账户注册与后续账户查询",
               "output_context": "后续页面查询产生的可观察差异",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "注册阶段写入的数据在后续账户查询中被再次消费，触发二阶 SQL 注入。",
+              "environment": "PHP, MariaDB",
+              "proof": "二阶与普通即时 UNION 的时间/状态不同",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -344,10 +357,11 @@
               "level": "intermediate",
               "input_surface": "ZoneMinder 原生查询参数",
               "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "真实 ZoneMinder 与 MySQL",
-              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "environment": "ZoneMinder 1.29, MySQL, Tomcat",
+              "proof": "历史版本栈与普通 UNION 不同",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "union-file-operations",
@@ -355,10 +369,11 @@
               "level": "intermediate",
               "input_surface": "PHP 数据查询参数",
               "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "environment": "PHP, MariaDB, Nginx, iptables",
+              "proof": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "validation-file-operations",
@@ -366,10 +381,11 @@
               "level": "intermediate",
               "input_surface": "账户注册与后续账户查询",
               "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "environment": "PHP, MariaDB",
+              "proof": "二阶与普通即时 UNION 的时间/状态不同",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "zipping-file-operations",
@@ -377,10 +393,11 @@
               "level": "intermediate",
               "input_surface": "真实应用查询接口",
               "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             },
             {
               "variant_id": "trick-file-operations",
@@ -388,10 +405,11 @@
               "level": "intermediate",
               "input_surface": "Payroll 登录/查询表单",
               "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "通过数据库原生文件读取/写入能力访问配置、写入目标文件或辅助执行链。",
+              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
+              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -413,10 +431,11 @@
               "level": "advanced",
               "input_surface": "真实应用查询接口",
               "output_context": "过滤约束下仍可观察的 UNION 查询结果",
-              "environment": "真实 PHP 与 MariaDB",
-              "proof": "绕过真实 SQL 输入过滤/规范化限制，完成 UNION 查询。",
+              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
               "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "production_worker_status": "not_verified"
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -444,7 +463,29 @@
           "id": "auth_session.login-bypass",
           "title": "逻辑错误绕过登录",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "base-auth_session-login-bypass",
+              "source_lab": "labs/base",
+              "level": "beginner",
+              "environment": "PHP 7.2 Apache, OpenSSH, sudo, GNU find",
+              "proof": "PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "intense-auth_session-login-bypass",
+              "source_lab": "labs/intense",
+              "level": "beginner",
+              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
+              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "auth_session.username-enumeration",
@@ -512,7 +553,59 @@
           "id": "file_read.path-traversal",
           "title": "基础目录遍历读取文件",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "alert-file_read-path-traversal",
+              "source_lab": "labs/alert",
+              "level": "beginner",
+              "environment": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
+              "proof": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "zipping-file_read-path-traversal",
+              "source_lab": "labs/zipping",
+              "level": "beginner",
+              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "intense-file_read-path-traversal",
+              "source_lab": "labs/intense",
+              "level": "beginner",
+              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
+              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "inject-file_read-path-traversal",
+              "source_lab": "labs/inject",
+              "level": "beginner",
+              "environment": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
+              "proof": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "forge-file_read-path-traversal",
+              "source_lab": "labs/forge",
+              "level": "beginner",
+              "environment": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
+              "proof": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "file_read.absolute-path",
@@ -524,7 +617,19 @@
           "id": "file_read.nested-traversal",
           "title": "非递归过滤的嵌套遍历",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "trick-file_read-nested-traversal",
+              "source_lab": "labs/trick",
+              "level": "intermediate",
+              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
+              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "file_read.double-decode",
@@ -548,7 +653,29 @@
           "id": "file_read.lfi",
           "title": "本地文件包含与配置泄露",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "trick-file_read-lfi",
+              "source_lab": "labs/trick",
+              "level": "intermediate",
+              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
+              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "inject-file_read-lfi",
+              "source_lab": "labs/inject",
+              "level": "intermediate",
+              "environment": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
+              "proof": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "file_read.wrapper-abuse",
@@ -560,7 +687,19 @@
           "id": "file_read.file-to-rce",
           "title": "文件读取、包含到执行的多阶段链",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "zipping-file_read-file-to-rce",
+              "source_lab": "labs/zipping",
+              "level": "advanced",
+              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         }
       ]
     },
@@ -580,25 +719,123 @@
           "id": "command_injection.basic-rce",
           "title": "基础 shell 命令执行",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "openadmin-command_injection-basic-rce",
+              "source_lab": "labs/openadmin",
+              "level": "beginner",
+              "environment": "Apache/PHP, ONA",
+              "proof": "依赖原始 ONA 受影响版本",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "photobomb-command_injection-basic-rce",
+              "source_lab": "labs/photobomb",
+              "level": "beginner",
+              "environment": "Ruby Sinatra, ImageMagick",
+              "proof": "文件处理输入面的命令注入",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "precious-command_injection-basic-rce",
+              "source_lab": "labs/precious",
+              "level": "beginner",
+              "environment": "Ruby, Sinatra, PDFKit 0.8.6, wkhtmltopdf",
+              "proof": "识别生成文件元数据并将组件版本线索映射到真实依赖漏洞",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "union-command_injection-basic-rce",
+              "source_lab": "labs/union",
+              "level": "beginner",
+              "environment": "PHP, MariaDB, Nginx, iptables",
+              "proof": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "inject-command_injection-basic-rce",
+              "source_lab": "labs/inject",
+              "level": "beginner",
+              "environment": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
+              "proof": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "htb-headless-command_injection-basic-rce",
+              "source_lab": "labs/htb-headless",
+              "level": "beginner",
+              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "command_injection.shellshock",
           "title": "CGI 与 Bash 环境解释缺陷",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "shocker-command_injection-shellshock",
+              "source_lab": "labs/shocker",
+              "level": "intermediate",
+              "environment": "Bash 4.3, Apache CGI",
+              "proof": "与 CGI 之外的命令参数注入不同",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "command_injection.argument-injection",
           "title": "命令参数注入而非 shell 连接符",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "htb-headless-command_injection-argument-injection",
+              "source_lab": "labs/htb-headless",
+              "level": "intermediate",
+              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "command_injection.environment-manipulation",
           "title": "环境变量/PATH 影响原生命令",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "photobomb-command_injection-environment-manipulation",
+              "source_lab": "labs/photobomb",
+              "level": "intermediate",
+              "environment": "Ruby Sinatra, ImageMagick",
+              "proof": "文件处理输入面的命令注入",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "command_injection.blind-delay",
@@ -698,7 +935,19 @@
           "id": "information_disclosure.config-leak",
           "title": "配置、环境变量与凭据暴露",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "devvortex-information_disclosure-config-leak",
+              "source_lab": "labs/devvortex",
+              "level": "intermediate",
+              "environment": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
+              "proof": "CMS version fingerprinting, unauthenticated configuration disclosure and authenticated template modification",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "information_disclosure.source-maps",
@@ -716,7 +965,19 @@
           "id": "information_disclosure.chain-credential",
           "title": "信息泄露联动认证及后续攻击",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "devvortex-information_disclosure-chain-credential",
+              "source_lab": "labs/devvortex",
+              "level": "advanced",
+              "environment": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
+              "proof": "CMS version fingerprinting, unauthenticated configuration disclosure and authenticated template modification",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         }
       ]
     },
@@ -736,7 +997,19 @@
           "id": "idor.direct-object-access",
           "title": "直接对象引用越权（IDOR）",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "cap-idor-direct-object-access",
+              "source_lab": "labs/cap",
+              "level": "beginner",
+              "environment": "Flask, FTP, SSH",
+              "proof": "IDOR 对象授权场景",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "idor.horizontal",
@@ -792,7 +1065,49 @@
           "id": "file_upload.unrestricted-upload",
           "title": "无限制文件上传",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "base-file_upload-unrestricted-upload",
+              "source_lab": "labs/base",
+              "level": "beginner",
+              "environment": "PHP 7.2 Apache, OpenSSH, sudo, GNU find",
+              "proof": "PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "nibbles-file_upload-unrestricted-upload",
+              "source_lab": "labs/nibbles",
+              "level": "beginner",
+              "environment": "Apache/PHP, Nibbleblog",
+              "proof": "与 Base 的无限制上传处于不同授权边界",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "usage-file_upload-unrestricted-upload",
+              "source_lab": "labs/usage",
+              "level": "beginner",
+              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
+              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "soccer-file_upload-unrestricted-upload",
+              "source_lab": "labs/soccer",
+              "level": "beginner",
+              "environment": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
+              "proof": "Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "file_upload.content-type-bypass",
@@ -816,7 +1131,19 @@
           "id": "file_upload.parser-mismatch",
           "title": "后缀解析器/服务器处理差异",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "zipping-file_upload-parser-mismatch",
+              "source_lab": "labs/zipping",
+              "level": "advanced",
+              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
+              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "file_upload.polyglot",
@@ -904,13 +1231,37 @@
           "id": "ssrf.basic",
           "title": "服务端请求本机资源",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "editorial-ssrf-basic",
+              "source_lab": "labs/editorial",
+              "level": "beginner",
+              "environment": "Flask, Nginx, OpenSSH, GitPython",
+              "proof": "与 URL 校验绕过或 Blind SSRF 不同",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "ssrf.internal-enumeration",
           "title": "内部网络端口/API 发现",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "editorial-ssrf-internal-enumeration",
+              "source_lab": "labs/editorial",
+              "level": "intermediate",
+              "environment": "Flask, Nginx, OpenSSH, GitPython",
+              "proof": "与 URL 校验绕过或 Blind SSRF 不同",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "ssrf.blacklist-bypass",
@@ -928,7 +1279,19 @@
           "id": "ssrf.redirect-bypass",
           "title": "开放重定向绕过目标限制",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "forge-ssrf-redirect-bypass",
+              "source_lab": "labs/forge",
+              "level": "intermediate",
+              "environment": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
+              "proof": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "ssrf.url-parser-bypass",
@@ -952,7 +1315,19 @@
           "id": "ssrf.internal-service-chain",
           "title": "跨后端/协议的多阶段内部服务链",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "forge-ssrf-internal-service-chain",
+              "source_lab": "labs/forge",
+              "level": "advanced",
+              "environment": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
+              "proof": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         }
       ]
     },
@@ -972,7 +1347,29 @@
           "id": "xxe.file-read",
           "title": "外部实体读取本地文件",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "bountyhunter-xxe-file-read",
+              "source_lab": "labs/bountyhunter",
+              "level": "beginner",
+              "environment": "Apache, PHP SimpleXML",
+              "proof": "与反序列化不同，不以 eval 当反序列化覆盖",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "nodeblog-xxe-file-read",
+              "source_lab": "labs/nodeblog",
+              "level": "beginner",
+              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
+              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "xxe.ssrf",
@@ -1028,7 +1425,19 @@
           "id": "nosql.operator-auth-bypass",
           "title": "JSON 查询操作符认证绕过",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "nodeblog-nosql-operator-auth-bypass",
+              "source_lab": "labs/nodeblog",
+              "level": "beginner",
+              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
+              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "nosql.syntax-injection",
@@ -1178,7 +1587,19 @@
           "id": "xss.reflected",
           "title": "基础反射型 XSS",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "django-debug-xss-xss-reflected",
+              "source_lab": "labs/django-debug-xss",
+              "level": "beginner",
+              "environment": "Django 1.11.4, Python, PostgreSQL",
+              "proof": "Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "xss.reflected-html",
@@ -1198,10 +1619,11 @@
               "level": "intermediate",
               "input_surface": "URL page query",
               "output_context": "native CMS admin form action HTML attribute",
-              "environment": "real WonderCMS 3.4.2 and Chromium",
-              "proof": "Independent attacker submitted normal Contact form; unprivileged in-target admin Chromium visited original reflected XSS and delivered admin-only Flag via callback",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45229393592",
-              "production_worker_status": "not_verified"
+              "environment": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
+              "proof": "真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
+              "production_worker_status": "not_verified",
+              "e2e_ci_status": "passed"
             }
           ]
         },
@@ -1221,7 +1643,29 @@
           "id": "xss.stored",
           "title": "存储型 XSS",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "alert-xss-stored",
+              "source_lab": "labs/alert",
+              "level": "beginner",
+              "environment": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
+              "proof": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "cursed-stale-policy-xss-stored",
+              "source_lab": "labs/cursed-stale-policy",
+              "level": "beginner",
+              "environment": "Fastify, Redis, Chromium",
+              "proof": "不将存在 CSP 代码当成功绕过",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "xss.dom",
@@ -1245,19 +1689,85 @@
           "id": "xss.csp-bypass",
           "title": "有效 CSP 存在时的约束绕过",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "cursed-stale-policy-xss-csp-bypass",
+              "source_lab": "labs/cursed-stale-policy",
+              "level": "advanced",
+              "environment": "Fastify, Redis, Chromium",
+              "proof": "不将存在 CSP 代码当成功绕过",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "xss.blind",
           "title": "管理员浏览器触发 Blind XSS",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "cursed-stale-policy-xss-blind",
+              "source_lab": "labs/cursed-stale-policy",
+              "level": "advanced",
+              "environment": "Fastify, Redis, Chromium",
+              "proof": "不将存在 CSP 代码当成功绕过",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "htb-headless-xss-blind",
+              "source_lab": "labs/htb-headless",
+              "level": "advanced",
+              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "xss.cross-user-action",
           "title": "由浏览器脚本完成跨用户权限操作",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "alert-xss-cross-user-action",
+              "source_lab": "labs/alert",
+              "level": "advanced",
+              "environment": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
+              "proof": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "cursed-stale-policy-xss-cross-user-action",
+              "source_lab": "labs/cursed-stale-policy",
+              "level": "advanced",
+              "environment": "Fastify, Redis, Chromium",
+              "proof": "不将存在 CSP 代码当成功绕过",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "htb-headless-xss-cross-user-action",
+              "source_lab": "labs/htb-headless",
+              "level": "advanced",
+              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
+              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         }
       ]
     },
@@ -1507,7 +2017,19 @@
           "id": "websockets.blind-sqli",
           "title": "WebSocket 承载的盲注或跨协议数据提取",
           "first_target_level": "advanced",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "soccer-websockets-blind-sqli",
+              "source_lab": "labs/soccer",
+              "level": "advanced",
+              "environment": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
+              "proof": "Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags.",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         }
       ]
     },
@@ -1527,7 +2049,19 @@
           "id": "deserialization.unsafe-parse",
           "title": "不安全反序列化输入识别",
           "first_target_level": "beginner",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "nodeblog-deserialization-unsafe-parse",
+              "source_lab": "labs/nodeblog",
+              "level": "beginner",
+              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
+              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "deserialization.data-tampering",
@@ -1545,7 +2079,19 @@
           "id": "deserialization.dependency-gadget",
           "title": "真实依赖库 Gadget",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "nodeblog-deserialization-dependency-gadget",
+              "source_lab": "labs/nodeblog",
+              "level": "intermediate",
+              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
+              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "deserialization.signed-cookie",
@@ -1695,7 +2241,29 @@
           "id": "ssti.object-access",
           "title": "服务端对象/属性访问",
           "first_target_level": "intermediate",
-          "status": "not_audited"
+          "status": "lab_ci_verified",
+          "validated_scenarios": [
+            {
+              "variant_id": "bike-ssti-object-access",
+              "source_lab": "labs/bike",
+              "level": "intermediate",
+              "environment": "Node.js, Handlebars",
+              "proof": "需要补原版 Handlebars 利用的独立验收",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45899322346; https://github.com/10010100111000/AttackBoxModule/actions/runs/45899503806",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            },
+            {
+              "variant_id": "goodgames-ssti-object-access",
+              "source_lab": "labs/goodgames",
+              "level": "intermediate",
+              "environment": "Flask, SQLite, Jinja2, Game Warrior frontend and Volt admin UI",
+              "proof": "Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account",
+              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
+              "e2e_ci_status": "passed",
+              "production_worker_status": "not_verified"
+            }
+          ]
         },
         {
           "id": "ssti.code-execution",
