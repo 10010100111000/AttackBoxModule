@@ -4,16 +4,16 @@
 
 ## 研究文档
 
-1. [研究轮次记录](WEB_RESEARCH_LOG.md)
-   - 每轮候选扩充、组合分析和研究边界。
-2. [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)
-   - HTB、OffSec PG、TryHackMe、VulnHub 等单机候选。
-   - 第三轮开始采用 service-aware 发现策略：Web 不必是初始入口，FTP/SMB/Redis/数据库/监控/API Gateway/邮件等服务也可作为主要攻击面。
+1. [研究轮次记录](WEB_RESEARCH_LOG.md)：每轮候选扩充、组合分析和研究边界。
+2. [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB、OffSec PG、TryHackMe、VulnHub 等单机候选。
+   - 采用 service-aware 发现策略：Web 不必是初始入口，FTP/SMB/Redis/数据库/监控/API Gateway/邮件等服务也可作为主要攻击面。
+   - 第四轮进一步加入 Gitea、Kibana、MantisBT、Adminer、Booked Scheduler、OpenLiteSpeed、Webmin、Redis、rsync 等管理/服务应用。
    - Environment 已在其他分支；Browsed 已排除。
-3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)
+3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：每轮的单机架构假设与 Docker 研究重点。
    - SSRF → 内部应用、DNS/VHost、多业务应用、现代框架/本机服务、文件管理/上传。
    - Readys、Silicon、Lunar、Extract、DC-9、SickOS、Stapler。
-   - Chemistry、BoardLight、Monitoring、APISIX、Rocket.Chat、GraphQL、TCP→SSTI、Mail/Webmail 等服务优先组合。
+   - Chemistry、BoardLight、Monitoring、APISIX、Rocket.Chat、GraphQL、TCP→SSTI、Mail/Webmail。
+   - Roquefort、Tre、Zino、Sybaris、Thor、Exghost、Walla、Shakabrah、Vanity。
 
 ## 研究边界
 
