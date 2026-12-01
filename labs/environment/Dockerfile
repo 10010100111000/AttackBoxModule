@@ -1,5 +1,10 @@
 # Build the real Laravel application and its pinned vulnerable dependencies.
 FROM composer:2.8 AS app-build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libsqlite3-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+ && docker-php-ext-configure gd --with-freetype --with-jpeg \
+ && docker-php-ext-install -j"$(nproc)" pdo_sqlite sqlite3 exif gd \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /var/www/app
 RUN composer create-project --prefer-dist --no-interaction --no-install laravel/laravel /var/www/app 11.3.0
 COPY app/ /var/www/app/
