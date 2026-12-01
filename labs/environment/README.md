@@ -1,6 +1,6 @@
 # Environment Lab
 
-**Status:** Initial Laravel application and target image implementation are in place. Docker build, container startup and healthcheck passed in CI run 46655690688. The runtime image is 212,842,115 bytes (203.0 MiB) and used 60.68 MiB in the smoke container. The full player attack chain remains unverified and the exact original UniSharp patch version remains unknown.
+**Status:** Initial Laravel application and target image implementation are in place. Docker build, startup, healthcheck and the non-exploit UniSharp filename-parser smoke passed in CI run 46662149794. The runtime image is 212,846,459 bytes (202.99 MiB) and used 60.16 MiB in the smoke container. The full player attack chain remains unverified and the exact original UniSharp patch version remains unknown.
 
 ## Planned Challenge split
 
