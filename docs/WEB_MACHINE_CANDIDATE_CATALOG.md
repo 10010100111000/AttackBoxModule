@@ -890,3 +890,27 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | Stagehand | 4/5 | 5/5 | 低–中 | 优先正式 Lab Design |
 
 本轮没有将任何项目直接批准制作；源码审查结论不等于攻击链的独立黑盒验证。
+---
+
+## 23. 研究范围调整：停止主动搜集通用开源漏洞应用（用户决策）
+
+从本轮起，候选研究的主要目标恢复为**寻找优秀的完整靶机/Boot2Root 原题**，而不是搜集通用开源漏洞应用供用户自行配置。
+
+### 后续不再主动开展
+- 不再系统搜索 JavaVulnerableLab、SecureStay、crAPI、vuln-lab、WebSploit 等通用漏洞练习应用。
+- 不再把用户可以自行部署的漏洞演示应用、扫描器 benchmark、多应用练习平台作为主要候选来源。
+- 不再投入多轮时间审查通用开源应用的漏洞清单、Ground Truth 或可配置菜单，除非用户明确要求。
+
+### 后续重点
+- HTB、OffSec Proving Grounds、TryHackMe、VulnHub 等有完整攻击体验的单机靶机。
+- 社区公认优秀、拥有可信 Writeup、技术栈和攻击路径可追溯的 Linux Boot2Root。
+- 非 Web-first 但包含真实 Web/API/管理面的服务型机器；Web 可以是初始入口、中间发现的服务或其中一个攻击面。
+- 可以从多台原题抽取真实组件和攻击机制，重新设计为一台有自然业务/配置/凭据关系的单机综合靶机。
+- 多 Flag、多 Challenge 的单机设计，包括 HTB Fortress 的公开设计理念。
+
+### 已有开源项目记录的处理
+- Round 09–12 对 JavaVulnerableLab、SecureStay、crAPI、vuln-lab 等的研究记录保留为历史资料，不再扩展。
+- Kestrel、Stagehand、ClaimDesk 等不自动进入制作队列；除非用户之后明确要求使用某个项目，否则不继续源码审计。
+- 正式候选库的主要排序和研究时间应投入完整原题，而非通用应用菜单。
+
+本调整不影响真实上游产品漏洞作为某台原题攻击链组件被研究；区别在于不再主动寻找可供用户自行部署的通用漏洞应用。
