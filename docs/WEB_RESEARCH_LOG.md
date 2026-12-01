@@ -351,3 +351,36 @@ Fortress 深入参考：
 - Web 不必是初始入口，但若无 Web/API/管理面，只作为服务参考，不强行归类为 Web Lab。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 10 — 2026-12-02
+
+本轮聚焦新近 HTB 高难度多应用链和具备源码、Docker Compose、ground truth 的开源应用素材。
+
+新增 HTB 候选：
+- WhiteRabbit：Uptime Kuma 状态页 → 内部子域名/Wiki.js → webhook workflow → HMAC SQLi → restic 备份 → 7z/SSH Key → SSH → 自定义 PRNG 时间种子恢复高权限凭据。
+- WhiteRabbit 的攻击链依据 2026-08 公开 Writeup；原始镜像版本、各服务版本和单机部署关系仍待独立核实。
+
+新增 GitHub 应用素材：
+- cepexeo/vuln-lab：ClaimDesk（Spring Boot）、Kestrel Courier（PHP 8.3）、Stagehand（React/Express）；Compose、ground_truth 和版本化 Lab 说明。
+- JavaVulnerableLab：Java/Tomcat + MySQL，多类 OWASP 2025 应用漏洞。
+- SecureStay：Flask/SQLite 单体预订业务。
+- vulnerable-api-lab：Django REST/GraphQL/WebSocket。
+- OWASP crAPI：汽车业务 API，原始多微服务拓扑只作架构参考。
+- OWASP AttackForge、AnonShield/LabVulnerabilities、WebSploit Labs：作为应用/服务发现目录，不整体搬入 TryToPwn。
+
+新增组合研究：
+- C70 WhiteRabbit：Status Page → Knowledge Base → Workflow → Backup → SSH。
+- C71 ClaimDesk：Spring Boot Insurance Application Multi-Challenge。
+- C72 Kestrel Courier：PHP 8.3 Advanced Business Application。
+- C73 Stagehand：React/Express Advanced Application。
+- C74 Single-Application Multi-Stage Source Review：JavaVulnerableLab、SecureStay、vulnerable-api-lab 的源码审查方法。
+
+本轮重要区分：
+- 完整单机原题、单应用源码素材、多容器参考平台分开记录。
+- 多容器 Compose 平台不自动等于单机目标；仅抽取一个真实应用/服务作为单目标素材。
+- 项目 README 的漏洞声明不是验证证据；必须读取源码、ground_truth、Dockerfile、依赖和测试代码。
+- 不把模拟云元数据、mock API 或扫描器回显作为真实攻击链。
+- WhiteRabbit 为单篇公开 Writeup 支持的候选，不是原始镜像独立复现。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
