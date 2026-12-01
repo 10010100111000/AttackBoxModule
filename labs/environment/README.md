@@ -1,17 +1,17 @@
 # Environment Lab
 
-**Status:** Initial Laravel application and target image implementation are in place. Docker build, startup, healthcheck and the non-exploit UniSharp filename-parser smoke passed in CI run 46662149794. The runtime image is 212,846,459 bytes (202.99 MiB) and used 60.16 MiB in the smoke container. The full player attack chain remains unverified and the exact original UniSharp patch version remains unknown.
+**Status:** Full single-target Web → GPG → SSH → BASH_ENV attack-chain E2E passed in [CI run #46680975483](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). All six relevant PR workflows passed on commit `c54c829`. The target image is 212,852,620 bytes (203.0 MiB); E2E measured 65.5 MiB target memory and 66 PIDs. PR #105 is awaiting merge and main-branch publication. The TryToPwn reproduction pins real UniSharp Laravel Filemanager v2.8.1; the exact original HTB package patch is not independently confirmed.
 
-## Planned Challenge split
+## Implemented Challenge split
 
-One eventual Linux target image will be reused by two Challenges:
+One Linux target image is reused by two Challenges:
 
 - `Environment Web` — Web Security; one Web Flag at the www-data execution stage.
 - `Environment` — Linux Privilege Escalation; the full progressive path and all three Flags: Web, SSH User, Root.
 
 The full Challenge submits the Web Flag first, then the User Flag after SSH login as `hish`, and finally the Root Flag after the BASH_ENV escalation.
 
-After merge to `main`, the existing `lab-images.yml` workflow automatically builds and publishes the tested image as `environment-latest`, an immutable commit-SHA tag, and the versioned tag from the release manifest (currently `environment-v1.0.0`). Publication occurs only after the manifest, image seeds and both Challenge answer sets pass validation and the container smoke checks succeed.
+After merge to `main`, the existing `lab-images.yml` workflow automatically builds and publishes the tested target image as `environment-latest`, an immutable commit-SHA tag, and the versioned tag from the release manifest. Publication is gated by manifest/image-seed/Challenge-answer consistency, container smoke checks and the dedicated full-chain E2E.
 
 ## Current research baseline
 
@@ -19,10 +19,15 @@ See [source-lock.json](source-lock.json) for the evidence status of the target c
 
 The public application shell is reconstructed from the observed Environment landing page, login flow and management routes; it is not presented as the original source tree. The upload endpoint invokes the actual UniSharp `UploadController` and its real validator/storage code, not a hand-written upload imitation. `app/composer.lock` pins the complete dependency graph; the Docker build uses `composer install`, not a fresh dependency resolution. Composer advisory exceptions are limited to the exact intentionally vulnerable Laravel and UniSharp package releases. The original User Flag is reported readable by www-data; the agreed reproduction deliberately changes only its permissions to `hish:hish 0600` so that the SSH stage has a distinct Flag submission. This deviation must remain documented. The Hish SSH password is generated randomly in the intermediate build stage, used to seed the database and encrypted into the GPG vault; no plaintext credential is stored in the tracked source or final runtime image.
 
-## Next implementation gate
+## Acceptance record
 
-1. Manually reproduce the Laravel environment switch using the observed login request and literal `remember=False` field.
-2. Manually verify the real UniSharp upload request, server-detected MIME, trailing-dot filename, stored path and PHP-FPM execution.
-3. Verify the GPG keyring can be read from the www-data foothold, decrypt the vault as a development check, and confirm SSH login as hish.
-4. Verify the sudoers environment preservation and BASH_ENV execution through the real `/usr/bin/systeminfo` script.
-5. Keep CI limited to build, startup, health, service ports, package versions, parser smoke, file/permission and Flag consistency checks; do not add a full offensive attack-chain CI worker.
+The successful dedicated E2E uses one clean Environment target and one disposable non-root attacker. It confirms:
+
+1. Laravel `--env=preprod` authentication bypass with the real application session.
+2. Real UniSharp v2.8.1 upload route, PNG/PHP polyglot and trailing-dot filename normalization.
+3. PHP execution as www-data and exact Web Flag retrieval.
+4. GPG keyring/vault recovery and decryption of the real generated Hish credential.
+5. OpenSSH authentication as hish and exact User Flag retrieval.
+6. Sudo-preserved `BASH_ENV` execution through the real `/usr/bin/systeminfo` and exact Root Flag retrieval.
+
+The same run validates the release manifest, image seeds and both Challenge answer sets. The attacker is UID 65534, temporary and never included in the published target image. Worker deployment and platform grading remain outside this repository-side acceptance.
