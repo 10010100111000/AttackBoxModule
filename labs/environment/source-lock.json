@@ -1,0 +1,158 @@
+{
+  "lab": "environment",
+  "reference": "https://www.hackthebox.com/machines/environment",
+  "status": "research_baseline; runtime implementation not yet built",
+  "components": [
+    {
+      "name": "OS",
+      "version": "Debian 12",
+      "status": "reference_observed",
+      "evidence": "Multiple public writeups identify Debian 12."
+    },
+    {
+      "name": "nginx",
+      "version": "1.22.1",
+      "status": "reference_observed",
+      "evidence": "Public HTTP fingerprint and Nmap output."
+    },
+    {
+      "name": "apache2",
+      "version": "2.4 Debian 12 package line",
+      "status": "reference_reported_backend",
+      "evidence": "Detailed reconstruction reports Nginx edge proxying to Apache; verify exact backend handler."
+    },
+    {
+      "name": "php",
+      "version": "8.2.28",
+      "status": "reference_observed"
+    },
+    {
+      "name": "laravel/framework",
+      "version": "11.30.0",
+      "status": "reference_observed",
+      "fixed": "11.31.0",
+      "vulnerability": "CVE-2024-52301"
+    },
+    {
+      "name": "unisharp/laravel-filemanager",
+      "version": "2.8.1",
+      "status": "planned_vulnerable_pin_not_claimed_as_original_exact_version",
+      "fixed": "2.9.1",
+      "vulnerability": "CVE-2024-21546",
+      "source": "https://github.com/UniSharp/laravel-filemanager/tree/v2.8.1"
+    },
+    {
+      "name": "openssh-server",
+      "version": "9.2p1 Debian 12 package line",
+      "status": "reference_observed"
+    },
+    {
+      "name": "sqlite",
+      "version": "Debian 12 package line",
+      "status": "needs_source_confirmation"
+    },
+    {
+      "name": "gpg",
+      "version": "Debian 12 package line",
+      "status": "reference_behavior_observed"
+    },
+    {
+      "name": "sudo",
+      "version": "Debian 12 package line",
+      "status": "reference_behavior_observed"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "CVE-2024-52301",
+      "component": "laravel/framework 11.30.0",
+      "purpose": "HTTP query argument influences Laravel environment detection when register_argc_argv is enabled; preprod branch creates privileged session.",
+      "verified": "framework affected range and target version are established by official advisory and writeups."
+    },
+    {
+      "id": "CVE-2024-21546",
+      "component": "unisharp/laravel-filemanager before 2.9.1",
+      "purpose": "Trailing-dot filename plus valid image MIME/magic bytes bypasses vulnerable extension validation and produces executable PHP destination.",
+      "verified": "official advisory and upstream v2.8.1 source reviewed; target route name unisharp.lfm.upload appears in a leaked route snippet."
+    }
+  ],
+  "rejectedAttributions": [
+    {
+      "id": "CVE-2024-2154",
+      "reason": "Unrelated SourceCodester Online Mobile Management Store SQL injection."
+    },
+    {
+      "id": "CVE-2025-27515",
+      "reason": "IppSec labels the upload stage this way, but the target's upload route and exact trailing-dot behavior match UniSharp CVE-2024-21546; no separate wildcard-array Laravel validation path has been established."
+    }
+  ],
+  "uploadImplementationEvidence": {
+    "package": "unisharp/laravel-filemanager",
+    "packageVersionPlanned": "2.8.1",
+    "routeName": "unisharp.lfm.upload",
+    "path": "POST /upload",
+    "multipartField": "upload",
+    "validationInVulnerableRelease": [
+      "sizeLowerThanIniMaximum",
+      "uploadWasSuccessful",
+      "nameIsNotDuplicate",
+      "mimetypeIsNotExcutable",
+      "extensionIsNotExcutable",
+      "mimeTypeIsValid when should_validate_mime=true"
+    ],
+    "filenameBehavior": "Symfony original filename parsing sees an empty extension for shell.php.; the package's filename portion retains shell.php and saves the executable destination.",
+    "patchedIn": "2.9.1",
+    "patch": "https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b"
+  },
+  "flagPlan": [
+    {
+      "name": "web",
+      "path": "/var/lib/environment/web.txt",
+      "readableBy": "www-data",
+      "stage": "Web RCE"
+    },
+    {
+      "name": "user",
+      "path": "/home/hish/user.txt",
+      "owner": "hish:hish",
+      "mode": "0600",
+      "readableBy": "hish after SSH login",
+      "stage": "SSH foothold",
+      "deviation": "Deliberate permission change from public original behavior, where user.txt is reported root:hish 0644 and readable by www-data."
+    },
+    {
+      "name": "root",
+      "path": "/root/root.txt",
+      "owner": "root:root",
+      "mode": "0600",
+      "readableBy": "root",
+      "stage": "BASH_ENV privilege escalation"
+    }
+  ],
+  "challenges": [
+    {
+      "slug": "environment-web",
+      "category": "Web Security",
+      "flags": [
+        "web"
+      ],
+      "lab": "environment"
+    },
+    {
+      "slug": "environment",
+      "category": "Linux Privilege Escalation",
+      "flags": [
+        "web",
+        "user",
+        "root"
+      ],
+      "lab": "environment"
+    }
+  ],
+  "constraints": [
+    "One Linux target image reused by both Challenges.",
+    "No Worker deployment or platform scheduling work.",
+    "CI remains lightweight: build, startup, health, service ports, package/version checks, Flag seed/answer consistency, key files and sudoers syntax.",
+    "Manually reproduce vulnerable login and upload behavior during development; do not add an offensive full-chain CI worker."
+  ]
+}
