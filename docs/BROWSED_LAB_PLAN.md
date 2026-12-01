@@ -16,7 +16,7 @@ Browsed is the next Lab after Environment. It has a clear teaching increment ove
 - Bash arithmetic evaluation injection through the real `[[ "$1" -eq N ]]` comparison in a maintenance script.
 - CPython 3.12 timestamp-based bytecode cache poisoning through a world-writable `__pycache__` used by a sudo-authorized Python script.
 
-The candidate passes the preliminary selection rubric at **85/100** (source evidence 20/25, incremental learning value 18/20, reconnaissance quality 19/20, independent E2E feasibility 12/15, Linux Docker portability 13/15, resource profile 3/5). This is a preliminary review score, not a claim that all implementation details are already verified.
+Qualitative selection review is strong: the machine adds a real Manifest V3 browser-extension/internal-fetch path, a distinct Bash arithmetic injection primitive and a Python bytecode-cache privilege-escalation stage. The original writeups provide enough evidence to plan a faithful reconstruction, while exact browser/Flask pins and resource use remain explicit pre-implementation gates.
 
 **Decision:** proceed with detailed design and source/version verification now. Do not start a second Lab implementation branch until Environment is merged and its main-branch release workflow succeeds.
 
