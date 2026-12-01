@@ -734,3 +734,67 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - vuln-lab README 提供了 Compose、ground truth 和版本信息，但仍需读取 Dockerfile、应用源码和测试代码，才能升级为 source_verified。
 - GitHub 项目的漏洞列表仅作为检索线索；只有实际源码路径和可重复请求验证后才可确认。
 - 多容器平台不等于单机目标。抽取素材时必须明确单一目标服务边界，不考虑多台目标主机。
+
+
+---
+
+## 21. 第十一轮：开源应用源码审查与复用边界（Round 11）
+
+本轮对上一轮发现的 GitHub 应用素材做源码、Ground Truth、Dockerfile 和依赖核查。目标是区分真实上游漏洞组件、自定义应用中真实实现的脆弱代码、扫描器基准/诱饵，避免把 README 的漏洞清单直接当成可复刻的真实攻击链。
+
+### 21.1 cepexeo/vuln-lab：源码审查结果
+
+来源：[cepxeo/vuln-lab](https://github.com/cepxeo/vuln-lab)
+
+该项目 README 明确说明它是面向 DAST/AI Pentest/网络扫描器的 benchmark，包含多个 Lab profile、Ground Truth、负例和可选 AI prompt injection bait。它是很好的源码研究来源，但不是一台完整单机靶机。
+
+| 组件 | 已核对的源码/配置事实 | 可复用价值 | 限制与判断 |
+|---|---|---|---|
+| ClaimDesk | Spring Boot 2.7.18、Java 17、H2、Thymeleaf、Actuator；Ground Truth 将 SQLi、IDOR、XSS、Traversal、SSTI、反序列化、Actuator/H2 暴露映射到真实路径 | 自定义保险理赔业务应用，适合多 Challenge；ClaimController 中可见无 owner check 的 claim 查询、拼接 SQL、未 canonicalize 的文件路径 | 这些是项目自定义代码中故意植入的漏洞，不应误称为 Spring Boot 本身的 CVE |
+| GeoServer | Dockerfile 固定上游 GeoServer 2.23.1 镜像 digest；README/ground truth 指向 CVE-2024-36401 | 真实上游受影响组件，可作为单独服务或与 ClaimDesk 组成同机多服务环境 | 原始 Lab A 的 ClaimDesk 与 GeoServer 是两个 Compose 服务；若 TryToPwn 只发布一个目标容器，需要重新做单容器构建/进程管理，不能把两个目标端口误认为已在一个镜像内 |
+| Kestrel Courier | PHP 8.3 + Apache + SQLite，Dockerfile 单容器；Ground Truth 定义 14 个漏洞、4 个 decoy；源码包含 Cookie、path segment、JSON、XML、上传、mail outbox 等输入 | 轻量单应用、多 Challenge 素材；D7 SSRF、D8 XXE、D11 PHP loose comparison、D12 .phtml 上传、D13 IDOR、D14 unsigned role cookie 等路径有明确代码 | 这是自定义 benchmark 应用，漏洞由作者在应用代码中有意编写；不是每项都对应一个受影响上游产品/CVE。Ground Truth 还包含对 AI Agent 的提示注入 bait，默认需确认是否启用；不应把 bait 当作靶机漏洞 |
+| Stagehand | React 18/Vite + Node 22/Express 单容器；Express 4.22.3、GraphQL 16.15.0、Nunjucks、Mingo、ws；Ground Truth 定义 14 个漏洞、4 个 decoy | 单容器现代 Web/API 素材；GraphQL 无授权成员查询、WebSocket 无会话订单流、NoSQL operator injection、SSRF、path traversal、blind command injection 等有对应实现 | 同样属于自定义 benchmark 应用。React 前端与 Express 后端在同一目标服务中，适合抽取多个关联 Challenge；需要审查每个漏洞的稳定性、权限前置条件和浏览器/时序依赖 |
+
+#### 已直接核对的代码证据
+
+- ClaimDesk ClaimController：/claim/{id} 仅检查是否登录，没有检查 claim owner；/claims/search 将 q 直接拼入 SQL；/document 将用户文件名直接拼入 document root 路径。
+- ClaimDesk ToolsController：/tools/preview 使用 Thymeleaf StringTemplateResolver 处理用户提供的模板；/recent 将 Base64 Cookie 解码后直接交给 ObjectInputStream。
+- ClaimDesk Ground Truth：GeoServer 2.23.1 对应 CVE-2024-36401；同时明确区分 /register 的参数化 SQL 为负例。
+- Kestrel api.php：D7 SSRF 仅按 host 字符串前缀阻断内网地址；D8 XML 解析使用 LIBXML_NOENT，并只过滤 file:// 字符串；D11 使用 PHP loose comparison 比较 reset token。
+- Stagehand gql.js：GraphQL introspection 被关闭，但 members resolver 没有 session/role check，并返回可用 magic sign-in link；Ground Truth 同时定义多项负例，避免把所有类似输入误报为漏洞。
+
+#### 复用结论
+
+1. **Kestrel Courier：P1 源码素材。** 单容器、单应用、多个输入位置和业务功能，最接近当前 Docker Lab 的实现边界。建议选取 3–5 个存在业务联系的 Challenge，而不是机械复制 14 个漏洞。
+2. **Stagehand：P1 源码素材。** React/Express 单容器，适合现代 Web/API 综合题；建议选择 GraphQL、WebSocket、NoSQL、SSRF 等相互关联的部分，保留浏览器/时序依赖的真实条件。
+3. **ClaimDesk：P2 源码素材。** 自定义 Spring Boot 业务应用本身值得研究；GeoServer 是真实上游 CVE 组件，但原始 Compose 将其作为独立服务。只有完成单目标容器化方案后，才考虑把它们组成同一 Lab。
+4. **GeoServer CVE-2024-36401：独立组件候选。** 不依赖 ClaimDesk 也可设计为地理数据服务管理面/OGC 请求场景，但需核实受影响版本、真实 OGC 请求和初始化数据。
+
+### 21.2 其他开源素材：当前证据等级
+
+| 项目 | 本轮结论 | 下一步 |
+|---|---|---|
+| [JavaVulnerableLab](https://github.com/CSPF-Founder/JavaVulnerableLab) | README 明确提供 Java/Tomcat + MySQL Compose 和多类 OWASP 页面；当前已确认项目支持安装式初始化和演示账户，但尚未逐项核对每个漏洞 handler | 逐个审查控制器、数据流、依赖版本、安装步骤和初始化自动化 |
+| [OWASP crAPI](https://github.com/OWASP/crAPI) | 官方项目，真实汽车业务模型和 API 用户流程；原始部署是多微服务 | 仅研究业务流程/源码；若要纳入单 Lab，需设计一个单目标版本，不能把原始多服务目标直接合并 |
+| [SecureStay](https://github.com/RaulAlcauter/web-pentesting-lab) | Flask/SQLite 单体业务应用方向有价值；当前未完成源码验证 | 不升级为已验证候选；先审查 SQLi、IDOR、恢复流程是否真实存在于当前代码 |
+| [vulnerable-api-lab](https://github.com/vkj-007/vulnerable-api-lab) | Django REST/GraphQL/WebSocket 素材方向有价值；当前未完成 handler 和 cloud metadata mock 审查 | 先审查实际 resolver/view、数据库关系、SSRF 目标和模拟服务 |
+| [OWASP AttackForge](https://github.com/hackThacker/OWASP-AttackForge) | 多应用统一反向代理和 Compose 初始化参考；不是单机单容器靶机 | 只借鉴代理、初始化、健康检查和应用隔离设计 |
+| [VulnLabV2](https://github.com/AnonShield/LabVulnerabilities) | 大型服务/CVE 目录；不是一个完整单机 Lab | 作为服务候选发现入口，不整体部署 |
+
+### 21.3 本轮推荐顺序
+
+1. **Kestrel Courier**：最适合先做单应用源码审查和 Challenge 重组。
+2. **Stagehand**：最适合做现代 React/Express 多协议综合题。
+3. **GeoServer 2.23.1 / CVE-2024-36401**：真实上游漏洞组件，可研究为独立服务型 Lab。
+4. **ClaimDesk**：值得保留，但先解决自定义业务应用与独立 GeoServer 服务如何形成单目标的问题。
+5. **JavaVulnerableLab**：下一轮继续逐页源码审查。
+6. **crAPI / SecureStay / vulnerable-api-lab**：先审查业务模型和真实漏洞代码，不因 README 声称漏洞多就直接纳入正式制作。
+
+### 21.4 质量标签规则补充
+
+- upstream_vulnerable_component：漏洞来自真实上游产品/版本/CVE。
+- intentionally_vulnerable_custom_app：漏洞由靶场作者在自定义业务应用代码中有意实现，但仍是真实服务端代码路径。
+- benchmark_fixture：主要为扫描器/检测器基准设计，包含 ground truth、decoys 或评分规则。
+- reference_only：只适合架构/技术参考，不作为直接靶机素材。
+
+同一项目可以同时有多个标签。例如 vuln-lab 是 benchmark_fixture；其 Kestrel/Stagehand 是 intentionally_vulnerable_custom_app；GeoServer 是 upstream_vulnerable_component。
