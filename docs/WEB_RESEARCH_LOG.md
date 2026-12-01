@@ -384,3 +384,34 @@ Fortress 深入参考：
 - WhiteRabbit 为单篇公开 Writeup 支持的候选，不是原始镜像独立复现。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮只更新研究文档，不启动靶机实现。
+
+
+## Round 11 — 2026-12-02
+
+本轮对 cepexo/vuln-lab 做源码、Ground Truth、Dockerfile 和依赖审查，而非继续只增加机器名称。
+
+已核对：
+- ClaimDesk：Spring Boot 2.7.18 / Java 17 / H2 / Thymeleaf / Actuator。源码确认 claim owner check 缺失、搜索 SQL 拼接、文档路径未 canonicalize、Thymeleaf string template 处理、Base64 Java ObjectInputStream。Ground Truth 同时将注册接口的参数化 SQL 标记为负例。
+- GeoServer：Dockerfile 固定 GeoServer 2.23.1 镜像 digest，Ground Truth 指向 CVE-2024-36401。它是真实上游受影响组件；原始 Compose 中与 ClaimDesk 是两个独立服务。
+- Kestrel Courier：PHP 8.3 + Apache + SQLite，单容器；Ground Truth 有 14 个漏洞和 4 个 decoy。源码确认 SSRF host 前缀过滤、XML external entity 处理、PHP loose comparison 等真实运行时路径。它是自定义故意脆弱应用，不是上游 CVE 集合。
+- Stagehand：React 18/Vite + Node 22/Express，单容器；Express 4.22.3、GraphQL 16.15.0、Nunjucks、Mingo、ws。Ground Truth 有 14 个漏洞和 4 个 decoy；源码确认 GraphQL members resolver 缺少 session/role check 并返回 magic sign-in link。它是自定义故意脆弱应用。
+- vuln-lab 整体是面向扫描器/AI Pentest 的 benchmark，含 ground truth、decoys 和可选 prompt-injection bait；不能直接视为一台 Boot2Root 靶机。
+
+新增组合设计：
+- C75 Kestrel Courier：PHP 业务系统多 Challenge。
+- C76 Stagehand：React/Express 多协议活动管理系统。
+- C77 ClaimDesk + GeoServer：明确区分独立 Lab 与 Composite；未证明业务关系前不强行合并。
+
+本轮新增质量标签：
+- upstream_vulnerable_component
+- intentionally_vulnerable_custom_app
+- benchmark_fixture
+- reference_only
+
+本轮决策：
+- Kestrel 和 Stagehand 进入 Lab Design 候选，不代表批准制作。
+- ClaimDesk 保留为 Java 应用素材；GeoServer 作为独立真实 CVE 组件候选。
+- benchmark decoy 和 AI prompt-injection bait 不作为正式玩家题目目标。
+- 原始多服务 Compose 不等于单目标容器；必须重新明确目标实例边界。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
