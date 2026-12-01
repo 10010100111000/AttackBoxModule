@@ -547,3 +547,60 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - Fulcrum：多主机 pivot 不符合范围。
 - CrossFitTwo：BSD 不符合 Linux Docker 当前优先约束。
 - Stacked：涉及容器/云边界，只保留部分技术参考。
+
+
+---
+
+## 18. 第八轮候选扩充：HTB Hard Linux 服务与应用攻击链（Round 08）
+
+本轮从 HTB Hard 机器索引中筛选 Linux 目标，优先保留有完整公开 Writeup、且不依赖多机 AD 或容器逃逸的场景。以下难度以索引归类为参考，最终以 HTB 官方机器页面为准。
+
+### 18.1 优先研究：多服务 / 应用 / 协议组合
+
+| 机器 | 难度 / OS | 公开攻击链摘要 | 原题复刻价值 | 组合重构价值 | 状态 |
+|---|---|---|---:|---:|---|
+| [Writer](https://www.hackthebox.com/machines/writer) | Hard / Linux | SQLi 文件读取 → Postfix/SMTP 邮件处理命令注入 → apt Pre-Invoke 提权 | Web 数据库与邮件服务、系统包管理钩子连接自然 | 4/5 | 5/5 | writeup_verified |
+| [MonitorsThree](https://www.hackthebox.com/machines/monitorsthree) | Hard / Linux | Cacti SQLi → 管理权限 → Duplicati 备份服务认证/恢复路径 | 监控 Web + 备份管理服务组合，两个真实管理面 | 5/5 | 5/5 | writeup_verified |
+| [Compiled](https://www.hackthebox.com/machines/compiled) | Hard / Linux | Gitea → Go 二进制逆向 → Git Hook 执行链 | 代码托管、定制客户端/服务程序与 Git Hook | 5/5 | 5/5 | writeup_verified |
+| [Snoopy](https://www.hackthebox.com/machines/snoopy) | Hard / Linux | DNS Zone Transfer → BIND9 更新/漏洞链 → DNS 劫持 SSH → Git Hook 提权 | DNS、SSH、代码仓库/Hook 的服务关联，Web 不必是入口 | 4/5 | 5/5 | writeup_verified |
+| [Vessel](https://www.hackthebox.com/machines/vessel) | Hard / Linux | PyInstaller 程序逆向 → Node.js Regex ReDoS/认证边界 → PDF 生成服务利用 | 自定义应用、Node 服务和 PDF 解析/生成链 | 4/5 | 5/5 | writeup_verified |
+| [Extension](https://www.hackthebox.com/machines/extension) | Hard / Linux | Gitea → 共享 Snippet 注入 → 浏览器扩展攻击 | 代码托管、共享内容和浏览器扩展权限边界 | 4/5 | 5/5 | writeup_verified |
+| [Moderators](https://www.hackthebox.com/machines/moderators) | Hard / Linux | WordPress 自定义插件 → VNC 凭据恢复 → SSH → 密码哈希规则 | CMS 插件、远程桌面服务配置和系统凭据 | 4/5 | 4/5 | writeup_verified |
+| [Pollution](https://www.hackthebox.com/machines/pollution) | Hard / Linux | XXE → Redis → Prototype Pollution → RCE | XML 解析、缓存服务和 Node.js 对象模型的组合 | 5/5 | 5/5 | writeup_verified |
+| [Yummy](https://www.hackthebox.com/machines/yummy) | Hard / Linux | JWT 伪造 → 管理功能 → Cron 竞态 → rsync 写入 SSH Key | 身份认证、后台任务和文件同步权限边界 | 4/5 | 5/5 | writeup_verified |
+| [Lantern](https://www.hackthebox.com/machines/lantern) | Hard / Linux | Blazor/.NET 应用漏洞 → 内部服务发现 → 自定义服务利用 | .NET Web 与本机服务组合，适合非 PHP 技术栈 | 4/5 | 5/5 | writeup_verified |
+| [Resource](https://www.hackthebox.com/machines/resource) | Hard / Linux | ITDB 应用 → SSH CA 私钥 → SSH 证书伪造 → Root | IT 管理数据库、SSH CA 信任和系统身份边界 | 4/5 | 5/5 | writeup_verified |
+| [Seventeen](https://www.hackthebox.com/machines/seventeen) | Hard / Linux | 考试管理应用 SQLi → Roundcube Stored XSS → Docker Compose 管理链 | 两个 Web 应用、邮件客户端和后台部署配置 | 4/5 | 5/5 | writeup_verified |
+| [CarpeDiem](https://www.hackthebox.com/machines/carpediem) | Hard / Linux | Backdrop CMS → Trudesk 工单系统 → VoIP CDR 分析 | CMS、工单平台和电话记录之间的业务关联；原题 Docker pivot 部分不纳入 | 3/5 | 5/5 | deferred |
+| [RainyDay](https://www.hackthebox.com/machines/rainyday) | Hard / Linux | API 利用 → Python Pickle 反序列化 → Docker Secret | API、Python 序列化和 Secret 管理；需核实是否涉及容器边界 | 4/5 | 4/5 | discovered |
+| [Falafel](https://www.hackthebox.com/machines/falafel) | Hard / Linux | PHP Type Juggling → Boolean Blind SQLi → 文件写入/系统提权 | 同一 Web 应用多个输入/认证缺陷，适合多 Challenge | 4/5 | 4/5 | writeup_verified |
+| [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | 智能合约/区块链应用 → IPFS → SUID 程序 | Web3 应用、内容寻址存储和本机权限 | 4/5 | 4/5 | writeup_verified |
+
+### 18.2 其他 Hard Linux 参考
+
+| 机器 | 技术方向 | 研究价值 | 状态 |
+|---|---|---|---|
+| [Usage](https://www.hackthebox.com/machines/usage) | Laravel Blind SQLi、laravel-admin 文件上传、Cron | 现代 PHP 框架和后台管理组件组合 | writeup_verified |
+| [Writer](https://www.hackthebox.com/machines/writer) | SQLi、SMTP、apt hook | 已列入优先研究，不重复计数 | existing_candidate |
+| [Compiled](https://www.hackthebox.com/machines/compiled) | Gitea、Go、Git Hooks | 已列入优先研究，不重复计数 | existing_candidate |
+| [Undetected](https://www.hackthebox.com/machines/undetected) | Apache/Kernel Module 后门分析 | 逆向与防御性分析、服务完整性 | existing_candidate |
+| [Gofer](https://www.hackthebox.com/machines/gofer) | Gopher SSRF、代理、文档处理 | 已列入 Round 06，不重复计数 | existing_candidate |
+
+### 18.3 本轮候选观察结论
+
+**优先研究：**
+1. Writer：SQLi 文件读取与 Postfix 邮件处理链。
+2. MonitorsThree：Cacti 与 Duplicati 两个管理服务的组合。
+3. Compiled：Gitea 与 Go 程序/Hook 的真实关系。
+4. Snoopy：DNS、SSH、Git Hook 形成的服务链。
+5. Vessel：PyInstaller、Node.js、PDF 处理。
+6. Pollution：XXE、Redis、Prototype Pollution。
+7. Yummy：JWT、后台任务竞态、rsync。
+8. Lantern：Blazor/.NET 与自定义服务。
+9. Resource：ITDB 与 SSH CA 信任边界。
+10. Seventeen：两个 Web 应用与邮件客户端组合。
+
+**限制与排除：**
+- CarpeDiem：原题依赖 Docker pivot 的阶段不纳入；只可研究可独立成立的真实应用部分。
+- RainyDay：先核实 Docker Secret 的访问模型，不能引入容器逃逸。
+- 其他涉及容器逃逸、Docker socket 或多主机 pivot 的机器，不进入当前实现范围。
