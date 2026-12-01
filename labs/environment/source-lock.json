@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "initial_implementation; image build and runtime validation pending",
+  "status": "research_only; implementation blocked pending source verification",
   "components": [
     {
       "name": "OS",
@@ -36,7 +36,7 @@
     {
       "name": "unisharp/laravel-filemanager",
       "version": "2.8.1",
-      "status": "planned_vulnerable_pin_not_claimed_as_original_exact_version",
+      "status": "candidate_reproduction_pin_not_verified_against_original_target",
       "fixed": "2.9.1",
       "vulnerability": "CVE-2024-21546",
       "source": "https://github.com/UniSharp/laravel-filemanager/tree/v2.8.1"
