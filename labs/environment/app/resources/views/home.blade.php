@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Save the Environment</title>
+    <title>Save the Environment | {{ App::environment() }}</title>
     <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -35,6 +35,6 @@
         </form>
     </section>
 </main>
-<footer><span>© 2025 Save the Environment</span><span>Environment: {{ App::environment() }}</span><a href="/login">Member portal</a></footer>
+<footer><span>© 2025 Save the Environment</span><a href="/login">Member portal</a></footer>
 </body>
 </html>
