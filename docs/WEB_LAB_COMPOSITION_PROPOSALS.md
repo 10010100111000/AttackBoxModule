@@ -565,3 +565,181 @@
 2. 优先获取每个候选的逐台 README/Writeup，不仅凭机器名或标签入库。
 3. 对 C14–C21 分别补充技术栈、服务拓扑、原题版本、真实漏洞条件、Docker 资源估算。
 4. 候选研究与正式制作队列保持分离；用户批准具体 Lab Design 后再制作。
+
+
+---
+
+## 15. 第四轮组合研究：运维平台、代码托管、文件服务与备份（Round 04）
+
+### C22 — Gitea / Git Hooks → Scheduled Task
+
+**参考来源：** OffSec PG Roquefort。
+
+- 同机运行真实 Gitea 和 SSH。
+- 玩家通过端口扫描发现代码托管服务，自行注册普通账户。
+- Git Hook 功能/真实受影响版本允许执行命令，取得应用服务权限。
+- 后续通过系统任务枚举发现 Cron/run-parts 配置错误。
+
+**研究价值：** 代码托管平台不仅是网站；Git 仓库、Hook、用户注册与后台任务可以构成自然链条。
+
+**Gate：** 核实 CVE-2020-14144 的真实影响范围、Gitea 版本和配置要求；不把其他版本漏洞混用。
+
+**建议：** 中高优先级，适合独立单机复刻。
+
+### C23 — Monitoring / Analytics Console → Host
+
+**参考来源：** PG Sirol、Fantastic、Sar；HTB Analytics。
+
+- 目标只暴露监控/日志分析平台，不需要普通网站首页。
+- 玩家通过服务指纹识别 Kibana/Grafana/sar2HTML 等实际应用。
+- 通过真实版本漏洞或配置错误取得初始执行/文件读取。
+- 后续根据原题路径探索配置密钥、数据库连接或 Cron。
+
+**研究价值：** 让玩家将监控平台当作高价值攻击面；适合不同难度和技术栈的多种变体。
+
+**Gate：** 不把 Kibana、Grafana、Nagios 混在同一机器只为增加服务数。选一个真实主应用，锁定版本和依赖。
+
+**建议：** 高优先级，先比较 Sirol、Fantastic、Analytics 的资源成本。
+
+### C24 — Bug Tracker + Database Adminer → Credentials
+
+**参考来源：** PG Tre。
+
+- 同机运行 MantisBT 和 Adminer。
+- 玩家通过目录/配置枚举发现 Bug Tracker 配置文件。
+- 数据库凭据被用于另一个真实数据库管理界面。
+- 数据库中的用户信息与 SSH 账户存在真实关联。
+
+**研究价值：** 两个 Web 管理应用之间存在自然配置/凭据关系，适合不提示第二个站点的发现式题目。
+
+**Gate：** MantisBT 和 Adminer 的实际版本、数据库 schema、凭据关系、SSH 账户复用都需要固定并有证据。
+
+**建议：** 高优先级；Docker 依赖相对可控。
+
+### C25 — SMB / Logs → Booking Application → Cron
+
+**参考来源：** PG Zino。
+
+- 同机提供 SMB 文件共享和 Booked Scheduler Web 应用。
+- 玩家先从 SMB 共享/日志发现业务账户或管理凭据。
+- 登录预约管理应用，利用真实应用漏洞或错误配置取得 Web 执行。
+- 本机 Cron 脚本提供后续提权路径。
+
+**研究价值：** Web 不是入口；SMB 文件共享是发现 Web 管理应用的线索来源。
+
+**Gate：** SMB 与 Web 服务必须共享真实的业务日志/配置关系；Booked Scheduler 版本和漏洞条件需要核实。
+
+**建议：** 中高优先级。
+
+### C26 — FTP + Redis Module Loading → Host
+
+**参考来源：** PG Sybaris。
+
+- 同机提供匿名/可写 FTP 与未授权 Redis。
+- FTP 写入路径与 Redis 可读取的模块路径存在真实文件系统关联。
+- Redis MODULE LOAD 加载实际构建的模块，执行命令。
+- 后续系统提权机制单独核实。
+
+**研究价值：** 典型的跨服务文件落点组合，初始入口完全可以不是 Web。
+
+**Gate：** Redis 版本、模块 ABI、FTP chroot/写入目录和 Redis 进程文件权限需要真实配置。模块必须是真实 Redis module，不使用模拟命令接口。
+
+**建议：** 高优先级，但需评估 Redis module 编译与镜像架构。
+
+### C27 — OpenLiteSpeed Admin + Webmin Service Control
+
+**参考来源：** PG Thor。
+
+- 同机运行 OpenLiteSpeed Web Server、管理端和 Webmin。
+- 玩家通过非标准管理端口发现服务。
+- 真实认证后的文件上传功能触发代码执行。
+- 后续服务重启权限、受限脚本和 Webmin 管理权限形成系统攻击链。
+
+**研究价值：** 两个管理平台与系统服务权限之间的关系，比普通 CMS 登录页更贴近真实运维环境。
+
+**Gate：** 原题含口令猜测/暴力破解成分；若保留需确认与用户不喜欢的纯暴力破解题型不冲突。优先研究非暴力发现路径是否存在，不能人为改写成原题没有的漏洞。
+
+**建议：** 中优先级，先做原题路径研究。
+
+### C28 — SMB / FTP / PCAP → File Parser Vulnerability
+
+**参考来源：** PG Exghost。
+
+- 玩家从文件共享/FTP 获取网络流量或文件样本。
+- 分析 PCAP 和文件元数据，发现 ExifTool 处理路径。
+- 真实 ExifTool 受影响版本解析恶意文件元数据触发 CVE-2021-22204。
+- 后续系统权限阶段依据原题机制。
+
+**研究价值：** 网络服务枚举、离线文件分析、解析器漏洞形成不同于常规 Web 的攻击体验。
+
+**Gate：** 固定 ExifTool 真实受影响版本；如果需要 Web 上传入口，必须作为额外真实功能设计，不改变 CVE 的触发机制。
+
+**建议：** 中高优先级；适合服务优先的单机综合题。
+
+### C29 — Management Console → Built-in Command Runner
+
+**参考来源：** PG Walla。
+
+- 不提供普通网站首页；目标暴露一个真实数据库/服务管理 Console。
+- 玩家通过端口和产品指纹识别管理服务。
+- 弱口令/默认配置进入控制台，真实系统命令功能导致初始权限。
+- 本机提权采用真实 OS 组件漏洞或配置问题。
+
+**研究价值：** 训练服务枚举和管理面识别；证明综合靶机不一定从 Web 首页开始。
+
+**Gate：** 核实原题 Couchbase/管理产品的具体身份与版本。若产品真实 Console 的命令执行能力依赖特定管理员权限，必须忠实保留权限条件。
+
+**建议：** 初级候选；需评估弱口令路径是否过于简单。
+
+### C30 — API / Ping Utility → Command Injection
+
+**参考来源：** PG Shakabrah、Hetemit。
+
+- 一个真实诊断/网络工具 Web 页面或 API。
+- 玩家通过功能和参数测试发现 ping/诊断操作。
+- 输入被传入原生系统程序，真实命令参数/解释器边界产生执行。
+- 本机提权由真实 SUID 或其他配置条件完成。
+
+**研究价值：** Web 功能本身像正常运维工具，玩家需要理解参数如何到达原生程序。
+
+**Gate：** 必须明确区分 shell command injection 与 argument injection；CI 要观察真实进程/副作用，不只看页面回显。
+
+**建议：** 初级至中级候选，适合小镜像。
+
+### C31 — File Upload Name → Backup / rsync Argument Injection
+
+**参考来源：** PG Vanity。
+
+- 对外提供真实文件上传/收集功能。
+- 文件名进入后台备份/同步任务。
+- 真实 rsync 参数解析对恶意文件名产生执行影响。
+- root Cron 定期运行备份任务，完成权限提升。
+
+**研究价值：** 文件名不是单纯扩展名过滤问题；上传数据会进入另一个系统服务/备份流程。
+
+**Gate：** rsync 版本、调用参数、Cron 权限和文件名处理必须真实；不能用 shell wrapper 伪造 rsync 行为。
+
+**建议：** 高优先级，适合与现有上传靶机形成不同攻击机制的训练变体。
+
+## 16. 第四轮组合优先级
+
+| 组合 | 核心应用/服务 | 初始入口 | Docker 关注点 | 优先级 |
+|---|---|---|---|---|
+| C24 Tre | MantisBT + Adminer + DB + SSH | Web | 两个轻量 Web 应用和 DB | P1 |
+| C25 Zino | SMB + Booked Scheduler + Cron | SMB | SMB 文件共享与 Web 数据关联 | P1 |
+| C26 Sybaris | FTP + Redis | FTP/Redis | Redis module ABI、文件路径 | P1 |
+| C22 Roquefort | Gitea + SSH + Cron | Web | Gitea 版本与 Hook 权限 | P1 |
+| C23 Monitoring | Kibana/Grafana/sar2HTML | 管理 Web | Java/Node 资源和依赖 | P1 |
+| C31 Vanity | Upload + rsync + Cron | Web | 文件名和 rsync 参数行为 | P1 |
+| C28 Exghost | FTP/SMB + PCAP + ExifTool | FTP/SMB | ExifTool 依赖和样本 | P2 |
+| C30 Shakabrah | Ping API + SUID Vim | Web/API | 轻量应用和真实原生进程 | P2 |
+| C27 Thor | OpenLiteSpeed + Webmin | 管理 Web | 多管理服务和原题口令路径 | P2 |
+| C29 Walla | Management Console | 管理服务 | 产品识别、认证与命令权限 | P2 |
+
+## 17. 第四轮筛选原则补充
+
+- 服务优先候选不需要为了满足 Web 标签而添加 Web 应用。
+- 如果原题本身是优秀的服务型 Boot2Root，先作为服务型候选保存；只有存在自然的 Web/API/管理界面关系时才纳入 Web 组合设计。
+- 可以把真实的 FTP、SMB、Redis、数据库、监控平台、代码托管、预约系统和备份任务放在同一目标主机，但要有可观察的文件、凭据、配置或业务关联。
+- 不能仅仅因为多个服务都能安装在 Debian 上，就认定它们适合组合。
+- 对每个组合保留“原题忠实复刻”和“TryToPwn Composite”两种设计选项；先研究原题，再决定是否扩展。
