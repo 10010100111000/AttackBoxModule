@@ -1,0 +1,118 @@
+# 靶机底层架构复用研究（第一轮：Python / Flask）
+
+**Updated:** 2026-12-02  
+**关联 PR：** #110  
+**机器清单：** `catalog/machine-research.json`  
+**架构指纹：** `catalog/machine-architecture.json`
+
+## 1. main 去重核对
+
+本轮读取 main 的 `labs/` 目录，当前共有 **32 个 Lab 目录**。机器资源库中有 **25 条 HTB 记录**标记为 `existing_lab`。这 25 条是候选库与 main 的已确认映射；其余 main 目录可能是 PG、自定义或当前索引未覆盖的 Lab，不能反向推断为候选。
+
+当前 PR 的制作队列已暂停且为空，因此没有任何新制作项目与 main 中的 Lab 重复。恢复制作队列时，必须再次做机器身份去重。
+
+### 身份去重规则
+
+- 机器唯一身份使用 `platform:id`，不能只按机器名称。
+- HTB Nibbles 与 PG 社区索引中的 Nibbles 是两个来源记录。当前只确认名称相同，尚未确认是否为同一个原始 VM；必须保留两条记录，不能因为名字相同就把 PG 记录标记为 main 已有。
+- 跨 HTB、PG、VulnHub/PG Play 的同名记录先分别保留；只有原始镜像、来源或题目身份被证实相同，才建立重复关系。
+- 现有 Lab 的映射以 `status=existing_lab` 和 `existing_lab_id` 为准。
+
+## 2. 为什么不能直接按 tags 统计技术栈
+
+当前 HTB 社区索引中有 **33 条记录同时带有 `python` 和 `flask` 标签**。但 Writeup 标签不等于目标镜像组件清单，它可能来自目标应用、内部服务、攻击者临时运行的监听器或工具标签。
+
+已确认的辅助脚本误标例子：
+
+| 机器 | tags 中的 Flask 实际来源 | 目标真实应用 |
+|---|---|---|
+| Health | 本地 SSRF/重定向测试辅助服务 | Laravel/PHP + Gogs |
+| Encoding | 本地 Flask 代理/辅助脚本 | PHP 应用 |
+| Bookworm | 本地文件外传 Flask 接收器 | Node.js/Express |
+| MagicGardens | 本地假银行回调服务 | Django |
+| AdmirerToo | 本地 SSRF redirect helper | Adminer / OpenTSDB / OpenCats |
+| Developer | 本地假登录凭据捕获服务 | Django / Sentry / PostgreSQL |
+| Jarmis | 本地 SSRF redirect server | FastAPI/JARM 服务 |
+
+因此，33 是**标签共现数量**，不是同等数量的 Flask 目标环境。架构统计必须记录 tag role：target component、internal target service、writeup helper、tool-only、unknown。
+
+Werkzeug 标头也只能证明 Python/Werkzeug WSGI 服务，不能在没有源码或 Flask 特征证据时直接认定为 Flask。例如 Noter 的公开 Writeup 明确指出，Werkzeug 也可能对应 Flask、Django 或 FastAPI。
+
+## 3. 已核实的目标技术栈样本
+
+| 候选 | 已核实的运行环境/服务 | 数据层与附加组件 | 初步复用判断 |
+|---|---|---|---|
+| Conversor | Ubuntu 22.04 系列；Python 3.10；Flask；Apache 2.4.52 / WSGI | SQLite 3.37.2；Nmap XML/XSLT；Cron | Python 3.10 + Ubuntu 22.04 基础层候选 |
+| Code | Ubuntu 20.04 系列；Gunicorn 20.0.4；Flask 特征 | SQLite 3.31.1 | Python minor 仍需确认，暂不并入 3.8 家族 |
+| CodeTwo | Ubuntu 20.04 系列；CPython 3.8；Flask 3.0.3 | Flask-SQLAlchemy 3.1.1、Js2Py 0.74、SQLite | 可与 Python 3.8/Ubuntu 20.04 候选共享底层 |
+| Imagery | Ubuntu 24.04 系列；Python 3.12.7；Werkzeug 3.1.3 / Flask | JSON 文件数据库；ImageMagick | 独立 Python 3.12 家族；ImageMagick 额外依赖 |
+| Yummy | Ubuntu 24.04 系列；Flask；Caddy | MySQL / PyMySQL、ics.py、JWT、Mercurial | Python 版本未确认；完整服务环境不宜合并 |
+| Caption | Python 3.10.12；Werkzeug 3.0.1 / Flask | Varnish 6.6、HAProxy、GitBucket、CopyParty | 可研究 Python 3.10 层；代理/业务服务需独立 |
+| Lantern | Flask 站点 + 独立 Blazor/.NET 站点 | Skipper Proxy、SQLite ProcMon 数据 | 原生多应用结构，必须保留 .NET 服务边界 |
+| Socket | Ubuntu 22.04 系列；Python 3.10.6；Flask / Werkzeug 2.1.2 | Python websockets 10.4、SQLite、Apache 2.4.52 | Python 3.10 层候选；WebSocket 是独立真实服务 |
+| Bagel | Python 3.10.9；Werkzeug 2.2.2 / Flask 特征 | 另一端口运行 Microsoft-NetCore/2.0 服务 | 多 Runtime，不能当作 Flask-only |
+| Noter | Ubuntu 20.04 系列；Python 3.8.10；Werkzeug 2.0.2 | vsftpd 3.0.3、MariaDB 10.3.34、PDF 转换 | Python 3.8 基础层候选；Flask 框架本身尚未确认 |
+| Epsilon | Ubuntu 20.04 系列；Python 3.8.10；Werkzeug 2.0.2 / Flask | Apache 2.4.41、Git、AWS Lambda/CLI 工件 | 可与 CodeTwo 评估共用 Python 3.8 / Ubuntu 20.04 底层 |
+| Sandworm | Ubuntu 22.04.2；Flask/Jinja2；Nginx 1.18.0 | Firejail 0.9.68、Rust 服务、GPG | Firejail 与 Rust 是关键额外依赖 |
+| Agile | Flask Debug；Nginx 1.18.0 | PyTest、Selenium、Headless Chrome、Chrome Debug | 浏览器/测试栈体积明显，不宜与轻量 Flask 候选合并 |
+| RainyDay | Flask；Flask-Limiter；SQLAlchemy | SQLite、Docker/container management API | 需要保留容器/jail 语义，不能只复用 Flask 基础层 |
+| Dab | 同机两套 Flask 应用；Nginx + WSGI | MySQL、Memcached、FTP、SSH | 很好的原题多应用共用服务案例；研究同一 Lab 多 Challenge |
+| Craft | Flask API + Flask home app | Gogs、Vault、MySQL、Nginx；原题使用多容器 Compose | 可复用 Python 层，但必须保留原有服务/容器信任边界 |
+| Canape | Flask | CouchDB、Erlang | 独立的 Flask + CouchDB 服务组合 |
+| Unicode | Flask；Nginx 1.18.0 + uWSGI | MySQL、PyInstaller-built ELF | 可研究 Nginx/uWSGI 服务模板；Python 精确版本待确认 |
+| Spider | Flask | Jinja2 SSTI、Cookie/SQLi、XXE | 框架确认，依赖版本仍需核实 |
+| Browsed | 内部 Flask 服务 | Gitea、Headless Chrome 扩展测试、Bash 算术注入 | 仅作架构参考；用户已明确排除，不得进入制作队列 |
+
+以上为第一轮样本，不代表所有 Python/Flask 标签都已逐台审完。完整记录和来源 URL 写入 `machine-architecture.json`；未核实版本继续标记 unknown，不猜版本。
+
+## 4. main 中现有 Python Lab 的底层复用
+
+当前 main 已有三个值得作为基线的 Python Lab：
+
+| Lab | 基础镜像 | Python / Flask 依赖 |
+|---|---|---|
+| Editorial | `python:3.11-slim-bookworm` | Python 3.11；Flask 2.3.3、Werkzeug 2.3.8、Gunicorn 21.2.0、GitPython 3.1.29 |
+| Forge | `debian:bookworm-slim` | Debian Python 3.11 venv；Flask 2.2.5、Werkzeug 2.2.3、requests 2.31.0 |
+| Headless | `debian:bookworm-slim` | Debian Python 3.11 venv；Flask 2.2.2、Werkzeug 2.2.2、itsdangerous 2.1.2、websocket-client 1.8.0；Chromium |
+
+观察：
+
+1. Forge 与 Headless 使用同一 Debian Bookworm 基础镜像家族，系统根层具备共享可能；但两者的 Python 依赖、系统包和运行层不同。
+2. Editorial 使用官方 Python 3.11 Bookworm 镜像；未来 Python 3.11 候选可优先评估同一基础镜像，减少重复 Runtime 层。
+3. 不能仅凭 Dockerfile 的 `FROM` 名称宣称最终镜像完全去重。必须比较实际构建后的 manifest/layer digest；apt 包未锁版本时也可能因构建时间而产生不同层。
+
+## 5. 初步 Runtime 复用分组
+
+| 运行时家族 | 机器 | 可以复用什么 | 不能直接复用什么 |
+|---|---|---|---|
+| Python 3.8 / Ubuntu 20.04 | CodeTwo、Epsilon、Noter（框架待确认） | OS + Python Runtime 基础层候选 | Flask/SQLAlchemy/Js2Py、MariaDB、FTP、应用数据 |
+| Python 3.10.x | Conversor、Socket、Bagel、Caption | 兼容 OS/libc 条件下的 Python Runtime 层 | 不同 Flask/Werkzeug 版本、.NET、WebSocket、Varnish/HAProxy |
+| Python 3.11 / Debian Bookworm | main 的 Editorial、Forge、Headless | Debian Bookworm 基础层；未来可统一评估 Python 3.11 基础层 | 每台 Lab 的应用依赖、Chromium、FTP/SSH 等服务 |
+| Python 3.12.7 / Ubuntu 24.04 | Imagery | 独立 Python 3.12 基础层 | 不应为了复用强行降级到 Python 3.11 |
+
+### 对磁盘节省的意义
+
+- 同一基础镜像 digest 的层，在同一 Docker 存储或 Registry 中可以去重；不需要把不同题目合并成一个 Lab 才能节省基础层。
+- 同一 Python minor 但不同 Ubuntu/Debian 发行版，未必能共享完整 Runtime 层；至少需要核对 libc、系统库和 wheel ABI。
+- Flask/Werkzeug 版本不同，通常会产生不同的 Python 包层；把多个 Flask 版本放进一个镜像的多个 venv 可能反而增加体积。
+- MySQL/MariaDB、Chromium、.NET、ImageMagick、Varnish、HAProxy 等附加服务往往比 Flask 本身更影响镜像大小。
+- 多个独立镜像复用相同 base layer，通常比把无关题目硬塞进一个大镜像更容易维护。
+
+## 6. 本轮结论
+
+1. **不能建立一个通用 Flask 镜像覆盖所有候选。** 当前样本横跨 Python 3.8、3.10、3.11、3.12，且系统发行版、Web Server、数据库和服务拓扑差异很大。
+2. Python 3.8 / Ubuntu 20.04 是第一组值得继续比较的底层复用候选；CodeTwo、Epsilon、Noter 的 Python Runtime 接近，但应用依赖和数据库服务不同。
+3. Python 3.10 组也有共用 Runtime 的可能，但 Bagel 的 .NET、Socket 的 WebSocket、Caption 的代理层必须单独处理。
+4. main 已有 Editorial、Forge、Headless，后续候选不能再把它们列为新 Lab；它们只作为已有基础层参考。
+5. Dab、Craft、Lantern、Bagel 等原题本身具有真实多应用/多服务关系，可以研究一个 Lab 承载多个 Challenge；不需要从两台无关机器强行拼装。
+6. PG 机器索引当前没有 Python/Flask 组件标签，不代表 PG 没有此类靶机；下一轮必须直接检查 PG 原题 README/Writeup，不能用缺失标签当作排除依据。
+
+## 7. 下一轮研究
+
+1. 完成 Python 3.8 / Ubuntu 20.04 组：CodeTwo、Epsilon、Noter，并补充同版本 PG 候选。
+2. 完成 Python 3.10 组：Conversor、Socket、Bagel、Caption，核对 OS、依赖锁文件和服务资源成本。
+3. 检查 main 的 PHP/Laravel、Node/Express、Java/Spring 现有 Lab，建立相同的 base/runtime 复用基线。
+4. 从 PG 原题逐台补充服务栈与 Docker 兼容性，不能只依赖索引 tags。
+5. 最后输出共享基础层、共享 Runtime、同一 Lab 多 Challenge、保持独立四种建议，并估算 Registry/Worker 实际节省空间。
+
+**本轮只研究，不制作新靶机，不修改 Dockerfile，不构建或发布镜像。**
