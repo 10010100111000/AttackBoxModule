@@ -9,7 +9,7 @@
 - **32 台 Lab**
 - **30 台统一 E2E 通过**
 - **1 台专用完整攻击链 CI 通过**
-- **1 台进行中/待验证**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
 - 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、1 台 `unverified`
@@ -52,7 +52,7 @@
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 | Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 
-## 进行中的 Lab
+## 其余 main Lab
 
 | Lab | 状态 | 当前门槛 |
 |---|---|---|
