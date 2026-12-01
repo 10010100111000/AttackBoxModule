@@ -462,3 +462,34 @@ SecureStay 核查：
 这不是排除真实上游产品漏洞。若某个完整原题使用 Jenkins、Gitea、Grafana、Nexus、Redis 等真实组件，仍按原题攻击链研究；停止的是把通用漏洞应用目录当成主要研究目标。
 
 研究边界保持不变：一台 Lab 一台目标主机；同机允许多个真实服务/应用；不因知识点重复而淘汰；不考虑多机环境或容器逃逸。
+## Round 13 — 2026-12-02
+
+继续检查 PG Walkthroughs 中尚未逐台审查的 Linux 单机原题，补充具有发现过程、真实 Web/服务关联和多阶段攻击链的候选。
+
+新增候选：
+- Assertion101：PHP LFI / assert 风格代码执行。
+- BBSCute：CuteNews RCE / hping3 SUID。
+- BrokenGallery：Web README 图像线索 / SSH / timedatectl（低优先级，依赖口令破解）。
+- Deception：WordPress / 多页面 HTML 与 API Token 片段 / SSH / SUID Python。
+- Dibble：第二个 Node.js Web 应用 / Cookie 角色状态 / 服务端 JavaScript 注入。
+- EvilCorp-One：LFI 读取 SSH Key / SSH / 可写 passwd（含口令破解，低优先级）。
+- GlasgowSmile：Joomla / MySQL / 多用户凭据与编码线索 / Root Cron。
+- Nappa：第二个论坛 Web 应用 / 源码凭据线索 / DOM 隐藏功能 / 命令执行。
+- NoName：Ping 管理功能 / 命令注入过滤绕过 / SUID find。
+- SoSimple：WordPress 文件读取 / SSH Key / 两阶段 sudo 用户切换。
+- SunsetMidnight：WordPress / MySQL / Theme Editor / PATH Hijacking（暴力破解环节降低优先级）。
+
+本轮过滤：
+- Windows/AD 原题保留为未来参考，不纳入当前 Linux Docker 候选。
+- Peppo、Pwned1 等依赖 Docker 组挂载宿主机文件系统提权的题目不纳入当前实现范围。
+- 无 Web/API/管理面的纯服务题只保留服务参考，不强行纳入 Web 候选。
+- 纯暴力破解作为主要门槛的题目不优先推荐。
+
+新增组合研究：
+- C80 Nappa：双 Web 应用 / DOM 隐藏管理功能。
+- C81 Dibble：多端口 Node.js / Cookie 角色状态 / 服务端 JS。
+- C82 GlasgowSmile：Joomla / DB / 多用户切换 / Cron。
+- C83 SoSimple：WordPress 文件读取 / SSH Key / 两阶段 sudo。
+- C84 Deception：多页面线索 / 隐藏 Token 组合。
+
+研究边界保持：单台目标主机；允许多服务、多应用、多 Challenge 和多 Flag；Web 不必是初始入口；不考虑多机环境、容器逃逸或宿主机逃逸；不再主动搜集通用开源漏洞应用。
