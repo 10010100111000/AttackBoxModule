@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up PHP for the pinned Composer dependency graph
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
@@ -55,14 +55,14 @@ jobs:
           coverage: none
 
       - name: Resolve and lock exact Composer dependencies
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         working-directory: labs/environment/app
         run: |
           composer update --no-scripts --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
           composer validate --strict
 
       - name: Generate or reuse versioned Web, User and Root Flags
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           RELEASE_VERSION: ${{ inputs.version || '1.0.0' }}
         run: |
@@ -106,7 +106,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           RELEASE_VERSION: ${{ inputs.version || '1.0.0' }}
-          BRANCH_NAME: ${{ github.ref_name }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
