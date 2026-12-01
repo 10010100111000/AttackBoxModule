@@ -756,3 +756,16 @@ HTB 同批候选交叉筛选：
 重要说明：Matrix v2/v3 官方 VulnHub 条目 ID 尚未核对，候选库使用社区逐台 Writeup 链接作为来源，不猜测官方 URL。原题中的密码破解步骤需评估是否保留，避免暴力破解成为唯一推进方式。
 
 本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。
+## Research Priority Decision — 2026-12-02 (Effective Round 23)
+
+用户明确调整研究来源优先级：**优先 HTB 与 OffSec Proving Grounds（尤其 OSCP 风格 PG Linux Machines）；VulnHub 可以继续研究，但不作为主要方向。** 原因是 VulnHub 原题对 TryToPwn 产品推广和品牌认知的支撑相对弱，更适合作为补充设计灵感。
+
+执行规则：
+- HTB Machines：主研究来源，覆盖 Easy–Insane，优先多服务、多应用、隐藏入口、真实组件与多阶段攻击链。
+- OffSec PG：主研究来源，重点 Linux 单机与 OSCP 风格枚举、利用、凭据发现和权限提升过程。
+- VulnHub：次要参考；只有具备独特服务组合、发现体验或教学价值时才深入研究。
+- THM/其他社区：按完整单机体验和可验证攻击链择优补充。
+- 不照搬原题专有内容；将公开攻击路径/设计理念转化为原创业务背景、服务关系和 Challenge/Flag 设计。
+- 后续轮次优先扩充 HTB/PG，不再默认先找 VulnHub。
+
+Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除。
