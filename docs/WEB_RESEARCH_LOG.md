@@ -730,3 +730,29 @@ HTB 同批候选交叉筛选：
 本轮重点风险：Zico2 的 SQLite 数据内容与 LFI 执行关系需在原始 VM 中复核，不能只依据 Writeup 摘要；Bellatrix 需要确认 Apache/PHP 读取 auth.log 的真实权限，不得通过 Web 进程 Root 化来简化。
 
 本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。单目标主机、多服务、多 Challenge/Flag 的研究边界保持不变。
+## Round 22 — 2026-12-02
+
+本轮从第二个独立社区仓库 saantiidp/vulnhub-machines-writeups 交叉检索完整 VulnHub 原题，避免依赖单一 Writeup 仓库。
+
+新增候选：
+- Matrix v2.0：多个 HTTPS 服务 → robots.txt/file_view.php LFI → Nginx Basic Auth 配置 → 隐藏站点/Steghide → ShellInABox Web Terminal → SUID morpheus。
+- Matrix v3.0：多端口 Web/SSH → Matrix 隐藏路径/Brainfuck/Base64 → Basic Auth → 数据文件 → restricted bash → sudo cp SSH Key 用户切换 → 缺失 oracle 路径 sudo Root。
+- Tr0ll：FTP anonymous PCAP → 流量/文件线索 → Web 隐藏目录/robots → SSH → 可写 Root Cron Python 脚本。
+- Rickdiculously Easy：FTP anonymous Flag → HTTP/robots → Cockpit 9090 Flag → 非标准 SSH → safe 二进制/凭据 → 用户切换/Root。
+
+筛选/排除：
+- Matrix v1.0：静态 Python HTTP/Brainfuck/掩码猜测/restricted bash/sudo ALL，线索谜题较多、Root 阶段过于直接。
+- Mr-Robot：WordPress 口令暴力破解为主要入口，不优先。
+- Brainpan1：自定义 TCP 缓冲区溢出，保留未来二进制服务参考。
+- Deathnote 1：WordPress/SSH 暴力破解占主导，不优先。
+- Kioptrix：旧版 OpenSSL/Apache/Samba 历史漏洞组合，环境过旧，不优先 Docker 复刻。
+
+新增组合：
+- C131 Matrix v2.0：Hidden HTTPS File Viewer / Basic Auth / Web Terminal / SUID。
+- C132 Tr0ll：FTP PCAP → Hidden Web Resource → SSH → Root Cron。
+- C133 Rickdiculously Easy：Multi-Service / Multi-Flag Beginner Boot2Root。
+- C134 Matrix v3.0：Multi-Port Web / Restricted Shell / SSH User Pivot。
+
+重要说明：Matrix v2/v3 官方 VulnHub 条目 ID 尚未核对，候选库使用社区逐台 Writeup 链接作为来源，不猜测官方 URL。原题中的密码破解步骤需评估是否保留，避免暴力破解成为唯一推进方式。
+
+本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。
