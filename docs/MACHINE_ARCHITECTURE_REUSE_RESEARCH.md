@@ -120,13 +120,13 @@ Werkzeug 标头也只能证明 Python/Werkzeug WSGI 服务，不能在没有源�
 
 ## 8. 第二轮：PHP / Laravel 架构家族
 
-当前索引有 8 条 `php + laravel` 标签共现记录，其中 Environment 已经是 main 的现有 Lab。其余记录并非同一种 Laravel 环境：
+当前索引有 8 条 `php + laravel` 标签共现记录，其中 Environment 已经是 main 的现有 Lab。进一步核对发现，标签不等于全部都是 Laravel 应用：Intentions 尚未证实；Academy/Cronos 是次级应用；CyberMonday 是多容器环境。
 
 | 机器 | 实际角色与栈 | 复用/范围判断 |
 |---|---|---|
 | Ransom | Ubuntu 20.04、Apache 2.4.41、Laravel 8.75+；composer.json 允许 PHP ^7.3 / ^8.0 | Ubuntu 20.04 基础层候选，实际 PHP minor 仍需核实 |
 | Altered | Ubuntu 20.04、Nginx 1.18.0、Laravel 应用 | 与 Ransom 可能共用 OS 层，Laravel/PHP 版本尚未核实 |
-| Intentions | Ubuntu 22.04.2、Nginx 1.18.0、Laravel 9.46.0、MariaDB 10.6.12、ImageMagick | PHP 版本仍需确认；MariaDB 与 ImageMagick 是额外成本 |
+| Intentions | Ubuntu 22.04.2、Nginx 1.18.0、PHP、MariaDB 10.6.12、ImageMagick | Laravel 未确认；Writeup 只显示数据库账号 laravel@localhost，不能据此认定 Laravel |
 | Academy | Ubuntu 20.04、Apache 2.4.41、MySQL 8.0.23；主站为自定义 PHP，Laravel 位于隐藏 dev-staging vhost | Laravel 是同机次级应用，不应将整台机器归为单一 Laravel 应用 |
 | Cronos | Ubuntu 16.04、Apache 2.4.18、MySQL 5.7.17、BIND 9.10.3；另有 `/var/www/laravel` 被 Root Cron 调用 | Laravel 是后续定时任务应用，不是初始 Web 入口；CVE-2018-15133 被 Writeup 明确视为非预期路径 |
 | CyberMonday | Laravel 9.46.0；PHP 8.1.20 Web 容器 + PHP 8.2.7 API 容器；Nginx 1.25.1、MySQL、Redis | 多容器/容器边界是原题关键；当前排除依赖容器逃逸的路径 |
@@ -135,7 +135,7 @@ Werkzeug 标头也只能证明 Python/Werkzeug WSGI 服务，不能在没有源�
 
 main 还已有 Usage：Oracle Linux 9、PHP 8.1.0、Laravel 10.18.0、MySQL 8.0.46、Nginx。它与 Environment 不是同一基础镜像家族，说明即使同属 Laravel，OS/PHP 版本也可能不同。
 
-**结论：** PHP/Laravel 不适合做一个通用运行镜像。Ransom/Altered/Academy 值得继续核对 Ubuntu 20.04/PHP 7.x 兼容性；Intentions 是 Ubuntu 22.04 + MariaDB + ImageMagick；main 的 Environment/Usage 已经代表两种不同的 PHP 运行时基础。
+**结论：** PHP/Laravel 不适合做一个通用运行镜像。Ransom/Altered/Academy 值得继续核对 Ubuntu 20.04/PHP 7.x 兼容性；Intentions 是 Ubuntu 22.04 + MariaDB + ImageMagick，Laravel 标签尚未证实；main 的 Environment/Usage 已经代表两种不同的 PHP 运行时基础。
 
 ## 9. 第三轮：Node.js / Express 架构家族
 
