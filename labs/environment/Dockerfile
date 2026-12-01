@@ -17,6 +17,7 @@ COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
 RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs database \
  && cp .env.example .env \
  && composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
+ && php /tmp/initialize_database.php /var/www/app/database/database.sqlite \
  && app_key="$(php -r 'echo base64_encode(random_bytes(32));')" \
  && sed -i "s|^APP_KEY=.*|APP_KEY=base64:${app_key}|" .env \
  && chmod 0755 /tmp/create_hish_identity.sh \
