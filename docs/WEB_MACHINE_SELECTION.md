@@ -10,13 +10,15 @@
    - 第六至第八轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses。
    - 第九轮补充 Underpass、Postman、Valentine、Paper、Pit、Pandora、Admirer、Doctor 等 Easy/Medium 服务型机器，以及 JavaVulnerableLab、crAPI、SecureStay、vulnerable-api-lab 等源码素材。
    - 第十轮增加 WhiteRabbit，以及 vuln-lab 的 ClaimDesk、Kestrel Courier、Stagehand 等源码审查素材。
-   - 第十一轮进一步核对 vuln-lab 的源码、Ground Truth、Dockerfile 和运行时依赖；Kestrel/Stagehand 标记为自定义故意脆弱应用，GeoServer 标记为真实上游 CVE 组件。
+   - 第十一轮核对 vuln-lab 的源码、Ground Truth、Dockerfile 和运行时依赖。
+   - 第十二轮审查 JavaVulnerableLab 和 SecureStay 的源码、依赖、初始化与 Docker 风险；两者作为 P2 素材，不原样制作。
    - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 标记为参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：每轮的单机架构假设与 Docker 研究重点。
    - C01–C60：SSRF/内部应用、DNS/VHost、多业务应用、现代框架、文件管理、服务优先、高级协议与 Hard Linux 组合。
-   - C61–C69：SNMP→SeedDMS、SNMP→Pandora FMS、Redis→SSH/Webmin、Rocket.Chat 发现、gRPC、Java 多 Challenge、API 业务逻辑、预订业务链、Django API/WebSocket/GraphQL。
-   - C70–C74：WhiteRabbit 状态页/知识库/工作流/备份链，ClaimDesk、Kestrel Courier、Stagehand 源码素材，以及单应用源码审查流程。
-   - C75–C77：Kestrel PHP 多 Challenge、Stagehand React/Express 多协议、ClaimDesk 与 GeoServer 的独立/组合边界。
+   - C61–C69：SNMP、Redis、Rocket.Chat、gRPC、Java 多 Challenge、API 业务逻辑、预订业务链、Django API/WebSocket/GraphQL。
+   - C70–C74：WhiteRabbit、ClaimDesk、Kestrel Courier、Stagehand 等源码素材。
+   - C75–C77：Kestrel PHP、Stagehand React/Express、ClaimDesk 与 GeoServer 的独立/组合边界。
+   - C78–C79：JavaVulnerableLab 与 SecureStay 的源码重构方案。
 
 ## 研究边界
 
