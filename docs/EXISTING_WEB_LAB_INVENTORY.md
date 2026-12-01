@@ -2,14 +2,14 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main，2026-11-30。更新状态时先更新 catalog，再同步本文统计与下一台顺序。
+> 当前快照：main，2026-12-01。Environment PR #105 尚未合并，不计入 main 统计；主线状态以 catalog/web-curriculum.json 为准。
 
 ## 当前总览
 
-- **32 台 Lab**
+- **31 台 main Lab**
 - **30 台统一 E2E 通过**
 - **1 台专用完整攻击链 CI 通过**
-- **1 台待完成**
+- **0 台待完成**\n- **1 个待合并 PR：Environment #105，完整攻击链 E2E 已通过，不计入 main**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
 - 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、1 台 `unverified`
@@ -56,7 +56,7 @@
 
 | Lab | E2E 状态 | 当前进度与门槛 |
 |---|---|---|
-| Environment | pending | Laravel 应用与真实 UniSharp 上传处理器已接入；Docker 构建、容器启动、健康检查、UniSharp 文件名解析 smoke 及轻量资源检查已通过 CI run 46662149794；镜像 212,846,459 bytes（202.99 MiB），运行内存 60.16 MiB。当前 E2E 仍为 pending；完整攻击链不加入 CI。 |
+| Environment（PR #105，未合并） | full-chain E2E passed | 完整 Laravel 登录绕过 → UniSharp v2.8.1 上传/PHP RCE → Web Flag → GPG → SSH hish/User Flag → sudo BASH_ENV/Root Flag 已由独立非 root 攻击端在单靶机验证。PR head `c54c829` 的六项相关 CI 全部通过。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs；待合并后由 main 自动发布。 |
 
 ## 状态定义
 
@@ -68,7 +68,7 @@
 
 ## 下一步
 
-**32 台 Lab 当前状态：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI，Environment 已通过 Docker 构建、启动、健康检查及轻量文件名解析 smoke；完整攻击链仍待人工开发验证。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。下一台靶机是 Environment。
+**31 台 main Lab 当前状态：30 台通过统一独立攻击端 E2E，Race 通过专用完整攻击链 CI，全部 31 台验收通过，main 队列没有待完成 Lab。** Environment 不计入 main：PR #105 的完整 Web/GPG/SSH/Root 攻击链 E2E 已通过，等待合并和 main 自动发布。Race 的两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。下一台候选为 Browsed，详见 [Browsed 专项计划](BROWSED_LAB_PLAN.md)。
 
 ## Race 发布门槛
 
@@ -80,9 +80,9 @@
 - [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
-## 下一台靶机：Environment
+## 下一台靶机：Browsed
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。公开证据已确认 CVE-2024-52301 登录环境切换，以及 UniSharp Laravel Filemanager 的 CVE-2024-21546 上传路径：PNG magic、multipart image/png、`shell.php.` 文件名三项条件需同时满足。HTB 标注的 CVE-2024-2154 与目标无关；CVE-2025-27515 也不是当前已证实的上传根因。完整 Challenge 按已批准方案提交 Web、SSH User、Root 三枚 Flag；为使 User Flag 在 SSH 阶段提交，会有意将 `/home/hish/user.txt` 改为 `hish:hish 0600`，并在文档中标注与原版 `root:hish 0644` 的差异。仍须核实目标的实际 Composer 版本和原始组件代码，再开始镜像实现。
+Environment 已在 PR #105 完成实现和完整 E2E，待合并及 main 发布。下一台计划为 Browsed：真实 Manifest V3 扩展上传/浏览器上下文内网访问、Bash 算术注入、CPython 3.12 pycache 提权；具体来源、架构、Flag、挑战拆分和 CI 门槛见 [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md)。按一台一台制作：Environment 发布完成后才创建 Browsed 实现分支。
 
 ## 文档入口
 
