@@ -445,6 +445,9 @@ jobs:
           if [ "$LAB_SLUG" = "race" ]; then
             docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
           fi
+          if [ "$LAB_SLUG" = "environment" ]; then
+            docker image inspect --format="Environment runtime image size: {{.Size}} bytes" "$IMAGE"
+          fi
           test_container=$(docker run -d "${args[@]}" "$IMAGE")
           if [ "$LAB_SLUG" = "race" ]; then
             docker exec "$test_container" mkdir -p /tmp/race-ci-tests
@@ -538,6 +541,7 @@ jobs:
               sudo -l -U hish | grep -Fq "/usr/bin/systeminfo"
               echo "PASS: Environment startup, real package versions, public routes, three Flag seeds, GPG assets and sudo configuration"
             '
+            docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
       - name: Publish tested image
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
