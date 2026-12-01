@@ -1,0 +1,7664 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-02",
+  "purpose": "基于 machine-research.json 的公开索引标签，建立候选靶机技术栈指纹与潜在复用分组。此文件是研究索引，不是逐台源码审计或 Docker 兼容性结论。",
+  "methodology": {
+    "source": "catalog/machine-research.json inventories[].tags",
+    "evidence_level": "community_index_tag_signal",
+    "tags_are_exact_manifests": false,
+    "counts_are_component_cooccurrences_not_verified_deployments": true,
+    "no_automatic_lab_merge": true,
+    "reuse_levels": [
+      "shared_base_layer",
+      "shared_runtime_layer",
+      "shared_service_template",
+      "same_lab_composition"
+    ],
+    "approval_rule": "只有核对原题组件版本、依赖、服务拓扑、文件/身份/数据关系和资源成本后，才可确认复用或合并。"
+  },
+  "summary": {
+    "indexed_machines": 460,
+    "profiles_generated": 460,
+    "architecture_families": 12,
+    "tag_categories": [
+      "operating_systems",
+      "runtimes",
+      "frameworks_and_apps",
+      "databases_and_stores",
+      "web_servers_and_proxies",
+      "network_services",
+      "devops_and_management"
+    ],
+    "candidate_recorded": 167,
+    "existing_lab": 25,
+    "not_reviewed": 244
+  },
+  "component_tag_counts": {
+    "operating_systems": {
+      "ubuntu": 102,
+      "debian": 25,
+      "linux": 9,
+      "centos": 3,
+      "arch": 1,
+      "windows": 1,
+      "raspberrypi": 1
+    },
+    "runtimes": {
+      "python": 112,
+      "php": 73,
+      "java": 17,
+      "javascript": 15,
+      "nodejs": 14,
+      "bash": 13,
+      "ruby": 6,
+      "golang": 4,
+      "perl": 4,
+      "dotnet": 3,
+      "c": 3,
+      "rust": 2,
+      "lua": 2,
+      "erlang": 2,
+      "powershell": 1,
+      "mono": 1,
+      "r-lang": 1
+    },
+    "frameworks_and_apps": {
+      "flask": 48,
+      "wordpress": 21,
+      "gitea": 16,
+      "laravel": 15,
+      "express": 13,
+      "tomcat": 13,
+      "django": 6,
+      "gogs": 6,
+      "fastapi": 5,
+      "roundcube": 5,
+      "grafana": 5,
+      "spring-boot": 4,
+      "gitlab": 4,
+      "zabbix": 4,
+      "restic": 4,
+      "joomla": 3,
+      "mattermost": 3,
+      "rocket-chat": 3,
+      "webmin": 3,
+      "rails": 2,
+      "drupal": 2,
+      "backdrop-cms": 2,
+      "gitbucket": 2,
+      "adminer": 2,
+      "phpmyadmin": 2,
+      "teamcity": 2,
+      "jenkins": 2,
+      "portainer": 2,
+      "ruby-on-rails": 1,
+      "ruby-sinatra": 1,
+      "strapi": 1,
+      "grav-cms": 1,
+      "craftcms": 1,
+      "nagios": 1,
+      "nagiosxi": 1,
+      "papercut": 1,
+      "clearml": 1,
+      "phpliteadmin": 1,
+      "cockpit": 1,
+      "minio": 1,
+      "backrest": 1,
+      "request-tracker": 1,
+      "trudesk": 1,
+      "bookstack": 1,
+      "wikijs": 1,
+      "seeddms": 1
+    },
+    "databases_and_stores": {
+      "sqlite": 19,
+      "mysql": 14,
+      "postgresql": 10,
+      "redis": 8,
+      "mongo": 6,
+      "memcached": 4,
+      "neo4j": 2,
+      "mongodb": 1,
+      "couchdb": 1,
+      "elasticsearch": 1,
+      "influxdb": 1,
+      "derby": 1,
+      "hsql": 1,
+      "hypersql": 1,
+      "duckdb": 1,
+      "etcd": 1,
+      "rabbitmq": 1,
+      "activemq": 1
+    },
+    "web_servers_and_proxies": {
+      "nginx": 17,
+      "tomcat": 13,
+      "apache": 8,
+      "squid": 7,
+      "http-proxy": 4,
+      "haproxy": 3,
+      "gunicorn": 3,
+      "varnish": 2,
+      "apisix": 1,
+      "uwsgi": 1,
+      "proxy-pass": 1,
+      "fastcgi": 1,
+      "php-fpm": 1
+    },
+    "network_services": {
+      "ssh": 47,
+      "snmp": 9,
+      "ftp": 8,
+      "redis": 8,
+      "smtp": 7,
+      "dns": 7,
+      "ldap": 7,
+      "squid": 7,
+      "nfs": 5,
+      "vsftpd": 4,
+      "memcached": 4,
+      "http-proxy": 4,
+      "tftp": 3,
+      "openssh": 2,
+      "sftp": 2,
+      "imap": 2,
+      "samba": 2,
+      "cups": 2,
+      "printer": 2,
+      "rlogin": 2,
+      "sshd": 1,
+      "pop3": 1,
+      "bind": 1,
+      "telnet": 1,
+      "irc": 1,
+      "mqtt": 1,
+      "amqp-publish": 1,
+      "ntp": 1,
+      "ipmi": 1,
+      "vnc": 1,
+      "webdav": 1,
+      "rabbitmq": 1,
+      "activemq": 1
+    },
+    "devops_and_management": {
+      "docker": 53,
+      "gitea": 16,
+      "gogs": 6,
+      "grafana": 5,
+      "kubernetes": 4,
+      "gitlab": 4,
+      "zabbix": 4,
+      "restic": 4,
+      "ansible": 4,
+      "docker-compose": 2,
+      "jenkins": 2,
+      "teamcity": 2,
+      "consul": 2,
+      "portainer": 2,
+      "gitlab-cicd": 1,
+      "nagios": 1,
+      "minio": 1,
+      "backrest": 1,
+      "clearml": 1,
+      "papercut": 1,
+      "saltstack": 1,
+      "proxmox": 1,
+      "openstack": 1,
+      "kubeletctl": 1,
+      "terraform": 1
+    }
+  },
+  "stack_families": [
+    {
+      "id": "python-flask",
+      "label": "Python + Flask runtime family",
+      "required_tags": [
+        "python",
+        "flask"
+      ],
+      "machine_count": 33,
+      "candidate_count": 9,
+      "existing_lab_count": 3,
+      "machine_ids": [
+        "browsed",
+        "conversor",
+        "codetwo",
+        "imagery",
+        "code",
+        "yummy",
+        "magicgardens",
+        "caption",
+        "lantern",
+        "editorial",
+        "intuition",
+        "headless",
+        "bookworm",
+        "sandworm",
+        "agile",
+        "socket",
+        "bagel",
+        "encoding",
+        "rainyday",
+        "health",
+        "noter",
+        "admirertoo",
+        "fingerprint",
+        "unicode",
+        "epsilon",
+        "forge",
+        "developer",
+        "spider",
+        "jarmis",
+        "craft",
+        "ellingson",
+        "dab",
+        "canape"
+      ],
+      "reuse_assessment": "Potential shared Python/Flask build layers; applications remain separate unless dependencies and service relationships are compatible.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "php-laravel",
+      "label": "PHP + Laravel runtime family",
+      "required_tags": [
+        "php",
+        "laravel"
+      ],
+      "machine_count": 8,
+      "candidate_count": 1,
+      "existing_lab_count": 1,
+      "machine_ids": [
+        "environment",
+        "cybermonday",
+        "intentions",
+        "altered",
+        "ransom",
+        "earlyaccess",
+        "academy",
+        "cronos"
+      ],
+      "reuse_assessment": "Potential shared PHP base/runtime layers; Laravel versions and extensions must be checked.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "nodejs-express",
+      "label": "Node.js + Express runtime family",
+      "required_tags": [
+        "nodejs",
+        "express"
+      ],
+      "machine_count": 7,
+      "candidate_count": 2,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "formulax",
+        "codify",
+        "bookworm",
+        "pollution",
+        "stocker",
+        "vessel",
+        "node"
+      ],
+      "reuse_assessment": "Potential shared Node.js build layers; Node and native module versions must be checked.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "java-tomcat",
+      "label": "Java + Tomcat runtime family",
+      "required_tags": [
+        "java",
+        "tomcat"
+      ],
+      "machine_count": 5,
+      "candidate_count": 1,
+      "existing_lab_count": 1,
+      "machine_ids": [
+        "strutted",
+        "registrytwo",
+        "inject",
+        "ophiuchi",
+        "feline"
+      ],
+      "reuse_assessment": "Potential shared JRE/Tomcat layers; Java/Tomcat major versions and WAR dependencies must be checked.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "java-spring-boot",
+      "label": "Java + Spring Boot runtime family",
+      "required_tags": [
+        "java",
+        "spring-boot"
+      ],
+      "machine_count": 4,
+      "candidate_count": 2,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "principal",
+        "eureka",
+        "cozyhosting",
+        "redpanda"
+      ],
+      "reuse_assessment": "Potential shared JRE layers; Spring Boot and dependency versions may prevent app-level reuse.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "python-django",
+      "label": "Python + Django runtime family",
+      "required_tags": [
+        "python",
+        "django"
+      ],
+      "machine_count": 4,
+      "candidate_count": 0,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "hacknet",
+        "magicgardens",
+        "scanned",
+        "developer"
+      ],
+      "reuse_assessment": "Potential shared Python layers; Django and database compatibility must be checked.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "php-wordpress",
+      "label": "PHP + WordPress application family",
+      "required_tags": [
+        "php",
+        "wordpress"
+      ],
+      "machine_count": 6,
+      "candidate_count": 2,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "giveback",
+        "bigbang",
+        "metatwo",
+        "tenet",
+        "travel",
+        "tartarsauce"
+      ],
+      "reuse_assessment": "Potential shared PHP and WordPress base layers; plugin/theme versions and DB initialization remain isolated.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "python-fastapi",
+      "label": "Python + FastAPI runtime family",
+      "required_tags": [
+        "python",
+        "fastapi"
+      ],
+      "machine_count": 4,
+      "candidate_count": 0,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "backendtwo",
+        "backend",
+        "spooktrol",
+        "jarmis"
+      ],
+      "reuse_assessment": "Potential shared Python layers; ASGI server and dependency pins need verification.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "php-mysql",
+      "label": "PHP + MySQL data/application family",
+      "required_tags": [
+        "php",
+        "mysql"
+      ],
+      "machine_count": 4,
+      "candidate_count": 2,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "guardian",
+        "compromised",
+        "cronos",
+        "kryptos"
+      ],
+      "reuse_assessment": "Potential common service pairing; tag co-occurrence does not prove same-host topology.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "nginx-flask",
+      "label": "Nginx + Flask reverse-proxy family",
+      "required_tags": [
+        "nginx",
+        "flask"
+      ],
+      "machine_count": 2,
+      "candidate_count": 0,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "browsed",
+        "dab"
+      ],
+      "reuse_assessment": "Potential same-host reverse-proxy pattern; upstream binding and process layout require source review.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "nodejs-mongodb",
+      "label": "Node.js + MongoDB family",
+      "required_tags": [
+        "nodejs",
+        "mongodb"
+      ],
+      "machine_count": 1,
+      "candidate_count": 0,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "shoppy"
+      ],
+      "reuse_assessment": "Potential app/data-store pairing; not evidence that a separate MongoDB service is required.",
+      "review_status": "tag_cooccurrence_unverified"
+    },
+    {
+      "id": "php-postgresql",
+      "label": "PHP + PostgreSQL family",
+      "required_tags": [
+        "php",
+        "postgresql"
+      ],
+      "machine_count": 2,
+      "candidate_count": 1,
+      "existing_lab_count": 0,
+      "machine_ids": [
+        "broscience",
+        "redcross"
+      ],
+      "reuse_assessment": "Potential shared database driver/runtime layer; schema and service layout need review.",
+      "review_status": "tag_cooccurrence_unverified"
+    }
+  ],
+  "machine_profiles": [
+    {
+      "machine_id": "snapped",
+      "name": "Snapped",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "principal",
+      "name": "Principal",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "java",
+          "javascript"
+        ],
+        "frameworks_and_apps": [
+          "spring-boot"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "browsed",
+      "name": "Browsed",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "javascript"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "gitea"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "conversor",
+      "name": "Conversor",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "gavel",
+      "name": "Gavel",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "expressway",
+      "name": "Expressway",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "web_servers_and_proxies": [
+          "squid"
+        ],
+        "network_services": [
+          "tftp",
+          "squid"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "barrier",
+      "name": "Barrier",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "gitlab",
+          "tomcat"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "web_servers_and_proxies": [
+          "nginx",
+          "tomcat"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitlab-cicd",
+          "gitlab"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "guardian",
+      "name": "Guardian",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "giveback",
+      "name": "Giveback",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "debian"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "devops_and_management": [
+          "kubernetes"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "soulmate",
+      "name": "soulmate",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php",
+          "erlang"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "slonik",
+      "name": "Slonik",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ],
+        "network_services": [
+          "nfs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bamboo",
+      "name": "Bamboo",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "papercut"
+        ],
+        "web_servers_and_proxies": [
+          "squid"
+        ],
+        "network_services": [
+          "squid"
+        ],
+        "devops_and_management": [
+          "papercut"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "codetwo",
+      "name": "CodeTwo",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "linux"
+        ],
+        "runtimes": [
+          "python",
+          "javascript"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "restic"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "web_servers_and_proxies": [
+          "gunicorn"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "restic"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "imagery",
+      "name": "Imagery",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "hacknet",
+      "name": "HackNet",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "django"
+        ],
+        "web_servers_and_proxies": [
+          "nginx",
+          "gunicorn"
+        ],
+        "network_services": [
+          "ssh",
+          "openssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "previous",
+      "name": "Previous",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "javascript"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "devops_and_management": [
+          "docker",
+          "terraform"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "whiterabbit",
+      "name": "WhiteRabbit",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "restic",
+          "wikijs"
+        ],
+        "devops_and_management": [
+          "docker",
+          "restic"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "editor",
+      "name": "Editor",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "era",
+      "name": "Era",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "outbound",
+      "name": "Outbound",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "roundcube"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dump",
+      "name": "Dump",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "store",
+      "name": "Store",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "sftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "artificial",
+      "name": "Artificial",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "backrest",
+          "restic"
+        ],
+        "devops_and_management": [
+          "backrest",
+          "restic"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "watcher",
+      "name": "Watcher",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "zabbix",
+          "teamcity"
+        ],
+        "devops_and_management": [
+          "teamcity",
+          "zabbix"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "forgotten",
+      "name": "Forgotten",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "debian"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "planning",
+      "name": "Planning",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "grafana"
+        ],
+        "databases_and_stores": [
+          "duckdb"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "devops_and_management": [
+          "docker",
+          "grafana"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "environment",
+      "name": "Environment",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "race",
+      "name": "Race",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "frameworks_and_apps": [
+          "grav-cms"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "eureka",
+      "name": "Eureka",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "spring-boot"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nocturnal",
+      "name": "Nocturnal",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "zero",
+      "name": "Zero",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "perl"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "build",
+      "name": "Build",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "gitea",
+          "jenkins"
+        ],
+        "network_services": [
+          "rlogin"
+        ],
+        "devops_and_management": [
+          "docker",
+          "jenkins",
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "code",
+      "name": "Code",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "manage",
+      "name": "Manage",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cypher",
+      "name": "Cypher",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "databases_and_stores": [
+          "neo4j"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ten",
+      "name": "Ten",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "databases_and_stores": [
+          "etcd"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "reset",
+      "name": "Reset",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "rlogin"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dog",
+      "name": "Dog",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "backdrop-cms"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cat",
+      "name": "Cat",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "data",
+      "name": "Data",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "grafana"
+        ],
+        "devops_and_management": [
+          "docker",
+          "grafana"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "titanic",
+      "name": "Titanic",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "gitea"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "down",
+      "name": "Down",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "backfire",
+      "name": "Backfire",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "checker",
+      "name": "Checker",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "laravel",
+          "bookstack"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "heal",
+      "name": "Heal",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php",
+          "ruby"
+        ],
+        "frameworks_and_apps": [
+          "ruby-on-rails"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "devops_and_management": [
+          "consul"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "underpass",
+      "name": "UnderPass",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bigbang",
+      "name": "BigBang",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "wordpress",
+          "grafana"
+        ],
+        "devops_and_management": [
+          "grafana"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "linkvortex",
+      "name": "LinkVortex",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "blockblock",
+      "name": "BlockBlock",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "arch"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "alert",
+      "name": "Alert",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "chemistry",
+      "name": "Chemistry",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "unrested",
+      "name": "Unrested",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "zabbix"
+        ],
+        "devops_and_management": [
+          "zabbix"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "instant",
+      "name": "Instant",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "yummy",
+      "name": "Yummy",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "magicgardens",
+      "name": "MagicGardens",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "django"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "trickster",
+      "name": "Trickster",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "strutted",
+      "name": "Strutted",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "caption",
+      "name": "Caption",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python",
+          "golang"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "gitbucket"
+        ],
+        "web_servers_and_proxies": [
+          "haproxy",
+          "varnish"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "monitorsthree",
+      "name": "MonitorsThree",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "mono"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sightless",
+      "name": "Sightless",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sea",
+      "name": "Sea",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "greenhorn",
+      "name": "GreenHorn",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lantern",
+      "name": "Lantern",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python",
+          "dotnet"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "resource",
+      "name": "Resource",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "bash"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "permx",
+      "name": "PermX",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "editorial",
+      "name": "Editorial",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "blurry",
+      "name": "Blurry",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "rocket-chat",
+          "clearml"
+        ],
+        "devops_and_management": [
+          "clearml"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "evilcups",
+      "name": "EvilCUPS",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "network_services": [
+          "cups"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "boardlight",
+      "name": "BoardLight",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "intuition",
+      "name": "Intuition",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "network_services": [
+          "vnc"
+        ],
+        "devops_and_management": [
+          "docker",
+          "ansible"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "skyfall",
+      "name": "Skyfall",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "minio"
+        ],
+        "devops_and_management": [
+          "minio"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "runner",
+      "name": "Runner",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "teamcity",
+          "portainer"
+        ],
+        "databases_and_stores": [
+          "hsql",
+          "hypersql"
+        ],
+        "devops_and_management": [
+          "docker",
+          "teamcity",
+          "portainer"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "formulax",
+      "name": "FormulaX",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ],
+        "databases_and_stores": [
+          "mongo"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "usage",
+      "name": "Usage",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "iclean",
+      "name": "IClean",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "wifinetictwo",
+      "name": "WifineticTwo",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "c"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "headless",
+      "name": "Headless",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "python",
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "corporate",
+      "name": "Corporate",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "debian"
+        ],
+        "runtimes": [
+          "rust"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "network_services": [
+          "nfs"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitea",
+          "proxmox"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "perfection",
+      "name": "Perfection",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "ruby"
+        ],
+        "frameworks_and_apps": [
+          "ruby-sinatra"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bizness",
+      "name": "Bizness",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "databases_and_stores": [
+          "derby"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ouija",
+      "name": "Ouija",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "web_servers_and_proxies": [
+          "haproxy"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "monitored",
+      "name": "Monitored",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "nagios",
+          "nagiosxi"
+        ],
+        "devops_and_management": [
+          "nagios"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "devvortex",
+      "name": "DevVortex",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "joomla"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "surveillance",
+      "name": "Surveillance",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "craftcms"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "codify",
+      "name": "Codify",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "nodejs",
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "analytics",
+      "name": "Analytics",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cozyhosting",
+      "name": "CozyHosting",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "spring-boot"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "drive",
+      "name": "Drive",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "django",
+          "gitea"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "builder",
+      "name": "Builder",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "jenkins"
+        ],
+        "devops_and_management": [
+          "jenkins"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "keeper",
+      "name": "Keeper",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "dotnet"
+        ],
+        "frameworks_and_apps": [
+          "request-tracker"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "registrytwo",
+      "name": "RegistryTwo",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "nginx",
+          "tomcat"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "clicker",
+      "name": "Clicker",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "web_servers_and_proxies": [
+          "http-proxy"
+        ],
+        "network_services": [
+          "nfs",
+          "http-proxy"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bookworm",
+      "name": "Bookworm",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "javascript",
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "zipping",
+      "name": "Zipping",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sau",
+      "name": "Sau",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cybermonday",
+      "name": "CyberMonday",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "network_services": [
+          "redis"
+        ],
+        "devops_and_management": [
+          "docker",
+          "docker-compose"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pilgrimage",
+      "name": "Pilgrimage",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sandworm",
+      "name": "Sandworm",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "rust"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "download",
+      "name": "Download",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "broker",
+      "name": "Broker",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "databases_and_stores": [
+          "activemq"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "network_services": [
+          "activemq"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "topology",
+      "name": "Topology",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "gofer",
+      "name": "Gofer",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "network_services": [
+          "smtp",
+          "samba"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jupiter",
+      "name": "Jupiter",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "grafana"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ],
+        "devops_and_management": [
+          "grafana"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "intentions",
+      "name": "Intentions",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pc",
+      "name": "PC",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "format",
+      "name": "Format",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "web_servers_and_proxies": [
+          "nginx",
+          "proxy-pass"
+        ],
+        "network_services": [
+          "redis"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "snoopy",
+      "name": "Snoopy",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "linux"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "mattermost"
+        ],
+        "network_services": [
+          "dns",
+          "bind"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "wifinetic",
+      "name": "Wifinetic",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pikatwoo",
+      "name": "PikaTwoo",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ],
+        "web_servers_and_proxies": [
+          "nginx",
+          "apisix"
+        ],
+        "devops_and_management": [
+          "kubernetes",
+          "openstack"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "monitorstwo",
+      "name": "MonitorsTwo",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "onlyforyou",
+      "name": "OnlyForYou",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "gogs"
+        ],
+        "databases_and_stores": [
+          "neo4j"
+        ],
+        "devops_and_management": [
+          "gogs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "mailroom",
+      "name": "Mailroom",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "debian"
+        ],
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "busqueda",
+      "name": "Busqueda",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "gitea"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "agile",
+      "name": "Agile",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "derailed",
+      "name": "Derailed",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "python",
+          "javascript",
+          "ruby"
+        ],
+        "frameworks_and_apps": [
+          "rails"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "socket",
+      "name": "Socket",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "inject",
+      "name": "Inject",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ],
+        "devops_and_management": [
+          "ansible"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pollution",
+      "name": "Pollution",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "php",
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "web_servers_and_proxies": [
+          "fastcgi",
+          "php-fpm"
+        ],
+        "network_services": [
+          "redis"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "stocker",
+      "name": "Stocker",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "soccer",
+      "name": "Soccer",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "twomillion",
+      "name": "TwoMillion",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php",
+          "javascript"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bagel",
+      "name": "Bagel",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "dotnet"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "precious",
+      "name": "Precious",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "ruby"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "interface",
+      "name": "Interface",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "metatwo",
+      "name": "MetaTwo",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "investigation",
+      "name": "Investigation",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php",
+          "perl"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "encoding",
+      "name": "Encoding",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "broscience",
+      "name": "BroScience",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "vessel",
+      "name": "Vessel",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php",
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "extension",
+      "name": "Extension",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "laravel",
+          "roundcube",
+          "gitea"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "mentor",
+      "name": "Mentor",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask",
+          "fastapi"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ],
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "forgot",
+      "name": "Forgot",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "web_servers_and_proxies": [
+          "varnish"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "awkward",
+      "name": "Awkward",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "rainyday",
+      "name": "RainyDay",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "photobomb",
+      "name": "Photobomb",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "bash"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "response",
+      "name": "Response",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "linux"
+        ],
+        "runtimes": [
+          "python",
+          "javascript"
+        ],
+        "network_services": [
+          "openssh",
+          "ftp",
+          "smtp",
+          "dns",
+          "ldap"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ambassador",
+      "name": "Ambassador",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "grafana"
+        ],
+        "devops_and_management": [
+          "grafana",
+          "consul"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "updown",
+      "name": "UpDown",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "shoppy",
+      "name": "Shoppy",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "mattermost"
+        ],
+        "databases_and_stores": [
+          "mongodb"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "health",
+      "name": "Health",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "laravel",
+          "gogs"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "devops_and_management": [
+          "gogs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "carpediem",
+      "name": "CarpeDiem",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "backdrop-cms",
+          "trudesk"
+        ],
+        "databases_and_stores": [
+          "mongo"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "redpanda",
+      "name": "RedPanda",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "spring-boot"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "squashed",
+      "name": "Squashed",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "nfs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "shared",
+      "name": "Shared",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "databases_and_stores": [
+          "redis"
+        ],
+        "network_services": [
+          "redis"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "moderators",
+      "name": "Moderators",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "trick",
+      "name": "Trick",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "network_services": [
+          "smtp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "faculty",
+      "name": "Faculty",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "opensource",
+      "name": "OpenSource",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask",
+          "gitea"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "seventeen",
+      "name": "Seventeen",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "javascript",
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "roundcube"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "scanned",
+      "name": "Scanned",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "c"
+        ],
+        "frameworks_and_apps": [
+          "django"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "noter",
+      "name": "Noter",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "network_services": [
+          "ftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "talkative",
+      "name": "Talkative",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "r-lang"
+        ],
+        "frameworks_and_apps": [
+          "rocket-chat"
+        ],
+        "databases_and_stores": [
+          "mongo"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "retired",
+      "name": "Retired",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "overgraph",
+      "name": "Overgraph",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "late",
+      "name": "Late",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "catch",
+      "name": "Catch",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "laravel",
+          "gitea"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "network_services": [
+          "redis"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "routerspace",
+      "name": "RouterSpace",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "undetected",
+      "name": "Undetected",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "sshd"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "phoenix",
+      "name": "Phoenix",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "paper",
+      "name": "Paper",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "wordpress",
+          "rocket-chat"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "meta",
+      "name": "Meta",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "timing",
+      "name": "Timing",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php",
+          "bash"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "admirertoo",
+      "name": "AdmirerToo",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "adminer"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jail",
+      "name": "Jail",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "centos"
+        ],
+        "network_services": [
+          "nfs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pandora",
+      "name": "Pandora",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ],
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "mirai",
+      "name": "Mirai",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "raspberrypi"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "brainfuck",
+      "name": "Brainfuck",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "network_services": [
+          "smtp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "fingerprint",
+      "name": "Fingerprint",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "fulcrum",
+      "name": "Fulcrum",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "windows"
+        ],
+        "runtimes": [
+          "python",
+          "powershell"
+        ],
+        "network_services": [
+          "ldap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "unicode",
+      "name": "Unicode",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "antique",
+      "name": "Antique",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "network_services": [
+          "snmp",
+          "telnet",
+          "cups",
+          "printer"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "backendtwo",
+      "name": "BackendTwo",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "fastapi"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "backdoor",
+      "name": "Backdoor",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ariekei",
+      "name": "Ariekei",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "toby",
+      "name": "Toby",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "wordpress",
+          "gogs"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gogs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "backend",
+      "name": "Backend",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "fastapi"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "overflow",
+      "name": "Overflow",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "inception",
+      "name": "Inception",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "web_servers_and_proxies": [
+          "squid"
+        ],
+        "network_services": [
+          "tftp",
+          "webdav",
+          "squid"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "shibboleth",
+      "name": "Shibboleth",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "zabbix"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "network_services": [
+          "ipmi"
+        ],
+        "devops_and_management": [
+          "zabbix"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "altered",
+      "name": "Altered",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "secret",
+      "name": "Secret",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "stacked",
+      "name": "Stacked",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "devops_and_management": [
+          "docker",
+          "docker-compose"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ransom",
+      "name": "Ransom",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "devzat",
+      "name": "Devzat",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "golang"
+        ],
+        "databases_and_stores": [
+          "influxdb"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "epsilon",
+      "name": "Epsilon",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "goodgames",
+      "name": "GoodGames",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bolt",
+      "name": "Bolt",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "roundcube"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "steamcloud",
+      "name": "SteamCloud",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "devops_and_management": [
+          "kubernetes",
+          "kubeletctl"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "earlyaccess",
+      "name": "EarlyAccess",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "flustered",
+      "name": "Flustered",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "web_servers_and_proxies": [
+          "squid"
+        ],
+        "network_services": [
+          "squid"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "horizontall",
+      "name": "Horizontall",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "laravel",
+          "strapi"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pressed",
+      "name": "Pressed",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "forge",
+      "name": "Forge",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "developer",
+      "name": "Developer",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "django"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nodeblog",
+      "name": "NodeBlog",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "python",
+          "nodejs"
+        ],
+        "databases_and_stores": [
+          "mongo"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "previse",
+      "name": "Previse",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "logforge",
+      "name": "LogForge",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ],
+        "network_services": [
+          "ldap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "static",
+      "name": "Static",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ntp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "writer",
+      "name": "Writer",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask",
+          "django"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pikaboo",
+      "name": "Pikaboo",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "perl"
+        ],
+        "network_services": [
+          "ldap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "union",
+      "name": "Union",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "existing_lab",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bountyhunter",
+      "name": "BountyHunter",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "seal",
+      "name": "Seal",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "gitbucket",
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "nginx",
+          "tomcat"
+        ],
+        "devops_and_management": [
+          "ansible"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nunchucks",
+      "name": "Nunchucks",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "express"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "spooktrol",
+      "name": "Spooktrol",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "fastapi"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "spider",
+      "name": "Spider",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dynstr",
+      "name": "Dynstr",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php",
+          "bash"
+        ],
+        "network_services": [
+          "dns"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "monitors",
+      "name": "Monitors",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cap",
+      "name": "Cap",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jarmis",
+      "name": "Jarmis",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "fastapi"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pit",
+      "name": "Pit",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "centos"
+        ],
+        "frameworks_and_apps": [
+          "cockpit",
+          "seeddms"
+        ],
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sink",
+      "name": "Sink",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "gitea"
+        ],
+        "web_servers_and_proxies": [
+          "haproxy",
+          "gunicorn"
+        ],
+        "devops_and_management": [
+          "gitea"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "validation",
+      "name": "Validation",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "unobtainium",
+      "name": "Unobtainium",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "nodejs"
+        ],
+        "devops_and_management": [
+          "kubernetes"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "gobox",
+      "name": "Gobox",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "golang"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "knife",
+      "name": "Knife",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "thenotebook",
+      "name": "TheNotebook",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "golang"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "armageddon",
+      "name": "Armageddon",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "drupal"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ophiuchi",
+      "name": "Ophiuchi",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tentacle",
+      "name": "Tentacle",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "web_servers_and_proxies": [
+          "squid"
+        ],
+        "network_services": [
+          "dns",
+          "squid"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "enterprise",
+      "name": "Enterprise",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "debian"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "wordpress",
+          "joomla"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tenet",
+      "name": "Tenet",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php",
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "node",
+      "name": "Node",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "nodejs"
+        ],
+        "frameworks_and_apps": [
+          "express"
+        ],
+        "databases_and_stores": [
+          "mongo"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "scriptkiddie",
+      "name": "ScriptKiddie",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "shocker",
+      "name": "Shocker",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "delivery",
+      "name": "Delivery",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "mattermost"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "kotarak",
+      "name": "Kotarak",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ready",
+      "name": "Ready",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "gitlab"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "network_services": [
+          "redis"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitlab"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bucket",
+      "name": "Bucket",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "laboratory",
+      "name": "Laboratory",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "ruby"
+        ],
+        "frameworks_and_apps": [
+          "gitlab"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitlab"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "time",
+      "name": "Time",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "java"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "crossfit",
+      "name": "CrossFit",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "javascript"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ],
+        "network_services": [
+          "vsftpd"
+        ],
+        "devops_and_management": [
+          "ansible"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "passage",
+      "name": "Passage",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sneaky",
+      "name": "Sneaky",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "academy",
+      "name": "Academy",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "beep",
+      "name": "Beep",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "webmin"
+        ],
+        "network_services": [
+          "smtp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "feline",
+      "name": "Feline",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ],
+        "devops_and_management": [
+          "docker",
+          "saltstack"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "charon",
+      "name": "Charon",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "bash"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jewel",
+      "name": "Jewel",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "ruby"
+        ],
+        "frameworks_and_apps": [
+          "rails"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "apocalyst",
+      "name": "Apocalyst",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "doctor",
+      "name": "Doctor",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "flask"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "europa",
+      "name": "Europa",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "compromised",
+      "name": "Compromised",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ropetwo",
+      "name": "RopeTwo",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "javascript",
+          "c"
+        ],
+        "web_servers_and_proxies": [
+          "http-proxy"
+        ],
+        "network_services": [
+          "http-proxy"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "laser",
+      "name": "Laser",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "network_services": [
+          "printer"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "unbalanced",
+      "name": "Unbalanced",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "web_servers_and_proxies": [
+          "squid",
+          "http-proxy"
+        ],
+        "network_services": [
+          "squid",
+          "http-proxy"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sneakymailer",
+      "name": "SneakyMailer",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "smtp",
+          "imap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "intense",
+      "name": "Intense",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tabby",
+      "name": "Tabby",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dyplesher",
+      "name": "Dyplesher",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "java",
+          "lua"
+        ],
+        "frameworks_and_apps": [
+          "gogs"
+        ],
+        "databases_and_stores": [
+          "sqlite",
+          "memcached",
+          "rabbitmq"
+        ],
+        "network_services": [
+          "memcached",
+          "amqp-publish",
+          "rabbitmq"
+        ],
+        "devops_and_management": [
+          "gogs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "blunder",
+      "name": "Blunder",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cache",
+      "name": "Cache",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "javascript"
+        ],
+        "databases_and_stores": [
+          "memcached"
+        ],
+        "network_services": [
+          "memcached"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "admirer",
+      "name": "Admirer",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "frameworks_and_apps": [
+          "adminer"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "travel",
+      "name": "Travel",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "databases_and_stores": [
+          "memcached"
+        ],
+        "network_services": [
+          "ldap",
+          "memcached"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "haircut",
+      "name": "Haircut",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "quick",
+      "name": "Quick",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "calamity",
+      "name": "Calamity",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "magic",
+      "name": "Magic",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "traceback",
+      "name": "Traceback",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "lua"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "joker",
+      "name": "Joker",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "web_servers_and_proxies": [
+          "squid",
+          "http-proxy"
+        ],
+        "network_services": [
+          "ssh",
+          "tftp",
+          "squid",
+          "http-proxy"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "fatty",
+      "name": "Fatty",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "java"
+        ],
+        "network_services": [
+          "ftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "oouch",
+      "name": "Oouch",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "web_servers_and_proxies": [
+          "uwsgi"
+        ],
+        "network_services": [
+          "ssh",
+          "ftp",
+          "vsftpd"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lazy",
+      "name": "Lazy",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "shrek",
+      "name": "Shrek",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tenten",
+      "name": "Tenten",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "book",
+      "name": "Book",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bank",
+      "name": "Bank",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "dns"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "forwardslash",
+      "name": "ForwardSlash",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "blocky",
+      "name": "Blocky",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "java"
+        ],
+        "frameworks_and_apps": [
+          "wordpress",
+          "phpmyadmin"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "playertwo",
+      "name": "PlayerTwo",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "linux"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "network_services": [
+          "ssh",
+          "mqtt"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "popcorn",
+      "name": "Popcorn",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "rope",
+      "name": "Rope",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "patents",
+      "name": "Patents",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "obscurity",
+      "name": "Obscurity",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "openadmin",
+      "name": "OpenAdmin",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "solidstate",
+      "name": "SolidState",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ssh",
+          "smtp",
+          "pop3"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nineveh",
+      "name": "Nineveh",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "phpliteadmin"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "mango",
+      "name": "Mango",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "databases_and_stores": [
+          "mongo"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cronos",
+      "name": "Cronos",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "laravel"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "network_services": [
+          "dns"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "traverxec",
+      "name": "Traverxec",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lame",
+      "name": "Lame",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "network_services": [
+          "ftp",
+          "vsftpd",
+          "samba"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "registry",
+      "name": "Registry",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "restic"
+        ],
+        "databases_and_stores": [
+          "sqlite"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker",
+          "restic"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "postman",
+      "name": "Postman",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "webmin"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "network_services": [
+          "ssh",
+          "redis"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "scavenger",
+      "name": "Scavenger",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "zetta",
+      "name": "Zetta",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "databases_and_stores": [
+          "postgresql"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ai",
+      "name": "AI",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "player",
+      "name": "Player",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bitlab",
+      "name": "Bitlab",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "javascript"
+        ],
+        "frameworks_and_apps": [
+          "gitlab"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gitlab"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "craft",
+      "name": "Craft",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask",
+          "gogs"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "gogs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "smasher2",
+      "name": "Smasher2",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "wall",
+      "name": "Wall",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "chainsaw",
+      "name": "Chainsaw",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "network_services": [
+          "ssh",
+          "ftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "networked",
+      "name": "Networked",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "web_servers_and_proxies": [
+          "apache"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jarvis",
+      "name": "Jarvis",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "phpmyadmin"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "haystack",
+      "name": "Haystack",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "javascript"
+        ],
+        "databases_and_stores": [
+          "elasticsearch"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "safe",
+      "name": "Safe",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ellingson",
+      "name": "Ellingson",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python",
+          "bash"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "writeup",
+      "name": "Writeup",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "perl"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ghoul",
+      "name": "Ghoul",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "gogs",
+          "tomcat"
+        ],
+        "web_servers_and_proxies": [
+          "tomcat"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker",
+          "gogs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "swagshop",
+      "name": "SwagShop",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "kryptos",
+      "name": "Kryptos",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "databases_and_stores": [
+          "mysql",
+          "sqlite"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "holiday",
+      "name": "Holiday",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "nodejs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "onetwoseven",
+      "name": "OneTwoSeven",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh",
+          "sftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "unattended",
+      "name": "Unattended",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "databases_and_stores": [
+          "mysql"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lacasadepapel",
+      "name": "LaCasaDePapel",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "network_services": [
+          "ssh",
+          "vsftpd"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ctf",
+      "name": "CTF",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "network_services": [
+          "ldap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "friendzone",
+      "name": "FriendZone",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh",
+          "dns"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "flujab",
+      "name": "FluJab",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "help",
+      "name": "Help",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "chaos",
+      "name": "Chaos",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "wordpress",
+          "roundcube",
+          "webmin"
+        ],
+        "network_services": [
+          "imap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lightweight",
+      "name": "Lightweight",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "centos",
+          "linux"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh",
+          "ldap"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "irked",
+      "name": "Irked",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "network_services": [
+          "ssh",
+          "irc"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "teacher",
+      "name": "Teacher",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian"
+        ],
+        "runtimes": [
+          "python"
+        ],
+        "databases_and_stores": [
+          "mysql"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "redcross",
+      "name": "RedCross",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "debian",
+          "linux"
+        ],
+        "runtimes": [
+          "python",
+          "php"
+        ],
+        "databases_and_stores": [
+          "postgresql"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "vault",
+      "name": "Vault",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "linux"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "curling",
+      "name": "Curling",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "joomla"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "october",
+      "name": "October",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "linux"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "frolic",
+      "name": "Frolic",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "php",
+          "javascript"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "carrier",
+      "name": "Carrier",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ssh",
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "zipper",
+      "name": "Zipper",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "operating_systems": [
+          "ubuntu",
+          "linux"
+        ],
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "zabbix"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker",
+          "zabbix"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dab",
+      "name": "Dab",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "databases_and_stores": [
+          "memcached"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "network_services": [
+          "ssh",
+          "memcached"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "reddish",
+      "name": "Reddish",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php",
+          "nodejs"
+        ],
+        "databases_and_stores": [
+          "redis"
+        ],
+        "network_services": [
+          "redis"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "oz",
+      "name": "Oz",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "frameworks_and_apps": [
+          "portainer"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker",
+          "portainer"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "mischief",
+      "name": "Mischief",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "network_services": [
+          "snmp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "waldo",
+      "name": "Waldo",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "hawk",
+      "name": "Hawk",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "drupal"
+        ],
+        "network_services": [
+          "ftp"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "smasher",
+      "name": "Smasher",
+      "platform": "htb",
+      "difficulty": "Insane",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tartarsauce",
+      "name": "TartarSauce",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ],
+        "frameworks_and_apps": [
+          "wordpress"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "devoops",
+      "name": "DevOops",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "olympus",
+      "name": "Olympus",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "network_services": [
+          "ssh"
+        ],
+        "devops_and_management": [
+          "docker"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "canape",
+      "name": "Canape",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python",
+          "erlang"
+        ],
+        "frameworks_and_apps": [
+          "flask"
+        ],
+        "databases_and_stores": [
+          "couchdb"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "stratosphere",
+      "name": "Stratosphere",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "python"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "celestial",
+      "name": "Celestial",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "nodejs"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "valentine",
+      "name": "Valentine",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "aragog",
+      "name": "Aragog",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "frameworks_and_apps": [
+          "wordpress"
+        ],
+        "network_services": [
+          "ssh"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nibbles",
+      "name": "Nibbles",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "falafel",
+      "name": "Falafel",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "crimestoppers",
+      "name": "CrimeStoppers",
+      "platform": "htb",
+      "difficulty": "Hard",
+      "inventory_status": "not_reviewed",
+      "signals": {
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "fluxcapacitor",
+      "name": "FluxCapacitor",
+      "platform": "htb",
+      "difficulty": "Medium",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bashed",
+      "name": "Bashed",
+      "platform": "htb",
+      "difficulty": "Easy",
+      "inventory_status": "existing_lab",
+      "signals": {
+        "runtimes": [
+          "php"
+        ]
+      },
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "amaterasu",
+      "name": "Amaterasu",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "apex",
+      "name": "Apex",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "assertion101",
+      "name": "Assertion101",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "banzai",
+      "name": "Banzai",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bbscute",
+      "name": "BBSCute",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "blackgate",
+      "name": "BlackGate",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "born2root",
+      "name": "Born2Root",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bossplayersctf",
+      "name": "BossPlayersCTF",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "deprioritized",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "bratarina",
+      "name": "Bratarina",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "brokengallery",
+      "name": "BrokenGallery",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "btrsys21",
+      "name": "BTRSys2.1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "catto",
+      "name": "Catto",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "chatty",
+      "name": "Chatty",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "clamav",
+      "name": "ClamAV",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "clue",
+      "name": "Clue",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "covfefe",
+      "name": "Covfefe",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ctf1",
+      "name": "CTF1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ctf2",
+      "name": "CTF2",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ctf3",
+      "name": "CTF3",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "ctf4",
+      "name": "CTF4",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "cybersploit1",
+      "name": "CyberSploit1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dc1",
+      "name": "DC-1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dc2",
+      "name": "DC-2",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dc4",
+      "name": "DC-4",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "deception",
+      "name": "Deception",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "depthb2r",
+      "name": "DepthB2R",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "excluded_low_value",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dibble",
+      "name": "Dibble",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "djinn3",
+      "name": "Djinn3",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "driftingblues6",
+      "name": "DriftingBlues6",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "election1",
+      "name": "Election1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "empirebreakout",
+      "name": "Empire-breakout",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "evilcorpone",
+      "name": "EvilCorp-One",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "exfiltrated",
+      "name": "Exfiltrated",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "exghost",
+      "name": "Exghost",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "fantastic",
+      "name": "Fantastic",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "five862",
+      "name": "Five86.2",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "deprioritized_bruteforce",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "flimsy",
+      "name": "Flimsy",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "fowsniff",
+      "name": "Fowsniff",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "funbox",
+      "name": "Funbox",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "gaara",
+      "name": "Gaara",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "geisha",
+      "name": "Geisha",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "deprioritized_bruteforce",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "glasgowsmile",
+      "name": "GlasgowSmile",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "glpi",
+      "name": "GLPI",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "hanatraj",
+      "name": "Ha-natraj",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "review_incomplete",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "hawordy",
+      "name": "HAWordy",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "hetemit",
+      "name": "Hetemit",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "icmp",
+      "name": "ICMP",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "inclusiveness",
+      "name": "Inclusiveness",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jisctf",
+      "name": "JISCTF",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "katana",
+      "name": "Katana",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "keyvault",
+      "name": "KeyVault",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "deprioritized_low_value",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lampiao",
+      "name": "Lampiao",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lazysysadmin",
+      "name": "LazySysAdmin",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "loly",
+      "name": "Loly",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "lunar",
+      "name": "Lunar",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "moneybox",
+      "name": "Moneybox",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "monitoring",
+      "name": "Monitoring",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "mycmsms",
+      "name": "My-CMSMS",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nappa",
+      "name": "Nappa",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nibbles",
+      "name": "Nibbles",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "noname",
+      "name": "NoName",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "nukem",
+      "name": "Nukem",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "onsystemshelldredd",
+      "name": "OnSystemShellDredd",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pelican",
+      "name": "Pelican",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "peppo",
+      "name": "Peppo",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "photographer",
+      "name": "Photographer",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "potato",
+      "name": "Potato",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "prostore",
+      "name": "ProStore",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "provinggroundsctf20001",
+      "name": "Proving-Grounds-CTF-200-01",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "provinggroundsctf20002",
+      "name": "Proving-Grounds-CTF-200-02",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "provinggroundsctf20003",
+      "name": "Proving-Grounds-CTF-200-03",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "provinggroundsctf20004",
+      "name": "Proving-Grounds-CTF-200-04",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pwned1",
+      "name": "Pwned1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pwnlab",
+      "name": "PwnLab",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "pyexp",
+      "name": "PyExp",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "deprioritized_bruteforce",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "quackerjack",
+      "name": "Quackerjack",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "readys",
+      "name": "Readys",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "roquefort",
+      "name": "Roquefort",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sar",
+      "name": "Sar",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "seppuku",
+      "name": "Seppuku",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "shakabrah",
+      "name": "Shakabrah",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sirol",
+      "name": "Sirol",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "snookums",
+      "name": "Snookums",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sona",
+      "name": "Sona",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sorcerer",
+      "name": "Sorcerer",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sosimple",
+      "name": "SoSimple",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "stapler",
+      "name": "Stapler",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sumo",
+      "name": "Sumo",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sunsetdecoy",
+      "name": "SunsetDecoy",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sunsetmidnight",
+      "name": "SunsetMidnight",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sunsetnoontide",
+      "name": "SunsetNoontide",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sunsettwilight",
+      "name": "SunsetTwilight",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "surf",
+      "name": "Surf",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sybaris",
+      "name": "Sybaris",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "thor",
+      "name": "Thor",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Hard",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tre",
+      "name": "Tre",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "twiggy",
+      "name": "Twiggy",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "vanity",
+      "name": "Vanity",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "vegeta1",
+      "name": "Vegeta1",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "walla",
+      "name": "Walla",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "y0usef",
+      "name": "Y0usef",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "zenphoto",
+      "name": "ZenPhoto",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Easy",
+      "inventory_status": "not_reviewed",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "zino",
+      "name": "Zino",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "katana",
+      "name": "Katana",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dc1",
+      "name": "DC-1",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dc2",
+      "name": "DC-2",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "inclusiveness",
+      "name": "Inclusiveness",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "funboxrookie",
+      "name": "Funbox: Rookie",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "jisctf",
+      "name": "JIS_CTF",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "gaara",
+      "name": "Gaara",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sosimple",
+      "name": "So Simple",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "tre1",
+      "name": "TRE: 1",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "sunsetmidnight",
+      "name": "SUNSET: MIDNIGHT",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "born2root",
+      "name": "BORN2ROOT",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "geisha1",
+      "name": "Geisha: 1",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "photographer",
+      "name": "Photographer",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "dc4",
+      "name": "DC-4",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "noname",
+      "name": "NoName",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "blogger1",
+      "name": "Blogger-1",
+      "platform": "offsec_pg_play",
+      "difficulty": "Intermediate",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    },
+    {
+      "machine_id": "evilbox1",
+      "name": "EvilBox-1",
+      "platform": "offsec_pg_play",
+      "difficulty": "Easy",
+      "inventory_status": "supplemental_reference",
+      "signals": {},
+      "classification_status": "tag_inferred_unverified"
+    }
+  ],
+  "next_research": {
+    "priority": [
+      "python-flask",
+      "php-laravel",
+      "nodejs-express",
+      "java-tomcat",
+      "java-spring-boot",
+      "python-django",
+      "php-wordpress",
+      "nginx-flask"
+    ],
+    "required_checks": [
+      "upstream OS and release",
+      "runtime/framework exact versions",
+      "database and middleware versions",
+      "web server/proxy topology",
+      "local/loopback service boundaries",
+      "persistent data and credential relationships",
+      "Docker image layer reuse feasibility",
+      "measured or estimated memory/disk footprint"
+    ],
+    "do_not_assume": [
+      "same language means same base image",
+      "same framework means same dependency set",
+      "same service tags mean same host",
+      "same attack technique means candidates should be merged"
+    ]
+  }
+}
