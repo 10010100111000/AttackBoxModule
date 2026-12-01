@@ -13,6 +13,7 @@ RUN composer create-project --no-install --no-scripts --prefer-dist laravel/lara
 COPY app/ /var/www/app/
 COPY build/initialize_database.php /tmp/initialize_database.php
 COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
+COPY build/verify_lfm_filename.php /tmp/verify_lfm_filename.php
 RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs database \
  && cp .env.example .env \
  && composer update --no-dev --no-scripts --no-interaction --prefer-dist --no-progress --optimize-autoloader \
