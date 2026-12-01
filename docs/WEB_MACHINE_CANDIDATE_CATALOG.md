@@ -1301,8 +1301,8 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 
 | 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
 |---|---|---|---|---|
-| [Matrix v2.0](https://www.vulnhub.com/entry/matrix-2, X/) | Intermediate | 多 HTTPS 端口 → robots.txt 暴露 file_view.php → LFI 读取 Nginx Basic Auth 配置 → 登录隐藏管理面 → Steghide 图像线索 → ShellInABox Web Terminal → SUID 自定义 morpheus/awk 类程序 | 多个 HTTPS 服务、Web Terminal、LFI、Basic Auth、隐写和 SUID；入口发现与多阶段关系较丰富 | P1/P2；密码破解是中间环节，需避免成为唯一门槛 |
-| [Matrix v3.0](https://www.vulnhub.com/entry/matrix-3, X/) | Intermediate | 多端口 Web/SSH → 隐藏 Matrix 路径 → Base64/Brainfuck 线索 → HTTP Basic Auth → 下载并逆向 .NET 数据 → restricted bash → sudo cp 切换 Trinity → sudo 指向缺失 oracle 文件 | 多端口发现、编码线索、Basic Auth、受限 Shell、SSH 用户切换和 sudo 路径问题 | P2；较依赖解码/口令恢复，权限链很有教学价值 |
+| [Matrix v2.0](https://github.com/saantiidp/vulnhub-machines-writeups/blob/main/Matrix2/Matrix2_Writeup.md) | Intermediate | 多 HTTPS 端口 → robots.txt 暴露 file_view.php → LFI 读取 Nginx Basic Auth 配置 → 登录隐藏管理面 → Steghide 图像线索 → ShellInABox Web Terminal → SUID 自定义 morpheus/awk 类程序 | 多个 HTTPS 服务、Web Terminal、LFI、Basic Auth、隐写和 SUID；入口发现与多阶段关系较丰富 | P1/P2；密码破解是中间环节，需避免成为唯一门槛 |
+| [Matrix v3.0](https://github.com/saantiidp/vulnhub-machines-writeups/blob/main/Matrix3/Matrix3_Writeup.md) | Intermediate | 多端口 Web/SSH → 隐藏 Matrix 路径 → Base64/Brainfuck 线索 → HTTP Basic Auth → 下载并逆向 .NET 数据 → restricted bash → sudo cp 切换 Trinity → sudo 指向缺失 oracle 文件 | 多端口发现、编码线索、Basic Auth、受限 Shell、SSH 用户切换和 sudo 路径问题 | P2；较依赖解码/口令恢复，权限链很有教学价值 |
 | [Tr0ll](https://www.vulnhub.com/entry/tr0ll-1,100/) | Beginner | FTP anonymous → 下载 PCAP → 从流量/字符串发现隐藏目录 → HTTP/robots 文件 → SSH 凭据线索 → 可写 Root Cron Python 脚本 | FTP、PCAP、Web 隐藏资源和 Cron 之间有自然线索；带有作者设计的误导体验 | P1/P2；入门侦察价值好，注意不要保留过多无意义 troll 噪音 |
 | [Rickdiculously Easy](https://www.vulnhub.com/entry/rickdiculouslyeasy,207/) | Beginner | FTP anonymous Flag → HTTP 目录/robots → Cockpit 9090 Flag → SSH 22222 → 自定义 safe 二进制提供凭据线索 → SSH 用户切换 → sudo Root | 多服务、多端口、多 Flag，适合早期教学用户体验 | P2；后半段含定向 SSH 暴力破解，考虑重构为线索验证而非大规模字典攻击 |
 
