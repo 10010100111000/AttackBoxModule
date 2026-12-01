@@ -1,20 +1,25 @@
 # Environment Lab
 
-**Status:** Initial Laravel application, target Dockerfile, service configuration and three-Flag Challenge definitions are in place; first image build and runtime verification pending.
+**Status:** Research and Challenge design only. Runtime implementation is intentionally on hold until the exact vulnerable application components, dependency versions and request behavior are verified from source evidence.
 
-This Lab will reproduce the HTB Environment Linux machine as one Debian 12 target image, shared by two AttackBox Challenges:
+## Planned Challenge split
 
-- `Environment Web` — Web Security, one Web Flag.
-- `Environment` — Linux Privilege Escalation, the complete Web → SSH user → Root progression with all three Flags.
+One eventual Linux target image will be reused by two Challenges:
 
-The research baseline and source-level decisions are tracked in [source-lock.json](source-lock.json) and [ENVIRONMENT_LAB_PLAN.md](../../docs/ENVIRONMENT_LAB_PLAN.md).
+- `Environment Web` — Web Security; one Web Flag at the www-data execution stage.
+- `Environment` — Linux Privilege Escalation; the full progressive path and all three Flags: Web, SSH User, Root.
 
-## Reproduction rules
+The full Challenge submits the Web Flag first, then the User Flag after SSH login as `hish`, and finally the Root Flag after the BASH_ENV escalation.
 
-- Keep Laravel 11.30.0 and a vulnerable, source-verified UniSharp Laravel Filemanager release.
-- Preserve the actual Nginx edge and Apache/PHP backend relationship; do not replace the upload handler with a mock controller.
-- Keep CVE-2024-52301 and CVE-2024-21546 distinct and reproduce each through its real component.
-- The original User Flag permission is deliberately adjusted to `hish:hish 0600` so the integrated Challenge has three progressive submissions. This is a documented deviation from the original machine.
-- CI verifies image build/startup, health, service availability, component versions, Flag consistency, key paths and sudoers syntax. Full player attack-chain verification is a development activity, not a CI worker.
+## Current research baseline
 
-The Dockerfile is an initial implementation and has not yet passed GitHub Actions build/startup validation. No production image has been published.
+See [source-lock.json](source-lock.json) for the evidence status of the target components and vulnerabilities, and [ENVIRONMENT_LAB_PLAN.md](../../docs/ENVIRONMENT_LAB_PLAN.md) for the reconstruction plan.
+
+No application UI, upload handler, Dockerfile or production image should be authored from guesses. The original User Flag is reported readable by www-data; the agreed reproduction will deliberately change only its permissions to `hish:hish 0600` so that the SSH stage has a distinct Flag submission. This deviation must remain documented.
+
+## Next implementation gate
+
+1. Verify the actual Laravel login controller and preprod branch.
+2. Verify the exact UniSharp Laravel Filemanager package version and upload route used by the target.
+3. Reproduce the two vulnerable behaviors against the real affected upstream components.
+4. Only then reconstruct the application shell and Docker image.
