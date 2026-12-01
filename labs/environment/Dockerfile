@@ -27,21 +27,25 @@ COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY config/apache-ports.conf /etc/apache2/ports.conf
 COPY config/php.ini /usr/local/etc/php/conf.d/zz-environment.ini
-COPY config/php-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-environment.conf
+COPY config/php-fpm-pool.conf /usr/local/etc/php-fpm.d/www.conf
 COPY config/sshd_config /etc/ssh/sshd_config.d/60-environment.conf
 COPY config/supervisord.conf /etc/supervisor/conf.d/environment.conf
 COPY scripts/entrypoint.sh /usr/local/bin/environment-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/environment-healthcheck
 COPY scripts/systeminfo /usr/bin/systeminfo
 COPY flags/web.txt /var/lib/environment/web.txt
-COPY flags/user.txt /home/hish/user.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
-    mkdir -p /run/sshd /var/lib/environment /home/hish/.gnupg /home/hish/backup; \
+    mkdir -p /run/sshd /var/lib/environment; \
     useradd --create-home --home-dir /home/hish --shell /bin/bash hish; \
     echo 'hish:marineSPm@ster!!' | chpasswd; \
-    chmod 0755 /home/hish; \
+    mkdir -p /home/hish/.gnupg /home/hish/backup; \
+    chown hish:hish /home/hish; \
+    chmod 0755 /home/hish
+COPY flags/user.txt /home/hish/user.txt
+
+RUN set -eux; \
     chmod 0640 /var/lib/environment/web.txt; \
     chown root:www-data /var/lib/environment/web.txt; \
     chmod 0600 /home/hish/user.txt /root/root.txt; \
