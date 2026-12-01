@@ -743,3 +743,189 @@
 - 可以把真实的 FTP、SMB、Redis、数据库、监控平台、代码托管、预约系统和备份任务放在同一目标主机，但要有可观察的文件、凭据、配置或业务关联。
 - 不能仅仅因为多个服务都能安装在 Debian 上，就认定它们适合组合。
 - 对每个组合保留“原题忠实复刻”和“TryToPwn Composite”两种设计选项；先研究原题，再决定是否扩展。
+
+
+---
+
+## 18. 第五轮组合研究：非 Web 初始入口与多协议关联（Round 05）
+
+### C32 — TCP Ticket Service → Flask Application → SSTI
+
+**参考来源：** OffSec PG Djinn3。
+
+- 同一主机运行原始 TCP ticket 服务和 Flask Web 工单应用。
+- TCP 服务创建的工单真实同步到 Web 应用数据库/队列。
+- 玩家从 TCP 服务发现凭据或功能，再从 Web 端发现工单内容被 Jinja2 渲染。
+- SSTI 的实际影响来自真实模板引擎，不使用模拟渲染器。
+
+**教学价值：** 先枚举非 HTTP 端口，理解服务功能，再发现 Web 应用和模板注入；非常符合“Web 可以是第二个入口”的目标。
+
+**实现 Gate：** 必须核实原题 TCP 服务的协议、数据持久化/同步方式和模板渲染路径；不要只把一个 TCP banner 和 Flask 页面拼在一起。
+
+**优先级：** P1。
+
+### C33 — Telnet Authentication Clue → Repository Manager
+
+**参考来源：** OffSec PG Sona。
+
+- 同机运行 Telnet 服务和 Sonatype Nexus Repository Manager。
+- Telnet 问答/服务流程提供后续认证线索。
+- Nexus 管理面是玩家通过端口枚举发现的 Web 入口。
+- 后续执行路径依赖真实 Nexus 受影响版本和真实 exploit 前置条件。
+
+**教学价值：** Telnet 并非直接拿 Shell，而是成为 Web 管理平台的身份/秘密发现渠道。
+
+**实现 Gate：** 精确核实 Nexus 版本、漏洞影响范围、Telnet 服务逻辑和两者之间的凭据关系。若原题只是独立谜题线索，不应虚构为应用集成。
+
+**优先级：** P2。
+
+### C34 — SMB Backup → SMTP File Operation → Host
+
+**参考来源：** OffSec PG Bratarina。
+
+- 同机提供 SMB 文件共享与 SMTP 服务。
+- SMB 备份暴露账户/系统文件线索。
+- SMTP 守护进程的真实漏洞或配置行为允许写入目标文件。
+- 后续通过真实系统认证获得访问。
+
+**教学价值：** 非 Web 服务之间的组合，适合扩展平台的服务型 Boot2Root 题库。
+
+**实现 Gate：** 核实 SMTPD 产品、版本、漏洞和目标文件覆盖条件；不能把原题的危险文件覆盖行为做成假 API。若复现需要不安全网络权限，先评估隔离和容器约束。
+
+**优先级：** P2。
+
+### C35 — Monitoring Dashboard → ICMP Side Channel → Root Credential
+
+**参考来源：** OffSec PG ICMP。
+
+- Monitorr 真实监控应用作为公开入口。
+- 从应用/配置线索获得普通系统账户。
+- sudo 允许的 hping3 ICMP 功能用于真实数据传输，读取 Root SSH Key。
+- 后续使用真实 SSH Key 认证。
+
+**教学价值：** Web 管理平台、Linux sudo 和网络协议工具串联；Root 阶段不是常见 SUID/Cron。
+
+**实现 Gate：** hping3 的 raw socket/capability 行为必须在 Docker 中安全复现；不允许通过 privileged 容器解决。若无法在普通容器 capability 范围内复现，保留原题研究但不做镜像。
+
+**优先级：** P2。
+
+### C36 — Multi-Port Upload / File Serving Separation
+
+**参考来源：** OffSec PG Katana。
+
+- 同机运行多个 HTTP 服务/端口。
+- 一个 Web 入口负责上传，另一个服务实际托管上传文件。
+- 玩家通过端口枚举和文件路径/响应信息发现上传落点与触发位置不同。
+- 取得 Web 执行后继续走真实 sudo Python 等本机权限路径。
+
+**教学价值：** 不同端口不是简单重复站点，而是具有真实文件存储和服务职责关系。
+
+**实现 Gate：** 两个 HTTP 服务必须共享真实文件存储目录或经过真实后端文件传递；不能仅把同一个目录映射到两个 mock 页面。核实原题具体服务和权限。
+
+**优先级：** P1。
+
+### C37 — Web Clue → FTP Artifact → Steganography → SSH
+
+**参考来源：** OffSec PG Moneybox。
+
+- 同机提供 Web 页面和匿名 FTP 文件服务。
+- Web 页面源码/公开文件中包含真实 steganography passphrase。
+- FTP 提供图片或文件样本。
+- 玩家使用真实 steganography 工具恢复凭据，再通过 SSH 登录。
+- 后续本机用户切换和 sudo 权限按原题机制。
+
+**教学价值：** Web 仅提供线索；FTP 和离线文件分析是关键阶段。适合低资源的初级/中级综合题。
+
+**实现 Gate：** 文件内容和 passphrase 必须对应；FTP 匿名访问与文件权限真实生效。不要使用在线第三方解码服务作为靶机依赖。
+
+**优先级：** P2。
+
+### C38 — SMB → Webmin / Admin Console → Backup Credentials
+
+**参考来源：** OffSec PG Empire-breakout。
+
+- 同机运行 SMB、Webmin 管理面和 SSH。
+- Web 页面/源码提供编码线索，SMB 枚举提供用户身份线索。
+- 两种信息共同用于发现 Webmin 登录入口。
+- Webmin Terminal 或真实管理功能形成 foothold，备份文件提供后续凭据。
+
+**教学价值：** 不同服务的线索需要交叉关联，玩家不能只做 Web 路径扫描。
+
+**实现 Gate：** 确认 Webmin 版本、管理功能、SMB 服务及备份文件内容；编码谜题不应成为唯一难点，重点是服务间信息关联。
+
+**优先级：** P2。
+
+### C39 — FTP / SMB / Gallery Upload → Web Shell
+
+**参考来源：** OffSec PG SunsetTwilight。
+
+- 同机提供 FTP、SMB 和 Gallery Web 应用。
+- FTP/SMB 先提供用户、文件或业务上下文。
+- Web Gallery 的真实上传逻辑存在扩展名/解析差异。
+- 上传文件由真实 Web Server/PHP Handler 执行。
+
+**教学价值：** 多协议信息收集 + Web 上传，玩家需要自行发现不同协议的关联。
+
+**实现 Gate：** 固定真实 Gallery 应用和 PHP/Nginx/Apache 处理行为。原题中通过 Burp 修改 multipart filename 的机制需要准确重现，不得简单写成“上传绕过”。
+
+**优先级：** P1。
+
+### C40 — SaltStack Master → File Read/Write → SSH
+
+**参考来源：** OffSec PG Twiggy。
+
+- Salt Master 服务作为主要攻击面，不要求传统 Web 首页。
+- 真实 Salt API/ZeroMQ 请求处理存在 CVE-2020-11651/11652 类文件读写/认证绕过。
+- 通过真实文件写入/读取获取系统访问。
+- SSH 用于稳定访问。
+
+**教学价值：** 运维自动化控制平面也是攻击面；适合服务型单机综合题。
+
+**实现 Gate：** 固定 Salt 版本、Master 配置、认证模式和实际协议。需核实当前发行包和 Python 依赖是否能稳定构建；不得以简单文件上传接口模拟 Salt API。
+
+**优先级：** P1。
+
+### C41 — Client-side Auth Token → CMS RCE → Sudo Script
+
+**参考来源：** OffSec PG Surf。
+
+- 一个真实 PHPFusion 应用使用客户端可修改的认证状态。
+- 玩家通过检查浏览器存储/Cookie 理解认证与授权边界。
+- 登录后利用真实 PHPFusion 受影响功能获得 Web 执行。
+- 配置文件凭据和可写 sudo 脚本形成后续权限链。
+
+**教学价值：** 认证状态错误、应用漏洞、凭据复用和 sudo 脚本权限的组合。
+
+**实现 Gate：** 必须使用真实 PHPFusion 版本和真实认证代码路径；不要用前端按钮判断模拟后端认证。需核实公开 exploit 对应版本。
+
+**优先级：** P2。
+
+## 19. 第五轮组合比较
+
+| 组合 | 初始入口 | 发现的后续攻击面 | 主要教学价值 | Docker 风险 |
+|---|---|---|---|---|
+| C32 Djinn3 | TCP ticket service | Flask / Jinja2 | 协议理解、服务数据同步、SSTI | 中 |
+| C33 Sona | Telnet | Nexus Repository Manager | 非 Web 线索进入 Web 管理平台 | 高 |
+| C34 Bratarina | SMB | SMTPD | 跨服务文件/账户关系 | 中高 |
+| C35 ICMP | Monitorr Web | ICMP / hping3 / SSH | 网络协议外带和 sudo | 高 |
+| C36 Katana | HTTP 多端口 | 独立文件服务端口 | 上传与文件托管分离 | 低至中 |
+| C37 Moneybox | Web clue / FTP | Steganography / SSH | 离线文件分析和多协议枚举 | 低 |
+| C38 Empire-breakout | Web / SMB | Webmin / Backup | 交叉线索与管理面 | 中 |
+| C39 SunsetTwilight | FTP / SMB | Gallery Web upload | 多协议与上传处理 | 中 |
+| C40 Twiggy | Salt Master | SSH / 文件系统 | 运维控制平面攻击 | 中高 |
+| C41 Surf | Web CMS | SSH / sudo PHP | 客户端状态、CMS 和本机权限 | 中 |
+
+## 20. 第五轮推荐顺序
+
+1. **C32 Djinn3**：TCP 服务与 Flask Web 工单之间有真实同步关系，设计独特。
+2. **C36 Katana**：多端口 Web 服务和文件托管分离，Docker 复现预计较轻。
+3. **C39 SunsetTwilight**：FTP/SMB/Web Gallery 多协议发现。
+4. **C37 Moneybox**：Web 线索、FTP、steganography、SSH，资源低。
+5. **C40 Twiggy**：SaltStack 运维控制面，需认真核实依赖。
+6. **C35 ICMP**：Monitorr + ICMP 原始套接字，先过容器 capability Gate。
+7. **C34 Bratarina**：SMB/SMTP，先核实 SMTPD 漏洞与文件写入。
+8. **C33 Sona**：Telnet + Nexus，Java 服务资源可能较高。
+9. **C38 Empire-breakout**：Webmin/SMB 线索关联。
+10. **C41 Surf**：PHPFusion 认证逻辑和系统权限。
+
+这些组合均为研究假设。正式设计前必须核对原题版本、依赖、服务关系、漏洞触发条件和 Docker 权限模型；不能仅凭 Writeup 摘要进入制作。
