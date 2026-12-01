@@ -914,3 +914,46 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - 正式候选库的主要排序和研究时间应投入完整原题，而非通用应用菜单。
 
 本调整不影响真实上游产品漏洞作为某台原题攻击链组件被研究；区别在于不再主动寻找可供用户自行部署的通用漏洞应用。
+---
+
+## 24. 第十三轮候选扩充：PG Linux 单机原题补充（Round 13）
+
+本轮继续从 TheNorthernLights/ProvingGrounds-Walkthroughs 的 115 台索引中检查尚未逐台研究的 Linux 机器。重点保留具有完整单机攻击体验、真实 Web/API/管理界面，或能与 Web 形成自然关联的原题。
+
+### 24.1 新增 PG Linux 候选
+
+| 机器 | PG 难度 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Assertion101](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Assertion101) | Easy | PHP 页面参数 LFI → assert 风格代码执行/文件读取 → Shell 路径 | 轻量 PHP 应用，适合研究 LFI 到代码执行的真实过滤/解释器边界 | 候选；攻击链需复核原始版本 |
+| [BBSCute](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/BBSCute) | Easy | CuteNews 应用 → 未认证 RCE → hping3 SUID | 真实 PHP 新闻系统和本机网络工具权限 | 候选；较直接，适合初级 |
+| [BrokenGallery](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/BrokenGallery) | Easy | Gallery/README 文件线索 → 解码图像 → SSH 凭据 → sudo timedatectl | Web 静态文件/线索发现与系统权限配置组合 | 低优先级；原攻略依赖 SSH 口令破解 |
+| [Deception](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Deception) | Easy | WordPress → 多页面 HTML/API Token 片段 → 组合隐藏路径/凭据 → SSH → SUID Python | 多页面信息关联，隐藏线索而非直接暴露入口 | 候选；需评估是否过度依赖口令猜测 |
+| [Dibble](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Dibble) | Intermediate | 第二个 Node.js Web 应用 → Base64 Cookie role 篡改 → 服务端 JavaScript 注入 → SUID cp | 多端口 Web 应用发现、认证状态和服务端 JS 执行 | 高价值候选；需核实 cookie 签名/应用实现 |
+| [EvilCorp-One](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/EvilCorp-One) | Easy | 隐藏 PHP 路径 → LFI 读取 SSH 私钥 → SSH → 可写 /etc/passwd | LFI 的实际价值是发现 SSH Key，后续是系统文件权限问题 | 中等；原题含私钥口令破解 |
+| [GlasgowSmile](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/GlasgowSmile) | Hard | Joomla → 管理端模板编辑 RCE → MySQL 多用户凭据 → 多层编码/用户切换 → Root Cron 文件 | 长链 CMS、数据库、用户横向切换和计划任务；适合高难度综合题 | 高价值但较重，原攻略含口令破解步骤 |
+| [Nappa](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Nappa) | Intermediate | 第二个论坛 Web 应用 → 注册页源码泄露凭据 → DOM 隐藏输入恢复命令功能 → 命令执行 → Base32 SSH Key | 多 Web 应用、源码检查、DOM 调试和隐藏管理功能 | 高价值候选；攻击链具有发现过程 |
+| [NoName](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/NoName) | Intermediate | 隐藏管理页面 → Ping 工具 → 命令注入过滤绕过 → SUID find | 运维功能/API 风格输入和命令注入过滤分析 | 候选；适合中级 |
+| [SoSimple](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/SoSimple) | Hard | WordPress 插件文件读取 → SSH Key → 两阶段 sudo 用户切换 → Root 脚本 | 文件读取、凭据发现、跨用户权限和 sudo 配置形成完整链 | 高价值；原攻略含密码破解，设计时可审查是否保留 |
+| [SunsetMidnight](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/SunsetMidnight) | Intermediate | WordPress + 暴露 MySQL → 数据库密码哈希覆盖 → Theme Editor RCE → 凭据复用 → PATH Hijacking | Web 与数据库管理、系统账户和 PATH 提权自然关联 | 中高价值；原题含 MySQL 暴力破解，不作为优先复刻 |
+
+> 攻击链摘要来自 PG Walkthroughs 对应 README，不代表已独立复现原始镜像。正式 Lab Design 前仍需核对原题镜像、组件版本、利用前置条件和 Docker 行为。
+
+### 24.2 明确不纳入当前 Linux Docker 优先队列
+
+- Access、Algernon、Craft、Heist、Hutch、Internal、Jacko、Resourced、Shenzi、Slort 等为 Windows/AD 目标；保留为未来 Windows 架构参考，不纳入当前 Linux Docker 候选。
+- Peppo、Pwned1 等包含 Docker 组挂载宿主机文件系统提权；这属于容器/宿主机边界风险，不符合当前不做容器逃逸/宿主机逃逸的约束。
+- Gaara、BlackGate、ClamAV 等没有有价值 Web/API/管理面，保留为纯服务型参考，不强行归入 Web 候选。
+- BrokenGallery、EvilCorp-One、Funbox 等把 SSH/服务口令暴力破解作为核心环节的机器，不优先推荐；只有其余攻击路径有独立价值时才保留参考。
+
+### 24.3 本轮优先候选
+
+1. **Nappa**：第二个 Web 应用、DOM 隐藏功能、源码线索和命令执行，发现体验好。
+2. **Dibble**：多端口 Node.js 应用、Cookie 权限边界、服务端 JavaScript 注入。
+3. **GlasgowSmile**：Hard 难度长链 CMS、数据库、用户切换和 Cron，适合研究多阶段单机综合设计。
+4. **SoSimple**：文件读取、SSH Key、两级 sudo 用户切换，攻击链完整。
+5. **Deception**：多页面线索和 Token 片段拼接，适合信息收集/逻辑发现。
+6. **Assertion101**：轻量 PHP LFI/代码执行，适合入门 LFI 训练。
+7. **NoName**：Ping 运维功能与命令注入过滤绕过。
+8. **SunsetMidnight**：WordPress、MySQL 和 PATH Hijacking，但暴力破解环节降低优先级。
+
+本轮仍只增加完整原题候选，不收集通用开源漏洞应用，不启动靶机制作。
