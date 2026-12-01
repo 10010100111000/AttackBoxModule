@@ -2060,3 +2060,134 @@
 | C84 Deception | WordPress + 隐藏静态资源 | 多页面线索、Token 关联 | Easy | P2 |
 
 本轮组合均从完整 PG 原题攻击路径提取，不引入通用开源漏洞应用。正式设计前需核实原题镜像、版本、凭据关系、权限配置和 Docker 复现条件。
+---
+
+## 42. 第十四轮组合研究：API 文件操作、跨服务凭据与业务型 RCE（Round 14）
+
+### C85 — REST API Upload Traversal → SSH Key → Cron
+
+**参考原题：** OffSec PG Amaterasu。
+
+**原题攻击体验：**
+- 非标准端口上的自定义 REST API 提供 help/info 等端点，响应暴露用户名和 API 功能。
+- 文件上传接口存在路径穿越，允许写入上传目录之外的文件。
+- 利用真实文件写入能力植入用户 SSH authorized_keys，获得 SSH。
+- 本机 Cron 执行用户可写目录中的脚本，形成 Root 阶段。
+
+**组合价值：**
+- 从 API 文档/信息端点开始，玩家需要理解 API 行为，而不是先拿到传统网站后台。
+- 任意文件写入的影响由真实 Linux 文件权限决定，SSH 和 Cron 阶段自然衔接。
+- 可以拆成 API 枚举、文件上传路径穿越、SSH 身份材料、Cron 权限四个 Challenge/Flag。
+
+**Docker Gate：**
+- API 必须是真实 REST 服务，上传写入路径由实际文件系统路径拼接/校验逻辑产生。
+- SSH 服务、用户 home、authorized_keys 权限和 Cron 均需在同一目标实例运行。
+- Cron 目录权限必须精确设置；不能通过 root 启动整个 API 来简化实现。
+- CI 检查服务健康、上传目录和用户目录权限、Cron 配置和 Flag 初始化。
+
+**建议：** P1。适合 Intermediate 的 API + Linux 综合题。
+
+### C86 — SMB / Mail Artifact → Koken CMS → Upload Processing
+
+**参考原题：** OffSec PG Photographer。
+
+**原题攻击体验：**
+- SMB 共享包含邮件/备份文件，泄露业务邮箱与账户信息。
+- 玩家将邮箱线索与 Koken CMS 管理账户关联，发现第二个 Web 应用。
+- Koken 图片上传检查存在请求层与文件名处理差异，可通过 Burp 修改 multipart filename 绕过。
+- 上传后的 PHP 文件由真实 Web Server/PHP Handler 执行，后续利用 SUID PHP 权限。
+
+**组合价值：**
+- SMB 不只是额外开放的服务，它提供了发现 CMS 身份和访问路径的关键业务材料。
+- 邮件内容、邮箱身份、CMS 用户和文件上传流程有自然关系。
+- 适合多 Challenge：SMB 发现、邮件凭据关联、CMS 管理、上传处理、Linux 权限。
+
+**Docker Gate：**
+- SMB 共享与 Web 应用必须由同一目标主机提供；共享文件和 CMS 账户需真实关联。
+- 固定 Koken/PHP/Apache 版本，复现 multipart filename 在代理/应用/文件系统间的处理差异。
+- 不用伪造上传 API；必须验证实际文件落点和 PHP Handler 行为。
+- SUID PHP 在容器内的权限边界必须明确，不能让宿主机受影响。
+
+**建议：** P1。是本轮最符合多服务发现式体验的候选。
+
+### C87 — E-commerce Checkout → Server-side JavaScript Injection → Custom SUID Program
+
+**参考原题：** OffSec PG ProStore。
+
+**原题攻击体验：**
+- 玩家通过注册、商品浏览、购物车和结账流程发现 CAPTCHA 参数。
+- CAPTCHA 校验在服务端执行 JavaScript，输入被错误地当作表达式执行。
+- 取得 Web 服务进程权限后，枚举发现自定义 SUID 日志读取程序。
+- 自定义二进制对参数/命令拼接处理不安全，导致高权限执行。
+
+**组合价值：**
+- 利用点隐藏在完整业务流程中，而不是首页直接给出命令执行参数。
+- 可拆分账户/购物车业务、验证码处理、服务端 JS 注入、自定义二进制审计多个 Challenge。
+- Node.js 应用与本机 C 程序形成真实跨层攻击链。
+
+**Docker Gate：**
+- 使用真实 Node.js 服务端处理 CAPTCHA 表达式，禁止只回显执行结果的 mock。
+- SUID 程序必须有可审查源码、固定编译器/编译选项和权限位。
+- 证明漏洞在容器内可重复利用；限制二进制只能影响目标容器文件系统。
+- CI 验证二进制安装权限和预期程序存在，不要求 Worker 自动跑完整利用链。
+
+**建议：** P1。适合 Intermediate，兼顾 Web 业务逻辑与 Linux 二进制基础。
+
+### C88 — PHP Filter LFI → Database → Upload → Filter-chain RCE
+
+**参考原题：** OffSec PG PwnLab。
+
+**原题攻击体验：**
+- 页面参数存在 PHP LFI，php://filter 可读取应用配置。
+- 配置文件暴露数据库凭据，数据库中有多个应用账户。
+- 上传功能存在文件名/扩展名处理问题。
+- 通过 PHP Filter Chain Generator 构造无需文件写入的 LFI-to-RCE。
+- 后续自定义二进制与 PATH 行为形成 Root 路径。
+
+**组合价值：**
+- 一台 PHP 应用自然覆盖 LFI、Wrapper、配置文件读取、数据库凭据、认证、上传和 Filter Chain RCE。
+- 可以让多个 Challenge 使用同一个 LFI 根因的不同影响，而不是强制每个 Flag 对应一个漏洞。
+- 对高级 Web 学员有较高技术密度。
+
+**Docker Gate：**
+- 固定 PHP 版本、SAPI、禁用函数、流包装器和依赖；Filter Chain payload 对运行时环境敏感。
+- 数据库凭据和用户数据必须由真实初始化流程创建。
+- 上传绕过与 Filter Chain RCE 是不同阶段，必须分别验证。
+- 自定义二进制需有源码和可重复编译过程；不依赖宿主机路径。
+
+**建议：** P1 高级候选；实现复杂度中高。
+
+### C89 — rConfig Password Reset → Vendor Upload → SUID
+
+**参考原题：** OffSec PG Quackerjack。
+
+**原题攻击体验：**
+- 玩家通过端口枚举发现 rConfig 网络设备配置管理平台。
+- 密码重置逻辑存在漏洞，取得管理账户。
+- Vendor Management 上传处理只依赖 Content-Type 等请求字段，Burp 修改请求绕过文件类型限制。
+- 上传后的 PHP 文件提供执行入口，后续通过 SUID find 提权。
+
+**组合价值：**
+- 企业网络配置管理系统提供了与常见 CMS 不同的业务背景。
+- 密码恢复与文件上传是同一管理面中的两个独立安全边界。
+- 可以在一台主机内增加真实的设备配置样本/备份数据，供玩家枚举和理解业务功能，但不要做成纯模拟 API。
+
+**Docker Gate：**
+- 必须锁定 rConfig 真实版本并确认公开漏洞的影响范围和认证条件。
+- 文件上传要通过真实 multipart 请求处理，不使用假 Content-Type 检查器。
+- 数据库、Web 服务、设备配置文件必须有真实关联。
+- SUID find 路径在容器内实现，避免影响宿主机。
+
+**建议：** P2。先核实 rConfig 版本与依赖，避免把已修复版本改成伪漏洞。
+
+## 43. 第十四轮组合对比
+
+| 组合 | 核心服务/应用 | 初始发现方式 | 难度 | 研究优先级 |
+|---|---|---|---|---|
+| C85 Amaterasu | REST API + SSH + Cron | API help/info 枚举 | Intermediate | P1 |
+| C86 Photographer | SMB + 邮件文件 + Koken | SMB 文件/身份线索 | Intermediate | P1 |
+| C87 ProStore | Node.js 电商 + SUID C 程序 | 购物车/结账流程 | Intermediate | P1 |
+| C88 PwnLab | PHP + MySQL + 自定义二进制 | LFI / PHP wrappers | Hard | P1 |
+| C89 Quackerjack | rConfig + 上传管理 | 管理平台枚举 | Intermediate | P2 |
+
+以上设计均以原题公开攻击路径为依据，不代表原始镜像已在 TryToPwn Docker 环境独立复现。
