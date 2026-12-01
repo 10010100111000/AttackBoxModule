@@ -80,7 +80,7 @@
 
 ## 下一台靶机：Environment
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。CVE-2024-52301 已有明确依据；上传漏洞归因仍待核实：HTB 标注的 CVE-2024-2154 与目标无关，CVE-2025-27515 只有在真实请求使用 files.* 数组通配验证时才成立。先还原上传请求、Controller 和 Composer 依赖，再决定正确漏洞描述；同时保留 www-data 可读取的原始 User Flag 权限，不为分阶段而人为修改。不要在源码/组件版本核实前开始镜像实现。
+按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。公开证据已确认 CVE-2024-52301 登录环境切换，以及 UniSharp Laravel Filemanager 的 CVE-2024-21546 上传路径：PNG magic、multipart image/png、`shell.php.` 文件名三项条件需同时满足。HTB 标注的 CVE-2024-2154 与目标无关；CVE-2025-27515 也不是当前已证实的上传根因。完整 Challenge 按已批准方案提交 Web、SSH User、Root 三枚 Flag；为使 User Flag 在 SSH 阶段提交，会有意将 `/home/hish/user.txt` 改为 `hish:hish 0600`，并在文档中标注与原版 `root:hish 0644` 的差异。仍须核实目标的实际 Composer 版本和原始组件代码，再开始镜像实现。
 
 ## 文档入口
 
