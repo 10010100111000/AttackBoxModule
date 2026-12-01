@@ -1,7 +1,7 @@
 {
   "lab": "environment",
   "reference": "https://www.hackthebox.com/machines/environment",
-  "status": "initial_runtime_implementation; Docker build/startup/health and lightweight asset smoke passed in CI run 46655250717; full attack-chain validation pending",
+  "status": "initial_runtime_implementation; Docker build/startup/health and lightweight asset smoke passed in CI run 46655690688; full attack-chain validation pending",
   "components": [
     {
       "name": "OS",
@@ -164,6 +164,7 @@
   ],
   "runtime": {
     "image_size_bytes": 212842115,
-    "smoke_container_memory": "60.67 MiB"
+    "smoke_container_memory": "60.68 MiB",
+    "ci_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46655690688"
   }
 }
