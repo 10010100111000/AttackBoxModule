@@ -13,7 +13,8 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 - Existing main Labs: 31; all 31 pass the current independent-attacker E2E.
 - Race is merged as the 31st main Lab; its dedicated full-chain CI passed on Ubuntu 22.04.
 - Selected Web scenario backlog: 21 planned variants remain.
-- Environment is not counted in the main inventory until PR #105 merges; its head commit `c54c829` passed all six relevant CI workflows, including the full three-stage attack path.\n- No Worker deployment or platform grading work is part of this build plan.
+- Environment is not counted in the main inventory until PR #105 merges; its head commit `c54c829` passed all six relevant CI workflows, including the full three-stage attack path.
+- No Worker deployment or platform grading work is part of this build plan.
 - A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
 
 ## Next Lab portfolio
