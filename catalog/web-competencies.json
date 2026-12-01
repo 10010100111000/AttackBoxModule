@@ -110,340 +110,77 @@
         {
           "id": "sqli.auth-bypass",
           "title": "SQL 查询逻辑与认证绕过",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "goodgames-auth-bypass",
-              "source_lab": "labs/goodgames",
-              "level": "beginner",
-              "input_surface": "Flask 登录表单",
-              "output_context": "认证状态变化与受保护应用功能",
-              "environment": "Flask, SQLite, Jinja2, Game Warrior frontend and Volt admin UI",
-              "proof": "Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "trick-auth-bypass",
-              "source_lab": "labs/trick",
-              "level": "beginner",
-              "input_surface": "Payroll 登录/查询表单",
-              "output_context": "认证状态变化与受保护应用功能",
-              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "sqli.where-hidden",
           "title": "WHERE 条件中的隐藏数据获取",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "sqli.union",
           "title": "UNION 可见数据回显",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "union-union",
-              "source_lab": "labs/union",
-              "level": "beginner",
-              "input_surface": "PHP 数据查询参数",
-              "output_context": "查询响应中的真实数据库记录",
-              "environment": "PHP, MariaDB, Nginx, iptables",
-              "proof": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "validation-union",
-              "source_lab": "labs/validation",
-              "level": "beginner",
-              "input_surface": "账户注册与后续账户查询",
-              "output_context": "查询响应中的真实数据库记录",
-              "environment": "PHP, MariaDB",
-              "proof": "二阶与普通即时 UNION 的时间/状态不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "zipping-union",
-              "source_lab": "labs/zipping",
-              "level": "beginner",
-              "input_surface": "真实应用查询接口",
-              "output_context": "查询响应中的真实数据库记录",
-              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "sqli.union-column-count",
           "title": "UNION 列数探测",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.union-type",
           "title": "UNION 数据类型与拼接输出",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.db-enumeration",
           "title": "数据库版本、表与列枚举",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "usage-db-enumeration",
-              "source_lab": "labs/usage",
-              "level": "intermediate",
-              "input_surface": "Laravel 密码恢复/数据库查询流程",
-              "output_context": "数据库版本、结构或记录信息",
-              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
-              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.error-based",
           "title": "显式数据库报错提取",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "intense-error-based",
-              "source_lab": "labs/intense",
-              "level": "intermediate",
-              "input_surface": "SQLite INSERT 错误反馈与管理员查询",
-              "output_context": "数据库错误响应",
-              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
-              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.conditional-error",
           "title": "条件错误型盲注",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "intense-conditional-error",
-              "source_lab": "labs/intense",
-              "level": "intermediate",
-              "input_surface": "SQLite INSERT 错误反馈与管理员查询",
-              "output_context": "条件错误响应差异",
-              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
-              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.boolean-blind",
           "title": "布尔差异盲注",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "usage-boolean-blind",
-              "source_lab": "labs/usage",
-              "level": "intermediate",
-              "input_surface": "Laravel 密码恢复/数据库查询流程",
-              "output_context": "响应/业务结果的布尔差异",
-              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
-              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "soccer-boolean-blind",
-              "source_lab": "labs/soccer",
-              "level": "intermediate",
-              "input_surface": "WebSocket JSON ticket 查询",
-              "output_context": "响应/业务结果的布尔差异",
-              "environment": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
-              "proof": "Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "trick-boolean-blind",
-              "source_lab": "labs/trick",
-              "level": "intermediate",
-              "input_surface": "Payroll 登录/查询表单",
-              "output_context": "响应/业务结果的布尔差异",
-              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.time-blind",
           "title": "时间差异盲注",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "usage-time-blind",
-              "source_lab": "labs/usage",
-              "level": "intermediate",
-              "input_surface": "Laravel 密码恢复/数据库查询流程",
-              "output_context": "真实数据库执行延迟",
-              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
-              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.second-order",
           "title": "二阶注入与后续消费点",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "validation-second-order",
-              "source_lab": "labs/validation",
-              "level": "intermediate",
-              "input_surface": "账户注册与后续账户查询",
-              "output_context": "后续页面查询产生的可观察差异",
-              "environment": "PHP, MariaDB",
-              "proof": "二阶与普通即时 UNION 的时间/状态不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.file-operations",
           "title": "数据库文件读取与写入",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "pebbles-file-operations",
-              "source_lab": "labs/pebbles",
-              "level": "intermediate",
-              "input_surface": "ZoneMinder 原生查询参数",
-              "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "ZoneMinder 1.29, MySQL, Tomcat",
-              "proof": "历史版本栈与普通 UNION 不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "union-file-operations",
-              "source_lab": "labs/union",
-              "level": "intermediate",
-              "input_surface": "PHP 数据查询参数",
-              "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "PHP, MariaDB, Nginx, iptables",
-              "proof": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "validation-file-operations",
-              "source_lab": "labs/validation",
-              "level": "intermediate",
-              "input_surface": "账户注册与后续账户查询",
-              "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "PHP, MariaDB",
-              "proof": "二阶与普通即时 UNION 的时间/状态不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46192146157",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "zipping-file-operations",
-              "source_lab": "labs/zipping",
-              "level": "intermediate",
-              "input_surface": "真实应用查询接口",
-              "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            },
-            {
-              "variant_id": "trick-file-operations",
-              "source_lab": "labs/trick",
-              "level": "intermediate",
-              "input_surface": "Payroll 登录/查询表单",
-              "output_context": "数据库文件读取/写入的真实副作用",
-              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "sqli.oast",
           "title": "异步带外探测与数据带外获取",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "sqli.filter-bypass",
           "title": "不同编码/上下文的过滤绕过",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "zipping-filter-bypass",
-              "source_lab": "labs/zipping",
-              "level": "advanced",
-              "input_surface": "真实应用查询接口",
-              "output_context": "过滤约束下仍可观察的 UNION 查询结果",
-              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "advanced"
         },
         {
           "id": "sqli.stacked-query",
           "title": "多语句执行与权限边界",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -462,78 +199,47 @@
         {
           "id": "auth_session.login-bypass",
           "title": "逻辑错误绕过登录",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "base-auth_session-login-bypass",
-              "source_lab": "labs/base",
-              "level": "beginner",
-              "environment": "PHP 7.2 Apache, OpenSSH, sudo, GNU find",
-              "proof": "PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "intense-auth_session-login-bypass",
-              "source_lab": "labs/intense",
-              "level": "beginner",
-              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
-              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "auth_session.username-enumeration",
           "title": "用户名枚举与错误侧信道",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "auth_session.weak-password-controls",
           "title": "口令喷洒与限速/账户锁定边界",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "auth_session.password-reset",
           "title": "找回密码令牌与验证流程缺陷",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "auth_session.password-change",
           "title": "密码修改流程权限错误",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "auth_session.remember-me",
           "title": "持久登录 Cookie 的生成/验证问题",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "auth_session.mfa-flow",
           "title": "两步验证阶段状态绕过",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "auth_session.mfa-rate-limit",
           "title": "验证码验证与频率限制绕过",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "auth_session.session-fixation",
           "title": "会话固定与登录状态切换",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         }
       ]
     },
@@ -552,154 +258,47 @@
         {
           "id": "file_read.path-traversal",
           "title": "基础目录遍历读取文件",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "alert-file_read-path-traversal",
-              "source_lab": "labs/alert",
-              "level": "beginner",
-              "environment": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
-              "proof": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "zipping-file_read-path-traversal",
-              "source_lab": "labs/zipping",
-              "level": "beginner",
-              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "intense-file_read-path-traversal",
-              "source_lab": "labs/intense",
-              "level": "beginner",
-              "environment": "Python 3.12, Flask 3.1.1, Gunicorn 23.0.0, SQLite",
-              "proof": "Combines SQL error-based extraction and conditional-error blind inference with a separate cryptographic session-forgery step and final authenticated file read in one coherent Web application",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "inject-file_read-path-traversal",
-              "source_lab": "labs/inject",
-              "level": "beginner",
-              "environment": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
-              "proof": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "forge-file_read-path-traversal",
-              "source_lab": "labs/forge",
-              "level": "beginner",
-              "environment": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
-              "proof": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "file_read.absolute-path",
           "title": "过滤 ../ 后的绝对路径绕过",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_read.nested-traversal",
           "title": "非递归过滤的嵌套遍历",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "trick-file_read-nested-traversal",
-              "source_lab": "labs/trick",
-              "level": "intermediate",
-              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_read.double-decode",
           "title": "重复/非标准 URL 解码差异",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_read.prefix-validation",
           "title": "预期目录前缀校验绕过",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_read.extension-validation",
           "title": "文件扩展名限制与终止边界",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_read.lfi",
           "title": "本地文件包含与配置泄露",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "trick-file_read-lfi",
-              "source_lab": "labs/trick",
-              "level": "intermediate",
-              "environment": "Alpine 3.22, Nginx, PHP 8.4, MariaDB, BIND, OpenSSH, Fail2ban, iptables",
-              "proof": "Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "inject-file_read-lfi",
-              "source_lab": "labs/inject",
-              "level": "intermediate",
-              "environment": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
-              "proof": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_read.wrapper-abuse",
           "title": "文件包装器与解析路径组合",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "file_read.file-to-rce",
           "title": "文件读取、包含到执行的多阶段链",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "zipping-file_read-file-to-rce",
-              "source_lab": "labs/zipping",
-              "level": "advanced",
-              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -718,142 +317,37 @@
         {
           "id": "command_injection.basic-rce",
           "title": "基础 shell 命令执行",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "openadmin-command_injection-basic-rce",
-              "source_lab": "labs/openadmin",
-              "level": "beginner",
-              "environment": "Apache/PHP, ONA",
-              "proof": "依赖原始 ONA 受影响版本",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "photobomb-command_injection-basic-rce",
-              "source_lab": "labs/photobomb",
-              "level": "beginner",
-              "environment": "Ruby Sinatra, ImageMagick",
-              "proof": "文件处理输入面的命令注入",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "precious-command_injection-basic-rce",
-              "source_lab": "labs/precious",
-              "level": "beginner",
-              "environment": "Ruby, Sinatra, PDFKit 0.8.6, wkhtmltopdf",
-              "proof": "识别生成文件元数据并将组件版本线索映射到真实依赖漏洞",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "union-command_injection-basic-rce",
-              "source_lab": "labs/union",
-              "level": "beginner",
-              "environment": "PHP, MariaDB, Nginx, iptables",
-              "proof": "同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "inject-command_injection-basic-rce",
-              "source_lab": "labs/inject",
-              "level": "beginner",
-              "environment": "Java 11, Spring Boot 2.6.5, Spring MVC, Thymeleaf, Spring Cloud Function Web 3.2.2, Bootstrap WebJar 5.1.3",
-              "proof": "File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "htb-headless-command_injection-basic-rce",
-              "source_lab": "labs/htb-headless",
-              "level": "beginner",
-              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
-              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "command_injection.shellshock",
           "title": "CGI 与 Bash 环境解释缺陷",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "shocker-command_injection-shellshock",
-              "source_lab": "labs/shocker",
-              "level": "intermediate",
-              "environment": "Bash 4.3, Apache CGI",
-              "proof": "与 CGI 之外的命令参数注入不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "command_injection.argument-injection",
           "title": "命令参数注入而非 shell 连接符",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "htb-headless-command_injection-argument-injection",
-              "source_lab": "labs/htb-headless",
-              "level": "intermediate",
-              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
-              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "command_injection.environment-manipulation",
           "title": "环境变量/PATH 影响原生命令",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "photobomb-command_injection-environment-manipulation",
-              "source_lab": "labs/photobomb",
-              "level": "intermediate",
-              "environment": "Ruby Sinatra, ImageMagick",
-              "proof": "文件处理输入面的命令注入",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "command_injection.blind-delay",
           "title": "无回显时间探测",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "command_injection.blind-output",
           "title": "无回显条件下的可观测结果或受控回传",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "command_injection.escape-context",
           "title": "引号/转义/过滤环境下的上下文突破",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -872,38 +366,32 @@
         {
           "id": "business_logic.workflow-bypass",
           "title": "业务步骤顺序绕过",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "business_logic.price-or-balance",
           "title": "价格/余额/额度校验缺失",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "business_logic.type-trust",
           "title": "不可信字段进入业务决策",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "business_logic.coupon-reuse",
           "title": "优惠券/奖励重复兑换",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "business_logic.state-transition",
           "title": "状态转换与授权检查错位",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "business_logic.multi-step-chain",
           "title": "多个业务动作组合造成权限/资金错误",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -922,62 +410,32 @@
         {
           "id": "information_disclosure.verbose-errors",
           "title": "详细错误与调试页面泄露",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "information_disclosure.backup-files",
           "title": "备份与编辑器临时文件",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "information_disclosure.config-leak",
           "title": "配置、环境变量与凭据暴露",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "devvortex-information_disclosure-config-leak",
-              "source_lab": "labs/devvortex",
-              "level": "intermediate",
-              "environment": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
-              "proof": "CMS version fingerprinting, unauthenticated configuration disclosure and authenticated template modification",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "information_disclosure.source-maps",
           "title": "源码映射/前端包中隐藏信息",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "information_disclosure.api-metadata",
           "title": "接口响应和文档中暴露隐私数据",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "information_disclosure.chain-credential",
           "title": "信息泄露联动认证及后续攻击",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "devvortex-information_disclosure-chain-credential",
-              "source_lab": "labs/devvortex",
-              "level": "advanced",
-              "environment": "Ubuntu 22.04, nginx, PHP 8.1-FPM, MariaDB, official Joomla 4.2.6",
-              "proof": "CMS version fingerprinting, unauthenticated configuration disclosure and authenticated template modification",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -996,56 +454,37 @@
         {
           "id": "idor.direct-object-access",
           "title": "直接对象引用越权（IDOR）",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "cap-idor-direct-object-access",
-              "source_lab": "labs/cap",
-              "level": "beginner",
-              "environment": "Flask, FTP, SSH",
-              "proof": "IDOR 对象授权场景",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "idor.horizontal",
           "title": "横向账户对象越权",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "idor.vertical",
           "title": "普通用户触达管理员操作",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "idor.role-parameter",
           "title": "角色参数或头部信任问题",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "idor.method-path",
           "title": "HTTP 方法或路径变体绕过授权",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "idor.multi-step",
           "title": "多步骤操作的分段授权缺陷",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "idor.tenant-boundary",
           "title": "跨租户/组织级对象隔离",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1064,104 +503,42 @@
         {
           "id": "file_upload.unrestricted-upload",
           "title": "无限制文件上传",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "base-file_upload-unrestricted-upload",
-              "source_lab": "labs/base",
-              "level": "beginner",
-              "environment": "PHP 7.2 Apache, OpenSSH, sudo, GNU find",
-              "proof": "PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "nibbles-file_upload-unrestricted-upload",
-              "source_lab": "labs/nibbles",
-              "level": "beginner",
-              "environment": "Apache/PHP, Nibbleblog",
-              "proof": "与 Base 的无限制上传处于不同授权边界",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "usage-file_upload-unrestricted-upload",
-              "source_lab": "labs/usage",
-              "level": "beginner",
-              "environment": "PHP 8.1, Laravel 10.18.0, MySQL 8.0.46, Laravel-admin 1.8.19, nginx, OpenSSH, Monit, p7zip 16.02",
-              "proof": "First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "soccer-file_upload-unrestricted-upload",
-              "source_lab": "labs/soccer",
-              "level": "beginner",
-              "environment": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
-              "proof": "Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "file_upload.content-type-bypass",
           "title": "请求 Content-Type 伪造",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_upload.extension-bypass",
           "title": "大小写/双扩展名过滤",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_upload.path-override",
           "title": "上传路径或文件名穿越",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "file_upload.parser-mismatch",
           "title": "后缀解析器/服务器处理差异",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "zipping-file_upload-parser-mismatch",
-              "source_lab": "labs/zipping",
-              "level": "advanced",
-              "environment": "Debian Bookworm, Apache 2.4, PHP 8.2, Info-ZIP unzip, MariaDB 10.11",
-              "proof": "Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         },
         {
           "id": "file_upload.polyglot",
           "title": "图像或复合格式绕过检测",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "file_upload.race-upload",
           "title": "上传扫描/重命名竞态",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "file_upload.put-method",
           "title": "其他 HTTP 上传方法与接口",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         }
       ]
     },
@@ -1180,38 +557,32 @@
         {
           "id": "race_conditions.check-use-race",
           "title": "检查与使用分离（TOCTOU）",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "race_conditions.limit-overrun",
           "title": "请求频率/次数限制竞争",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "race_conditions.single-packet",
           "title": "同批请求同步与单包竞争",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "race_conditions.multi-endpoint",
           "title": "多个不同端点协调竞争",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "race_conditions.session-state",
           "title": "会话/账户状态跨请求竞态",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "race_conditions.cross-account",
           "title": "跨账户并发额度竞争",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1230,104 +601,47 @@
         {
           "id": "ssrf.basic",
           "title": "服务端请求本机资源",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "editorial-ssrf-basic",
-              "source_lab": "labs/editorial",
-              "level": "beginner",
-              "environment": "Flask, Nginx, OpenSSH, GitPython",
-              "proof": "与 URL 校验绕过或 Blind SSRF 不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "ssrf.internal-enumeration",
           "title": "内部网络端口/API 发现",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "editorial-ssrf-internal-enumeration",
-              "source_lab": "labs/editorial",
-              "level": "intermediate",
-              "environment": "Flask, Nginx, OpenSSH, GitPython",
-              "proof": "与 URL 校验绕过或 Blind SSRF 不同",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "ssrf.blacklist-bypass",
           "title": "回环地址/私网黑名单绕过",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "ssrf.whitelist-bypass",
           "title": "域名白名单与 URL 解析差异",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "ssrf.redirect-bypass",
           "title": "开放重定向绕过目标限制",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "forge-ssrf-redirect-bypass",
-              "source_lab": "labs/forge",
-              "level": "intermediate",
-              "environment": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
-              "proof": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "ssrf.url-parser-bypass",
           "title": "多种 URL 解释器不一致",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "ssrf.blind",
           "title": "无回显 SSRF 与可观测探测",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "ssrf.oast",
           "title": "独立回调接收端证明盲 SSRF",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "ssrf.internal-service-chain",
           "title": "跨后端/协议的多阶段内部服务链",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "forge-ssrf-internal-service-chain",
-              "source_lab": "labs/forge",
-              "level": "advanced",
-              "environment": "Debian 12, Python 3, Flask 2.2.5, Werkzeug 2.2.3, Requests 2.31.0, urllib FTP handler, vsftpd, OpenSSH, sudo, pdb",
-              "proof": "Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1346,66 +660,37 @@
         {
           "id": "xxe.file-read",
           "title": "外部实体读取本地文件",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "bountyhunter-xxe-file-read",
-              "source_lab": "labs/bountyhunter",
-              "level": "beginner",
-              "environment": "Apache, PHP SimpleXML",
-              "proof": "与反序列化不同，不以 eval 当反序列化覆盖",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "nodeblog-xxe-file-read",
-              "source_lab": "labs/nodeblog",
-              "level": "beginner",
-              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
-              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "xxe.ssrf",
           "title": "XML 解析器访问内网",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xxe.parameter-entity",
           "title": "参数实体与外部 DTD",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xxe.blind-oob",
           "title": "无回显 XXE 带外验证",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "xxe.xinclude",
           "title": "XInclude 注入",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xxe.upload-xml",
           "title": "上传文档/图片中解析 XML",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xxe.parser-config",
           "title": "不同 XML 解析配置边界",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1424,50 +709,32 @@
         {
           "id": "nosql.operator-auth-bypass",
           "title": "JSON 查询操作符认证绕过",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "nodeblog-nosql-operator-auth-bypass",
-              "source_lab": "labs/nodeblog",
-              "level": "beginner",
-              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
-              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "nosql.syntax-injection",
           "title": "语法型 NoSQL 查询注入",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "nosql.regex-filter",
           "title": "正则查询影响匹配",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "nosql.boolean-extraction",
           "title": "条件型数据推断",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "nosql.timing-extraction",
           "title": "时间与无回显数据推断",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "nosql.filter-bypass",
           "title": "输入结构/过滤与数据库语义差异",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1486,44 +753,37 @@
         {
           "id": "api_testing.api-recon",
           "title": "隐藏 API 端点与路径发现",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "api_testing.docs-discovery",
           "title": "Swagger/OpenAPI 等文档发现",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "api_testing.hidden-methods",
           "title": "HTTP 方法与内容类型可用性",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "api_testing.hidden-parameters",
           "title": "隐藏字段与参数探测",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "api_testing.mass-assignment",
           "title": "批量赋值与敏感字段越权",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "api_testing.server-parameter-pollution",
           "title": "服务端参数污染影响内网 API",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "api_testing.api-authz",
           "title": "API 对象授权与跨服务边界",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1542,32 +802,27 @@
         {
           "id": "cache_deception.path-extension",
           "title": "伪静态扩展名欺骗缓存",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "cache_deception.delimiter-confusion",
           "title": "路径分隔符处理差异",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cache_deception.normalization",
           "title": "缓存与后端 URL 规范化不一致",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cache_deception.sensitive-response",
           "title": "身份响应被共享缓存保存",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cache_deception.multi-user",
           "title": "跨用户缓存污染与数据读取",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1586,188 +841,62 @@
         {
           "id": "xss.reflected",
           "title": "基础反射型 XSS",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "django-debug-xss-xss-reflected",
-              "source_lab": "labs/django-debug-xss",
-              "level": "beginner",
-              "environment": "Django 1.11.4, Python, PostgreSQL",
-              "proof": "Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "xss.reflected-html",
           "title": "HTML 文本节点上下文",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "xss.reflected-attribute",
           "title": "HTML 属性上下文",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "wondercms-342-admin-form-action",
-              "source_lab": "labs/wondercms-xss",
-              "level": "intermediate",
-              "input_surface": "URL page query",
-              "output_context": "native CMS admin form action HTML attribute",
-              "environment": "WonderCMS 3.4.2, PHP 8.2 Alpine, JSON datastore, in-container Python/Chromium admin review bot",
-              "proof": "真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046",
-              "production_worker_status": "not_verified",
-              "e2e_ci_status": "passed"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "xss.reflected-js",
           "title": "JavaScript 字符串/模板上下文",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xss.reflected-url",
           "title": "链接/URL 属性上下文",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xss.stored",
           "title": "存储型 XSS",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "alert-xss-stored",
-              "source_lab": "labs/alert",
-              "level": "beginner",
-              "environment": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
-              "proof": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "cursed-stale-policy-xss-stored",
-              "source_lab": "labs/cursed-stale-policy",
-              "level": "beginner",
-              "environment": "Fastify, Redis, Chromium",
-              "proof": "不将存在 CSP 代码当成功绕过",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "xss.dom",
           "title": "DOM sources 与 sinks",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xss.client-template",
           "title": "客户端模板注入触发脚本",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "xss.filter-bypass",
           "title": "编码/标签/事件过滤约束",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "xss.csp-bypass",
           "title": "有效 CSP 存在时的约束绕过",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "cursed-stale-policy-xss-csp-bypass",
-              "source_lab": "labs/cursed-stale-policy",
-              "level": "advanced",
-              "environment": "Fastify, Redis, Chromium",
-              "proof": "不将存在 CSP 代码当成功绕过",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         },
         {
           "id": "xss.blind",
           "title": "管理员浏览器触发 Blind XSS",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "cursed-stale-policy-xss-blind",
-              "source_lab": "labs/cursed-stale-policy",
-              "level": "advanced",
-              "environment": "Fastify, Redis, Chromium",
-              "proof": "不将存在 CSP 代码当成功绕过",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "htb-headless-xss-blind",
-              "source_lab": "labs/htb-headless",
-              "level": "advanced",
-              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
-              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         },
         {
           "id": "xss.cross-user-action",
           "title": "由浏览器脚本完成跨用户权限操作",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "alert-xss-cross-user-action",
-              "source_lab": "labs/alert",
-              "level": "advanced",
-              "environment": "PHP 8.2 Alpine, Python-Markdown 3.7, instance-local headless Chromium",
-              "proof": "Stored XSS and loopback-only administrator browser capability with real filesystem traversal; distinct from reflected WonderCMS",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "cursed-stale-policy-xss-cross-user-action",
-              "source_lab": "labs/cursed-stale-policy",
-              "level": "advanced",
-              "environment": "Fastify, Redis, Chromium",
-              "proof": "不将存在 CSP 代码当成功绕过",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "htb-headless-xss-cross-user-action",
-              "source_lab": "labs/htb-headless",
-              "level": "advanced",
-              "environment": "Debian 12, Python 3.11.2, Flask 2.2.2 (reconstruction pin), Werkzeug 2.2.2, itsdangerous 2.1.2, Chromium, OpenSSH, sudo, Bash",
-              "proof": "Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1786,50 +915,42 @@
         {
           "id": "csrf.no-defenses",
           "title": "无防护状态修改请求",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "csrf.token-method",
           "title": "仅对部分 HTTP 方法验证 Token",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "csrf.token-missing",
           "title": "Token 缺失时校验被跳过",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "csrf.token-session",
           "title": "Token 与用户会话未绑定",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "csrf.samesite",
           "title": "SameSite 规则和跨站请求差异",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "csrf.samesite-gadget",
           "title": "客户端跳转/同站小工具绕过",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "csrf.referer",
           "title": "Referer 校验缺陷",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "csrf.xss-combination",
           "title": "XSS 与 CSRF 跨上下文组合",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1848,32 +969,27 @@
         {
           "id": "cors.origin-reflection",
           "title": "任意 Origin 回显和敏感数据暴露",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "cors.null-origin",
           "title": "对 null Origin 信任",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cors.trusted-subdomain",
           "title": "误信可控制的子域来源",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cors.credentialed-cors",
           "title": "携带凭据的跨域敏感读取",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "cors.cache-interaction",
           "title": "动态 CORS 头与缓存相互影响",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1892,26 +1008,22 @@
         {
           "id": "clickjacking.unprotected-frame",
           "title": "无 X-Frame-Options/frame-ancestors 的嵌入",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "clickjacking.ui-redress",
           "title": "覆盖图层诱导操作",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "clickjacking.multi-step",
           "title": "多步骤 Clickjacking",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "clickjacking.csrf-combination",
           "title": "Clickjacking 与状态更改组合",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -1930,50 +1042,42 @@
         {
           "id": "dom_vulnerabilities.source-sink",
           "title": "DOM 输入来源与危险 sink 的识别",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "dom_vulnerabilities.open-redirect",
           "title": "DOM-based 开放重定向",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "dom_vulnerabilities.message-origin",
           "title": "Web Message 来源验证",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "dom_vulnerabilities.storage",
           "title": "localStorage / sessionStorage 操作",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "dom_vulnerabilities.cookie",
           "title": "DOM-based cookie 操作",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "dom_vulnerabilities.dom-clobbering",
           "title": "DOM clobbering 影响脚本对象",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "dom_vulnerabilities.websocket-url",
           "title": "WebSocket URL / DOM 数据流注入",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "dom_vulnerabilities.client-template",
           "title": "浏览器模板动态执行",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         }
       ]
     },
@@ -1992,44 +1096,27 @@
         {
           "id": "websockets.ws-recon",
           "title": "WS 连接、协议与消息结构探测",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "websockets.cross-site-hijack",
           "title": "Cross-site WebSocket hijacking",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "websockets.message-injection",
           "title": "WS 消息渲染注入",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "websockets.origin-auth",
           "title": "握手 Origin、Cookie 与认证",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "websockets.blind-sqli",
           "title": "WebSocket 承载的盲注或跨协议数据提取",
-          "first_target_level": "advanced",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "soccer-websockets-blind-sqli",
-              "source_lab": "labs/soccer",
-              "level": "advanced",
-              "environment": "PHP 8.2, original Tiny File Manager 2.4.3, nginx, Node.js 20, ws 8, MariaDB 10.11",
-              "proof": "Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags.",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2048,68 +1135,37 @@
         {
           "id": "deserialization.unsafe-parse",
           "title": "不安全反序列化输入识别",
-          "first_target_level": "beginner",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "nodeblog-deserialization-unsafe-parse",
-              "source_lab": "labs/nodeblog",
-              "level": "beginner",
-              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
-              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "beginner"
         },
         {
           "id": "deserialization.data-tampering",
           "title": "序列化对象属性篡改",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "deserialization.magic-methods",
           "title": "魔术方法/反序列化钩子",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "deserialization.dependency-gadget",
           "title": "真实依赖库 Gadget",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "nodeblog-deserialization-dependency-gadget",
-              "source_lab": "labs/nodeblog",
-              "level": "intermediate",
-              "environment": "Node.js 20, Express 4, MongoDB 8, Mongoose 8, libxmljs2 0.37.0, node-serialize 0.0.4",
-              "proof": "First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "deserialization.signed-cookie",
           "title": "签名序列化对象的验证缺陷",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "deserialization.restricted-gadget-chain",
           "title": "约束下的复杂 Gadget 链",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "deserialization.language-variants",
           "title": "PHP/Java/Ruby/Node 解析行为差异",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2128,38 +1184,32 @@
         {
           "id": "web_llm.prompt-injection",
           "title": "直达提示注入与指令混淆",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "web_llm.indirect-prompt",
           "title": "外部内容引发间接提示注入",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "web_llm.excessive-agency",
           "title": "过度代理权限与函数调用",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "web_llm.api-tool-abuse",
           "title": "LLM 可调用的内部 API 滥用",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "web_llm.rag-data-leak",
           "title": "检索内容引起敏感信息泄露",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "web_llm.scanner-secondary",
           "title": "AI 驱动扫描器触发后续漏洞",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2178,38 +1228,32 @@
         {
           "id": "graphql.introspection",
           "title": "GraphQL Schema introspection",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "graphql.suggestions",
           "title": "禁用 introspection 后的建议字段",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "graphql.idor",
           "title": "GraphQL Resolver 对象授权缺陷",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "graphql.alias-batching",
           "title": "别名/批处理引发的限流与验证差异",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "graphql.mutation-auth",
           "title": "Mutation 权限及字段批量赋值",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "graphql.resource-exhaustion",
           "title": "深度/复杂度与资源限制",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2228,60 +1272,32 @@
         {
           "id": "ssti.expression",
           "title": "基本模板表达式注入",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "ssti.engine-detection",
           "title": "确定模板引擎及处理上下文",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "ssti.object-access",
           "title": "服务端对象/属性访问",
-          "first_target_level": "intermediate",
-          "status": "lab_ci_verified",
-          "validated_scenarios": [
-            {
-              "variant_id": "bike-ssti-object-access",
-              "source_lab": "labs/bike",
-              "level": "intermediate",
-              "environment": "Node.js, Handlebars",
-              "proof": "需要补原版 Handlebars 利用的独立验收",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/45899322346; https://github.com/10010100111000/AttackBoxModule/actions/runs/45899503806",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            },
-            {
-              "variant_id": "goodgames-ssti-object-access",
-              "source_lab": "labs/goodgames",
-              "level": "intermediate",
-              "environment": "Flask, SQLite, Jinja2, Game Warrior frontend and Volt admin UI",
-              "proof": "Combines authentication SQLi with a distinct stored server-side template sink and keeps the final scope at the unprivileged Web account",
-              "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46011059390",
-              "e2e_ci_status": "passed",
-              "production_worker_status": "not_verified"
-            }
-          ]
+          "first_target_level": "intermediate"
         },
         {
           "id": "ssti.code-execution",
           "title": "真实模板执行环境中的权限变化",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "ssti.sandbox-escape",
           "title": "模板沙箱边界突破",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "ssti.blind",
           "title": "模板回显受限时的证明与提取",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2300,38 +1316,32 @@
         {
           "id": "cache_poisoning.cache-key-recon",
           "title": "缓存键与可观测命中发现",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "cache_poisoning.unkeyed-headers",
           "title": "非键控请求头影响响应",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cache_poisoning.unkeyed-params",
           "title": "非键控参数影响页面",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "cache_poisoning.normalization",
           "title": "缓存规范化差异",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "cache_poisoning.cache-key-confusion",
           "title": "Cache Key 控制与隐藏映射",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "cache_poisoning.cross-user-poison",
           "title": "跨用户共享缓存投毒效果",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2350,32 +1360,27 @@
         {
           "id": "http_host.host-recon",
           "title": "Host 与转发主机头的输入面",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "http_host.password-reset-poisoning",
           "title": "密码重置链接污染",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "http_host.routing-bypass",
           "title": "基于 Host 的内部路由或限制绕过",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "http_host.duplicate-host",
           "title": "重复 Host / X-Forwarded-Host 解析差异",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "http_host.cache-interaction",
           "title": "Host 注入与缓存联动",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2394,56 +1399,47 @@
         {
           "id": "request_smuggling.frontend-backend",
           "title": "双 HTTP 解析器/网关模型",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "request_smuggling.cl-te",
           "title": "CL.TE 请求长度歧义",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "request_smuggling.te-cl",
           "title": "TE.CL 请求长度歧义",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "request_smuggling.te-obfuscation",
           "title": "Transfer-Encoding 混淆",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "request_smuggling.http2-downgrade",
           "title": "HTTP/2 降级引发歧义",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "request_smuggling.cl0",
           "title": "CL.0 与暂停/连接重用",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "request_smuggling.response-queue",
           "title": "响应队列污染",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "request_smuggling.request-tunneling",
           "title": "请求隧道与内网路由",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "request_smuggling.browser-desync",
           "title": "浏览器驱动的客户端 desync",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2462,38 +1458,32 @@
         {
           "id": "oauth.auth-code-flow",
           "title": "OAuth 授权码与回调模型",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "oauth.state-csrf",
           "title": "OAuth state 与 CSRF",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "oauth.redirect-uri",
           "title": "redirect_uri 限制差异",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "oauth.account-linking",
           "title": "第三方账户绑定错误",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "oauth.code-token-leak",
           "title": "授权码/Token 泄漏及重放",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "oauth.openid-connect",
           "title": "OIDC 发现、nonce 和 ID Token 验证",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2512,38 +1502,32 @@
         {
           "id": "jwt.claim-validation",
           "title": "签名与声明验证边界",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "jwt.none-alg",
           "title": "alg=none 验签缺失",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "jwt.weak-secret",
           "title": "弱对称密钥签名",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "jwt.algorithm-confusion",
           "title": "非对称与对称算法混淆",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "jwt.kid-injection",
           "title": "kid 参与密钥定位的注入",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "jwt.jwk-jku",
           "title": "JWK/jku 信任锚选择错误",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2562,44 +1546,37 @@
         {
           "id": "prototype_pollution.prototype-chain",
           "title": "JavaScript 原型链理解与可变属性",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "prototype_pollution.url-source",
           "title": "URL/query 作为原型污染源",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "prototype_pollution.json-source",
           "title": "JSON 解析与深度合并污染",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "prototype_pollution.client-gadget",
           "title": "前端框架 Gadget 与 sink",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "prototype_pollution.server-side",
           "title": "Node 服务端原型污染",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "prototype_pollution.constructor-prototype",
           "title": "constructor.prototype 绕过",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "prototype_pollution.sanitizer-bypass",
           "title": "过滤/无效化机制绕过",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     },
@@ -2618,38 +1595,32 @@
         {
           "id": "essential_skills.proxy-repeater",
           "title": "Burp Proxy 与 Repeater 基础",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "essential_skills.http-recon",
           "title": "请求结构与入口枚举",
-          "first_target_level": "beginner",
-          "status": "not_audited"
+          "first_target_level": "beginner"
         },
         {
           "id": "essential_skills.encoding",
           "title": "URL/Unicode/HTML 等编码层与混淆",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "essential_skills.intruder",
           "title": "Intruder 枚举与差分观察",
-          "first_target_level": "intermediate",
-          "status": "not_audited"
+          "first_target_level": "intermediate"
         },
         {
           "id": "essential_skills.oast-tooling",
           "title": "独立受控回调与带外验证",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         },
         {
           "id": "essential_skills.methodical-testing",
           "title": "重现性、对照请求与证据记录",
-          "first_target_level": "advanced",
-          "status": "not_audited"
+          "first_target_level": "advanced"
         }
       ]
     }
