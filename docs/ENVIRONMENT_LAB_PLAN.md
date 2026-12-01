@@ -41,7 +41,7 @@ The public site is themed as an environmental-awareness/mailing-list page. The l
 3. Discover the login and upload routes through content discovery. A method mismatch on the mailing endpoint returns a verbose Laravel exception, disclosing PHP 8.2.28 and Laravel 11.30.0.
 4. Inspect the login request and error behavior to discover the application's preprod-only session bypass. The `remember` form field must be the literal string `False` or `True`; use `remember=False` for the bypass request, otherwise the controller can fail on an undefined `$keep_loggedin` variable before reaching the preprod branch.
 5. Reproduce CVE-2024-52301 on Laravel 11.30.0. The framework's environment detection can be influenced by crafted request arguments when `register_argc_argv` is enabled. The application contains a preprod branch that creates a session for the privileged Hish account.
-6. Use the management profile page's UniSharp upload endpoint (`POST /upload`, multipart field `upload`). Reproduce CVE-2024-21546 against the vulnerable Filemanager validator: use a genuine PNG magic header, declare `Content-Type: image/png` on the multipart part, and submit a filename such as `shell.php.`. The vulnerable filename parser sees an empty extension while retaining `shell.php` as the base name, so the stored file becomes executable `shell.php`. Verify the exact multipart MIME, `getClientOriginalExtension()` result, stored filename, route middleware and Apache/PHP handler behavior.
+6. Use the management profile page's UniSharp upload endpoint (`POST /upload`, multipart field `upload`). Reproduce CVE-2024-21546 against the vulnerable Filemanager validator: use a valid PNG/polyglot body that Symfony's `getMimeType()` detects as `image/png`, and submit a filename such as `shell.php.`. The captured multipart part declares `Content-Type: image/png`, but the validator uses server-side MIME detection rather than trusting the client header. The vulnerable filename parser sees an empty extension while retaining `shell.php` as the base name, so the stored file becomes executable `shell.php`. Verify the exact multipart MIME, `getClientOriginalExtension()` result, stored filename, route middleware and Apache/PHP handler behavior.
 7. Read the Web Flag through the actual PHP execution context. Do not fake command execution or add a debug endpoint.
 
 ### Linux path
@@ -63,26 +63,18 @@ Laravel 11.30.0 is within the affected range; the fix was released in 11.31.0. T
 
 Reference: [Laravel GHSA-gv7v-rgg6-548h](https://github.com/advisories/GHSA-gv7v-rgg6-548h).
 
-### Upload issue: treat as an application bug until proven otherwise
+### Upload path: source-verified UniSharp component
 
-The detailed public Environment writeups describe the app's own profile-image upload route. The reported behavior is:
-
-- The file body starts with a valid PNG signature and the multipart file part declares `Content-Type: image/png`.
-- The upload filename ends in a trailing dot after the PHP extension, for example `shell.php.`. Symfony's filename parsing yields an empty extension and a base name of `shell.php`.
-- UniSharp's vulnerable filename handling therefore stores the executable name `shell.php` in `storage/app/public/files/`; the public URL is `/storage/files/shell.php`.
-- Apache `mod_mime` hands the `.php` file to PHP-FPM for execution as `www-data`.
-
-This is enough to plan a real custom upload-validation/filename-normalization flaw. It is not enough to assign a CVE.
+The profile-image endpoint is not a hand-written application upload handler. The leaked route name `unisharp.lfm.upload` and the raw request identify the real UniSharp Laravel Filemanager controller. The upload handler delegates to its `LfmUploadValidator` and `LfmPath` implementation.
 
 ### Confirmed: CVE-2024-21546 — UniSharp Laravel Filemanager
 
 The upload route is identified in the leaked Laravel route table as `unisharp.lfm.upload`. The actual endpoint is `POST /upload`, with multipart field `upload`. Public reconstructions identify the vulnerable component as UniSharp Laravel Filemanager, affected before 2.9.1. The official advisory and upstream security fix establish the CVE attribution.
 
-The upload bypass is not just a trailing-dot trick. The request must satisfy three independent checks:
+The upload bypass combines two relevant validation behaviors; the multipart header below is also present in the captured browser request:
 
-1. **Image magic bytes:** the uploaded body begins with a genuine PNG signature.
-2. **Multipart MIME:** the file part declares `Content-Type: image/png`.
-3. **Filename parsing:** a filename such as `shell.php.` reaches the vulnerable extension parser with an empty extension and a basename of `shell.php`; the package stores the resulting executable filename.
+1. **Server-detected MIME:** UniSharp calls Symfony `UploadedFile::getMimeType()`, which detects the actual uploaded content. The body must be a valid PNG/polyglot so finfo identifies it as `image/png`, which is allowed by the package's `file` category. The captured multipart part declares `Content-Type: image/png`, but the validator does not trust that client-supplied header.
+2. **Filename parsing:** a filename such as `shell.php.` reaches the vulnerable extension check with an empty `getClientOriginalExtension()` and a basename of `shell.php`; the package stores the resulting executable filename.
 
 The file is stored under `storage/app/public/files/shell.php`, exposed at `/storage/files/shell.php`. Apache `mod_mime` passes the PHP file to PHP-FPM, executing as `www-data`.
 
