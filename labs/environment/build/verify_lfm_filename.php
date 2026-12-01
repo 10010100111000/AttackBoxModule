@@ -11,6 +11,14 @@ require '/var/www/app/vendor/autoload.php';
 $app = require '/var/www/app/bootstrap/app.php';
 $app->make(ConsoleKernel::class)->bootstrap();
 
+if (!$app->bound('image')) {
+    throw new RuntimeException('Intervention Image provider is not registered');
+}
+
+if (!class_exists(\UniSharp\LaravelFilemanager\LaravelFilemanagerServiceProvider::class)) {
+    throw new RuntimeException('UniSharp Laravel Filemanager provider is unavailable');
+}
+
 $temp = tempnam(sys_get_temp_dir(), 'lfm-name-check-');
 if ($temp === false || file_put_contents($temp, 'filename-parser-check') === false) {
     throw new RuntimeException('Unable to create a temporary filename fixture');
