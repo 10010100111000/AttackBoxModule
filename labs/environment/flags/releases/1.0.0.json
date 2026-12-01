@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{r7m2k9q4v6x3p5az}",
+    "user": "TTP{m5q2x7v9k4p6r3az}",
+    "root": "TTP{p4x7m2q9v5k3r6az}"
+  },
+  "locations": {
+    "web": "/var/lib/environment/web.txt",
+    "user": "/home/hish/user.txt",
+    "root": "/root/root.txt"
+  },
+  "user_flag_permission_deviation": "hish:hish 0600 to enforce the agreed SSH-stage submission"
+}
