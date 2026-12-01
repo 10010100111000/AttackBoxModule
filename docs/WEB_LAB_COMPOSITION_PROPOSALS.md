@@ -1936,3 +1936,127 @@
 后续组合设计必须主要从完整原题中提取真实攻击阶段、服务和组件。优先使用 HTB、OffSec PG、THM、VulnHub 等单机靶机的公开攻击路径；如组合不同原题，必须说明组件间如何形成自然业务、文件、凭据、数据流或服务信任关系。
 
 不改变既定范围：一台 Lab 对应一台目标主机；同机允许多个真实服务和应用；不因考察点重复而淘汰；Web 不必是初始入口；不考虑多机环境和容器逃逸。
+---
+
+## 40. 第十三轮组合研究：PG Linux 原题中的发现式 Web 与多阶段权限链（Round 13）
+
+### C80 — Hidden Forum Application / DOM-Revealed Admin Function
+
+**参考原题：** OffSec PG Nappa。
+
+**原题攻击体验：**
+- 初始 Web 服务之外，玩家需要通过端口枚举发现第二个论坛应用。
+- 注册页面源码泄露一段凭据线索，再结合论坛帖子中的管理员邮箱识别管理账户。
+- 管理页面中有一个隐藏/注释掉的输入控件，玩家通过浏览器开发者工具恢复 DOM 元素，发现 Server Status 功能。
+- 服务端状态功能存在命令执行路径，后续从 Shell 环境文件发现编码 SSH Key。
+
+**组合价值：**
+- 不是看到首页就能知道攻击入口；需要端口枚举、源码检查、论坛信息关联和 DOM 调试。
+- 可把 Web 应用的“隐藏但仍由后端处理的功能”设计成一个自然发现点。
+- 可以拆分为源码信息泄露 Challenge、隐藏功能发现 Challenge、服务端执行 Challenge。
+
+**Docker Gate：**
+- 固定论坛应用、管理面和命令执行代码路径；隐藏控件不能只是前端假按钮。
+- 命令执行必须来自真实服务端处理，不使用前端模拟。
+- SSH Key/后续权限路径按真实文件权限配置；不要把 Root 私钥直接暴露给低权限用户。
+
+**建议：** P1 研究。适合中级单机、多 Web 应用发现式题目。
+
+### C81 — Multi-Port Node.js App / Cookie Role Tampering / Server-side JS
+
+**参考原题：** OffSec PG Dibble。
+
+**原题攻击体验：**
+- 玩家扫描发现第二个 Node.js Web 应用，而非只盯主站。
+- 注册普通用户后分析 Cookie，发现 Base64 编码的角色字段。
+- 修改角色状态进入管理功能，计算器/日志输入功能在服务端执行 JavaScript。
+- 后续通过 SUID cp 等本机权限配置继续提升。
+
+**组合价值：**
+- 将多端口服务发现、Cookie 身份状态、服务端 JavaScript 执行和 Linux 权限结合。
+- 适合多个 Challenge 共用同一个 Node.js 应用：会话/角色逻辑、输入处理、服务端执行。
+
+**Docker Gate：**
+- 必须确认原题 Cookie 是否仅为 Base64 编码，还是另有签名/校验；重建时不能错误教授“所有 Base64 Cookie 都可篡改”。
+- 真实 Node.js 运行时处理用户输入；不使用 eval mock 或只返回命令结果的假接口。
+- SUID cp 的文件权限和容器内 root 边界需要按目标模型设置，不能影响宿主机。
+
+**建议：** P1 研究。适合中级 Node.js/Web 与 Linux 综合题。
+
+### C82 — Joomla / Database Credentials / Multi-User Pivot / Scheduled Task
+
+**参考原题：** OffSec PG GlasgowSmile。
+
+**原题攻击体验：**
+- Joomla 管理入口与模板编辑功能形成 Web foothold。
+- 配置文件泄露数据库凭据，数据库保存多个系统用户的编码凭据。
+- 多层编码线索和用户之间的权限/文件关系引导逐步切换账户。
+- 最后发现由高权限计划任务执行的可写文件。
+
+**组合价值：**
+- 完整体现 Web → Database → 多用户横向移动 → Linux 提权的单机过程。
+- 难度来自信息关联和多阶段用户关系，而不只是一个 CVE。
+- 可拆分多个 Challenge/Flag：Web foothold、数据库凭据发现、用户切换、计划任务权限。
+
+**Docker Gate：**
+- 固定 Joomla/PHP/数据库版本，检查旧版 CMS 依赖和安装资源。
+- 账户密码/编码线索必须在真实文件、数据库和用户权限中形成关系。
+- root Cron 任务与可写文件必须真实运行且 CI 可稳定检查。
+- 原攻略包含口令破解步骤；若保留，不能让暴力破解成为唯一核心知识点，应优先研究其他真实发现阶段是否足够独立。
+
+**建议：** P2，高价值 Hard 原题参考；资源和维护成本高于 Nappa/Dibble。
+
+### C83 — WordPress File Read → SSH Key → Sudo User Pivot Chain
+
+**参考原题：** OffSec PG SoSimple。
+
+**原题攻击体验：**
+- WordPress 插件文件读取漏洞可读取本机文件。
+- 读取 SSH 私钥后获得普通用户访问。
+- 通过 sudo 允许的 service 命令切换到另一个用户。
+- 第二个用户的 sudo 规则允许运行尚不存在的健康检查脚本，形成 Root 路径。
+
+**组合价值：**
+- 文件读取的价值不止是读 /etc/passwd，而是发现真实 SSH 身份材料。
+- 两阶段 sudo 配置训练用户切换、相对路径和脚本信任边界。
+- 可拆为 Web LFI、凭据/SSH、sudo 用户切换、Root 脚本四个阶段。
+
+**Docker Gate：**
+- 固定 WordPress 插件版本和文件读取触发条件。
+- SSH 私钥权限、用户家目录和 sudoers 关系必须真实。
+- 缺失脚本与 sudo 执行路径要可重复，不依赖容器宿主机配置。
+- 原题含口令破解步骤，正式设计前评估是否保留；避免将破解字典作为主要门槛。
+
+**建议：** P1/P2 之间；技术链有价值，但需审查暴力破解依赖。
+
+### C84 — Multi-Page Clue Discovery / Hidden Token Assembly
+
+**参考原题：** OffSec PG Deception。
+
+**原题攻击体验：**
+- WordPress 目录和用户枚举之后，线索分散在 robots 文件、HTML 源码和多个隐藏页面。
+- 页面中的 Token 片段需要组合，最终指向隐藏路径/凭据。
+- 获得 SSH 后，利用本机 SUID Python 配置完成 Root。
+
+**组合价值：**
+- 适合训练浏览、页面源码检查、隐藏资源发现和跨页面信息关联。
+- 可将隐藏资源发现设计成一个独立 Web Challenge，再把最终凭据作为后续系统访问入口。
+
+**Docker Gate：**
+- 所有线索必须存在于真实静态资源/应用响应中，不由题目说明直接给出。
+- 不要设计成随机猜测 token 或纯粹的字谜；线索组合规则应有证据和一致性。
+- 原题凭据链包含猜测/破解成分，优先重构为真实信息发现，而不是扩大字典攻击。
+
+**建议：** P2 作为 Web 信息收集/发现式 Challenge 参考。
+
+## 41. 第十三轮组合对比
+
+| 组合 | 主应用/服务 | 核心体验 | 难度方向 | 当前建议 |
+|---|---|---|---|---|
+| C80 Nappa | 双 Web 应用 / 论坛 / 管理面 | DOM 隐藏功能发现、源码线索 | Intermediate | P1 |
+| C81 Dibble | 多端口 Node.js | Cookie 角色状态、服务端 JS | Intermediate | P1 |
+| C82 GlasgowSmile | Joomla + MySQL + 多用户 + Cron | 长链信息关联、用户切换 | Hard | P2 |
+| C83 SoSimple | WordPress + SSH + sudo | 文件读取、密钥、两阶段提权 | Hard | P1/P2 |
+| C84 Deception | WordPress + 隐藏静态资源 | 多页面线索、Token 关联 | Easy | P2 |
+
+本轮组合均从完整 PG 原题攻击路径提取，不引入通用开源漏洞应用。正式设计前需核实原题镜像、版本、凭据关系、权限配置和 Docker 复现条件。
