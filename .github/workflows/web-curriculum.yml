@@ -10,6 +10,8 @@ on:
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - "README.md"
       - "scripts/validate_web_curriculum.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "docs/LAB_SKILL_COVERAGE.md"
       - "labs/funnel/**"
       - "challenges/startpoint/funnel/**"
       - "scripts/generate_funnel_release.py"
