@@ -1,6 +1,6 @@
 # Environment — Lab Production Plan
 
-**Status:** Approved next Lab after Race; research baseline established and initial Laravel/UniSharp runtime implementation created. Docker build and runtime verification pending.  
+**Status:** Approved next Lab after Race; research baseline established and initial Laravel/UniSharp runtime implementation created. First Docker build/startup/health verification passed (CI run 46653822962); package behavior and full player path still require development verification.  
 **Reference:** HTB Environment (Linux, Medium).  
 **Proposed target:** one Debian 12 image, reused by a focused Web Challenge and an integrated Linux Privilege Escalation Challenge.
 
