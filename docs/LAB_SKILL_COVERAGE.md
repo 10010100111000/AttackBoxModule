@@ -1,23 +1,25 @@
 # Lab-centric Web Skill Coverage
 
-**Snapshot:** 2026-12-02  
+<!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
+
+**Snapshot:** 2026-11-30  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
-本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的完整 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
+本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **31** Labs in the current main snapshot.
-- **29** Labs have explicit `validated_skills` mappings; **2** Labs have no granular validated-skill mapping recorded.
-- **40 / 219** Academy granular skills are mapped to at least one Lab with a full E2E record.
-- **69** Lab-to-skill mappings across those 40 skills.
-- **14 / 31** Academy topics currently have at least one mapped skill.
+- **31** Labs in the current catalog.
+- **29** Labs declare `validated_skills`; **2** Labs have no granular validated-skill mapping recorded.
+- **40 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
+- **69** passing Lab-to-skill mappings across those 40 skills.
+- **14 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
-- E2E success validates the Lab's declared player path. It does not prove every possible skill variant, nor production Worker deployment.
+- E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
 
 ## Coverage by Academy topic
 
-| Topic | Mapped skills | Labs containing mapped skills |
+| Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
 | SQL injection (`sqli`) | 10 / 15 | `goodgames`、`intense`、`pebbles`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 1 / 9 | `base`、`intense` |
@@ -53,7 +55,7 @@
 
 ## Lab-to-skill matrix
 
-**Validated skills** are taken directly from each Lab's `validated_skills` and linked to its E2E evidence. **Implemented but not individually mapped** are present in `implemented_skills` but absent from `validated_skills`; they are useful audit leads, not verified coverage.
+**Validated skills** are taken from each Lab's `validated_skills`. **Implemented but not individually mapped** are present in `implemented_skills` but absent from `validated_skills`; they are audit leads, not verified coverage.
 
 | Lab | Category | Learning focus | Validated skill IDs | Implemented, not individually mapped | E2E |
 |---|---|---|---|---|---|
@@ -75,7 +77,7 @@
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
 | **union** | sqli, command_injection | 同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界 | `sqli.union`<br>`sqli.file-operations`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
-| **funnel** | service_pivot | 不计入 Web 覆盖 | 未建立 validated_skills 映射 | `service_pivot.ftp-discovery`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service` | E2E 通过 |
+| **funnel** | service_pivot | 不计入 Web 覆盖 | — | `service_pivot.ftp-discovery`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service` | E2E 通过 |
 | **django-debug-xss** | xss | Contrasts WonderCMS attribute-context admin-session XSS by exercising a framework technical-500 error-page XSS inside an authenticated editorial browser | `xss.reflected` | — | E2E 通过 |
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **usage** | sqli, file_upload, auth_session | First dedicated blind SQLi lab in the Web catalog; independently proves boolean and time oracles, then connects to an actual vulnerable upstream upload package and a real Linux privilege boundary | `sqli.boolean-blind`<br>`sqli.time-blind`<br>`sqli.db-enumeration`<br>`file_upload.unrestricted-upload` | `auth_session.password-reset`<br>`file_upload.polyglot`<br>`file_upload.extension-bypass` | E2E 通过 |
@@ -87,29 +89,21 @@
 | **inject** | file_read, command_injection | File disclosure as dependency reconnaissance followed by a genuine Java/Spring SpEL remote-code-execution vulnerability. One Web objective; no unrelated SSH or Linux privilege escalation. | `file_read.path-traversal`<br>`file_read.lfi`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **htb-headless** | xss, command_injection | Adds blind XSS with a real cross-user browser reviewer, browser-session trust boundary, command injection, and a distinct sudo relative-path privilege escalation. User and Root goals are separate Challenges over one target image. | `xss.blind`<br>`xss.cross-user-action`<br>`command_injection.basic-rce`<br>`command_injection.argument-injection` | — | E2E 通过 |
 | **forge** | ssrf, file_read, information_disclosure | Four independently completable learning stages: SSRF and internal vhost access; protocol pivot and FTP file read; SSH key-based foothold; Python debugger privilege escalation. Five Challenges share one target image, and the Web learner can stop after the SSRF Flag without completing FTP, SSH or Root. | `ssrf.redirect-bypass`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **race** | ssti, auth_session, information_disclosure, file_read | Password-reset workflow, flat-file CMS backup exposure, Twig SSTI, credential pivot and a real Linux filesystem race | 未建立 validated_skills 映射 | — | E2E 通过 |
+| **race** | ssti, auth_session, information_disclosure, file_read | Password-reset workflow, flat-file CMS backup exposure, Twig SSTI, credential pivot and a real Linux filesystem race | — | — | E2E 通过 |
 
-## Labs needing mapping review
+## Supplemental tags outside the 31 Academy topics
 
-These Labs have a passing E2E but no explicit `validated_skills` mapping. Their actual Challenge/writeup content should be reviewed before assigning granular skill IDs.
-
-- **Funnel** — catalog records FTP discovery, SSH tunneling and database-service pivot in `implemented_skills`; this is primarily a Network/Service Pivot lab, not necessarily a Web Academy topic.
-- **Race** — the integrated path includes information disclosure, password-reset workflow, Twig SSTI and Linux TOCTOU; its Web and Linux Challenge boundaries should be mapped explicitly where they match the 31-topic skill taxonomy. TOCTOU is Linux privilege escalation, not Web business-logic race coverage.
-
-## Cross-cutting tags outside the 31 Academy topics
-
-The following catalog skill IDs are supplemental tags, not part of the 219 granular Academy skills. They remain visible in the Lab matrix but are not included in the 40-skill Academy coverage count:
+The following tags are cross-cutting catalog labels, not part of the 219 Academy skill denominator:
 
 - `cms_vulnerability.*`
 - `exposed_interface.*`
 - `service_pivot.*`
-- `http_protocol.*`
 
 ## Interpretation rules
 
 1. A Lab can cover multiple skills; a skill can be covered by multiple Labs.
-2. One Lab may back multiple Challenges. This table describes Lab-level coverage; Challenge-level learning objectives remain in their own Challenge files.
-3. Only `validated_skills` plus a passing E2E count as verified mapping.
-4. `implemented_skills` without an explicit validated mapping remain visible as audit candidates.
-5. Never infer UNION column-count/type probing, CSRF, CORS, JWT, API authorization, or business-logic race coverage merely because a Lab has adjacent functionality.
-6. When a Lab is added or its attack path changes, update `catalog/web-curriculum.json` first, then regenerate this matrix and synchronize the competency status.
+2. One Lab may back multiple Challenges. This table describes Lab-level coverage; Challenge-level learning objectives remain in their Challenge files.
+3. Only a Lab's `validated_skills` plus a passing E2E count as verified mapping.
+4. `implemented_skills` without an explicit validated mapping remain audit leads.
+5. Never infer adjacent skills (for example UNION column-count/type probing, CSRF, CORS, JWT, API authorization, or business-logic race) without an explicit Lab mapping and evidence.
+6. Update `catalog/web-curriculum.json` when a Lab's actual learning objectives change. This report is generated; do not edit it manually.
