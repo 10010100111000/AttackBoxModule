@@ -2337,3 +2337,198 @@
 | C94 | Blaze Web + 第二管理面 + SSH + tar | SQLi 凭据线索引导发现第二 Web 服务 | Intermediate | P2 |
 
 以上设计来自完整 PG 原题的公开攻击路径，尚未在 TryToPwn 镜像中独立复现。
+---
+
+## 48. 第十七轮组合研究：近期 HTB 多服务、后台任务与内部 API 原题（Round 17）
+
+### C95 — Markdown Report / Admin Browser / Internal File Read
+
+**参考原题：** HTB Alert（Easy / Linux）。
+
+- Markdown Viewer 接受用户上传并生成共享链接；管理员审核联系表单中的链接。
+- Blind XSS 让攻击者获得管理员浏览器上下文，再结合应用的内部文件读取功能取得 SSH 凭据。
+- 取得 SSH 后，Root 加载一个攻击者可写的 PHP 配置文件，形成高权限执行。
+
+**组合价值：** Markdown 渲染、管理员审核、文件读取和 Root 配置加载存在连续信任边界。适合拆成 Markdown/XSS、文件读取、SSH、Root include 四个 Challenge。
+
+**Docker Gate：** 固定 Markdown 渲染库、管理员 bot 和 PHP 配置加载方式；如果需要浏览器自动化，评估资源成本；CI 只检查应用和 bot 正常启动，不做 Worker 攻击链。
+
+**建议：** P1 Easy 浏览器信任边界题。
+
+### C96 — Support Form / Blind XSS / Dashboard Command / Sudo Relative Path
+
+**参考原题：** HTB Headless（Easy / Linux）。
+
+- Werkzeug 报告表单保存请求内容和请求头；管理员浏览报告时，恶意 User-Agent 在浏览器中执行。
+- 管理员 Cookie 打开 Dashboard，日期参数进入系统命令。
+- 普通用户获得 Shell 后，sudo 脚本从当前工作目录调用相对路径脚本，造成 Root 执行。
+
+**组合价值：** 管理员浏览器信任、Cookie、后台命令处理和 sudo 脚本路径解析自然衔接。
+
+**Docker Gate：** 管理员浏览器触发必须真实；命令注入与 sudo 脚本在非 root 用户边界内运行；相对路径行为需固定工作目录和脚本调用方式。
+
+**建议：** P1 Easy，适合多个 Web/Linux Challenge。
+
+### C97 — DNS AXFR / SMB Credential / PHP Include / Python Module Hijack
+
+**参考原题：** HTB FriendZone（Easy / Linux）。
+
+- TLS 证书识别域名，DNS AXFR 暴露多个 VHost。
+- SMB 共享分别提供凭据和可写目录；玩家需关联共享映射到服务器真实文件路径。
+- 管理 VHost 的 PHP include 加载 SMB 可写目录中的文件，取得 www-data。
+- 后续数据库配置提供系统用户凭据；Root 任务导入 world-writable Python 模块。
+
+**组合价值：** DNS、SMB、VHost、PHP 和 Python cron 是真实文件系统关系，不是独立漏洞堆叠。
+
+**Docker Gate：** BIND、Samba、Apache/PHP 和 Cron 必须由同一目标主机提供；Samba share 的实际路径与 PHP include 根路径需要一致；Python 模块导入路径及 Cron 权限固定。
+
+**建议：** P1，极适合多服务单机综合题。
+
+### C98 — Android APK / Swagger API / Log Path Traversal / Backup
+
+**参考原题：** HTB Instant（Medium / Linux）。
+
+- Web 服务提供 Android APK；逆向 APK 后发现隐藏 Swagger/API VHost 和客户端硬编码认证信息。
+- Swagger 日志接口存在路径穿越/任意文件读取，获取 SSH 身份材料。
+- Root 阶段分析 Solar-PuTTY 备份并恢复其中的凭据。
+
+**组合价值：** 移动端应用只是信息来源，实际攻击目标仍是同机 Web API、日志文件和系统身份。可拆为 APK 静态分析、API 发现、文件读取、SSH、备份解密。
+
+**Docker Gate：** 不需要 Android 模拟器；APK 作为静态附件即可。API 和日志处理必须真实；备份文件与系统用户凭据需由同一初始化流程生成。
+
+**建议：** P1/P2，适合中级并拓展移动端侦察。
+
+### C99 — Double Decode LFI / PHP Deserialization / PostgreSQL / Certificate CN
+
+**参考原题：** HTB BroScience（Medium / Linux）。
+
+- 图片处理端点存在双重 URL 解码，绕过一次路径过滤后读取 PHP 源码。
+- 注册激活码由时间种子生成，随后主题 Cookie 使用不安全 PHP 反序列化。
+- 反序列化 gadget 写入 Webroot，形成 Web foothold。
+- PostgreSQL 凭据关联 SSH 用户；Root Cron 将证书 CN 传给 Shell，产生命令注入。
+
+**组合价值：** 同一 PHP 应用涉及编码、随机数、序列化和数据库；证书处理再连接系统自动化。
+
+**Docker Gate：** 固定 PHP 版本、序列化类和 PostgreSQL；时间种子机制需考虑时钟与 CI 稳定性；证书 CN 进入 Cron 的真实调用链必须固定。
+
+**建议：** P1 高级 PHP 综合题。
+
+### C100 — Admin XSS / Log Traversal / Image Processing / Encrypted Backup
+
+**参考原题：** HTB Imagery（Medium / Linux）。
+
+- 图片/报告应用的 Blind XSS 获取管理员会话。
+- 管理功能提供日志下载，路径穿越读取配置和数据库文件。
+- 图片裁剪参数进入外部图像处理命令，造成命令注入。
+- 加密备份恢复出旧账户数据，Root Cron 提供最终权限路径。
+
+**组合价值：** 自定义业务应用有多个自然相关的功能：报告审核、日志下载、图片处理、备份恢复。适合多个 Challenge 共用一台应用。
+
+**Docker Gate：** 固定图片处理程序和参数拼接方式；加密备份需可重复生成；Cron 脚本的文件权限与执行间隔固定。
+
+**建议：** P1。适合一台多 Challenge 的业务应用 Lab。
+
+### C101 — SSRF / Internal Flask API / Git History / GitPython
+
+**参考原题：** HTB Editorial（Easy / Linux）。
+
+- 图书封面 URL 预览功能允许 SSRF，访问 localhost 内部 Flask API。
+- 内部 API 返回开发凭据；用户目录 Git 历史中留有生产凭据。
+- 生产用户 sudo 运行 GitPython clone 脚本，ext:: 协议调用触发 Root。
+
+**组合价值：** 这是 SSRF → 内部 API → 凭据 → Git 历史 → 开发运维工具的清晰链条。
+
+**Docker Gate：** Flask 内部 API 必须仅绑定 loopback；SSRF 的 URL 解析/过滤必须使用真实应用代码；GitPython 版本和 sudo 脚本配置固定。
+
+**建议：** P1。可作为 SSRF 与内部服务发现的优质原题。
+
+### C102 — Full-Read SSRF / Internal marimo / WebSocket / PackageKit TOCTOU
+
+**参考原题：** HTB Cohort（Hard / Linux）。
+
+- 客户端分析站的 Report Source Validator 存在全读取 SSRF。
+- 访问内部 `/status` 后发现 marimo 服务及其未认证 WebSocket/终端功能。
+- 最终通过已安装的易受影响 PackageKit 包和 TOCTOU 竞态取得 Root。
+
+**组合价值：** 真实体现 SSRF 不是直接 RCE，而是发现内部分析平台；内部 WebSocket 服务和系统包管理竞态是两个不同层次。
+
+**Docker Gate：** marimo 必须真实运行并绑定 loopback；WebSocket RCE 要确认版本/配置；PackageKit TOCTOU 需验证可重复性与容器内边界。若竞态不稳定，保留前半段作为独立 Challenge，不强行实现 Root 阶段。
+
+**建议：** P1 高难度候选，竞态可行性为关键 Gate。
+
+### C103 — WordPress Admin Bot / Stored XSS / Internal OCR Service
+
+**参考原题：** HTB MakeSense（Medium / Linux）。
+
+- WordPress 自定义主题的 JavaScript 包含客户端加密逻辑和可逆密钥。
+- 管理员审核 bot 查看存储的联系表单内容时触发 Stored XSS。
+- XSS 利用管理员上下文进入主题/插件管理，取得 www-data。
+- SSH 用户凭据与数据库配置关联；Root 运行的 localhost OCR 服务将用户可控文件名写入自己的 PHP docroot，形成执行。
+
+**组合价值：** WordPress 不是终点；管理员 bot、客户端加密、SSH 和内部 OCR 服务形成完整链。
+
+**Docker Gate：** 固定 WordPress、主题和浏览器 bot；OCR 服务必须真实处理文件并绑定 loopback；输出文件名/路径与 Root docroot 关系需要按原题核实。
+
+**建议：** P1，适合中级多阶段综合题。
+
+### C104 — NFS / Mail / OpenSTAManager / OliveTin
+
+**参考原题：** HTB Enigma（Easy / Linux）。
+
+- NFS 导出包含入职文档和初始邮件凭据。
+- 邮件服务中的账户关系与密码复用指向 OpenSTAManager 管理应用。
+- OpenSTAManager 漏洞取得 Web 用户；数据库凭据关联 SSH 用户。
+- SSH 隧道访问仅本机可达的 OliveTin 自动化面板，利用命令参数处理缺陷取得 Root。
+
+**组合价值：** NFS、IMAP/POP3、Web ERP、数据库和 localhost 自动化面板共享真实身份/业务资料；Web 并不是第一入口。
+
+**Docker Gate：** NFS、邮件、ERP、数据库和 OliveTin 需在同一目标主机边界内；固定各服务版本、用户数据和邮件内容；内部 OliveTin 只能绑定 loopback。
+
+**建议：** P1。非常符合 service-first 多应用综合题。
+
+### C105 — Anonymous FTP / Java SOAP / XOP File Read / Hoverfly / Internal SysWatch
+
+**参考原题：** HTB DevArea（Medium / Linux）。
+
+- 匿名 FTP 暴露员工服务 JAR；分析 JAR 和 WSDL 后发现 Apache CXF SOAP 服务。
+- XOP/MTOM 文件读取漏洞读取 Hoverfly systemd unit，提取管理凭据。
+- Hoverfly middleware RCE 取得初始 Shell。
+- 本机 SysWatch 管理服务通过 SSH 隧道访问，应用源码/配置泄露会话密钥；命令注入与 symlink 检查缺陷组合完成 Root 文件读取。
+
+**组合价值：** FTP → JAR 逆向 → SOAP → 内部服务代理 → loopback 管理面，发现过程非常丰富，且多个组件之间有真实配置和凭据关系。
+
+**Docker Gate：** 固定 Java、Apache CXF、Hoverfly 和 SysWatch 版本；FTP/JAR/SOAP 服务必须在同一目标主机；SysWatch 仅绑定 loopback；Root 阶段使用文件读取型 Flag 设计时需确认 Challenge 目标与权限边界。
+
+**建议：** P1。属于本轮最值得研究的服务型综合原题之一。
+
+### C106 — Samba Printer / rclone / Wide Links / systemd
+
+**参考原题：** HTB Abducted（Medium / Linux）。
+
+- Samba 打印子系统存在命令注入，打印任务名进入未正确转义的 Shell 路径。
+- rclone 配置提供下一阶段远程存储凭据。
+- Samba wide links 与 force user 共享配置形成跨用户文件写入/SSH Key 路径。
+- 最后通过 systemd/Polkit 权限配置完成 Root。
+
+**组合价值：** 纯服务入口，不依赖 Web；可作为 TryToPwn 服务型综合题，训练 SMB 打印、备份配置、共享路径和系统服务关系。
+
+**Docker Gate：** Samba 打印服务和 CUPS/打印后端版本需锁定；共享目录必须在同一目标文件系统；systemd/Polkit 在 Docker 内运行的可行性需评估。若需要完整 systemd 容器或额外特权，不符合当前约束则只保留前半段。
+
+**建议：** P2 服务型参考，不强行归入 Web 分类。
+
+## 49. 第十七轮组合优先级
+
+| 优先级 | 组合 | 关键价值 |
+|---|---|---|
+| P1 | C97 FriendZone | DNS + SMB + VHost + PHP include，跨服务关系清楚 |
+| P1 | C105 DevArea | FTP + JAR + SOAP + Hoverfly + loopback SysWatch |
+| P1 | C104 Enigma | NFS + Mail + ERP + DB + localhost OliveTin |
+| P1 | C101 Editorial | SSRF + 内部 API + Git 历史 + GitPython |
+| P1 | C103 MakeSense | Admin bot + Stored XSS + 内部 OCR |
+| P1 | C100 Imagery | XSS + 日志读取 + 图片处理 + 备份 + Cron |
+| P1 | C102 Cohort | Full-read SSRF + WebSocket 内部服务 + TOCTOU |
+| P1 | C95 Alert / C96 Headless | Easy 浏览器信任与后台任务 |
+| P1/P2 | C98 Instant / C99 BroScience | Android/API 与高级 PHP 处理链 |
+| P2 | C106 Abducted | SMB 打印服务与系统服务链；非 Web 入口 |
+
+以上组合均来自完整 HTB 原题的公开攻击路径。正式设计前仍需核对镜像版本、真实服务拓扑、运行用户和单机 Docker 可行性。
