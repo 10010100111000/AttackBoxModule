@@ -1,0 +1,46 @@
+{
+  "name": "trytopwn/environment-lab",
+  "type": "project",
+  "description": "Reconstruction of the HTB Environment Linux lab for TryToPwn.",
+  "license": "MIT",
+  "require": {
+    "php": "8.2.28",
+    "ext-exif": "*",
+    "ext-fileinfo": "*",
+    "ext-gd": "*",
+    "ext-pdo_sqlite": "*",
+    "laravel/framework": "11.30.0",
+    "unisharp/laravel-filemanager": "2.8.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/",
+      "Database\\Factories\\": "database/factories/",
+      "Database\\Seeders\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "post-autoload-dump": [
+      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi"
+    ]
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "php-http/discovery": true
+    },
+    "platform": {
+      "php": "8.2.28"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
