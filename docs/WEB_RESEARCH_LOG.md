@@ -523,3 +523,22 @@ SecureStay 核查：
 - C89 Quackerjack：rConfig Password Reset → Vendor Upload → SUID。
 
 本轮仍只研究完整原题和公开 Writeup；不主动搜集通用开源漏洞应用，不启动靶机制作。单台目标主机、多服务、多 Challenge/Flag 的边界保持不变。
+## Round 15 — 2026-12-02
+
+本轮转向 HTB 2026 Season 10 Linux 单机原题，逐台读取机器 README，重点研究多 VHost、真实上游 CVE、数据库和 localhost 内部服务。
+
+新增候选：
+- VariaType（Medium/Linux）：Git VHost 历史泄露凭据 → fontTools CVE-2025-66034 任意文件写入 → FontForge CVE-2024-25082 命令注入 → setuptools CVE-2025-47273 路径穿越写 Root SSH Key。
+- Interpreter（Medium/Linux）：Mirth Connect CVE-2023-43208 XStream 反序列化 RCE → MySQL 凭据/哈希 → SSH → localhost-only Python Channel eval → Root。
+- Pterodactyl（Insane/openSUSE）：Pterodactyl Panel CVE-2025-49132 文件路径穿越 → PEAR pearcmd LFI-to-RCE → PAM/Polkit；标记 conditional_review，需核实 Wings/Docker daemon/游戏容器依赖。
+
+交叉核对：
+- Facts、Code、Helix、Sorcery、Cobblestone 已在之前轮次收录，不重复计数。
+- Pterodactyl 不因 Panel 名称直接判定为单机可复刻；先核实 Docker/节点边界。
+
+新增组合设计：
+- C90 VariaType：多 VHost / Git 历史 / fontTools / FontForge / setuptools。
+- C91 Interpreter：Mirth Connect / MySQL / SSH / localhost Python 内部服务。
+- C92 Pterodactyl：Game Server Panel / PEAR LFI / openSUSE PAM/Polkit（条件候选）。
+
+本轮没有搜索通用开源漏洞应用；仅研究完整 HTB 原题及其公开 Writeup。没有启动靶机制作。
