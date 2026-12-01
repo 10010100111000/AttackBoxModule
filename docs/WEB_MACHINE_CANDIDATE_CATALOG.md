@@ -397,3 +397,87 @@ PG Walkthroughs 的 115 台机器目录还包含大量并非“先打 Web”的 
 8. **PG Seppuku**：多用户凭据/受限 Shell 的系统型综合题，Web 只承担线索发现。
 
 本轮候选扩充后，目录涵盖 HTB、PG、THM、VulnHub 和服务型单机 Boot2Root。所有候选仍须经过原题版本、攻击路径、资源和 Docker 可行性核实。
+
+
+---
+
+## 16. 第六轮候选扩充：Hard / Insane 与多 Flag 单机 Fortress（Round 06）
+
+本轮增加两个重点来源：
+1. HTB Hard / Insane Linux 单机机器，尤其是多应用、多协议和复杂 Web-to-service 攻击链。
+2. HTB Fortresses。Fortress 是单主机、多 Flag 的高密度环境，和 TryToPwn 的“一台 Lab 多个 Challenge/Flag”模式非常接近。这里只研究单主机 Fortress，不纳入多机 ProLab。
+
+### 16.1 HTB Hard / Insane：优先研究
+
+| 机器 | 难度 / OS | 公开攻击链与服务 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Caption](https://www.hackthebox.com/machines/caption) | Hard / Linux | GitBucket 源码/提交泄露 → HAProxy/Varnish 缓存投毒 → 管理员 XSS → H2C Smuggling → 内部 copyparty 路径遍历 → SSH Key → Apache Thrift 命令注入 | 极高密度单机多服务链，涵盖 Git、反向代理、缓存、浏览器、HTTP/2、内部文件服务和 Thrift | writeup_verified |
+| [Mailroom](https://www.hackthebox.com/machines/mailroom) | Hard / Linux | Stored XSS → 内部 SSRF → MongoDB 注入 → 容器内命令执行 → KeePass/键盘记录链（细节需复核） | 多应用/服务与管理员浏览器、内部服务、NoSQL 的组合；需检查是否涉及容器逃逸 | writeup_verified |
+| [BlockSynergy](https://www.hackthebox.com/machines/blocksynergy) | Insane / Linux | Flask 区块链业务逻辑 → 伪造奖励 → VIP 节点 SSRF → URL userinfo 命令注入 → 智能合约 Hook 路径遍历写 SSH Key → FTP 凭据 → 备份 TOCTOU | 自定义业务应用；业务逻辑、SSRF、命令注入、文件写入和竞态组合在单机内 | writeup_verified |
+| [Helix](https://www.hackthebox.com/machines/helix) | Medium / Linux | VHost → Apache NiFi 1.21.0 / H2 JDBC RCE → SSH Key → OPC UA 工业协议 → sudo 维护控制台 | Web 管理平台入口，后半段是工业协议与安全状态逻辑 | writeup_verified |
+| [Sorcery](https://www.hackthebox.com/machines/sorcery) | Insane / Linux | Neo4j/Cypher Injection → WebAuthn Passkey 注册/XSS → Kafka 协议 → FreeIPA | 图数据库、浏览器身份验证、消息队列和身份服务组合；依赖很重 | writeup_verified |
+| [NanoCorp](https://www.hackthebox.com/machines/nanocorp) | Hard / Linux | 自定义网络协议、二进制分析、服务端漏洞利用 | 非 Web-first 服务型候选；研究是否存在可组合的管理面 | writeup_verified |
+| [Oouch](https://www.hackthebox.com/machines/oouch) | Insane / Linux | OAuth2/CSRF → SSRF → D-Bus → uWSGI | OAuth、SSRF 和本机服务边界组合；容器内 D-Bus 可行性需验证 | writeup_verified |
+| [Travel](https://www.hackthebox.com/machines/travel) | Insane / Linux | SSRF/Gopher → Memcached 污染 → PHP 反序列化 → LDAP | Web、缓存、序列化和目录服务组合 | writeup_verified |
+| [Response](https://www.hackthebox.com/machines/response) | Insane / Linux | 高级 SSRF → Socket.IO 内部聊天应用 → 源码/LDAP | 内部 Web 服务不是初始入口；适合研究 SSRF 后的服务发现 | writeup_verified |
+| [Derailed](https://www.hackthebox.com/machines/derailed) | Insane / Linux | Rails 用户名/XSS → 管理员 CSRF → Ruby open() pipe 注入 | 浏览器信任边界和 Ruby 文件 API 组合 | writeup_verified |
+| [Corporate](https://www.hackthebox.com/machines/corporate) | Insane / Linux | CSP 绕过 XSS → Cookie/Bitwarden Vault → Gitea/LDAP | 浏览器、密码库、代码托管和身份目录多阶段攻击链 | writeup_verified |
+| [Laser](https://www.hackthebox.com/machines/laser) | Insane / Linux | 网络打印机/文档服务 → gRPC/Protobuf → Solr SSRF → Python Pickle 反序列化 | 打印/文档协议、RPC、搜索服务和序列化组合 | writeup_verified |
+| [Unbalanced](https://www.hackthebox.com/machines/unbalanced) | Insane / Linux | rsync 备份 → EncFS → Squid Proxy → XPath 注入 → Pi-hole RCE | 备份、加密文件系统、代理和 DNS 管理应用组合 | writeup_verified |
+| [Zetta](https://www.hackthebox.com/machines/zetta) | Insane / Linux | FTP bounce / IPv6 → rsync → PostgreSQL 注入 | 网络协议、IPv6、文件同步和数据库服务 | writeup_verified |
+| [Quick](https://www.hackthebox.com/machines/quick) | Insane / Linux | QUIC/HTTP3 → ESI 注入/SSRF → 工单系统竞态 | 非传统 HTTP 协议、边缘处理和业务竞态 | writeup_verified |
+| [Mischief](https://www.hackthebox.com/machines/mischief) | Insane / Linux | SNMP 枚举 → IPv6 服务发现 → 命令注入 | SNMP/IPv6 服务优先入口；适合服务型候选 | writeup_verified |
+| [CrossFit](https://www.hackthebox.com/machines/crossfit) | Insane / Linux | XSS → CORS/CSRF → 子域名管理账户 → FTP 上传 → 命令执行 | 浏览器跨源安全与 FTP/Web 组合 | writeup_verified |
+| [Nightmare](https://www.hackthebox.com/machines/nightmare) | Insane / Linux | 二阶 SQLi（用户名注册后在登录时触发）→ 应用权限提升 | 二阶输入流和延迟触发的应用逻辑 | writeup_verified |
+| [Patents](https://www.hackthebox.com/machines/patents) | Insane / Linux | DOCX 上传 XXE → LFI → 自定义二进制漏洞 | 文档解析、文件读取和本机二进制服务组合 | writeup_verified |
+| [Gofer](https://www.hackthebox.com/machines/gofer) | Insane / Linux | Gopher SSRF → 内部代理 → LibreOffice 文档宏/文件处理 → tcpdump 权限 | 代理协议、文档处理与本机网络工具 | writeup_verified |
+
+> 难度与攻击链以公开 HTB 机器索引和 Writeup 为依据。正式设计时仍需核实官方机器页面、原题版本、服务拓扑和容器可行性。Mailroom 需特别确认是否要求容器逃逸；若涉及容器逃逸，不纳入当前题目范围。
+
+### 16.2 HTB Hard：补充单机候选
+
+| 机器 | 难度 / OS | 技术线索 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Barrier](https://www.hackthebox.com/machines/barrier) | Hard / Linux | Authentik SAML CVE-2024-45409 → Guacamole RCE → GitLab CI/CD secrets | 身份联合、远程桌面网关和 CI/CD 凭据；评估依赖体积 | writeup_verified |
+| [Guardian](https://www.hackthebox.com/machines/guardian) | Hard / Linux | IDOR → PhpSpreadsheet XSS → PHP Filter Chain Injection → RCE | 业务访问控制、文档处理和 PHP 执行链 | writeup_verified |
+| [Giveback](https://www.hackthebox.com/machines/giveback) | Hard / Linux | GiveWP WordPress 插件 RCE → PHP-CGI → Kubernetes Secrets | WordPress/PHP-CGI 值得研究；Kubernetes 部分暂不纳入轻量单机 Docker 计划 | deferred |
+| [Gavel](https://www.hackthebox.com/machines/gavel) | Hard / Linux | PDO Backtick SQLi → runkit 函数替换 → Unix Socket sudo | PHP 语言/数据库边界和 Unix Socket 权限 | writeup_verified |
+| [Fries](https://www.hackthebox.com/machines/fries) | Hard / Linux | 自定义 Web 应用和多阶段利用 | 无公开 CVE 的自定义业务逻辑攻击 | discovered |
+| [Snapped](https://www.hackthebox.com/machines/snapped) | Hard / Linux | Nginx UI 管理面和静态站点利用 | 管理面、备份/静态站点和本机服务关系 | writeup_verified |
+| [RustyKey](https://www.hackthebox.com/machines/rustykey) | Hard / Linux | Rust 二进制分析、自定义加密和内存安全 | 非 Web 服务候选，可研究是否存在协议/API 入口 | writeup_verified |
+
+### 16.3 HTB Fortresses：多 Flag 单主机，强烈建议研究
+
+HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单主机、多 Flag、多个攻击向量**的挑战。这种形式和 TryToPwn 的 Lab 复用、多 Challenge、多 Flag 设计非常接近。这里只研究单主机 Fortress，不纳入多机 ProLab。
+
+| Fortress | 创建方 | Flag 数量 | 公开方向 | 研究价值 | 状态 |
+|---|---|---:|---|---|---|
+| [Jet](https://www.hackthebox.com/blog/jet-fortress) | Jet | 11 | 多服务利用、多个独立攻击向量 | 单台主机上安排多枚 Flag 和不同难度攻击路径 | writeup_verified |
+| [Akerva](https://www.hackthebox.com/blog/akerva-fortress) | Akerva | 8 | WordPress、SNMP、Web 攻击链 | Web 与 SNMP 跨服务组合 | writeup_verified |
+| [Context](https://www.hackthebox.com/blog/context-fortress) | Context / Accenture Security | 7 | Web + Infrastructure | 多 Flag 目标、应用与基础设施攻击面 | discovered |
+| [Synacktiv](https://www.hackthebox.com/blog/synacktiv-fortress) | Synacktiv | 多枚 | Symfony、PHP、子域名、AppSec | 企业 AppSec 团队设计的真实应用安全场景 | writeup_verified |
+| [Faraday](https://www.hackthebox.com/blog/faraday-fortress) | Faraday | 7 | 通用渗透测试、多 Flag | 多种服务/漏洞组织成单机多 Flag 体验 | discovered |
+| [AWS](https://www.hackthebox.com/blog/amazon-web-services-fortress) | Amazon Web Services | 多枚 | AWS IAM、Lambda、S3、DynamoDB、SQS | 云安全多 Flag 参考；需真实云服务或模拟云环境，暂不列入 Linux Docker 优先队列 | deferred |
+
+> Fortress 是第三方公司为 HTB 制作的受限训练内容。这里只记录公开介绍和学习价值，不复制受限题目内容、Flag 或专有实现。TryToPwn 只能独立重建相同类别的真实技术机制。
+
+### 16.4 本轮候选筛选结论
+
+**优先深入研究：**
+1. Caption — 单机多层代理、缓存、浏览器、HTTP/2、内部服务和 Thrift。
+2. BlockSynergy — 自定义业务逻辑、SSRF、命令注入、文件写入、TOCTOU。
+3. Helix — Apache NiFi、H2、OPC UA，Web 管理面与工业协议结合。
+4. Mailroom — XSS、SSRF、MongoDB 和 KeePass，多应用/服务组合。
+5. Akerva Fortress — WordPress + SNMP，多 Flag 单机。
+6. Jet Fortress — 11 Flag 多服务单机设计。
+7. Synacktiv Fortress — Symfony 与企业 AppSec。
+8. Guardian — IDOR、文档处理、XSS 和 PHP Filter Chain。
+9. Sorcery — Neo4j、WebAuthn、Kafka、FreeIPA（资源成本高，作为专家级储备）。
+10. Laser — 打印/文档、gRPC、Solr、Pickle。
+
+**暂缓或限制：**
+- Giveback：只研究 Web/PHP 部分；不把 Kubernetes Secrets/集群依赖带入单机 Docker 方案。
+- Mailroom：先核实是否需要容器逃逸；不做容器逃逸。
+- Ariekei、Stacked、Hercules 等依赖容器逃逸或 Docker API/宿主机边界的机器不作为当前复刻目标。
+- AWS Fortress：仅作为云安全多 Flag 设计参考，当前不要求真实云环境。
+- 多机 ProLabs、Endgames 仍不纳入。
