@@ -2831,3 +2831,93 @@
 | C124 管理员浏览器边界 | 高 | Alert、Headless、MakeSense、Imagery | 初级到高级 Web |
 
 本轮模式分析只提供设计参考，不把 C120–C124 视为已批准的具体靶机。
+---
+
+## 54. 第二十轮组合研究：TLS 密钥恢复、代理访问边界与后台任务（Round 20）
+
+### C125 — Employee Portal / Keystore / TLS PCAP / Tomcat Manager
+
+**参考原题：** VulnHub Breach:1。
+
+- 外部 Web 页面与员工门户通过源码注释、邮件和个人资料提供分散线索。
+- 邮件/页面给出 Java KeyStore 文件和口令线索；玩家需要识别 JKS/私钥用途。
+- 网站提供 TLS 流量 PCAP，使用提取的私钥解密后可看到此前加密的 Tomcat Manager 请求。
+- 从解密流量恢复 Manager 认证信息，进入隐藏管理端点并部署 Java WAR。
+- Shell 后从用户资料/权限配置发现可 sudo 执行的 tee 与 Root 定时清理脚本，形成 Root 阶段。
+
+**组合价值：** 这是非常好的“信息不是直接给答案，而是多个工件互相解释”的题目：邮箱、KeyStore、PCAP、TLS、Tomcat Manager、Java WAR 和 Cron。可以拆分为证书/密钥识别、TLS 流量分析、管理端点发现、Java 部署、后台任务权限五个 Challenge。
+
+**Docker Gate：**
+- 固定 Java/Tomcat 版本、TLS 配置和 KeyStore 格式；PCAP 必须与镜像中的证书/私钥严格匹配。
+- PCAP 必须包含真实 TLS 会话和 Tomcat Manager 请求，不能伪造为明文文本文件。
+- Tomcat Manager 认证与 WAR 部署必须真实运行；不使用仅回显的假管理端点。
+- tee sudoers 与 Root 定时任务必须由真实 cron/systemd timer 执行；文件权限按原题关系设置。
+- 所有服务、PCAP、KeyStore、用户和定时任务属于同一目标主机。
+
+**建议：** P1。适合 Beginner–Intermediate 的综合信息收集与协议分析题，独特性很高。
+
+### C126 — SQLi / Squid Proxy / Filtered SSH / Restricted Shell
+
+**参考原题：** VulnHub SkyTower。
+
+- 登录页面 SQL Injection 取得用户凭据。
+- 目标 SSH 端口对外被过滤，但同机 Squid Proxy 可转发到 SSH 服务。
+- 玩家需要通过代理访问 SSH，并发现登录 Shell 的 `.bashrc` 限制。
+- 读取 Web 应用数据库配置，发现其他用户凭据并切换身份。
+- sudo 只允许 cat/ls，最终通过受限文件读取完成目标。
+
+**组合价值：** 把 Web SQLi 与网络访问路径、代理转发和 Shell 限制联系起来；可考察代理链、端口过滤、用户身份和 sudo 命令参数。
+
+**Docker Gate：**
+- Squid 与 SSH 必须在同一目标主机/网络命名空间中；不能将代理部署成独立目标。
+- 外部防火墙过滤规则与代理访问规则需可重复，容器网络中若不能稳定模拟，应在单机内部用真实 ACL/服务绑定方式重构。
+- SSH 登录限制必须由真实 shell 配置/启动文件实现。
+- sudo cat/ls 规则应严格限制参数/路径，不允许意外获得完整 Root Shell。
+
+**建议：** P2。适合网络基础与 Web 结合的中级题，但最终目标路径的教学价值需要重新设计。
+
+### C127 — WordPress File Manager / Database / Backup Cron
+
+**参考原题：** VulnHub HarryPotter: Aragog。
+
+- WordPress 位于非根路径，目录枚举发现站点。
+- File Manager 插件的受影响版本提供文件管理/执行能力。
+- 应用配置与隐藏文件提供 MySQL 凭据；数据库中存在其他用户的认证材料。
+- 通过用户切换发现 Root 运行的备份脚本，脚本处理 Web 上传目录中的文件。
+
+**组合价值：** CMS 管理插件、数据库、系统账户和 Root 备份流程具有业务联系；可拆分 WordPress 发现、插件攻击面、数据库数据、用户切换、备份任务。
+
+**Docker Gate：**
+- 固定 WordPress/PHP/插件版本；插件必须真实安装并启用。
+- 数据库和用户账户通过镜像初始化；避免把静态破解密码作为唯一推进方式。
+- 备份任务必须真实运行，且只处理目标容器内的指定目录。
+- Root 脚本的输入目录/文件权限必须精确控制。
+
+**建议：** P2。适合 Easy–Intermediate 的多 Flag CMS/Linux 题，优先级低于 Breach:1。
+
+## 55. 第二十轮新增组合模式
+
+### C128 — Encrypted Traffic Artifact → Hidden Management Interface
+
+**参考原题：** Breach:1；可与其他真实原题中的隐藏管理服务设计进行比较，但不可机械合并。
+
+- 玩家先发现一个加密流量文件、证书或 KeyStore，而不是直接获得管理端点。
+- 通过证书格式、私钥、TLS 会话恢复出此前不可见的 HTTP 请求和服务路径。
+- 从流量中识别管理平台、认证过程和版本，再进入真实管理面。
+
+**可组合方式：** 同一目标主机提供员工门户、TLS 证书/KeyStore、PCAP 和真实管理面；PCAP 中的服务请求必须对应实际运行的管理服务。
+
+**不应做：** 仅把密码写进 PCAP；提供与实际服务无关的虚构流量；把 PCAP 解密步骤做成纯密码谜题。
+
+**适用方向：** 协议分析、TLS、证书管理、Web 管理面发现。
+
+## 56. 第二十轮组合优先级
+
+| 组合 | 主题 | 难度 | 优先级 |
+|---|---|---|---|
+| C125 Breach:1 | KeyStore / TLS PCAP / Tomcat Manager / Cron | Beginner–Intermediate | P1 |
+| C126 SkyTower | SQLi / Squid / Filtered SSH / Restricted Shell | Intermediate | P2 |
+| C127 Aragog | WordPress / MySQL / Backup Cron | Easy–Intermediate | P2 |
+| C128 Encrypted Traffic Discovery | TLS artifact → hidden management interface | Intermediate | Pattern |
+
+本轮组合仍以完整 VulnHub 原题为依据，未启动靶机制作。
