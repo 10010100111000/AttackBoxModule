@@ -14,7 +14,8 @@
       "shared_service_template",
       "same_lab_composition"
     ],
-    "approval_rule": "只有核对原题组件版本、依赖、服务拓扑、文件/身份/数据关系和资源成本后，才可确认复用或合并。"
+    "approval_rule": "只有核对原题组件版本、依赖、服务拓扑、文件/身份/数据关系和资源成本后，才可确认复用或合并。",
+    "tag_role_warning": "社区 Writeup tags 混合目标组件、辅助服务、攻击者本地 PoC/监听器和工具标签；不能直接将 tag 当作目标镜像 manifest。"
   },
   "summary": {
     "indexed_machines": 460,
@@ -31,7 +32,10 @@
     ],
     "candidate_recorded": 167,
     "existing_lab": 25,
-    "not_reviewed": 244
+    "not_reviewed": 244,
+    "tagged_python_flask_records": 33,
+    "tagged_python_flask_candidate_recorded": 9,
+    "tagged_python_flask_existing_lab": 3
   },
   "component_tag_counts": {
     "operating_systems": {
@@ -488,7 +492,8 @@
           "nginx"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:snapped"
     },
     {
       "machine_id": "principal",
@@ -512,7 +517,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:principal"
     },
     {
       "machine_id": "browsed",
@@ -539,7 +545,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:browsed"
     },
     {
       "machine_id": "conversor",
@@ -558,7 +565,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:conversor"
     },
     {
       "machine_id": "gavel",
@@ -574,7 +582,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:gavel"
     },
     {
       "machine_id": "expressway",
@@ -594,7 +603,8 @@
           "squid"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:expressway"
     },
     {
       "machine_id": "barrier",
@@ -626,7 +636,8 @@
           "gitlab"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:barrier"
     },
     {
       "machine_id": "guardian",
@@ -651,7 +662,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:guardian"
     },
     {
       "machine_id": "giveback",
@@ -674,7 +686,8 @@
           "kubernetes"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:giveback"
     },
     {
       "machine_id": "soulmate",
@@ -691,7 +704,8 @@
           "erlang"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:soulmate"
     },
     {
       "machine_id": "slonik",
@@ -710,7 +724,8 @@
           "nfs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:slonik"
     },
     {
       "machine_id": "bamboo",
@@ -735,7 +750,8 @@
           "papercut"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bamboo"
     },
     {
       "machine_id": "codetwo",
@@ -769,7 +785,8 @@
           "restic"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:codetwo"
     },
     {
       "machine_id": "imagery",
@@ -788,7 +805,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:imagery"
     },
     {
       "machine_id": "hacknet",
@@ -815,7 +833,8 @@
           "openssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:hacknet"
     },
     {
       "machine_id": "previous",
@@ -838,7 +857,8 @@
           "terraform"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:previous"
     },
     {
       "machine_id": "whiterabbit",
@@ -859,7 +879,8 @@
           "restic"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:whiterabbit"
     },
     {
       "machine_id": "editor",
@@ -872,7 +893,8 @@
           "ubuntu"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:editor"
     },
     {
       "machine_id": "era",
@@ -888,7 +910,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:era"
     },
     {
       "machine_id": "outbound",
@@ -908,7 +931,8 @@
           "roundcube"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:outbound"
     },
     {
       "machine_id": "dump",
@@ -921,7 +945,8 @@
           "debian"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:dump"
     },
     {
       "machine_id": "store",
@@ -934,7 +959,8 @@
           "sftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:store"
     },
     {
       "machine_id": "artificial",
@@ -955,7 +981,8 @@
           "restic"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:artificial"
     },
     {
       "machine_id": "watcher",
@@ -976,7 +1003,8 @@
           "zabbix"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:watcher"
     },
     {
       "machine_id": "forgotten",
@@ -993,7 +1021,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:forgotten"
     },
     {
       "machine_id": "planning",
@@ -1019,7 +1048,8 @@
           "grafana"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:planning"
     },
     {
       "machine_id": "environment",
@@ -1041,7 +1071,8 @@
           "nginx"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:environment"
     },
     {
       "machine_id": "race",
@@ -1054,7 +1085,8 @@
           "grav-cms"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:race"
     },
     {
       "machine_id": "eureka",
@@ -1076,7 +1108,8 @@
           "nginx"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:eureka"
     },
     {
       "machine_id": "nocturnal",
@@ -1089,7 +1122,8 @@
           "ubuntu"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:nocturnal"
     },
     {
       "machine_id": "zero",
@@ -1109,7 +1143,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:zero"
     },
     {
       "machine_id": "build",
@@ -1134,7 +1169,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:build"
     },
     {
       "machine_id": "code",
@@ -1154,7 +1190,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:code"
     },
     {
       "machine_id": "manage",
@@ -1173,7 +1210,8 @@
           "tomcat"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:manage"
     },
     {
       "machine_id": "cypher",
@@ -1192,7 +1230,8 @@
           "neo4j"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cypher"
     },
     {
       "machine_id": "ten",
@@ -1211,7 +1250,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ten"
     },
     {
       "machine_id": "reset",
@@ -1230,7 +1270,8 @@
           "rlogin"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:reset"
     },
     {
       "machine_id": "dog",
@@ -1246,7 +1287,8 @@
           "backdrop-cms"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:dog"
     },
     {
       "machine_id": "cat",
@@ -1268,7 +1310,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cat"
     },
     {
       "machine_id": "data",
@@ -1285,7 +1328,8 @@
           "grafana"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:data"
     },
     {
       "machine_id": "titanic",
@@ -1306,7 +1350,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:titanic"
     },
     {
       "machine_id": "down",
@@ -1319,7 +1364,8 @@
           "ubuntu"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:down"
     },
     {
       "machine_id": "backfire",
@@ -1335,7 +1381,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:backfire"
     },
     {
       "machine_id": "checker",
@@ -1352,7 +1399,8 @@
           "bookstack"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:checker"
     },
     {
       "machine_id": "heal",
@@ -1378,7 +1426,8 @@
           "consul"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:heal"
     },
     {
       "machine_id": "underpass",
@@ -1391,7 +1440,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:underpass"
     },
     {
       "machine_id": "bigbang",
@@ -1412,7 +1462,8 @@
           "grafana"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bigbang"
     },
     {
       "machine_id": "linkvortex",
@@ -1428,7 +1479,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:linkvortex"
     },
     {
       "machine_id": "blockblock",
@@ -1444,7 +1496,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:blockblock"
     },
     {
       "machine_id": "alert",
@@ -1457,7 +1510,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:alert"
     },
     {
       "machine_id": "chemistry",
@@ -1470,7 +1524,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:chemistry"
     },
     {
       "machine_id": "unrested",
@@ -1486,7 +1541,8 @@
           "zabbix"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:unrested"
     },
     {
       "machine_id": "instant",
@@ -1502,7 +1558,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:instant"
     },
     {
       "machine_id": "yummy",
@@ -1518,7 +1575,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:yummy"
     },
     {
       "machine_id": "magicgardens",
@@ -1535,7 +1593,8 @@
           "django"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:magicgardens"
     },
     {
       "machine_id": "trickster",
@@ -1544,7 +1603,8 @@
       "difficulty": "Medium",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:trickster"
     },
     {
       "machine_id": "strutted",
@@ -1566,7 +1626,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:strutted"
     },
     {
       "machine_id": "caption",
@@ -1588,7 +1649,8 @@
           "varnish"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:caption"
     },
     {
       "machine_id": "monitorsthree",
@@ -1607,7 +1669,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:monitorsthree"
     },
     {
       "machine_id": "sightless",
@@ -1620,7 +1683,8 @@
           "ftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sightless"
     },
     {
       "machine_id": "sea",
@@ -1629,7 +1693,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sea"
     },
     {
       "machine_id": "greenhorn",
@@ -1648,7 +1713,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:greenhorn"
     },
     {
       "machine_id": "lantern",
@@ -1668,7 +1734,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:lantern"
     },
     {
       "machine_id": "resource",
@@ -1684,7 +1751,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:resource"
     },
     {
       "machine_id": "permx",
@@ -1700,7 +1768,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:permx"
     },
     {
       "machine_id": "editorial",
@@ -1719,7 +1788,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:editorial"
     },
     {
       "machine_id": "blurry",
@@ -1742,7 +1812,8 @@
           "clearml"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:blurry"
     },
     {
       "machine_id": "evilcups",
@@ -1758,7 +1829,8 @@
           "cups"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:evilcups"
     },
     {
       "machine_id": "boardlight",
@@ -1774,7 +1846,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:boardlight"
     },
     {
       "machine_id": "intuition",
@@ -1797,7 +1870,8 @@
           "ansible"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:intuition"
     },
     {
       "machine_id": "skyfall",
@@ -1813,7 +1887,8 @@
           "minio"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:skyfall"
     },
     {
       "machine_id": "runner",
@@ -1839,7 +1914,8 @@
           "portainer"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:runner"
     },
     {
       "machine_id": "formulax",
@@ -1862,7 +1938,8 @@
           "mongo"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:formulax"
     },
     {
       "machine_id": "usage",
@@ -1878,7 +1955,8 @@
           "laravel"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:usage"
     },
     {
       "machine_id": "iclean",
@@ -1894,7 +1972,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:iclean"
     },
     {
       "machine_id": "wifinetictwo",
@@ -1913,7 +1992,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:wifinetictwo"
     },
     {
       "machine_id": "headless",
@@ -1933,7 +2013,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:headless"
     },
     {
       "machine_id": "corporate",
@@ -1961,7 +2042,8 @@
           "proxmox"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:corporate"
     },
     {
       "machine_id": "perfection",
@@ -1980,7 +2062,8 @@
           "ruby-sinatra"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:perfection"
     },
     {
       "machine_id": "bizness",
@@ -1999,7 +2082,8 @@
           "derby"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bizness"
     },
     {
       "machine_id": "ouija",
@@ -2021,7 +2105,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ouija"
     },
     {
       "machine_id": "monitored",
@@ -2038,7 +2123,8 @@
           "nagios"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:monitored"
     },
     {
       "machine_id": "devvortex",
@@ -2054,7 +2140,8 @@
           "joomla"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:devvortex"
     },
     {
       "machine_id": "surveillance",
@@ -2070,7 +2157,8 @@
           "craftcms"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:surveillance"
     },
     {
       "machine_id": "codify",
@@ -2094,7 +2182,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:codify"
     },
     {
       "machine_id": "analytics",
@@ -2107,7 +2196,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:analytics"
     },
     {
       "machine_id": "cozyhosting",
@@ -2129,7 +2219,8 @@
           "postgresql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cozyhosting"
     },
     {
       "machine_id": "drive",
@@ -2152,7 +2243,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:drive"
     },
     {
       "machine_id": "builder",
@@ -2168,7 +2260,8 @@
           "jenkins"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:builder"
     },
     {
       "machine_id": "keeper",
@@ -2187,7 +2280,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:keeper"
     },
     {
       "machine_id": "registrytwo",
@@ -2214,7 +2308,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:registrytwo"
     },
     {
       "machine_id": "clicker",
@@ -2237,7 +2332,8 @@
           "http-proxy"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:clicker"
     },
     {
       "machine_id": "bookworm",
@@ -2259,7 +2355,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bookworm"
     },
     {
       "machine_id": "zipping",
@@ -2276,7 +2373,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:zipping"
     },
     {
       "machine_id": "sau",
@@ -2285,7 +2383,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sau"
     },
     {
       "machine_id": "cybermonday",
@@ -2317,7 +2416,8 @@
           "docker-compose"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cybermonday"
     },
     {
       "machine_id": "pilgrimage",
@@ -2333,7 +2433,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pilgrimage"
     },
     {
       "machine_id": "sandworm",
@@ -2353,7 +2454,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sandworm"
     },
     {
       "machine_id": "download",
@@ -2375,7 +2477,8 @@
           "postgresql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:download"
     },
     {
       "machine_id": "broker",
@@ -2400,7 +2503,8 @@
           "activemq"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:broker"
     },
     {
       "machine_id": "topology",
@@ -2413,7 +2517,8 @@
           "ubuntu"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:topology"
     },
     {
       "machine_id": "gofer",
@@ -2430,7 +2535,8 @@
           "samba"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:gofer"
     },
     {
       "machine_id": "jupiter",
@@ -2449,7 +2555,8 @@
           "grafana"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:jupiter"
     },
     {
       "machine_id": "intentions",
@@ -2469,7 +2576,8 @@
           "laravel"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:intentions"
     },
     {
       "machine_id": "pc",
@@ -2485,7 +2593,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pc"
     },
     {
       "machine_id": "format",
@@ -2518,7 +2627,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:format"
     },
     {
       "machine_id": "snoopy",
@@ -2543,7 +2653,8 @@
           "bind"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:snoopy"
     },
     {
       "machine_id": "wifinetic",
@@ -2552,7 +2663,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:wifinetic"
     },
     {
       "machine_id": "pikatwoo",
@@ -2576,7 +2688,8 @@
           "openstack"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pikatwoo"
     },
     {
       "machine_id": "monitorstwo",
@@ -2592,7 +2705,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:monitorstwo"
     },
     {
       "machine_id": "onlyforyou",
@@ -2615,7 +2729,8 @@
           "gogs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:onlyforyou"
     },
     {
       "machine_id": "mailroom",
@@ -2635,7 +2750,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:mailroom"
     },
     {
       "machine_id": "busqueda",
@@ -2655,7 +2771,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:busqueda"
     },
     {
       "machine_id": "agile",
@@ -2674,7 +2791,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:agile"
     },
     {
       "machine_id": "derailed",
@@ -2698,7 +2816,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:derailed"
     },
     {
       "machine_id": "socket",
@@ -2717,7 +2836,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:socket"
     },
     {
       "machine_id": "inject",
@@ -2742,7 +2862,8 @@
           "ansible"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:inject"
     },
     {
       "machine_id": "pollution",
@@ -2772,7 +2893,8 @@
           "redis"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pollution"
     },
     {
       "machine_id": "stocker",
@@ -2791,7 +2913,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:stocker"
     },
     {
       "machine_id": "soccer",
@@ -2810,7 +2933,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:soccer"
     },
     {
       "machine_id": "twomillion",
@@ -2827,7 +2951,8 @@
           "javascript"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:twomillion"
     },
     {
       "machine_id": "bagel",
@@ -2844,7 +2969,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bagel"
     },
     {
       "machine_id": "precious",
@@ -2860,7 +2986,8 @@
           "nginx"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:precious"
     },
     {
       "machine_id": "interface",
@@ -2876,7 +3003,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:interface"
     },
     {
       "machine_id": "metatwo",
@@ -2892,7 +3020,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:metatwo"
     },
     {
       "machine_id": "investigation",
@@ -2906,7 +3035,8 @@
           "perl"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:investigation"
     },
     {
       "machine_id": "encoding",
@@ -2923,7 +3053,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:encoding"
     },
     {
       "machine_id": "broscience",
@@ -2939,7 +3070,8 @@
           "postgresql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:broscience"
     },
     {
       "machine_id": "vessel",
@@ -2957,7 +3089,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:vessel"
     },
     {
       "machine_id": "extension",
@@ -2976,7 +3109,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:extension"
     },
     {
       "machine_id": "mentor",
@@ -2996,7 +3130,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:mentor"
     },
     {
       "machine_id": "forgot",
@@ -3012,7 +3147,8 @@
           "varnish"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:forgot"
     },
     {
       "machine_id": "awkward",
@@ -3025,7 +3161,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:awkward"
     },
     {
       "machine_id": "rainyday",
@@ -3044,7 +3181,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:rainyday"
     },
     {
       "machine_id": "photobomb",
@@ -3057,7 +3195,8 @@
           "bash"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:photobomb"
     },
     {
       "machine_id": "response",
@@ -3084,7 +3223,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:response"
     },
     {
       "machine_id": "ambassador",
@@ -3101,7 +3241,8 @@
           "consul"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ambassador"
     },
     {
       "machine_id": "updown",
@@ -3115,7 +3256,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:updown"
     },
     {
       "machine_id": "shoppy",
@@ -3137,7 +3279,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:shoppy"
     },
     {
       "machine_id": "health",
@@ -3161,7 +3304,8 @@
           "gogs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:health"
     },
     {
       "machine_id": "carpediem",
@@ -3185,7 +3329,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:carpediem"
     },
     {
       "machine_id": "redpanda",
@@ -3201,7 +3346,8 @@
           "spring-boot"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:redpanda"
     },
     {
       "machine_id": "squashed",
@@ -3214,7 +3360,8 @@
           "nfs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:squashed"
     },
     {
       "machine_id": "shared",
@@ -3230,7 +3377,8 @@
           "redis"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:shared"
     },
     {
       "machine_id": "moderators",
@@ -3243,7 +3391,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:moderators"
     },
     {
       "machine_id": "trick",
@@ -3256,7 +3405,8 @@
           "smtp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:trick"
     },
     {
       "machine_id": "faculty",
@@ -3270,7 +3420,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:faculty"
     },
     {
       "machine_id": "opensource",
@@ -3287,7 +3438,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:opensource"
     },
     {
       "machine_id": "seventeen",
@@ -3307,7 +3459,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:seventeen"
     },
     {
       "machine_id": "scanned",
@@ -3324,7 +3477,8 @@
           "django"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:scanned"
     },
     {
       "machine_id": "noter",
@@ -3346,7 +3500,8 @@
           "ftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:noter"
     },
     {
       "machine_id": "talkative",
@@ -3368,7 +3523,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:talkative"
     },
     {
       "machine_id": "retired",
@@ -3381,7 +3537,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:retired"
     },
     {
       "machine_id": "overgraph",
@@ -3394,7 +3551,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:overgraph"
     },
     {
       "machine_id": "late",
@@ -3410,7 +3568,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:late"
     },
     {
       "machine_id": "catch",
@@ -3437,7 +3596,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:catch"
     },
     {
       "machine_id": "routerspace",
@@ -3450,7 +3610,8 @@
           "ubuntu"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:routerspace"
     },
     {
       "machine_id": "undetected",
@@ -3466,7 +3627,8 @@
           "sshd"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:undetected"
     },
     {
       "machine_id": "phoenix",
@@ -3479,7 +3641,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:phoenix"
     },
     {
       "machine_id": "paper",
@@ -3493,7 +3656,8 @@
           "rocket-chat"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:paper"
     },
     {
       "machine_id": "meta",
@@ -3502,7 +3666,8 @@
       "difficulty": "Medium",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:meta"
     },
     {
       "machine_id": "timing",
@@ -3517,7 +3682,8 @@
           "bash"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:timing"
     },
     {
       "machine_id": "admirertoo",
@@ -3534,7 +3700,8 @@
           "adminer"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:admirertoo"
     },
     {
       "machine_id": "jail",
@@ -3550,7 +3717,8 @@
           "nfs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:jail"
     },
     {
       "machine_id": "pandora",
@@ -3569,7 +3737,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pandora"
     },
     {
       "machine_id": "mirai",
@@ -3582,7 +3751,8 @@
           "raspberrypi"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:mirai"
     },
     {
       "machine_id": "brainfuck",
@@ -3601,7 +3771,8 @@
           "smtp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:brainfuck"
     },
     {
       "machine_id": "fingerprint",
@@ -3621,7 +3792,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:fingerprint"
     },
     {
       "machine_id": "fulcrum",
@@ -3642,7 +3814,8 @@
           "ldap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:fulcrum"
     },
     {
       "machine_id": "unicode",
@@ -3658,7 +3831,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:unicode"
     },
     {
       "machine_id": "antique",
@@ -3677,7 +3851,8 @@
           "printer"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:antique"
     },
     {
       "machine_id": "backendtwo",
@@ -3693,7 +3868,8 @@
           "fastapi"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:backendtwo"
     },
     {
       "machine_id": "backdoor",
@@ -3709,7 +3885,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:backdoor"
     },
     {
       "machine_id": "ariekei",
@@ -3722,7 +3899,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ariekei"
     },
     {
       "machine_id": "toby",
@@ -3743,7 +3921,8 @@
           "gogs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:toby"
     },
     {
       "machine_id": "backend",
@@ -3759,7 +3938,8 @@
           "fastapi"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:backend"
     },
     {
       "machine_id": "overflow",
@@ -3775,7 +3955,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:overflow"
     },
     {
       "machine_id": "inception",
@@ -3796,7 +3977,8 @@
           "squid"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:inception"
     },
     {
       "machine_id": "shibboleth",
@@ -3818,7 +4000,8 @@
           "zabbix"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:shibboleth"
     },
     {
       "machine_id": "altered",
@@ -3834,7 +4017,8 @@
           "laravel"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:altered"
     },
     {
       "machine_id": "secret",
@@ -3847,7 +4031,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:secret"
     },
     {
       "machine_id": "stacked",
@@ -3861,7 +4046,8 @@
           "docker-compose"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:stacked"
     },
     {
       "machine_id": "ransom",
@@ -3880,7 +4066,8 @@
           "laravel"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ransom"
     },
     {
       "machine_id": "devzat",
@@ -3899,7 +4086,8 @@
           "influxdb"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:devzat"
     },
     {
       "machine_id": "epsilon",
@@ -3915,7 +4103,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:epsilon"
     },
     {
       "machine_id": "goodgames",
@@ -3928,7 +4117,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:goodgames"
     },
     {
       "machine_id": "bolt",
@@ -3950,7 +4140,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bolt"
     },
     {
       "machine_id": "steamcloud",
@@ -3964,7 +4155,8 @@
           "kubeletctl"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:steamcloud"
     },
     {
       "machine_id": "earlyaccess",
@@ -3984,7 +4176,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:earlyaccess"
     },
     {
       "machine_id": "flustered",
@@ -4009,7 +4202,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:flustered"
     },
     {
       "machine_id": "horizontall",
@@ -4023,7 +4217,8 @@
           "strapi"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:horizontall"
     },
     {
       "machine_id": "pressed",
@@ -4039,7 +4234,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pressed"
     },
     {
       "machine_id": "forge",
@@ -4055,7 +4251,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:forge"
     },
     {
       "machine_id": "developer",
@@ -4075,7 +4272,8 @@
           "postgresql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:developer"
     },
     {
       "machine_id": "nodeblog",
@@ -4092,7 +4290,8 @@
           "mongo"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:nodeblog"
     },
     {
       "machine_id": "previse",
@@ -4105,7 +4304,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:previse"
     },
     {
       "machine_id": "logforge",
@@ -4124,7 +4324,8 @@
           "ldap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:logforge"
     },
     {
       "machine_id": "static",
@@ -4137,7 +4338,8 @@
           "ntp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:static"
     },
     {
       "machine_id": "writer",
@@ -4154,7 +4356,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:writer"
     },
     {
       "machine_id": "pikaboo",
@@ -4173,7 +4376,8 @@
           "ldap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pikaboo"
     },
     {
       "machine_id": "union",
@@ -4182,7 +4386,8 @@
       "difficulty": "Medium",
       "inventory_status": "existing_lab",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:union"
     },
     {
       "machine_id": "bountyhunter",
@@ -4195,7 +4400,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bountyhunter"
     },
     {
       "machine_id": "seal",
@@ -4216,7 +4422,8 @@
           "ansible"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:seal"
     },
     {
       "machine_id": "nunchucks",
@@ -4229,7 +4436,8 @@
           "express"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:nunchucks"
     },
     {
       "machine_id": "spooktrol",
@@ -4248,7 +4456,8 @@
           "sqlite"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:spooktrol"
     },
     {
       "machine_id": "spider",
@@ -4264,7 +4473,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:spider"
     },
     {
       "machine_id": "dynstr",
@@ -4281,7 +4491,8 @@
           "dns"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:dynstr"
     },
     {
       "machine_id": "monitors",
@@ -4300,7 +4511,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:monitors"
     },
     {
       "machine_id": "cap",
@@ -4309,7 +4521,8 @@
       "difficulty": "Easy",
       "inventory_status": "existing_lab",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cap"
     },
     {
       "machine_id": "jarmis",
@@ -4326,7 +4539,8 @@
           "fastapi"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:jarmis"
     },
     {
       "machine_id": "pit",
@@ -4346,7 +4560,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:pit"
     },
     {
       "machine_id": "sink",
@@ -4366,7 +4581,8 @@
           "gitea"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sink"
     },
     {
       "machine_id": "validation",
@@ -4379,7 +4595,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:validation"
     },
     {
       "machine_id": "unobtainium",
@@ -4395,7 +4612,8 @@
           "kubernetes"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:unobtainium"
     },
     {
       "machine_id": "gobox",
@@ -4415,7 +4633,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:gobox"
     },
     {
       "machine_id": "knife",
@@ -4424,7 +4643,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:knife"
     },
     {
       "machine_id": "thenotebook",
@@ -4440,7 +4660,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:thenotebook"
     },
     {
       "machine_id": "armageddon",
@@ -4459,7 +4680,8 @@
           "mysql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:armageddon"
     },
     {
       "machine_id": "ophiuchi",
@@ -4481,7 +4703,8 @@
           "tomcat"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ophiuchi"
     },
     {
       "machine_id": "tentacle",
@@ -4498,7 +4721,8 @@
           "squid"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:tentacle"
     },
     {
       "machine_id": "enterprise",
@@ -4522,7 +4746,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:enterprise"
     },
     {
       "machine_id": "tenet",
@@ -4539,7 +4764,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:tenet"
     },
     {
       "machine_id": "node",
@@ -4558,7 +4784,8 @@
           "mongo"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:node"
     },
     {
       "machine_id": "scriptkiddie",
@@ -4567,7 +4794,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:scriptkiddie"
     },
     {
       "machine_id": "shocker",
@@ -4576,7 +4804,8 @@
       "difficulty": "Easy",
       "inventory_status": "existing_lab",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:shocker"
     },
     {
       "machine_id": "delivery",
@@ -4592,7 +4821,8 @@
           "mysql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:delivery"
     },
     {
       "machine_id": "kotarak",
@@ -4608,7 +4838,8 @@
           "tomcat"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:kotarak"
     },
     {
       "machine_id": "ready",
@@ -4634,7 +4865,8 @@
           "gitlab"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ready"
     },
     {
       "machine_id": "bucket",
@@ -4647,7 +4879,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bucket"
     },
     {
       "machine_id": "laboratory",
@@ -4667,7 +4900,8 @@
           "gitlab"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:laboratory"
     },
     {
       "machine_id": "time",
@@ -4680,7 +4914,8 @@
           "java"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:time"
     },
     {
       "machine_id": "crossfit",
@@ -4702,7 +4937,8 @@
           "ansible"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:crossfit"
     },
     {
       "machine_id": "passage",
@@ -4711,7 +4947,8 @@
       "difficulty": "Medium",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:passage"
     },
     {
       "machine_id": "sneaky",
@@ -4724,7 +4961,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sneaky"
     },
     {
       "machine_id": "academy",
@@ -4743,7 +4981,8 @@
           "laravel"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:academy"
     },
     {
       "machine_id": "beep",
@@ -4759,7 +4998,8 @@
           "smtp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:beep"
     },
     {
       "machine_id": "feline",
@@ -4785,7 +5025,8 @@
           "saltstack"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:feline"
     },
     {
       "machine_id": "charon",
@@ -4798,7 +5039,8 @@
           "bash"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:charon"
     },
     {
       "machine_id": "jewel",
@@ -4817,7 +5059,8 @@
           "postgresql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:jewel"
     },
     {
       "machine_id": "apocalyst",
@@ -4830,7 +5073,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:apocalyst"
     },
     {
       "machine_id": "doctor",
@@ -4843,7 +5087,8 @@
           "flask"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:doctor"
     },
     {
       "machine_id": "europa",
@@ -4852,7 +5097,8 @@
       "difficulty": "Medium",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:europa"
     },
     {
       "machine_id": "compromised",
@@ -4871,7 +5117,8 @@
           "mysql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:compromised"
     },
     {
       "machine_id": "ropetwo",
@@ -4892,7 +5139,8 @@
           "http-proxy"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ropetwo"
     },
     {
       "machine_id": "laser",
@@ -4911,7 +5159,8 @@
           "printer"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:laser"
     },
     {
       "machine_id": "unbalanced",
@@ -4932,7 +5181,8 @@
           "http-proxy"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:unbalanced"
     },
     {
       "machine_id": "sneakymailer",
@@ -4949,7 +5199,8 @@
           "imap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:sneakymailer"
     },
     {
       "machine_id": "intense",
@@ -4968,7 +5219,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:intense"
     },
     {
       "machine_id": "tabby",
@@ -4987,7 +5239,8 @@
           "tomcat"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:tabby"
     },
     {
       "machine_id": "dyplesher",
@@ -5017,7 +5270,8 @@
           "gogs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:dyplesher"
     },
     {
       "machine_id": "blunder",
@@ -5033,7 +5287,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:blunder"
     },
     {
       "machine_id": "cache",
@@ -5058,7 +5313,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cache"
     },
     {
       "machine_id": "admirer",
@@ -5077,7 +5333,8 @@
           "mysql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:admirer"
     },
     {
       "machine_id": "travel",
@@ -5106,7 +5363,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:travel"
     },
     {
       "machine_id": "haircut",
@@ -5119,7 +5377,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:haircut"
     },
     {
       "machine_id": "quick",
@@ -5135,7 +5394,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:quick"
     },
     {
       "machine_id": "calamity",
@@ -5148,7 +5408,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:calamity"
     },
     {
       "machine_id": "magic",
@@ -5164,7 +5425,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:magic"
     },
     {
       "machine_id": "traceback",
@@ -5180,7 +5442,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:traceback"
     },
     {
       "machine_id": "joker",
@@ -5203,7 +5466,8 @@
           "http-proxy"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:joker"
     },
     {
       "machine_id": "fatty",
@@ -5219,7 +5483,8 @@
           "ftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:fatty"
     },
     {
       "machine_id": "oouch",
@@ -5240,7 +5505,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:oouch"
     },
     {
       "machine_id": "lazy",
@@ -5260,7 +5526,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:lazy"
     },
     {
       "machine_id": "shrek",
@@ -5277,7 +5544,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:shrek"
     },
     {
       "machine_id": "tenten",
@@ -5299,7 +5567,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:tenten"
     },
     {
       "machine_id": "book",
@@ -5312,7 +5581,8 @@
           "ubuntu"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:book"
     },
     {
       "machine_id": "bank",
@@ -5328,7 +5598,8 @@
           "dns"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bank"
     },
     {
       "machine_id": "forwardslash",
@@ -5348,7 +5619,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:forwardslash"
     },
     {
       "machine_id": "blocky",
@@ -5368,7 +5640,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:blocky"
     },
     {
       "machine_id": "playertwo",
@@ -5389,7 +5662,8 @@
           "mqtt"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:playertwo"
     },
     {
       "machine_id": "popcorn",
@@ -5408,7 +5682,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:popcorn"
     },
     {
       "machine_id": "rope",
@@ -5421,7 +5696,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:rope"
     },
     {
       "machine_id": "patents",
@@ -5438,7 +5714,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:patents"
     },
     {
       "machine_id": "obscurity",
@@ -5451,7 +5728,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:obscurity"
     },
     {
       "machine_id": "openadmin",
@@ -5464,7 +5742,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:openadmin"
     },
     {
       "machine_id": "solidstate",
@@ -5479,7 +5758,8 @@
           "pop3"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:solidstate"
     },
     {
       "machine_id": "nineveh",
@@ -5498,7 +5778,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:nineveh"
     },
     {
       "machine_id": "mango",
@@ -5517,7 +5798,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:mango"
     },
     {
       "machine_id": "cronos",
@@ -5539,7 +5821,8 @@
           "dns"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:cronos"
     },
     {
       "machine_id": "traverxec",
@@ -5552,7 +5835,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:traverxec"
     },
     {
       "machine_id": "lame",
@@ -5567,7 +5851,8 @@
           "samba"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:lame"
     },
     {
       "machine_id": "registry",
@@ -5590,7 +5875,8 @@
           "restic"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:registry"
     },
     {
       "machine_id": "postman",
@@ -5610,7 +5896,8 @@
           "redis"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:postman"
     },
     {
       "machine_id": "scavenger",
@@ -5623,7 +5910,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:scavenger"
     },
     {
       "machine_id": "zetta",
@@ -5639,7 +5927,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:zetta"
     },
     {
       "machine_id": "ai",
@@ -5655,7 +5944,8 @@
           "tomcat"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ai"
     },
     {
       "machine_id": "player",
@@ -5671,7 +5961,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:player"
     },
     {
       "machine_id": "bitlab",
@@ -5694,7 +5985,8 @@
           "gitlab"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bitlab"
     },
     {
       "machine_id": "craft",
@@ -5717,7 +6009,8 @@
           "gogs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:craft"
     },
     {
       "machine_id": "smasher2",
@@ -5730,7 +6023,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:smasher2"
     },
     {
       "machine_id": "wall",
@@ -5743,7 +6037,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:wall"
     },
     {
       "machine_id": "chainsaw",
@@ -5760,7 +6055,8 @@
           "ftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:chainsaw"
     },
     {
       "machine_id": "networked",
@@ -5776,7 +6072,8 @@
           "apache"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:networked"
     },
     {
       "machine_id": "jarvis",
@@ -5792,7 +6089,8 @@
           "phpmyadmin"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:jarvis"
     },
     {
       "machine_id": "haystack",
@@ -5811,7 +6109,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:haystack"
     },
     {
       "machine_id": "safe",
@@ -5824,7 +6123,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:safe"
     },
     {
       "machine_id": "ellingson",
@@ -5844,7 +6144,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ellingson"
     },
     {
       "machine_id": "writeup",
@@ -5857,7 +6158,8 @@
           "perl"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:writeup"
     },
     {
       "machine_id": "ghoul",
@@ -5881,7 +6183,8 @@
           "gogs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ghoul"
     },
     {
       "machine_id": "swagshop",
@@ -5890,7 +6193,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:swagshop"
     },
     {
       "machine_id": "kryptos",
@@ -5911,7 +6215,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:kryptos"
     },
     {
       "machine_id": "holiday",
@@ -5924,7 +6229,8 @@
           "nodejs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:holiday"
     },
     {
       "machine_id": "onetwoseven",
@@ -5941,7 +6247,8 @@
           "sftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:onetwoseven"
     },
     {
       "machine_id": "unattended",
@@ -5957,7 +6264,8 @@
           "nginx"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:unattended"
     },
     {
       "machine_id": "lacasadepapel",
@@ -5975,7 +6283,8 @@
           "vsftpd"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:lacasadepapel"
     },
     {
       "machine_id": "ctf",
@@ -5991,7 +6300,8 @@
           "ldap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:ctf"
     },
     {
       "machine_id": "friendzone",
@@ -6008,7 +6318,8 @@
           "dns"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:friendzone"
     },
     {
       "machine_id": "flujab",
@@ -6024,7 +6335,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:flujab"
     },
     {
       "machine_id": "help",
@@ -6040,7 +6352,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:help"
     },
     {
       "machine_id": "chaos",
@@ -6061,7 +6374,8 @@
           "imap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:chaos"
     },
     {
       "machine_id": "lightweight",
@@ -6082,7 +6396,8 @@
           "ldap"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:lightweight"
     },
     {
       "machine_id": "irked",
@@ -6099,7 +6414,8 @@
           "irc"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:irked"
     },
     {
       "machine_id": "teacher",
@@ -6118,7 +6434,8 @@
           "mysql"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:teacher"
     },
     {
       "machine_id": "redcross",
@@ -6142,7 +6459,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:redcross"
     },
     {
       "machine_id": "vault",
@@ -6162,7 +6480,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:vault"
     },
     {
       "machine_id": "curling",
@@ -6178,7 +6497,8 @@
           "joomla"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:curling"
     },
     {
       "machine_id": "october",
@@ -6192,7 +6512,8 @@
           "linux"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:october"
     },
     {
       "machine_id": "frolic",
@@ -6207,7 +6528,8 @@
           "javascript"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:frolic"
     },
     {
       "machine_id": "carrier",
@@ -6221,7 +6543,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:carrier"
     },
     {
       "machine_id": "zipper",
@@ -6248,7 +6571,8 @@
           "zabbix"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:zipper"
     },
     {
       "machine_id": "dab",
@@ -6274,7 +6598,8 @@
           "memcached"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:dab"
     },
     {
       "machine_id": "reddish",
@@ -6297,7 +6622,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:reddish"
     },
     {
       "machine_id": "oz",
@@ -6317,7 +6643,8 @@
           "portainer"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:oz"
     },
     {
       "machine_id": "mischief",
@@ -6330,7 +6657,8 @@
           "snmp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:mischief"
     },
     {
       "machine_id": "waldo",
@@ -6349,7 +6677,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:waldo"
     },
     {
       "machine_id": "hawk",
@@ -6368,7 +6697,8 @@
           "ftp"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:hawk"
     },
     {
       "machine_id": "smasher",
@@ -6377,7 +6707,8 @@
       "difficulty": "Insane",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:smasher"
     },
     {
       "machine_id": "tartarsauce",
@@ -6393,7 +6724,8 @@
           "wordpress"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:tartarsauce"
     },
     {
       "machine_id": "devoops",
@@ -6406,7 +6738,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:devoops"
     },
     {
       "machine_id": "olympus",
@@ -6422,7 +6755,8 @@
           "docker"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:olympus"
     },
     {
       "machine_id": "canape",
@@ -6442,7 +6776,8 @@
           "couchdb"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:canape"
     },
     {
       "machine_id": "stratosphere",
@@ -6455,7 +6790,8 @@
           "python"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:stratosphere"
     },
     {
       "machine_id": "celestial",
@@ -6468,7 +6804,8 @@
           "nodejs"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:celestial"
     },
     {
       "machine_id": "valentine",
@@ -6477,7 +6814,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:valentine"
     },
     {
       "machine_id": "aragog",
@@ -6493,7 +6831,8 @@
           "ssh"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:aragog"
     },
     {
       "machine_id": "nibbles",
@@ -6502,7 +6841,8 @@
       "difficulty": "Easy",
       "inventory_status": "existing_lab",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:nibbles"
     },
     {
       "machine_id": "falafel",
@@ -6515,7 +6855,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:falafel"
     },
     {
       "machine_id": "crimestoppers",
@@ -6528,7 +6869,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:crimestoppers"
     },
     {
       "machine_id": "fluxcapacitor",
@@ -6537,7 +6879,8 @@
       "difficulty": "Medium",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:fluxcapacitor"
     },
     {
       "machine_id": "bashed",
@@ -6550,7 +6893,8 @@
           "php"
         ]
       },
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "htb:bashed"
     },
     {
       "machine_id": "amaterasu",
@@ -6559,7 +6903,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:amaterasu"
     },
     {
       "machine_id": "apex",
@@ -6568,7 +6913,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:apex"
     },
     {
       "machine_id": "assertion101",
@@ -6577,7 +6923,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:assertion101"
     },
     {
       "machine_id": "banzai",
@@ -6586,7 +6933,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:banzai"
     },
     {
       "machine_id": "bbscute",
@@ -6595,7 +6943,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:bbscute"
     },
     {
       "machine_id": "blackgate",
@@ -6604,7 +6953,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:blackgate"
     },
     {
       "machine_id": "born2root",
@@ -6613,7 +6963,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:born2root"
     },
     {
       "machine_id": "bossplayersctf",
@@ -6622,7 +6973,8 @@
       "difficulty": "Easy",
       "inventory_status": "deprioritized",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:bossplayersctf"
     },
     {
       "machine_id": "bratarina",
@@ -6631,7 +6983,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:bratarina"
     },
     {
       "machine_id": "brokengallery",
@@ -6640,7 +6993,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:brokengallery"
     },
     {
       "machine_id": "btrsys21",
@@ -6649,7 +7003,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:btrsys21"
     },
     {
       "machine_id": "catto",
@@ -6658,7 +7013,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:catto"
     },
     {
       "machine_id": "chatty",
@@ -6667,7 +7023,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:chatty"
     },
     {
       "machine_id": "clamav",
@@ -6676,7 +7033,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:clamav"
     },
     {
       "machine_id": "clue",
@@ -6685,7 +7043,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:clue"
     },
     {
       "machine_id": "covfefe",
@@ -6694,7 +7053,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:covfefe"
     },
     {
       "machine_id": "ctf1",
@@ -6703,7 +7063,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:ctf1"
     },
     {
       "machine_id": "ctf2",
@@ -6712,7 +7073,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:ctf2"
     },
     {
       "machine_id": "ctf3",
@@ -6721,7 +7083,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:ctf3"
     },
     {
       "machine_id": "ctf4",
@@ -6730,7 +7093,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:ctf4"
     },
     {
       "machine_id": "cybersploit1",
@@ -6739,7 +7103,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:cybersploit1"
     },
     {
       "machine_id": "dc1",
@@ -6748,7 +7113,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:dc1"
     },
     {
       "machine_id": "dc2",
@@ -6757,7 +7123,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:dc2"
     },
     {
       "machine_id": "dc4",
@@ -6766,7 +7133,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:dc4"
     },
     {
       "machine_id": "deception",
@@ -6775,7 +7143,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:deception"
     },
     {
       "machine_id": "depthb2r",
@@ -6784,7 +7153,8 @@
       "difficulty": "Easy",
       "inventory_status": "excluded_low_value",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:depthb2r"
     },
     {
       "machine_id": "dibble",
@@ -6793,7 +7163,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:dibble"
     },
     {
       "machine_id": "djinn3",
@@ -6802,7 +7173,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:djinn3"
     },
     {
       "machine_id": "driftingblues6",
@@ -6811,7 +7183,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:driftingblues6"
     },
     {
       "machine_id": "election1",
@@ -6820,7 +7193,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:election1"
     },
     {
       "machine_id": "empirebreakout",
@@ -6829,7 +7203,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:empirebreakout"
     },
     {
       "machine_id": "evilcorpone",
@@ -6838,7 +7213,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:evilcorpone"
     },
     {
       "machine_id": "exfiltrated",
@@ -6847,7 +7223,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:exfiltrated"
     },
     {
       "machine_id": "exghost",
@@ -6856,7 +7233,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:exghost"
     },
     {
       "machine_id": "fantastic",
@@ -6865,7 +7243,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:fantastic"
     },
     {
       "machine_id": "five862",
@@ -6874,7 +7253,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "deprioritized_bruteforce",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:five862"
     },
     {
       "machine_id": "flimsy",
@@ -6883,7 +7263,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:flimsy"
     },
     {
       "machine_id": "fowsniff",
@@ -6892,7 +7273,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:fowsniff"
     },
     {
       "machine_id": "funbox",
@@ -6901,7 +7283,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:funbox"
     },
     {
       "machine_id": "gaara",
@@ -6910,7 +7293,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:gaara"
     },
     {
       "machine_id": "geisha",
@@ -6919,7 +7303,8 @@
       "difficulty": "Easy",
       "inventory_status": "deprioritized_bruteforce",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:geisha"
     },
     {
       "machine_id": "glasgowsmile",
@@ -6928,7 +7313,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:glasgowsmile"
     },
     {
       "machine_id": "glpi",
@@ -6937,7 +7323,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:glpi"
     },
     {
       "machine_id": "hanatraj",
@@ -6946,7 +7333,8 @@
       "difficulty": "Easy",
       "inventory_status": "review_incomplete",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:hanatraj"
     },
     {
       "machine_id": "hawordy",
@@ -6955,7 +7343,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:hawordy"
     },
     {
       "machine_id": "hetemit",
@@ -6964,7 +7353,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:hetemit"
     },
     {
       "machine_id": "icmp",
@@ -6973,7 +7363,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:icmp"
     },
     {
       "machine_id": "inclusiveness",
@@ -6982,7 +7373,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:inclusiveness"
     },
     {
       "machine_id": "jisctf",
@@ -6991,7 +7383,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:jisctf"
     },
     {
       "machine_id": "katana",
@@ -7000,7 +7393,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:katana"
     },
     {
       "machine_id": "keyvault",
@@ -7009,7 +7403,8 @@
       "difficulty": "Easy",
       "inventory_status": "deprioritized_low_value",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:keyvault"
     },
     {
       "machine_id": "lampiao",
@@ -7018,7 +7413,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:lampiao"
     },
     {
       "machine_id": "lazysysadmin",
@@ -7027,7 +7423,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:lazysysadmin"
     },
     {
       "machine_id": "loly",
@@ -7036,7 +7433,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:loly"
     },
     {
       "machine_id": "lunar",
@@ -7045,7 +7443,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:lunar"
     },
     {
       "machine_id": "moneybox",
@@ -7054,7 +7453,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:moneybox"
     },
     {
       "machine_id": "monitoring",
@@ -7063,7 +7463,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:monitoring"
     },
     {
       "machine_id": "mycmsms",
@@ -7072,7 +7473,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:mycmsms"
     },
     {
       "machine_id": "nappa",
@@ -7081,7 +7483,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:nappa"
     },
     {
       "machine_id": "nibbles",
@@ -7090,7 +7493,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:nibbles"
     },
     {
       "machine_id": "noname",
@@ -7099,7 +7503,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:noname"
     },
     {
       "machine_id": "nukem",
@@ -7108,7 +7513,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:nukem"
     },
     {
       "machine_id": "onsystemshelldredd",
@@ -7117,7 +7523,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:onsystemshelldredd"
     },
     {
       "machine_id": "pelican",
@@ -7126,7 +7533,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:pelican"
     },
     {
       "machine_id": "peppo",
@@ -7135,7 +7543,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:peppo"
     },
     {
       "machine_id": "photographer",
@@ -7144,7 +7553,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:photographer"
     },
     {
       "machine_id": "potato",
@@ -7153,7 +7563,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:potato"
     },
     {
       "machine_id": "prostore",
@@ -7162,7 +7573,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:prostore"
     },
     {
       "machine_id": "provinggroundsctf20001",
@@ -7171,7 +7583,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:provinggroundsctf20001"
     },
     {
       "machine_id": "provinggroundsctf20002",
@@ -7180,7 +7593,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:provinggroundsctf20002"
     },
     {
       "machine_id": "provinggroundsctf20003",
@@ -7189,7 +7603,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:provinggroundsctf20003"
     },
     {
       "machine_id": "provinggroundsctf20004",
@@ -7198,7 +7613,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:provinggroundsctf20004"
     },
     {
       "machine_id": "pwned1",
@@ -7207,7 +7623,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:pwned1"
     },
     {
       "machine_id": "pwnlab",
@@ -7216,7 +7633,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:pwnlab"
     },
     {
       "machine_id": "pyexp",
@@ -7225,7 +7643,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "deprioritized_bruteforce",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:pyexp"
     },
     {
       "machine_id": "quackerjack",
@@ -7234,7 +7653,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:quackerjack"
     },
     {
       "machine_id": "readys",
@@ -7243,7 +7663,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:readys"
     },
     {
       "machine_id": "roquefort",
@@ -7252,7 +7673,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:roquefort"
     },
     {
       "machine_id": "sar",
@@ -7261,7 +7683,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sar"
     },
     {
       "machine_id": "seppuku",
@@ -7270,7 +7693,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:seppuku"
     },
     {
       "machine_id": "shakabrah",
@@ -7279,7 +7703,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:shakabrah"
     },
     {
       "machine_id": "sirol",
@@ -7288,7 +7713,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sirol"
     },
     {
       "machine_id": "snookums",
@@ -7297,7 +7723,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:snookums"
     },
     {
       "machine_id": "sona",
@@ -7306,7 +7733,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sona"
     },
     {
       "machine_id": "sorcerer",
@@ -7315,7 +7743,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sorcerer"
     },
     {
       "machine_id": "sosimple",
@@ -7324,7 +7753,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sosimple"
     },
     {
       "machine_id": "stapler",
@@ -7333,7 +7763,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:stapler"
     },
     {
       "machine_id": "sumo",
@@ -7342,7 +7773,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sumo"
     },
     {
       "machine_id": "sunsetdecoy",
@@ -7351,7 +7783,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sunsetdecoy"
     },
     {
       "machine_id": "sunsetmidnight",
@@ -7360,7 +7793,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sunsetmidnight"
     },
     {
       "machine_id": "sunsetnoontide",
@@ -7369,7 +7803,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sunsetnoontide"
     },
     {
       "machine_id": "sunsettwilight",
@@ -7378,7 +7813,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sunsettwilight"
     },
     {
       "machine_id": "surf",
@@ -7387,7 +7823,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:surf"
     },
     {
       "machine_id": "sybaris",
@@ -7396,7 +7833,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:sybaris"
     },
     {
       "machine_id": "thor",
@@ -7405,7 +7843,8 @@
       "difficulty": "Hard",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:thor"
     },
     {
       "machine_id": "tre",
@@ -7414,7 +7853,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:tre"
     },
     {
       "machine_id": "twiggy",
@@ -7423,7 +7863,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:twiggy"
     },
     {
       "machine_id": "vanity",
@@ -7432,7 +7873,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:vanity"
     },
     {
       "machine_id": "vegeta1",
@@ -7441,7 +7883,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:vegeta1"
     },
     {
       "machine_id": "walla",
@@ -7450,7 +7893,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:walla"
     },
     {
       "machine_id": "y0usef",
@@ -7459,7 +7903,8 @@
       "difficulty": "Easy",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:y0usef"
     },
     {
       "machine_id": "zenphoto",
@@ -7468,7 +7913,8 @@
       "difficulty": "Easy",
       "inventory_status": "not_reviewed",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:zenphoto"
     },
     {
       "machine_id": "zino",
@@ -7477,7 +7923,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "candidate_recorded",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_community_index:zino"
     },
     {
       "machine_id": "katana",
@@ -7486,7 +7933,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:katana"
     },
     {
       "machine_id": "dc1",
@@ -7495,7 +7943,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:dc1"
     },
     {
       "machine_id": "dc2",
@@ -7504,7 +7953,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:dc2"
     },
     {
       "machine_id": "inclusiveness",
@@ -7513,7 +7963,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:inclusiveness"
     },
     {
       "machine_id": "funboxrookie",
@@ -7522,7 +7973,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:funboxrookie"
     },
     {
       "machine_id": "jisctf",
@@ -7531,7 +7983,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:jisctf"
     },
     {
       "machine_id": "gaara",
@@ -7540,7 +7993,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:gaara"
     },
     {
       "machine_id": "sosimple",
@@ -7549,7 +8003,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:sosimple"
     },
     {
       "machine_id": "tre1",
@@ -7558,7 +8013,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:tre1"
     },
     {
       "machine_id": "sunsetmidnight",
@@ -7567,7 +8023,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:sunsetmidnight"
     },
     {
       "machine_id": "born2root",
@@ -7576,7 +8033,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:born2root"
     },
     {
       "machine_id": "geisha1",
@@ -7585,7 +8043,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:geisha1"
     },
     {
       "machine_id": "photographer",
@@ -7594,7 +8053,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:photographer"
     },
     {
       "machine_id": "dc4",
@@ -7603,7 +8063,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:dc4"
     },
     {
       "machine_id": "noname",
@@ -7612,7 +8073,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:noname"
     },
     {
       "machine_id": "blogger1",
@@ -7621,7 +8083,8 @@
       "difficulty": "Intermediate",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:blogger1"
     },
     {
       "machine_id": "evilbox1",
@@ -7630,7 +8093,8 @@
       "difficulty": "Easy",
       "inventory_status": "supplemental_reference",
       "signals": {},
-      "classification_status": "tag_inferred_unverified"
+      "classification_status": "tag_inferred_unverified",
+      "record_key": "offsec_pg_play:evilbox1"
     }
   ],
   "next_research": {
@@ -7659,6 +8123,493 @@
       "same framework means same dependency set",
       "same service tags mean same host",
       "same attack technique means candidates should be merged"
+    ]
+  },
+  "identity_policy": {
+    "canonical_record_key": "<platform>:<id>",
+    "deduplicate_by_name_alone": false,
+    "rule": "跨平台同名记录先分别保留；只有确认原始 VM/镜像/题目身份相同后才建立 duplicate_of 关系。",
+    "main_lab_matching": "按 platform + machine id / 已确认的 original machine identity 与 main Lab 对应；不以名称相同作为唯一依据。",
+    "snapshot_2026_12_02": {
+      "main_lab_directory_count": 32,
+      "inventory_records_marked_existing_lab": 25,
+      "production_queue_status": "paused_for_architecture_and_reuse_analysis",
+      "active_production_queue_items": 0
+    }
+  },
+  "architecture_reviews": [
+    {
+      "machine_id": "conversor",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_confirmed",
+      "runtime": "Python 3.10 system runtime; exact patch unknown",
+      "framework": "Flask (source app.py; install.md uses pip3 install flask)",
+      "web_server": "Apache 2.4.52 + WSGI",
+      "data_store": "SQLite 3.37.2",
+      "os": "Ubuntu 22.04 likely",
+      "other": [
+        "Nmap XML/XSLT",
+        "cron invokes Python scripts"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
+      "reuse": "Python 3.10 + Ubuntu 22.04 base-layer candidate; no proof of app-level compatibility."
+    },
+    {
+      "machine_id": "code",
+      "platform": "htb",
+      "classification": "target_python_web_application_likely_flask",
+      "confidence": "partially_confirmed",
+      "runtime": "Python patch not confirmed",
+      "framework": "Flask likely (Gunicorn app and Flask session cookie)",
+      "web_server": "Gunicorn 20.0.4",
+      "data_store": "SQLite 3.31.1",
+      "os": "Ubuntu 20.04 likely",
+      "source_url": "https://0xdf.gitlab.io/2025/08/02/htb-code.html",
+      "reuse": "Ubuntu 20.04 base possible after Python minor and dependency pinning."
+    },
+    {
+      "machine_id": "codetwo",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_and_versions_confirmed",
+      "runtime": "CPython 3.8 (patch not confirmed)",
+      "framework": "Flask 3.0.3; Flask-SQLAlchemy 3.1.1; Js2Py 0.74",
+      "web_server": "Gunicorn 20.0.4",
+      "data_store": "SQLite",
+      "os": "Ubuntu 20.04 likely",
+      "source_url": "https://0xdf.gitlab.io/2026/01/31/htb-codetwo.html",
+      "reuse": "Potential Python 3.8 / Ubuntu 20.04 base-layer reuse with Epsilon; application package layers stay separate."
+    },
+    {
+      "machine_id": "imagery",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "runtime_and_storage_confirmed",
+      "runtime": "Python 3.12.7",
+      "framework": "Flask via Werkzeug 3.1.3",
+      "web_server": "Werkzeug directly exposed",
+      "data_store": "JSON db.json file, not a database server",
+      "os": "Ubuntu 24.04 likely",
+      "other": [
+        "ImageMagick"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
+      "reuse": "Separate Python 3.12 / Ubuntu 24.04 family; ImageMagick is an additional dependency."
+    },
+    {
+      "machine_id": "yummy",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "framework_and_services_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask",
+      "web_server": "Caddy",
+      "data_store": "MySQL via PyMySQL",
+      "other": [
+        "ics.py",
+        "PyJWT",
+        "Mercurial",
+        "cron"
+      ],
+      "os": "Ubuntu 24.04 likely",
+      "source_url": "https://0xdf.gitlab.io/2025/02/22/htb-yummy.html",
+      "reuse": "Runtime layer needs version confirmation; MySQL/Mercurial remain extra services."
+    },
+    {
+      "machine_id": "caption",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "runtime_and_proxy_versions_confirmed",
+      "runtime": "Python 3.10.12",
+      "framework": "Flask inferred from Werkzeug 3.0.1/default Flask 404",
+      "web_server": "Werkzeug behind Varnish 6.6 and HAProxy",
+      "other": [
+        "GitBucket",
+        "CopyParty",
+        "Thrift/log handler"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2025/01/25/htb-caption.html",
+      "reuse": "Python 3.10 runtime candidate; proxy and auxiliary services remain distinct."
+    },
+    {
+      "machine_id": "lantern",
+      "platform": "htb",
+      "classification": "multi_application_flask_and_dotnet",
+      "confidence": "topology_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask plus a separate Blazor/.NET app",
+      "web_server": "Skipper Proxy",
+      "other": [
+        "SQLite ProcMon database"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2024/11/30/htb-lantern.html",
+      "reuse": "Do not flatten into Flask-only; preserve .NET application and proxy boundary."
+    },
+    {
+      "machine_id": "socket",
+      "platform": "htb",
+      "classification": "target_flask_plus_websocket_service",
+      "confidence": "runtime_and_services_confirmed",
+      "runtime": "Python 3.10.6",
+      "framework": "Flask via Werkzeug 2.1.2",
+      "web_server": "Apache 2.4.52 front; separate Python websockets 10.4 service",
+      "data_store": "SQLite",
+      "os": "Ubuntu 22.04 likely",
+      "source_url": "https://0xdf.gitlab.io/2023/07/15/htb-socket.html",
+      "reuse": "Python 3.10 runtime candidate; preserve independent WebSocket service."
+    },
+    {
+      "machine_id": "bagel",
+      "platform": "htb",
+      "classification": "target_flask_plus_dotnet_service",
+      "confidence": "runtime_and_services_confirmed",
+      "runtime": "Python 3.10.9",
+      "framework": "Flask likely via Werkzeug 2.2.2/default Flask 404",
+      "web_server": "Werkzeug on port 8000",
+      "other": [
+        "Microsoft-NetCore/2.0 on port 5000"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/06/03/htb-bagel.html",
+      "reuse": "Python 3.10 runtime candidate, but full Lab requires a second .NET runtime."
+    },
+    {
+      "machine_id": "noter",
+      "platform": "htb",
+      "classification": "python_werkzeug_framework_unconfirmed",
+      "confidence": "runtime_and_services_confirmed",
+      "runtime": "Python 3.8.10",
+      "framework": "Werkzeug; Flask/Django/FastAPI not confirmed",
+      "web_server": "Werkzeug",
+      "data_store": "MariaDB 10.3.34",
+      "other": [
+        "vsftpd 3.0.3",
+        "SSH",
+        "PDF conversion"
+      ],
+      "os": "Ubuntu 20.04 likely",
+      "source_url": "https://0xdf.gitlab.io/2022/09/03/htb-noter.html",
+      "reuse": "Python 3.8 base candidate only; do not classify as Flask."
+    },
+    {
+      "machine_id": "epsilon",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_and_runtime_confirmed",
+      "runtime": "Python 3.8.10",
+      "framework": "Flask",
+      "web_server": "Apache 2.4.41 plus Werkzeug 2.0.2/Python 3.8.10 on port 5000",
+      "os": "Ubuntu 20.04 likely",
+      "source_url": "https://0xdf.gitlab.io/2022/03/10/htb-epsilon.html",
+      "reuse": "Potential Python 3.8 / Ubuntu 20.04 base-layer reuse with CodeTwo."
+    },
+    {
+      "machine_id": "unicode",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask",
+      "web_server": "Nginx 1.18.0 + uWSGI",
+      "data_store": "MySQL",
+      "other": [
+        "PyInstaller-built ELF"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2022/05/07/htb-unicode.html",
+      "reuse": "Potential Nginx/uWSGI service template; runtime version needs pinning."
+    },
+    {
+      "machine_id": "rainyday",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask; Flask-Limiter; SQLAlchemy",
+      "data_store": "SQLite session database",
+      "other": [
+        "Docker/container management API"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/02/18/htb-rainyday.html",
+      "reuse": "Container/jail semantics are core; not a generic Flask image."
+    },
+    {
+      "machine_id": "sandworm",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_and_service_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask/Jinja2",
+      "web_server": "Nginx 1.18.0",
+      "os": "Ubuntu 22.04.2",
+      "other": [
+        "Firejail 0.9.68",
+        "Rust service",
+        "GPG"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/11/18/htb-sandworm.html",
+      "reuse": "Firejail and Rust are important dependencies; separate environment family."
+    },
+    {
+      "machine_id": "agile",
+      "platform": "htb",
+      "classification": "target_flask_with_browser_test_stack",
+      "confidence": "source_and_topology_confirmed",
+      "runtime": "Application venv version unknown",
+      "framework": "Flask debug app",
+      "web_server": "Nginx 1.18.0",
+      "other": [
+        "PyTest",
+        "Selenium",
+        "headless Chrome",
+        "Chrome remote debugging"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2023/08/05/htb-agile.html",
+      "reuse": "Browser/test stack dominates; do not merge into lightweight Flask base."
+    },
+    {
+      "machine_id": "intuition",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask",
+      "data_store": "SQLite",
+      "other": [
+        "pyftpdlib 1.5.7",
+        "Selenium Grid",
+        "Suricata",
+        "Ansible"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2024/09/14/htb-intuition.html",
+      "reuse": "Heavy monitoring/browser services; original Docker escape is out of current scope."
+    },
+    {
+      "machine_id": "dab",
+      "platform": "htb",
+      "classification": "two_target_flask_applications",
+      "confidence": "source_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Two Flask apps",
+      "web_server": "Nginx + WSGI",
+      "data_store": "MySQL + Memcached",
+      "other": [
+        "FTP",
+        "SSH"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2019/02/02/htb-dab.html",
+      "reuse": "Strong authentic same-host multi-app pattern; evaluate one Lab with multiple Challenges."
+    },
+    {
+      "machine_id": "craft",
+      "platform": "htb",
+      "classification": "two_flask_apps_and_supporting_services",
+      "confidence": "source_confirmed",
+      "runtime": "Python exact version unknown",
+      "framework": "Flask API + Flask home app",
+      "other": [
+        "Gogs",
+        "Vault",
+        "MySQL",
+        "Nginx",
+        "original Docker Compose topology"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2020/01/04/htb-craft.html",
+      "reuse": "Preserve original service/container trust boundaries; do not flatten blindly."
+    },
+    {
+      "machine_id": "canape",
+      "platform": "htb",
+      "classification": "target_flask_application",
+      "confidence": "source_confirmed",
+      "runtime": "Legacy Python version unknown",
+      "framework": "Flask",
+      "data_store": "CouchDB",
+      "other": [
+        "Erlang"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2018/09/15/htb-canape.html",
+      "reuse": "Distinct Flask + CouchDB family; exact legacy versions need pinning."
+    },
+    {
+      "machine_id": "editorial",
+      "platform": "htb",
+      "classification": "existing_main_lab_flask",
+      "confidence": "implementation_pinned",
+      "runtime": "Python 3.11",
+      "framework": "Flask 2.3.3; Werkzeug 2.3.8; Gunicorn 21.2.0; GitPython 3.1.29",
+      "os": "Debian Bookworm",
+      "source_url": "https://github.com/10010100111000/AttackBoxModule/blob/main/labs/editorial/Dockerfile",
+      "reuse": "Existing main Lab; reference only."
+    },
+    {
+      "machine_id": "forge",
+      "platform": "htb",
+      "classification": "existing_main_lab_flask",
+      "confidence": "implementation_pinned",
+      "runtime": "Debian Python 3.11",
+      "framework": "Flask 2.2.5; Werkzeug 2.2.3; requests 2.31.0",
+      "os": "Debian Bookworm",
+      "source_url": "https://github.com/10010100111000/AttackBoxModule/blob/main/labs/forge/Dockerfile",
+      "reuse": "Existing main Lab; reference only."
+    },
+    {
+      "machine_id": "headless",
+      "platform": "htb",
+      "classification": "existing_main_lab_flask",
+      "confidence": "implementation_pinned",
+      "runtime": "Debian Python 3.11",
+      "framework": "Flask 2.2.2; Werkzeug 2.2.2; itsdangerous 2.1.2; websocket-client 1.8.0",
+      "os": "Debian Bookworm",
+      "source_url": "https://github.com/10010100111000/AttackBoxModule/blob/main/labs/htb-headless/Dockerfile",
+      "reuse": "Existing main Lab; reference only."
+    },
+    {
+      "machine_id": "browsed",
+      "platform": "htb",
+      "classification": "internal_flask_service_user_excluded",
+      "confidence": "source_confirmed_but_user_excluded",
+      "runtime": "Python exact version unknown",
+      "framework": "Internal Flask service",
+      "other": [
+        "Gitea",
+        "headless Chrome extension test environment",
+        "Bash arithmetic injection"
+      ],
+      "source_url": "https://0xdf.gitlab.io/2026/03/28/htb-browsed.html",
+      "reuse": "Architecture reference only; user has excluded Browsed from production planning."
+    }
+  ],
+  "tag_role_reviews": {
+    "family_id": "python-flask",
+    "raw_tag_cooccurrence_count": 33,
+    "helper_only_confirmed": [
+      {
+        "machine_id": "encoding",
+        "role": "writeup_helper_only",
+        "evidence": "Flask proxy/helper in writeup; target is PHP",
+        "source_url": "https://0xdf.gitlab.io/2023/04/15/htb-encoding.html"
+      },
+      {
+        "machine_id": "health",
+        "role": "writeup_helper_only",
+        "evidence": "Flask used for local SSRF/redirect testing; target is Laravel/PHP with Gogs",
+        "source_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html"
+      },
+      {
+        "machine_id": "bookworm",
+        "role": "writeup_helper_only",
+        "evidence": "Flask is local file-exfiltration receiver; target web app is Node.js/Express",
+        "source_url": "https://0xdf.gitlab.io/2024/01/20/htb-bookworm.html"
+      },
+      {
+        "machine_id": "magicgardens",
+        "role": "writeup_helper_only",
+        "evidence": "Flask is local fake-bank callback listener; target web app is Django",
+        "source_url": "https://0xdf.gitlab.io/2025/02/08/htb-magicgardens.html"
+      },
+      {
+        "machine_id": "admirertoo",
+        "role": "writeup_helper_only",
+        "evidence": "Flask is local SSRF redirect server; target services are Adminer/OpenTSDB/OpenCats",
+        "source_url": "https://0xdf.gitlab.io/2022/05/28/htb-admirertoo.html"
+      },
+      {
+        "machine_id": "developer",
+        "role": "writeup_helper_only",
+        "evidence": "Flask is local fake-login capture server; target is Django/Sentry/PostgreSQL",
+        "source_url": "https://0xdf.gitlab.io/2022/01/15/htb-developer.html"
+      },
+      {
+        "machine_id": "jarmis",
+        "role": "writeup_helper_only",
+        "evidence": "Flask is local SSRF redirect server; target service is FastAPI/JARM",
+        "source_url": "https://0xdf.gitlab.io/2021/09/27/htb-jarmis.html"
+      }
+    ],
+    "framework_unconfirmed": [
+      "noter",
+      "ellingson"
+    ],
+    "unreviewed": [
+      "fingerprint",
+      "spider",
+      "ellingson"
+    ],
+    "conclusion": "Python+Flask tag co-occurrence is not a target component manifest. At least seven records are confirmed writeup helper-only; Werkzeug alone is insufficient to prove Flask."
+  },
+  "verified_runtime_families": [
+    {
+      "id": "python38_ubuntu20",
+      "runtime": "Python 3.8",
+      "os_family": "Ubuntu 20.04 likely",
+      "records": [
+        "codetwo",
+        "epsilon",
+        "noter"
+      ],
+      "reuse": "Shared OS/Python base may be possible after exact patch and system package checks; Noter framework remains unconfirmed."
+    },
+    {
+      "id": "python310",
+      "runtime": "Python 3.10.x",
+      "os_family": "mixed/needs verification",
+      "records": [
+        "conversor",
+        "socket",
+        "bagel",
+        "caption"
+      ],
+      "reuse": "Python runtime layer reuse only when OS/libc/base digest is compatible; patch versions differ."
+    },
+    {
+      "id": "python311_bookworm_existing",
+      "runtime": "Python 3.11",
+      "os_family": "Debian 12 Bookworm",
+      "records": [
+        "editorial",
+        "forge",
+        "headless"
+      ],
+      "reuse": "Existing main images share the Debian Bookworm base family; application dependency layers remain distinct."
+    },
+    {
+      "id": "python312_ubuntu24",
+      "runtime": "Python 3.12.7",
+      "os_family": "Ubuntu 24.04 likely",
+      "records": [
+        "imagery"
+      ],
+      "reuse": "Separate runtime family; do not force onto Python 3.11 base."
+    }
+  ],
+  "main_lab_reuse_reference": {
+    "snapshot_date": "2026-12-02",
+    "existing_lab_directory_count": 32,
+    "matching_inventory_records": 25,
+    "references": [
+      {
+        "lab": "editorial",
+        "base_image": "python:3.11-slim-bookworm",
+        "runtime": "Python 3.11",
+        "packages": "Flask 2.3.3 / Werkzeug 2.3.8 / Gunicorn 21.2.0 / GitPython 3.1.29"
+      },
+      {
+        "lab": "forge",
+        "base_image": "debian:bookworm-slim",
+        "runtime": "Debian Python 3.11 venv",
+        "packages": "Flask 2.2.5 / Werkzeug 2.2.3 / requests 2.31.0 / Apache / vsftpd / OpenSSH"
+      },
+      {
+        "lab": "headless",
+        "base_image": "debian:bookworm-slim",
+        "runtime": "Debian Python 3.11 venv",
+        "packages": "Flask 2.2.2 / Werkzeug 2.2.2 / itsdangerous 2.1.2 / websocket-client 1.8.0 / Chromium"
+      }
+    ],
+    "findings": [
+      "Forge and Headless use the same Debian Bookworm base family; application dependency and runtime service layers differ.",
+      "Editorial uses python:3.11-slim-bookworm and is a reference for future Python 3.11 candidates.",
+      "Do not claim full image-layer dedup without comparing built manifests and layer digests; Dockerfile text similarity is insufficient."
     ]
   }
 }
