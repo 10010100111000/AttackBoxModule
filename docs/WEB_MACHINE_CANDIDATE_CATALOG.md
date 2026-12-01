@@ -481,3 +481,71 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - Ariekei、Stacked、Hercules 等依赖容器逃逸或 Docker API/宿主机边界的机器不作为当前复刻目标。
 - AWS Fortress：仅作为云安全多 Flag 设计参考，当前不要求真实云环境。
 - 多机 ProLabs、Endgames 仍不纳入。
+
+
+---
+
+## 17. 第七轮候选扩充：Insane Linux 与 Fortress 多 Flag 深入研究（Round 07）
+
+本轮继续从 HTB Insane/Linux 和 Fortress 公开索引中筛选，并重点区分：
+- **原题复刻价值**：是否值得忠实重建原始单机攻击体验。
+- **组合重构价值**：是否适合抽取其中真实应用/服务，与其他来源组合成 TryToPwn 单机环境。
+
+### 17.1 HTB Insane / Hard Linux：新增候选
+
+| 机器 | 难度 / OS | 公开攻击面与主要技术 | 原题复刻价值 | 组合重构价值 | 状态 |
+|---|---|---|---:|---:|---|
+| [PlayerTwo](https://www.hackthebox.com/machines/playertwo) | Insane / Linux | Twirp/Protobuf API、固件更新机制、二进制/内存漏洞 | 4/5 | 5/5 | writeup_verified |
+| [Dyplesher](https://www.hackthebox.com/machines/dyplesher) | Insane / Linux | 暴露 Git 凭据、Minecraft 插件 RCE、Wireshark 组流量分析 | 4/5 | 4/5 | writeup_verified |
+| [Fatty](https://www.hackthebox.com/machines/fatty) | Insane / Linux | Java 厚客户端逆向、客户端/服务端协议、不安全反序列化、Classpath 注入 | 4/5 | 5/5 | writeup_verified |
+| [CTF](https://www.hackthebox.com/machines/ctf) | Insane / Linux | LDAP Injection、OTP 绕过、Token 操作 | 4/5 | 5/5 | writeup_verified |
+| [Intense](https://www.hackthebox.com/machines/intense) | Insane / Linux | SQL truncation、SNMP 认证/RCE、定制 SUID 二进制 | 4/5 | 5/5 | writeup_verified |
+| [Undetected](https://www.hackthebox.com/machines/undetected) | Insane / Linux | Apache 模块后门分析、自定义内核模块/后门分析 | 4/5 | 3/5 | writeup_verified |
+| [Sink](https://www.hackthebox.com/machines/sink) | Insane / Linux | HTTP Request Smuggling、管理员会话、AWS Secrets Manager/KMS | 5/5 | 5/5 | writeup_verified |
+| [Nightmare](https://www.hackthebox.com/machines/nightmare) | Insane / Linux | 注册时写入、登录时触发的 Second-order SQLi | 4/5 | 5/5 | writeup_verified |
+| [Jail](https://www.hackthebox.com/machines/jail) | Insane / Linux | NFS、定制二进制、受限 Vim 环境/逃逸 | 3/5 | 3/5 | discovered |
+| [Rope](https://www.hackthebox.com/machines/rope) | Insane / Linux | 格式化字符串、栈溢出、Canary、ret2libc | 4/5 | 2/5 | writeup_verified |
+| [PlayerTwo](https://www.hackthebox.com/machines/playertwo) | Insane / Linux | Twirp API、固件分析和堆利用 | 4/5 | 5/5 | writeup_verified |
+| [Fatty](https://www.hackthebox.com/machines/fatty) | Insane / Linux | Java 客户端逆向与服务端反序列化 | 4/5 | 5/5 | writeup_verified |
+
+> 评分是研究优先级判断，不是平台难度或质量评级。PlayerTwo、Fatty 在本表重复出现的技术视角已合并，实际只算一台候选。HTB 页面和公开 Writeup 应在正式设计前再次核对。
+
+### 17.2 其他值得补充的 HTB Linux 单机参考
+
+| 机器 | 难度 / OS | 攻击面 | 研究价值 | 状态 |
+|---|---|---|---|---|
+| [Brainfuck](https://www.hackthebox.com/machines/brainfuck) | Insane / Linux | WordPress 插件、加密线索、LXD | Web 与加密线索值得研究；原题 Root 路径依赖 LXD/容器边界，按当前不做容器逃逸规则，完整复刻暂缓 | deferred |
+| [Patents](https://www.hackthebox.com/machines/patents) | Insane / Linux | DOCX/XXE、LFI、自定义二进制 | 文档处理服务和 Web 文件读取的组合；已在 Round 06，保留交叉索引，不重复计数 | existing_candidate |
+| [CrossFitTwo](https://www.hackthebox.com/machines/crossfittwo) | Insane / BSD | Unbound DNS、WebSocket、YubiKey/OTP | 非 Linux 目标，作为协议/认证设计参考，不进入当前 Docker Linux 优先队列 | deferred |
+| [Fulcrum](https://www.hackthebox.com/machines/fulcrum) | Insane / Linux（原题含多主机 pivot） | XXE、PowerShell、跨主机网络 pivot | 由于原题攻击链依赖多主机，不符合单机范围；仅保留 XXE 技术参考 | deferred |
+| [Stacked](https://www.hackthebox.com/machines/stacked) | Insane / Linux | XSS、LocalStack/AWS、Lambda | 原题后段涉及容器/云边界，当前只作为 XSS→内部服务的参考，不纳入完整复刻 | deferred |
+
+### 17.3 HTB Fortress：补充可复核的公开研究入口
+
+| Fortress | 公开资料 | 公开设计信息 | 研究重点 | 状态 |
+|---|---|---|---|---|
+| Jet | [社区完整索引](https://github.com/momenbasel/htb-writeups/blob/main/fortresses/README.md) / [Ikonw writeup](https://ik0nw.github.io/2020/09/21/HTB-fortress-Jet/) | 11 Flags；单主机、多服务、多攻击向量、逐步增加难度 | 每枚 Flag 是否独立、是否有共享前置条件、攻击面如何发现 | writeup_verified |
+| Akerva | [AKERVA GitHub Writeup](https://github.com/Alwil17/AKERVA) / [社区 writeup](https://ik0nw.github.io/2020/09/19/HTB-fortress-akerva/) | 8 Flags；WordPress、SNMP、凭据发现和多阶段攻击 | Web 与 SNMP 如何在一台主机中形成多个 Flag 目标 | writeup_verified |
+| Context | [社区索引](https://github.com/momenbasel/htb-writeups/blob/main/fortresses/README.md) | 7 Flags；Web 与基础设施方向 | 多 Flag 的分布、目标发现方式与 Flag 独立性 | discovered |
+| Synacktiv Dojo | [HTB 官方文章](https://www.hackthebox.com/blog/synacktiv-fortress) / [公开 writeup](https://manesec.github.io/2024/03/27/htb-fortresses/Synacktiv/) | Symfony、PHP、Profiler、VHost、AppSec 与基础设施 | 企业应用的多攻击面和源码/配置分析 | writeup_verified |
+| Faraday | [HTB 官方文章](https://www.hackthebox.com/blog/faraday-fortress) / [公开 writeup](https://manesec.github.io/2024/03/21/htb-fortresses/Faraday/) | 7 Flags；多种渗透测试技术 | 任务结构、Flag 之间的依赖和多攻击入口 | writeup_verified |
+
+> Fortress 的 Flag 数量和公开方向来自社区整理及公开资料。不同版本/赛季可能有变化，正式设计前应核对官方公开介绍。受限的 Fortress 原始内容、Flag 和专有素材不复制。
+
+### 17.4 第七轮优先候选结论
+
+**高优先级：**
+1. Sink：HTTP Request Smuggling → Secrets Manager/KMS，Web 与云服务密钥管理组合。
+2. PlayerTwo：Twirp/Protobuf API + 固件更新 + 二进制分析。
+3. Fatty：Java 厚客户端与服务端反序列化。
+4. Intense：SQL truncation + SNMP + 自定义二进制。
+5. CTF：LDAP Injection + OTP + Token。
+6. Jet Fortress：多 Flag 单机设计研究。
+7. Akerva Fortress：WordPress + SNMP 多 Flag 设计。
+8. Synacktiv Dojo：Symfony / AppSec 多攻击面。
+
+**暂缓：**
+- Brainfuck：LXD 路径与当前不做容器逃逸原则冲突。
+- Fulcrum：多主机 pivot 不符合范围。
+- CrossFitTwo：BSD 不符合 Linux Docker 当前优先约束。
+- Stacked：涉及容器/云边界，只保留部分技术参考。
