@@ -69,7 +69,6 @@ RUN set -eux; \
     find /home/hish/.gnupg -type d -exec chmod 0755 {} \;; \
     find /home/hish/.gnupg -type f -exec chmod 0644 {} \;; \
     chmod 0644 /home/hish/backup/keyvault.gpg; \
-    
     chmod 0750 /var/lib/environment; \
     chown root:www-data /var/lib/environment; \
     chmod 0640 /var/lib/environment/web.txt; \
