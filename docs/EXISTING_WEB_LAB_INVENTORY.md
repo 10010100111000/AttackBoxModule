@@ -6,14 +6,14 @@
 
 ## 当前总览
 
-- **31 台 main Lab**
+- **32 台 Lab（31 台已在 main，Environment 在 PR #105）**
 - **30 台统一 E2E 通过**
 - **1 台专用完整攻击链 CI 通过**
 - **0 台待完成**
 - **1 个待合并 PR：Environment #105，完整攻击链 E2E 已通过，不计入 main**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
-- 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、1 台 `unverified`（Environment PR 的状态在专属 E2E 通过后同步）
 
 ## 已通过 E2E（统一或 Lab 专用）
 
