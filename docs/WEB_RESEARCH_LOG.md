@@ -446,3 +446,19 @@ SecureStay 核查：
 - 不照搬 benchmark decoy/AI bait；不照搬人工安装、浮动依赖、默认公开端口绑定或静态秘密。
 - 每个正式 Lab 仍需固定依赖、自动初始化、健康检查和 CI 固定 Flag 同步。
 - Environment 沿用已有分支；Browsed 排除；本轮未启动靶机实现。
+## Research Scope Decision — 2026-12-02
+
+用户明确决定：不再主动搜集通用开源漏洞应用项目，因为用户/平台用户可以自行配置这类应用，研究它们没有必要。
+
+后续研究重心调整为：
+- 完整的 HTB、OffSec PG、THM、VulnHub 等单机靶机及社区公认优秀的 Boot2Root。
+- 有可信 Writeup、可追溯真实攻击路径、技术栈和服务关系的原题。
+- Web 不必是初始入口；可从 FTP、SMB、DNS、SNMP、邮件、数据库、RPC、监控或管理服务开始。
+- 从多个完整原题抽取真实攻击阶段，设计一台有自然业务/配置/凭据/数据关系的单机综合靶机。
+- 多 Challenge、多 Flag 的单机设计与 Fortress-style 公开设计理念。
+
+停止主动扩展的开源应用素材方向：JavaVulnerableLab、SecureStay、crAPI、vuln-lab、WebSploit 等。Round 09–12 已有记录保留为历史资料，不继续投入源码审计，也不自动纳入制作队列；除非用户明确要求使用其中某个项目。
+
+这不是排除真实上游产品漏洞。若某个完整原题使用 Jenkins、Gitea、Grafana、Nexus、Redis 等真实组件，仍按原题攻击链研究；停止的是把通用漏洞应用目录当成主要研究目标。
+
+研究边界保持不变：一台 Lab 一台目标主机；同机允许多个真实服务/应用；不因知识点重复而淘汰；不考虑多机环境或容器逃逸。
