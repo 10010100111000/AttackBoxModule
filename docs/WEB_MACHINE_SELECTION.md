@@ -9,12 +9,12 @@
    - 采用 service-aware 发现策略：Web 不必是初始入口；FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等都可以是主要攻击面。
    - 第六至第十轮增加 HTB Hard/Insane、Fortress 多 Flag 参考及多服务单机原题。
    - 第十三、十四轮继续扩充 PG Linux 原题：Nappa、Dibble、GlasgowSmile、SoSimple、Amaterasu、Photographer、ProStore、PwnLab、Quackerjack 等。
+   - 第十五轮补充 HTB Season 10：VariaType、Interpreter、Pterodactyl（条件候选）。
    - 第十一、十二轮的通用开源漏洞应用源码研究保留为历史资料；后续不再主动搜索或审查通用开源漏洞应用。
    - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 只作参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：从完整原题提取真实攻击阶段，设计单机多服务、多应用、多 Challenge 组合。
-   - C01–C79：既有 Web-first、服务优先、高难度、多 Flag 和原题组合研究。
-   - C80–C84：Nappa、Dibble、GlasgowSmile、SoSimple、Deception。
-   - C85–C89：Amaterasu API 文件写入、Photographer SMB/Koken、ProStore Node.js 电商、PwnLab PHP Filter、Quackerjack rConfig。
+   - C01–C89：既有 Web-first、服务优先、高难度、多 Flag 和原题组合研究。
+   - C90–C92：VariaType 多 VHost/字体处理链、Interpreter 内部服务链、Pterodactyl 条件候选。
 
 ## 研究重点
 
