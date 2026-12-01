@@ -1457,3 +1457,181 @@
 6. C60 Seventeen：多个 Web 应用和邮件浏览器，先评估资源与容器边界。
 
 以上是研究方案，不是制作承诺。原题版本、配置、服务关系和 Docker 可行性仍需逐项验证。
+
+
+---
+
+## 30. 第九轮组合研究：SNMP / Redis / gRPC 与业务应用（Round 09）
+
+### C61 — SNMP Enumeration → Web Document Management → Host
+
+**参考来源：** HTB Pit。
+
+- 同机运行 SNMP 服务和 SeedDMS 文档管理 Web 应用。
+- 玩家从 SNMP 枚举发现系统、服务或文件线索，再识别 Web 文档管理入口。
+- 文档应用的真实版本/配置问题提供初始权限或敏感信息。
+- 后续系统权限来自原题中真实服务/凭据路径。
+
+**教学价值：** SNMP 是侦察入口，Web 是后续攻击面；适合训练从 UDP 服务发现转向 HTTP 应用。
+
+**Gate：** 锁定 SNMP 配置、SeedDMS 版本、应用目录/凭据路径和真实提权机制。不要为了多阶段人为添加 SNMP 输出中不存在的线索。
+
+**建议：** P1，优先研究原题。
+
+### C62 — SNMP → Monitoring Platform → Linux Access
+
+**参考来源：** HTB Pandora。
+
+- 同机运行 SNMP 和 Pandora FMS Web 管理平台。
+- 通过 SNMP 枚举服务、进程或配置线索，识别监控应用。
+- 监控平台存在真实漏洞/配置问题，继续进入 Linux。
+- Flag 可按监控应用数据和系统权限阶段划分，但不强制每步设置 Flag。
+
+**教学价值：** 监控软件本身是攻击面，SNMP 是发现工具；比直接给出监控平台 URL 更接近真实侦察。
+
+**Gate：** 固定 Pandora FMS 版本和 SNMP OID/权限配置；确保 SNMP 数据真实来自同一主机。核实 PHP/数据库和本机提权依赖。
+
+**建议：** P1，值得复刻或组合重构。
+
+### C63 — Redis → SSH Key → Web Management Plane
+
+**参考来源：** HTB Postman。
+
+- 同机运行 Redis、SSH 和 Webmin 管理面。
+- Redis 的真实未授权/错误配置允许文件写入。
+- 文件写入影响 SSH 认证材料或其他真实系统文件。
+- Webmin 管理面提供另一个可发现的攻击入口/版本漏洞参考。
+
+**教学价值：** 训练 Redis 不只是缓存；其文件系统权限和 SSH/Web 管理服务可能产生跨服务影响。
+
+**Gate：** Redis 必须真实运行，配置与文件权限固定；SSH key 文件写入必须符合实际用户权限；Webmin 版本与 CVE-2019-12840 影响条件需精确匹配。
+
+**建议：** P1；轻量服务组合，适合初级至中级。
+
+### C64 — Web Information Disclosure → Rocket.Chat Discovery
+
+**参考来源：** HTB Paper。
+
+- 对外站点通过真实 HTTP 响应/页面行为暴露额外应用线索。
+- 玩家通过端口、VHost 或应用指纹发现同机 Rocket.Chat。
+- Rocket.Chat 的用户/管理功能成为下一阶段攻击面。
+- 后续系统访问按原题真实漏洞/配置链实现。
+
+**教学价值：** 主要网站不是最终攻击面；玩家需要发现同机协作平台。适合多应用单机环境。
+
+**Gate：** 核实 Paper 原题 Rocket.Chat 版本和实际攻击条件；MongoDB/Node 运行资源需要评估。不要仅为增加第二个网站就部署完整 Rocket.Chat，需确认其提供的攻击链教学价值。
+
+**建议：** P1 研究，Docker 资源风险中高。
+
+### C65 — gRPC / Protobuf API → Application Logic → Host
+
+**参考来源：** HTB PC。
+
+- 同机暴露真实 gRPC 服务，玩家通过端口枚举和协议识别发现 RPC 接口。
+- 通过真实 Protobuf schema/反射或客户端二进制分析理解服务功能。
+- 应用 API/认证/输入处理问题提供初始访问。
+- 后续 Linux 服务/权限路径依原题核实。
+
+**教学价值：** 不是传统 REST/浏览器 Web；适合训练 RPC 枚举、Protobuf、gRPCurl 和服务端应用逻辑。
+
+**Gate：** 使用真实 gRPC 服务和 .proto 定义；不要用 HTTP JSON endpoint 冒充 gRPC。评估是否能把 RPC 服务与一个轻量 Web 管理页面自然放在同一目标；如果没有业务关系，不强行加 Web。
+
+**建议：** P1，服务优先的中级综合候选。
+
+### C66 — Java Web Application Multi-Challenge Source
+
+**参考来源：** JavaVulnerableLab + VulnerableSpring。
+
+- 以真实 Java/Tomcat 应用为主体，MySQL 为真实数据层。
+- 从同一业务应用中选择真实的认证、访问控制、文件处理、SQL、XXE、反序列化和 OTP 功能。
+- 以一个 Lab 多 Challenge 方式组织，而不是把每个菜单项目拆成独立靶机。
+- 可考虑增加第二个真实 Spring 应用，但只有在业务、认证或服务关系自然时才加入。
+
+**教学价值：** 一套 Java 技术栈可以承载多个独立但有关联的 Challenge；适合补充非 PHP Web 方向。
+
+**Gate：**
+- 先审查代码，确认每个漏洞是真实后端行为而不是仅有 UI 演示。
+- 固定 Tomcat、Java、MySQL、Log4j/Spring 等组件版本。
+- 核实项目许可证与旧漏洞依赖。
+- 统一镜像中可运行 Tomcat 和 MySQL，或将数据库初始化为同一 Lab 实例的真实内部服务；不得把 Compose 的多个独立目标误当成一个目标。
+- 重写启动/健康检查和 Flag 初始化，避免依赖人工点击安装步骤。
+
+**建议：** P1 应用素材研究，不直接照搬整套题库。
+
+### C67 — API Business Logic / BOLA Composite Source
+
+**参考来源：** OWASP crAPI。
+
+- crAPI 的汽车业务模型包含账户、车辆、订单/业务操作和多种 API。
+- 重点研究 BOLA、Mass Assignment、认证与业务逻辑之间的关系。
+- crAPI 原始 Compose 是多微服务环境；本项目当前不采用多目标/多机环境，因此只抽取真实业务功能和漏洞机制，重新构建单机应用版本。
+- 不直接复制其多服务拓扑或假设多个容器就是一个目标。
+
+**教学价值：** 业务 API 不再是抽象 endpoint 集合，而是有完整用户流程和对象关系的真实业务模型。
+
+**Gate：**
+- 必须明确哪些业务行为来自 crAPI 源码，哪些是 TryToPwn 新实现。
+- 单机化后保持真实 API 权限检查和数据关系。
+- 不用 mock API 或伪造对象 ID 响应。
+- 保留其许可证和上游来源说明。
+
+**建议：** P2 组合素材，不直接复刻原始多微服务部署。
+
+### C68 — Single-App Multi-Stage Booking / Business Logic
+
+**参考来源：** SecureStay（Flask + SQLite）。
+
+- 一个单体住宿预订业务应用，包含搜索、用户档案、预订、消息、密码恢复和管理面板。
+- 多条公开设计攻击路径包含 SQLi、凭据发现、IDOR、恢复流程和管理账户接管。
+- 可以从同一业务应用选择真实可验证的漏洞，组织多个 Challenge/Flag。
+
+**教学价值：** 单应用也可以有完整业务流程和多阶段攻击链，不一定要靠增加端口和服务数制造复杂度。
+
+**Gate：**
+- 项目规模和提交历史较小，必须逐行审查真实漏洞和初始化逻辑。
+- 不把 README 中声明的漏洞视为证据；每条路径要用真实请求验证。
+- SQLite/Flask 的数据、会话和 Flag 初始化要可重复。
+- 只保留能形成合理攻击链的漏洞，不照搬明显为演示而写的脆弱接口。
+
+**建议：** P2 素材研究，适合做一台轻量的业务逻辑综合靶机。
+
+### C69 — Django API / WebSocket / GraphQL Composite Source
+
+**参考来源：** vulnerable-api-lab。
+
+- 真实 Django API 应用与 Nginx/Gunicorn/Daphne/Channels 运行栈。
+- 同一代码库包含 REST、GraphQL、WebSocket、JWT、SSTI、SSRF、Path Traversal、反序列化等攻击面。
+- 适合从真实 API 业务和权限关系中选择多个 Challenge。
+
+**教学价值：** API、WebSocket、GraphQL 可放在同一应用中，训练玩家枚举不同接口和协议。
+
+**Gate：**
+- 代码审查确认接口真实连接数据库/业务逻辑。
+- 其 cloud metadata SSRF 场景如果是模拟云服务，不纳入真实云攻击链；只保留普通 SSRF 或独立内部服务。
+- 依赖版本、数据库初始化、Nginx/Daphne/Channels 进程模型和健康检查需固定。
+- 重新设计为单目标服务，不把内部容器当成额外目标主机。
+
+**建议：** P2 应用素材研究，先做真实性审计。
+
+## 31. 第九轮组合优先级
+
+| 组合 | 参考 | 入口 | 价值 | 资源风险 | 建议 |
+|---|---|---|---|---|---|
+| C61 | Pit | SNMP | SNMP 发现 Web 文档管理 | 中 | P1 |
+| C62 | Pandora | SNMP | 监控平台与主机权限 | 中 | P1 |
+| C63 | Postman | Redis | Redis 文件权限与 SSH/Webmin | 低至中 | P1 |
+| C64 | Paper | Web 信息泄露 | Rocket.Chat 内部应用 | 高 | P1 研究 |
+| C65 | PC | gRPC | 非 REST API 与服务端逻辑 | 低至中 | P1 |
+| C66 | JavaVulnerableLab | Web | Java 多 Challenge 单应用 | 中 | P1 素材研究 |
+| C67 | crAPI | API | 业务逻辑/BOLA | 高（原始拓扑） | P2 单机重构 |
+| C68 | SecureStay | Web | 预订业务多阶段攻击 | 低 | P2 代码审计 |
+| C69 | vulnerable-api-lab | API/WebSocket | REST/GraphQL/WebSocket 组合 | 中 | P2 代码审计 |
+
+## 32. 第九轮结论
+
+本轮新增的重点不是把所有开源漏洞项目都搬进来，而是把它们分为三种用途：
+1. **完整单机原题**：Paper、Pit、Pandora、Postman、PC 等。
+2. **可复用真实应用**：JavaVulnerableLab、SecureStay、vulnerable-api-lab。
+3. **架构/业务参考**：crAPI、WebSploit Labs。
+
+只有第一类直接进入机器候选；第二类必须代码审查后才能成为正式 Lab 素材；第三类用于设计参考，不直接部署为 TryToPwn 靶机。
