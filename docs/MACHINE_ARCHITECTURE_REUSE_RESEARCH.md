@@ -162,3 +162,31 @@ main 已有 NodeBlog，使用 `node:20-bookworm-slim` + Express + MongoDB 8.0；
 - 同一语言/框架不是同一服务拓扑；相同 Runtime 只有在基础 OS、ABI 和版本可兼容时才能共享最终镜像层。
 - 当前 main 已经有 Python 3.11、PHP 8.1/8.2、Node 20 的运行时参考，但各自基础 OS 不同。
 - 下一轮继续核对 PG 原题，不能把 PG 标签缺失当成没有对应技术栈。
+
+
+## 11. 比语言家族更重要的发现：OS 基础层横向复用
+
+这轮研究发现，**OS 发行版家族可能比 Flask/Laravel/Express 更值得先做复用分析**。多个不同语言的候选，可能来自同一 Ubuntu 20.04 或 Ubuntu 22.04 基线。
+
+| OS 家族 | 当前识别到的机器 | 主要语言/服务 | 复用机会 |
+|---|---|---|---|
+| Ubuntu 20.04（SSH package fingerprint 推断） | Code、CodeTwo、Epsilon、Noter、Ransom、Altered、Academy、Bookworm、Stocker、Vessel | Python、PHP、Node/Express、MariaDB/MySQL | 高：有机会共享同一个 Ubuntu 根文件系统层 |
+| Ubuntu 22.04（部分机器有明确 OS release，其余由 OpenSSH package fingerprint 推断） | Conversor、Codify、FormulaX、Intentions、Sandworm、Socket | Python、PHP、Node/Express、MySQL/MariaDB | 高：有机会共享同一个 Ubuntu 根文件系统层 |
+| Ubuntu 24.04（package fingerprint 推断） | Imagery、Yummy | Python、Flask、ImageMagick、MySQL | 中：候选数量较少，需确认准确版本 |
+| Debian 12 Bookworm | main 的 Editorial、Forge、Headless、Environment、NodeBlog | Python、PHP、Node | 已有复用基础 |
+| Ubuntu 16.04 | Cronos、Node | PHP/Laravel 辅助应用、Node/Express、MongoDB | 只保留历史兼容层，不与现代环境混用 |
+
+注意：Ubuntu 20.04/22.04/24.04 的部分归类来自 OpenSSH Ubuntu package revision 指纹，并非所有机器都直接读取了 `/etc/os-release`。这些是基础镜像研究线索，不是已验证的 Docker base digest。
+
+### 这对镜像设计意味着什么
+
+不要只做 `python-base`、`php-base`、`node-base` 三种抽象。更有效的分层可能是：
+
+1. **OS root base**：Ubuntu 20.04 / Ubuntu 22.04 / Debian 12 / Ubuntu 24.04。
+2. **Runtime base**：在对应 OS 上安装固定版本的 Python、PHP-FPM、Node.js、Java。
+3. **Service layer**：Nginx、Apache、MySQL/MariaDB、Redis、MongoDB 等按需加入。
+4. **Lab application layer**：真实应用源码、依赖锁文件、配置、数据和 Flags。
+
+同一个 Ubuntu 20.04 根层可以被 Python、PHP 和 Node 镜像共同引用；但它们的语言 Runtime、数据库和应用层仍然分开。这样比把不同靶机合并成一个庞大容器更可控。
+
+目前还没有构建这些公共基础镜像，也没有实际 layer digest/体积数据，因此不能虚报节省 MB 数。下一步先从 Dockerfile 和上游镜像 manifest 验证这些 OS 家族是否能真正共享相同内容层。
