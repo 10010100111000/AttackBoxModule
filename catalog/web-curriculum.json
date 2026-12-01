@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-01",
-  "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
+  "main_snapshot_commit": "11536d8fedc5951fcf3df5dc429123adfce05ae2",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1811,20 +1811,32 @@
         "information_disclosure",
         "command_injection"
       ],
-      "validated_skills": [],
-      "implemented_skills": [],
-      "lab_ci_status": "unverified",
+      "validated_skills": [
+        "auth_session.login-bypass",
+        "file_upload.polyglot",
+        "file_upload.extension-bypass",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "implemented_skills": [
+        "auth_session.login-bypass",
+        "file_upload.polyglot",
+        "file_upload.extension-bypass",
+        "information_disclosure.chain-credential",
+        "command_injection.environment-manipulation"
+      ],
+      "lab_ci_status": "full_chain_ci",
       "evidence": "https://foobarto.me/htb/machines/environment/",
-      "note": "Initial runtime reconstruction is in progress. One Debian 12 target is planned for two Challenges: Environment Web (Web Flag only) and Environment (Web, SSH User, Root). Public evidence identifies Laravel 11.30.0/CVE-2024-52301 and UniSharp Laravel Filemanager/CVE-2024-21546. User Flag permissions will deliberately be changed from the original reported root:hish 0644 to hish:hish 0600 to make SSH a distinct submission stage. Do not mark verified until the real package path and all service startup checks pass.",
+      "note": "Environment is implemented in PR #105 as one Debian 12 target image shared by Environment Web (Web Flag) and Environment (Web/User/Root Flags). Dedicated single-target E2E passed on commit a4046368897d81e883b53fac9f754282f71f4c29: Laravel 11.30.0 CVE-2024-52301 preprod login bypass -> real UniSharp Laravel Filemanager v2.8.1 CVE-2024-21546 upload/PHP execution as www-data -> Web Flag -> GPG keyvault recovery -> SSH hish/User Flag -> sudo-preserved BASH_ENV through systeminfo/Root Flag. The exact original HTB UniSharp patch remains unconfirmed; v2.8.1 is the verified TryToPwn reproduction pin. The User Flag is deliberately changed from the original reported root:hish 0644 to hish:hish 0600 so SSH is a distinct Flag stage. Image 212,852,620 bytes; runtime 65.5 MiB; 66 PIDs. PR not yet merged; main image publication pending.",
       "variant_profile": {
         "technology": "Debian 12, Nginx 1.22.1, Apache/PHP-FPM, PHP 8.2.28, Laravel 11.30.0, UniSharp Laravel Filemanager candidate 2.8.1, OpenSSH, GPG, sudo",
         "initial_discovery": "Save the Environment public landing page -> mailing route method error -> Laravel debug disclosure -> Marketing Management Portal login",
         "key_constraint_or_mechanism": "CVE-2024-52301 environment override; literal remember=False; CVE-2024-21546 PNG magic + image/png multipart + trailing-dot PHP filename; readable GPG keyring; sudo-preserved BASH_ENV",
         "attack_path": "Recon -> Laravel environment-based login bypass -> UniSharp profile upload -> www-data Web Flag -> GPG keyvault -> SSH hish User Flag -> sudo systeminfo/BASH_ENV -> Root Flag",
         "incremental_learning_value": "A progressive three-Flag path combines Web authentication, real package upload validation, credential recovery, SSH foothold and Linux environment-variable privilege escalation.",
-        "confidence": "research_sources_agree_on_attack_path; exact_original_UniSharp_patch_version_and_runtime_reproduction_pending"
+        "confidence": "real_laravel_and_unisharp_components;single_target_independent_attacker_full_chain_e2e_passed;versioned_web_user_root_flags_synced;original_unisharp_patch_unconfirmed"
       },
-      "skill_mapping_stage": "research_and_challenge_design; runtime_build_and_smoke_pending",
+      "skill_mapping_stage": "laravel_preprod_auth_bypass_unisharp_upload_php_rce_gpg_ssh_bash_env_root_single_target_full_chain_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1834,10 +1846,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": null,
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null,
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/environment-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46687775032",
+      "e2e_ci_commit": "a4046368897d81e883b53fac9f754282f71f4c29",
       "challenge_slugs": [
         "environment-web",
         "environment"
@@ -1845,7 +1857,8 @@
       "challenge_categories": {
         "environment-web": "Web Security",
         "environment": "Linux Privilege Escalation"
-      }
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
@@ -2705,12 +2718,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "main 当前 31 台 Lab 全部通过统一独立攻击端 E2E。Environment PR #105 的完整三 Flag 攻击链已通过，当前仅待合并及 main 发布。不要在 Environment 发布前开启第二个 Lab 实现分支。",
+    "preferred_start": "main 当前 31 台 Lab 全部通过独立攻击端 E2E。Environment PR #105 已完成实现，最新提交的完整 Web→GPG→SSH→BASH_ENV E2E、课程一致性、镜像构建与回归 CI 均通过，等待合并及 main 自动发布。不要在 Environment 发布前开启下一台 Lab 的实现分支。",
     "next_candidates": [
-      "Environment 合并并完成 main 发布后，开始 Browsed；其完整研究和实现方案见 docs/BROWSED_LAB_PLAN.md。",
+      "Environment 合并并完成 main 发布后，开始 Browsed；完整研究和实现方案见 docs/BROWSED_LAB_PLAN.md。",
       "Browsed 之后再评审 Code 与 Interpreter；保留候选，不预先承诺全部实施。"
     ],
-    "next_review": "2026-12-01：Race 已进入 main，main 31 台 Lab 全部通过独立攻击端 E2E。Environment PR #105 的 Laravel→GPG→SSH→BASH_ENV 完整 E2E 通过，所有 PR CI 检查通过，等待合并/发布。下一台计划为 Browsed；Chrome for Testing/Manifest V3 兼容性和资源实测仍是实现前 Gate。",
-    "selection_reason": "现有 main Lab 队列已完成。Environment 已完成完整 CI 验收但尚未进入 main；先完成其合并和自动发布，再按一台一台的节奏实施 Browsed。Browsed 的新知识增量是 Manifest V3 浏览器扩展内部访问、Bash 算术注入和 CPython 字节码缓存提权。"
+    "next_review": "2026-12-01：Race 已进入 main，main 31 台 Lab 全部通过独立攻击端 E2E。Environment PR #105 在最新提交 a4046368897d81e883b53fac9f754282f71f4c29 上通过完整 Web/GPG/SSH/BASH_ENV E2E、Flag 准备、课程一致性、镜像构建和 Funnel/Precious 回归。当前待办仅是 PR 合并与 main 自动发布；下一台候选 Browsed 的研究方案已写入 docs/BROWSED_LAB_PLAN.md。",
+    "selection_reason": "所有现有 main Lab 已完成。Environment 在 PR 中已完成并通过完整自动化验收，先合并并确认 main 自动发布，再按一台一台的节奏实施 Browsed。"
   }
 }
