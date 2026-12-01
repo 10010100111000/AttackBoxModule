@@ -560,7 +560,7 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | 机器 | 难度 / OS | 公开攻击链摘要 | 原题复刻价值 | 组合重构价值 | 状态 |
 |---|---|---|---:|---:|---|
 | [Writer](https://www.hackthebox.com/machines/writer) | Hard / Linux | SQLi 文件读取 → Postfix/SMTP 邮件处理命令注入 → apt Pre-Invoke 提权 | Web 数据库与邮件服务、系统包管理钩子连接自然 | 4/5 | 5/5 | writeup_verified |
-| [MonitorsThree](https://www.hackthebox.com/machines/monitorsthree) | Hard / Linux | Cacti SQLi → 管理权限 → Duplicati 备份服务认证/恢复路径 | 监控 Web + 备份管理服务组合，两个真实管理面 | 5/5 | 5/5 | writeup_verified |
+| [MonitorsThree](https://www.hackthebox.com/machines/monitorsthree) | Medium / Linux | Cacti SQLi → 管理权限 → Duplicati 备份服务认证/恢复路径 | 监控 Web + 备份管理服务组合，两个真实管理面 | 5/5 | 5/5 | writeup_verified |
 | [Compiled](https://www.hackthebox.com/machines/compiled) | Hard / Linux | Gitea → Go 二进制逆向 → Git Hook 执行链 | 代码托管、定制客户端/服务程序与 Git Hook | 5/5 | 5/5 | writeup_verified |
 | [Snoopy](https://www.hackthebox.com/machines/snoopy) | Hard / Linux | DNS Zone Transfer → BIND9 更新/漏洞链 → DNS 劫持 SSH → Git Hook 提权 | DNS、SSH、代码仓库/Hook 的服务关联，Web 不必是入口 | 4/5 | 5/5 | writeup_verified |
 | [Vessel](https://www.hackthebox.com/machines/vessel) | Hard / Linux | PyInstaller 程序逆向 → Node.js Regex ReDoS/认证边界 → PDF 生成服务利用 | 自定义应用、Node 服务和 PDF 解析/生成链 | 4/5 | 5/5 | writeup_verified |
@@ -625,9 +625,9 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | [Pandora](https://www.hackthebox.com/machines/pandora) | Easy / Linux | SNMP 枚举 → Pandora FMS Web 管理平台 → CVE/凭据 → SSH → SUID | 4/5 | 5/5 | writeup_verified |
 | [Admirer](https://www.hackthebox.com/machines/admirer) | Easy / Linux | Web 目录/备份泄露 → Adminer/数据库管理 → 凭据 → SSH → sudo | 4/5 | 4/5 | writeup_verified |
 | [Doctor](https://www.hackthebox.com/machines/doctor) | Easy / Linux | Flask Web → SSTI → 日志/邮件线索 → 本机服务与权限 | 4/5 | 4/5 | writeup_verified |
-| [PC](https://www.hackthebox.com/machines/pc) | Easy / Linux | gRPC 服务枚举 → RPC/API 利用 → SSH/本机服务 | 4/5 | 5/5 | writeup_verified |
+| [PC](https://www.hackthebox.com/machines/pc) | Easy / Linux | gRPC 服务枚举 → RPC/API 利用 → SSH/本机服务 | 4/5 | 5/5 | service_reference_only |
 | [Ellingson](https://www.hackthebox.com/machines/ellingson) | Hard / Linux | Web 应用/凭据线索 → SSH → 定制 SUID ROP 利用 | 4/5 | 3/5 | writeup_verified |
-| [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | Solidity 智能合约 → Ganache/区块链状态 → IPFS → SUID | 4/5 | 4/5 | writeup_verified |
+| [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | Solidity 智能合约 → Ganache/区块链状态 → IPFS → SUID | 4/5 | 4/5 | service_reference_only |
 
 > 攻击链摘要来自公开机器 Writeup/整理索引，最终仍需核对原始机器页面和具体版本。Paper、Pit、Pandora、PC 尤其值得研究：它们从信息泄露、SNMP 或 gRPC 等服务发现进入 Web/API，而不是传统 CMS 首页。
 
