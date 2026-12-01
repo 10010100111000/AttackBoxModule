@@ -7,12 +7,14 @@
 1. [研究轮次记录](WEB_RESEARCH_LOG.md)：每轮候选扩充、组合分析和研究边界。
 2. [Web 综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB、OffSec PG、TryHackMe、VulnHub 等单机候选，以及可复用开源应用素材。
    - 采用 service-aware 发现策略：Web 不必是初始入口，FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等服务也可作为主要攻击面。
-   - 第六至第八轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses：Caption、BlockSynergy、Helix、Mailroom、Sorcery、Laser、Sink、PlayerTwo、Fatty、Intense、Jet、Akerva、Synacktiv 等。
+   - 第六至第八轮增加 HTB Hard/Insane Linux 候选和单主机多 Flag Fortresses。
    - 第九轮补充 Underpass、Postman、Valentine、Paper、Pit、Pandora、Admirer、Doctor 等 Easy/Medium 服务型机器，以及 JavaVulnerableLab、crAPI、SecureStay、vulnerable-api-lab 等源码素材。
+   - 第十轮增加 WhiteRabbit，以及 vuln-lab 的 ClaimDesk、Kestrel Courier、Stagehand 等源码审查素材。
    - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 标记为参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：每轮的单机架构假设与 Docker 研究重点。
    - C01–C60：SSRF/内部应用、DNS/VHost、多业务应用、现代框架、文件管理、服务优先、高级协议与 Hard Linux 组合。
-   - C61–C69：SNMP→SeedDMS、SNMP→Pandora FMS、Redis→SSH/Webmin、Rocket.Chat 发现、gRPC、Java 多 Challenge、crAPI API 业务、SecureStay 业务链、Django API/WebSocket/GraphQL。
+   - C61–C69：SNMP→SeedDMS、SNMP→Pandora FMS、Redis→SSH/Webmin、Rocket.Chat 发现、gRPC、Java 多 Challenge、API 业务逻辑、预订业务链、Django API/WebSocket/GraphQL。
+   - C70–C74：WhiteRabbit 状态页/知识库/工作流/备份链，ClaimDesk、Kestrel Courier、Stagehand 源码素材，以及单应用源码审查流程。
 
 ## 研究边界
 
@@ -25,6 +27,7 @@
 - 玩家只获得目标 IP 和必要实验说明；不提前透露隐藏站点、漏洞入口或攻击步骤。
 - 候选状态不等于复现通过，也不代表已批准制作。
 - 单机 Fortress 多 Flag 设计可以参考；不纳入多机 ProLab/Endgame，也不复制其专有素材。
+- 多容器参考平台只作为源码/应用素材来源，不把多目标拓扑混成一个目标主机。
 
 ## 候选评价
 
@@ -42,7 +45,8 @@
 
 1. 扩充 HTB、PG、THM、VulnHub 和 GitHub 候选库。
 2. 为每台机器补充原题页面、可信 Writeup、攻击链和技术栈。
-3. 单独分析哪些应用/服务可以在同一目标实例中合理组合。
-4. 对有价值的方案建立正式 Lab Design，再决定是否进入制作队列。
+3. 对开源应用素材审查真实路由、数据流、Dockerfile、依赖和 ground truth。
+4. 单独分析哪些应用/服务可以在同一目标实例中合理组合。
+5. 对有价值的方案建立正式 Lab Design，再决定是否进入制作队列。
 
 原有选题评审和复现门槛仍参考 [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md#选题评审与真实靶机候选)。
