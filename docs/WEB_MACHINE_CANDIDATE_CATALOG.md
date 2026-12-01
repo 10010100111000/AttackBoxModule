@@ -1050,3 +1050,46 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - Pterodactyl 不因其名称包含 Panel 就直接认定适合单机 Docker；需先审查 Wings/Docker 依赖。
 
 本轮只增加完整 HTB 原题候选，不搜索通用开源漏洞应用，不启动靶机制作。
+---
+
+## 27. 第十六轮候选扩充：PG Web 面板发现与 PDF 渲染链（Round 16）
+
+本轮继续核对 PG Walkthroughs 中尚未纳入正式候选的 Linux 原题，并交叉检查 HTB 同批较新的 Linux/Windows 机器。优先保留有可追溯发现过程、多个服务/应用或特殊真实处理链的单机目标。
+
+### 27.1 新增 PG 候选
+
+| 机器 | 难度 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [CTF2](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/CTF2) | Intermediate / Linux | Blaze Web 登录 SQLi → 用户凭据/Base64 信息 → 发现 9090 第二个 Web 面板 → SSH Key 植入 → sudo tar 提权 | 两个 Web 应用/端口间的凭据关联，题目不直接告知第二个管理面 | P2；有发现体验，但 SQLi 与凭据线索较直白 |
+| [Proving-Grounds-CTF-200-01](https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Proving-Grounds-CTF-200-01) | Intermediate / Linux | Node.js PDF 生成服务 → gzip 响应处理 → PDF 元数据识别 wkhtmltopdf 0.12.6.1 → PDFKit/wkhtmltopdf SSRF/RCE → sudo Ruby 脚本 | 文件生成/转换服务的真实攻击面，利用 PDF 元数据识别后端组件 | P1；特色明显，适合 Web 与文件处理综合题 |
+
+> 攻击链摘要来自对应 PG Walkthroughs README；未独立复现原始镜像。PDF 渲染漏洞的具体触发条件、wkhtmltopdf 构建参数和版本需在正式设计前核实。
+
+### 27.2 本轮检查但不纳入当前 Linux 单机队列
+
+| 机器 | 原因 | 处理方式 |
+|---|---|---|
+| HTB Kobold | MCPJam Inspector RCE 后依赖 Docker 组与宿主机 root bind mount 提权 | 排除完整复刻；只保留 MCP 管理 API 作为技术参考 |
+| HTB AirTouch | 需要真实 802.11 无线网卡、Monitor Mode、Evil Twin 和 VPN 内网 | 不适合当前普通单机 Docker Lab |
+| HTB Eighteen | Windows Server 2025、MSSQL、dMSA/AD 提权 | 保留未来 Windows 方向 |
+| HTB Pirate | 两段网络、多主机 AD、Ligolo pivot、RBCD | 不符合一台目标主机范围 |
+| HTB PingPong | 双森林 Active Directory、多域控制器 | 不符合单机 Linux 范围 |
+| HTB MonitorsFour | Cacti RCE 后 Docker API/容器逃逸 | 排除容器/宿主机逃逸链 |
+
+### 27.3 PG CTF 系列的筛选说明
+
+- CTF1：Grav CMS authenticated RCE + SUID PHP，攻击路径较直接，保留为 Easy 参考，不优先组合。
+- CTF2：有两个 Web 面板及凭据关联，作为新增候选。
+- CTF3：公开 README 只包含目录枚举，PDF 后续内容以截图为主，攻击链证据不足，暂不升级。
+- CTF4：默认文件管理器凭据、上传 Shell、disk group 读取 raw block，核心路径较依赖默认凭据和密码破解，低优先级。
+- Proving-Grounds-CTF-200-02：默认 CMS 凭据/上传 Shell/密码复用，组合增量低，不优先。
+- Proving-Grounds-CTF-200-03：Gerapy 默认凭据 + authenticated RCE + Python capability，作为服务管理平台参考，但默认凭据门槛过于直接，P2 观察。
+- Proving-Grounds-CTF-200-04：FuguHub 上传 LUA 脚本直接 Root，无独立多阶段权限链，低优先级。
+
+### 27.4 本轮优先候选
+
+1. **Proving-Grounds-CTF-200-01**：PDF 生成与转换处理链，具有独特侦察和技术识别过程。
+2. **CTF2**：两个 Web 面板的发现与凭据关联，适合设计多个 Challenge。
+3. **CTF1 / Proving-Grounds-CTF-200-03**：只作为轻量 CMS/管理面技术参考，不进入优先复刻。
+
+本轮仍只研究完整原题，不收集通用开源漏洞应用，不启动靶机制作。
