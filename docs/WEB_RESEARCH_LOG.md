@@ -769,3 +769,68 @@ HTB 同批候选交叉筛选：
 - 后续轮次优先扩充 HTB/PG，不再默认先找 VulnHub。
 
 Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除。
+## Round 23 — 2026-12-02: HTB/PG 全量候选基线与新一轮 HTB 深审
+
+本轮根据用户要求，停止按零散机器小批次推进，先建立 HTB/PG Linux 主索引，再按难度、服务关系和产品价值推进逐台审查。
+
+### HTB 覆盖盘点
+- 数据源：momenbasel/htb-writeups 的 `0xdf-htb-machines.json` 社区索引快照。
+- 数据集共 500 条机器记录，其中 Linux 340 条：Easy 107、Medium 125、Hard 75、Insane 33。
+- 当前候选库中有 112 个 Linux 机器名称记录；其中 8 个与现有 Lab 重叠。
+- AttackBoxModule main 的 `labs/` 目录中有 24 个同名 HTB Linux Lab。
+- 以现有 Lab 优先标记后，104 台为候选库已有记录、212 台仍待逐台审查。
+- 已新增 `docs/HTB_PG_LINUX_MASTER_INDEX.md`，记录 340 台 Linux 机器的难度、发布日期、索引标签、Writeup 和当前研究状态。
+- 这 340 是一个公开社区索引快照，不是 HTB 官方完整机器总数；仍需继续补充未被该索引覆盖的机器。
+
+### 本轮新增 HTB 候选
+- Bamboo（Medium）：Squid Proxy → 内部 PaperCut NG → CVE-2023-27350 auth bypass → Print Scripting → Root 脚本。
+- Conversor（Easy）：Flask Nmap XML/XSLT 转换 → `os.path.join` 任意写入/XSLT document 写入 → Cron → SQLite 凭据 → needrestart CVE-2024-48990。
+- Soulmate（Easy）：PHP Dating Site + CrushFTP → 两个 auth bypass CVE → PHP 上传 → Erlang SSH 凭据/Console。
+- Outbound（Easy）：Assume-breach Roundcube → CVE-2025-49113 反序列化 → 邮件凭据恢复 → `below` CVE-2025-27591。
+- Artificial（Easy）：TensorFlow H5 模型反序列化 → DB/SSH → localhost Backrest → Restic 备份。
+- Watcher（Medium）：Zabbix CVE-2024-22120 Blind SQLi → Admin/RCE → localhost TeamCity → Build Pipeline。
+- Eureka（Hard）：Spring Boot Heapdump → SSH → Spring Cloud Gateway 凭据捕获 → Cron Bash Arithmetic Injection。
+- Monitored（Medium）：SNMP → Nagios API Token → Nagios XI SQLi → Admin/Command → sudo。
+- Surveillance（Medium）：Craft CMS Object Injection → DB backup → localhost ZoneMinder → sudo/命令注入。
+- Skyfall（Insane）：Nginx/Flask parser differential → MinIO → Vault token → Vault/SSH → FUSE。
+- Ouija（Insane）：HTTP Request Smuggling → HAProxy 内部 Dev Site/Gitea API → Hash Extension → SSH → 自定义 PHP C module Integer Overflow。
+- EvilCUPS（Medium）：CUPS/IPP 多 CVE → cupsd RCE → Print Job/PDF 凭据。
+- Strutted（Medium）：Apache Struts CVE-2024-53677 上传 → Tomcat 凭据 → tcpdump sudo。
+- Blurry（Medium）：ClearML 漏洞 → ML Model Pipeline → 恶意模型执行。
+
+### 本轮暂缓/排除
+- Forgotten：共享目录写 SUID 跨容器/宿主机边界，排除当前范围。
+- Planning：Grafana 容器到宿主机的凭据 pivot，待明确边界后再决定。
+- CodeTwo、Build、Dump、Store、Checker、BigBang、FormulaX 等进入下一批审查。
+
+### PG / OSCP 覆盖盘点
+- TheNorthernLights/ProvingGrounds-Walkthroughs 有 115 个机器目录；之前 108 个名称已在候选库出现，本轮补查 7 个剩余 Linux README。
+- BossPlayersCTF：隐藏 Base64 endpoint → command injection → SUID find；P3。
+- DepthB2R：JSP 直接 RCE → sudo ALL；排除优先队列。
+- Five86.2：WordPress brute force → plugin RCE → PwnKit；P3。
+- Geisha：Web passwd/shadow disclosure → SSH brute force → SUID base32；P3。
+- Ha-natraj：已确认 LFI，但公开 README 未给出完整后续链；暂缓。
+- KeyVault：default creds → 参数信息泄露 → SSH；P3。
+- PyExp：MySQL brute force → Fernet 凭据 → SSH → editable sudo Python；P3。
+- 另检查 adarsh-hue799/pgplay-oscp-writeups：17 台 PG Play 机器均注明源自 VulnHub VM 并由 PG Play 托管；新增补充参考 Katana、TRE:1、Blogger-1、JIS-CTF、Funbox: Rookie、EvilBox:1。TRE:1 的 Adminer/MantisBT/DB/SSH/Cron 链最值得继续研究。
+- PG Play 的 VulnHub-origin 机器标记为平台补充参考，不与 OffSec 原创/PG Practice 候选混为一类。
+
+### 新增组合设计
+- C135 Bamboo：Squid Proxy → Internal PaperCut → Print Scripting。
+- C136 Conversor：Flask XML Converter → XSLT/Arbitrary Write → Cron。
+- C137 Soulmate：PHP Dating Site → CrushFTP → Erlang SSH。
+- C138 Outbound：Roundcube Assume Breach → Deserialization → Mail Credential Pivot。
+- C139 Artificial：TensorFlow Model Upload → Local Backrest → Restic。
+- C140 Watcher：Zabbix Blind SQLi → TeamCity Build Pipeline。
+- C141 Eureka：Spring Boot Heapdump → Spring Cloud Gateway → Cron。
+- C142 Monitored：SNMP → Nagios API → SQLi → Command。
+- C143 Surveillance：Craft CMS → DB Backup → Local ZoneMinder。
+- C144 Skyfall：Nginx/Flask → MinIO → Vault → FUSE。
+- C145 Ouija：Request Smuggling → HAProxy/Gitea API → PHP C Module。
+- C146 EvilCUPS：CUPS/IPP → Print Job Artifact。
+- C147 Strutted：Struts Upload → Tomcat Config → tcpdump。
+- C148 Blurry：ClearML → ML Model Pipeline。
+
+本轮引用的主要 HTB Writeups：Bamboo、Conversor、Soulmate、Outbound、Artificial、Watcher、Eureka、Planning、Blurry、Monitored、Forgotten、Strutted、EvilCUPS、Surveillance、Skyfall、Ouija。公开 Writeup 只用于候选研究，仍需逐台核对原题镜像、组件版本、单机 Docker 适配和安全边界。
+
+研究边界保持：HTB 与 OffSec PG 为主要来源；VulnHub 为辅助；PG Play 若来源于 VulnHub 要标注原始来源；一台 Lab 一台目标主机；允许多服务、多应用、loopback 服务和多个 Challenge/Flag；不因知识点重复淘汰；不考虑容器/宿主机逃逸；不再主动研究通用开源漏洞应用。
