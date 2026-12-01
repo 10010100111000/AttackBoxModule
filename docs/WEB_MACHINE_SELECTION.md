@@ -8,9 +8,12 @@
 2. [综合靶机候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)：HTB、OffSec PG、TryHackMe、VulnHub 等完整单机靶机及可信 Writeup。
    - 采用 service-aware 发现策略：Web 不必是初始入口；FTP/SMB/Redis/数据库/监控/API Gateway/邮件/Telnet/原始 TCP/SaltStack 等都可以是主要攻击面。
    - 第六至第十轮增加 HTB Hard/Insane、Fortress 多 Flag 参考及多服务单机原题。
-   - 第十一、十二轮的开源漏洞应用源码研究保留为历史资料；根据用户决策，后续不再主动搜索或审查通用开源漏洞应用。
+   - 第十三轮补充 PG Linux 原题：Nappa、Dibble、GlasgowSmile、SoSimple、Deception、Assertion101 等。
+   - 第十一、十二轮的通用开源漏洞应用源码研究保留为历史资料；后续不再主动搜索或审查通用开源漏洞应用。
    - Usage、Intense、OpenAdmin、Nibbles 等现有 Lab 只作参考，不重复制作；Environment 沿用已有分支；Browsed 排除。
 3. [单机综合靶机组合研究](WEB_LAB_COMPOSITION_PROPOSALS.md)：从完整原题提取真实攻击阶段，设计单机多服务、多应用、多 Challenge 组合。
+   - C01–C79：既有 Web-first、服务优先、高难度、多 Flag 和原题组合研究。
+   - C80–C84：Nappa 双 Web/DOM 隐藏功能、Dibble Node.js/Cookie、GlasgowSmile 多用户链、SoSimple 文件读取与 sudo、Deception 多页面线索。
 
 ## 研究重点
 
@@ -19,7 +22,8 @@
 - Web 可以是初始入口、中间发现的服务、管理界面或 API；不要求 Web-first。
 - 可以跨不同原题组合真实应用/服务，但必须有自然的业务、文件、凭据、数据流或信任关系。
 - 允许一台靶机包含多个独立或链式 Challenge 和多个 Flag。
-- 不因技能点重复而排除候选；不考虑多机环境或容器逃逸。
+- 不因技能点重复而排除候选；不考虑多机环境、容器逃逸或宿主机逃逸。
+- 不把纯暴力破解作为优先的核心门槛。
 
 ## 不再主动研究
 
@@ -34,7 +38,7 @@
 - 来源可信度与 Writeup 质量
 - Docker 可行性风险
 - 单机适配性
-- 是否依赖容器逃逸
+- 是否依赖容器逃逸/宿主机逃逸
 
 两项价值不合并为唯一总分。
 
