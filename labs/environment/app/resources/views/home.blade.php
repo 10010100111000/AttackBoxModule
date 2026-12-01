@@ -35,6 +35,6 @@
         </form>
     </section>
 </main>
-<footer><span>© 2025 Save the Environment</span><a href="/login">Member portal</a></footer>
+<footer><span>© 2025 Save the Environment</span><span>Environment: {{ App::environment() }}</span><a href="/login">Member portal</a></footer>
 </body>
 </html>
