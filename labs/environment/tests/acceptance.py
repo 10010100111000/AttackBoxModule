@@ -57,7 +57,7 @@ def main():
         work = Path(temporary)
         staged = session.get(shell, params={"cmd": "tar -czf /var/www/app/storage/app/public/ci-gnupg.tar.gz -C /home/hish .gnupg && cp /home/hish/backup/keyvault.gpg /var/www/app/storage/app/public/ci-keyvault.gpg && chmod 0644 /var/www/app/storage/app/public/ci-gnupg.tar.gz /var/www/app/storage/app/public/ci-keyvault.gpg"}, timeout=timeout)
         staged.raise_for_status()
-        archive = session.get(f"{base}/ci-gnupg.tar.gz", timeout=timeout)
+        archive = session.get(f"{base}/storage/ci-gnupg.tar.gz", timeout=timeout)
         archive.raise_for_status()
         import tarfile
         with tarfile.open(fileobj=__import__("io").BytesIO(archive.content), mode="r:gz") as bundle:
@@ -67,7 +67,7 @@ def main():
         for item in keyhome.rglob("*"):
             item.chmod(0o700 if item.is_dir() else 0o600)
         vault = work / "keyvault.gpg"
-        downloaded = session.get(f"{base}/ci-keyvault.gpg", timeout=timeout)
+        downloaded = session.get(f"{base}/storage/ci-keyvault.gpg", timeout=timeout)
         downloaded.raise_for_status()
         vault.write_bytes(downloaded.content)
         plaintext = command(["gpg", "--homedir", str(keyhome), "--batch", "--no-tty", "--decrypt", str(vault)])
