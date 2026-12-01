@@ -70,3 +70,49 @@
 - Web 可为初始入口、中间服务、管理面、API 或 Webmail。
 - Environment 沿用已有分支；Browsed 排除。
 - 本轮仅更新研究文档，不启动靶机实现。
+
+
+## Round 04 — 2026-12-02
+
+研究范围继续扩展：不要求 Web 是初始入口，也不要求靶机必须以 Web 为主要类别。优先从 PG Walkthroughs 115 台目录中读取逐台 README，补充服务优先、管理平台、数据库、代码托管、文件/备份和网络协议场景。
+
+本轮逐台读取并加入候选：
+- Roquefort：Gitea Git Hooks RCE → Cron。
+- Sar：sar2HTML RCE → Cron。
+- Sirol：Kibana Timelion Prototype Pollution。
+- Snookums：Photo Gallery RFI → MySQL → SSH。
+- Tre：MantisBT 配置泄露 → Adminer → DB 凭据。
+- Sybaris：FTP 文件写入 → Redis MODULE LOAD。
+- Thor：OpenLiteSpeed 管理面 → Webmin 服务权限链。
+- Zino：SMB 日志凭据 → Booked Scheduler RCE。
+- Vanity：上传文件名命令注入 → rsync 参数注入。
+- Walla：管理 Console → 命令执行。
+- Shakabrah：Ping 功能 → 命令注入 → SUID Vim。
+- Nukem：WordPress 插件 RCE → 凭据复用 → SUID DOSBox。
+- Exghost：FTP/PCAP → ExifTool CVE-2021-22204。
+
+补充 HTB 观察池：
+- Broker、Monitoring、Nineveh。
+- Jeeves 标记 deferred（Windows 服务环境，需评估是否符合当前 Linux Docker 约束）。
+- OpenAdmin、Nibbles 标记 existing_reference，不重复制作。
+
+新增组合研究：
+- C22 Roquefort：Gitea / Git Hooks → Scheduled Task。
+- C23 Monitoring：监控/分析平台 → Secrets → Host。
+- C24 Tre：Bug Tracker + Adminer → Credentials。
+- C25 Zino：SMB / Logs → Booking Application → Cron。
+- C26 Sybaris：FTP + Redis Module Loading。
+- C27 Thor：OpenLiteSpeed Admin + Webmin Service Control。
+- C28 Exghost：SMB/FTP/PCAP → File Parser Vulnerability。
+- C29 Walla：Management Console → Built-in Command Runner。
+- C30 Shakabrah：API/Ping Utility → Command Injection。
+- C31 Vanity：File Upload Name → Backup/rsync Argument Injection。
+
+本轮直接核对的 PG README 包括 Roquefort、Sar、Sirol、Snookums、Tre、Sybaris、Thor、Zino、Vanity、Walla、Shakabrah、Nukem。候选攻击链依据社区 README 摘要，原始镜像版本和独立 Docker 复现仍未完成。
+
+边界：
+- 每个 Lab 只有一台目标主机。
+- 同机可以包含多个服务、应用、管理面和内部监听服务。
+- 不因 Web 或服务技术重复排除候选。
+- Environment 沿用已有分支；Browsed 排除。
+- 本轮只更新研究文档，不启动靶机实现。
