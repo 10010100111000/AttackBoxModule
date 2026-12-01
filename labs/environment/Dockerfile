@@ -13,7 +13,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      apache2 nginx supervisor openssh-server sudo gnupg sqlite3 curl ca-certificates \
+      apache2 nginx supervisor openssh-server sudo passwd gnupg sqlite3 curl ca-certificates \
       libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
       libonig-dev libxml2-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
