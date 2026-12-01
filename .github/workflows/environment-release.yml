@@ -47,6 +47,7 @@ jobs:
           fetch-depth: 0
 
       - name: Generate or reuse versioned Web, User and Root Flags
+        if: github.event_name != 'pull_request'
         env:
           RELEASE_VERSION: ${{ inputs.version || '1.0.0' }}
         run: |
