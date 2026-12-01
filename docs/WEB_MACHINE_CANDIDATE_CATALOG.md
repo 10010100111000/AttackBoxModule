@@ -798,3 +798,95 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 - reference_only：只适合架构/技术参考，不作为直接靶机素材。
 
 同一项目可以同时有多个标签。例如 vuln-lab 是 benchmark_fixture；其 Kestrel/Stagehand 是 intentionally_vulnerable_custom_app；GeoServer 是 upstream_vulnerable_component。
+
+---
+
+## 22. 第十二轮：JavaVulnerableLab 与 SecureStay 源码审查（Round 12）
+
+本轮继续审查 JavaVulnerableLab 与 SecureStay 的 README、Dockerfile、Compose、依赖和关键处理代码。两者都能提供学习素材，但质量和复用成本不同。
+
+### 22.1 JavaVulnerableLab：覆盖广，但不建议原样制作
+
+来源：[CSPF-Founder/JavaVulnerableLab](https://github.com/CSPF-Founder/JavaVulnerableLab)
+
+**已核实技术栈与部署：**
+- Java 8 构建阶段，Maven WAR。
+- 运行时为 Tomcat 7.0.82。
+- MySQL 5.7 独立 Compose 服务。
+- MySQL Connector/J 5.1.26、Hibernate 4.0.1.Final。
+- Log4j 2.12.1、Commons Collections 3.1、Commons FileUpload 1.3.3 等旧依赖。
+- Docker Compose 将 9080:8080 绑定所有接口；README 明确提醒应在不可信网络环境改为 loopback。
+- 安装需要手动访问 /JavaVulnerableLab/install.jsp 并提交安装表单；MySQL 数据默认持久化在宿主目录。
+
+**已核对的真实代码路径：**
+- LoginValidator.java 使用字符串拼接构造 SQL 查询。
+- XPathQuery.java 将用户名和密码拼入 XPath 表达式。
+- xxe.java 使用默认 DocumentBuilderFactory 解析用户 XML，没有显式禁用外部实体。
+- AvatarUpload.java 接受客户端文件名并写入 Webroot /uploads，未限制扩展名/内容类型。
+- URLPreview.jsp 使用 URL/URLConnection 由服务端请求用户给定 URL。
+- preferences.jsp 对用户可控数据使用原生 ObjectInputStream 反序列化；Commons Collections 3.1 位于 classpath。
+- JwtUtil.decodePayload() 只解析 JWT payload，不校验签名；真正的授权缺陷需结合调用它的页面/控制器确认。
+- Transfer.java 先给收款方加余额，再扣付款方余额，失败时没有事务回滚，产生真实业务逻辑错误。
+
+**教学价值：**
+- OWASP 覆盖面广：SQLi、XPath、XXE、SSRF、上传、JWT、CSRF、反序列化、Log4Shell、OTP、业务逻辑和日志注入。
+- Transfer 的余额不一致是业务流程/异常处理缺陷，不只是 payload 练习。
+- 可作为 Java/Tomcat 技术栈和多 Challenge 设计素材。
+
+**主要问题：**
+- Tomcat 7.0.82、Java 8、MySQL 5.7 和多项依赖都非常旧；必须精确固定镜像和架构，不能直接使用浮动标签。
+- 原始 Compose 是两个服务/容器；当前项目希望一个 Lab 对应一个目标实例，需重新定义目标边界。
+- 安装依赖人工操作，不适合直接纳入现有 CI 镜像制作流程；需要自动化数据库初始化和数据种子。
+- 端口默认绑定所有接口，不能照搬。
+- 默认账户/明文密码和多个 RCE 功能意味着隔离要求高；需要以非 root 用户运行 Tomcat、限制文件系统写权限，并确认利用链不依赖宿主机权限。
+- README 指出 OVA/JAR/WAR 等旧分发包不包含当前新版挑战，应以当前源码 Docker 构建为准。
+- GPL-2.0：若修改并分发派生作品，必须履行 GPL 对应源码、版权和许可义务。
+
+**结论：** 分类 intentionally_vulnerable_custom_app；原题复刻价值 4/5；组合重构价值 5/5；当前状态 source_verified（关键路径抽查），Docker feasibility 为 high risk。建议不原样制作，抽取 2–4 个真实业务/Java 技术场景重新实现或重构，优先考虑 XPath/XXE/SSRF/业务转账逻辑；Log4Shell 单独作为真实上游依赖漏洞场景。
+
+### 22.2 SecureStay：单体业务链有价值，但源码质量需要重构
+
+来源：[RaulAlcauter/web-pentesting-lab](https://github.com/RaulAlcauter/web-pentesting-lab)
+
+**已核实技术栈与部署：**
+- Python 3.12 slim + Flask + SQLite。
+- Dockerfile 单容器，Compose 暴露 8080。
+- requirements.txt 只声明 Flask，没有固定版本。
+- 应用启动时直接调用 init_db() 创建数据库和测试数据。
+- 数据库包含 Alice、Bob、Admin 等固定用户和静态 reset token。
+- Compose 中提供固定 ADMIN_PASSWORD；应用还有固定 SUPPORT_CODE 和固定 Flask session secret。
+
+**已核实的代码问题/教学线索：**
+- database.py 的 property search 将 location 直接拼接进 SQL。
+- /profile/<user_id> 仅要求登录，没有检查请求用户是否拥有目标 profile，构成 IDOR。
+- /download 将用户提供的 filename 与 files 目录拼接后交给 send_file，没有明确的 canonical path containment check。
+- /admin/support 只比较静态 SUPPORT_CODE，成功后返回 admin reset token。
+- 密码恢复流程对 reset token 直接查找用户；管理员密码通过进程内全局变量修改。
+- 应用使用固定 session secret，用户密码以明文保存在 SQLite。
+- 应用接受 X-Lab-Source-IP 请求头作为日志 IP；若没有可信反向代理清洗该头，会产生日志来源伪造。
+
+**教学价值：**
+- 住宿预订业务模型简单直观，能承载 SQLi、IDOR、文件路径处理、账户恢复和管理功能。
+- 两条公开攻击路径都以真实应用功能收敛到管理员身份，适合设计一个多阶段业务 Challenge。
+- 单体 Flask + SQLite 资源轻，容易适配单容器。
+
+**主要问题：**
+- Flask 依赖未 pin，构建结果可能随时间变化。
+- 固定密钥、固定支持码、静态重置 token 和明文密码过于直接，部分路径更像预设解题线索，不一定形成高质量侦察体验。
+- /admin/support 直接泄露管理员 reset token 的设计需要确认是否存在其他必要发现步骤；否则会让整条链退化为找静态码。
+- README 声称的多条攻击链仍需完整黑盒验证；目前源码抽查不等于每个环节均验证通过。
+- 自定义 X-Lab-Source-IP 头不是可靠的来源 IP 设计，若被当作真实代理行为会误导学员。
+- 当前没有平台 CI 固定 Flag 同步流程说明。
+
+**结论：** 分类 intentionally_vulnerable_custom_app；原题复刻价值 3/5；组合重构价值 4/5；当前状态 source_verified（关键代码路径抽查），Docker feasibility 为 low risk。建议作为轻量业务应用素材，不原样复刻。先把 SQLi、IDOR、文件下载、恢复流程拆开审查，去掉过于直给的固定秘密，再按真实业务关系设计自然发现链。
+
+### 22.3 本轮素材排序
+
+| 素材 | 原题复刻价值 | 组合重构价值 | Docker 风险 | 当前建议 |
+|---|---:|---:|---|---|
+| JavaVulnerableLab | 4/5 | 5/5 | 高 | 抽取 Java 场景，不原样部署 |
+| SecureStay | 3/5 | 4/5 | 低 | 轻量业务素材，需重构固定秘密/恢复链 |
+| Kestrel Courier | 4/5 | 5/5 | 低–中 | 优先正式 Lab Design |
+| Stagehand | 4/5 | 5/5 | 低–中 | 优先正式 Lab Design |
+
+本轮没有将任何项目直接批准制作；源码审查结论不等于攻击链的独立黑盒验证。
