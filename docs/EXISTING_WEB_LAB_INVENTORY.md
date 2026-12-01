@@ -6,25 +6,27 @@
 
 ## 当前总览
 
+<!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
+## Current snapshot
+
 - **31 台 Lab**
 - **30 台统一 E2E 通过**
 - **1 台专用完整攻击链 CI 通过**
 - **0 台待完成**
 - **0 台当前 E2E 失败**
-- **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中**
+- **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
 - 旧字段 `lab_ci_status`：31 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
 
-### 全 Web 知识点覆盖
+### Full Web skill coverage
 
-完整的 31 个 Academy 主题、219 个细分技能已按 Lab 维度重新统计，见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
+- **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
+- **29 / 31 台 Lab** 已声明细分技能；2 台仍需映射审计。
+- **40 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
+- **69 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
+- 只实现但未明确映射的技能不计入已验证覆盖。
 
-- **31 台 Lab**；29 台已有明确的 `validated_skills` 映射，2 台需要补充映射审计。
-- **40 / 219 个细分技能**已有至少一台 Lab 的明确映射和完整 E2E 证据。
-- **69 条 Lab-to-Skill 映射**，允许同一技能由多台不同场景重复训练。
-- 目前 14 / 31 个 Academy 主题至少有一个已映射技能。
-- `implemented_skills` 与 `validated_skills` 分开统计；只实现/涉及但未明确专项映射的技能不计入已验证覆盖。
-- SQL Injection 是其中覆盖较充分的方向，不再单独作为近期新增靶机的优先缺口。
-
+完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
+<!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
 
