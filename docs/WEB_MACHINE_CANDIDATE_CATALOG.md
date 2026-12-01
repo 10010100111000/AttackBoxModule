@@ -1261,3 +1261,33 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 3. **Aragog**：WordPress → MySQL → 用户切换 → Root 备份 Cron。
 
 本轮只收集完整 VulnHub VM 原题，不搜索通用漏洞应用，不启动靶机制作。
+---
+
+## 32. 第二十一轮候选扩充：VulnHub 数据库管理面与日志投毒原题（Round 21）
+
+本轮继续检查 A70xa/Vulnhub-Writeups 中尚未进入候选库的 Linux VM，重点看多端口 Web、数据库管理工具、LFI/日志处理和用户身份关系。
+
+### 32.1 新增候选
+
+| 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Zico2](https://www.vulnhub.com/entry/zico2-1,210/) | Intermediate | 多端口枚举 → phpLiteAdmin 默认管理凭据 → SQLite 数据库 → `view.php` LFI → 利用数据库内容写入 PHP → Web Shell → WordPress 配置泄露 SSH 凭据 → sudo tar/zip | 数据库管理界面、SQLite 文件和 PHP LFI 的关系明确；多 CMS 文件为凭据发现提供上下文 | P2；适合 Web/DB 组合，默认凭据较直白 |
+| [Bellatrix](https://www.vulnhub.com/entry/hogwarts-bellatrix,609/) | Medium | 页面源码提示 LFI → 读取 SSH auth.log → SSH 日志投毒执行 PHP → 隐藏 Base64 目录/凭据材料 → 用户切换 → sudo Vim | LFI、SSH 日志、隐藏文件、用户身份和 sudo 之间有连续关系 | P2；与 Symfonos 4 技术模式相似，但原题背景与凭据组织不同 |
+
+> 攻击链来自 A70xa/Vulnhub-Writeups 对应 README。Zico2 的 phpLiteAdmin 版本、默认凭据和 LFI 路由，以及 Bellatrix 的 auth.log 可读权限、日志格式和 SSH 登录行为，均需在正式设计前核对原始 VM。
+
+### 32.2 本轮筛选但不纳入优先队列
+
+- **Mr-Robot**：WordPress 用户名/密码暴力破解是主要入口，之后主题编辑器 Shell 和 SUID Nmap；不符合当前降低纯暴力破解核心门槛的方向。
+- **Brainpan1**：核心是自定义 TCP 服务缓冲区溢出，Writeup 混有 Windows 调试步骤与 Linux 实际目标；可作为未来二进制/服务类参考，不纳入 Web 优先候选。
+- **Hackable II**：匿名 FTP 上传目录直接映射 Web 文件目录，上传 PHP Shell 后即可进入；路径较直接，作为 Easy FTP/Web 入门参考即可。
+- **Hackable III**：隐藏线索、SQLi、Steganography 和 Port Knocking 有发现价值，但最终依赖 LXD privileged container 提权，不符合当前不做容器/宿主机逃逸的边界。
+- **DC6 / DC9**：已有候选记录，不重复添加；DC9 的 SQLi、LFI、port knocking 和文件处理仍可作为已有候选的补充证据。
+- **Aragog、Breach:1、SkyTower**：本轮不重复添加，保留 Round 20 记录。
+
+### 32.3 本轮优先顺序
+
+1. **Zico2**：phpLiteAdmin/SQLite → LFI → WordPress 凭据 → SSH → sudo tar，适合中级。
+2. **Bellatrix**：LFI → SSH auth.log → Web Shell → 隐藏凭据 → 用户切换，适合中级。
+
+本轮只收集完整 VulnHub VM 原题，不搜索通用漏洞应用，不启动靶机制作。
