@@ -29,7 +29,7 @@ RUN apt-get update \
       apache2 nginx supervisor openssh-server sudo gnupg sqlite3 curl ca-certificates \
       libsqlite3-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
- && docker-php-ext-install -j"$(nproc)" pdo_sqlite sqlite3 exif gd mbstring zip \
+ && docker-php-ext-install -j"$(nproc)" exif gd mbstring zip \
  && a2enmod rewrite proxy proxy_fcgi headers setenvif mime \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/*
 
