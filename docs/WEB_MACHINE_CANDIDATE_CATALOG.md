@@ -1162,9 +1162,9 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
 |---|---|---|---|---|
 | [Symfonos 1](https://www.vulnhub.com/entry/symfonos-1,322/) | Intermediate | SMB anonymous share → 凭据线索 → 发现隐藏 WordPress VHost/path → Mail-Masta LFI → 邮件/账户恢复线索 → Web foothold → Linux 提权 | SMB、邮件、WordPress 与文件读取自然关联；需要 VHost 发现 | P1；多服务发现体验好 |
-| [Symfonos 3](https://www.vulnhub.com/entry/symfonos-3, (check official entry)) | Intermediate | 多层隐藏目录枚举 → CGI-BIN Shellshock → Shell → FTP 被动流量/凭据线索 → 用户切换与 Root | 深层目录发现、Shellshock 与 FTP 流量之间存在连续线索 | P1；重点研究 FTP 后半段 |
+| [Symfonos 3](https://github.com/mzfr/vulnhub-writeups/blob/master/2019-07-20-symfonos3.md) | Intermediate | 多层隐藏目录枚举 → CGI-BIN Shellshock → Shell → FTP 被动流量/凭据线索 → 用户切换与 Root | 深层目录发现、Shellshock 与 FTP 流量之间存在连续线索 | P1；重点研究 FTP 后半段 |
 | [Symfonos 4](https://www.vulnhub.com/entry/symfonos-4,347/) | Intermediate | PHP LFI → SSH auth.log poisoning → Shell → DB 凭据 → localhost Flask/jsonpickle 服务 → Cookie 反序列化/Root | Web LFI、日志、数据库和仅本机服务组合；内部 Flask 是亮点 | P1；适合多 Flag 单机设计 |
-| [Symfonos 5](https://www.vulnhub.com/entry/symfonos-5, (check official entry)) | Intermediate | PHP URL/file read → 读取 LDAP 管理凭据 → LDAP 枚举用户凭据 → SSH → sudo dpkg | Web 文件读取不是终点，而是通往 LDAP 目录服务；服务型链完整 | P1；很适合 Web + LDAP |
+| [Symfonos 5](https://github.com/mzfr/vulnhub-writeups/blob/master/2020-01-10-symfonos5.md) | Intermediate | PHP URL/file read → 读取 LDAP 管理凭据 → LDAP 枚举用户凭据 → SSH → sudo dpkg | Web 文件读取不是终点，而是通往 LDAP 目录服务；服务型链完整 | P1；很适合 Web + LDAP |
 | [Joy](https://www.vulnhub.com/entry/digitalworldlocal-joy,298/) | Intermediate | Anonymous FTP → 上传/读取路径与版本控制线索 → ProFTPD mod_copy → Shell → Patrick 文件/凭据 → 自定义 sudo 脚本 | FTP、SMB、HTTP、邮件多服务；服务之间有真实文件关系 | P1；需审查 ProFTPD 版本与脚本边界 |
 | [Development](https://www.vulnhub.com/entry/digitalworldlocal-development,280/) | Intermediate | HTTP 8080 隐藏页面/源码线索 → SiTeFiLo 文件披露/LFI → 凭据 → restricted SSH shell → Python/命令执行 → 用户切换 → sudo Vim/Nano | 隐藏页面、文件披露、受限 Shell 和多用户权限链 | P1/P2；多阶段体验好 |
 | [Prime: 1](https://www.vulnhub.com/entry/prime-1,358/) | Intermediate | WordPress/隐藏页面 → PHP Filter LFI → 读取用户密码/应用源码 → Web foothold → sudo 自定义 AES 解密程序 → Root | LFI、源码阅读、加密业务逻辑和 sudo 程序组合 | P2；需使用预期 AES 路径，不采用旧内核非预期解法 |
