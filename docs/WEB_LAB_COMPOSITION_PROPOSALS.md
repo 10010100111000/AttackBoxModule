@@ -1298,3 +1298,162 @@
 - container_escape_dependency：yes / no / unknown。
 
 两个价值评分不得简单相加成唯一总分；由用户结合成本和教学目标决定。
+
+
+---
+
+## 27. 第八轮组合研究：Hard Linux 多服务攻击链（Round 08）
+
+### C55 — SQLi File Read → SMTP Processing → Package Hook
+
+**参考来源：** HTB Writer。
+
+**原题公开攻击链：**
+- Web 应用 SQL Injection 用于读取服务器文件。
+- 通过读取应用配置/文件发现 Postfix 或邮件处理路径。
+- SMTP 邮件处理脚本存在命令注入条件。
+- 后续通过 apt Pre-Invoke 等包管理钩子完成高权限执行。
+
+**组合价值：**
+- Web SQLi 的结果不是简单拿数据库 Flag，而是发现邮件服务和本机处理脚本。
+- SMTP 是攻击链的真实服务，不是为了增加端口而加入。
+- apt hook 阶段可以单独形成 Linux 提权 Challenge。
+
+**Docker Gate：**
+- 固定 Web 应用、Postfix 配置、邮件处理脚本和 apt hook 的真实行为。
+- 邮件投递链必须在本机闭环，不依赖外部邮件系统。
+- apt hook 需要可重复验证，CI 检查权限/脚本执行条件，不依赖时间竞态。
+
+**建议：** P1，值得忠实研究原题。
+
+### C56 — Monitoring Web + Backup Management Service
+
+**参考来源：** HTB MonitorsThree。
+
+**原题公开攻击链：**
+- Cacti Web 管理应用存在 SQLi。
+- 取得应用管理权限后，发现 Duplicati 备份服务。
+- 利用备份管理服务的认证/恢复流程取得更高权限。
+
+**组合价值：**
+- 两个真实运维平台同时存在于一台目标上。
+- 玩家需要从监控平台进入，再发现备份服务。
+- 适合把 Monitoring 与 Backup 两个 Challenge 设计为有关联但目标独立的内容。
+
+**Docker Gate：**
+- 锁定 Cacti、PHP、数据库、Duplicati 的具体版本。
+- Duplicati 必须是真实备份服务，备份数据和认证配置必须存在。
+- 评估 .NET/Mono 运行时对镜像体积和启动的影响。
+
+**建议：** P1；这是很自然的多管理平台单机靶机。
+
+### C57 — XXE → Redis → Prototype Pollution
+
+**参考来源：** HTB Pollution。
+
+**原题公开攻击链：**
+- Web XML 处理功能存在 XXE。
+- XXE 提供文件读取/内部服务访问线索。
+- Redis 服务参与后续应用状态或数据流。
+- Node.js Prototype Pollution 进一步形成代码执行。
+
+**组合价值：**
+- XML 解析器、Redis 和 Node.js 业务逻辑组成完整攻击面。
+- 同一 Lab 可以分别设计 XXE、内部 Redis 访问、Prototype Pollution Challenge。
+- 体现跨组件数据流，而不是把三个漏洞放进互不相关的页面。
+
+**Docker Gate：**
+- 核实 XXE 的具体 XML 解析库和配置。
+- Redis 必须由真实 Redis Server 提供。
+- Prototype Pollution 必须影响真实 Node.js 对象/配置/执行路径。
+- 不使用模拟 Redis 或模拟对象污染接口。
+
+**建议：** P1；适合高级 Web 综合靶机。
+
+### C58 — DNS / SSH Trust / Git Hook
+
+**参考来源：** HTB Snoopy。
+
+**原题公开攻击链：**
+- DNS Zone Transfer 和记录枚举发现主机名。
+- BIND9 更新/配置漏洞改变 DNS 解析结果。
+- 通过 DNS 解析路径影响 SSH 信任/连接。
+- Git Hook 等本机自动化机制提供高权限执行路径。
+
+**组合价值：**
+- DNS 不只是侦察知识点，而是影响后续服务连接和信任关系。
+- 玩家需要理解名称解析、SSH Host Key/连接目标和代码托管自动化之间的关系。
+- 可以作为服务优先型单机环境。
+
+**Docker Gate：**
+- DNS 服务必须真实运行，Zone Transfer 和动态更新权限按原题实现。
+- 评估攻击端 DNS 缓存/解析行为是否可在测试环境稳定复现。
+- Git Hook 执行路径必须来自真实仓库配置。
+
+**建议：** P2；原题链条有价值，但 DNS 行为测试复杂度较高。
+
+### C59 — JWT / Background Jobs / rsync
+
+**参考来源：** HTB Yummy。
+
+**原题公开攻击链：**
+- Web 应用 JWT 认证/签名处理存在缺陷。
+- 管理功能暴露后台任务或任务调度行为。
+- Cron/后台任务中的竞态与 rsync 文件同步机制结合。
+- 最终影响高权限文件或 SSH authorized_keys。
+
+**组合价值：**
+- 认证漏洞和 Linux 自动化任务自然相连。
+- 可以训练后台任务、文件同步和竞态，而不只是常见 sudo/SUID 提权。
+- 对应 Web Challenge 与 Linux Challenge 可以分别设计。
+
+**Docker Gate：**
+- JWT 必须由真实应用后端验证。
+- 竞态需确定性或可通过多次 CI 验证，不能依赖偶然一次成功。
+- rsync 必须是实际程序和真实参数调用。
+
+**建议：** P1；很适合中高级综合靶机。
+
+### C60 — Multiple Web Applications + Mail Client + Deployment Boundary
+
+**参考来源：** HTB Seventeen。
+
+**原题公开攻击链方向：**
+- 考试/业务管理 Web 应用存在 SQLi。
+- Roundcube Webmail 中的 Stored XSS 提供浏览器上下文。
+- 后续发现 Docker Compose/部署配置与服务权限边界。
+
+**组合价值：**
+- 两个不同业务 Web 应用共享管理员浏览器和部署环境。
+- 可以设计多个 Challenge：业务应用 SQLi、邮件 XSS、部署配置审计。
+- 题目不需要告诉玩家第二个应用或 Webmail 存在。
+
+**Docker Gate：**
+- 固定两个 Web 应用和 Roundcube 依赖版本。
+- 管理员浏览器触发机制要真实；如果必须引入无头浏览器，评估镜像资源和启动时间。
+- Docker Compose 阶段不得要求 Docker socket/宿主机逃逸；只保留容器内部真实配置权限问题。
+- 如果原题 Root 依赖 Docker API/逃逸，则不复刻该部分。
+
+**建议：** P2；多 Web 应用体验优秀，但要谨慎处理容器边界。
+
+## 28. 第八轮组合对比
+
+| 组合 | 真实应用/服务 | 入口类型 | 主要关联 | Docker 风险 | 优先级 |
+|---|---|---|---|---|---|
+| C55 Writer | Web + Postfix + apt | Web | SQLi 文件读取发现邮件处理 | 中 | P1 |
+| C56 MonitorsThree | Cacti + Duplicati + DB | Web 管理面 | 监控配置与备份服务 | 中高 | P1 |
+| C57 Pollution | XML Web + Redis + Node.js | Web | XXE 到内部数据/应用对象 | 中 | P1 |
+| C58 Snoopy | BIND9 + SSH + Git | DNS | DNS 信任与服务连接 | 中高 | P2 |
+| C59 Yummy | Web/JWT + Cron + rsync | Web | 认证与后台文件同步 | 中 | P1 |
+| C60 Seventeen | Exam App + Roundcube + deployment config | Web/Email | 管理员浏览器与部署边界 | 高 | P2 |
+
+## 29. 第八轮优先顺序
+
+1. C56 MonitorsThree：两个真实运维 Web 服务，教学关系明确。
+2. C57 Pollution：XXE、Redis、Prototype Pollution，Web 技术组合完整。
+3. C55 Writer：SQLi、SMTP 和 apt hook，服务关系自然。
+4. C59 Yummy：JWT、后台任务、rsync，适合挑战多个阶段。
+5. C58 Snoopy：DNS、SSH、Git Hook，服务优先的特色路径。
+6. C60 Seventeen：多个 Web 应用和邮件浏览器，先评估资源与容器边界。
+
+以上是研究方案，不是制作承诺。原题版本、配置、服务关系和 Docker 可行性仍需逐项验证。
