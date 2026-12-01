@@ -513,9 +513,9 @@ jobs:
             docker exec -e EXPECTED_WEB_FLAG="$expected_web_flag" -e EXPECTED_USER_FLAG="$expected_user_flag" -e EXPECTED_ROOT_FLAG="$expected_root_flag" "$test_container" sh -ec '
               set -eu
               echo "CHECK Laravel and UniSharp installed versions"
-              php -r '\''require "/var/www/app/vendor/autoload.php"; foreach (["laravel/framework", "unisharp/laravel-filemanager"] as $p) { echo $p, "=", Composer\\InstalledVersions::getPrettyVersion($p), PHP_EOL; }'\'' 
-              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\\InstalledVersions::getPrettyVersion("laravel/framework");'\'')" = "v11.30.0"
-              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\\InstalledVersions::getPrettyVersion("unisharp/laravel-filemanager");'\'')" = "v2.8.1"
+              php -r '\''require "/var/www/app/vendor/autoload.php"; foreach (["laravel/framework", "unisharp/laravel-filemanager"] as $p) { echo $p, "=", Composer\InstalledVersions::getPrettyVersion($p), PHP_EOL; }'\'' 
+              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("laravel/framework");'\'')" = "v11.30.0"
+              test "$(php -r '\''require "/var/www/app/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("unisharp/laravel-filemanager");'\'')" = "v2.8.1"
               echo "CHECK public routes"
               curl -fsS http://127.0.0.1/ | grep -q "Save the Environment"
               curl -fsS http://127.0.0.1/login | grep -q "remember"
