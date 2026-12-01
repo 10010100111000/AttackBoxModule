@@ -12393,7 +12393,8 @@
         "difficulty": "Easy",
         "status": "candidate_recorded",
         "source_scope": "PG Play/Practice community walkthrough index; individual official platform listing not independently verified",
-        "writeup_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Nibbles"
+        "writeup_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Nibbles",
+        "selection_note": "同名 HTB Nibbles 已存在于 main，但此记录来自 OffSec PG 社区索引。仅名称相同不足以判定为同一 VM；保留独立来源记录，核对原始镜像/题目身份后再决定是否建立重复关系。"
       },
       {
         "id": "noname",
@@ -13024,5 +13025,17 @@
     "master_index_reference": "docs/HTB_PG_LINUX_MASTER_INDEX.md",
     "research_log": "docs/WEB_RESEARCH_LOG.md",
     "authority_note": "machine-research.json remains the canonical source for machine counts and status; architecture/composition files are analysis indexes, while Markdown files preserve detailed evidence and research history."
+  },
+  "identity_policy": {
+    "canonical_record_key": "<platform>:<id>",
+    "deduplicate_by_name_alone": false,
+    "rule": "跨平台同名记录先分别保留；只有确认原始 VM/镜像/题目身份相同后才建立 duplicate_of 关系。",
+    "main_lab_matching": "按 platform + machine id / 已确认的 original machine identity 与 main Lab 对应；不以名称相同作为唯一依据。",
+    "snapshot_2026_12_02": {
+      "main_lab_directory_count": 32,
+      "inventory_records_marked_existing_lab": 25,
+      "production_queue_status": "paused_for_architecture_and_reuse_analysis",
+      "active_production_queue_items": 0
+    }
   }
 }
