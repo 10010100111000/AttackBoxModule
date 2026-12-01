@@ -1291,3 +1291,36 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 2. **Bellatrix**：LFI → SSH auth.log → Web Shell → 隐藏凭据 → 用户切换，适合中级。
 
 本轮只收集完整 VulnHub VM 原题，不搜索通用漏洞应用，不启动靶机制作。
+---
+
+## 33. 第二十二轮候选扩充：VulnHub Matrix 系列与经典多服务入门机（Round 22）
+
+本轮使用第二个独立社区仓库 saantiidp/vulnhub-machines-writeups 交叉检索，不再只依赖 A70xa 的单一 Writeup 来源。重点挑选多端口 Web、Web Terminal、文件线索、FTP/PCAP 和多阶段 Linux 权限链。
+
+### 33.1 新增候选
+
+| 机器 | 难度方向 | 公开攻击路径摘要 | 研究价值 | 当前判断 |
+|---|---|---|---|---|
+| [Matrix v2.0](https://www.vulnhub.com/entry/matrix-2, X/) | Intermediate | 多 HTTPS 端口 → robots.txt 暴露 file_view.php → LFI 读取 Nginx Basic Auth 配置 → 登录隐藏管理面 → Steghide 图像线索 → ShellInABox Web Terminal → SUID 自定义 morpheus/awk 类程序 | 多个 HTTPS 服务、Web Terminal、LFI、Basic Auth、隐写和 SUID；入口发现与多阶段关系较丰富 | P1/P2；密码破解是中间环节，需避免成为唯一门槛 |
+| [Matrix v3.0](https://www.vulnhub.com/entry/matrix-3, X/) | Intermediate | 多端口 Web/SSH → 隐藏 Matrix 路径 → Base64/Brainfuck 线索 → HTTP Basic Auth → 下载并逆向 .NET 数据 → restricted bash → sudo cp 切换 Trinity → sudo 指向缺失 oracle 文件 | 多端口发现、编码线索、Basic Auth、受限 Shell、SSH 用户切换和 sudo 路径问题 | P2；较依赖解码/口令恢复，权限链很有教学价值 |
+| [Tr0ll](https://www.vulnhub.com/entry/tr0ll-1,100/) | Beginner | FTP anonymous → 下载 PCAP → 从流量/字符串发现隐藏目录 → HTTP/robots 文件 → SSH 凭据线索 → 可写 Root Cron Python 脚本 | FTP、PCAP、Web 隐藏资源和 Cron 之间有自然线索；带有作者设计的误导体验 | P1/P2；入门侦察价值好，注意不要保留过多无意义 troll 噪音 |
+| [Rickdiculously Easy](https://www.vulnhub.com/entry/rickdiculouslyeasy,207/) | Beginner | FTP anonymous Flag → HTTP 目录/robots → Cockpit 9090 Flag → SSH 22222 → 自定义 safe 二进制提供凭据线索 → SSH 用户切换 → sudo Root | 多服务、多端口、多 Flag，适合早期教学用户体验 | P2；后半段含定向 SSH 暴力破解，考虑重构为线索验证而非大规模字典攻击 |
+
+> 来源：saantiidp/vulnhub-machines-writeups 的 Matrix2、Matrix3、Tr0ll、rickdiculously-easy 逐台 Writeup。Matrix2/3 的官方 VulnHub 编号链接尚待核对，故此处以社区仓库为来源，不使用猜测的官方 URL。
+
+### 33.2 不纳入优先队列
+
+- **Matrix v1.0**：端口 80/31337 静态 Python HTTP → Brainfuck/Base64/字典掩码 → restricted bash → sudo ALL；更偏线索谜题和密码恢复，Root 阶段过于直接。
+- **Mr-Robot**：WordPress 用户名/密码暴力破解是主要入口，继续保持低优先级。
+- **Brainpan1**：主要是自定义 TCP 缓冲区溢出，保留为未来二进制方向参考。
+- **Deathnote 1**：公开 Writeup 主要依赖 WordPress/SSH 口令破解，不优先。
+- **Kioptrix**：早期 OpenSSL/Apache/Samba 旧漏洞组合可作历史参考，但依赖极老旧软件与架构，不适合当前优先 Docker 复刻。
+
+### 33.3 本轮优先顺序
+
+1. **Tr0ll**：FTP/PCAP → Web 隐藏目录 → SSH → Cron，适合 Easy 入门综合题。
+2. **Matrix v2.0**：多 HTTPS 服务、LFI、Basic Auth、ShellInABox、SUID，适合 Intermediate。
+3. **Rickdiculously Easy**：多服务和多 Flag 设计值得借鉴，但需重做暴力破解环节。
+4. **Matrix v3.0**：restricted shell 与 sudo 用户切换路径值得保留。
+
+本轮只研究完整 VulnHub VM，不搜索通用漏洞应用，不启动靶机制作。
