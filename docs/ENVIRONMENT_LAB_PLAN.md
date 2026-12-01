@@ -94,7 +94,7 @@ Laravel 11.30.0 is within the affected range; the fix was released in 11.31.0. W
 
 The HTB synopsis labels the upload issue CVE-2024-2154, but that identifier is an unrelated SQL injection in SourceCodester Online Mobile Management Store 1.0. Do not use it for this Lab.
 
-References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/GHSA-6569-3785-r3v6), [NVD CVE-2024-21546](https://nvd.nist.gov/vuln/detail/CVE-2024-21546), [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b), [UniSharp v2.8.0 upload validator](https://github.com/UniSharp/laravel-filemanager/blob/v2.8.0/src/LfmUploadValidator.php), [IppSec walkthrough](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [Foobarto detailed Environment reconstruction](https://foobarto.me/htb/machines/environment/).
+References: [GitHub Advisory GHSA-6569-3785-r3v6](https://github.com/advisories/GHSA-6569-3785-r3v6), [NVD CVE-2024-21546](https://nvd.nist.gov/vuln/detail/CVE-2024-21546), [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b), [UniSharp v2.8.1 upload validator](https://github.com/UniSharp/laravel-filemanager/blob/v2.8.1/src/LfmUploadValidator.php), [IppSec walkthrough](https://www.youtube.com/watch?v=XUEr-CM3Y6Q), [Foobarto detailed Environment reconstruction](https://foobarto.me/htb/machines/environment/).
 
 ## 5. Implementation constraints
 
@@ -143,6 +143,6 @@ The vulnerable login and upload behaviors must be source-reviewed and manually r
 - [Foobarto — Environment controller, three upload filters and Apache/PHP-FPM path](https://foobarto.me/htb/machines/environment/)
 - [Laravel CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h)
 - [CVE-2024-21546 — UniSharp Laravel Filemanager](https://github.com/advisories/GHSA-6569-3785-r3v6)
-- [UniSharp Laravel Filemanager v2.8.0 source](https://github.com/UniSharp/laravel-filemanager/tree/v2.8.0)
+- [UniSharp Laravel Filemanager v2.8.1 source](https://github.com/UniSharp/laravel-filemanager/tree/v2.8.1)
 - [UniSharp security fix 8170760](https://github.com/UniSharp/laravel-filemanager/commit/8170760c0ae316d77b9363cd4c76ab68d3f63f0b)
 - [CVE-2025-27515 — Laravel wildcard file validation](https://github.com/laravel/framework/security/advisories/GHSA-78fx-h6xr-vch4)
