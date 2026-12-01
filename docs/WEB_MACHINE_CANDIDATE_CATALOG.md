@@ -619,12 +619,12 @@ HTB Writeups Knowledge Graph 的 Fortresses 索引将 Fortresses 描述为**单�
 | [Underpass](https://www.hackthebox.com/machines/underpass) | Easy / Linux | UDP/SNMP 枚举 → daloRADIUS 默认凭据/管理面 → 哈希恢复 → Mosh 服务权限 | 4/5 | 5/5 | writeup_verified |
 | [Postman](https://www.hackthebox.com/machines/postman) | Easy / Linux | Redis 未授权访问/文件写入 → SSH Key → Webmin 管理面 CVE-2019-12840 | 4/5 | 5/5 | writeup_verified |
 | [Valentine](https://www.hackthebox.com/machines/valentine) | Easy / Linux | Heartbleed 信息泄露 → SSH Key 恢复 → tmux socket 权限 | 4/5 | 3/5 | writeup_verified |
-| [Lame](https://www.hackthebox.com/machines/lame) | Easy / Linux | FTP/SMB/SSH 服务枚举 → distcc RCE → SUID nmap | 3/5 | 3/5 | writeup_verified |
+| [Lame](https://www.hackthebox.com/machines/lame) | Easy / Linux | FTP/SMB/SSH 服务枚举 → distcc RCE → SUID nmap | 3/5 | 3/5 | service_reference_only |
 | [Paper](https://www.hackthebox.com/machines/paper) | Easy / Linux | HTTP 站点信息泄露 → Rocket.Chat 服务发现 → 内部应用和管理功能 → Linux 权限 | 4/5 | 5/5 | writeup_verified |
 | [Pit](https://www.hackthebox.com/machines/pit) | Medium / Linux | SNMP 枚举 → SeedDMS Web 管理应用 → 配置/凭据 → 本机服务提权 | 4/5 | 5/5 | writeup_verified |
 | [Pandora](https://www.hackthebox.com/machines/pandora) | Easy / Linux | SNMP 枚举 → Pandora FMS Web 管理平台 → CVE/凭据 → SSH → SUID | 4/5 | 5/5 | writeup_verified |
 | [Admirer](https://www.hackthebox.com/machines/admirer) | Easy / Linux | Web 目录/备份泄露 → Adminer/数据库管理 → 凭据 → SSH → sudo | 4/5 | 4/5 | writeup_verified |
-| [Doctor](https://www.hackthebox.com/machines/doctor) | Easy / Linux | Flask Web → SSTI → 日志/邮件线索 → 本机服务与权限 | 4/5 | 4/5 | writeup_verified |
+| [Doctor](https://www.hackthebox.com/machines/doctor) | Medium / Linux | Flask Web → SSTI → 日志/邮件线索 → 本机服务与权限 | 4/5 | 4/5 | writeup_verified |
 | [PC](https://www.hackthebox.com/machines/pc) | Easy / Linux | gRPC 服务枚举 → RPC/API 利用 → SSH/本机服务 | 4/5 | 5/5 | service_reference_only |
 | [Ellingson](https://www.hackthebox.com/machines/ellingson) | Hard / Linux | Web 应用/凭据线索 → SSH → 定制 SUID ROP 利用 | 4/5 | 3/5 | writeup_verified |
 | [Chainsaw](https://www.hackthebox.com/machines/chainsaw) | Hard / Linux | Solidity 智能合约 → Ganache/区块链状态 → IPFS → SUID | 4/5 | 4/5 | service_reference_only |
