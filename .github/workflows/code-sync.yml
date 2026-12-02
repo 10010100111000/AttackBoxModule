@@ -24,5 +24,7 @@ jobs:
           git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
           if ! git diff --cached --quiet; then
             git commit -m "docs(code): synchronize generated Lab coverage and inventory"
+            git fetch origin lab/htb-code
+            git rebase origin/lab/htb-code
             git push origin HEAD:lab/htb-code
           fi
