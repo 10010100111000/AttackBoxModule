@@ -18,7 +18,7 @@ Open http://127.0.0.1:18080 and log in with admin and the generated password. Co
 
 Demo import is disabled to avoid fetching records at first boot. A CLI-only fixture script calls the upstream ERP business classes to create three fictional customers, three products, three draft orders and three draft invoices with linked line items. A completion marker is required by the health check. If initial seeding fails, discard the disposable container before retrying.
 
-## Acceptance gates (CI configured; result pending)
+## Acceptance gates (business preview CI passed)
 
 - Build the image and verify the health check.
 - Confirm one running container and no published database port.
@@ -34,4 +34,4 @@ No Lab or Challenge registration, worker changes, vulnerable-version configurati
 
 ## Image size comparison
 
-Original full upstream-based preview: Docker reported 1.67 GB disk usage and 369 MB content size; runtime memory was 217.3 MiB. The slim build is subject to the same business and restart checks. Its measured size is pending CI; compare like-for-like metrics rather than disk usage against content size.
+Original full upstream-based preview: Docker reported 1.67 GB disk usage and 369 MB content size; runtime memory was 217.3 MiB. The slim build passed the same business and restart checks ([CI run 46996323872](https://github.com/10010100111000/AttackBoxModule/actions/runs/46996323872)). Docker reported 1.02 GB disk usage and 229 MB content size (229,398,915 bytes by image inspect). Runtime memory was 230.9 MiB, with 26 PIDs. Cold startup was 39 seconds; restart and health was 6 seconds. Runtime directory measurements: Web application 287 MiB, /usr 454 MiB, initialized database 205 MiB, application scripts 348 KiB. These directory measurements describe the running container and are not additive to the image content size. The optimized image retains all upstream Web source; no business modules were removed.
