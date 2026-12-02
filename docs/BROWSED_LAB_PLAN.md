@@ -1,6 +1,6 @@
 # Browsed Lab — Research and Production Plan
 
-> Status: **research/design approved; implementation waits for Environment main-branch image publication to be confirmed**.
+> Status: **deferred; not the current next Lab. Keep as a standalone HTB machine plan for possible later selection.**
 >
 > Candidate: Hack The Box **Browsed** · Linux · Medium · retired 2026-03-28.
 >
@@ -8,7 +8,7 @@
 
 ## 1. Decision summary
 
-Browsed is the next Lab after Environment. It has a clear teaching increment over the existing Headless, Cursed Stale Policy and browser-XSS Labs:
+Browsed is not the current next Lab. The current production queue selects HTB Conversor for independent reproduction. Browsed remains a separate candidate and must not be combined with Conversor or any other machine. It has a clear teaching increment over the existing Headless, Cursed Stale Policy and browser-XSS Labs:
 
 - Manifest V3 browser-extension service workers and their host permissions.
 - A user-supplied extension running in a real headless browser as a browser-context internal-fetch primitive.
@@ -18,7 +18,7 @@ Browsed is the next Lab after Environment. It has a clear teaching increment ove
 
 Qualitative selection review is strong: the machine adds a real Manifest V3 browser-extension/internal-fetch path, a distinct Bash arithmetic injection primitive and a Python bytecode-cache privilege-escalation stage. The original writeups provide enough evidence to plan a faithful reconstruction, while exact browser/Flask pins and resource use remain explicit pre-implementation gates.
 
-**Decision:** proceed with detailed design and source/version verification now. Do not start a second Lab implementation branch until Environment is merged and its main-branch release workflow succeeds.
+**Decision:** retain this document as research material only. Do not begin implementation unless Browsed is explicitly selected after the current standalone reproduction queue progresses.
 
 ## 2. Source evidence and facts
 
