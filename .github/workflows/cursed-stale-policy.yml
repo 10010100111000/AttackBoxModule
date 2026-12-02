@@ -85,12 +85,14 @@ jobs:
           PY
 
       - name: Build target image and isolated HTTP/WebSocket player
+        if: github.event_name == 'pull_request'
         run: |
           docker build --pull --progress=plain -t ttp-cursed-stale-policy:ci -f labs/cursed-stale-policy/Dockerfile labs/cursed-stale-policy
           docker build --pull --progress=plain -t ttp-cursed-stale-policy-attacker:ci -f labs/cursed-stale-policy/tests/Dockerfile.attacker labs/cursed-stale-policy/tests
           docker image inspect ttp-cursed-stale-policy:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
       - name: Run one clean real-browser attack chain
+        if: github.event_name == 'pull_request'
         env:
           EXPECTED_FLAG: ${{ steps.flags.outputs.flag }}
         shell: bash
@@ -171,5 +173,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "One versioned administrator Flag was baked into /flag.txt and retrieved through the actual review-browser cookie and callback path." >> "$GITHUB_STEP_SUMMARY"
+          echo "Versioned administrator Flag seed and Challenge answer checked; runtime acceptance is PR-only." >> "$GITHUB_STEP_SUMMARY"
           echo "Same-version runs reuse the Manifest; Worker and runtime startup do not inject or rotate Flags." >> "$GITHUB_STEP_SUMMARY"
