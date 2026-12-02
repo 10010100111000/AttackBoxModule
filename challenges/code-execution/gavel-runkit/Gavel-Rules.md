@@ -12,16 +12,27 @@ lab: gavel
 
 ## 任务
 
-1. 使用 Flag 01 阶段发现的凭据进入管理员面板。
-2. 检查规则字段如何进入 `runkit_function_add()`。
-3. 修改某个拍卖规则，并通过正常的出价请求触发规则执行。
+1. 从公开 Git 元数据恢复网站源码，找到 PDO 查询中的排序字段注入。
+2. 通过 SQL 注入提取 Flag 01 和管理员凭据。
+3. 登录管理面板，修改竞拍规则并通过真实出价请求触发 Runkit PHP 执行。
 4. 以 Web 服务身份读取 Flag 02。
+
+```quiz
+title: Inventory SQL Injection (Flag 01)
+kind: flag
+prompt: |
+  从库存排序参数的 PDO SQL 注入中提取 challenge_secrets 表内 inventory_audit 对应的 Flag。
+answer: "TTP{gavelasqli2m4p7x}"
+match: trim
+hint: |
+  关注 sort 被放进反引号标识符后，PDO 如何处理查询模板中的问号。
+```
 
 ```quiz
 title: Runkit PHP Execution (Flag 02)
 kind: flag
 prompt: |
-  完成 PDO SQL 注入阶段，使用恢复的管理员凭据触发真实 Runkit 规则执行，并以 www-data 身份读取 /opt/gavel/flags/web.txt。
+  使用 Flag 01 阶段恢复的管理员凭据触发真实 Runkit 规则执行，并以 www-data 身份读取 /opt/gavel/flags/web.txt。
 answer: "TTP{gavelbweb2m4p7xy}"
 match: trim
 hint: |
