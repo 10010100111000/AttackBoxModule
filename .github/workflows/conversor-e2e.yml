@@ -61,7 +61,7 @@ jobs:
 
       - name: Build the real target image
         run: |
-          docker build --pull --progress=plain -t ttp-conversor:smoke -f labs/conversor/Dockerfile .
+          docker build --pull --progress=plain -t ttp-conversor:smoke -f labs/conversor/Dockerfile labs/conversor
           docker image inspect ttp-conversor:smoke --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
       - name: Check startup, normal application routes, service ports and baked Flags
