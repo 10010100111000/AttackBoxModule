@@ -219,13 +219,31 @@ if ($route === 'download.php') {
     page('Your download is ready', '<p>'.esc(basename($file)).'</p><p><a href="/download.php?id='.(int)$record['file_id'].'&dl=true">Download file</a></p>');
 }
 if ($route === 'manage.php') {
-    $st=$db->prepare('SELECT file_id,path FROM files WHERE user_id=:uid ORDER BY file_id DESC');
+    // Ordinary file discovery remains scoped to the signed-in owner. The
+    // intentionally unscoped download endpoint is a separate lab behavior.
+    $query = trim((string) ($_GET['q'] ?? ''));
+    $query = substr($query, 0, 100);
+    $st=$db->prepare('SELECT file_id,path,created_at FROM files WHERE user_id=:uid ORDER BY file_id DESC');
     $st->bindValue(':uid',(int)$user['user_id'],SQLITE3_INTEGER);
     $rows=$st->execute();
-    $list='<ul>';
-    while ($r=$rows->fetchArray(SQLITE3_ASSOC))
-        $list.='<li><a href="/download.php?id='.(int)$r['file_id'].'">'.esc(basename($r['path'])).'</a> <small>#'.(int)$r['file_id'].'</small></li>';
-    $list.='</ul>';
+    $list='<form class="era-search" method="get" action="/manage.php"><label for="file-search">Search your files</label>'
+        .'<input id="file-search" name="q" type="search" maxlength="100" value="'.esc($query).'" placeholder="File name">'
+        .'<button type="submit">Search</button></form><div class="era-files">';
+    $count=0;
+    while ($r=$rows->fetchArray(SQLITE3_ASSOC)) {
+        $filename=basename($r['path']);
+        if ($query !== '' && stripos($filename, $query) === false) continue;
+        $absolute=realpath('/var/www/file/'.$r['path']);
+        $size=($absolute && str_starts_with($absolute, '/var/www/file/files/') && is_file($absolute))
+            ? number_format(filesize($absolute)).' bytes' : 'Unavailable';
+        $when=gmdate('Y-m-d H:i', (int)$r['created_at']).' UTC';
+        $list.='<article class="era-file"><div><a href="/download.php?id='.(int)$r['file_id'].'">'
+            .esc($filename).'</a><small>File #'.(int)$r['file_id'].' · '.esc($size).' · '.esc($when)
+            .'</small></div><a href="/download.php?id='.(int)$r['file_id'].'&amp;dl=true">Download</a></article>';
+        $count++;
+    }
+    if ($count === 0) $list.='<p>No files found. Try another search or upload a file.</p>';
+    $list.='</div>';
     $panel=(int)$user['user_id']===1
         ? '<section><h2>Administration audit</h2><p>Review token: <code>'.esc(trim(file_get_contents('/opt/era/private/identity.txt'))).'</code></p>'
             .'<p>Internal file preview is available from the file detail page.</p></section>'
