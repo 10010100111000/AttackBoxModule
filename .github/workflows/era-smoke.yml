@@ -32,7 +32,10 @@ jobs:
             challenges/authentication/era-identity challenges/network-services/era-ftp \
             challenges/startpoint/era-user challenges/linux-privilege-escalation/era-signer
       - name: Check shell syntax
-        run: bash -n labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh
+        run: |
+          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh; do
+            bash -n "$script"
+          done
       - name: Build one Era target
         run: docker build -f labs/era/Dockerfile -t ttp-era:ci labs/era
       - name: Start one Era target
