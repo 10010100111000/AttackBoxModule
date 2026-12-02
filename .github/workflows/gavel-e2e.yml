@@ -30,7 +30,7 @@ permissions:
   contents: write
 concurrency:
   group: gavel-flag-release
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/lab/gavel-single-machine' }}
 jobs:
   gavel-single-instance-e2e:
     runs-on: ubuntu-latest
