@@ -30,7 +30,7 @@ jobs:
           docker compose build
           started=$SECONDS
           docker compose up -d --wait --wait-timeout 420
-          echo "Cold startup: $((SECONDS-started)) seconds" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cold startup: $((SECONDS-started)) seconds" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$(docker compose ps -q | wc -l)" -eq 1
       - name: Verify normal business records
         run: |
@@ -47,7 +47,7 @@ jobs:
           docker compose restart
           docker compose up -d --wait --wait-timeout 180
           python3 test_business.py
-          echo "Restart and health: $((SECONDS-started)) seconds" >> "$GITHUB_STEP_SUMMARY"
+          echo "Restart and health: $((SECONDS-started)) seconds" | tee -a "$GITHUB_STEP_SUMMARY"
           for table in societe product commande facture commandedet facturedet; do
             count="$(docker compose exec -T web mariadb -N -e "SELECT COUNT(*) FROM dolibarr.llx_$table;")"
             printf '%s %s\n' "$table" "$count" >> /tmp/boardlight-counts-after
@@ -55,8 +55,10 @@ jobs:
           diff -u /tmp/boardlight-counts-before /tmp/boardlight-counts-after
           cid="$(docker compose ps -q web)"
           image="$(docker inspect --format '{{.Image}}' "$cid")"
-          echo "Image bytes: $(docker image inspect --format '{{.Size}}' "$image")" >> "$GITHUB_STEP_SUMMARY"
+          echo "Image bytes: $(docker image inspect --format '{{.Size}}' "$image")" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image ls | tee -a "$GITHUB_STEP_SUMMARY"
           docker stats --no-stream "$cid" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker compose exec -T web du -sh /var/www/html /var/www/scripts /usr /var/lib/mysql | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Clean up
         if: always()
         run: docker compose down -v
