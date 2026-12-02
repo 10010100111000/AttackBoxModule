@@ -26,3 +26,14 @@ body { min-height:100vh; background-color:#dbe6f5; background-image:linear-gradi
 #footer { font-size:.68em; letter-spacing:0; color:#39536b; }
 #footer a { color:#2b5785; border-bottom:0; }
 @media(max-width:650px){#wrapper{padding:1em .6em;}#main{padding:2em 1.4em;}#main .era-content .actions{grid-template-columns:1fr;}}
+
+/* Ordinary storage interaction: compact search and file listing. */
+#main .era-content .era-search { display:flex; flex-wrap:wrap; align-items:end; gap:.7em; margin:1.3em 0; }
+#main .era-content .era-search label { flex:1 0 100%; margin:0; }
+#main .era-content .era-search input { flex:1 1 12em; min-width:0; margin:0; }
+#main .era-content .era-search button { flex:0 0 auto; }
+#main .era-content .era-files { border-top:1px solid #e5e9ef; }
+#main .era-content .era-file { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5em 1em; padding:.9em 0; border-bottom:1px solid #e5e9ef; }
+#main .era-content .era-file div { min-width:0; flex:1; }
+#main .era-content .era-file small { display:block; color:#748092; font-size:.75em; margin-top:.25em; }
+#main .era-content .era-file a { border-bottom:0; }
