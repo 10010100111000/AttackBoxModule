@@ -1956,7 +1956,7 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
       "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "ci_smoke_workflow": ".github/workflows/gavel-e2e.yml"
+      "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml"
     },
     {
       "id": "nocturnal",
