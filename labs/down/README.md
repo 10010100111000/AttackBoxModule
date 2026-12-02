@@ -1,6 +1,6 @@
 # Down — single-container HTB Down Web-to-root reconstruction
 
-**Status:** PR #129, draft, **complete new E2E result pending**. This is an independent reconstruction, **not** the official HTB image or distributed original PHP source.
+**Status:** PR #129, draft; **full single-instance independent Web-to-root E2E passed** ([run 46953236538](https://github.com/10010100111000/AttackBoxModule/actions/runs/46953236538)). Not merged or published. This is an independent reconstruction, **not** the official HTB image or distributed original PHP source.
 
 ## Upstream evidence
 - Official machine synopsis: https://www.hackthebox.com/machines/down
@@ -42,6 +42,8 @@ docker run --rm -p 8080:80 -p 2222:22 ttp-down:dev
 ## Verification and resource metrics
 `.github/workflows/down-e2e.yml` checks seed/quiz consistency, service version logs, health, **native curl file read**, **real nc RCE**, **PSWM cryptocode decrypt**, **SSH password authentication**, **failed unprivileged Root Flag read**, and **real sudo UID 0 and Root Flag**.
 
-The earlier 0.1.0 Web-only E2E passing does not validate these new stages. Do not mark complete or merge until the new dedicated E2E and image CI have both passed. Record image size, actual memory/PIDs and installed package patch levels from new CI, rather than reusing Debian figures.
+The Web-only 0.1.0 evidence is historical. The dedicated full chain passed at commit 7aadc39e26a30a2dec445f0cda3ff9b552c53c87. **This is test evidence for the PR source, not a claim that main GHCR has published the image.**
 
 GPL-2.0 PSWM source is included unchanged in `vendor/pswm` with its upstream `vendor/LICENSE`. The Web page and stylesheet are independently written, not verbatim upstream proprietary assets.
+
+**Measured from full E2E:** 92,430,166 bytes (88.15 MiB), runtime 14.54 MiB, 9 PIDs. Apache 2.4.52 Ubuntu, curl 7.81.0, OpenSSH 8.9p1 Ubuntu-3ubuntu0.18, PHP 8.1.2-1ubuntu2.29.

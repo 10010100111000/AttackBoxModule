@@ -2027,25 +2027,30 @@
         "command_injection",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "ssrf.basic",
+        "ssrf.blacklist-bypass",
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
+      ],
       "implemented_skills": [
         "ssrf.basic",
         "ssrf.blacklist-bypass",
         "command_injection.argument-injection",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://0xdf.gitlab.io/2025/06/17/htb-down.html",
-      "note": "PR #129 now reconstructs the full published HTB Down chain in one Ubuntu 22.04 container: real curl argument-based local file read, nc parameter injection, world-readable original PSWM 1.5 cryptocode-encrypted vault, aleks password recovered with the original master key, OpenSSH login and genuine sudo (ALL:ALL) ALL to root. Two immutable baked 0.2.0 Flags and three reuse Challenges. Independent end-to-end CI is configured but the new complete chain has not yet been verified. Earlier Web-only E2E success is historical, not full-chain evidence. Ubuntu service patch releases may differ from original fingerprints; native version and resource checks are in CI. Original complete PHP source and artwork unavailable; site is independently authored.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46953236538",
+      "note": "PR #129 full-chain independent network E2E passed at commit 7aadc39e26a30a2dec445f0cda3ff9b552c53c87 (run 46953236538): native curl file read -> genuine nc parameter injection as www-data -> PSWM 1.5 cryptocode vault decryption -> OpenSSH aleks password login -> standard sudo UID 0 and exact Root Flag. Full Ubuntu 22.04 service build and two versioned Flag seeds/three Challenge bindings verified. Target image 92,430,166 bytes, 14.54 MiB runtime memory, 9 PIDs. Apache 2.4.52, curl 7.81.0, OpenSSH 8.9p1 Ubuntu-3ubuntu0.18 and PHP 8.1.2-1ubuntu2.29 measured. Ubuntu patch revisions differ from original; the complete PHP project/graphics were not published so UI is independently authored. Worker deployment and GHCR publication not checked. Draft PR not merged.",
       "variant_profile": {
         "technology": "Ubuntu 22.04; Apache 2.4.52 (Ubuntu family), PHP 8.1, curl 7.81.0, netcat-traditional, OpenSSH 8.9p1, PSWM 1.5 (upstream GPL-2.0) with cryptocode 0.1, sudo",
         "initial_discovery": "Port 80 URL availability checker and port 22 SSH; dynamic server-side curl",
         "key_constraint_or_mechanism": "HTTP URL-prefix check vs curl multi-argument file:// read; intval(port) validated while raw port passed to nc -e; world-readable weak-master PSWM vault; aleks is sudo group member",
         "attack_path": "URL checker -> file:// source disclosure -> hidden expertmode TCP checker -> nc argument injection www-data -> PSWM encrypted vault -> recover aleks password -> SSH aleks -> sudo root",
         "incremental_learning_value": "Authentic, independent Web-to-root sequence: two distinct command argument boundaries, encrypted credential recovery using real upstream PSWM/cryptocode, SSH authentication and native Ubuntu sudo privileges in one container; original Web User Flag can be read via curl before shell, as in upstream machine.",
-        "confidence": "source_verified_full_single_machine_reconstruction_e2e_pending"
+        "confidence": "authentic_pswm_ssh_sudo_single_instance_full_chain_e2e_passed"
       },
-      "skill_mapping_stage": "two_flags_three_challenges_original_pswm_ssh_sudo_ci_pending",
+      "skill_mapping_stage": "two_flags_three_challenges_original_pswm_ssh_sudo_full_e2e_verified",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2055,10 +2060,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "e2e_ci_type": "dedicated_lab_full_chain_pending",
+      "e2e_ci_status": "passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46953236538",
+      "e2e_ci_commit": "7aadc39e26a30a2dec445f0cda3ff9b552c53c87",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
       "challenge_slugs": [
         "down",
