@@ -10,8 +10,8 @@ The public marketing page `era.test` uses a Bootstrap 3-era static design in the
 
 ## Services
 
-- Debian 12-slim, Nginx, PHP 8.2-FPM, PHP SSH2, SQLite, native vsftpd and OpenSSH.
-- Build-time GCC/objcopy and OpenSSL CMS prepare a genuine signed ELF. A root-owned cron task checks the embedded signer identity but does **not** verify the executable content. The `devs` group has write permissions to the monitor.
+- Debian 12-slim, Nginx, PHP 8.2-FPM, PHP SSH2, SQLite, native vsftpd and OpenSSH. The FTP export exposes the genuine installed `ssh2.so` binary at `php8.2_conf/ssh2.so`, giving a real service-discovery clue; it does not run an FTP simulator.
+- Build-time GCC/objcopy and OpenSSL CMS prepare a genuine signed ELF. A root-owned cron task checks the embedded signer identity but does **not** verify the executable content. The `devs` group has write permissions to the monitor (mode `0760`, root-owned). Its root-only cron entrypoint is `/root/initiate_monitoring.sh`, parsing the `.text_sig` DER as ASN.1 and checking the `Era Inc.` / `yurivich@era.com` identity strings, but not verifying the ELF executable bytes.
 - One Linux container with no privileged Docker requirement, no Chromium, and no Worker hooks.
 - Network entrypoints: FTP (21) and HTTP (80). SSH listens on **127.0.0.1 inside the container**, as in the reference machine's external service shape; it is available to the PHP SSH2 extension rather than exposed externally.
 
@@ -26,7 +26,7 @@ Map the target IP to `era.test` and `file.era.test` in the learner's hosts file.
 | archive | In `site-backup-30-08-24.zip` audit document | Authenticated file IDOR / source backup |
 | identity | Admin-only file platform audit panel | Update security questions against arbitrary account |
 | ftp | `/deployment/transfer-audit.txt` on yuri's FTP | Password hashes and credential reuse |
-| user | `/home/eric/user.txt` | PHP SSH2 stream wrapper and local account |
+| user | `/home/eric/user.txt` (root:eric, 0640) | PHP SSH2 stream wrapper and local account; admin preview has blind execution behavior |
 | root | `/root/root.txt` | ELF signer trust and group-writable cron monitor |
 
 Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/integrated/era/Era.md` with all five quiz answers. A Challenge does not automatically unlock another.

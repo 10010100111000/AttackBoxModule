@@ -7,7 +7,7 @@ COPY native/monitor.c /src/monitor.c
 RUN set -eux; mkdir -p /out; \
     gcc -O2 -Wall -o /out/monitor /src/monitor.c; \
     openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-      -subj "/O=Era Inc./CN=ELF verification" -keyout /out/key.pem -out /out/cert.pem; \
+      -subj "/O=Era Inc./CN=ELF verification/emailAddress=yurivich@era.com" -keyout /out/key.pem -out /out/cert.pem; \
     objcopy --dump-section .text=/out/text.bin /out/monitor; \
     openssl cms -sign -binary -in /out/text.bin -signer /out/cert.pem \
       -inkey /out/key.pem -outform DER -out /out/text_sig.der -nodetach; \
@@ -40,19 +40,22 @@ COPY site/landing.html /var/www/landing/index.html
 COPY site/ /var/www/file/
 COPY scripts/seed.php /usr/local/lib/era/seed.php
 COPY scripts/entrypoint.sh /usr/local/sbin/era-entrypoint
-COPY scripts/monitor.sh /usr/local/sbin/era-monitor
+COPY scripts/monitor.sh /root/initiate_monitoring.sh
 COPY flags/archive.txt flags/identity.txt flags/ftp.txt flags/user.txt flags/root.txt /opt/era/flags/
 COPY --from=signature-builder /out/monitor /opt/AV/periodic-checks/monitor
 COPY --from=signature-builder /out/key.pem /opt/era/private/key.pem
 COPY --from=signature-builder /out/cert.pem /opt/era/private/cert.pem
 RUN set -eux; \
-    chmod 0755 /usr/local/sbin/era-entrypoint /usr/local/sbin/era-monitor; \
+    chmod 0755 /usr/local/sbin/era-entrypoint; chmod 0700 /root/initiate_monitoring.sh; \
     php -m | grep -qi 'sqlite3'; php -m | grep -qi 'zip'; php -m | grep -qi 'ssh2'; \
     for p in /var/www/file/*.php; do php -l "$p"; done; \
     php /usr/local/lib/era/seed.php; \
     cp /opt/era/flags/user.txt /home/eric/user.txt; \
     cp /opt/era/flags/root.txt /root/root.txt; \
     cp /etc/php/8.2/mods-available/ssh2.ini /srv/era-ftp/yuri/php8.2_conf/ssh2.ini; \
+    ssh2_module="$(php -r 'echo (new ReflectionExtension("ssh2"))->getFileName();')"; \
+    test -f "$ssh2_module"; \
+    cp "$ssh2_module" /srv/era-ftp/yuri/php8.2_conf/ssh2.so; \
     chown -R www-data:www-data /var/www/file/files /var/lib/era; \
     chmod 0750 /var/lib/era; \
     chmod 0640 /var/lib/era/filedb.sqlite /opt/era/template.sqlite; \
@@ -61,17 +64,17 @@ RUN set -eux; \
     chmod 0640 /opt/era/private/identity.txt; \
     chmod 0700 /opt/era/flags; \
     chmod 0600 /opt/era/private/key.pem; \
-    chown eric:eric /home/eric/user.txt; chmod 0400 /home/eric/user.txt; \
+    chown root:eric /home/eric/user.txt; chmod 0640 /home/eric/user.txt; \
     chmod 0600 /root/root.txt; \
     chown -R root:root /srv/era-ftp/yuri; \
     chmod 0755 /srv/era-ftp/yuri /srv/era-ftp/yuri/deployment /srv/era-ftp/yuri/php8.2_conf; \
     chmod 0644 /srv/era-ftp/yuri/deployment/transfer-audit.txt; \
     chown root:devs /opt/AV/periodic-checks /opt/AV/periodic-checks/monitor; \
-    chmod 0770 /opt/AV/periodic-checks /opt/AV/periodic-checks/monitor; \
+    chmod 0770 /opt/AV/periodic-checks; chmod 0760 /opt/AV/periodic-checks/monitor; \
     touch /opt/AV/periodic-checks/status.log; \
     chown root:devs /opt/AV/periodic-checks/status.log; \
     chmod 0660 /opt/AV/periodic-checks/status.log; \
-    printf '* * * * * root /usr/local/sbin/era-monitor\n' > /etc/cron.d/era-monitor; \
+    printf '* * * * * root /root/initiate_monitoring.sh\n' > /etc/cron.d/era-monitor; \
     chmod 0644 /etc/cron.d/era-monitor; \
     nginx -t; \
     for name in archive identity ftp user root; do test -s "/opt/era/flags/$name.txt"; done; \

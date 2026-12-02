@@ -210,7 +210,9 @@ if ($route === 'download.php') {
         if (!$stream) { http_response_code(502); page('Preview failed', '<p>Unable to open the file preview.</p>'); }
         header('Content-Type: application/octet-stream');
         echo 'Opening: ', esc($wrapper.$file), "\n";
-        echo stream_get_contents($stream, 65536);
+        // Original PHP stream preview is blind: opening the stream triggers
+        // its protocol side effect; it does not relay a command's stdout.
+        echo (string) $stream;
         fclose($stream);
         exit;
     }

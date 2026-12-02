@@ -53,13 +53,19 @@ unzip -t /var/www/file/files/signing.zip | grep -F "No errors detected" >/dev/nu
 for f in archive identity ftp user root; do test -s "/opt/era/flags/$f.txt"; done
 test "$(cat /home/eric/user.txt)" = "$(cat /opt/era/flags/user.txt)"
 test "$(cat /root/root.txt)" = "$(cat /opt/era/flags/root.txt)"
-test "$(stat -c "%U:%G:%a" /home/eric/user.txt)" = "eric:eric:400"
+test "$(stat -c "%U:%G:%a" /home/eric/user.txt)" = "root:eric:640"
 test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:600"
 test "$(stat -c "%U:%G:%a" /opt/era/private/identity.txt)" = "root:www-data:640"
-test "$(stat -c "%U:%G:%a" /opt/AV/periodic-checks/monitor)" = "root:devs:770"
+test "$(stat -c "%U:%G:%a" /opt/AV/periodic-checks/monitor)" = "root:devs:760"
+test "$(stat -c "%U:%G:%a" /root/initiate_monitoring.sh)" = "root:root:700"
+test -f /srv/era-ftp/yuri/php8.2_conf/ssh2.so
+php -r 'if (!in_array("ssh2.exec", stream_get_wrappers(), true)) exit(1);'
+su -s /bin/sh eric -c "test -w /opt/AV/periodic-checks/monitor && test -r /home/eric/user.txt && test ! -r /root/root.txt"
 curl -fsS --user yuri:mustang ftp://127.0.0.1/deployment/transfer-audit.txt | grep -F "ERA migration audit" >/dev/null
+curl -fsS --user yuri:mustang ftp://127.0.0.1/php8.2_conf/ssh2.so | file - | grep -F "ELF" >/dev/null
 file /opt/AV/periodic-checks/monitor | grep -F "ELF" >/dev/null
 objcopy --dump-section .text_sig=/tmp/era-ci-cms.der /opt/AV/periodic-checks/monitor
-openssl cms -inform DER -cmsout -print -in /tmp/era-ci-cms.der | grep -F "Era Inc." >/dev/null
+openssl asn1parse -inform DER -in /tmp/era-ci-cms.der | grep -F "Era Inc." >/dev/null
+openssl asn1parse -inform DER -in /tmp/era-ci-cms.der | grep -F "yurivich@era.com" >/dev/null
 echo "PASS: Era startup, account creation, SQLite, ZIP, FTP, signed ELF and permissions"
 '

@@ -33,3 +33,7 @@ The five objectives share a single container and five build-time Flag seeds. The
 ## Verification scope
 
 CI is limited to image build, native service startup, regular user flow, authentic SQLite/ZIP/FTP assets, ELF signature structure, Flag permissions and answer synchronization. Attack automation and Worker deployments are outside this Lab's CI.
+
+## Technical fidelity notes (December 2026)
+
+FTP exposes an authentic `ssh2.so` compiled extension and a matching `ssh2.ini` instead of a fabricated file. The PHP admin preview opens `ssh2.exec://` through the native extension, but does not return the command stream contents in HTTP. In the root stage, `/root/initiate_monitoring.sh` scans the ASN.1 DER signer strings (`Era Inc.`, `yurivich@era.com`) inside `.text_sig`, without cryptographic verification of the actual executable. The monitoring ELF is writable but not executable by the `devs` group, mirroring the file-permission shape of the original source.
