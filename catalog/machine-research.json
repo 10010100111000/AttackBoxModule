@@ -102,7 +102,7 @@
       "platform": "htb",
       "id": "conversor"
     },
-    "note": "Down PR #129 merged into main at 830fc645fc71ceeeaae66a2236a16b81ab9950ad and 0.3.0 four-stage E2E passed. Conversor already exists in main but still has a pending E2E/Root acceptance scope; do not duplicate it. Artificial is already under PR #115. Cronos is selected as the next NEW-machine candidate and its separate design is recorded; finish the agreed existing-main acceptance before starting Cronos implementation. One target per Lab, no simulated components, no Worker deployment in scope.",
+    "note": "Down merged and published. Cronos implementation is underway in PR #134 and latest hardened tests are pending; Conversor existing main Web/User remains pending deferred Root, Artificial has PR #115. Avoid duplication. Worker deployment excluded.",
     "items": [
       {
         "platform": "htb",
@@ -125,7 +125,7 @@
         "platform": "htb",
         "id": "cronos",
         "name": "Cronos",
-        "status": "planned",
+        "status": "in_progress",
         "priority": "P1",
         "queue_order": 2,
         "scope": "faithful_single_machine_reconstruction",
@@ -135,9 +135,9 @@
           "Authenticated PHP network tool uses actual OS ping/traceroute and OS command injection",
           "True www-data shell and root cron job running a writable Laravel artisan"
         ],
-        "merge_status": "no_code_or_lab_PR_yet",
+        "merge_status": "PR_134_open_latest_CI_in_progress",
         "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-        "note": "Only research/design selected; no Dockerfile, Lab image, Challenge files, or CI implemented. Do not count as existing Lab or validated skills. Do not start implementation until existing-main Conversor acceptance is resolved."
+        "note": "Implementation exists in lab/htb-cronos PR #134: genuine BIND AXFR/PTR, Laravel 13 / Apache / MariaDB + mysqli auth bypass, native ping/traceroute, genuine www-data-writable Artisan invoked by root cron, four baked 0.1.0 Flags and five Challenges. Earlier full-chain CI 46963234454 passed. Latest hardened host-injection and negative root-access tests pending. Not merged/published."
       }
     ],
     "selected_next_new_lab": {
@@ -145,7 +145,7 @@
       "id": "cronos",
       "name": "Cronos",
       "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-      "stage": "design_selected_pending_existing_main_acceptance"
+      "stage": "implementation_pr_134_e2e_pending"
     }
   },
   "inventories": {
@@ -9970,7 +9970,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Selected as next NEW Lab after Down: true BIND AXFR + hidden Apache VHost + mysqli authentication SQLi + real ping/traceroute command injection + writable Laravel artisan executed by root cron. Five Challenge files can reuse one target and four graded Flags; no Chromium or container escape. Original Ubuntu 16.04 is EOL: identify maintained equivalent dependencies without claiming original package patches. Source verified via 0xdf/independent writeups. Design must keep 22, TCP/UDP 53, HTTP 80 and reserved .test names; no .htb.",
+        "selection_note": "Selected as next NEW Lab after Down: true BIND AXFR + hidden Apache VHost + mysqli authentication SQLi + real ping/traceroute command injection + writable Laravel artisan executed by root cron. Five Challenge files can reuse one target and four graded Flags; no Chromium or container escape. Original Ubuntu 16.04 is EOL: identify maintained equivalent dependencies without claiming original package patches. Source verified via 0xdf/independent writeups. Design must keep 22, TCP/UDP 53, HTTP 80 and reserved .test names; no .htb. Implementation PR #134 in progress; last full-chain E2E passed and latest strengthened checks are pending.",
         "tags": [
           "dns",
           "nslookup",

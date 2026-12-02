@@ -1,6 +1,6 @@
 # HTB Cronos — 下一台新靶机选型与实施门槛
 
-**状态：已从研究清单选定，仅设计；尚未制作镜像或 Challenge。**  
+**状态：PR #134 已实现单靶机、四枚 Flag、五道 Challenge；上一版 E2E 通过，最终加严检查仍需验收。**  
 **目标项目：** TryToPwn / AttackBoxModule。  
 **来源：** [HTB Cronos](https://www.hackthebox.com/machines/cronos)，Medium / Linux，2017-03-22 发布，2017-05-26 退役。  
 **依据：** [0xdf 公开完整分析](https://0xdf.gitlab.io/2020/04/14/htb-cronos.html)，[David Hamann 独立 Writeup](https://davidhamann.de/2020/02/02/htb-writeup-cronos/)，已有 [WEB_MACHINE_CANDIDATE_CATALOG.md](../WEB_MACHINE_CANDIDATE_CATALOG.md) 研究条目。
@@ -47,13 +47,13 @@
 
 ## 4. 实施顺序及验收门槛
 
-1. **先处理存量：** `Conversor` 已在 main 且完整 E2E 仍为 pending；`Artificial` 已有单独 PR #115。当前仅完成 Cronos 研究选型，不并行宣称其开发完成。
+1. **实施事实：** Cronos 的独立单靶机代码已经在 PR #134；Conversor 与 Artificial 分别按既有 main / PR 追踪，不复制制作。
 2. 从最新 main 创建独立 `lab/htb-cronos` 实现分支，先对 BIND AXFR、Apache Host 选择、真实数据库查询做技术验证；每个服务都要求正常使用。
 3. 采用单个 Docker 目标，必要时多进程（BIND / Apache / DB / cron），不得将第二个攻击靶机打包为 CI 产物；保留镜像体积/内存测量。
 4. 证明真实命令注入作为 `www-data` 执行；Cron 是真正以 root 运行并执行实际可写的 PHP 文件，不用虚构 SUID 或 `NOPASSWD` 捷径。
 5. CI 生成四枚不同静态 Flag，写进镜像原始文件或实际服务数据，同时同步五道 Challenge 的 `quiz.answer`；不运行时随机。
 6. 提供 `README.md`、`writeup.md`、健康检查、服务版本、端口和权限检查，至少验证启动、真实功能和 Flag 可取。不要因为 CI 显示镜像成功，就宣称攻击链完整 E2E 通过。
-7. **只在当前版本相应 CI 通过、目录更新后讨论合并。** Worker 部署由用户自行处理；不修改平台调度。
+7. **合并前门槛：** 当前版本四 Flag E2E、普通镜像烟测、课程目录检查和资源证据全部通过；Worker 部署由用户自行处理。
 
 ## 5. 反面约束
 
@@ -71,3 +71,12 @@ PR #134 构建 Laravel 10 失败：Composer 安全公告阻止安装过期框架
 ## 兼容性修正
 
 通用镜像烟测以无网络模式启动目标，`hostname -I` 没有非回环 IPv4。初始化真实 BIND zone 时使用 `127.0.0.1` 作为本机烟测回退；在靶场实际网络中始终使用分配到的容器 IP 并保留 DNS TCP/UDP 53 与 AXFR。没有增加伪 DNS 接口。
+
+## 实际实现与版本差异（2026-12-03）
+
+- PR #134: https://github.com/10010100111000/AttackBoxModule/pull/134
+- 真实 Ubuntu 24.04、PHP 8.3、MariaDB、BIND9、OpenSSH，以及 Composer 安装的 Laravel 13 Artisan，不冒充原机 Ubuntu 16.04 或原版 Laravel 版本。
+- 实现基于公开原题 SQL 拼接、命令拼接和 root cron 信任边界；使用 .test 实验域名，按运行 IP 生成真实 DNS 区域。
+- 四个 Flag 分别位于 BIND TXT、真实 MariaDB 后台会话、/home/noulis/user.txt（由 www-data 读取）和 root 专属 /root/root.txt；没有虚构 SSH 必经阶段。
+- 历史完整 E2E 已通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/46963234454
+- 新加严的 E2E 要求从正常 ping 工具的 host 参数触发注入，并确认 www-data 不能直接读取 root.txt；最终结论以最新提交的 CI 为准。
