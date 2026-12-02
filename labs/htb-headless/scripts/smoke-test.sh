@@ -6,6 +6,12 @@ marker="TTP_HEADLESS_CI_REPORT_MARKER"
 
 curl -fsS "$base/" | grep -qi "UNDER CONSTRUCTION"
 curl -fsS "$base/support" | grep -q "Contact Support"
+# Verify a legitimate customer support request creates a real retrievable ticket.
+curl -fsSL --data-urlencode "fname=CI" --data-urlencode "lname=Customer" \
+  --data-urlencode "email=ci@example.invalid" \
+  --data-urlencode "phone=0000000000" \
+  --data-urlencode "message=Ordinary support inquiry for the team" \
+  "$base/support" | grep -Fq "Support request received"
 code=$(curl -sS -o /dev/null -w "%{http_code}" "$base/dashboard")
 test "$code" = "401"
 

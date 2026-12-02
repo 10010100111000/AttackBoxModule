@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, send_from_directory, url_for
+from flask import Flask, abort, render_template, request, send_from_directory, url_for
 from pathlib import Path
 from urllib.parse import urlparse
 import secrets
@@ -15,6 +15,35 @@ ALLOWED_ADMIN_SCHEMES = {"http", "https", "ftp", "ftps"}
 
 def is_admin_request():
     return request.host.split(":")[0].lower() == "admin.forge.test"
+
+def image_mime(data):
+    """Classify genuine picture bytes; don't interfere with text/FTP imports."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def image_gallery():
+    gallery = []
+    for path in UPLOADS.iterdir():
+        if not path.is_file() or not path.name or path.name.startswith("."):
+            continue
+        try:
+            with path.open("rb") as source:
+                kind = image_mime(source.read(16))
+            if kind:
+                gallery.append((path.stat().st_mtime, path.name))
+        except OSError:
+            continue
+    gallery.sort(reverse=True)
+    return [url_for("uploaded", name=name) for _, name in gallery[:12]]
+
 
 def store_response(data):
     name = secrets.token_urlsafe(18)
@@ -40,7 +69,7 @@ def fetch_admin_url(url):
 
 @app.route("/", methods=["GET"])
 def index():
-    return render_template("index.html")
+    return render_template("index.html", images=image_gallery())
 
 @app.route("/upload", methods=["GET", "POST"])
 def upload():
@@ -62,7 +91,7 @@ def upload():
         try:
             data = fetch_admin_url(url)
             name = store_response(data)
-            return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
+            return render_template("uploaded.html", file_url=url_for("uploaded", name=name), is_image=bool(image_mime(data)))
         except Exception as exc:
             return render_template("admin_upload.html", message=str(exc)), 400
     if request.form.get("remote") == "1":
@@ -72,15 +101,16 @@ def upload():
         try:
             data = fetch_public_url(url)
             name = store_response(data)
-            return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
+            return render_template("uploaded.html", file_url=url_for("uploaded", name=name), is_image=bool(image_mime(data)))
         except Exception as exc:
             return render_template("upload.html", message=str(exc)), 400
 
     uploaded_file = request.files.get("file")
     if not uploaded_file or not uploaded_file.filename:
         return render_template("upload.html", message="Choose a file or select Upload from URL.")
-    name = store_response(uploaded_file.read())
-    return render_template("uploaded.html", file_url=url_for("uploaded", name=name))
+    data = uploaded_file.read()
+    name = store_response(data)
+    return render_template("uploaded.html", file_url=url_for("uploaded", name=name), is_image=bool(image_mime(data)))
 
 @app.route("/announcements")
 def announcements():
@@ -90,7 +120,12 @@ def announcements():
 
 @app.route("/uploads/<name>")
 def uploaded(name):
-    return send_from_directory(UPLOADS, name, mimetype="image/jpeg", as_attachment=False)
+    path = UPLOADS / name
+    if not path.is_file():
+        abort(404)
+    with path.open("rb") as source:
+        mime = image_mime(source.read(16)) or "application/octet-stream"
+    return send_from_directory(UPLOADS, name, mimetype=mime, as_attachment=False)
 
 @app.route("/health")
 def health():

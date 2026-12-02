@@ -40,7 +40,7 @@
 				<img src="img/logo.png" alt="">
 			</a>
 			<div class="user-panel">
-				<a href="#">Login</a>  /  <a href="#">Register</a>
+				<a href="/signin">Login</a>  /  <a href="/join">Register</a>
 			</div>
 			<!-- responsive -->
 			<div class="nav-switch">
@@ -119,18 +119,18 @@
 				</div>
 				<div class="col-lg-8">
 					<div class="contact-form-warp">
-						<h4 class="comment-title">Leave a Reply</h4>
-						<form class="comment-form">
+						<h4 class="comment-title">Send a message</h4>
+						<form class="comment-form" method="post" action="/contact">
 							<div class="row">
 								<div class="col-md-6">
-									<input type="text" placeholder="Name">
+									<input type="text" name="name" placeholder="Name" required maxlength="100">
 								</div>
 								<div class="col-md-6">
-									<input type="email" placeholder="Email">
+									<input type="email" name="email" placeholder="Email" required maxlength="190">
 								</div>
 								<div class="col-lg-12">
-									<input type="text" placeholder="Subject">
-									<textarea placeholder="Message"></textarea>
+									<input type="text" name="subject" placeholder="Subject" required maxlength="180">
+									<textarea name="message" placeholder="Message" required maxlength="4000"></textarea>
 									<button class="site-btn btn-sm">Send</button>
 								</div>
 							</div>

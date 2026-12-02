@@ -100,8 +100,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "era",
-    "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope. Underpass merged main in PR #135 and published with green image CI; its full interactive Mosh chain remains unverified.",
+    "recommended_next": null,
+    "note": "Era merged to main, 5 Flag target checks and independent Web SSH2 / signed ELF root-cron E2E passed (PR #147, CI 46986576791), GHCR published. Underpass independently obtained User and Root Flags via staged SSH / real Mosh UDP tests but SNMP discovery and complete Web CRUD remain unverified; preserve separate `configured` full-chain status. Conversor and Cronos queue records remain separate; Worker deployment is out of scope.",
     "items": [
       {
         "platform": "htb",
@@ -142,7 +142,7 @@
         "platform": "htb",
         "id": "era",
         "name": "Era",
-        "status": "in_progress",
+        "status": "completed",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
@@ -152,10 +152,9 @@
           "PHP SSH2 local-user access",
           "Signed ELF periodic monitor privilege escalation"
         ],
-        "merge_status": "hold_until_image_smoke_pass",
-        "branch": "lab/htb-era",
+        "merge_status": "merged_main_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2025/11/29/htb-era.html",
-        "note": "Five stage Flags and six Challenge files synchronized on feature branch; target CI not yet verified."
+        "note": "Single-container Era merged via PR #136, precise Flag objectives and five independently retrievable targets updated via PR #142, Web SSH2 preview and genuine signed ELF/root-cron vulnerability mechanisms tested and merged via PR #147. Five release-versioned Flags and six Challenges. Dedicated segmented CI successful: 46986576791 (Web SSH2 stream opens; root cron actually retrieves root.txt), five Flag-location tests 46984455426; GHCR published on main 46986892395. No claim of one uninterrupted five-stage full-chain E2E or HTTP response containing the User Flag. No Worker validation."
       },
       {
         "platform": "htb",
@@ -172,8 +171,8 @@
           "Find actual MD5 RADIUS user entry, recover svcMosh password offline, authenticate to genuine OpenSSH",
           "Authentic passwordless sudo /usr/bin/mosh-server permission and real mosh-client UDP terminal obtain container-root Flag"
         ],
-        "merge_status": "merged_main_ghcr_published",
-        "note": "Authentic historical daloRADIUS 2.2 beta target merged via PR #135 (commit e4e52034e9420f7f65864fa3e3ab8df114123ab2) and published to ghcr.io/10010100111000/attackbox-labs:underpass-latest, immutable underpass-sha-e4e52034e942. Native Web+service CI passed (46983976827), two immutable Flags shared by three Challenges. Independent interactive Mosh UDP/PTY and native Web form writes are not claimed as fully E2E verified; no Worker work."
+        "merge_status": "merged_main_ghcr_published_stage_flag_e2e_passed",
+        "note": "Implemented historical daloRADIUS 2.2 beta in PR #135 and merged staged per-Flag E2E in PR #146 (9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c). Independent SSH User Flag read and interactive Mosh UDP Root Flag read from known foothold both PASS (https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072); actual contents match immutable manifest/Challenges. GHCR latest and sha-9a9a3bfb9a72 publish confirmed (https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028). Full SNMP discovery-to-credential recovery and native Web CRUD remain unverified. No Worker deployment involved."
       },
       {
         "platform": "htb",
@@ -912,13 +911,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "26 Jul 2025",
-        "status": "implementation_in_progress",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "era",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "User-selected HTB Era: lab/htb-era; one container, five versioned Flags, six Challenges; real PHP, SQLite, FTP, SSH and signed ELF. CI acceptance pending, no main merge.",
+        "selection_note": "Completed and merged on main: PR #136, #142, #147. Real Nginx/PHP/SQLite/FTP/internal SSH2 and signed ELF monitor in one container; 5 immutable Flag seeds, 6 Challenges, clear Flag target locations. Five target-location checks and independent Web-preview/cron privilege-boundary proofs passed. Segmented E2E, not a continuous five-stage network attack chain. GHCR image era-latest published.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -1505,12 +1504,12 @@
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
         "status": "implementation_in_progress",
-        "existing_lab_id": null,
+        "existing_lab_id": "dog",
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": "main_merge_and_publish_pending",
-        "selection_note": "Native Backdrop CMS/SSH/Bee target, 3 Flag / 3 Challenge, business CI #46993215824 and independent staged network E2E #46993663461 passed. PR #157 unmerged to development target; main and GHCR pending.",
+        "selection_note": "Real Backdrop CMS, three distinct immutable flags and three Challenge objectives; native business CI #46993215824 and independent Web/User/Root stage E2E #46993663461 passed; pending main merge and GHCR.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
@@ -1776,7 +1775,7 @@
         "queue_order": 3,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Implemented and merged main in PR #135, published at GHCR as underpass-latest and underpass-sha-e4e52034e942. Original daloRADIUS 2.2 beta source, net-snmp, MariaDB, SSH, Mosh, two static release Flags and three Challenge files. Dedicated service/Web CI passed; independent client interactive Mosh chain not proven. No fake app or Worker changes.",
+        "selection_note": "Merged Underpass native image (PR #135) and independent per-Flag E2E (PR #146), both on main. SSH svcMosh user.txt and sudo Mosh UDP/PTY root.txt were actually read from disposable non-root network client, exact Challenge answer matching (https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072); GHCR published underpass-latest and underpass-sha-9a9a3bfb9a72 (https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028). Full initial recon-to-root chain and complete Web CRUD remain unverified.",
         "tags": [
           "snmp",
           "snmpwalk",

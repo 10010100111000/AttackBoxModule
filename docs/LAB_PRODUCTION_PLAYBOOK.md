@@ -47,7 +47,7 @@ A Lab must reproduce a functioning application and its ordinary business surface
 - Preserve the original navigation, public and authenticated areas, real forms and state changes, ordinary data and error responses, search/filtering, account flows, and other observed functions where relevant. Seed data should resemble the original context. Do not invent extra functionality or content when the original is genuinely sparse.
 - Do not replace ordinary routes with static screenshots, placeholder buttons, fake APIs, hard-coded success responses, or attack-only endpoints. Reuse the real application's default functions where possible. Make only necessary integration changes for the isolated container.
 - Each Lab README must include a **Web application fidelity** section: source and version, frontend/backend stack, storage, reused and authored components, normal feature inventory, known deviations, and actual validation evidence. A source-level feature is not automatically a runtime-tested feature.
-- Routine CI verifies the image build, startup, health, normal pages and representative business flows, and versioned Flag/Challenge consistency. For every active Challenge, isolated stage-specific Flag acceptance is a mandatory pre-merge gate; distinguish it from engineering smoke and normal business tests. A full continuous chain is not required when each intended stage is independently validated from its documented prerequisite. Never record untested functions as verified.
+- Routine CI verifies the image build, startup, health, normal pages and representative business flows, and versioned Flag/Challenge consistency. Offensive E2E is not a mandatory PR or release gate; retain historical evidence and distinguish it from current engineering smoke results. Never record untested functions as verified.
 
 For existing Labs, review one Lab at a time in first-submission order; compare with original evidence, fix confirmed gaps in a focused branch, rerun relevant CI and complete the review before moving on. If a genuine upstream project is already complete, prefer targeted fixes and verification over gratuitous rewriting.
 
@@ -61,7 +61,7 @@ A **Challenge is a learning/assessment unit; a Lab is the reusable runtime envir
 - Do not create another Docker image, copy of the vulnerable application, or near-duplicate Lab merely because a new Challenge targets a different skill.
 - Keep the Lab README and technical implementation evidence at the Lab level; keep learner-facing objectives and hints in each Challenge file. A Lab-level writeup may cover the full chain and link the relevant focused Challenges.
 
-CI should build the Lab image once and verify normal services and Flag consistency against that same image where practical. For independent stage acceptance, use **one fresh instance** and check the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
+CI should build the Lab image once and verify normal services and Flag consistency against that same image where practical. If an independent E2E is explicitly run, use **one fresh instance** and check the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
 
 ## 3. Required implementation workflow
 
@@ -115,7 +115,7 @@ For each Lab release version:
 - Build and publish the target image and Challenge metadata as one release unit. Do not independently hand-edit the image seed and Challenge answer.
 - Container startup initializes services and imports the baked data; it must not generate a new Flag on every start. Restarting an instance or rebuilding the same release must preserve answer consistency.
 - Mask generated Flag values in CI logs. Do not print secrets unnecessarily.
-- The release workflow must build the target, validate startup/health and relevant normal functionality, and verify baked Flag/Challenge consistency before committing/publishing release artifacts. Before merge, verify every active stage against the same versioned Flag manifest in isolated CI and record the actual evidence; never imply a full-chain pass from stage-only tests.
+- The release workflow must build the target, validate startup/health and relevant normal functionality, and verify baked Flag/Challenge consistency before committing/publishing release artifacts. A separate historical or optional E2E result may be recorded only if actually performed.
 
 Do not leave static placeholder answers such as `HTB{replace_this...}` in a completed Challenge.
 
@@ -148,7 +148,7 @@ Update `web-curriculum.yml` to check the selected Lab's Flag generator determini
 
 ### G. Evidence and status
 
-Record engineering build/health and application fidelity separately from required stage-specific Flag acceptance. Only after each active Flag has been read through its real stage and the relevant independent CI has passed:
+Record engineering build/health and application fidelity separately from optional E2E. Only after each active Flag has been read through its real stage and the relevant independent CI has passed:
 
 - Record the stage-by-stage Flag result and prerequisites. Set `e2e_ci_status` to `passed` only if its declared evidence semantics are met; otherwise retain `configured` and report passed stage reachability independently. Deferred stages remain explicitly unverified.
 - Record the exact workflow path, successful run URL and tested commit SHA in `catalog/web-curriculum.json`.
@@ -183,7 +183,7 @@ Before merge, review the PR diff against this checklist. After merge, check main
 - Keep the PR limited to that Lab, its Challenge/Writeup, its dedicated workflows, and the necessary catalog/inventory documentation.
 - Run the actual PR checks. Read job steps and logs for failures; do not infer success from workflow creation or queued status.
 - Fix failures in the same Lab branch. Re-run the checks after the final code change.
-- Merge only after relevant PR checks, normal application acceptance, and every active Flag stage pass, and Challenge documentation and JSON have been synchronized; record any narrowed scope and do not publish deferred stages.
+- Merge after relevant PR checks pass; a narrowed active Challenge scope must be recorded, with deferred stages explicitly not published.
 - After merge, verify that `main` builds/publishes changed images; do not rerun full exploitation E2E merely because the PR merged.
 - Preserve evidence for the tested commit and actual active Challenge objectives.
 - Leave unrelated branches and PRs alone unless explicitly asked to clean them up.

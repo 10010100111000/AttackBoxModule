@@ -1,3 +1,4 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Upload complete</title><link rel="stylesheet" href="/static/style.css"></head>
-<body><header><a href="/">Forge Gallery</a></header><main class="panel"><h1>Upload complete</h1><p>Your image is ready:</p><a href="{{ file_url }}">{{ file_url }}</a></main></body></html>
+<body><header><a href="/">Forge Gallery</a></header><main class="panel"><h1>Upload complete</h1><p>Your image is ready:</p>{% if is_image %}<a href="{{ file_url }}" class="uploaded-preview"><img src="{{ file_url }}" alt="Uploaded picture preview"></a>{% endif %}
+<p><a href="{{ file_url }}">View saved file</a></p><p><a href="/">Back to gallery</a> · <a href="/upload">Upload another image</a></p></main></body></html>
