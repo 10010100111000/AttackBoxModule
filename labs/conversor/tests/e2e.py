@@ -237,6 +237,8 @@ PyMODINIT_FUNC PyInit_importlib(void) {
     started = ssh(setup)
     assert started.returncode == 0, (started.stdout, started.stderr)
     time.sleep(3)
+    loaded = ssh("cat /tmp/conversor-extension-loaded")
+    assert loaded.returncode == 0 and loaded.stdout.strip() == "euid=1000", (loaded.stdout, loaded.stderr)
     process = ssh("pid=$(cat /tmp/ttpnr/hold.pid); ps -p \\"$pid\\" -o args=; "
                   "tr '\\0' '\\n' < /proc/$pid/environ | grep '^PYTHONPATH=/tmp/ttpnr$'")
     assert process.returncode == 0 and "/tmp/ttpnr/hold.py" in process.stdout and "PYTHONPATH=/tmp/ttpnr" in process.stdout, (process.stdout, process.stderr)
