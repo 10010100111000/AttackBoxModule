@@ -19,7 +19,9 @@ php -l /usr/local/lib/era/seed.php
 nginx -t
 curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -Fq "Spaces for what comes next"
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -Fq "Welcome to Era Storage!"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/era.css | grep -Fq ".topbar"
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/identity.css | grep -Fq "Identity by HTML5 UP"
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/era.css | grep -Fq ".era-menu"
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -Fq 'id="wrapper"'
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/does-not-exist.php)" = 404
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -Fq "Sign in"
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -Fq "Create an account"

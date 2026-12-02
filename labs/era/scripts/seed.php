@@ -53,6 +53,8 @@ foreach (glob('/var/www/file/*.php') as $sourceFile) {
     $zip->addFile($sourceFile, basename($sourceFile));
 }
 $zip->addFile('/var/www/file/assets/era.css', 'assets/era.css');
+$zip->addFile('/var/www/file/assets/identity.css', 'assets/identity.css');
+$zip->addFile('/var/www/file/assets/identity-license.txt', 'assets/identity-license.txt');
 $zip->addFile($dbPath, 'filedb.sqlite');
 $zip->addFromString('ops/archive-audit.txt', "Archived release review: " . $archive . "\n");
 $zip->addFromString('README.txt', "ERA file service backup\nIncludes source and the SQLite snapshot.\n");

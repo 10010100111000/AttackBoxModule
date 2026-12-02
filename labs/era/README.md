@@ -2,6 +2,12 @@
 
 **Branch:** `lab/htb-era`. **Status:** Docker/CI smoke verification pending. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
 
+## Web upstream provenance
+
+The original file portal's front-end Sass tree matches **HTML5 UP Identity**: `base/_reset.scss`, `components/_actions.scss`, `components/_icons.scss`, `layout/_wrapper.scss`, `layout/_main.scss`, `layout/_footer.scss` and associated vendor utilities. Source used for styling: https://github.com/zce/html5up/tree/master/identity (mirror of the HTML5 UP Identity theme). Original HTML5 UP design copyright and **Creative Commons Attribution 3.0** license are retained in `site/assets/identity-license.txt`; `site/assets/identity.css` is a modified copy with external font and demo-image imports removed. The custom PHP business app is **not** claimed to be part of the Identity project and remains an independently authored reconstruction.
+
+The public marketing page `era.test` uses a Bootstrap 3-era static design in the original machine; the specific complete template has not been verified. The root binary-signature research also references https://github.com/NUAA-WatchDog/linux-elf-binary-signer, but that source is not the Web application.
+
 ## Services
 
 - Debian 12-slim, Nginx, PHP 8.2-FPM, PHP SSH2, SQLite, native vsftpd and OpenSSH.

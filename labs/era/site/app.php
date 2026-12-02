@@ -24,14 +24,18 @@ function page(string $title, string $body): never {
         ? '<a href="/manage.php">Manage Files</a><a href="/upload.php">Upload Files</a>'
           .'<a href="/reset.php">Update Security Questions</a><a href="/logout.php">Sign Out</a>'
         : '<a href="/">Home</a><a href="/login.php">Sign In</a><a href="/security_login.php">Security Questions</a>';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        .'<meta name="viewport" content="width=device-width,initial-scale=1">'
+    echo '<!DOCTYPE HTML><!-- Adapted from Identity by HTML5 UP. Licensed CC BY 3.0. https://html5up.net/identity -->'
+        .'<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         .'<title>'.esc($title).' | Era Storage</title>'
+        .'<link rel="stylesheet" href="/assets/identity.css">'
         .'<link rel="stylesheet" href="/assets/era.css">'
-        .'</head><body><header class="topbar"><div class="brand"><a href="/">Era Storage</a></div>'
-        .'<nav aria-label="Primary navigation">'.$nav.'</nav></header>'
-        .'<main class="page"><section class="panel"><h1>'.esc($title).'</h1>'.$body
-        .'</section></main><footer>Era Storage &middot; Simple and secure file management</footer>'
+        .'</head><body class="is-preload"><div id="wrapper"><section id="main">'
+        .'<header><h1>'.esc($title).'</h1><p>Secure, simple and smart file storage</p></header>'
+        .'<nav class="era-menu" aria-label="File storage navigation">'.$nav.'</nav>'
+        .'<div class="era-content">'.$body.'</div></section>'
+        .'<footer id="footer"><ul class="copyright"><li>Era Storage</li>'
+        .'<li>Design: <a href="https://html5up.net">HTML5 UP</a></li></ul></footer></div>'
+        .'<script>window.addEventListener("load",function(){document.body.classList.remove("is-preload");});</script>'
         .'</body></html>';
     exit;
 }
