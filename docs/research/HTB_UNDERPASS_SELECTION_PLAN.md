@@ -1,10 +1,10 @@
 # HTB UnderPass — source-backed next Lab selection
 
 **Selection:** originally selected after Down and Cronos; now implemented as the single `underpass` Docker target.  
-**State (2026-12-03):** implementation committed in **draft PR #135**, with passing image, service and native operator Web smoke checks. **Not yet merged, and interactive Mosh UDP/PTY and independent SSH password login remain unverified.**  
-**Work branch:** `lab/htb-underpass`; do not edit `main` directly.  
+**State (2026-12-03):** **PR #135 已合并 main**（`e4e52034e942`），[主分支 GHCR 构建与发布 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) **通过**；正式标签 `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，不可变标签 `underpass-sha-e4e52034e942`。服务与原版 Web 核心功能检查通过，**独立交互式 Mosh UDP/PTY 与完整 Web 表单写入尚未验收，不宣称完整攻击链 E2E 通过**。  
+**Completed implementation branch:** `lab/htb-underpass`; changes were squash-merged through PR #135 into `main`.   
 **Source of truth:** `catalog/web-curriculum.json` records the implemented Lab with **partial** validation; `labs/underpass/README.md` describes exact runtime coverage and known limitations.  
-**CI evidence:** [Underpass native Web and source checks](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404), plus [curriculum consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510485).
+**CI evidence:** [Underpass native Web/service checks](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983976827)、[curriculum consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983977293)、[main GHCR publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088).
 
 ## 1. Evidence and machine identity
 
@@ -74,6 +74,10 @@ One `underpass` Lab image; one cumulative integrated Challenge plus focused *Lin
 Generate versioned Flag(s) during CI/release image build, record them in one immutable release Manifest and synchronize `quiz.answer` in each Challenge. No runtime Flag generation or Worker injection.
 
 ## 6. Acceptance and implementation order
+
+**Merge/Publish result:** PR #135 is merged and the main-branch GHCR image is published. The original pre-merge checklist below is retained as an audit record; service smoke acceptance is complete, but the interactive Mosh/PTy and native Web form E2E items remain independently unverified.
+
+
 
 **Current acceptance checklist (PR #135):**
 
