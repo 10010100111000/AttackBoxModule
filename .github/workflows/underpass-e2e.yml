@@ -51,6 +51,15 @@ jobs:
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE attribute='MD5-Password'" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo WHERE username='svcMosh'" | grep -qx 1
+          # Disposable DB-only CRUD check (not evidence for the operator PHP POST forms).
+          docker exec underpass-target mariadb raddb -e "
+            INSERT INTO userinfo (username, firstname, lastname) VALUES ('ci_data_check', 'CI', 'Initial');
+            UPDATE userinfo SET lastname='Updated' WHERE username='ci_data_check';
+          "
+          docker exec underpass-target mariadb -Nse "SELECT lastname FROM raddb.userinfo WHERE username='ci_data_check'" | grep -qx Updated
+          docker exec underpass-target mariadb raddb -e "DELETE FROM userinfo WHERE username='ci_data_check'"
+          docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.userinfo" | grep -qx 9
+
           docker run --rm --network underpass-ci \
             -e TARGET_URL=http://underpass-target \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
