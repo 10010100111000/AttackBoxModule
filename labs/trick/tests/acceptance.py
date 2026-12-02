@@ -100,6 +100,37 @@ def main():
     assert "Technology that moves your business forward" in marketing
     print("PASS: default, payroll and marketing virtual hosts are distinct")
 
+    # Ordinary authenticated workflows must operate on actual MariaDB records,
+    # not just a fake admin dashboard reachable after a vulnerable login.
+    from http.cookiejar import CookieJar
+    from urllib.request import HTTPCookieProcessor, build_opener
+    browser = build_opener(HTTPCookieProcessor(CookieJar()))
+    def payroll_page(path, form=None):
+        headers = {"Host": "preprod-payroll.trick.test"}
+        payload = None if form is None else urlencode(form).encode()
+        if payload is not None:
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        req = Request(BASE + path, data=payload, headers=headers)
+        with browser.open(req, timeout=8) as reply:
+            return reply.geturl(), reply.read().decode("utf-8", errors="replace")
+    _, valid_login = payroll_page("/ajax.php?action=login", {"username": "Enemigosss", "password": "SuperGucciRainbowCake"})
+    assert valid_login.strip() == "1", "Ordinary payroll login failed"
+    _, dashboard = payroll_page("/dashboard.php")
+    assert "Payroll overview" in dashboard and "12" in dashboard and "Pending reviews" in dashboard
+    _, employees = payroll_page("/employees.php")
+    assert "Employee directory" in employees and "Avery Cole" in employees and "Jordan Blake" in employees
+    _, filtered = payroll_page("/employees.php?q=Avery")
+    assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
+    _, payroll_list = payroll_page("/payroll.php")
+    assert "November 2022 payroll" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
+    _, signed_out = payroll_page("/logout.php")
+    assert "Sign in to your account" in signed_out, "Sign out did not return to login"
+    _, session_after_logout = payroll_page("/dashboard.php")
+    assert "Sign in to your account" in session_after_logout, "Payroll session survived sign out"
+    print("PASS: real employee, payroll, search, statistics and logout workflows")
+
+
+
     print("== Real SQL injection and database FILE boundary ==")
     assert login_probe("not-a-real-user") == "3"
     assert login_probe("' OR 1=1 -- -") == "1"

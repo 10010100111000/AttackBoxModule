@@ -24,6 +24,7 @@
         <button type="submit">Sign in</button>
         <p id="message" role="status" aria-live="polite"></p>
       </form>
+      <p class="muted">Need account changes? <a href="#" aria-disabled="true" title="Self-service recovery is not available">Contact payroll administration</a>.</p>
       <footer>Payroll services · Internal access</footer>
     </section>
   </main>

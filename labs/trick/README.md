@@ -29,6 +29,12 @@ This Lab backs four Challenges: **Payroll Records** (SQL injection and a databas
 
 The root-stage behavior follows the public Trick writeup's Fail2ban action misconfiguration. The action copies the protected Root Flag to a temporary path while running as root; this reconstruction proves the Root Flag read rather than claiming that the player receives a persistent root shell.
 
+## Normal Payroll business functionality
+
+The initial recreation had a functional authentication SQL injection but a nearly empty post-login UI: summary numbers were hard-coded and its “Sign out” link did not terminate the session. This version seeds a small set of fictional employees, departments and November 2022 payroll entries into the **actual MariaDB schema**, then reads them through live PHP/MariaDB queries. An authenticated administrator can browse and search employees, view payroll records, and see dashboard statistics computed from database records. The sign-out route destroys the PHP session. Unimplemented settings and self-service recovery links use `href="#"` and `aria-disabled="true"` rather than broken routes. These are believable reconstructed business features, not claims that the original HTB site included the exact records.
+
+The original deliberately unsafe SQL construction in `admin_class.php` is unchanged. The original Challenge database Flags, FILE privilege, Marketing site and all non-Web escalation components are unchanged. The independent acceptance checks real login, data-backed screens, search and logout before executing any challenge-specific checks.
+
 ## Real components and deliberate reconstruction choices
 
 | Component | Implementation |

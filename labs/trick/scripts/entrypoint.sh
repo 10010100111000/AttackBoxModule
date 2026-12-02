@@ -103,8 +103,30 @@ CREATE TABLE employee (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, departmen
 CREATE TABLE attendance (id INT PRIMARY KEY, employee_id INT, work_date DATE);
 CREATE TABLE allowances (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
 CREATE TABLE deductions (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
-CREATE TABLE payroll (id INT PRIMARY KEY, employee_id INT, period VARCHAR(20));
+CREATE TABLE payroll (id INT PRIMARY KEY, employee_id INT, period VARCHAR(20), status VARCHAR(16) NOT NULL DEFAULT 'pending');
 CREATE TABLE payroll_items (id INT PRIMARY KEY, payroll_id INT, amount DECIMAL(10,2));
+INSERT INTO department (id,name) VALUES (1,'Engineering'),(2,'Operations'),(3,'Finance');
+INSERT INTO position (id,name) VALUES (1,'Analyst'),(2,'Administrator'),(3,'Manager');
+INSERT INTO employee (id,name,department_id) VALUES
+(1,'Avery Cole',1),(2,'Jordan Blake',1),(3,'Morgan Bell',2),(4,'Riley Patel',3),
+(5,'Casey Wells',2),(6,'Taylor Ross',1),(7,'Rowan Hill',3),(8,'Quinn Rivera',2),
+(9,'Harper Stone',1),(10,'Drew Bennett',3),(11,'Alexis Gray',2),(12,'Jamie Ford',1);
+INSERT INTO payroll (id,employee_id,period,status) VALUES
+(1,1,'2022-11','approved'),(2,2,'2022-11','approved'),
+(3,3,'2022-11','pending'),(4,4,'2022-11','approved'),
+(5,5,'2022-11','pending'),(6,6,'2022-11','approved'),
+(7,7,'2022-11','pending'),(8,8,'2022-11','approved'),
+(9,9,'2022-11','approved'),(10,10,'2022-11','approved'),
+(11,11,'2022-11','approved'),(12,12,'2022-11','approved');
+INSERT INTO payroll_items (id,payroll_id,amount) VALUES
+(1,1,3900.00),(2,2,4100.00),(3,3,3250.00),(4,4,5400.00),
+(5,5,3450.00),(6,6,4000.00),(7,7,4250.00),(8,8,3550.00),
+(9,9,3900.00),(10,10,4650.00),(11,11,3300.00),(12,12,3950.00);
+INSERT INTO attendance (id,employee_id,work_date) VALUES
+(1,1,'2022-11-14'),(2,2,'2022-11-14'),(3,3,'2022-11-14'),
+(4,4,'2022-11-14'),(5,5,'2022-11-14'),(6,6,'2022-11-14'),
+(7,7,'2022-11-14'),(8,8,'2022-11-14'),(9,9,'2022-11-14'),
+(10,10,'2022-11-14'),(11,11,'2022-11-14'),(12,12,'2022-11-14');
 CREATE TABLE employee_allowances (employee_id INT, allowance_id INT);
 CREATE TABLE employee_deductions (employee_id INT, deduction_id INT);
 CREATE USER 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
