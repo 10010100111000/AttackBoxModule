@@ -16,13 +16,15 @@ lab: era
 
 ## 任务
 
-检查账户恢复与安全问题修改之间的信任关系，取得管理员会话，并提交管理页面显示的 Identity Flag。
+通过文件平台的账户恢复功能取得管理员会话，访问 `http://file.era.test/manage.php`，提交页面 **Administration audit** 区域中 **Review token** 的值，即 **Identity Flag**。不需要提交备份或 FTP 中的 Flag。
+
+**判题范围：** 只提交上述指定位置的 Flag。它与同一靶机中的其他 Flag 分开判定，阶段之间不要求连续完成。
 
 ~~~quiz
 title: Identity Recovery Flag
 kind: flag
 prompt: |
-  检查账户恢复与安全问题修改之间的信任关系，取得管理员会话，并提交管理页面显示的 Identity Flag。
+  通过文件平台的账户恢复功能取得管理员会话，访问 `http://file.era.test/manage.php`，提交页面 **Administration audit** 区域中 **Review token** 的值，即 **Identity Flag**。不需要提交备份或 FTP 中的 Flag。
 answer: "TTP{v474xfgkr6kn7sou}"
 match: trim
 hint: 安全问题更新时，后端使用的是当前登录账户还是请求中传入的用户名？
