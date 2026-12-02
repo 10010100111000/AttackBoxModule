@@ -46,3 +46,9 @@ See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deploymen
 Original Backdrop PHP routes, real upstream assets and native database remain present. The image adds a deliberately readable Git history with previously committed site configuration, a seeded native CMS admin account, OpenSSH and a narrow sudo permission for real Bee. Three baked release Flags (`web`, `user`, `root`) are bound to integrated and focused Challenge documents. `labs/dog/tests/web_stage.py` is an external CI client generating a disposable test module archive and is never shipped inside the target. The current integration branch must pass both business and stage CI on one common commit before release; the independent stage checks do not establish a continuous reconnaissance-to-root run.
 
 **Integration CI note:** the native business acceptance workflow checks the current generated Lab coverage matrix as well as the real CMS; both the JSON and generated coverage row are kept aligned on this branch.
+
+## Integrated branch CI (same source tree)
+
+- [Dog business CI #46992936803](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803): **success** — real CMS pages, login, CRUD persistence across restart, assets, manifest check and generated catalog consistency.
+- [Dog staged security CI #46992936763](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936763): **success** — single target build, Git exposure, native CMS module-upload Web Flag, real SSH User Flag, real sudo Bee Root Flag. This is **three individually validated stages**, not an uninterrupted discovery-to-root full-chain run.
+- `main` merge and GHCR publication: **not performed**.
