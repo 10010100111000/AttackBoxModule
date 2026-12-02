@@ -78,6 +78,20 @@ def index():
     return render_template("index.html", user=current_user())
 
 
+@app.get("/community")
+def community():
+    # Read actual stored SQLite notes; never bypass the original INSERT path.
+    rows = get_db().execute(
+        "SELECT message FROM messages ORDER BY rowid DESC LIMIT 20"
+    ).fetchall()
+    return render_template(
+        "community.html",
+        user=current_user(),
+        messages=[row["message"] for row in rows],
+        posted=request.args.get("posted") == "1",
+    )
+
+
 @app.get("/src.zip")
 def source_archive():
     if not SOURCE_ARCHIVE.is_file():

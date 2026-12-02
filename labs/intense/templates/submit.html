@@ -1,1 +1,17 @@
-{% extends "base.html" %}{% block title %}Submit{% endblock %}{% block content %}<section class="form-panel wide"><p class="eyebrow">COMMUNITY / NEW MESSAGE</p><h1>Submit a message</h1><p class="muted">Keep your message under 140 characters.</p><form method="post" action="/submitmessage"><label>Message<textarea name="message" rows="4" maxlength="140" required></textarea></label><button class="button" type="submit">Publish message</button></form><p class="notice">Messages are reviewed by the community service.</p></section>{% endblock %}
+{% extends "base.html" %}{% block title %}Submit{% endblock %}{% block content %}<section class="form-panel wide"><p class="eyebrow">COMMUNITY / NEW MESSAGE</p><h1>Submit a message</h1><p class="muted">Keep your message under 140 characters.</p><form id="post-form" method="post" action="/submitmessage"><label>Message<textarea name="message" rows="4" maxlength="140" required></textarea></label><button class="button" type="submit">Publish message</button></form><p id="post-status" class="feedback" aria-live="polite"></p>
+<p class="notice">Messages are added to the community board after submission. <a href="/community">Read recent posts</a>.</p>
+<script>
+document.getElementById('post-form').addEventListener('submit', async function(event) {
+  event.preventDefault();
+  const status = document.getElementById('post-status');
+  try {
+    const response = await fetch(this.action, {method:'POST', body:new FormData(this), credentials:'same-origin'});
+    const result = await response.text();
+    if (response.ok && result.trim() === 'OK') {
+      location.assign('/community?posted=1');
+    } else {
+      status.textContent = result || 'Message could not be submitted.';
+    }
+  } catch (_) { status.textContent = 'Message service is unavailable.'; }
+});
+</script></section>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Community{% endblock %}{% block content %}
+<section class="hero compact"><p class="eyebrow">COMMUNITY / RECENT MESSAGES</p>
+<h1>Community notes</h1><p class="lead">Short notes and thoughts from people using the community message service.</p>
+{% if user %}<div class="actions"><a class="button" href="{{ url_for('submit') }}">Write a message</a></div>{% else %}
+<div class="actions"><a class="button" href="{{ url_for('login') }}">Sign in to contribute</a></div>{% endif %}
+</section>
+{% if posted %}<p class="board-confirmation" role="status">Your message was saved to the community board.</p>{% endif %}
+<section class="message-board" aria-label="Recent community messages">
+{% for message in messages %}
+  <article class="board-message"><span class="number">MESSAGE / {{ '%02d'|format(loop.index) }}</span>
+    <p>{{ message }}</p></article>
+{% else %}
+  <p class="muted">No messages yet. Be the first to contribute.</p>
+{% endfor %}
+</section>{% endblock %}
