@@ -31,8 +31,8 @@ Use test-only accounts and disposable content in isolated CI. Restore or discard
 - [x] Implement single-container CMS baseline, local database socket, HTTP healthcheck and loopback-only CI port.
 - [x] Validate representative native CMS business flows in clean target (run 46989631167). Full asset audit remains pending.
 - [x] Define three branch-only Web, User and Root Challenge objectives with distinct immutable Flag seeds; file locations and privilege requirements are defined. Native module installation, SSH and Bee stages passed PR #157 CI; complete unauthenticated discovery and final integrated branch validation remain outstanding.
-- [ ] Validate each active objective in isolated, disposable CI; exact Flag matches current release manifest and bound Challenge. Report stage-based validation separately from full-chain validation.
-- [ ] Synchronize Lab README, writeup, Challenge metadata, versioned Flag manifest, catalog/web-curriculum.json, catalog/machine-research.json and applicable coverage/inventory documents using actual evidence.
+- [x] Independent UID 65534 network client read live historical Git objects, recovered a valid CMS credential, installed a real Backdrop module for Web Flag, connected by SSH for User Flag, and used native sudo Bee for Root Flag. All matched manifest and Challenge answers (CI 46993663461). This is staged acceptance, not a continuously interactive manual session.
+- [ ] Lab README, writeup, three Challenge documents, versioned manifest, catalog JSON and generated coverage/inventory updated. The new CI catalog validation must pass before checking this gate.
 - [x] Record build/image size and steady-state runtime memory/PIDs: **149824760 bytes**, **134.9 MiB**, **25 PIDs** (CI 46991252121). Startup health passed; precise startup duration not benchmarked.
 - [ ] Merge only when all active objectives and normal application checks have passed; verify main image publication separately.
 
@@ -61,3 +61,10 @@ The production Dog player path is **not available** just because the versioned F
 - [CI #46991949747](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747) succeeded on `lab/dog-security-stages`: public HTTP Git metadata discovery, native Backdrop administrator module upload revealing the Web Flag, real SSH reading the User Flag, and sudo Bee reading Root. Three stage answers matched the immutable 0.1.0 manifest.
 - This CI was not a full external unauthenticated recon-to-root run, nor evidence that the current merged code passed. The next branch run must repeat both native business and security tests, including the newly seeded FAQ/Community routes and article persistence.
 - Do not mark `e2e_ci_status=passed` or merge main based solely on older branch outcomes; build evidence should reference the eventual integrated head SHA.
+
+## Final stage evidence and release block
+
+- [Dog stage CI #46993663461](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461): **success**, commit `159ff389321a9c1ca596d05e618c7d7b49ae2c53`. The independent client reconstructed real Git objects from HTTP, recovered the CMS account and password, executed the genuine CMS module-install Web stage, then read User/Root Flags over OpenSSH and native Bee sudo. No Docker socket or target file mounts were given to that unprivileged stage client.
+- [Dog business CI #46993215824](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993215824): **success** for native Backdrop normal workflows including FAQ/community, article persistence and restart.
+- The Linux username for the SSH stage is supplied at the documented prerequisite, so no uninterrupted initial-recon-to-root session is claimed.
+- Main merge and GHCR publication remain unchecked until the revised catalog and current PR checks are green.
