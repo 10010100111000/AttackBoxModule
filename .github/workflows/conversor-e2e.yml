@@ -59,6 +59,9 @@ jobs:
           PY
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
+      - name: Verify curriculum catalog and generated coverage
+        run: python3 scripts/validate_web_curriculum.py
+
       - name: Build the real target image
         run: |
           docker build --pull --progress=plain -t ttp-conversor:smoke -f labs/conversor/Dockerfile labs/conversor
