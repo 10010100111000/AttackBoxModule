@@ -119,6 +119,8 @@ jobs:
             docker network rm gavel-e2e 2>/dev/null || true
           }
           trap cleanup EXIT
+          docker pull python:3.12-slim
+          docker image inspect python:3.12-slim --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
           docker network create --internal gavel-e2e
           docker run -d --name gavel-target --network gavel-e2e --network-alias gavel-target \
             --memory 512m --cpus 2 --pids-limit 256 ttp-gavel:ci >/dev/null
@@ -132,13 +134,15 @@ jobs:
           done
           test "$ready" = 1
           set +e
-          docker run --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
+          docker run --pull=never --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
             -e EXPECTED_FLAG01="$EXPECTED_FLAG01" -e EXPECTED_WEB_FLAG="$EXPECTED_WEB_FLAG" \
             -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
             -e TARGET_URL=http://gavel-target -v "$PWD/labs/gavel/tests/attack.py:/attack.py:ro" \
             python:3.12-slim python -u /attack.py
           attacker_rc=$?
           set -e
+          echo "ATTACKER_EXIT_CODE=$attacker_rc"
+          docker inspect gavel-attacker --format 'ATTACKER_STATUS={{.State.Status}} ATTACKER_EXIT={{.State.ExitCode}}' 2>/dev/null || true
           docker logs gavel-attacker || true
           docker inspect gavel-target --format 'TARGET_OOM={{.State.OOMKilled}} STATUS={{.State.Status}}'
           if [ "$attacker_rc" -ne 0 ]; then
