@@ -2,7 +2,7 @@
 FROM debian:12-slim AS signature-builder
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc binutils openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+    build-essential binutils openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY native/monitor.c /src/monitor.c
 RUN set -eux; mkdir -p /out; \
     gcc -O2 -Wall -o /out/monitor /src/monitor.c; \
