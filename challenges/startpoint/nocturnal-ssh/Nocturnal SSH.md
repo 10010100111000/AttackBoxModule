@@ -12,10 +12,11 @@ lab: nocturnal
 
 从配置文件定位数据库，提取 Tobias 的密码摘要并离线恢复明文。使用 SSH 登录 Tobias 账户，读取用户目录中的 Flag。
 
-**Nocturnal SSH**
-
-- 类型：Flag
-- 提交：恢复 Tobias 的 SSH 凭据并读取 /home/tobias/user.txt，提交其中的 Flag。
-- 提示：先从 .env 确认数据库路径，再检查 users 表中的 password 字段和摘要算法。
-
+```quiz
+title: Nocturnal SSH
+kind: flag
+prompt: 恢复 Tobias 的 SSH 凭据并读取 /home/tobias/user.txt，提交其中的 Flag。
 answer: "TTP{cccccccccccccccc}"
+match: trim
+hint: 先从 .env 确认数据库路径，再检查 users 表中的 password 字段和摘要算法。
+```
