@@ -15,7 +15,7 @@
 - **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、2 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、3 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
@@ -76,7 +76,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | pending | 四道累计 Challenge、四枚版本化 Flag；构建、健康检查与基础服务 CI 已通过，完整攻击链未验收 |
-| Down | [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129) | configured | Web/User 阶段；curl 与 netcat 独立攻击链第一轮 CI 已通过，完整原题 PSWM/SSH/Root 未制作；主分支尚无构建和发布记录 |
+| Down | [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129) | configured | 原题 Web/PSWM/SSH/sudo Root 路径已重建、三道 Challenge 复用两枚版本化 Flag；新完整 E2E 尚未通过验收；未合并或发布 |
 
 
 

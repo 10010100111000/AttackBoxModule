@@ -2024,26 +2024,28 @@
       "primary_category": "ssrf",
       "secondary_categories": [
         "information_disclosure",
-        "command_injection"
+        "command_injection",
+        "service_pivot"
       ],
       "validated_skills": [],
       "implemented_skills": [
         "ssrf.basic",
         "ssrf.blacklist-bypass",
-        "command_injection.argument-injection"
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "unverified",
+      "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2025/06/17/htb-down.html",
-      "note": "HTB Down standalone Web/User reconstruction in PR #129: native curl multiple-URL argument parsing permits local source disclosure; discovered expert TCP mode validates intval(port) but forwards raw port into genuine netcat-traditional -e, allowing www-data shell. Initial standalone E2E run 46950693162 passed on first implementation commit; new catalog commit E2E and image build are still pending. Runtime resource measurements pending. Original PSWM/SSH/sudo Root stages explicitly not implemented. Single baked versioned User Flag and single Challenge. Do not mark E2E passing until current PR workflow succeeds.",
+      "note": "PR #129 now reconstructs the full published HTB Down chain in one Ubuntu 22.04 container: real curl argument-based local file read, nc parameter injection, world-readable original PSWM 1.5 cryptocode-encrypted vault, aleks password recovered with the original master key, OpenSSH login and genuine sudo (ALL:ALL) ALL to root. Two immutable baked 0.2.0 Flags and three reuse Challenges. Independent end-to-end CI is configured but the new complete chain has not yet been verified. Earlier Web-only E2E success is historical, not full-chain evidence. Ubuntu service patch releases may differ from original fingerprints; native version and resource checks are in CI. Original complete PHP source and artwork unavailable; site is independently authored.",
       "variant_profile": {
-        "technology": "PHP 8.2 Apache, curl, netcat-traditional, Debian Bookworm",
-        "initial_discovery": "HTTP URL checking with server-side curl; read local source with curl second file:// URL",
-        "key_constraint_or_mechanism": "HTTP-only regex checks prefix; escapeshellcmd does not isolate arguments; expertmode validates intval(port) but forwards raw string into netcat",
-        "attack_path": "normal URL checker -> curl multi-URL local source -> expertmode=tcp -> nc -e parameter injection -> www-data User Flag",
-        "incremental_learning_value": "One authentic PHP/curl/netcat argument boundary with both file disclosure and parameter injection; no made-up escalation path",
-        "confidence": "independent_reconstruction_e2e_pending"
+        "technology": "Ubuntu 22.04; Apache 2.4.52 (Ubuntu family), PHP 8.1, curl 7.81.0, netcat-traditional, OpenSSH 8.9p1, PSWM 1.5 (upstream GPL-2.0) with cryptocode 0.1, sudo",
+        "initial_discovery": "Port 80 URL availability checker and port 22 SSH; dynamic server-side curl",
+        "key_constraint_or_mechanism": "HTTP URL-prefix check vs curl multi-argument file:// read; intval(port) validated while raw port passed to nc -e; world-readable weak-master PSWM vault; aleks is sudo group member",
+        "attack_path": "URL checker -> file:// source disclosure -> hidden expertmode TCP checker -> nc argument injection www-data -> PSWM encrypted vault -> recover aleks password -> SSH aleks -> sudo root",
+        "incremental_learning_value": "Authentic, independent Web-to-root sequence: two distinct command argument boundaries, encrypted credential recovery using real upstream PSWM/cryptocode, SSH authentication and native Ubuntu sudo privileges in one container; original Web User Flag can be read via curl before shell, as in upstream machine.",
+        "confidence": "source_verified_full_single_machine_reconstruction_e2e_pending"
       },
-      "skill_mapping_stage": "web_user_prototype_e2e_pending",
+      "skill_mapping_stage": "two_flags_three_challenges_original_pswm_ssh_sudo_ci_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2056,10 +2058,12 @@
       "e2e_ci_status": "configured",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
-      "e2e_ci_type": "not_verified",
+      "e2e_ci_type": "dedicated_lab_full_chain_pending",
       "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
       "challenge_slugs": [
-        "down"
+        "down",
+        "source-review",
+        "vault-recovery"
       ],
       "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
     }
