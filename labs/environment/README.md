@@ -13,6 +13,12 @@ The full Challenge submits the Web Flag first, then the User Flag after SSH logi
 
 After merge to `main`, the existing `lab-images.yml` workflow automatically builds and publishes the tested target image as `environment-latest`, an immutable commit-SHA tag, and the versioned tag from the release manifest. Publication is gated by manifest/image-seed/Challenge-answer consistency, container smoke checks and the dedicated full-chain E2E.
 
+## Normal Environment Initiative business functionality
+
+The previous public newsletter form submitted to `POST /mailing`, which returned a raw JSON message and did **not save the supplied email anywhere**. Visitors received no in-page confirmation, and the advertised subscription was not implemented. This fix reuses the actual Laravel 11 application and existing per-instance SQLite database: the image initialization script creates a unique `mailing_subscribers` table, and the controller now validates and stores opt-ins with an idempotent insert, then redirects the user to a real HTML confirmation. Repeated addresses receive a distinct “already subscribed” message and invalid addresses receive native Laravel form validation feedback. No external email is claimed to be delivered: subscriptions are local, and the page states that an email delivery provider is not connected.
+
+The vulnerable pre-production Laravel authentication path, real UniSharp Laravel Filemanager upload controller, GPG/SSH privileges, systeminfo/BASH_ENV behavior, release manifests and all Challenge answers are untouched. The existing single-instance CI acceptance now checks ordinary newsletter submissions and deduplication over HTTP before exercising the original three-stage Flag path; the native image health check also verifies the public form exists.
+
 ## Current research baseline
 
 See [source-lock.json](source-lock.json) for the evidence status of the target components and vulnerabilities, and [ENVIRONMENT_LAB_PLAN.md](../../docs/ENVIRONMENT_LAB_PLAN.md) for the reconstruction plan.

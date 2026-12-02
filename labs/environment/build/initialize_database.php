@@ -46,4 +46,15 @@ $statement->execute([
     'password' => $passwordHash,
 ]);
 
+// Store genuine mailing list opt-ins independently from authenticated users.
+// The initial image database is writable by Laravel's existing PHP-FPM user.
+$pdo->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS mailing_subscribers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    email VARCHAR(190) NOT NULL UNIQUE,
+    subscribed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+SQL);
+
+
 echo "Environment database initialized with a locked placeholder credential\n";
