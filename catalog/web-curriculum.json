@@ -2076,6 +2076,58 @@
         "vault-recovery"
       ],
       "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
+    },
+    {
+      "id": "cronos",
+      "path": "labs/cronos",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "command_injection",
+        "network_services",
+        "linux_privesc"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "HTB Cronos independently authored based on original source excerpts. Ubuntu 22.04 + actual BIND9 AXFR/PTR, Apache 3 vhosts, MariaDB + mysqli auth bypass, native ping/traceroute exec, Composer-created genuine Laravel 10 Artisan executed by root cron (writable by www-data), OpenSSH. One image, four CI-release versioned Flags and five Challenges. Historical original ran Ubuntu 16.04 and older Laravel/MySQL; runtime differs and must not be presented as exact historic machine. Four-Flag full-chain independent CI and resource sizing not verified. No Worker deployment.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, BIND9, Apache2/PHP8.1, MariaDB mysqli, native ping/traceroute, genuine Composer Laravel 10 Artisan, cron, OpenSSH",
+        "initial_discovery": "TCP 22/53/80 and UDP 53, reverse PTR then DNS AXFR reveals admin VHost",
+        "key_constraint_or_mechanism": "BIND permit-transfer + PHP mysqli authentication query concatenation + shell command concatenation in network tools + www-data-writable artisan executed by root cron",
+        "attack_path": "PTR -> zone transfer -> hidden admin VHost -> SQLi auth bypass -> PHP exec command injection as www-data -> writable real Laravel artisan -> root cron",
+        "incremental_learning_value": "Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges.",
+        "confidence": "original_source_excerpt_verified_independent_reconstruction_ci_pending"
+      },
+      "skill_mapping_stage": "four_flag_full_chain_ci_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/cronos-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/cronos-e2e.yml",
+      "challenge_slugs": [
+        "cronos",
+        "dns-discovery",
+        "admin-access",
+        "net-tool",
+        "cron-audit"
+      ]
     }
   ],
   "backlog": [

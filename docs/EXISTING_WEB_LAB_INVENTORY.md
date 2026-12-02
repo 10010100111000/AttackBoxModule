@@ -9,18 +9,18 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **36 台 Lab**
+- **37 台 Lab**
 - **30 台统一 E2E 通过**
 - **5 台专用完整攻击链 CI 通过**
-- **1 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：35 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：35 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **34 / 35 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
+- **34 / 36 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **51 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **90 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -31,7 +31,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-以下 35 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment、Nocturnal、Gavel 和 Down 通过专用完整攻击链 CI。Down 当前只在 PR #129 中，未合并 main。
+以下 35 台 main Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment、Nocturnal、Gavel 和 Down 通过专用完整攻击链 CI。Down PR #129 已合并 main，其镜像也已由 main 的 GHCR 工作流发布。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -78,6 +78,7 @@
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
+| Cronos | 待创建制作 PR | configured | 新增开发分支：BIND AXFR、mysqli SQLi、真实网络诊断和 root Cron / Laravel；四 Flag 五 Challenge，当前 E2E 尚未通过验证，不可计入完成统计 |
 
 
 
