@@ -1,6 +1,6 @@
 # Gavel — Lab Production Plan
 
-**Status note (2026-12-03):** Gavel already exists on `main` and passed build/health/Flag smoke, while a full independent attack-chain validation remains unverified in the current inventory. The `lab/gavel-single-machine` branch mentioned in this plan is historical. For live status see [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not combine Gavel with Conversor.
+**Status note (2026-12-03):** Gavel is implemented on `main`, with all four Flags verified via independent single-instance full-chain E2E ([CI #46954403407](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407)). Four cumulative Challenges share one image. The `lab/gavel-single-machine` branch mentioned below is historical. For live status see [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not combine Gavel with Conversor.
 
 **Reference:** HTB Gavel — Linux, Medium, released 29 Nov 2025.  
 **Primary research:** [0xdf — HTB: Gavel](https://0xdf.gitlab.io/2026/03/14/htb-gavel.html)  
@@ -96,7 +96,7 @@ Follow the repository's current policy:
 - Start one target container and require a healthy state.
 - Verify the auction home page responds, MySQL is ready, SSH is listening, the daemon process and Unix socket exist, and Flag ownership/modes are correct.
 - Validate PHP/runkit loading and the expected native binaries are present.
-- Run the dedicated isolated attacker E2E against exactly one Gavel target container. The attacker must reach each Flag through the real HTTP/PDO/Runkit/local-user/native-daemon chain and verify the exact four versioned values via an out-of-band callback; it must not read target files or query MySQL directly.
+- Run the dedicated isolated attacker E2E against exactly one Gavel target container. The attacker must reach each Flag through the real HTTP/PDO/Runkit/local-user/native-daemon chain and verify the exact SQLi Flag in the HTTP response and the Web/User/Root Flag values via out-of-band callbacks; it must not read target files or query MySQL directly.
 - Keep the attacker container and target container on a private Docker network with no external connectivity. Do not publish the attacker image or add a second target instance.
 - CI also checks image build, startup/health, Flag synchronization, ports and critical service paths. Worker deployment and platform grading remain out of scope.
 
