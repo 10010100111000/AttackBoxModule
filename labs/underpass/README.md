@@ -13,6 +13,12 @@ Single Linux target reproducing the original Underpass service composition with 
 
 This target does not start a FreeRADIUS **NAS authentication daemon**; the daloRADIUS *management application and its real SQL data* are present. The Web surface is not an imitation of another product.
 
+## Discoverability and feature coverage
+
+The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exact paths, or credentials. The public HTTP root is an uninformative server landing page. Service and application identification must be earned by enumeration; SNMP advertises general internal-host information rather than directly naming the Web product. Focused challenges may indicate a technology category as their explicit learning objective, whereas the integrated scenario does not spoil the sequence.
+
+The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login, CSRF, real user listing, and selected native management/reporting and end-user login screen rendering. Billing/NAS integration, report generation with live accounting data, and full user CRUD are not considered verified unless covered by dedicated checks. Full RADIUS NAS authentication is deliberately not provided.
+
 ## Flag and Challenge policy
 
 `flags/releases/0.1.0.json` is the immutable release manifest. From repository root run `python3 scripts/generate_underpass_release.py --version 0.1.0` to synchronize two Flag seed files and all three Challenge documents. Do not generate or inject new Flags on startup. The same two Flags are reused across an integrated Challenge and focused network-service/Linux privilege-escalation Challenges.
