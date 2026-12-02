@@ -10,6 +10,7 @@
 | 人类可读 Lab 清单、生成的覆盖摘要 | [EXISTING_WEB_LAB_INVENTORY.md](EXISTING_WEB_LAB_INVENTORY.md) |
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
 | 每台靶机的制作、Flag、CI、PR 与交接流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
+| Challenge 正文、Quiz、Hints、Writeup 的写作规范和可复制提示词 | [Lab Production Playbook · Challenge 编写规范与提示词](LAB_PRODUCTION_PLAYBOOK.md#challenge-编写规范与提示词) |
 | Challenge 主分类与标签 | [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) |
 | 课程设计与覆盖逻辑 | [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md) |
 

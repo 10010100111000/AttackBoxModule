@@ -63,6 +63,65 @@ A **Challenge is a learning/assessment unit; a Lab is the reusable runtime envir
 
 CI should build the Lab image once and verify normal services and Flag consistency against that same image where practical. If an independent E2E is explicitly run, use **one fresh instance** and check the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
 
+### Challenge 编写规范与提示词
+
+本节是 **AttackBoxModule 新 Lab、现有 Challenge 审核与后续交接的玩家视角内容标准**。Markdown 的字段、目录、导入规则和阶段身份以 [AttackBox 平台内容编写指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 和实际解析器为准；主分类与 Tag 术语以 [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) 为准。不得为了统一文案修改已验证的真实漏洞或 Flag 机制。
+
+**先理解独立 Challenge，再关联系统**：
+
+1. 审核历史内容时，按每份 **Challenge 首次提交的 Git 时间**逐份处理；不要仅按 Lab 遍历后把一台机器的综合题和专项题视为同一份内容。先读该 Challenge 的题面、Quiz、现有题解，再通过 `lab: <slug>` 检查 Lab 代码、正常业务功能、真实入口、Flag 位置和实际证据。
+2. 制作新 Lab 时，先核实应用及其真实可用目标，列出拟承载的 **每份 Challenge → 独立学习目标 → Flag/Quiz 阶段 → 关联 Lab**。一个 Lab 可有多份不同 Challenge，同一阶段可有意复用 Flag；不能无依据增加 Flag、伪造业务或强行加入 Root 阶段。
+3. **按 Challenge 的目标决定题面，不按整个 Lab 的漏洞清单通写**。综合 Challenge 可以包含多阶段，专项 Challenge 不需要把别的阶段透露给玩家。
+
+**各字段职责，禁止无意义重复**：
+
+| 项目 | 必须传达什么 | 不应该出现什么 |
+|---|---|---|
+| `summary` | 独有、稍有悬念的业务故事与吸引力；与真实网站/服务相符 | 每台都写“检查网站寻找漏洞获取 Flag”；假造不存在的业务；直述全部攻击链 |
+| 正文 | 平台的真实业务与玩家角色；公开入口、访问方式；一小句考察方向 | 默认套用 `## 场景` / `## 任务`；复述每道 Quiz；泄露隐藏入口、账号、参数、payload、Flag 精确存储位置 |
+| `quiz.title` | **玩家应去哪里或从谁手中取得什么**，清楚但适度概括，例如“获取审阅后台的 Flag”“获取内部数据库中的 Flag”“获取普通用户的 Flag” | “Web Flag”“获取 Flag”；真实数据库名/表名、用户名、绝对文件路径、漏洞名称或利用方式 |
+| `quiz.prompt` | **题目本身**：给出与本阶段相关、能够实际调查的业务线索和任务边界，告诉玩家可观察什么、目标是谁 | 原样重复标题；泛泛的“取得 Flag 并提交”；提前写出利用步骤或技术答案 |
+| `quiz.hint` | **可选的进一步提示**；需要时只提供一层循序渐进的线索 | 不必要的提示；直接点名漏洞入口、请求参数、payload 或现成利用命令 |
+| `writeup.md` | 完整技术路径及验证范围：正常浏览/服务探测、发现、利用、真实 Flag 取得、根因与修复 | 把题面当题解；复制其他 Challenge 的完整路径并假装本专项也考察这些步骤；把未验证阶段写成成功 |
+
+**访问与难度**：
+
+- Web-only Challenge 正文应说明**公开入口**，可用 `http://<靶机IP>/` 或真实端口；需要 hosts 时提供起始站点的必要域名与映射方式，**隐藏的二级域名/后台应由玩家发现**，不要提前列出。不能编造未配置的 URL/端口；新 Lab 优先使用平台自有或专门的测试域名，避免把第三方靶场原始域名作为长期方案。非 Web 题说明从目标 IP 开始服务调查即可，不替玩家列出枚举成果。
+- 正文的**考察方向**保持一行左右，提示知识领域而非漏洞解法。例如“浏览器安全策略、网页内容安全与自动化审阅机制”。题目难度以真实所需的知识和推理深度判断，不单看漏洞数量。
+- **Tag 根据本 Challenge 真正涉及的知识点选取，可多于三个**。解析器最多支持 8 个、每个 1–32 字符，不重复、优先行业标准英文名/缩写；按相关性排序，前 4 个会出现在挑战卡片上，详情展示全部。不要只放一个过泛标签，也不要堆砌无关实现组件、逐条攻击命令或直接揭露特殊漏洞条件。
+- 允许**一个 Lab 多个 Challenge**、每份 Challenge 多个 Quiz；各自的 category、summary、考察范围和标签应独立审核。真实 Flag 可以来自业务数据库、页面、浏览器会话或文件，而非一律 `user.txt`、`root.txt`。
+- 本仓库制作流程要求**每份已开放的 Challenge 同目录配备 `writeup.md`**（虽然平台解析器本身将其视为可选文件）。每份题解写清此 Challenge 的范围；Lab 级 README / writeup 保存完整实现和证据。无证据时注明未验证，而不是生成虚构攻击链。
+- `quiz` 围栏必须是顶层 `\`\`\`quiz` 或 `~~~quiz`，`kind: flag` 拼写正确。`prompt` 和 `answer` 必填。**既有发布阶段的 `title` 参与进度身份匹配**；已有进度时不得为了文案漂亮随意改名或删除阶段，必要变更须先核对平台进度迁移方案。正文、标签更新也不得擅自轮换 `quiz.answer`、更改 Flag 目标或 Lab 绑定；版本化 Flag 由 CI 生成并同步。
+
+**可复制给后续制作者的提示词**
+
+```text
+你正在维护 trytopwn 的 AttackBoxModule 题库。先阅读 main 分支的 docs/LAB_PRODUCTION_PLAYBOOK.md
+（本节）、docs/CHALLENGE_TAXONOMY.md，以及 AttackBox/docs/content-authoring.md 的实际字段规范。
+
+本轮只处理一份 Challenge；从该 Challenge 出发，经 lab: <slug> 关联真实 Lab。
+新建 Lab 时先核对原始来源、实际组件、正常业务流程和 Flag/权限边界，再划分各独立 Challenge。
+历史 Challenge 整理按各文件首次提交时间逐份审核，不按 Lab 一次批量改写。
+
+按这个顺序执行并提交：
+1. 核查 Challenge 正文、Quiz 的 title/prompt/hint、summary、category、tags、lab，
+   对照真实业务入口、目标阶段、Flag 位置和既有 writeup；区分已验证事实与推断。
+2. 为玩家写有悬念但真实的 summary；正文说明网站/服务的真实背景、公开访问入口，
+   以及一小句考察方向；不强制“场景/任务”标题，不提前告知隐藏入口或漏洞位置。
+3. 每个 quiz.title 明确目标区域或权限身份而不暴露准确路径；quiz.prompt 提供独有、
+   有用的业务线索，不重复标题；hint 非必要不写，任何提示都不得泄露完整解法。
+4. 从真实考察知识点生成合适数量的 tags（最多 8 个，每个 1–32 字符），
+   优先标准术语，并区分同 Lab 下不同 Challenge 的范围。
+5. 检查同目录 writeup.md，缺失时依据真实代码、来源和验证证据补齐；
+   明确写出发现、利用、Flag 可达性、根因和修复，不能编造未验证的步骤。
+6. 验证解析语法、Flag 答案、CI Manifest、阶段顺序及 lab 绑定一致；
+   既有阶段 title 的修改须先核对用户进度影响。只提交本份 Challenge 所需文件。
+7. 最后报告改动前后对比、关联的 Lab、真实性依据、实际检查结果和未验证部分。
+不要用笼统句子敷衍，不要把 Writeup 泄露到玩家题面，也不要修改无关靶机。
+```
+
+**完成前逐项自检**：公开入口真的可达吗？Quiz 是否只给目标而没有答案？`prompt` 是否比 `title` 多提供有效信息？Tag 是否覆盖真实学习目标且没有凑数？同 Lab 的别的 Challenge 有没有被误当成这题的目标？`writeup.md` 是否存在且没有编造？答案、阶段身份、CI 与文档是否一致？未验证的内容是否明确保留为未验证？
+
 ## 3. Required implementation workflow
 
 ### A. Inspect before editing
