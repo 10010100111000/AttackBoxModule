@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     php8.4-soap php8.4-opcache php8.4-tidy \
     mariadb-server mariadb-client curl ca-certificates tini \
     && rm -rf /var/lib/apt/lists/* /var/lib/mysql/* /var/www/html/* \
-    && a2dismod status autoindex \
+    && a2dismod status && a2dismod -f autoindex \
     && a2disconf serve-cgi-bin \
     && mkdir -p /var/www/html /var/www/documents /var/www/scripts \
     && ln -s /var/www/html /var/www/htdocs
