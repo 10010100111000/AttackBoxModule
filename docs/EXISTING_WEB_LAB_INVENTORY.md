@@ -68,9 +68,13 @@
 | Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 
+## 当前制作中（尚未合并 main）
+
+- **HTB Conversor**：独立复刻分支 `lab/htb-conversor` 已建立；Flask/XSLT 应用、Ubuntu 22.04 Docker 目标、三个 Challenge、版本化 Flag 生成器与独立攻击端 E2E 正在实现。当前 CI 尚未通过，不计入 main 已完成 Lab 数量。
+
 ## 其余 main Lab
 
-当前没有其他待完成或 E2E 失败的 main Lab。
+当前 main 中没有其他待完成或 E2E 失败的 Lab。
 
 ## 状态定义
 
@@ -82,7 +86,7 @@
 
 ## 下一步
 
-**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
+**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。当前制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
 
 ## Race 发布门槛
 
@@ -94,7 +98,7 @@
 - [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
-## 下一台靶机：HTB Conversor
+## 当前靶机：HTB Conversor
 
 按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 与 catalog 中的 Conversor 记录执行。当前目标是独立复刻 HTB Conversor：只还原该机器自身的 Flask/XSLT/文件写入、cron、SQLite、SSH 与 needrestart 提权链；不得把其他机器的组件或漏洞拼入。先核对原始来源、真实依赖版本与攻击路径，再完成单机镜像、Flag 和独立 E2E。Browsed 保留为后续独立候选，不是当前制作任务。
 
