@@ -1,0 +1,60 @@
+# Code — authentic Python editor and Linux backup Lab
+
+**Status: implementation on lab/htb-code. No completed CI evidence or main publication yet.** Single Linux target, no Worker changes.
+
+## Reference and source fidelity
+
+- Original HTB Code: https://0xdf.gitlab.io/2025/08/02/htb-code.html
+- The HTB application's original complete repository was not identified as publicly licensed, so its HTTP routes and core features have been independently rebuilt. **Do not claim original HTB app source.**
+- Real stack in this Lab: Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1 (SQLite), Gunicorn 20.0.4; SSH server; root-owned backup program. The original VM used Ubuntu 20.04/older Python and package versions.
+- Source-backed upstream [Backy](https://github.com/vdbsh/backy) Go implementation pinned to commit `7f3a1112d9aed2fdf4ff76bc1442e2751dd9623e`; built from actual source (not a mocked archive service).
+- Open-source CodeMirror v5.65.16 is used for local Python syntax highlighting. No external CDN or dead decorative links are required.
+- Original backup wrapper's jq string substitution and prefix-only validation are reproduced. This intentionally incorrect path validation is a real shell/Backy interaction, not a fake privileged endpoint.
+
+## Functionality implemented
+
+| Web feature | Implementation | Test state |
+| --- | --- | --- |
+| Homepage/editor | Real local CodeMirror with editable Python source | Native CI pending |
+| Run/output | Real Python compile/exec within Flask worker, stdout/stderr and tracebacks | Native CI pending |
+| Restricted keyword rejection | String denylist on submitted Python source, original failure behavior | Native CI pending |
+| Registration/password login | Real Flask session/SQLAlchemy User rows, MD5 as in original | Native CI pending |
+| My Codes | Per-user listing of saved SQLAlchemy Code rows | Native CI pending |
+| Save/edit/delete/reload code | Actual SQLite persistence, ownership checks | Native CI pending |
+| About and navigation | Real pages and coherent login/logout state | Native CI pending |
+| Vendor assets | Served by Flask locally, no remote dependency at runtime | Native CI pending |
+| OpenSSH | Actual Linux users and SSH daemon | Build/smoke pending |
+| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Stage exploit pending |
+
+The intentional Python execution flaw is NOT a secure sandbox. `exec` runs with actual application module globals (Flask DB objects and imported modules). Run only on an isolated private lab network. Never expose TCP 5000 or TCP 22 to the public Internet.
+
+## Lab stages and Flag locations
+
+Two immutable versioned Flags (v0.1.0) shared by three Challenge documents:
+
+| Flag | Physical location | Privilege |
+| --- | --- | --- |
+| User | `/home/app-production/user.txt` | root:app-production 0640 |
+| Root | `/root/root.txt` | root:root 0600 |
+
+A Web code execution stage obtains the original-style User Flag from the editor account. The seeded SQLite user table contains a separate local account's MD5 credential verifier; that Linux account exists in the container with an SSH service and a narrowly scoped sudo rule for the genuine `/usr/bin/backy.sh` wrapper. Backy's real tar-based archiver operates on a user-supplied JSON task and illustrates a path validation defect. No independent fake Web Flag is introduced.
+
+The generator `python3 scripts/generate_code_release.py --version 0.1.0` creates or reuses the immutable manifest and synchronizes the image seeds and three Challenge quiz answers. Runtime does **not** randomize Flags.
+
+## Build / private test network
+
+```sh
+python3 scripts/generate_code_release.py --version 0.1.0
+docker build -t ttp-code:dev labs/code
+docker network create --internal code-lab
+docker run -d --name code --network code-lab --memory 800m --pids-limit 256 ttp-code:dev
+docker inspect --format '{{.State.Health.Status}}' code
+```
+
+Target services: TCP 5000 (editor), TCP 22 (SSH). Actual player AttackBox and target should share the same dedicated private network. Do not change Worker scheduling.
+
+## Acceptance / limitations
+
+The dedicated `.github/workflows/code-business.yml` runs one clean target and verifies native HTTP business flows, static assets, auth/session correctness, working snippet persistence, environment consistency, and Flag/quiz agreement. It does NOT claim a complete independent HTTP-to-Root exploit chain. Full exploit-path validation, main merge, and GHCR publication are pending. Keep the Lab out of completed status until acceptance is established.
+
+This original HTB application has a deliberately sparse product surface; ordinary Code features are real rather than filled with invented unrelated modules.
