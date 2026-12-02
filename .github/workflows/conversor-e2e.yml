@@ -60,7 +60,12 @@ jobs:
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
       - name: Verify curriculum catalog and generated coverage
-        run: python3 scripts/validate_web_curriculum.py
+        run: |
+          if ! python3 scripts/validate_web_curriculum.py; then
+            python3 scripts/generate_lab_skill_coverage.py
+            git diff -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+            exit 1
+          fi
 
       - name: Build the real target image
         run: |
