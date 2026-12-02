@@ -1,6 +1,6 @@
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
-RUN apt-get update && apt-get install -y --no-install-recommends apache2 apache2-utils libapache2-mod-php8.1 git curl ca-certificates php8.1 php8.1-cli php8.1-common php8.1-mysql php8.1-xml php8.1-mbstring php8.1-curl php8.1-dev php8.1-opcache php-pear build-essential pkg-config libyaml-dev libjson-c-dev mysql-server openssh-server && pecl install runkit7-4.0.0a6 && echo "extension=runkit7.so" > /etc/php/8.1/mods-available/runkit7.ini && phpenmod runkit7 && (phpdismod -s ALL opcache || true) && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends apache2 apache2-utils libapache2-mod-php8.1 util-linux git curl ca-certificates php8.1 php8.1-cli php8.1-common php8.1-mysql php8.1-xml php8.1-mbstring php8.1-curl php8.1-dev php8.1-opcache php-pear build-essential pkg-config libyaml-dev libjson-c-dev mysql-server openssh-server && pecl install runkit7-4.0.0a6 && echo "extension=runkit7.so" > /etc/php/8.1/mods-available/runkit7.ini && phpenmod runkit7 && (phpdismod -s ALL opcache || true) && rm -rf /var/lib/apt/lists/*
 RUN a2enmod rewrite headers php8.1 && mkdir -p /run/sshd /var/run/mysqld /opt/gavel/.config/php /opt/gavel/submission /opt/gavel/flags
 COPY app/ /var/www/html/gavel/
 COPY database/init.sql /opt/gavel/init.sql
