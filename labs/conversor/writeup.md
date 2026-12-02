@@ -28,7 +28,7 @@ Retrieve the User Flag from `/home/labuser/user.txt`.
 
 Inspect sudo permissions and identify the NOPASSWD allowance for `/usr/sbin/needrestart`. Verify the installed upstream version is 3.7. Jammy's current security package is patched, so this target builds the vulnerable upstream v3.7 source rather than installing the patched package.
 
-CVE-2024-48990 allows a user-controlled `PYTHONPATH` from a running Python process to influence imports performed by the privileged needrestart interpreter scan. A process owned by `labuser` can therefore place a controlled `importlib` package on its environment path. Invoking the allowed needrestart command triggers the import in the privileged context.
+CVE-2024-48990 allows a user-controlled `PYTHONPATH` from a running Python process to influence imports performed by the privileged needrestart interpreter scan. A process owned by `labuser` can therefore place a controlled `sitecustomize.py` on its `PYTHONPATH`. Python imports this module automatically during interpreter startup. When needrestart launches Python while scanning the process, the module is imported in the privileged context.
 
 The CI acceptance verifies the actual import executes with effective UID 0 and retrieves the exact Root Flag. It does not use a fake helper or runtime Flag injection.
 
