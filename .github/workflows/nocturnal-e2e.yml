@@ -1,0 +1,171 @@
+name: Nocturnal single-target four-stage E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/nocturnal/**"
+      - "challenges/idor/nocturnal-file-access/**"
+      - "challenges/command-injection/nocturnal-backup/**"
+      - "challenges/startpoint/nocturnal-ssh/**"
+      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+      - "scripts/generate_nocturnal_release.py"
+      - ".github/workflows/nocturnal-e2e.yml"
+      - ".github/workflows/nocturnal-release.yml"
+  workflow_run:
+    workflows: ["Nocturnal versioned Flag preparation"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nocturnal-single-target-e2e
+  cancel-in-progress: false
+
+jobs:
+  nocturnal-e2e:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the pull request or released main snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: @${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }
+          fetch-depth: 0
+
+      - name: Generate disposable PR Flags or select the committed release
+        id: release
+        env:
+          EVENT_NAME: @${{ github.event_name }
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            VERSION="0.0.0-ci"
+            python3 scripts/generate_nocturnal_release.py --version "$VERSION"
+          else
+            VERSION=$(python3 - <<'PY'
+          import json
+          import pathlib
+          candidates = []
+          for path in pathlib.Path("labs/nocturnal/flags/releases").glob("*.json"):
+              parts = path.stem.split(".")
+              if len(parts) != 3 or not all(part.isdigit() for part in parts[:3]):
+                  continue
+              manifest = json.loads(path.read_text())
+              if manifest.get("version") == path.stem:
+                  candidates.append((tuple(int(part) for part in parts), path.stem))
+          if not candidates:
+              raise SystemExit("No committed Nocturnal release manifest found")
+          print(max(candidates)[1])
+          PY
+          )
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Manifest, four image seeds and four Challenge answers
+        id: flags
+        env:
+          VERSION: @${{ steps.release.outputs.version }
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["VERSION"]
+          manifest = json.loads(pathlib.Path(f"labs/nocturnal/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          paths = {
+              "web_idor": "challenges/idor/nocturnal-file-access/Nocturnal File Access.md",
+              "web_rce": "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md",
+              "user": "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md",
+              "root": "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md",
+          }
+          pattern = r"TTP\{[a-z2-7]{16}\}"
+          assert manifest["version"] == version
+          assert set(flags) == set(paths)
+          assert all(re.fullmatch(pattern, flags[name]) for name in paths)
+          assert len(set(flags.values())) == 4
+          seeds = {
+              "web_idor": "labs/nocturnal/flags/web-idor.txt",
+              "web_rce": "labs/nocturnal/flags/web-rce.txt",
+              "user": "labs/nocturnal/flags/user.txt",
+              "root": "labs/nocturnal/flags/root.txt",
+          }
+          for name, path in paths.items():
+              challenge = pathlib.Path(path).read_text()
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
+              assert "lab: nocturnal" in challenge and answers == [flags[name]]
+              assert pathlib.Path(seeds[name]).read_text().strip() == flags[name]
+              print("::add-mask::" + flags[name])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name, value in flags.items():
+                  output.write(name.upper() + "=" + value + chr(10))
+          print("PASS: Nocturnal Manifest = image seeds = all four Challenge answers")
+          PY
+          python3 -m py_compile scripts/generate_nocturnal_release.py labs/nocturnal/scripts/seed.py labs/nocturnal/tests/acceptance.py
+
+      - name: Build the real target and disposable attacker
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-nocturnal:e2e -f labs/nocturnal/Dockerfile labs/nocturnal
+          docker build --pull --progress=plain -t ttp-nocturnal-attacker:e2e -f labs/nocturnal/tests/Dockerfile.attacker labs/nocturnal/tests
+          docker image inspect ttp-nocturnal:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker image inspect ttp-nocturnal-attacker:e2e --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
+
+      - name: Run the full learner path against one isolated target
+        env:
+          EXPECTED_WEB_IDOR: @${{ steps.flags.outputs.WEB_IDOR }
+          EXPECTED_WEB_RCE: @${{ steps.flags.outputs.WEB_RCE }
+          EXPECTED_USER: @${{ steps.flags.outputs.USER }
+          EXPECTED_ROOT: @${{ steps.flags.outputs.ROOT }
+        shell: bash
+        run: |
+          set -euo pipefail
+          network=nocturnal-e2e
+          target=nocturnal-target
+          cleanup() {
+            docker logs --tail 200 "$target" 2>/dev/null || true
+            docker rm -f "$target" 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
+            docker image rm ttp-nocturnal:e2e ttp-nocturnal-attacker:e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal "$network"
+          docker run -d --name "$target" --network "$network" \
+            --network-alias nocturnal.htb --network-alias nocturnal-target \
+            --memory 4g --cpus 2 --pids-limit 512 ttp-nocturnal:e2e >/dev/null
+
+          ready=0
+          for _ in $(seq 1 240); do
+            state=$(docker inspect -f '{{.State.Status}}' "$target")
+            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs "$target"
+              echo "Nocturnal target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm --name nocturnal-attacker --network "$network" \
+            --network-alias nocturnal-attacker \
+            --memory 1g --cpus 1 --pids-limit 128 \
+            -e TARGET=nocturnal.htb \
+            -e EXPECTED_WEB_IDOR -e EXPECTED_WEB_RCE -e EXPECTED_USER -e EXPECTED_ROOT \
+            ttp-nocturnal-attacker:e2e
+
+          docker stats --no-stream "$target" --format "Nocturnal target memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one Ubuntu target, non-root network attacker, four exact Flags"
+
+      - name: Summarize acceptance scope
+        if: always()
+        run: |
+          {
+            echo "Nocturnal E2E exercises normal registration/upload, IDOR and username oracle, the real PHP backup newline/tab command injection, SQLite MD5 credential recovery, SSH, loopback-only ISPConfig and CVE-2023-46818."
+            echo "Root acceptance requires UID 0 and the exact versioned Root Flag returned by the vulnerable ISPConfig language editor PHP execution path."
+            echo "The target and disposable UID 65534 attacker share an internal-only network. No target filesystem mount, Docker socket, docker exec, Worker or platform deployment is involved."
+          } >> "$GITHUB_STEP_SUMMARY"
