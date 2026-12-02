@@ -16,13 +16,15 @@ ERA 的 FTP 服务不允许匿名访问；开发团队曾把服务账户信息�
 
 ## 任务
 
-分析公开备份中的账户信息，通过真实 FTP 服务找到迁移审计文件并提交 FTP Flag。
+利用备份中发现的账户信息访问目标的 FTP 服务（TCP 21），读取 FTP 路径 `/deployment/transfer-audit.txt`，提交其中 **Reference** 字段的值，即 **FTP Flag**。其他服务的 Flag 不计入本题。
+
+**判题范围：** 只提交上述指定位置的 Flag。它与同一靶机中的其他 Flag 分开判定，阶段之间不要求连续完成。
 
 ~~~quiz
 title: Credential Discovery Flag
 kind: flag
 prompt: |
-  分析公开备份中的账户信息，通过真实 FTP 服务找到迁移审计文件并提交 FTP Flag。
+  利用备份中发现的账户信息访问目标的 FTP 服务（TCP 21），读取 FTP 路径 `/deployment/transfer-audit.txt`，提交其中 **Reference** 字段的值，即 **FTP Flag**。其他服务的 Flag 不计入本题。
 answer: "TTP{37ccqul6fhuaste7}"
 match: trim
 hint: 留意数据库内 bcrypt 摘要与系统服务登录之间的关系；FTP 并不允许每个 Web 账户登录。
