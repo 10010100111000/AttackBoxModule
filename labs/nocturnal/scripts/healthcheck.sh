@@ -9,6 +9,7 @@ check() {
     fi
 }
 check "HTTP PHP" curl -fsS --max-time 4 http://127.0.0.1/health.php
+check "ISPConfig login route" curl -fsS --max-time 4 -o /dev/null http://127.0.0.1:8080/login/
 check "MariaDB socket" mysqladmin --protocol=socket -uroot -pNocturnalDbRoot-2026! ping --silent
 listeners=$(ss -ltn)
 for pattern in '127.0.0.1:8080' ':22 ' ':80 '; do
