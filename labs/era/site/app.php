@@ -19,19 +19,23 @@ function account(SQLite3 $db): ?array {
     return $st->execute()->fetchArray(SQLITE3_ASSOC) ?: null;
 }
 function page(string $title, string $body): never {
-    $header = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        . '<title>ERA Files | ' . esc($title) . '</title><style>'
-        . 'body{font:16px/1.6 system-ui;background:#f5f6f2;color:#233d34;margin:0}'
-        . 'header{padding:20px 7%;background:#153c30;color:white;display:flex;justify-content:space-between}'
-        . 'header a{color:#c3dfcf}main{max-width:800px;margin:55px auto;padding:36px;background:white;border:1px solid #e5e9e1;border-radius:12px}'
-        . 'h1{font:normal 40px/1.2 Georgia,serif}input{display:block;padding:12px;margin:9px 0 18px;width:min(100%,400px);box-sizing:border-box}'
-        . 'button{padding:12px 22px;border:0;border-radius:5px;background:#287453;color:white;cursor:pointer}'
-        . '.error{color:#ad2929}.note{color:#587365}a{color:#247451}li{margin:8px 0}form{margin-top:20px}'
-        . '</style></head><body><header><strong>ERA / FILES</strong><nav><a href="/manage.php">My files</a> · '
-        . '<a href="/upload.php">Upload</a> · <a href="/logout.php">Log out</a></nav></header><main><h1>' . esc($title) . '</h1>';
-    echo $header, $body, '</main></body></html>';
+    $signedIn = !empty($_SESSION['erauser']);
+    $nav = $signedIn
+        ? '<a href="/manage.php">Manage Files</a><a href="/upload.php">Upload Files</a>'
+          .'<a href="/reset.php">Update Security Questions</a><a href="/logout.php">Sign Out</a>'
+        : '<a href="/">Home</a><a href="/login.php">Sign In</a><a href="/security_login.php">Security Questions</a>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        .'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        .'<title>'.esc($title).' | Era Storage</title>'
+        .'<link rel="stylesheet" href="/assets/era.css">'
+        .'</head><body><header class="topbar"><div class="brand"><a href="/">Era Storage</a></div>'
+        .'<nav aria-label="Primary navigation">'.$nav.'</nav></header>'
+        .'<main class="page"><section class="panel"><h1>'.esc($title).'</h1>'.$body
+        .'</section></main><footer>Era Storage &middot; Simple and secure file management</footer>'
+        .'</body></html>';
     exit;
 }
+
 function require_login(?array $user): array {
     if (!$user) redirect_to('/login.php');
     return $user;
@@ -70,7 +74,16 @@ if ($route === 'register.php') {
         . '<label>Password<input type="password" name="password" required></label><button>Register</button></form>'
         . '<p><a href="/login.php">Already a member?</a></p>');
 }
-if ($route === 'login.php' || $route === 'index.php') {
+if ($route === '' || $route === 'app.php' || $route === 'index.php') {
+    $intro = '<p class="lead">Secure, simple and smart file storage for the ERA team.</p>'
+        .'<div class="actions"><a class="action" href="/manage.php">Manage Files</a>'
+        .'<a class="action" href="/upload.php">Upload Files</a>'
+        .'<a class="action" href="/reset.php">Update Security Questions</a>'
+        .'<a class="action" href="/login.php">Sign In</a></div>';
+    page('Welcome to Era Storage!', $intro);
+}
+
+if ($route === 'login.php') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $st = $db->prepare('SELECT user_id,user_password FROM users WHERE user_name=:name');
         $st->bindValue(':name', trim((string) ($_POST['username'] ?? '')), SQLITE3_TEXT);
@@ -199,7 +212,7 @@ if ($route === 'download.php') {
     }
     page('Your download is ready', '<p>'.esc(basename($file)).'</p><p><a href="/download.php?id='.(int)$record['file_id'].'&dl=true">Download file</a></p>');
 }
-if ($route === 'manage.php' || $route === '' || $route === 'app.php') {
+if ($route === 'manage.php') {
     $st=$db->prepare('SELECT file_id,path FROM files WHERE user_id=:uid ORDER BY file_id DESC');
     $st->bindValue(':uid',(int)$user['user_id'],SQLITE3_INTEGER);
     $rows=$st->execute();

@@ -1,0 +1,32 @@
+:root{--bg:#f3f4f8;--panel:#fff;--ink:#30343c;--muted:#636c78;--blue:#377cee;--border:#e4e7ee}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:16px max(24px,calc((100vw - 1080px)/2));display:flex;gap:30px;align-items:center;justify-content:space-between}
+.brand a{font-size:20px;font-weight:750;letter-spacing:-.7px;color:#393c44;text-decoration:none}
+.topbar nav{display:flex;gap:18px;flex-wrap:wrap}
+.topbar nav a{font-size:13px;text-decoration:none;color:#576171}
+.topbar nav a:hover{color:var(--blue)}
+.page{width:min(100% - 32px,740px);margin:68px auto 90px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:44px 48px;box-shadow:0 10px 35px #252e4a0d}
+h1{font-size:clamp(25px,3.5vw,34px);letter-spacing:-.8px;line-height:1.25;text-align:center;margin:0 0 28px}
+h2{font-size:19px;letter-spacing:-.25px;margin-top:32px}
+p{margin:0 0 19px}
+.lead{font-size:17px;text-align:center;color:var(--muted)}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:36px 0 6px}
+a.action{display:block;text-decoration:none;padding:15px 18px;text-align:center;font-weight:650;border-radius:5px;background:var(--blue);color:white;box-shadow:0 3px 6px #377cee22}
+a.action:hover{background:#2466d5}
+label{display:block;margin:18px 0 0;font-weight:600;color:#444a53}
+input{margin-top:7px;display:block;width:100%;border:1px solid #cbd1da;border-radius:5px;padding:11px 12px;font:inherit;background:#fff}
+input[type=file]{padding:12px}
+input:focus{outline:2px solid #7eacfb;border-color:#568bea;outline-offset:1px}
+button{display:inline-block;border:0;border-radius:5px;background:var(--blue);color:white;padding:11px 18px;font:inherit;font-weight:650;cursor:pointer;margin-top:14px}
+button:hover{background:#2466d5}
+p.error{color:#b43243}
+p.note{color:#247655}
+a{color:#316bc5}
+ul{padding-left:22px}
+li{padding:5px 0}
+.panel section{border-top:1px solid var(--border);margin-top:28px;padding-top:22px}
+footer{text-align:center;color:#9298a0;font-size:12px;padding:0 10px 50px}
+@media(max-width:600px){.topbar{padding:14px 20px;display:block}.topbar nav{padding-top:10px;gap:12px}.page{margin-top:28px}.panel{padding:27px 21px}.actions{grid-template-columns:1fr}}
