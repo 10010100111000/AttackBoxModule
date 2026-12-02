@@ -1,0 +1,28 @@
+name: Temporary Code catalog documentation regeneration
+on:
+  push:
+    branches: [lab/htb-code]
+    paths:
+      - 'catalog/web-curriculum.json'
+      - '.github/workflows/code-sync.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Regenerate canonical Lab coverage and inventory
+        run: python3 scripts/generate_lab_skill_coverage.py
+      - name: Commit generated documents to this development branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(code): synchronize generated Lab coverage and inventory"
+            git push origin HEAD:lab/htb-code
+          fi
