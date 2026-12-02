@@ -11,7 +11,7 @@ One Ubuntu 22.04 target hosts Apache/PHP/MySQL/SSH and the native `gavel-util` /
 3. User: Flag 03 is `/home/auctioneer/user.txt`; the recovered credential works with `su`, while SSH denies `auctioneer`.
 4. Root: Flag 04 is `/root/root.txt`; the native daemon accepts a readable `RULE_PATH` PHP ini override.
 
-Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. See `docs/GAVEL_LAB_PLAN.md`.
+Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventional objectives are User and Root. Build-time seed copies are removed during entrypoint initialization; the release manifest is not copied into the target image. See `docs/GAVEL_LAB_PLAN.md`.
 
 ## Services
 - HTTP: port 80, virtual host `gavel.htb`.
