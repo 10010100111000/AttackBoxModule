@@ -1,12 +1,12 @@
 # Dog — HTB-inspired Backdrop CMS Lab
 
-> **Development branch only. Not a released Lab or active Challenge on main.** Native business functionality, versioned Flag seeds and their Challenge metadata are implemented; three security stages were verified independently on the security branch, but integration and full-chain acceptance remain open.
+> **Development branch only. Not a released Lab.** Native Backdrop business acceptance and real Web/User/Root network E2E both passed. Main merge and image publication remain pending.
 
 ## Real upstream application
 
 - **Backdrop CMS 1.27.1**, pinned to upstream source commit `6c95358d78f1eae7edb2956134b45ab43b8afd59`
 - Full native PHP front and back end, Apache, local MariaDB
-- **Bee CLI 1.x-1.1.0**, pinned to commit `9d8e9fe356a8712021ffbff7b5b345c3afedc4ee`. Included as the normal CMS maintenance utility; the local johncusack account has a targeted sudo Bee maintenance authorization.
+- **Bee CLI 1.x-1.1.0**, pinned to commit `9d8e9fe356a8712021ffbff7b5b345c3afedc4ee`. Included as the normal CMS maintenance utility; no privilege-escalation pathway is delivered yet.
 - Original project and licence: https://github.com/backdrop/backdrop/releases/tag/1.27.1 ; https://backdropcms.org/license
 - Machine research: https://0xdf.gitlab.io/2025/07/12/htb-dog.html
 
@@ -27,7 +27,7 @@ docker run -d --name dog-dev --network dog-dev dog:dev
 docker inspect --format '{{.State.Health.Status}}' dog-dev
 ```
 
-Attach a disposable test client to the same private Docker network to browse the site. Avoid binding TCP 80 to a public address. `DOG_ADMIN_PASSWORD` may be set for isolated CI; without it, the image uses the versioned shared CMS credential exposed through an intentionally vulnerable historical Git commit.
+Attach a disposable test client to the same private Docker network to browse the site. Avoid binding TCP 80 to a public address. The native CMS and local training account share an intentionally recoverable historical credential in the lab's exposed Git history. CI reads the bundled training credential for its native CMS tests. Do not bind HTTP or SSH publicly.
 
 ## Verification evidence and remaining gates
 
@@ -35,20 +35,21 @@ Attach a disposable test client to the same private Docker network to browse the
 - [CI #46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): same-origin CSS/JS/image audit **passed**.
 - [CI #46991018371](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371): newly created CMS article persisted after target restart.
 - [CI #46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable Flag/Challenge consistency and permission-isolation checks **passed**. Image **149824760 bytes**, steady-state **134.9 MiB**, **25 PIDs**. This is *not* Flag access over the player-facing path.
-- **Staged but not E2E verified:** two distinct immutable Flag files in `flags/releases/0.1.0.json`, target `/home/johncusack/user.txt` and `/root/root.txt`, and a branch-only integrated Challenge. `scripts/generate_dog_release.py --version 0.1.0 --check` validates the bindings.
-- **Security branch CI passed:** intentional Git metadata disclosure, native CMS module-upload Web Flag, real SSH User Flag, and sudo Bee Root Flag ([CI #46991949747](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747)). Integrated CI and continuous full-chain validation remain pending.
-- **Catalog:** registered as `partial` with zero security skills credited; curriculum JSON, machine research, skill matrix and inventory agree. [CI #46991424105](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105) passed schema/coverage, native business, restart and baked seed checks. No complete status, merged image or GHCR publication.
+- **Staged objective evidence:** three distinct immutable Flag files in `flags/releases/0.1.0.json` at `/opt/dog/web.txt`, `/home/johncusack/user.txt` and `/root/root.txt`, shared by three Challenge files. `scripts/generate_dog_release.py --version 0.1.0` is idempotent; CI checks that the manifest and Challenge answers stay unchanged.
+- **Latest security-stage CI:** [#46993663461](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461) passed public HTTP Git-object reconstruction and recovered credentials as UID 65534, native module archive/Web Flag via HTTP as UID 65534, SSH/User Flag and sudo Bee/Root Flag as UID 65534. All three exact-match immutable 0.1.0 answers. The User stage begins at a known local username; this is a staged network acceptance, not an uninterrupted human session.
+- **Catalog:** records this Lab as E2E passed with scoped technical skills and stage-based test evidence. The generated matrix, three Challenge answers and image seed files are checked by CI. No main merge or GHCR publication yet.
 
 See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deployment remains out of scope.
 
-## Security-stage integration
+## Security mechanism and training boundary
 
-Original Backdrop PHP routes, real upstream assets and native database remain present. The image adds a deliberately readable Git history with previously committed site configuration, a seeded native CMS admin account, OpenSSH and a narrow sudo permission for real Bee. Three baked release Flags (`web`, `user`, `root`) are bound to integrated and focused Challenge documents. `labs/dog/tests/web_stage.py` is an external CI client generating a disposable test module archive and is never shipped inside the target. The current integration branch must pass both business and stage CI on one common commit before release; the independent stage checks do not establish a continuous reconnaissance-to-root run.
+The historical Git directory is deliberately Web-accessible in this private lab only; the live Backdrop site continues to use its native installer-managed configuration. The Git history contains an old settings file and site user identity for credential discovery. The module-install page is the real Backdrop CMS Project Installer; the test module is generated in the disposable CI client, not a permanent mock endpoint in the image. After Web access, the real OpenSSH service and pinned Bee CLI provide the ordinary-user and root objectives. No Worker changes are required.
 
-**Integration CI note:** the native business acceptance workflow checks the current generated Lab coverage matrix as well as the real CMS; both the JSON and generated coverage row are kept aligned on this branch.
+The production image is purposely insecure for authorized training. Keep it on a dedicated isolated training network. The public home, article search, FAQ and community navigation, article creation/edit persistence, and logout are ordinary native CMS functions independent of the exploit path.
 
-## Integrated branch CI (same source tree)
+## Latest integrated verification and resource measurements
 
-- [Dog business CI #46992936803](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803): **success** — real CMS pages, login, CRUD persistence across restart, assets, manifest check and generated catalog consistency.
-- [Dog staged security CI #46992936763](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936763): **success** — single target build, Git exposure, native CMS module-upload Web Flag, real SSH User Flag, real sudo Bee Root Flag. This is **three individually validated stages**, not an uninterrupted discovery-to-root full-chain run.
-- `main` merge and GHCR publication: **not performed**.
+- Business regression: [CI #46993215824](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993215824) (full native site, FAQ/community links, assets, search, login/logout, article create/edit and restart persistence).
+- Stage-based unprivileged network acceptance: [CI #46993663461](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461) at commit `159ff389321a9c1ca596d05e618c7d7b49ae2c53`.
+- Image **163,441,667 bytes**; target runtime **178.2 MiB RAM**, **25 PIDs** with the CI 1 GiB memory limit.
+- The Git exposure is intentional only for this isolated challenge; the application license and original upstream CMS have been retained. No Worker deployment and no second target image.

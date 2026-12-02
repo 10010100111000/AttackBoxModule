@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **40** Labs in the current catalog: **38 Web Labs** and **2 non-Web/service Labs**.
-- **35 / 38** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **36 / 38** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **51 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
-- **92** passing Lab-to-skill mappings across those 51 skills.
+- **93** passing Lab-to-skill mappings across those 51 skills.
 - **14 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 4 / 9 | `alert`、`forge`、`inject`、`intense`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`nocturnal`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`dog`、`environment`、`nocturnal`、`race` |
 | Access control (`idor`) | 2 / 7 | `cap`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -99,7 +99,7 @@
 | **cronos** | sqli, command_injection, service_pivot | Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges. | `sqli.auth-bypass`<br>`command_injection.basic-rce` | `command_injection.argument-injection` | E2E 通过 |
 | **era** | idor, auth_session, information_disclosure, service_pivot | Era file-ID object authorization, source backup disclosure, security-question ownership, internal PHP SSH2 wrapper and Linux signer/cron trust are presented in one container. Five independent versioned Flag seeds power five focused plus one cumulative Challenge. CI acceptance is pending; none of these skills are credited as verified yet. | — | `idor.direct-object-access`<br>`idor.horizontal`<br>`idor.vertical`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | 待验收 |
 | **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | E2E 已配置 |
-| **dog** | cms_vulnerability, information_disclosure, service_pivot | Real Backdrop CMS blog with Git history disclosure, native administrator module installer, SSH user foothold and Bee sudo privilege boundary; three stage-specific Flags independently tested. | — | — | E2E 已配置 |
+| **dog** | cms_vulnerability, information_disclosure, service_pivot | Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated. | `information_disclosure.config-leak`<br>`cms_vulnerability.plugin-rce`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

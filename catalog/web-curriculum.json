@@ -2247,41 +2247,39 @@
         "information_disclosure",
         "service_pivot"
       ],
-      "validated_skills": [],
-      "implemented_skills": [],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803",
-      "note": "Real Backdrop CMS 1.27.1 business and content editor, Git history disclosure, native module-install Web foothold, SSH johncusack User, Bee sudo Root. Immutable three Flag release and three Challenges. Integrated native business and staged security CI passed (#46992936803 / #46992936763); full continuous-chain replay and main publication pending. Individual stage testing must not be presented as a continuous full-chain run.",
+      "validated_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "note": "Dog three-Flag single-target staged network E2E passed CI #46993663461: unprivileged client recovered administrator identity/password from genuine HTTP-exposed Git objects, installed a temporary module through native Backdrop CMS Project Installer and retrieved Web Flag, authenticated over real SSH as ordinary user and retrieved User Flag, then used actual sudo Bee CLI to retrieve Root Flag. All outputs matched immutable 0.1.0 manifest and three bound Challenges. Native create/edit/search/menu/asset and container-restart persistence passed business CI #46993215824. The Linux username is provided at the User-stage prerequisite, so this is independently validated stages rather than an uninterrupted zero-to-root human session. Target image 163441667 bytes, runtime 178.2 MiB, 25 PIDs. PR #157 is development-only until merged and GHCR published; Worker operations out of scope.",
       "variant_profile": {
-        "incremental_learning_value": "Real Backdrop CMS blog with Git history disclosure, native administrator module installer, SSH user foothold and Bee sudo privilege boundary; three stage-specific Flags independently tested.",
-        "technology": "Backdrop CMS 1.27.1/Apache PHP 8.2/MariaDB/SSH/Bee",
-        "attack_path": "historical Git -> native Backdrop admin -> CMS module install -> Linux user -> sudo Bee",
-        "confidence": "security_branch_stages_passed_integration_pending"
+        "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
+        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
+        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
       },
-      "skill_mapping_stage": "pending_security_e2e",
+      "skill_mapping_stage": "validated_stage_based_network_e2e",
       "manual_validation": {
         "status": "not_reviewed"
       },
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
       "challenge_slugs": [
         "challenges/integrated/dog/Dog.md",
         "challenges/authentication/dog/blog-access.md",
         "challenges/linux-privilege-escalation/dog/site-maintenance.md"
       ],
-      "staged_flag_e2e": {
-        "status": "passed",
-        "test_type": "three_stage_independent_real_service_acceptance",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936763",
-        "business_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803",
-        "tested_commit": "c33854d1de9910ebf775ada0bc4bc3907d193916",
-        "web": "native Backdrop installer uploaded disposable archive via HTTP, retrieved exact Web flag",
-        "user": "real SSH johncusack login from CI host, obtained exact user.txt",
-        "root": "real sudo Bee CLI with authenticated SSH user, obtained exact root.txt",
-        "limitation": "Independent stage checks did not continuously replay Git recovery and Web-to-SSH credential discovery"
-      }
+      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [

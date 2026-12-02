@@ -179,20 +179,20 @@
         "platform": "htb",
         "id": "dog",
         "name": "Dog",
-        "status": "in_progress",
+        "status": "implemented_pending_merge",
         "priority": "P1",
         "queue_order": 4,
         "scope": "faithful_single_machine_reconstruction",
         "branch": "lab/dog",
         "source_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
         "intended_stages": [
-          "Native Backdrop CMS 1.27.1, authentic blog content and Git metadata information disclosure",
-          "CMS administrator access and genuine module installer foothold",
-          "Local user access and immutable User Flag",
-          "Bee maintenance CLI privilege boundary and immutable Root Flag"
+          "Historical Git metadata and real CMS login",
+          "Native CMS project-install Web foothold",
+          "Ordinary OpenSSH user access",
+          "Real Bee sudo root capability"
         ],
-        "merge_status": "do_not_merge_before_individual_acceptance",
-        "note": "Native CMS business + asset CI passed; two immutable stage Flags and one bound integrated Challenge prepared. Original attack chain unimplemented, independent Flag E2E pending. Do not mark as completed, merged or published."
+        "merge_status": "PR_157_stage_network_e2e_passed_waiting_main_merge",
+        "note": "Stage-based independent network-client E2E passed at CI 46993663461 (historical Git HTTP recovery -> native CMS module Web Flag; SSH User Flag; sudo Bee Root Flag). Normal CMS business, FAQ/community navigation and content persistence passed CI 46993215824. Three immutable 0.1.0 Flags/three Challenges. Main merge and GHCR publication pending; stage test supplies username from documented prerequisite."
       }
     ],
     "selected_next_new_lab": {
@@ -1505,12 +1505,12 @@
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
         "status": "implementation_in_progress",
-        "existing_lab_id": "dog",
+        "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
-        "implementation_risk": "integration_and_ci_pending",
-        "selection_note": "Three versioned Flags and native Git/Backdrop/SSH/Bee stage checks; security branch CI #46991949747 passed. Integrated CI and main release pending.",
+        "implementation_risk": "main_merge_and_publish_pending",
+        "selection_note": "Native Backdrop CMS/SSH/Bee target, 3 Flag / 3 Challenge, business CI #46993215824 and independent staged network E2E #46993663461 passed. PR #157 unmerged to development target; main and GHCR pending.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
@@ -1521,7 +1521,7 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
-        "implementation_branch": "lab/dog-stage-integration"
+        "implementation_branch": "lab/dog"
       },
       {
         "id": "cat",
