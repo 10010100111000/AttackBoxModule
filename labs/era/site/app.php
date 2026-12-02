@@ -98,7 +98,7 @@ if ($route === 'login.php') {
     page('Sign in', '<p>Access your company file storage.</p><p class="error">'.esc($error).'</p>'
         . '<form method="post"><label>Username<input name="username"></label>'
         . '<label>Password<input name="password" type="password"></label><button>Sign in</button></form>'
-        . '<p><a href="/register.php">Register</a> · <a href="/security_login.php">Login using security questions</a></p>');
+        . '<p><a href="/security_login.php">Login using security questions</a></p>');
 }
 if ($route === 'security_login.php') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
