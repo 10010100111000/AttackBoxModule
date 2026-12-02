@@ -190,3 +190,77 @@ main 已有 NodeBlog，使用 `node:20-bookworm-slim` + Express + MongoDB 8.0；
 同一个 Ubuntu 20.04 根层可以被 Python、PHP 和 Node 镜像共同引用；但它们的语言 Runtime、数据库和应用层仍然分开。这样比把不同靶机合并成一个庞大容器更可控。
 
 目前还没有构建这些公共基础镜像，也没有实际 layer digest/体积数据，因此不能虚报节省 MB 数。下一步先从 Dockerfile 和上游镜像 manifest 验证这些 OS 家族是否能真正共享相同内容层。
+
+
+## 12. 已选 PG 多服务机器研究（候选冻结，不再扩充）
+
+本轮只同步上一轮已经挑出的六台机器，不再增加新候选。PG 官方对 PG Play / PG Practice 有明确区分：PG Play 是 VulnHub 社区生成的机器；PG Practice 在包含 PG Play 的基础上，另有 OffSec 自行设计的机器。社区 walkthrough 的“Proving Grounds”标签不足以确认每台机器具体属于 Play 还是 Practice，未核实的记录继续保留来源不确定性。官方说明见 [PG Play vs PG Practice](https://help.offsec.com/hc/en-us/articles/6876842588436-What-is-PG-Play-and-PG-Practice)。
+
+| 机器 | 已核实的服务/组件 | 原题中的真实关系 | 架构与资源判断 | 本轮优先级 |
+|---|---|---|---|---:|
+| **Flimsy** | Ubuntu 20.04 系列（由 OpenSSH package fingerprint 推断）、Nginx 1.18、OpenResty / APISIX 2.8、MySQL | APISIX RCE → 低权限 Shell；Root Cron 执行 apt-get update，apt 配置目录可写 | 与 Ubuntu 20.04 候选共享 OS 层机会最好；APISIX/OpenResty 与 MySQL 保留为专属层 | 1 |
+| **Sybaris** | CentOS family、Apache/PHP/HTMLy、vsftpd、Redis 5.0.9、SSH | Anonymous FTP 写入 Redis 模块 → Redis MODULE LOAD → 用户权限；Root Cron 的 LD_LIBRARY_PATH 劫持 | 原题多服务关系非常自然；旧 CentOS 家族单独保留，不与现代 Ubuntu/Debian 合并 | 2 |
+| **Fantastic**（部分 Writeup 拼作 *Fanatastic*） | Grafana 8.3.0、Grafana SQLite DB、Prometheus 类型数据源、SSH | Grafana LFI → 读取数据库并恢复数据源凭据 → SSH；disk group 读取原始磁盘中的 Root SSH Key | 比 TeamCity/Rocket.Chat 更轻的候选方向；尚未确认目标机是否运行独立 Prometheus 服务 | 3 |
+| **Clue** | Samba 4.9.5-Debian、Cassandra Web、FreeSWITCH mod_event_socket、SSH | SMB 与 Cassandra Web 文件读取泄露 FreeSWITCH 凭据 → FreeSWITCH 命令执行 → SSH → sudo Cassandra Web 提权 | 很好的多服务组合，但 Cassandra / FreeSWITCH 资源和容器边界需单独评估 | 4 |
+| **Scrutiny** | Ubuntu 20.04.6、Nginx 1.18、TeamCity 2023.05.4、Postfix、SSH | TeamCity 认证绕过 → Git 历史 SSH Key → 邮件/多用户凭据横向移动 → sudo pager 提权 | OS 层可与 Flimsy 等 Ubuntu 20.04 候选比较；TeamCity 应用层较重，保持独立 | 5 |
+| **Chatty** | Rocket.Chat、Node.js、MongoDB 依赖、SSH、maidag | Rocket.Chat NoSQL 注入获得立足点 → maidag 本地提权 | Rocket.Chat + MongoDB 运行成本较高；版本必须先确认，不与 NodeBlog 的 MongoDB 8.0 强行合并 | 6 |
+
+### 12.1 来源和证据边界
+
+- Sybaris：社区 Writeup 记录 vsftpd 3.0.2、OpenSSH 7.4、Apache 2.4.6 / PHP 7.3.22、HTMLy 2.7.5、Redis 5.0.9；CentOS family 可识别，但具体发行版小版本仍需核实。来源：[HackIndex Sybaris](https://hackindex.io/writeups/sybaris)。
+- Clue：公开枚举记录 Samba 4.9.5-Debian、Cassandra Web (Thin) 和 FreeSWITCH event socket；来源：[Clue Writeup](https://www.niteshgupta.com/writeups/proving-grounds/linux/clue/)；[HackIndex PG 索引](https://hackindex.io/writeups/platform/proving-grounds)。
+- Flimsy：APISIX 2.8 / OpenResty 位于 TCP/43500，另有 Nginx、MySQL、SSH；OpenSSH Ubuntu 4ubuntu0.5 指向 Ubuntu 20.04 系列，但应在复刻前核实。来源：[HackIndex Flimsy](https://hackindex.io/writeups/flimsy)。TheNorthernLights 索引记录 Intermediate，HackIndex 标为 Easy，难度冲突暂不自行归一。
+- Fantastic：Grafana 8.3.0 的 CVE-2021-43798 文件读取、Grafana SQLite 数据库和 Prometheus 类型数据源凭据均有 Writeup 支持；独立 Prometheus Server 未确认。来源：[Fanatastic Writeup](https://4ykh4ncyb3r.github.io/posts/fanatastic/)。
+- Scrutiny：Ubuntu 20.04.6、Nginx 1.18、Postfix、OpenSSH 8.2p1 和 TeamCity 2023.05.4 有社区 Writeup 记录；来源：[HackIndex Scrutiny](https://hackindex.io/writeups/scrutiny)。该记录已补入机器资源库，但具体官方 Play/Practice 页面仍待核实。
+- Chatty：Route Zero 明确标注为 PG Practice Intermediate Linux；Rocket.Chat NoSQL injection → RCE，之后通过 maidag 漏洞提权。来源：[Route Zero Chatty](https://routezero.io/2024/11/13/1039/)。CVE-2021-22911 影响 Rocket.Chat 3.11/3.12/3.13，但在核实目标实际版本前，不将该 CVE 固定为最终复刻版本依据。
+
+### 12.2 这六台机器的环境复用结论
+
+1. **Flimsy + Scrutiny**：目前最明确的 Ubuntu 20.04 OS 层复用候选。两者的应用层完全不同，不能合成一个应用镜像；只比较共同 OS 层和可能的通用系统包层。
+2. **Sybaris**：CentOS family 旧环境，服务组合价值高，但应作为独立 legacy base 研究，不为复用而升级/替换真实组件。
+3. **Fantastic**：Grafana + SQLite 文件的应用组合，不需要假设存在独立 Prometheus Server；先核实 OS，再决定基础层归属。
+4. **Clue**：SMB、Cassandra Web、FreeSWITCH 的服务拓扑是核心学习目标。可以考虑一个 Lab 多个 Challenge，但不能把多个服务压成一个假接口。
+5. **Scrutiny**：TeamCity 可能成为主要镜像体积来源；即使 OS 层可共享，也不应把 TeamCity 装进公共基础镜像。
+6. **Chatty**：Rocket.Chat 与 MongoDB 是高成本服务组合；不要因为 main NodeBlog 也有 MongoDB，就把 MongoDB 8.0 替换到旧 Rocket.Chat 环境。
+
+本节是研究分组，不是制作批准。所有资源级别均为定性估计，没有构建镜像或实际测量 MB/RAM。
+
+## 13. Java 方向明确排最后
+
+用户明确表示不喜欢 Java，并希望将 Java 作为最后的计划。因此：**Java 保留在资源库中，但暂停继续研究和制作规划，排在所有当前非 Java 方向之后。**
+
+已经收集的 Java 参考不删除：
+
+- Strutted：Java 17、Tomcat 9、Struts 6.3.0.1。
+- CozyHosting：Java 17、Spring Boot 3.0.2、PostgreSQL。
+- Eureka：Spring Boot + Spring Cloud Gateway + Eureka，多服务结构。
+- Principal：Jetty + pac4j-jwt；不应仅凭标签归类为 Spring Boot。
+- RedPanda：Spring Boot + Thymeleaf。
+- main 已有 Inject：Java 11 / Spring Boot 2.6.5 / Spring Cloud Function Web 3.2.2，作为现有运行时参考，不是待制作候选。
+
+现在不创建 Java Base，不扩充 Java 候选，也不安排 Java Lab。等非 Java 方向的复用矩阵和资源成本评估完成后，再决定是否启动 Java 方向。
+
+## 14. 候选冻结与下一阶段
+
+候选收集已结束。当前机器资源库保留 461 条来源记录；下一阶段不再增加机器，只对现有候选进行：
+
+1. 与 main 做 platform-scoped identity 去重。
+2. 建立 OS Base → Runtime → Service → Lab Application 四层兼容矩阵。
+3. 优先完成 Ubuntu 20.04 / Ubuntu 22.04 / Debian 12 的跨语言基础层比较。
+4. 对 Python、PHP、Node 和网络服务/数据库进行复用评估；Java 排最后。
+5. 把 #109 的 148 项组合研究与这六台 PG 多服务机器一起评估，区分“原题单机多 Challenge”和“跨原题共享基础层”。
+6. 对 TeamCity、Rocket.Chat、Cassandra、FreeSWITCH 等重型服务做独立资源成本标记。
+7. 最终给每个候选归入：共享 OS 层、共享 Runtime/服务模板、同一 Lab 多 Challenge、独立重型 Lab、暂缓/排除。
+
+**不再搜索新候选；不制作靶机；不构建或发布镜像。**
+
+
+## 13. Java 方向明确排最后
+
+用户明确表示不喜欢 Java，并希望将 Java 作为最后的计划。因此 Java 保留为资料库中的后续方向，但当前不继续扩展候选或制定制作顺序。
+
+已有 Java 参考保留：Strutted（Java 17 / Tomcat 9 / Struts 6.3.0.1）、CozyHosting（Java 17 / Spring Boot 3.0.2 / PostgreSQL）、Eureka（Spring Boot / Spring Cloud Gateway / Eureka 多服务）、Principal（Jetty / pac4j-jwt，不应仅凭标签称为 Spring Boot）、RedPanda（Spring Boot / Thymeleaf）。main 已有 Inject 使用 Java 11、Spring Boot 2.6.5 和 Spring Cloud Function Web 3.2.2，可作为现有运行时参考，不是待制作候选。
+
+## 14. 候选冻结与下一阶段
+
+候选收集阶段结束。当前机器资源库为 461 条来源记录，包含 340 条 HTB Linux、104 条 PG Linux 社区记录和 17 条 VulnHub-origin 补充。只对现有候选做 main 去重、OS Base / Runtime / Service 兼容矩阵、真实单机多 Challenge 组合和镜像空间成本评估。Java 排最后。**不再搜索新候选，不制作靶机，不构建或发布镜像。**
