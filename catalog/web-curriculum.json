@@ -2250,8 +2250,8 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105",
-      "note": "Real Backdrop CMS 1.27.1 business and content editor, Git history disclosure, native module-install Web foothold, SSH johncusack User, Bee sudo Root. Immutable three Flag release and three Challenges. Security branch stage checks passed CI #46991949747; integrated branch CI still pending. Individual stage testing must not be presented as a continuous full-chain run.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803",
+      "note": "Real Backdrop CMS 1.27.1 business and content editor, Git history disclosure, native module-install Web foothold, SSH johncusack User, Bee sudo Root. Immutable three Flag release and three Challenges. Integrated native business and staged security CI passed (#46992936803 / #46992936763); full continuous-chain replay and main publication pending. Individual stage testing must not be presented as a continuous full-chain run.",
       "variant_profile": {
         "incremental_learning_value": "Real Backdrop CMS blog with Git history disclosure, native administrator module installer, SSH user foothold and Bee sudo privilege boundary; three stage-specific Flags independently tested.",
         "technology": "Backdrop CMS 1.27.1/Apache PHP 8.2/MariaDB/SSH/Bee",
@@ -2272,9 +2272,15 @@
         "challenges/linux-privilege-escalation/dog/site-maintenance.md"
       ],
       "staged_flag_e2e": {
-        "status": "passed_on_security_branch_pending_integration",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747",
-        "scope": "Real Backdrop CMS module archive Web Flag, real SSH User Flag, real sudo Bee Root Flag; not full uninterrupted chain"
+        "status": "passed",
+        "test_type": "three_stage_independent_real_service_acceptance",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936763",
+        "business_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803",
+        "tested_commit": "c33854d1de9910ebf775ada0bc4bc3907d193916",
+        "web": "native Backdrop installer uploaded disposable archive via HTTP, retrieved exact Web flag",
+        "user": "real SSH johncusack login from CI host, obtained exact user.txt",
+        "root": "real sudo Bee CLI with authenticated SSH user, obtained exact root.txt",
+        "limitation": "Independent stage checks did not continuously replay Git recovery and Web-to-SSH credential discovery"
       }
     }
   ],
