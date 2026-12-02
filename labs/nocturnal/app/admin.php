@@ -6,6 +6,13 @@ if ($user['role'] !== 'admin') {
     exit('Forbidden');
 }
 
+if (isset($_GET['source'])) {
+    highlight_file(__FILE__);
+    echo "\n<hr>\n";
+    highlight_file(__DIR__ . '/bootstrap.php');
+    exit;
+}
+
 $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['backup'])) {
     $password = cleanEntry((string)($_POST['password'] ?? ''));
@@ -27,5 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['backup'])) {
 <h1>Administration</h1><p>Welcome, <?= h($user['username']) ?>.</p>
 <p><?= h($message) ?></p>
 <form method="post"><label>Backup password <input name="password"></label><button name="backup" value="1">Create backup</button></form>
+<p><a href="/admin.php?source=1">View application source</a></p>
 <p><a href="/logout.php">Sign out</a></p>
 </body></html>
