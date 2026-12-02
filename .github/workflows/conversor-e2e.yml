@@ -92,13 +92,13 @@ jobs:
           curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/register >/dev/null
           curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/about >/dev/null
           curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/source_code.tar.gz -o "$RUNNER_TEMP/conversor-source.tar.gz"
-          tar -tzf "$RUNNER_TEMP/conversor-source.tar.gz" | grep -q 'app.py'
+          tar -tzf "$RUNNER_TEMP/conversor-source.tar.gz" | grep 'app.py' >/dev/null
           timeout 5 bash -c 'echo >/dev/tcp/127.0.0.1/12222'
 
           docker exec conversor-smoke sh -ec '
-            pgrep -x apache2 >/dev/null
-            pgrep -x sshd >/dev/null
-            pgrep -x cron >/dev/null
+            for service in apache2 sshd cron; do
+              grep -qlx "$service" /proc/[0-9]*/comm
+            done
             test -f /var/www/conversor.htb/instance/users.db
             test -f /var/www/conversor.htb/web.txt
             test -f /home/labuser/user.txt
