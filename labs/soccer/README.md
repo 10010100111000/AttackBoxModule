@@ -13,6 +13,10 @@
 
 **Original vs reconstruction:** Tiny File Manager 2.4.3 is fetched from a pinned upstream commit unchanged, with separate lab configuration limiting its writable root. The public site, ticket office, MariaDB data and Node endpoint are independent reconstructions based on published HTB Soccer writeups, not the original inaccessible HTB source. The WebSocket/MySQL mechanism is genuine. SSH and `doas/dstat` system privilege escalation from the full HTB machine are intentionally omitted: this is a Web-only Lab.
 
+## Normal supporter business functionality
+
+The previous ticket site stored registrations in an in-memory Node.js Map, lacked login/logout and allowed the ticket page and WebSocket to be used anonymously. The new site persists independently registered supporters and scrypt-hashed passwords in a dedicated MariaDB table through the limited-privilege supporter_app account. It uses real express-session HTTP cookies for registration, login, session-protected ticket checks, the account profile and logout. Port 9091 applies the same session check before upgrading the WebSocket connection, but retains its intentionally vulnerable MariaDB ticket-ID query unchanged. The original accounts.goal Flag record and Tiny File Manager remain unchanged. The session store is process-local because each Lab is a single independent instance; registered accounts persist in MariaDB until the container is reset. Acceptance checks signup, restricted ticket access, WebSocket authentication, logout and re-login as normal business workflows.
+
 ## Challenge classification
 
 - **Soccer — WebSockets (primary):** WebSocket Boolean-blind SQL injection.
