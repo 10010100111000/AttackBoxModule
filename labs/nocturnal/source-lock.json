@@ -1,0 +1,82 @@
+{
+  "lab": "nocturnal",
+  "reference": "https://www.hackthebox.com/machines/nocturnal",
+  "primary_writeup": "https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/",
+  "secondary_writeups": [
+    "https://github.com/n0m4d22/HackTheBox-Writeups/blob/main/machines/easy/nocturnal/nocturnal-writeup.md",
+    "https://tig3rpuppet.com/2025/08/16/hack-the-box-nocturnal-writeup"
+  ],
+  "status": "single-machine reconstruction started; implementation and independent E2E pending",
+  "components": [
+    {
+      "name": "OS",
+      "version": "Ubuntu 20.04",
+      "status": "reference_observed",
+      "evidence": "HTB synopsis and multiple independent writeups identify Ubuntu Linux."
+    },
+    {
+      "name": "PHP application",
+      "version": "reconstructed",
+      "status": "behavioral_reconstruction",
+      "evidence": "Public writeups describe the upload/view/admin/backup routes and the application authorization and command construction behavior; complete original application source is not assumed available."
+    },
+    {
+      "name": "SQLite",
+      "version": "Ubuntu 20.04 package line",
+      "status": "reference_observed_behavior",
+      "evidence": "The application stores users and credential hashes in nocturnal_database.db."
+    },
+    {
+      "name": "ISPConfig",
+      "version": "3.2.10p1",
+      "status": "reference_observed",
+      "vulnerability": "CVE-2023-46818",
+      "evidence": "Independent writeups identify ISPConfig 3.2.10p1 and the authenticated language editor PHP code injection path."
+    },
+    {
+      "name": "OpenSSH",
+      "version": "Ubuntu 20.04 package line",
+      "status": "reference_observed_behavior",
+      "evidence": "SSH is the intended user foothold after credential recovery."
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "idor",
+      "identity": "unauthenticated",
+      "mechanism": "Exploit view.php username/file authorization weakness and distinguish missing-user responses to enumerate accounts; retrieve another user's uploaded document.",
+      "flag": "TryToPwn Web checkpoint in the disclosed leaked document",
+      "status": "implementation_target"
+    },
+    {
+      "stage": "web_rce",
+      "identity": "www-data",
+      "mechanism": "Use the recovered application administrator account and newline/tab command injection in the backup password field to execute a command through the real PHP backup workflow.",
+      "flag": "TryToPwn Web RCE checkpoint, readable only by www-data",
+      "status": "implementation_target"
+    },
+    {
+      "stage": "user",
+      "identity": "tobias",
+      "mechanism": "Read the real SQLite user table and .env database configuration from the www-data foothold, crack the MD5 credential offline, then authenticate through OpenSSH.",
+      "flag": "/home/tobias/user.txt",
+      "status": "implementation_target"
+    },
+    {
+      "stage": "root",
+      "identity": "root",
+      "mechanism": "Discover ISPConfig bound to loopback TCP/8080, tunnel through SSH, reuse the recovered admin credential, and exploit the actual ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP code injection.",
+      "flag": "/root/root.txt",
+      "status": "implementation_target"
+    }
+  ],
+  "fidelity_notes": [
+    "This is an independent behavioral reconstruction, not a copy of the original VM or private source tree.",
+    "Use the real ISPConfig vulnerable release and actual language editor code path; do not replace it with a fake endpoint or custom setuid helper.",
+    "Keep ISPConfig bound to loopback and require the learner to discover and reach it through SSH local port forwarding.",
+    "Preserve the real PHP backup command construction weakness, including the newline/tab filtering gap.",
+    "Use TryToPwn-created usernames, passwords, document text and versioned Flags where practical; do not publish real-world credentials from writeups.",
+    "Do not use Docker socket access, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
+    "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope."
+  ]
+}
