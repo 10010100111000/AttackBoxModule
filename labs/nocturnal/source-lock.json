@@ -4,79 +4,97 @@
   "primary_writeup": "https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/",
   "secondary_writeups": [
     "https://github.com/n0m4d22/HackTheBox-Writeups/blob/main/machines/easy/nocturnal/nocturnal-writeup.md",
-    "https://tig3rpuppet.com/2025/08/16/hack-the-box-nocturnal-writeup"
+    "https://tig3rpuppet.com/2025/08/16/hack-the-box-nocturnal-writeup",
+    "https://iven.in/posts/Nocturnal/"
   ],
-  "status": "single-machine reconstruction started; implementation and independent E2E pending",
+  "advisories": [
+    "https://www.cve.org/CVERecord?id=CVE-2023-46818",
+    "https://www.ispconfig.org/blog/ispconfig-3-2-10p1-released/",
+    "https://www.ispconfig.org/blog/ispconfig-3-2-11p1-released/"
+  ],
+  "status": "single-machine implementation started; full Docker build and independent E2E pending",
   "components": [
     {
       "name": "OS",
       "version": "Ubuntu 20.04",
       "status": "reference_observed",
-      "evidence": "HTB synopsis and multiple independent writeups identify Ubuntu Linux."
+      "evidence": "HTB machine and independent writeups identify Ubuntu Linux."
     },
     {
       "name": "PHP application",
-      "version": "reconstructed",
-      "status": "behavioral_reconstruction",
-      "evidence": "Public writeups describe the upload/view/admin/backup routes and the application authorization and command construction behavior; complete original application source is not assumed available."
+      "version": "behavioral reconstruction",
+      "status": "reconstructed",
+      "evidence": "The public file-sharing, upload, view, admin and backup behavior is reconstructed from independent writeups; the original private application source is not copied."
     },
     {
       "name": "SQLite",
       "version": "Ubuntu 20.04 package line",
       "status": "reference_observed_behavior",
-      "evidence": "The application stores users and credential hashes in nocturnal_database.db."
+      "evidence": "The application stores user records and password hashes in nocturnal_database.db; the reconstruction retains a real SQLite database."
+    },
+    {
+      "name": "OpenSSH",
+      "version": "Ubuntu 20.04 package line",
+      "status": "reference_observed_behavior",
+      "evidence": "SSH is the intended Tobias user foothold after offline MD5 recovery."
     },
     {
       "name": "ISPConfig",
       "version": "3.2.10p1",
       "status": "reference_observed",
       "vulnerability": "CVE-2023-46818",
-      "evidence": "Independent writeups identify ISPConfig 3.2.10p1 and the authenticated language editor PHP code injection path."
-    },
-    {
-      "name": "OpenSSH",
-      "version": "Ubuntu 20.04 package line",
-      "status": "reference_observed_behavior",
-      "evidence": "SSH is the intended user foothold after credential recovery."
+      "evidence": "Independent writeups identify ISPConfig 3.2.10p1. The official release is pinned in the build. CVE-2023-46818 affects versions before 3.2.11p1 when admin_allow_langedit is enabled."
     }
   ],
   "attack_path": [
     {
       "stage": "idor",
       "identity": "unauthenticated",
-      "mechanism": "Exploit view.php username/file authorization weakness and distinguish missing-user responses to enumerate accounts; retrieve another user's uploaded document.",
-      "flag": "TryToPwn Web checkpoint in the disclosed leaked document",
+      "mechanism": "Exploit view.php?username=X&file=Y without owner authorization. A nonexistent username returns a distinct missing-file response while an existing username with a nonexistent file returns an empty response. Retrieve Amanda's ODT document.",
+      "flag": "TryToPwn Web checkpoint in the leaked document",
       "status": "implementation_target"
     },
     {
       "stage": "web_rce",
       "identity": "www-data",
-      "mechanism": "Use the recovered application administrator account and newline/tab command injection in the backup password field to execute a command through the real PHP backup workflow.",
-      "flag": "TryToPwn Web RCE checkpoint, readable only by www-data",
+      "mechanism": "Authenticate to the admin panel with the lab-created credential disclosed in the ODT. Inject a newline and Tab into the backup password field; the blacklist omits these characters and the real PHP workflow concatenates the result into a shell command.",
+      "flag": "TryToPwn Web RCE checkpoint readable by www-data",
       "status": "implementation_target"
     },
     {
       "stage": "user",
       "identity": "tobias",
-      "mechanism": "Read the real SQLite user table and .env database configuration from the www-data foothold, crack the MD5 credential offline, then authenticate through OpenSSH.",
+      "mechanism": "Read the application .env and SQLite users table as www-data, recover the custom MD5 password offline, and authenticate to the real OpenSSH service.",
       "flag": "/home/tobias/user.txt",
       "status": "implementation_target"
     },
     {
       "stage": "root",
       "identity": "root",
-      "mechanism": "Discover ISPConfig bound to loopback TCP/8080, tunnel through SSH, reuse the recovered admin credential, and exploit the actual ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP code injection.",
+      "mechanism": "Discover ISPConfig 3.2.10p1 on loopback TCP/8080, tunnel through SSH, reuse the lab-created admin credential, and exploit the real language_edit.php records parameter PHP code injection (CVE-2023-46818) with admin_allow_langedit enabled.",
       "flag": "/root/root.txt",
       "status": "implementation_target"
     }
   ],
+  "lab_credentials": {
+    "application_admin": {
+      "username": "amanda",
+      "password": "Nocturnal-Admin-2026!",
+      "reuse": "ISPConfig admin account"
+    },
+    "ssh_user": {
+      "username": "tobias",
+      "password": "QuietHarbor-2026!"
+    }
+  },
   "fidelity_notes": [
-    "This is an independent behavioral reconstruction, not a copy of the original VM or private source tree.",
-    "Use the real ISPConfig vulnerable release and actual language editor code path; do not replace it with a fake endpoint or custom setuid helper.",
-    "Keep ISPConfig bound to loopback and require the learner to discover and reach it through SSH local port forwarding.",
-    "Preserve the real PHP backup command construction weakness, including the newline/tab filtering gap.",
-    "Use TryToPwn-created usernames, passwords, document text and versioned Flags where practical; do not publish real-world credentials from writeups.",
-    "Do not use Docker socket access, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
+    "This is an independent behavioral reconstruction, not a byte-for-byte copy of the original VM or private application source.",
+    "The application admin and SSH credentials are created for this lab and deliberately differ from public writeup credentials.",
+    "Use the official ISPConfig 3.2.10p1 release archive and the actual language editor vulnerability; do not replace the panel with a fake endpoint or a custom root helper.",
+    "Keep ISPConfig bound to 127.0.0.1:8080 and require SSH local port forwarding.",
+    "Set admin_allow_langedit=yes because the CVE requires the language editor to be enabled.",
+    "The four Flags are TryToPwn teaching milestones; the original-style User and Root filesystem locations remain intact.",
+    "No Docker socket, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
     "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope."
   ]
 }
