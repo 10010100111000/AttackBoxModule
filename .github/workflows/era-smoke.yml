@@ -33,7 +33,7 @@ jobs:
             challenges/startpoint/era-user challenges/linux-privilege-escalation/era-signer
       - name: Check shell syntax
         run: |
-          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh; do
+          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh; do
             bash -n "$script"
           done
       - name: Build one Era target
@@ -42,6 +42,10 @@ jobs:
         run: docker run -d --name era-ci --network bridge --memory 1g --cpus 2 ttp-era:ci
       - name: Verify services, application and image assets
         run: bash labs/era/tests/smoke.sh era-ci
+      - name: Run Era end-to-end normal-service journey
+        run: |
+          docker cp labs/era/tests/e2e.sh era-ci:/tmp/era-e2e.sh
+          docker exec era-ci bash /tmp/era-e2e.sh
       - name: Print logs on failure
         if: failure()
         run: |
