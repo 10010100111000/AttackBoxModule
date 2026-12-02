@@ -1,0 +1,129 @@
+name: Conversor independent full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/conversor/**"
+      - "challenges/file-security/conversor/**"
+      - "challenges/network-services/conversor/**"
+      - "challenges/linux-privilege-escalation/conversor/**"
+      - "scripts/generate_conversor_release.py"
+      - ".github/workflows/conversor-e2e.yml"
+      - ".github/workflows/conversor-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/conversor/**"
+      - "challenges/file-security/conversor/**"
+      - "challenges/network-services/conversor/**"
+      - "challenges/linux-privilege-escalation/conversor/**"
+      - "scripts/generate_conversor_release.py"
+      - ".github/workflows/conversor-e2e.yml"
+      - ".github/workflows/conversor-release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  conversor-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate a fresh set of versioned CI Flags
+        id: flags
+        env:
+          RELEASE_VERSION: ci.${{ github.run_id }}.${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_conversor_release.py --version "$RELEASE_VERSION"
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          manifest = json.loads((root / f"labs/conversor/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          for key in ("web", "user", "root"):
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flags[key])
+              assert (root / f"labs/conversor/flags/{key}.txt").read_text().strip() == flags[key]
+          challenge_paths = [
+              root / "challenges/file-security/conversor/Conversor Web.md",
+              root / "challenges/network-services/conversor/Conversor Access.md",
+              root / "challenges/linux-privilege-escalation/conversor/Conversor Root.md",
+          ]
+          for path, key in zip(challenge_paths, ("web", "user", "root")):
+              text = path.read_text()
+              assert text.count(f'answer: "{flags[key]}"') == 1
+              assert "lab: conversor" in text
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for key in ("web", "user", "root"):
+                  output.write(f"{key}={flags[key]}\n")
+          for value in flags.values():
+              print(f"::add-mask::{value}")
+          print("All three target Flags and Challenge answers are synchronized.")
+          PY
+
+      - name: Syntax-check the attacker and release generator
+        run: python3 -m py_compile labs/conversor/tests/e2e.py scripts/generate_conversor_release.py
+
+      - name: Build the Ubuntu 22.04 target with upstream needrestart 3.7
+        run: docker build --pull --progress=plain -t ttp-conversor:e2e -f labs/conversor/Dockerfile .
+
+      - name: Build the isolated attacker image
+        run: docker build --pull --progress=plain -t ttp-conversor-player:e2e -f labs/conversor/tests/player.Dockerfile .
+
+      - name: Start target on an internal-only network
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create --internal conversor-e2e
+          docker run -d --name conversor-target --network conversor-e2e --network-alias conversor-target \
+            --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:e2e
+          ready=0
+          for attempt in $(seq 1 75); do
+            state=$(docker inspect -f '{{.State.Status}}' conversor-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' conversor-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs conversor-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker image inspect ttp-conversor:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker stats --no-stream conversor-target
+
+      - name: Run independent attacker through Web, SQLite, SSH and needrestart
+        env:
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network conversor-e2e --network-alias conversor-player \
+            -v "$GITHUB_WORKSPACE/labs/conversor/tests:/tests:ro" \
+            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-conversor-player:e2e
+
+      - name: Record exact acceptance scope
+        run: |
+          echo "PASS: normal Flask registration/login and XML/XSLT conversion." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: absolute upload-path write and EXSLT document write both reached cron as www-data." >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS: SQLite MD5 recovery, SSH password reuse, User Flag, upstream needrestart 3.7 and CVE-2024-48990 Root Flag." >> "$GITHUB_STEP_SUMMARY"
+          echo "The attacker had no target filesystem mount, Docker socket or docker exec access." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capture target diagnostics
+        if: always()
+        run: |
+          docker logs conversor-target || true
+          docker image inspect ttp-conversor:e2e --format='TARGET_IMAGE_BYTES={{.Size}}' || true
+          docker stats --no-stream conversor-target || true
+
+      - name: Clean up isolated environment
+        if: always()
+        run: |
+          docker rm -f conversor-target 2>/dev/null || true
+          docker network rm conversor-e2e 2>/dev/null || true
+          docker image rm ttp-conversor:e2e ttp-conversor-player:e2e 2>/dev/null || true
