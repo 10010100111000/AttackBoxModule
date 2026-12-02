@@ -137,6 +137,22 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          echo "Check daemon, SSH policy, Flag placement and removed build-time seeds"
+          docker exec gavel-target bash -ec '
+            pgrep -x gaveld >/dev/null
+            pgrep -x sshd >/dev/null
+            test -S /var/run/gaveld.sock
+            test -x /usr/local/bin/gavel-util
+            grep -Fxq "DenyUsers auctioneer" /etc/ssh/sshd_config
+            test ! -e /opt/gavel/flags/flag01.txt
+            test ! -e /opt/gavel/flags/user.txt
+            test ! -e /opt/gavel/flags/root.txt
+            test ! -d /opt/gavel/flags/releases
+            test "$(stat -c "%U:%G:%a" /opt/gavel/flags/web.txt)" = "root:www-data:640"
+            test "$(stat -c "%U:%G:%a" /home/auctioneer/user.txt)" = "root:auctioneer:640"
+            test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:400"
+            test "$(stat -c "%U:%G:%a" /var/run/gaveld.sock)" = "root:gavel-seller:660"
+          '
           docker pull python:3.12-slim
           docker run -d --pull=never --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
             --memory 256m --cpus 1 --pids-limit 64 \
