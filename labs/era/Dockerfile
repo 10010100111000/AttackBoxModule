@@ -6,9 +6,8 @@ COPY vsftpd.conf /etc/vsftpd.conf
 COPY site/ /var/www/file/
 COPY scripts/ /usr/local/lib/era/
 COPY native/ /usr/local/src/era/
-COPY flags/ /opt/era/flags/
 COPY scripts/entrypoint.sh /usr/local/sbin/era-entrypoint
-RUN chmod 0755 /usr/local/sbin/era-entrypoint && nginx -t && php -l /var/www/file/app.php
+RUN useradd -m -s /bin/bash eric && echo 'eric:america' | chpasswd && mkdir -p /srv/era-ftp/eric /opt/era/flags && chmod 0755 /usr/local/sbin/era-entrypoint && nginx -t && php -l /var/www/file/app.php
 EXPOSE 21 22 80
 HEALTHCHECK --interval=25s --timeout=7s --start-period=30s --retries=3 CMD curl -fsS -H 'Host: file.era.test' http://127.0.0.1/ >/dev/null && bash -c 'echo > /dev/tcp/127.0.0.1/21 && echo > /dev/tcp/127.0.0.1/22'
 ENTRYPOINT ["/usr/local/sbin/era-entrypoint"]
