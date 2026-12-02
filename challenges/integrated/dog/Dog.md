@@ -1,31 +1,47 @@
 ---
-summary: 调查一台运行真实内容管理系统的 Linux 主机，从 Web 应用开始逐步取得普通用户与管理员权限。
+summary: 侦察一套真实的内容管理系统，逐步完成 Web 与 Linux 的综合安全挑战。
 level: easy
 lab: dog
 ---
 
 # Dog
 
-这是一台运行内容管理系统、用来分享养犬知识的 Linux 主机。请从正常浏览网站和信息收集开始，分析 Web 应用、服务与本地账户之间的关系。
+## 场景
 
-这两项 Flag 归属于同一台靶机，不需要启动第二个环境。请在取得对应权限后提交 Flag；题面不指定漏洞页面、后台路径或完整利用顺序。
+Dog Blog 是一个分享养犬经验的小型网站，提供文章阅读、搜索和内容管理等功能。你已经获得这台 Linux 服务器的目标地址，请从公开服务和网站行为着手进行调查。
+
+这是一台独立实验靶机；不要求访问其他平台的域名。请在实验网络中完成测试。
+
+## 目标
+
+三个 Flag 分别对应 Web 执行权限、普通 Linux 用户和 Root。它们位于同一台机器中，可以分别提交。
 
 ~~~quiz
-title: User Flag
+title: Web
 kind: flag
 prompt: |
-  通过目标实际开放的功能和服务取得普通 Linux 用户权限，读取该用户主目录中的 `user.txt` 并提交 Flag。
-answer: "TTP{etmgwzh2v7ygp25w}"
+  在网站服务进程的权限下取得 Web Flag。
+answer: "TTP{giem5zadfcb5gg7a}"
 match: trim
-hint: 观察应用配置、账户身份与系统服务之间是否存在值得调查的关联。
+hint: 先辨认运行的网站组件，留意部署过程中可能公开的开发资料。
 ~~~
 
 ~~~quiz
-title: Root Flag
+title: User
 kind: flag
 prompt: |
-  在取得普通用户访问权限后，检查系统授权和管理工具，读取 `/root/root.txt` 并提交 Flag。
-answer: "TTP{hnqilmbta3nghdcz}"
+  取得目标 Linux 普通用户的权限，提交该用户主目录中的 user.txt。
+answer: "TTP{lpbakw25gsygmukl}"
 match: trim
-hint: 重点观察本地管理工具及其授权边界。
+hint: 有些口令可能被复用于不同服务。
+~~~
+
+~~~quiz
+title: Root
+kind: flag
+prompt: |
+  审查本地权限配置，获得目标容器内 /root/root.txt。
+answer: "TTP{sfb7bixnizrr7xl2}"
+match: trim
+hint: 检查具有高权限的日常管理程序。
 ~~~
