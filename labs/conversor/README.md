@@ -1,35 +1,40 @@
 # HTB Conversor — standalone reconstruction
 
-**Source:** Hack The Box Conversor (Linux, Easy). This is a single-source reconstruction; no other machine's services or vulnerabilities are included.
+**Source:** Hack The Box Conversor (Linux, Easy). This Lab is an independent reconstruction of that one machine. It does not combine components or attack paths from other machines.
 
-## Target stack
+## Included target
 
 - Ubuntu 22.04
-- Apache 2.4 + mod_wsgi
+- Apache + mod_wsgi
 - Python 3 / Flask
-- lxml + libxml2/libxslt (EXSLT document enabled)
+- lxml + libxml2/libxslt (EXSLT enabled)
 - SQLite
-- OpenSSH and cron
-- Upstream needrestart **v3.7**, built from its upstream tag to avoid Ubuntu's patched Jammy package
+- OpenSSH
+- Cron
+- Upstream needrestart **v3.7** with the original vulnerable interpreter scan behavior
 
-The original application archive is exposed by the reconstructed About page. The public writeup documents the observable application routes and source archive layout. This project independently rebuilds those behaviors; it is not a byte-for-byte copy of the original VM.
+The original application source archive is exposed by the About page. This project independently recreates its observable Flask routes, SQLite schema, XML/XSLT conversion, upload handling, session model and installation notes. It is not a byte-for-byte copy of private upstream source.
 
-## Intended attack path
+## Intended path
 
-1. Discover the HTTP service and map `conversor.htb`.
-2. Register and log in to the normal application.
-3. Download and inspect `source_code.tar.gz` and the installation notes.
-4. Identify the two genuine write primitives: unsafe `os.path.join` upload destinations and libxslt EXSLT `document`.
-5. Write a Python script into the cron-executed directory and obtain the `www-data` boundary.
-6. Inspect the SQLite database, recover the MD5 password offline, and reuse it for SSH as `labuser`.
-7. Enumerate sudo and exploit the real needrestart v3.7 / CVE-2024-48990 process-environment handling to reach root.
+1. Register and sign in to the normal web application.
+2. Inspect the About page and download the source archive.
+3. Review the XML/XSLT conversion flow and discover both genuine file-write routes:
+   - absolute filename / path handling in `os.path.join`;
+   - libxslt EXSLT `document` output.
+4. Identify the cron entry in the deployment notes. It runs Python scripts in the application scripts directory as `www-data`.
+5. Use the resulting Web foothold to inspect the SQLite `users` table, recover the MD5 hash and identify the reused SSH credential.
+6. SSH as `labuser` and inspect the permitted sudo command.
+7. Exploit upstream needrestart v3.7 / CVE-2024-48990 through a process with attacker-controlled `PYTHONPATH` to reach root.
 
-The application username and password are TryToPwn-created values rather than the original HTB credentials. The original learning sequence and trust boundaries are retained.
+## Intentional reconstruction choices
+
+The SSH account and password are lab-authored values, not claims about the original HTB account. The original machine's User and Root stages remain the same type of boundary: SSH user access followed by local root escalation. TryToPwn adds a Web-stage Flag at the `www-data` boundary.
 
 ## Build and run
 
 ```sh
-docker build -t ttp-conversor:local -f labs/conversor/Dockerfile labs/conversor
+docker build -t ttp-conversor:local -f labs/conversor/Dockerfile .
 docker run --rm -d --name conversor \
   --memory 700m --cpus 1 --pids-limit 180 \
   -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
@@ -37,15 +42,15 @@ docker run --rm -d --name conversor \
 docker inspect -f '{{.State.Health.Status}}' conversor
 ```
 
-Open `http://127.0.0.1:8080`. For the original virtual-host experience, add `127.0.0.1 conversor.htb` to the AttackBox hosts file and browse to `http://conversor.htb:8080`.
+Browse to `http://127.0.0.1:8080`. The original virtual host name is `conversor.htb`; add it to the AttackBox hosts file when following the Challenge.
 
-## Verification status
+## Verification
 
-The dedicated GitHub Actions workflow is intended to prove the full path from an independent attacker on an isolated Docker network. It must verify normal registration/conversion, both file-write surfaces, cron execution as www-data, SQLite hash recovery, SSH, the vulnerable needrestart version, and exact versioned Web/User/Root Flags. A successful image build alone is not full-chain acceptance.
+The dedicated workflow builds one fresh target and uses an independent attacker on a private Docker network. It verifies ordinary registration/login/conversion, the real upload-path and EXSLT file-write routes, cron execution as `www-data`, the exact Web Flag, SQLite hash recovery, SSH access, the real needrestart 3.7 version, CVE-2024-48990 execution and exact User/Root Flags. The attacker has no target filesystem mount or Docker socket.
 
 ## Sources
 
 - [HTB Conversor](https://www.hackthebox.com/machines/conversor)
-- [0xdf — HTB Conversor](https://0xdf.gitlab.io/2026/03/21/htb-conversor.html)
-- [Ubuntu CVE-2024-48990 tracker](https://ubuntu.com/security/CVE-2024-48990)
+- [0xdf full writeup](https://0xdf.gitlab.io/2026/03/21/htb-conversor.html)
+- [CVE-2024-48990 — Ubuntu security tracker](https://ubuntu.com/security/CVE-2024-48990)
 - [needrestart upstream v3.7](https://github.com/liske/needrestart/tree/v3.7)
