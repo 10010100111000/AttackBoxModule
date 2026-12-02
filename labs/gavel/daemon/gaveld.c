@@ -3,7 +3,7 @@
 #include <errno.h>
 #include <grp.h>
 #include <json-c/json.h>
-#include <libyaml.h>
+#include <yaml.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
