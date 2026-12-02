@@ -1886,16 +1886,16 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Independent single-source reconstruction in progress. Real Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, SQLite MD5 credential pivot to SSH, and upstream needrestart 3.7 / CVE-2024-48990. Four versioned Flags are mapped to five Challenges. No cross-machine composite.",
+      "note": "Standalone HTB Conversor reconstruction in progress on lab/htb-conversor. Rebuilds the real Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, SQLite MD5 credential recovery, SSH pivot and upstream needrestart 3.7 / CVE-2024-48990. TryToPwn uses a new labuser account/password and adds a Web-stage Flag; original User/Root boundaries remain. Three Challenges / three versioned Flags. No cross-machine composite. Dedicated independent-attacker full-chain CI is configured; acceptance is not yet passed.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
         "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
-        "attack_path": "Upload filename override / XSLT file write -> cron www-data -> SQLite MD5 credential recovery -> SSH fismathack -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
+        "attack_path": "Absolute upload filename path override OR XSLT EXSLT document write -> cron www-data -> SQLite MD5 recovery -> SSH labuser -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
         "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation",
-        "confidence": "source_reviewed_single_machine_reconstruction_and_acceptance_in_progress"
+        "confidence": "independent_reconstruction_implementation_in_progress_full_chain_ci_not_yet_passed"
       },
-      "skill_mapping_stage": "single_machine_source_reconstruction_in_progress",
+      "skill_mapping_stage": "implementation_in_progress_waiting_for_independent_e2e",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
