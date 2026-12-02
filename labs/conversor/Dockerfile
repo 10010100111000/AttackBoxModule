@@ -29,22 +29,22 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash labuser \
        /run/sshd /run/apache2 /var/lock/apache2
 WORKDIR /var/www/conversor.htb
 
-COPY labs/conversor/app.py /var/www/conversor.htb/app.py
-COPY labs/conversor/app.wsgi /var/www/conversor.htb/app.wsgi
-COPY labs/conversor/install.md /var/www/conversor.htb/install.md
-COPY labs/conversor/templates/ /var/www/conversor.htb/templates/
-COPY labs/conversor/static/ /var/www/conversor.htb/static/
-COPY labs/conversor/scripts/cleanup_uploads.py /var/www/conversor.htb/scripts/cleanup_uploads.py
-COPY labs/conversor/scripts/seed_database.py /tmp/seed_database.py
-COPY labs/conversor/scripts/entrypoint.sh /usr/local/bin/conversor-entrypoint
-COPY labs/conversor/config/apache-conversor.conf /etc/apache2/sites-available/conversor.conf
-COPY labs/conversor/config/sshd_config /etc/ssh/sshd_config
-COPY labs/conversor/config/supervisord.conf /etc/supervisor/conf.d/conversor.conf
-COPY labs/conversor/config/sudoers-conversor /etc/sudoers.d/conversor
-COPY labs/conversor/config/cron-conversor /etc/cron.d/conversor
-COPY labs/conversor/flags/web.txt /var/www/conversor.htb/web.txt
-COPY labs/conversor/flags/user.txt /home/labuser/user.txt
-COPY labs/conversor/flags/root.txt /root/root.txt
+COPY app.py /var/www/conversor.htb/app.py
+COPY app.wsgi /var/www/conversor.htb/app.wsgi
+COPY install.md /var/www/conversor.htb/install.md
+COPY templates/ /var/www/conversor.htb/templates/
+COPY static/ /var/www/conversor.htb/static/
+COPY scripts/cleanup_uploads.py /var/www/conversor.htb/scripts/cleanup_uploads.py
+COPY scripts/seed_database.py /tmp/seed_database.py
+COPY scripts/entrypoint.sh /usr/local/bin/conversor-entrypoint
+COPY config/apache-conversor.conf /etc/apache2/sites-available/conversor.conf
+COPY config/sshd_config /etc/ssh/sshd_config
+COPY config/supervisord.conf /etc/supervisor/conf.d/conversor.conf
+COPY config/sudoers-conversor /etc/sudoers.d/conversor
+COPY config/cron-conversor /etc/cron.d/conversor
+COPY flags/web.txt /var/www/conversor.htb/web.txt
+COPY flags/user.txt /home/labuser/user.txt
+COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
     python3 /tmp/seed_database.py; rm -f /tmp/seed_database.py; \
