@@ -56,11 +56,12 @@ jobs:
           test "$(docker exec dog-stage-ci stat -c %a /root/root.txt)" = 600
           test "$(docker exec dog-stage-ci stat -c %a /home/johncusack/user.txt)" = 640
           echo "Native HTTP, Git exposure and Linux account permissions: PASS"
-          python3 -m pip install -q requests==2.32.5 beautifulsoup4==4.13.4
+          python3 -m pip install --target /tmp/dog-client-packages -q requests==2.32.5 beautifulsoup4==4.13.4
+          chmod -R a+rX /tmp/dog-client-packages
           cp labs/dog/tests/recon_stage.py /tmp/dog-recon-stage.py
           cp labs/dog/tests/web_stage.py /tmp/dog-web-stage.py
           chmod 0644 /tmp/dog-recon-stage.py /tmp/dog-web-stage.py
-          sudo -u nobody -- python3 /tmp/dog-recon-stage.py \
+          sudo -u nobody -- env PYTHONPATH=/tmp/dog-client-packages python3 /tmp/dog-recon-stage.py \
             --url http://127.0.0.1:18080/ --output /tmp/dog-recovered-auth
           username="$(sudo sed -n '1p' /tmp/dog-recovered-auth)"
           password="$(sudo sed -n '2p' /tmp/dog-recovered-auth)"
@@ -75,6 +76,7 @@ jobs:
           test "$root_flag" = "$(cat labs/dog/flags/root.txt)"
           echo "SSH User and real sudo Bee Root Flag exact matches: PASS"
           sudo -u nobody -- env \
+            PYTHONPATH=/tmp/dog-client-packages \
             DOG_URL=http://127.0.0.1:18080/ \
             DOG_USERNAME="$username" \
             DOG_ADMIN_PASSWORD="$password" \
