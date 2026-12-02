@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-hostname nocturnal.htb
+# Docker build does not permit changing the UTS hostname; autoinstall.ini sets FQDN.
 service mariadb start
 service cron start
 service apache2 start
