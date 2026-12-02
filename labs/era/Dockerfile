@@ -37,7 +37,7 @@ COPY vsftpd.conf /etc/vsftpd.conf
 COPY config/ftp-denied-users /etc/vsftpd.user_list
 COPY config/sshd-era.conf /etc/ssh/sshd_config.d/era.conf
 COPY site/landing.html /var/www/landing/index.html
-COPY site/app.php /var/www/file/app.php
+COPY site/ /var/www/file/
 COPY scripts/seed.php /usr/local/lib/era/seed.php
 COPY scripts/entrypoint.sh /usr/local/sbin/era-entrypoint
 COPY scripts/monitor.sh /usr/local/sbin/era-monitor
