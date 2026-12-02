@@ -12,7 +12,7 @@ lab: underpass
 title: User Flag
 kind: flag
 prompt: |
-  识别目标服务及其关联的业务账户信息，取得 Linux 普通用户访问后提交 User Flag。
+  识别目标服务及其关联的业务账户信息，取得 Linux 普通用户权限，读取其主目录中的 `user.txt` 并提交 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: 完整枚举 UDP 服务提供的系统描述信息，结合实际 Web 入口进行判断。

@@ -119,30 +119,26 @@ For each Lab release version:
 
 Do not leave static placeholder answers such as `HTB{replace_this...}` in a completed Challenge.
 
-### E. Independent acceptance is scoped to active Challenges
+### E. Stage-based real Flag accessibility tests (required for active Flags)
 
-Independent E2E is optional, not a routine acceptance requirement. Only use the E2E status when such a test actually ran. If an independent E2E is explicitly performed, it should:
+**Every active Challenge Flag must be proven retrievable through the actual player-facing mechanism**, not merely verified to exist in a file, database, image layer, or release manifest. Repeat only the **current stage**, not the entire 0-to-root sequence for every Flag.
 
-1. Loads the selected release version's deterministic Flag Manifest and checks baked target data = manifest = every relevant Challenge answer. A disposable test-only Flag may be used for isolated test runs, but it must not be confused with the published release answer.
-2. Builds the real target image.
-3. Starts the target with its actual runtime restrictions, healthcheck and resource limits.
-4. Starts a separate attacker container/process on an isolated temporary Docker network.
-5. Uses only the target's normal exposed network interface to perform the real intended reconnaissance/exploit path.
-6. Verifies meaningful intermediate checkpoints where appropriate (for example service identity, recovered credential, template evaluation or command execution).
-7. Retrieves the exact Flag through the intended vulnerability path and compares it byte-for-byte with the current CI Flag.
-8. Fails on any broken stage, unexpected identity, missing Flag, mismatch, unhealthy service or timeout.
-9. Captures useful diagnostics and always cleans up the target, attacker and temporary network.
+1. Build/start one authentic target, then use a separate, disposable and unprivileged network client.
+2. Compare each *actually retrieved* Flag with the immutable version manifest, baked target answer, and all Challenges reusing that Flag.
+3. Begin each stage at its documented prerequisite: a SQLi Flag stage starts with HTTP access and must exercise the real SQLi query to extract the Flag from the application database; a file disclosure Flag must be read through the real disclosure route; an SSH/User stage may start with already-known credentials; a Linux Root stage may start at a verified user foothold. Earlier recon/exploits need not be repeated.
+4. **Never skip the vulnerability or privilege boundary of the Flag being tested.** Do not replace SQLi with direct database access, RCE with `docker exec`, root escalation with target-container root access, or an authorized UI read with a test-only API endpoint. Stage setup may pre-provide earlier-stage credentials or other legitimately obtained foothold artifacts, but not the current Flag.
+5. Record an independent PASS/FAIL for every stage; fail on a missing/mismatched Flag, incorrect identity, refused service, broken actual interface, or timeout.
+6. Verify that a reused Flag is the same correct `quiz.answer` in every relevant Challenge. A Lab may have any number of stage Flags and reusable Challenges; do not assume every Lab has exactly two.
+7. Keep the test client ephemeral and isolated; never publish it as an AttackBox or target image. Clean up target, client and test network.
 
-Strict prohibitions for the attacker test:
+Test constraints:
 
-- No target filesystem bind mount or shared volume to read the answer.
-- No Docker socket.
-- No `docker exec` to retrieve the Flag or perform the exploit.
-- No direct database/file inspection that bypasses the player path.
-- No mock vulnerability, fake callback endpoint or test-only backdoor.
-- Never expose the intentionally vulnerable target to the public Internet.
+- The client cannot mount the target filesystem, access its Docker socket, or use `docker exec` to obtain a Flag.
+- It must use the actual network/terminal/user workflow to **read** the stage's Flag; source inspection, a DB seed query from outside the vulnerability, or checking file permissions alone is insufficient.
+- No mock vulnerable program, fake interface, test-only backdoor, runtime Flag injection or public Internet exposure.
+- Basic build, health and generic application smoke checks are useful but **not evidence that any Flag is reachable**.
 
-A passing build, smoke test or healthcheck is **not** an E2E pass.
+**Status labels must be precise.** Stage-based Flag accessibility checks establish that each active objective works from its named prerequisite. They do not, by themselves, demonstrate the *entire* reconnaissance → exploitation → privilege-escalation chain end to end. Report stage coverage separately and reserve any "complete full-chain E2E" label for actual full-chain evidence. A failed individual stage blocks declaring that Flag deliverable.
 
 ### F. Engineering smoke and curriculum consistency
 
@@ -152,9 +148,9 @@ Update `web-curriculum.yml` to check the selected Lab's Flag generator determini
 
 ### G. Evidence and status
 
-Record engineering build/health and application fidelity separately from optional E2E. Only after an actual E2E workflow passes for the declared active scope:
+Record engineering build/health and application fidelity separately from optional E2E. Only after each active Flag has been read through its real stage and the relevant independent CI has passed:
 
-- Set `e2e_ci_status` to `passed` only if the recorded scope and all its active Flag objectives passed. Deferred stages must remain explicitly unverified.
+- Record the stage-by-stage Flag result and prerequisites. Set `e2e_ci_status` to `passed` only if its declared evidence semantics are met; otherwise retain `configured` and report passed stage reachability independently. Deferred stages remain explicitly unverified.
 - Record the exact workflow path, successful run URL and tested commit SHA in `catalog/web-curriculum.json`.
 - Update `lab_ci_status` and validated skills only when supported by that run.
 - Regenerate inventory counts and coverage using `scripts/generate_lab_skill_coverage.py` rather than hand-editing the generated blocks.

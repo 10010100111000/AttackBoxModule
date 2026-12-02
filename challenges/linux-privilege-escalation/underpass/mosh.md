@@ -12,7 +12,7 @@ lab: underpass
 title: Root Flag
 kind: flag
 prompt: |
-  在同一台目标主机中，从普通用户权限出发取得 root 权限，提交 Root Flag。
+  在同一台目标主机中，从普通用户权限出发取得 root 权限，读取 `/root/root.txt` 并提交 Root Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 从 sudo 的允许命令入手，研究被授权程序的工作模式与网络行为。

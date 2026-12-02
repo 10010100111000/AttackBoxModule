@@ -2198,17 +2198,17 @@
         "service_pivot.mosh-privilege-escalation"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404",
-      "note": "Pinned upstream daloRADIUS 2.2 beta; real Ubuntu Apache, MariaDB (nine RADIUS accounts), SNMP/UDP, SSH, Mosh. Dedicated CI passes container startup/health, native operator login, account listing/details, PHP source lint, Flag answer sync, database CRUD, sudo/SSH/Mosh program checks. Full native Web form CRUD, independent SSH password login and interactive Mosh UDP/PTY are not proven; E2E status remains configured, not passed. Two baked User/Root Flags are reused by three Challenges.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474",
+      "note": "Pinned historical daloRADIUS 2.2 beta (real original PHP and MariaDB nine-user application), SNMP, OpenSSH and Mosh. Independent UID 65534 network client verified staged User Flag by authenticated SSH reading /home/svcMosh/user.txt and Root Flag via genuine sudo mosh-server / UDP mosh-client terminal running as UID 0 reading /root/root.txt; both exact-match manifest and all three Challenge answers (CI #46987818474). Stage tests start at known footholds; full SNMP-to-credential-recovery chain, native Web form CRUD and ancillary billing/NAS paths are not proven. Full-chain catalog E2E remains configured, not passed.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/PHP daloRADIUS 2.2 beta, MariaDB, net-snmp, OpenSSH, sudo, Mosh",
         "initial_discovery": "UDP 161 SNMP system MIB points to authentic daloRADIUS operator UI",
         "key_constraint_or_mechanism": "Historical default operator authentication, real radcheck MD5 user data, SSH and passwordless sudo mosh-server",
         "attack_path": "SNMP discovery -> real daloRADIUS operator login -> offline credential recovery -> SSH svcMosh -> sudo mosh-server high UDP -> root",
         "incremental_learning_value": "Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE",
-        "confidence": "upstream_php_native_login_snmp_db_service_smoke_verified_ssh_mosh_interactive_unverified"
+        "confidence": "original_upstream_php_ui_and_independent_ssh_user_mosh_udp_root_stage_flag_reads_verified_full_discovery_chain_unverified"
       },
-      "skill_mapping_stage": "real_upstream_daloradius22beta_snmp_ssh_mosh_service_smoke_only",
+      "skill_mapping_stage": "native_service_smoke_and_both_independent_stage_flag_reads_verified_full_attack_chain_not_replayed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2226,7 +2226,16 @@
         "challenges/integrated/underpass/Underpass.md",
         "challenges/network-services/underpass/snmp.md",
         "challenges/linux-privilege-escalation/underpass/mosh.md"
-      ]
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "test_type": "independent_disposable_nonroot_network_client",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474",
+        "tested_commit": "084980f4ab80af2b24f483f8c28828f2bcf0ce51",
+        "user": "real OpenSSH password authentication as svcMosh; cat /home/svcMosh/user.txt exact manifest/Challenge match",
+        "root": "real sudo mosh-server from svcMosh foothold; mosh-client UDP 60002 shell UID 0; cat /root/root.txt exact manifest/Challenge match",
+        "limitation": "SNMP recon, default operator credential discovery and offline hash recovery not replayed; full-chain E2E not asserted"
+      }
     }
   ],
   "backlog": [

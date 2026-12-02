@@ -1,7 +1,7 @@
 # HTB UnderPass — source-backed next Lab selection
 
 **Selection:** originally selected after Down and Cronos; now implemented as the single `underpass` Docker target.  
-**State (2026-12-03):** **PR #135 已合并 main**（`e4e52034e942`），[主分支 GHCR 构建与发布 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) **通过**；正式标签 `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，不可变标签 `underpass-sha-e4e52034e942`。服务与原版 Web 核心功能检查通过，**独立交互式 Mosh UDP/PTY 与完整 Web 表单写入尚未验收，不宣称完整攻击链 E2E 通过**。  
+**State (2026-12-03):** **PR #135 已合并 main**（`e4e52034e942`），[主分支 GHCR 构建与发布 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) **通过**；正式标签 `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，不可变标签 `underpass-sha-e4e52034e942`。服务与原版 Web 核心检查通过；[PR #146 的独立分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474) 已实际通过 SSH 读取 User Flag、经 Mosh UDP/PTY 的 UID 0 终端读取 Root Flag，两者精确匹配 Challenge 答案。Web 表单完整写操作、从 SNMP 开始的整条攻击链尚未验证。  
 **Completed implementation branch:** `lab/htb-underpass`; changes were squash-merged through PR #135 into `main`.   
 **Source of truth:** `catalog/web-curriculum.json` records the implemented Lab with **partial** validation; `labs/underpass/README.md` describes exact runtime coverage and known limitations.  
 **CI evidence:** [Underpass native Web/service checks](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983976827)、[curriculum consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983977293)、[main GHCR publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088).
@@ -87,7 +87,7 @@ Generate versioned Flag(s) during CI/release image build, record them in one imm
 - [x] Two versioned build-baked Flags synchronized with all three Challenge answers; DB contains nine authentic RADIUS records
 - [x] Image startup, healthcheck, SNMP, PHP syntax, sudo allowlist and Mosh server executable verified
 - [ ] Native operator user create/edit/delete HTTP form write operations (not demonstrated)
-- [ ] Independent SSH password authentication and real interactive Mosh client/server UDP/PTY session (not demonstrated)
+- [x] Independent SSH password authentication read the genuine User Flag, and an interactive Mosh UDP/PTY session executed as UID 0 and read the genuine Root Flag ([staged CI #46987818474](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474)); no complete initial-recon chain was replayed
 - [ ] Pre-merge final documentation, catalog and three Challenge review against an **all-green current-head** CI run
 - [ ] Merge PR, then inspect main-branch GHCR build/publish status (Worker deployment remains user-owned)
 

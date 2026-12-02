@@ -15,7 +15,7 @@ This target does not start a FreeRADIUS **NAS authentication daemon**; the daloR
 
 ## Discoverability and feature coverage
 
-The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exact paths, or credentials. The public HTTP root uses the actual Ubuntu Apache package's default landing page, rather than a custom mock. Service and application identification must be earned by enumeration; SNMP advertises general internal-host information rather than directly naming the Web product. Focused challenges may indicate a technology category as their explicit learning objective, whereas the integrated scenario does not spoil the sequence.
+The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, application entry paths, or credentials. Each Flag objective does explicitly identify the target file (`user.txt` in the obtained user's home directory or `/root/root.txt`) so the learner knows what to submit. The public HTTP root uses the actual Ubuntu Apache package's default landing page, rather than a custom mock. Service and application identification must be earned by enumeration; SNMP advertises general internal-host information rather than directly naming the Web product. Focused challenges may indicate a technology category as their explicit learning objective, whereas the integrated scenario does not spoil the sequence.
 
 The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login and CSRF, nine populated RADIUS accounts and their normal UI display, credential-hash visibility only after login, protected account details, and selected native management/reporting and end-user login screen rendering. The dedicated workflow also exercises database-only insert, update, and delete of a disposable business record, then restores the original nine records. This proves MariaDB write capability, **not** that the native Web form create/edit/delete operations work. Billing/NAS integration, report generation with live accounting data, and full Web CRUD are not considered verified without separate tests. Full RADIUS NAS authentication is deliberately not provided.
 
@@ -63,12 +63,25 @@ Run the AttackBox on the same private training network. TCP 22/80 and UDP 161 mu
 
 [CI #46980510404](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404) passed native source build, service startup and health, Flag/Challenge synchronization, real SNMP, MariaDB (including temporary read/write/delete checks), SSH listener and banner, sudo allowlist, historical Operator and user PHP syntax lint, and native operator login, account detail and listing from an independent HTTP client. The original historical SQL schema mix had to be aligned to `utf8mb4_general_ci` for correct joins; the PHP app was left unchanged.
 
-The dedicated job checks startup and ordinary service functionality. It **does not** claim that an independent attacker completed SSH password authentication or an interactive encrypted Mosh UDP/PTY session. This distinction remains open for acceptance; neither an E2E exploit chain nor Worker installation is a requirement of this CI. Release/merge readiness must be assessed against the scoped checks and actual service functionality, not claimed from an SSH port-open test alone.
+A separate [successful staged network Flag verification CI #46987818474](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474) independently authenticated over SSH and read the exact User Flag, then used real sudo Mosh UDP/PTY access to execute as UID 0 and read the exact Root Flag. Both reads matched the immutable manifest / Challenge answers. This tests each objective starting at its documented foothold, **not** the complete SNMP-to-credential-recovery chain. Native Web form write operations and ancillary accounting/billing features remain unverified; Worker deployment is out of scope.
+
+## Independent staged Flag read acceptance
+
+The `Underpass target checks` workflow now adds **two network-only stage tests** after the native daloRADIUS / SNMP / database smoke checks. They are not a repeated 0-to-root replay:
+
+| Stage | Test begins at | Actual external read | Acceptance |
+| --- | --- | --- | --- |
+| User | Known `svcMosh` SSH password after the account-enumeration exercise | An independent unprivileged client authenticates to the real OpenSSH daemon and reads `/home/svcMosh/user.txt` | Retrieved file contents exactly match the `user` release manifest and both User Challenge answers |
+| Root | Existing `svcMosh` foothold | The client launches the genuinely allowed `sudo /usr/bin/mosh-server`, connects with real `mosh-client` through UDP 60002, runs `id -u` and reads `/root/root.txt` from that terminal | UID is 0 and retrieved Root Flag exactly matches the release manifest and both Root Challenge answers |
+
+Each stage is a separate invocation on a disposable **UID 65534** test container connected to the same isolated target network. The expected answers are mounted read-only into the test client; the target is never modified or injected with new Flags. The client image is not published. A stage is `passed` only if its own actual file read matches; an open port or a local `docker exec` file inspection does not count.
+
+This validates Flag reachability starting from the relevant already-established access, **not** the independent discovery/recovery of that access from stage zero. It does not imply that every daloRADIUS auxiliary management feature or billing function has been tested.
 
 ## Pre-merge documentation and Challenge checklist
 
 - Source code, service ports, normal account dataset and unsupported modules are documented above.
 - The three Challenge files are `challenges/integrated/underpass/Underpass.md`, `challenges/network-services/underpass/snmp.md`, and `challenges/linux-privilege-escalation/underpass/mosh.md`. They all reference the **same** Lab and reuse the two immutable Flag answers. Public instructions do not reveal the upstream operator URL, password, hash, or Mosh route.
 - Before merging, run `python3 scripts/generate_underpass_release.py --version 0.1.0` and confirm no file diff; check the dedicated Underpass CI and curriculum consistency pass on the actual PR head.
-- **Distinguish service acceptance from full exploit-chain proof:** a green dedicated smoke test is not evidence of an independently authenticated SSH session or an interactive Mosh UDP client. Do not mark `e2e_ci_status: passed` without the corresponding evidence.
+- **Distinguish stage-based Flag reachability from full-chain E2E:** the dedicated independent client genuinely reads both Flag files over SSH and Mosh UDP, but initial SNMP enumeration and offline hash recovery are not replayed in these stage tests. Record stage verification separately; reserve `e2e_ci_status: passed` for evidence covering the catalog's defined full attack path.
 - Once merged to `main`, inspect the normal GHCR publish job; no Worker deployment is part of this change.

@@ -1,0 +1,10 @@
+# Disposable, unprivileged test client. It is never pushed to GHCR.
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive TERM=xterm LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 openssh-client sshpass mosh ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /opt/staged-tests && chmod 755 /opt/staged-tests
+COPY check_stages.py /opt/staged-tests/check_stages.py
+USER 65534:65534
+ENTRYPOINT ["python3", "/opt/staged-tests/check_stages.py"]
