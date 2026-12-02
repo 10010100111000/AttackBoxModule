@@ -6,12 +6,6 @@ on:
       - "labs/editorial/**"
       - "challenges/startpoint/editorial/**"
       - ".github/workflows/editorial-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/editorial/**"
-      - "challenges/startpoint/editorial/**"
-      - ".github/workflows/editorial-e2e.yml"
   workflow_dispatch:
 
 permissions:
