@@ -62,6 +62,13 @@ def main():
     if "svcMosh" not in user_page:
         raise AssertionError(f"RADIUS user missing from authenticated application view: {user_page[-4500:]!r}")
     print("PASS: native operator dashboard and RADIUS user listing")
+    for page in ("mng-main.php", "mng-new.php", "rep-main.php"):
+        result = good.open(BASE + page, timeout=10)
+        rendered = result.read().decode("utf-8", "replace")
+        if result.status != 200 or "</html>" not in rendered.lower():
+            raise AssertionError(f"Original feature page did not render completely: {page}")
+    print("PASS: original management and reporting pages")
+
 
     host = urlsplit(os.environ.get("TARGET_URL", "http://127.0.0.1")).hostname
     with socket.create_connection((host, 22), timeout=8) as ssh:
