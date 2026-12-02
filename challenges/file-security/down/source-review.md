@@ -1,5 +1,5 @@
 ---
-summary: 调查网站检测服务如何处理输入地址，读取服务器上的用户阶段 Flag。
+summary: 分析网站检测服务的 URL 处理行为，通过本地文件读取取得独立 Flag。
 level: easy
 lab: down
 ---
@@ -8,18 +8,18 @@ lab: down
 
 ## 场景
 
-网站检测器允许用户输入 URL，服务器随后返回目标站点是否在线。请评估这个网络探测功能能访问哪些资源。
+网络监控网站允许用户提交 URL，服务器通过真实网络工具检查站点状态。
 
 ## 任务
 
-在不获取管理账户权限的前提下，找到并提交 Web 用户阶段 Flag。
+判断工具能否访问服务器本地资源，通过文件读取找到对应的 File Read Flag。
 
 ~~~quiz
-title: Source Review
+title: File Read Flag
 kind: flag
 prompt: |
-  通过公开网络检测服务调查主机文件并提交 User Flag。
-answer: "TTP{mhgr354or3l53zrg}"
+  利用公开的 URL 检测功能读取目标上的 File Read Flag。
+answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
-hint: 分析实际探测程序接受的地址格式，以及服务端对输入的过滤。
+hint: 关注后端对 URL 前缀的检查，以及实际工具对多个 URL 参数的处理。
 ~~~

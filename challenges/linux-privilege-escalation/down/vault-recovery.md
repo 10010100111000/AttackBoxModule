@@ -1,25 +1,25 @@
 ---
-summary: 从 Web 初始立足点继续调查主机信息、账户凭据与 sudo 权限。
+summary: 从普通用户权限出发，审计 sudo 授权并获取独立 Root Flag。
 level: medium
 lab: down
 ---
 
-# Vault Recovery
+# Privilege Audit
 
 ## 场景
 
-你已经通过 Web 服务获得了初始立足点。目标主机上还有普通用户和 SSH 服务。
+你已通过主机上的真实凭据完成普通用户登录，接下来需要检查该账户被赋予的系统管理权限。
 
 ## 任务
 
-基于主机中现有的真实服务及配置，获取 root 权限，并提交 Root Flag。
+以当前普通用户身份调查本地 sudo 规则，取得 root 权限并提交 Root Flag。
 
 ~~~quiz
 title: Root Flag
 kind: flag
 prompt: |
-  从应用用户权限出发，调查本地凭据及系统授权，获得 Root Flag。
-answer: "TTP{a4ps7u2ql6evx3nr}"
+  通过目标上的真实 sudo 授权获得 root 权限，提交 Root Flag。
+answer: "TTP{kf6rorl2vavezogv}"
 match: trim
-hint: 留意其他用户目录中可读取但未必是明文的凭据文件。
+hint: 先用当前账户检查 sudo 权限及其认证要求。
 ~~~

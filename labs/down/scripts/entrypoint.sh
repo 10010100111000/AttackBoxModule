@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 test -s /var/www/html/user_aeT1xa.txt
+test -s /home/www-data/web.txt
+test -s /home/aleks/user.txt
 test -s /root/root.txt
 test -s /home/aleks/.local/share/pswm/pswm
 mkdir -p /run/sshd /run/apache2 /var/lock/apache2

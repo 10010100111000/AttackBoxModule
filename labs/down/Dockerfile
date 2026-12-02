@@ -11,7 +11,7 @@ RUN apt-get update \
  && useradd --create-home --uid 1000 --shell /bin/bash aleks \
  && echo 'aleks:1uY3w22uc-Wr{xNHR~+E' | chpasswd \
  && usermod --append --groups sudo aleks \
- && mkdir -p /run/sshd /home/aleks/.local/share/pswm /home/aleks/.ssh /home/aleks/.cache \
+ && mkdir -p /run/sshd /home/aleks/.local/share/pswm /home/aleks/.ssh /home/aleks/.cache /home/www-data \
  && touch /home/aleks/.sudo_as_admin_successful \
  && rm -rf /var/lib/apt/lists/* /root/.cache/pip
 COPY site/index.php /var/www/html/index.php
@@ -20,7 +20,10 @@ COPY vendor/pswm /usr/bin/pswm
 COPY vendor/LICENSE /usr/share/doc/pswm/COPYING
 COPY vault/pswm /home/aleks/.local/share/pswm/pswm
 COPY scripts/entrypoint.sh /usr/local/bin/down-entrypoint
-COPY flags/user.txt /var/www/html/user_aeT1xa.txt
+# Four stage-specific release seeds, generated and synchronized before image build.
+COPY flags/flag01.txt /var/www/html/user_aeT1xa.txt
+COPY flags/flag02.txt /home/www-data/web.txt
+COPY flags/user.txt /home/aleks/user.txt
 COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     chmod 0755 /usr/bin/pswm /usr/local/bin/down-entrypoint; \
@@ -30,9 +33,15 @@ RUN set -eux; \
     chmod 0700 /home/aleks/.ssh /home/aleks/.cache; \
     chown root:www-data /var/www/html/user_aeT1xa.txt; \
     chmod 0640 /var/www/html/user_aeT1xa.txt; \
+    chown www-data:www-data /home/www-data /home/www-data/web.txt; \
+    chmod 0700 /home/www-data; \
+    chmod 0400 /home/www-data/web.txt; \
+    chown aleks:aleks /home/aleks/user.txt; \
+    chmod 0400 /home/aleks/user.txt; \
     chmod 0600 /root/root.txt; \
     chmod 0644 /var/www/html/index.php /var/www/html/style.css; \
     test "$(stat -c %a /root/root.txt)" = 600; \
+    test "$(stat -c %a /home/aleks/user.txt)" = 400; \
     python3 -c "import cryptocode, pathlib; text=cryptocode.decrypt(pathlib.Path('/home/aleks/.local/share/pswm/pswm').read_text().strip(), 'flower'); assert text and 'aleks@down\taleks\t1uY3w22uc-Wr{xNHR~+E' in text" ; \
     visudo -cf /etc/sudoers
 EXPOSE 22 80
