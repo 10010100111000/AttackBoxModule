@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run -d --name code-business-ci --memory 800m --pids-limit 256 -p 127.0.0.1:15000:5000 code-business-ci
+          docker run -d --name code-business-ci --memory 800m --pids-limit 256 -p 127.0.0.1:15000:5000 -p 127.0.0.1:12222:22 code-business-ci
           ready=0
           for i in $(seq 1 90); do
             status="$(docker inspect --format '{{.State.Status}}' code-business-ci)"
@@ -65,6 +65,22 @@ jobs:
           docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
           docker exec code-business-ci /usr/sbin/sshd -t
           docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
+      - name: Check real service ports and backup CLI
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import socket
+          with socket.create_connection(("127.0.0.1", 12222), timeout=5) as stream:
+              banner = stream.recv(128)
+          assert banner.startswith(b"SSH-2.0-"), banner
+          print("PASS: real OpenSSH service responds to network clients")
+          PY
+          docker exec code-business-ci id martin
+          docker exec code-business-ci id app-production
+          docker exec code-business-ci bash -n /usr/bin/backy.sh
+          output="$(docker exec code-business-ci /usr/bin/backy 2>&1 || true)"
+          printf '%s' "$output" | grep -q 'No task configuration provided'
+          echo "PASS: upstream Backy executable, wrapper syntax and Linux identities"
       - name: Report resource usage
         if: always()
         run: |
