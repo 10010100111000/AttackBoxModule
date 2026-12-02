@@ -74,12 +74,12 @@
 | Cronos | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238) | 一台 Ubuntu 24.04 目标、真实 BIND9 DNS AXFR、Apache 多 VHost、PHP mysqli/MariaDB 注入、真实 ping 命令执行、Laravel 13.45.0 Artisan 与 root Cron 提权；四枚版本化 Flag、五道 Challenge 均通过独立加严 E2E。镜像 145,685,786 bytes，内存 146.3 MiB，32 PIDs。PR #134 未合并或发布。 |
 | Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 尚未合并，GHCR 未发布。 |
 
-## 其余 main Lab
+## 其他已登记 Lab（包含当前 PR 待合并项）
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
-| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135) | configured | 已构建历史 daloRADIUS 2.2 beta 真实源码与 SNMP/MariaDB/SSH/Mosh 单容器；基础健康检查通过，完整网络会话尚待验证。 |
+| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[服务 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404) | configured | 单容器真实 daloRADIUS 2.2 beta、SNMP、MariaDB（9 条账户）、SSH 和 Mosh；原生管理员登录、用户列表/权限、PHP 源码检查、两枚 Flag 与三份 Challenge 同步均已通过。完整交互式 Mosh UDP 终端与 Web 表单写操作未独立验证；PR 尚在合并前验收。 |
 
 
 
@@ -93,7 +93,7 @@
 
 ## 下一步
 
-**当前 PR 分支 catalog 有 38 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 四枚 Flag 和五道 Challenge 已通过独立网络全链验收并合并/发布；Conversor 仍待完整 E2E；Underpass 已实现单容器历史服务并通过基础健康检查，但真实 Operator 认证和 Mosh 连接仍待独立验证。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
+**当前 PR 分支 catalog 有 38 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 四枚 Flag 和五道 Challenge 已通过独立网络全链验收并合并/发布；Conversor 仍待完整 E2E；Underpass 的原生 Operator 认证、RADIUS 账号查看、Flag 一致性与单容器服务检查已经通过；独立 Mosh UDP/PTY 会话和完整 Web 表单写入仍待验收。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
 
 ## Race 发布门槛
 
