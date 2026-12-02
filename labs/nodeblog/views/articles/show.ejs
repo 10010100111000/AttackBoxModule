@@ -9,7 +9,7 @@
       <p class="date"><%= new Date(article.createdAt).toLocaleDateString('en-US') %></p>
       <p><%= article.description %></p>
       <div class="article-body"><%= article.markdown %></div>
-      <% if (authenticated) { %><a href="/articles/<%= article.slug %>/edit" class="btn cyan">Edit</a><% } %>
+      <% if (authenticated) { %><a href="/articles/<%= article.slug %>/edit" class="btn cyan">Edit</a><form method="post" action="/logout" class="upload-form"><button type="submit" class="btn">Log out</button></form><% } %>
     </article>
   </main>
 </body>

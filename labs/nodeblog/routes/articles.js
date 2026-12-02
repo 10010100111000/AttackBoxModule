@@ -62,5 +62,21 @@ module.exports = (authenticated) => {
     if (!article) return res.status(404).send('Not Found');
     res.render('articles/new', { prefill: article });
   }));
+
+  // The editor must update the existing record instead of posting to /articles
+  // and silently creating a duplicate. Preserve slug, access and private state.
+  router.post('/:slug/edit', requireAuth, wrap(async (req, res) => {
+    const title = String(req.body.title || '').trim().slice(0, 200);
+    const description = String(req.body.description || '').slice(0, 4000);
+    const markdown = String(req.body.markdown || '').slice(0, 20000);
+    if (!title) return res.status(422).send('Article title is required');
+    const article = await Article.findOneAndUpdate(
+      { slug: req.params.slug },
+      { $set: { title, description, markdown } },
+      { new: true, runValidators: true }
+    ).lean();
+    if (!article) return res.status(404).send('Not Found');
+    res.redirect('/articles/' + article.slug);
+  }));
   return router;
 };

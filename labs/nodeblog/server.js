@@ -44,6 +44,10 @@ app.get('/', wrap(async (req, res) => {
 }));
 
 app.use('/login', require('./routes/login')(authenticated, cookie_secret));
+app.post('/logout', (_req, res) => {
+  res.clearCookie('auth', { path: '/' });
+  res.redirect('/');
+});
 app.use('/articles', require('./routes/articles')(authenticated));
 
 app.use((err, _req, res, _next) => {

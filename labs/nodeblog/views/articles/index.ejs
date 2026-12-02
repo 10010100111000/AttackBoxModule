@@ -12,6 +12,7 @@
     <div class="toolbar">
       <% if (authenticated) { %>
         <a class="btn green" href="/articles/new">New Article</a>
+        <form method="post" action="/logout" class="upload-form"><button type="submit" class="btn">Log out</button></form>
         <form method="post" action="/articles/xml" enctype="multipart/form-data" class="upload-form">
           <input id="article-upload" name="file" type="file" onchange="this.form.submit()" hidden>
           <label class="btn yellow" for="article-upload">Upload</label>
