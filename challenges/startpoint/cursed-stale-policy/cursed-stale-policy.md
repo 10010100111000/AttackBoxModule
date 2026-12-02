@@ -15,7 +15,7 @@ CSP Analyser 是一套为开发人员提供策略检查与内容审阅的在线�
 title: 获取审阅系统中的 Flag
 kind: flag
 prompt: |
-  取得 CSP Analyser 审阅系统持有的 Flag，并提交完整内容。
+  CSP Analyser 允许访客检查安全策略、提交测试内容，并查看自动审阅的记录。审阅员拥有访客无法直接查看的信息。请从这些公开功能开始调查，取得审阅员持有的 Flag。
 answer: "TTP{kayfdix6nweaay5l}"
 match: trim
 ~~~
