@@ -1,7 +1,2 @@
 #include <stdio.h>
-#include <unistd.h>
-int main(void) {
-    puts("[*] System scan initiated...");
-    puts("[SUCCESS] No threats detected.");
-    return 0;
-}
+int main(void) { puts("Era periodic integrity monitor"); return 0; }
