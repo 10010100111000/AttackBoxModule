@@ -120,6 +120,8 @@ jobs:
             health=$(docker inspect -f '{{.State.Health.Status}}' gavel-smoke)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then
               docker inspect gavel-smoke --format '{{json .State.Health}}' || true
+              docker exec gavel-smoke bash -c 'ls -ld /run /run/mysqld /var/run/mysqld; ls -l /run/mysqld/mysqld.sock; id www-data' || true
+              docker exec -u www-data gavel-smoke php -r 'try { new PDO("mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=gavel","gavel","gavel"); echo "PDO OK"; } catch (Throwable $e) { echo $e->getMessage(); }' || true
               exit 1
             fi
             if [ "$health" = healthy ]; then ready=1; break; fi
