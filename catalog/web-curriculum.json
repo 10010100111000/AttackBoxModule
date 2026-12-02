@@ -1922,24 +1922,27 @@
         "exposed_interface",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "sqli.where-hidden",
+        "sqli.db-enumeration"
+      ],
       "implemented_skills": [
         "sqli.where-hidden",
         "exposed_interface.admin-console",
         "service_pivot.db-service"
       ],
-      "lab_ci_status": "partial",
+      "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
-      "note": "HTB Gavel 独立单靶机复刻进行中：Ubuntu 22.04 / PHP 8.1 / Runkit7 / MySQL / OpenSSH，一个目标镜像复用四道累计 Challenge 与四枚版本化 Flag。实现暴露 Git 元数据、PDO emulated-prepare sort 注入、真实 Runkit bid-rule 执行，以及原生 C gavel-util/gaveld Unix-socket + SO_PEERCRED + RULE_PATH PHP CLI 配置边界。基础运行与 Flag smoke CI 已通过，完整攻击链未验收，因此 validated_skills 保持空、lab_ci_status 为 partial。Flag 01/02 是明确披露的 TryToPwn 学习阶段新增；原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制。与 Conversor/Bamboo 保持独立，不做跨机器合并。",
+      "note": "HTB Gavel 独立单靶机复刻进行中：Ubuntu 22.04 / PHP 8.1 / Runkit7 / MySQL / OpenSSH，一个目标镜像复用四道累计 Challenge 与四枚版本化 Flag。实现暴露 Git 元数据、PDO emulated-prepare sort 注入、真实 Runkit bid-rule 执行，以及原生 C gavel-util/gaveld Unix-socket + SO_PEERCRED + RULE_PATH PHP CLI 配置边界。单靶机独立非 root 攻击端四阶段完整 E2E 已通过（https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407），准确验证 SQLi、Web、User、Root 四枚 Flag；lab_ci_status 为 full_chain_ci。Flag 01/02 是明确披露的 TryToPwn 学习阶段新增；原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制。与 Conversor/Bamboo 保持独立，不做跨机器合并。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache 2.4, PHP 8.1, PECL runkit7 4.0.0a6, MySQL 8.0, OpenSSH, native C Unix-socket client/daemon",
         "initial_discovery": "HTTP/SSH enumeration, gavel.htb vhost, exposed application .git metadata",
         "key_constraint_or_mechanism": "PDO emulated-prepares placeholder desynchronization through the backtick-wrapped sort identifier; dynamic PHP rule execution via Runkit; local su transition despite SSH DenyUsers; root daemon trusts a caller-supplied readable RULE_PATH PHP ini",
         "attack_path": "exposed Git -> PDO sort/user_id SQLi -> auctioneer bcrypt recovery -> Runkit bid-rule execution as www-data -> su auctioneer -> gavel-util/gaveld Unix-socket protocol -> RULE_PATH PHP CLI sandbox override -> root",
         "incremental_learning_value": "One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target.",
-        "confidence": "source_reviewed_single_machine_reconstruction_e2e_pending"
+        "confidence": "independent_four_flag_e2e_passed_original_native_elf_reconstructed"
       },
-      "skill_mapping_stage": "single_machine_reconstruction_four_flag_e2e_pending",
+      "skill_mapping_stage": "verified_four_flag_lab_skill_mapping",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1949,10 +1952,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "e2e_ci_type": "not_verified",
+      "e2e_ci_status": "passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
+      "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/gavel-e2e.yml"
     },
     {
