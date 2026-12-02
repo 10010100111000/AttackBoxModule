@@ -154,13 +154,18 @@ jobs:
             health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
             if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
               docker logs "$target"
+              docker inspect -f '{{json .State.Health}}' "$target" || true
               echo "Nocturnal target failed before becoming healthy"
               exit 1
             fi
             if [ "$health" = "healthy" ]; then ready=1; break; fi
             sleep 2
           done
-          test "$ready" = 1
+          if [ "$ready" != 1 ]; then
+            echo "Nocturnal target failed its startup health deadline"
+            docker inspect -f '{{json .State.Health}}' "$target" || true
+            exit 1
+          fi
 
           docker run --rm --name nocturnal-attacker --network "$network" \
             --network-alias nocturnal-attacker \
