@@ -15,9 +15,9 @@ This target does not start a FreeRADIUS **NAS authentication daemon**; the daloR
 
 ## Discoverability and feature coverage
 
-The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exact paths, or credentials. The public HTTP root is an uninformative server landing page. Service and application identification must be earned by enumeration; SNMP advertises general internal-host information rather than directly naming the Web product. Focused challenges may indicate a technology category as their explicit learning objective, whereas the integrated scenario does not spoil the sequence.
+The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exact paths, or credentials. The public HTTP root uses the actual Ubuntu Apache package's default landing page, rather than a custom mock. Service and application identification must be earned by enumeration; SNMP advertises general internal-host information rather than directly naming the Web product. Focused challenges may indicate a technology category as their explicit learning objective, whereas the integrated scenario does not spoil the sequence.
 
-The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login, CSRF, real user listing, and selected native management/reporting and end-user login screen rendering. Billing/NAS integration, report generation with live accounting data, and full user CRUD are not considered verified unless covered by dedicated checks. Full RADIUS NAS authentication is deliberately not provided.
+The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login and CSRF, real credential-hash visibility only after login, protected account details, and selected native management/reporting and end-user login screen rendering. Billing/NAS integration, report generation with live accounting data, and full user CRUD are not considered verified unless covered by dedicated checks. Full RADIUS NAS authentication is deliberately not provided.
 
 ## Flag and Challenge policy
 
