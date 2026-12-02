@@ -16,13 +16,15 @@ lab: era
 
 ## 任务
 
-分析预览组件如何构建文件资源地址，借助内部 SSH 服务以普通用户身份读取 User Flag。
+分析文件预览与内部 SSH2 服务，最终以 Linux 普通用户 `eric` 的身份读取 `/home/eric/user.txt`，提交该文件中的 **User Flag**。管理员页面中的审计令牌不是本题答案。
+
+**判题范围：** 只提交上述指定位置的 Flag。它与同一靶机中的其他 Flag 分开判定，阶段之间不要求连续完成。
 
 ~~~quiz
 title: Local Access Flag
 kind: flag
 prompt: |
-  分析预览组件如何构建文件资源地址，借助内部 SSH 服务以普通用户身份读取 User Flag。
+  分析文件预览与内部 SSH2 服务，最终以 Linux 普通用户 `eric` 的身份读取 `/home/eric/user.txt`，提交该文件中的 **User Flag**。管理员页面中的审计令牌不是本题答案。
 answer: "TTP{4t5ieypauufs2rbt}"
 match: trim
 hint: 检查源码里 format 参数和 fopen 的拼接方式。某些 PHP 扩展会注册额外的流包装器。
