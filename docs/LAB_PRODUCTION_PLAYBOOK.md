@@ -15,7 +15,7 @@
 
 ### Current status and handoff
 
-Do not duplicate a fixed Lab count, release list, next machine, or active branch here. Check [catalog/web-curriculum.json](../catalog/web-curriculum.json), the [generated inventory](EXISTING_WEB_LAB_INVENTORY.md), and the latest GitHub Actions run for the relevant Lab.
+Use the research catalogues as the starting point for choosing and designing new Labs: [WEB_MACHINE_CANDIDATE_CATALOG.md](WEB_MACHINE_CANDIDATE_CATALOG.md), [HTB_PG_LINUX_MASTER_INDEX.md](HTB_PG_LINUX_MASTER_INDEX.md), [WEB_RESEARCH_LOG.md](WEB_RESEARCH_LOG.md) and component/combination studies. Do not duplicate a fixed completed-Lab count or current release list here. For current status and deduplication use [catalog/web-curriculum.json](../catalog/web-curriculum.json), the [generated inventory](EXISTING_WEB_LAB_INVENTORY.md), and the latest GitHub Actions run.
 
 A previous commit's success is historical evidence, not a current result. Only advertise the **currently active Challenge objectives**; if a Root stage is deferred, keep it out of the active Challenge tree and describe the limitation in that Lab's README. Conversor is already in main; its Docker delivery is being narrowed to Web/User in PR #122.
 

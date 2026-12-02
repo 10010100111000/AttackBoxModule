@@ -20,18 +20,27 @@
 - `challenges/**/<slug>/*.md`：玩家实际可见的考核目标、Hints 和 quiz 答案。
 - 不能上线的 Root 等阶段放在 Lab 的明确延期文档，而不是继续留作活跃 Challenge。
 
-## 历史研究和单台计划（非当前任务队列）
+## 研究资料是制作靶机的正式输入
 
-这些资料保留事实来源与探索过程，旧状态数字、候选顺序、旧分支和“下一台”不应再用于执行决策：
+**不要因为文档是早期研究就忽略、停用或清除它。** 选题从研究资料中发现优质目标；历史研究结论可以继续补充与修订。区别在于：研究文件描述**候选的价值、技术与可行性**；catalog 与当前 GitHub 记录描述**现在是否已制作、已验证或正在制作**。
 
-- [NEXT_WEB_LABS_PLAN.md](NEXT_WEB_LABS_PLAN.md) — 旧版开发排期
-- [WEB_RESEARCH_LOG.md](WEB_RESEARCH_LOG.md) — 研究轮次和来源
-- [WEB_MACHINE_CANDIDATE_CATALOG.md](WEB_MACHINE_CANDIDATE_CATALOG.md) — 第一批候选
-- [HTB_PG_LINUX_MASTER_INDEX.md](HTB_PG_LINUX_MASTER_INDEX.md) — HTB/PG 文献索引
-- [WEB_LAB_COMPOSITION_PROPOSALS.md](WEB_LAB_COMPOSITION_PROPOSALS.md) — 早期组合设想
-- [MACHINE_ARCHITECTURE_REUSE_RESEARCH.md](MACHINE_ARCHITECTURE_REUSE_RESEARCH.md) — 技术栈、镜像复用研究
-- [WEB_MACHINE_SELECTION.md](WEB_MACHINE_SELECTION.md) — 选型方法
-- [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md)、[ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md)、[GAVEL_LAB_PLAN.md](GAVEL_LAB_PLAN.md) — 单机研究/实施记录
+| 用途 | 主要研究资料 |
+|---|---|
+| 持续积累与修正各轮调查 | [WEB_RESEARCH_LOG.md](WEB_RESEARCH_LOG.md) |
+| 对比有来源的 HTB/PG/VulnHub 等候选 | [WEB_MACHINE_CANDIDATE_CATALOG.md](WEB_MACHINE_CANDIDATE_CATALOG.md) |
+| 浏览更多 HTB / PG 机器与原始 Writeup | [HTB_PG_LINUX_MASTER_INDEX.md](HTB_PG_LINUX_MASTER_INDEX.md) |
+| 对比真实服务与攻击技术组合 | [WEB_LAB_COMPOSITION_PROPOSALS.md](WEB_LAB_COMPOSITION_PROPOSALS.md) |
+| 评估运行时、资源成本和可复用实现 | [MACHINE_ARCHITECTURE_REUSE_RESEARCH.md](MACHINE_ARCHITECTURE_REUSE_RESEARCH.md) |
+| 参考此前讨论的机器排期 | [NEXT_WEB_LABS_PLAN.md](NEXT_WEB_LABS_PLAN.md) |
+| 选型方法与实现约束 | [WEB_MACHINE_SELECTION.md](WEB_MACHINE_SELECTION.md) |
+| 单机深入研究 | [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md)、[ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md)、[GAVEL_LAB_PLAN.md](GAVEL_LAB_PLAN.md) |
+
+### 正式制作前的核对
+
+1. 从研究索引和候选库挑选真实、适合学习的机器或技术方向，不因为同类知识点已有靶机就自动排除。
+2. 从已有研究出发核对来源、Writeup、实际版本、漏洞条件、镜像成本以及 Docker 可复现性；研究尚未完备的地方继续补足。
+3. 和 [catalog/web-curriculum.json](../catalog/web-curriculum.json)、当前 `main/labs/`、正在处理的 PR 去重，确认它不是已完成或正在制作的同一目标。
+4. 选定后在开发分支实现并验证，记录对应 Challenge/Flag 和实际 CI 结果，再更新 catalog。**不要用研究文件里的旧“下一台”“已完成”字样代替实时状态，也不要因这些字样丢弃研究内容。**
 
 ## CI 与交付范围
 
