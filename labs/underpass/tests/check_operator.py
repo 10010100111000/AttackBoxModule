@@ -62,6 +62,21 @@ def main():
     if "svcMosh" not in user_page:
         raise AssertionError(f"RADIUS user missing from authenticated application view: {user_page[-4500:]!r}")
     print("PASS: native operator dashboard and RADIUS user listing")
+    if "412DD4759978ACFCC81DEAB01B382403" not in user_page:
+        raise AssertionError("RADIUS MD5 field is not visible in the actual user listing")
+    detail = good.open(BASE + "mng-edit.php?username=svcMosh", timeout=10)
+    detail_html = detail.read().decode("utf-8", "replace")
+    if detail.status != 200 or "svcMosh" not in detail_html or "</html>" not in detail_html.lower():
+        raise AssertionError("native RADIUS account edit/detail view is incomplete")
+    print("PASS: real MD5 field and complete native account detail page")
+
+    visitor = new_session()
+    anonymous = visitor.open(BASE + "mng-list-all.php", timeout=10)
+    anonymous_html = anonymous.read().decode("utf-8", "replace")
+    if "svcMosh" in anonymous_html or "daloRADIUS :: Login" not in anonymous_html:
+        raise AssertionError("unauthenticated operator listing exposed account data")
+    print("PASS: unauthenticated visitors cannot directly read operator account listing")
+
     for page in ("mng-main.php", "mng-new.php", "rep-main.php"):
         result = good.open(BASE + page, timeout=10)
         rendered = result.read().decode("utf-8", "replace")
