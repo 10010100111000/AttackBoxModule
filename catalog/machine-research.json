@@ -102,7 +102,7 @@
       "platform": "htb",
       "id": "conversor"
     },
-    "note": "Down and Cronos are merged to main and GHCR published; Cronos research queue has been reconciled. User requested the next NEW machine selection, now HTB UnderPass, documented on lab/htb-underpass, not yet an image or Challenge. Conversor remains a separate existing-main Web/User item with incomplete full-scope acceptance; Artificial is already in PR #115. Do not duplicate either. No Worker deployment tasks.",
+    "note": "Down and Cronos are merged to main and published. Underpass has an authentic single-container implementation in draft PR #135 with pinned historical daloRADIUS, source and service CI, two synchronized Flags and three Challenges; native interactive Mosh and Web form mutations remain outside measured smoke scope. Maintain single-target focus; no Worker deployment tasks. Conversor remains a separate existing-main scope.",
     "items": [
       {
         "platform": "htb",
@@ -143,19 +143,19 @@
         "platform": "htb",
         "id": "underpass",
         "name": "UnderPass",
-        "status": "design_selected",
+        "status": "in_progress",
         "priority": "P1",
         "queue_order": 3,
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://0xdf.gitlab.io/2025/05/10/htb-underpass.html",
         "intended_stages": [
-          "Actual net-snmp SNMPv2c public read on UDP 161 discloses daloRADIUS service and player-discovered lab domain",
-          "Original-era upstream daloRADIUS operator UI with real MariaDB / FreeRADIUS and documented default operator credentials",
+          "Native net-snmp SNMPv2c UDP 161 discloses normal host/service metadata without explicitly naming the RADIUS application",
+          "Pinned 2024 daloRADIUS 2.2 beta operator UI with authentic MariaDB user database, original admin login and guarded management records",
           "Find actual MD5 RADIUS user entry, recover svcMosh password offline, authenticate to genuine OpenSSH",
           "Authentic passwordless sudo /usr/bin/mosh-server permission and real mosh-client UDP terminal obtain container-root Flag"
         ],
-        "merge_status": "selection_only_no_target_image_or_ci",
-        "note": "Only approved selection/design; version pinning of daloRADIUS 2.2-beta-era commit and real Mosh UDP/PTY need a validation spike before implementation. Plan up to four stage-scoped Flags, with optional SNMP/operator markers only when genuinely exposed through those services; core User/Root Flags must preserve permissions. One target Docker container, no extra attacker image publication."
+        "merge_status": "implementation_draft_ci_green_final_review_pending",
+        "note": "Underpass is implemented on lab/htb-underpass in PR #135: pinned real daloRADIUS 2.2 beta, Apache, SNMPv2c, MariaDB with nine accounts, OpenSSH and sudo Mosh binary. Image, health, native authenticated Web and Flag/Challenge synchronization CI pass. Independent interactive Mosh UDP/PTY and native Web form writes are not proven; no published image until merged to main. Exactly two baked Flags and three Challenge documents; no Worker changes."
       }
     ],
     "selected_next_new_lab": {
@@ -163,7 +163,7 @@
       "id": "underpass",
       "name": "UnderPass",
       "source_url": "https://0xdf.gitlab.io/2025/05/10/htb-underpass.html",
-      "stage": "selected_documented_impl_unstarted",
+      "stage": "implemented_draft_pr_135_service_ci_passed",
       "branch": "lab/htb-underpass"
     }
   },
@@ -1733,13 +1733,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "21 Dec 2024",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "underpass",
         "priority": "P1",
         "queue_order": 3,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Selected after Cronos for service-led Linux fundamentals: genuine net-snmp UDP/161 public disclosure -> authentic daloRADIUS 2.2-beta-era PHP operator portal and real FreeRADIUS/MariaDB data -> weak MD5 RADIUS user credential -> real OpenSSH svcMosh login -> passwordless sudo /usr/bin/mosh-server and actual UDP Mosh terminal to container root. Not yet implemented; must identify upstream 2.2-beta commit before cloning, verify direct UDP reachability and mosh-client PTY in attacker. No Chromium, kernel exploit, host privileges, or simulated endpoints.",
+        "selection_note": "Implemented on lab/htb-underpass in draft PR #135, historical daloRADIUS pinned and service-level CI passed. Two versioned baked User/Root Flags and three Challenges; native Web form writes and interactive Mosh UDP root session not independently verified. Not yet merged to main or published. No host privileges or simulated endpoints.",
         "tags": [
           "snmp",
           "snmpwalk",
