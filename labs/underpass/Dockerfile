@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  apache2 libapache2-mod-php php-cli php-mysql php-mbstring php-xml php-gd php-curl php-db \
  mariadb-server mariadb-client openssh-server sudo snmpd snmp mosh curl netcat-openbsd \
  ca-certificates \
- && rm -rf /var/lib/apt/lists/* /var/www/html/* \
+ && rm -rf /var/lib/apt/lists/* \
  && useradd -m -s /bin/bash svcMosh \
  && echo 'svcMosh:underwaterfriends' | chpasswd \
  && mkdir -p /run/sshd /run/mysqld /var/www/html/daloradius /var/www/daloradius/var/log \
@@ -25,7 +25,7 @@ COPY --from=source /src/contrib/db/fr3-mariadb-freeradius.sql /opt/underpass/fre
 COPY --from=source /src/contrib/db/mariadb-daloradius.sql /opt/underpass/daloradius.sql
 COPY --from=source /src/LICENSE /usr/share/doc/underpass-daloradius/LICENSE
 RUN cp /var/www/html/daloradius/app/common/includes/daloradius.conf.php.sample /var/www/html/daloradius/app/common/includes/daloradius.conf.php \
- && printf '%s\n' '<html><head><title>Apache2 Ubuntu Default Page: It works</title></head><body><h1>Apache2 Ubuntu Default Page</h1></body></html>' > /var/www/html/index.html \
+ && test -s /var/www/html/index.html \
  && chown -R www-data:www-data /var/www/daloradius/var
 COPY config/snmpd.conf /etc/snmp/snmpd.conf
 COPY scripts/entrypoint.sh /usr/local/bin/underpass-entrypoint
