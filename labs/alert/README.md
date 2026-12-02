@@ -14,6 +14,10 @@ Public original writeup evidence:
 
 Original Linux, Apache Basic Auth, SSH and cron privilege-escalation stages are intentionally excluded. The original PHP/private website assets are unavailable; this is independently written app glue based on public behavior, **not** a byte-for-byte copy.
 
+## Ordinary site behavior
+
+Contact submissions already persisted actual messages and queued administrator review, but the published contact page ignored its own `status=sent` redirect and never acknowledged success. The page now displays a real confirmation tied to the completed submission. The visible Donate control previously led to a fake amount input with no backend or payment processing; it now uses `href="#"` with an explicitly disabled label, and the nonfunctional donation form was removed. No fake checkout, extra exploit route, or false navigation is introduced. Email input is now validated before message storage. The existing Markdown upload/share and bot review remain unchanged. The HTTP acceptance verifies successful contact feedback in addition to the existing review path.
+
 ## Build and local startup
 
 ```sh
