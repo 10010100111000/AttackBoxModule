@@ -29,6 +29,10 @@ dog_save_content('post', 'Preparing a home for a rescue dog', '<p>Set aside a qu
 dog_save_content('post', 'Simple enrichment for rainy afternoons', '<p>Hide treats in a folded towel, practice familiar cues, or rotate safe toys to keep indoor time interesting.</p>');
 dog_save_content('post', 'Choosing a comfortable harness', '<p>Check the fit around the chest and shoulders, and inspect the straps regularly for wear.</p>');
 dog_save_content('page', 'About', '<p>Dog Blog is a small community for people who enjoy life with dogs. We share everyday care tips and practical ideas for new owners.</p><p>Contact the editorial team at support@example.invalid.</p>', dog_find_content('page'));
+if (module_exists('search')) {
+    user_role_grant_permissions(BACKDROP_ANONYMOUS_ROLE, array('search content'));
+    user_role_grant_permissions(BACKDROP_AUTHENTICATED_ROLE, array('search content'));
+}
 backdrop_flush_all_caches();
 if (module_exists('search')) {
     search_cron();
