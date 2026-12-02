@@ -44,4 +44,4 @@ For FTP passive connections made from outside the container, route ports 30000â€
 
 Source reference: https://0xdf.gitlab.io/2025/11/29/htb-era.html
 
-The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.
+The storage portal uses real PHP entry files (index/login/register/security_login/reset/upload/manage/download/logout) and a shared application router; every request executes native PHP with SQLite and Session state. The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.

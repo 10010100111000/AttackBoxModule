@@ -48,7 +48,7 @@ COPY --from=signature-builder /out/cert.pem /opt/era/private/cert.pem
 RUN set -eux; \
     chmod 0755 /usr/local/sbin/era-entrypoint /usr/local/sbin/era-monitor; \
     php -m | grep -qi 'sqlite3'; php -m | grep -qi 'zip'; php -m | grep -qi 'ssh2'; \
-    php -l /var/www/file/app.php; \
+    for p in /var/www/file/*.php; do php -l "$p"; done; \
     php /usr/local/lib/era/seed.php; \
     cp /opt/era/flags/user.txt /home/eric/user.txt; \
     cp /opt/era/flags/root.txt /root/root.txt; \

@@ -49,7 +49,10 @@ $base = '/var/www/file/files';
 $zip = new ZipArchive();
 if ($zip->open($base . '/site-backup-30-08-24.zip', ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true)
     throw new RuntimeException('Cannot create site backup');
-$zip->addFile('/var/www/file/app.php', 'app.php');
+foreach (glob('/var/www/file/*.php') as $sourceFile) {
+    $zip->addFile($sourceFile, basename($sourceFile));
+}
+$zip->addFile('/var/www/file/assets/era.css', 'assets/era.css');
 $zip->addFile($dbPath, 'filedb.sqlite');
 $zip->addFromString('ops/archive-audit.txt', "Archived release review: " . $archive . "\n");
 $zip->addFromString('README.txt', "ERA file service backup\nIncludes source and the SQLite snapshot.\n");

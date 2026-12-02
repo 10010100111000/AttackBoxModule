@@ -14,7 +14,7 @@ set -euo pipefail
 php -m | grep -qi sqlite3
 php -m | grep -qi ssh2
 php -m | grep -qi zip
-php -l /var/www/file/app.php
+for p in /var/www/file/*.php; do php -l "$p"; done
 php -l /usr/local/lib/era/seed.php
 nginx -t
 curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -Fq "Spaces for what comes next"
