@@ -2,6 +2,7 @@
 set -euo pipefail
 mkdir -p /run/mysqld /run/sshd /var/run
 chown mysql:mysql /run/mysqld
+chmod 0755 /run/mysqld
 if [ ! -d /var/lib/mysql/mysql ]; then
   mysqld --initialize-insecure --user=mysql --datadir=/var/lib/mysql
 fi
@@ -22,6 +23,8 @@ FLAG03="$(tr -d '\r\n' < /root/.gavel-seed/user.txt)"
 FLAG04="$(tr -d '\r\n' < /root/.gavel-seed/root.txt)"
 for value in "$FLAG01" "$FLAG02" "$FLAG03" "$FLAG04"; do [[ "$value" =~ ^TTP\{[a-z2-7]{16}\}$ ]] || { echo "Invalid Gavel Flag seed" >&2; exit 1; }; done
 sed -e "s/__FLAG01__/$FLAG01/g" /opt/gavel/init.sql | mysql -uroot gavel
+stat -c 'Gavel MySQL socket: %n %U:%G %a' /run/mysqld /run/mysqld/mysqld.sock
+runuser -u www-data -- php -r 'new PDO("mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=gavel;charset=utf8mb4", "gavel", "gavel"); echo "www-data PDO: connected\n";'
 printf '%s\n' "$FLAG02" > /opt/gavel/flags/web.txt
 printf '%s\n' "$FLAG03" > /home/auctioneer/user.txt
 printf '%s\n' "$FLAG04" > /root/root.txt
