@@ -12,11 +12,45 @@ lab: gavel
 
 ## 任务
 
-1. 重复完成 SQL 注入、Runkit Web 执行和 auctioneer 本地用户阶段。
-2. 逆向分析 `gavel-util` 的请求格式、环境变量收集与 Unix Socket 通信。
-3. 分析 `gaveld` 的 peer credential 检查、PHP 子进程调用和 `RULE_PATH` 处理。
-4. 利用可读 PHP ini 路径覆盖受限配置，并通过第二次规则提交取得 Root。
-5. 读取 `/root/root.txt`。
+1. 从公开 Git 元数据恢复网站源码，利用 PDO SQL 注入提取 Flag 01。
+2. 使用恢复的凭据触发真实 Runkit 规则执行，取得 Flag 02。
+3. 使用本地 su 切换到 auctioneer，取得 Flag 03。
+4. 逆向分析 `gavel-util` 的请求格式、环境变量收集与 Unix Socket 通信。
+5. 分析 `gaveld` 的 peer credential 检查、PHP 子进程调用和 `RULE_PATH` 处理。
+6. 利用可读 PHP ini 路径覆盖受限配置，并通过第二次规则提交取得 Root Flag 04。
+
+```quiz
+title: Inventory SQL Injection (Flag 01)
+kind: flag
+prompt: |
+  从库存排序参数的 PDO SQL 注入中提取 challenge_secrets 表内 inventory_audit 对应的 Flag。
+answer: "TTP{gavelasqli2m4p7x}"
+match: trim
+hint: |
+  关注 sort 被放进反引号标识符后，PDO 如何处理查询模板中的问号。
+```
+
+```quiz
+title: Runkit PHP Execution (Flag 02)
+kind: flag
+prompt: |
+  使用 Flag 01 阶段恢复的管理员凭据触发真实 Runkit 规则执行，并以 www-data 身份读取 /opt/gavel/flags/web.txt。
+answer: "TTP{gavelbweb2m4p7xy}"
+match: trim
+hint: |
+  修改规则本身不会执行代码。需要找到会调用 ruleCheck 的真实竞拍请求。
+```
+
+```quiz
+title: Local User Access (Flag 03)
+kind: flag
+prompt: |
+  完成前两个 Flag 阶段，通过本地 su 身份切换到 auctioneer，并读取 /home/auctioneer/user.txt。
+answer: "TTP{gavelcusr2m4p7xy}"
+match: trim
+hint: |
+  检查 sshd_config 中的 DenyUsers，并区分 SSH 登录与本地 su 身份验证。
+```
 
 ```quiz
 title: Root Privilege Escalation (Flag 04)
