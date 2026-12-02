@@ -9,9 +9,10 @@ $stmt = db()->prepare('SELECT id FROM users WHERE username = ?');
 $stmt->execute([$username]);
 $owner = $stmt->fetch();
 if (!$owner) {
-    // Unknown usernames are redirected, while known usernames have a
-    // distinct missing-file response. This difference is an enumeration oracle.
-    header('Location: /');
+    // Unknown users return a different response from valid users with no file.
+    http_response_code(200);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'User not found';
     exit;
 }
 
