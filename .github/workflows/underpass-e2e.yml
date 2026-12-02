@@ -22,11 +22,12 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_underpass_release.py --version 0.1.0
           git diff --exit-code -- labs/underpass/flags challenges/integrated/underpass challenges/network-services/underpass challenges/linux-privilege-escalation/underpass
-          python3 -m py_compile scripts/generate_underpass_release.py
+          python3 -m py_compile scripts/generate_underpass_release.py labs/underpass/tests/check_operator.py labs/underpass/tests/check_stages.py
       - name: Build actual historical target
         run: |
           docker build --pull -t ttp-underpass:ci labs/underpass
           docker image inspect ttp-underpass:ci --format 'SIZE_BYTES={{.Size}}'
+          docker build --pull -t ttp-underpass-e2e-client:ci -f labs/underpass/tests/Dockerfile.attacker labs/underpass/tests
       - name: One isolated real target service smoke test
         run: |
           set -euo pipefail
@@ -64,6 +65,16 @@ jobs:
             -e TARGET_URL=http://underpass-target \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
             python:3-alpine python /tests/check_operator.py
+          # Independent client starts from a known foothold for each Flag;
+          # neither stage reads target files via docker exec or repeats initial recon.
+          # The manifest is mounted into the throwaway client ONLY to verify
+          # retrieved bytes against the exact answers baked into this image.
+          for stage in user root; do
+            timeout 70 docker run --rm --network underpass-ci --memory 256m --pids-limit 96 \
+              -e TARGET_HOST=underpass-target \
+              -v "$PWD/labs/underpass/flags/releases/0.1.0.json:/opt/staged-tests/manifest.json:ro" \
+              ttp-underpass-e2e-client:ci --stage "$stage"
+          done
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE username='svcMosh' AND attribute='MD5-Password'" | grep -qx 1
           docker exec -u svcMosh underpass-target sh -c 'test -r /home/svcMosh/user.txt && ! test -r /root/root.txt'
           # All native operator/subscriber PHP entry points are the pinned upstream source.
