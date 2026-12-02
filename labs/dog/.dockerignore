@@ -1,0 +1,5 @@
+tests/
+*.log
+README.md
+writeup.md
+.git/

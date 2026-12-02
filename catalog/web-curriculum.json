@@ -2245,6 +2245,50 @@
         "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
       }
+    },
+    {
+      "id": "dog",
+      "path": "labs/dog",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merge/GHCR pending.",
+      "variant_profile": {
+        "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
+        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
+        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
+      },
+      "skill_mapping_stage": "validated_stage_based_network_e2e",
+      "manual_validation": {
+        "status": "not_reviewed"
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
+      "challenge_slugs": [
+        "challenges/integrated/dog/Dog.md",
+        "challenges/authentication/dog/blog-access.md",
+        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
+      ],
+      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
+      "e2e_ci_type": "dedicated_lab_segmented"
     }
   ],
   "backlog": [
