@@ -41,6 +41,15 @@ The reconstruction deliberately uses its own accounts and passwords rather than 
 
 ## Validation
 
-Implementation is in progress. The dedicated E2E must prove the complete network-only player path, including the actual ISPConfig language editor code injection, UID 0 and all four exact versioned Flags. A Docker build, health check or successful ISPConfig login alone is not acceptance.
+**Validated: four of four exact versioned Flags recovered by an independent, non-root, network-only attacker.** The full GitHub Actions acceptance run succeeded on December 2, 2026:
 
-See source-lock.json for source evidence and reconstruction boundaries.
+- [Nocturnal full-chain E2E run 46937264385](https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385).
+- Normal registration/upload, unauthenticated username enumeration and Amanda's ODT IDOR Flag: PASS.
+- PHP backup newline/Tab injection as www-data, SQLite and MD5 credential recovery, and real Tobias SSH User Flag: PASS.
+- Loopback-only ISPConfig through SSH tunneling, authenticated real CVE-2023-46818 language-editor PHP injection, UID 0 and the exact Root Flag: PASS.
+- Four Flag seeds matched the release manifest and all four Challenge answer fields.
+- Target image 160,080,135 bytes; disposable attacker image 46,031,534 bytes. At acceptance, the target used 109.1 MiB RAM and 46 PIDs.
+
+The target and UID 65534 attacker run in separate containers on an internal-only Docker network. The learner-path test does not mount the target filesystem, receive a Docker socket, retrieve Flags through docker exec, or use an artificial root helper. The actual ISPConfig program is served on loopback by a root-owned PHP CLI web process, which makes this intentionally vulnerable single-target reconstruction's Root execution path functional.
+
+See source-lock.json for original-machine source evidence, reproduction-specific choices and acceptance scope.
