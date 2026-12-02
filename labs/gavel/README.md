@@ -16,7 +16,7 @@ Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventi
 ## Services
 - HTTP: port 80, virtual host `gavel.htb`.
 - SSH: port 22.
-- MySQL is local-only.
+- MySQL is local-only and bound to `127.0.0.1`; PHP PDO uses loopback TCP to avoid exposing the Unix socket to Apache's confined service context.
 - `gaveld`: `/var/run/gaveld.sock`, `root:gavel-seller`, mode `0660`.
 - `util-linux` provides `script` for the local PTY-backed `su` transition used by the User-stage acceptance.
 
