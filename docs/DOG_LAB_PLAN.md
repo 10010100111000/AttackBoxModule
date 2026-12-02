@@ -1,6 +1,6 @@
 # Dog Lab — implementation and acceptance plan
 
-Status: native CMS baseline implemented and business CI passed; security objectives and release acceptance incomplete. No active Challenge or Flag release yet. This document is not a completion or publication record.
+Status: native CMS business CI passed; two immutable 0.1.0 Flag seeds and a branch-only integrated Challenge have been created. Original security chain, stage accessibility and release acceptance are incomplete. This is not a completion or publication record.
 
 ## Source and fidelity
 
@@ -19,9 +19,9 @@ Status: native CMS baseline implemented and business CI passed; security objecti
 | About page | Real CMS content and site-consistent navigation | Passed in business CI |
 | Search | Known seeded article found; unmatched query returns meaningful empty state | Passed in business CI |
 | Login and password-reset UI | Native forms; correct and incorrect input behavior | Login success/rejection and reset form rendering passed; reset mail delivery untested |
-| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Existing article edit passed; new article creation added to CI in commit `0ca2031`, pending evidence |
+| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Native article creation, editing and fresh-request persistence passed ([CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338)); restart persistence passed ([CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371)) |
 | Account/logout | Session ends and restricted views require authentication again | Passed in business CI |
-| Links and assets | Check representative navigation; unsupported decorative links do not pretend to work | Article/About links tested; full asset/link audit pending |
+| Links and assets | Check representative navigation; unsupported decorative links do not pretend to work | Representative public routes and native same-origin stylesheet/script/image requests passed ([CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337)); an exhaustive link crawl is not claimed |
 
 Use test-only accounts and disposable content in isolated CI. Restore or discard test state. Retain the genuine application's default features; do not add arbitrary unrelated subsystems.
 
@@ -30,10 +30,10 @@ Use test-only accounts and disposable content in isolated CI. Restore or discard
 - [x] Pin upstream commit `6c95358d78f1eae7edb2956134b45ab43b8afd59`; Debian 12 slim, native Apache/PHP and MariaDB. Original OS/package versions differ.
 - [x] Implement single-container CMS baseline, local database socket, HTTP healthcheck and loopback-only CI port.
 - [x] Validate representative native CMS business flows in clean target (run 46989631167). Full asset audit remains pending.
-- [ ] Define active Challenge objectives and distinct Flag locations based on the original machine, with stage prerequisites documented.
+- [x] Define two branch-only User and Root Challenge objectives with distinct immutable Flag seeds; file locations and privilege requirements are defined. Actual access via the original attack path remains unverified.
 - [ ] Validate each active objective in isolated, disposable CI; exact Flag matches current release manifest and bound Challenge. Report stage-based validation separately from full-chain validation.
 - [ ] Synchronize Lab README, writeup, Challenge metadata, versioned Flag manifest, catalog/web-curriculum.json, catalog/machine-research.json and applicable coverage/inventory documents using actual evidence.
-- [ ] Record build size, startup time, resource measurements and CI links.
+- [x] Record build/image size and steady-state runtime memory/PIDs: **149824760 bytes**, **134.9 MiB**, **25 PIDs** (CI 46991252121). Startup health passed; precise startup duration not benchmarked.
 - [ ] Merge only when all active objectives and normal application checks have passed; verify main image publication separately.
 
 No Worker changes or public exposure. Do not record unimplemented stages or tests as passed.
@@ -46,4 +46,12 @@ No Worker changes or public exposure. Do not record unimplemented stages or test
 
 - [46989631167](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989631167): successful build, startup, native HTTP business flows, image measurement and cleanup at commit `11598571344193fcacfaaa7b5a91e0ac0b0962c7`. This is business acceptance only.
 
-- [46990532338](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338): expanded native content creation and route checks, pending CI result when this note was written. No Flag-chain conclusion is implied.
+- [46990532338](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338): successful native content creation and route checks.
+- [46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): native CSS/JS and image response audit passed.
+- [46991018371](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371): new article survived a target-container restart, business flows passed; 149815626-byte image, 134.8 MiB, 25 PIDs.
+- [46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable manifest = baked User/Root seeds = two Challenge answers; shell checks demonstrate Web and ordinary user cannot directly read more privileged Flag files. This is **permission/consistency acceptance only**, not network E2E. Image 149824760 bytes, 134.9 MiB, 25 PIDs.
+- [46991424105](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105): new curriculum/catalog validation added to the same branch CI; verify final completed status before marking this run passed.
+
+## Blocking functional gap
+
+The production Dog player path is **not available** just because the versioned Flag files exist: currently there is no original Web-disclosure/credential discovery, no authenticated native CMS foothold verified for the learner, no configured SSH access, and no Bee sudo privilege transition. The stand-alone Docker business image alone cannot satisfy the two Challenge objectives. **Do not merge into main or publish.**
