@@ -67,9 +67,9 @@
       },
       "by_status": {
         "candidate_recorded": 97,
-        "existing_lab": 25,
+        "existing_lab": 26,
         "not_reviewed": 216,
-        "implementation_in_progress": 2
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -178,7 +178,7 @@
         "platform": "htb",
         "id": "dog",
         "name": "Dog",
-        "status": "implemented_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "queue_order": 4,
         "scope": "faithful_single_machine_reconstruction",
@@ -190,8 +190,8 @@
           "Ordinary OpenSSH user access",
           "Real Bee sudo root capability"
         ],
-        "merge_status": "PR_157_stage_network_e2e_passed_waiting_main_merge",
-        "note": "Stage-based independent network-client E2E passed at CI 46993663461 (historical Git HTTP recovery -> native CMS module Web Flag; SSH User Flag; sudo Bee Root Flag). Normal CMS business, FAQ/community navigation and content persistence passed CI 46993215824. Three immutable 0.1.0 Flags/three Challenges. Main merge and GHCR publication pending; stage test supplies username from documented prerequisite."
+        "merge_status": "merged_main_ghcr_published",
+        "note": "PR #164 merged 0b14be9f8ea8; isolated non-root Git/CMS/SSH/Bee real stage tests CI #46995219944, native business/restart CI #46995219723, main GHCR image CI #46995623198 all green. Published ghcr.io/10010100111000/attackbox-labs:dog-latest and immutable tag dog-sha-0b14be9f8ea8; Worker deployment out of scope."
       }
     ],
     "selected_next_new_lab": {
@@ -1503,13 +1503,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
-        "status": "implementation_in_progress",
+        "status": "existing_lab",
         "existing_lab_id": "dog",
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
-        "implementation_risk": "main_merge_and_publish_pending",
-        "selection_note": "Real Backdrop CMS, three distinct immutable flags and three Challenge objectives; native business CI #46993215824 and independent Web/User/Root stage E2E #46993663461 passed; pending main merge and GHCR.",
+        "implementation_risk": "released_verified_native_stages",
+        "selection_note": "Dog merged via PR #164 (0b14be9f8ea8); native Backdrop CMS business CI #46995219723, staged network E2E #46995219944, GHCR publish CI #46995623198 all passed. Three immutable 0.1.0 Flag stages share one target.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
