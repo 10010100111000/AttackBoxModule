@@ -32,13 +32,13 @@ jobs:
       - name: Check out the pull request or released main snapshot
         uses: actions/checkout@v4
         with:
-          ref: @${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
           fetch-depth: 0
 
       - name: Generate disposable PR Flags or select the committed release
         id: release
         env:
-          EVENT_NAME: @${{ github.event_name }
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ]; then
@@ -67,7 +67,7 @@ jobs:
       - name: Verify Manifest, four image seeds and four Challenge answers
         id: flags
         env:
-          VERSION: @${{ steps.release.outputs.version }
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -115,10 +115,10 @@ jobs:
 
       - name: Run the full learner path against one isolated target
         env:
-          EXPECTED_WEB_IDOR: @${{ steps.flags.outputs.WEB_IDOR }
-          EXPECTED_WEB_RCE: @${{ steps.flags.outputs.WEB_RCE }
-          EXPECTED_USER: @${{ steps.flags.outputs.USER }
-          EXPECTED_ROOT: @${{ steps.flags.outputs.ROOT }
+          EXPECTED_WEB_IDOR: ${{ steps.flags.outputs.WEB_IDOR }}
+          EXPECTED_WEB_RCE: ${{ steps.flags.outputs.WEB_RCE }}
+          EXPECTED_USER: ${{ steps.flags.outputs.USER }}
+          EXPECTED_ROOT: ${{ steps.flags.outputs.ROOT }}
         shell: bash
         run: |
           set -euo pipefail
