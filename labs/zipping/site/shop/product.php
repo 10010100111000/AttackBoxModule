@@ -23,5 +23,13 @@ if (isset($_GET['id'])) {
 <h1><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h1>
 <p><?= htmlspecialchars($product['description'], ENT_QUOTES, 'UTF-8') ?></p>
 <p class="price">$<?= htmlspecialchars((string)$product['price'], ENT_QUOTES, 'UTF-8') ?></p>
+<form class="purchase" action="/cart.php" method="post">
+  <input type="hidden" name="action" value="add">
+  <input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+  <label for="qty">Quantity</label>
+  <input id="qty" type="number" name="quantity" value="1" min="1" max="<?= max(1,(int)$product['quantity']) ?>" required>
+  <button class="button" type="submit">Add to cart</button>
+</form>
+<a href="/cart.php">View shopping cart</a>
 <a class="button" href="/shop/">Back to collection</a>
 </div></section>

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Black-box HTTP client for the three real Zipping Challenge paths."""
 import io
+import http.cookiejar
 import os
 import re
 import stat
@@ -68,6 +69,39 @@ with zipfile.ZipFile(invalid, "w") as archive:
     archive.writestr("plain.txt", "not a PDF")
 _, rejected = upload_zip("resume.zip", invalid.getvalue())
 assert "must have a .pdf extension" in rejected
+
+
+# Exercise the actual normal ecommerce workflow independently of exploit routes.
+shopper = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def shop(path, fields=None):
+    headers = {}
+    data = None
+    if fields is not None:
+        data = urllib.parse.urlencode(fields).encode()
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    with shopper.open(urllib.request.Request(BASE + path, data=data, headers=headers), timeout=15) as res:
+        return res.status, res.geturl(), res.read().decode("utf-8", "replace")
+
+_, _, cart_empty = shop("/cart.php")
+assert "Your cart is empty" in cart_empty
+_, _, cart_added = shop("/cart.php", {"action": "add", "product_id": "1", "quantity": "2"})
+assert "Classic Leather" in cart_added and "$378.00" in cart_added
+_, _, cart_again = shop("/cart.php")
+assert "$378.00" in cart_again, "Session cart did not persist"
+_, _, checkout_form = shop("/checkout.php")
+assert "Request your order" in checkout_form and 'name="email"' in checkout_form
+_, receipt_url, receipt_page = shop("/checkout.php", {
+    "name": "Taylor Nguyen", "email": "customer@example.org", "address": "18 Bay Road, Unit 3"
+})
+assert "/order.php?receipt=" in receipt_url
+assert "Order received" in receipt_page and "Classic Leather" in receipt_page
+assert "$378.00" in receipt_page and "Taylor Nguyen" in receipt_page
+receipt_path = urllib.parse.urlsplit(receipt_url)
+_, _, saved_receipt = shop(receipt_path.path + "?" + receipt_path.query)
+assert "Order received" in saved_receipt and "$378.00" in saved_receipt
+_, _, empty_again = shop("/cart.php")
+assert "Your cart is empty" in empty_again, "Checkout did not clear session cart"
+print("PASS: real cart session, price calculation, MariaDB order and receipt lookup")
 
 print("[3/12] Use a real Unix symlink in a ZIP archive")
 passwd = leak("/etc/passwd")

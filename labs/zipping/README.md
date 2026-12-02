@@ -16,6 +16,12 @@ No SSH, sudo, Linux root, shared-object injection, or extra Docker Capability is
 
 The original private PHP source and theme assets are not available. Functionality and vulnerable primitives are reconstructed from publicly verified writeups and official machine synopsis, while product data and visual style are independently authored. No fake parser or simulated file-read endpoint is used.
 
+## Normal watch-store functionality
+
+The original watch storefront supports shopping cart and order placement, but the initial reconstruction only displayed a catalog and product details. This revision preserves the existing vulnerable `/shop/index.php?page=product&id=...` and normal resumes route, while adding real session-backed cart quantity management and a database-backed order-request checkout flow. Submitting checkout writes an `orders` row and individual `order_items` into **MariaDB**; the buyer receives an unguessable receipt token and can revisit the order status. No actual payment provider or shipment is simulated. The cart, checkout and receipt are standalone PHP pages, not fake placeholder links. Additional database write privileges are scoped to the two new order tables; the original shop account's SQL injection, MariaDB FILE rights, Flag tables and upload/LFI paths are preserved.
+
+Original machine's cart/order functionality is documented at [0xdf](https://0xdf.gitlab.io/2024/01/13/htb-zipping.html) and [Jacob Krell](https://jacobkrell.com/writeups/ctf-writeups/htb-machines/zipping). Photographs and exact branding are not the point of reconstruction; functional business workflows matter.
+
 ## Challenge set
 
 - **Archive Exposure** — `file-security`: ZIP Unix symlink and application configuration disclosure; Flag 01 is stored in the real PHP configuration file.
