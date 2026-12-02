@@ -10,6 +10,7 @@
 - `docs/EXISTING_WEB_LAB_INVENTORY.md` is the human-readable inventory and next-Lab queue.
 - `docs/WEB_LAB_DESIGN.md` is the broader Web curriculum and design plan.
 - `docs/CHALLENGE_TAXONOMY.md` defines the extensible Challenge categories and Tag rules.
+- `docs/CHALLENGE_AUTHORING_STANDARD.md` documents the actual AttackBox Challenge importer contract, story-writing conventions and sibling official writeup layout.
 - `catalog/web-competencies.json` is the canonical skill taxonomy.
 - This playbook defines the execution procedure and user constraints.
 
@@ -33,7 +34,7 @@ The candidate shortlist is frozen. Work one standalone machine at a time. A Lab 
 7. Keep the scope appropriate to this platform: Linux Docker Labs. No Windows Labs, nested containers, container escape or host compromise. Do not force SSH/root stages onto a Web-only Lab.
 8. Use Flag count according to each Challenge's intended objective. A Web-only Challenge normally has one Web Flag; only add a Root Flag to a Challenge that genuinely tests a real Linux privilege-escalation stage. Multiple Challenges may reuse the same Lab image and may each have their own Flag.
 9. Keep images small: multi-stage builds where useful, minimal runtime packages, remove caches/build tools, use a non-root runtime user, healthchecks and resource limits.
-10. Include a clear `README.md` and a discovery-led `writeup.md` for the Lab. Keep filenames compatible with the existing AttackBox parser; use simple names without spaces.
+10. Keep a clear Lab `README.md` and optional full-machine internal `labs/<slug>/writeup.md`. Each active Challenge must use `challenges/<challenge-slug>/<title>.md` and its own sibling `writeup.md` for platform-visible official solutions. Use the actual parser's flat slug structure; no category subfolder.
 11. Do not ask the user to manually verify the Lab. PR checks should verify the active learning objectives without pretending deferred or untested stages have passed.
 12. Keep this workflow limited to repository-side Lab implementation, documentation and CI. Platform deployment and runtime operations are outside this task.
 
@@ -59,7 +60,7 @@ A **Challenge is a learning/assessment unit; a Lab is the reusable runtime envir
 - Each Challenge should test a defined subset of skills and have its own objective and Flag answer(s). Different Challenges may use different Flags, or intentionally reuse a Flag when the learning design is cumulative.
 - A Challenge may combine several skills when the intended exercise is an integrated path. A separate focused Challenge may reuse the same Lab to isolate one part of that path.
 - Do not create another Docker image, copy of the vulnerable application, or near-duplicate Lab merely because a new Challenge targets a different skill.
-- Keep the Lab README and technical implementation evidence at the Lab level; keep learner-facing objectives and hints in each Challenge file. A Lab-level writeup may cover the full chain and link the relevant focused Challenges.
+- Keep technical details and test evidence at Lab level. Each Challenge contains independent, varied in-world narrative and an explicit Flag destination in quiz.title/prompt, **without hint fields or attack-path spoilers**; put its official solution in its own sibling `writeup.md`. A Lab-level writeup may cover the complete chain, but is not imported by the platform.
 
 CI should build the Lab image once and verify normal services and Flag consistency against that same image where practical. If an independent E2E is explicitly run, use **one fresh instance** and check the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
 
@@ -99,7 +100,7 @@ The Challenge should describe the scenario and objective, not give away the vuln
 - Ensure the intended vulnerability is reachable through the normal exposed interface.
 - Store the Flag at the natural target of the vulnerability: an existing database/business record, protected page/API response, application data, uploaded object or filesystem path as appropriate. Do not force every Flag into a local file. CI must bake the generated release value into the image at that location.
 - Add a standalone `exploit.py` or equivalent independent player only when useful for the real intended route.
-- Write a complete `writeup.md` that starts with reconnaissance and normal behavior, then explains discovery, exploitation, Flag retrieval, root cause and remediation.
+- Maintain a Lab-level technical writeup if useful for the entire machine. For every active Challenge, prepare a sibling `challenges/<challenge-slug>/writeup.md` that covers that Challenge's scope, underlying behavior, Flag retrieval, root cause, and validation limits. The platform does not import a writeup stored only in `labs/<slug>/`.
 - Do not put the answer or payload in the player-facing Challenge.
 
 ### D. CI-baked Flag and release consistency
@@ -170,7 +171,7 @@ Use these E2E states consistently:
 
 1. `labs/<slug>/README.md`: real component versions and services, Docker runtime constraints, which Challenges/Flags are delivered, which stages are deferred, and what CI actually verified.
 2. `labs/<slug>/writeup.md`: preserve the source-backed discovery/exploitation research, describe the implemented learner path and any reconstruction differences; do not erase original research or pretend deferred steps work.
-3. `challenges/**/<slug>/*.md`: category, objective, hints, `lab` binding, and versioned `quiz.answer` for **every active Challenge**; remove/defer only the unpublished Challenges.
+3. `challenges/<challenge-slug>/<title>.md` plus same-directory `writeup.md`: use YAML `category`, `level`, `lab` and creative `summary`, clearly name the Flag's target file/record in every `quiz.title` and `prompt`, sync versioned `quiz.answer`, and do not include hint fields or attack-path spoilers. The parser ignores category/slug/title nesting; remove/defer only unpublished Challenges.
 4. `catalog/web-curriculum.json`: current machine and Challenge scope, implemented versus validated skills, completion/E2E state, actual tested commit, workflow URL and any remaining limitations; do not promote smoke to E2E.
 5. Run `python3 scripts/generate_lab_skill_coverage.py` and commit any generated changes to `docs/LAB_SKILL_COVERAGE.md` and `docs/EXISTING_WEB_LAB_INVENTORY.md`. Never hand-edit their generated regions.
 6. Update the affected candidate/selection/roadmap research when a machine's selection or construction status changes; **retain the historical findings, source links and original analysis**. Correct current-state references without deleting useful research.

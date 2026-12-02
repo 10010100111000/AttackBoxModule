@@ -33,7 +33,7 @@ YAML 配置头不接受随意添加的字段。标题来自文件名，不要把
 
 每道需要交 Flag 的题目，在正文顶层写独立的 ~~~quiz 围栏，内容使用 YAML 字段：
 
-~~~text
+~~~~text
 ~~~quiz
 title: 获取 /home/example/user.txt
 kind: flag
@@ -42,7 +42,7 @@ prompt: |
 answer: "TTP{exampleonly}"
 match: trim
 ~~~
-~~~
+~~~~
 
 - title：**明确说明要取得哪个文件/页面/业务记录上的 Flag**，但不得说明如何获取。路径性 Flag 通常写“获取 /具体/路径/文件名”；DB 或页面 Flag 写清楚业务目标，不给漏洞入口。
 - prompt：清楚告知交什么，与 title 指向同一个目标；不要重复教学、命令或暗示。

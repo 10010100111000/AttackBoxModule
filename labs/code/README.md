@@ -53,6 +53,18 @@ docker inspect --format '{{.State.Health.Status}}' code
 
 Target services: TCP 5000 (editor), TCP 22 (SSH). Actual player AttackBox and target should share the same dedicated private network. Do not change Worker scheduling.
 
+## Player content and official solutions
+
+The AttackBox parser recognizes one challenge Markdown document at `challenges/<challenge-slug>/<title>.md` and its optional sibling `writeup.md`. A Lab-level `labs/code/writeup.md` is for internal whole-machine research only; it is **not** the automatically imported official solution.
+
+Code has three parser-compatible Challenge directories, all bound by `lab: code` to this one Docker image:
+
+- `challenges/code/Code.md` and `challenges/code/writeup.md` — the cumulative User/Root objective.
+- `challenges/code-editor/一行不差.md` and `challenges/code-editor/writeup.md` — the focused User objective.
+- `challenges/code-night-shift/夜班守则.md` and `challenges/code-night-shift/writeup.md` — the focused Root objective.
+
+Player stories deliberately omit all hints and attack-route clues. Their `quiz.title` and prompt identify the exact Flag file target, not the means of reaching it. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
+
 ## Acceptance / limitations
 
 The dedicated `.github/workflows/code-business.yml` runs one clean target and verifies native HTTP business flows, static assets, auth/session correctness, working snippet persistence, environment consistency, and Flag/quiz agreement. [CI #46993124775](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993124775) passed on commit `747f84e0aabd769ed463a231dcd8ebdfe07cc8a9`; measured image 67,255,433 bytes, runtime memory 67.68 MiB and 5 PIDs. This is evidence for the business scope only. It does NOT claim a complete independent HTTP-to-Root exploit chain. Full exploit-path validation, main merge, and GHCR publication are pending. Keep the Lab out of completed status until acceptance is established.

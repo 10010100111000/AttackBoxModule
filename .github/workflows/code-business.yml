@@ -5,18 +5,20 @@ on:
     paths:
       - 'labs/code/**'
       - 'scripts/generate_code_release.py'
-      - 'challenges/integrated/code/**'
-      - 'challenges/code-execution/code-editor/**'
-      - 'challenges/linux-privilege-escalation/code-backup/**'
+      - 'challenges/code/**'
+      - 'challenges/code-editor/**'
+      - 'challenges/code-night-shift/**'
       - '.github/workflows/code-business.yml'
+      - 'scripts/verify_code_challenges.py'
   pull_request:
     paths:
       - 'labs/code/**'
       - 'scripts/generate_code_release.py'
-      - 'challenges/integrated/code/**'
-      - 'challenges/code-execution/code-editor/**'
-      - 'challenges/linux-privilege-escalation/code-backup/**'
+      - 'challenges/code/**'
+      - 'challenges/code-editor/**'
+      - 'challenges/code-night-shift/**'
       - '.github/workflows/code-business.yml'
+      - 'scripts/verify_code_challenges.py'
 permissions:
   contents: read
 jobs:
@@ -29,8 +31,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/generate_code_release.py --version 0.1.0
+          python3 scripts/verify_code_challenges.py
           git diff --exit-code -- labs/code/flags challenges/integrated/code challenges/code-execution/code-editor challenges/linux-privilege-escalation/code-backup
-          python3 -m py_compile labs/code/app/app.py labs/code/tests/business.py scripts/generate_code_release.py
+          python3 -m py_compile labs/code/app/app.py labs/code/tests/business.py scripts/generate_code_release.py scripts/verify_code_challenges.py
       - name: Build real app and upstream backup utility
         run: docker build --pull -t code-business-ci labs/code
       - name: Start one isolated disposable target

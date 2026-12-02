@@ -32,6 +32,8 @@
 - **Active Directory**：独立于 Windows 本机基础与本地提权，因为域身份、票据、委派、证书服务和横向移动构成独立学习方向。
 - 网络服务不是独立主分类。SMB、FTP、SSH、DNS、SNMP、MSSQL 等根据题目的主要目标归入 Web、Linux Fundamentals、Windows Fundamentals 或其他适当方向；必要时用 Tag 表达服务类型。
 
+**Challenge 文件位置、官方题解、Quiz 标题与写作口吻**统一见 [Challenge 编写与题解规范](CHALLENGE_AUTHORING_STANDARD.md)。主分类写在 YAML 的 `category`，不允许通过层层目录表达分类。
+
 ## Tag 规范
 
 Tag 用于补充可搜索的技术主题，不重复主分类，也不把完整攻击链拆成一长串步骤。

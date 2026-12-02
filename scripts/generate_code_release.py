@@ -10,9 +10,9 @@ import secrets
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLAGS = ROOT / "labs/code/flags"
 PATHS = {
-    ROOT / "challenges/integrated/code/Code.md": ("user", "root"),
-    ROOT / "challenges/code-execution/code-editor/python-editor.md": ("user",),
-    ROOT / "challenges/linux-privilege-escalation/code-backup/backup-review.md": ("root",),
+    ROOT / "challenges/code/Code.md": ("user", "root"),
+    ROOT / "challenges/code-editor/一行不差.md": ("user",),
+    ROOT / "challenges/code-night-shift/夜班守则.md": ("root",),
 }
 
 def fresh():

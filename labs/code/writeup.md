@@ -2,7 +2,7 @@
 
 Reference: https://0xdf.gitlab.io/2025/08/02/htb-code.html
 
-**Internal operators only. Not for publishing as learner-facing Challenge text.**
+**Lab-level internal full-machine research. Not imported as a platform Challenge solution.** The platform separately imports the same-directory official writeup for each of the three Code Challenges.
 
 The real site exposes Python execution through a keyword filter that only examines submitted text. A Python module's runtime globals include the Flask application's imported objects. The normal editor works as an actual service, while the denylist does not constitute a sandbox. The original writeup demonstrates that dynamically obtained module/function names evade textual checks.
 
@@ -10,4 +10,4 @@ The Web runtime operates as `app-production`; the User Flag is a filesystem file
 
 Backy accepts JSON describing archive destinations and source directories. The wrapper attempts to strip `../` only once, checks string prefixes, and passes those strings to the backup program. In the original source-backed behavior, a path can be transformed after a non-recursive replacement and later resolve beyond an apparently allowed prefix. This represents a genuine path validation issue; no custom mock backup endpoint is involved.
 
-**Evidence status:** only source and independent reconstruction are committed so far. The automated business check and source build must pass before the Lab is merged. Do not claim the full Stage E2E has run.
+**Evidence status:** Source/image build and native business CI have passed (GitHub Actions run #46993124775). Full network-only security stage E2E remains unverified, so this is not a completed exploit verification record.
