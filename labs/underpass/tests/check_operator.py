@@ -2,6 +2,8 @@
 """Smoke-check the genuine daloRADIUS 2.2 beta operator workflow without modifying upstream."""
 from __future__ import annotations
 import os
+import socket
+from urllib.parse import urlsplit
 from http.cookiejar import CookieJar
 from html.parser import HTMLParser
 from urllib.parse import urlencode
@@ -60,6 +62,14 @@ def main():
     if "svcMosh" not in user_page:
         raise AssertionError(f"RADIUS user missing from authenticated application view: {user_page[-4500:]!r}")
     print("PASS: native operator dashboard and RADIUS user listing")
+
+    host = urlsplit(os.environ.get("TARGET_URL", "http://127.0.0.1")).hostname
+    with socket.create_connection((host, 22), timeout=8) as ssh:
+        ssh.settimeout(8)
+        banner = ssh.recv(256)
+        if not banner.startswith(b"SSH-2.0-OpenSSH"):
+            raise AssertionError(f"unexpected remote SSH banner: {banner!r}")
+    print("PASS: native OpenSSH protocol greeting from isolated network client")
 
 if __name__ == "__main__":
     main()
