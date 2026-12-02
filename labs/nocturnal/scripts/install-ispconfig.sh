@@ -37,17 +37,20 @@ test -f /tmp/ispconfig3_install/install/install.php
 cd /tmp/ispconfig3_install/install
 php -q install.php --autoinstall=/tmp/ispconfig-autoinstall.ini
 
-# The package's mod_php vhost can choose /var/www/ispconfig instead of the
-# installed interface tree. Ensure both conditional DocumentRoots resolve to
-# the real ISPConfig application (not Apache's otherwise-empty default root).
+# The fcgid Directory/FCGIWrapper rules are defined for /var/www/ispconfig.
+# ISPConfig creates that path as a symlink into its installed interface tree;
+# keep its original DocumentRoot so suexec and PHP handler rules apply.
 isp_vhost=/etc/apache2/sites-enabled/000-ispconfig.vhost
 test -f "$isp_vhost"
-test -f /usr/local/ispconfig/interface/web/login/index.php
-sed -i 's#DocumentRoot /var/www/ispconfig/#DocumentRoot /usr/local/ispconfig/interface/web/#g' "$isp_vhost"
-if grep -q 'DocumentRoot /var/www/ispconfig/' "$isp_vhost"; then
-    echo "ISPConfig panel DocumentRoot did not update" >&2
-    exit 1
-fi
+test -L /var/www/ispconfig
+test -f /var/www/ispconfig/login/index.php
+grep -q 'DocumentRoot /var/www/ispconfig/' "$isp_vhost"
+
+# Apache's www-data worker must be able to stat the file before suEXEC
+# switches into the ispconfig user; only grant directory traversal, not
+# group membership or read access to ISPConfig's private config files.
+chmod o+x /usr/local/ispconfig /usr/local/ispconfig/interface
+find /usr/local/ispconfig/interface/web -type d -exec chmod o+x {} \;
 
 security_file=/usr/local/ispconfig/security/security_settings.ini
 mkdir -p "$(dirname "$security_file")"
