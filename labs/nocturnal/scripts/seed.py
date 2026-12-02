@@ -77,6 +77,7 @@ def main() -> None:
     connection.executemany(
         "INSERT INTO users(username,password,role) VALUES(?,?,?)",
         [
+            ("admin", md5("Reserved-Admin-Account-2026!"), "user"),
             ("amanda", md5(AMANDA_PASSWORD), "admin"),
             ("tobias", md5(TOBIAS_PASSWORD), "user"),
         ],
@@ -86,8 +87,8 @@ def main() -> None:
     note = [
         "Nocturnal Shared Services - Internal Note",
         "To: Amanda",
-        "Your temporary administrator password is: " + AMANDA_PASSWORD,
-        "The same password is configured for the Nocturnal admin portal and the internal ISPConfig administrator.",
+        "Nocturnal has set the following temporary password for you: " + AMANDA_PASSWORD,
+        "This password has been set for all our services.",
         "Please rotate it after the maintenance window.",
         "TryToPwn Web checkpoint: " + idor_flag,
     ]
