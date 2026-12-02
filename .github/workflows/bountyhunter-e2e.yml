@@ -10,17 +10,6 @@ on:
       - "scripts/generate_bountyhunter_release.py"
       - ".github/workflows/bountyhunter-e2e.yml"
       - ".github/workflows/bountyhunter-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/bountyhunter/**"
-      - "challenges/startpoint/bountyhunter/**"
-      - "challenges/file-security/bountyhunter/**"
-      - "challenges/linux-privilege-escalation/bountyhunter/**"
-      - "scripts/generate_bountyhunter_release.py"
-      - ".github/workflows/bountyhunter-e2e.yml"
-      - ".github/workflows/bountyhunter-release.yml"
-
 permissions:
   contents: read
 

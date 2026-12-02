@@ -8,15 +8,6 @@ on:
       - "scripts/generate_devvortex_release.py"
       - ".github/workflows/devvortex-e2e.yml"
       - ".github/workflows/devvortex-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/devvortex/**"
-      - "challenges/startpoint/devvortex/**"
-      - "scripts/generate_devvortex_release.py"
-      - ".github/workflows/devvortex-e2e.yml"
-      - ".github/workflows/devvortex-release.yml"
-
 permissions:
   contents: read
 

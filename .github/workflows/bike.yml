@@ -8,15 +8,6 @@ on:
       - "scripts/generate_bike_release.py"
       - ".github/workflows/bike.yml"
       - ".github/workflows/bike-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/bike/**"
-      - "challenges/startpoint/bike/**"
-      - "scripts/generate_bike_release.py"
-      - ".github/workflows/bike.yml"
-      - ".github/workflows/bike-release.yml"
-
 permissions:
   contents: read
 

@@ -8,15 +8,6 @@ on:
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-e2e.yml"
       - ".github/workflows/base-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/base/**"
-      - "challenges/startpoint/base/**"
-      - "scripts/generate_base_release.py"
-      - ".github/workflows/base-e2e.yml"
-      - ".github/workflows/base-release.yml"
-
 permissions:
   contents: read
 

@@ -7,13 +7,6 @@ on:
       - "challenges/idor/cap-packet-drop/**"
       - "challenges/linux-privilege-escalation/cap-setuid/**"
       - ".github/workflows/cap-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/cap/**"
-      - "challenges/idor/cap-packet-drop/**"
-      - "challenges/linux-privilege-escalation/cap-setuid/**"
-
   workflow_dispatch:
 
 permissions:

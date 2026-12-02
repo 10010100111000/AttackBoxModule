@@ -71,27 +71,6 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
-      - name: Build and smoke-test target image
-        run: |
-          set -euo pipefail
-          docker build --pull --progress=plain -t ttp-forge:release -f labs/forge/Dockerfile labs/forge
-          docker run -d --name forge-release --memory 384m --cpus 1 --pids-limit 128 \
-            -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 ttp-forge:release
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' forge-release)
-            health=$(docker inspect -f '{{.State.Health.Status}}' forge-release)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs forge-release; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          curl -fsS http://127.0.0.1:18080/ | grep -Fq "Forge Gallery"
-          docker image inspect ttp-forge:release --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream forge-release
-          docker rm -f forge-release
-          docker image rm ttp-forge:release
-
       - name: Login to GHCR
         uses: docker/login-action@v3
         with:

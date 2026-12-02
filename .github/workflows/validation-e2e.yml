@@ -7,13 +7,6 @@ on:
       - "challenges/sql-injection/10-validation/**"
       - "scripts/generate_validation_release.py"
       - ".github/workflows/validation-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/validation/**"
-      - "challenges/sql-injection/10-validation/**"
-      - "scripts/generate_validation_release.py"
-      - ".github/workflows/validation-e2e.yml"
   workflow_dispatch:
     inputs:
       version:

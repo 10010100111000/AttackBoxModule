@@ -10,17 +10,6 @@ on:
       - "scripts/generate_headless_release.py"
       - ".github/workflows/headless-e2e.yml"
       - ".github/workflows/headless-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/htb-headless/**"
-      - "challenges/integrated/headless/**"
-      - "challenges/xss/headless/**"
-      - "challenges/linux-privilege-escalation/headless/**"
-      - "scripts/generate_headless_release.py"
-      - ".github/workflows/headless-e2e.yml"
-      - ".github/workflows/headless-release.yml"
-
 permissions:
   contents: read
 

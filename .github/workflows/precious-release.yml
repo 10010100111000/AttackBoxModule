@@ -63,62 +63,6 @@ jobs:
           print("Manifest, target seed and Challenge answer match: PASS")
           PY
 
-      - name: Build target with the generated Flag
-        run: docker build --pull --progress=plain -t ttp-precious:release -f labs/precious/Dockerfile labs/precious
-
-      - name: Check startup, health, ordinary PDF behavior and real exploit
-        env:
-          EXPECTED_FLAG: ${{ steps.release.outputs.expected }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker image inspect ttp-precious:release --format 'Target image bytes: {{.Size}}'
-          docker network create --internal precious-release
-          cleanup() {
-            docker logs precious-target 2>/dev/null || true
-            docker rm -f precious-target 2>/dev/null || true
-            docker rm -f precious-content 2>/dev/null || true
-            docker network rm precious-release 2>/dev/null || true
-            docker image rm ttp-precious:release 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker run -d --name precious-content --network precious-release --network-alias precious-content \
-            python:3.12-alpine python3 -m http.server 8000
-          docker run -d --name precious-target --network precious-release \
-            --memory 850m --cpus 2 --pids-limit 180 --security-opt no-new-privileges \
-            ttp-precious:release
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' precious-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' precious-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs precious-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --rm -i --network precious-release python:3.12-alpine python3 - <<'PY'
-          import urllib.parse
-          import urllib.request
-          body = urllib.parse.urlencode({"url": "http://precious-content:8000/"}).encode()
-          request = urllib.request.Request("http://precious-target:8080/", data=body)
-          with urllib.request.urlopen(request, timeout=35) as response:
-              pdf = response.read()
-          assert pdf.startswith(b"%PDF-"), "ordinary conversion failed"
-          print("PASS: release target startup, health and ordinary PDF conversion")
-          PY
-          docker stats --no-stream --format 'Target memory: {{.MemUsage}}, PIDs: {{.PIDs}}' precious-target
-          docker run --rm --network precious-release --network-alias precious-player \
-            -v "$GITHUB_WORKSPACE/labs/precious/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG \
-            python:3.12-alpine python /exploit.py \
-              --url http://precious-target:8080 \
-              --callback-host precious-player \
-              --listen-port 9000 \
-              --expected-flag "$EXPECTED_FLAG"
-
       - name: Commit generated release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version }}
@@ -142,4 +86,4 @@ jobs:
         run: |
           echo "One versioned random 80-bit Flag supplies the target file and Challenge answer." >> "$GITHUB_STEP_SUMMARY"
           echo "Same-version runs reuse the manifest; a new version rotates the Flag." >> "$GITHUB_STEP_SUMMARY"
-          echo "Only build, startup, health and ordinary PDF conversion were checked." >> "$GITHUB_STEP_SUMMARY"
+          echo "Runtime checks are not part of release metadata preparation." >> "$GITHUB_STEP_SUMMARY"

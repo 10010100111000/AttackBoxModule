@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-03",
-  "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
+  "main_snapshot_commit": "e52d090d175afe0c5e195fb7ac8b264a95a2ac36",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1886,16 +1886,16 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Independent single-source reconstruction in progress. Real Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, SQLite MD5 credential pivot to SSH, and upstream needrestart 3.7 / CVE-2024-48990. Four versioned Flags are mapped to five Challenges. No cross-machine composite.",
+      "note": "Independent single-source reconstruction in progress. Reconstructed Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, lab-authored SQLite MD5 credential and SSH pivot, and upstream needrestart 3.7 / CVE-2024-48990. Three learner Challenges and three versioned Flags (Web/User/Root). Lab-only SSH account/password are disclosed as reconstruction choices. No cross-machine composite.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
         "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
-        "attack_path": "Upload filename override / XSLT file write -> cron www-data -> SQLite MD5 credential recovery -> SSH fismathack -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
-        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation",
-        "confidence": "source_reviewed_single_machine_reconstruction_and_acceptance_in_progress"
+        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data -> SQLite MD5 recovery of lab-authored credential -> SSH labuser -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
+        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation. TryToPwn uses a lab-authored SSH credential and adds a Web-stage checkpoint.",
+        "confidence": "independent_reconstruction_implementation_in_progress_full_chain_ci_not_yet_passed"
       },
-      "skill_mapping_stage": "single_machine_source_reconstruction_in_progress",
+      "skill_mapping_stage": "single_machine_reconstruction_and_full_chain_ci_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1905,11 +1905,55 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
-      "e2e_ci_workflow": ".github/workflows/conversor-e2e.yml",
+      "e2e_ci_status": "pending",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml"
+    },
+    {
+      "id": "gavel",
+      "path": "labs/gavel",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "information_disclosure",
+        "exposed_interface",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "sqli.where-hidden",
+        "exposed_interface.admin-console",
+        "service_pivot.db-service"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
+      "note": "HTB Gavel 独立单靶机复刻进行中：Ubuntu 22.04 / PHP 8.1 / Runkit7 / MySQL / OpenSSH，一个目标镜像复用四道累计 Challenge 与四枚版本化 Flag。实现暴露 Git 元数据、PDO emulated-prepare sort 注入、真实 Runkit bid-rule 执行，以及原生 C gavel-util/gaveld Unix-socket + SO_PEERCRED + RULE_PATH PHP CLI 配置边界。基础运行与 Flag smoke CI 已通过，完整攻击链未验收，因此 validated_skills 保持空、lab_ci_status 为 partial。Flag 01/02 是明确披露的 TryToPwn 学习阶段新增；原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制。与 Conversor/Bamboo 保持独立，不做跨机器合并。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache 2.4, PHP 8.1, PECL runkit7 4.0.0a6, MySQL 8.0, OpenSSH, native C Unix-socket client/daemon",
+        "initial_discovery": "HTTP/SSH enumeration, gavel.htb vhost, exposed application .git metadata",
+        "key_constraint_or_mechanism": "PDO emulated-prepares placeholder desynchronization through the backtick-wrapped sort identifier; dynamic PHP rule execution via Runkit; local su transition despite SSH DenyUsers; root daemon trusts a caller-supplied readable RULE_PATH PHP ini",
+        "attack_path": "exposed Git -> PDO sort/user_id SQLi -> auctioneer bcrypt recovery -> Runkit bid-rule execution as www-data -> su auctioneer -> gavel-util/gaveld Unix-socket protocol -> RULE_PATH PHP CLI sandbox override -> root",
+        "incremental_learning_value": "One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target.",
+        "confidence": "source_reviewed_single_machine_reconstruction_e2e_pending"
+      },
+      "skill_mapping_stage": "single_machine_reconstruction_four_flag_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/gavel-e2e.yml"
     },
     {
       "id": "nocturnal",
@@ -1940,7 +1984,7 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
       "note": "One standalone HTB Nocturnal reproduction with four progressive Challenges and four distinct versioned Flags. Independent non-root network E2E verified IDOR, Amanda ODT disclosure, newline/Tab backup injection, SQLite MD5 and Tobias SSH, plus a real local ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP injection yielding UID 0 and the exact Root Flag. No composite machine or platform deployment. Target image 160080135 bytes, runtime 109.1 MiB and 46 PIDs.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Nginx 1.18, PHP 7.4, SQLite, OpenSSH, MariaDB, ISPConfig 3.2.10p1 PHP CLI loopback panel",
@@ -1962,8 +2006,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/nocturnal-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
-      "e2e_ci_commit": "10f8d2fcc4e8e35959fb6a5d8cad6d83d329388e",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
+      "e2e_ci_commit": "92c9932bc45c6196d7b3582a0f8c5ff798e593d2",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "nocturnal-file-access",
@@ -2745,10 +2789,11 @@
       "skills": [
         "sqli.where-hidden"
       ],
-      "signature": "PHP PDO SQLi -> command execution -> YAML worker chain",
+      "signature": "PHP PDO emulated-prepare SQLi -> Runkit dynamic PHP rule execution -> native Unix-socket daemon RULE_PATH sandbox override",
       "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "supplemental_objective": "真实 PDO SQLi + YAML 工作流，YAML 是否构成不安全反序列化需后续证据确认"
+      "review_status": "in_progress",
+      "supplemental_objective": "真实 PDO SQLi + Runkit 动态函数执行 + 原生 Unix-socket PHP CLI 配置边界；不是 YAML 反序列化。",
+      "review_note": "Independent Gavel Lab target and four versioned Flags; startup/application/Flag smoke passed. Full attack-chain E2E not verified."
     },
     {
       "id": "dsvw",

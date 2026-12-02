@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **34** Labs in the current catalog: **33 Web Labs** and **1 non-Web/service Labs**.
-- **32 / 33** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
+- **35** Labs in the current catalog: **34 Web Labs** and **1 non-Web/service Labs**.
+- **32 / 34** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **49 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
 - **85** passing Lab-to-skill mappings across those 49 skills.
@@ -92,7 +92,9 @@
 | **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
-| **conversor** | file_upload, file_read, command_injection, service_pivot | One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation | — | `file_upload.path-override` | E2E 已配置 |
+| **conversor** | file_upload, file_read, command_injection, service_pivot | One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation. TryToPwn uses a lab-authored SSH credential and adds a Web-stage checkpoint. | — | `file_upload.path-override` | 待验收 |
+| **gavel** | sqli, information_disclosure, exposed_interface, service_pivot | One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target. | — | `sqli.where-hidden`<br>`exposed_interface.admin-console`<br>`service_pivot.db-service` | 待验收 |
+
 | **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics

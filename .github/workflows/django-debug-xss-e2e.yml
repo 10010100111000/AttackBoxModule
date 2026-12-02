@@ -8,15 +8,6 @@ on:
       - "scripts/generate_django_debug_release.py"
       - ".github/workflows/django-debug-xss-e2e.yml"
       - ".github/workflows/django-debug-xss-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/django-debug-xss/**"
-      - "challenges/xss/harbor-registry/**"
-      - "scripts/generate_django_debug_release.py"
-      - ".github/workflows/django-debug-xss-e2e.yml"
-      - ".github/workflows/django-debug-xss-release.yml"
-
 permissions:
   contents: read
 

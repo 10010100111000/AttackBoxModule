@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Conversor{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">XML TRANSFORMATION WORKSPACE</p>
+  <h1>Turn scan output into<br><span>readable reports.</span></h1>
+  <p class="muted">Upload an Nmap XML scan and an XSLT stylesheet to create an HTML report.</p>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">NEW CONVERSION</p><h2>Upload your files</h2></div><span class="pill">NMAP · XSLT</span></div>
+  <form method="post" action="{{ url_for('convert') }}" enctype="multipart/form-data" class="upload-form">
+    <label>XML scan file<input type="file" name="xml_file" accept=".xml" required></label>
+    <label>XSLT stylesheet<input type="file" name="xslt_file" accept=".xslt,.xsl" required></label>
+    <button type="submit">Convert report</button>
+  </form>
+  <p class="muted small">Need a starting point? Download the example stylesheet from the <a href="{{ url_for('about') }}">About page</a>.</p>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Uploaded reports</h2></div><span class="pill">{{ files|length }} FILES</span></div>
+  {% if files %}
+  <div class="file-list">
+    {% for file in files %}
+    <a class="file-row" href="{{ url_for('view_file', file_id=file['id']) }}"><span class="file-icon">XML</span><span><strong>{{ file['filename'] }}</strong><small>Generated report</small></span><span class="arrow">View ↗</span></a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No reports yet. Upload your first Nmap XML and stylesheet above.</p>
+  {% endif %}
+</section>
+{% endblock %}

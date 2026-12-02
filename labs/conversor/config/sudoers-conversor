@@ -1,0 +1,2 @@
+Defaults:labuser env_reset
+labuser ALL=(root) NOPASSWD: /usr/sbin/needrestart

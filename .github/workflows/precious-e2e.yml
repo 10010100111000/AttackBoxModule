@@ -8,15 +8,6 @@ on:
       - "scripts/generate_precious_release.py"
       - ".github/workflows/precious-e2e.yml"
       - ".github/workflows/precious-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/precious/**"
-      - "challenges/integrated/precious/**"
-      - "scripts/generate_precious_release.py"
-      - ".github/workflows/precious-e2e.yml"
-      - ".github/workflows/precious-release.yml"
-
 permissions:
   contents: read
 

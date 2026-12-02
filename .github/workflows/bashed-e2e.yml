@@ -9,15 +9,6 @@ on:
       - "challenges/linux-privilege-escalation/bashed/**"
       - "scripts/generate_bashed_release.py"
       - ".github/workflows/bashed-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/bashed/**"
-      - "challenges/startpoint/bashed/**"
-      - "challenges/code-execution/bashed/**"
-      - "challenges/linux-privilege-escalation/bashed/**"
-      - "scripts/generate_bashed_release.py"
-      - ".github/workflows/bashed-e2e.yml"
   workflow_dispatch:
     inputs:
       version:

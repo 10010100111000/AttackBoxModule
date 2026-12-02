@@ -1,0 +1,174 @@
+name: Gavel startup, health and Flag smoke
+on:
+  pull_request:
+    paths:
+      - "labs/gavel/**"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "challenges/sql-injection/gavel-pdo/**"
+      - "challenges/code-execution/gavel-runkit/**"
+      - "challenges/linux-privilege-escalation/gavel-user/**"
+      - "challenges/integrated/gavel-complete/**"
+      - "scripts/generate_gavel_release.py"
+      - ".github/workflows/gavel-e2e.yml"
+  push:
+    branches: [lab/gavel-single-machine]
+    paths:
+      - "labs/gavel/**"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "challenges/sql-injection/gavel-pdo/**"
+      - "challenges/code-execution/gavel-runkit/**"
+      - "challenges/linux-privilege-escalation/gavel-user/**"
+      - "challenges/integrated/gavel-complete/**"
+      - "scripts/generate_gavel_release.py"
+      - ".github/workflows/gavel-e2e.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Gavel release version. Re-running the same version reuses all four Flags."
+        required: true
+        default: "0.1.0"
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: gavel-flag-release
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/lab/gavel-single-machine' }}
+jobs:
+  gavel-single-instance-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - name: Generate or reuse four versioned Flags
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then RELEASE_VERSION=0.0.0-ci
+          elif [ "$EVENT_NAME" = workflow_dispatch ]; then RELEASE_VERSION="$INPUT_VERSION"
+          else RELEASE_VERSION=0.1.0
+          fi
+          python3 scripts/generate_gavel_release.py --version "$RELEASE_VERSION"
+          manifest="labs/gavel/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_gavel_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          python3 -m py_compile scripts/generate_gavel_release.py
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Gavel four-Flag generation and same-version idempotency: PASS"
+      - name: Verify Manifest, image seeds and cumulative Challenge answers
+        id: flags
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root=pathlib.Path(".")
+          version=os.environ["RELEASE_VERSION"]
+          manifest=json.loads((root/f"labs/gavel/flags/releases/{version}.json").read_text())
+          flags=manifest["flags"]
+          assert manifest["version"] == version
+          assert set(flags) == {"flag01","web","user","root"}
+          assert len(set(flags.values())) == 4
+          for name,value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root/f"labs/gavel/flags/{name}.txt").read_text().strip() == value
+              print("::add-mask::"+value)
+          paths=[
+            "challenges/sql-injection/gavel-pdo/Gavel-Sort-Order.md",
+            "challenges/code-execution/gavel-runkit/Gavel-Rules.md",
+            "challenges/linux-privilege-escalation/gavel-user/Gavel-User.md",
+            "challenges/integrated/gavel-complete/Gavel-Complete.md",
+          ]
+          expected=[
+            [flags["flag01"]],
+            [flags["flag01"],flags["web"]],
+            [flags["flag01"],flags["web"],flags["user"]],
+            [flags["flag01"],flags["web"],flags["user"],flags["root"]],
+          ]
+          for path,answers in zip(paths,expected):
+              text=(root/path).read_text()
+              assert re.search(r"(?m)^lab: gavel$",text), path
+              assert re.findall(r'(?m)^answer: "([^"]+)"$',text) == answers, path
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              for name,value in flags.items(): out.write(f"{name}={value}\n")
+          print("Manifest = four image seeds = all cumulative Challenge answers: PASS")
+          PY
+      - name: Verify curriculum and generated coverage
+        run: python3 scripts/validate_web_curriculum.py
+      - name: Build the target image
+        run: |
+          docker build --pull --progress=plain -t ttp-gavel:ci -f labs/gavel/Dockerfile labs/gavel
+          docker image inspect ttp-gavel:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+      - name: Smoke test real services and staged Flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 100 gavel-smoke 2>/dev/null || true
+            docker rm -f gavel-smoke 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker run -d --name gavel-smoke --memory 768m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-gavel:ci >/dev/null
+          ready=0
+          for attempt in $(seq 1 100); do
+            state=$(docker inspect -f '{{.State.Status}}' gavel-smoke)
+            health=$(docker inspect -f '{{.State.Health.Status}}' gavel-smoke)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker inspect gavel-smoke --format '{{json .State.Health}}' || true
+              docker exec gavel-smoke bash -c 'ls -ld /run /run/mysqld /var/run/mysqld; ls -l /run/mysqld/mysqld.sock; id www-data' || true
+              docker exec -u www-data gavel-smoke php -r 'try { new PDO("mysql:unix_socket=/run/mysqld/mysqld.sock;dbname=gavel","gavel","gavel"); echo "PDO OK"; } catch (Throwable $e) { echo $e->getMessage(); }' || true
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          test "$(curl -fsS -H 'Host: gavel.htb' http://127.0.0.1:18080/health.php)" = ok
+          curl -fsS -H 'Host: gavel.htb' http://127.0.0.1:18080/ >/dev/null
+          timeout 5 bash -c 'echo >/dev/tcp/127.0.0.1/12222'
+          docker exec gavel-smoke bash -ec '
+            mysqladmin --protocol=socket -uroot ping --silent
+            mysql -uroot gavel -e "SELECT COUNT(*) FROM challenge_secrets" >/dev/null
+            test -S /var/run/mysqld/mysqld.sock
+            test -S /var/run/gaveld.sock
+            test -x /usr/local/bin/gavel-util
+            test "$(stat -c "%U:%G:%a" /opt/gavel/flags/web.txt)" = "root:www-data:640"
+            test "$(stat -c "%U:%G:%a" /home/auctioneer/user.txt)" = "root:auctioneer:640"
+            test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:400"
+            test "$(stat -c "%U:%G:%a" /root/.gavel-seed)" = "root:root:700"
+          '
+          cmp labs/gavel/flags/web.txt <(docker exec gavel-smoke cat /opt/gavel/flags/web.txt)
+          cmp labs/gavel/flags/user.txt <(docker exec gavel-smoke cat /home/auctioneer/user.txt)
+          cmp labs/gavel/flags/root.txt <(docker exec gavel-smoke cat /root/root.txt)
+          echo "PASS: Gavel build, startup, PHP/MySQL health, HTTP and SSH, daemon socket, Flag permissions and seeds"
+
+      - name: Record test boundary
+        if: always()
+        run: |
+          echo 'Gavel CI validates real startup, health, databases, services, Flag permissions and Challenge synchronization.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'The independent SQLi/Runkit/su/root exploitation sequence is not claimed as E2E-verified.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit verified release artifacts
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/gavel/flags/releases/$RELEASE_VERSION.json" labs/gavel/flags/flag01.txt labs/gavel/flags/web.txt labs/gavel/flags/user.txt labs/gavel/flags/root.txt challenges/sql-injection/gavel-pdo/Gavel-Sort-Order.md challenges/code-execution/gavel-runkit/Gavel-Rules.md challenges/linux-privilege-escalation/gavel-user/Gavel-User.md challenges/integrated/gavel-complete/Gavel-Complete.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(gavel): release $RELEASE_VERSION four-Flag progression"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi

@@ -8,15 +8,6 @@ on:
       - "scripts/generate_wondercms_release.py"
       - ".github/workflows/wondercms-xss-e2e.yml"
       - ".github/workflows/wondercms-xss-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/wondercms-xss/**"
-      - "challenges/xss/wondercms-review/**"
-      - "scripts/generate_wondercms_release.py"
-      - ".github/workflows/wondercms-xss-e2e.yml"
-      - ".github/workflows/wondercms-xss-release.yml"
-
 permissions:
   contents: read
 

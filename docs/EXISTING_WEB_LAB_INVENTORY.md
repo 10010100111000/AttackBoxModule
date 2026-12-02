@@ -2,25 +2,25 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main，2026-12-02。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main，2026-12-03。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **34 台 Lab**
+- **35 台 Lab**
 - **30 台统一 E2E 通过**
 - **3 台专用完整攻击链 CI 通过**
-- **1 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **32 / 33 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
+- **32 / 34 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **49 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **85 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -31,11 +31,10 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-以下 33 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。Race、Environment 与 Nocturnal 通过各自专用完整攻击链 CI；它们均已验证各自 Challenge 的预期路径。不要重复制作或重新排入待办。
+以下 33 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment 和 Nocturnal 通过专用完整攻击链 CI。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
-| Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
 | Inject | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401) | 单靶机、单 Web Challenge 完整 E2E 通过：真实 Java UrlResource 上传目录枚举与路径遍历 -> pom.xml 指纹识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE -> Web Flag 回调提取。镜像 110520594 bytes，运行内存 118.2 MiB，27 PIDs。只交付靶机镜像，测试客户端不发布；不包含 SSH、phil 或 Root 阶段。 |
@@ -69,11 +68,16 @@
 | Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 
+| Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
+
 ## 其余 main Lab
 
-| Lab | E2E 状态 | 说明 |
-|---|---|---|
-| Conversor | configured | 独立复刻进行中；专用完整链路工作流已建立，尚待完整 E2E 验收。此状态不计入已通过总数。 |
+| Lab | PR / CI | 状态 | 说明 |
+|---|---|---|---|
+| Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
+| Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | pending | 四道累计 Challenge、四枚版本化 Flag；构建、健康检查与基础服务 CI 已通过，完整攻击链未验收 |
+
+
 
 ## 状态定义
 
@@ -85,7 +89,7 @@
 
 ## 下一步
 
-**当前目录登记 34 台 Lab：30 台统一 E2E 通过、Race/Environment/Nocturnal 共 3 台通过专用完整攻击链 CI，Conversor 仍处于 configured 状态。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
+**当前 catalog 有 35 台 Lab：33 台已有完整攻击链 CI 通过证据（30 台统一 E2E、Race、Environment 与 Nocturnal 通过专用完整 E2E）；Conversor 和 Gavel 已合并 main、基础 CI 通过，但完整攻击链未验收。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。Nocturnal 已完成独立四阶段全链验证；不与其他靶机拼接。
 
 ## Race 发布门槛
 
@@ -97,9 +101,9 @@
 - [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
-## 下一台靶机：HTB Conversor
+## 最近验收：Nocturnal 与 Gavel
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 与 catalog 中的 Conversor 记录执行。当前目标是独立复刻 HTB Conversor：只还原该机器自身的 Flask/XSLT/文件写入、cron、SQLite、SSH 与 needrestart 提权链；不得把其他机器的组件或漏洞拼入。先核对原始来源、真实依赖版本与攻击路径，再完成单机镜像、Flag 和独立 E2E。Browsed 保留为后续独立候选，不是当前制作任务。
+Nocturnal 独立镜像的四枚版本化 Flag 和完整攻击链 E2E 已通过；Gavel 独立镜像及四枚版本化 Flag 已完成基础构建、服务健康、MySQL/PHP 和 Challenge 同步 CI，完整攻击链尚未验收。两台均不涉及 Worker 部署。
 
 ## 文档入口
 

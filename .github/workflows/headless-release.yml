@@ -68,27 +68,6 @@ jobs:
           print("PASS: release manifest = two baked seeds = three Challenge answers")
           PY
 
-      - name: Build and smoke-test one target image
-        run: |
-          set -euo pipefail
-          docker build --pull --progress=plain -t ttp-headless:release -f labs/htb-headless/Dockerfile labs/htb-headless
-          docker run -d --name headless-release --memory 768m --cpus 2 --pids-limit 192 \
-            -p 127.0.0.1:15000:5000 -p 127.0.0.1:15022:22 ttp-headless:release
-          ready=0
-          for attempt in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' headless-release)
-            health=$(docker inspect -f '{{.State.Health.Status}}' headless-release)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs headless-release; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          curl -fsS http://127.0.0.1:15000/ | grep -Fq "UNDER CONSTRUCTION"
-          docker image inspect ttp-headless:release --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream headless-release
-          docker rm -f headless-release
-          docker image rm ttp-headless:release
-
       - uses: docker/setup-buildx-action@v3
 
       - name: Login to GHCR
