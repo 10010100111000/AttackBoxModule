@@ -1,9 +1,10 @@
 # HTB UnderPass — source-backed next Lab selection
 
 **Selection:** originally selected after Down and Cronos; now implemented as the single `underpass` Docker target.  
-**State (2026-12-03):** **PR #135 已合并 main**（`e4e52034e942`），[主分支 GHCR 构建与发布 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) **通过**；正式标签 `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，不可变标签 `underpass-sha-e4e52034e942`。服务与原版 Web 核心检查通过；[PR #146 的独立分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474) 已实际通过 SSH 读取 User Flag、经 Mosh UDP/PTY 的 UID 0 终端读取 Root Flag，两者精确匹配 Challenge 答案。Web 表单完整写操作、从 SNMP 开始的整条攻击链尚未验证。  
+**State (2026-12-03):** **PR #135 已合并 main**（`e4e52034e942`），[主分支 GHCR 构建与发布 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) **通过**；正式标签 `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，此前 PR #135 不可变标签为 `underpass-sha-e4e52034e942`；PR #146 已发布最新镜像 `underpass-sha-9a9a3bfb9a72`。服务与原版 Web 核心检查通过；[PR #146 的独立分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474) 已实际通过 SSH 读取 User Flag、经 Mosh UDP/PTY 的 UID 0 终端读取 Root Flag，两者精确匹配 Challenge 答案。Web 表单完整写操作、从 SNMP 开始的整条攻击链尚未验证。  
 **Completed implementation branch:** `lab/htb-underpass`; changes were squash-merged through PR #135 into `main`.   
 **Source of truth:** `catalog/web-curriculum.json` records the implemented Lab with **partial** validation; `labs/underpass/README.md` describes exact runtime coverage and known limitations.  
+**Staged Flag evidence:** [both Flag reads](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072), [GHCR image publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028).  
 **CI evidence:** [Underpass native Web/service checks](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983976827)、[curriculum consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983977293)、[main GHCR publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088).
 
 ## 1. Evidence and machine identity
@@ -79,7 +80,7 @@ Generate versioned Flag(s) during CI/release image build, record them in one imm
 
 
 
-**Current acceptance checklist (PR #135):**
+**Current acceptance checklist (PR #135 + PR #146):**
 
 - [x] Historical daloRADIUS 2.2 beta source pinned; original Web resources present
 - [x] Single Linux container with authentic net-snmp, Apache/PHP, MariaDB and OpenSSH services
@@ -88,8 +89,8 @@ Generate versioned Flag(s) during CI/release image build, record them in one imm
 - [x] Image startup, healthcheck, SNMP, PHP syntax, sudo allowlist and Mosh server executable verified
 - [ ] Native operator user create/edit/delete HTTP form write operations (not demonstrated)
 - [x] Independent SSH password authentication read the genuine User Flag, and an interactive Mosh UDP/PTY session executed as UID 0 and read the genuine Root Flag ([staged CI #46987818474](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474)); no complete initial-recon chain was replayed
-- [ ] Pre-merge final documentation, catalog and three Challenge review against an **all-green current-head** CI run
-- [ ] Merge PR, then inspect main-branch GHCR build/publish status (Worker deployment remains user-owned)
+- [x] Before PR #146 merge: README, Writeup, 3 Challenges, catalog and inventory reviewed; current-head Underpass staged-Flag CI and curriculum validation passed
+- [x] PR #146 merged main and main-branch GHCR image publish verified ([GHCR CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028)); Worker deployment remains user-owned
 
 The design-order list below is historical; checked items above reflect the measured current state. No full-chain acceptance is implied by a green service smoke test.
 

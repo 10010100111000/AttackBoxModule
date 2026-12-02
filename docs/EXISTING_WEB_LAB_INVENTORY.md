@@ -81,7 +81,7 @@
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Era | [PR #136](https://github.com/10010100111000/AttackBoxModule/pull/136) | pending | 独立分支 `lab/htb-era`：PHP 文件网站、5 Flag / 6 Challenge 已提交，CI 镜像构建与运行检查尚未通过；不计入已验证技能覆盖。 |
 
-| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[服务 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983976827)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) | configured | **已合并 main 并自动发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，及不可变标签 `underpass-sha-e4e52034e942`。真实 daloRADIUS 2.2 beta、SNMP/MariaDB/SSH/Mosh 单容器和 2 Flag/3 Challenge 已通过镜像构建、原生 Web/服务/答案检查；[分阶段读取 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46987818474) 已通过：独立 SSH 读取 User Flag、真实 Mosh UDP/PTY Root UID 0 读取 Root Flag，两者与 Challenge 答案一致；没有从 SNMP 重走全部前置步骤，故完整链路状态仍是 `configured`。Web 表单写操作未验收。 |
+| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
 
 
 ## 状态定义

@@ -90,7 +90,9 @@ def build_outputs() -> tuple[str, str]:
             "pending": "待验收",
             "failed": "E2E 失败",
         }.get(status, status)
-        lab_rows.append(
+        if status != "passed" and machine.get("staged_flag_e2e", {}).get("status") == "passed":
+            status_label = "分阶段 Flag 已验证（全链未验收）"
+        lab_rows.append
             f"| **{machine['id']}** | {category} | {focus} | "
             f"{inline_ids(validated)} | {inline_ids(implemented_only)} | {status_label} |"
         )
