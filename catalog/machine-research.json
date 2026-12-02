@@ -47,6 +47,12 @@
       "platform": "OffSec PG Play",
       "url": "https://github.com/adarsh-hue799/pgplay-oscp-writeups",
       "scope": "17-machine community index; README states these are VulnHub-origin VMs hosted on PG Play"
+    },
+    {
+      "id": "pg_hackindex_scrutiny",
+      "platform": "OffSec Proving Grounds (community writeup)",
+      "url": "https://hackindex.io/writeups/scrutiny",
+      "scope": "Additional community writeup for Scrutiny; it labels the target as Proving Grounds, but the exact official PG Play/Practice listing is not independently verified."
     }
   ],
   "summary": {
@@ -65,14 +71,14 @@
       }
     },
     "offsec_pg_linux": {
-      "total": 103,
+      "total": 104,
       "by_difficulty": {
         "Easy": 53,
         "Hard": 7,
-        "Intermediate": 43
+        "Intermediate": 44
       },
       "by_status": {
-        "candidate_recorded": 69,
+        "candidate_recorded": 70,
         "deprioritized": 1,
         "deprioritized_bruteforce": 3,
         "deprioritized_low_value": 1,
@@ -88,12 +94,12 @@
         "Intermediate": 8
       }
     },
-    "combined_records": 460
+    "combined_records": 461
   },
   "production_queue": {
     "status": "paused_for_architecture_and_reuse_analysis",
     "recommended_next": null,
-    "note": "用户已明确同意：先完成 HTB/OffSec PG 机器资料统计、底层架构指纹、基础镜像/运行时复用分析和单机组合评估；在分析完成前不启动新的 Lab 制作。",
+    "note": "候选收集阶段已冻结。当前只完成已有候选的 main 去重、底层 OS/Runtime/服务复用、真实单机多服务组合和镜像空间成本分析；Java 明确排最后。不得启动新 Lab 制作。",
     "items": []
   },
   "inventories": {
@@ -12825,6 +12831,17 @@
         "status": "candidate_recorded",
         "source_scope": "PG Play/Practice community walkthrough index; individual official platform listing not independently verified",
         "writeup_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Zino"
+      },
+      {
+        "id": "scrutiny",
+        "name": "Scrutiny",
+        "platform": "offsec_pg_community_index",
+        "os": "Linux",
+        "difficulty": "Intermediate",
+        "status": "candidate_recorded",
+        "source_scope": "Community writeup identifies Scrutiny as a Proving Grounds machine; exact official PG Play vs PG Practice listing is not independently verified",
+        "writeup_url": "https://hackindex.io/writeups/scrutiny",
+        "selection_note": "Selected for the current architecture-reuse review. TeamCity 2023.05.4 is proxied behind Nginx; Postfix and SSH are additional real services. This is a research candidate only, not a production approval."
       }
     ],
     "pg_play_vulnhub_origin": [
@@ -13024,7 +13041,9 @@
     "candidate_research_reference": "docs/WEB_MACHINE_CANDIDATE_CATALOG.md",
     "master_index_reference": "docs/HTB_PG_LINUX_MASTER_INDEX.md",
     "research_log": "docs/WEB_RESEARCH_LOG.md",
-    "authority_note": "machine-research.json remains the canonical source for machine counts and status; architecture/composition files are analysis indexes, while Markdown files preserve detailed evidence and research history."
+    "authority_note": "machine-research.json remains the canonical source for machine counts and status; architecture/composition files are analysis indexes, while Markdown files preserve detailed evidence and research history.",
+    "next_phase_plan": "docs/NEXT_WEB_LABS_PLAN.md",
+    "architecture_reuse_report": "docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md"
   },
   "identity_policy": {
     "canonical_record_key": "<platform>:<id>",
@@ -13037,5 +13056,13 @@
       "production_queue_status": "paused_for_architecture_and_reuse_analysis",
       "active_production_queue_items": 0
     }
+  },
+  "candidate_set_policy": {
+    "status": "frozen_no_further_candidate_expansion",
+    "frozen_on": "2026-12-02",
+    "reason": "User confirmed the existing HTB/PG candidate pool is already large enough. The next phase is architecture reuse, composition and storage-cost evaluation, not discovering more machines.",
+    "allowed_changes": "Only correct metadata, source attribution, platform identity, and records already explicitly selected in the preceding research may be synchronized. Do not add new candidates from further browsing.",
+    "java_priority": "last",
+    "next_phase": "candidate_deduplication_architecture_reuse_and_storage_cost_matrix"
   }
 }
