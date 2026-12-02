@@ -154,6 +154,10 @@ jobs:
             health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
             if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
               docker logs "$target"
+              docker exec "$target" sh -c 'apache2ctl -M 2>&1 | grep -Ei "php|fcgid|cgi|mpm|suexec" || true' || true
+              docker exec "$target" sh -c 'sed -n "1,115p" /etc/apache2/sites-enabled/000-ispconfig.vhost' || true
+              docker exec "$target" sh -c 'ls -ld /var/www/ispconfig /usr/local/ispconfig/interface/web /usr/local/ispconfig/interface/web/login /var/www/html 2>&1' || true
+              docker exec "$target" sh -c 'for u in / /index.php /login/index.php /login/; do curl -s -o /dev/null -w "$u=%{http_code}\\n" "http://127.0.0.1:8080$u" || true; done' || true
               docker inspect -f '{{json .State.Health}}' "$target" || true
               echo "Nocturnal target failed before becoming healthy"
               exit 1
