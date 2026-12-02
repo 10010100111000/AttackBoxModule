@@ -1505,12 +1505,12 @@
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
         "status": "implementation_in_progress",
-        "existing_lab_id": null,
+        "existing_lab_id": "dog",
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": "Pinned Backdrop 1.27.1 CMS + Bee CLI; native pet-blog business CI passed, immutable two-stage seeds prepared. Security chain E2E is pending; no main publication.",
+        "implementation_risk": "integration_and_ci_pending",
+        "selection_note": "Three versioned Flags and native Git/Backdrop/SSH/Bee stage checks; security branch CI #46991949747 passed. Integrated CI and main release pending.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
@@ -1521,7 +1521,7 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
-        "implementation_branch": "lab/dog"
+        "implementation_branch": "lab/dog-stage-integration"
       },
       {
         "id": "cat",
