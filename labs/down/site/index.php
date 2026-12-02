@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($validIp && $validPort) {
             $output = [];
             $rc = 255;
-            $command = escapeshellcmd("/bin/nc -vz $ip $port");
+            $command = escapeshellcmd("/usr/bin/nc -vz $ip $port");
             exec($command . " 2>&1", $output, $rc);
             $result = $rc === 0 ? "Port reachable.\n" : "Port is refused.\n";
             $result .= implode("\n", $output);
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $rc = 255;
             // escapeshellcmd does not quote URL arguments; curl can receive
             // multiple URLs, including a second file:// argument.
-            $command = escapeshellcmd("/usr/bin/curl -s --max-time 4 $url");
+            $command = escapeshellcmd("/usr/bin/curl -s $url");
             exec($command . " 2>&1", $output, $rc);
             $result = $rc === 0 ? "It is up. It's just you!\n" : "It is down for everyone!\n";
             if ($rc === 0) {
