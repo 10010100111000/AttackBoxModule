@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Register · Conversor{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">GET STARTED</p>
+  <h1>Create account</h1>
+  <p class="muted">Register to save and review your conversion results.</p>
+  <form method="post" action="{{ url_for('register') }}">
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" autocomplete="new-password" required></label>
+    <button type="submit">Register</button>
+  </form>
+  <p class="muted small">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+{% endblock %}
