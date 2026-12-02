@@ -336,7 +336,13 @@ def main():
         wait_tunnel(tunnel, 18080)
         root_output = exploit_ispconfig(tobias_password)
         if not re.search(r"(?m)^0$", root_output) or EXPECTED["root"] not in root_output:
-            raise RuntimeError("CVE-2023-46818 did not return the exact Root Flag as UID 0")
+            evidence = root_output.splitlines()
+            raise RuntimeError(
+                "CVE-2023-46818 did not return Root Flag as UID 0: "
+                + "uid_line=" + repr(evidence[0][:80] if evidence else "")
+                + " id_line=" + repr(evidence[1][:180] if len(evidence) > 1 else "")
+                + " exact_root_flag=" + repr(EXPECTED["root"] in root_output)
+            )
         print("PASS: loopback-only ISPConfig through SSH tunnel, real CVE-2023-46818, exact Root Flag as root")
         print("PASS: all four Nocturnal Flags match the release Manifest")
     finally:
