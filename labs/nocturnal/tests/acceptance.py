@@ -94,6 +94,49 @@ def register_and_upload():
     if b"Nocturnal E2E upload" not in own_file.content:
         raise RuntimeError("the normal owner file-view path failed")
 
+    # A real document manager must list metadata, replace a same-named upload
+    # without duplicate SQLite rows, and delete only the owning user's files.
+    library = learner.get(BASE + "/upload.php", timeout=20)
+    if "Document library" not in library.text or "probe.pdf" not in library.text:
+        raise RuntimeError("The document dashboard is not backed by uploaded data")
+    token = re.search(r'name="token" value="([0-9a-f]{32})"', library.text)
+    file_id = re.search(r'name="id" value="(\d+)"', library.text)
+    if not token or not file_id:
+        raise RuntimeError("The file manager has no functional owner-scoped delete action")
+    denied = learner.post(BASE + "/delete.php",
+                          data={"id": file_id.group(1), "token": "not-the-token"},
+                          timeout=20)
+    if denied.status_code != 403:
+        raise RuntimeError("An invalid file deletion token was accepted")
+    replacement = learner.post(
+        BASE + "/upload.php",
+        files={"document": ("probe.pdf", b"%PDF-1.4\nNocturnal updated document\n", "application/pdf")},
+        timeout=20,
+    )
+    if "Existing document replaced." not in replacement.text:
+        raise RuntimeError("Uploading the same filename did not update existing document metadata")
+    refreshed = learner.get(BASE + "/upload.php", timeout=20)
+    count = len(re.findall(r'class="document-row" data-file="probe\.pdf"', refreshed.text))
+    if count != 1:
+        raise RuntimeError(f"Same-name upload duplicated the file manager record ({count})")
+    updated_file = learner.get(BASE + "/view.php",
+                               params={"username": "e2e_learner", "file": "probe.pdf"},
+                               timeout=20)
+    if b"Nocturnal updated document" not in updated_file.content:
+        raise RuntimeError("Replaced document cannot be retrieved")
+    removed = learner.post(BASE + "/delete.php",
+                           data={"id": file_id.group(1), "token": token.group(1)},
+                           timeout=20)
+    if "Document removed" not in removed.text:
+        raise RuntimeError("Owner could not delete their own uploaded document")
+    after_delete = learner.get(BASE + "/view.php",
+                               params={"username": "e2e_learner", "file": "probe.pdf"},
+                               timeout=20)
+    if "File does not exist." not in after_delete.text:
+        raise RuntimeError("Deleted document remains publicly accessible")
+    print("PASS: real file listing, metadata, replacement and owner-scoped deletion", flush=True)
+
+
     unknown = requests.get(
         BASE + "/view.php",
         params={"username": "definitely_missing_user", "file": "missing.pdf"},
