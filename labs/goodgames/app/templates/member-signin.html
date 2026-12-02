@@ -1,0 +1,10 @@
+{% extends "member-base.html" %}
+{% block title %}Sign In - GoodGames{% endblock %}
+{% block content %}
+<h1>Member sign in</h1><p>Sign in to access your GoodGames account.</p>
+<form method="post" action="/login">
+<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Sign in</button>
+</form><p class="member-links">New to GoodGames? <a href="/join">Create an account</a></p>
+{% endblock %}

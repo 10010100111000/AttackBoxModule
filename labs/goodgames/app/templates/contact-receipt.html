@@ -1,0 +1,15 @@
+{% extends "member-base.html" %}
+{% block title %}Contact - GoodGames{% endblock %}
+{% block content %}
+{% if error %}
+<h1>Message not sent</h1><p class="member-error" role="alert">{{ error }}</p>
+<p><a href="/contact.html">Return to the contact form</a></p>
+{% else %}
+<h1>Message received</h1><p>Your question has been saved by the GoodGames contact team.</p>
+<p>Ticket reference: <code>{{ ticket.receipt }}</code></p>
+<p>From: {{ ticket.name }} · Status: <strong>Received</strong></p>
+<p>Subject: {{ ticket.subject }}</p><p>Submitted: {{ ticket.received_at }}</p>
+<div style="white-space:pre-wrap;border:1px solid #555;padding:14px;color:#ddd;">{{ ticket.message }}</div>
+<p><a href="/contact.html">Submit another message</a></p>
+{% endif %}
+{% endblock %}
