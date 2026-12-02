@@ -1,7 +1,12 @@
 ---
 category: Web Security
 tags:
-  - Browser Security
+  - CSP
+  - XSS
+  - WebSocket
+  - Browser Automation
+  - Cookie Security
+  - Info Disclosure
 summary: 层层安全策略守护着浏览器，但审阅流程中是否还藏着无人察觉的秘密？
 level: advanced
 lab: cursed-stale-policy
