@@ -9,9 +9,9 @@ $stmt = db()->prepare('SELECT id FROM users WHERE username = ?');
 $stmt->execute([$username]);
 $owner = $stmt->fetch();
 if (!$owner) {
-    http_response_code(404);
-    header('Content-Type: text/plain; charset=utf-8');
-    echo 'File does not exist.';
+    // Unknown usernames are redirected, while known usernames have a
+    // distinct missing-file response. This difference is an enumeration oracle.
+    header('Location: /');
     exit;
 }
 
@@ -19,8 +19,9 @@ $stmt = db()->prepare('SELECT stored_path FROM files WHERE user_id = ? AND filen
 $stmt->execute([$owner['id'], $filename]);
 $file = $stmt->fetch();
 if (!$file || !is_file($file['stored_path'])) {
-    // Existing username + missing file intentionally returns an empty body.
     http_response_code(200);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'File does not exist.';
     exit;
 }
 
