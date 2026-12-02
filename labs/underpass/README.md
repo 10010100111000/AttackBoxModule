@@ -65,6 +65,19 @@ Run the AttackBox on the same private training network. TCP 22/80 and UDP 161 mu
 
 The dedicated job checks startup and ordinary service functionality. It **does not** claim that an independent attacker completed SSH password authentication or an interactive encrypted Mosh UDP/PTY session. This distinction remains open for acceptance; neither an E2E exploit chain nor Worker installation is a requirement of this CI. Release/merge readiness must be assessed against the scoped checks and actual service functionality, not claimed from an SSH port-open test alone.
 
+## Independent staged Flag read acceptance
+
+The `Underpass target checks` workflow now adds **two network-only stage tests** after the native daloRADIUS / SNMP / database smoke checks. They are not a repeated 0-to-root replay:
+
+| Stage | Test begins at | Actual external read | Acceptance |
+| --- | --- | --- | --- |
+| User | Known `svcMosh` SSH password after the account-enumeration exercise | An independent unprivileged client authenticates to the real OpenSSH daemon and reads `/home/svcMosh/user.txt` | Retrieved file contents exactly match the `user` release manifest and both User Challenge answers |
+| Root | Existing `svcMosh` foothold | The client launches the genuinely allowed `sudo /usr/bin/mosh-server`, connects with real `mosh-client` through UDP 60002, runs `id -u` and reads `/root/root.txt` from that terminal | UID is 0 and retrieved Root Flag exactly matches the release manifest and both Root Challenge answers |
+
+Each stage is a separate invocation on a disposable **UID 65534** test container connected to the same isolated target network. The expected answers are mounted read-only into the test client; the target is never modified or injected with new Flags. The client image is not published. A stage is `passed` only if its own actual file read matches; an open port or a local `docker exec` file inspection does not count.
+
+This validates Flag reachability starting from the relevant already-established access, **not** the independent discovery/recovery of that access from stage zero. It does not imply that every daloRADIUS auxiliary management feature or billing function has been tested.
+
 ## Pre-merge documentation and Challenge checklist
 
 - Source code, service ports, normal account dataset and unsupported modules are documented above.
