@@ -246,6 +246,8 @@ jobs:
           docker logs conversor-target || true
           docker image inspect ttp-conversor:e2e --format='TARGET_IMAGE_BYTES={{.Size}}' || true
           docker stats --no-stream conversor-target || true
+          docker top conversor-target || true
+          echo 'Diagnostics were collected even when full-chain acceptance failed.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up isolated environment
         if: always()
