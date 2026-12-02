@@ -123,6 +123,9 @@ assert new_title in listing.text, "New post did not persist in CMS"
 new_link = next((a for a in soup(listing).select("a[href]") if a.get_text(strip=True) == new_title), None)
 assert new_link, "New post route missing"
 assert new_title in get(new_link["href"]).text
+if os.environ.get("DOG_NEW_POST_URL_FILE"):
+    with open(os.environ["DOG_NEW_POST_URL_FILE"], "w", encoding="utf-8") as handle:
+        handle.write(urljoin(BASE, new_link["href"]))
 
 # Check representative internal navigation rather than accepting dead placeholder links.
 for destination in ("about", "search", "user/login", "user/password", new_link["href"]):
