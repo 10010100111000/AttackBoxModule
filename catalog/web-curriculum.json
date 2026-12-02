@@ -1868,6 +1868,48 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "conversor",
+      "path": "labs/conversor",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_upload.path-override"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
+      "note": "Independent single-source reconstruction in progress. Real Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, SQLite MD5 credential pivot to SSH, and upstream needrestart 3.7 / CVE-2024-48990. Four versioned Flags are mapped to five Challenges. No cross-machine composite.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
+        "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
+        "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
+        "attack_path": "Upload filename override / XSLT file write -> cron www-data -> SQLite MD5 credential recovery -> SSH fismathack -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
+        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation",
+        "confidence": "source_reviewed_single_machine_reconstruction_and_acceptance_in_progress"
+      },
+      "skill_mapping_stage": "single_machine_source_reconstruction_in_progress",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/conversor-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
@@ -2688,18 +2730,18 @@
       "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
       "source_status": "official_synopsis_verified",
       "review_status": "research_required",
-      "review_note": "User-excluded; retained as historical reference only.",
+      "review_note": "Deferred from the current production queue. Retained as a standalone HTB candidate for possible later selection; do not combine it with other machines.",
       "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
-      "selection_note": "用户明确排除 Browsed。保留历史来源记录仅用于避免重复研究；不得进入技术组合候选、制作队列或后续优先级。"
+      "selection_note": "当前先完成 HTB Conversor 的单机复刻。Browsed 仅作为后续独立候选保留，不属于当前制作队列。"
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选收集已冻结。按攻击技术和场景变体组织现有候选；优先寻找一个 Lab 承载多个 Challenge 的组合，不按原题 OS 逐台排队。",
+    "preferred_start": "候选库冻结，按原题逐台独立复刻并完成验收。当前先做 HTB Conversor；不在单机完成前规划跨机器合并。",
     "next_candidates": [],
-    "scope": "以 web-competencies.json 的 Topic/Skill 为主轴；可以组合多个真实应用、输入面和服务。保留真实受影响组件，不用模拟漏洞。操作系统和框架在组合后作为实现兼容性检查。",
-    "sources_distinction": "HTB / OffSec PG Practice 优先；PG Play 和 VulnHub-origin 单独标注来源，不冒充 OffSec 原创。",
-    "performance": "每个组合都估算镜像唯一层、启动内存、额外服务进程和重置成本；合并不一定更小，需与独立镜像层去重比较。",
-    "fidelity": "每个场景都要保留真实漏洞行为、真实业务数据和可独立验收的 Flag；同一 Lab 可被多个 Challenge 复用。",
+    "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
+    "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
+    "performance": "每台完成后实测镜像字节数、启动内存、PIDs、启动耗时和服务版本。多个独立 Lab 有实测数据后再讨论合并收益。",
+    "fidelity": "优先保留原题真实漏洞行为和完整路径；不以标签相同作为提前合并理由。",
     "candidate_expansion": "frozen",
     "java_priority": "last"
   },
@@ -2726,19 +2768,17 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "候选库冻结；恢复逐台独立靶机制作。当前下一台为 HTB Conversor，先按原题独立复刻和验收，不做跨机器合并。",
+    "preferred_start": "候选库冻结；逐台独立复刻。当前下一台为 HTB Conversor，按原题独立复刻和验收，不做跨机器合并。",
     "next_candidates": [
       "conversor"
     ],
-    "next_review": "2026-12-02：用户明确改为 single-machine-first。先完成 HTB Conversor 的真实应用、漏洞路径、三阶段 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论将其与其他候选合并。之后仍一次只做一台。候选库继续冻结，Java 排最后。",
-    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、依赖、攻击路径和资源数据。只有完成若干单机并有实测证据后，才判断是否值得合并；不再先设计未经验证的综合靶场。",
+    "next_review": "2026-12-02：Single-Machine First。先完成 HTB Conversor 的真实应用、漏洞路径、版本化 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论跨机器合并。候选库继续冻结，Java 排最后。",
+    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。完成若干单机并有实测证据后，再判断是否值得合并。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",
-    "user_excluded_candidates": [
-      "browsed"
-    ]
+    "user_excluded_candidates": []
   },
   "machine_research_catalog": "catalog/machine-research.json"
 }
