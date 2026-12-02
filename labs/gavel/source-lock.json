@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "machine": "HTB Gavel",
+  "reproduction": {
+    "os": "Ubuntu 22.04",
+    "apache": "Ubuntu 22.04 package line",
+    "php": "PHP 8.1 Ubuntu package line",
+    "runkit7": "PECL 4.0.0a6",
+    "mysql": "Ubuntu 22.04 MySQL 8.0 package line",
+    "openssh": "Ubuntu 22.04 package line",
+    "native_components": [
+      "gavel-util (local source reconstruction)",
+      "gaveld (local source reconstruction)"
+    ]
+  },
+  "observed": {
+    "apache": "2.4.52",
+    "openssh": "8.9p1 Ubuntu 3ubuntu0.13",
+    "os": "Ubuntu 22.04.5 LTS",
+    "php_patch": "not independently established",
+    "mysql_patch": "not independently established"
+  },
+  "notes": [
+    "Do not present reproduction package versions as exact original-image versions.",
+    "Runkit7 4.0.0a6 is pinned for PHP 8.1 function manipulation; disable opcache for dynamic function registration.",
+    "Native daemon and client are reconstructed from the published protocol and behavior; they are not the original HTB ELF binaries."
+  ],
+  "references": [
+    "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
+    "https://pecl.php.net/package-changelog.php?package=runkit7",
+    "https://github.com/runkit7/runkit7"
+  ]
+}
