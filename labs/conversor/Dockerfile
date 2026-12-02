@@ -25,7 +25,8 @@ COPY --from=needrestart-build /out/ /
 
 RUN useradd --create-home --uid 1000 --shell /bin/bash labuser \
     && echo 'labuser:ConversorLab!2026' | chpasswd \
-    && mkdir -p /var/www/conversor.htb/{instance,scripts,static,templates,uploads} \
+    && mkdir -p /var/www/conversor.htb/instance /var/www/conversor.htb/scripts \
+       /var/www/conversor.htb/static /var/www/conversor.htb/templates /var/www/conversor.htb/uploads \
        /run/sshd /run/apache2 /var/lock/apache2
 WORKDIR /var/www/conversor.htb
 
@@ -65,6 +66,7 @@ RUN set -eux; \
     mkdir -p /tmp/conversor-source/instance /tmp/conversor-source/scripts /tmp/conversor-source/uploads; \
     cp /var/www/conversor.htb/app.py /var/www/conversor.htb/app.wsgi /var/www/conversor.htb/install.md /tmp/conversor-source/; \
     cp -a /var/www/conversor.htb/templates /var/www/conversor.htb/static /tmp/conversor-source/; \
+    cp /var/www/conversor.htb/scripts/cleanup_uploads.py /tmp/conversor-source/scripts/; \
     sqlite3 /tmp/conversor-source/instance/users.db 'CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT); CREATE TABLE files (id TEXT PRIMARY KEY, user_id INTEGER, filename TEXT, FOREIGN KEY(user_id) REFERENCES users(id));'; \
     touch /tmp/conversor-source/scripts/.keep /tmp/conversor-source/uploads/.keep; \
     tar -czf /var/www/conversor.htb/source_code.tar.gz -C /tmp/conversor-source .; \
