@@ -1,6 +1,6 @@
 # Gavel — Lab Production Plan
 
-**Status:** Selected for implementation in branch `lab/gavel-single-machine`. This is a separate single-machine workstream from HTB Conversor, which is being handled in another conversation. Do not combine the two Labs.
+**Status note (2026-12-03):** Gavel already exists on `main` and passed build/health/Flag smoke, while a full independent attack-chain validation remains unverified in the current inventory. The `lab/gavel-single-machine` branch mentioned in this plan is historical. For live status see [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not combine Gavel with Conversor.
 
 **Reference:** HTB Gavel — Linux, Medium, released 29 Nov 2025.  
 **Primary research:** [0xdf — HTB: Gavel](https://0xdf.gitlab.io/2026/03/14/htb-gavel.html)  

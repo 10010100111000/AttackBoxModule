@@ -1,6 +1,6 @@
-# AttackBoxModule — trytopwn Web 靶机题库
+# AttackBoxModule — trytopwn Lab 靶机题库
 
-**逐台制作与新会话交接手册：[Lab Production Playbook](docs/LAB_PRODUCTION_PLAYBOOK.md)。** 每次继续下一台前先读这份手册，再核对 main 的实时清单。
+**文档总入口：[docs/README.md](docs/README.md)。** 从结构化 catalog 核对实时状态；从 [Lab Production Playbook](docs/LAB_PRODUCTION_PLAYBOOK.md) 阅读实际制作与交接流程。历史研究资料不决定当前“下一台”。
 
 **统一的 Web 靶机设计与开发计划：[《Web 靶机全套设计与开发计划》](docs/WEB_LAB_DESIGN.md)。**
 
@@ -8,6 +8,6 @@
 
 机器及候选的**实时主清单**：[catalog/web-curriculum.json](catalog/web-curriculum.json)；技术知识的**唯一技能库**：[catalog/web-competencies.json](catalog/web-competencies.json)。机器实现位于 [labs/](labs/)，平台挑战正文位于 [challenges/](challenges/)，所有 CI 的实际结果请查看 [.github/workflows/](.github/workflows/)。
 
-**验证边界**：每台靶机除构建、启动、healthcheck 和普通功能检查外，必须由独立攻击端通过隔离网络走完真实题目路径，并验证取得的 Flag 与当前实例及 Challenge 答案一致。禁止使用模拟漏洞、测试后门、`docker exec` 或挂载目标文件系统直接读取 Flag。历史 CI 成功不自动转换为新标准下的端到端通过。
+**验证边界**：区分构建/启动 smoke 与完整攻击链 E2E。验收结果只覆盖当前实际发布的 Challenge/Flag；暂缓的 Root 阶段不能冒充已验证。禁止模拟漏洞、测试后门或以 `docker exec` / 文件系统挂载读取 Flag 冒充攻击链验收。
 
-**工作原则**：先发现缺少的细分技术，再评估真实来源与场景增量，然后在独立 PR 中完成真实组件、自然侦察、题目路径和专属 GitHub Actions 端到端验收。CI 必须从网络入口取得正确 Flag 才算通过。不限每类机器数，不允许假漏洞、假提权、容器逃逸或公网暴露故意脆弱服务。
+**工作原则**：一个 Lab 可以复用给多道 Challenge。开发 PR 负责相关构建、功能和已开放目标的验证，`main` 只构建/发布发生变化的靶机镜像，不重复全量 E2E。未验证的阶段明确延期；本仓库不承担 Worker 部署。

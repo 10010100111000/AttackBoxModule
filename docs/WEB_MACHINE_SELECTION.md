@@ -10,7 +10,7 @@
 
 - 461 条来源记录保留，候选收集冻结。
 - 优先 HTB 与 OffSec PG；PG Play / VulnHub-origin 保留独立来源标记。
-- main 的 32 个 Lab 是去重基线。
+- 去重基线使用当前 `main` 的 Lab 目录与 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)，不写死历史数量。
 - 机器身份按 `platform:id`；跨平台同名不自动合并。
 - Browsed 按用户要求排除。
 - Java 排最后。
@@ -26,19 +26,9 @@
 7. 记录镜像大小、内存、PIDs、启动时间、组件版本、服务列表和技能覆盖。
 8. 通过验收后，才选择下一台。
 
-## 当前下一台
+## 当前制作顺序
 
-**HTB Conversor**（P1，候选队列顺序 1）。
-
-- Flask Nmap XML/XSLT 转换应用。
-- `os.path.join` 上传文件路径写入与真实 EXSLT `document` 文件写入。
-- cron 以 www-data 执行脚本。
-- SQLite MD5 凭据 → SSH User。
-- needrestart 3.7 / CVE-2024-48990 → Root。
-
-来源：[0xdf — HTB Conversor](https://0xdf.gitlab.io/2026/03/21/htb-conversor.html)。
-
-先独立制作，不与其他 HTB/PG 机器合并。
+不再在本文件固定“下一台”或复制单机状态。以 [结构化机器清单](../catalog/web-curriculum.json)、[现有 Lab 清单](EXISTING_WEB_LAB_INVENTORY.md) 和当前 PR 的实际结果为准。Conversor 已在 main；当前 Docker 交付阶段为 Web/User，Root 延后。
 
 ## 合并的准入条件
 
