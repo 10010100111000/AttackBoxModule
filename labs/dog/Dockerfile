@@ -25,6 +25,10 @@ RUN set -eu; \
     cp /tmp/dog-pristine-settings.php /src/settings.php; \
     rm -rf /src/files/config_dog_blog /tmp/dog-pristine-settings.php /tmp/dog-shared-password
 
+# Deliberately exempt only the historical Git directory from Backdrop's
+# normal hidden-directory deny rule. Keep every other default CMS rule.
+RUN sed -i '/RewriteCond %{REQUEST_URI} !\^\/\\.well-known/a\\  RewriteCond %{REQUEST_URI} !^/\\.git/' /src/.htaccess
+
 FROM debian:12-slim
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
