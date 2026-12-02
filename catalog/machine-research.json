@@ -100,8 +100,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "era",
-    "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope. Underpass merged main in PR #135 and published with green image CI; its full interactive Mosh chain remains unverified.",
+    "recommended_next": null,
+    "note": "Era has been merged to main and published after segmented Flag-target and Web/ELF-root-cron verification (PR #147, CI 46986576791). The next new Lab has not been selected here; existing Conversor/Cronos queue entries retain their historical states. Worker deployment remains outside repository scope.",
     "items": [
       {
         "platform": "htb",
@@ -142,7 +142,7 @@
         "platform": "htb",
         "id": "era",
         "name": "Era",
-        "status": "in_progress",
+        "status": "completed",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
@@ -152,10 +152,9 @@
           "PHP SSH2 local-user access",
           "Signed ELF periodic monitor privilege escalation"
         ],
-        "merge_status": "hold_until_image_smoke_pass",
-        "branch": "lab/htb-era",
+        "merge_status": "merged_main_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2025/11/29/htb-era.html",
-        "note": "Five stage Flags and six Challenge files synchronized on feature branch; target CI not yet verified."
+        "note": "Single-container Era merged via PR #136, precise Flag objectives and five independently retrievable targets updated via PR #142, Web SSH2 preview and genuine signed ELF/root-cron vulnerability mechanisms tested and merged via PR #147. Five release-versioned Flags and six Challenges. Dedicated segmented CI successful: 46986576791 (Web SSH2 stream opens; root cron actually retrieves root.txt), five Flag-location tests 46984455426; GHCR published on main 46986892395. No claim of one uninterrupted five-stage full-chain E2E or HTTP response containing the User Flag. No Worker validation."
       },
       {
         "platform": "htb",
@@ -893,13 +892,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "26 Jul 2025",
-        "status": "implementation_in_progress",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "era",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "User-selected HTB Era: lab/htb-era; one container, five versioned Flags, six Challenges; real PHP, SQLite, FTP, SSH and signed ELF. CI acceptance pending, no main merge.",
+        "selection_note": "Completed and merged on main: PR #136, #142, #147. Real Nginx/PHP/SQLite/FTP/internal SSH2 and signed ELF monitor in one container; 5 immutable Flag seeds, 6 Challenges, clear Flag target locations. Five target-location checks and independent Web-preview/cron privilege-boundary proofs passed. Segmented E2E, not a continuous five-stage network attack chain. GHCR image era-latest published.",
         "tags": [
           "ubuntu",
           "ffuf",
