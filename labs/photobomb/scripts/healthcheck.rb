@@ -24,7 +24,7 @@ raise 'printing help missing' unless help.code == '200' && help.body.include?('H
 estimate_request = Net::HTTP::Post.new(URI('http://127.0.0.1/estimate'))
 estimate_request.set_form_data('dimensions' => '300x200', 'filetype' => 'jpg', 'quantity' => '2')
 estimate = Net::HTTP.start('127.0.0.1', 80) { |http| http.request(estimate_request) }
-raise 'estimate calculator failed' unless estimate.code == '200' && estimate.body.include?('£10.00')
+raise 'estimate calculator failed' unless estimate.code == '200' && estimate.body.dup.force_encoding('UTF-8').include?('£10.00')
 bad_request = Net::HTTP::Post.new(URI('http://127.0.0.1/estimate'))
 bad_request.set_form_data('dimensions' => '300x200', 'filetype' => 'bad', 'quantity' => '2')
 bad_estimate = Net::HTTP.start('127.0.0.1', 80) { |http| http.request(bad_request) }
