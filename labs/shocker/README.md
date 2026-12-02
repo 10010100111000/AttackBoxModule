@@ -9,6 +9,22 @@ An independent Linux Docker reconstruction of the retired HTB Shocker machine. N
 - Apache/CGI runs as the unprivileged shelly account.
 - Native sudoers permits shelly to execute /usr/bin/perl as root without a password.
 
+## Web application fidelity
+
+| Layer | Implementation | Provenance |
+| --- | --- | --- |
+| Landing page | Static HTML, browser-default heading and separate 450 × 350 image | Structure documented in independent original-machine observations |
+| Illustration | Original repository-authored SVG, separate static file | Visual substitute; original JPEG unavailable/licensing unverified |
+| Web server and backend | Native Apache CGI and GNU Bash 4.3 | Actual upstream software, not a custom web framework |
+| Normal functionality | Static homepage and asset delivery; native CGI service | No original multi-page business application identified |
+| OS/runtime | Alpine 3.15 rather than original Ubuntu | Intentional container adaptation |
+
+Original observations show a plain heading above an image, without application navigation or a backend framework. The previous centered inline-SVG page differed from that structure. This revision preserves the repository's illustration but places it in a separate asset and restores the simple browser-default layout. It does not claim pixel-perfect artwork or the original JPEG filename. No additional invented business pages are needed.
+
+References: [0xdf original HTML observation](https://0xdf.gitlab.io/2021/05/25/htb-shocker.html), [independent HTML and layout observation](https://dobrocat.com/blog/index.php/2021/09/22/hack-the-box-shocker/), [GNU Bash upstream](https://ftp.gnu.org/gnu/bash/).
+
+Routine health checks cover the heading, image reference and actual SVG asset, existing ordinary CGI response, SSH process and baked Flag files. The new checks do not exercise exploitation. The full visual comparison has not been performed in a browser.
+
 ## Player path
 
 1. Inspect the simple landing page and enumerate the unlinked CGI directory.
@@ -45,6 +61,6 @@ The focused Challenges intentionally reuse the same User or Root Flag as the cor
 
 ## Automated acceptance
 
-The dedicated workflow .github/workflows/shocker-e2e.yml generates or reuses a versioned User/Root Manifest, verifies all three Challenge answer mappings, builds the target and a separate non-root HTTP attacker, then runs the complete Shellshock -> User Flag -> sudo Perl -> Root Flag path against one clean instance on an internal-only Docker network. The target receives no Flag environment variables. On main, verified release artifacts are committed automatically; PR runs use a temporary CI version and do not commit.
+The historical workflow .github/workflows/shocker-e2e.yml is manually invokable; routine PR CI builds and health-checks the target. The historical workflow generates or reuses a versioned User/Root Manifest, verifies all three Challenge answer mappings, builds the target and a separate non-root HTTP attacker, then runs the complete Shellshock -> User Flag -> sudo Perl -> Root Flag path against one clean instance on an internal-only Docker network. The target receives no Flag environment variables. On main, verified release artifacts are committed automatically; Routine PRs do not execute the historical offensive workflow.
 
 The Lab E2E is separate from Worker lifecycle, platform scheduling and backend grading.

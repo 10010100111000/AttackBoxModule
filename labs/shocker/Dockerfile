@@ -38,6 +38,7 @@ RUN set -eux; \
 COPY --from=bash43-build /tmp/bash43 /usr/local/bin/bash43
 COPY --from=bash43-build /src/bash-4.3/COPYING /usr/share/licenses/bash43/COPYING
 COPY site/index.html /var/www/localhost/htdocs/index.html
+COPY site/bug.svg /var/www/localhost/htdocs/bug.svg
 COPY site/shocker-cgi.conf /etc/apache2/conf.d/shocker-cgi.conf
 COPY site/user.sh /usr/lib/cgi-bin/user.sh
 COPY scripts/entrypoint.sh /usr/local/bin/shocker-entrypoint

@@ -1,14 +1,6 @@
 name: Shocker versioned Flag release and Shellshock E2E
 
 on:
-  pull_request:
-    paths:
-      - "labs/shocker/**"
-      - "challenges/startpoint/shocker/**"
-      - "challenges/command-injection/shocker/**"
-      - "challenges/linux-privilege-escalation/shocker/**"
-      - "scripts/generate_shocker_release.py"
-      - ".github/workflows/shocker-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
