@@ -79,6 +79,7 @@
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
+| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135) | configured | 已构建历史 daloRADIUS 2.2 beta 真实源码与 SNMP/MariaDB/SSH/Mosh 单容器；基础健康检查通过，完整网络会话尚待验证。 |
 
 
 
@@ -92,7 +93,7 @@
 
 ## 下一步
 
-**当前 PR 分支 catalog 有 37 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 四枚 Flag 和五道 Challenge 已通过独立网络全链验收并合并/发布；Conversor 仍按其 Web/User 范围待完整 E2E。下一台新机 UnderPass 已选型，尚未开始制作，不计入当前 Lab 数量。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
+**当前 PR 分支 catalog 有 38 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 四枚 Flag 和五道 Challenge 已通过独立网络全链验收并合并/发布；Conversor 仍待完整 E2E；Underpass 已实现单容器历史服务并通过基础健康检查，但真实 Operator 认证和 Mosh 连接仍待独立验证。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
 
 ## Race 发布门槛
 
