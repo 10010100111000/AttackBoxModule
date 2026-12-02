@@ -10,11 +10,11 @@
 | 22 | OpenSSH | SSH fingerprint / enumeration |
 | 80 | Apache 2.4.18 + PHP 7.0 | Pebbles landing/login page |
 | 3305 | Apache 2.4.18 + PHP 7.0 | Default Apache page and unlinked `/zm/` |
-| 8080 | Apache Tomcat 9.0.30 | Separate HTTP service |
+| 8080 | Apache 2.4.18 + PHP 7.0, proxying genuine Tomcat 9.0.30 from `127.0.0.1:18080` | Tomcat homepage and discoverable `/zm/` |
 | 3306 | MySQL 5.7 | Loopback only |
 | 8009 | Tomcat AJP | Loopback only |
 
-The target retains Ubuntu 16.04 userspace, ZoneMinder `1.29.0+dfsg-1ubuntu2`, MySQL 5.7, PHP 7.0, Apache, Tomcat, vsftpd and OpenSSH. The public ZoneMinder application and vulnerable PHP source come from the original upstream package. The Pebbles landing page is not claimed to be original source.
+The target retains Ubuntu 16.04 userspace, ZoneMinder `1.29.0+dfsg-1ubuntu2`, MySQL 5.7, PHP 7.0, Apache, Tomcat, vsftpd and OpenSSH. The public ZoneMinder application and vulnerable PHP source come from the original upstream package. Apache exposes `/zm/` on 80, 3305 and 8080, while the genuine Tomcat 9.0.30 homepage is reverse-proxied at the 8080 root. Port 18080 is loopback-only. The Pebbles landing page is not claimed to be original source.
 
 ## Intended player path
 
@@ -42,6 +42,10 @@ The target retains Ubuntu 16.04 userspace, ZoneMinder `1.29.0+dfsg-1ubuntu2`, My
 CI generates a versioned Root Flag using `scripts/generate_pebbles_release.py`. The same value is written to `labs/pebbles/flags/root.txt`, the release Manifest and the Challenge answer. The Docker build bakes the file into `/root/proof.txt` with root ownership and mode 0600. Entrypoint checks the baked file; it does not generate or inject flags.
 
 Same-version rebuilds reuse the Manifest. A new release version produces a new Flag. No runtime randomization is used.
+
+## Web-surface fidelity note (2026-12-03)
+
+Independent original-machine observations show port 8080 exposing an Apache fingerprint, Tomcat homepage and `/zm/`. The prior revision bound Tomcat directly to 8080 and omitted that discovery path. The new Apache reverse-proxy restores the observable behavior while retaining the genuine Tomcat server and genuine ZoneMinder package. The port-80 Pebbles login remains an approximation because original assets are not available; do not describe it as pixel-perfect.
 
 ## Acceptance
 

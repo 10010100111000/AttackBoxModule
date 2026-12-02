@@ -31,6 +31,8 @@ grep -q '<title>Pebbles</title>' <<<"$html"
 # Independent writeups observed the unlinked /zm route on both Apache ports.
 decoy_zm=$(docker exec "$container" curl -fsS http://127.0.0.1:80/zm/index.php)
 grep -q 'ZoneMinder' <<<"$decoy_zm"
+port8080_zm=$(docker exec "$container" curl -fsS http://127.0.0.1:8080/zm/index.php)
+grep -q 'ZoneMinder' <<<"$port8080_zm"
 grants=$(docker exec "$container" mysql --user=zmuser --password=zmpass -Nse 'SHOW GRANTS FOR CURRENT_USER()')
 grep -q 'ON \*\.\*' <<<"$grants"
 docker exec "$container" sh -c 'test "$(ps -o user= -C mysqld | head -n 1 | xargs)" = root'

@@ -84,6 +84,8 @@ status, zoneminder = fetch(3305, "/zm/index.php")
 assert status == 200 and "ZoneMinder" in zoneminder, "Genuine ZoneMinder was not discoverable on 3305/zm/"
 
 status, tomcat = fetch(8080)
-assert status == 200 and "Tomcat" in tomcat, "Native Apache Tomcat 9 console not visible"
-print("PASS: attacker-side port enumeration, unlinked /zm/ on both Apache ports, native Tomcat, private-only DB/AJP")
+assert status == 200 and "Tomcat" in tomcat, "Genuine Tomcat 9 homepage missing behind Apache"
+status, zm_8080 = fetch(8080, "/zm/index.php")
+assert status == 200 and "ZoneMinder" in zm_8080, "Original 8080/zm/ route is missing"
+print("PASS: original five ports, unlinked /zm/ on 80/3305/8080, Tomcat homepage behind Apache, private-only DB/AJP")
 PY
