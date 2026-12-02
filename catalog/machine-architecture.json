@@ -9298,18 +9298,18 @@
   ],
   "priority_policy": {
     "candidate_expansion": "frozen",
-    "next_phase": "technique_first_lab_composition_and_challenge_mapping",
+    "next_phase": "single_machine_reconstruction_and_acceptance",
     "java_priority": "last",
     "order": [
-      "Map the existing 168 candidate records and 148 composition studies to the 31-topic / 219-skill curriculum; use tags only as unverified signals.",
-      "Group candidates by attack technique, scenario variant, input surface and meaningful learning outcome.",
-      "Select technique bundles and connected attack chains that can share one Lab and support multiple independent Challenges/Flags.",
-      "Check whether real applications and services can coexist in the current one-image/one-container Lab model; original OS is a secondary implementation constraint.",
-      "Design Challenge start points, Flag locations and CI acceptance for each route.",
-      "Measure unique image layers, image size, startup memory and service overhead; only then decide whether the composition saves resources.",
-      "Java/Spring/Tomcat remains last, after non-Java technique groups are evaluated."
+      "Select one existing HTB/OffSec PG candidate; no candidate-pool expansion.",
+      "Independently reconstruct the original machine and its real attack path.",
+      "Create the Challenge(s) and versioned Flags for that machine only.",
+      "Run build/startup/health and the Lab's declared independent acceptance; capture actual image/resource metrics.",
+      "Only after completion, select the next single source machine.",
+      "After several completed machines, compare actual components, unique image layers and runtime cost to decide whether consolidation is worthwhile.",
+      "Java/Spring/Tomcat remains last."
     ],
-    "note": "Do not expand the candidate pool or start implementation. Use the current inventory, main Lab references and PR #109's 148 composition studies."
+    "note": "Do not create hypothetical composite Labs now. Next individual candidate is HTB Conversor (P1, queue order 1)."
   },
   "deferred_stack_priorities": {
     "java": {
@@ -9334,13 +9334,13 @@
     }
   },
   "selection_model": {
-    "primary_axis": "attack_technique_and_skill",
+    "primary_axis": "single_source_machine_and_verified_attack_path",
     "canonical_taxonomy": "catalog/web-competencies.json",
     "taxonomy_snapshot": {
       "topic_count": 31,
       "skill_count": 219
     },
-    "source_os_role": "secondary_implementation_compatibility_data_only",
+    "source_os_role": "preserve_original_as_evidence_where_required; choose implementation base only after individual source behavior is understood",
     "selection_order": [
       "learning objective / technique family",
       "scenario variants and real vulnerable applications",
@@ -9357,6 +9357,9 @@
     ],
     "warning": "OS-family clusters and language/framework groups in this file are implementation notes. They must not determine which machines are selected or combined.",
     "candidate_expansion": "frozen",
-    "java_priority": "last"
+    "java_priority": "last",
+    "status": "single_machine_first",
+    "composition_status": "deferred_until_individual_labs_are_verified",
+    "note": "Attack techniques remain the way to map learning objectives, but current production unit is one independently reconstructed source machine. OS/runtime compatibility and cross-machine composition are considered only after the individual Lab is complete."
   }
 }
