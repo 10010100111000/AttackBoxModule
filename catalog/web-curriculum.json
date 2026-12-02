@@ -2181,6 +2181,52 @@
         "era-signer",
         "era"
       ]
+    },
+    {
+      "id": "underpass",
+      "path": "labs/underpass",
+      "track": "network-services",
+      "provisional_difficulty": "beginner",
+      "primary_category": "service_pivot",
+      "secondary_categories": [
+        "exposed_interface"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "service_pivot.snmp-enumeration",
+        "service_pivot.ssh-credential",
+        "service_pivot.mosh-privilege-escalation"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404",
+      "note": "Pinned upstream daloRADIUS 2.2 beta; real Ubuntu Apache, MariaDB (nine RADIUS accounts), SNMP/UDP, SSH, Mosh. Dedicated CI passes container startup/health, native operator login, account listing/details, PHP source lint, Flag answer sync, database CRUD, sudo/SSH/Mosh program checks. Full native Web form CRUD, independent SSH password login and interactive Mosh UDP/PTY are not proven; E2E status remains configured, not passed. Two baked User/Root Flags are reused by three Challenges.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache/PHP daloRADIUS 2.2 beta, MariaDB, net-snmp, OpenSSH, sudo, Mosh",
+        "initial_discovery": "UDP 161 SNMP system MIB points to authentic daloRADIUS operator UI",
+        "key_constraint_or_mechanism": "Historical default operator authentication, real radcheck MD5 user data, SSH and passwordless sudo mosh-server",
+        "attack_path": "SNMP discovery -> real daloRADIUS operator login -> offline credential recovery -> SSH svcMosh -> sudo mosh-server high UDP -> root",
+        "incremental_learning_value": "Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE",
+        "confidence": "upstream_php_native_login_snmp_db_service_smoke_verified_ssh_mosh_interactive_unverified"
+      },
+      "skill_mapping_stage": "real_upstream_daloradius22beta_snmp_ssh_mosh_service_smoke_only",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/underpass-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "challenges/integrated/underpass/Underpass.md",
+        "challenges/network-services/underpass/snmp.md",
+        "challenges/linux-privilege-escalation/underpass/mosh.md"
+      ]
     }
   ],
   "backlog": [
