@@ -14,11 +14,11 @@
       "VulnHub supplemental",
       "THM/other supplemental"
     ],
-    "status": "research_only",
+    "status": "research_archive_deferred",
     "connected_attack_chain_requires_real_relationship": true,
     "technique_variant_suite_requires_meaningful_learning_variants": true,
     "multi_application_suite_may_use_independent_real_applications": true,
-    "combination_rule": "A connected chain must preserve a real data/identity/service relationship. A technique suite may group independent real vulnerable applications when they teach meaningful variants of the same Topic/Skill family; the Challenge defines each route. Tag overlap alone is never sufficient."
+    "combination_rule": "Preserve the 148 composition entries as research references. No cross-machine combination is an active production task. First independently implement and validate source machines; consider consolidation only after measured evidence from multiple completed Labs."
   },
   "summary": {
     "total_entries": 148,
@@ -2698,16 +2698,16 @@
     }
   ],
   "selection_model": {
-    "primary_axis": "attack_technique_and_skill",
+    "primary_axis": "single_source_machine_and_verified_attack_path",
     "canonical_skill_taxonomy": "catalog/web-competencies.json",
     "taxonomy_snapshot": {
       "topic_count": 31,
       "skill_count": 219
     },
     "secondary_axes": [
+      "attack_technique_and_skill",
       "input_surface",
       "application_behavior",
-      "feedback_channel",
       "technology_or_framework",
       "data_and_identity_relationship",
       "service_topology",
@@ -2723,14 +2723,14 @@
       "integrated_challenge"
     ],
     "principles": [
-      "Select the learning objective and attack-technique variants first; choose source machines and real components second.",
-      "Original OS, language and framework do not need to match. They are implementation constraints checked after the technique group is selected.",
-      "A Lab may combine multiple real vulnerable applications, routes, vhosts, ports and services. A single application with several real vulnerable features is preferred when it preserves the original behavior.",
-      "A composite assembled from different source machines must preserve real affected components and behavior; label it as a TryToPwn composite rather than claiming it is a faithful single-machine replica.",
-      "Do not combine solely because tags overlap. A group must add distinct input surfaces, feedback, constraints, discovery or outcomes.",
-      "One Lab can back multiple Challenges. Each Challenge defines its own intended start point, learning scope and quiz Flag; an integrated Challenge may combine several routes.",
-      "The current policy does not require blocking every alternate real path to a Flag. Challenge wording scopes the intended route; do not add artificial authorization gates just to prevent shortcuts.",
-      "Only after a composition is selected should OS/runtime/service packaging and storage cost be evaluated."
+      "Build and validate one source machine as an independent Lab first; preserve its real application, vulnerable components, intended attack path and service relationships.",
+      "Use attack techniques and skills to describe the learning value of that individual machine, not as a reason to combine multiple machines before implementation.",
+      "Do not merge applications or source machines during the first faithful reconstruction. Do not create hypothetical composite Labs as the immediate production plan.",
+      "After an individual Lab passes its declared build/startup/health and attack-path acceptance, record exact component versions, routes, services, Flags, image size, memory, startup time and unique layer digests.",
+      "Only after several independently completed Labs exist, compare measured evidence and propose whether to keep them separate, share a component, or build a new composite Lab.",
+      "A future composite must preserve real vulnerable behavior and be independently re-tested; it must not be represented as a faithful reproduction of one upstream machine.",
+      "Do not combine solely because tags overlap. A combination requires a concrete implementation and measurable learning/resource benefit.",
+      "Challenge-to-Lab reuse remains valid: multiple Challenges may refer to one independently built Lab, but do not create a multi-source Lab merely to pre-emptively reduce image count."
     ],
     "challenge_scoping": {
       "current_supported_fields": [
@@ -2764,7 +2764,8 @@
       "measurement": "Compare unique OCI layer digests and compressed layer sizes across the candidate images, plus the composed image's unique layers.",
       "warning": "Combining applications is not automatically smaller. A composite can add runtimes and services; registry layer deduplication may already share identical base layers across separate images.",
       "decision_rule": "Prefer a composition when it reduces duplicated app/runtime/service layers or creates several useful Challenges at acceptable image/RAM cost; do not merge only to reduce the number of Lab slugs."
-    }
+    },
+    "status": "composition_deferred_until_individual_labs_are_verified"
   },
   "technique_groups": [
     {
@@ -2798,8 +2799,8 @@
         "PG Play/Practice DC-9",
         "VulnHub SkyTower (C10/C126)"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Potentially host several genuine query surfaces or business functions in one target. Each Challenge asks for a distinct SQLi variant and a different business-data Flag. Do not simply duplicate the same login form; vary query context, feedback, schema, or constraint. Existing main Labs are references, not targets to merge retroactively.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "Potentially host several genuine query surfaces or business functions in one target. Each Challenge asks for a distinct SQLi variant and a different business-data Flag. Do not simply duplicate the same login form; vary query context, feedback, schema, or constraint. Existing main Labs are references, not targets to merge retroactively. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:cronos",
         "htb:falafel",
@@ -2852,8 +2853,8 @@
         "File processing pipeline (C122)",
         "VulnHub Zico2 (C129)"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "A single document/media/backup workflow can contain several real processing stages. Keep the parser and file APIs genuine; each Challenge targets one input/processing boundary and its natural data or file Flag.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "A single document/media/backup workflow can contain several real processing stages. Keep the parser and file APIs genuine; each Challenge targets one input/processing boundary and its natural data or file Flag. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:aragog",
         "htb:broscience",
@@ -2924,8 +2925,8 @@
         "C09 Extract",
         "C116 Nagini"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Use multiple real fetch/import/webhook surfaces or one application plus a genuine loopback-only service. Challenge prompts can scope the intended internal endpoint and Flag. Do not invent an internal API solely to return a Flag.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "Use multiple real fetch/import/webhook surfaces or one application plus a genuine loopback-only service. Challenge prompts can scope the intended internal endpoint and Flag. Do not invent an internal API solely to return a Flag. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:carpediem",
         "htb:down",
@@ -2980,8 +2981,8 @@
         "HTB Stacked",
         "HTB CrossFit"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Use real browser execution and distinct contexts (reflected, stored, DOM, blind/admin review). Existing main Labs already cover several variants; do not create a new Lab unless the new context adds a measurable learning variant.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "Use real browser execution and distinct contexts (reflected, stored, DOM, blind/admin review). Existing main Labs already cover several variants; do not create a new Lab unless the new context adds a measurable learning variant. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:caption",
         "htb:corporate",
@@ -3029,8 +3030,8 @@
         "HTB Guardian",
         "HTB RainyDay"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "A coherent multi-account business portal can host several independent identity boundaries. Use distinct accounts/roles and real state changes; do not reduce all cases to a single weak-password login.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "A coherent multi-account business portal can host several independent identity boundaries. Use distinct accounts/roles and real state changes; do not reduce all cases to a single weak-password login. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:bamboo",
         "htb:brainfuck",
@@ -3085,8 +3086,8 @@
         "HTB BroScience",
         "HTB Doctor"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Can combine several execution primitives when they arise from real application features (template rendering, diagnostic commands, parsers). Keep each primitive distinct and ensure no route depends on fake command output.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "Can combine several execution primitives when they arise from real application features (template rendering, diagnostic commands, parsers). Keep each primitive distinct and ensure no route depends on fake command output. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:artificial",
         "htb:broker",
@@ -3142,8 +3143,8 @@
         "PG Chatty",
         "C120–C123"
       ],
-      "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "This is a service-topology composition mode rather than one vulnerability family. The selected PG examples show how FTP/Redis, SMB/Cassandra/FreeSWITCH, APISIX, Grafana, TeamCity and Rocket.Chat can support multiple Challenges within one target. Resource-heavy stacks remain standalone if they outweigh the reuse benefit.",
+      "status": "deferred_until_individual_labs_are_verified",
+      "notes": "This is a service-topology composition mode rather than one vulnerability family. The selected PG examples show how FTP/Redis, SMB/Cassandra/FreeSWITCH, APISIX, Grafana, TeamCity and Rocket.Chat can support multiple Challenges within one target. Resource-heavy stacks remain standalone if they outweigh the reuse benefit. This group is a future comparison reference only. Do not use it to start a composite Lab before the relevant source machines have each been independently implemented and measured.",
       "candidate_tag_signal_records": [
         "htb:bamboo",
         "htb:brainfuck",
@@ -3405,5 +3406,21 @@
       "evidence_level": "community_tag_signal_only",
       "warning": "DOM vulnerability tags are not yet mapped in this first-pass exact-token matrix."
     }
+  },
+  "single_machine_first_policy": {
+    "status": "active",
+    "next_machine": {
+      "platform": "htb",
+      "id": "conversor"
+    },
+    "steps": [
+      "Select one existing candidate and verify its original writeup/source.",
+      "Reconstruct that source machine independently, retaining real affected components and intended path.",
+      "Create only the Challenges/Flags needed for that one source machine.",
+      "Run the repository's declared Lab acceptance; record actual image bytes, memory, startup time, PIDs and service versions.",
+      "Mark the Lab complete and add its measured implementation profile to the catalog.",
+      "Move to the next single candidate only after the current one is complete."
+    ],
+    "consolidation_gate": "Do not evaluate cross-machine merge as a production action until at least several single-machine Labs have passed acceptance and have comparable measured resource/component data."
   }
 }
