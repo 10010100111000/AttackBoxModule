@@ -53,23 +53,25 @@ The article demonstrates the SQLi on PHP 8.x and notes that the NULL-byte detail
 
 The inventory `user_id` parameter also permits an IDOR-style read of another user's inventory. The writeup explicitly identifies it as outside the intended solve path. Record it as a possible additional Challenge only after the core Lab is complete; do not let it replace or shortcut the main SQLi objective.
 
-## 4. Challenge and Flag design
+## 4. Challenge and four-Flag design
 
-One target image is shared by three independently selectable, cumulative Challenges. There is no cross-Challenge auto-unlock.
+One target image is shared by **four independently selectable, cumulative Challenges**. There is no cross-Challenge auto-unlock. Each later Challenge repeats the earlier answers in order, so learners can start any Challenge directly while the progression remains explicit.
 
 | Challenge | Category | Ordered answers | Learning boundary |
 |---|---|---:|---|
-| Gavel Web | Web Security | Web Flag | Git source recovery → PDO SQLi → credential recovery → runkit PHP execution as `www-data` |
-| Gavel User | Linux Privilege Escalation | Web Flag, User Flag | Repeat the Web path, then use the recovered credential with `su` to become `auctioneer` |
-| Gavel Complete | Linux Privilege Escalation | Web Flag, User Flag, Root Flag | Repeat the earlier stages, then analyze and exploit `gavel-util` / `gaveld` and the `RULE_PATH` sandbox configuration |
+| Gavel SQL Injection | Web Security | Flag 01 | Exposed Git source → real PDO prepared-statement SQLi → extract the dedicated database challenge record and auctioneer hash |
+| Gavel Web | Web Security | Flag 01, Flag 02 | Repeat SQLi and credential recovery → authenticate to the admin panel → real Runkit-backed PHP execution as `www-data` |
+| Gavel User | Linux Privilege Escalation | Flag 01, Flag 02, Flag 03 | Repeat Web stages → use `su` to become `auctioneer` |
+| Gavel Complete | Linux Privilege Escalation | Flag 01, Flag 02, Flag 03, Flag 04 | Repeat earlier stages → analyze and exploit `gavel-util` / `gaveld` and the `RULE_PATH` PHP CLI sandbox boundary |
 
-Flag placement:
+### Flag placement
 
-- Web Flag: a dedicated file outside the document root, readable by `www-data` after the real Web RCE.
-- User Flag: `/home/auctioneer/user.txt`, readable only by `auctioneer`.
-- Root Flag: `/root/root.txt`, readable only by root.
+- **Flag 01 — SQLi:** a dedicated row/column in a private `challenge_secrets` table in the real MySQL database. It is not rendered by ordinary application pages and is retrieved through the vulnerable inventory query's SQLi data-extraction behavior. The same database principal used by the vulnerable endpoint must be able to read it. Acceptance must prove the flag is obtained through SQLi, not a new debug endpoint or direct database access from the test harness.
+- **Flag 02 — Web RCE:** a dedicated file outside the document root, readable by `www-data` after the real Runkit PHP execution.
+- **Flag 03 — User:** `/home/auctioneer/user.txt`, readable only by `auctioneer`.
+- **Flag 04 — Root:** `/root/root.txt`, readable only by root.
 
-The Web Flag is a TryToPwn learning-stage addition; the original writeup documents the conventional User and Root flags. Keep that distinction explicit. Generate all three Flags in CI, bake them into the final image, and synchronize the matching Challenge answers through the versioned release manifest. Do not add runtime randomization or Worker-side Flag injection.
+Flag 01 is a TryToPwn learning-stage addition placed in the real database; Flag 02 is a TryToPwn learning-stage addition at the real Web execution boundary. The original machine writeups document the conventional User and Root objectives, not these extra staged Flags. Keep the additions and their locations explicit. Generate all four distinct Flags in CI, bake database/file seeds into the final image, and synchronize the four Challenge answer sequences through one versioned release manifest. Do not add runtime randomization or Worker-side Flag injection.
 
 ## 5. Runtime reconstruction
 
@@ -105,7 +107,7 @@ After merge to `main`, the existing lab image workflow should build and publish 
 1. Pin and build the Ubuntu / Apache / PHP / runkit7 / MySQL dependency baseline.
 2. Implement the auction application, database seed and exposed Git metadata; prove the SQLi and runkit behavior using isolated local checks during development.
 3. Implement the native `gavel-util` / `gaveld` protocol and PHP sandbox behavior.
-4. Add the three versioned Flag seeds and cumulative Challenge records.
+4. Add the four versioned Flag seeds (one DB-backed and three file-backed) and four cumulative Challenge records.
 5. Add smoke/health CI, source-lock evidence and the player-facing `writeup.md`.
 6. Measure final image size, runtime memory, PID count and startup time; record the actual results.
 
