@@ -1,0 +1,131 @@
+{
+  "lab": "nocturnal",
+  "reference": "https://www.hackthebox.com/machines/nocturnal",
+  "difficulty": "Easy",
+  "primary_writeup": "https://01xjb.github.io/writeups/hackthebox/linux/easy/nocturnal/",
+  "secondary_writeups": [
+    "https://github.com/n0m4d22/HackTheBox-Writeups/blob/main/machines/easy/nocturnal/nocturnal-writeup.md",
+    "https://tig3rpuppet.com/2025/08/16/hack-the-box-nocturnal-writeup",
+    "https://andremisidoro.com/posts/2025-04-22-hackthebox_machine_nocturnal/",
+    "https://iven.in/posts/Nocturnal/"
+  ],
+  "advisories": [
+    "https://www.cve.org/CVERecord?id=CVE-2023-46818",
+    "https://www.ispconfig.org/blog/ispconfig-3-2-11p1-released/",
+    "https://karmainsecurity.com/KIS-2023-13"
+  ],
+  "status": "validated: independent single-machine network-only four-stage E2E PASS",
+  "components": [
+    {
+      "name": "OS",
+      "version": "Ubuntu 20.04",
+      "status": "reference_observed",
+      "evidence": "The HTB machine and independent writeups identify Ubuntu 20.04."
+    },
+    {
+      "name": "nginx",
+      "version": "1.18.0",
+      "status": "reference_observed",
+      "evidence": "Original public HTTP service fingerprint."
+    },
+    {
+      "name": "openssh-server",
+      "version": "8.2p1 Ubuntu",
+      "status": "reference_observed",
+      "evidence": "Original public SSH service fingerprint."
+    },
+    {
+      "name": "PHP application",
+      "version": "behavioral reconstruction",
+      "status": "reconstructed",
+      "evidence": "The public file-sharing, upload, view, admin/source and backup behavior is reconstructed from independent writeups; the original private application source is not copied."
+    },
+    {
+      "name": "SQLite",
+      "version": "Ubuntu 20.04 package line",
+      "status": "reference_observed_behavior",
+      "evidence": "The application stores user records and password hashes in nocturnal_database.db."
+    },
+    {
+      "name": "ISPConfig",
+      "version": "3.2.10p1",
+      "status": "vulnerable_reproduction_pin_not_original_patch_verified",
+      "vulnerability": "CVE-2023-46818",
+      "evidence": "Public writeups identify ISPConfig 3.2.x. The exact original patch version is not established. The reconstruction pins official 3.2.10p1, a release before the 3.2.11p1 fix, and enables admin_allow_langedit as required by the CVE."
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "idor",
+      "identity": "unauthenticated",
+      "mechanism": "Exploit view.php?username=X&file=Y without owner authorization. An invalid username returns 'User not found' while a valid username with a missing file returns 'File does not exist.' Enumerate amanda/tobias and retrieve Amanda's privacy.odt document.",
+      "flag": "TryToPwn Web checkpoint in the leaked document",
+      "status": "validated_network_e2e"
+    },
+    {
+      "stage": "web_rce",
+      "identity": "www-data",
+      "mechanism": "Authenticate to the admin panel with Amanda's lab-created credential disclosed in the ODT. Inject a newline and Tab into the backup password field; the blacklist omits these characters and the PHP workflow concatenates the result into a shell command.",
+      "flag": "TryToPwn Web RCE checkpoint readable by www-data",
+      "status": "validated_network_e2e"
+    },
+    {
+      "stage": "user",
+      "identity": "tobias",
+      "mechanism": "Read the application .env and SQLite users table as www-data, recover the custom MD5 password offline, and authenticate to the real OpenSSH service.",
+      "flag": "/home/tobias/user.txt",
+      "status": "validated_network_e2e"
+    },
+    {
+      "stage": "root",
+      "identity": "root",
+      "mechanism": "Discover ISPConfig 3.2.x on loopback TCP/8080, tunnel through SSH, reuse Tobias's recovered SSH password for the ISPConfig admin account, and exploit the real language_edit.php records parameter PHP code injection (CVE-2023-46818) with admin_allow_langedit enabled.",
+      "flag": "/root/root.txt",
+      "status": "validated_network_e2e"
+    }
+  ],
+  "lab_credentials": {
+    "application_admin": {
+      "username": "amanda",
+      "password": "Nocturnal-Admin-2026!",
+      "reuse": "Nocturnal PHP application only"
+    },
+    "ssh_user": {
+      "username": "tobias",
+      "password": "QuietHarbor-2026!",
+      "reuse": "OpenSSH and ISPConfig admin"
+    }
+  },
+  "fidelity_notes": [
+    "This is an independent behavioral reconstruction, not a byte-for-byte copy of the original VM or private application source.",
+    "The public HTTP service is Nginx 1.18.0; Apache is used during ISPConfig installation only. The installed ISPConfig control panel is served on loopback TCP/8080 by a root-owned PHP CLI built-in server, preserving the genuine language-editor vulnerability and the Root privilege boundary.",
+    "The original ISPConfig patch version is not established. 3.2.10p1 is an explicit vulnerable reproduction pin, not a claim about the exact original patch level.",
+    "The application admin and SSH credentials are created for this lab and deliberately differ from public writeup credentials.",
+    "The application credential disclosed by the IDOR document is Amanda's; the Tobias SSH password is separately reused for the ISPConfig admin account.",
+    "Use the official ISPConfig 3.2.10p1 release archive and the actual language editor vulnerability; do not replace the panel with a fake endpoint or a custom root helper.",
+    "Keep ISPConfig bound to 127.0.0.1:8080 and require SSH local port forwarding.",
+    "Set admin_allow_langedit=yes because CVE-2023-46818 requires the language editor to be enabled.",
+    "The four Flags are TryToPwn teaching milestones; the original-style User and Root filesystem locations remain intact.",
+    "No Docker socket, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
+    "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope."
+  ],
+  "validation": {
+    "status": "passed",
+    "verified_at": "2026-12-02",
+    "workflow_run_id": 46937264385,
+    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
+    "scope": "one target and one disposable UID 65534 attacker, isolated internal Docker network, four exact versioned Flags",
+    "checks": [
+      "normal registration and file upload",
+      "unauthenticated username enumeration and IDOR of Amanda ODT",
+      "newline/Tab backup command injection with www-data execution",
+      "SQLite MD5 credential recovery and real Tobias SSH",
+      "internal ISPConfig reached only through SSH port forwarding",
+      "genuine ISPConfig 3.2.10p1 CVE-2023-46818 language editor code injection with UID 0 and exact root Flag"
+    ],
+    "target_image_bytes": 160080135,
+    "attacker_image_bytes": 46031534,
+    "target_memory_mib": 109.1,
+    "target_pids": 46
+  }
+}

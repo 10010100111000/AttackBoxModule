@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **34** Labs in the current catalog: **33 Web Labs** and **1 non-Web/service Labs**.
-- **31 / 33** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **35** Labs in the current catalog: **34 Web Labs** and **1 non-Web/service Labs**.
+- **32 / 34** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **46 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
-- **79** passing Lab-to-skill mappings across those 46 skills.
+- **49 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
+- **85** passing Lab-to-skill mappings across those 49 skills.
 - **14 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
@@ -23,12 +23,12 @@
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
 | SQL injection (`sqli`) | 10 / 15 | `goodgames`、`intense`、`pebbles`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 2 / 9 | `base`、`environment`、`intense`、`race` |
+| Authentication vulnerabilities (`auth_session`) | 3 / 9 | `base`、`environment`、`intense`、`nocturnal`、`race` |
 | Path traversal (`file_read`) | 4 / 9 | `alert`、`forge`、`inject`、`intense`、`trick`、`zipping` |
-| OS command injection (`command_injection`) | 4 / 7 | `environment`、`htb-headless`、`inject`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
+| OS command injection (`command_injection`) | 5 / 7 | `environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`race` |
-| Access control (`idor`) | 1 / 7 | `cap` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`nocturnal`、`race` |
+| Access control (`idor`) | 2 / 7 | `cap`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 4 / 9 | `editorial`、`forge` |
@@ -94,6 +94,7 @@
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
 | **conversor** | file_upload, file_read, command_injection, service_pivot | One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation. TryToPwn uses a lab-authored SSH credential and adds a Web-stage checkpoint. | — | `file_upload.path-override` | 待验收 |
 | **gavel** | sqli, information_disclosure, exposed_interface, service_pivot | One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target. | — | `sqli.where-hidden`<br>`exposed_interface.admin-console`<br>`service_pivot.db-service` | 待验收 |
+| **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
