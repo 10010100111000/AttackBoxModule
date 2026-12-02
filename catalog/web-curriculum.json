@@ -2308,8 +2308,8 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46997389426",
-      "note": "HTB Code independent reconstruction on branch lab/htb-code, PR #163. Native Flask/SQLite CodeMirror editor, working registration/login and per-account snippet create/update/delete, genuine Python execution, real SSH and Go Backy source. Immutable 0.1.0 User/Root Flag seeds bind three parser-compatible flat-directory Challenges with sibling writeups and no hint fields. Image build, business workflows, SSH/Backy binary/permissions and exact answer consistency passed on CI #46993124775 at 747f84e0; no complete privilege-chain E2E. No main merge or GHCR release. Latest commit 6f76441c2f49 passed Code native business #46997389426 including real SSH banner, app-production User Flag permission, restart persistence, and normal upstream Backy archive; attacker-chain retrieval still pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46998644778",
+      "note": "HTB Code independent recreation in Draft PR #163: genuine Flask/SQLite/CodeMirror editor, registration/login and private snippets, original database MD5 verifiers and Test snippet, pre-existing tar.bz2 application backup, OpenSSH plus source-built upstream Go Backy. Two immutable 0.1.0 Flag seeds and three importer-compatible Challenges with per-Challenge writeups; no hints. CI #46998644778 at 4dd93c84cd15 passed native Web functions, user-account Flag read, real sudo Backy benign backup, root-file isolation, image/Flag/Challenge consistency and data persistence. Independent security exploit-chain Flag retrieval is unverified. No main merge or GHCR publication.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",

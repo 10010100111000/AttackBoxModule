@@ -1358,7 +1358,7 @@
         "queue_order": null,
         "product_fit": "native_python_code_editor_full_business",
         "implementation_risk": "native_build_business_ci_passed_full_security_chain_e2e_pending",
-        "selection_note": "Code source-backed implementation in PR #163. Native Flask editor, working SQLite-backed account/snippet operations, real upstream Backy and OpenSSH; image and normal business CI #46993124775 green. Exploit-chain E2E, main release, and Worker deployment not claimed.",
+        "selection_note": "Code in Draft PR #163. Native Flask/CodeMirror business, original MD5 account seeds, working snippets, pre-existing app archive, OpenSSH and real upstream Backy. CI #46998644778 passed image, normal Web, benign sudo Backy archive, root-file permissions and Flag/quiz consistency. Full independent User/Root exploitation unverified; no merge, GHCR release or Worker-deployment claim.",
         "tags": [
           "ubuntu",
           "python",
