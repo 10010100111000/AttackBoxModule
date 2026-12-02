@@ -2728,10 +2728,10 @@
       "skills": [
         "sqli.where-hidden"
       ],
-      "signature": "PHP PDO SQLi -> command execution -> YAML worker chain",
+      "signature": "PHP PDO emulated-prepare SQLi -> Runkit dynamic PHP rule execution -> native Unix-socket daemon RULE_PATH sandbox override",
       "source_status": "official_synopsis_verified",
       "review_status": "in_progress",
-      "supplemental_objective": "Completed implementation scope: real PDO emulated-prepare SQLi, Runkit PHP rule execution, auctioneer su transition, and native gavel-util/gaveld RULE_PATH PHP CLI sandbox boundary. The root mechanism is a PHP ini/configuration trust-boundary flaw, not YAML deserialization.",
+      "supplemental_objective": "真实 PDO SQLi + Runkit 动态函数执行 + 原生 Unix-socket PHP CLI 配置边界；不是 YAML 反序列化。",
       "review_note": "Selected for an independent single-machine reconstruction. The four-Flag Lab implementation and dedicated isolated E2E are in progress on lab/gavel-single-machine; do not mark as verified until the full four-stage attacker retrieves all exact Flags."
     },
     {
