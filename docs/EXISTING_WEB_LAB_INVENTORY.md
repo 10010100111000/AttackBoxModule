@@ -11,19 +11,19 @@
 
 - **36 台 Lab**
 - **30 台统一 E2E 通过**
-- **4 台专用完整攻击链 CI 通过**
-- **2 台待完成**
+- **3 台专用完整攻击链 CI 通过**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：34 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、3 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **33 / 35 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **32 / 35 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **50 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
-- **88 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
+- **49 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
+- **85 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -31,7 +31,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-以下 34 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment、Nocturnal 和 Down 通过专用完整攻击链 CI。Down 仍在 PR #129，尚未进入 main；其余均按各自分支状态核实。
+以下 33 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment 和 Nocturnal 通过专用完整攻击链 CI。Down 的新版四 Flag 配置仍在 PR #129 等待独立复验。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -70,7 +70,6 @@
 
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
 
-| Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46953236538) | 单靶机 Ubuntu 22.04，三个 Challenge、两枚 CI 版本化 Flag。curl 本地文件读取 → netcat www-data Shell → 原版 PSWM 1.5 cryptocode 密文解密 → aleks SSH → sudo UID 0 Root 全链独立网络 E2E 通过。镜像 92,430,166 bytes，内存 14.54 MiB，9 PIDs；只交付靶机镜像。PR #129 未合并、未发布。 |
 
 ## 其余 main Lab
 
@@ -78,6 +77,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | pending | 四道累计 Challenge、四枚版本化 Flag；构建、健康检查与基础服务 CI 已通过，完整攻击链未验收 |
+| Down | [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129) | configured | 0.3.0 新版四枚 Flag、五道 Challenge 已提交：curl 文件读、www-data 执行、PSWM/SSH 用户、sudo Root；新版四 Flag CI 待验证。历史 0.2.0 的两 Flag 完整攻击链 E2E 已通过，不能代替新版本验收。 |
 
 
 
@@ -91,7 +91,7 @@
 
 ## 下一步
 
-**当前 PR 分支 catalog 有 36 台 Lab：34 台完整 E2E 已通过（30 台统一，Race、Environment、Nocturnal 和 Down 专用）；Down 是 PR #129 新增 Lab，尚未进入 main 或发布 GHCR。Conversor 和 Gavel 仍待完整验收。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。Nocturnal 已完成独立四阶段全链验证；不与其他靶机拼接。
+**当前 PR 分支 catalog 有 36 台 Lab：33 台当前版本完整 E2E 通过（30 台统一，Race、Environment、Nocturnal 专用）；Down 0.3.0 四 Flag 仍在验收，之前的 0.2.0 E2E 属于历史版本。Conversor 和 Gavel 也仍待完整验收。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。Nocturnal 已完成独立四阶段全链验证；不与其他靶机拼接。
 
 ## Race 发布门槛
 
