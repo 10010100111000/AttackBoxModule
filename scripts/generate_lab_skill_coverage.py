@@ -92,7 +92,7 @@ def build_outputs() -> tuple[str, str]:
         }.get(status, status)
         if status != "passed" and machine.get("staged_flag_e2e", {}).get("status") == "passed":
             status_label = "分阶段 Flag 已验证（全链未验收）"
-        lab_rows.append
+        lab_rows.append(
             f"| **{machine['id']}** | {category} | {focus} | "
             f"{inline_ids(validated)} | {inline_ids(implemented_only)} | {status_label} |"
         )
@@ -122,11 +122,11 @@ def build_outputs() -> tuple[str, str]:
 - **{len(machines)}** Labs in the current catalog: **{len(web_machines)} Web Labs** and **{len(non_web_machines)} non-Web/service Labs**.
 - **{labs_with_declared_skills} / {len(web_machines)}** Web Labs declare `validated_skills`; **{labs_without_declared_skills}** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **{len(verified_skill_ids)} / {total_skills}** Academy granular skills map to at least one Lab with a passing full E2E.
+- **{len(verified_skill_ids)} / {total_skills}** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **{total_mappings}** passing Lab-to-skill mappings across those {len(verified_skill_ids)} skills.
 - **{topics_with_coverage} / {len(topics)}** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
-- E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
+- E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
 ## Coverage by Academy topic
 
@@ -160,7 +160,8 @@ The following tags are cross-cutting catalog labels, not part of the {total_skil
 
     passed = [m for m in machines if m.get("e2e_ci_status") == "passed"]
     dedicated = [m for m in passed if m.get("e2e_ci_type") == "dedicated_lab_full_chain"]
-    standard = [m for m in passed if m.get("e2e_ci_type") != "dedicated_lab_full_chain"]
+    segmented = [m for m in passed if m.get("e2e_ci_type") == "dedicated_lab_segmented"]
+    standard = [m for m in passed if m.get("e2e_ci_type") not in {"dedicated_lab_full_chain", "dedicated_lab_segmented"}]
     pending = [m for m in machines if m.get("e2e_ci_status", "pending") not in {"passed", "failed"}]
     failed = [m for m in machines if m.get("e2e_ci_status") == "failed"]
     legacy = Counter(m.get("lab_ci_status", "unverified") for m in machines)
@@ -173,6 +174,7 @@ The following tags are cross-cutting catalog labels, not part of the {total_skil
 - **{len(machines)} 台 Lab**
 - **{len(standard)} 台统一 E2E 通过**
 - **{len(dedicated)} 台专用完整攻击链 CI 通过**
+- **{len(segmented)} 台专用分段利用 E2E 通过**
 - **{len(pending)} 台待完成**
 - **{len(failed)} 台当前 E2E 失败**
 - **{len(backlog)} 个精选知识点/场景变体：{backlog_counts['done']} 个已完成、{backlog_counts['in_progress']} 个进行中、{backlog_counts['planned']} 个计划中、{backlog_counts['blocked']} 个阻塞**
@@ -183,8 +185,8 @@ The following tags are cross-cutting catalog labels, not part of the {total_skil
 - **{len(topics)} 个 Academy 主题、{total_skills} 个细分技能**，以 Lab 为单位统计。
 - **{labs_with_declared_skills} / {len(web_machines)} 台 Web Lab** 已声明细分技能；{labs_without_declared_skills} 台 Web Lab 仍需映射审计。
 - 另有 **{len(non_web_machines)} 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **{len(verified_skill_ids)} / {total_skills} 个细分技能**至少有一台 Lab 通过完整 E2E。
-- **{total_mappings} 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 {topics_with_coverage} / {len(topics)} 个主题。
+- **{len(verified_skill_ids)} / {total_skills} 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **{total_mappings} 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 {topics_with_coverage} / {len(topics)} 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
