@@ -82,10 +82,33 @@ def main():
         assert blocked.status_code == 400 and "blacklisted" in blocked.text.lower()
         print("PASS: public gallery, local/remote upload modes, direct admin denial and URL blacklist", flush=True)
 
+        # Normal image uploads must feed the actual gallery, rather than
+        # returning an opaque download link without a visible picture.
+        import base64
+        tiny_png = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nQAAAABJRU5ErkJggg=="
+        )
+        photo = requests.post(TARGET + "/upload", files={
+            "file": ("photo.png", tiny_png, "image/png")
+        }, timeout=12)
+        assert photo.status_code == 200 and "Uploaded picture preview" in photo.text
+        result_link = re.search(r'href="(/uploads/[^"]+)" class="uploaded-preview"', photo.text)
+        assert result_link, "Upload preview did not reference a real stored image"
+        gallery_image = result_link.group(1)
+        picture = requests.get(TARGET + gallery_image, timeout=10)
+        assert picture.status_code == 200 and picture.content == tiny_png
+        assert picture.headers.get("Content-Type", "").startswith("image/png")
+        gallery = requests.get(TARGET + "/", timeout=10)
+        assert gallery.status_code == 200 and gallery_image in gallery.text
+        assert "gallery-grid" in gallery.text, "Gallery failed to show the uploaded picture"
+        print("PASS: real local image upload, MIME type, preview and shared gallery", flush=True)
+
         announcements = public_upload(f"http://forge-player:{CALLBACK_PORT}/announcements")
         assert "Admin Portal" in announcements or "Announcements" in announcements
         ssrf_flag = re.search(r"TTP\{[a-z2-7]{16}\}", announcements)
         assert ssrf_flag and ssrf_flag.group(0) == EXPECTED_SSRF, "first-stage internal announcement Flag mismatch"
+        public_gallery = requests.get(TARGET + "/", timeout=10)
+        assert EXPECTED_SSRF not in public_gallery.text, "Text-only internal file was exposed in image gallery"
         credential = re.search(r"user:([A-Za-z0-9!@#$%^&*_-]+)", announcements)
         assert credential, "internal announcements did not disclose FTP credentials"
         REDIRECT_USER, REDIRECT_PASS = "user", credential.group(1)
