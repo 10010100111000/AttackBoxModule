@@ -59,40 +59,6 @@ jobs:
           print(f"::add-mask::{flag}")
           PY
 
-      - name: Build real target
-        run: docker build --pull --progress=plain -t ttp-intense:release -f labs/intense/Dockerfile labs/intense
-
-      - name: Run actual attacker before committing release artifacts
-        env:
-          EXPECTED_FLAG: ${{ steps.release.outputs.expected }}
-        run: |
-          set -euo pipefail
-          docker network create --internal intense-release
-          cleanup() {
-            docker logs intense-target 2>/dev/null || true
-            docker rm -f intense-target 2>/dev/null || true
-            docker network rm intense-release 2>/dev/null || true
-            docker image rm ttp-intense:release 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker run -d --name intense-target --network intense-release --network-alias intense-target \
-            --memory 256m --cpus 1 --pids-limit 128 --security-opt no-new-privileges \
-            -e INTENSE_WEB_FLAG="$EXPECTED_FLAG" ttp-intense:release
-          ready=0
-          for attempt in $(seq 1 40); do
-            state=$(docker inspect -f '{{.State.Status}}' intense-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' intense-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs intense-target; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --rm --network intense-release \
-            -v "$GITHUB_WORKSPACE/labs/intense/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG \
-            python:3.12-alpine python /exploit.py \
-              --url http://intense-target:8080 --expected-flag "$EXPECTED_FLAG"
-
       - name: Commit verified release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version }}

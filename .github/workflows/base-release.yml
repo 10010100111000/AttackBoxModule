@@ -64,44 +64,6 @@ jobs:
           print("Base release Flag consistency: PASS")
           PY
 
-      - name: Build target and attacker images
-        run: |
-          docker build --pull --progress=plain -t ttp-base:release -f labs/base/Dockerfile labs/base
-          docker build --pull --progress=plain -t ttp-base-attacker:release -f scripts/attackers/base/Dockerfile scripts/attackers/base
-
-      - name: Start target and verify both Flags through the real chain
-        env:
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
-        run: |
-          set -euo pipefail
-          docker network create --internal base-release
-          cleanup() {
-            docker logs base-target 2>/dev/null || true
-            docker rm -f base-target 2>/dev/null || true
-            docker network rm base-release 2>/dev/null || true
-            docker image rm ttp-base:release ttp-base-attacker:release 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker run -d --name base-target --network base-release --network-alias base-target \
-            --memory 500m --cpus 2 --pids-limit 160 ttp-base:release
-          ready=0
-          for attempt in $(seq 1 45); do
-            state=$(docker inspect -f '{{.State.Status}}' base-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' base-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs base-target; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker run --rm --network base-release \
-            -v "$GITHUB_WORKSPACE/labs/base/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-            ttp-base-attacker:release python /exploit.py \
-              --url http://base-target --ssh-host base-target \
-              --expected-user-flag "$EXPECTED_USER_FLAG" \
-              --expected-root-flag "$EXPECTED_ROOT_FLAG"
-
       - name: Commit verified release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version }}

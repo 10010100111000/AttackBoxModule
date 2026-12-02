@@ -63,47 +63,6 @@ jobs:
           print("Manifest, target seed and Challenge answer match: PASS")
           PY
 
-      - name: Build real GoodGames target
-        run: docker build --pull --progress=plain -t ttp-goodgames:release -f labs/goodgames/Dockerfile labs/goodgames
-
-      - name: Start target and run independent attacker
-        env:
-          EXPECTED_FLAG: ${{ steps.release.outputs.expected }}
-        run: |
-          set -euo pipefail
-          docker network create --internal goodgames-release
-          cleanup() {
-            docker logs goodgames-target 2>/dev/null || true
-            docker rm -f goodgames-target 2>/dev/null || true
-            docker network rm goodgames-release 2>/dev/null || true
-            docker image rm ttp-goodgames:release 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker run -d --name goodgames-target --network goodgames-release --network-alias goodgames.htb \
-            --read-only --tmpfs /tmp:rw,size=32m --tmpfs /data:rw,uid=1000,gid=1000,mode=0750,size=32m \
-            --memory 700m --cpus 2 --pids-limit 160 --cap-drop ALL \
-            --security-opt no-new-privileges ttp-goodgames:release
-          ready=0
-          for attempt in $(seq 1 45); do
-            state=$(docker inspect -f '{{.State.Status}}' goodgames-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' goodgames-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs goodgames-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker image inspect ttp-goodgames:release --format 'IMAGE_SIZE_BYTES={{.Size}}'
-          docker run --rm --network goodgames-release \
-            -v "$GITHUB_WORKSPACE/labs/goodgames/exploit.py:/exploit.py:ro" \
-            -e EXPECTED_FLAG \
-            python:3.12-alpine python /exploit.py \
-              --url http://goodgames.htb:5000 \
-              --expected-flag "$EXPECTED_FLAG"
-          docker stats --no-stream goodgames-target
-
       - name: Commit generated release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version }}

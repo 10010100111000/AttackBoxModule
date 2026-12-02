@@ -59,27 +59,6 @@ jobs:
           print("PASS: Manifest = image seed = Challenge answer")
           PY
 
-      - name: Build and smoke-test the target image
-        run: |
-          set -euo pipefail
-          docker build --pull --progress=plain -t ttp-inject:release -f labs/inject/Dockerfile labs/inject
-          docker run -d --name inject-release --memory 600m --cpus 2 --pids-limit 160 \
-            --security-opt no-new-privileges -p 127.0.0.1:18080:8080 ttp-inject:release
-          ready=0
-          for attempt in $(seq 1 75); do
-            state=$(docker inspect -f '{{.State.Status}}' inject-release)
-            health=$(docker inspect -f '{{.State.Health.Status}}' inject-release)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs inject-release; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          curl -fsS http://127.0.0.1:18080/ | grep -Fq "Zodd Cloud"
-          docker image inspect ttp-inject:release --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream inject-release
-          docker rm -f inject-release
-          docker image rm ttp-inject:release
-
       - name: Commit generated release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version }}

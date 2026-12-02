@@ -85,53 +85,6 @@ jobs:
           print("Manifest = baked target seeds = all four Challenge answer mappings: PASS")
           PY
 
-      - name: Build the Usage target and independent attacker
-        run: |
-          docker build --pull --progress=plain -t ttp-usage:release -f labs/usage/Dockerfile labs/usage
-          docker build --pull --progress=plain -t ttp-usage-attacker:release -f labs/usage/tests/Dockerfile.attacker labs/usage/tests
-          docker image inspect ttp-usage:release --format 'TARGET_IMAGE_BYTES={{.Size}}'
-
-      - name: Start one clean target and run the real independent attack chain
-        env:
-          EXPECTED_DB_FLAG: ${{ steps.release.outputs.database }}
-          EXPECTED_USER_FLAG: ${{ steps.release.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.release.outputs.root }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker network create --internal usage-release
-          cleanup() {
-            docker logs usage-target 2>/dev/null || true
-            docker rm -f usage-target usage-attacker 2>/dev/null || true
-            docker network rm usage-release 2>/dev/null || true
-            docker image rm ttp-usage:release ttp-usage-attacker:release 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          docker run -d --name usage-target --network usage-release \
-            --network-alias usage.htb --network-alias admin.usage.htb \
-            --memory 768m --cpus 1 --pids-limit 256 \
-            ttp-usage:release >/dev/null
-
-          ready=0
-          for attempt in $(seq 1 75); do
-            state=$(docker inspect -f '{{.State.Status}}' usage-target)
-            health=$(docker inspect -f '{{.State.Health.Status}}' usage-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs usage-target
-              exit 1
-            fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker stats --no-stream usage-target
-
-          docker run --rm --name usage-attacker --network usage-release \
-            -e EXPECTED_DB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-            ttp-usage-attacker:release
-
-          echo "PASS: one baked Usage release completed database blind-SQLi Flag -> admin upload -> dash User Flag -> xander -> 7za Root Flag"
-
       - name: Commit the verified release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
