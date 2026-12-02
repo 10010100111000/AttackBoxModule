@@ -199,12 +199,14 @@ import time
 while True:
     time.sleep(1)
 PY
-nohup env PYTHONPATH=/dev/shm python3 /dev/shm/hold.py >/dev/shm/hold.log 2>&1 </dev/null &
+setsid nohup env PYTHONPATH=/dev/shm python3 /dev/shm/hold.py >/dev/shm/hold.log 2>&1 </dev/null &
 sleep 1
 ps -eo args | awk '$1 ~ /python3$/ && $2 == "/dev/shm/hold.py" {found=1} END {exit !found}'
 """
     started = ssh(setup)
     assert started.returncode == 0, (started.stdout, started.stderr)
+    alive = ssh("ps -eo args | awk '$1 ~ /python3$/ && $2 == \"/dev/shm/hold.py\" {found=1} END {exit !found}'")
+    assert alive.returncode == 0, (alive.stdout, alive.stderr)
     time.sleep(3)
     escalate = ssh("sudo -n /usr/sbin/needrestart -v", timeout=90)
     print("NEEDRESTART STDOUT:", escalate.stdout, flush=True)
