@@ -72,7 +72,7 @@ RUN set -eux; \
     tar -czf /var/www/conversor.htb/source_code.tar.gz -C /tmp/conversor-source .; \
     chown www-data:www-data /var/www/conversor.htb/source_code.tar.gz; \
     rm -rf /tmp/conversor-source; \
-    /usr/sbin/needrestart -V | grep -q 'needrestart 3.7'
+    /usr/sbin/needrestart --version | grep -q 'needrestart 3.7'
 
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
