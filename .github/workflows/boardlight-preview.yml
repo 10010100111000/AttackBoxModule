@@ -28,22 +28,35 @@ jobs:
         run: |
           bash -n entrypoint.sh
           docker compose build
+          started=$SECONDS
           docker compose up -d --wait --wait-timeout 420
+          echo "Cold startup: $((SECONDS-started)) seconds" >> "$GITHUB_STEP_SUMMARY"
           test "$(docker compose ps -q | wc -l)" -eq 1
       - name: Verify normal business records
         run: |
           python3 test_business.py
-          docker compose exec -T web mariadb -N -e 'SELECT COUNT(*) FROM dolibarr.llx_societe;'
-          docker compose exec -T web mariadb -N -e 'SELECT COUNT(*) FROM dolibarr.llx_product;'
-          docker compose exec -T web mariadb -N -e 'SELECT COUNT(*) FROM dolibarr.llx_commande;'
-          docker compose exec -T web mariadb -N -e 'SELECT COUNT(*) FROM dolibarr.llx_facture;'
+          for table in societe product commande facture commandedet facturedet; do
+            count="$(docker compose exec -T web mariadb -N -e "SELECT COUNT(*) FROM dolibarr.llx_$table;")"
+            test "$count" -ge 3
+            printf '%s %s\n' "$table" "$count" >> /tmp/boardlight-counts-before
+          done
+          cat /tmp/boardlight-counts-before
       - name: Verify restart and resource metrics
         run: |
+          started=$SECONDS
           docker compose restart
           docker compose up -d --wait --wait-timeout 180
           python3 test_business.py
-          docker stats --no-stream
-          docker image ls
+          echo "Restart and health: $((SECONDS-started)) seconds" >> "$GITHUB_STEP_SUMMARY"
+          for table in societe product commande facture commandedet facturedet; do
+            count="$(docker compose exec -T web mariadb -N -e "SELECT COUNT(*) FROM dolibarr.llx_$table;")"
+            printf '%s %s\n' "$table" "$count" >> /tmp/boardlight-counts-after
+          done
+          diff -u /tmp/boardlight-counts-before /tmp/boardlight-counts-after
+          cid="$(docker compose ps -q web)"
+          image="$(docker inspect --format '{{.Image}}' "$cid")"
+          echo "Image bytes: $(docker image inspect --format '{{.Size}}' "$image")" >> "$GITHUB_STEP_SUMMARY"
+          docker stats --no-stream "$cid" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Clean up
         if: always()
         run: docker compose down -v
