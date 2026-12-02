@@ -41,11 +41,15 @@ service nginx start
 
 /usr/sbin/sshd -D &
 sshd_pid=$!
-/usr/sbin/apachectl -D FOREGROUND &
-apache_pid=$!
+# The original Nocturnal target serves ISPConfig with a root-owned PHP
+# built-in server on loopback. Apache is only required for its installation
+# at image-build time. Keep this training service off the external network.
+/usr/bin/php -S 127.0.0.1:8080 -t /usr/local/ispconfig/interface/web \
+    >/var/log/nocturnal-ispconfig-php.log 2>&1 &
+panel_pid=$!
 
 cleanup() {
-    kill "$apache_pid" "$sshd_pid" 2>/dev/null || true
+    kill "$panel_pid" "$sshd_pid" 2>/dev/null || true
     service nginx stop >/dev/null 2>&1 || true
     service php7.4-fpm stop >/dev/null 2>&1 || true
     service cron stop >/dev/null 2>&1 || true
@@ -53,6 +57,6 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-wait -n "$apache_pid" "$sshd_pid"
+wait -n "$panel_pid" "$sshd_pid"
 echo "Nocturnal: a required foreground service exited" >&2
 exit 1
