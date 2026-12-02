@@ -10,13 +10,13 @@
 ## Overall coverage
 
 - **39** Labs in the current catalog: **37 Web Labs** and **2 non-Web/service Labs**.
-- **35 / 37** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **36 / 37** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **51 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
-- **92** passing Lab-to-skill mappings across those 51 skills.
+- **51 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **94** passing Lab-to-skill mappings across those 51 skills.
 - **14 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
-- E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
+- E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
 ## Coverage by Academy topic
 
@@ -27,8 +27,8 @@
 | Path traversal (`file_read`) | 4 / 9 | `alert`、`forge`、`inject`、`intense`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`nocturnal`、`race` |
-| Access control (`idor`) | 2 / 7 | `cap`、`nocturnal` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`era`、`nocturnal`、`race` |
+| Access control (`idor`) | 2 / 7 | `cap`、`era`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
 | Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `down`、`editorial`、`forge` |
@@ -97,8 +97,8 @@
 | **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **down** | ssrf, information_disclosure, command_injection, service_pivot | Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries. | `ssrf.basic`<br>`ssrf.blacklist-bypass`<br>`command_injection.argument-injection`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **cronos** | sqli, command_injection, service_pivot | Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges. | `sqli.auth-bypass`<br>`command_injection.basic-rce` | `command_injection.argument-injection` | E2E 通过 |
-| **era** | idor, auth_session, information_disclosure, service_pivot | Era file-ID object authorization, source backup disclosure, security-question ownership, internal PHP SSH2 wrapper and Linux signer/cron trust are presented in one container. Five independent versioned Flag seeds power five focused plus one cumulative Challenge. CI acceptance is pending; none of these skills are credited as verified yet. | — | `idor.direct-object-access`<br>`idor.horizontal`<br>`idor.vertical`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | 待验收 |
-| **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
+| **era** | idor, auth_session, information_disclosure, service_pivot | Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E. | `idor.direct-object-access`<br>`information_disclosure.backup-files` | `idor.horizontal`<br>`idor.vertical`<br>`information_disclosure.chain-credential` | E2E 通过 |
+| **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
 
 ## Supplemental tags outside the 31 Academy topics
 
