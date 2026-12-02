@@ -48,6 +48,20 @@ def submit(response, form_id, changes, action=None):
 
 home = get("/")
 assert "Dog Blog" in home.text
+# Verify the upstream CSS/JS and visible site imagery are served, not 404 placeholders.
+from urllib.parse import urlparse
+base_host = urlparse(BASE).netloc
+for page in (home, get("about"), get("user/login")):
+    doc = soup(page)
+    for tag, attribute in (("link[rel~='stylesheet'][href]", "href"), ("script[src]", "src"), ("img[src]", "src")):
+        for resource in doc.select(tag):
+            link = urljoin(page.url, resource.get(attribute, ""))
+            parsed = urlparse(link)
+            if parsed.scheme not in ("http", "https") or parsed.netloc != base_host:
+                continue
+            asset = session.get(link, timeout=20)
+            assert asset.status_code == 200, f"Broken native asset: {link} => {asset.status_code}"
+
 titles = [
     "A guide to daily dog walks",
     "Preparing a home for a rescue dog",
