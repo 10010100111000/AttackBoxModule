@@ -16,4 +16,4 @@ The corresponding lab credential is also valid for the Linux user discovered thr
 
 ## Evidence status
 
-All stages above describe the intended reproduction. Only the earlier native website/business tests have historical success evidence. Do **not** mark the exploit, SSH or Root stages as validated until the corresponding stage-specific CI has passed on this commit.
+All three stage mechanisms were independently validated on a single disposable target at [CI #46993663461](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461). The non-root client reconstructed Git history over HTTP and recovered the real CMS credential; native archive installation obtained the Web Flag through HTTP, real SSH recovered User Flag and Bee sudo recovered Root Flag. The exact 0.1.0 manifest and all three Challenge answers matched. The Linux username was an explicit User-stage prerequisite: do not claim this was an uninterrupted interactive full-chain demonstration. Native normal-site operations also passed [CI #46993215824](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993215824).
