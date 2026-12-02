@@ -19,6 +19,25 @@ The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exac
 
 The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login and CSRF, nine populated RADIUS accounts and their normal UI display, credential-hash visibility only after login, protected account details, and selected native management/reporting and end-user login screen rendering. The dedicated workflow also exercises database-only insert, update, and delete of a disposable business record, then restores the original nine records. This proves MariaDB write capability, **not** that the native Web form create/edit/delete operations work. Billing/NAS integration, report generation with live accounting data, and full Web CRUD are not considered verified without separate tests. Full RADIUS NAS authentication is deliberately not provided.
 
+## Upstream application feature inventory
+
+The pinned historical daloRADIUS source includes the following genuine application routes. They are not standalone hand-written simulations.
+
+| Area | Upstream entry | Current evidence |
+| --- | --- | --- |
+| Operator authentication | `app/operators/login.php` | Login and rejection smoke passed |
+| User search/list | `app/operators/mng-list-all.php` | Multiple real records and hash visibility verified |
+| Account detail | `app/operators/mng-edit.php` | Authenticated detail rendering verified; saving edits unverified |
+| User creation | `app/operators/mng-new.php` | Form rendering verified; submitting changes unverified |
+| Reporting | `app/operators/rep-main.php` | Landing page rendering verified; actual reports unverified |
+| Accounting | `app/operators/acct-main.php` | Source included; running page not verified |
+| Billing | `app/operators/bill-main.php` | Source included; transactions unverified |
+| NAS administration | `app/operators/mng-rad-nas-list.php` | Source included; NAS connectivity unverified |
+| Operator management | `app/operators/config-operators-list.php` | Source included; access and mutations unverified |
+| Subscriber portal | `app/users/login.php` | Login form rendering verified; authenticated customer workflows unverified |
+
+A full FreeRADIUS daemon, active NAS devices, billing gateways, and customer sessions are not installed. This is a real historical management application with enough native behavior for the intended account-discovery challenge, **not** a production-wide RADIUS installation. Do not advertise unverified screens as fully functional.
+
 ## Flag and Challenge policy
 
 `flags/releases/0.1.0.json` is the immutable release manifest. From repository root run `python3 scripts/generate_underpass_release.py --version 0.1.0` to synchronize two Flag seed files and all three Challenge documents. Do not generate or inject new Flags on startup. The same two Flags are reused across an integrated Challenge and focused network-service/Linux privilege-escalation Challenges.
