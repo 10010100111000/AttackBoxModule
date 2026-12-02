@@ -50,7 +50,7 @@ No Worker changes or public exposure. Do not record unimplemented stages or test
 - [46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): native CSS/JS and image response audit passed.
 - [46991018371](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371): new article survived a target-container restart, business flows passed; 149815626-byte image, 134.8 MiB, 25 PIDs.
 - [46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable manifest = baked User/Root seeds = two Challenge answers; shell checks demonstrate Web and ordinary user cannot directly read more privileged Flag files. This is **permission/consistency acceptance only**, not network E2E. Image 149824760 bytes, 134.9 MiB, 25 PIDs.
-- [46991424105](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105): new curriculum/catalog validation added to the same branch CI; verify final completed status before marking this run passed.
+- [46991424105](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105): **success** — catalog/schema/generated coverage consistent, immutable seeds/Challenge answers matched, User/Root file permission isolation passed, native CMS business and restart-persistence checks passed. No independent Flag attack-path E2E.
 
 ## Blocking functional gap
 
