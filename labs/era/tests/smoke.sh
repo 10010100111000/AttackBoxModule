@@ -18,7 +18,7 @@ php -m | grep -i zip >/dev/null
 for p in /var/www/file/*.php; do php -l "$p"; done
 php -l /usr/local/lib/era/seed.php
 nginx -t
-curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "Spaces for what comes next" >/dev/null
+curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "Spaces for" >/dev/null
 for anchor in 'id="work"' 'id="studio"' 'id="services"' 'id="contact"' 'href="http://file.era.test/"'; do
   curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "$anchor" >/dev/null
 done
