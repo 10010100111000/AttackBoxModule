@@ -1,8 +1,19 @@
 #!/bin/bash
 set -euo pipefail
 
-# Docker build does not permit changing the UTS hostname; autoinstall.ini sets FQDN.
-service mariadb start
+# Docker build does not permit changing UTS hostname; autoinstall.ini sets FQDN.
+start_mysql() {
+    if [ -x /etc/init.d/mysql ]; then
+        service mysql start
+    elif [ -x /etc/init.d/mariadb ]; then
+        service mariadb start
+    else
+        echo "No MariaDB init script found" >&2
+        return 1
+    fi
+}
+
+start_mysql
 service cron start
 service apache2 start
 
@@ -41,6 +52,6 @@ if grep -q '^Listen 8080$' /etc/apache2/ports.conf; then
 fi
 
 service apache2 stop
-service mariadb stop
+if [ -x /etc/init.d/mysql ]; then service mysql stop; else service mariadb stop; fi
 service cron stop
 rm -rf /tmp/ispconfig3_install /tmp/ISPConfig-3.2.10p1.tar.gz /tmp/ispconfig-autoinstall.ini
