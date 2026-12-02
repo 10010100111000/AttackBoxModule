@@ -46,8 +46,9 @@ Browse to `http://127.0.0.1:8080`. The original virtual host name is `conversor.
 
 ## Verification
 
-The dedicated workflow builds one fresh target and uses an independent attacker on a private Docker network. It verifies ordinary registration/login/conversion, the real upload-path and EXSLT file-write routes, cron execution as `www-data`, the exact Web Flag, SQLite hash recovery, SSH access, the real needrestart 3.7 version, CVE-2024-48990 execution and exact User/Root Flags. The attacker has no target filesystem mount or Docker socket.
+The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the three baked Flags exactly match the versioned release manifest and Challenge answers.
 
+This is a **target startup and application smoke check**, not an independent exploitation test. The previous full-chain attacker script is not part of the required CI gate because its historical runs failed and that validation scope is not required for Lab releases. Web exploitation, SSH pivot and needrestart privilege escalation are **not reported as E2E-verified**.
 ## Sources
 
 - [HTB Conversor](https://www.hackthebox.com/machines/conversor)
