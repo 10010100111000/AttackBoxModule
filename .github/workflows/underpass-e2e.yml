@@ -47,6 +47,10 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          docker run --rm --network underpass-ci \
+            -e TARGET_URL=http://underpass-target \
+            -v "$PWD/labs/underpass/tests:/tests:ro" \
+            python:3-alpine python /tests/check_operator.py
           docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE username='svcMosh' AND attribute='MD5-Password'" | grep -qx 1
           docker exec -u svcMosh underpass-target sh -c 'test -r /home/svcMosh/user.txt && ! test -r /root/root.txt'
           docker exec -u svcMosh underpass-target sudo -n -l
