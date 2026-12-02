@@ -19,6 +19,8 @@ for p in /var/www/file/*.php; do php -l "$p"; done
 php -l /usr/local/lib/era/seed.php
 nginx -t
 curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "Spaces for" >/dev/null
+curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "id=" >/dev/null
+curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "file.era.test/" >/dev/null
 echo "PASS complete studio navigation and file portal entry"
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -F "Welcome to Era Storage!" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/identity.css | grep -F "Identity by HTML5 UP" >/dev/null
