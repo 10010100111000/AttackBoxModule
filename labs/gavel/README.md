@@ -1,6 +1,6 @@
 # Gavel Lab
 
-**Source:** HTB Gavel (Linux, Medium). Initial reconstruction; do not publish until build and four-stage acceptance pass.
+**Source:** HTB Gavel (Linux, Medium). Initial reconstruction; do not publish until target smoke CI passes.
 
 One Ubuntu 22.04 target hosts Apache/PHP/MySQL/SSH and the native `gavel-util` / `gaveld` Unix-socket service.
 
@@ -16,7 +16,7 @@ Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventi
 ## Services
 - HTTP: port 80, virtual host `gavel.htb`.
 - SSH: port 22.
-- MySQL is local-only and bound to `127.0.0.1`; PHP PDO uses loopback TCP to avoid exposing the Unix socket to Apache's confined service context.
+- MySQL is local-only. PHP PDO connects over `/run/mysqld/mysqld.sock`, which avoids the observed Apache-to-loopback TCP permission error.
 - `gaveld`: `/var/run/gaveld.sock`, `root:gavel-seller`, mode `0660`.
 - `util-linux` provides `script` for the local PTY-backed `su` transition used by the User-stage acceptance.
 
