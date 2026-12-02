@@ -1,6 +1,6 @@
 # Dog Lab — implementation and acceptance plan
 
-Status: native CMS baseline implemented and business CI passed; security objectives and release acceptance incomplete. No active Challenge or Flag release yet. This document is not a completion or publication record.
+Status: native CMS and three versioned 0.1.0 stage Flags/Challenge files implemented in PR #157; Git, SSH and Bee security-stage CI running. Unmerged, not published. This is not completion evidence.
 
 ## Source and fidelity
 
@@ -30,7 +30,7 @@ Use test-only accounts and disposable content in isolated CI. Restore or discard
 - [x] Pin upstream commit `6c95358d78f1eae7edb2956134b45ab43b8afd59`; Debian 12 slim, native Apache/PHP and MariaDB. Original OS/package versions differ.
 - [x] Implement single-container CMS baseline, local database socket, HTTP healthcheck and loopback-only CI port.
 - [x] Validate representative native CMS business flows in clean target (run 46989631167). Full asset audit remains pending.
-- [ ] Define active Challenge objectives and distinct Flag locations based on the original machine, with stage prerequisites documented.
+- [x] Define three distinct Challenge objectives (Web, User, Root), immutable 0.1.0 Flag seeds and stage prerequisites; validation pending.
 - [ ] Validate each active objective in isolated, disposable CI; exact Flag matches current release manifest and bound Challenge. Report stage-based validation separately from full-chain validation.
 - [ ] Synchronize Lab README, writeup, Challenge metadata, versioned Flag manifest, catalog/web-curriculum.json, catalog/machine-research.json and applicable coverage/inventory documents using actual evidence.
 - [ ] Record build size, startup time, resource measurements and CI links.
@@ -47,3 +47,10 @@ No Worker changes or public exposure. Do not record unimplemented stages or test
 - [46989631167](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989631167): successful build, startup, native HTTP business flows, image measurement and cleanup at commit `11598571344193fcacfaaa7b5a91e0ac0b0962c7`. This is business acceptance only.
 
 - [46990532338](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338): expanded native content creation and route checks, pending CI result when this note was written. No Flag-chain conclusion is implied.
+
+## Current implementation handoff
+
+- PR #157 contains the versioned three-Flag image, CMS historical Git metadata, real CMS administrator, Linux SSH account, real Bee sudo boundary, three Challenge files and operator writeup. It targets `lab/dog` to avoid overwriting concurrent changes on that branch.
+- The original Backdrop `.htaccess` denies hidden Git directories; this branch inserts a narrowly scoped exception only for `/.git/` to reproduce the intentional original exposure. The staged CI must confirm Git HEAD can actually be retrieved over HTTP.
+- `dog-business.yml` checks normal CMS browsing, search, login and real create/edit flows; `dog-stages.yml` checks build, Git disclosure, Flag sync and stage-specific Linux access. Do not claim full-chain E2E or native module upload verification from only these checks.
+- Before main merge, review PR conflicts, run both CI jobs against the integrated head, complete actual CMS module installer/Web Flag stage verification, and regenerate the canonical coverage document. No Worker scope.
