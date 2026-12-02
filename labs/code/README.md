@@ -1,6 +1,6 @@
 # Code — authentic Python editor and Linux backup Lab
 
-**Status: implementation on lab/htb-code. No completed CI evidence or main publication yet.** Single Linux target, no Worker changes.
+**Status: development PR #163; native build/business CI passed, full attack-chain E2E and main publication still pending.** Single Linux target, no Worker changes.
 
 ## Reference and source fidelity
 
@@ -15,16 +15,16 @@
 
 | Web feature | Implementation | Test state |
 | --- | --- | --- |
-| Homepage/editor | Real local CodeMirror with editable Python source | Native CI pending |
-| Run/output | Real Python compile/exec within Flask worker, stdout/stderr and tracebacks | Native CI pending |
-| Restricted keyword rejection | String denylist on submitted Python source, original failure behavior | Native CI pending |
-| Registration/password login | Real Flask session/SQLAlchemy User rows, MD5 as in original | Native CI pending |
-| My Codes | Per-user listing of saved SQLAlchemy Code rows | Native CI pending |
-| Save/edit/delete/reload code | Actual SQLite persistence, ownership checks | Native CI pending |
-| About and navigation | Real pages and coherent login/logout state | Native CI pending |
-| Vendor assets | Served by Flask locally, no remote dependency at runtime | Native CI pending |
-| OpenSSH | Actual Linux users and SSH daemon | Build/smoke pending |
-| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Stage exploit pending |
+| Homepage/editor | Real local CodeMirror with editable Python source | Passed in native business CI #46993124775 |
+| Run/output | Real Python compile/exec within Flask worker, stdout/stderr and tracebacks | Passed in native business CI #46993124775 |
+| Restricted keyword rejection | String denylist on submitted Python source, original failure behavior | Passed in native business CI #46993124775 |
+| Registration/password login | Real Flask session/SQLAlchemy User rows, MD5 as in original | Passed in native business CI #46993124775 |
+| My Codes | Per-user listing of saved SQLAlchemy Code rows | Passed in native business CI #46993124775 |
+| Save/edit/delete/reload code | Actual SQLite persistence, ownership checks | Passed in native business CI #46993124775 |
+| About and navigation | Real pages and coherent login/logout state | Passed in native business CI #46993124775 |
+| Vendor assets | Served by Flask locally, no remote dependency at runtime | Passed in native business CI #46993124775 |
+| OpenSSH | Actual Linux users and SSH daemon | Build/smoke passed #46993124775 |
+| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Basic binary/permission smoke passed; exploitation not independently verified |
 
 The intentional Python execution flaw is NOT a secure sandbox. `exec` runs with actual application module globals (Flask DB objects and imported modules). Run only on an isolated private lab network. Never expose TCP 5000 or TCP 22 to the public Internet.
 
@@ -55,6 +55,6 @@ Target services: TCP 5000 (editor), TCP 22 (SSH). Actual player AttackBox and ta
 
 ## Acceptance / limitations
 
-The dedicated `.github/workflows/code-business.yml` runs one clean target and verifies native HTTP business flows, static assets, auth/session correctness, working snippet persistence, environment consistency, and Flag/quiz agreement. It does NOT claim a complete independent HTTP-to-Root exploit chain. Full exploit-path validation, main merge, and GHCR publication are pending. Keep the Lab out of completed status until acceptance is established.
+The dedicated `.github/workflows/code-business.yml` runs one clean target and verifies native HTTP business flows, static assets, auth/session correctness, working snippet persistence, environment consistency, and Flag/quiz agreement. [CI #46993124775](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993124775) passed on commit `747f84e0aabd769ed463a231dcd8ebdfe07cc8a9`; measured image 67,255,433 bytes, runtime memory 67.68 MiB and 5 PIDs. This is evidence for the business scope only. It does NOT claim a complete independent HTTP-to-Root exploit chain. Full exploit-path validation, main merge, and GHCR publication are pending. Keep the Lab out of completed status until acceptance is established.
 
 This original HTB application has a deliberately sparse product surface; ordinary Code features are real rather than filled with invented unrelated modules.
