@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 """Independent network attacker for the Gavel four-Flag acceptance."""
-import crypt
+try:
+    import crypt as _crypt_module
+    def verify_password(candidate, password_hash):
+        return _crypt_module.crypt(candidate, password_hash) == password_hash
+except ImportError:
+    # Python 3.13 removed crypt; libcrypt remains available in Debian slim images.
+    import ctypes
+    _libcrypt = ctypes.CDLL("libcrypt.so.1")
+    _libcrypt.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    _libcrypt.crypt.restype = ctypes.c_char_p
+    def verify_password(candidate, password_hash):
+        result = _libcrypt.crypt(candidate.encode(), password_hash.encode())
+        return bool(result) and result.decode() == password_hash
 import html
 import http.server
 import json
@@ -113,7 +125,7 @@ if not row:
     raise RuntimeError(f"Could not extract auctioneer record: {values!r}; page={page[:1200]!r}")
 password_hash = row.split(":", 1)[1]
 password = next((candidate for candidate in ("password", "auctioneer", "midnight1", "letmein")
-                 if crypt.crypt(candidate, password_hash) == password_hash), None)
+                 if verify_password(candidate, password_hash)), None)
 if password != "midnight1":
     raise RuntimeError(f"Could not recover auctioneer password from extracted hash {password_hash!r}")
 login("auctioneer", password)
