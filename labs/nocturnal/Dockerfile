@@ -51,7 +51,6 @@ RUN set -eux; \
     chmod 0600 /root/root.txt; \
     ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default; \
     printf 'nocturnal.htb\n' > /etc/hostname; \
-    printf '127.0.0.1 localhost nocturnal.htb\n' >> /etc/hosts; \
     /usr/local/bin/nocturnal-install-ispconfig; \
     sed -i -e '/^Listen 80$/d' -e '/^Listen 443$/d' -e 's/^Listen 8080$/Listen 127.0.0.1:8080/' /etc/apache2/ports.conf; \
     apache2ctl configtest; \
