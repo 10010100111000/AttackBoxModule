@@ -141,6 +141,79 @@ jobs:
             -F "xslt_file=@$RUNNER_TEMP/conversor-smoke.xslt;filename=smoke.xslt" "$base/convert")
           test "$code" = 302
           curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/" >/dev/null
+          # Every ordinary report action must resolve against real per-user
+          # SQLite/file state without changing the original transform flow.
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" -c "$cookies" "$base/" > "$RUNNER_TEMP/conversor-dashboard.html"
+          report_id=$(grep -oE '/view/[0-9a-f-]{36}' "$RUNNER_TEMP/conversor-dashboard.html" | head -n 1 | cut -d/ -f3)
+          test -n "$report_id"
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/view/$report_id" | grep -Fq 'Normal conversion'
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" -D "$RUNNER_TEMP/report-headers.txt" \
+            "$base/download/$report_id" -o "$RUNNER_TEMP/report.html"
+          grep -Fiq 'content-disposition: attachment;' "$RUNNER_TEMP/report-headers.txt"
+          grep -Fq 'Normal conversion' "$RUNNER_TEMP/report.html"
+
+          # Another registered member must not view, download or delete a
+          # different user's report even when they know its identifier.
+          other_cookies="$RUNNER_TEMP/conversor-other.cookies"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$other_cookies" -b "$other_cookies" \
+            --data-urlencode username=ci-other-learner --data-urlencode password=ci-other-password "$base/register")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$other_cookies" -b "$other_cookies" \
+            --data-urlencode username=ci-other-learner --data-urlencode password=ci-other-password "$base/login")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -b "$other_cookies" "$base/download/$report_id")
+          test "$code" = 404
+          other_token=$(curl -fsS -H 'Host: conversor.htb' -c "$other_cookies" -b "$other_cookies" "$base/" \
+            | grep -oE 'name="report_delete_token" value="[0-9a-f]{32}"' | head -n1 | cut -d'"' -f4 || true)
+          # Empty workspaces generate the token even before a report exists;
+          # it is embedded into deletion forms only when at least one exists.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$other_cookies" -b "$other_cookies" \
+            --data-urlencode report_delete_token="$other_token" "$base/delete/$report_id")
+          test "$code" = 403
+
+          # Genuine owner deletion: reject an invalid CSRF token and then
+          # remove the SQLite row and on-disk HTML via the real POST endpoint.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -b "$cookies" \
+            --data-urlencode report_delete_token=invalid "$base/delete/$report_id")
+          test "$code" = 403
+          delete_token=$(grep -oE 'name="report_delete_token" value="[0-9a-f]{32}"' "$RUNNER_TEMP/conversor-dashboard.html" | head -n1 | cut -d'"' -f4)
+          test -n "$delete_token"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            --data-urlencode report_delete_token="$delete_token" "$base/delete/$report_id")
+          test "$code" = 303
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -b "$cookies" "$base/view/$report_id")
+          test "$code" = 404
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/?deleted=1" | grep -Fq 'report has been deleted'
+
+          # The "download an example stylesheet" link now points to a real
+          # stylesheet and demo Nmap XML that actually transform together.
+          curl -fsS -H 'Host: conversor.htb' "$base/about" | grep -Fq '/static/nmap.xslt'
+          curl -fsS -H 'Host: conversor.htb' "$base/static/nmap-example.xml" -o "$RUNNER_TEMP/example-scan.xml"
+          curl -fsS -H 'Host: conversor.htb' "$base/static/nmap.xslt" -o "$RUNNER_TEMP/example-transform.xslt"
+          grep -Fq '<nmaprun ' "$RUNNER_TEMP/example-scan.xml"
+          grep -Fq '<xsl:stylesheet ' "$RUNNER_TEMP/example-transform.xslt"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            -F "xml_file=@$RUNNER_TEMP/example-scan.xml;filename=example.xml" \
+            -F "xslt_file=@$RUNNER_TEMP/example-transform.xslt;filename=nmap.xslt" "$base/convert")
+          test "$code" = 302
+          dashboard=$(curl -fsS -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" "$base/")
+          report_id=$(printf '%s' "$dashboard" | grep -oE '/view/[0-9a-f-]{36}' | head -n1 | cut -d/ -f3)
+          test -n "$report_id"
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/view/$report_id" | grep -Fq 'Nmap Scan Report'
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/view/$report_id" | grep -Fq '192.0.2.25'
+
+          # The hourly cron cleaner must reconcile deleted HTML with SQLite
+          # so the dashboard never links to a report that no longer exists.
+          docker exec -u www-data conversor-smoke touch -d '2 hours ago' \
+            "/var/www/conversor.htb/uploads/$report_id.html"
+          docker exec -u www-data conversor-smoke python3 \
+            /var/www/conversor.htb/scripts/cleanup_uploads.py
+          final_dashboard=$(curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/")
+          if printf '%s' "$final_dashboard" | grep -Fq "$report_id"; then
+            echo 'Expired report is still listed after cleanup' >&2
+            exit 1
+          fi
+          echo 'PASS: sample XML/XSLT conversion, real report view/download/delete, user isolation, expired-record cleanup'
           echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, Web/User Flags'
 
       - name: Record acceptance boundary

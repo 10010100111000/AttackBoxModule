@@ -10,6 +10,7 @@
 | 人类可读 Lab 清单、生成的覆盖摘要 | [EXISTING_WEB_LAB_INVENTORY.md](EXISTING_WEB_LAB_INVENTORY.md) |
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
 | 每台靶机的制作、Flag、CI、PR 与交接流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
+| Challenge 正文、Quiz、Hints、Writeup 的写作规范和可复制提示词 | [Lab Production Playbook · Challenge 编写规范与提示词](LAB_PRODUCTION_PLAYBOOK.md#challenge-编写规范与提示词) |
 | Challenge 主分类与标签 | [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) |
 | 课程设计与覆盖逻辑 | [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md) |
 
@@ -17,7 +18,8 @@
 
 - `labs/<slug>/README.md`：真实组件、Docker 运行约束、可用的 Challenge 范围与验证证据。
 - `labs/<slug>/writeup.md`：发现步骤与已验证路线；不能把未经复现的路径写成已完成。
-- `challenges/**/<slug>/*.md`：玩家实际可见的考核目标、Hints 和 quiz 答案。
+- `challenges/**/<slug>/<挑战名称>.md`：玩家实际可见的题面、测验目标、Hints 和 quiz 答案；每份 Challenge 都需要独立核对其关联 Lab。
+- `challenges/**/<slug>/writeup.md`：这份 Challenge 的官方题解（平台解析器可选；本题库制作流程要求已开放题目配备），不能将无关阶段混入题解。
 - 不能上线的 Root 等阶段放在 Lab 的明确延期文档，而不是继续留作活跃 Challenge。
 
 ## 研究资料是制作靶机的正式输入

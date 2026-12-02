@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
+import secrets
 import sqlite3
 import uuid
 from pathlib import Path
 
-from flask import Flask, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, abort, redirect, render_template, request, send_from_directory, session, url_for
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = Path("/var/www/conversor.htb/instance/users.db")
@@ -53,11 +55,28 @@ def index():
     if "user_id" not in session:
         return redirect(url_for("login"))
     with connect_db() as connection:
-        files = connection.execute(
+        saved = connection.execute(
             "SELECT * FROM files WHERE user_id = ? ORDER BY rowid DESC",
             (session["user_id"],),
         ).fetchall()
-    return render_template("index.html", files=files, username=session.get("username"))
+        # The real hourly cleanup job removes generated HTML after 60 minutes.
+        # Never show the user dead report links; also clear expired SQLite rows.
+        files = []
+        for file in saved:
+            if (UPLOAD_DIR / file["filename"]).is_file():
+                files.append(file)
+            else:
+                connection.execute(
+                    "DELETE FROM files WHERE id = ? AND user_id = ?",
+                    (file["id"], session["user_id"]),
+                )
+    if "report_delete_token" not in session:
+        session["report_delete_token"] = secrets.token_hex(16)
+    return render_template(
+        "index.html", files=files, username=session.get("username"),
+        delete_token=session["report_delete_token"],
+        deleted=request.args.get("deleted") == "1",
+    )
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -156,6 +175,48 @@ def convert():
         return redirect(url_for("index"))
     except Exception as error:
         return f"Error: {error}", 400
+
+
+@app.get("/download/<file_id>")
+def download_file(file_id: str):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    with connect_db() as connection:
+        record = connection.execute(
+            "SELECT filename FROM files WHERE id = ? AND user_id = ?",
+            (file_id, session["user_id"]),
+        ).fetchone()
+    if not record or not re.fullmatch(r"[0-9a-f-]{36}\.html", record["filename"]):
+        abort(404)
+    if not (UPLOAD_DIR / record["filename"]).is_file():
+        abort(404)
+    return send_from_directory(
+        UPLOAD_DIR, record["filename"], as_attachment=True,
+        download_name="nmap-report-" + file_id + ".html",
+    )
+
+
+@app.post("/delete/<file_id>")
+def delete_file(file_id: str):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    sent = request.form.get("report_delete_token", "")
+    expected = session.get("report_delete_token", "")
+    if not sent or not expected or not secrets.compare_digest(sent, expected):
+        abort(403)
+    with connect_db() as connection:
+        record = connection.execute(
+            "SELECT filename FROM files WHERE id = ? AND user_id = ?",
+            (file_id, session["user_id"]),
+        ).fetchone()
+        if not record or record["filename"] != file_id + ".html":
+            abort(404)
+        connection.execute(
+            "DELETE FROM files WHERE id = ? AND user_id = ?",
+            (file_id, session["user_id"]),
+        )
+    (UPLOAD_DIR / record["filename"]).unlink(missing_ok=True)
+    return redirect(url_for("index", deleted="1"), code=303)
 
 
 @app.get("/view/<file_id>")

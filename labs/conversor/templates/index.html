@@ -13,14 +13,25 @@
     <label>XSLT stylesheet<input type="file" name="xslt_file" accept=".xslt,.xsl" required></label>
     <button type="submit">Convert report</button>
   </form>
-  <p class="muted small">Need a starting point? Download the example stylesheet from the <a href="{{ url_for('about') }}">About page</a>.</p>
+  <p class="muted small">New to XSLT? <a href="{{ url_for('static', filename='nmap.xslt') }}" download="nmap.xslt">Download the example stylesheet</a> or <a href="{{ url_for('static', filename='nmap-example.xml') }}" download="nmap-example.xml">sample XML scan</a> and try a real conversion.</p>
 </section>
 <section class="panel">
   <div class="panel-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Uploaded reports</h2></div><span class="pill">{{ files|length }} FILES</span></div>
+  {% if deleted %}<p class="notice success" role="status">The report has been deleted from your workspace.</p>{% endif %}
+  <p class="muted small">Generated reports are kept for up to one hour. Download any results you want to keep.</p>
   {% if files %}
   <div class="file-list">
     {% for file in files %}
-    <a class="file-row" href="{{ url_for('view_file', file_id=file['id']) }}"><span class="file-icon">XML</span><span><strong>{{ file['filename'] }}</strong><small>Generated report</small></span><span class="arrow">View ↗</span></a>
+    <div class="file-row">
+      <span class="file-icon">HTML</span><span class="file-label"><strong>Scan report</strong><small>{{ file['id'][:8] }} · Generated HTML</small></span>
+      <div class="file-actions"><a href="{{ url_for('view_file', file_id=file['id']) }}">Open</a>
+        <a href="{{ url_for('download_file', file_id=file['id']) }}">Download</a>
+        <form method="post" action="{{ url_for('delete_file', file_id=file['id']) }}" class="inline-action">
+          <input type="hidden" name="report_delete_token" value="{{ delete_token }}">
+          <button type="submit" class="delete-button">Delete</button>
+        </form>
+      </div>
+    </div>
     {% endfor %}
   </div>
   {% else %}
