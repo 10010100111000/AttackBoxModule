@@ -48,3 +48,5 @@ Using host port 5353 is useful for **local** testing, but the production target 
 **Pending:** actual CI success, measured image size / runtime memory and exact service versions. These fields must be populated from current-run evidence; no fabricated sizes or passed claims.
 
 **Permission validation:** the image build verifies that the real www-data account can traverse the home directory and read the target user Flag file. The root Flag remains root-only. This accommodates Ubuntu's private-home defaults without a fake endpoint.
+
+**Network-none smoke compatibility:** If an isolated CI container has no non-loopback IPv4, the real BIND zone is initialized against 127.0.0.1 solely for local smoke checks. In the real sandbox Docker network, the zone uses the container's actual IPv4 address; authoritative DNS and AXFR remain real.

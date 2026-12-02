@@ -66,3 +66,8 @@
 ## 2026-12-03 实施更新
 
 PR #134 构建 Laravel 10 失败：Composer 安全公告阻止安装过期框架版本。改为 Ubuntu 24.04 / PHP 8.3 / Laravel 13（仍是真实 Laravel Artisan），未关闭 Composer 安全策略；所有漏洞属于原题中实际的 SQL 字符串拼接、命令执行及 writable-artisan 与 root cron 权限配置。最新 13.x 构建和 E2E 仍待 CI 验证。
+
+
+## 兼容性修正
+
+通用镜像烟测以无网络模式启动目标，`hostname -I` 没有非回环 IPv4。初始化真实 BIND zone 时使用 `127.0.0.1` 作为本机烟测回退；在靶场实际网络中始终使用分配到的容器 IP 并保留 DNS TCP/UDP 53 与 AXFR。没有增加伪 DNS 接口。

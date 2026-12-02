@@ -1,6 +1,10 @@
 #!/bin/bash
 set -euo pipefail
-target_ip="$(hostname -I | awk '{print $1}')"
+target_ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+# The generic image smoke starts in --network none, without an assigned
+# non-loopback address. Keep BIND functional on loopback for health checks.
+# Normal sandbox networking always uses the actual assigned container IP.
+if [ -z "$target_ip" ]; then target_ip="127.0.0.1"; fi
 [[ "$target_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unable to detect IPv4"; exit 1; }
 IFS=. read -r a b c d <<<"$target_ip"
 reverse_zone="$c.$b.$a.in-addr.arpa"
