@@ -1,7 +1,7 @@
 FROM golang:1.23-bookworm AS backy-build
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && git clone https://github.com/vdbsh/backy.git /src && cd /src && git checkout 7f3a1112d9aed2fdf4ff76bc1442e2751dd9623e && CGO_ENABLED=0 go build -trimpath -o /backy backy.go
-FROM alpine:3.21 AS editor-assets
-RUN apk add --no-cache git && git clone --depth 1 --branch 5.65.16 https://github.com/codemirror/codemirror5.git /cm
+FROM node:22-alpine AS editor-assets
+RUN mkdir -p /cm && cd /cm && package="$(npm pack codemirror@5.65.16 --silent)" && tar -xzf "$package" --strip-components=1 && rm "$package"
 FROM python:3.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-server sudo jq tar bzip2 rsync curl ca-certificates && rm -rf /var/lib/apt/lists/* && useradd -m -d /home/app-production -s /bin/bash app-production && useradd -m -d /home/martin -s /bin/bash martin && mkdir -p /run/sshd /home/app-production/app/instance /home/martin/backups && printf 'martin ALL=(root) NOPASSWD: /usr/bin/backy.sh\n' > /etc/sudoers.d/code-backy && chmod 0440 /etc/sudoers.d/code-backy && printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/99-code.conf
