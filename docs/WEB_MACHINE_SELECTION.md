@@ -1,52 +1,66 @@
-# 靶机候选与架构复用研究
+# 靶机候选与 Lab 组合选型规范
 
-## 数据职责
+## 核心原则：Attack-Technique First
 
-- `catalog/machine-research.json`：机器候选、来源、难度、平台身份和状态的唯一来源。
-- `catalog/machine-architecture.json`：OS / Runtime / 服务架构指纹、来源核实结果和复用家族。
-- `catalog/machine-compositions.json`：PR #109 的 148 项单机组合研究索引；全部为研究资料，不代表制作批准。
-- `catalog/web-curriculum.json`：现有 Lab、Challenge、Web 技能覆盖和 CI 证据。
-- `docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md`：技术栈、PG 多服务机器、OS Base 和 Java 延后策略。
-- `docs/NEXT_WEB_LABS_PLAN.md`：当前候选冻结后的下一阶段执行计划。
+选题先看攻击技术和技能目标，再选真实应用/组件，最后才确定 OS、Runtime 和服务包装方式。
 
-## 来源优先级与来源边界
+权威技能分类为 `catalog/web-competencies.json`（31 Topics / 219 Skills）。机器库和组合研究只提供来源候选与实现证据，不替代技能分类。
 
-1. HTB Machines。
-2. OffSec PG Practice：优先研究 OffSec 自制的 OSCP 风格 Linux 单机。
-3. OffSec PG Play：作为补充；官方说明其机器由 VulnHub 社区生成。
-4. 其他 VulnHub：仅作为补充来源。
+## 候选集状态
 
-社区 walkthrough 标注为 PG，不足以单独确认具体属于 PG Play 还是 PG Practice。未核实的机器必须保留来源不确定性。
+- 当前机器库保留 461 条来源记录；候选收集已冻结，不再主动扩充。
+- #109 的 148 项组合研究全部保留。
+- 现有 main 有 32 个 Lab，作为已实现内容和可复用环境参考。
+- 机器身份使用 `platform:id`，同名跨平台机器不自动视为同一原题。
+- Browsed 按用户要求排除，不进入组合或制作计划。
+- Java 资料保留，但 Java 排最后。
 
-## 当前阶段：候选冻结
+## 选题流程
 
-**当前候选集已足够，停止扩充。** 机器库当前有 461 条来源记录。下一步只做 main 去重、架构复用、单机多服务组合和空间成本分析。
+1. **确定 Topic / Skill**：例如 SQLi 的 UNION、Blind、File Operations，或 SSRF 的内部枚举、重定向绕过。
+2. **选择真实场景**：从现有 HTB / PG / 补充来源中选择真实应用、受影响组件和业务行为。
+3. **组合应用与服务**：可以同一应用多漏洞，也可以多个真实应用、多 VHost、多个端口和本机服务；可以跨不同原题和不同原始 OS。
+4. **设计 Lab**：一个 Lab 承载一个或多个相关技术场景，支持多个独立入口和多个 Challenge。
+5. **设计 Challenge / Flag**：每个 Challenge 指定预期起点、技能范围、目标和 quiz Flag；综合 Challenge 可串联前置路线。
+6. **检查实现兼容性**：最后检查 Linux OS、语言 Runtime、数据库、服务端口、依赖和资源成本。
 
-## main 去重
+## 可接受的组合模式
 
-- 当前 main 有 32 个 Lab 目录，机器资源库有 25 条 HTB 记录明确映射为 `existing_lab`。
-- 机器身份按 `platform:id` 识别，不按名称单独识别。
-- HTB Nibbles 与 PG 索引 Nibbles 先保留为两个来源记录；只有原始 VM/镜像身份被确认相同才合并。
-- 任何候选进入制作计划之前，都必须重新对照 main。
+- **Technique Variant Suite**：同一攻击技术的多个不同变体放进一个 Lab，例如多种 SQLi 查询上下文。
+- **Connected Attack Chain**：不同技术组成真实前后阶段，例如 SSRF → 内部服务 → 凭据 → SSH。
+- **Multi-Application Suite**：多个真实应用共享一个目标环境，不要求来自同一原题。
+- **Multi-Service Pivot**：Web 与 FTP、SMB、Redis、邮件、数据库、管理面等服务形成关联。
+- **Integrated Challenge**：一个综合 Challenge 复用多个专项 Challenge 的环境和 Flag。
 
-## 技术复用原则
+跨原题组合应标记为 TryToPwn Composite，不冒充单一原题的完整复刻。必须保留真实漏洞行为、真实组件和受影响版本，不使用模拟接口。
 
-- 相同 OS / 发行版可评估共享 OS base layer，但不能据此认定应用环境相同。
-- 相同 Runtime 只有在版本、ABI、扩展和系统库兼容时才能共享 Runtime 层。
-- 数据库、代理和网络服务可以复用构建模板，但题目数据、凭据、Flag 和服务边界必须隔离。
-- 同一 Lab 多 Challenge 优先利用原题真实存在的服务、数据、身份和信任关系。
-- 不因知识点重复而淘汰好候选，也不因标签相同而机械合并。
-- 不制作依赖容器逃逸或宿主机逃逸的题目。
-- 不把纯暴力破解作为主要推进门槛。
+## OS 与 Runtime 的正确角色
 
-## 当前选中的 PG 研究样本
+- 原题 OS 是复现证据，不是选题分组轴。
+- 如果应用和漏洞行为能在同一个受支持 Linux 环境运行，可以在统一目标 OS 上重建，不必复制原题发行版。
+- 若漏洞依赖特定内核、发行版补丁、ABI 或服务行为，则必须保留相应条件。
+- 当前准入为一个 Lab 一个 Docker 镜像和一个容器；容器内可运行多个真实服务/进程。Worker 多容器编排未确认，不将多容器 Compose 当作默认。
+- 如果不同组件无法在单容器模型共存，保持独立或暂缓，不强行拼接。
 
-本轮只整理已经选中的 Sybaris、Clue、Flimsy、Fantastic、Scrutiny、Chatty；不再追加机器。具体技术栈、来源证据和复用判断见 `docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md`。
+## Challenge 如何约束路线
 
-## Java 优先级
+当前 Challenge 使用 `lab` 字段绑定 Lab；正文和 quiz prompt 定义学习起点、目标和 Flag。多个 Challenge 可指向同一个 Lab，分别完成不同技术目标。
 
-**Java 排最后。** 保留已有 Java 候选和 main 的 Inject 运行时作为参考；在 Python、PHP、Node、数据库、网络服务及 OS 基础层复用分析完成前，不继续扩展 Java 研究或制定 Java 制作计划。
+当前策略允许真实替代路径，不要求为了阻止提前获取 Flag 而加入不必要的权限系统。题面要准确描述预期路线，Flag 要放在漏洞能够自然触达的业务数据或文件位置。
 
-## 下一阶段交付
+Flag 仍由 CI 生成版本化静态值，并同步镜像目标数据、Manifest 与 quiz.answer；容器启动不随机生成 Flag。
 
-最终将所有候选归入：共享 OS Base、共享 Runtime/Service Template、同一 Lab 多 Challenge、独立重型 Lab、暂缓/排除。完成后再给出独立 Lab 数量、基础镜像种类、共享层数量和空间收益估算，交由用户确认制作优先级。
+## 环境变量 Profile 的边界
+
+- 当前平台环境变量设置是 Lab 级别，应用于后续启动实例；Challenge schema 尚未确认支持独立 profile。
+- 如果未来需要每个 Challenge 启动不同路线，可增加 Challenge profile 字段，并由平台/Worker 将选定 profile 作为非秘密环境变量（例如 `TTP_LAB_PROFILE`）传入。
+- Profile 只选择启用的应用、路由或数据集，不生成/随机化 Flag。
+- 这需要平台/Worker 合同扩展，本阶段只做设计，不修改运行逻辑。
+
+## 空间与成本评估
+
+组合不一定比多个镜像小。需要比较唯一 OCI layer digest、压缩层大小、Runtime/数据库新增依赖、RAM、进程数和维护复杂度。若独立镜像已经共享相同 base layers，合并可能没有明显存储收益。
+
+## Java
+
+Java/Spring/Tomcat 保留为最后方向。非 Java 技术组合、Challenge 映射和资源成本评估完成前，不扩展 Java 候选、不制定 Java 制作队列。
