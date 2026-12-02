@@ -68,7 +68,7 @@ jobs:
         run: python3 -m py_compile labs/conversor/tests/e2e.py scripts/generate_conversor_release.py
 
       - name: Build the Ubuntu 22.04 target with upstream needrestart 3.7
-        run: docker build --pull --progress=plain -t ttp-conversor:e2e -f labs/conversor/Dockerfile .
+        run: docker build --pull --progress=plain -t ttp-conversor:e2e -f labs/conversor/Dockerfile labs/conversor
 
       - name: Build the isolated attacker image
         run: docker build --pull --progress=plain -t ttp-conversor-player:e2e -f labs/conversor/tests/player.Dockerfile .
