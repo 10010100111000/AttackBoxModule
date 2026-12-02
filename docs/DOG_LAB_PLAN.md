@@ -31,7 +31,7 @@ A single image contains immutable version `0.1.0` Flag seeds and three bound Cha
 - [Versioned Flag and challenge generator](../scripts/generate_dog_release.py) validates frozen seeds/quiz answers; no runtime random Flag injection.
 - [Catalog consistency CI #46995219694](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995219694) **passed**, preserving other main-branch Lab records and the generated skill coverage/inventory.
 - [Generic Lab image smoke #46995219714](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995219714) **passed**.
-- Main publish: [CI #46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198) **passed**; tags `dog-latest` and `dog-sha-0b14be9f8ea8` in `ghcr.io/10010100111000/attackbox-labs`; both point to OCI digest `sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f`.
+- Original main publish: [CI #46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198) **passed** at merged code `0b14be9f8ea8`; it created the immutable `dog-sha-0b14be9f8ea8` tag with OCI digest `sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f`. `dog-latest` is a moving tag and can point to a later main rebuild; use the latest publish workflow for its current digest.
 - Stage CI measurement: image **163441667 bytes** (155.9 MiB), **178.2 MiB RAM**, **25 PIDs** with 1 GiB CI container memory limit. Cold startup time was not separately benchmarked.
 - Keep the deliberately insecure training services on a private lab network. No Worker deployment or public port exposure.
 
