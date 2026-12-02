@@ -2029,12 +2029,12 @@
       "validated_skills": [],
       "implemented_skills": [
         "ssrf.basic",
-        "information_disclosure.source-code",
+        "ssrf.blacklist-bypass",
         "command_injection.argument-injection"
       ],
       "lab_ci_status": "unverified",
       "evidence": "https://0xdf.gitlab.io/2025/06/17/htb-down.html",
-      "note": "HTB Down standalone Web/User reconstruction in PR #129: native curl multiple-URL argument parsing permits local source disclosure; discovered expert TCP mode validates intval(port) but forwards raw port into genuine netcat-traditional -e, allowing www-data shell. CI and runtime resource measurements pending. Original PSWM/SSH/sudo Root stages explicitly not implemented. Single baked versioned User Flag and single Challenge. Do not mark E2E passing until current PR workflow succeeds.",
+      "note": "HTB Down standalone Web/User reconstruction in PR #129: native curl multiple-URL argument parsing permits local source disclosure; discovered expert TCP mode validates intval(port) but forwards raw port into genuine netcat-traditional -e, allowing www-data shell. Initial standalone E2E run 46950693162 passed on first implementation commit; new catalog commit E2E and image build are still pending. Runtime resource measurements pending. Original PSWM/SSH/sudo Root stages explicitly not implemented. Single baked versioned User Flag and single Challenge. Do not mark E2E passing until current PR workflow succeeds.",
       "variant_profile": {
         "technology": "PHP 8.2 Apache, curl, netcat-traditional, Debian Bookworm",
         "initial_discovery": "HTTP URL checking with server-side curl; read local source with curl second file:// URL",
@@ -2053,14 +2053,15 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "configured",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
       "e2e_ci_type": "not_verified",
       "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
       "challenge_slugs": [
         "down"
-      ]
+      ],
+      "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
     }
   ],
   "backlog": [
