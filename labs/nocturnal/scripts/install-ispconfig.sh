@@ -37,6 +37,18 @@ test -f /tmp/ispconfig3_install/install/install.php
 cd /tmp/ispconfig3_install/install
 php -q install.php --autoinstall=/tmp/ispconfig-autoinstall.ini
 
+# The package's mod_php vhost can choose /var/www/ispconfig instead of the
+# installed interface tree. Ensure both conditional DocumentRoots resolve to
+# the real ISPConfig application (not Apache's otherwise-empty default root).
+isp_vhost=/etc/apache2/sites-available/000-ispconfig.vhost
+test -f "$isp_vhost"
+test -f /usr/local/ispconfig/interface/web/login/index.php
+sed -i 's#DocumentRoot /var/www/ispconfig/#DocumentRoot /usr/local/ispconfig/interface/web/#g' "$isp_vhost"
+if grep -q 'DocumentRoot /var/www/ispconfig/' "$isp_vhost"; then
+    echo "ISPConfig panel DocumentRoot did not update" >&2
+    exit 1
+fi
+
 security_file=/usr/local/ispconfig/security/security_settings.ini
 mkdir -p "$(dirname "$security_file")"
 touch "$security_file"
