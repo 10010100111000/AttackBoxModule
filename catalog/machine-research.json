@@ -66,10 +66,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 98,
+        "candidate_recorded": 97,
         "existing_lab": 25,
         "not_reviewed": 216,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 2
       }
     },
     "offsec_pg_linux": {
@@ -1485,13 +1485,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "implementation_in_progress",
+        "existing_lab_id": "dog",
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "native_backdrop_cms_blog",
+        "implementation_risk": "security_stage_ci_pending",
+        "selection_note": "Independent pinned Backdrop/Bee reconstruction in PR #157, three stage Flags; do not mark released before current CI and main merge.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
