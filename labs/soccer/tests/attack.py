@@ -188,6 +188,12 @@ assert 'CITY LEAGUE' in home and 'Tiny File Manager' not in home
 _, fm = get('/tiny/')
 assert 'Tiny File Manager' in fm and 'fm_usr' in fm
 
+try:
+    get('/player/check.html')
+    raise AssertionError('Public soccer host leaked supporter-only ticket UI')
+except urllib.error.HTTPError as err:
+    assert err.code == 404, err.code
+
 print('[2/9] Original Tiny File Manager vendor account')
 _, fm = post_form('/tiny/index.php', {'fm_usr': 'admin', 'fm_pwd': 'admin@123'})
 assert 'Logout' in fm or 'logout' in fm.lower() or 'uploads' in fm, fm[:700]
