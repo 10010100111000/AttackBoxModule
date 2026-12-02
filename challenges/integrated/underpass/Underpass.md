@@ -1,29 +1,31 @@
 ---
-summary: 枚举 UDP/SNMP，调查真实的 RADIUS 管理系统，通过 SSH 和 Mosh 完成提权。
+summary: 调查一台 Linux 主机的实际运行环境，取得普通用户权限并完成系统提权。
 level: easy
 lab: underpass
 ---
 
 # Underpass
 
-TCP 扫描只展示部分服务。请调查目标的 UDP 服务、真实 RADIUS 运维管理界面和本地账户权限。同一靶机包含两枚独立提交的 Flag，不要求顺序解锁。
+目标是一台负责内部业务的 Linux 主机。你的任务是独立识别暴露的服务、理解业务系统与本地账户之间的关系，最终取得普通用户与管理员权限。
+
+请从常规信息收集开始。题目不会预先给出目标系统的技术栈或完整利用顺序。
 
 ~~~quiz
-title: SSH User Flag
+title: User Flag
 kind: flag
 prompt: |
-  从目标的网络服务与真实 RADIUS 用户管理数据中寻找线索，登录 Linux 普通用户，提交其 User Flag。
+  调查目标主机，找到可行的 Linux 普通用户登录方式，并提交该用户的 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
-hint: 检查 SNMP 的系统信息，以及 RADIUS 数据中密码摘要的存储方式。
+hint: 不要仅凭最初的 TCP 扫描结果判断目标运行了哪些服务。
 ~~~
 
 ~~~quiz
-title: Mosh Root Flag
+title: Root Flag
 kind: flag
 prompt: |
-  检查普通用户的 sudo 授权，使用真实的 Mosh UDP 终端会话取得 root 权限并提交 Root Flag。
+  在获得普通用户访问权限后，分析主机本地配置和授权，取得管理员权限并提交 Root Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
-hint: sudo -l 与 UDP 60000–61000 的关系值得调查。
+hint: 检查普通用户能够以更高权限调用哪些程序，以及这些程序的实际用途。
 ~~~
