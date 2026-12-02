@@ -89,5 +89,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Two versioned random Flags are baked into one BountyHunter target image and synchronized with three Challenges." >> "$GITHUB_STEP_SUMMARY"
+          echo "Two versioned Flag seeds are synchronized with three Challenges." >> "$GITHUB_STEP_SUMMARY"
           echo "The target receives no runtime Flag environment variables. Only the target image is a deliverable." >> "$GITHUB_STEP_SUMMARY"

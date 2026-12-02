@@ -84,5 +84,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "A versioned random Flag was generated, deployed, retrieved through the real SQLi/SSTI path and compared exactly." >> "$GITHUB_STEP_SUMMARY"
+          echo "Versioned Flag seed and Challenge answer were checked for consistency." >> "$GITHUB_STEP_SUMMARY"
           echo "Same-version runs reuse the manifest; a new version rotates the Flag." >> "$GITHUB_STEP_SUMMARY"

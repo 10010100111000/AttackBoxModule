@@ -86,4 +86,4 @@ jobs:
         run: |
           echo "One versioned random 80-bit Flag supplies the target file and Challenge answer." >> "$GITHUB_STEP_SUMMARY"
           echo "Same-version runs reuse the manifest; a new version rotates the Flag." >> "$GITHUB_STEP_SUMMARY"
-          echo "Only build, startup, health and ordinary PDF conversion were checked." >> "$GITHUB_STEP_SUMMARY"
+          echo "Runtime checks are not part of release metadata preparation." >> "$GITHUB_STEP_SUMMARY"

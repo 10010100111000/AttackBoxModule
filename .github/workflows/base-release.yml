@@ -80,4 +80,4 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "A versioned User/Root Flag pair was generated, deployed, retrieved through the actual PHP/SSH/sudo chain and compared exactly before release commit." >> "$GITHUB_STEP_SUMMARY"
+          echo "Versioned User/Root Flag seeds and Challenge answers were checked for consistency before release commit." >> "$GITHUB_STEP_SUMMARY"

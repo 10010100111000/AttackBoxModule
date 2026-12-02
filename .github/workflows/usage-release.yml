@@ -109,5 +109,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Three versioned Flags were baked into the target and retrieved through their intended paths." >> "$GITHUB_STEP_SUMMARY"
+          echo "Three versioned Flag seeds and their Challenge answers were checked for consistency." >> "$GITHUB_STEP_SUMMARY"
           echo "Worker Flag injection is not used. Same-version rebuilds reuse the Manifest." >> "$GITHUB_STEP_SUMMARY"
