@@ -18,8 +18,8 @@
     "tag_role_warning": "社区 Writeup tags 混合目标组件、辅助服务、攻击者本地 PoC/监听器和工具标签；不能直接将 tag 当作目标镜像 manifest。"
   },
   "summary": {
-    "indexed_machines": 460,
-    "profiles_generated": 460,
+    "indexed_machines": 461,
+    "profiles_generated": 461,
     "architecture_families": 12,
     "tag_categories": [
       "operating_systems",
@@ -30,12 +30,15 @@
       "network_services",
       "devops_and_management"
     ],
-    "candidate_recorded": 167,
+    "candidate_recorded": 168,
     "existing_lab": 25,
     "not_reviewed": 244,
     "tagged_python_flask_records": 33,
     "tagged_python_flask_candidate_recorded": 9,
-    "tagged_python_flask_existing_lab": 3
+    "tagged_python_flask_existing_lab": 3,
+    "architecture_reviews": 45,
+    "selected_pg_research_cases": 6,
+    "candidate_set_frozen": true
   },
   "component_tag_counts": {
     "operating_systems": {
@@ -8095,6 +8098,33 @@
       "signals": {},
       "classification_status": "tag_inferred_unverified",
       "record_key": "offsec_pg_play:evilbox1"
+    },
+    {
+      "machine_id": "scrutiny",
+      "name": "Scrutiny",
+      "platform": "offsec_pg_community_index",
+      "difficulty": "Intermediate",
+      "inventory_status": "candidate_recorded",
+      "signals": {
+        "operating_systems": [
+          "ubuntu"
+        ],
+        "frameworks_and_apps": [
+          "teamcity"
+        ],
+        "web_servers_and_proxies": [
+          "nginx"
+        ],
+        "network_services": [
+          "ssh",
+          "smtp"
+        ],
+        "devops_and_management": [
+          "teamcity"
+        ]
+      },
+      "classification_status": "source_reviewed",
+      "record_key": "offsec_pg_community_index:scrutiny"
     }
   ],
   "next_research": {
@@ -8716,6 +8746,135 @@
       "data_store": "MongoDB 3.2.16",
       "source_url": "https://0xdf.gitlab.io/2021/06/08/htb-node.html",
       "reuse": "Legacy runtime/database family; not compatible with current Node 18/20 base without preserving old versions."
+    },
+    {
+      "machine_id": "sybaris",
+      "platform": "offsec_pg_community_index",
+      "classification": "multi_service_ftp_redis_php",
+      "confidence": "service_versions_and_chain_confirmed_os_release_minor_unverified",
+      "os": "CentOS family; likely CentOS 7, exact release not independently confirmed",
+      "runtime": "PHP 7.3.22",
+      "framework": "HTMLy 2.7.5",
+      "web_server": "Apache httpd 2.4.6",
+      "services": [
+        "vsftpd 3.0.2 anonymous writable FTP",
+        "Redis 5.0.9 unauthenticated",
+        "OpenSSH 7.4"
+      ],
+      "path_summary": "Anonymous FTP writes a Redis module into a path readable by Redis; Redis MODULE LOAD yields the user shell. A root cron job with a hijackable LD_LIBRARY_PATH provides the root stage.",
+      "source_url": "https://hackindex.io/writeups/sybaris",
+      "secondary_source_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Sybaris",
+      "reuse": "Strong authentic same-host multi-service Challenge design. OS is legacy CentOS-family and should remain a separate legacy base; do not merge its application/service stack into modern Ubuntu/Debian images.",
+      "resource_class": "low_to_medium_estimate_unmeasured",
+      "research_priority": 2
+    },
+    {
+      "machine_id": "clue",
+      "platform": "offsec_pg_community_index",
+      "classification": "multi_service_smb_cassandra_web_freeswitch",
+      "confidence": "service_topology_and_chain_confirmed_os_release_unknown",
+      "os": "Linux; Nmap identifies Samba as Debian build, exact distribution release unknown",
+      "runtime": "Cassandra Web runtime/version not fully pinned in reviewed evidence",
+      "framework": "Cassandra Web (Thin HTTP server)",
+      "services": [
+        "Samba smbd 4.9.5-Debian",
+        "Cassandra Web on TCP/3000",
+        "FreeSWITCH mod_event_socket on TCP/8021",
+        "OpenSSH"
+      ],
+      "path_summary": "Null-auth SMB share and Cassandra Web directory traversal expose FreeSWITCH event-socket credentials; FreeSWITCH command execution leads to SSH, followed by a sudo rule that reruns Cassandra Web as root and exposes an SSH key.",
+      "source_url": "https://www.niteshgupta.com/writeups/proving-grounds/linux/clue/",
+      "secondary_source_url": "https://hackindex.io/writeups/platform/proving-grounds",
+      "reuse": "A strong genuine multi-service target. Cassandra and FreeSWITCH make it a higher-complexity service stack; keep service boundaries real and estimate memory before considering one-container packaging.",
+      "resource_class": "high_estimate_unmeasured",
+      "research_priority": 4
+    },
+    {
+      "machine_id": "flimsy",
+      "platform": "offsec_pg_community_index",
+      "classification": "apisix_openresty_mysql_linux",
+      "confidence": "service_versions_confirmed_os_inferred_from_openssh",
+      "os": "Ubuntu 20.04 likely; OpenSSH 8.2p1 Ubuntu 4ubuntu0.5 fingerprint",
+      "runtime": "APISIX 2.8 / OpenResty; exact Lua/OpenResty package build needs pinning",
+      "framework": "Apache APISIX 2.8",
+      "web_server": "Nginx 1.18.0 plus OpenResty on TCP/43500",
+      "services": [
+        "MySQL on TCP/3306",
+        "OpenSSH",
+        "root scheduled apt-get update"
+      ],
+      "path_summary": "APISIX 2.8 batch-requests plugin path (CVE-2022-24112) gives a low-privileged shell; a writable /etc/apt/apt.conf.d path used by scheduled apt-get update gives the root stage.",
+      "source_url": "https://hackindex.io/writeups/flimsy",
+      "secondary_source_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Flimsy",
+      "reuse": "Best current OS-layer reuse candidate among the selected PG machines: Ubuntu 20.04 can be compared with existing candidate families and Scrutiny. APISIX/OpenResty and MySQL remain Lab-specific layers.",
+      "resource_class": "medium_estimate_unmeasured",
+      "research_priority": 1,
+      "source_difficulty_note": "The canonical NorthernLights index records Intermediate; HackIndex labels it Easy. Keep the canonical source value and record this discrepancy rather than silently normalizing."
+    },
+    {
+      "machine_id": "fantastic",
+      "platform": "offsec_pg_community_index",
+      "classification": "grafana_sqlite_datasource_linux",
+      "confidence": "application_version_and_attack_path_confirmed_os_and_datasource_server_unknown",
+      "os": "Linux; distribution not established in reviewed source",
+      "runtime": "Grafana 8.3.0",
+      "framework": "Grafana",
+      "data_store": "Grafana SQLite database file at /var/lib/grafana/grafana.db",
+      "services": [
+        "Grafana web service",
+        "Prometheus-type data source configuration",
+        "OpenSSH"
+      ],
+      "path_summary": "Grafana CVE-2021-43798 directory traversal reads grafana.db; encrypted data-source credentials are recovered for SSH access; disk-group access enables reading a root SSH key from a raw block device.",
+      "source_url": "https://4ykh4ncyb3r.github.io/posts/fanatastic/",
+      "secondary_source_url": "https://hackindex.io/writeups/platform/proving-grounds",
+      "reuse": "Potentially lighter than TeamCity/Rocket.Chat, but OS base is not yet established. Do not assume a local Prometheus server exists: the source confirms a Prometheus data-source configuration, not necessarily a separate Prometheus service.",
+      "resource_class": "medium_estimate_unmeasured",
+      "research_priority": 3,
+      "name_variant_note": "The canonical community inventory uses Fantastic; one writeup spells the title Fanatastic. Treat this as a spelling variant until official machine identity is checked."
+    },
+    {
+      "machine_id": "scrutiny",
+      "platform": "offsec_pg_community_index",
+      "classification": "teamcity_ci_postfix_multi_user_linux",
+      "confidence": "os_and_service_versions_confirmed",
+      "os": "Ubuntu 20.04.6 LTS",
+      "runtime": "TeamCity 2023.05.4 (build 129421)",
+      "framework": "TeamCity CI server",
+      "web_server": "Nginx 1.18.0 Ubuntu reverse proxy / vhost",
+      "services": [
+        "Postfix SMTP on TCP/25",
+        "OpenSSH 8.2p1 Ubuntu",
+        "multiple local users and mailboxes"
+      ],
+      "path_summary": "TeamCity CVE-2024-27198 authentication bypass creates an admin foothold; build history exposes a deleted SSH key; mail and user credential pivots lead to a sudo systemctl status pager escape (CVE-2023-26604).",
+      "source_url": "https://hackindex.io/writeups/scrutiny",
+      "reuse": "Ubuntu 20.04 OS layer is a reuse candidate with Flimsy and existing candidate families, but TeamCity is a heavy, self-contained application layer and should not be placed in a generic shared image.",
+      "resource_class": "high_estimate_unmeasured",
+      "research_priority": 5
+    },
+    {
+      "machine_id": "chatty",
+      "platform": "offsec_pg_community_index",
+      "classification": "rocket_chat_node_mongodb_mail_linux",
+      "confidence": "application_chain_confirmed_exact_app_and_db_versions_unverified",
+      "os": "Linux; distribution not established in reviewed source",
+      "runtime": "Rocket.Chat Node.js application; exact Node and MongoDB versions not pinned in reviewed source",
+      "framework": "Rocket.Chat",
+      "data_store": "MongoDB-backed Rocket.Chat data store; exact server version needs source confirmation",
+      "services": [
+        "Rocket.Chat web service",
+        "MongoDB dependency",
+        "OpenSSH",
+        "maidag mail service"
+      ],
+      "path_summary": "Unauthenticated NoSQL injection in Rocket.Chat provides the foothold; root is obtained through the maidag vulnerability CVE-2019-18862.",
+      "source_url": "https://routezero.io/2024/11/13/1039/",
+      "secondary_source_url": "https://github.com/TheNorthernLights/ProvingGrounds-Walkthroughs/tree/main/Chatty",
+      "reuse": "A genuine Node/Mongo multi-service target, but Rocket.Chat plus MongoDB has a substantial footprint. Keep it standalone unless actual image-layer and runtime measurements show a useful shared base.",
+      "resource_class": "high_estimate_unmeasured",
+      "research_priority": 6,
+      "source_scope_note": "Route Zero identifies Chatty as OffSec PG Practice, Intermediate Linux. The exact vulnerable Rocket.Chat build must be verified before any implementation; do not assume CVE-2021-22911 solely from the generic Rocket.Chat description."
     }
   ],
   "tag_role_reviews": {
@@ -8972,11 +9131,13 @@
         "academy",
         "bookworm",
         "stocker",
-        "vessel"
+        "vessel",
+        "flimsy",
+        "scrutiny"
       ],
       "cross_language": true,
       "reuse_opportunity": "high_for_root_os_layers",
-      "note": "Multiple Python/PHP/Node candidates expose OpenSSH Ubuntu 4ubuntu0.x package signatures consistent with Ubuntu 20.04. Confirm /etc/os-release or upstream image before pinning a shared base."
+      "note": "Multiple Python/PHP/Node candidates expose OpenSSH Ubuntu 4ubuntu0.x package signatures consistent with Ubuntu 20.04. Confirm /etc/os-release or upstream image before pinning a shared base. Flimsy is inferred from OpenSSH package revision; Scrutiny's Ubuntu 20.04.6 is directly identified in its community writeup."
     },
     {
       "id": "ubuntu-22.04",
@@ -9048,6 +9209,28 @@
       "cross_language": true,
       "reuse_opportunity": "single_existing_lab",
       "note": "Usage uses Oracle Linux 9 and is not a Debian/Ubuntu base peer."
+    },
+    {
+      "id": "centos-family-legacy",
+      "confidence": "service_fingerprint_inferred_release_unconfirmed",
+      "records": [
+        "sybaris"
+      ],
+      "cross_language": false,
+      "reuse_opportunity": "legacy_standalone_only",
+      "note": "Sybaris exposes Apache 2.4.6/PHP 7.3.22 on CentOS family and OpenSSH 7.4. Exact minor release should be verified; do not assume a modern supported CentOS Stream base."
+    },
+    {
+      "id": "linux-distro-unconfirmed-selected-pg",
+      "confidence": "distribution_not_confirmed_in_reviewed_writeups",
+      "records": [
+        "clue",
+        "fantastic",
+        "chatty"
+      ],
+      "cross_language": true,
+      "reuse_opportunity": "unknown_until_os_release_verified",
+      "note": "Keep these records out of OS-family reuse counts until /etc/os-release or reliable package fingerprints are confirmed."
     }
   ],
   "reuse_principles": [
@@ -9056,5 +9239,97 @@
     "Same framework but different OS or PHP/Python/Node major/minor version does not imply a shared runtime layer.",
     "A common base image is useful only if it removes repeated layers; do not install every candidate's dependencies into a universal image.",
     "Measure actual registry and worker layer digests before claiming MB savings."
-  ]
+  ],
+  "selected_pg_research_cases": [
+    {
+      "machine_id": "sybaris",
+      "name": "Sybaris",
+      "research_priority": 2,
+      "classification": "multi_service_ftp_redis_php",
+      "resource_class": "low_to_medium_estimate_unmeasured",
+      "source_url": "https://hackindex.io/writeups/sybaris",
+      "status": "research_only_not_approved"
+    },
+    {
+      "machine_id": "clue",
+      "name": "Clue",
+      "research_priority": 4,
+      "classification": "multi_service_smb_cassandra_web_freeswitch",
+      "resource_class": "high_estimate_unmeasured",
+      "source_url": "https://www.niteshgupta.com/writeups/proving-grounds/linux/clue/",
+      "status": "research_only_not_approved"
+    },
+    {
+      "machine_id": "flimsy",
+      "name": "Flimsy",
+      "research_priority": 1,
+      "classification": "apisix_openresty_mysql_linux",
+      "resource_class": "medium_estimate_unmeasured",
+      "source_url": "https://hackindex.io/writeups/flimsy",
+      "status": "research_only_not_approved"
+    },
+    {
+      "machine_id": "fantastic",
+      "name": "Fantastic (writeup spelling variant: Fanatastic)",
+      "research_priority": 3,
+      "classification": "grafana_sqlite_datasource_linux",
+      "resource_class": "medium_estimate_unmeasured",
+      "source_url": "https://4ykh4ncyb3r.github.io/posts/fanatastic/",
+      "status": "research_only_not_approved"
+    },
+    {
+      "machine_id": "scrutiny",
+      "name": "Scrutiny",
+      "research_priority": 5,
+      "classification": "teamcity_ci_postfix_multi_user_linux",
+      "resource_class": "high_estimate_unmeasured",
+      "source_url": "https://hackindex.io/writeups/scrutiny",
+      "status": "research_only_not_approved"
+    },
+    {
+      "machine_id": "chatty",
+      "name": "Chatty",
+      "research_priority": 6,
+      "classification": "rocket_chat_node_mongodb_mail_linux",
+      "resource_class": "high_estimate_unmeasured",
+      "source_url": "https://routezero.io/2024/11/13/1039/",
+      "status": "research_only_not_approved"
+    }
+  ],
+  "priority_policy": {
+    "candidate_expansion": "frozen",
+    "next_phase": "architecture_reuse_composition_and_storage_cost_evaluation",
+    "java_priority": "last",
+    "order": [
+      "OS base-layer compatibility and exact image digest comparison",
+      "Linux network and application services: FTP, SMB, SSH, SMTP, DNS, SNMP, Redis, SQL databases, proxies and management planes",
+      "Python, PHP and Node runtime reuse against existing main Labs",
+      "Authentic same-host multi-service composition and multi-Challenge mapping",
+      "Resource cost and storage savings",
+      "Java/Spring/Tomcat only after the non-Java families are evaluated"
+    ],
+    "note": "Java research already collected is retained as reference, not discarded. No further Java candidate expansion or implementation planning until the user explicitly moves it up."
+  },
+  "deferred_stack_priorities": {
+    "java": {
+      "priority": "last",
+      "status": "deferred_by_user",
+      "candidates": [
+        "Strutted",
+        "CozyHosting",
+        "Eureka",
+        "Principal",
+        "RedPanda"
+      ],
+      "existing_main_reference": {
+        "lab": "Inject",
+        "base_image": "eclipse-temurin:11-jre-alpine",
+        "build_image": "maven:3.9.9-eclipse-temurin-11-alpine",
+        "runtime": "Java 11",
+        "framework": "Spring Boot 2.6.5",
+        "vulnerable_component": "Spring Cloud Function Web 3.2.2"
+      },
+      "note": "保留现有研究和 main 中 Inject 的真实 Java 运行时作为参考。Java 方向排在当前非 Java 复用分析之后，不继续扩展、不制定制作队列。"
+    }
+  }
 }
