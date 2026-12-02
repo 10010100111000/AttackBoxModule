@@ -1,0 +1,47 @@
+name: Down versioned Flag release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versioned immutable four-stage Flag set
+        required: true
+        default: '0.3.0'
+        type: string
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Generate or reuse versioned seed pair and Challenge answers
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_down_release.py --version "$VERSION"
+          before="$(sha256sum "labs/down/flags/releases/$VERSION.json" | cut -d' ' -f1)"
+          python3 scripts/generate_down_release.py --version "$VERSION"
+          after="$(sha256sum "labs/down/flags/releases/$VERSION.json" | cut -d' ' -f1)"
+          test "$before" = "$after"
+      - name: Commit exact seeds and answers
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "labs/down/flags/releases/$VERSION.json" \
+            labs/down/flags/flag01.txt labs/down/flags/flag02.txt labs/down/flags/user.txt labs/down/flags/root.txt \
+            challenges/integrated/down/Down.md \
+            challenges/file-security/down/source-review.md \
+            challenges/command-injection/down/tcp-shell.md \
+            challenges/network-services/down/ssh-credential.md \
+            challenges/linux-privilege-escalation/down/vault-recovery.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(down): versioned four-stage Flags $VERSION"
+            git push origin "HEAD:$BRANCH"
+          fi

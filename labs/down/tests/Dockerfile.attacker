@@ -1,0 +1,6 @@
+FROM python:3.12-alpine
+RUN pip install --no-cache-dir cryptocode==0.1 paramiko==3.5.1
+COPY attacker.py /app/attacker.py
+RUN adduser -D -u 10001 attacker && chmod 0644 /app/attacker.py
+USER 10001
+CMD ["python3", "/app/attacker.py"]
