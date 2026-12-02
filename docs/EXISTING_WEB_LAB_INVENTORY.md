@@ -16,7 +16,7 @@
 - **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、3 台 `partial`、1 台 `unverified`
+- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
