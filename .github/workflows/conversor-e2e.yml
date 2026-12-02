@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal conversor-e2e
-          docker run -d --name conversor-target --network conversor-e2e --network-alias conversor-target \
+          docker run -d --name conversor-target --network conversor-e2e --network-alias conversor-target --network-alias conversor.htb \
             --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:e2e
           ready=0
           for attempt in $(seq 1 75); do
