@@ -2,6 +2,14 @@
 
 **Status:** independent full-chain lab CI passed on 2026-11-24 ([evidence](https://github.com/10010100111000/AttackBoxModule/actions/runs/45386437038)). Production release remains blocked pending actual platform deployment and isolation checks. This is an independent training reconstruction, not the original HTB source or image.
 
+## Normal Daily Blogs business functionality
+
+The earlier reconstruction only implemented Login, Register and Forgot Password on the public hostname. Despite advertising itself as Daily Blogs, it had **no readable posts, article pages, searchable content or member community**; the public navigation also linked every visitor directly to the separate administration vhost. That reduced nearly all meaningful interaction to the eventual attack entry point.
+
+The public site now uses genuine MySQL `blog_posts` and `blog_comments` tables created by a Laravel migration and populated through a regular seeder. Four ordinary authored articles are stored as database rows and can be searched, opened and discussed. Registered members can sign in, submit comments that persist in MySQL and appear to other readers, and browse their own comment history in the member dashboard. Public navigation links to the working blog, sign-in and member routes, not a direct admin-vhost shortcut. The original login/registration flow uses the same Laravel user records.
+
+**Vulnerability contract:** The original `POST /forget-password` still uses the same unsafe MySQL query and true/false response strings. The real Laravel-admin, vulnerable avatar upload, bcrypt administrator record, SSH/Monit/p7zip privileges, baked Flag manifests and Challenge answers are unchanged. Independent PR acceptance exercises normal HTTP blog browsing, search, registration, authenticated comments, cross-visitor persistence, logout and the original non-exploit password recovery responses; there are no synthetic vulnerability endpoints.
+
 ## Learning goals
 
 - `sqli.boolean-blind`: infer data from true/false responses in a normal Laravel password-recovery flow.
