@@ -1338,8 +1338,8 @@
         "priority": "P1",
         "queue_order": null,
         "product_fit": "native_python_code_editor_full_business",
-        "implementation_risk": "current_image_and_business_ci_pending_security_stage_e2e_not_verified",
-        "selection_note": "Selected separately from Dog and BoardLight to avoid concurrent duplicates; faithful Python editor + upstream Backy in branch lab/htb-code. No main merge or GHCR before CI.",
+        "implementation_risk": "native_build_business_ci_passed_full_security_chain_e2e_pending",
+        "selection_note": "Code source-backed implementation in PR #163. Native Flask editor, working SQLite-backed account/snippet operations, real upstream Backy and OpenSSH; image and normal business CI #46993124775 green. Exploit-chain E2E, main release, and Worker deployment not claimed.",
         "tags": [
           "ubuntu",
           "python",
