@@ -12,10 +12,11 @@ lab: nocturnal
 
 检查备份功能的输入过滤和服务端命令构造。利用换行符结束原命令，并使用 Tab 作为参数分隔符执行额外命令。确认命令以 www-data 身份运行，并读取 Web RCE Flag。
 
-**Nocturnal Backup**
-
-- 类型：Flag
-- 提交：通过备份功能中的命令注入，在 www-data 权限下读取并提交 Web RCE Flag。
-- 提示：过滤器阻止了空格和常见 shell 元字符，但没有覆盖所有 ASCII 空白字符。
-
+```quiz
+title: Nocturnal Backup
+kind: flag
+prompt: 通过备份功能中的命令注入，在 www-data 权限下读取并提交 Web RCE Flag。
 answer: "TTP{bbbbbbbbbbbbbbbb}"
+match: trim
+hint: 过滤器阻止了空格和常见 shell 元字符，但没有覆盖所有 ASCII 空白字符。
+```
