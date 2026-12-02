@@ -377,48 +377,42 @@
 
 ## OffSec Proving Grounds / PG Play 覆盖情况
 
-### 社区 walkthrough 来源 A：TheNorthernLights/ProvingGrounds-Walkthroughs
+### 数据来源与官方归属边界
 
-- 仓库树中有 115 个机器目录。
-- 其中 108 个机器名称已在当前候选库中出现；这只是名称覆盖，不代表 108 台均已完成逐台攻击链复核。
-- 本轮补查了此前未进入候选库的 7 台 Linux 机器：BossPlayersCTF、DepthB2R、Five86.2、Geisha、Ha-natraj、KeyVault、PyExp。
+OffSec 官方区分：
+- **PG Play**：VulnHub 社区生成的 Linux 机器。
+- **PG Practice**：包含 PG Play 权限，并额外提供 OffSec 自行设计的 Linux / Windows 机器。
 
-| 机器 | 难度 | 公开攻击路径摘要 | 处理决定 |
+当前机器资源库使用多个社区 walkthrough 索引，不将其冒充 OffSec 官方完整目录。TheNorthernLights 仓库同时收录 PG Play / Practice walkthrough；单台机器的官方 Play/Practice 页面未核实前，统一标记为社区来源待核实。另有 17 台记录来自明确标注 VulnHub-origin 的 PG Play 补充索引。
+
+### 当前 PG Linux 记录
+
+- TheNorthernLights 社区索引：103 条 Linux 记录。
+- 本轮已选的 Scrutiny：额外从 HackIndex 社区 Writeup 补入 1 条；来源称其为 Proving Grounds，但具体官方 Play/Practice 页面仍未独立核实。
+- **当前 PG Linux 社区记录：104 条。**
+- PG Play / VulnHub-origin 补充记录：17 条，单独统计，不计作 OffSec 原创。
+- 以上都是社区来源记录，不代表 OffSec 官方完整机器总量。
+
+### 本轮选定的六台多服务机器
+
+| 机器 | 真实服务关系 | 主要学习价值 | 架构判断 |
 |---|---|---|---|
-| BossPlayersCTF | Easy | 多层 Base64 页面源码 → 隐藏 PHP endpoint → 命令注入 → SUID find | P3 观察：隐藏入口有发现价值，但攻击链短、利用直接 |
-| DepthB2R | Easy | JSP 测试页直接命令执行 → 禁用 UFW → SSH reverse shell → sudo ALL | 排除优先队列：入口直接给命令执行，提权也没有学习深度 |
-| Five86.2 | Intermediate | WordPress 用户口令破解 → 插件上传 RCE → MySQL 凭据 → PwnKit | P3：主要推进依赖口令暴力破解，Root 依赖旧本地 CVE |
-| Geisha | Easy | Web 直接暴露 passwd/shadow → SSH 暴力破解 → SUID base32 读取 Root Key | P3：服务信息泄露值得参考，但 SSH 暴力破解是主要门槛 |
-| Ha-natraj | Easy | `/console/file.php` 路径穿越 / LFI | 暂缓：当前公开 README 未覆盖完整利用和提权路径，证据不足 |
-| KeyVault | Easy | 8080 面板默认凭据 → 参数/Token 信息泄露 → SSH | P3：默认凭据与直接泄露过于简单 |
-| PyExp | Intermediate | MySQL Root 暴力破解 → Fernet 凭据解密 → SSH → 可编辑 sudo Python 脚本 | P3：MySQL 暴力破解占据入口，应用发现过程较弱 |
+| Sybaris | Anonymous FTP → Redis MODULE LOAD → Cron / LD_LIBRARY_PATH | FTP、Redis、Linux Root | CentOS family legacy，多服务自然组合 |
+| Clue | SMB → Cassandra Web 文件读取 → FreeSWITCH → SSH / sudo | SMB、文件读取、VoIP 服务、凭据链 | 多服务、高复杂度 |
+| Flimsy | APISIX 2.8 / OpenResty → 低权限 Shell → apt 配置 / Cron | API Gateway、CVE-2022-24112、Linux Root | Ubuntu 20.04 复用候选 |
+| Fantastic（部分 Writeup 拼作 Fanatastic） | Grafana LFI → SQLite 数据库 / 数据源凭据 → SSH → disk group | Grafana、文件读取、Linux 权限 | OS 待核实，服务栈相对聚焦 |
+| Scrutiny | Nginx vhost → TeamCity → Git / SSH Key → Postfix 邮件 / 多用户 → sudo pager | CI/CD、凭据管理、邮件、Linux 权限 | Ubuntu 20.04.6，TeamCity 重型独立层 |
+| Chatty | Rocket.Chat NoSQL 注入 → RCE → maidag Root | Node 应用、MongoDB、邮件服务 | Rocket.Chat + MongoDB 重型独立层 |
 
-### 社区 walkthrough 来源 B：adarsh-hue799/pgplay-oscp-writeups
+详细版本、来源 URL、未核实项和资源成本判断见 `docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md`。
 
-- 仓库记录 17 台 PG Play 机器，明确说明这些机器源自 VulnHub VM 并由 PG Play 托管。
-- 因此它们可以作为 OSCP 风格练习参考，但不应误标为 OffSec 原创靶机。
-- 新增可观察的 PG Play 补充候选：Katana、TRE:1、Blogger-1、JIS-CTF、Funbox: Rookie、EvilBox:1。
+### 当前处理决定
 
-| 机器 | 难度 | 公开攻击路径摘要 | 处理决定 |
-|---|---|---|---|
-| Katana | Easy | FTP/SSH/多个 HTTP 端口 → CMS 默认凭据 → 文件上传 → Python capability | P2：多服务体验有价值，但默认凭据使入口较直接 |
-| TRE:1 | Intermediate | 隐藏目录 → Adminer/MantisBT → 配置泄露 → DB/SSH 凭据 → 每秒 Cron | P1/P2：有较好的目录发现、数据库与后台任务关系；需进一步核实原题镜像与版本 |
-| Blogger-1 | Intermediate | 隐藏 WordPress 路径 → wpDiscuz 上传绕过 → 编码凭据 → SSH → tar wildcard Cron | P2：可作 WordPress 多阶段参考，注意原题口令/插件版本 |
-| JIS-CTF | Easy | HTML 源码隐藏凭据 → 受限区域文件上传 → PHP Shell → 凭据文件/SSH | P2：适合入门源码审查和上传流程 |
-| Funbox: Rookie | Easy | Anonymous FTP → ZIP 口令破解 → SSH restricted shell → 明文 Root 凭据 | P3：口令破解与明文密码占比过高 |
-| EvilBox:1 | Easy | PHP 文件扩展名枚举 → LFI 读取 SSH Key → 破解 Key passphrase → world-writable passwd | P3：有 LFI，但 Root 设计过于直接且依赖口令破解 |
-
-### PG 官方平台访问边界
-
-- OffSec 官方说明 PG Play / Practice 的机器 walkthrough 需要先启动机器后访问；官方帮助中心说明 PG Play 与 Practice 机器均有 walkthrough，但需要登录和消耗/使用相应访问额度。
-- 因此，公开 GitHub 社区仓库不能被当成 PG 官方完整机器清单。后续还需继续寻找其他社区索引，并在有权限时按官方平台机器目录核对。
-
-## 下一步审查队列
-
-1. HTB 先处理 2025–2026 的待审查 Linux 机器，优先具有内部服务、代理、数据库、后台任务和真实多应用关系的候选。
-2. 再按 Easy / Medium / Hard / Insane 补齐旧机器，排除纯暴力破解、容器逃逸和无意义单漏洞直达题。
-3. PG 继续补充其他公开 PG Play / Practice walkthrough 索引；PG Play 中源自 VulnHub 的机器要标明原始来源。
-4. 只有逐台阅读攻击链、核对现有 Lab、判断单机 Docker 边界后，才能将候选提升为 P1/P2 正式设计。
+- 不再继续寻找新的 PG 机器。
+- 先完成这六台与现有 HTB / PG 候选的 OS、Runtime、数据库和服务复用比较。
+- 同一原题内部的真实多服务可以拆成多个 Challenge；不同原题不能仅因漏洞相似就拼成一台机器。
+- Java 方向排最后；当前优先分析 OS 基础层、Python、PHP、Node、数据库、代理和网络服务。
+- 不创建新 Lab，不构建镜像。
 
 ## 来源
 
