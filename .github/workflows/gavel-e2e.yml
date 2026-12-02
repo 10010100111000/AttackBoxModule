@@ -33,8 +33,9 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: gavel-flag-release
-  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/lab/gavel-single-machine' }}
+  # Isolate CI by PR/ref so unrelated Lab PRs cannot displace a pending Gavel run.
+  group: gavel-flag-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 jobs:
   gavel-single-instance-e2e:
     runs-on: ubuntu-latest
