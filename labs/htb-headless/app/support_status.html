@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headless - Support Request</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#e7edf2;font-family:Arial,sans-serif}
+main{width:min(720px,calc(100% - 32px));margin:56px auto;padding:38px;background:#17232d;border:1px solid #34414c}
+h1{margin:0 0 16px}p{line-height:1.6;color:#c2cdd5}.receipt{background:#0e171e;border:1px solid #465662;padding:22px;margin:24px 0}
+code{overflow-wrap:anywhere;color:#e4a84c}.message{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#e4a84c}
+</style></head><body><main>
+<p>SUPPORT / CUSTOMER SERVICE</p><h1>Support request received</h1>
+<p>Your message has been saved. Keep your private reference number if you need to check it again.</p>
+<section class="receipt">
+<p>Ticket reference: <code>{{ ticket.receipt }}</code></p>
+<p>From: {{ ticket.first_name }} {{ ticket.last_name }}</p>
+<p>Status: <strong>{{ ticket.state }}</strong></p>
+<p>Submitted: {{ ticket.received_at[:10] }}</p>
+<p class="message">{{ ticket.message }}</p>
+</section>
+<p><a href="/support">Submit another question</a> · <a href="/">Home</a></p>
+</main></body></html>

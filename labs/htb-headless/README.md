@@ -13,6 +13,10 @@
 7. Inspect sudo -l and the real /usr/bin/syscheck script. It invokes ./initdb.sh relative to its current working directory.
 8. From the writable /home/dvir/app directory, provide the relative helper and use the root-authorized script to reach the Root Flag.
 
+## Normal support business functionality
+
+The original reconstruction only handled suspicious form submissions. An ordinary support question returned the blank support form without saving any request or showing confirmation. The public form is now backed by a genuine instance-local SQLite ticket database, with validated contact details, an unpredictable private receipt and a functional read-only status page. It does not pretend that support staff will respond or that a payment/notification service exists. The existing suspicious-message detection, deliberately unescaped User-Agent report and target-local Chromium reviewer are **unchanged**; suspicious submissions still return the original warning report. Both ordinary ticket persistence and the original attack stages are checked independently in CI. The ticket database is stored outside any static route and is discarded when the Lab instance is reset.
+
 ## Real components and source fidelity
 
 - Debian 12 slim, Python 3.11.2, Flask 2.2.2, Werkzeug 2.2.2 and itsdangerous 2.1.2. Python/Werkzeug versions are based on public observations; the exact original Flask version was not confirmed.

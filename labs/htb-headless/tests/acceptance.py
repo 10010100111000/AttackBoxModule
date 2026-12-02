@@ -83,6 +83,27 @@ def main():
         assert status == 401, f"unauthenticated dashboard should return 401, got {status}"
         print("PASS: public site, support form and dashboard access control", flush=True)
 
+        # Normal customer support messages must be saved rather than merely
+        # bouncing back to an empty form. This is separate from security reports.
+        from urllib.parse import urlencode
+        ordinary = urlencode({
+            "fname": "Taylor", "lname": "Chen", "email": "taylor@example.invalid",
+            "phone": "555-0199", "message": "Please send me an update about the website."
+        }).encode()
+        status, submitted = request(
+            "/support", data=ordinary,
+            headers={"Content-Type": "application/x-www-form-urlencoded"}
+        )
+        assert status == 200 and "Support request received" in submitted
+        assert "Taylor Chen" in submitted and "Status:" in submitted
+        match = re.search(r"Ticket reference:\s*<code>([0-9a-f]{32})</code>", submitted)
+        assert match, "Normal support requests did not receive a real receipt"
+        status, saved = request("/support/status/" + match.group(1))
+        assert status == 200 and "Please send me an update" in saved
+        status, unknown = request("/support/status/" + "f" * 32)
+        assert status == 404, "Unknown support receipt was accepted"
+        print("PASS: ordinary support ticket stored and retrieved by private receipt", flush=True)
+
         user_command = "2023-09-15%3Bcat%20%2Fhome%2Fdvir%2Fuser.txt"
         status, report = submit_report(xss_payload("user", user_command))
         assert status == 200 and "Hacking Attempt Detected" in report
