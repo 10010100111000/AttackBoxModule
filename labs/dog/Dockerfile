@@ -17,14 +17,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
  && a2enmod rewrite \
  && mkdir -p /run/mysqld /var/www/html /opt/dog \
- && chown mysql:mysql /run/mysqld
+ && chown mysql:mysql /run/mysqld \
+ && useradd --create-home --shell /bin/bash johncusack
 COPY --from=upstream /src/ /var/www/html/
 COPY --from=upstream /bee/ /opt/bee/
 RUN chmod 0755 /opt/bee/bee.php && ln -s /opt/bee/bee.php /usr/local/bin/bee && bee version
 COPY scripts/entrypoint.sh /usr/local/bin/dog-entrypoint
 COPY scripts/seed.php /opt/dog/seed.php
 COPY config/site.conf /etc/apache2/sites-available/000-default.conf
+COPY flags/user.txt /home/johncusack/user.txt
+COPY flags/root.txt /root/root.txt
 RUN chmod 0755 /usr/local/bin/dog-entrypoint \
+ && chown johncusack:johncusack /home/johncusack/user.txt \
+ && chmod 0400 /home/johncusack/user.txt \
+ && chmod 0600 /root/root.txt \
  && php -l /opt/dog/seed.php \
  && apache2ctl configtest
 EXPOSE 80
