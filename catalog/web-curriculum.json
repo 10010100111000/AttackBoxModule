@@ -1868,6 +1868,48 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "conversor",
+      "path": "labs/conversor",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_upload.path-override"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
+      "note": "Independent single-source reconstruction in progress. Real Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, SQLite MD5 credential pivot to SSH, and upstream needrestart 3.7 / CVE-2024-48990. Four versioned Flags are mapped to five Challenges. No cross-machine composite.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
+        "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
+        "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
+        "attack_path": "Upload filename override / XSLT file write -> cron www-data -> SQLite MD5 credential recovery -> SSH fismathack -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
+        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation",
+        "confidence": "source_reviewed_single_machine_reconstruction_and_acceptance_in_progress"
+      },
+      "skill_mapping_stage": "single_machine_source_reconstruction_in_progress",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/conversor-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
@@ -2693,16 +2735,14 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI。",
-    "next_candidates": [
-      "soccer",
-      "trick",
-      "funnel"
-    ],
-    "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
-    "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
-    "performance": "须经 CI 实测镜像字节数、启动内存与浏览器 Bot 额外资源；未构建不得宣称实际镜像大小",
-    "fidelity": "XSS 必须在真实浏览器中执行，不能仅通过 HTTP 响应包含脚本证明"
+    "preferred_start": "候选库冻结，按原题逐台独立复刻并完成验收。当前先做 HTB Conversor；不在单机完成前规划跨机器合并。",
+    "next_candidates": [],
+    "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
+    "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
+    "performance": "每台完成后实测镜像字节数、启动内存、PIDs、启动耗时和服务版本。多个独立 Lab 有实测数据后再讨论合并收益。",
+    "fidelity": "优先保留原题真实漏洞行为和完整路径；不以标签相同作为提前合并理由。",
+    "candidate_expansion": "frozen",
+    "java_priority": "last"
   },
   "platform_contract": {
     "reference": "docs/PLATFORM_FLAG_BOUNDARIES.md",
@@ -2727,12 +2767,18 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "main 当前 32 台 Lab 全部通过独立攻击端 E2E。Environment 已合并；等待 main 分支镜像构建与 GHCR 发布确认后，再开始下一台 Lab。",
+    "preferred_start": "候选库冻结；恢复逐台独立靶机制作。当前下一台为 HTB Conversor，先按原题独立复刻和验收，不做跨机器合并。",
     "next_candidates": [
-      "Environment main 镜像发布并确认后，开始 Browsed；完整研究和实现方案见 docs/BROWSED_LAB_PLAN.md。",
-      "Browsed 之后再评审 Code 与 Interpreter；保留候选，不预先承诺全部实施。"
+      "conversor"
     ],
-    "next_review": "2026-12-02：Environment PR #105 已通过完整单目标 Web→GPG→SSH→BASH_ENV E2E、版本化 Flag 检查、课程一致性、镜像构建及 Funnel/Precious 回归 CI，并已并入 main。main 自动镜像发布仍需确认。下一台候选为 Browsed；Chrome for Testing/Manifest V3 兼容性与资源实测仍是实现前 Gate。",
-    "selection_reason": "现有 main Lab 已完成。Environment 已通过完整自动化验收并合并，先确认 main 分支自动构建与发布，再按一台一台的节奏实施 Browsed。"
+    "next_review": "2026-12-02：Single-Machine First。先完成 HTB Conversor 的真实应用、漏洞路径、四枚版本化 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论跨机器合并。候选库继续冻结，Java 排最后。",
+    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。只有完成若干单机并有实测证据后，才判断是否值得合并。",
+    "research_phase": "single_machine_first",
+    "production_queue_status": "single_machine_at_a_time",
+    "candidate_expansion": "frozen",
+    "java_priority": "last",
+    "user_excluded_candidates": [
+      "browsed"
+    ]
   }
 }
