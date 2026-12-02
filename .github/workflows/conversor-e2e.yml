@@ -1,4 +1,4 @@
-name: Conversor startup, application and Flag smoke
+name: Conversor Web/User application and Flag smoke
 
 on:
   pull_request:
@@ -36,7 +36,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-      - name: Generate disposable CI Flags and verify Challenge answers
+      - name: Generate disposable CI Flags and verify the two active Challenge answers
         run: |
           set -euo pipefail
           python3 scripts/generate_conversor_release.py --version 0.0.0
@@ -46,20 +46,23 @@ jobs:
           manifest = json.loads((root / "labs/conversor/flags/releases/0.0.0.json").read_text())
           assert manifest["lab"] == "conversor" and manifest["version"] == "0.0.0"
           flags = manifest["flags"]
-          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          active_names = ("web", "user")
+          assert all(name in flags for name in active_names)
+          assert flags["web"] != flags["user"]
           challenges = {
               "web": root / "challenges/file-security/conversor/Conversor Web.md",
               "user": root / "challenges/network-services/conversor/Conversor Access.md",
           }
-          for name, answer in flags.items():
+          assert set(challenges) == set(active_names)
+          for name in active_names:
+              answer = flags[name]
               assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", answer), name
               assert (root / f"labs/conversor/flags/{name}.txt").read_text().strip() == answer, name
-              if name in challenges:
-                  content = challenges[name].read_text()
-                  assert "lab: conversor" in content
-                  assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [answer], name
+              content = challenges[name].read_text()
+              assert "lab: conversor" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [answer], name
               print("::add-mask::" + answer)
-          print("PASS: three image seeds including reserved Root; two active Challenge answers")
+          print("PASS: Web and User Flag seeds match the two published Challenge answers")
           PY
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
@@ -114,11 +117,9 @@ jobs:
             test -f /var/www/conversor.htb/instance/users.db
             test -f /var/www/conversor.htb/web.txt
             test -f /home/labuser/user.txt
-            test -f /root/root.txt
           '
           cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.htb/web.txt)
           cmp labs/conversor/flags/user.txt <(docker exec conversor-smoke cat /home/labuser/user.txt)
-          cmp labs/conversor/flags/root.txt <(docker exec conversor-smoke cat /root/root.txt)
 
           printf '%s\n' '<?xml version="1.0"?><nmaprun><host/></nmaprun>' > "$RUNNER_TEMP/conversor-smoke.xml"
           cat > "$RUNNER_TEMP/conversor-smoke.xslt" <<'XSL'
@@ -140,10 +141,10 @@ jobs:
             -F "xslt_file=@$RUNNER_TEMP/conversor-smoke.xslt;filename=smoke.xslt" "$base/convert")
           test "$code" = 302
           curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/" >/dev/null
-          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, two active Web/User Flags and one reserved Root seed'
+          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, Web/User Flags'
 
       - name: Record acceptance boundary
         if: always()
         run: |
-          echo 'CI verifies build, startup, health, normal conversion and Web/User Challenge synchronization; Root deferred.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Smoke validates Web/User application behavior and Flag/Challenge synchronization. Deferred Root is not tested or claimed as passed.' >> "$GITHUB_STEP_SUMMARY"
           echo 'It does not claim independent attack-chain or privilege-escalation validation.' >> "$GITHUB_STEP_SUMMARY"
