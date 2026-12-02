@@ -20,8 +20,9 @@ if [ -n "$root_flag" ]; then
 fi
 unset required user_flag root_flag EDITORIAL_REQUIRE_PRIVATE_FLAGS EDITORIAL_STATIC_USER_FLAG EDITORIAL_STATIC_ROOT_FLAG
 umask 022
-mkdir -p /run/sshd /var/www/editorial/uploads
-chown www-data:www-data /var/www/editorial/uploads
+mkdir -p /run/sshd /var/www/editorial/uploads /var/lib/editorial
+chown www-data:www-data /var/www/editorial/uploads /var/lib/editorial
+chmod 0700 /var/lib/editorial
 ssh-keygen -A >/dev/null 2>&1
 /usr/sbin/sshd -D -e &
 su -s /bin/sh www-data -c "cd /opt/editorial && exec /usr/local/bin/gunicorn -w 1 -b 127.0.0.1:8000 public_app:app" &

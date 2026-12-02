@@ -33,6 +33,70 @@ with socket.create_connection((HOST, 22), timeout=5) as connection:
     assert connection.recv(32).startswith(b"SSH-2.0-")
 print("PASS: publisher site, submission form, health, and native SSH banner", flush=True)
 
+# Normal business test, separate from the intentionally vulnerable cover-preview path.
+submission_form = urllib.parse.urlencode({
+    "bookname": "The Quiet Lantern",
+    "description": "A complete manuscript for the editorial review team.",
+    "why": "Independent publishing and new voices",
+    "email": "writer@example.org",
+    "phone": "+1 555 0180",
+}).encode()
+with urllib.request.urlopen(BASE + "/upload", data=submission_form, timeout=8) as response:
+    assert response.status == 200, response.status
+    assert "/submission-status?receipt=" in response.geturl()
+    receipt_url = response.geturl()
+    assert b"The Quiet Lantern" in response.read()
+assert b"The Quiet Lantern" in get(urllib.parse.urlsplit(receipt_url).path + "?" + urllib.parse.urlsplit(receipt_url).query)
+bad_form = urllib.parse.urlencode({"bookname": "", "description": "x", "email": "bad"}).encode()
+try:
+    urllib.request.urlopen(BASE + "/upload", data=bad_form, timeout=8)
+except urllib.error.HTTPError as err:
+    assert err.code == 422, err.code
+else:
+    raise AssertionError("Invalid editorial submissions must be rejected")
+try:
+    get("/submission-status?receipt=" + "f" * 32)
+except urllib.error.HTTPError as err:
+    assert err.code == 404, err.code
+else:
+    raise AssertionError("Unknown receipts must not show other submissions")
+print("PASS: stored manuscript submission, private receipt lookup and input validation", flush=True)
+
+# Direct file uploads must work even when the author skips the preview button.
+import base64
+boundary = b"----editorial-normal-cover-test"
+fields = {
+    "bookname": "Watercolour Days",
+    "description": "An illustrated manuscript for the editing team.",
+    "email": "painter@example.org",
+    "why": "Small creative publisher",
+}
+parts = []
+for name, value in fields.items():
+    parts.append(b"--" + boundary + b"\r\n" +
+                 ('Content-Disposition: form-data; name="' + name + '"\r\n\r\n').encode() +
+                 value.encode() + b"\r\n")
+one_pixel_png = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nQAAAABJRU5ErkJggg=="
+)
+parts.append(b"--" + boundary + b"\r\n" +
+             b'Content-Disposition: form-data; name="bookfile"; filename="cover.png"\r\n' +
+             b"Content-Type: image/png\r\n\r\n" + one_pixel_png + b"\r\n")
+parts.append(b"--" + boundary + b"--\r\n")
+upload_req = urllib.request.Request(
+    BASE + "/upload", data=b"".join(parts),
+    headers={"Content-Type": "multipart/form-data; boundary=" + boundary.decode()},
+)
+with urllib.request.urlopen(upload_req, timeout=8) as result:
+    receipt_html = result.read()
+    assert result.status == 200 and b"Watercolour Days" in receipt_html
+    image_link = re.search(rb'src="(/static/uploads/[0-9a-f]{32})"', receipt_html)
+    assert image_link, "Submitted file was not stored or linked to receipt"
+    assert get(image_link.group(1).decode()).startswith(b"\x89PNG\r\n\x1a\n")
+print("PASS: direct cover file upload and saved receipt cover", flush=True)
+
+
+
 try:
     socket.create_connection((HOST, 5000), timeout=2)
 except OSError:
