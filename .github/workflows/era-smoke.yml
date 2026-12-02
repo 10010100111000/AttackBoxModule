@@ -33,7 +33,7 @@ jobs:
             challenges/startpoint/era-user challenges/linux-privilege-escalation/era-signer
       - name: Check shell syntax
         run: |
-          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh; do
+          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh; do
             bash -n "$script"
           done
       - name: Build one Era target
@@ -46,6 +46,10 @@ jobs:
         run: |
           docker cp labs/era/tests/e2e.sh era-ci:/tmp/era-e2e.sh
           docker exec era-ci bash /tmp/era-e2e.sh
+      - name: Verify all five Flag locations independently
+        run: |
+          docker cp labs/era/tests/flag-targets.sh era-ci:/tmp/era-flag-targets.sh
+          docker exec era-ci bash /tmp/era-flag-targets.sh
       - name: Print logs on failure
         if: failure()
         run: |
