@@ -66,10 +66,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 98,
+        "candidate_recorded": 97,
         "existing_lab": 25,
         "not_reviewed": 216,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 2
       }
     },
     "offsec_pg_linux": {
@@ -1333,13 +1333,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "22 Mar 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "implementation_in_progress",
+        "existing_lab_id": "code",
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "native_python_code_editor_full_business",
+        "implementation_risk": "current_image_and_business_ci_pending_security_stage_e2e_not_verified",
+        "selection_note": "Selected separately from Dog and BoardLight to avoid concurrent duplicates; faithful Python editor + upstream Backy in branch lab/htb-code. No main merge or GHCR before CI.",
         "tags": [
           "ubuntu",
           "python",
