@@ -32,6 +32,7 @@ jobs:
           set -euo pipefail
           cleanup() {
             docker logs --tail 100 underpass-target 2>/dev/null || true
+            docker exec underpass-target tail -n 100 /var/log/apache2/error.log 2>/dev/null || true
             docker rm -f underpass-target 2>/dev/null || true
             docker network rm underpass-ci 2>/dev/null || true
           }
