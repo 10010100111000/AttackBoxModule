@@ -1,12 +1,6 @@
 name: Django Debug XSS single-instance full-chain E2E
 
 on:
-  push:
-    branches:
-      - "fix/django-debug-xss-e2e-retest"
-    paths:
-      - "labs/django-debug-xss/**"
-      - ".github/workflows/django-debug-xss-e2e.yml"
   pull_request:
     paths:
       - "labs/django-debug-xss/**"
