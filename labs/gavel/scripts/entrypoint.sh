@@ -26,6 +26,8 @@ printf '%s\n' "$FLAG04" > /root/root.txt
 chown root:www-data /opt/gavel/flags/web.txt; chmod 0640 /opt/gavel/flags/web.txt
 chown root:auctioneer /home/auctioneer/user.txt; chmod 0640 /home/auctioneer/user.txt
 chown root:root /root/root.txt; chmod 0400 /root/root.txt
+# Remove build-time seed copies so only the intended stage-specific paths retain Flags.
+rm -f /opt/gavel/flags/flag01.txt /opt/gavel/flags/user.txt /opt/gavel/flags/root.txt
 chown root:root /opt/gavel /opt/gavel/.config /opt/gavel/.config/php /opt/gavel/.config/php/php.ini
 chmod 0755 /opt/gavel /opt/gavel/.config /opt/gavel/.config/php
 chmod 0644 /opt/gavel/.config/php/php.ini
