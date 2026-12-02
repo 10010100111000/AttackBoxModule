@@ -12,6 +12,7 @@ import pty
 import re
 import select
 import signal
+import socket
 import struct
 import subprocess
 import termios
@@ -65,7 +66,7 @@ def check_root(expected):
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 35, 125, 0, 0))
     env = dict(os.environ, MOSH_KEY=match.group(1), TERM="xterm", LANG="C.UTF-8")
     client = subprocess.Popen(
-        ["mosh-client", HOST, "60002"], stdin=slave, stdout=slave, stderr=slave,
+        ["mosh-client", socket.gethostbyname(HOST), "60002"], stdin=slave, stdout=slave, stderr=slave,
         env=env, start_new_session=True,
     )
     os.close(slave)
