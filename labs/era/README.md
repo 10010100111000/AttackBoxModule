@@ -6,7 +6,7 @@
 
 The original file portal's front-end Sass tree matches **HTML5 UP Identity**: `base/_reset.scss`, `components/_actions.scss`, `components/_icons.scss`, `layout/_wrapper.scss`, `layout/_main.scss`, `layout/_footer.scss` and associated vendor utilities. Source used for styling: https://github.com/zce/html5up/tree/master/identity (mirror of the HTML5 UP Identity theme). Original HTML5 UP design copyright and **Creative Commons Attribution 3.0** license are retained in `site/assets/identity-license.txt`; `site/assets/identity.css` is a modified copy with external font and demo-image imports removed. The custom PHP business app is **not** claimed to be part of the Identity project and remains an independently authored reconstruction.
 
-The public marketing page `era.test` uses a Bootstrap 3-era static design in the original machine; the specific complete template has not been verified. The root binary-signature research also references https://github.com/NUAA-WatchDog/linux-elf-binary-signer, but that source is not the Web application.
+The reference machine's public marketing page used a Bootstrap 3-era static design, but its complete original template has not been verified. The lab instead includes an independently authored responsive multi-section studio website with work, studio, services and contact sections, plus a link to the separate file portal. This is a functional reconstruction, not a claim of visual identity with the original website. The root binary-signature research also references https://github.com/NUAA-WatchDog/linux-elf-binary-signer, but that source is not the Web application.
 
 ## Services
 
@@ -50,4 +50,6 @@ For FTP passive connections made from outside the container, route ports 30000â€
 
 Source reference: https://0xdf.gitlab.io/2025/11/29/htb-era.html
 
-The storage portal supports ordinary owner-scoped file search, file-size and upload-time metadata, upload and download flows. Search is intentionally separate from the lab's unscoped file download behavior.\n\nThe storage portal uses real PHP entry files (index/login/register/security_login/reset/upload/manage/download/logout) and a shared application router; every request executes native PHP with SQLite and Session state. The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.
+The storage portal supports ordinary owner-scoped file search, file-size and upload-time metadata, upload and download flows. Search is intentionally separate from the lab's unscoped file download behavior. 
+
+The storage portal uses real PHP entry files (index/login/register/security_login/reset/upload/manage/download/logout) and a shared application router; every request executes native PHP with SQLite and Session state. The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.
