@@ -41,7 +41,8 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     a2ensite cronos-admin cronos-laravel; \
     cp /var/www/laravel/.env.example /var/www/laravel/.env; \
-    sed -i 's/^APP_ENV=.*/APP_ENV=local/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s/^LOG_CHANNEL=.*/LOG_CHANNEL=stderr/' /var/www/laravel/.env; \
+    sed -i 's/^APP_ENV=.*/APP_ENV=local/; s/^APP_DEBUG=.*/APP_DEBUG=false/; s/^LOG_CHANNEL=.*/LOG_CHANNEL=stderr/; s/^SESSION_DRIVER=.*/SESSION_DRIVER=file/; s/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/; s/^CACHE_STORE=.*/CACHE_STORE=file/' /var/www/laravel/.env; \
+    mkdir -p /var/www/laravel/storage/framework/sessions /var/www/laravel/storage/framework/cache/data /var/www/laravel/storage/framework/views; \
     cd /var/www/laravel && php artisan key:generate --force && php artisan --version; \
     chown -R www-data:www-data /var/www/laravel/storage /var/www/laravel/bootstrap/cache; \
     chown www-data:www-data /var/www/laravel/artisan; \

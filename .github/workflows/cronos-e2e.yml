@@ -61,6 +61,7 @@ jobs:
           set -euo pipefail
           cleanup() {
             docker logs --tail 100 cronos-target 2>/dev/null || true
+            docker exec cronos-target sh -c 'tail -n 60 /var/www/laravel/storage/logs/laravel.log 2>/dev/null || true' 2>/dev/null || true
             docker rm -f cronos-target 2>/dev/null || true
             docker network rm cronos-e2e 2>/dev/null || true
           }
