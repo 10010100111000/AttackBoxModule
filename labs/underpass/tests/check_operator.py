@@ -62,6 +62,10 @@ def main():
     if "svcMosh" not in user_page:
         raise AssertionError(f"RADIUS user missing from authenticated application view: {user_page[-4500:]!r}")
     print("PASS: native operator dashboard and RADIUS user listing")
+    if "maria.chen" not in user_page or "oliver.reed" not in user_page:
+        raise AssertionError("authentic operator listing lacks normal subscriber records")
+    print("PASS: real operator UI displays multiple subscriber accounts")
+
     if "412DD4759978ACFCC81DEAB01B382403" not in user_page:
         raise AssertionError("RADIUS MD5 field is not visible in the actual user listing")
     detail = good.open(BASE + "mng-edit.php?username=svcMosh", timeout=10)
