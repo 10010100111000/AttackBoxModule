@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-02",
+  "updated_on": "2026-12-03",
   "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -1910,6 +1910,67 @@
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
       "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "nocturnal",
+      "path": "labs/nocturnal",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "auth_session",
+        "command_injection",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "idor.direct-object-access",
+        "idor.horizontal",
+        "auth_session.username-enumeration",
+        "command_injection.basic-rce",
+        "command_injection.escape-context",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "idor.direct-object-access",
+        "idor.horizontal",
+        "auth_session.username-enumeration",
+        "command_injection.basic-rce",
+        "command_injection.escape-context",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
+      "note": "One standalone HTB Nocturnal reproduction with four progressive Challenges and four distinct versioned Flags. Independent non-root network E2E verified IDOR, Amanda ODT disclosure, newline/Tab backup injection, SQLite MD5 and Tobias SSH, plus a real local ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP injection yielding UID 0 and the exact Root Flag. No composite machine or platform deployment. Target image 160080135 bytes, runtime 109.1 MiB and 46 PIDs.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Nginx 1.18, PHP 7.4, SQLite, OpenSSH, MariaDB, ISPConfig 3.2.10p1 PHP CLI loopback panel",
+        "initial_discovery": "File-sharing portal, account creation and view.php username/file URL; response differences enumerate user accounts",
+        "key_constraint_or_mechanism": "The document viewer omits owner authorization; admin backup concatenates blacklist-filtered password into shell and misses newline/Tab; weak MD5 storage yields SSH pivot; real ISPConfig language editor is reachable only via local SSH forwarding",
+        "attack_path": "Public view.php IDOR -> Amanda privacy.odt Flag/admin credential -> backup shell injection as www-data Flag -> SQLite MD5 Tobias credential -> SSH User Flag -> SSH tunnel to 127.0.0.1:8080 -> ISPConfig CVE-2023-46818 -> Root Flag",
+        "incremental_learning_value": "Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target",
+        "confidence": "four_distinct_flags_real_network_only_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "four_stage_idor_shell_injection_ssh_ispconfig_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/nocturnal-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
+      "e2e_ci_commit": "10f8d2fcc4e8e35959fb6a5d8cad6d83d329388e",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "nocturnal-file-access",
+        "nocturnal-backup",
+        "nocturnal-ssh",
+        "nocturnal-ispconfig"
+      ]
     }
   ],
   "backlog": [
