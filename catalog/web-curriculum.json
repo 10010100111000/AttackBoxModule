@@ -2184,7 +2184,10 @@
         "era-signer",
         "era"
       ],
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
+      "e2e_ci_commit": "edc0f5b2bb996e7c3de5b54b0d41b1d7b1a02bfd"
     },
     {
       "id": "underpass",
