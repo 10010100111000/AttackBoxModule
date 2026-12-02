@@ -6,8 +6,8 @@ The actual ZoneMinder 1.29.0 web application is taken from the historical Ubuntu
 
 Files:
 - `public/index.php`, `public/style.css`: authored login approximation, without injected vulnerability
-- `tests/router.php`, `tests/smoke.sh`: standalone PHP smoke tests; `/zm/` is absent only in this isolated PHP-only test
-- `../../config/apache-pebbles.conf`: installed Apache configuration for all three listeners
+- `tests/router.php`, `tests/smoke.sh`: standalone PHP smoke tests for CSS, rejected credentials, configured login, session persistence and logout; test credentials are not shipped in the image; `/zm/` is absent only in this isolated PHP-only test
+- `../config/apache-pebbles.conf`: installed Apache configuration for all three listeners
 
 This is not an official PG image or a claim of exact visual replication. No lookalike ZoneMinder or artificial vulnerable endpoint is used.
 
