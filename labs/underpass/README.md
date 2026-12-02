@@ -5,7 +5,7 @@ Single Linux target reproducing the original Underpass service composition with 
 ## Included services
 
 - Apache/PHP: native daloRADIUS operator login and management at `/daloradius/app/operators/`
-- MariaDB: pinned upstream FreeRADIUS/daloRADIUS schemas with seeded `radcheck` and `userinfo` records
+- MariaDB: pinned upstream FreeRADIUS/daloRADIUS schemas with nine real `radcheck` and `userinfo` records (one exercise service account and eight ordinary subscriber records); the extra users are database-only, not Linux SSH accounts
 - Net-SNMP: UDP 161 with the system-information clue
 - OpenSSH: TCP 22 with the training account `svcMosh`
 - Mosh: original `/usr/bin/mosh-server` with restricted passwordless sudo entry; its terminal traffic uses high UDP ports
@@ -17,7 +17,7 @@ This target does not start a FreeRADIUS **NAS authentication daemon**; the daloR
 
 The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exact paths, or credentials. The public HTTP root uses the actual Ubuntu Apache package's default landing page, rather than a custom mock. Service and application identification must be earned by enumeration; SNMP advertises general internal-host information rather than directly naming the Web product. Focused challenges may indicate a technology category as their explicit learning objective, whereas the integrated scenario does not spoil the sequence.
 
-The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login and CSRF, real credential-hash visibility only after login, protected account details, and selected native management/reporting and end-user login screen rendering. Billing/NAS integration, report generation with live accounting data, and full user CRUD are not considered verified unless covered by dedicated checks. Full RADIUS NAS authentication is deliberately not provided.
+The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login and CSRF, nine populated RADIUS accounts and their normal UI display, credential-hash visibility only after login, protected account details, and selected native management/reporting and end-user login screen rendering. Billing/NAS integration, report generation with live accounting data, and full user CRUD are not considered verified unless covered by dedicated checks. Full RADIUS NAS authentication is deliberately not provided.
 
 ## Flag and Challenge policy
 
