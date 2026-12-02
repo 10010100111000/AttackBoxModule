@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 BASE = os.environ["DOG_URL"].rstrip("/") + "/"
 PASSWORD = os.environ["DOG_ADMIN_PASSWORD"]
 EXPECTED = os.environ["DOG_FLAG_WEB"]
+USERNAME = os.environ["DOG_USERNAME"]
 session = requests.Session()
 
 
@@ -70,7 +71,7 @@ login = get("user/login")
 login_form = dom(login).find("form", id="user-login")
 assert login_form, "Native login form missing"
 data = form_fields(login_form)
-data.update({"name": "tiffany", "pass": PASSWORD, "op": "Log in"})
+data.update({"name": USERNAME, "pass": PASSWORD, "op": "Log in"})
 authenticated = session.post(urljoin(login.url, login_form.get("action", login.url)), data=data, timeout=30)
 authenticated.raise_for_status()
 assert "Dog Blog" in get("admin/content").text, "Native CMS administrator login failed"
