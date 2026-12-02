@@ -1,4 +1,6 @@
-# 靶机底层架构复用研究（第一轮：Python / Flask）
+# 靶机组合与架构复用研究（技术优先模型）
+
+> **模型修正（2026-12-02）：** 本文前几轮的 OS / Runtime 分组仅用于实现兼容性分析，不再作为选题主轴。新的选题顺序以攻击技术与 Skill 为先，再选择真实应用和组件，最后评估 OS、Runtime、服务包装与资源成本。完整执行规则见 [NEXT_WEB_LABS_PLAN.md](NEXT_WEB_LABS_PLAN.md) 和 [WEB_MACHINE_SELECTION.md](WEB_MACHINE_SELECTION.md)。
 
 **Updated:** 2026-12-02  
 **关联 PR：** #110  
@@ -253,3 +255,83 @@ main 已有 NodeBlog，使用 `node:20-bookworm-slim` + Express + MongoDB 8.0；
 7. 最终给每个候选归入：共享 OS 层、共享 Runtime/服务模板、同一 Lab 多 Challenge、独立重型 Lab、暂缓/排除。
 
 **不再搜索新候选；不制作靶机；不构建或发布镜像。**
+
+
+## 15. 模型修正：从 OS-first 改为 Attack-Technique First
+
+用户指出，之前把 OS 基础层作为首要选型依据是错误的。**选题和组合的主轴应是攻击技术、细分 Skill 和场景变体；原题 OS / Runtime 只在组合确定后用于实现兼容性评估。**
+
+### 15.1 新的组合单位
+
+- 一个 Lab 可以包含一个真实应用的多个漏洞面。
+- 一个 Lab 也可以包含多个来自不同原题的真实应用、VHost、端口和服务。
+- 多个原题的原始操作系统可以不同；只要应用组件和漏洞行为能在同一受支持 Linux 目标环境中真实运行，就可以在统一目标 OS 上重建。
+- 如果漏洞依赖原始内核、发行版补丁、ABI 或服务行为，则必须保留对应条件；无法在当前单容器边界共存时，不强行合并。
+- 跨原题拼接明确标记为 TryToPwn Composite，不冒充原题完整复刻。
+
+### 15.2 以现有技能体系组织候选
+
+权威技能体系为 catalog/web-competencies.json：**31 个 Topic、219 个 Skill**。现有候选 tag 只能提供待核查线索，不能直接当成漏洞证据。
+
+第一轮可按以下技术族组织已有候选：
+
+| 技术族 | 主要 Skill 变体 | 已有候选线索 / 研究来源 |
+|---|---|---|
+| SQLi | Auth Bypass、UNION、Blind、Second-order、File Operations | Gavel、Shared、Watcher、Monitored、Seventeen；DC-9、SkyTower |
+| 文件处理 | Upload、Traversal、LFI、XXE、Parser mismatch | Conversor、Imagery、Chemistry、Snoopy、Pollution；Lunar、Zico2、C122 |
+| SSRF | Internal Enumeration、Redirect / Parser Bypass、Internal Service Chain | Down、Lantern、Skyfall、Gofer、Response、Health、Fulcrum、Travel |
+| XSS | Reflected、Stored、DOM、Blind、CSP、Cross-user | Guardian、Imagery、Caption、Corporate、Mailroom、Extension、Stacked、CrossFit |
+| 身份与访问控制 | Login Bypass、MFA、Session、IDOR、Role Boundary | Soulmate、Bamboo、Previous、Pandora、Brainfuck、Writer、Gavel、Guardian |
+| 命令执行 | Command Injection、Argument Injection、Environment Manipulation、SSTI、Deserialization | Imagery、Eureka、Caption、Surveillance、CozyHosting、TwoMillion、Doctor |
+
+以上机器名单来自当前候选记录中的精确 tag 信号；仍需逐台回到 Writeup / 源码确认目标端是否真的存在该漏洞，尤其要排除 Writeup 辅助工具、扫描器和攻击端监听服务标签。
+
+### 15.3 多 Challenge 的路线设计
+
+仓库现有规范已经支持多个 Challenge 通过相同的 lab slug 复用一个镜像。Challenge 正文与 quiz prompt 负责定义：
+
+- 从哪个页面、VHost、端口或服务开始。
+- 本题要求练习哪个 Skill。
+- 目标数据、权限或状态是什么。
+- 应提交哪枚 Flag。
+
+一个 Lab 可包含多个独立入口；Challenge 只要求学员完成自己指定的目标。综合 Challenge 可以复习多个前置场景。当前规则不要求把所有真实替代路径人为封死。
+
+Trick 是现有实例：一个目标镜像承载 Payroll SQLi、File Disclosure、Marketing 文件包含/SSH、Fail2ban 提权四个 Challenge 和四枚 Flag。NodeBlog、Race、Headless 也体现一个 Lab 多 Challenge 的复用模式。
+
+### 15.4 环境变量 Profile：未来可选能力
+
+平台内容编写规范当前支持 Challenge 的 lab/category/tags/level/summary 与 quiz 阶段；平台镜像管理支持 Lab 级环境变量，并应用于该 Lab 后续实例。**尚未确认 Challenge 可以独立传入运行 Profile。**
+
+如果需要按 Challenge 真正切换路线，未来可以增加 profile 元数据，由平台/Worker 在实例启动时传入非秘密配置，例如 TTP_LAB_PROFILE：
+
+- Profile 控制应用模块、路由、服务或种子数据集的启用状态。
+- 不同 Challenge 可以选择不同 Profile；综合 Challenge 使用 full Profile。
+- Profile 不生成、不随机化、不替换 Flag。
+- CI 仍负责生成版本化静态 Flag，并同步目标数据、Manifest 与 quiz.answer。
+- 平台/Worker 支持前不得声称此功能已经实现。
+
+当前可直接使用 Challenge 文案约束预期路线；是否需要真正隔离 Profile，等形成具体组合后再决定。
+
+### 15.5 单镜像/单容器实现边界
+
+当前仓库准入仍是一个 Lab 一个 Docker 镜像、一个容器；容器内部可以运行多个真实服务和进程。Worker 多容器编排未确认，因此本阶段不以 Docker Compose 多容器为前提。
+
+不同来源的应用可以在统一 Linux 基础上以不同 VHost/端口和独立进程运行；若运行时依赖冲突，先评估是否可用独立 venv、单独运行用户或兼容的依赖版本解决。不能牺牲受影响组件版本或漏洞行为来换取“共用”。
+
+### 15.6 资源节省的正确计算
+
+一个 Lab 组合多个 Challenge，可能减少重复应用、Runtime 和服务层；但合并并不必然更小。独立镜像在 GHCR 中可能已经按相同 OCI layer digest 共享基础层。
+
+最终应比较：
+1. 独立镜像的唯一 layer digest 和压缩大小。
+2. 组合镜像新增的唯一层和运行时依赖。
+3. 运行内存、进程数、启动时间和重置成本。
+4. 同一 Lab 实际承载的有效 Challenge 数量。
+5. 构建和维护复杂度。
+
+只有组合后确实减少重复层/服务成本，且增加多个有价值的 Challenge，才采用该组合。
+
+### 15.7 后续执行
+
+候选库已冻结，不再找新机器。下一步按 31 Topics / 219 Skills 将 168 条历史候选、148 项组合研究和 main 现有 Lab 做技术映射，形成 3–5 个高价值组合方案。先设计 Challenge 和 Flag，再做单容器兼容性、镜像体积与 RAM 评估。Java 排最后。
