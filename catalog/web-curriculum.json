@@ -2236,6 +2236,51 @@
         "root": "real sudo mosh-server from svcMosh foothold; mosh-client UDP 60002 shell UID 0; cat /root/root.txt exact manifest/Challenge match",
         "limitation": "SNMP recon, default operator credential discovery and offline hash recovery not replayed; full-chain E2E not asserted"
       }
+    },
+    {
+      "id": "dog",
+      "path": "labs/dog",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "information_disclosure",
+        "auth_session",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "Dog independent reconstruction based on real Backdrop CMS 1.27.1 and Bee 1.x-1.1.0, historical Git settings disclosure, CMS administrator, SSH user and sudo Bee stages. Three immutable 0.1.0 Flag seeds bind three Challenges. Security-stage acceptance and latest-commit business CI are pending; do not count any skill as validated.",
+      "variant_profile": {
+        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
+        "initial_discovery": "Pet blog website and site version; exposed historical Git repository metadata",
+        "key_constraint_or_mechanism": "Committed CMS settings password shared with real administrator and Linux account; native CMS module installer; allowed sudo Bee command",
+        "attack_path": "Git history -> CMS administrator -> Web process -> Linux user -> Bee sudo -> root",
+        "incremental_learning_value": "Authentic Backdrop CMS account and module workflows alongside Git configuration disclosure and Linux CLI authorization",
+        "confidence": "implemented_pending_ci"
+      },
+      "skill_mapping_stage": "implemented_pending_business_and_security_stage_CI",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
+      "challenge_slugs": [
+        "challenges/integrated/dog/Dog.md",
+        "challenges/authentication/dog/blog-access.md",
+        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
+      ]
     }
   ],
   "backlog": [
