@@ -1,6 +1,6 @@
 # Era — independently authored single-container lab
 
-**Branch:** `lab/htb-era`. **Status:** Era functional smoke and changed-lab image build passed on commit `5829f08` (GitHub Actions runs `46979263180` and `46979263079`). The image is not an official HTB image and remains unmerged on the feature branch. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
+**Branch:** `lab/htb-era`. **Status:** Era smoke, normal-service E2E, Flag/Challenge consistency, and changed-Lab image matrix passed on commit `28e5e70` (GitHub Actions Era run `46982160216`). This is an independent HTB-inspired lab, not an official HTB image. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
 
 ## Web upstream provenance
 
@@ -44,7 +44,7 @@ bash labs/era/tests/smoke.sh era-dev
 
 For FTP passive connections made from outside the container, route ports 30000–30010 on the lab network. Runtime/Worker network configuration is outside the scope of the image.
 
-`.github/workflows/era-smoke.yml` runs a self-contained Docker health/functional smoke test on PR changes. The existing shared `lab-images.yml` already builds changed Lab directories, and publishes images on main pushes. It should not be modified to build every Lab.
+`tests/e2e.sh` exercises a complete normal user journey inside the same disposable container: registration, login, upload, file lookup, download integrity, recovery-question login, logout, native FTP, internal SSH2 and execution of the unmodified scheduled monitor. The workflow copies this test file into the running CI container rather than packaging a test client into the published image. These checks do **not** claim to prove all five offensive exploitation paths.\n\n`.github/workflows/era-smoke.yml` runs a self-contained Docker health/functional smoke test on PR changes. The existing shared `lab-images.yml` already builds changed Lab directories, and publishes images on main pushes. It should not be modified to build every Lab.
 
 ## Provenance / boundaries
 
