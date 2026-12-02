@@ -1,6 +1,6 @@
 # Dog — HTB-inspired Backdrop CMS Lab
 
-> **Development branch only. Not a released Lab or active Challenge.** Native business functionality is implemented and validated, but the original security objectives, versioned Flags and independent attack-path E2E are not complete.
+> **Development branch only. Not a released Lab.** Native blog business and the three real security stage mechanisms are implemented. Stage acceptance on PR #157 passed, but the integrated commit and complete external E2E have not yet passed.
 
 ## Real upstream application
 
@@ -27,29 +27,22 @@ docker run -d --name dog-dev --network dog-dev dog:dev
 docker inspect --format '{{.State.Health.Status}}' dog-dev
 ```
 
-Attach a disposable test client to the same private Docker network to browse the site. Avoid binding TCP 80 to a public address. `DOG_ADMIN_PASSWORD` may be set for isolated CI; without it the installer creates a random local administration password. This is suitable for business tests but is **not** a working player discovery path for the planned Dog Challenge.
+Attach a disposable test client to the same private Docker network to browse the site. Avoid binding TCP 80 to a public address. The native CMS and local training account share an intentionally recoverable historical credential in the lab's exposed Git history. CI reads the bundled training credential for its native CMS tests. Do not bind HTTP or SSH publicly.
 
 ## Verification evidence and remaining gates
 
 - [CI #46990532338](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338): native CMS creation/edit and session tests **passed**.
-- [CI #46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): static CSS/JS/image audit added; outcome must be checked before claiming pass.
-- A restart-persistence CI check is being added; use a completed run to confirm it.
-- **Not implemented:** the original Git disclosure and credential reuse scenario, genuine authenticated CMS module-install foothold, SSH user Flag, root-level Bee access and staged E2E.
-- **Not generated:** versioned release Flag files and bound Challenge answers.
-- **Not updated as complete:** canonical Web curriculum JSON and generated coverage/inventory.
+- [CI #46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): same-origin CSS/JS/image audit **passed**.
+- [CI #46991018371](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371): newly created CMS article persisted after target restart.
+- [CI #46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable Flag/Challenge consistency and permission-isolation checks **passed**. Image **149824760 bytes**, steady-state **134.9 MiB**, **25 PIDs**. This is *not* Flag access over the player-facing path.
+- **Staged objective evidence:** three distinct immutable Flag files in `flags/releases/0.1.0.json` at `/opt/dog/web.txt`, `/home/johncusack/user.txt` and `/root/root.txt`, shared by three Challenge files. `scripts/generate_dog_release.py --version 0.1.0` is idempotent; CI checks that the manifest and Challenge answers stay unchanged.
+- **Security-stage CI:** [#46991949747](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747) passed real exposed Git metadata, native Backdrop module archive Web Flag extraction, OpenSSH User Flag and sudo Bee Root Flag. The unprivileged uninterrupted Git-to-credential-to-root sequence is not yet validated after branch integration.
+- **Catalog:** registered as `partial` with no full-chain security skills credited. CI checks the catalog, generated matrix, both native workflows and three Challenge answers. No main merge or GHCR publication.
 
 See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deployment remains out of scope.
 
-## Security-stage implementation (PR #157)
+## Security mechanism and training boundary
 
-The branch now adds deliberately exposed **historical Git metadata** for the training application while leaving native Backdrop CMS routes, content, themes and controllers in place. The Git history holds an old `settings.php` database password and site-account identity; this password is used by the actual seeded CMS account `tiffany` and the Linux `johncusack` account. The specific training exception to Backdrop's `.htaccess` only permits `/.git/` paths. It must not be deployed to a public website.
+The historical Git directory is deliberately Web-accessible in this private lab only; the live Backdrop site continues to use its native installer-managed configuration. The Git history contains an old settings file and site user identity for credential discovery. The module-install page is the real Backdrop CMS Project Installer; the test module is generated in the disposable CI client, not a permanent mock endpoint in the image. After Web access, the real OpenSSH service and pinned Bee CLI provide the ordinary-user and root objectives. No Worker changes are required.
 
-The native administrator Project Installer, OpenSSH port 22, Bee 1.x-1.1.0, and the narrowly scoped sudoers entry for `johncusack` are real upstream/Linux features, **not fabricated endpoints**. Build-baked stage flags are `/opt/dog/web.txt` (www-data readable), `/home/johncusack/user.txt` (Linux user), and `/root/root.txt` (root). There is **one target container** and three Challenge files, including the integrated Dog challenge. The extra Web Flag is a trytopwn training checkpoint rather than original HTB scoring.
-
-Run `python3 scripts/generate_dog_release.py --version 0.1.0` from the repo root to verify that immutable `flags/releases/0.1.0.json`, image seed files and Challenge quiz answers remain identical. Never generate Flags on container startup.
-
-- Native CMS normal business CI: `.github/workflows/dog-business.yml`.
-- Stage/Flag/SSH acceptance CI: `.github/workflows/dog-stages.yml`.
-- Operator-only solution notes: `labs/dog/writeup.md`.
-
-**Current status:** the change is still in review on PR #157, based against `lab/dog`. New security-stage and full native module-install validation must pass on the latest code before this Lab can be merged or published. Older CI success does not prove these newly added features.
+The production image is purposely insecure for authorized training. Keep it on a dedicated isolated training network. The public home, article search, FAQ and community navigation, article creation/edit persistence, and logout are ordinary native CMS functions independent of the exploit path.

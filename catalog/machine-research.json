@@ -174,6 +174,25 @@
         ],
         "merge_status": "merged_main_ghcr_published",
         "note": "Authentic historical daloRADIUS 2.2 beta target merged via PR #135 (commit e4e52034e9420f7f65864fa3e3ab8df114123ab2) and published to ghcr.io/10010100111000/attackbox-labs:underpass-latest, immutable underpass-sha-e4e52034e942. Native Web+service CI passed (46983976827), two immutable Flags shared by three Challenges. Independent interactive Mosh UDP/PTY and native Web form writes are not claimed as fully E2E verified; no Worker work."
+      },
+      {
+        "platform": "htb",
+        "id": "dog",
+        "name": "Dog",
+        "status": "in_progress",
+        "priority": "P1",
+        "queue_order": 4,
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/dog",
+        "source_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
+        "intended_stages": [
+          "Historical Git metadata and real CMS login",
+          "Native CMS project-install Web foothold",
+          "Ordinary OpenSSH user access",
+          "Real Bee sudo root capability"
+        ],
+        "merge_status": "do_not_merge_before_individual_acceptance",
+        "note": "Native Backdrop CMS business and Git/CMS/Web, SSH/User and Bee/Root stage checks passed in PR #157 CI #46991949747. Integrated head and complete external discovery sequence are not yet accepted. Main merge and GHCR publication remain blocked."
       }
     ],
     "selected_next_new_lab": {
@@ -1486,12 +1505,12 @@
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
         "status": "implementation_in_progress",
-        "existing_lab_id": "dog",
+        "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
-        "product_fit": "native_backdrop_cms_blog",
-        "implementation_risk": "security_stage_ci_pending",
-        "selection_note": "Independent pinned Backdrop/Bee reconstruction in PR #157, three stage Flags; do not mark released before current CI and main merge.",
+        "product_fit": null,
+        "implementation_risk": "integrated_e2e_pending",
+        "selection_note": "Pinned Backdrop CMS 1.27.1 and Bee CLI; three immutable 0.1.0 Flag stages verified independently in PR #157 CI #46991949747. Integrated acceptance and main release pending.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
@@ -1501,7 +1520,8 @@
           "bee",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
+        "implementation_branch": "lab/dog"
       },
       {
         "id": "cat",
