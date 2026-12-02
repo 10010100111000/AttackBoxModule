@@ -8,7 +8,7 @@
 
 ## 候选库
 
-- 461 条来源记录保留，候选收集冻结。
+- 既有研究候选是下一台的主要选型来源；优先消化已有资料，必要时补充校验、纠错和新来源，不必为增加候选数量而重复搜集。
 - 优先 HTB 与 OffSec PG；PG Play / VulnHub-origin 保留独立来源标记。
 - 去重基线使用当前 `main` 的 Lab 目录与 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)，不写死历史数量。
 - 机器身份按 `platform:id`；跨平台同名不自动合并。
@@ -28,7 +28,7 @@
 
 ## 当前制作顺序
 
-不再在本文件固定“下一台”或复制单机状态。以 [结构化机器清单](../catalog/web-curriculum.json)、[现有 Lab 清单](EXISTING_WEB_LAB_INVENTORY.md) 和当前 PR 的实际结果为准。Conversor 已在 main；当前 Docker 交付阶段为 Web/User，Root 延后。
+从 [机器候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)、[HTB/PG 索引](HTB_PG_LINUX_MASTER_INDEX.md) 和 [技术研究](WEB_RESEARCH_LOG.md) 中挑选有学习价值的目标，再以 [结构化机器清单](../catalog/web-curriculum.json)、[现有 Lab 清单](EXISTING_WEB_LAB_INVENTORY.md) 及当前 PR 做去重和状态核验。不在这里固定单一“下一台”；研究资料仍可持续更新。Conversor 已在 main；当前 Docker 交付阶段为 Web/User，Root 延后。
 
 ## 合并的准入条件
 

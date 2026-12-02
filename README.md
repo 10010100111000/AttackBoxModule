@@ -1,6 +1,6 @@
 # AttackBoxModule — trytopwn Lab 靶机题库
 
-**文档总入口：[docs/README.md](docs/README.md)。** 从结构化 catalog 核对实时状态；从 [Lab Production Playbook](docs/LAB_PRODUCTION_PLAYBOOK.md) 阅读实际制作与交接流程。历史研究资料不决定当前“下一台”。
+**文档总入口：[docs/README.md](docs/README.md)。** 从结构化 catalog 核对实时状态；从 [Lab Production Playbook](docs/LAB_PRODUCTION_PLAYBOOK.md) 阅读实际制作与交接流程。研究资料用于筛选和设计下一台靶机，具体是否已完成与能否开工再核对当前 main 和 CI。
 
 **统一的 Web 靶机设计与开发计划：[《Web 靶机全套设计与开发计划》](docs/WEB_LAB_DESIGN.md)。**
 

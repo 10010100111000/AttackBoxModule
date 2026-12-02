@@ -1,8 +1,8 @@
-# Next Web Lab Build Plan — historical snapshot
+# Next Web Lab Build Plan — researched candidates and earlier plan
 
-**Snapshot:** 2026-12-02. This is **archived planning history, not a live schedule**.  
-**Current truth:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md); Conversor and Gavel are now present on main.  
-**Archived scope:** independent reproductions. Numbers, CI status, GHCR notes, and 'next Lab' below describe the old plan and must not be treated as current.
+**Research snapshot:** 2026-12-02; use the candidate technical notes as an input for building future Labs.  
+**Current completion/CI status:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md); Conversor and Gavel now exist on main.  
+**How to use:** Candidate descriptions, implementation notes and source references remain useful and may be updated. The historic 32-Lab count and dated 'next Lab' order are not binding; verify them against main before implementation.
 
 ## Challenge category policy
 
@@ -17,9 +17,9 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 - No Worker deployment or platform grading work is part of this build plan.
 - A Lab represents one original upstream machine. Multiple Challenges may describe genuinely distinct learning objectives found within that same machine; this does not authorize combining separate machines.
 
-## Historical proposed queue (not an active schedule)
+## Researched candidate queue (recheck current status before implementation)
 
-This table is an archived proposal; it is not a live execution order. Do not open a branch solely from the old priority here. Current choices must follow the catalog and an inspection of main.
+This table preserves useful selection research. Choose future Labs from it or the larger research catalog, but recheck current lab/PR status and technical feasibility before implementation; its old order is not an automatic command to rebuild a completed machine.
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
