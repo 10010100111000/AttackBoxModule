@@ -9,15 +9,6 @@ on:
       - "challenges/linux-privilege-escalation/photobomb/**"
       - "scripts/generate_photobomb_release.py"
       - ".github/workflows/photobomb-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/photobomb/**"
-      - "challenges/startpoint/photobomb/**"
-      - "challenges/command-injection/photobomb/**"
-      - "challenges/linux-privilege-escalation/photobomb/**"
-      - "scripts/generate_photobomb_release.py"
-      - ".github/workflows/photobomb-e2e.yml"
   workflow_dispatch:
     inputs:
       version:

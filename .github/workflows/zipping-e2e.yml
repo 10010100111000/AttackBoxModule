@@ -10,17 +10,6 @@ on:
       - "scripts/generate_zipping_release.py"
       - ".github/workflows/zipping-e2e.yml"
       - ".github/workflows/zipping-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/zipping/**"
-      - "challenges/file-security/zipping-archive-exposure/**"
-      - "challenges/sql-injection/zipping-broken-query/**"
-      - "challenges/integrated/zipping-file-to-execution/**"
-      - "scripts/generate_zipping_release.py"
-      - ".github/workflows/zipping-e2e.yml"
-      - ".github/workflows/zipping-release.yml"
-
 permissions:
   contents: read
 

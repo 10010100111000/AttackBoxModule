@@ -9,15 +9,6 @@ on:
       - "challenges/command-injection/union/**"
       - "scripts/generate_union_release.py"
       - ".github/workflows/union-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/union/**"
-      - "challenges/sql-injection/12-union-qualifier/**"
-      - "challenges/network-services/union/**"
-      - "challenges/command-injection/union/**"
-      - "scripts/generate_union_release.py"
-      - ".github/workflows/union-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
