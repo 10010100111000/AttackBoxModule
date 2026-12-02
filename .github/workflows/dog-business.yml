@@ -34,12 +34,31 @@ jobs:
       - name: Native HTTP business flows
         env:
           DOG_URL: http://127.0.0.1:18080/
+          DOG_NEW_POST_URL_FILE: /tmp/dog-created-url
         run: |
           python -m pip install requests==2.32.5 beautifulsoup4==4.13.4
           python labs/dog/tests/business.py
-      - name: Collect image measurement
+      - name: Restart and verify the created article persists
+        run: |
+          set -eu
+          docker restart dog-business-ci
+          for i in $(seq 1 60); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' dog-business-ci)" = healthy ]; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import pathlib, requests
+          url = pathlib.Path("/tmp/dog-created-url").read_text().strip()
+          response = requests.get(url, timeout=20)
+          response.raise_for_status()
+          assert "Community walk announcement" in response.text, "Created article disappeared after restart"
+          print("PASS: newly created CMS article survives container restart")
+          PY
+      - name: Collect runtime and image measurement
         if: always()
-        run: docker image inspect --format '{{.Size}}' dog-business-ci
+        run: |
+          docker image inspect --format 'Image bytes: {{.Size}}' dog-business-ci
+          docker stats --no-stream --format 'Memory: {{.MemUsage}}, PIDs: {{.PIDs}}' dog-business-ci || true
       - name: Cleanup
         if: always()
         run: docker rm -f dog-business-ci || true
