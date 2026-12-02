@@ -32,7 +32,19 @@ The five objectives share a single container and five build-time Flag seeds. The
 
 ## Verification scope
 
-CI is limited to image build, native service startup, regular user flow, authentic SQLite/ZIP/FTP assets, ELF signature structure, Flag permissions and answer synchronization. Attack automation and Worker deployments are outside this Lab's CI.
+Validate each Flag independently; a single uninterrupted attack chain is **not** required. A stage passes only when its exact Challenge source is obtainable and the retrieved value matches that stage's release seed and quiz answer. The five distinct targets are:
+
+| Challenge | Exact target to obtain |
+| --- | --- |
+| Archive Access | `site-backup-30-08-24.zip` → `ops/archive-audit.txt` |
+| Identity Recovery | Admin `/manage.php` → `Administration audit` → `Review token` |
+| Credential Discovery | FTP `/deployment/transfer-audit.txt` → `Reference` |
+| Local Access | `/home/eric/user.txt` as user `eric` |
+| Signature Audit | `/root/root.txt` as root |
+
+`labs/era/tests/flag-targets.sh` checks each value against its own seed through the actual ZIP download, authenticated admin page, FTP, SSH2 session and root file access respectively. The root test verifies the target file is accessible to root and denied to the ordinary user; it **does not** claim a complete ELF privilege-escalation exploit has been run. All five values must remain distinct; finding another stage's Flag must not accidentally satisfy the current quiz.
+
+Normal-service E2E, service startup, asset integrity, and versioned seed/quiz synchronization remain separate CI checks. Worker deployment is outside the CI scope.
 
 ## Technical fidelity notes (December 2026)
 
