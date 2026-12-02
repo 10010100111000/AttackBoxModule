@@ -1,1 +1,16 @@
-{% extends "base.html" %}{% block title %}Login{% endblock %}{% block content %}<section class="form-panel"><p class="eyebrow">ACCOUNT ACCESS</p><h1>Welcome back</h1><p class="muted">Use your community account to continue.</p><form method="post" action="/postlogin"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Sign in</button></form><p class="notice">Guest account: <code>guest / guest</code></p></section>{% endblock %}
+{% extends "base.html" %}{% block title %}Login{% endblock %}{% block content %}<section class="form-panel"><p class="eyebrow">ACCOUNT ACCESS</p><h1>Welcome back</h1><p class="muted">Use your community account to continue.</p><form id="login-form" method="post" action="/postlogin"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Sign in</button></form><p id="login-status" class="feedback" aria-live="polite"></p><p class="notice">Guest account: <code>guest / guest</code></p>
+<script>
+document.getElementById('login-form').addEventListener('submit', async function(event) {
+  event.preventDefault();
+  const status = document.getElementById('login-status');
+  try {
+    const response = await fetch(this.action, {method: 'POST', body: new FormData(this), credentials: 'same-origin'});
+    const result = await response.text();
+    if (response.ok && result.trim() === 'OK') {
+      location.assign('/');
+    } else {
+      status.textContent = 'Unable to sign in. Check your username and password.';
+    }
+  } catch (_) { status.textContent = 'The sign-in service is unavailable.'; }
+});
+</script></section>{% endblock %}

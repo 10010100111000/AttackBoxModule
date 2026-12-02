@@ -12,6 +12,10 @@
 
 The original machine continues through SNMP, SSH tunneling and native binary exploitation. Those Linux and binary stages are intentionally excluded from this Web-only Lab. There is one Web Flag and no Root Flag.
 
+## Normal community experience
+
+The initial reconstruction used real SQLite message writes, but after sign-in and posting a normal browser displayed only the bare response `OK`, and there was no screen to read the submitted community notes. The homepage claimed there was a community board although users could not browse it. This revision makes the normal login and submission forms navigate after a successful HTTP response and adds an actual SQLite-backed `/community` feed. The board is prepopulated with a few ordinary notes, displays up to twenty recent messages with normal HTML escaping and offers a working route to compose another message. Server-side `/postlogin` and `/submitmessage` response semantics, intentional SQLite error feedback, session cookie structure, admin log traversal and Challenge Flag are unchanged. The independent HTTP acceptance now verifies a legitimate message is persisted and displayed before checking the original vulnerability route.
+
 ## Real components and boundaries
 
 | Component | Runtime |

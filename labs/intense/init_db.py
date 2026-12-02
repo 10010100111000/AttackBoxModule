@@ -28,6 +28,18 @@ try:
             "INSERT INTO users(username, secret, role) VALUES (?, ?, ?)",
             [("guest", guest_secret, 0), ("admin", admin_secret, 1)],
         )
+    # Seed a few ordinary community notes once, so the site does not open
+    # as an empty form built around a vulnerability.
+    if connection.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0:
+        connection.executemany(
+            "INSERT INTO messages(message) VALUES (?)",
+            [
+                ("Welcome to the community message board.",),
+                ("Share a useful tip or a short story with other members.",),
+                ("Thanks to everyone contributing to this small project.",),
+                ("Remember to keep your notes concise and friendly.",),
+            ],
+        )
     connection.commit()
 finally:
     connection.close()
