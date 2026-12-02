@@ -43,7 +43,7 @@ async def visit(path, password, profile):
         try:
             await page.goto(BASE + "/staff/login", waitUntil="domcontentloaded")
         except Exception as exc:
-            if "net::ERR_ABORTED" not in str(exc):
+            if "net::ERR_ABORTED" not in str(exc) and "Timeout" not in type(exc).__name__:
                 raise
             raise TransientLoginNavigation(str(exc)) from exc
         await page.type('input[name="password"]', password)
