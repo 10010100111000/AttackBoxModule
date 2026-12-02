@@ -6,20 +6,20 @@ A standalone reconstruction of the original HTB Nocturnal Linux machine. The pub
 
 1. Register a normal account and upload a document to understand the application workflow.
 2. Identify the IDOR in the view.php username/file parameters and compare response differences to enumerate usernames.
-3. Retrieve Amanda's ODT document. It contains a TryToPwn Web checkpoint and a custom lab administrator credential.
+3. Retrieve Amanda's privacy.odt document. It contains a TryToPwn Web checkpoint and a custom application administrator credential.
 4. Sign in to the admin panel, inspect the disclosed PHP source, and exploit newline/Tab command injection in the backup password field to execute as www-data.
 5. Read the application's .env and SQLite database, recover Tobias's custom MD5 password offline, and authenticate through OpenSSH.
 6. Discover ISPConfig 3.2.x on loopback TCP/8080 and reach it through SSH local port forwarding.
-7. Reuse Amanda's lab credential for the ISPConfig admin account and exploit CVE-2023-46818 in the real language editor to obtain root execution.
+7. Reuse Tobias's recovered SSH password for the ISPConfig admin account and exploit CVE-2023-46818 in the real language editor to obtain root execution.
 
 ## Challenges and Flags
 
 One target image with four cumulative Challenges and four distinct versioned Flags:
 
-- Web 01 — IDOR and username enumeration; Flag is in the leaked ODT document.
+- Web 01 — IDOR and username enumeration; Flag is in Amanda's leaked ODT document.
 - Web 02 — backup command injection; Flag is readable as www-data.
 - Linux 01 — SQLite MD5 credential recovery and SSH User access.
-- Linux 02 — internal service discovery, SSH tunneling and ISPConfig root escalation.
+- Linux 02 — internal service discovery, SSH tunneling, credential reuse and ISPConfig root escalation.
 
 The first two Flags are disclosed TryToPwn teaching checkpoints, not original HTB Flags. The original-style User and Root paths are retained at /home/tobias/user.txt and /root/root.txt.
 
@@ -27,8 +27,8 @@ The first two Flags are disclosed TryToPwn teaching checkpoints, not original HT
 
 The reconstruction deliberately uses its own accounts and passwords rather than copying the original machine's credentials:
 
-- amanda — application administrator and ISPConfig administrator; password is disclosed only by the IDOR document.
-- tobias — SSH user; password must be recovered from the SQLite MD5 hash.
+- amanda — application administrator; password is disclosed only by the IDOR document.
+- tobias — SSH user and ISPConfig admin password; password must be recovered from the SQLite MD5 hash.
 
 ## Runtime
 
