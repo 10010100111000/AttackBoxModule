@@ -1,5 +1,5 @@
 name: Build and publish lab images
-# CI validates build/startup/health; each Lab's dedicated E2E workflow validates its full player path.
+# Pull requests validate startup/health; main publishes changed lab images.
 
 on:
   pull_request:
@@ -421,6 +421,7 @@ jobs:
           cache-from: type=gha,scope=lab-${{ matrix.slug }}
           cache-to: type=gha,mode=max,scope=lab-${{ matrix.slug }}
       - name: Check startup and health
+        if: github.event_name == 'pull_request'
         env:
           IMAGE: ${{ matrix.image }}
           LAB_SLUG: ${{ matrix.slug }}
@@ -558,7 +559,7 @@ jobs:
             '
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
-      - name: Publish tested image
+      - name: Publish built image
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           IMAGE: ${{ matrix.image }}
