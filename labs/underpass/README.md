@@ -19,6 +19,12 @@ The integrated challenge deliberately does not name SNMP, daloRADIUS, Mosh, exac
 
 The image includes the original upstream operator and end-user portals, JavaScript, CSS and all original PHP pages. **Availability of original source is not proof that every administrative workflow works:** CI exercises actual operator login and CSRF, nine populated RADIUS accounts and their normal UI display, credential-hash visibility only after login, protected account details, and selected native management/reporting and end-user login screen rendering. The dedicated workflow also exercises database-only insert, update, and delete of a disposable business record, then restores the original nine records. This proves MariaDB write capability, **not** that the native Web form create/edit/delete operations work. Billing/NAS integration, report generation with live accounting data, and full Web CRUD are not considered verified without separate tests. Full RADIUS NAS authentication is deliberately not provided.
 
+## Historical PHP compatibility
+
+The original 2024 application includes an older vendored dompdf inside the subscriber notification module. The default legacy fallback declares `__autoload()`, which PHP 8.1 no longer permits. The Docker build removes **only that obsolete fallback declaration**; dompdf's already-existing `spl_autoload_register(DOMPDF_autoload)` path remains unchanged. This is a reproducible compatibility adjustment to a vendored dependency, not a custom replacement for daloRADIUS.
+
+The original HTMLPurifier serializer cache directory is made writable to the PHP process. PDF rendering and subscriber notifications remain unverified as end-to-end features; PHP syntax lint is narrower than an actual PDF-generation test.
+
 ## Upstream application feature inventory
 
 The pinned historical daloRADIUS source includes the following genuine application routes. They are not standalone hand-written simulations.
