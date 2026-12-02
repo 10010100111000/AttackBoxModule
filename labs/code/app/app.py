@@ -179,10 +179,19 @@ def run_code():
 
 with app.app_context():
     db.create_all()
-    for username, password in (
-        ("development", "development"),
-        ("martin", "nafeelswordsmaster"),
-    ):
+    # Original-style pre-existing users are stored as MD5 verifiers.
+    accounts = {
+        "development": "759b74ce43947f5f4c91aeddc3e5bad3",
+        "martin": "3de6f30c4a09c27fc71932bfc68474be",
+    }
+    for username, verifier in accounts.items():
         if not User.query.filter_by(username=username).first():
-            db.session.add(User(username=username, password=md5(password)))
+            db.session.add(User(username=username, password=verifier))
     db.session.commit()
+
+    # A mundane saved snippet is present in the original Code editor data.
+    sample_user = User.query.filter_by(username="development").first()
+    if sample_user and not Code.query.filter_by(user_id=sample_user.id, name="Test").first():
+        db.session.add(Code(user_id=sample_user.id, name="Test",
+                            code='print("Functionality test")'))
+        db.session.commit()

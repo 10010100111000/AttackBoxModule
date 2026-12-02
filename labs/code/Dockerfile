@@ -19,7 +19,7 @@ COPY scripts/entrypoint.sh /usr/local/sbin/code-entrypoint
 COPY scripts/example-task.json /home/martin/backups/task.json
 COPY flags/user.txt /home/app-production/user.txt
 COPY flags/root.txt /root/root.txt
-RUN chmod 0755 /usr/bin/backy /usr/bin/backy.sh /usr/local/sbin/code-entrypoint && chown -R app-production:app-production /home/app-production/app && chown -R martin:martin /home/martin && chown root:app-production /home/app-production/user.txt && chmod 0640 /home/app-production/user.txt && chmod 0750 /home/app-production && chmod 0600 /root/root.txt && visudo -cf /etc/sudoers.d/code-backy && python -m compileall -q /home/app-production/app
+RUN chmod 0755 /usr/bin/backy /usr/bin/backy.sh /usr/local/sbin/code-entrypoint && chown -R app-production:app-production /home/app-production/app && chown -R martin:martin /home/martin && chown root:app-production /home/app-production/user.txt && chmod 0640 /home/app-production/user.txt && chmod 0750 /home/app-production && chmod 0600 /root/root.txt && visudo -cf /etc/sudoers.d/code-backy && runuser -u app-production -- python -c 'import app' && tar -cjf /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2 -C /home/app-production app && chown martin:martin /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2 && chmod 0644 /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2 && python -m compileall -q /home/app-production/app
 EXPOSE 22 5000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=4 CMD curl -fsS http://127.0.0.1:5000/ | grep -q 'Python Code Editor'
 ENTRYPOINT ["/usr/local/sbin/code-entrypoint"]

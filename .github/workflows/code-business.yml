@@ -65,6 +65,10 @@ jobs:
           docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
           docker exec code-business-ci /usr/sbin/sshd -t
           docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
+          docker exec code-business-ci test -s /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2
+          docker exec --user martin code-business-ci sh -c 'tar -tjf /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2 | grep -q "^app/app.py$"'
+          docker exec --user app-production code-business-ci python -c 'from app import app, Code; ctx = app.app_context(); ctx.push(); assert Code.query.filter_by(name="Test").count() == 1; ctx.pop()'
+          echo 'PASS: genuine historical archive and original-style saved editor entry'
           docker exec --user martin code-business-ci test ! -r /root/root.txt
           docker exec --user app-production code-business-ci test ! -r /root/root.txt
           docker exec --user martin code-business-ci sudo -n -l

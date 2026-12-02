@@ -28,7 +28,7 @@
 
 The intentional Python execution flaw is NOT a secure sandbox. `exec` runs with actual application module globals (Flask DB objects and imported modules). Run only on an isolated private lab network. Never expose TCP 5000 or TCP 22 to the public Internet.
 
-## Lab stages and Flag locations
+\n### Pre-existing ordinary content\n\nThe original Code user database includes a `development` row and a normal saved `Test` code snippet; the reconstruction now initializes these at image build time and preserves the original published MD5 verifier values rather than inventing a trivially guessable development password. A genuine tar.bz2 archive of the application directory is also pre-populated under martin's backups directory, matching the historical backup artifact visible in the original environment. These are ordinary business data, not learner-facing hints. CI confirms martin can list this archive and the sample Code row exists.\n\n## Lab stages and Flag locations
 
 Two immutable versioned Flags (v0.1.0) shared by three Challenge documents:
 
