@@ -1,6 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 
+start_mysql() {
+    if [ -x /etc/init.d/mysql ]; then
+        service mysql start
+    elif [ -x /etc/init.d/mariadb ]; then
+        service mariadb start
+    else
+        echo "No MariaDB init script found" >&2
+        return 1
+    fi
+}
+
+
 for flag in \
     /opt/nocturnal/flags/web-idor.txt \
     /var/www/nocturnal/flags/web-rce.txt \
@@ -12,7 +24,7 @@ done
 
 mkdir -p /run/sshd /var/run/apache2 /var/lock/apache2 /var/log/apache2
 ssh-keygen -A
-service mariadb start
+start_mysql
 
 for attempt in $(seq 1 60); do
     if mysqladmin --protocol=socket -uroot -pNocturnalDbRoot-2026! ping --silent >/dev/null 2>&1; then
@@ -37,7 +49,7 @@ cleanup() {
     service nginx stop >/dev/null 2>&1 || true
     service php7.4-fpm stop >/dev/null 2>&1 || true
     service cron stop >/dev/null 2>&1 || true
-    service mariadb stop >/dev/null 2>&1 || true
+    if [ -x /etc/init.d/mysql ]; then service mysql stop; else service mariadb stop; fi >/dev/null 2>&1 || true
 }
 trap cleanup EXIT INT TERM
 
