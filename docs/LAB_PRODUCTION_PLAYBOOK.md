@@ -37,6 +37,20 @@ The candidate shortlist is frozen. Work one standalone machine at a time. A Lab 
 11. Do not ask the user to manually verify the Lab. PR checks should verify the active learning objectives without pretending deferred or untested stages have passed.
 12. Keep this workflow limited to repository-side Lab implementation, documentation and CI. Platform deployment and runtime operations are outside this task.
 
+### Web application fidelity (mandatory for new builds and existing Lab reviews)
+
+A Lab must reproduce a functioning application and its ordinary business surface, not merely the pages needed for an intended vulnerability.
+
+- Identify the original application, frontend framework or template/theme, backend framework or CMS, runtime, database/storage, plugins, and relevant versions. Distinguish confirmed evidence from inference or unknowns; never invent a framework to fill a gap.
+- Prefer the complete licensed upstream application and original frontend assets when available. Pin the release or commit, preserve license notices, and keep original templates, routing, controllers, persistence, and non-target features rather than replacing them with a hand-written lookalike.
+- If only a UI template is available, reuse that template and implement the ordinary business operations using a source-supported stack. If the original is private, reconstruct observable behavior from screenshots, documentation and independent references; explicitly label approximations. Do not copy unlicensed private source.
+- Preserve the original navigation, public and authenticated areas, real forms and state changes, ordinary data and error responses, search/filtering, account flows, and other observed functions where relevant. Seed data should resemble the original context. Do not invent extra functionality or content when the original is genuinely sparse.
+- Do not replace ordinary routes with static screenshots, placeholder buttons, fake APIs, hard-coded success responses, or attack-only endpoints. Reuse the real application's default functions where possible. Make only necessary integration changes for the isolated container.
+- Each Lab README must include a **Web application fidelity** section: source and version, frontend/backend stack, storage, reused and authored components, normal feature inventory, known deviations, and actual validation evidence. A source-level feature is not automatically a runtime-tested feature.
+- Routine CI verifies the image build, startup, health, normal pages and representative business flows, and versioned Flag/Challenge consistency. Offensive E2E is not a mandatory PR or release gate; retain historical evidence and distinguish it from current engineering smoke results. Never record untested functions as verified.
+
+For existing Labs, review one Lab at a time in first-submission order; compare with original evidence, fix confirmed gaps in a focused branch, rerun relevant CI and complete the review before moving on. If a genuine upstream project is already complete, prefer targeted fixes and verification over gratuitous rewriting.
+
 ### Challenge and Lab reuse
 
 A **Challenge is a learning/assessment unit; a Lab is the reusable runtime environment**. They are not one-to-one.
@@ -47,7 +61,7 @@ A **Challenge is a learning/assessment unit; a Lab is the reusable runtime envir
 - Do not create another Docker image, copy of the vulnerable application, or near-duplicate Lab merely because a new Challenge targets a different skill.
 - Keep the Lab README and technical implementation evidence at the Lab level; keep learner-facing objectives and hints in each Challenge file. A Lab-level writeup may cover the full chain and link the relevant focused Challenges.
 
-CI should build the Lab image once and verify the relevant Challenge objectives against that same image where practical. A normal Lab E2E uses **one fresh instance** and checks the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
+CI should build the Lab image once and verify normal services and Flag consistency against that same image where practical. If an independent E2E is explicitly run, use **one fresh instance** and check the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
 
 ## 3. Required implementation workflow
 
@@ -101,13 +115,13 @@ For each Lab release version:
 - Build and publish the target image and Challenge metadata as one release unit. Do not independently hand-edit the image seed and Challenge answer.
 - Container startup initializes services and imports the baked data; it must not generate a new Flag on every start. Restarting an instance or rebuilding the same release must preserve answer consistency.
 - Mask generated Flag values in CI logs. Do not print secrets unnecessarily.
-- The release workflow must build the target and run the real network-only exploit to retrieve the exact baked Flag **before** committing/publishing release artifacts.
+- The release workflow must build the target, validate startup/health and relevant normal functionality, and verify baked Flag/Challenge consistency before committing/publishing release artifacts. A separate historical or optional E2E result may be recorded only if actually performed.
 
 Do not leave static placeholder answers such as `HTB{replace_this...}` in a completed Challenge.
 
 ### E. Independent acceptance is scoped to active Challenges
 
-Use independent E2E when asserting an intended attack path is verified. For active Challenge objectives, the E2E should:
+Independent E2E is optional, not a routine acceptance requirement. Only use the E2E status when such a test actually ran. If an independent E2E is explicitly performed, it should:
 
 1. Loads the selected release version's deterministic Flag Manifest and checks baked target data = manifest = every relevant Challenge answer. A disposable test-only Flag may be used for isolated test runs, but it must not be confused with the published release answer.
 2. Builds the real target image.
@@ -138,7 +152,7 @@ Update `web-curriculum.yml` to check the selected Lab's Flag generator determini
 
 ### G. Evidence and status
 
-Only after the actual E2E workflow passes for the declared active scope:
+Record engineering build/health and application fidelity separately from optional E2E. Only after an actual E2E workflow passes for the declared active scope:
 
 - Set `e2e_ci_status` to `passed` only if the recorded scope and all its active Flag objectives passed. Deferred stages must remain explicitly unverified.
 - Record the exact workflow path, successful run URL and tested commit SHA in `catalog/web-curriculum.json`.
@@ -152,7 +166,7 @@ Use these E2E states consistently:
 - `pending`: no dedicated Lab E2E workflow yet.
 - `configured`: workflow exists but the latest relevant run has not passed.
 - `passed`: the actual isolated attacker completed the intended path and retrieved the exact Flag.
-- `failed`: the latest relevant E2E run failed; preserve the failure reason and fix it before merge.
+- `failed`: the latest relevant E2E run failed; preserve the failure reason and distinguish it from normal CI results.
 
 ### H. Mandatory documentation sync at Lab completion
 
