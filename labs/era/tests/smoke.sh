@@ -22,7 +22,7 @@ curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "Spaces for what comes
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -F "Welcome to Era Storage!" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/identity.css | grep -F "Identity by HTML5 UP" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/era.css | grep -F ".era-menu" >/dev/null
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F 'id="wrapper"' >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "id=\"wrapper\"" >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/does-not-exist.php)" = 404
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "Sign in" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -F "Create an account" >/dev/null
