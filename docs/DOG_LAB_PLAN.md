@@ -18,8 +18,8 @@ Status: native CMS baseline implemented and business CI passed; security objecti
 | Article listing and detail | Multiple stored articles, native detail routes | Passed in business CI |
 | About page | Real CMS content and site-consistent navigation | Passed in business CI |
 | Search | Known seeded article found; unmatched query returns meaningful empty state | Passed in business CI |
-| Login and password-reset UI | Native forms; correct and incorrect input behavior | Passed in business CI |
-| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Passed in business CI |
+| Login and password-reset UI | Native forms; correct and incorrect input behavior | Login success/rejection and reset form rendering passed; reset mail delivery untested |
+| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Existing article edit and persistence passed; creation untested |
 | Account/logout | Session ends and restricted views require authentication again | Passed in business CI |
 | Links and assets | Check representative navigation; unsupported decorative links do not pretend to work | Article/About links tested; full asset/link audit pending |
 
