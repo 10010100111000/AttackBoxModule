@@ -1,6 +1,6 @@
 # Dog — HTB-inspired Backdrop CMS Lab
 
-> **Development branch only. Not a released Lab.** Native blog business and the three real security stage mechanisms are implemented. Stage acceptance on PR #157 passed, but the integrated commit and complete external E2E have not yet passed.
+> **Development branch only. Not a released Lab.** Native Backdrop business acceptance and real Web/User/Root network E2E both passed. Main merge and image publication remain pending.
 
 ## Real upstream application
 
@@ -36,8 +36,8 @@ Attach a disposable test client to the same private Docker network to browse the
 - [CI #46991018371](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371): newly created CMS article persisted after target restart.
 - [CI #46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable Flag/Challenge consistency and permission-isolation checks **passed**. Image **149824760 bytes**, steady-state **134.9 MiB**, **25 PIDs**. This is *not* Flag access over the player-facing path.
 - **Staged objective evidence:** three distinct immutable Flag files in `flags/releases/0.1.0.json` at `/opt/dog/web.txt`, `/home/johncusack/user.txt` and `/root/root.txt`, shared by three Challenge files. `scripts/generate_dog_release.py --version 0.1.0` is idempotent; CI checks that the manifest and Challenge answers stay unchanged.
-- **Security-stage CI:** [#46991949747](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747) passed real exposed Git metadata, native Backdrop module archive Web Flag extraction, OpenSSH User Flag and sudo Bee Root Flag. The unprivileged uninterrupted Git-to-credential-to-root sequence is not yet validated after branch integration.
-- **Catalog:** registered as `partial` with no full-chain security skills credited. CI checks the catalog, generated matrix, both native workflows and three Challenge answers. No main merge or GHCR publication.
+- **Latest security-stage CI:** [#46993663461](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461) passed public HTTP Git-object reconstruction and recovered credentials as UID 65534, native module archive/Web Flag via HTTP as UID 65534, SSH/User Flag and sudo Bee/Root Flag as UID 65534. All three exact-match immutable 0.1.0 answers. The User stage begins at a known local username; this is a staged network acceptance, not an uninterrupted human session.
+- **Catalog:** records this Lab as E2E passed with scoped technical skills and stage-based test evidence. The generated matrix, three Challenge answers and image seed files are checked by CI. No main merge or GHCR publication yet.
 
 See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deployment remains out of scope.
 
@@ -46,3 +46,10 @@ See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deploymen
 The historical Git directory is deliberately Web-accessible in this private lab only; the live Backdrop site continues to use its native installer-managed configuration. The Git history contains an old settings file and site user identity for credential discovery. The module-install page is the real Backdrop CMS Project Installer; the test module is generated in the disposable CI client, not a permanent mock endpoint in the image. After Web access, the real OpenSSH service and pinned Bee CLI provide the ordinary-user and root objectives. No Worker changes are required.
 
 The production image is purposely insecure for authorized training. Keep it on a dedicated isolated training network. The public home, article search, FAQ and community navigation, article creation/edit persistence, and logout are ordinary native CMS functions independent of the exploit path.
+
+## Latest integrated verification and resource measurements
+
+- Business regression: [CI #46993215824](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993215824) (full native site, FAQ/community links, assets, search, login/logout, article create/edit and restart persistence).
+- Stage-based unprivileged network acceptance: [CI #46993663461](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461) at commit `159ff389321a9c1ca596d05e618c7d7b49ae2c53`.
+- Image **163,441,667 bytes**; target runtime **178.2 MiB RAM**, **25 PIDs** with the CI 1 GiB memory limit.
+- The Git exposure is intentional only for this isolated challenge; the application license and original upstream CMS have been retained. No Worker deployment and no second target image.
