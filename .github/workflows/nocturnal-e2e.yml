@@ -32,7 +32,7 @@ permissions:
 
 concurrency:
   group: nocturnal-single-target-e2e
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   nocturnal-e2e:
