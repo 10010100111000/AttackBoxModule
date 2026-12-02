@@ -84,6 +84,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
+| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[业务与服务 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46996900215) | pending | **仅开发分支，尚未合并或发布。** 真实 Flask/SQLite Python 编辑器、账号与代码片段业务、OpenSSH、上游 Backy 已通过镜像构建与业务检查；3 道平铺 Challenge 分别附带官方 writeup，2 枚版本化 Flag 与题面同步。Web 到 User 与 Linux Root 的独立攻击链仍未通过，不能标记完整 E2E。 |
 
 
 ## 状态定义
@@ -96,7 +97,7 @@
 
 ## 下一步
 
-**当前 catalog 共 40 台 Lab，38 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、2 台 Era/Dog 专用分段），其余以 JSON 的状态为准。Dog 已合并 main 并经 GHCR CI 发布；Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
+**当前 catalog 共 41 台 Lab，38 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、2 台 Era/Dog 专用分段），其余以 JSON 的状态为准。Dog 已合并 main 并经 GHCR CI 发布；Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
 
 ## Race 发布门槛
 
