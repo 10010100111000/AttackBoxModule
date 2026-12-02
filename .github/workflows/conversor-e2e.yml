@@ -8,6 +8,9 @@ on:
       - "challenges/network-services/conversor/**"
       - "challenges/linux-privilege-escalation/conversor/**"
       - "scripts/generate_conversor_release.py"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/conversor-e2e.yml"
   push:
     branches: [main, lab/htb-conversor]
@@ -17,6 +20,9 @@ on:
       - "challenges/network-services/conversor/**"
       - "challenges/linux-privilege-escalation/conversor/**"
       - "scripts/generate_conversor_release.py"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/conversor-e2e.yml"
   workflow_dispatch:
 
