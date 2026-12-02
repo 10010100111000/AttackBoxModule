@@ -10,7 +10,7 @@ on:
       - "scripts/generate_conversor_release.py"
       - ".github/workflows/conversor-e2e.yml"
   push:
-    branches: [main]
+    branches: [main, lab/htb-conversor]
     paths:
       - "labs/conversor/**"
       - "challenges/file-security/conversor/**"
