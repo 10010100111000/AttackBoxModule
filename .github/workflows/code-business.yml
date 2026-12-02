@@ -105,6 +105,24 @@ jobs:
           assert "My Codes" in response.text
           print("PASS: real SQLite users and Flask login survive target restart")
           PY
+      - name: Verify ordinary Backy archive operation
+        run: |
+          set -euo pipefail
+          docker exec --user martin code-business-ci sh -c 'mkdir -p /home/martin/backups/ci-input /home/martin/backups/ci-output && printf "sample-data\n" > /home/martin/backups/ci-input/sample.txt'
+          cat <<'JSON' | docker exec -i --user martin code-business-ci sh -c 'cat > /home/martin/backups/ci-business.json'
+          {
+            "destination": "/home/martin/backups/ci-output",
+            "archiving_cycle": "hourly",
+            "multiprocessing": false,
+            "verbose_log": false,
+            "directories_to_sync": [],
+            "directories_to_archive": ["/home/martin/backups/ci-input"],
+            "exclude": []
+          }
+          JSON
+          docker exec --user martin code-business-ci /usr/bin/backy /home/martin/backups/ci-business.json
+          docker exec --user martin code-business-ci sh -c 'find /home/martin/backups/ci-output -type f -name "*.tar.bz2" | grep -q "."'
+          echo "PASS: genuine upstream Backy archives ordinary user-owned files"
       - name: Report resource usage
         if: always()
         run: |
