@@ -58,7 +58,7 @@ with urllib.request.urlopen(req, timeout=12) as res:
     assert b"queued" in res.read()
 print("PASS: normal site submission queued for editor Bot", flush=True)
 
-deadline = time.monotonic() + (40 if MODE == "vulnerable" else 25)
+deadline = time.monotonic() + (75 if MODE == "vulnerable" else 25)
 while time.monotonic() < deadline and not received:
     time.sleep(0.3)
 

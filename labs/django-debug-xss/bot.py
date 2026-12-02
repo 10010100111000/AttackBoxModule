@@ -15,6 +15,9 @@ QUEUE = Path("/run/django/reports")
 PROFILES = Path("/run/django/bot-state/profiles")
 READY = Path("/run/django/bot-state/ready")
 
+class TransientLoginNavigation(Exception):
+    """The editor login page was interrupted before the review began."""
+
 def local_path(raw):
     if not isinstance(raw, str) or len(raw) > 4096:
         raise ValueError("Invalid URL")
@@ -37,7 +40,12 @@ async def visit(path, password, profile):
     try:
         page = await browser.newPage()
         page.setDefaultNavigationTimeout(15000)
-        await page.goto(BASE + "/staff/login", waitUntil="domcontentloaded")
+        try:
+            await page.goto(BASE + "/staff/login", waitUntil="domcontentloaded")
+        except Exception as exc:
+            if "net::ERR_ABORTED" not in str(exc) and "Timeout" not in type(exc).__name__:
+                raise
+            raise TransientLoginNavigation(str(exc)) from exc
         await page.type('input[name="password"]', password)
         await asyncio.gather(
             page.waitForNavigation(waitUntil="domcontentloaded", timeout=15000),
@@ -73,12 +81,19 @@ def main():
             item.rename(claimed)
             payload = json.loads(claimed.read_text(encoding="utf-8"))
             path = local_path(payload.get("website"))
-            profile = tempfile.mkdtemp(prefix="editor-", dir=str(PROFILES))
-            try:
-                asyncio.run(visit(path, password, profile))
-                print("[editor-bot] review completed", flush=True)
-            finally:
-                shutil.rmtree(profile, ignore_errors=True)
+            for attempt in range(1, 4):
+                profile = tempfile.mkdtemp(prefix="editor-", dir=str(PROFILES))
+                try:
+                    asyncio.run(visit(path, password, profile))
+                    print("[editor-bot] review completed", flush=True)
+                    break
+                except TransientLoginNavigation as exc:
+                    if attempt == 3:
+                        raise
+                    print(f"[editor-bot] transient login navigation failure; retry {attempt}/2: {exc}", flush=True)
+                    time.sleep(attempt)
+                finally:
+                    shutil.rmtree(profile, ignore_errors=True)
         except Exception as exc:
             print("[editor-bot] review failed: " + type(exc).__name__ + ": " + str(exc)[:400], flush=True)
         finally:

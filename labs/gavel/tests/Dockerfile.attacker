@@ -1,0 +1,5 @@
+FROM python:3.11-slim
+WORKDIR /test
+COPY attack.py /test/attack.py
+USER 65534:65534
+CMD ["python", "-u", "/test/attack.py"]

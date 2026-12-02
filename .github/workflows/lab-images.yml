@@ -419,7 +419,9 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ matrix.version }}
           cache-from: type=gha,scope=lab-${{ matrix.slug }}
-          cache-to: type=gha,mode=max,scope=lab-${{ matrix.slug }}
+          # PR tokens can read the shared GHA cache but may not write it.
+          # Only main/explicit releases export cache layers.
+          cache-to: ${{ github.event_name != 'pull_request' && format('type=gha,mode=max,scope=lab-{0}', matrix.slug) || '' }}
       - name: Check startup and health
         if: github.event_name == 'pull_request'
         env:

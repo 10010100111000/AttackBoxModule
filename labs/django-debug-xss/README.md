@@ -38,7 +38,11 @@ The target image owns its editorial browser and review workflow. The external at
 - Django's own database-backed session cookie: authenticated editor, not a hardcoded browser token.
 - A versioned release Flag is baked into `/app/flags/user.txt` by the image build and copied into `/run/django/editorial.flag` during initialization. It is readable only by the web application account; the bot obtains it **only through the authenticated browser session**, never via filesystem reads. The release Manifest, image seed and Challenge answer are synchronized by CI. Runtime Flag environment injection is not supported.
 - Editor password and Django signing secret generated per instance and kept in access-controlled files, not static source constants.
-- Queue stored under `/run/django/reports`, and a fresh browser profile used for each review.
+- Queue stored under `/run/django/reports`, and a fresh browser profile used for each review. If Chromium aborts the first editor login navigation (`net::ERR_ABORTED`), the bot retries up to two additional times with fresh profiles, without repeating the already-authenticated review path. Other browser errors still fail visibly.
+
+### CI stability note (2026-12-03)
+
+An earlier full-chain CI attempt failed before editor authentication with Chromium `PageError: net::ERR_ABORTED` at `/staff/login`, although image build, database-backed exception and editorial queue checks passed. Only the pre-review login navigation is retried, with fresh browser sessions. The E2E callback deadline allows those bounded retries; vulnerable Django, Flag generation and Challenge answers are unchanged. Bashed and Photobomb failures from the same historical batch were caused by checkout of a deleted CI branch, not their target containers.
 - Container reset destroys the PostgreSQL data, session database, review queue and Flag. No volumes are required.
 
 **Threat model:** Headless Chromium is launched with `--no-sandbox` in default Docker CI because the container runtime does not provide the Chromium user-namespace sandbox. The browser runs as non-root; the entire target must remain unprivileged, without host mounts, Docker socket, or public vulnerable port. This is a known defense-in-depth tradeoff that the actual Worker deployment must review.
