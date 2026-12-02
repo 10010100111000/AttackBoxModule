@@ -1,0 +1,53 @@
+name: Underpass target checks
+on:
+  pull_request:
+    paths:
+      - 'labs/underpass/**'
+      - 'challenges/integrated/underpass/**'
+      - 'challenges/network-services/underpass/**'
+      - 'challenges/linux-privilege-escalation/underpass/**'
+      - 'scripts/generate_underpass_release.py'
+      - '.github/workflows/underpass-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  underpass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Immutable flags and answers
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_underpass_release.py --version 0.1.0
+          git diff --exit-code -- labs/underpass/flags challenges/integrated/underpass challenges/network-services/underpass challenges/linux-privilege-escalation/underpass
+          python3 -m py_compile scripts/generate_underpass_release.py
+      - name: Build actual historical target
+        run: |
+          docker build --pull -t ttp-underpass:ci labs/underpass
+          docker image inspect ttp-underpass:ci --format 'SIZE_BYTES={{.Size}}'
+      - name: One isolated real target service smoke test
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 100 underpass-target 2>/dev/null || true
+            docker rm -f underpass-target 2>/dev/null || true
+            docker network rm underpass-ci 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal underpass-ci
+          docker run -d --name underpass-target --network underpass-ci --memory 768m --pids-limit 180 ttp-underpass:ci
+          ready=0
+          for i in $(seq 1 75); do
+            state="$(docker inspect -f '{{.State.Status}}' underpass-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' underpass-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker exec underpass-target mariadb -Nse "SELECT COUNT(*) FROM raddb.radcheck WHERE username='svcMosh' AND attribute='MD5-Password'" | grep -qx 1
+          docker exec -u svcMosh underpass-target sh -c 'test -r /home/svcMosh/user.txt && ! test -r /root/root.txt'
+          docker exec -u svcMosh underpass-target sudo -n -l
+          docker stats --no-stream underpass-target --format 'MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
