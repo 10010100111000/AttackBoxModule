@@ -99,6 +99,21 @@ _, staff = send("/articles/staff-notes")
 assert EXPECTED_01 in staff
 print("PASS: Flag 01 reached after the intended NoSQL authentication bypass")
 
+print("PASS: checking normal article edit flow")
+_, edit_form = send("/articles/my-first-node-app/edit")
+assert "Edit Article" in edit_form and 'action="/articles/my-first-node-app/edit"' in edit_form
+_, edited = post_form("/articles/my-first-node-app/edit", {
+    "title": "My First Node App — Updated",
+    "description": "Edited through the normal article editor",
+    "markdown": "A saved blog update"
+})
+assert "My First Node App — Updated" in edited
+assert "Edited through the normal article editor" in edited
+_, edited_home = send("/")
+assert edited_home.count('href="/articles/my-first-node-app"') == 1
+assert "My First Node App — Updated" in edited_home
+print("PASS: edit updates the original MongoDB article without creating a duplicate")
+
 print("[6/11] Legitimate XML import works")
 _, editor = upload_xml(
     "<post><title>Demo</title><description>Alpha</description>"
@@ -131,5 +146,11 @@ try:
     raise AssertionError("Flag leaked over static HTTP")
 except urllib.error.HTTPError as err:
     assert err.code == 404
+
+_, logged_out = post_form("/logout", {})
+assert "Login" in logged_out and "New Article" not in logged_out
+_, after_logout = send("/articles/new")
+assert "Login" in after_logout and "New Article" not in after_logout
+print("PASS: logout clears the real authentication cookie and protects editing")
 
 print("ACCEPTANCE PASS: three real Challenge Flags reached through their intended paths")

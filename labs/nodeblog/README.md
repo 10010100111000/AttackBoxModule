@@ -23,6 +23,10 @@ Original references:
 - https://7rocky.github.io/en/htb/nodeblog/
 - https://github.com/advisories/GHSA-q4v7-4rhw-9hqm
 
+## Normal blog functionality
+
+The original reconstruction already stored articles in real MongoDB and supported authentication, article creation and XML imports, but its visible **Edit** link returned a new-article form that posted to `POST /articles`; saving changes created another article instead of changing the selected document. This version uses the existing slug and adds `POST /articles/:slug/edit` to update the same MongoDB document while preserving its identity and access setting. It also adds real cookie-clearing `POST /logout` with a working interface. No dead links were introduced. The normal article edit and logout are tested through a logged-in user session in the existing HTTP client, separately from the XXE/deserialization assertions. The vulnerable native MongoDB operator, libxml2 XXE and upstream `node-serialize` package are unchanged.
+
 ## Build and local start
 
 ```bash
