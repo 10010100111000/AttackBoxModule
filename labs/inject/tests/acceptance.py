@@ -90,9 +90,26 @@ def main():
         assert status == 200 and b"Zodd Cloud" in page
         status, upload_page = request("/upload")
         assert status == 200 and b"multipart/form-data" in upload_page
+        status, blank_gallery = request("/gallery")
+        assert status == 200 and b"No images shared yet." in blank_gallery
         uploaded = multipart_upload()
         status, image = request("/show_image?img=" + urllib.parse.quote(uploaded, safe=""))
         assert status == 200 and image.startswith(b"\x89PNG"), "uploaded image did not round-trip"
+
+        # A normal image upload must create a visible gallery item backed by
+        # exactly those stored bytes. The vulnerable LFI endpoint is separate.
+        status, gallery = request("/gallery")
+        assert status == 200 and b"Recently shared images." in gallery
+        assert b"pixel.png" in gallery and b"/gallery/image/" in gallery
+        safe_photo = re.search(rb'href="(/gallery/image/[0-9a-f]{32}-pixel\.png)"', gallery)
+        assert safe_photo, "Uploaded image is not listed by the real gallery"
+        status, safe_image = request(safe_photo.group(1).decode())
+        assert status == 200 and safe_image == image, "Gallery image bytes differ from stored upload"
+        status, filtered = request("/gallery?q=pixel")
+        assert status == 200 and b"pixel.png" in filtered and b"/gallery/image/" in filtered
+        status, missing = request("/gallery?q=does-not-match")
+        assert status == 200 and b"No matching images." in missing and b"/gallery/image/" not in missing
+        print("PASS: real uploaded image gallery, safe PNG preview and working search")
         print("PASS: Zodd Cloud pages and real image upload/viewer")
 
         print("== Directory listing and file disclosure ==")
