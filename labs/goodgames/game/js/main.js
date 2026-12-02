@@ -78,3 +78,45 @@ $(window).on('load', function() {
 
 })(jQuery);
 
+
+
+// The public Game Warrior pages are upstream static HTML, but member state
+// and the category search are wired to real working behavior in this Lab.
+(function () {
+  fetch('/member/state', { credentials: 'same-origin' })
+    .then(response => response.ok ? response.json() : Promise.reject())
+    .then(data => {
+      const panel = document.querySelector('.user-panel');
+      if (!panel || !data.signed_in) return;
+      panel.textContent = '';
+      const account = document.createElement('a');
+      account.href = '/account';
+      account.textContent = 'Account: ' + data.username;
+      const logout = document.createElement('a');
+      logout.href = '/logout';
+      logout.textContent = 'Sign out';
+      panel.append(account, document.createTextNode(' / '), logout);
+    }).catch(() => {});
+
+  const form = document.querySelector('.search-widget');
+  if (!form) return;
+  const input = form.querySelector('input');
+  const cards = Array.from(document.querySelectorAll('.recent-game-item'));
+  if (!input || !cards.length) return;
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  status.style.marginTop = '14px';
+  form.after(status);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const term = input.value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(card => {
+      const matches = !term || card.textContent.toLowerCase().includes(term);
+      const wrapper = card.closest('.col-md-6') || card;
+      wrapper.hidden = !matches;
+      if (matches) visible++;
+    });
+    status.textContent = term ? visible + ' matching game posts' : '';
+  });
+})();

@@ -1,0 +1,15 @@
+{% extends "member-base.html" %}
+{% block title %}Register - GoodGames{% endblock %}
+{% block content %}
+<h1>Create a member account</h1><p>Join the GoodGames community and keep your profile with us.</p>
+{% if error %}<p class="member-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/join">
+<label for="username">Username</label>
+<input id="username" name="username" required minlength="3" maxlength="32" value="{{ values.get('username','') }}" autocomplete="username">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" required maxlength="190" value="{{ values.get('email','') }}" autocomplete="email">
+<label for="password">Password</label>
+<input id="password" name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password">
+<button type="submit">Create account</button>
+</form><p class="member-links">Already registered? <a href="/signin">Sign in</a></p>
+{% endblock %}
