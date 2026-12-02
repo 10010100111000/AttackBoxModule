@@ -78,7 +78,7 @@ def check_root(expected):
     try:
         while time.monotonic() < deadline:
             if client.poll() is not None:
-                raise AssertionError(f"mosh-client exited before terminal reply ({client.returncode})")
+                raise AssertionError(f"mosh-client exited before terminal reply ({client.returncode}); terminal={bytes(received)[-1000:]!r}")
             now = time.monotonic()
             if now - last_sent > 3.0:
                 os.write(master, command)
