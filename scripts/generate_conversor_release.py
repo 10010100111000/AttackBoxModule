@@ -14,7 +14,7 @@ FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
 CHALLENGES = (
     ROOT / "challenges/file-security/conversor/Conversor Web.md",
-    ROOT / "challenges/linux-fundamentals/conversor/Conversor SSH.md",
+    ROOT / "challenges/network-services/conversor/Conversor Access.md",
     ROOT / "challenges/linux-privilege-escalation/conversor/Conversor Root.md",
 )
 NAMES = ("web", "user", "root")
