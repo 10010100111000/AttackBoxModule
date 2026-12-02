@@ -204,8 +204,10 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal conversor-e2e
+          # The isolated CI target needs to let root inspect other-user /proc PIDs;
+          # Docker's default capability set otherwise hides /proc/<pid>/exe.
           docker run -d --name conversor-target --network conversor-e2e --network-alias conversor-target --network-alias conversor.htb \
-            --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:e2e
+            --cap-add=SYS_PTRACE --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:e2e
           ready=0
           for attempt in $(seq 1 75); do
             state=$(docker inspect -f '{{.State.Status}}' conversor-target)
