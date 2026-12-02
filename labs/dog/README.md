@@ -1,6 +1,6 @@
 # Dog — HTB-inspired Backdrop CMS Lab
 
-> **Development branch only. Not a released Lab or active Challenge.** Native business functionality is implemented and validated, but the original security objectives, versioned Flags and independent attack-path E2E are not complete.
+> **Development branch only. Not a released Lab or active Challenge on main.** Native business functionality, versioned Flag seeds and their Challenge metadata are implemented; the original security path and independent attack-path E2E are not complete.
 
 ## Real upstream application
 
@@ -32,10 +32,11 @@ Attach a disposable test client to the same private Docker network to browse the
 ## Verification evidence and remaining gates
 
 - [CI #46990532338](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338): native CMS creation/edit and session tests **passed**.
-- [CI #46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): static CSS/JS/image audit added; outcome must be checked before claiming pass.
-- A restart-persistence CI check is being added; use a completed run to confirm it.
-- **Not implemented:** the original Git disclosure and credential reuse scenario, genuine authenticated CMS module-install foothold, SSH user Flag, root-level Bee access and staged E2E.
-- **Not generated:** versioned release Flag files and bound Challenge answers.
-- **Not updated as complete:** canonical Web curriculum JSON and generated coverage/inventory.
+- [CI #46990869337](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990869337): same-origin CSS/JS/image audit **passed**.
+- [CI #46991018371](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991018371): newly created CMS article persisted after target restart.
+- [CI #46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable Flag/Challenge consistency and permission-isolation checks **passed**. Image **149824760 bytes**, steady-state **134.9 MiB**, **25 PIDs**. This is *not* Flag access over the player-facing path.
+- **Staged but not E2E verified:** two distinct immutable Flag files in `flags/releases/0.1.0.json`, target `/home/johncusack/user.txt` and `/root/root.txt`, and a branch-only integrated Challenge. `scripts/generate_dog_release.py --version 0.1.0 --check` validates the bindings.
+- **Not implemented:** the original Git disclosure and credential reuse scenario, genuine authenticated CMS module-install foothold, SSH access, root-level Bee transition and staged E2E.
+- **Catalog:** registered as `partial` with zero security skills credited; curriculum JSON, machine research, skill matrix and inventory agree. No complete status, merged image or GHCR publication.
 
 See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deployment remains out of scope.
