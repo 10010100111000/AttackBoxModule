@@ -28,8 +28,8 @@ SQL
     chown www-data:www-data settings.php
     chmod 0600 settings.php
     chown -R www-data:www-data files
-    su -s /bin/sh www-data -c 'php core/scripts/install.sh --db-url=mysql://dog_blog:'"$dbpass"'@localhost/dog_blog --account-name=editor --account-pass='"$(printf '%s' "$adminpass" | sed "s/'/'\\\\''/g")"' --account-mail=editor@example.invalid --site-mail=support@example.invalid --site-name="Dog Blog"'
-    su -s /bin/sh www-data -c 'php /opt/dog/seed.php'
+    runuser -u www-data -- php core/scripts/install.sh --db-url="mysql://dog_blog:$dbpass@localhost/dog_blog" --account-name=editor --account-pass="$adminpass" --account-mail=editor@example.invalid --site-mail=support@example.invalid --site-name="Dog Blog"
+    runuser -u www-data -- php /opt/dog/seed.php
     chown root:www-data settings.php
     chmod 0640 settings.php
     touch /var/lib/mysql/.dog-initialized
