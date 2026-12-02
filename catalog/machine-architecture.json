@@ -9298,17 +9298,18 @@
   ],
   "priority_policy": {
     "candidate_expansion": "frozen",
-    "next_phase": "architecture_reuse_composition_and_storage_cost_evaluation",
+    "next_phase": "technique_first_lab_composition_and_challenge_mapping",
     "java_priority": "last",
     "order": [
-      "OS base-layer compatibility and exact image digest comparison",
-      "Linux network and application services: FTP, SMB, SSH, SMTP, DNS, SNMP, Redis, SQL databases, proxies and management planes",
-      "Python, PHP and Node runtime reuse against existing main Labs",
-      "Authentic same-host multi-service composition and multi-Challenge mapping",
-      "Resource cost and storage savings",
-      "Java/Spring/Tomcat only after the non-Java families are evaluated"
+      "Map the existing 168 candidate records and 148 composition studies to the 31-topic / 219-skill curriculum; use tags only as unverified signals.",
+      "Group candidates by attack technique, scenario variant, input surface and meaningful learning outcome.",
+      "Select technique bundles and connected attack chains that can share one Lab and support multiple independent Challenges/Flags.",
+      "Check whether real applications and services can coexist in the current one-image/one-container Lab model; original OS is a secondary implementation constraint.",
+      "Design Challenge start points, Flag locations and CI acceptance for each route.",
+      "Measure unique image layers, image size, startup memory and service overhead; only then decide whether the composition saves resources.",
+      "Java/Spring/Tomcat remains last, after non-Java technique groups are evaluated."
     ],
-    "note": "Java research already collected is retained as reference, not discarded. No further Java candidate expansion or implementation planning until the user explicitly moves it up."
+    "note": "Do not expand the candidate pool or start implementation. Use the current inventory, main Lab references and PR #109's 148 composition studies."
   },
   "deferred_stack_priorities": {
     "java": {
@@ -9331,5 +9332,31 @@
       },
       "note": "保留现有研究和 main 中 Inject 的真实 Java 运行时作为参考。Java 方向排在当前非 Java 复用分析之后，不继续扩展、不制定制作队列。"
     }
+  },
+  "selection_model": {
+    "primary_axis": "attack_technique_and_skill",
+    "canonical_taxonomy": "catalog/web-competencies.json",
+    "taxonomy_snapshot": {
+      "topic_count": 31,
+      "skill_count": 219
+    },
+    "source_os_role": "secondary_implementation_compatibility_data_only",
+    "selection_order": [
+      "learning objective / technique family",
+      "scenario variants and real vulnerable applications",
+      "Lab composition and Challenge-to-Flag mapping",
+      "single-container runtime/service feasibility",
+      "image and memory cost"
+    ],
+    "composition_modes": [
+      "technique_variant_suite",
+      "connected_attack_chain",
+      "multi_application_suite",
+      "multi_service_pivot",
+      "integrated_challenge"
+    ],
+    "warning": "OS-family clusters and language/framework groups in this file are implementation notes. They must not determine which machines are selected or combined.",
+    "candidate_expansion": "frozen",
+    "java_priority": "last"
   }
 }
