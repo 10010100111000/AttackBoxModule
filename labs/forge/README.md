@@ -2,6 +2,10 @@
 
 **Status: four-stage implementation and full single-target E2E passed.** This is an independent reconstruction of the retired HTB machine's observable application and vulnerable behavior, not the original VM image.
 
+## Normal gallery functionality
+
+The first reconstruction accepted local images and remote URL imports but never listed any saved picture on the public gallery: the “Recently shared” section was empty placeholder copy, and successful uploads only displayed an opaque file link. The public homepage now discovers genuine stored picture files by inspecting their content signatures, lists the twelve latest uploads with working previews, and shows a normal empty-state link before anyone uploads. The uploaded confirmation displays an actual image preview, and saved pictures use the correct PNG/JPEG/GIF/WebP MIME type instead of forcing all files to JPEG. Non-image bytes are **still stored and retrievable via the original upload URL** so the vulnerable SSRF/FTP/SSH pathway is unchanged, but non-image imports are never advertised as gallery photographs. Independent acceptance tests a normal PNG upload and gallery before confirming all four original Flag stages.
+
 ## Player path and Flags
 
 One target image backs five Challenges. The four Flags are deliberately separate so learners can stop after any stage:
