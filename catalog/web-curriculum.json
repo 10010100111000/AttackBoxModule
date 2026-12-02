@@ -1905,11 +1905,11 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
-      "e2e_ci_workflow": ".github/workflows/conversor-e2e.yml",
+      "e2e_ci_status": "pending",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml"
     }
   ],
   "backlog": [
