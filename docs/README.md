@@ -42,6 +42,8 @@
 3. 和 [catalog/web-curriculum.json](../catalog/web-curriculum.json)、当前 `main/labs/`、正在处理的 PR 去重，确认它不是已完成或正在制作的同一目标。
 4. 选定后在开发分支实现并验证，记录对应 Challenge/Flag 和实际 CI 结果，再更新 catalog。**不要用研究文件里的旧“下一台”“已完成”字样代替实时状态，也不要因这些字样丢弃研究内容。**
 
+每台 Lab 完成时，必须同步其 README、writeup、活跃 Challenge、Flag 对应关系、catalog 状态和 CI 证据，并运行覆盖报告生成器。具体逐项检查见 [Lab Production Playbook：Mandatory documentation sync](LAB_PRODUCTION_PLAYBOOK.md#h-mandatory-documentation-sync-at-lab-completion)。研究文档中已有的来源和技术发现应保留，相关候选状态变化时同步修正。
+
 ## CI 与交付范围
 
 1. **PR 阶段**验证相应 Lab 的构建、健康、功能、版本化 Flag 与当前活跃 Challenge；独立 E2E 成功才记录该范围的 E2E 通过。
