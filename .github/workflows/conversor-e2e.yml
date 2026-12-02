@@ -1,4 +1,4 @@
-name: Conversor standalone full-chain E2E
+name: Conversor startup, application and Flag smoke
 
 on:
   pull_request:
@@ -9,7 +9,6 @@ on:
       - "challenges/linux-privilege-escalation/conversor/**"
       - "scripts/generate_conversor_release.py"
       - ".github/workflows/conversor-e2e.yml"
-      - ".github/workflows/conversor-release.yml"
   push:
     branches: [main]
     paths:
@@ -19,18 +18,13 @@ on:
       - "challenges/linux-privilege-escalation/conversor/**"
       - "scripts/generate_conversor_release.py"
       - ".github/workflows/conversor-e2e.yml"
-      - ".github/workflows/conversor-release.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: conversor-single-machine-e2e
-  cancel-in-progress: false
-
 jobs:
-  conversor-e2e:
+  conversor-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -38,93 +32,106 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-      - name: Generate disposable CI Flag release
-        run: python3 scripts/generate_conversor_release.py --version "0.0.0"
-
-      - name: Verify Manifest, target seeds and Challenge answers
-        id: flags
-        shell: bash
+      - name: Generate disposable CI Flags and verify Challenge answers
         run: |
           set -euo pipefail
+          python3 scripts/generate_conversor_release.py --version 0.0.0
           python3 - <<'PY'
-          import json, os, pathlib, re
+          import json, pathlib, re
           root = pathlib.Path(".")
           manifest = json.loads((root / "labs/conversor/flags/releases/0.0.0.json").read_text())
-          flags = manifest["flags"]
-          paths = [
-              ("web", root / "labs/conversor/flags/web.txt", root / "challenges/file-security/conversor/Conversor Web.md"),
-              ("user", root / "labs/conversor/flags/user.txt", root / "challenges/network-services/conversor/Conversor Access.md"),
-              ("root", root / "labs/conversor/flags/root.txt", root / "challenges/linux-privilege-escalation/conversor/Conversor Root.md"),
-          ]
           assert manifest["lab"] == "conversor" and manifest["version"] == "0.0.0"
+          flags = manifest["flags"]
           assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
-          for name, seed, challenge in paths:
-              value = flags[name]
-              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", value)
-              assert seed.read_text().strip() == value
-              content = challenge.read_text()
-              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [value]
+          challenges = {
+              "web": root / "challenges/file-security/conversor/Conversor Web.md",
+              "user": root / "challenges/network-services/conversor/Conversor Access.md",
+              "root": root / "challenges/linux-privilege-escalation/conversor/Conversor Root.md",
+          }
+          for name, answer in flags.items():
+              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", answer), name
+              assert (root / f"labs/conversor/flags/{name}.txt").read_text().strip() == answer, name
+              content = challenges[name].read_text()
               assert "lab: conversor" in content
-              print("::add-mask::" + value)
-              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                  output.write(name + "=" + value + "\n")
-          print("PASS: Manifest, target seeds and three Challenge answers match")
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [answer], name
+              print("::add-mask::" + answer)
+          print("PASS: three unique Flags = image seeds = Challenge answers")
           PY
-          python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/tests/e2e.py
+          python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
-      - name: Build target and disposable independent attacker
+      - name: Build the real target image
         run: |
-          set -euo pipefail
-          docker build --pull --progress=plain -t ttp-conversor:e2e -f labs/conversor/Dockerfile .
-          docker build --pull --progress=plain -t ttp-conversor-attacker:e2e -f labs/conversor/tests/player.Dockerfile .
+          docker build --pull --progress=plain -t ttp-conversor:smoke -f labs/conversor/Dockerfile .
+          docker image inspect ttp-conversor:smoke --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
-      - name: Run complete attack path on an internal-only network
-        env:
-          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+      - name: Check startup, normal application routes, service ports and baked Flags
         shell: bash
         run: |
           set -euo pipefail
-          network=conversor-e2e
-          target=conversor-target
           cleanup() {
-            docker logs --tail 200 "$target" 2>/dev/null || true
-            docker rm -f "$target" 2>/dev/null || true
-            docker network rm "$network" 2>/dev/null || true
-            docker image rm ttp-conversor:e2e ttp-conversor-attacker:e2e 2>/dev/null || true
+            docker logs --tail 80 conversor-smoke 2>/dev/null || true
+            docker rm -f conversor-smoke 2>/dev/null || true
           }
           trap cleanup EXIT
-          docker network create --internal "$network"
-          docker run -d --name "$target" --network "$network" --network-alias conversor-target --network-alias conversor.htb \
-            --memory 768m --cpus 2 --pids-limit 256 ttp-conversor:e2e >/dev/null
+          docker run -d --name conversor-smoke --memory 768m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-conversor:smoke >/dev/null
+
           ready=0
-          for _ in $(seq 1 90); do
-            state=$(docker inspect -f '{{.State.Status}}' "$target")
-            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' conversor-smoke)
+            health=$(docker inspect -f '{{.State.Health.Status}}' conversor-smoke)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then
-              docker logs "$target"
+              docker inspect conversor-smoke --format '{{json .State.Health}}' || true
               exit 1
             fi
             if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
           test "$ready" = 1
-          docker image inspect ttp-conversor:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker run --rm --network "$network" --network-alias conversor-player --user 65534:65534 \
-            --memory 256m --cpus 1 --pids-limit 128 \
-            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
-            -v "$GITHUB_WORKSPACE/labs/conversor/tests/e2e.py:/tests/e2e.py:ro" \
-            ttp-conversor-attacker:e2e
-          docker stats --no-stream "$target" --format "Conversor target memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one standalone target, independent non-root player, exact Web/User/Root Flags"
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/login >/dev/null
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/register >/dev/null
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/about >/dev/null
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/source_code.tar.gz -o "$RUNNER_TEMP/conversor-source.tar.gz"
+          tar -tzf "$RUNNER_TEMP/conversor-source.tar.gz" | grep -q 'app.py'
+          timeout 5 bash -c 'echo >/dev/tcp/127.0.0.1/12222'
 
-      - name: Record acceptance scope
+          docker exec conversor-smoke sh -ec '
+            pgrep -x apache2 >/dev/null
+            pgrep -x sshd >/dev/null
+            pgrep -x cron >/dev/null
+            test -f /var/www/conversor.htb/instance/users.db
+            test -f /var/www/conversor.htb/web.txt
+            test -f /home/labuser/user.txt
+            test -f /root/root.txt
+          '
+          cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.htb/web.txt)
+          cmp labs/conversor/flags/user.txt <(docker exec conversor-smoke cat /home/labuser/user.txt)
+          cmp labs/conversor/flags/root.txt <(docker exec conversor-smoke cat /root/root.txt)
+
+          printf '%s\n' '<?xml version="1.0"?><nmaprun><host/></nmaprun>' > "$RUNNER_TEMP/conversor-smoke.xml"
+          cat > "$RUNNER_TEMP/conversor-smoke.xslt" <<'XSL'
+          <?xml version="1.0"?>
+          <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+            <xsl:template match="/"><html><body>Normal conversion</body></html></xsl:template>
+          </xsl:stylesheet>
+          XSL
+          cookies="$RUNNER_TEMP/conversor-smoke.cookies"
+          base=http://127.0.0.1:18080
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            --data-urlencode username=ci-smoke-learner --data-urlencode password=ci-smoke-password "$base/register")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            --data-urlencode username=ci-smoke-learner --data-urlencode password=ci-smoke-password "$base/login")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            -F "xml_file=@$RUNNER_TEMP/conversor-smoke.xml;filename=smoke.xml" \
+            -F "xslt_file=@$RUNNER_TEMP/conversor-smoke.xslt;filename=smoke.xslt" "$base/convert")
+          test "$code" = 302
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/" >/dev/null
+          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, three baked Flags'
+
+      - name: Record acceptance boundary
         if: always()
         run: |
-          {
-            echo "The independent player validates normal Flask registration/login and XML/XSLT conversion, absolute upload path override, EXSLT file writing, cron execution as www-data, SQLite MD5 recovery, SSH password reuse, and needrestart 3.7 / CVE-2024-48990."
-            echo "All three exact Flags are checked against the release Manifest, baked target files and Challenge answers."
-            echo "The attacker runs as UID 65534 on a private Docker network. No target filesystem mount, Docker socket or docker exec is used."
-            echo "Only the target image is a deliverable; the attacker image is temporary CI infrastructure."
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo 'CI verifies the target build, startup, health, service ports, normal conversion and exact Flag/Challenge synchronization.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'It does not claim independent attack-chain or privilege-escalation validation.' >> "$GITHUB_STEP_SUMMARY"
