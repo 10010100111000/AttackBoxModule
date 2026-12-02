@@ -1,15 +1,15 @@
 # HTB Nocturnal
 
-A standalone reconstruction of the original HTB Nocturnal Linux machine. The PHP file-sharing application, SQLite database, OpenSSH user pivot and internal ISPConfig control panel are kept on one target host.
+A standalone reconstruction of the original HTB Nocturnal Linux machine. The public PHP file-sharing application, SQLite database, OpenSSH user pivot and internal ISPConfig control panel are kept on one target host.
 
 ## Player path
 
 1. Register a normal account and upload a document to understand the application workflow.
 2. Identify the IDOR in the view.php username/file parameters and compare response differences to enumerate usernames.
 3. Retrieve Amanda's ODT document. It contains a TryToPwn Web checkpoint and a custom lab administrator credential.
-4. Sign in to the admin panel and exploit newline/tab command injection in the backup password field to execute as www-data.
+4. Sign in to the admin panel, inspect the disclosed PHP source, and exploit newline/Tab command injection in the backup password field to execute as www-data.
 5. Read the application's .env and SQLite database, recover Tobias's custom MD5 password offline, and authenticate through OpenSSH.
-6. Discover ISPConfig 3.2.10p1 on loopback TCP/8080 and reach it through SSH local port forwarding.
+6. Discover ISPConfig 3.2.x on loopback TCP/8080 and reach it through SSH local port forwarding.
 7. Reuse Amanda's lab credential for the ISPConfig admin account and exploit CVE-2023-46818 in the real language editor to obtain root execution.
 
 ## Challenges and Flags
@@ -32,8 +32,9 @@ The reconstruction deliberately uses its own accounts and passwords rather than 
 
 ## Runtime
 
-- Ubuntu 20.04 target with Apache/PHP, SQLite, MariaDB for ISPConfig, OpenSSH and cron.
-- ISPConfig 3.2.10p1 is installed from the official release archive.
+- Ubuntu 20.04 target with Nginx 1.18, PHP-FPM 7.4, SQLite, MariaDB for ISPConfig, OpenSSH and cron.
+- Apache hosts the internal ISPConfig panel; the public application is served by Nginx.
+- The exact original ISPConfig patch version is not established. The reproduction pins the official vulnerable 3.2.10p1 release.
 - ISPConfig listens only on 127.0.0.1:8080; TCP/8080 is not exposed to the attacker network.
 - The vulnerable language editor is enabled through admin_allow_langedit=yes.
 - One target container and one separate disposable non-root attacker for E2E.
