@@ -1,49 +1,58 @@
 # Down — single-container HTB Down Web-to-root reconstruction
 
-**Status:** PR #129, draft; **full single-instance independent Web-to-root E2E passed** ([run 46953236538](https://github.com/10010100111000/AttackBoxModule/actions/runs/46953236538)). Not merged or published. This is an independent reconstruction, **not** the official HTB image or distributed original PHP source.
+**Status:** [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129), not merged or published. Original two-stage 0.2.0 full-chain [E2E passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/46953738789); new 0.3.0 **four-Flag** CI requires a separate passing run before it can be marked verified.
 
-## Upstream evidence
-- Official machine synopsis: https://www.hackthebox.com/machines/down
-- 0xdf original attack path and PHP code excerpts: https://0xdf.gitlab.io/2025/06/17/htb-down.html
-- Genuine upstream password manager: https://github.com/Julynx/pswm (v1.5; upstream commit `8509d42f726f8f6aeb8eb3e7eeb050c8a51d051d`, GPL-2.0; unmodified vendor program and license included)
-- The `cryptocode` dependency is pinned to v0.1; `prettytable` v3.7.0.
-- Original host was Ubuntu 22.04, Apache 2.4.52, curl 7.81.0, OpenSSH 8.9p1. This runtime uses Ubuntu 22.04 apt packages; **Ubuntu security revision numbers may differ**. CI reports the installed binaries; they are not presented as exact old patch releases.
+This is independently authored PHP based on the public HTB Down source excerpts, **not** an official HTB image.
 
-## Authentic attack path
-1. The HTTP 80 checker runs **system curl**. The URL-prefix regex validates only the beginning while shell command handling leaves spaces as separate arguments.
-2. Multi-URL curl calls permit `file://` local-file reads (including application source).
-3. That PHP source reveals `?expertmode=tcp`. It validates `intval(port)` but passes the original raw value to **netcat-traditional**, allowing `-e /bin/bash` and www-data shell.
-4. The original-style User Flag is readable by www-data from `/var/www/html/user_aeT1xa.txt`. As in the upstream box, source/file-reading can discover it without a shell. This is **not** a forced two-step lock.
-5. The genuine PSWM 1.5 program is installed as `/usr/bin/pswm`. The original publicly documented encrypted PSWM blob sits under `/home/aleks/.local/share/pswm/pswm`, with readable permissions. It is actual `cryptocode` ciphertext; recovering the master password permits decryption of aleks' system password.
-6. OpenSSH password authentication enters real non-root user `aleks` (UID 1000). Membership in standard Ubuntu `sudo` group grants `(ALL : ALL) ALL` **with a password**, not NOPASSWD.
-7. `sudo` obtains UID 0 and reads the Root Flag from `/root/root.txt` (0600).
+## Provenance and real components
 
-## Challenges / versioned Flags
-One image and one running target serve three Challenge documents:
-- `challenges/integrated/down/Down.md`: User then Root Flags (cumulative original machine).
-- `challenges/file-security/down/source-review.md`: focused original User Flag, file-read objective.
-- `challenges/linux-privilege-escalation/down/vault-recovery.md`: focused Root Flag after Web foothold.
+- Public original writeup with PHP route excerpts: https://0xdf.gitlab.io/2025/06/17/htb-down.html
+- Official machine: https://www.hackthebox.com/machines/down
+- Real upstream [Julynx/pswm](https://github.com/Julynx/pswm) v1.5 from commit `8509d42f`, GPL-2.0 and its license included. Its authentic `cryptocode`-encrypted vault is kept intact.
+- Ubuntu 22.04, native Apache/PHP, curl, netcat-traditional, OpenSSH and sudo. Security patch revisions can differ from the original host.
 
-Two distinct baked, versioned static values. `scripts/generate_down_release.py --version 0.2.0` reuses the existing immutable `flags/releases/0.2.0.json`, syncs `flags/user.txt`, `flags/root.txt` and all Challenge quiz answers. A new version creates a fresh random pair **in CI / release workflow**, not on Worker startup. Legacy 0.1.0 Web-only manifest is kept for history and cannot be released under the newer schema.
+## Real attack path
 
-## Container and isolation
-- One Ubuntu 22.04 image, HTTP 80 and SSH 22; Apache and SSH run inside the target; no nested Docker, elevated capability, host escalation, host mount or Worker injection.
-- Target root is **container root**, never the Docker host root.
-- Web User Flag is readable by `www-data`; PSWM vault is readable to lower-privilege users by original design; `/root/root.txt` is owner-only.
-- Build context excludes test clients. Attacker E2E image uses UID 10001 and is never published as a Lab image.
-- `HEALTHCHECK` checks both HTTP and SSH. E2E uses one isolated Docker network and one target instance.
+1. Public HTTP URL checker uses system `curl`. The prefix-only `http(s)://` regex does not prevent a second `file://` argument. Application source and a local file can be read.
+2. The source reveals `?expertmode=tcp`. It checks `intval(port)`, but the raw port is passed to `nc`, allowing genuine command execution as `www-data`.
+3. The target contains a genuine PSWM 1.5 vault under `/home/aleks/.local/share/pswm/pswm`; decrypt its real `cryptocode` ciphertext to recover the normal user's SSH password.
+4. Use OpenSSH to sign in as `aleks` (non-root), then use its standard Ubuntu sudo authorization (password required) to obtain root in the **target container only**.
 
-```sh
-python3 scripts/generate_down_release.py --version 0.2.0
+## Four independent versioned Flags
+
+One Lab image serves **five Challenge documents**: one comprehensive four-quiz path plus four focused scenarios. Each stage has a distinct, immutable `0.3.0` seed.
+
+| Stage | Flag seed | Target location | Intended identity / technique |
+|---|---|---|---|
+| 01: File Read | `flag01` | `/var/www/html/user_aeT1xa.txt` | Read through real curl `file://` |
+| 02: Web Execution | `flag02` | `/home/www-data/web.txt` | Investigate netcat argument injection and `www-data` shell |
+| 03: SSH User | `user` | `/home/aleks/user.txt` | Decrypt genuine PSWM vault, SSH in as `aleks` |
+| 04: Root | `root` | `/root/root.txt` | Authenticate as `aleks` and use native sudo to UID 0 |
+
+**Real security boundaries:** file01 and file02 are both readable by `www-data`. Therefore stage 02 is a **learning objective**, **not** a technical requirement for reading its Flag: using curl for both may also work. The SSH User Flag is `0400 aleks`, and the Root Flag is `0600 root`; those stages have actual Unix-user boundaries. Do not add artificial special-case endpoints or Flag unlocks just to enforce order. `flag01` intentionally preserves the discoverable original-style Web Flag path.
+
+The five Challenge files are:
+
+- `challenges/integrated/down/Down.md` — cumulative four Flag quizzes.
+- `challenges/file-security/down/source-review.md` — File Read.
+- `challenges/command-injection/down/tcp-shell.md` — Web Execution.
+- `challenges/network-services/down/ssh-credential.md` — SSH User.
+- `challenges/linux-privilege-escalation/down/vault-recovery.md` — Root.
+
+## CI-baked Flags, no Worker injection
+
+`scripts/generate_down_release.py --version 0.3.0` creates the versioned Manifest **once**, reuses it for identical release versions, and writes four seeds and the quiz answers across five Challenges. Its release workflow commits seeds, Manifest and answers together. The image copies them at build time; the target entrypoint only checks for non-empty files. It never randomizes at runtime.
+
+Historical `0.1.0` and `0.2.0` manifests are preserved for audit, not reused for `0.3.0`. The tests launch one target and a separate non-root client that connects over a private Docker network. No host-privileged mode, nested Docker, Worker deployment or CI attacker image publication.
+
+```bash
+python3 scripts/generate_down_release.py --version 0.3.0
 docker build -t ttp-down:dev -f labs/down/Dockerfile labs/down
 docker run --rm -p 8080:80 -p 2222:22 ttp-down:dev
 ```
 
-## Verification and resource metrics
-`.github/workflows/down-e2e.yml` checks seed/quiz consistency, service version logs, health, **native curl file read**, **real nc RCE**, **PSWM cryptocode decrypt**, **SSH password authentication**, **failed unprivileged Root Flag read**, and **real sudo UID 0 and Root Flag**.
+## Verification
 
-The Web-only 0.1.0 evidence is historical. The dedicated full chain passed at commit 7aadc39e26a30a2dec445f0cda3ff9b552c53c87. **This is test evidence for the PR source, not a claim that main GHCR has published the image.**
+`.github/workflows/down-e2e.yml` validates the release/quiz mapping and, over actual HTTP/SSH, retrieves all four Flags in the real chain. It also checks that `www-data` cannot read the SSH User Flag and that the ordinary SSH user cannot read Root without sudo.
 
-GPL-2.0 PSWM source is included unchanged in `vendor/pswm` with its upstream `vendor/LICENSE`. The Web page and stylesheet are independently written, not verbatim upstream proprietary assets.
-
-**Measured from full E2E:** 92,430,166 bytes (88.15 MiB), runtime 14.54 MiB, 9 PIDs. Apache 2.4.52 Ubuntu, curl 7.81.0, OpenSSH 8.9p1 Ubuntu-3ubuntu0.18, PHP 8.1.2-1ubuntu2.29.
+The last fully verified **prior release** was 0.2.0: image 92,431,824 bytes, 14.55 MiB memory, 9 PIDs, Apache 2.4.52, curl 7.81.0, OpenSSH 8.9p1 and PHP 8.1.2 Ubuntu build. These are **not** 0.3.0 resource measurements.

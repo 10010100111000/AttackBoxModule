@@ -14,8 +14,17 @@
 | Vault | /home/aleks/.local/share/pswm/pswm | Original public ciphertext and upstream PSWM 1.5 Python program | Non-secret weak master password as original |
 | User pivot | PSWM decrypt -> aleks SSH | Real OpenSSH password authentication | Static reference credentials |
 | Root | aleks standard sudo group | Ubuntu sudo policy, password required | UID 0 in target container |
-| Flag scheme | Web-accessible user and root-only root | Two CI-baked versioned TTP Flags | User file name remains discoverable via original mechanism |
+| Flag scheme | Original Web User and root-only root | Four CI-baked 0.3.0 staged TTP Flags | File-read + Web Shell share www-data UID, SSH and Root enforce distinct identities |
 
-No source-level upstream application distribution has been verified; do not describe the independently authored PHP UI as recovered original source. PR remains draft for review; dedicated full chain CI run 46953236538 passed for commit 7aadc39e26a30a2dec445f0cda3ff9b552c53c87. Generic image build must pass on final source before merging.
+No source-level upstream application distribution has been verified; do not describe the independently authored PHP UI as recovered original source. PR #129 is open for review; its older 0.2.0 dedicated full chain CI run 46953236538 passed for commit 7aadc39e26a30a2dec445f0cda3ff9b552c53c87. Generic image build must pass on final source before merging.
 
 **Measured target:** 92,430,166 bytes (88.15 MiB), 14.54 MiB RAM and 9 PIDs. Measured binaries: Apache/2.4.52 (Ubuntu), curl 7.81.0, OpenSSH 8.9p1 Ubuntu-3ubuntu0.18 and PHP 8.1.2-1ubuntu2.29.
+
+## 0.3.0 focused assessments
+
+- `flag01` is readable through native curl file read, `/var/www/html/user_aeT1xa.txt`.
+- `flag02` is in `/home/www-data/web.txt`; real netcat Shell can read it, but curl may too because both processes have the same UID. No artificial stage locking is claimed.
+- `user` is in `/home/aleks/user.txt` (0400 owned by aleks), only accessible after a real account boundary.
+- `root` is in `/root/root.txt` (0600 root), protected from aleks until normal sudo authentication.
+- Release version `0.3.0` has four independent Flag values and five Challenge mappings. Old 0.1.0 and 0.2.0 Manifests are kept as history.
+- The complete 0.3.0 independent E2E and image sizing must be verified separately; the metrics above are previous-release evidence.
