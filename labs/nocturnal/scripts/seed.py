@@ -33,26 +33,20 @@ def make_odt(path: Path, lines: list[str]) -> None:
         + "</office:text></office:body></office:document-content>"
     )
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr(
-            "mimetype",
-            "application/vnd.oasis.opendocument.text",
-            compress_type=zipfile.ZIP_STORED,
-        )
+        archive.writestr("mimetype", "application/vnd.oasis.opendocument.text", compress_type=zipfile.ZIP_STORED)
         archive.writestr("content.xml", content)
         archive.writestr(
             "META-INF/manifest.xml",
             '<?xml version="1.0" encoding="UTF-8"?>'
             '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" '
             'manifest:version="1.2"><manifest:file-entry manifest:full-path="/" '
-            'manifest:media-type="application/vnd.oasis.opendocument.text"/>'
-            '</manifest:manifest>',
+            'manifest:media-type="application/vnd.oasis.opendocument.text"/></manifest:manifest>',
         )
 
 def main() -> None:
     DB_DIR.mkdir(parents=True, exist_ok=True)
     UPLOADS.mkdir(parents=True, exist_ok=True)
     BACKUPS.mkdir(parents=True, exist_ok=True)
-
     if DB_PATH.exists():
         DB_PATH.unlink()
 
@@ -77,7 +71,6 @@ def main() -> None:
     connection.executemany(
         "INSERT INTO users(username,password,role) VALUES(?,?,?)",
         [
-            ("admin", md5("Reserved-Admin-Account-2026!"), "user"),
             ("amanda", md5(AMANDA_PASSWORD), "admin"),
             ("tobias", md5(TOBIAS_PASSWORD), "user"),
         ],
@@ -87,33 +80,28 @@ def main() -> None:
     note = [
         "Nocturnal Shared Services - Internal Note",
         "To: Amanda",
-        "Nocturnal has set the following temporary password for you: " + AMANDA_PASSWORD,
-        "This password has been set for all our services.",
+        "Your temporary application password is: " + AMANDA_PASSWORD,
+        "Use this password to sign in to the Nocturnal web application.",
         "Please rotate it after the maintenance window.",
         "TryToPwn Web checkpoint: " + idor_flag,
     ]
-    document_path = UPLOADS / "amanda" / "welcome.odt"
+    document_path = UPLOADS / "amanda" / "privacy.odt"
     make_odt(document_path, note)
-
-    amanda_id = connection.execute(
-        "SELECT id FROM users WHERE username='amanda'"
-    ).fetchone()[0]
+    amanda_id = connection.execute("SELECT id FROM users WHERE username='amanda'").fetchone()[0]
     connection.execute(
         "INSERT INTO files(user_id,filename,stored_path) VALUES(?,?,?)",
-        (amanda_id, "welcome.odt", str(document_path)),
+        (amanda_id, "privacy.odt", str(document_path)),
     )
     connection.commit()
     connection.close()
 
     env_path = ROOT / ".env"
     env_path.write_text(
-        "APP_ENV=production\n"
-        "DB_CONNECTION=sqlite\n"
+        "APP_ENV=production\nDB_CONNECTION=sqlite\n"
         "DB_PATH=" + str(DB_PATH) + "\n"
         "UPLOAD_ROOT=" + str(UPLOADS) + "\n",
         encoding="utf-8",
     )
-
     os.chown(DB_DIR, 0, 33)
     os.chmod(DB_DIR, 0o770)
     os.chown(DB_PATH, 0, 33)
