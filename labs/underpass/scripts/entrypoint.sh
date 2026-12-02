@@ -13,7 +13,7 @@ for i in $(seq 1 60); do
 done
 mariadb-admin ping --silent >/dev/null
 if ! mariadb -Nse "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='raddb'" | grep -qx raddb; then
-  mariadb -e "CREATE DATABASE raddb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+  mariadb -e "CREATE DATABASE raddb CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci"
   mariadb raddb < /opt/underpass/freeradius.sql
   mariadb raddb < /opt/underpass/daloradius.sql
   mariadb raddb <<'SQL'
