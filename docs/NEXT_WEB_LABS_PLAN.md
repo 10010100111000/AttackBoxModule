@@ -1,115 +1,123 @@
-# 靶机资源统计与架构复用研究计划
+# 靶机资源复用与最终选题计划
 
 **Updated:** 2026-12-02  
 **机器清单：** `catalog/machine-research.json`  
 **架构指纹：** `catalog/machine-architecture.json`  
 **组合研究索引：** `catalog/machine-compositions.json`  
-**详细组合研究：** `docs/WEB_LAB_COMPOSITION_PROPOSALS.md`
+**架构研究：** `docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md`  
+**PR：** #110
 
-## 当前决策
+## 当前阶段决策
 
-**暂停新增 Lab 制作。** 当前工作阶段只做资料收集、机器统计、技术栈分类、底层环境复用和单机组合分析。不得按候选清单直接开始制作，也不创建新靶机镜像。
+**候选收集已冻结，进入架构复用与资源成本评估阶段。**
 
-## 当前资料基线
+用户确认现有 HTB / OffSec PG 候选数量已经足够，不希望继续无限扩充。下一步不再主动搜索新机器，不启动靶机制作，不创建新 Dockerfile，不构建或发布镜像。
 
-| 来源 | 收录记录 | 说明 |
+**Java 是最后优先级。** 保留已有 Java 资料和 main 中 Inject 的运行时参考，但在非 Java 方向完成复用矩阵前，不继续扩展 Java 研究或制作计划。
+
+## 1. 当前资源基线
+
+| 来源 | 记录数 | 说明 |
 |---|---:|---|
-| HTB Linux | 340 | 0xdf 社区机器索引快照，不代表 HTB 官方完整清单 |
-| OffSec PG Linux | 103 | TheNorthernLights 社区 walkthrough 索引，平台归属仍需逐台核实 |
-| PG Play 补充 | 17 | 来源仓库明确标注为 VulnHub-origin，不计作 OffSec 原创 |
-| **合计** | **460** | 记录数，不等于 460 台均已深度审查 |
+| HTB Linux | 340 | 0xdf 社区索引快照，不代表 HTB 官方完整目录 |
+| OffSec PG Linux 社区记录 | 104 | TheNorthernLights 索引 + 本轮已选 Scrutiny 补充；具体 Play/Practice 身份按来源证据标注 |
+| PG Play / VulnHub-origin 补充 | 17 | 社区索引明确说明源自 VulnHub，不算 OffSec 原创 |
+| **总计** | **461** | 来源记录数，不等于 461 台均已深审或适合制作 |
 
-当前状态：HTB 有 25 条映射到现有 Lab、98 条历史候选记录、217 条未审查；PG 社区索引有 69 条历史候选记录、27 条未审查，其余为暂缓/排除/资料不完整。候选记录不代表版本、漏洞和 Docker 复现已核实。
+当前候选状态：HTB 98 条历史候选、OffSec PG 70 条候选记录。其余记录保留为已制作、未审查、暂缓或补充参考。
 
-## 研究工作流
+main 当前有 32 个 Lab 目录；机器资源库中有 25 条 HTB 记录明确映射为 `existing_lab`。候选身份统一使用 `platform:id`，跨平台同名机器不自动合并。
 
-### 1. 完整候选资料
+## 2. 候选冻结规则
 
-- 优先 HTB Machines 与 OffSec Proving Grounds，重点 OSCP 风格 Linux 单机。
-- VulnHub 作为补充；PG Play 中的 VulnHub-origin 必须标明原始来源。
-- 逐条保留来源链接、难度、操作系统、现有 Lab 对应关系和审查状态。
-- 继续补充社区索引未覆盖的机器，不把社区快照称为官方完整目录。
+- 不再新增 HTB、PG 或 VulnHub 候选。
+- 只允许修正已有记录的来源、机器身份、版本证据和架构标签。
+- 本轮已经挑选的六台 PG 机器同步入架构研究：Flimsy、Sybaris、Fantastic、Clue、Scrutiny、Chatty。
+- PG Play 与 PG Practice 必须区分：PG Play 是 VulnHub 社区生成机器；PG Practice 包含 OffSec 自制机器及 PG Play 访问权限。社区 Writeup 未能确认具体官方机器归属时，保留“未独立核实”。
+- 不把候选记录数当成制作队列；不自动按候选顺序开始实现。
 
-### 2. 底层架构指纹
+## 3. 下一阶段工作
 
-每台候选记录可识别的技术栈信号：
+### A. Main 去重与身份核对
 
-- OS / 发行版与基础镜像家族
-- 语言 Runtime
-- Web Server / Reverse Proxy
-- 框架与业务应用
-- 数据库、缓存和消息服务
-- 网络服务与管理面
-- 本机 loopback 服务、端口和进程关系
+- 以 main 的 32 个 Lab 目录作为当前实现基线。
+- 对候选按 `platform:id` 匹配，核实已有 Lab、同名跨平台机器和历史记录。
+- 同名不等于同一原题；只有原始 VM/镜像/题目身份相同才建立 duplicate 关系。
 
-当前架构 JSON 的统计来自社区索引标签。标签只用于发现线索，不代表已确认的安装清单、精确版本或同机拓扑。逐台深审时必须回到原题和可靠 Writeup 核实。
+### B. OS Base 复用矩阵
 
-### 3. 复用分级
+优先核实这些基础环境：
 
-| 复用级别 | 判断条件 | 处理方式 |
+| OS 家族 | 当前研究方向 | 处理 |
 |---|---|---|
-| 基础镜像层复用 | OS、系统库和构建基础兼容 | 多个独立 Lab 共用 Docker build base |
-| Runtime 层复用 | 语言版本、扩展和运行依赖兼容 | 共用 PHP/Python/Node/Java Runtime 层 |
-| 服务模板复用 | 数据库、代理或网络服务配置兼容 | 复用构建模块，不共享题目数据和 Flag |
-| 同一 Lab 环境复用 | 应用、服务、权限和网络边界可在一个目标实例中共存 | 多个 Challenge 指向同一 Lab |
-| 单机组合 | 有真实业务、文件、凭据、身份、数据流或信任关系 | 设计一个连贯的多阶段目标 |
-| 保持独立 | OS/内核/依赖冲突，或攻击路径没有真实联系 | 独立 Lab，不强行拼接 |
+| Ubuntu 20.04 | Flimsy、Scrutiny 及已有 Python/PHP/Node 候选 | 第一优先：核对发行版、apt 包和可共享 layer |
+| Ubuntu 22.04 | Conversor、Socket、Codify、FormulaX、Sandworm 等 | 第二优先：核对真实 OS release 和基础镜像 |
+| Debian 12 Bookworm | main 的 Editorial、Forge、Headless、Environment、NodeBlog | 现有基线：检查实际 image manifest/layer digest |
+| Ubuntu 24.04 | Imagery、Yummy | 评估是否值得建立独立 base |
+| CentOS family legacy | Sybaris | 独立旧系统基线，不强行迁移到现代发行版 |
+| OS 未确认 | Clue、Fantastic、Chatty | 暂不计入 OS 复用收益，先核实来源证据 |
 
-### 4. 组合研究
+SSH 软件包版本只能作为发行版线索，不等于 `/etc/os-release` 或镜像 digest 已确认。
 
-- 以 #109 的 148 项组合研究为起点，继续补充 HTB / PG 的真实单机案例。
-- 识别不同原题之间可以共享的环境组件，以及可以组合的服务/攻击路径。
-- Web 不必是初始入口；FTP、SMB、SNMP、DNS、代理、邮件、数据库和管理服务均可成为入口。
-- 不因知识点重复而淘汰候选；但也不能只因为标签相同就合并。
-- 每个组合都要说明真实组件、来源、同机拓扑、连接关系、资源成本和不应组合的边界。
+### C. 非 Java Runtime 与服务复用
 
-### 5. 空间成本分析
+研究顺序：
 
-优先统计哪些层可复用，再估算最终独立目标镜像数量和磁盘收益：
+1. Python：对照 main 的 Editorial / Forge / Headless，核对 Python 3.8、3.10、3.11、3.12 兼容边界。
+2. PHP：对照 main 的 Environment / Usage，核对 PHP 版本、扩展、FPM 与系统库。
+3. Node.js：对照 main 的 NodeBlog / Soccer，核对 Node 18/20 和 MongoDB 版本边界。
+4. 数据库和网络服务：MySQL/MariaDB、PostgreSQL、Redis、MongoDB、Cassandra、FTP、SMB、SMTP、DNS、SNMP、SSH。
+5. 管理平台和代理：APISIX/OpenResty、Grafana、TeamCity、Gitea 等，单独标记服务体积和运行成本。
 
-- 同一基础镜像层可被多少 Lab 共享。
-- 哪些 Runtime/数据库层可做成公共构建层。
-- 哪些服务必须随目标单独打包。
-- 哪些候选可以合成同一个目标实例。
-- 镜像体积估算需区分共享层与每个 Lab 的独有层，不能简单相加或把压缩层重复计数。
+### D. 单机多 Challenge 与组合
 
-本阶段不构建新靶机镜像；空间收益先给出基于依赖和层结构的估算，未来只有在用户批准制作后才用实际构建数据校正。
+- 优先利用原题本身真实存在的同机服务关系。
+- Sybaris：FTP → Redis → Cron；可拆成服务入口、Redis 利用和 Root 权限边界 Challenge。
+- Clue：SMB → Cassandra Web → FreeSWITCH → SSH / sudo；保留真实服务边界。
+- Flimsy：APISIX → Linux 权限与 apt 配置；可拆分 Web/API 与 Root 阶段。
+- Fantastic：Grafana 文件读取 → 数据源凭据 → SSH → disk group。
+- Scrutiny：TeamCity → Git/SSH → 邮件和用户身份 → Root。
+- Chatty：Rocket.Chat → 本地 maidag 提权。
+- 不因多个机器有相同漏洞类型就合并；跨原题组合必须证明组件兼容、业务/数据/身份关系自然且不破坏原题攻击体验。
 
-## 当前架构共现线索
+### E. 镜像空间与运行成本
 
-以下为标签共现的研究线索，不是已确认的兼容组合：
+对每个候选估算并记录：
 
-- Python + Flask：33 条
-- PHP + Laravel：8 条
-- Node.js + Express：7 条
-- Java + Tomcat：5 条
-- Java + Spring Boot：4 条
-- Python + Django：4 条
-- PHP + WordPress：6 条
+- OS base layer 是否可共享。
+- Runtime 层是否可共享（版本、ABI、扩展一致）。
+- 数据库/服务是否独立运行，是否可以复用同一个官方基础层。
+- 应用和 Flag 层的独有体积。
+- 预计 RAM、启动耗时和额外进程数。
+- TeamCity、Rocket.Chat、Cassandra、FreeSWITCH 等重型组件是否值得保留。
 
-完整机器关联和逐条标签见 `catalog/machine-architecture.json`。
+实际节省量必须比较 image manifest / layer digest；未构建之前只能给出定性或估算，不能编造 MB 数。
 
-## 完成标准
+### F. Java 最后处理
 
-在恢复 Lab 制作前，至少完成：
+Java 方向当前排最后：
 
-1. HTB / PG 候选来源与统计口径清楚，未审查机器有明确状态。
-2. 现有 Lab 已从候选集中去重。
-3. 候选机器具有可追溯的架构指纹；未经核实的标签明确标记。
-4. 完成主要 Runtime / 数据库 / Web 服务家族的复用分析。
-5. #109 的组合研究全部保留并结构化索引。
-6. 对优先组合给出真实同机拓扑、兼容性、资源成本和风险。
-7. 形成“共享基础层 / 共用运行环境 / 合并为一个 Lab / 保持独立”四类最终建议。
-8. 最后再制定制作顺序，并交由用户确认。
+- 保留 Strutted、CozyHosting、Eureka、Principal、RedPanda 的现有研究。
+- main 的 Inject（Java 11 / Spring Boot 2.6.5 / Spring Cloud Function 3.2.2）仅作现有基线。
+- 暂不创建 Java Base，不继续扩展 Java 候选，不安排 Java Lab。
 
-## 不在当前阶段执行
+## 4. 最终交付物
 
-- 不开始 Conversor、Bamboo、Artificial 等候选的制作。
-- 不新增 Dockerfile、靶机应用或测试攻击链。
-- 不生成或发布新镜像。
-- 不修改 Worker、部署、平台调度和运行时架构。
+下一阶段完成后，必须形成一张逐候选矩阵，每台机器只进入以下一个主分类：
 
+1. **共享 OS Base**：独立 Lab，但复用相同 OS 基础层。
+2. **共享 Runtime / Service Template**：复用语言运行时、数据库或服务构建层。
+3. **同一 Lab 多 Challenge**：原题本身有真实同机关系，多个 Challenge 共用一个目标实例。
+4. **独立重型 Lab**：服务成本高或版本/拓扑独特，保持独立。
+5. **暂缓 / 排除**：资料不足、实现成本过高或不符合当前产品方向。
 
-## 第一轮架构复用研究结果
+最终再给出预计独立 Lab 数量、基础镜像种类、可复用层数量和潜在空间收益，并交由用户确认制作优先级。
 
-第一轮 Python/Flask 研究见 [`docs/MACHINE_ARCHITECTURE_REUSE_RESEARCH.md`](MACHINE_ARCHITECTURE_REUSE_RESEARCH.md)。重点结论：社区 tags 混合目标组件与 Writeup 辅助脚本；不能把 Python+Flask 标签共现数直接当作目标环境数。main 已有 Editorial、Forge、Headless 作为 Python 3.11 / Debian Bookworm 基线；新候选必须先按 `platform:id` 去重，再评估共享基础层。
+## 5. 当前不执行
+
+- 不再扩充候选机器。
+- 不制作新的靶机或 Challenge。
+- 不修改现有 Lab Dockerfile、Flag、CI 或 Worker。
+- 不创建公共基础镜像。
+- 不构建、推送或发布镜像。
+- 不把 Java 提前到当前研究队列。
