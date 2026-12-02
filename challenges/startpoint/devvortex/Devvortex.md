@@ -1,28 +1,27 @@
 ---
 category: Web Security
 tags:
-  - Info Disclosure
   - CMS
-summary: 一座研发门户表面平静，真正的秘密却藏在尚未公开的站点里。
+summary: 一座研发门户安静地迎接访客，却没人能保证每道入口都通向同一个世界。
 level: intermediate
 lab: devvortex
 ---
 
-Devvortex 对外提供技术门户与内容管理服务。面向访客的主页和内部使用的开发站点位于同一 HTTP 服务后面，但展示的内容并不相同。
+Devvortex 对外提供技术门户。看似普通的页面背后，还有一套支撑站点运营的内容管理系统。
 
-**访问方式：** 启动靶机后，通过 HTTP 80 访问目标。该 Lab 当前真实使用 `devvortex.htb` 和 `dev.devvortex.htb` 两个虚拟主机。请在攻击机的 `/etc/hosts` 中加入：
+**访问方式：** 启动靶机后，通过 HTTP 80 访问站点。当前环境的公开入口使用 `devvortex.htb`，请先在攻击机的 `/etc/hosts` 中添加：
 
 ```text
-<靶机IP> devvortex.htb dev.devvortex.htb
+<靶机IP> devvortex.htb
 ```
 
-然后打开 `http://devvortex.htb/`。这两个名称只用于本地靶机解析，不需要公网 DNS。
+然后打开 `http://devvortex.htb/`。若调查中发现其他虚拟主机名称，可自行添加到 hosts；无需公网 DNS。
 
 ```quiz
-title: 获取 Web 服务账户 /home/www-data/user.txt 中的 Flag
+title: 获取 Devvortex 站点服务端的 Flag
 kind: flag
 prompt: |
-  目标 Flag 位于 Web 服务账户 www-data 的 /home/www-data/user.txt 中。请通过目标 Web 服务取得文件内容，并提交完整 Flag。本 Challenge 不要求 SSH 登录或系统提权。
+  取得 Devvortex 站点服务端持有的 Flag，并提交完整内容。本题不要求 Linux 提权。
 answer: "TTP{ijxgfqrlht3dvvgu}"
 match: trim
 ```
