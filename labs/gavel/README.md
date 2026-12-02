@@ -18,6 +18,7 @@ Flags 01 and 02 are TryToPwn teaching additions; the original machine's conventi
 - SSH: port 22.
 - MySQL is local-only.
 - `gaveld`: `/var/run/gaveld.sock`, `root:gavel-seller`, mode `0660`.
+- `util-linux` provides `script` for the local PTY-backed `su` transition used by the User-stage acceptance.
 
 ## Local smoke test
 ```sh
