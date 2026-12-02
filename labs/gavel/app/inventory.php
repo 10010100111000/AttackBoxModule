@@ -1,0 +1,20 @@
+<?php
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/session.php';
+$sortItem=$_POST['sort'] ?? $_GET['sort'] ?? 'item_name';
+$userId=$_POST['user_id'] ?? $_GET['user_id'] ?? $_SESSION['user']['id'];
+$col="`".str_replace("`","",(string)$sortItem)."`";
+$results=[];
+try {
+ if($sortItem==='quantity') {
+  $stmt=$pdo->prepare("SELECT item_name,item_image,item_description,quantity FROM inventory WHERE user_id = ? ORDER BY quantity DESC");
+  $stmt->execute([$userId]);
+ } else {
+  // Faithful vulnerable behavior: user-controlled identifier is wrapped in backticks,
+  // then interpolated into a PDO template before its single user_id parameter.
+  $stmt=$pdo->prepare("SELECT $col FROM inventory WHERE user_id = ? ORDER BY item_name ASC");
+  $stmt->execute([$userId]);
+ }
+ $results=$stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch(Throwable $e) { $results=[]; }
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><title>Inventory - Gavel</title><link rel="stylesheet" href="assets/site.css"></head><body><header><h1>Gavel Auction</h1><nav><a href="index.php">Home</a> <a href="bidding.php">Bidding</a></nav></header><main><h2>Inventory</h2><form method="post"><label>Sort by <select name="sort"><option value="item_name">Item name</option><option value="quantity">Quantity</option></select></label><button>Sort</button></form><table><tbody><?php foreach($results as $row): ?><tr><?php foreach($row as $value): ?><td><?=htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8')?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></main></body></html>

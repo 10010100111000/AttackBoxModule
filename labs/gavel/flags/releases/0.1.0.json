@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "flag01": "TTP{gavelasqli2m4p7x}",
+    "web": "TTP{gavelbweb2m4p7xy}",
+    "user": "TTP{gavelcusr2m4p7xy}",
+    "root": "TTP{gaveldroot2m4p7x}"
+  }
+}
