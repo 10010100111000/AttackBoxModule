@@ -57,6 +57,6 @@ RUN set -eux; \
     nginx -t
 
 EXPOSE 22/tcp 80/tcp
-HEALTHCHECK --interval=20s --timeout=10s --start-period=120s --retries=6 \
+HEALTHCHECK --interval=10s --timeout=10s --start-period=30s --retries=4 \
   CMD ["/usr/local/bin/nocturnal-healthcheck"]
 ENTRYPOINT ["/usr/local/bin/nocturnal-entrypoint"]
