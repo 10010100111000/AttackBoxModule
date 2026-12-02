@@ -1,18 +1,18 @@
 # Original Cronos: Ubuntu 16.04 / Apache 2.4.18 / BIND 9.10 / PHP/MySQL 5.7.
 # Modern Ubuntu/PHP/Laravel are used here. Source-confirmed SQL and command
 # injection plus real root cron writable-artisan permissions are retained.
-FROM ubuntu:22.04 AS laravel-build
+FROM ubuntu:24.04 AS laravel-build
 ENV DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates git unzip php-cli php-common php-mbstring php-xml php-zip \
     php-curl php-mysql php-bcmath && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
-RUN composer create-project 'laravel/laravel:^10.0' /app \
+RUN composer create-project 'laravel/laravel:^13.0' /app \
     --no-dev --prefer-dist --no-interaction --no-progress --no-scripts \
  && cd /app && composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
  && rm -rf .git .github tests
 
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     apache2 libapache2-mod-php php-cli php-common php-mbstring php-xml \

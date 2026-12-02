@@ -2085,8 +2085,7 @@
       "primary_category": "sqli",
       "secondary_categories": [
         "command_injection",
-        "network_services",
-        "linux_privesc"
+        "service_pivot"
       ],
       "validated_skills": [],
       "implemented_skills": [
@@ -2096,9 +2095,9 @@
       ],
       "lab_ci_status": "unverified",
       "evidence": null,
-      "note": "HTB Cronos independently authored based on original source excerpts. Ubuntu 22.04 + actual BIND9 AXFR/PTR, Apache 3 vhosts, MariaDB + mysqli auth bypass, native ping/traceroute exec, Composer-created genuine Laravel 10 Artisan executed by root cron (writable by www-data), OpenSSH. One image, four CI-release versioned Flags and five Challenges. Historical original ran Ubuntu 16.04 and older Laravel/MySQL; runtime differs and must not be presented as exact historic machine. Four-Flag full-chain independent CI and resource sizing not verified. No Worker deployment.",
+      "note": "HTB Cronos independently authored based on original source excerpts. Ubuntu 24.04 + actual BIND9 AXFR/PTR, Apache 3 vhosts, MariaDB + mysqli auth bypass, native ping/traceroute exec, Composer-created genuine Laravel 13 Artisan executed by root cron (writable by www-data), OpenSSH. One image, four CI-release versioned Flags and five Challenges. Historical original ran Ubuntu 16.04 and older Laravel/MySQL; runtime differs and must not be presented as exact historic machine. Four-Flag full-chain independent CI and resource sizing not verified. No Worker deployment.",
       "variant_profile": {
-        "technology": "Ubuntu 22.04, BIND9, Apache2/PHP8.1, MariaDB mysqli, native ping/traceroute, genuine Composer Laravel 10 Artisan, cron, OpenSSH",
+        "technology": "Ubuntu 24.04, BIND9, Apache2/PHP8.3, MariaDB mysqli, native ping/traceroute, genuine Composer Laravel 13 Artisan, cron, OpenSSH",
         "initial_discovery": "TCP 22/53/80 and UDP 53, reverse PTR then DNS AXFR reveals admin VHost",
         "key_constraint_or_mechanism": "BIND permit-transfer + PHP mysqli authentication query concatenation + shell command concatenation in network tools + www-data-writable artisan executed by root cron",
         "attack_path": "PTR -> zone transfer -> hidden admin VHost -> SQLi auth bypass -> PHP exec command injection as www-data -> writable real Laravel artisan -> root cron",
