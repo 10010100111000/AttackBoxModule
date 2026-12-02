@@ -16,13 +16,15 @@ lab: era
 
 ## 任务
 
-调查 monitor 文件的属组权限、签名区段和周期执行逻辑，证明签名身份检查与可执行内容之间的信任缺陷，取得 Root Flag。
+在取得 Linux 普通用户访问权限后，研究周期执行的 `monitor`、ELF 签名与属组权限，最终读取 `/root/root.txt` 并提交其中的 **Root Flag**。`status.log` 中的监控日志不是 Flag。
+
+**判题范围：** 只提交上述指定位置的 Flag。它与同一靶机中的其他 Flag 分开判定，阶段之间不要求连续完成。
 
 ~~~quiz
 title: Signature Audit Flag
 kind: flag
 prompt: |
-  调查 monitor 文件的属组权限、签名区段和周期执行逻辑，证明签名身份检查与可执行内容之间的信任缺陷，取得 Root Flag。
+  在取得 Linux 普通用户访问权限后，研究周期执行的 `monitor`、ELF 签名与属组权限，最终读取 `/root/root.txt` 并提交其中的 **Root Flag**。`status.log` 中的监控日志不是 Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
 hint: 签名存在与签名有效不是同一件事；关注检查是否对实际可执行内容进行密码学验证。

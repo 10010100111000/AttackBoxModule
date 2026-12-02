@@ -1,6 +1,6 @@
 # Era — independently authored single-container lab
 
-**Branch:** `lab/htb-era`. **Status:** Era smoke, normal-service E2E, Flag/Challenge consistency, and changed-Lab image matrix passed on commit `28e5e70` (GitHub Actions Era run `46982160216`). This is an independent HTB-inspired lab, not an official HTB image. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
+**Status:** 5 independent Flag targets are documented and checked by `tests/flag-targets.sh` in CI (verification pending for this change). This is an independently developed HTB Era-inspired lab, not an official HTB image.
 
 ## Web upstream provenance
 
@@ -23,13 +23,13 @@ Map the target IP to `era.test` and `file.era.test` in the learner's hosts file.
 
 | Stage | Location | Exercise |
 | --- | --- | --- |
-| archive | In `site-backup-30-08-24.zip` audit document | Authenticated file IDOR / source backup |
-| identity | Admin-only file platform audit panel | Update security questions against arbitrary account |
-| ftp | `/deployment/transfer-audit.txt` on yuri's FTP | Password hashes and credential reuse |
-| user | `/home/eric/user.txt` (root:eric, 0640) | PHP SSH2 stream wrapper and local account; admin preview has blind execution behavior |
-| root | `/root/root.txt` | ELF signer trust and group-writable cron monitor |
+| archive | `site-backup-30-08-24.zip` → `ops/archive-audit.txt` | Authenticated file IDOR / source backup |
+| identity | Administrator `/manage.php` → `Administration audit` → `Review token` | Update recovery answers for a different account |
+| ftp | FTP TCP 21 → `/deployment/transfer-audit.txt` → `Reference` | Password hashes and credential reuse |
+| user | Linux user `eric`: `/home/eric/user.txt` | PHP SSH2 stream wrapper and local account |
+| root | Linux root: `/root/root.txt` | ELF signer trust and group-writable cron monitor |
 
-Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/integrated/era/Era.md` with all five quiz answers. A Challenge does not automatically unlock another.
+Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/integrated/era/Era.md` with all five quiz answers. **Do not enforce a fixed chain or require sequential completion.** Each quiz explicitly names the exact file, field or page containing *its* answer. A Flag discovered in another part of the machine is not a substitute for the requested one.
 
 The exact five answers are generated **once per release version** and checked into the source together with the Challenge quizzes. The container entrypoint **never generates or injects** Flags; `scripts/generate_era_release.py` synchronizes the version manifest, baked seed files and quizzes. The release dispatcher can generate a new version on a feature branch.
 
@@ -44,7 +44,9 @@ bash labs/era/tests/smoke.sh era-dev
 
 For FTP passive connections made from outside the container, route ports 30000–30010 on the lab network. Runtime/Worker network configuration is outside the scope of the image.
 
-`tests/e2e.sh` exercises a complete normal user journey inside the same disposable container: registration, login, upload, file lookup, download integrity, recovery-question login, logout, native FTP, internal SSH2 and execution of the unmodified scheduled monitor. The workflow copies this test file into the running CI container rather than packaging a test client into the published image. These checks do **not** claim to prove all five offensive exploitation paths.\n\n`.github/workflows/era-smoke.yml` runs a self-contained Docker health/functional smoke test on PR changes. The existing shared `lab-images.yml` already builds changed Lab directories, and publishes images on main pushes. It should not be modified to build every Lab.
+`tests/e2e.sh` checks normal user journeys in the disposable target: registration, login, upload, download, recovery login/logout, native FTP/SSH2, and the original monitor. `tests/flag-targets.sh` separately obtains and compares all five exact target values: archive document via authenticated download, admin review token via recovered session, FTP audit field via FTP, user file via SSH2 as `eric`, and root file as root after confirming `eric` cannot read it. The latter is a privileged-file **reachability** check, not a claim that automated ELF escalation has been proven. Each independent stage may start from a known account or fixture; a full chained exploitation script is not required.
+
+`.github/workflows/era-smoke.yml` runs the Docker health, normal-service E2E and Flag-target checks on PR changes. The existing shared `lab-images.yml` builds changed Lab directories and publishes images on `main` pushes. Test clients are copied into the disposable CI container and not packaged into the published image.
 
 ## Provenance / boundaries
 

@@ -16,13 +16,15 @@ ERA 为设计团队提供文件托管服务。你可以创建自己的账户并�
 
 ## 任务
 
-调查文件下载流程和文件归属校验。从其他用户的文件中恢复站点备份，找到备份中的 Archive Flag。
+调查文件下载时的账户归属检查，获取其他账户的备份包 `site-backup-30-08-24.zip`，并提交压缩包内 `ops/archive-audit.txt` 中的 **Archive Flag**。其他文件里的 Flag 不属于本题。
+
+**判题范围：** 只提交上述指定位置的 Flag。它与同一靶机中的其他 Flag 分开判定，阶段之间不要求连续完成。
 
 ~~~quiz
 title: Archive Access Flag
 kind: flag
 prompt: |
-  调查文件下载流程和文件归属校验。从其他用户的文件中恢复站点备份，找到备份中的 Archive Flag。
+  调查文件下载时的账户归属检查，获取其他账户的备份包 `site-backup-30-08-24.zip`，并提交压缩包内 `ops/archive-audit.txt` 中的 **Archive Flag**。其他文件里的 Flag 不属于本题。
 answer: "TTP{4rht22etlbor44mu}"
 match: trim
 hint: 比较自己的文件 ID 与管理页面展示的下载链接；文件记录的所有者是否在读取时验证？
