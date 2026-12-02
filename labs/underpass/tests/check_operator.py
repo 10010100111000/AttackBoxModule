@@ -54,8 +54,8 @@ def main():
 
     good = new_session()
     url, html = authenticate(good, "administrator", "radius")
-    if "index.php" not in url or "daloRADIUS :: Login" in html:
-        raise AssertionError("real operator session did not authenticate")
+    if "home-main.php" not in url or "daloRADIUS :: Login" in html:
+        raise AssertionError(f"real operator session did not authenticate: redirect={url}, body={html[:150]!r}")
     user_page = good.open(BASE + "mng-list-all.php", timeout=8).read().decode("utf-8", "replace")
     if "svcMosh" not in user_page:
         raise AssertionError("RADIUS user missing from actual authenticated application view")
