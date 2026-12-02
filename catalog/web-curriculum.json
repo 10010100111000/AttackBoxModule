@@ -2259,9 +2259,9 @@
       ],
       "validated_skills": [],
       "implemented_skills": [],
-      "lab_ci_status": "unverified",
-      "evidence": null,
-      "note": "HTB Code independent reconstruction in lab/htb-code. Native Flask/SQLAlchemy Python Code Editor, registered users and working SQLite-backed snippet CRUD, true Python execution, SSH user and upstream Go Backy backup wrapper; 0.1.0 has two versioned Flag seeds and three bound Challenges. Current build/business CI pending. No claim of exploit-stage E2E, main merge, or GHCR publication.",
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993124775",
+      "note": "HTB Code independent reconstruction on branch lab/htb-code, PR #163. Native Flask/SQLite CodeMirror editor, working registration/login and per-account snippet create/update/delete, genuine Python execution, real SSH and Go Backy source. Immutable 0.1.0 User/Root Flag seeds bind three Challenges. Image build, business workflows, SSH/Backy binary/permissions and exact answer consistency passed on CI #46993124775 at 747f84e0; no complete privilege-chain E2E. No main merge or GHCR release.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",
@@ -2270,7 +2270,7 @@
         "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
         "confidence": "implemented_pending_image_build_and_business_ci"
       },
-      "skill_mapping_stage": "implementation_pending_ci",
+      "skill_mapping_stage": "native_editor_business_CI_passed_full_security_stage_E2E_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
