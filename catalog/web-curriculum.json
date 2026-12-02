@@ -2015,6 +2015,52 @@
         "nocturnal-ssh",
         "nocturnal-ispconfig"
       ]
+    },
+    {
+      "id": "down",
+      "path": "labs/down",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "ssrf.basic",
+        "information_disclosure.source-code",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "https://0xdf.gitlab.io/2025/06/17/htb-down.html",
+      "note": "HTB Down standalone Web/User reconstruction in PR #129: native curl multiple-URL argument parsing permits local source disclosure; discovered expert TCP mode validates intval(port) but forwards raw port into genuine netcat-traditional -e, allowing www-data shell. CI and runtime resource measurements pending. Original PSWM/SSH/sudo Root stages explicitly not implemented. Single baked versioned User Flag and single Challenge. Do not mark E2E passing until current PR workflow succeeds.",
+      "variant_profile": {
+        "technology": "PHP 8.2 Apache, curl, netcat-traditional, Debian Bookworm",
+        "initial_discovery": "HTTP URL checking with server-side curl; read local source with curl second file:// URL",
+        "key_constraint_or_mechanism": "HTTP-only regex checks prefix; escapeshellcmd does not isolate arguments; expertmode validates intval(port) but forwards raw string into netcat",
+        "attack_path": "normal URL checker -> curl multi-URL local source -> expertmode=tcp -> nc -e parameter injection -> www-data User Flag",
+        "incremental_learning_value": "One authentic PHP/curl/netcat argument boundary with both file disclosure and parameter injection; no made-up escalation path",
+        "confidence": "independent_reconstruction_e2e_pending"
+      },
+      "skill_mapping_stage": "web_user_prototype_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
+      "challenge_slugs": [
+        "down"
+      ]
     }
   ],
   "backlog": [
