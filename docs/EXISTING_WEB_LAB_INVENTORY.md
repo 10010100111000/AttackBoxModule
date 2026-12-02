@@ -9,18 +9,18 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **32 台 Lab**
+- **33 台 Lab**
 - **30 台统一 E2E 通过**
 - **2 台专用完整攻击链 CI 通过**
-- **0 台待完成**
+- **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：32 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：32 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **31 / 31 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
+- **31 / 32 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **46 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **79 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -74,7 +74,9 @@
 
 ## 其余 main Lab
 
-当前 main 中没有其他待完成或 E2E 失败的 Lab。
+| Lab | 状态 | 验收 | 说明 |
+|---|---|---|---|
+| Conversor | configured | [独立完整链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/workflows/conversor-e2e.yml) | 单机复刻制作中；尚未通过完整攻击链验收 |
 
 ## 状态定义
 
