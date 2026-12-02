@@ -68,6 +68,13 @@ def main():
         if result.status != 200 or "</html>" not in rendered.lower():
             raise AssertionError(f"Original feature page did not render completely: {page}")
     print("PASS: original management and reporting pages")
+    base_url = os.environ.get("TARGET_URL", "http://127.0.0.1")
+    portal = client.open(base_url + "/daloradius/app/users/login.php", timeout=10)
+    portal_html = portal.read().decode("utf-8", "replace")
+    if portal.status != 200 or 'name="login_user"' not in portal_html or "</html>" not in portal_html.lower():
+        raise AssertionError("original end-user portal login failed to render")
+    print("PASS: native end-user login page")
+
 
 
     host = urlsplit(os.environ.get("TARGET_URL", "http://127.0.0.1")).hostname
