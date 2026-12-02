@@ -31,7 +31,14 @@
         <form method="post" action="/mailing">
             @csrf
             <label for="email">Email address</label>
-            <div class="form-row"><input id="email" name="email" type="email" placeholder="name@example.com" required><button type="submit">Subscribe</button></div>
+            <div class="form-row"><input id="email" name="email" type="email" maxlength="190" value="{{ old('email') }}" placeholder="name@example.com" required><button type="submit">Subscribe</button></div>
+            @if(session('mailing_status'))
+                <p class="mailing-notice success" role="status">{{ session('mailing_status') }}</p>
+            @endif
+            @if($errors->has('email'))
+                <p class="mailing-notice error" role="alert">{{ $errors->first('email') }}</p>
+            @endif
+            <p class="mailing-privacy">Your address is stored in our subscriber list. No external mailing service is connected to this site.</p>
         </form>
     </section>
 </main>

@@ -52,9 +52,24 @@ class EnvironmentController
 
     public function mailing(Request $request)
     {
-        $request->validate(['email' => ['required', 'email']]);
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190'],
+        ]);
+        $email = strtolower(trim((string) $data['email']));
 
-        return response()->json(['message' => 'Thank you for supporting the Environment Initiative.']);
+        // Real normal-business persistence in the same local SQLite database.
+        // The unique constraint also makes repeat submissions idempotent.
+        $stored = DB::table('mailing_subscribers')->insertOrIgnore([
+            'email' => $email,
+            'subscribed_at' => now(),
+        ]);
+
+        $message = $stored
+            ? 'Thank you! Your address has been saved to the Environment Initiative updates list.'
+            : 'This email address is already on the Environment Initiative updates list.';
+        // A browser form must return an HTML confirmation, not raw JSON.
+        // No email or external delivery service is claimed or simulated.
+        return redirect('/#mailing')->with('mailing_status', $message);
     }
 
     public function dashboard(Request $request)
