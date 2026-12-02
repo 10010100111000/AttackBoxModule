@@ -14,7 +14,7 @@
     "https://www.ispconfig.org/blog/ispconfig-3-2-11p1-released/",
     "https://karmainsecurity.com/KIS-2023-13"
   ],
-  "status": "single-machine implementation started; full Docker build and independent E2E pending",
+  "status": "validated: independent single-machine network-only four-stage E2E PASS",
   "components": [
     {
       "name": "OS",
@@ -60,28 +60,28 @@
       "identity": "unauthenticated",
       "mechanism": "Exploit view.php?username=X&file=Y without owner authorization. An invalid username returns 'User not found' while a valid username with a missing file returns 'File does not exist.' Enumerate amanda/tobias and retrieve Amanda's privacy.odt document.",
       "flag": "TryToPwn Web checkpoint in the leaked document",
-      "status": "implementation_target"
+      "status": "validated_network_e2e"
     },
     {
       "stage": "web_rce",
       "identity": "www-data",
       "mechanism": "Authenticate to the admin panel with Amanda's lab-created credential disclosed in the ODT. Inject a newline and Tab into the backup password field; the blacklist omits these characters and the PHP workflow concatenates the result into a shell command.",
       "flag": "TryToPwn Web RCE checkpoint readable by www-data",
-      "status": "implementation_target"
+      "status": "validated_network_e2e"
     },
     {
       "stage": "user",
       "identity": "tobias",
       "mechanism": "Read the application .env and SQLite users table as www-data, recover the custom MD5 password offline, and authenticate to the real OpenSSH service.",
       "flag": "/home/tobias/user.txt",
-      "status": "implementation_target"
+      "status": "validated_network_e2e"
     },
     {
       "stage": "root",
       "identity": "root",
       "mechanism": "Discover ISPConfig 3.2.x on loopback TCP/8080, tunnel through SSH, reuse Tobias's recovered SSH password for the ISPConfig admin account, and exploit the real language_edit.php records parameter PHP code injection (CVE-2023-46818) with admin_allow_langedit enabled.",
       "flag": "/root/root.txt",
-      "status": "implementation_target"
+      "status": "validated_network_e2e"
     }
   ],
   "lab_credentials": {
@@ -98,7 +98,7 @@
   },
   "fidelity_notes": [
     "This is an independent behavioral reconstruction, not a byte-for-byte copy of the original VM or private application source.",
-    "The public HTTP service is Nginx 1.18.0; Apache is retained only to host the internal ISPConfig control panel.",
+    "The public HTTP service is Nginx 1.18.0; Apache is used during ISPConfig installation only. The installed ISPConfig control panel is served on loopback TCP/8080 by a root-owned PHP CLI built-in server, preserving the genuine language-editor vulnerability and the Root privilege boundary.",
     "The original ISPConfig patch version is not established. 3.2.10p1 is an explicit vulnerable reproduction pin, not a claim about the exact original patch level.",
     "The application admin and SSH credentials are created for this lab and deliberately differ from public writeup credentials.",
     "The application credential disclosed by the IDOR document is Amanda's; the Tobias SSH password is separately reused for the ISPConfig admin account.",
@@ -108,5 +108,24 @@
     "The four Flags are TryToPwn teaching milestones; the original-style User and Root filesystem locations remain intact.",
     "No Docker socket, docker exec Flag retrieval, host mounts, container escape, or test-only backdoors.",
     "One target image, separate non-root attacker, one-instance independent E2E. Worker deployment and platform grading are out of scope."
-  ]
+  ],
+  "validation": {
+    "status": "passed",
+    "verified_at": "2026-12-02",
+    "workflow_run_id": 46937264385,
+    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385",
+    "scope": "one target and one disposable UID 65534 attacker, isolated internal Docker network, four exact versioned Flags",
+    "checks": [
+      "normal registration and file upload",
+      "unauthenticated username enumeration and IDOR of Amanda ODT",
+      "newline/Tab backup command injection with www-data execution",
+      "SQLite MD5 credential recovery and real Tobias SSH",
+      "internal ISPConfig reached only through SSH port forwarding",
+      "genuine ISPConfig 3.2.10p1 CVE-2023-46818 language editor code injection with UID 0 and exact root Flag"
+    ],
+    "target_image_bytes": 160080135,
+    "attacker_image_bytes": 46031534,
+    "target_memory_mib": 109.1,
+    "target_pids": 46
+  }
 }
