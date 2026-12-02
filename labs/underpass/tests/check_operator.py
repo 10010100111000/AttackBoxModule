@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Smoke-check the genuine daloRADIUS 2.2 beta operator workflow without modifying upstream."""
+from __future__ import annotations
+from http.cookiejar import CookieJar
+from html.parser import HTMLParser
+from urllib.parse import urlencode
+from urllib.request import build_opener, HTTPCookieProcessor
+
+BASE = "http://127.0.0.1/daloradius/app/operators/"
+
+class Token(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.value = None
+    def handle_starttag(self, tag, attrs):
+        props = dict(attrs)
+        if tag == "input" and props.get("name") == "csrf_token":
+            self.value = props.get("value")
+
+def new_session():
+    return build_opener(HTTPCookieProcessor(CookieJar()))
+
+def load_login(client):
+    reply = client.open(BASE + "login.php", timeout=8)
+    text = reply.read().decode("utf-8", "replace")
+    if "daloRADIUS :: Login" not in text or 'name="operator_user"' not in text:
+        raise AssertionError("original upstream operator login did not render")
+    parser = Token()
+    parser.feed(text)
+    if not parser.value:
+        raise AssertionError("missing original login CSRF token")
+    return parser.value
+
+def authenticate(client, name, password):
+    token = load_login(client)
+    data = urlencode({"operator_user": name, "operator_pass": password,
+                      "csrf_token": token, "location": "default"}).encode()
+    reply = client.open(BASE + "dologin.php", data, timeout=8)
+    return reply.url, reply.read().decode("utf-8", "replace")
+
+def main():
+    client = new_session()
+    css = client.open(BASE + "static/css/bootstrap.min.css", timeout=8)
+    if css.status != 200 or len(css.read()) < 10000:
+        raise AssertionError("upstream Bootstrap CSS assets are missing")
+    print("PASS: native login page and bundled CSS")
+
+    wrong = new_session()
+    wrong_url, wrong_text = authenticate(wrong, "administrator", "wrong-password-ttp")
+    if "login.php" not in wrong_url or "daloRADIUS :: Login" not in wrong_text:
+        raise AssertionError("invalid operator credentials were accepted")
+    print("PASS: wrong operator credentials rejected")
+
+    good = new_session()
+    url, html = authenticate(good, "administrator", "radius")
+    if "index.php" not in url or "daloRADIUS :: Login" in html:
+        raise AssertionError("real operator session did not authenticate")
+    user_page = good.open(BASE + "mng-list-all.php", timeout=8).read().decode("utf-8", "replace")
+    if "svcMosh" not in user_page:
+        raise AssertionError("RADIUS user missing from actual authenticated application view")
+    print("PASS: native operator dashboard and RADIUS user listing")
+
+if __name__ == "__main__":
+    main()
