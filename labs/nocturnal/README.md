@@ -43,7 +43,7 @@ The reconstruction deliberately uses its own accounts and passwords rather than 
 
 **Validated: four of four exact versioned Flags recovered by an independent, non-root, network-only attacker.** The full GitHub Actions acceptance run succeeded on December 2, 2026:
 
-- [Nocturnal full-chain E2E run 46937264385](https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385).
+- [Nocturnal full-chain E2E run 46938711430](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430).
 - Normal registration/upload, unauthenticated username enumeration and Amanda's ODT IDOR Flag: PASS.
 - PHP backup newline/Tab injection as www-data, SQLite and MD5 credential recovery, and real Tobias SSH User Flag: PASS.
 - Loopback-only ISPConfig through SSH tunneling, authenticated real CVE-2023-46818 language-editor PHP injection, UID 0 and the exact Root Flag: PASS.
