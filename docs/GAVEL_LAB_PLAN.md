@@ -1,0 +1,117 @@
+# Gavel — Lab Production Plan
+
+**Status:** Selected for implementation in branch `lab/gavel-single-machine`. This is a separate single-machine workstream from HTB Conversor, which is being handled in another conversation. Do not combine the two Labs.
+
+**Reference:** HTB Gavel — Linux, Medium, released 29 Nov 2025.  
+**Primary research:** [0xdf — HTB: Gavel](https://0xdf.gitlab.io/2026/03/14/htb-gavel.html)  
+**Official machine:** [Hack The Box — Gavel](https://www.hackthebox.com/machines/gavel)
+
+## 1. Selection rationale
+
+Gavel is a strong non-Java candidate with a coherent Web-to-root path and several real, distinct learning stages:
+
+- PHP auction application backed by MySQL.
+- Exposed Git metadata for source recovery.
+- A PDO prepared-statement SQL injection in the inventory sort expression.
+- Dynamic PHP function creation through the real runkit extension.
+- Credential recovery and a constrained local-user transition.
+- A custom native Unix-socket daemon and client, with a PHP CLI sandbox configuration flaw.
+
+Bamboo was not selected despite its earlier queue position: its PaperCut NG application adds a substantial Java runtime and higher reconstruction cost. Gavel better fits the current non-Java priority.
+
+## 2. Evidence-backed target model
+
+The public writeup establishes the following behavior:
+
+| Component | Evidence / implementation requirement |
+|---|---|
+| OS | Ubuntu 22.04.5 LTS is observed in the root shell |
+| HTTP | Apache httpd 2.4.52 |
+| SSH | OpenSSH 8.9p1 on Ubuntu |
+| Application | PHP auction site at `gavel.htb` |
+| Database | MySQL, accessed through PHP PDO |
+| Source exposure | Publicly accessible `.git/` directory |
+| Web RCE | `bid_handler.php` uses `runkit_function_add()` to execute the auction rule |
+| Local user | `auctioneer`; SSH explicitly denies this account, but its password works with `su` |
+| Privilege escalation | `gavel-util` sends requests to root-owned `gaveld` over `/var/run/gaveld.sock` |
+| Sandbox | Root daemon invokes PHP CLI with a restrictive `php.ini`; `file_put_contents` remains enabled |
+| Intended root path | `gavel-util` forwards `RULE_PATH`; `gaveld` accepts a readable PHP ini path and uses it for the next rule execution |
+
+The article demonstrates the SQLi on PHP 8.x and notes that the NULL-byte detail is needed for PHP 8.4, while the target behavior works without it on PHP 8.3 and earlier. The exact original PHP patch version and MySQL patch version are not independently established by the available source. Do not claim an exact original version until verified. The initial reproduction baseline will use the Ubuntu 22.04 PHP 8.1 package line and a compatible, source-pinned runkit7 build; this is a reproduction choice, not a claim that the original host's exact package version is known.
+
+## 3. Reconstructed player path
+
+1. Enumerate HTTP and SSH; discover the `gavel.htb` virtual host and add the training hostname to the player's hosts file.
+2. Discover the exposed Git metadata and recover the PHP application source.
+3. Register a normal account and inspect the auction / inventory functionality.
+4. Exploit the inventory query's unsafe SQL identifier construction and PDO placeholder interaction to enumerate the MySQL database.
+5. Recover the `auctioneer` bcrypt hash and crack it using the intended wordlist.
+6. Log in to the auctioneer admin panel, alter an auction rule, and trigger the real runkit-backed PHP execution through a bid request. The resulting shell runs as `www-data`.
+7. Use the recovered password to transition from the Web foothold to `auctioneer` with `su`. Preserve the SSH `DenyUsers auctioneer` behavior; do not make direct SSH login the intended route.
+8. Inspect the native `gavel-util` client, its Unix-socket protocol and the root-owned `gaveld` daemon.
+9. Identify the `RULE_PATH` environment value passed by the client. Point it to a readable permissive PHP ini file and submit a second rule to obtain root execution.
+
+The inventory `user_id` parameter also permits an IDOR-style read of another user's inventory. The writeup explicitly identifies it as outside the intended solve path. Record it as a possible additional Challenge only after the core Lab is complete; do not let it replace or shortcut the main SQLi objective.
+
+## 4. Challenge and Flag design
+
+One target image is shared by three independently selectable, cumulative Challenges. There is no cross-Challenge auto-unlock.
+
+| Challenge | Category | Ordered answers | Learning boundary |
+|---|---|---:|---|
+| Gavel Web | Web Security | Web Flag | Git source recovery → PDO SQLi → credential recovery → runkit PHP execution as `www-data` |
+| Gavel User | Linux Privilege Escalation | Web Flag, User Flag | Repeat the Web path, then use the recovered credential with `su` to become `auctioneer` |
+| Gavel Complete | Linux Privilege Escalation | Web Flag, User Flag, Root Flag | Repeat the earlier stages, then analyze and exploit `gavel-util` / `gaveld` and the `RULE_PATH` sandbox configuration |
+
+Flag placement:
+
+- Web Flag: a dedicated file outside the document root, readable by `www-data` after the real Web RCE.
+- User Flag: `/home/auctioneer/user.txt`, readable only by `auctioneer`.
+- Root Flag: `/root/root.txt`, readable only by root.
+
+The Web Flag is a TryToPwn learning-stage addition; the original writeup documents the conventional User and Root flags. Keep that distinction explicit. Generate all three Flags in CI, bake them into the final image, and synchronize the matching Challenge answers through the versioned release manifest. Do not add runtime randomization or Worker-side Flag injection.
+
+## 5. Runtime reconstruction
+
+Build one Linux Docker target image containing:
+
+- Ubuntu 22.04 base.
+- Apache and PHP with PDO MySQL.
+- A real MySQL server and seeded auction application database.
+- The real runkit7 extension, built from a pinned upstream source release compatible with the selected PHP version. Preserve the application's observed legacy `runkit_function_add()` API and verify it at build/runtime.
+- OpenSSH with `DenyUsers auctioneer`.
+- A native C `gavel-util` client and native C `gaveld` daemon, using a real Unix-domain socket and the JSON/YAML libraries required by their protocol.
+- Root-owned daemon, socket ownership `root:gavel-seller`, mode `0660`; `auctioneer` belongs to `gavel-seller`.
+- A restrictive PHP CLI ini under `/opt/gavel/.config/php/php.ini`. Keep `file_put_contents` available while disabling the documented command-execution and file/network functions.
+- The exposed `.git/` application metadata and the original virtual-host discovery behavior.
+
+The custom binaries are machine-specific components and must reproduce the observed client/daemon protocol and trust boundary. Do not replace them with a shell script, a fake command, or a web API. Preserve a single target host; multiple services inside that host are expected.
+
+## 6. CI and release acceptance
+
+Follow the repository's current policy:
+
+- Build the target image.
+- Verify versioned Flag manifest, image seed files and all Challenge answers match.
+- Start one target container and require a healthy state.
+- Verify the auction home page responds, MySQL is ready, SSH is listening, the daemon process and Unix socket exist, and Flag ownership/modes are correct.
+- Validate PHP/runkit loading and the expected native binaries are present.
+- Do not add an offensive end-to-end attack chain or a disposable attacker image. CI is for build/startup/health, Flag synchronization, ports and critical service paths—not Worker deployment or platform grading.
+
+After merge to `main`, the existing lab image workflow should build and publish the image. Worker deployment is outside this repository task.
+
+## 7. Implementation order
+
+1. Pin and build the Ubuntu / Apache / PHP / runkit7 / MySQL dependency baseline.
+2. Implement the auction application, database seed and exposed Git metadata; prove the SQLi and runkit behavior using isolated local checks during development.
+3. Implement the native `gavel-util` / `gaveld` protocol and PHP sandbox behavior.
+4. Add the three versioned Flag seeds and cumulative Challenge records.
+5. Add smoke/health CI, source-lock evidence and the player-facing `writeup.md`.
+6. Measure final image size, runtime memory, PID count and startup time; record the actual results.
+
+## 8. Open evidence items
+
+- Confirm the exact original PHP version if a reliable source becomes available.
+- Confirm the runkit7 release and legacy function aliases against PHP 8.1 in the actual image build.
+- Pin the exact upstream source/version for all installed components; distinguish observed original versions from reproduction pins.
+- Ensure the SQLi and RCE are caused by the real PHP/PDO/runkit behavior, and that the Root path is caused by the native daemon's real environment/config handling.
