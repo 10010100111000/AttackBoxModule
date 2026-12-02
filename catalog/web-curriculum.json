@@ -2693,16 +2693,14 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "NodeBlog 已通过单靶机三枚 Flag 完整 E2E。下一台 Zipping，验证 ZIP Symlink 文件读取、MariaDB UNION/FILE 与 PHP LFI。",
-    "next_candidates": [
-      "soccer",
-      "trick",
-      "funnel"
-    ],
-    "scope": "针对 XSS，优先独立的真实受影响组件与最少必要服务；避免为基础题打包整套 Juice Shop 全家桶",
-    "sources_distinction": "VulnHub 是完整下载 VM；Vulhub 是按 CVE 构建的 Docker 复现环境，不要混为一谈",
-    "performance": "须经 CI 实测镜像字节数、启动内存与浏览器 Bot 额外资源；未构建不得宣称实际镜像大小",
-    "fidelity": "XSS 必须在真实浏览器中执行，不能仅通过 HTTP 响应包含脚本证明"
+    "preferred_start": "候选收集已冻结。按攻击技术和场景变体组织现有候选；优先寻找一个 Lab 承载多个 Challenge 的组合，不按原题 OS 逐台排队。",
+    "next_candidates": [],
+    "scope": "以 web-competencies.json 的 Topic/Skill 为主轴；可以组合多个真实应用、输入面和服务。保留真实受影响组件，不用模拟漏洞。操作系统和框架在组合后作为实现兼容性检查。",
+    "sources_distinction": "HTB / OffSec PG Practice 优先；PG Play 和 VulnHub-origin 单独标注来源，不冒充 OffSec 原创。",
+    "performance": "每个组合都估算镜像唯一层、启动内存、额外服务进程和重置成本；合并不一定更小，需与独立镜像层去重比较。",
+    "fidelity": "每个场景都要保留真实漏洞行为、真实业务数据和可独立验收的 Flag；同一 Lab 可被多个 Challenge 复用。",
+    "candidate_expansion": "frozen",
+    "java_priority": "last"
   },
   "platform_contract": {
     "reference": "docs/PLATFORM_FLAG_BOUNDARIES.md",
@@ -2727,12 +2725,17 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "暂停新增 Lab 制作。先完成 HTB/OffSec PG 候选资料统计、底层架构分类、基础镜像/运行时复用评估和单机组合研究。",
+    "preferred_start": "候选收集已冻结。改为按 web-competencies.json 的攻击技术/细分技能组织现有机器，再决定哪些真实应用和漏洞场景可以组合进同一个 Lab。",
     "next_candidates": [],
-    "next_review": "2026-12-02：用户已确认先完成机器资料与架构复用研究。当前阶段只更新目录、技术栈指纹、来源证据和组合方案；不创建新 Lab、不制作镜像。完成架构与组合评估后，再单独提出制作队列供用户确认。",
-    "selection_reason": "先从整体资源库判断哪些候选可共享基础层、共享运行环境或自然组合成一个 Lab，避免按候选机器逐台制作造成镜像和维护成本浪费。",
-    "research_phase": "architecture_and_composition_analysis",
-    "production_queue_status": "paused"
+    "next_review": "下一阶段只做 technique-first 组合矩阵：将 168 条历史候选、148 项组合研究和 main 现有 Lab 的已覆盖场景映射到 31 个 Topic / 219 个 Skill；识别同技术不同变体、可连成真实攻击链的应用和服务；为每个组合设计多个 Challenge 的起点、Flag 和 CI 验收。OS/Runtime 只在组合之后评估。Java 排最后。不得新增候选、制作靶机或构建镜像。",
+    "selection_reason": "减少重复环境的主要方式是让一个 Lab 承载多个有价值的攻击技术场景和 Challenge，而不是先按原题 OS 分组。原题 OS/框架是复现证据和实现约束，不是选题主轴。",
+    "research_phase": "technique_first_lab_composition",
+    "production_queue_status": "paused",
+    "candidate_expansion": "frozen",
+    "java_priority": "last",
+    "user_excluded_candidates": [
+      "browsed"
+    ]
   },
   "machine_research_catalog": "catalog/machine-research.json"
 }
