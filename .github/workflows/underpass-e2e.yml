@@ -47,6 +47,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          docker exec underpass-target mariadb -Nse "SELECT username FROM raddb.userinfo WHERE username=\'svcMosh\'" | grep -qx svcMosh
           docker run --rm --network underpass-ci \
             -e TARGET_URL=http://underpass-target \
             -v "$PWD/labs/underpass/tests:/tests:ro" \
