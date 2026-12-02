@@ -1,65 +1,86 @@
 #!/usr/bin/env python3
+"""Generate immutable Conversor release Flags and sync all learner answers."""
 from __future__ import annotations
 
 import argparse
-import base64
 import json
-import secrets
+import pathlib
 import re
-from pathlib import Path
+import secrets
 
-ROOT = Path(__file__).resolve().parents[1]
-LAB = ROOT / "labs" / "conversor"
-CHALLENGES = [
-    (ROOT / "challenges/file-security/conversor/Conversor Web.md", "web"),
-    (ROOT / "challenges/network-services/conversor/Conversor Access.md", "user"),
-    (ROOT / "challenges/linux-privilege-escalation/conversor/Conversor Root.md", "root"),
-]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+LAB = ROOT / "labs/conversor"
+FLAGS = LAB / "flags"
+MANIFESTS = FLAGS / "releases"
+CHALLENGES = (
+    ROOT / "challenges/file-security/conversor/Conversor Web.md",
+    ROOT / "challenges/linux-fundamentals/conversor/Conversor SSH.md",
+    ROOT / "challenges/linux-privilege-escalation/conversor/Conversor Root.md",
+)
+NAMES = ("web", "user", "root")
+FLAG_RE = re.compile(r"^TTP\{[a-f0-9]{16}\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
 
 def new_flag() -> str:
-    token = base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()
-    return f"TTP{{{token}}}"
+    return "TTP{" + secrets.token_hex(8) + "}"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", args.version):
-        raise SystemExit("Invalid release version")
+    if not VERSION_RE.fullmatch(args.version):
+        raise SystemExit("version must be semantic x.y.z")
 
-    release_dir = LAB / "flags" / "releases"
-    release_dir.mkdir(parents=True, exist_ok=True)
-    manifest_path = release_dir / f"{args.version}.json"
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text())
-        flags = manifest["flags"]
-        if manifest.get("version") != args.version:
-            raise SystemExit("Manifest version mismatch")
+    MANIFESTS.mkdir(parents=True, exist_ok=True)
+    path = MANIFESTS / f"{args.version}.json"
+    if path.exists():
+        manifest = json.loads(path.read_text())
+        flags = manifest.get("flags", {})
+        if manifest.get("version") != args.version or set(flags) != set(NAMES):
+            raise SystemExit("existing release manifest schema mismatch")
+        if any(not isinstance(flags[n], str) or not FLAG_RE.fullmatch(flags[n]) for n in NAMES):
+            raise SystemExit("existing release manifest contains invalid Flags")
+        if len(set(flags.values())) != 3:
+            raise SystemExit("release Flags must be unique")
+        action = "reused"
     else:
-        flags = {key: new_flag() for key in ("web", "user", "root")}
-        manifest = {"version": args.version, "flags": flags}
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+        flags = {name: new_flag() for name in NAMES}
+        manifest = {
+            "lab": "conversor",
+            "version": args.version,
+            "format": "TTP{16-lowercase-hex}",
+            "flags": flags,
+            "locations": {
+                "web": "/var/www/conversor.htb/web.txt",
+                "user": "/home/labuser/user.txt",
+                "root": "/root/root.txt",
+            },
+            "credentials": {
+                "username": "labuser",
+                "password": "ConversorLab!2026",
+                "note": "Lab-authored SSH credentials; not represented as original HTB credentials."
+            },
+        }
+        path.write_text(json.dumps(manifest, indent=2) + "\n")
+        action = "generated"
 
-    for key in ("web", "user", "root"):
-        (LAB / "flags" / f"{key}.txt").write_text(flags[key] + "\n")
+    for name in NAMES:
+        (FLAGS / f"{name}.txt").write_text(flags[name] + "\n")
 
-    for path, key in CHALLENGES:
-        content = path.read_text()
-        content, count = re.subn(
-            r'(?m)^answer: "[^"]+"$',
-            f'answer: "{flags[key]}"',
-            content,
-            count=1,
-        )
-        if count != 1:
-            raise SystemExit(f"Expected one answer field in {path}")
-        path.write_text(content)
+    for challenge, name in zip(CHALLENGES, NAMES):
+        content = challenge.read_text()
+        matches = list(re.finditer(r'(?m)^answer: "[^"]+"$', content))
+        if len(matches) != 1:
+            raise SystemExit(f"{challenge.relative_to(ROOT)} must have exactly one Flag answer")
+        if not re.search(r"(?m)^lab: conversor$", content):
+            raise SystemExit(f"{challenge.relative_to(ROOT)} is missing lab: conversor")
+        match = matches[0]
+        content = content[:match.start()] + f'answer: "{flags[name]}"' + content[match.end():]
+        challenge.write_text(content)
 
-    print(f"Generated/reused Conversor release {args.version}")
-    for key, value in flags.items():
-        print(f"{key}: {value}")
+    print(f"Conversor {args.version}: {action}; target seeds and three Challenge answers synchronized")
 
 
 if __name__ == "__main__":
