@@ -60,10 +60,10 @@ def main() -> None:
     matches = re.findall(r'(?m)^answer: "[^"]+"$', challenge)
     if len(matches) != len(STAGES):
         raise SystemExit("Challenge stage count mismatch")
-    old = iter(matches)
+    stages = iter(STAGES)
     updated = re.sub(
         r'(?m)^answer: "[^"]+"$',
-        lambda _: f'answer: "{flags[STAGES[matches.index(next(old))]]}"',
+        lambda _: f'answer: "{flags[next(stages)]}"',
         challenge,
     )
     if args.check:
