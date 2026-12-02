@@ -2726,12 +2726,14 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "候选收集已冻结。改为按 web-competencies.json 的攻击技术/细分技能组织现有机器，再决定哪些真实应用和漏洞场景可以组合进同一个 Lab。",
-    "next_candidates": [],
-    "next_review": "下一阶段只做 technique-first 组合矩阵：将 168 条历史候选、148 项组合研究和 main 现有 Lab 的已覆盖场景映射到 31 个 Topic / 219 个 Skill；识别同技术不同变体、可连成真实攻击链的应用和服务；为每个组合设计多个 Challenge 的起点、Flag 和 CI 验收。OS/Runtime 只在组合之后评估。Java 排最后。不得新增候选、制作靶机或构建镜像。",
-    "selection_reason": "减少重复环境的主要方式是让一个 Lab 承载多个有价值的攻击技术场景和 Challenge，而不是先按原题 OS 分组。原题 OS/框架是复现证据和实现约束，不是选题主轴。",
-    "research_phase": "technique_first_lab_composition",
-    "production_queue_status": "paused",
+    "preferred_start": "候选库冻结；恢复逐台独立靶机制作。当前下一台为 HTB Conversor，先按原题独立复刻和验收，不做跨机器合并。",
+    "next_candidates": [
+      "conversor"
+    ],
+    "next_review": "2026-12-02：用户明确改为 single-machine-first。先完成 HTB Conversor 的真实应用、漏洞路径、三阶段 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论将其与其他候选合并。之后仍一次只做一台。候选库继续冻结，Java 排最后。",
+    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、依赖、攻击路径和资源数据。只有完成若干单机并有实测证据后，才判断是否值得合并；不再先设计未经验证的综合靶场。",
+    "research_phase": "single_machine_first",
+    "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",
     "user_excluded_candidates": [
