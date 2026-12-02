@@ -1,0 +1,62 @@
+name: Usage normal blog and member business acceptance
+
+on:
+  pull_request:
+    paths:
+      - "labs/usage/**"
+      - ".github/workflows/usage-business.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  normal-business:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax check normal business client
+        run: python3 -m py_compile labs/usage/tests/normal_business.py
+
+      - name: Build the actual Laravel + MySQL Usage target
+        run: docker build --pull --progress=plain -t ttp-usage:business -f labs/usage/Dockerfile labs/usage
+
+      - name: Validate real blog and member workflows on one isolated target
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull python:3.12-alpine
+          network=usage-business
+          target=usage-business-target
+          cleanup() {
+            docker logs --tail 100 "$target" 2>/dev/null || true
+            docker rm -f "$target" 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal "$network"
+          docker run -d --name "$target" --network "$network" \
+            --network-alias usage.htb --network-alias admin.usage.htb \
+            --memory 2g --cpus 2 --pids-limit 350 \
+            ttp-usage:business >/dev/null
+
+          ready=0
+          for _ in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' "$target")
+            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs "$target"
+              echo "Usage target exited or failed real health checks"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1 || { echo "Usage did not become healthy"; exit 1; }
+
+          docker run --rm --network "$network" --memory 256m --cpus 1 --pids-limit 80 \
+            -v "$PWD/labs/usage/tests/normal_business.py:/tests/normal_business.py:ro" \
+            python:3.12-alpine python3 -u /tests/normal_business.py
+          echo "PASS: real Laravel / MySQL blog business; no attack automation or Worker test"
