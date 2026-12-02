@@ -16,7 +16,7 @@ def get(path):
 def soup(response):
     return BeautifulSoup(response.text, "html.parser")
 
-def submit(response, form_id, changes):
+def submit(response, form_id, changes, action=None):
     form = soup(response).find("form", id=form_id)
     assert form is not None, form_id
     data = {}
@@ -35,7 +35,10 @@ def submit(response, form_id, changes):
                 data[name] = option.get("value", option.get_text())
         else:
             data[name] = element.get("value", "")
-    button = form.select_one('input[type="submit"][name], button[type="submit"][name]')
+    buttons = form.select('input[type="submit"][name], button[type="submit"][name]')
+    button = next((b for b in buttons if b.get("value", b.get_text(strip=True)) == action), None) if action else next(iter(buttons), None)
+    if action:
+        assert button is not None, f"Missing expected {action} action"
     if button:
         data[button["name"]] = button.get("value", button.get_text(strip=True))
     data.update(changes)
@@ -82,8 +85,13 @@ editor = get(edit_link["href"])
 form = soup(editor).select_one('form[id$="-node-form"]')
 assert form
 updated = titles[0] + " — revised"
-submit(editor, form["id"], {"title": updated})
-assert updated in get(edit["href"]).text, "Edit did not persist"
+saved = submit(editor, form["id"], {"title": updated}, action="Save")
+errors = soup(saved).select(".messages.error, .messages--error, .form-item .error")
+assert not errors, "Native save returned a validation error"
+assert updated in get("admin/content").text, "Edit did not persist in content listing"
+updated_link = next((a for a in soup(get("admin/content")).select("a[href]") if a.get_text(strip=True) == updated), None)
+assert updated_link, "Updated article missing from CMS content listing"
+assert updated in soup(get(updated_link["href"])).get_text(" ", strip=True), "Updated article not rendered"
 logout = next((a for a in soup(get("/")).select("a[href]") if "logout" in a["href"]), None)
 assert logout
 result = get(logout["href"])
