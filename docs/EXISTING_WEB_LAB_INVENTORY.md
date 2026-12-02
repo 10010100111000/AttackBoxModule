@@ -9,18 +9,18 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **35 台 Lab**
+- **36 台 Lab**
 - **30 台统一 E2E 通过**
 - **3 台专用完整攻击链 CI 通过**
-- **2 台待完成**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：33 台 `full_chain_ci`、2 台 `partial`、1 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **32 / 34 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **32 / 35 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **49 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **85 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -76,6 +76,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | pending | 四道累计 Challenge、四枚版本化 Flag；构建、健康检查与基础服务 CI 已通过，完整攻击链未验收 |
+| Down | [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129) | configured | Web/User 阶段；curl 与 netcat 独立攻击链第一轮 CI 已通过，完整原题 PSWM/SSH/Root 未制作；主分支尚无构建和发布记录 |
 
 
 
@@ -89,7 +90,7 @@
 
 ## 下一步
 
-**当前 catalog 有 35 台 Lab：33 台已有完整攻击链 CI 通过证据（30 台统一 E2E、Race、Environment 与 Nocturnal 通过专用完整 E2E）；Conversor 和 Gavel 已合并 main、基础 CI 通过，但完整攻击链未验收。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。Nocturnal 已完成独立四阶段全链验证；不与其他靶机拼接。
+**当前分支 catalog 有 36 台 Lab：其中 Down 是 PR #129 的新增 Web/User Lab，并非 main 已发布镜像；33 台已有完整攻击链 CI 通过证据（30 台统一 E2E，Race、Environment、Nocturnal 专用完整 E2E）。Conversor 和 Gavel 仍在验收中。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。Nocturnal 已完成独立四阶段全链验证；不与其他靶机拼接。
 
 ## Race 发布门槛
 
