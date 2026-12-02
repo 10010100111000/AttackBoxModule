@@ -27,7 +27,8 @@ RUN set -eu; \
 
 # Deliberately exempt only the historical Git directory from Backdrop's
 # normal hidden-directory deny rule. Keep every other default CMS rule.
-RUN sed -i '/RewriteCond %{REQUEST_URI} !\^\/\\.well-known/a\\  RewriteCond %{REQUEST_URI} !^/\\.git/' /src/.htaccess
+RUN sed -i '/^  RewriteCond.*well-known$/a\  RewriteCond %{REQUEST_URI} !^/\\.git/' /src/.htaccess
+RUN grep -Fq 'RewriteCond %{REQUEST_URI} !^/\.git/' /src/.htaccess
 
 FROM debian:12-slim
 ARG DEBIAN_FRONTEND=noninteractive
