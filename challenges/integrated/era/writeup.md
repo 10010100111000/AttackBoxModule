@@ -42,7 +42,7 @@ Validate each Flag independently; a single uninterrupted attack chain is **not**
 | Local Access | `/home/eric/user.txt` as user `eric` |
 | Signature Audit | `/root/root.txt` as root |
 
-`labs/era/tests/flag-targets.sh` checks each value against its own seed through the actual ZIP download, authenticated admin page, FTP, SSH2 session and root file access respectively. The root test verifies the target file is accessible to root and denied to the ordinary user; it **does not** claim a complete ELF privilege-escalation exploit has been run. All five values must remain distinct; finding another stage's Flag must not accidentally satisfy the current quiz.
+`labs/era/tests/flag-targets.sh` independently obtains each value through authenticated ZIP download, administrator page, FTP, native SSH2 session, or root-file reachability and compares it with its own release seed. The separate `web-preview-proof.sh` actually reaches the native SSH2 execution wrapper via the authenticated HTTP file-preview feature, proving this Web entrypoint is usable (the preview does not return command output). `root-exploit-proof.sh` performs a non-destructive, real privilege-boundary E2E: the `eric` user reuses the original signer section while modifying the group-writable monitor; the existing root cron executes the altered ELF and its CI-only probe retrieves `/root/root.txt` for comparison to the Root Flag seed. Neither test uses Worker infrastructure or an attacker-facing reverse shell. All five values must remain distinct; finding another stage's Flag does not satisfy the current quiz.
 
 Normal-service E2E, service startup, asset integrity, and versioned seed/quiz synchronization remain separate CI checks. Worker deployment is outside the CI scope.
 
