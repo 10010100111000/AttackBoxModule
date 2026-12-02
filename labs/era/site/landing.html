@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ERA Studio designs welcoming spaces and enduring workplaces for teams and communities.">
+<title>ERA Studio | Spaces for what comes next</title>
+<style>
+:root{--ink:#1e302b;--paper:#f6f5ef;--line:#d7dcd3;--accent:#366b55;--muted:#607069}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}a:focus-visible{outline:3px solid #71a68c;outline-offset:4px}
+.container{width:min(1160px,calc(100% - 3rem));margin:auto}
+.site-header{border-bottom:1px solid var(--line);background:#f6f5efee}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.1rem 0}
+.logo{font:700 1.8rem Georgia,serif;letter-spacing:-.08em;text-decoration:none}
+nav{display:flex;gap:1.6rem;flex-wrap:wrap}nav a{text-decoration:none;font-size:.9rem}
+nav a:hover,.text-link:hover{color:var(--accent);text-decoration:underline}
+.hero{padding:6rem 0 6.5rem;display:grid;grid-template-columns:1.3fr .7fr;gap:3rem;align-items:end}
+.eyebrow{font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(3.7rem,7.8vw,7.6rem);letter-spacing:-.065em;margin:1.1rem 0 0}
+h2{font-size:clamp(2.5rem,4.5vw,4.2rem);letter-spacing:-.045em;margin:.6rem 0 1.5rem}
+h3{font-size:1.8rem;margin:.8rem 0}
+.hero-side{max-width:350px;padding-bottom:.6rem}
+.hero-side p{color:var(--muted);font-size:1.07rem}
+.text-link{display:inline-block;margin-top:1.1rem;text-decoration:underline;text-underline-offset:.3em;font-weight:600}
+.visual{height:340px;background:#dce4db;position:relative;overflow:hidden}
+.visual:before{content:"";position:absolute;inset:15% 12% 0 18%;background:#b1c7b4;transform:skew(-13deg);box-shadow:-90px 40px 0 #9cbaa9}
+.visual:after{content:"";position:absolute;left:12%;right:14%;top:55%;height:14px;background:#f6f5ef;box-shadow:0 82px 0 #f6f5ef;transform:rotate(-8deg)}
+.caption{padding:.8rem 0;color:var(--muted);font-size:.8rem}
+.section{padding:5rem 0;border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+.section-copy{color:var(--muted);max-width:520px}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2rem}
+.project{border:1px solid var(--line);padding:1.5rem;background:#fffefa;min-height:245px;display:flex;flex-direction:column;justify-content:space-between}
+.project span{font-size:.76rem;text-transform:uppercase;letter-spacing:.13em;color:var(--accent)}
+.project p{color:var(--muted);margin:0}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.service{padding-top:1rem;border-top:2px solid var(--ink)}
+.service p{color:var(--muted)}
+.access{background:#e6eee5;border:1px solid #cfddcf;padding:2.5rem;display:flex;justify-content:space-between;gap:2rem;align-items:center}
+.access h3{margin:0 0 .5rem}.access p{margin:0;color:var(--muted)}
+.access a{display:inline-block;white-space:nowrap;text-decoration:none;border:1px solid var(--ink);padding:.7rem 1.4rem}
+.access a:hover{background:var(--ink);color:white}
+footer{padding:3rem 0 4rem;border-top:1px solid var(--line)}
+.footer-inner{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+@media(max-width:760px){.hero,.split{grid-template-columns:1fr;gap:1.8rem}.hero{padding:3.5rem 0}.projects,.services{grid-template-columns:1fr}.access{align-items:start;flex-direction:column}nav{gap:.8rem}.visual{height:240px}.section{padding:3.5rem 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+<a class="logo" href="/" aria-label="ERA Studio home">ERA.</a>
+<nav aria-label="Main navigation"><a href="#work">Work</a><a href="#studio">Studio</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main>
+<section class="hero container"><div><span class="eyebrow">Independent design studio</span><h1>Spaces for<br>what comes next.</h1></div><div class="hero-side"><p>We bring practical thinking and thoughtful design to the places where people live, collaborate and grow.</p><a class="text-link" href="#work">Explore our work</a></div></section>
+<div class="container"><div class="visual" role="img" aria-label="Abstract architectural composition in muted green"></div><p class="caption">ERA Studio / Interior, workplace and digital experiences</p></div>
+<section class="section" id="work"><div class="container"><span class="eyebrow">Selected work</span><div class="split"><h2>Designed around<br>real life.</h2><p class="section-copy">From the first sketch to the finishing detail, our approach is shaped by context, material and the people who use the space. These are representative areas of our practice.</p></div><div class="projects">
+<article class="project"><span>01 / Workplace</span><div><h3>Shared places</h3><p>Flexible environments that help teams connect and focus.</p></div></article>
+<article class="project"><span>02 / Residential</span><div><h3>Everyday living</h3><p>Comfortable interiors defined by light, rhythm and use.</p></div></article>
+<article class="project"><span>03 / Experience</span><div><h3>Connected spaces</h3><p>Physical and digital touchpoints that work naturally together.</p></div></article>
+</div></div></section>
+<section class="section" id="studio"><div class="container split"><div><span class="eyebrow">Our studio</span><h2>Curious by nature.<br>Considered by design.</h2></div><div><p class="section-copy">ERA is an independent creative studio working across interiors, technology and everyday experience. We value clear communication, long-lasting materials and collaborative relationships.</p><p class="section-copy">Our process starts with listening. We explore what a place should do before deciding how it should look.</p></div></div></section>
+<section class="section" id="services"><div class="container"><span class="eyebrow">What we do</span><h2>From idea to detail.</h2><div class="services"><article class="service"><h3>Space planning</h3><p>Layouts, research and concepts that turn requirements into useful environments.</p></article><article class="service"><h3>Interior design</h3><p>Material palettes, lighting and specifications with a consistent point of view.</p></article><article class="service"><h3>Digital experience</h3><p>Simple tools and interfaces that support the spaces and people behind them.</p></article></div></div></section>
+<section class="section" id="contact"><div class="container"><span class="eyebrow">Get in touch</span><div class="split"><h2>Have a project<br>in mind?</h2><div><p class="section-copy">We enjoy working with ambitious teams and thoughtful clients. Tell us a little about what you are planning.</p><a class="text-link" href="mailto:support@era.test">support@era.test</a></div></div></div></section>
+<section class="container" style="padding-bottom:5rem"><div class="access"><div><h3>Already working with ERA?</h3><p>Existing clients and collaborators can use the dedicated file portal to manage shared documents.</p></div><a href="http://file.era.test/">Client file portal</a></div></section>
+</main>
+<footer><div class="container footer-inner"><strong>ERA Studio © 2026</strong><span>Independent design for places and people</span><a href="mailto:support@era.test">Contact</a></div></footer>
+</body></html>

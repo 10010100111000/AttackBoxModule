@@ -17,6 +17,23 @@ Public references:
 - [CVE-2015-6967 advisory](https://github.com/advisories/GHSA-jc49-pxch-59wj)
 - [Original machine writeup](https://cornfield.sh/htb-nibbles/)
 
+## Web application fidelity
+
+| Layer | Implementation | Provenance |
+| --- | --- | --- |
+| Public blog frontend | Simpler theme, original server-rendered PHP templates, HTML/CSS and jQuery 2.1.0 | Upstream Nibbleblog commit above; vendor installer selects Simpler |
+| Admin frontend | Easy4 templates, original CSS, jQuery and bundled TinyMCE | Same complete upstream tree |
+| Backend | Nibbleblog 4.0.3 native PHP CMS, not a Laravel/Express rewrite | Original controllers, models, views and installer |
+| Storage | Native XML flat-file data and PHP session state | Real installer and application |
+| Server/runtime | Apache, PHP 7.4, Alpine 3.15 | Container adaptation; original machine used Ubuntu |
+| Outer homepage | Minimal static Hello world page | Observable reconstruction from public reports |
+
+The original public blog was empty: there were no published articles and the ordinary categories were present. The vendor installer creates the default categories (Uncategorised, Music, Videos), theme and sidebar plugins. Do not populate it with invented articles just to make the original sparse site look busier.
+
+Normal features retained from upstream: blog browsing, category navigation, Atom feed, sitemap, native login/session handling, posts/pages management, comments, categories, themes, plugins and settings. These are genuine application functions, not custom mock routes. The revised healthcheck exercises public landing, blog/category views, theme CSS, bundled jQuery, Atom feed, sitemap and admin login page; authenticated publishing, comments, settings and other admin mutations are retained from source but not newly runtime-verified in this review. The original private site configuration and exact screenshots are not available as source. The installed blog URL currently uses a loopback seed for absolute feed/sitemap metadata; ordinary relative navigation is preserved. Do not claim exact original URL metadata fidelity.
+
+References: [original root and empty blog](https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html), [independent normal browsing observations](https://jasonlcurby.com/blog/2022/06/19/nibbles-machine-walkthrough-hack-the-box/), [official release archive](https://sourceforge.net/projects/nibbleblog/files/v4.0/).
+
 ## Discovery path
 
 1. Inspect the simple home page and its HTML source to discover the CMS directory.
@@ -46,6 +63,8 @@ Do not publish the vulnerable services to the public Internet. The target requir
 User and Root Flags are versioned CI release artifacts baked into the image at `/home/nibbler/user.txt` and `/root/root.txt`. The entrypoint only validates their format and sets ownership/permissions; it does not accept Flag environment variables or generate new values. Rebuilding the same version preserves the same pair; a new release version rotates both Flags and synchronizes the integrated Challenge and both focused Challenge answers. Worker does not inject Flags.
 
 ## Automated acceptance
+
+Routine PR CI builds and health-checks the target only. The historic E2E workflow is manually invokable, not a required PR check. The following describes the earlier independent E2E evidence, not a new E2E run for the web-fidelity revision.
 
 `.github/workflows/nibbles-e2e.yml` builds the target and a separate non-root HTTP attacker. The attacker uses the real CMS login and plugin upload route, then continues through the PHP execution context to verify the actual nibbler identity, User Flag, sudo permission, UID 0 and Root Flag.
 

@@ -23,4 +23,8 @@ zm_page=$(curl -fsS --max-time 5 http://127.0.0.1:3305/zm/index.php)
 [[ "$zm_page" == *ZoneMinder* ]]
 tomcat_page=$(curl -fsS --max-time 7 http://127.0.0.1:8080/)
 [[ "$tomcat_page" == *Tomcat* ]]
+# The original 8080 Apache listener also exposes the genuine /zm frontend.
+zm_8080=$(curl -fsS --max-time 5 http://127.0.0.1:8080/zm/index.php)
+[[ "$zm_8080" == *ZoneMinder* ]]
+nc -z -w 3 127.0.0.1 18080 >/dev/null 2>&1
 test -s /root/proof.txt

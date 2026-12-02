@@ -2132,6 +2132,57 @@
       ]
     },
     {
+      "id": "era",
+      "path": "labs/era",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "idor.direct-object-access",
+        "idor.horizontal",
+        "idor.vertical",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "Era file-ID object authorization, source backup disclosure, security-question ownership, internal PHP SSH2 wrapper and Linux signer/cron trust are presented in one container. Five independent versioned Flag seeds power five focused plus one cumulative Challenge. CI acceptance is pending; none of these skills are credited as verified yet.",
+      "variant_profile": {
+        "technology": "Debian 12, Nginx, PHP 8.2-FPM, SQLite, PHP SSH2, vsftpd, loopback OpenSSH, OpenSSL CMS, objcopy, cron",
+        "initial_discovery": "Static Era landing vhost and separate file.era.test storage application; numeric file IDs and real ZIP backup",
+        "key_constraint_or_mechanism": "Record lookup without user_id authorization; security-question reset uses untrusted username; admin preview accepts PHP stream wrappers; group-writable ELF executed by privileged cron",
+        "attack_path": "Register -> file IDOR/source+SQLite ZIP -> arbitrary security-question update -> administrator session -> FTP or PHP SSH2 -> ordinary user -> signed ELF monitor/cron privilege boundary",
+        "incremental_learning_value": "Era file-ID object authorization, source backup disclosure, security-question ownership, internal PHP SSH2 wrapper and Linux signer/cron trust are presented in one container. Five independent versioned Flag seeds power five focused plus one cumulative Challenge. CI acceptance is pending; none of these skills are credited as verified yet.",
+        "confidence": "reconstruction_pending_native_docker_smoke"
+      },
+      "skill_mapping_stage": "five_stage_reconstruction_pending_CI",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "ci_smoke_workflow": ".github/workflows/era-smoke.yml",
+      "challenge_slugs": [
+        "era-archive",
+        "era-identity",
+        "era-ftp",
+        "era-user",
+        "era-signer",
+        "era"
+      ]
+    },
+    {
       "id": "underpass",
       "path": "labs/underpass",
       "track": "network-services",
