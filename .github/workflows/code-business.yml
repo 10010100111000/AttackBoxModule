@@ -65,6 +65,8 @@ jobs:
           docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
           docker exec code-business-ci /usr/sbin/sshd -t
           docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
+          test "$(docker exec --user app-production code-business-ci cat /home/app-production/user.txt)" = "$(cat labs/code/flags/user.txt)"
+          echo 'PASS: the intended non-root Web service identity can read its versioned User Flag'
       - name: Check real service ports and backup CLI
         run: |
           set -euo pipefail
@@ -81,6 +83,28 @@ jobs:
           output="$(docker exec code-business-ci /usr/bin/backy 2>&1 || true)"
           printf '%s' "$output" | grep -q 'No task configuration provided'
           echo "PASS: upstream Backy executable, wrapper syntax and Linux identities"
+      - name: Verify registered accounts survive container restart
+        run: |
+          set -euo pipefail
+          docker restart code-business-ci
+          ready=0
+          for i in $(seq 1 30); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' code-business-ci)" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          python3 - <<'PY'
+          import requests
+          s = requests.Session()
+          response = s.post(
+              "http://127.0.0.1:15000/login",
+              data={"username": "acceptance_one", "password": "correct-horse-46"},
+              timeout=10,
+          )
+          response.raise_for_status()
+          assert "My Codes" in response.text
+          print("PASS: real SQLite users and Flask login survive target restart")
+          PY
       - name: Report resource usage
         if: always()
         run: |
