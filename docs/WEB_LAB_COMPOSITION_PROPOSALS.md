@@ -1,5 +1,7 @@
 # 单机综合靶机组合研究（第一轮）
 
+> **历史研究档案，非当前计划：** 本文件包含历史组合假设，不等于当前批准制作的复合靶机方案。 当前状态请查 [web-curriculum.json](../catalog/web-curriculum.json) 和 [main 靶机清单](EXISTING_WEB_LAB_INVENTORY.md)。旧的“下一台”“已完成”“进行中”文字仅代表当时记录，不应据此开新分支或修改发布流程。
+
 > 状态：架构假设 / 待验证，不是制作批准  
 > 研究轮次：2026-12-02 / Round 01  
 > 候选总表：[WEB_MACHINE_CANDIDATE_CATALOG.md](WEB_MACHINE_CANDIDATE_CATALOG.md)
