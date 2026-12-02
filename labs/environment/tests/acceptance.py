@@ -26,7 +26,7 @@ def main():
     home_page = marketing.get(f"{base}/", timeout=timeout)
     home_page.raise_for_status()
     assert 'action="/mailing"' in home_page.text
-    csrf = re.search(r'name="_token"\\s+value="([^"]+)"', home_page.text)
+    csrf = re.search(r'name="_token"\s+value="([^"]+)"', home_page.text)
     assert csrf, "public mailing form did not include a real CSRF token"
     email = "subscriber-" + uuid.uuid4().hex[:12] + "@example.test"
     first = marketing.post(
@@ -36,7 +36,7 @@ def main():
     first.raise_for_status()
     assert "Your address has been saved to the Environment Initiative updates list." in first.text
     assert "<html" in first.text.lower() and '"mailing_status"' not in first.text
-    second_csrf = re.search(r'name="_token"\\s+value="([^"]+)"', first.text)
+    second_csrf = re.search(r'name="_token"\s+value="([^"]+)"', first.text)
     assert second_csrf
     second = marketing.post(
         f"{base}/mailing", data={"_token": second_csrf.group(1), "email": email},
@@ -44,7 +44,7 @@ def main():
     )
     second.raise_for_status()
     assert "already on the Environment Initiative updates list" in second.text
-    invalid_csrf = re.search(r'name="_token"\\s+value="([^"]+)"', second.text)
+    invalid_csrf = re.search(r'name="_token"\s+value="([^"]+)"', second.text)
     assert invalid_csrf
     invalid = marketing.post(
         f"{base}/mailing", data={"_token": invalid_csrf.group(1), "email": "not-an-email"},
