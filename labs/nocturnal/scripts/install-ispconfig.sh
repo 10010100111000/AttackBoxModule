@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
+hostname nocturnal.htb
 service mariadb start
 service cron start
 service apache2 start
