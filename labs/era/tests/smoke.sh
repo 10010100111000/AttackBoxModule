@@ -10,35 +10,36 @@ for i in $(seq 1 45); do
 done
 test "$(docker inspect --format '{{.State.Health.Status}}' "$target")" = healthy
 docker exec "$target" bash -ec '
-set -euo pipefail
-php -m | grep -qi sqlite3
-php -m | grep -qi ssh2
-php -m | grep -qi zip
+set -eEuo pipefail
+trap "echo Era smoke failed near line \$LINENO >&2" ERR
+php -m | grep -i sqlite3 >/dev/null
+php -m | grep -i ssh2 >/dev/null
+php -m | grep -i zip >/dev/null
 for p in /var/www/file/*.php; do php -l "$p"; done
 php -l /usr/local/lib/era/seed.php
 nginx -t
-curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -Fq "Spaces for what comes next"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -Fq "Welcome to Era Storage!"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/identity.css | grep -Fq "Identity by HTML5 UP"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/era.css | grep -Fq ".era-menu"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -Fq 'id="wrapper"'
+curl -fsS -H "Host: era.test" http://127.0.0.1/ | grep -F "Spaces for what comes next" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -F "Welcome to Era Storage!" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/identity.css | grep -F "Identity by HTML5 UP" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/era.css | grep -F ".era-menu" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F 'id="wrapper"' >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/does-not-exist.php)" = 404
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -Fq "Sign in"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -Fq "Create an account"
-curl -fsS -H "Host: file.era.test" http://127.0.0.1/security_login.php | grep -Fq "security questions"
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "Sign in" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -F "Create an account" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/security_login.php | grep -F "security questions" >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/files/site-backup-30-08-24.zip)" = 403
 curl -fsS -H "Host: file.era.test" -d "username=eraciuser&password=TestPass123" http://127.0.0.1/register.php >/dev/null
 curl -fsS -H "Host: file.era.test" -c /tmp/era-ci-cookie -b /tmp/era-ci-cookie -d "username=eraciuser&password=TestPass123" http://127.0.0.1/login.php >/dev/null
-curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie http://127.0.0.1/manage.php | grep -Fq "Manage files"
+curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie http://127.0.0.1/manage.php | grep -F "Manage files" >/dev/null
 php -r '\''
 $d=new SQLite3("/var/lib/era/filedb.sqlite");
 if($d->querySingle("SELECT count(*) FROM users")<5) exit(1);
 if($d->querySingle("SELECT count(*) FROM files WHERE file_id IN (54,150)")!==2) exit(1);
 if($d->querySingle("SELECT user_name FROM users WHERE user_id=1")!=="admin_ef01cab31aa") exit(1);
 '\''
-unzip -t /var/www/file/files/site-backup-30-08-24.zip | grep -Fq "No errors detected"
-unzip -l /var/www/file/files/site-backup-30-08-24.zip | grep -Fq "filedb.sqlite"
-unzip -t /var/www/file/files/signing.zip | grep -Fq "No errors detected"
+unzip -t /var/www/file/files/site-backup-30-08-24.zip | grep -F "No errors detected" >/dev/null
+unzip -l /var/www/file/files/site-backup-30-08-24.zip | grep -F "filedb.sqlite" >/dev/null
+unzip -t /var/www/file/files/signing.zip | grep -F "No errors detected" >/dev/null
 for f in archive identity ftp user root; do test -s "/opt/era/flags/$f.txt"; done
 test "$(cat /home/eric/user.txt)" = "$(cat /opt/era/flags/user.txt)"
 test "$(cat /root/root.txt)" = "$(cat /opt/era/flags/root.txt)"
@@ -46,9 +47,9 @@ test "$(stat -c "%U:%G:%a" /home/eric/user.txt)" = "eric:eric:400"
 test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:600"
 test "$(stat -c "%U:%G:%a" /opt/era/private/identity.txt)" = "root:www-data:640"
 test "$(stat -c "%U:%G:%a" /opt/AV/periodic-checks/monitor)" = "root:devs:770"
-curl -fsS --user yuri:mustang ftp://127.0.0.1/deployment/transfer-audit.txt | grep -Fq "ERA migration audit"
-file /opt/AV/periodic-checks/monitor | grep -Fq "ELF"
+curl -fsS --user yuri:mustang ftp://127.0.0.1/deployment/transfer-audit.txt | grep -F "ERA migration audit" >/dev/null
+file /opt/AV/periodic-checks/monitor | grep -F "ELF" >/dev/null
 objcopy --dump-section .text_sig=/tmp/era-ci-cms.der /opt/AV/periodic-checks/monitor
-openssl cms -inform DER -cmsout -print -in /tmp/era-ci-cms.der | grep -Fq "Era Inc."
+openssl cms -inform DER -cmsout -print -in /tmp/era-ci-cms.der | grep -F "Era Inc." >/dev/null
 echo "PASS: Era startup, account creation, SQLite, ZIP, FTP, signed ELF and permissions"
 '
