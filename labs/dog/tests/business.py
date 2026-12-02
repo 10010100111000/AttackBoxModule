@@ -57,6 +57,16 @@ for title in titles:
     detail = get(link["href"])
     assert title in detail.text
 assert "small community" in get("about").text
+search_page = get("search")
+search_form = next((f for f in soup(search_page).select("form[id]") if f.select_one('input[name="keys"]')), None)
+assert search_form, "Missing native search form"
+match = submit(search_page, search_form["id"], {"keys": "harness"})
+assert titles[3] in match.text
+search_page = get("search")
+search_form = next((f for f in soup(search_page).select("form[id]") if f.select_one('input[name="keys"]')), None)
+assert search_form
+empty = submit(search_page, search_form["id"], {"keys": "nonexistentwordqzxk"})
+assert "no results" in empty.text.lower() or "no search results" in empty.text.lower()
 assert soup(get("user/password")).select_one('input[name="name"]')
 bad = submit(get("user/login"), "user-login", {"name": "editor", "pass": "invalid-test-password"})
 assert soup(bad).select_one('input[name="pass"]'), "Unexpected successful login"
