@@ -19,6 +19,8 @@ if ! mariadb -Nse "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCH
   mariadb raddb <<'SQL'
 INSERT INTO radcheck (username, attribute, op, value)
 VALUES ('svcMosh', 'MD5-Password', ':=', '412DD4759978ACFCC81DEAB01B382403');
+INSERT INTO userinfo (username, firstname, lastname, department, company)
+VALUES ('svcMosh', 'Service', 'Mosh', 'Operations', 'Underpass');
 CREATE USER IF NOT EXISTS 'raduser'@'localhost' IDENTIFIED BY 'radpass';
 GRANT ALL PRIVILEGES ON raddb.* TO 'raduser'@'localhost';
 FLUSH PRIVILEGES;
