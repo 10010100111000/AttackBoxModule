@@ -30,16 +30,6 @@ static int valid_yaml(const char *data,size_t len){
  size_t i;for(i=0;i<6;i++){int found=0;for(yaml_node_pair_t *it=root->data.mapping.pairs.start;it<root->data.mapping.pairs.top;it++){yaml_node_t *k=yaml_document_get_node(&d,it->key);if(k&&k->type==YAML_SCALAR_NODE&&!strcmp((char*)k->data.scalar.value,req[i]))found=1;}if(!found)break;}ok=(i==6);
  yaml_document_delete(&d);yaml_parser_delete(&p);return ok?0:-1;
 }
-static json_object *yaml_to_json(const char *data,size_t len){
- yaml_parser_t p;yaml_document_t d;if(parse_yaml(data,len,&d,&p))return json_object_new_object();
- yaml_node_t *root=yaml_document_get_root_node(&d);json_object *item=json_object_new_object();
- for(yaml_node_pair_t *it=root->data.mapping.pairs.start;it<root->data.mapping.pairs.top;it++){
-  yaml_node_t *k=yaml_document_get_node(&d,it->key),*v=yaml_document_get_node(&d,it->value);
-  if(k&&v&&k->type==YAML_SCALAR_NODE&&v->type==YAML_SCALAR_NODE)
-   json_object_object_add(item,(char*)k->data.scalar.value,json_object_new_string((char*)v->data.scalar.value));
- }
- yaml_document_delete(&d);yaml_parser_delete(&p);return item;
-}
 static int write_all(int fd,const void *buf,size_t len){const char *p=buf;while(len){ssize_t n=write(fd,p,len);if(n<=0)return -1;p+=n;len-=(size_t)n;}return 0;}
 static int read_all(int fd,void *buf,size_t len){char *p=buf;while(len){ssize_t n=read(fd,p,len);if(n<=0)return -1;p+=n;len-=(size_t)n;}return 0;}
 static char *send_request(const char *op,const char *body,size_t body_len){
