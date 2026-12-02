@@ -18,13 +18,15 @@
       "component": "needrestart",
       "upstream_tag": "v3.7",
       "vulnerability": "CVE-2024-48990",
-      "reason_for_source_build": "Ubuntu Jammy security repositories backport the fix, so the target builds the vulnerable upstream tag."
+      "reason_for_source_build": "Ubuntu Jammy security repositories backport the fix, so the target builds the vulnerable upstream tag.",
+      "proof": "native importlib/__init__.so loaded from an attacker-controlled PYTHONPATH by needrestart's privileged Python process scan"
     }
   },
   "deliberate_deviations": [
     "The SSH account is named labuser and has a TryToPwn-created password; it is not the original HTB account/password.",
     "A Web Flag is added at the existing www-data execution boundary as a separate learning checkpoint.",
-    "The original User and Root privilege boundaries remain separate."
+    "The original User and Root privilege boundaries remain separate.",
+    "gcc and python3-dev are included in the target so the learner can build a Python ABI-matched native importlib extension for the needrestart CVE exercise."
   ],
   "fidelity_notes": [
     "The XML parser disables external entity resolution and network access.",
@@ -32,6 +34,6 @@
     "Upload filenames are passed through os.path.join without path normalization.",
     "Cron executes Python scripts from the application scripts directory as www-data.",
     "The application stores unsalted MD5 hashes in SQLite.",
-    "The needrestart v3.7 process scan must be proven to launch Python with a process-controlled PYTHONPATH and execute the automatically imported sitecustomize.py as root in CI."
+    "The needrestart v3.7 process scan must be proven to launch Python with a process-controlled PYTHONPATH and load the native importlib/__init__.so extension as root in CI."
   ]
 }
