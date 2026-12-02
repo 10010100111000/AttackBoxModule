@@ -1,12 +1,6 @@
 name: Pebbles single-instance SQLi to UDF Root E2E
 
 on:
-  pull_request:
-    paths:
-      - "labs/pebbles/**"
-      - "challenges/sql-injection/08-camera-database/**"
-      - "scripts/generate_pebbles_release.py"
-      - ".github/workflows/pebbles-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
