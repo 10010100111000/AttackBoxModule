@@ -51,7 +51,7 @@ if grep -q '^Listen 8080$' /etc/apache2/ports.conf; then
     sed -i 's/^Listen 8080$/Listen 127.0.0.1:8080/' /etc/apache2/ports.conf
 fi
 
-service apache2 stop
-if [ -x /etc/init.d/mysql ]; then service mysql stop; else service mariadb stop; fi
-service cron stop
+service apache2 stop >/dev/null 2>&1 || true
+if [ -x /etc/init.d/mysql ]; then service mysql stop >/dev/null 2>&1 || true; else service mariadb stop >/dev/null 2>&1 || true; fi
+service cron stop >/dev/null 2>&1 || true
 rm -rf /tmp/ispconfig3_install /tmp/ISPConfig-3.2.10p1.tar.gz /tmp/ispconfig-autoinstall.ini
