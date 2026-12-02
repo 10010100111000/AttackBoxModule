@@ -43,7 +43,6 @@ static char *send_request(const char *op,const char *body,size_t body_len){
  json_object *env=json_object_new_object();const char *rp=getenv("RULE_PATH");
  if(rp&&*rp)json_object_object_add(env,"RULE_PATH",json_object_new_string(rp));
  json_object_object_add(req,"env",env);
- if(body_len)json_object_object_add(req,"item",yaml_to_json(body,body_len));
  const char *payload=json_object_to_json_string_ext(req,JSON_C_TO_STRING_PLAIN);
  uint32_t n=(uint32_t)strlen(payload),net=htonl(n);
  if(write_all(fd,&net,4)||write_all(fd,payload,n)||(body_len&&write_all(fd,body,body_len))){json_object_put(req);close(fd);return NULL;}
