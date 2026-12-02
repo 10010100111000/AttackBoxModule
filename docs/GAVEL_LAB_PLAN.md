@@ -77,7 +77,7 @@ Flag 01 is a TryToPwn learning-stage addition placed in the real database; Flag 
 
 Build one Linux Docker target image containing:
 
-- Ubuntu 22.04 base, Apache 2.4.52 package line, PHP 8.1 CLI/Apache SAPI with PDO MySQL, MySQL 8.0, and OpenSSH.
+- Ubuntu 22.04 base, Apache 2.4.52 package line, PHP 8.1 CLI/Apache SAPI with PDO MySQL, MySQL 8.0 bound to loopback only (PDO connects to `127.0.0.1`), and OpenSSH.
 - The real runkit7 extension, pinned to PECL 4.0.0a6. Verify the legacy `runkit_function_add()` / `runkit_function_remove()` aliases work in Apache PHP and disable opcache for the dynamic-function path.
 - OpenSSH with `DenyUsers auctioneer`; `auctioneer` still has a valid local password and can be reached through `su` from the Web shell.
 - A native C `gavel-util` client and native C `gaveld` daemon. The client parses a flat YAML item file with libyaml, collects the `RULE_PATH` environment variable, serializes a JSON request with json-c and sends it to `/var/run/gaveld.sock` using a 4-byte big-endian JSON-length prefix followed by JSON and (for `submit`) the YAML body. The daemon uses `SO_PEERCRED` to require a `gavel-seller` group member, validates the six required YAML keys, and handles `submit`, `stats`, and `invoice` operations.
