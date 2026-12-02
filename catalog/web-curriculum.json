@@ -1886,16 +1886,16 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Independent single-source reconstruction in progress. Real Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, SQLite MD5 credential pivot to SSH, and upstream needrestart 3.7 / CVE-2024-48990. Four versioned Flags are mapped to five Challenges. No cross-machine composite.",
+      "note": "Independent single-source reconstruction in progress. Reconstructed Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, lab-authored SQLite MD5 credential and SSH pivot, and upstream needrestart 3.7 / CVE-2024-48990. Three learner Challenges and three versioned Flags (Web/User/Root). Lab-only SSH account/password are disclosed as reconstruction choices. No cross-machine composite.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
         "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
-        "attack_path": "Upload filename override / XSLT file write -> cron www-data -> SQLite MD5 credential recovery -> SSH fismathack -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
-        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation",
-        "confidence": "source_reviewed_single_machine_reconstruction_and_acceptance_in_progress"
+        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data -> SQLite MD5 recovery of lab-authored credential -> SSH labuser -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
+        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation. TryToPwn uses a lab-authored SSH credential and adds a Web-stage checkpoint.",
+        "confidence": "independent_reconstruction_implementation_in_progress_full_chain_ci_not_yet_passed"
       },
-      "skill_mapping_stage": "single_machine_source_reconstruction_in_progress",
+      "skill_mapping_stage": "single_machine_reconstruction_and_full_chain_ci_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1905,11 +1905,11 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
-      "e2e_ci_workflow": ".github/workflows/conversor-e2e.yml",
+      "e2e_ci_status": "pending",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml"
     }
   ],
   "backlog": [
