@@ -13,7 +13,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     apache2 libapache2-mod-wsgi-py3 \
-    python3 python3-flask python3-lxml sqlite3 \
+    python3 python3-dev python3-flask python3-lxml sqlite3 gcc \
     openssh-server cron sudo supervisor curl ca-certificates \
     perl libmodule-find-perl libmodule-scandeps-perl libproc-processtable-perl \
     libsort-naturally-perl libterm-readkey-perl libintl-perl \
