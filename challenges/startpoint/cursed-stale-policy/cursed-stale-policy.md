@@ -12,10 +12,10 @@ CSP Analyser 是一套为开发人员提供策略检查与内容审阅的在线�
 **访问方式：** 启动靶机后，在浏览器中访问 `http://<靶机IP>:8000/`。从网站公开提供的功能开始调查。
 
 ~~~quiz
-title: 获取审阅系统中的 Flag
+title: 获取审阅后台的 Flag
 kind: flag
 prompt: |
-  自动审阅员会在自己的浏览器环境中检查访客提交的内容，而你只能使用公开的分析和审阅功能。尝试理解提交内容与审阅结果之间的关系，找出原本只属于审阅员的 Flag。
+  管理员会在后台审阅访客提交的内容。请从 CSP Analyser 的公开功能入手，获取审阅后台中的 Flag。
 answer: "TTP{kayfdix6nweaay5l}"
 match: trim
 ~~~
