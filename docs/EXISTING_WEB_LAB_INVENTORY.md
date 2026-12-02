@@ -81,7 +81,7 @@
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Era | [PR #136](https://github.com/10010100111000/AttackBoxModule/pull/136) | pending | 独立分支 `lab/htb-era`：PHP 文件网站、5 Flag / 6 Challenge 已提交，CI 镜像构建与运行检查尚未通过；不计入已验证技能覆盖。 |
 
-| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[服务 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404) | configured | 单容器真实 daloRADIUS 2.2 beta、SNMP、MariaDB（9 条账户）、SSH 和 Mosh；原生管理员登录、用户列表/权限、PHP 源码检查、两枚 Flag 与三份 Challenge 同步均已通过。完整交互式 Mosh UDP 终端与 Web 表单写操作未独立验证；PR 尚在合并前验收。 |
+| Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[服务 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46983976827)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984410088) | configured | **已合并 main 并自动发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest`，及不可变标签 `underpass-sha-e4e52034e942`。真实 daloRADIUS 2.2 beta、SNMP/MariaDB/SSH/Mosh 单容器和 2 Flag/3 Challenge 已通过镜像构建、原生 Web/服务/答案检查；完整 Mosh UDP/PTY 交互和 Web 写表单未做完整 E2E，故保持 `configured`。 |
 
 
 ## 状态定义
@@ -94,7 +94,7 @@
 
 ## 下一步
 
-**当前 PR 分支 catalog 有 38 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 的四枚 Flag 和五道 Challenge 已在 PR #134 通过独立网络全链验收，尚未合并或发布；Conversor 仍按其 Web/User 实现范围待完整 E2E。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的原生 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射和服务健康检查已通过；尚未完成独立 Mosh UDP/PTY 与表单写操作验证，因此仍归类为 `configured`。
+**当前 PR 分支 catalog 有 38 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 的四枚 Flag 和五道 Challenge 已在 PR #134 通过独立网络全链验收，尚未合并或发布；Conversor 仍按其 Web/User 实现范围待完整 E2E。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
 
 ## Race 发布门槛
 
