@@ -3,13 +3,27 @@
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p class="subheading">System activity and network security summary.</p></div><span class="status"><i></i> All systems operational</span></div>
 <div class="cards">
-  <article class="card"><span>Security Events</span><strong>1</strong><small>Last 24 hours</small></article>
-  <article class="card"><span>Failed Login Attempts</span><strong>0</strong><small>No recent failures</small></article>
-  <article class="card"><span>Active Sessions</span><strong>1</strong><small>Currently connected</small></article>
+  <article class="card"><span>Recent Snapshots</span><strong>{{ snapshots }}</strong><small>Captures made by the monitoring dashboard</small></article>
+  <article class="card"><span>Latest Packet Count</span><strong>{{ latest_packets }}</strong><small>Packets recorded in the most recent capture</small></article>
+  <article class="card"><span>Network Interfaces</span><strong>{{ interface_count }}</strong><small>Interfaces available in this environment</small></article>
 </div>
 <section class="panel">
-  <div class="panel-head"><div><h2>Network activity</h2><p>Latest monitoring status</p></div><span class="pill">LIVE</span></div>
-  <div class="activity"><span class="activity-dot"></span><div><b>Packet monitoring is ready</b><p>Use Security Snapshot to capture a five-second PCAP and inspect the traffic.</p></div></div>
+  <div class="panel-head"><div><h2>Network activity</h2><p>Live capture history from this monitoring session</p></div><span class="pill">MONITORING</span></div>
+  <div class="activity"><span class="activity-dot"></span><div><b>Packet capture service available</b><p>Capture a short network snapshot to inspect traffic and download its PCAP file.</p></div></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><h2>Recent captures</h2><p>Your latest locally recorded snapshots</p></div><a class="button" href="/capture">New Snapshot</a></div>
+  {% if recent %}
+    <div class="capture-list">
+    {% for capture in recent %}
+      <div class="capture-row"><div><strong>Snapshot {{ capture.id }}</strong><small>{{ capture.size }} bytes captured</small></div>
+        <div class="capture-links"><a href="/data/{{ capture.id }}">View report</a><a href="/download/{{ capture.id }}">Download PCAP</a></div>
+      </div>
+    {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-captures">No snapshots have been recorded in your dashboard session.</p>
+  {% endif %}
 </section>
 <p class="logged-in">Logged in as: <b>nathan</b></p>
 {% endblock %}
