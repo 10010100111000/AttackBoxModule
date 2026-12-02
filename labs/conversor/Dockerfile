@@ -25,7 +25,7 @@ COPY --from=needrestart-build /out/ /
 
 RUN useradd --create-home --uid 1000 --shell /bin/bash labuser \
     && echo 'labuser:ConversorLab!2026' | chpasswd \
-    && mkdir -p /var/www/conversor.htb/{instance,scripts,static,templates,uploads} \
+    && mkdir -p /var/www/conversor.htb/instance /var/www/conversor.htb/scripts /var/www/conversor.htb/static /var/www/conversor.htb/templates /var/www/conversor.htb/uploads \
        /run/sshd /run/apache2 /var/lock/apache2
 WORKDIR /var/www/conversor.htb
 
@@ -55,7 +55,7 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/conversor-entrypoint; chmod 0644 /etc/cron.d/conversor; \
     chmod 0440 /etc/sudoers.d/conversor; visudo -cf /etc/sudoers.d/conversor; \
     a2dissite 000-default; a2enmod wsgi; a2ensite conversor; \
-    mkdir -p /tmp/conversor-source/{instance,scripts,uploads}; \
+    mkdir -p /tmp/conversor-source/instance /tmp/conversor-source/scripts /tmp/conversor-source/uploads; \
     cp /var/www/conversor.htb/app.py /var/www/conversor.htb/app.wsgi /var/www/conversor.htb/install.md /tmp/conversor-source/; \
     cp -a /var/www/conversor.htb/templates /var/www/conversor.htb/static /tmp/conversor-source/; \
     sqlite3 /tmp/conversor-source/instance/users.db 'CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT); CREATE TABLE files (id TEXT PRIMARY KEY, user_id INTEGER, filename TEXT, FOREIGN KEY(user_id) REFERENCES users(id));'; \
