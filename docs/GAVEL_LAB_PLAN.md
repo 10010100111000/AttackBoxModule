@@ -37,7 +37,7 @@ The public writeup establishes the following behavior:
 | Sandbox | Root daemon invokes PHP CLI with a restrictive `php.ini`; `file_put_contents` remains enabled |
 | Intended root path | `gavel-util` forwards `RULE_PATH`; `gaveld` accepts a readable PHP ini path and uses it for the next rule execution |
 
-The article demonstrates the SQLi on PHP 8.x and notes that the NULL-byte detail is needed for PHP 8.4, while the target behavior works without it on PHP 8.3 and earlier. The exact original PHP patch version and MySQL patch version are not independently established by the available source. Do not claim an exact original version until verified. The initial reproduction baseline will use the Ubuntu 22.04 PHP 8.1 package line and a compatible, source-pinned runkit7 build; this is a reproduction choice, not a claim that the original host's exact package version is known.
+The article demonstrates the SQLi on PHP 8.x and notes that the NULL-byte detail is needed for PHP 8.4, while the target behavior works without it on PHP 8.3 and earlier. The exact original PHP patch version and MySQL patch version are not independently established by the available source. Do not claim an exact original version until verified. The initial reproduction baseline will use the Ubuntu 22.04 PHP 8.1 package line and PECL runkit7 4.0.0a6, with opcache disabled for the dynamic function manipulation path. PECL's changelog records PHP 8.1 build fixes in 4.0.0a3 and later PHP 8.2 fixes in 4.0.0a6. This is a source-pinned reproduction choice, not a claim that the original host's exact package version is known.
 
 ## 3. Reconstructed player path
 
@@ -77,17 +77,15 @@ Flag 01 is a TryToPwn learning-stage addition placed in the real database; Flag 
 
 Build one Linux Docker target image containing:
 
-- Ubuntu 22.04 base.
-- Apache and PHP with PDO MySQL.
-- A real MySQL server and seeded auction application database.
-- The real runkit7 extension, built from a pinned upstream source release compatible with the selected PHP version. Preserve the application's observed legacy `runkit_function_add()` API and verify it at build/runtime.
-- OpenSSH with `DenyUsers auctioneer`.
-- A native C `gavel-util` client and native C `gaveld` daemon, using a real Unix-domain socket and the JSON/YAML libraries required by their protocol.
-- Root-owned daemon, socket ownership `root:gavel-seller`, mode `0660`; `auctioneer` belongs to `gavel-seller`.
-- A restrictive PHP CLI ini under `/opt/gavel/.config/php/php.ini`. Keep `file_put_contents` available while disabling the documented command-execution and file/network functions.
-- The exposed `.git/` application metadata and the original virtual-host discovery behavior.
+- Ubuntu 22.04 base, Apache 2.4.52 package line, PHP 8.1 CLI/Apache SAPI with PDO MySQL, MySQL 8.0, and OpenSSH.
+- The real runkit7 extension, pinned to PECL 4.0.0a6. Verify the legacy `runkit_function_add()` / `runkit_function_remove()` aliases work in Apache PHP and disable opcache for the dynamic-function path.
+- OpenSSH with `DenyUsers auctioneer`; `auctioneer` still has a valid local password and can be reached through `su` from the Web shell.
+- A native C `gavel-util` client and native C `gaveld` daemon. The client parses a flat YAML item file with libyaml, collects the `RULE_PATH` environment variable, serializes a JSON request with json-c and sends it to `/var/run/gaveld.sock` using a 4-byte big-endian JSON-length prefix followed by JSON and (for `submit`) the YAML body. The daemon uses `SO_PEERCRED` to require a `gavel-seller` group member, validates the six required YAML keys, and handles `submit`, `stats`, and `invoice` operations.
+- Root-owned `gaveld`; the Unix socket is owned by `root:gavel-seller`, mode `0660`; `auctioneer` belongs to `gavel-seller`. Keep the daemon and client as actual compiled native programs, not shell wrappers.
+- `gaveld` executes the submitted PHP `rule` body in a child PHP CLI process with the restrictive `/opt/gavel/.config/php/php.ini`. Preserve `file_put_contents` while disabling the command-execution and file/network functions documented by the source research. Preserve the `RULE_PATH` selection behavior: if the client supplies a readable regular file path in the JSON `env` object, the daemon uses it instead of the default ini.
+- The exposed `.git/` application metadata and the `gavel.htb` virtual-host discovery behavior.
 
-The custom binaries are machine-specific components and must reproduce the observed client/daemon protocol and trust boundary. Do not replace them with a shell script, a fake command, or a web API. Preserve a single target host; multiple services inside that host are expected.
+The custom binaries must reproduce the observed client/daemon protocol and trust boundary, including the peer-credential check and PHP sandbox invocation. Do not replace them with a shell script, a fake command, or a web API. Preserve a single target host; multiple services inside that host are expected.
 
 ## 6. CI and release acceptance
 
@@ -107,7 +105,7 @@ After merge to `main`, the existing lab image workflow should build and publish 
 1. Pin and build the Ubuntu / Apache / PHP / runkit7 / MySQL dependency baseline.
 2. Implement the auction application, database seed and exposed Git metadata; prove the SQLi and runkit behavior using isolated local checks during development.
 3. Implement the native `gavel-util` / `gaveld` protocol and PHP sandbox behavior.
-4. Add the four versioned Flag seeds (one DB-backed and three file-backed) and four cumulative Challenge records.
+4. Add the four versioned Flags (Flag 01 DB-backed, Flags 02–04 file-backed) and four cumulative Challenge records.
 5. Add smoke/health CI, source-lock evidence and the player-facing `writeup.md`.
 6. Measure final image size, runtime memory, PID count and startup time; record the actual results.
 
