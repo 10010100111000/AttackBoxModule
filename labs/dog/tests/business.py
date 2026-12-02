@@ -92,6 +92,28 @@ assert updated in get("admin/content").text, "Edit did not persist in content li
 updated_link = next((a for a in soup(get("admin/content")).select("a[href]") if a.get_text(strip=True) == updated), None)
 assert updated_link, "Updated article missing from CMS content listing"
 assert updated in soup(get(updated_link["href"])).get_text(" ", strip=True), "Updated article not rendered"
+# Exercise the native authoring workflow, not just the existing seeded rows.
+new_post = get("node/add/post")
+post_form = soup(new_post).select_one('form[id$="-node-form"]')
+assert post_form is not None, "Native new-article form missing"
+new_title = "Community walk announcement"
+body_field = next((e.get("name") for e in post_form.select("textarea[name]") if "body" in e.get("name", "")), None)
+new_values = {"title": new_title}
+if body_field:
+    new_values[body_field] = "Our local group meets every Saturday for short walks and pet care discussions."
+created = submit(new_post, post_form["id"], new_values, action="Save")
+create_errors = soup(created).select(".messages.error, .messages--error, .form-item .error")
+assert not create_errors, "Native create form returned errors"
+listing = get("admin/content")
+assert new_title in listing.text, "New post did not persist in CMS"
+new_link = next((a for a in soup(listing).select("a[href]") if a.get_text(strip=True) == new_title), None)
+assert new_link, "New post route missing"
+assert new_title in get(new_link["href"]).text
+
+# Check representative internal navigation rather than accepting dead placeholder links.
+for destination in ("about", "search", "user/login", "user/password", new_link["href"]):
+    target = get(destination)
+    assert target.status_code == 200, f"Broken native route: {destination}"
 logout = next((a for a in soup(get("/")).select("a[href]") if "logout" in a["href"]), None)
 assert logout
 result = get(logout["href"])
@@ -100,4 +122,4 @@ if confirm:
     submit(result, confirm["id"], {})
 restricted = session.get(urljoin(BASE, "admin/content"), timeout=20)
 assert restricted.status_code in (401, 403) or "user/login" in restricted.url or soup(restricted).select_one('input[name="pass"]')
-print("Native navigation, content, password reset UI, login, persistent edit and logout: PASS")
+print("Native navigation, search, authentication, create/edit persistence and logout: PASS")
