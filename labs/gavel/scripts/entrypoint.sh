@@ -14,10 +14,10 @@ CREATE USER IF NOT EXISTS 'gavel'@'localhost' IDENTIFIED BY 'gavel';
 GRANT ALL PRIVILEGES ON gavel.* TO 'gavel'@'localhost';
 FLUSH PRIVILEGES;
 SQL
-FLAG01="$(tr -d '\r\n' < /opt/gavel/flags/flag01.txt)"
-FLAG02="$(tr -d '\r\n' < /opt/gavel/flags/web.txt)"
-FLAG03="$(tr -d '\r\n' < /opt/gavel/flags/user.txt)"
-FLAG04="$(tr -d '\r\n' < /opt/gavel/flags/root.txt)"
+FLAG01="$(tr -d '\r\n' < /root/.gavel-seed/flag01.txt)"
+FLAG02="$(tr -d '\r\n' < /root/.gavel-seed/web.txt)"
+FLAG03="$(tr -d '\r\n' < /root/.gavel-seed/user.txt)"
+FLAG04="$(tr -d '\r\n' < /root/.gavel-seed/root.txt)"
 for value in "$FLAG01" "$FLAG02" "$FLAG03" "$FLAG04"; do [[ "$value" =~ ^TTP\{[a-z2-7]{16}\}$ ]] || { echo "Invalid Gavel Flag seed" >&2; exit 1; }; done
 sed -e "s/__FLAG01__/$FLAG01/g" /opt/gavel/init.sql | mysql -uroot gavel
 printf '%s\n' "$FLAG02" > /opt/gavel/flags/web.txt
@@ -26,8 +26,6 @@ printf '%s\n' "$FLAG04" > /root/root.txt
 chown root:www-data /opt/gavel/flags/web.txt; chmod 0640 /opt/gavel/flags/web.txt
 chown root:auctioneer /home/auctioneer/user.txt; chmod 0640 /home/auctioneer/user.txt
 chown root:root /root/root.txt; chmod 0400 /root/root.txt
-# Remove build-time seed copies so only the intended stage-specific paths retain Flags.
-rm -f /opt/gavel/flags/flag01.txt /opt/gavel/flags/user.txt /opt/gavel/flags/root.txt
 chown root:root /opt/gavel /opt/gavel/.config /opt/gavel/.config/php /opt/gavel/.config/php/php.ini
 chmod 0755 /opt/gavel /opt/gavel/.config /opt/gavel/.config/php
 chmod 0644 /opt/gavel/.config/php/php.ini
