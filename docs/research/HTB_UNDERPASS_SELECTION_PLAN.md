@@ -1,16 +1,17 @@
 # HTB UnderPass — source-backed next Lab selection
 
-**Selection:** approved next NEW Lab after the merged Down and Cronos Labs.  
-**State:** design selected, implementation **not started**, no Dockerfile/Challenge/CI yet.  
-**Work branch:** `lab/htb-underpass` (same branch will carry implementation; no duplicate research-only PR).  
-**Main source of truth for implemented Labs:** `catalog/web-curriculum.json` (UnderPass is not added until a genuine target exists).
+**Selection:** originally selected after Down and Cronos; now implemented as the single `underpass` Docker target.  
+**State (2026-12-03):** implementation committed in **draft PR #135**, with passing image, service and native operator Web smoke checks. **Not yet merged, and interactive Mosh UDP/PTY and independent SSH password login remain unverified.**  
+**Work branch:** `lab/htb-underpass`; do not edit `main` directly.  
+**Source of truth:** `catalog/web-curriculum.json` records the implemented Lab with **partial** validation; `labs/underpass/README.md` describes exact runtime coverage and known limitations.  
+**CI evidence:** [Underpass native Web and source checks](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404), plus [curriculum consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510485).
 
 ## 1. Evidence and machine identity
 
 - [Official HTB UnderPass](https://www.hackthebox.com/machines/underpass): Easy, Linux; released **2024-12-21**, retired **2025-05-10**.
 - [0xdf full original writeup](https://0xdf.gitlab.io/2025/05/10/htb-underpass.html): confirms authentic TCP 22/80, UDP 161, publicly readable net-snmp metadata, daloRADIUS operator login (reported UI **2.2 beta**), RADIUS-user MD5 hash, SSH `svcMosh` and `(ALL) NOPASSWD: /usr/bin/mosh-server`.
 - [Independent community reproduction](https://k41r0s3.github.io/Hack-The-Box/Write-ups/UnderPass/), [technical cross-check](https://niklas-heringer.com/penetration-testing/breaking-htb-underpass/).
-- Genuine upstream application: [lirantal/daloradius](https://github.com/lirantal/daloradius), GPL-2.0. **Do not use today's master/2.4 and pretend it is the old 2.2 beta.** The original login page calls itself 2.2 beta; an exact commit/tag with matching routes and schema must be identified and pinned before building the Lab.
+- Genuine upstream application: [lirantal/daloradius](https://github.com/lirantal/daloradius), historical commit `2777cb880aa738d0efcc6d4c0b1d6483cdcede6a`, version file **2.2 beta (2024-07-03)**, GPL-2.0. The complete upstream operator and subscriber PHP tree is copied to the container; there is no hand-made imitation. The required PHP 8.1 dompdf autoload compatibility change is recorded in the Lab README.
 - [Official Mosh / mosh-server manual](https://manpages.debian.org/unstable/mosh/mosh-server.1.en.html): actual interactive UDP sessions on configurable ports.
 
 ## 2. Why this is next
@@ -73,6 +74,21 @@ One `underpass` Lab image; one cumulative integrated Challenge plus focused *Lin
 Generate versioned Flag(s) during CI/release image build, record them in one immutable release Manifest and synchronize `quiz.answer` in each Challenge. No runtime Flag generation or Worker injection.
 
 ## 6. Acceptance and implementation order
+
+**Current acceptance checklist (PR #135):**
+
+- [x] Historical daloRADIUS 2.2 beta source pinned; original Web resources present
+- [x] Single Linux container with authentic net-snmp, Apache/PHP, MariaDB and OpenSSH services
+- [x] Native operator login, invalid-password rejection, subscriber list, account details and access controls verified
+- [x] Two versioned build-baked Flags synchronized with all three Challenge answers; DB contains nine authentic RADIUS records
+- [x] Image startup, healthcheck, SNMP, PHP syntax, sudo allowlist and Mosh server executable verified
+- [ ] Native operator user create/edit/delete HTTP form write operations (not demonstrated)
+- [ ] Independent SSH password authentication and real interactive Mosh client/server UDP/PTY session (not demonstrated)
+- [ ] Pre-merge final documentation, catalog and three Challenge review against an **all-green current-head** CI run
+- [ ] Merge PR, then inspect main-branch GHCR build/publish status (Worker deployment remains user-owned)
+
+The design-order list below is historical; checked items above reflect the measured current state. No full-chain acceptance is implied by a green service smoke test.
+
 
 1. **Source pin first.** Locate the original-era 2.2 beta daloRADIUS source commit and upstream license; verify PHP support, operator login, real schema and display of the RADIUS user hash. If no verifiable upstream source exists, do not author a replacement UI and call it source-accurate.
 2. **Small network spike.** On an isolated single container, prove genuine `snmpd` UDP query, SSH, sudo's exact Mosh allowlist, and a real `mosh-client` PTY session to a fixed UDP port. No fake handshake.
