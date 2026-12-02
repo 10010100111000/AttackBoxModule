@@ -1,33 +1,31 @@
 # BoardLight — ERP business preview
 
-Status: development preview only; not a production Lab, not an original-machine reproduction.
+Status: development preview only, not an original-machine reproduction or a production Lab.
 
-Upstream: [Dolibarr](https://github.com/Dolibarr/dolibarr), [official Docker packaging](https://github.com/Dolibarr/dolibarr-docker), [24.0.4 release](https://github.com/Dolibarr/dolibarr/releases/tag/24.0.4). Use the current stable release verified at selection time; review updates and advisories before publishing.
+Uses [Dolibarr 24.0.4](https://github.com/Dolibarr/dolibarr/releases/tag/24.0.4) and its official Docker packaging, with MariaDB installed in the same image. One container runs Apache/PHP and MariaDB under a signal-forwarding init and lifecycle wrapper. MariaDB listens only on container loopback. The upstream application is unchanged. Review upstream security updates before publication.
 
-The actual upstream ERP frontend/backend and database are used. The development Compose setup enables upstream demo data and standard customer, product, order, invoice and stock modules. No mock endpoints. Demo records and module availability must be verified in a running instance.
-
-## Run locally
-
-From this directory, supply unique development credentials:
+## Local development
 
 ```sh
-export DB_ROOT_PASSWORD="$(openssl rand -hex 24)"
 export DB_PASSWORD="$(openssl rand -hex 24)"
 export ADMIN_PASSWORD="$(openssl rand -hex 24)"
-docker compose up -d
+export INSTANCE_ID="$(openssl rand -hex 24)"
+docker compose up --build -d
+docker compose ps
 ```
 
-Open http://127.0.0.1:18080 with the admin account and generated password. The database has no published port. Do not expose the preview publicly.
+Open http://127.0.0.1:18080 and log in with admin and the generated password. Compose is only a convenient launcher for **one** container; no second database service is defined. Keep the credentials unchanged for restarts of the same container. The preview binds HTTP to host loopback only. Do not expose it publicly.
 
-## Acceptance
+Demo import is disabled to avoid fetching records at first boot. Enablement of the standard customer, product, order, invoice and stock modules is configured; realistic synthetic records still need to be seeded and tested.
 
-- [ ] Upstream images pull and both services start.
-- [ ] Installation completes and login screen responds.
-- [ ] Authenticated normal business flows: customer creation, product creation, order and invoice creation.
-- [ ] Record persistence and clean restart.
-- [ ] Measure image size, memory usage and startup duration.
-- [ ] Review secure single-container packaging against platform constraints.
+## Acceptance gates (not yet run)
 
-Stop locally with `docker compose down`. For a disposable environment, `docker compose down -v` also removes the local preview database and documents.
+- Build the image and verify the health check.
+- Confirm one running container and no published database port.
+- Verify authenticated normal customer, product, order and invoice workflows.
+- Seed synthetic records, verify persistence across container restart, and measure memory, image size and startup time.
+- Validate graceful shutdown and startup failure handling.
 
-The two-service Compose file is only an upstream-compatible development reference, not a Worker deployment. Do not register this as a Lab or publish challenge answers until the actual platform packaging and acceptance are complete. No vulnerable-version setup, exploitation chain, privilege escalation, or attack E2E is included.
+Stop using `docker compose down`. This preview has no managed persistent database volume; removal of the container removes its database.
+
+No Lab or Challenge registration, worker changes, vulnerable-version configuration or attack E2E is included. Do not merge or publish as a completed Lab.
