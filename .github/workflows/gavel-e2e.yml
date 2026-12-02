@@ -113,6 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           cleanup() {
+            docker logs --tail 160 gavel-attacker 2>/dev/null || true
             docker logs --tail 160 gavel-target 2>/dev/null || true
             docker rm -f gavel-attacker gavel-target 2>/dev/null || true
             docker network rm gavel-e2e 2>/dev/null || true
@@ -130,12 +131,20 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          set +e
           docker run --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
             -e EXPECTED_FLAG01="$EXPECTED_FLAG01" -e EXPECTED_WEB_FLAG="$EXPECTED_WEB_FLAG" \
             -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
             -e TARGET_URL=http://gavel-target -v "$PWD/labs/gavel/tests/attack.py:/attack.py:ro" \
             python:3.12-slim python -u /attack.py
+          attacker_rc=$?
+          set -e
+          docker logs gavel-attacker || true
           docker inspect gavel-target --format 'TARGET_OOM={{.State.OOMKilled}} STATUS={{.State.Status}}'
+          if [ "$attacker_rc" -ne 0 ]; then
+            docker inspect gavel-target --format '{{json .State.Health}}'
+            exit "$attacker_rc"
+          fi
           docker stats --no-stream gavel-target --format "Gavel memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one Gavel target completed SQLi -> Runkit www-data -> su auctioneer -> native gaveld RULE_PATH root; all four exact Flags verified"
       - name: Commit verified release artifacts
