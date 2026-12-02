@@ -91,7 +91,7 @@ CI should build the Lab image once and verify normal services and Flag consisten
 - **Tag 根据本 Challenge 真正涉及的知识点选取，可多于三个**。解析器最多支持 8 个、每个 1–32 字符，不重复、优先行业标准英文名/缩写；按相关性排序，前 4 个会出现在挑战卡片上，详情展示全部。不要只放一个过泛标签，也不要堆砌无关实现组件、逐条攻击命令或直接揭露特殊漏洞条件。
 - 允许**一个 Lab 多个 Challenge**、每份 Challenge 多个 Quiz；各自的 category、summary、考察范围和标签应独立审核。真实 Flag 可以来自业务数据库、页面、浏览器会话或文件，而非一律 `user.txt`、`root.txt`。
 - 本仓库制作流程要求**每份已开放的 Challenge 同目录配备 `writeup.md`**（虽然平台解析器本身将其视为可选文件）。每份题解写清此 Challenge 的范围；Lab 级 README / writeup 保存完整实现和证据。无证据时注明未验证，而不是生成虚构攻击链。
-- `quiz` 围栏必须是顶层 `\`\`\`quiz` 或 `~~~quiz`，`kind: flag` 拼写正确。`prompt` 和 `answer` 必填。**既有发布阶段的 `title` 参与进度身份匹配**；已有进度时不得为了文案漂亮随意改名或删除阶段，必要变更须先核对平台进度迁移方案。正文、标签更新也不得擅自轮换 `quiz.answer`、更改 Flag 目标或 Lab 绑定；版本化 Flag 由 CI 生成并同步。
+- `quiz` 围栏必须位于 Markdown 顶层，使用三个反引号或三个波浪线，并将围栏语言标识写为 `quiz`；`kind: flag` 拼写必须正确。`prompt` 和 `answer` 必填。**既有发布阶段的 `title` 参与进度身份匹配**；已有进度时不得为了文案漂亮随意改名或删除阶段，必要变更须先核对平台进度迁移方案。正文、标签更新也不得擅自轮换 `quiz.answer`、更改 Flag 目标或 Lab 绑定；版本化 Flag 由 CI 生成并同步。
 
 **可复制给后续制作者的提示词**
 
