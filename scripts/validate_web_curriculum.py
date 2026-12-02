@@ -136,12 +136,15 @@ def main() -> None:
 
     passed = [m for m in catalog["machines"] if m.get("e2e_ci_status") == "passed"]
     dedicated = [m for m in passed if m.get("e2e_ci_type") == "dedicated_lab_full_chain"]
-    standard = [m for m in passed if m.get("e2e_ci_type") != "dedicated_lab_full_chain"]
+    segmented = [m for m in passed if m.get("e2e_ci_type") == "dedicated_lab_segmented"]
+    standard = [m for m in passed if m.get("e2e_ci_type") not in {"dedicated_lab_full_chain", "dedicated_lab_segmented"}]
     pending = [m for m in catalog["machines"] if m.get("e2e_ci_status", "pending") not in {"passed", "failed"}]
     need(f"- **{len(standard)} 台统一 E2E 通过**" in inventory,
          "inventory standard E2E total does not match catalog")
     need(f"- **{len(dedicated)} 台专用完整攻击链 CI 通过**" in inventory,
          "inventory dedicated full-chain CI total does not match catalog")
+    need(f"- **{len(segmented)} 台专用分段利用 E2E 通过**" in inventory,
+         "inventory dedicated segmented E2E total does not match catalog")
     need(f"- **{len(pending)} 台待完成**" in inventory,
          "inventory pending E2E total does not match catalog")
     need(f"- **{sum(m.get('e2e_ci_status') == 'failed' for m in catalog['machines'])} 台当前 E2E 失败**" in inventory,
