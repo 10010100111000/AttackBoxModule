@@ -20,7 +20,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
       nginx php8.2-fpm php8.2-cli php8.2-sqlite3 php8.2-zip php-ssh2 \
       vsftpd openssh-server cron openssl binutils zip unzip \
-      curl ca-certificates procps \
+      curl ca-certificates procps file \
  && rm -rf /var/lib/apt/lists/*
 RUN set -eux; \
     groupadd devs; \
@@ -35,6 +35,7 @@ RUN set -eux; \
 COPY nginx.conf /etc/nginx/sites-available/default
 COPY vsftpd.conf /etc/vsftpd.conf
 COPY config/ftp-denied-users /etc/vsftpd.user_list
+COPY config/sshd-era.conf /etc/ssh/sshd_config.d/era.conf
 COPY site/landing.html /var/www/landing/index.html
 COPY site/app.php /var/www/file/app.php
 COPY scripts/seed.php /usr/local/lib/era/seed.php
@@ -77,7 +78,7 @@ RUN set -eux; \
     test -s /var/www/file/files/site-backup-30-08-24.zip; \
     test -s /var/www/file/files/signing.zip; \
     test -s /opt/era/template.sqlite
-EXPOSE 21 22 80 30000-30010
+EXPOSE 21 80 30000-30010
 HEALTHCHECK --interval=25s --timeout=7s --start-period=35s --retries=3 \
   CMD curl -fsS -H 'Host: era.test' http://127.0.0.1/ >/dev/null \
   && curl -fsS -H 'Host: file.era.test' http://127.0.0.1/login.php >/dev/null \

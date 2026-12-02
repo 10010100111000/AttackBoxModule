@@ -1,7 +1,47 @@
-# Era Lab
+# Era — independently authored single-container lab
 
-Status: implementation in progress on `lab/htb-era`.
+**Branch:** `lab/htb-era`. **Status:** Docker/CI smoke verification pending. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
 
-Single-container Debian 12 lab using Nginx, PHP 8.2-FPM, SQLite, PHP SSH2, vsftpd, OpenSSH, cron, OpenSSL CMS and GNU objcopy. No Chromium, no runtime Flag generation, no Worker changes.
+## Services
 
-The lab is an independently authored reconstruction inspired by public HTB Era research. Build and challenge integration are still in progress.
+- Debian 12-slim, Nginx, PHP 8.2-FPM, PHP SSH2, SQLite, native vsftpd and OpenSSH.
+- Build-time GCC/objcopy and OpenSSL CMS prepare a genuine signed ELF. A root-owned cron task checks the embedded signer identity but does **not** verify the executable content. The `devs` group has write permissions to the monitor.
+- One Linux container with no privileged Docker requirement, no Chromium, and no Worker hooks.
+- Network entrypoints: FTP (21) and HTTP (80). SSH listens on **127.0.0.1 inside the container**, as in the reference machine's external service shape; it is available to the PHP SSH2 extension rather than exposed externally.
+
+## Domains
+
+Map the target IP to `era.test` and `file.era.test` in the learner's hosts file. The first is the studio website; the second is the PHP file portal. Never use the original HTB domain.
+
+## Five stage-specific Flag objectives
+
+| Stage | Location | Exercise |
+| --- | --- | --- |
+| archive | In `site-backup-30-08-24.zip` audit document | Authenticated file IDOR / source backup |
+| identity | Admin-only file platform audit panel | Update security questions against arbitrary account |
+| ftp | `/deployment/transfer-audit.txt` on yuri's FTP | Password hashes and credential reuse |
+| user | `/home/eric/user.txt` | PHP SSH2 stream wrapper and local account |
+| root | `/root/root.txt` | ELF signer trust and group-writable cron monitor |
+
+Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/integrated/era/Era.md` with all five quiz answers. A Challenge does not automatically unlock another.
+
+The exact five answers are generated **once per release version** and checked into the source together with the Challenge quizzes. The container entrypoint **never generates or injects** Flags; `scripts/generate_era_release.py` synchronizes the version manifest, baked seed files and quizzes. The release dispatcher can generate a new version on a feature branch.
+
+## Local build and validation
+
+```sh
+python3 scripts/generate_era_release.py --version 0.1.0 --check
+docker build -t era:dev -f labs/era/Dockerfile labs/era
+docker run -d --name era-dev -p 8080:80 -p 2121:21 era:dev
+bash labs/era/tests/smoke.sh era-dev
+```
+
+For FTP passive connections made from outside the container, route ports 30000–30010 on the lab network. Runtime/Worker network configuration is outside the scope of the image.
+
+`.github/workflows/era-smoke.yml` runs a self-contained Docker health/functional smoke test on PR changes. The existing shared `lab-images.yml` already builds changed Lab directories, and publishes images on main pushes. It should not be modified to build every Lab.
+
+## Provenance / boundaries
+
+Source reference: https://0xdf.gitlab.io/2025/11/29/htb-era.html
+
+The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.
