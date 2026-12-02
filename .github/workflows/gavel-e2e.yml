@@ -144,6 +144,11 @@ jobs:
             test -S /var/run/gaveld.sock
             test -x /usr/local/bin/gavel-util
             grep -Fxq "DenyUsers auctioneer" /etc/ssh/sshd_config
+            test "$(stat -c "%U:%G:%a" /root/.gavel-seed)" = "root:root:700"
+            test "$(stat -c "%U:%G:%a" /root/.gavel-seed/flag01.txt)" = "root:root:400"
+            test "$(stat -c "%U:%G:%a" /root/.gavel-seed/web.txt)" = "root:root:400"
+            test "$(stat -c "%U:%G:%a" /root/.gavel-seed/user.txt)" = "root:root:400"
+            test "$(stat -c "%U:%G:%a" /root/.gavel-seed/root.txt)" = "root:root:400"
             test ! -e /opt/gavel/flags/flag01.txt
             test ! -e /opt/gavel/flags/user.txt
             test ! -e /opt/gavel/flags/root.txt
