@@ -253,14 +253,3 @@ main 已有 NodeBlog，使用 `node:20-bookworm-slim` + Express + MongoDB 8.0；
 7. 最终给每个候选归入：共享 OS 层、共享 Runtime/服务模板、同一 Lab 多 Challenge、独立重型 Lab、暂缓/排除。
 
 **不再搜索新候选；不制作靶机；不构建或发布镜像。**
-
-
-## 13. Java 方向明确排最后
-
-用户明确表示不喜欢 Java，并希望将 Java 作为最后的计划。因此 Java 保留为资料库中的后续方向，但当前不继续扩展候选或制定制作顺序。
-
-已有 Java 参考保留：Strutted（Java 17 / Tomcat 9 / Struts 6.3.0.1）、CozyHosting（Java 17 / Spring Boot 3.0.2 / PostgreSQL）、Eureka（Spring Boot / Spring Cloud Gateway / Eureka 多服务）、Principal（Jetty / pac4j-jwt，不应仅凭标签称为 Spring Boot）、RedPanda（Spring Boot / Thymeleaf）。main 已有 Inject 使用 Java 11、Spring Boot 2.6.5 和 Spring Cloud Function Web 3.2.2，可作为现有运行时参考，不是待制作候选。
-
-## 14. 候选冻结与下一阶段
-
-候选收集阶段结束。当前机器资源库为 461 条来源记录，包含 340 条 HTB Linux、104 条 PG Linux 社区记录和 17 条 VulnHub-origin 补充。只对现有候选做 main 去重、OS Base / Runtime / Service 兼容矩阵、真实单机多 Challenge 组合和镜像空间成本评估。Java 排最后。**不再搜索新候选，不制作靶机，不构建或发布镜像。**
