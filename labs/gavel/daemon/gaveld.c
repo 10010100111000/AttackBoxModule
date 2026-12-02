@@ -80,5 +80,5 @@ int main(void){
  struct sockaddr_un a={.sun_family=AF_UNIX};strncpy(a.sun_path,SOCK_PATH,sizeof(a.sun_path)-1);
  if(bind(s,(struct sockaddr*)&a,sizeof(a))||listen(s,16)){perror("bind/listen");return 1;}
  struct group *g=getgrnam("gavel-seller");if(!g||chown(SOCK_PATH,0,g->gr_gid)||chmod(SOCK_PATH,0660)){perror("socket permissions");return 1;}
- for(;;){int c=accept(s,NULL,NULL);if(c<0){if(errno==EINTR)continue;sleep(1);continue;}pid_t p=fork();if(p==0){close(s);handle(c);close(c);_exit(0);}close(c);}
+ for(;;){int c=accept(s,NULL,NULL);if(c<0){if(errno==EINTR)continue;sleep(1);continue;}pid_t p=fork();if(p==0){close(s);signal(SIGCHLD,SIG_DFL);handle(c);close(c);_exit(0);}close(c);}
 }
