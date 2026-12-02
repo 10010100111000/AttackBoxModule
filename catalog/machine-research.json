@@ -179,7 +179,7 @@
         "platform": "htb",
         "id": "dog",
         "name": "Dog",
-        "status": "in_progress",
+        "status": "implemented_pending_merge",
         "priority": "P1",
         "queue_order": 4,
         "scope": "faithful_single_machine_reconstruction",
@@ -191,8 +191,8 @@
           "Ordinary OpenSSH user access",
           "Real Bee sudo root capability"
         ],
-        "merge_status": "do_not_merge_before_individual_acceptance",
-        "note": "Native Backdrop CMS business and Git/CMS/Web, SSH/User and Bee/Root stage checks passed in PR #157 CI #46991949747. Integrated head and complete external discovery sequence are not yet accepted. Main merge and GHCR publication remain blocked."
+        "merge_status": "PR_157_stage_network_e2e_passed_waiting_main_merge",
+        "note": "Stage-based independent network-client E2E passed at CI 46993663461 (historical Git HTTP recovery -> native CMS module Web Flag; SSH User Flag; sudo Bee Root Flag). Normal CMS business, FAQ/community navigation and content persistence passed CI 46993215824. Three immutable 0.1.0 Flags/three Challenges. Main merge and GHCR publication pending; stage test supplies username from documented prerequisite."
       }
     ],
     "selected_next_new_lab": {
@@ -1509,8 +1509,8 @@
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
-        "implementation_risk": "integrated_e2e_pending",
-        "selection_note": "Pinned Backdrop CMS 1.27.1 and Bee CLI; three immutable 0.1.0 Flag stages verified independently in PR #157 CI #46991949747. Integrated acceptance and main release pending.",
+        "implementation_risk": "main_merge_and_publish_pending",
+        "selection_note": "Native Backdrop CMS/SSH/Bee target, 3 Flag / 3 Challenge, business CI #46993215824 and independent staged network E2E #46993663461 passed. PR #157 unmerged to development target; main and GHCR pending.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
