@@ -1,23 +1,13 @@
 /*
- * Disposable CI-only Era monitor probe. It is NOT installed in a Lab image.
- * The checker replaces the writable monitor as the ordinary devs user, then
- * waits for the existing root cron job to run this and emit the target proof.
+ * CI-only probe: record which uid invoked an ELF from the existing cron job.
+ * No shell, file disclosure, network or external calls. Never shipped in image.
  */
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <unistd.h>
 int main(void) {
-    FILE *source = fopen("/root/root.txt", "r");
-    if (!source) return 20;
-    char line[256];
-    if (!fgets(line, sizeof(line), source)) {
-        fclose(source);
-        return 21;
-    }
-    fclose(source);
-    FILE *proof = fopen("/tmp/era-e2e-root-proof", "w");
-    if (!proof) return 22;
-    fputs(line, proof);
-    fclose(proof);
+    FILE *f = fopen("/tmp/era-monitor-exec-uid", "w");
+    if (!f) return 1;
+    fprintf(f, "%ld\n", (long)geteuid());
+    fclose(f);
     return 0;
 }
