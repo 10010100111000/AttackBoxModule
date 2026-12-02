@@ -53,7 +53,7 @@ RUN set -eux; \
     cp /opt/era/flags/user.txt /home/eric/user.txt; \
     cp /opt/era/flags/root.txt /root/root.txt; \
     cp /etc/php/8.2/mods-available/ssh2.ini /srv/era-ftp/yuri/php8.2_conf/ssh2.ini; \
-    ssh2_module="$(php -r 'echo (new ReflectionExtension("ssh2"))->getFileName();')"; \
+    ssh2_module="$(php -r 'echo ini_get("extension_dir");')/ssh2.so"; \
     test -f "$ssh2_module"; \
     cp "$ssh2_module" /srv/era-ftp/yuri/php8.2_conf/ssh2.so; \
     chown -R www-data:www-data /var/www/file/files /var/lib/era; \

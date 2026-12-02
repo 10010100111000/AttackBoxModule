@@ -59,10 +59,11 @@ test "$(stat -c "%U:%G:%a" /opt/era/private/identity.txt)" = "root:www-data:640"
 test "$(stat -c "%U:%G:%a" /opt/AV/periodic-checks/monitor)" = "root:devs:760"
 test "$(stat -c "%U:%G:%a" /root/initiate_monitoring.sh)" = "root:root:700"
 test -f /srv/era-ftp/yuri/php8.2_conf/ssh2.so
-php -r 'if (!in_array("ssh2.exec", stream_get_wrappers(), true)) exit(1);'
+php -r "if (!in_array(\"ssh2.exec\", stream_get_wrappers(), true)) exit(1);"
 su -s /bin/sh eric -c "test -w /opt/AV/periodic-checks/monitor && test -r /home/eric/user.txt && test ! -r /root/root.txt"
 curl -fsS --user yuri:mustang ftp://127.0.0.1/deployment/transfer-audit.txt | grep -F "ERA migration audit" >/dev/null
-curl -fsS --user yuri:mustang ftp://127.0.0.1/php8.2_conf/ssh2.so | file - | grep -F "ELF" >/dev/null
+curl -fsS --user yuri:mustang ftp://127.0.0.1/php8.2_conf/ssh2.so -o /tmp/era-ftp-ssh2.so
+file /tmp/era-ftp-ssh2.so | grep -F "ELF" >/dev/null
 file /opt/AV/periodic-checks/monitor | grep -F "ELF" >/dev/null
 objcopy --dump-section .text_sig=/tmp/era-ci-cms.der /opt/AV/periodic-checks/monitor
 openssl asn1parse -inform DER -in /tmp/era-ci-cms.der | grep -F "Era Inc." >/dev/null
