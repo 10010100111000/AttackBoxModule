@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "era",
-    "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope. Underpass is implemented on the draft PR #135 branch with native daloRADIUS 2.2 beta, service smoke CI, two immutable Flags and three Challenges. Interactive Mosh/PTY and Web form mutations remain unverified; no Worker deployment.",
+    "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope. Underpass merged main in PR #135 and published with green image CI; its full interactive Mosh chain remains unverified.",
     "items": [
       {
         "platform": "htb",
@@ -161,7 +161,7 @@
         "platform": "htb",
         "id": "underpass",
         "name": "UnderPass",
-        "status": "in_progress",
+        "status": "completed",
         "priority": "P1",
         "queue_order": 3,
         "scope": "faithful_single_machine_reconstruction",
@@ -172,8 +172,8 @@
           "Find actual MD5 RADIUS user entry, recover svcMosh password offline, authenticate to genuine OpenSSH",
           "Authentic passwordless sudo /usr/bin/mosh-server permission and real mosh-client UDP terminal obtain container-root Flag"
         ],
-        "merge_status": "implementation_draft_ci_green_final_review_pending",
-        "note": "Underpass is implemented on lab/htb-underpass in PR #135: pinned real daloRADIUS 2.2 beta, Apache, SNMPv2c, MariaDB with nine accounts, OpenSSH and sudo Mosh binary. Image, health, native authenticated Web and Flag/Challenge synchronization CI pass. Independent interactive Mosh UDP/PTY and native Web form writes are not proven; no published image until merged to main. Exactly two baked Flags and three Challenge documents; no Worker changes."
+        "merge_status": "merged_main_ghcr_published",
+        "note": "Authentic historical daloRADIUS 2.2 beta target merged via PR #135 (commit e4e52034e9420f7f65864fa3e3ab8df114123ab2) and published to ghcr.io/10010100111000/attackbox-labs:underpass-latest, immutable underpass-sha-e4e52034e942. Native Web+service CI passed (46983976827), two immutable Flags shared by three Challenges. Independent interactive Mosh UDP/PTY and native Web form writes are not claimed as fully E2E verified; no Worker work."
       }
     ],
     "selected_next_new_lab": {
@@ -1750,13 +1750,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "21 Dec 2024",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "underpass",
         "priority": "P1",
         "queue_order": 3,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Implemented on lab/htb-underpass in draft PR #135, historical daloRADIUS pinned and service-level CI passed. Two versioned baked User/Root Flags and three Challenges; native Web form writes and interactive Mosh UDP root session not independently verified. Not yet merged to main or published. Will become existing_lab after merge; no host privileges or simulated endpoints.",
+        "selection_note": "Implemented and merged main in PR #135, published at GHCR as underpass-latest and underpass-sha-e4e52034e942. Original daloRADIUS 2.2 beta source, net-snmp, MariaDB, SSH, Mosh, two static release Flags and three Challenge files. Dedicated service/Web CI passed; independent client interactive Mosh chain not proven. No fake app or Worker changes.",
         "tags": [
           "snmp",
           "snmpwalk",
