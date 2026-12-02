@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-02",
-  "main_snapshot_commit": "83616a9488e8279f11e650e3235b1b7ec4cb6d8d",
+  "updated_on": "2026-12-03",
+  "main_snapshot_commit": "19d3bc189b1952d0e4d7d8b9c2549cd44822376b",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1910,6 +1910,50 @@
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
       "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "gavel",
+      "path": "labs/gavel",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "information_disclosure",
+        "exposed_interface",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "sqli.where-hidden",
+        "exposed_interface.admin-console",
+        "service_pivot.db-service"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
+      "note": "HTB Gavel 独立单靶机复刻进行中：Ubuntu 22.04 / PHP 8.1 / Runkit7 / MySQL / OpenSSH，一个目标镜像复用四道累计 Challenge 与四枚版本化 Flag。实现暴露 Git 元数据、PDO emulated-prepare sort 注入、真实 Runkit bid-rule 执行，以及原生 C gavel-util/gaveld Unix-socket + SO_PEERCRED + RULE_PATH PHP CLI 配置边界。四阶段独立攻击链已配置但尚未取得通过证据，因此 validated_skills 保持空、lab_ci_status 为 partial。Flag 01/02 是明确披露的 TryToPwn 学习阶段新增；原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制。与 Conversor/Bamboo 保持独立，不做跨机器合并。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache 2.4, PHP 8.1, PECL runkit7 4.0.0a6, MySQL 8.0, OpenSSH, native C Unix-socket client/daemon",
+        "initial_discovery": "HTTP/SSH enumeration, gavel.htb vhost, exposed application .git metadata",
+        "key_constraint_or_mechanism": "PDO emulated-prepares placeholder desynchronization through the backtick-wrapped sort identifier; dynamic PHP rule execution via Runkit; local su transition despite SSH DenyUsers; root daemon trusts a caller-supplied readable RULE_PATH PHP ini",
+        "attack_path": "exposed Git -> PDO sort/user_id SQLi -> auctioneer bcrypt recovery -> Runkit bid-rule execution as www-data -> su auctioneer -> gavel-util/gaveld Unix-socket protocol -> RULE_PATH PHP CLI sandbox override -> root",
+        "incremental_learning_value": "One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target.",
+        "confidence": "source_reviewed_single_machine_reconstruction_e2e_pending"
+      },
+      "skill_mapping_stage": "single_machine_reconstruction_four_flag_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
@@ -2686,8 +2730,9 @@
       ],
       "signature": "PHP PDO SQLi -> command execution -> YAML worker chain",
       "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "supplemental_objective": "真实 PDO SQLi + YAML 工作流，YAML 是否构成不安全反序列化需后续证据确认"
+      "review_status": "in_progress",
+      "supplemental_objective": "Completed implementation scope: real PDO emulated-prepare SQLi, Runkit PHP rule execution, auctioneer su transition, and native gavel-util/gaveld RULE_PATH PHP CLI sandbox boundary. The root mechanism is a PHP ini/configuration trust-boundary flaw, not YAML deserialization.",
+      "review_note": "Selected for an independent single-machine reconstruction. The four-Flag Lab implementation and dedicated isolated E2E are in progress on lab/gavel-single-machine; do not mark as verified until the full four-stage attacker retrieves all exact Flags."
     },
     {
       "id": "dsvw",
