@@ -9,18 +9,18 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **37 台 Lab**
+- **38 台 Lab**
 - **30 台统一 E2E 通过**
 - **6 台专用完整攻击链 CI 通过**
-- **1 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、1 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、1 台 `partial`、1 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **35 / 36 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
+- **35 / 37 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **51 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **92 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -79,6 +79,7 @@
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
+| Era | [PR #136](https://github.com/10010100111000/AttackBoxModule/pull/136) | pending | 独立分支 `lab/htb-era`：PHP 文件网站、5 Flag / 6 Challenge 已提交，CI 镜像构建与运行检查尚未通过；不计入已验证技能覆盖。 |
 
 
 
@@ -92,7 +93,7 @@
 
 ## 下一步
 
-**当前 PR 分支 catalog 有 37 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 的四枚 Flag 和五道 Challenge 已在 PR #134 通过独立网络全链验收，尚未合并或发布；Conversor 仍按其 Web/User 实现范围待完整 E2E。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
+**当前 PR 分支 catalog 有 38 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 的四枚 Flag 和五道 Challenge 已在 PR #134 通过独立网络全链验收，尚未合并或发布；Conversor 仍按其 Web/User 实现范围待完整 E2E。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
 
 ## Race 发布门槛
 
