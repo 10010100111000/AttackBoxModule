@@ -13,6 +13,24 @@ raise 'printer auth failed' unless response.code == '200' && response.body.inclu
 raise 'incomplete photo gallery' unless response.body.scan(/name="photo"/).length == 12
 photo = Net::HTTP.get_response(URI('http://127.0.0.1/ui_images/andrea-de-santis-uCFuP0Gc_MM-unsplash.jpg'))
 raise 'photo preview missing' unless photo.code == '200' && photo.body.b.start_with?([0xFF, 0xD8].pack("C*"))
+
+# Normal business features must not be placeholder-only routes.
+catalog = Net::HTTP.get_response(URI('http://127.0.0.1/catalog'))
+raise 'catalog missing' unless catalog.code == '200' && catalog.body.include?('Instant price estimate')
+gallery = Net::HTTP.get_response(URI('http://127.0.0.1/gallery'))
+raise 'gallery missing' unless gallery.code == '200' && gallery.body.scan(/class="photo-card"/).length == 12
+help = Net::HTTP.get_response(URI('http://127.0.0.1/help'))
+raise 'printing help missing' unless help.code == '200' && help.body.include?('How do I prepare a print?')
+estimate_request = Net::HTTP::Post.new(URI('http://127.0.0.1/estimate'))
+estimate_request.set_form_data('dimensions' => '300x200', 'filetype' => 'jpg', 'quantity' => '2')
+estimate = Net::HTTP.start('127.0.0.1', 80) { |http| http.request(estimate_request) }
+raise 'estimate calculator failed' unless estimate.code == '200' && estimate.body.include?('£10.00')
+bad_request = Net::HTTP::Post.new(URI('http://127.0.0.1/estimate'))
+bad_request.set_form_data('dimensions' => '300x200', 'filetype' => 'bad', 'quantity' => '2')
+bad_estimate = Net::HTTP.start('127.0.0.1', 80) { |http| http.request(bad_request) }
+raise 'estimate input validation failed' unless bad_estimate.code == '422'
+raise 'unsupported link must be inert' unless root.body.include?('href="#" aria-disabled="true"')
+
 socket = TCPSocket.new('127.0.0.1', 22)
 banner = socket.gets.to_s
 socket.close

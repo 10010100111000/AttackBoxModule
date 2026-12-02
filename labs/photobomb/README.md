@@ -21,6 +21,12 @@
 
 - The original `photobomb.js` hardcoded `photobomb.htb` in a tech-support link. The clue and conditional behavior are unchanged, but the link now uses the browser's current host and protocol, so the normal navigation works under trytopwn's configured address without asking players to resolve the upstream HTB domain.
 
+## Ordinary Web functionality (2026-12-03)
+
+The original lab preserved its printer endpoint and authentic Sinatra / ImageMagick behavior, but lacked everyday franchise browsing. To avoid making the sole meaningful link the vulnerability entry point, the reconstruction now includes a functional public product catalogue, server-side price estimator with input validation, browseable image gallery with working direct previews, and a print-help page. These are normal business features; they do not create another vulnerability or affect the original print route and exploit chain. Links to implemented pages resolve to real endpoints; unavailable order tracking uses `href="#"` and `aria-disabled="true"` rather than a fake 404 route. This is a practical expansion, **not a claim that HTB shipped the additional pages**. The images do not need to be the original images; working previews and conversion matter more than matching artwork.
+
+The health check verifies the catalog, estimate validation, gallery, help, safe placeholder navigation, and existing authenticated printer separately. It does not require a database or additional container.
+
 ## Challenge reuse
 
 Three learner-facing Challenges share this one Lab image and the same Sinatra / ImageMagick / sudo environment:
