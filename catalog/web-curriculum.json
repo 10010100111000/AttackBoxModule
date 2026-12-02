@@ -2076,6 +2076,60 @@
         "vault-recovery"
       ],
       "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
+    },
+    {
+      "id": "cronos",
+      "path": "labs/cronos",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.auth-bypass",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
+      "note": "HTB Cronos source-backed independent reconstruction: Ubuntu 24.04 / BIND9 TCP/UDP 53 PTR+AXFR / Apache 3 VHosts / genuine Laravel Framework 13.45.0 built with Composer / PHP mysqli + MariaDB real SQL auth bypass / native ping and traceroute OS command injection / www-data-owned genuine Artisan executed by root cron. Four distinct CI-baked immutable 0.1.0 Flags and five Lab-reuse Challenges. Full current hardened network-only E2E passed at commit cdd23178 (run 46963748238), including command injection through normal ping host input and negative direct root read. Target image 145,685,786 bytes, 146.3 MiB runtime RAM, 32 PIDs. Generic image smoke passed at run 46963748233. Original 2017 Ubuntu 16.04, MySQL 5.7 and Laravel version do not match this modern maintained runtime. PR #134 is not merged or GHCR-published; Worker deployment out of scope.",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04, BIND9, Apache2/PHP8.3, MariaDB mysqli, native ping/traceroute, genuine Composer Laravel 13 Artisan, cron, OpenSSH",
+        "initial_discovery": "TCP 22/53/80 and UDP 53, reverse PTR then DNS AXFR reveals admin VHost",
+        "key_constraint_or_mechanism": "BIND permit-transfer + PHP mysqli authentication query concatenation + shell command concatenation in network tools + www-data-writable artisan executed by root cron",
+        "attack_path": "PTR -> zone transfer -> hidden admin VHost -> SQLi auth bypass -> PHP exec command injection as www-data -> writable real Laravel artisan -> root cron",
+        "incremental_learning_value": "Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges.",
+        "confidence": "source_verified_genuine_4_stage_ci_passed"
+      },
+      "skill_mapping_stage": "four_flag_five_challenge_real_native_services_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/cronos-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
+      "e2e_ci_commit": "cdd23178186385d379d604ec61c86ee9c2ff70e9",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/cronos-e2e.yml",
+      "challenge_slugs": [
+        "cronos",
+        "dns-discovery",
+        "admin-access",
+        "net-tool",
+        "cron-audit"
+      ]
     }
   ],
   "backlog": [
