@@ -38,6 +38,8 @@ jobs:
           test "$before" = "$after"
 
       - name: Verify target seeds and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           python3 - <<'PY'
           import json, os, pathlib, re
