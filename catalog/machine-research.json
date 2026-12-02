@@ -65,9 +65,9 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 98,
-        "existing_lab": 25,
-        "not_reviewed": 217
+        "candidate_recorded": 97,
+        "not_reviewed": 217,
+        "existing_lab": 26
       }
     },
     "offsec_pg_linux": {
@@ -102,7 +102,7 @@
       "platform": "htb",
       "id": "conversor"
     },
-    "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope.",
+    "note": "Down and Cronos are merged to main and GHCR published; Cronos research queue has been reconciled. User requested the next NEW machine selection, now HTB UnderPass, documented on lab/htb-underpass, not yet an image or Challenge. Conversor remains a separate existing-main Web/User item with incomplete full-scope acceptance; Artificial is already in PR #115. Do not duplicate either. No Worker deployment tasks.",
     "items": [
       {
         "platform": "htb",
@@ -125,7 +125,7 @@
         "platform": "htb",
         "id": "cronos",
         "name": "Cronos",
-        "status": "implemented_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "queue_order": 2,
         "scope": "faithful_single_machine_reconstruction",
@@ -135,17 +135,36 @@
           "Authenticated PHP network tool uses actual OS ping/traceroute and OS command injection",
           "True www-data shell and root cron job running a writable Laravel artisan"
         ],
-        "merge_status": "PR_134_current_version_full_e2e_passed",
+        "merge_status": "merged_main_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-        "note": "PR #134 full 0.1.0 four-Flag single-target real native service E2E passed 46963748238; normal ping host injection/negative direct root read verified, Docker smoke 46963748233 passed. Catalog and generated coverage synced. Pending PR merge and main GHCR publish. Modern Laravel 13 instead of original 2017 Laravel family is declared."
+        "note": "PR #134 merged main c04305568f06; four-Flag full-chain CI https://github.com/10010100111000/AttackBoxModule/actions/runs/46964424351; GHCR cronos-latest and cronos-sha-c04305568f06 published in run 46964851996. Real native BIND9, PHP/MariaDB, Laravel and cron. Do not schedule duplicate Cronos lab."
+      },
+      {
+        "platform": "htb",
+        "id": "underpass",
+        "name": "UnderPass",
+        "status": "design_selected",
+        "priority": "P1",
+        "queue_order": 3,
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://0xdf.gitlab.io/2025/05/10/htb-underpass.html",
+        "intended_stages": [
+          "Actual net-snmp SNMPv2c public read on UDP 161 discloses daloRADIUS service and player-discovered lab domain",
+          "Original-era upstream daloRADIUS operator UI with real MariaDB / FreeRADIUS and documented default operator credentials",
+          "Find actual MD5 RADIUS user entry, recover svcMosh password offline, authenticate to genuine OpenSSH",
+          "Authentic passwordless sudo /usr/bin/mosh-server permission and real mosh-client UDP terminal obtain container-root Flag"
+        ],
+        "merge_status": "selection_only_no_target_image_or_ci",
+        "note": "Only approved selection/design; version pinning of daloRADIUS 2.2-beta-era commit and real Mosh UDP/PTY need a validation spike before implementation. Plan up to four stage-scoped Flags, with optional SNMP/operator markers only when genuinely exposed through those services; core User/Root Flags must preserve permissions. One target Docker container, no extra attacker image publication."
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "cronos",
-      "name": "Cronos",
-      "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-      "stage": "implementation_complete_pr_134_ready_for_review"
+      "id": "underpass",
+      "name": "UnderPass",
+      "source_url": "https://0xdf.gitlab.io/2025/05/10/htb-underpass.html",
+      "stage": "selected_documented_impl_unstarted",
+      "branch": "lab/htb-underpass"
     }
   },
   "inventories": {
@@ -1716,11 +1735,11 @@
         "release_date": "21 Dec 2024",
         "status": "candidate_recorded",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 3,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected after Cronos for service-led Linux fundamentals: genuine net-snmp UDP/161 public disclosure -> authentic daloRADIUS 2.2-beta-era PHP operator portal and real FreeRADIUS/MariaDB data -> weak MD5 RADIUS user credential -> real OpenSSH svcMosh login -> passwordless sudo /usr/bin/mosh-server and actual UDP Mosh terminal to container root. Not yet implemented; must identify upstream 2.2-beta commit before cloning, verify direct UDP reachability and mosh-client PTY in attacker. No Chromium, kernel exploit, host privileges, or simulated endpoints.",
         "tags": [
           "snmp",
           "snmpwalk",
@@ -9964,13 +9983,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "22 Mar 2017",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "cronos",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Selected as next NEW Lab after Down: true BIND AXFR + hidden Apache VHost + mysqli authentication SQLi + real ping/traceroute command injection + writable Laravel artisan executed by root cron. Five Challenge files can reuse one target and four graded Flags; no Chromium or container escape. Original Ubuntu 16.04 is EOL: identify maintained equivalent dependencies without claiming original package patches. Source verified via 0xdf/independent writeups. Design must keep 22, TCP/UDP 53, HTTP 80 and reserved .test names; no .htb. PR #134 finished real four-stage image implementation, hardened full-chain CI passed; not yet merged to main.",
+        "selection_note": "Selected as next NEW Lab after Down: true BIND AXFR + hidden Apache VHost + mysqli authentication SQLi + real ping/traceroute command injection + writable Laravel artisan executed by root cron. Five Challenge files can reuse one target and four graded Flags; no Chromium or container escape. Original Ubuntu 16.04 is EOL: identify maintained equivalent dependencies without claiming original package patches. Source verified via 0xdf/independent writeups. Design must keep 22, TCP/UDP 53, HTTP 80 and reserved .test names; no .htb. PR #134 merged to main at c04305568f06f5fd7272140ed54cd4009016ddde. Main GHCR release passed: https://github.com/10010100111000/AttackBoxModule/actions/runs/46964851996.",
         "tags": [
           "dns",
           "nslookup",

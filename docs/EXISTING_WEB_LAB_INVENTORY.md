@@ -31,7 +31,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-以下 36 台当前 PR 分支 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment、Nocturnal、Gavel、Down 和 Cronos 通过专用完整攻击链 CI。Down 已在 main 并发布；Cronos 仍在 PR #134，尚未合并或发布。
+以下 36 台当前 PR 分支 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag：30 台通过统一 E2E，Race、Environment、Nocturnal、Gavel、Down 和 Cronos 通过专用完整攻击链 CI。Down 与 Cronos 已合并 main 并由 GHCR 工作流发布。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -92,7 +92,7 @@
 
 ## 下一步
 
-**当前 PR 分支 catalog 有 37 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 的四枚 Flag 和五道 Challenge 已在 PR #134 通过独立网络全链验收，尚未合并或发布；Conversor 仍按其 Web/User 实现范围待完整 E2E。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
+**当前 PR 分支 catalog 有 37 台 Lab：36 台当前完整 E2E 通过（30 台统一、6 台专用）。Cronos 四枚 Flag 和五道 Challenge 已通过独立网络全链验收并合并/发布；Conversor 仍按其 Web/User 范围待完整 E2E。下一台新机 UnderPass 已选型，尚未开始制作，不计入当前 Lab 数量。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。
 
 ## Race 发布门槛
 
