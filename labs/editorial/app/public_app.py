@@ -81,6 +81,24 @@ def upload():
                 values=request.form
             ), 422
 
+    else:
+        # A user can submit a selected cover directly without pressing Preview.
+        # This normal publishing flow is independent of the intentionally
+        # vulnerable server-side URL preview endpoint.
+        uploaded = request.files.get("bookfile")
+        if uploaded and uploaded.filename:
+            raw = uploaded.read(256 * 1024 + 1)
+            is_image = raw.startswith(b"\xff\xd8\xff") or raw.startswith(b"\x89PNG\r\n\x1a\n")
+            if not raw or len(raw) > 256 * 1024 or not is_image:
+                return render_template(
+                    "upload.html",
+                    error="Cover files must be JPEG or PNG and no larger than 256 KB.",
+                    values=request.form
+                ), 422
+            cover_name = uuid.uuid4().hex
+            (UPLOADS / cover_name).write_bytes(raw)
+            cover_path = "/static/uploads/" + cover_name
+
     receipt = uuid.uuid4().hex
     connection = open_submission_db()
     try:

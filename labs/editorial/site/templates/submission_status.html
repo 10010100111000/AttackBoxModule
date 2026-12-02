@@ -11,6 +11,7 @@
     <p>Status: <strong>{{ submission.state }}</strong></p>
     <p>Submitted: {{ submission.received_at[:10] }}</p>
     <p>Contact email: {{ submission.email }}</p>
+    {% if submission.cover_path %}<p>Cover preview:</p><img class="receipt-cover" src="{{ submission.cover_path }}" alt="Submitted cover">{% endif %}
     <p>Receipt: <code>{{ submission.receipt }}</code></p>
   </section>
   <p><a href="/upload">Submit another manuscript</a></p>
