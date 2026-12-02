@@ -96,9 +96,9 @@ assert search_form
 empty = submit(search_page, search_form["id"], {"keys": "nonexistentwordqzxk"})
 assert "no results" in empty.text.lower() or "no search results" in empty.text.lower()
 assert soup(get("user/password")).select_one('input[name="name"]')
-bad = submit(get("user/login"), "user-login", {"name": "editor", "pass": "invalid-test-password"})
+bad = submit(get("user/login"), "user-login", {"name": "tiffany", "pass": "invalid-test-password"})
 assert soup(bad).select_one('input[name="pass"]'), "Unexpected successful login"
-submit(get("user/login"), "user-login", {"name": "editor", "pass": PASSWORD})
+submit(get("user/login"), "user-login", {"name": "tiffany", "pass": PASSWORD})
 admin = get("admin/content")
 assert "A guide to daily dog walks" in admin.text
 edit = next((a for a in soup(admin).select("a[href]") if a.get_text(strip=True) == titles[0]), None)
