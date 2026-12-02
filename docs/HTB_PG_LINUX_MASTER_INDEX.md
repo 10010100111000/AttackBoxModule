@@ -1,5 +1,7 @@
 # HTB / OffSec PG Linux Machines 总索引
 
+> **历史研究档案，非当前计划：** 这里的统计属于资料收集时点的快照，不是当下 main 已完成 Lab 的数量。 当前状态请查 [web-curriculum.json](../catalog/web-curriculum.json) 和 [main 靶机清单](EXISTING_WEB_LAB_INVENTORY.md)。旧的“下一台”“已完成”“进行中”文字仅代表当时记录，不应据此开新分支或修改发布流程。
+
 > 这是 TryToPwn 的研究工作索引，不是 HTB 或 OffSec 官方完整目录。HTB 数据来自公开社区 Writeup 数据集 `momenbasel/htb-writeups` 的 `0xdf-htb-machines.json` 快照；PG 数据来自多个公开社区 walkthrough 仓库。状态只表示在 AttackBoxModule 当前 main / 研究分支中的记录情况，不等于复现验收。
 
 ## HTB Linux 基线盘点
