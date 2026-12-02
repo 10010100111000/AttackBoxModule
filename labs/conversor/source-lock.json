@@ -1,0 +1,37 @@
+{
+  "source": {
+    "platform": "Hack The Box",
+    "machine": "Conversor",
+    "writeup": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
+    "reconstruction": "The application is independently rebuilt from the public writeup's observable routes and source archive excerpts; no claim of byte-for-byte original VM or private source reproduction."
+  },
+  "target": {
+    "base_image": "ubuntu:22.04",
+    "web_server": "Apache 2.4.52 Ubuntu package line",
+    "python": "Ubuntu Jammy Python 3.10",
+    "application": "Flask",
+    "xml_xslt": "lxml / libxml2 / libxslt with EXSLT document support",
+    "database": "SQLite",
+    "ssh": "OpenSSH Ubuntu Jammy package line",
+    "scheduler": "cron",
+    "privilege_escalation": {
+      "component": "needrestart",
+      "upstream_tag": "v3.7",
+      "vulnerability": "CVE-2024-48990",
+      "reason_for_source_build": "Ubuntu Jammy security repositories backport the fix, so the target builds the vulnerable upstream tag."
+    }
+  },
+  "deliberate_deviations": [
+    "The SSH account is named labuser and has a TryToPwn-created password; it is not the original HTB account/password.",
+    "A Web Flag is added at the existing www-data execution boundary as a separate learning checkpoint.",
+    "The original User and Root privilege boundaries remain separate."
+  ],
+  "fidelity_notes": [
+    "The XML parser disables external entity resolution and network access.",
+    "The XSLT stylesheet parser uses the default lxml parser and real libxslt EXSLT file-write support.",
+    "Upload filenames are passed through os.path.join without path normalization.",
+    "Cron executes Python scripts from the application scripts directory as www-data.",
+    "The application stores unsalted MD5 hashes in SQLite.",
+    "The needrestart v3.7 process scan must be proven to execute the PYTHONPATH-controlled import as root in CI."
+  ]
+}
