@@ -1,6 +1,6 @@
 # Dog Lab — implementation and acceptance plan
 
-Status: native CMS business CI passed; two immutable 0.1.0 Flag seeds and a branch-only integrated Challenge have been created. Original security chain, stage accessibility and release acceptance are incomplete. This is not a completion or publication record.
+Status: native CMS business CI passed; three immutable versioned 0.1.0 Flag seeds and three Challenge documents are integrated. Independent security stage checks passed on the separate branch, but integrated CI and release are not yet complete. This is not a completion or publication record.
 
 ## Source and fidelity
 
@@ -55,3 +55,13 @@ No Worker changes or public exposure. Do not record unimplemented stages or test
 ## Blocking functional gap
 
 The production Dog player path is **not available** just because the versioned Flag files exist: currently there is no original Web-disclosure/credential discovery, no authenticated native CMS foothold verified for the learner, no configured SSH access, and no Bee sudo privilege transition. The stand-alone Docker business image alone cannot satisfy the two Challenge objectives. **Do not merge into main or publish.**
+
+## Security stage integration (PR #157)
+
+The staged branch CI [#46991949747](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747) passed Git HTTP exposure, native Backdrop installer Web Flag, SSH User and Bee sudo Root Flag checks. The current integration branch preserves the expanded native article/FAQ business site. Re-run both workflows on its head and distinguish independent stage success from full-chain E2E. The target is still not merged or published to main.
+
+## Integrated branch CI (same source tree)
+
+- [Dog business CI #46992936803](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803): **success** — real CMS pages, login, CRUD persistence across restart, assets, manifest check and generated catalog consistency.
+- [Dog staged security CI #46992936763](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936763): **success** — single target build, Git exposure, native CMS module-upload Web Flag, real SSH User Flag, real sudo Bee Root Flag. This is **three individually validated stages**, not an uninterrupted discovery-to-root full-chain run.
+- `main` merge and GHCR publication: **not performed**.

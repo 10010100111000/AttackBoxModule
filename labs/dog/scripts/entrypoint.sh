@@ -1,24 +1,27 @@
-#!/bin/sh
-set -eu
+#!/bin/bash
+set -euo pipefail
 umask 077
-mkdir -p /run/mysqld
+mkdir -p /run/mysqld /run/sshd
 chown mysql:mysql /run/mysqld
 if [ ! -d /var/lib/mysql/mysql ]; then
-    mariadb-install-db --user=mysql --datadir=/var/lib/mysql >/dev/null
+    mariadb-install-db --user=mysql --datadir=/var/lib/mysql --skip-test-db >/dev/null
 fi
 mariadbd --user=mysql --skip-networking --socket=/run/mysqld/mysqld.sock &
 db_pid=$!
-trap 'kill "$db_pid" 2>/dev/null || true' EXIT
-i=0
-until mariadb-admin --socket=/run/mysqld/mysqld.sock ping --silent; do
-    i=$((i+1))
-    [ "$i" -lt 60 ] || exit 1
+cleanup() {
+    kill "${web_pid:-}" "${ssh_pid:-}" "$db_pid" 2>/dev/null || true
+    wait 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+for i in $(seq 1 60); do
+    if mariadb-admin --socket=/run/mysqld/mysqld.sock ping --silent >/dev/null 2>&1; then break; fi
+    kill -0 "$db_pid" || exit 1
     sleep 1
 done
+mariadb-admin --socket=/run/mysqld/mysqld.sock ping --silent >/dev/null
 cd /var/www/html
 if [ ! -f /var/lib/mysql/.dog-initialized ]; then
-    dbpass=$(openssl rand -hex 24)
-    adminpass=${DOG_ADMIN_PASSWORD:-$(openssl rand -hex 24)}
+    dbpass="$(cat /opt/dog/shared_password)"
     mariadb <<SQL
 CREATE DATABASE IF NOT EXISTS dog_blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS 'dog_blog'@'localhost' IDENTIFIED BY '$dbpass';
@@ -27,11 +30,17 @@ SQL
     mkdir -p files
     chown www-data:www-data settings.php
     chmod 0600 settings.php
-    chown -R www-data:www-data files
-    runuser -u www-data -- php core/scripts/install.sh --db-url="mysql://dog_blog:$dbpass@localhost/dog_blog" --account-name=editor --account-pass="$adminpass" --account-mail=editor@example.invalid --site-mail=support@example.invalid --site-name="Dog Blog"
+    chown -R www-data:www-data files modules themes layouts
+    runuser -u www-data -- php core/scripts/install.sh --db-url="mysql://dog_blog:$dbpass@localhost/dog_blog" --account-name=tiffany --account-pass="$dbpass" --account-mail=tiffany@dog.test --site-mail=support@dog.test --site-name="Dog Blog"
     runuser -u www-data -- php /opt/dog/seed.php
     chown root:www-data settings.php
     chmod 0640 settings.php
+    printf 'johncusack:%s\n' "$dbpass" | chpasswd
     touch /var/lib/mysql/.dog-initialized
 fi
-exec apache2ctl -D FOREGROUND
+ssh-keygen -A >/dev/null 2>&1
+/usr/sbin/sshd -D -e &
+ssh_pid=$!
+apache2ctl -D FOREGROUND &
+web_pid=$!
+wait -n "$web_pid" "$ssh_pid" "$db_pid"
