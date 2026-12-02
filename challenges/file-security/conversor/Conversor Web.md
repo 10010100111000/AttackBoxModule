@@ -2,28 +2,30 @@
 category: Web Security
 tags:
   - File Upload
-  - XSLT
-summary: A document conversion service accepts scan results and transformation templates. Review its normal behavior and available project information to retrieve the Web Flag.
+  - File Write
+summary: 调查 Nmap XML 转换工具的文件处理流程，理解上传路径与服务器端 XSLT 处理之间的信任边界。
 level: intermediate
 lab: conversor
 ---
 
 # Conversor Web
 
-## Scenario
+## 场景
 
-The infrastructure team uses an internal utility to turn network scan output into readable reports. The service allows registered users to upload scan results and a transformation template. The About page also provides project documentation.
+一个面向安全测试人员的在线工具可以把 Nmap XML 扫描结果转换成 HTML 报告。注册并登录后，你可以上传扫描文件和样式表。
 
-## Task
+请从正常业务功能开始，检查文件上传、转换和后台处理之间的关系。
 
-Investigate the conversion service and obtain the Web-stage proof from the application host. Submit the Web Flag once you have demonstrated access at the web-service account boundary.
+## 任务
 
-~~~quiz
+调查应用公开的源码与部署信息，利用文件处理流程中的缺陷取得 Web 服务运行账户的执行能力，并提交 Web Flag。
+
+```quiz
 title: Web Flag
 kind: flag
 prompt: |
-  Retrieve the Web Flag from the application host after obtaining code execution through the service's intended document-processing workflow.
-answer: "TTP{ef206296a8fd21a8}"
+  在 Conversor 应用中取得 Web 服务运行账户的执行能力，读取并提交 Web Flag。
+answer: "TTP{8ed9639b8ffe90ce}"
 match: trim
-hint: Review the project files and deployment notes, then compare how uploaded documents are stored and processed.
-~~~
+hint: 从 About 页面提供的源码与部署说明入手，留意上传文件名和 XSLT 转换的文件输出行为。
+```
