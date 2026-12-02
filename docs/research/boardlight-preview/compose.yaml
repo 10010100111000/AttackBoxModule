@@ -1,41 +1,11 @@
 services:
-  db:
-    image: mariadb:11.4
-    environment:
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}
-      MARIADB_DATABASE: dolibarr
-      MARIADB_USER: dolibarr
-      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-    volumes:
-      - db:/var/lib/mysql
   web:
-    image: dolibarr/dolibarr:24.0.4
-    depends_on:
-      db:
-        condition: service_healthy
+    build: .
     environment:
-      DOLI_INSTALL_AUTO: "1"
-      DOLI_INIT_DEMO: "1"
-      DOLI_PROD: "1"
-      DOLI_DB_HOST: db
-      DOLI_DB_NAME: dolibarr
-      DOLI_DB_USER: dolibarr
       DOLI_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
-      DOLI_URL_ROOT: http://127.0.0.1:18080
-      DOLI_ADMIN_LOGIN: admin
       DOLI_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
-      DOLI_COMPANY_NAME: BoardLight Demo
-      DOLI_COMPANY_COUNTRYCODE: US
-      DOLI_ENABLE_MODULES: Societe,Product,Commande,Facture,Stock
+      DOLI_INSTANCE_UNIQUE_ID: ${INSTANCE_ID:?Set INSTANCE_ID}
+      DOLI_URL_ROOT: http://127.0.0.1:18080
     ports:
       - "127.0.0.1:18080:80"
-    volumes:
-      - documents:/var/www/documents
-volumes:
-  db:
-  documents:
+    stop_grace_period: 60s
