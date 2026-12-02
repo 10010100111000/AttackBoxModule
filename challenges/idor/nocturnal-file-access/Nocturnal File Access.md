@@ -16,7 +16,7 @@ Nocturnal 提供团队文档上传和分享功能。你已经注册了普通账�
 title: Nocturnal File Access
 kind: flag
 prompt: 利用 IDOR 读取 Amanda 的共享文档，提交文档中的 TryToPwn Web Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+answer: "TTP{w5mphsxgy24woo6k}"
 match: trim
 hint: 对比一个不存在的用户名与一个存在但没有该文件的用户名，注意响应正文和状态码的差异。
 ```

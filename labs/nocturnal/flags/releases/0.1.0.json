@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web_idor": "TTP{w5mphsxgy24woo6k}",
+    "web_rce": "TTP{n52sjboqoin3oc4k}",
+    "user": "TTP{azxwrmwta65iiez3}",
+    "root": "TTP{wargz3fx4rtsbav6}"
+  }
+}

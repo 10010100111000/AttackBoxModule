@@ -16,7 +16,7 @@ lab: nocturnal
 title: Nocturnal Backup
 kind: flag
 prompt: 通过备份功能中的命令注入，在 www-data 权限下读取并提交 Web RCE Flag。
-answer: "TTP{bbbbbbbbbbbbbbbb}"
+answer: "TTP{n52sjboqoin3oc4k}"
 match: trim
 hint: 过滤器阻止了空格和常见 shell 元字符，但没有覆盖所有 ASCII 空白字符。
 ```

@@ -16,7 +16,7 @@ lab: nocturnal
 title: Nocturnal SSH
 kind: flag
 prompt: 恢复 Tobias 的 SSH 凭据并读取 /home/tobias/user.txt，提交其中的 Flag。
-answer: "TTP{cccccccccccccccc}"
+answer: "TTP{azxwrmwta65iiez3}"
 match: trim
 hint: 先从 .env 确认数据库路径，再检查 users 表中的 password 字段和摘要算法。
 ```

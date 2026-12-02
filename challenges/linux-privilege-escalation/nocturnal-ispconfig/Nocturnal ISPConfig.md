@@ -16,7 +16,7 @@ lab: nocturnal
 title: Nocturnal ISPConfig
 kind: flag
 prompt: 利用真实 ISPConfig 3.2.x 的 CVE-2023-46818 取得 Root，提交 /root/root.txt 中的 Flag。
-answer: "TTP{dddddddddddddddd}"
+answer: "TTP{wargz3fx4rtsbav6}"
 match: trim
 hint: 管理面板只监听目标本机；先建立 SSH 本地端口转发。ISPConfig admin 密码与 Tobias 的 SSH 密码相同。
 ```
