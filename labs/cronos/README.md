@@ -46,3 +46,5 @@ Using host port 5353 is useful for **local** testing, but the production target 
 `.github/workflows/cronos-e2e.yml` builds one target image and a temporary non-root network-only client, verifies real DNS AXFR + PTR, default/Laravel/admin Apache VHosts, wrong-password login failure, live MariaDB SQLi, system ping and command execution as www-data, and root-only cron behavior via modified genuine Artisan. The root test takes at most one cron minute after modification plus scheduling tolerance. Production delivery includes only the target image, never the attacker image.
 
 **Pending:** actual CI success, measured image size / runtime memory and exact service versions. These fields must be populated from current-run evidence; no fabricated sizes or passed claims.
+
+**Permission validation:** the image build verifies that the real www-data account can traverse the home directory and read the target user Flag file. The root Flag remains root-only. This accommodates Ubuntu's private-home defaults without a fake endpoint.

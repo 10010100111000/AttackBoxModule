@@ -47,7 +47,9 @@ RUN set -eux; \
     chown -R www-data:www-data /var/www/laravel/storage /var/www/laravel/bootstrap/cache; \
     chown www-data:www-data /var/www/laravel/artisan; \
     chmod 0755 /var/www/laravel/artisan; \
+    chmod 0755 /home/noulis; \
     chown root:www-data /home/noulis/user.txt; chmod 0640 /home/noulis/user.txt; \
+    su -s /bin/sh -c 'test -r /home/noulis/user.txt' www-data; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
     chmod 0600 /etc/cronos/dns.flag /etc/cronos/sql.flag; \
     chmod 0755 /usr/local/bin/cronos-entrypoint /usr/local/bin/cronos-setup-dns /usr/local/bin/cronos-healthcheck; \
