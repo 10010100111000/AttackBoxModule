@@ -6,11 +6,6 @@ on:
       - "labs/precious/**"
       - ".github/workflows/precious.yml"
       - "catalog/web-curriculum.json"
-  push:
-    branches: [main]
-    paths:
-      - "labs/precious/**"
-      - ".github/workflows/precious.yml"
   workflow_dispatch:
 
 permissions:
