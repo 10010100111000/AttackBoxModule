@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Submission status · Editorial Tiempo Arriba</title><link rel="stylesheet" href="/static/site.css"></head>
+<body><header class="bar"><div class="wrap nav"><a class="brand" href="/">Editorial Tiempo Arriba</a><nav><a href="/">Home</a><a href="/upload">Publish with us</a><a href="/about">About</a><a class="current" href="/submission-status">Check submission</a></nav></div></header>
+<main class="wrap form-page">
+{% if submission %}
+  <p class="eyebrow">Editorial submissions</p>
+  <h1>Submission received</h1>
+  <div class="notice">Your manuscript information is saved. Keep your private receipt URL to check this submission again.</div>
+  <section class="status-card">
+    <h2>{{ submission.bookname }}</h2>
+    <p>Status: <strong>{{ submission.state }}</strong></p>
+    <p>Submitted: {{ submission.received_at[:10] }}</p>
+    <p>Contact email: {{ submission.email }}</p>
+    <p>Receipt: <code>{{ submission.receipt }}</code></p>
+  </section>
+  <p><a href="/upload">Submit another manuscript</a></p>
+{% else %}
+  <p class="eyebrow">Editorial submissions</p>
+  <h1>Check a submission</h1>
+  <p>Enter the private receipt shown after you submitted your manuscript. We do not publish other authors' submissions.</p>
+  <form class="submission" action="/submission-status" method="get">
+    <label for="receipt">Receipt ID</label>
+    <input id="receipt" name="receipt" required maxlength="32" minlength="32" pattern="[0-9a-f]{32}" placeholder="32-character receipt ID">
+    <button type="submit" class="action">Look up submission</button>
+  </form>
+{% endif %}
+</main>
+<footer class="wrap foot">© 2024 Editorial Tiempo Arriba</footer>
+</body></html>

@@ -6,9 +6,13 @@ An independent reconstruction based on the retired Hack The Box Editorial machin
 
 The player begins with the public publishing website and its book-cover preview. The preview performs a genuine server-side HTTP request and stores the returned bytes. Discover the loopback-only Flask metadata API, use the exposed onboarding information to access the real SSH service as `dev`, inspect the developer's two-commit Git history, recover the removed production credential, then audit the restricted sudo rule and vulnerable GitPython 3.1.29 deployment helper.
 
+## Real publishing workflow
+
+The original reconstruction showed a success banner on POST /upload without storing the manuscript details. The frontend now writes validated submissions to an actual per-instance SQLite database under `/var/lib/editorial/submissions.sqlite3` (not web-accessible). Users receive an unpredictable receipt ID and can use the functional `/submission-status` page to verify that their book title, email and receipt were saved. No administrative editing workflow is fabricated. The existing cover-preview SSRF and internal metadata API remain unchanged; an optional previously generated cover path is associated with the submission only after strict opaque-ID validation. The standard test exercises valid and invalid submissions plus a receipt lookup, without exploiting any vulnerability.
+
 ## Real components
 
-- Flask publishing site behind Nginx, with Home, About and Publish with us pages.
+- Flask publishing site behind Nginx, with Home, About, Publish with us and a real submission-receipt lookup page.
 - Real server-side HTTP fetch in the book cover preview; no synthetic SSRF endpoint.
 - Separate Flask metadata API bound to `127.0.0.1:5000`, not directly reachable from the attacker container.
 - Native OpenSSH with `dev` and `prod` accounts.

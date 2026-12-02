@@ -33,6 +33,36 @@ with socket.create_connection((HOST, 22), timeout=5) as connection:
     assert connection.recv(32).startswith(b"SSH-2.0-")
 print("PASS: publisher site, submission form, health, and native SSH banner", flush=True)
 
+# Normal business test, separate from the intentionally vulnerable cover-preview path.
+submission_form = urllib.parse.urlencode({
+    "bookname": "The Quiet Lantern",
+    "description": "A complete manuscript for the editorial review team.",
+    "why": "Independent publishing and new voices",
+    "email": "writer@example.org",
+    "phone": "+1 555 0180",
+}).encode()
+with urllib.request.urlopen(BASE + "/upload", data=submission_form, timeout=8) as response:
+    assert response.status == 200, response.status
+    assert "/submission-status?receipt=" in response.geturl()
+    receipt_url = response.geturl()
+    assert b"The Quiet Lantern" in response.read()
+assert b"The Quiet Lantern" in get(urllib.parse.urlsplit(receipt_url).path + "?" + urllib.parse.urlsplit(receipt_url).query)
+bad_form = urllib.parse.urlencode({"bookname": "", "description": "x", "email": "bad"}).encode()
+try:
+    urllib.request.urlopen(BASE + "/upload", data=bad_form, timeout=8)
+except urllib.error.HTTPError as err:
+    assert err.code == 422, err.code
+else:
+    raise AssertionError("Invalid editorial submissions must be rejected")
+try:
+    get("/submission-status?receipt=" + "f" * 32)
+except urllib.error.HTTPError as err:
+    assert err.code == 404, err.code
+else:
+    raise AssertionError("Unknown receipts must not show other submissions")
+print("PASS: stored manuscript submission, private receipt lookup and input validation", flush=True)
+
+
 try:
     socket.create_connection((HOST, 5000), timeout=2)
 except OSError:

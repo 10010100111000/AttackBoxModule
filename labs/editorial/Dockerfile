@@ -15,10 +15,11 @@ RUN set -eux; \
     useradd -m -s /bin/bash prod; \
     echo 'dev:dev080217_devAPI!@' | chpasswd; \
     echo 'prod:080217_Producti0n_2023!@' | chpasswd; \
-    mkdir -p /run/sshd /var/www/editorial/uploads /home/dev/apps \
+    mkdir -p /run/sshd /var/www/editorial/uploads /var/lib/editorial /home/dev/apps \
       /opt/editorial/static /opt/editorial/templates /opt/internal_apps/clone_changes; \
     chmod 0755 /var/www/editorial /var/www/editorial/uploads; \
-    chown www-data:www-data /var/www/editorial/uploads; \
+    chown www-data:www-data /var/www/editorial/uploads /var/lib/editorial; \
+    chmod 0700 /var/lib/editorial; \
     sed -ri 's/^#?PasswordAuthentication .*/PasswordAuthentication yes/; s/^#?PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config; \
     printf '\nAllowUsers dev prod\n' >> /etc/ssh/sshd_config; \
     rm -f /etc/nginx/sites-enabled/default; \
