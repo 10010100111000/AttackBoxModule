@@ -1,6 +1,6 @@
 # Gavel Lab
 
-**Source:** HTB Gavel (Linux, Medium). Initial reconstruction; do not publish until target smoke CI passes.
+**Source:** HTB Gavel (Linux, Medium). **Four-Flag independent network E2E: passed.** Target publication is handled separately from the CI acceptance.
 
 One Ubuntu 22.04 target hosts Apache/PHP/MySQL/SSH and the native `gavel-util` / `gaveld` Unix-socket service.
 
@@ -26,3 +26,10 @@ docker build -t ttp-gavel -f labs/gavel/Dockerfile labs/gavel
 docker run --rm -p 8080:80 -p 2222:22 ttp-gavel
 curl -H 'Host: gavel.htb' http://127.0.0.1:8080/
 ```
+
+## Full-chain verification
+
+- **Passed:** [Gavel single-instance four-Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407), commit `c9ed54a0f77da212956569d256e3f7b2deffb1f9`.
+- The CI starts exactly one actual Gavel target and a disposable independent non-root attacker on an internal Docker network; only the target image is a release artifact.
+- The independent attacker obtains Flag 01 via the PDO SQL injection over HTTP, then verifies the exact Web, User and Root Flags via callbacks after Runkit execution, a PTY-backed authenticated `su` transition and the native `gavel-util`/`gaveld` `RULE_PATH` path. No direct Flag-file reads from CI on the target are counted as exploitation.
+- The four generated Flag values match the image seeds and cumulative Challenge answers. The native client and daemon remain documented protocol/behavior reconstructions rather than copies of the original HTB ELF files.
