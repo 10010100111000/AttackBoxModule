@@ -1,0 +1,45 @@
+name: Dog native CMS business acceptance
+on:
+  push:
+    branches: [lab/dog]
+    paths:
+      - 'labs/dog/**'
+      - '.github/workflows/dog-business.yml'
+  pull_request:
+    paths:
+      - 'labs/dog/**'
+      - '.github/workflows/dog-business.yml'
+permissions:
+  contents: read
+jobs:
+  business:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native CMS
+        run: docker build -t dog-business-ci labs/dog
+      - name: Start disposable target
+        run: |
+          set -eu
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "DOG_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
+          docker run -d --name dog-business-ci --memory 1g --pids-limit 256 -e DOG_ADMIN_PASSWORD="$password" -p 127.0.0.1:18080:80 dog-business-ci
+          for i in $(seq 1 90); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' dog-business-ci)" = healthy ]; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Native HTTP business flows
+        env:
+          DOG_URL: http://127.0.0.1:18080/
+        run: |
+          python -m pip install requests==2.32.5 beautifulsoup4==4.13.4
+          python labs/dog/tests/business.py
+      - name: Collect image measurement
+        if: always()
+        run: docker image inspect --format '{{.Size}}' dog-business-ci
+      - name: Cleanup
+        if: always()
+        run: docker rm -f dog-business-ci || true
