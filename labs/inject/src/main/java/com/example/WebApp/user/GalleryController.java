@@ -21,6 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.UriUtils;
 
 /**
  * A real gallery over files saved by the existing upload controller.
@@ -60,14 +61,15 @@ public class GalleryController {
         if (Files.isDirectory(UPLOADS)) {
             try (Stream<Path> stored = Files.list(UPLOADS)) {
                 for (Path path : (Iterable<Path>) stored::iterator) {
-                    if (!Files.isRegularFile(path)) continue;
+                    if (!Files.isRegularFile(path) || Files.isSymbolicLink(path)) continue;
                     String filename = path.getFileName().toString();
                     if (!filename.matches(PHOTO_FILE)) continue;
                     String display = filename.substring(33);
                     if (!display.toLowerCase(Locale.ROOT).contains(search)) continue;
                     String encoded = URLEncoder.encode(filename, StandardCharsets.UTF_8.name());
+                    String safePath = UriUtils.encodePathSegment(filename, StandardCharsets.UTF_8);
                     photos.add(new Photo(
-                        display, "/gallery/image/" + encoded,
+                        display, "/gallery/image/" + safePath,
                         "/show_image?img=" + encoded, Files.size(path),
                         Files.getLastModifiedTime(path).toMillis()
                     ));
