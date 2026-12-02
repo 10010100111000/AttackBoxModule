@@ -39,7 +39,7 @@ The comparison is not a permanent exclusion of other machines. All remain in the
 |---|---|---|
 | Apache | **80/tcp** | Default landing page looks uninteresting; the genuine daloRADIUS operator login lives at its real `/daloradius/app/operators/` route, not a fake replacement |
 | OpenSSH | **22/tcp** | `svcMosh` account really authenticates using password recovered from real RADIUS records |
-| net-snmp | **161/udp** | Actual SNMPv2c `public` query exposes system name/app name as in original; no HTTP stand-in |
+| net-snmp | **161/udp** | Actual SNMPv2c `public` query exposes host metadata and contact details, but not the daloRADIUS product name directly; no HTTP stand-in |
 | MariaDB | Local socket / internal service | Actual daloRADIUS database tables including `radcheck`; operator dashboard displays native data |
 | FreeRADIUS | **1812/1813 UDP**, if verified | Use actual FreeRADIUS for real RADIUS auth/accounting if original functionality requires it; do not confuse the web admin with the RADIUS daemon |
 | Mosh | **60000–61000/udp** by default | The sudo rule permits `/usr/bin/mosh-server`; use a **fixed test port** (e.g. 60002/udp) for CI, but allow normal Mosh session behavior in the target. SSH alone cannot substitute for its UDP data session |
@@ -51,7 +51,7 @@ Original 0xdf service fingerprints: Ubuntu 22.04, Apache 2.4.52, OpenSSH 8.9p1, 
 ## 4. Authentication and privilege path (one machine)
 
 1. Discover UDP SNMP after the default TCP and HTTP pages give minimal leads.
-2. Read real `sysName`/`sysContact` from SNMP; discover genuine daloRADIUS. Use private lab domain names (e.g. `underpass.test`) rather than any original `.htb` hostname.
+2. Read real `sysName`/`sysContact` from SNMP, then infer and discover the genuine daloRADIUS path. Use private lab domain names (e.g. `underpass.test`) rather than any original `.htb` hostname.
 3. Find the actual daloRADIUS **operators** page. Verify normal wrong-credential failure and documented default-credential login through the unmodified upstream application.
 4. Enumerate actual RADIUS user records (historical `svcMosh` MD5 value), recover the weak password **offline**, and log in via actual OpenSSH.
 5. Examine `sudo -l`; real `sudo /usr/bin/mosh-server new -p <fixed-UDP-port>` prints a Mosh connection key. Establish a real encrypted UDP session from `mosh-client` with an interactive PTY. Only then can root-owned data be read as **container UID 0**.
