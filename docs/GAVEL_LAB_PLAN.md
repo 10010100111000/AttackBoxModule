@@ -96,7 +96,9 @@ Follow the repository's current policy:
 - Start one target container and require a healthy state.
 - Verify the auction home page responds, MySQL is ready, SSH is listening, the daemon process and Unix socket exist, and Flag ownership/modes are correct.
 - Validate PHP/runkit loading and the expected native binaries are present.
-- Do not add an offensive end-to-end attack chain or a disposable attacker image. CI is for build/startup/health, Flag synchronization, ports and critical service paths—not Worker deployment or platform grading.
+- Run the dedicated isolated attacker E2E against exactly one Gavel target container. The attacker must reach each Flag through the real HTTP/PDO/Runkit/local-user/native-daemon chain and verify the exact four versioned values via an out-of-band callback; it must not read target files or query MySQL directly.
+- Keep the attacker container and target container on a private Docker network with no external connectivity. Do not publish the attacker image or add a second target instance.
+- CI also checks image build, startup/health, Flag synchronization, ports and critical service paths. Worker deployment and platform grading remain out of scope.
 
 After merge to `main`, the existing lab image workflow should build and publish the image. Worker deployment is outside this repository task.
 
