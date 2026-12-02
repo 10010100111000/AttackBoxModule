@@ -1,0 +1,55 @@
+name: Era immutable Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 0.1.0"
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Generate or reuse versioned Flags and quiz answers
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_era_release.py --version "$VERSION"
+          before="$(sha256sum "labs/era/flags/releases/$VERSION.json")"
+          python3 scripts/generate_era_release.py --version "$VERSION"
+          after="$(sha256sum "labs/era/flags/releases/$VERSION.json")"
+          test "$before" = "$after"
+          python3 scripts/generate_era_release.py --version "$VERSION" --check
+      - name: Commit exact Manifest, image seeds and Challenge answers
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "labs/era/flags/releases/$VERSION.json" \
+            labs/era/flags/archive.txt labs/era/flags/identity.txt \
+            labs/era/flags/ftp.txt labs/era/flags/user.txt labs/era/flags/root.txt \
+            "challenges/idor/era-archive/Archive Access.md" \
+            "challenges/authentication/era-identity/Identity Recovery.md" \
+            "challenges/network-services/era-ftp/Credential Discovery.md" \
+            "challenges/startpoint/era-user/Local Access.md" \
+            "challenges/linux-privilege-escalation/era-signer/Signature Audit.md" \
+            "challenges/integrated/era/Era.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(era): synchronize five immutable Flags $VERSION"
+            git push origin "HEAD:$BRANCH"
+          fi
