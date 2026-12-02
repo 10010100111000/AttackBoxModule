@@ -26,7 +26,8 @@
     "deprioritized_bruteforce": "主要推进依赖口令暴力破解，暂不优先。",
     "excluded_low_value": "入口或提权学习价值不足，暂不优先。",
     "review_incomplete": "公开来源资料不足，需补充证据后再评估。",
-    "supplemental_reference": "辅助参考来源，不作为主要产品候选。"
+    "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
+    "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。"
   },
   "sources": [
     {
@@ -67,7 +68,8 @@
       "by_status": {
         "candidate_recorded": 98,
         "existing_lab": 25,
-        "not_reviewed": 217
+        "not_reviewed": 216,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -98,10 +100,7 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": {
-      "platform": "htb",
-      "id": "conversor"
-    },
+    "recommended_next": "era",
     "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope.",
     "items": [
       {
@@ -138,6 +137,25 @@
         "merge_status": "PR_134_current_version_full_e2e_passed",
         "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
         "note": "PR #134 full 0.1.0 four-Flag single-target real native service E2E passed 46963748238; normal ping host injection/negative direct root read verified, Docker smoke 46963748233 passed. Catalog and generated coverage synced. Pending PR merge and main GHCR publish. Modern Laravel 13 instead of original 2017 Laravel family is declared."
+      },
+      {
+        "platform": "htb",
+        "id": "era",
+        "name": "Era",
+        "status": "in_progress",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Web file IDOR and SQLite backup review",
+          "Security-question ownership flaw and administrator access",
+          "FTP account and credential reuse",
+          "PHP SSH2 local-user access",
+          "Signed ELF periodic monitor privilege escalation"
+        ],
+        "merge_status": "hold_until_image_smoke_pass",
+        "branch": "lab/htb-era",
+        "source_url": "https://0xdf.gitlab.io/2025/11/29/htb-era.html",
+        "note": "Five stage Flags and six Challenge files synchronized on feature branch; target CI not yet verified."
       }
     ],
     "selected_next_new_lab": {
@@ -857,13 +875,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "26 Jul 2025",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "User-selected HTB Era: lab/htb-era; one container, five versioned Flags, six Challenges; real PHP, SQLite, FTP, SSH and signed ELF. CI acceptance pending, no main merge.",
         "tags": [
           "ubuntu",
           "ffuf",
