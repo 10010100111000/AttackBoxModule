@@ -2,7 +2,7 @@ name: Nocturnal versioned Flag preparation
 
 on:
   push:
-    branches: [main]
+    branches: [main, lab/htb-nocturnal-single-machine]
     paths:
       - ".github/workflows/nocturnal-release.yml"
       - "scripts/generate_nocturnal_release.py"
@@ -51,7 +51,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "pull_request" ]; then RELEASE_VERSION="0.0.0-ci"; fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF_NAME" != "main" ]; then RELEASE_VERSION="0.0.0-ci"; fi
           python3 scripts/generate_nocturnal_release.py --version "$RELEASE_VERSION"
           manifest="labs/nocturnal/flags/releases/$RELEASE_VERSION.json"
           before=$(sha256sum "$manifest" | cut -d' ' -f1)
@@ -66,7 +66,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "pull_request" ]; then RELEASE_VERSION="0.0.0-ci"; fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF_NAME" != "main" ]; then RELEASE_VERSION="0.0.0-ci"; fi
           python3 - <<'PY'
           import json, os, pathlib, re
           version = os.environ["RELEASE_VERSION"]
@@ -91,7 +91,7 @@ jobs:
           PY
 
       - name: Commit validated release artifacts
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref_name == 'main'
         env:
           RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
           BRANCH_NAME: ${{ github.event.pull_request.head.ref || github.ref_name }}
