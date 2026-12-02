@@ -2,20 +2,20 @@
 category: Web Security
 tags:
   - Browser Security
-summary: 浏览器的守门人写满了规则，却没人知道自动审阅者最终看见了什么。
+summary: 层层安全策略守护着浏览器，但审阅流程中是否还藏着无人察觉的秘密？
 level: advanced
 lab: cursed-stale-policy
 ---
 
-CSP Analyser 是一座面向开发人员的在线安全分析台。访客可以检查浏览器策略、提交待审阅的内容，并查看分析和审阅记录。站点还会让自动化浏览器替用户完成部分检查。
+CSP Analyser 是一套为开发人员提供策略检查与内容审阅的在线平台。访客可以测试浏览器安全策略，提交内容供审阅，并查看处理结果。
 
-**访问方式：** 启动靶机后，在浏览器打开 `http://<靶机IP>:8000/`。使用该站点提供的正常功能完成调查；不需要 SSH 或 Linux Root 权限。
+**访问方式：** 启动靶机后，在浏览器中访问 `http://<靶机IP>:8000/`。从网站公开提供的功能开始调查。
 
 ~~~quiz
-title: 获取自动化审阅系统中的 Flag
+title: 获取审阅系统中的 Flag
 kind: flag
 prompt: |
-  请调查 CSP Analyser 的公开功能，取得自动化审阅系统中的 Flag 并提交。
+  取得 CSP Analyser 审阅系统持有的 Flag，并提交完整内容。
 answer: "TTP{kayfdix6nweaay5l}"
 match: trim
 ~~~
