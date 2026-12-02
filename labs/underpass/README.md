@@ -61,6 +61,14 @@ Run the AttackBox on the same private training network. TCP 22/80 and UDP 161 mu
 
 ## Verified versus outstanding
 
-[CI #46972709425](https://github.com/10010100111000/AttackBoxModule/actions/runs/46972709425) passed native source build, service startup and health, flag-answer synchronization, SNMP, SSH listener, MariaDB, `sudo -l`, and real upstream operator authentication and management user listing from an independent HTTP client. The original historical SQL schema mix had to be aligned to `utf8mb4_general_ci` for correct joins; the PHP app was left unchanged.
+[CI #46980510404](https://github.com/10010100111000/AttackBoxModule/actions/runs/46980510404) passed native source build, service startup and health, Flag/Challenge synchronization, real SNMP, MariaDB (including temporary read/write/delete checks), SSH listener and banner, sudo allowlist, historical Operator and user PHP syntax lint, and native operator login, account detail and listing from an independent HTTP client. The original historical SQL schema mix had to be aligned to `utf8mb4_general_ci` for correct joins; the PHP app was left unchanged.
 
 The dedicated job checks startup and ordinary service functionality. It **does not** claim that an independent attacker completed SSH password authentication or an interactive encrypted Mosh UDP/PTY session. This distinction remains open for acceptance; neither an E2E exploit chain nor Worker installation is a requirement of this CI. Release/merge readiness must be assessed against the scoped checks and actual service functionality, not claimed from an SSH port-open test alone.
+
+## Pre-merge documentation and Challenge checklist
+
+- Source code, service ports, normal account dataset and unsupported modules are documented above.
+- The three Challenge files are `challenges/integrated/underpass/Underpass.md`, `challenges/network-services/underpass/snmp.md`, and `challenges/linux-privilege-escalation/underpass/mosh.md`. They all reference the **same** Lab and reuse the two immutable Flag answers. Public instructions do not reveal the upstream operator URL, password, hash, or Mosh route.
+- Before merging, run `python3 scripts/generate_underpass_release.py --version 0.1.0` and confirm no file diff; check the dedicated Underpass CI and curriculum consistency pass on the actual PR head.
+- **Distinguish service acceptance from full exploit-chain proof:** a green dedicated smoke test is not evidence of an independently authenticated SSH session or an interactive Mosh UDP client. Do not mark `e2e_ci_status: passed` without the corresponding evidence.
+- Once merged to `main`, inspect the normal GHCR publish job; no Worker deployment is part of this change.
