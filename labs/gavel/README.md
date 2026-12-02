@@ -4,6 +4,10 @@
 
 One Ubuntu 22.04 target hosts Apache/PHP/MySQL/SSH and the native `gavel-util` / `gaveld` Unix-socket service.
 
+## Normal auction business features
+
+The original reconstruction had genuine MySQL auction rules and a working JSON bid endpoint, but clicking Place bid in a browser navigated away from the auction to a raw JSON response. The Bidding page now submits normal bids using fetch, displays the actual rule's success/rejection message, updates the visible current price and available coin balance, and remains on the auction page. The underlying bid handler, real Runkit evaluation and all four Flag stages are unchanged. The Inventory page previously showed only its sort-column value and did not display a useful list; normal sorts now render real item names, descriptions and quantities, while the original untrusted PDO identifier interpolation is **unchanged for unexpected sort expressions**. Two example items are stored as ordinary inventory records for the existing auctioneer account. New users correctly see an empty inventory until they own something. The independent acceptance explicitly places a real bid on a separate auction and verifies normal inventory views before proving the original four Flag paths.
+
 ## Four progressive Flags
 
 1. SQLi: Flag 01 is a private MySQL `challenge_secrets` row, retrieved through the PDO sort-identifier injection.
