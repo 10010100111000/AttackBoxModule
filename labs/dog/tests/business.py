@@ -73,6 +73,17 @@ for title in titles:
     assert link, title
     detail = get(link["href"])
     assert title in detail.text
+
+# Real non-security editorial pages must be discoverable through native menus.
+for label, expected in (
+    ("FAQ", "Frequently Asked Questions"),
+    ("Community", "Community Guidelines"),
+):
+    link = next((a for a in soup(home).select("a[href]") if a.get_text(strip=True) == label), None)
+    assert link, f"Missing native main menu item: {label}"
+    response = get(link["href"])
+    assert expected in response.text, f"Native page does not load: {label}"
+
 assert "small community" in get("about").text
 search_page = get("search")
 search_form = next((f for f in soup(search_page).select("form[id]") if f.select_one('input[name="keys"]')), None)
