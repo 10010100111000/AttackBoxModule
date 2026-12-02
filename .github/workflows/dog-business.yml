@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Check immutable release manifest and Challenge answers
+        run: python3 scripts/generate_dog_release.py --version 0.1.0 --check
       - name: Build native CMS
         run: docker build -t dog-business-ci labs/dog
       - name: Start disposable target
@@ -31,6 +33,21 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Check baked Flag files and permission isolation
+        run: |
+          set -eu
+          docker exec dog-business-ci cat /home/johncusack/user.txt | cmp - labs/dog/flags/user.txt
+          docker exec dog-business-ci cat /root/root.txt | cmp - labs/dog/flags/root.txt
+          docker exec -u johncusack dog-business-ci cat /home/johncusack/user.txt | cmp - labs/dog/flags/user.txt
+          if docker exec -u www-data dog-business-ci cat /home/johncusack/user.txt >/dev/null 2>&1; then
+            echo "ERROR: Web user can read Linux User Flag" >&2
+            exit 1
+          fi
+          if docker exec -u johncusack dog-business-ci cat /root/root.txt >/dev/null 2>&1; then
+            echo "ERROR: Linux user can read Root Flag without privilege escalation" >&2
+            exit 1
+          fi
+          echo "PASS: manifest, baked seeds and target file permission isolation"
       - name: Native HTTP business flows
         env:
           DOG_URL: http://127.0.0.1:18080/
