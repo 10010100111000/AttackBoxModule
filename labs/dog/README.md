@@ -37,6 +37,6 @@ Attach a disposable test client to the same private Docker network to browse the
 - [CI #46991252121](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991252121): immutable Flag/Challenge consistency and permission-isolation checks **passed**. Image **149824760 bytes**, steady-state **134.9 MiB**, **25 PIDs**. This is *not* Flag access over the player-facing path.
 - **Staged but not E2E verified:** two distinct immutable Flag files in `flags/releases/0.1.0.json`, target `/home/johncusack/user.txt` and `/root/root.txt`, and a branch-only integrated Challenge. `scripts/generate_dog_release.py --version 0.1.0 --check` validates the bindings.
 - **Not implemented:** the original Git disclosure and credential reuse scenario, genuine authenticated CMS module-install foothold, SSH access, root-level Bee transition and staged E2E.
-- **Catalog:** registered as `partial` with zero security skills credited; curriculum JSON, machine research, skill matrix and inventory agree. No complete status, merged image or GHCR publication.
+- **Catalog:** registered as `partial` with zero security skills credited; curriculum JSON, machine research, skill matrix and inventory agree. [CI #46991424105](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105) passed schema/coverage, native business, restart and baked seed checks. No complete status, merged image or GHCR publication.
 
 See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deployment remains out of scope.
