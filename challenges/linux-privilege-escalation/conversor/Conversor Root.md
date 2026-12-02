@@ -3,27 +3,29 @@ category: Linux Privilege Escalation
 tags:
   - Sudo
   - Python
-summary: Audit the local user's permitted administrative command and the environment inherited by privileged process inspection.
+summary: 审计普通用户可执行的特权程序，检查其进程扫描和解释器调用所继承的环境边界。
 level: hard
 lab: conversor
 ---
 
 # Conversor Root
 
-## Scenario
+## 场景
 
-You have a working SSH session on the conversion server. The account has a narrowly scoped passwordless administrative permission. Review the command's version, behavior and interaction with running processes.
+你已经通过 SSH 获得普通 Linux 用户会话。主机允许该用户以 root 身份运行一个系统维护工具。
 
-## Task
+请检查该工具的版本、运行方式和它如何处理其他进程的环境信息。
 
-Cross the local privilege boundary and retrieve the Root Flag.
+## 任务
 
-~~~quiz
+利用真实的本地权限边界缺陷取得 root 权限，并提交 Root Flag。
+
+```quiz
 title: Root Flag
 kind: flag
 prompt: |
-  Obtain effective root access on the Conversor host and submit the Root Flag.
-answer: "TTP{8d8797710e68529e}"
+  从普通 SSH 用户权限出发，利用主机上的特权维护工具取得 root，并提交 Root Flag。
+answer: "TTP{e5e7214e87ce8ded}"
 match: trim
-hint: Inspect the permitted command, its version and how it discovers runtimes belonging to other processes.
-~~~
+hint: 除了检查 sudo 允许执行的命令，还要关注工具扫描其他进程时如何处理 Python 解释器及其环境变量。
+```
