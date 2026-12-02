@@ -58,7 +58,7 @@ def main():
         raise AssertionError(f"real operator session did not authenticate: redirect={url}, body={html[:150]!r}")
     user_page = good.open(BASE + "mng-list-all.php", timeout=8).read().decode("utf-8", "replace")
     if "svcMosh" not in user_page:
-        raise AssertionError("RADIUS user missing from actual authenticated application view")
+        raise AssertionError(f"RADIUS user missing from authenticated application view: {user_page[:3500]!r}")
     print("PASS: native operator dashboard and RADIUS user listing")
 
 if __name__ == "__main__":
