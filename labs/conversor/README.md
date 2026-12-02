@@ -34,7 +34,7 @@ The SSH account and password are lab-authored values, not claims about the origi
 ## Build and run
 
 ```sh
-docker build -t ttp-conversor:local -f labs/conversor/Dockerfile .
+docker build -t ttp-conversor:local -f labs/conversor/Dockerfile labs/conversor
 docker run --rm -d --name conversor \
   --memory 700m --cpus 1 --pids-limit 180 \
   -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
