@@ -40,7 +40,7 @@ php -q install.php --autoinstall=/tmp/ispconfig-autoinstall.ini
 # The package's mod_php vhost can choose /var/www/ispconfig instead of the
 # installed interface tree. Ensure both conditional DocumentRoots resolve to
 # the real ISPConfig application (not Apache's otherwise-empty default root).
-isp_vhost=/etc/apache2/sites-available/000-ispconfig.vhost
+isp_vhost=/etc/apache2/sites-enabled/000-ispconfig.vhost
 test -f "$isp_vhost"
 test -f /usr/local/ispconfig/interface/web/login/index.php
 sed -i 's#DocumentRoot /var/www/ispconfig/#DocumentRoot /usr/local/ispconfig/interface/web/#g' "$isp_vhost"
