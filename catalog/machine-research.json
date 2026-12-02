@@ -97,10 +97,30 @@
     "combined_records": 461
   },
   "production_queue": {
-    "status": "paused_for_architecture_and_reuse_analysis",
-    "recommended_next": null,
-    "note": "候选收集阶段已冻结。当前只完成已有候选的 main 去重、底层 OS/Runtime/服务复用、真实单机多服务组合和镜像空间成本分析；Java 明确排最后。不得启动新 Lab 制作。",
-    "items": []
+    "status": "single_machine_at_a_time",
+    "recommended_next": {
+      "platform": "htb",
+      "id": "conversor"
+    },
+    "note": "先逐台独立复刻并完成真实验收。当前下一台为 HTB Conversor（已有 P1 / queue_order 1）；在该 Lab 完成前不规划跨机器合并。每台完成后记录真实漏洞路径、组件版本、Flag、镜像体积、内存、启动时间和服务清单。积累若干已完成单机后再依据实测证据评估合并。",
+    "items": [
+      {
+        "platform": "htb",
+        "id": "conversor",
+        "name": "Conversor",
+        "status": "next_single_machine",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Web foothold via real XSLT/EXSLT file write or upload-path write",
+          "SQLite credential discovery and SSH user access",
+          "needrestart CVE-2024-48990 privilege escalation"
+        ],
+        "merge_status": "do_not_merge_before_individual_acceptance",
+        "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html"
+      }
+    ]
   },
   "inventories": {
     "htb_linux": [
@@ -13060,9 +13080,9 @@
   "candidate_set_policy": {
     "status": "frozen_no_further_candidate_expansion",
     "frozen_on": "2026-12-02",
-    "reason": "User confirmed the existing HTB/PG candidate pool is already large enough. The next phase is architecture reuse, composition and storage-cost evaluation, not discovering more machines.",
-    "allowed_changes": "Only correct metadata, source attribution, platform identity, and records already explicitly selected in the preceding research may be synchronized. Do not add new candidates from further browsing.",
+    "reason": "Candidate discovery is frozen, but production should proceed one source machine at a time. Complete and measure individual Labs before discussing any cross-machine merge.",
+    "allowed_changes": "No new candidates. Existing candidate records may be selected one at a time for independent reconstruction. Do not combine different source machines during initial implementation.",
     "java_priority": "last",
-    "next_phase": "candidate_deduplication_architecture_reuse_and_storage_cost_matrix"
+    "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation"
   }
 }
