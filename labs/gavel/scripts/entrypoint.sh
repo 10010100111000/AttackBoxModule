@@ -11,7 +11,9 @@ mysqladmin ping --silent
 mysql -uroot <<'SQL'
 CREATE DATABASE IF NOT EXISTS gavel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS 'gavel'@'localhost' IDENTIFIED BY 'gavel';
+CREATE USER IF NOT EXISTS 'gavel'@'127.0.0.1' IDENTIFIED BY 'gavel';
 GRANT ALL PRIVILEGES ON gavel.* TO 'gavel'@'localhost';
+GRANT ALL PRIVILEGES ON gavel.* TO 'gavel'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
 FLAG01="$(tr -d '\r\n' < /root/.gavel-seed/flag01.txt)"
