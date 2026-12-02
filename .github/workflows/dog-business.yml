@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check immutable release manifest and Challenge answers
         run: python3 scripts/generate_dog_release.py --version 0.1.0 --check
+      - name: Validate all catalog and generated coverage files
+        run: python3 scripts/validate_web_curriculum.py
       - name: Build native CMS
         run: docker build -t dog-business-ci labs/dog
       - name: Start disposable target
