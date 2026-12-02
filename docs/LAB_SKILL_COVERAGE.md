@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **35** Labs in the current catalog: **34 Web Labs** and **1 non-Web/service Labs**.
-- **32 / 34** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **36** Labs in the current catalog: **35 Web Labs** and **1 non-Web/service Labs**.
+- **32 / 35** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **49 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
 - **85** passing Lab-to-skill mappings across those 49 skills.
@@ -95,6 +95,7 @@
 | **conversor** | file_upload, file_read, command_injection, service_pivot | Two active Challenges on one Docker Lab: Web file-write and cron execution, followed by database credential recovery and SSH User Flag. Root privilege escalation is deferred until validated under production-equivalent container constraints. | — | `file_upload.path-override` | 待验收 |
 | **gavel** | sqli, information_disclosure, exposed_interface, service_pivot | One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target. | — | `sqli.where-hidden`<br>`exposed_interface.admin-console`<br>`service_pivot.db-service` | 待验收 |
 | **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
+| **down** | ssrf, information_disclosure, command_injection | One authentic PHP/curl/netcat argument boundary with both file disclosure and parameter injection; no made-up escalation path | — | `ssrf.basic`<br>`ssrf.blacklist-bypass`<br>`command_injection.argument-injection` | E2E 已配置 |
 
 ## Supplemental tags outside the 31 Academy topics
 
