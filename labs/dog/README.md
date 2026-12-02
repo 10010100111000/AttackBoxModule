@@ -39,3 +39,17 @@ Attach a disposable test client to the same private Docker network to browse the
 - **Not updated as complete:** canonical Web curriculum JSON and generated coverage/inventory.
 
 See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deployment remains out of scope.
+
+## Security-stage implementation (PR #157)
+
+The branch now adds deliberately exposed **historical Git metadata** for the training application while leaving native Backdrop CMS routes, content, themes and controllers in place. The Git history holds an old `settings.php` database password and site-account identity; this password is used by the actual seeded CMS account `tiffany` and the Linux `johncusack` account. The specific training exception to Backdrop's `.htaccess` only permits `/.git/` paths. It must not be deployed to a public website.
+
+The native administrator Project Installer, OpenSSH port 22, Bee 1.x-1.1.0, and the narrowly scoped sudoers entry for `johncusack` are real upstream/Linux features, **not fabricated endpoints**. Build-baked stage flags are `/opt/dog/web.txt` (www-data readable), `/home/johncusack/user.txt` (Linux user), and `/root/root.txt` (root). There is **one target container** and three Challenge files, including the integrated Dog challenge. The extra Web Flag is a trytopwn training checkpoint rather than original HTB scoring.
+
+Run `python3 scripts/generate_dog_release.py --version 0.1.0` from the repo root to verify that immutable `flags/releases/0.1.0.json`, image seed files and Challenge quiz answers remain identical. Never generate Flags on container startup.
+
+- Native CMS normal business CI: `.github/workflows/dog-business.yml`.
+- Stage/Flag/SSH acceptance CI: `.github/workflows/dog-stages.yml`.
+- Operator-only solution notes: `labs/dog/writeup.md`.
+
+**Current status:** the change is still in review on PR #157, based against `lab/dog`. New security-stage and full native module-install validation must pass on the latest code before this Lab can be merged or published. Older CI success does not prove these newly added features.
