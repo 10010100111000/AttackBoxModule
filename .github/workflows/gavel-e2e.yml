@@ -161,6 +161,7 @@ jobs:
             su -s /bin/sh www-data -c "test ! -r /root/.gavel-seed/root.txt"
             su -s /bin/sh www-data -c "test ! -r /home/auctioneer/user.txt"
             su -s /bin/sh auctioneer -c "test -r /home/auctioneer/user.txt"
+            su -s /bin/sh auctioneer -c "test ! -r /opt/gavel/flags/web.txt"
             su -s /bin/sh auctioneer -c "test ! -r /root/.gavel-seed/root.txt"
             su -s /bin/sh auctioneer -c "test ! -r /root/root.txt"
           '
