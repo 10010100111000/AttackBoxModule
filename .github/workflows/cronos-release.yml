@@ -1,0 +1,48 @@
+name: Cronos versioned Flag release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Immutable DNS/SQL/User/Root Flag set version
+        required: true
+        default: '0.1.0'
+        type: string
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Generate or reuse immutable Flag release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_cronos_release.py --version "$VERSION"
+          before="$(sha256sum "labs/cronos/flags/releases/$VERSION.json" | cut -d' ' -f1)"
+          python3 scripts/generate_cronos_release.py --version "$VERSION"
+          after="$(sha256sum "labs/cronos/flags/releases/$VERSION.json" | cut -d' ' -f1)"
+          test "$before" = "$after"
+      - name: Commit image seeds and quiz answers together
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "labs/cronos/flags/releases/$VERSION.json" \
+            labs/cronos/flags/dns.txt labs/cronos/flags/sql.txt \
+            labs/cronos/flags/user.txt labs/cronos/flags/root.txt \
+            challenges/integrated/cronos/Cronos.md \
+            challenges/network-services/cronos/dns-discovery.md \
+            challenges/sql-injection/cronos/admin-access.md \
+            challenges/command-injection/cronos/net-tool.md \
+            challenges/linux-privilege-escalation/cronos/cron-audit.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cronos): versioned Flags $VERSION"
+            git push origin "HEAD:$BRANCH"
+          fi

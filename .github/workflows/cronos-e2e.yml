@@ -1,0 +1,86 @@
+name: Cronos source-backed DNS to root independent CI
+on:
+  pull_request:
+    paths:
+      - 'labs/cronos/**'
+      - 'challenges/integrated/cronos/**'
+      - 'challenges/network-services/cronos/**'
+      - 'challenges/sql-injection/cronos/**'
+      - 'challenges/command-injection/cronos/**'
+      - 'challenges/linux-privilege-escalation/cronos/**'
+      - 'scripts/generate_cronos_release.py'
+      - '.github/workflows/cronos-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cronos-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release and Challenge answer consistency
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_cronos_release.py --version 0.1.0
+          before="$(sha256sum labs/cronos/flags/releases/0.1.0.json | cut -d' ' -f1)"
+          python3 scripts/generate_cronos_release.py --version 0.1.0
+          after="$(sha256sum labs/cronos/flags/releases/0.1.0.json | cut -d' ' -f1)"
+          test "$before" = "$after"
+          python3 - <<'PY'
+          import json,pathlib,re
+          f=json.loads(pathlib.Path('labs/cronos/flags/releases/0.1.0.json').read_text())['flags']
+          keys=['dns','sql','user','root']
+          assert set(f)==set(keys) and len(set(f.values()))==4
+          for k,v in f.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}",v)
+              assert pathlib.Path('labs/cronos/flags/'+k+'.txt').read_text().strip()==v
+              print('::add-mask::'+v)
+          mapping={
+              'challenges/integrated/cronos/Cronos.md':keys,
+              'challenges/network-services/cronos/dns-discovery.md':['dns'],
+              'challenges/sql-injection/cronos/admin-access.md':['sql'],
+              'challenges/command-injection/cronos/net-tool.md':['user'],
+              'challenges/linux-privilege-escalation/cronos/cron-audit.md':['root'],
+          }
+          for path,names in mapping.items():
+              content=pathlib.Path(path).read_text()
+              assert re.findall(r'(?m)^answer: "([^"]+)"$',content)==[f[x] for x in names],path
+              assert re.search(r'(?m)^lab: cronos$',content),path
+          print('PASS: four immutable Flag seeds and five Challenge documents')
+          PY
+          python3 -m py_compile scripts/generate_cronos_release.py labs/cronos/tests/attacker.py
+      - name: Build real Linux target and non-root client
+        run: |
+          docker build --pull --progress=plain -t ttp-cronos:e2e -f labs/cronos/Dockerfile labs/cronos
+          docker build --pull --progress=plain -t ttp-cronos-attacker:e2e -f labs/cronos/tests/Dockerfile.attacker labs/cronos/tests
+          docker image inspect ttp-cronos:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+      - name: Single target, network-only service and Flag checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 100 cronos-target 2>/dev/null || true
+            docker rm -f cronos-target 2>/dev/null || true
+            docker network rm cronos-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal cronos-e2e
+          docker run -d --name cronos-target --network cronos-e2e \
+            --network-alias cronos-target --memory 768m --pids-limit 256 ttp-cronos:e2e
+          ready=0
+          for i in $(seq 1 85); do
+            status="$(docker inspect -f '{{.State.Status}}' cronos-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' cronos-target)"
+            if [ "$status" != running ] || [ "$health" = unhealthy ]; then docker logs cronos-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run --rm --network cronos-e2e \
+            -e FLAG_DNS="$(cat labs/cronos/flags/dns.txt)" \
+            -e FLAG_SQL="$(cat labs/cronos/flags/sql.txt)" \
+            -e FLAG_USER="$(cat labs/cronos/flags/user.txt)" \
+            -e FLAG_ROOT="$(cat labs/cronos/flags/root.txt)" \
+            ttp-cronos-attacker:e2e
+          docker stats --no-stream cronos-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
