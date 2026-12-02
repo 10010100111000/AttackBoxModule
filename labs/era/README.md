@@ -1,6 +1,6 @@
 # Era — independently authored single-container lab
 
-**Branch:** `lab/htb-era`. **Status:** PR smoke passed on commit `0d3dcb7`; subsequent file-management improvements require a new CI run. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
+**Branch:** `lab/htb-era`. **Status:** Era functional smoke and changed-lab image build passed on commit `5829f08` (GitHub Actions runs `46979263180` and `46979263079`). The image is not an official HTB image and remains unmerged on the feature branch. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
 
 ## Web upstream provenance
 
