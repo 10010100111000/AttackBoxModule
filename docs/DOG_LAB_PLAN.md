@@ -19,7 +19,7 @@ Status: native CMS baseline implemented and business CI passed; security objecti
 | About page | Real CMS content and site-consistent navigation | Passed in business CI |
 | Search | Known seeded article found; unmatched query returns meaningful empty state | Passed in business CI |
 | Login and password-reset UI | Native forms; correct and incorrect input behavior | Login success/rejection and reset form rendering passed; reset mail delivery untested |
-| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Existing article edit and persistence passed; creation untested |
+| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Existing article edit passed; new article creation added to CI in commit `0ca2031`, pending evidence |
 | Account/logout | Session ends and restricted views require authentication again | Passed in business CI |
 | Links and assets | Check representative navigation; unsupported decorative links do not pretend to work | Article/About links tested; full asset/link audit pending |
 
@@ -45,3 +45,5 @@ No Worker changes or public exposure. Do not record unimplemented stages or test
 - No Flag E2E, release, or main merge has been completed.
 
 - [46989631167](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989631167): successful build, startup, native HTTP business flows, image measurement and cleanup at commit `11598571344193fcacfaaa7b5a91e0ac0b0962c7`. This is business acceptance only.
+
+- [46990532338](https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338): expanded native content creation and route checks, pending CI result when this note was written. No Flag-chain conclusion is implied.
