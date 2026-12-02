@@ -60,14 +60,14 @@ jobs:
           assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
           for name, seed, challenge in paths:
               value = flags[name]
-              assert re.fullmatch(r"TTP\\{[a-f0-9]{16}\\}", value)
+              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", value)
               assert seed.read_text().strip() == value
               content = challenge.read_text()
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [value]
               assert "lab: conversor" in content
               print("::add-mask::" + value)
               with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                  output.write(name + "=" + value + "\\n")
+                  output.write(name + "=" + value + "\n")
           print("PASS: Manifest, target seeds and three Challenge answers match")
           PY
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/tests/e2e.py
