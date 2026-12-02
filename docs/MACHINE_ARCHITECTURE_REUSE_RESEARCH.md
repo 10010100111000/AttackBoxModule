@@ -335,3 +335,35 @@ Trick 是现有实例：一个目标镜像承载 Payroll SQLi、File Disclosure�
 ### 15.7 后续执行
 
 候选库已冻结，不再找新机器。下一步按 31 Topics / 219 Skills 将 168 条历史候选、148 项组合研究和 main 现有 Lab 做技术映射，形成 3–5 个高价值组合方案。先设计 Challenge 和 Flag，再做单容器兼容性、镜像体积与 RAM 评估。Java 排最后。
+
+
+## 16. 制作策略修正：Single-Machine First
+
+用户明确要求停止先设计跨机器组合。当前采用 **Single-Machine First**：
+
+1. 从已冻结候选中选择一台原题。
+2. 独立复刻该原题的真实应用、漏洞组件、服务关系和攻击路径。
+3. 为该原题创建必要的 Challenge 和 Flag。
+4. 完成构建、健康检查、真实玩家路径验收，并记录镜像字节数、RAM、PIDs、启动时间、服务和版本。
+5. 当前机器完成后再选择下一台。
+6. 只有积累若干台独立完成、可比较的 Lab 后，才评估共享构建资产或新建组合 Lab。
+
+之前列出的 OS 家族、Runtime 家族和 7 个 Attack-Technique 组合组全部保留为参考资料，不再作为当前制作队列。攻击技术/Skill 用来标注单台机器的学习目标；OS/Runtime 用来确保该台原题的真实复刻；都不构成提前合并不同机器的理由。
+
+### 16.1 当前下一台：HTB Conversor
+
+- Inventory：`htb:conversor`，P1，原候选队列顺序 1，main 中尚无对应 Lab。
+- 来源：[0xdf — HTB Conversor](https://0xdf.gitlab.io/2026/03/21/htb-conversor.html)。
+- 原题结构：Flask Nmap XML/XSLT 转换应用；用户控制上传文件名的 `os.path.join` 路径写入；libxslt/EXSLT `document` 任意文件写入；cron 以 www-data 执行 scripts 目录 Python 文件；SQLite MD5 用户凭据；SSH 用户立足点；needrestart 3.7 / CVE-2024-48990 Root。
+- 先按原题独立复刻，不拼接其他机器。Web / User / Root 三个阶段可分别设计 Challenge 和 Flag，最终以真实实现和 CI 证据确定。
+
+### 16.2 完成标准
+
+Conversor 完成后必须记录：
+- 真实应用与组件版本、原题/重建差异。
+- 每个 Challenge 的起点、目标和自然 Flag 位置。
+- Docker build/start/health 与真实攻击路径验收证据。
+- 镜像压缩大小、运行内存、PIDs、启动耗时和服务清单。
+- 未实现的替代攻击路径及其原因。
+
+没有这些数据，不进入跨机器合并讨论。
