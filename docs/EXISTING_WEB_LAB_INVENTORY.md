@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **40 台 Lab**
+- **41 台 Lab**
 - **30 台统一 E2E 通过**
 - **6 台专用完整攻击链 CI 通过**
-- **1 台专用分段利用 E2E 通过**
+- **2 台专用分段利用 E2E 通过**
 - **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **36 / 38 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **37 / 39 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **51 / 219 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **94 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
+- **95 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -32,10 +32,11 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 37 台 Lab 有相应 E2E 通过证据：30 台使用统一 E2E，Race、Environment、Nocturnal、Gavel、Down、Cronos 共 6 台通过专用完整攻击链 CI；Era 另有 1 台专用**分段利用 E2E**。分段测试允许在独立阶段准备账户/立足点，但需真实触发被测机制及核对该阶段的 Flag，不能误称五段连续攻击链。
+当前 38 台 Lab 有相应 E2E 通过证据：30 台使用统一 E2E，Race、Environment、Nocturnal、Gavel、Down、Cronos 共 6 台通过专用完整攻击链 CI；Era 和 Dog 共 2 台通过专用**分段利用 E2E**。分段测试允许在独立阶段准备账户/立足点，但需真实触发被测机制及核对该阶段的 Flag，不能误称五段连续攻击链。
 
 | Lab | E2E 证据 |
 |---|---|
+| Dog | [分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461)、[业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993215824) | **已由 PR #164 合并 main（`0b14be9f8ea8`）并自动发布**，[CI #46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198) 验证 `ghcr.io/10010100111000/attackbox-labs:dog-latest` 与不可变标签 `dog-sha-0b14be9f8ea8`。真实 Backdrop CMS 1.27.1 多篇博客、搜索、账户登录、文章新建/编辑、FAQ 社区导航均通过正常业务 CI。独立非特权客户端从 HTTP Git 历史恢复 CMS 凭据，再通过原生模块安装取得 Web Flag，OpenSSH 得到 User Flag，真实 sudo Bee 取得 Root Flag；3 枚固定版本 Flag 同步到 3 个 Challenge。属于真实网络分阶段验证，非一次无缝连续会话。目标镜像 163441667 字节，运行内存 178.2 MiB、25 PIDs。 |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
 | Inject | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401) | 单靶机、单 Web Challenge 完整 E2E 通过：真实 Java UrlResource 上传目录枚举与路径遍历 -> pom.xml 指纹识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE -> Web Flag 回调提取。镜像 110520594 bytes，运行内存 118.2 MiB，27 PIDs。只交付靶机镜像，测试客户端不发布；不包含 SSH、phil 或 Root 阶段。 |
@@ -95,7 +96,7 @@
 
 ## 下一步
 
-**当前 catalog 共 39 台 Lab，37 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、1 台 Era 专用分段），其余以 JSON 的状态为准。Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
+**当前 catalog 共 40 台 Lab，38 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、2 台 Era/Dog 专用分段），其余以 JSON 的状态为准。Dog 已合并 main 并经 GHCR CI 发布；Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
 
 ## Race 发布门槛
 

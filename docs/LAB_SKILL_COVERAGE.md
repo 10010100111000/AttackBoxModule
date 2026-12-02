@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **40** Labs in the current catalog: **38 Web Labs** and **2 non-Web/service Labs**.
-- **36 / 38** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **41** Labs in the current catalog: **39 Web Labs** and **2 non-Web/service Labs**.
+- **37 / 39** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **51 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **94** passing Lab-to-skill mappings across those 51 skills.
+- **95** passing Lab-to-skill mappings across those 51 skills.
 - **14 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 4 / 9 | `alert`、`forge`、`inject`、`intense`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`era`、`nocturnal`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`dog`、`environment`、`era`、`nocturnal`、`race` |
 | Access control (`idor`) | 2 / 7 | `cap`、`era`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -99,6 +99,7 @@
 | **cronos** | sqli, command_injection, service_pivot | Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges. | `sqli.auth-bypass`<br>`command_injection.basic-rce` | `command_injection.argument-injection` | E2E 通过 |
 | **era** | idor, auth_session, information_disclosure, service_pivot | Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E. | `idor.direct-object-access`<br>`information_disclosure.backup-files` | `idor.horizontal`<br>`idor.vertical`<br>`information_disclosure.chain-credential` | E2E 通过 |
 | **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
+| **dog** | cms_vulnerability, information_disclosure, service_pivot | Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated. | `information_disclosure.config-leak`<br>`cms_vulnerability.plugin-rce`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **code** | exposed_interface, information_disclosure, file_read, service_pivot | Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints | — | — | 待验收 |
 
 ## Supplemental tags outside the 31 Academy topics

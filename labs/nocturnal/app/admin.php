@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/ui.php';
 $user = require_login();
 if ($user['role'] !== 'admin') {
     http_response_code(403);
@@ -29,11 +29,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['backup'])) {
         $message = 'Backup job started.';
     }
 }
+site_head('Administration', $user, 'admin');
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Admin Panel</title></head><body>
-<h1>Administration</h1><p>Welcome, <?= h($user['username']) ?>.</p>
-<p><?= h($message) ?></p>
-<form method="post"><label>Backup password <input name="password"></label><button name="backup" value="1">Create backup</button></form>
-<p><a href="/admin.php?source=1">View application source</a></p>
-<p><a href="/logout.php">Sign out</a></p>
-</body></html>
+<div class="page-heading"><div><span class="eyebrow">WORKSPACE ADMINISTRATION</span><h1>Administration</h1>
+<p>Manage workspace data and create encrypted local backups.</p></div></div>
+<section class="page-panel">
+<h2>Team backup</h2>
+<p>Welcome, <?= h($user['username']) ?>. The backup service generates a password-protected ZIP copy of the workspace in the background.</p>
+<?php if ($message): ?><p class="notice <?= strpos($message, 'Error:') === 0 ? 'error' : 'success' ?>" role="status"><?= h($message) ?></p><?php endif; ?>
+<form method="post">
+  <div class="form-field"><label for="password">Backup password</label><input id="password" name="password" type="password" autocomplete="new-password" required></div>
+  <button name="backup" value="1">Create backup</button>
+</form>
+<p class="admin-note">Backups are stored within the local application workspace and are not downloadable from the public website.</p>
+</section>
+<section class="page-panel"><h2>Developer information</h2>
+<p>Inspect the PHP source for the administrative backup process and common support functions.</p>
+<a href="/admin.php?source=1">View application source</a>
+</section>
+<?php site_foot(); ?>

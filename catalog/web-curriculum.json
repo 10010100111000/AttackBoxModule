@@ -2247,6 +2247,54 @@
       }
     },
     {
+      "id": "dog",
+      "path": "labs/dog",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest.",
+      "variant_profile": {
+        "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
+        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
+        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
+      },
+      "skill_mapping_stage": "validated_stage_based_network_e2e",
+      "manual_validation": {
+        "status": "not_reviewed"
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
+      "challenge_slugs": [
+        "challenges/integrated/dog/Dog.md",
+        "challenges/authentication/dog/blog-access.md",
+        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
+      ],
+      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
+      "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
+    },
+    {
       "id": "code",
       "path": "labs/code",
       "track": "web",
@@ -2260,15 +2308,15 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993124775",
-      "note": "HTB Code independent reconstruction on branch lab/htb-code, PR #163. Native Flask/SQLite CodeMirror editor, working registration/login and per-account snippet create/update/delete, genuine Python execution, real SSH and Go Backy source. Immutable 0.1.0 User/Root Flag seeds bind three parser-compatible flat-directory Challenges with sibling writeups and no hint fields. Image build, business workflows, SSH/Backy binary/permissions and exact answer consistency passed on CI #46993124775 at 747f84e0; no complete privilege-chain E2E. No main merge or GHCR release.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46996900215",
+      "note": "HTB Code independent reconstruction on branch lab/htb-code, PR #163. Native Flask/SQLite CodeMirror editor, working registration/login and per-account snippet create/update/delete, genuine Python execution, real SSH and Go Backy source. Immutable 0.1.0 User/Root Flag seeds bind three parser-compatible flat-directory Challenges with sibling writeups and no hint fields. Image build, business workflows, SSH/Backy binary/permissions and exact answer consistency passed on CI #46993124775 at 747f84e0; no complete privilege-chain E2E. No main merge or GHCR release. Latest native SSH banner, Backy executable, User Flag POSIX access, and restart persistence CI passed on 46996900215.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",
         "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
         "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
         "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
-        "confidence": "implemented_pending_image_build_and_business_ci"
+        "confidence": "native_business_ci_passed_security_chain_pending"
       },
       "skill_mapping_stage": "native_editor_business_CI_passed_full_security_stage_E2E_pending",
       "manual_validation": {

@@ -66,8 +66,8 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 97,
-        "existing_lab": 25,
+        "candidate_recorded": 96,
+        "existing_lab": 26,
         "not_reviewed": 216,
         "implementation_in_progress": 2
       }
@@ -173,6 +173,25 @@
         ],
         "merge_status": "merged_main_ghcr_published_stage_flag_e2e_passed",
         "note": "Implemented historical daloRADIUS 2.2 beta in PR #135 and merged staged per-Flag E2E in PR #146 (9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c). Independent SSH User Flag read and interactive Mosh UDP Root Flag read from known foothold both PASS (https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072); actual contents match immutable manifest/Challenges. GHCR latest and sha-9a9a3bfb9a72 publish confirmed (https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028). Full SNMP discovery-to-credential recovery and native Web CRUD remain unverified. No Worker deployment involved."
+      },
+      {
+        "platform": "htb",
+        "id": "dog",
+        "name": "Dog",
+        "status": "completed",
+        "priority": "P1",
+        "queue_order": 4,
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/dog",
+        "source_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
+        "intended_stages": [
+          "Historical Git metadata and real CMS login",
+          "Native CMS project-install Web foothold",
+          "Ordinary OpenSSH user access",
+          "Real Bee sudo root capability"
+        ],
+        "merge_status": "merged_main_ghcr_published",
+        "note": "PR #164 merged 0b14be9f8ea8; isolated non-root Git/CMS/SSH/Bee real stage tests CI #46995219944, native business/restart CI #46995219723, main GHCR image CI #46995623198 all green. Published ghcr.io/10010100111000/attackbox-labs:dog-latest and immutable tag dog-sha-0b14be9f8ea8; Worker deployment out of scope."
       }
     ],
     "selected_next_new_lab": {
@@ -1484,13 +1503,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Mar 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "existing_lab",
+        "existing_lab_id": "dog",
+        "priority": "P1",
         "queue_order": null,
         "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "implementation_risk": "released_verified_native_stages",
+        "selection_note": "Dog merged via PR #164 (0b14be9f8ea8); native Backdrop CMS business CI #46995219723, staged network E2E #46995219944, GHCR publish CI #46995623198 all passed. Three immutable 0.1.0 Flag stages share one target.",
         "tags": [
           "ubuntu",
           "backdrop-cms",
@@ -1500,7 +1519,8 @@
           "bee",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/07/12/htb-dog.html",
+        "implementation_branch": "lab/dog"
       },
       {
         "id": "cat",
