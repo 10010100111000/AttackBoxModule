@@ -2142,7 +2142,10 @@
         "information_disclosure",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "idor.direct-object-access",
+        "information_disclosure.backup-files"
+      ],
       "implemented_skills": [
         "idor.direct-object-access",
         "idor.horizontal",
@@ -2150,18 +2153,18 @@
         "information_disclosure.backup-files",
         "information_disclosure.chain-credential"
       ],
-      "lab_ci_status": "unverified",
-      "evidence": null,
-      "note": "Era file-ID object authorization, source backup disclosure, security-question ownership, internal PHP SSH2 wrapper and Linux signer/cron trust are presented in one container. Five independent versioned Flag seeds power five focused plus one cumulative Challenge. CI acceptance is pending; none of these skills are credited as verified yet.",
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
+      "note": "Era merged into main via PR #136/#142/#147; 5 distinct release-versioned Flag values for 6 Challenges. Five separate Flag-location checks pass (46984455426): authenticated IDOR retrieves the admin ZIP/Archive Flag, account recovery exposes admin Identity token, native FTP obtains its audit Flag, a real SSH2 session reads User Flag, and root-file access is verified separately. Additional CI (46986576791) proves that the admin HTTP file preview opens a real SSH2 execution stream and that an eric-modified ELF with copied signer data is executed by actual root cron and retrieves the exact Root Flag. E2E is segmented, not a single uninterrupted attack path; HTTP's blind preview does not directly return the User Flag. Worker deployment is not tested.",
       "variant_profile": {
         "technology": "Debian 12, Nginx, PHP 8.2-FPM, SQLite, PHP SSH2, vsftpd, loopback OpenSSH, OpenSSL CMS, objcopy, cron",
         "initial_discovery": "Static Era landing vhost and separate file.era.test storage application; numeric file IDs and real ZIP backup",
         "key_constraint_or_mechanism": "Record lookup without user_id authorization; security-question reset uses untrusted username; admin preview accepts PHP stream wrappers; group-writable ELF executed by privileged cron",
         "attack_path": "Register -> file IDOR/source+SQLite ZIP -> arbitrary security-question update -> administrator session -> FTP or PHP SSH2 -> ordinary user -> signed ELF monitor/cron privilege boundary",
-        "incremental_learning_value": "Era file-ID object authorization, source backup disclosure, security-question ownership, internal PHP SSH2 wrapper and Linux signer/cron trust are presented in one container. Five independent versioned Flag seeds power five focused plus one cumulative Challenge. CI acceptance is pending; none of these skills are credited as verified yet.",
-        "confidence": "reconstruction_pending_native_docker_smoke"
+        "incremental_learning_value": "Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E.",
+        "confidence": "independent_stage_ci_verified_not_continuous_full_chain"
       },
-      "skill_mapping_stage": "five_stage_reconstruction_pending_CI",
+      "skill_mapping_stage": "segmented_five_target_ci_and_web_ssh2_root_cron_mechanism_verified",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2171,7 +2174,7 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "ci_smoke_workflow": ".github/workflows/era-smoke.yml",
       "challenge_slugs": [
         "era-archive",
@@ -2180,7 +2183,11 @@
         "era-user",
         "era-signer",
         "era"
-      ]
+      ],
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
+      "e2e_ci_commit": "edc0f5b2bb996e7c3de5b54b0d41b1d7b1a02bfd"
     },
     {
       "id": "underpass",
