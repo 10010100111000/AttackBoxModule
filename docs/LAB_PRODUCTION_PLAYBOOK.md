@@ -51,6 +51,18 @@ A Lab must reproduce a functioning application and its ordinary business surface
 
 For existing Labs, review one Lab at a time in first-submission order; compare with original evidence, fix confirmed gaps in a focused branch, rerun relevant CI and complete the review before moving on. If a genuine upstream project is already complete, prefer targeted fixes and verification over gratuitous rewriting.
 
+### Challenge 文案与题解规范（玩家视角）
+
+对新建及历史 Challenge 均适用；编辑前必须以 `lab: <slug>` 关联的 Lab 源码、Flag 落点和实际监听服务为依据，不凭空猜测业务路径。
+
+- **测验标题标出 Flag 的目标位置或持有者**：例如“获取财务数据库记录中的 Flag”“获取管理员浏览器会话中的 Flag”“获取 /home/某用户/user.txt 中的 Flag”。不要使用无信息量的“Web Flag”“获取 Flag”，也不要把 SQLi、SSTI、路径、参数、payload 或利用步骤写成测验标题。
+- **测验题干只写清任务边界和交付物**：准确指出用户需读取的目标记录、浏览器会话或文件并提交完整 Flag；不要替用户串联攻击步骤。`hint` 是可选字段，不写比泄露关键入口更好。
+- **尤其是 Web-only Challenge，正文必须交代如何打开靶机**：基于真实监听端口写访问 URL（如 `http://<靶机IP>/` 或 `http://<靶机IP>:8000/`），确有虚拟主机要求时给出必要的域名/hosts 配置。不要把方法和漏洞位置当成“访问说明”。
+- **简介应各有辨识度**：`summary` 可以有悬念和适度的情境修辞，但不得虚构真实 Lab 中不存在的公司、业务或功能；不要重复“从公开页面开始，寻找漏洞并取得 Flag”一类模板文案。
+- **Tag 描述可检索的技能，而非进攻剧透**：通常 1–3 个，采用已有统一技术术语。不能机械复制其他靶机的标签；分类与 tag 必须匹配该 Challenge 的实际考核范围。
+- **不强制背景、场景、任务三件套**：正文可以只有两段真实环境介绍和访问方式。页面已把 Markdown 描述与阶段测验分开展示，避免重复相同任务。
+- **每个已开放的 Challenge 目录应提供 `writeup.md`**：题解应以实际实现和可信证据为依据，涵盖侦察、正常功能、发现、利用、Flag 取得、根因与修复；与同一 Lab 的完整题解可互相引用。未验证的阶段不得编造，缺少证据时明确记录限制。
+- **内容编辑不改变答案和靶机行为**：保留 `quiz.answer`、`kind: flag`、`match`、阶段顺序和 `lab` 绑定。Flag 轮换仅由版本化 CI 发布流程同步，文案修改不得擅自改写答案。
 ### Challenge and Lab reuse
 
 A **Challenge is a learning/assessment unit; a Lab is the reusable runtime environment**. They are not one-to-one.
