@@ -92,7 +92,7 @@
 | **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
-| **conversor** | file_upload, file_read, command_injection, service_pivot | One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation | — | `file_upload.path-override` | 待验收 |
+| **conversor** | file_upload, file_read, command_injection, service_pivot | One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation. TryToPwn uses a lab-authored SSH credential and adds a Web-stage checkpoint. | — | `file_upload.path-override` | 待验收 |
 
 ## Supplemental tags outside the 31 Academy topics
 
