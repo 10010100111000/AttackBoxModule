@@ -1,0 +1,6 @@
+FROM python:3.12-alpine
+RUN pip install --no-cache-dir dnspython==2.7.0 requests==2.32.3
+COPY attacker.py /app/attacker.py
+RUN adduser -D -u 10001 player && chmod 0644 /app/attacker.py
+USER 10001
+CMD ["python3","-u","/app/attacker.py"]

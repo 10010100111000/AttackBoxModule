@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "era",
-    "note": "先逐台独立复刻并完成真实验收。当前下一台为 HTB Conversor（已有 P1 / queue_order 1）；在该 Lab 完成前不规划跨机器合并。每台完成后记录真实漏洞路径、组件版本、Flag、镜像体积、内存、启动时间和服务清单。积累若干已完成单机后再依据实测证据评估合并。",
+    "note": "Cronos PR #134 is implemented and E2E passed on its latest tested source. Down already merged/published. Conversor is a separate existing-main Web/User-only item with deferred Root, Artificial has PR #115. Do not duplicate. Worker deployment remains outside repository scope.",
     "items": [
       {
         "platform": "htb",
@@ -122,6 +122,24 @@
       },
       {
         "platform": "htb",
+        "id": "cronos",
+        "name": "Cronos",
+        "status": "implemented_pending_merge",
+        "priority": "P1",
+        "queue_order": 2,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "BIND9 reverse lookup and genuine AXFR reveals a reserved .test admin VHost",
+          "Real mysqli-backed authentication SQLi, not simulated data",
+          "Authenticated PHP network tool uses actual OS ping/traceroute and OS command injection",
+          "True www-data shell and root cron job running a writable Laravel artisan"
+        ],
+        "merge_status": "PR_134_current_version_full_e2e_passed",
+        "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
+        "note": "PR #134 full 0.1.0 four-Flag single-target real native service E2E passed 46963748238; normal ping host injection/negative direct root read verified, Docker smoke 46963748233 passed. Catalog and generated coverage synced. Pending PR merge and main GHCR publish. Modern Laravel 13 instead of original 2017 Laravel family is declared."
+      },
+      {
+        "platform": "htb",
         "id": "era",
         "name": "Era",
         "status": "in_progress",
@@ -139,7 +157,14 @@
         "source_url": "https://0xdf.gitlab.io/2025/11/29/htb-era.html",
         "note": "Five stage Flags and six Challenge files synchronized on feature branch; target CI not yet verified."
       }
-    ]
+    ],
+    "selected_next_new_lab": {
+      "platform": "htb",
+      "id": "cronos",
+      "name": "Cronos",
+      "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
+      "stage": "implementation_complete_pr_134_ready_for_review"
+    }
   },
   "inventories": {
     "htb_linux": [
@@ -856,7 +881,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "User-selected HTB Era: lab/htb-era; one container, five versioned Flags, six Challenges; actual PHP, SQLite, FTP, SSH and signed ELF. CI acceptance pending, no main merge.",
+        "selection_note": "User-selected HTB Era: lab/htb-era; one container, five versioned Flags, six Challenges; real PHP, SQLite, FTP, SSH and signed ELF. CI acceptance pending, no main merge.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -9959,11 +9984,11 @@
         "release_date": "22 Mar 2017",
         "status": "candidate_recorded",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected as next NEW Lab after Down: true BIND AXFR + hidden Apache VHost + mysqli authentication SQLi + real ping/traceroute command injection + writable Laravel artisan executed by root cron. Five Challenge files can reuse one target and four graded Flags; no Chromium or container escape. Original Ubuntu 16.04 is EOL: identify maintained equivalent dependencies without claiming original package patches. Source verified via 0xdf/independent writeups. Design must keep 22, TCP/UDP 53, HTTP 80 and reserved .test names; no .htb. PR #134 finished real four-stage image implementation, hardened full-chain CI passed; not yet merged to main.",
         "tags": [
           "dns",
           "nslookup",
