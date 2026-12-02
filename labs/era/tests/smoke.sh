@@ -28,7 +28,7 @@ curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "Sign in
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -F "Create an account" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/security_login.php | grep -F "security questions" >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/files/site-backup-30-08-24.zip)" = 403
-test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/download.php?id=54\&dl=true)" = 302
+test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" "http://127.0.0.1/download.php?id=54&dl=true")" = 302
 echo "PASS: direct backup storage is denied and unauthenticated IDOR is blocked"
 curl -fsS -H "Host: file.era.test" -d "username=eraciuser&password=TestPass123" http://127.0.0.1/register.php >/dev/null
 curl -fsS -H "Host: file.era.test" -c /tmp/era-ci-cookie -b /tmp/era-ci-cookie -d "username=eraciuser&password=TestPass123" http://127.0.0.1/login.php >/dev/null
@@ -66,7 +66,7 @@ su -s /bin/sh eric -c "test -w /opt/AV/periodic-checks/monitor && test -r /home/
 curl -fsS --user yuri:mustang ftp://127.0.0.1/deployment/transfer-audit.txt | grep -F "ERA migration audit" >/dev/null
 curl -fsS --user yuri:mustang ftp://127.0.0.1/php8.2_conf/ssh2.so -o /tmp/era-ftp-ssh2.so
 file /tmp/era-ftp-ssh2.so | grep -F "ELF" >/dev/null
-cmp /tmp/era-ftp-ssh2.so "$(php -r 'echo ini_get("extension_dir");')/ssh2.so"
+cmp /tmp/era-ftp-ssh2.so /usr/lib/php/*/ssh2.so
 echo "PASS: FTP exported binary is the real php-ssh2 extension"
 file /opt/AV/periodic-checks/monitor | grep -F "ELF" >/dev/null
 objcopy --dump-section .text_sig=/tmp/era-ci-cms.der /opt/AV/periodic-checks/monitor
