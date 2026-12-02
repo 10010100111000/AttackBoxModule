@@ -1,6 +1,6 @@
 # HTB Cronos — 下一台新靶机选型与实施门槛
 
-**状态：PR #134 已实现单靶机、四枚 Flag、五道 Challenge；上一版 E2E 通过，最终加严检查仍需验收。**  
+**状态：PR #134 已实现并通过最新四阶段加严 E2E，四 Flag、五 Challenge 共用一个目标镜像；尚未合并或发布。**  
 **目标项目：** TryToPwn / AttackBoxModule。  
 **来源：** [HTB Cronos](https://www.hackthebox.com/machines/cronos)，Medium / Linux，2017-03-22 发布，2017-05-26 退役。  
 **依据：** [0xdf 公开完整分析](https://0xdf.gitlab.io/2020/04/14/htb-cronos.html)，[David Hamann 独立 Writeup](https://davidhamann.de/2020/02/02/htb-writeup-cronos/)，已有 [WEB_MACHINE_CANDIDATE_CATALOG.md](../WEB_MACHINE_CANDIDATE_CATALOG.md) 研究条目。
@@ -80,3 +80,5 @@ PR #134 构建 Laravel 10 失败：Composer 安全公告阻止安装过期框架
 - 四个 Flag 分别位于 BIND TXT、真实 MariaDB 后台会话、/home/noulis/user.txt（由 www-data 读取）和 root 专属 /root/root.txt；没有虚构 SSH 必经阶段。
 - 历史完整 E2E 已通过：https://github.com/10010100111000/AttackBoxModule/actions/runs/46963234454
 - 新加严的 E2E 要求从正常 ping 工具的 host 参数触发注入，并确认 www-data 不能直接读取 root.txt；最终结论以最新提交的 CI 为准。
+
+- 最终通过记录：https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238；镜像构建：https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748233。实测镜像 145,685,786 bytes，内存 146.3 MiB，32 PIDs。

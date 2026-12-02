@@ -10,4 +10,4 @@ Not a player-facing answer page. Source: https://0xdf.gitlab.io/2020/04/14/htb-c
 
 The original VM used Ubuntu 16.04; this image uses Ubuntu 24.04 with a modern real Laravel 13 and MariaDB. Do not advertise matching ancient package revisions or claim this is a byte-identical HTB clone. The Web design is independent; application logic is based on the public original PHP source excerpts. Flag01 (DNS) and Flag02 (SQL) were added as TryToPwn study checkpoints and do not claim upstream origin.
 
-**Validation state:** not yet confirmed by current CI. All statements about reachable Flags, size and timings must be checked on the PR's actual Actions output.
+**Validation state:** verified on independent network-only E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238 (latest strengthened source commit cdd23178). Real target 145,685,786 bytes (138.94 MiB), 146.3 MiB memory, 32 PIDs; actual Laravel Framework 13.45.0. The test confirms unauthenticated resource discovery, authentic PHP SQL login bypass, real ping-host command injection, inability of www-data to read root.txt directly, and root cron executing the modified genuine Artisan.

@@ -1,6 +1,6 @@
 # HTB Cronos — source-backed one-container reconstruction
 
-**Status: implementation branch; full-chain CI not yet proven.** Independent reproduction, not a redistribution of the original HTB VM or its visual assets.
+**Status: PR #134; four-stage independent full-chain E2E verified. Not yet merged or GHCR-published.** Independent reproduction, not a redistribution of the original HTB VM or its visual assets.
 
 ## Public primary sources
 - https://0xdf.gitlab.io/2020/04/14/htb-cronos.html
@@ -45,7 +45,7 @@ Using host port 5353 is useful for **local** testing, but the production target 
 ## Acceptance
 `.github/workflows/cronos-e2e.yml` builds one target image and a temporary non-root network-only client, verifies real DNS AXFR + PTR, default/Laravel/admin Apache VHosts, wrong-password login failure, live MariaDB SQLi, system ping and command execution as www-data, and root-only cron behavior via modified genuine Artisan. The root test takes at most one cron minute after modification plus scheduling tolerance. Production delivery includes only the target image, never the attacker image.
 
-**Pending:** actual CI success, measured image size / runtime memory and exact service versions. These fields must be populated from current-run evidence; no fabricated sizes or passed claims.
+Current four-stage E2E: [run 46963748238](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238) (**Success** at commit cdd23178), including genuine BIND TCP AXFR/PTR, native MySQL/PHP login bypass, normal ping host-field command injection, www-data permission check, writable real Artisan executed by root cron and exact Root Flag. Generic image build/smoke: [run 46963748233](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748233) (**Success**). **Measured:** image 145,685,786 bytes (138.94 MiB), 146.3 MiB runtime memory, 32 PIDs, Laravel Framework 13.45.0. These CI observations do not verify Worker deployment.
 
 **Permission validation:** the image build verifies that the real www-data account can traverse the home directory and read the target user Flag file. The root Flag remains root-only. This accommodates Ubuntu's private-home defaults without a fake endpoint.
 
