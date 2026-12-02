@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan
 
 **Updated:** 2026-12-02  
-**Status:** 32 existing Labs are complete; Environment main image publication remains a separate release concern; HTB Conversor is the next independent reproduction.  
+**Status:** 32 existing Labs are complete; Environment main image publication remains a separate release concern; HTB Conversor is the current independent reproduction in progress on branch `lab/htb-conversor`.  
 **Scope:** Reproduce each selected upstream machine independently and faithfully. Do not combine different upstream machines into one Lab during this phase.
 
 ## Challenge category policy

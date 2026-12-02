@@ -72,8 +72,8 @@
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
-| Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | configured | 独立单机复刻与完整攻击链验收进行中；不与其他靶机合并 |
-| Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | configured | 四道累计 Challenge、四枚版本化 Flag；独立攻击链仍待通过 |
+| Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
+| Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | pending | 四道累计 Challenge、四枚版本化 Flag；构建、健康检查与基础服务 CI 已通过，完整攻击链未验收 |
 
 
 
@@ -87,7 +87,7 @@
 
 ## 下一步
 
-**当前 catalog 有 34 台 Lab：32 台已有完整攻击链 CI 通过证据（30 台统一 E2E、Race 与 Environment 专用 E2E），另有 Conversor 与 Gavel 两台处于独立验收进行中。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
+**当前 catalog 有 34 台 Lab：32 台已有完整攻击链 CI 通过证据（30 台统一 E2E、Race 与 Environment 专用 E2E），另外 Conversor 已合并且基础 CI 通过，Gavel 已通过基础 CI、待合并；两台完整攻击链均未验收。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。当前制作对象为 Gavel，按单台原版机器独立复刻；不与其他靶机拼接。
 
 ## Race 发布门槛
 
@@ -99,9 +99,9 @@
 - [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
-## 下一台靶机：HTB Conversor
+## 当前靶机：Gavel
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 与 catalog 中的 Conversor 记录执行。当前目标是独立复刻 HTB Conversor：只还原该机器自身的 Flask/XSLT/文件写入、cron、SQLite、SSH 与 needrestart 提权链；不得把其他机器的组件或漏洞拼入。先核对原始来源、真实依赖版本与攻击路径，再完成单机镜像、Flag 和独立 E2E。Browsed 保留为后续独立候选，不是当前制作任务。
+Gavel 独立镜像及四枚版本化 Flag 已完成基础构建、服务健康、MySQL/PHP 和 Challenge 同步 CI；完整攻击链未经验证。完成合并前只需检查最新 main 的目录一致性，不涉及 Worker 部署。
 
 ## 文档入口
 

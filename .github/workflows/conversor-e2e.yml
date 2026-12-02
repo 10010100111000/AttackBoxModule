@@ -1,0 +1,151 @@
+name: Conversor startup, application and Flag smoke
+
+on:
+  pull_request:
+    paths:
+      - "labs/conversor/**"
+      - "challenges/file-security/conversor/**"
+      - "challenges/network-services/conversor/**"
+      - "challenges/linux-privilege-escalation/conversor/**"
+      - "scripts/generate_conversor_release.py"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/conversor-e2e.yml"
+  push:
+    branches: [main, lab/htb-conversor]
+    paths:
+      - "labs/conversor/**"
+      - "challenges/file-security/conversor/**"
+      - "challenges/network-services/conversor/**"
+      - "challenges/linux-privilege-escalation/conversor/**"
+      - "scripts/generate_conversor_release.py"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/conversor-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conversor-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Generate disposable CI Flags and verify Challenge answers
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_conversor_release.py --version 0.0.0
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/conversor/flags/releases/0.0.0.json").read_text())
+          assert manifest["lab"] == "conversor" and manifest["version"] == "0.0.0"
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          challenges = {
+              "web": root / "challenges/file-security/conversor/Conversor Web.md",
+              "user": root / "challenges/network-services/conversor/Conversor Access.md",
+              "root": root / "challenges/linux-privilege-escalation/conversor/Conversor Root.md",
+          }
+          for name, answer in flags.items():
+              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", answer), name
+              assert (root / f"labs/conversor/flags/{name}.txt").read_text().strip() == answer, name
+              content = challenges[name].read_text()
+              assert "lab: conversor" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [answer], name
+              print("::add-mask::" + answer)
+          print("PASS: three unique Flags = image seeds = Challenge answers")
+          PY
+          python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
+
+      - name: Verify curriculum catalog and generated coverage
+        run: |
+          if ! python3 scripts/validate_web_curriculum.py; then
+            python3 scripts/generate_lab_skill_coverage.py
+            git diff -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+            exit 1
+          fi
+
+      - name: Build the real target image
+        run: |
+          docker build --pull --progress=plain -t ttp-conversor:smoke -f labs/conversor/Dockerfile labs/conversor
+          docker image inspect ttp-conversor:smoke --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Check startup, normal application routes, service ports and baked Flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 80 conversor-smoke 2>/dev/null || true
+            docker rm -f conversor-smoke 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker run -d --name conversor-smoke --memory 768m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-conversor:smoke >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' conversor-smoke)
+            health=$(docker inspect -f '{{.State.Health.Status}}' conversor-smoke)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker inspect conversor-smoke --format '{{json .State.Health}}' || true
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/login >/dev/null
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/register >/dev/null
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/about >/dev/null
+          curl -fsS -H 'Host: conversor.htb' http://127.0.0.1:18080/source_code.tar.gz -o "$RUNNER_TEMP/conversor-source.tar.gz"
+          tar -tzf "$RUNNER_TEMP/conversor-source.tar.gz" | grep 'app.py' >/dev/null
+          timeout 5 bash -c 'echo >/dev/tcp/127.0.0.1/12222'
+
+          docker exec conversor-smoke sh -ec '
+            for service in apache2 sshd cron; do
+              grep -qlx "$service" /proc/[0-9]*/comm
+            done
+            test -f /var/www/conversor.htb/instance/users.db
+            test -f /var/www/conversor.htb/web.txt
+            test -f /home/labuser/user.txt
+            test -f /root/root.txt
+          '
+          cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.htb/web.txt)
+          cmp labs/conversor/flags/user.txt <(docker exec conversor-smoke cat /home/labuser/user.txt)
+          cmp labs/conversor/flags/root.txt <(docker exec conversor-smoke cat /root/root.txt)
+
+          printf '%s\n' '<?xml version="1.0"?><nmaprun><host/></nmaprun>' > "$RUNNER_TEMP/conversor-smoke.xml"
+          cat > "$RUNNER_TEMP/conversor-smoke.xslt" <<'XSL'
+          <?xml version="1.0"?>
+          <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+            <xsl:template match="/"><html><body>Normal conversion</body></html></xsl:template>
+          </xsl:stylesheet>
+          XSL
+          cookies="$RUNNER_TEMP/conversor-smoke.cookies"
+          base=http://127.0.0.1:18080
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            --data-urlencode username=ci-smoke-learner --data-urlencode password=ci-smoke-password "$base/register")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            --data-urlencode username=ci-smoke-learner --data-urlencode password=ci-smoke-password "$base/login")
+          test "$code" = 302
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: conversor.htb' -c "$cookies" -b "$cookies" \
+            -F "xml_file=@$RUNNER_TEMP/conversor-smoke.xml;filename=smoke.xml" \
+            -F "xslt_file=@$RUNNER_TEMP/conversor-smoke.xslt;filename=smoke.xslt" "$base/convert")
+          test "$code" = 302
+          curl -fsS -H 'Host: conversor.htb' -b "$cookies" "$base/" >/dev/null
+          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, three baked Flags'
+
+      - name: Record acceptance boundary
+        if: always()
+        run: |
+          echo 'CI verifies the target build, startup, health, service ports, normal conversion and exact Flag/Challenge synchronization.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'It does not claim independent attack-chain or privilege-escalation validation.' >> "$GITHUB_STEP_SUMMARY"

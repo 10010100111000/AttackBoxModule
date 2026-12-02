@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - "labs/gavel/**"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
       - "challenges/sql-injection/gavel-pdo/**"
       - "challenges/code-execution/gavel-runkit/**"
       - "challenges/linux-privilege-escalation/gavel-user/**"
@@ -13,6 +15,8 @@ on:
     branches: [main, lab/gavel-single-machine]
     paths:
       - "labs/gavel/**"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
       - "challenges/sql-injection/gavel-pdo/**"
       - "challenges/code-execution/gavel-runkit/**"
       - "challenges/linux-privilege-escalation/gavel-user/**"
@@ -99,6 +103,8 @@ jobs:
               for name,value in flags.items(): out.write(f"{name}={value}\n")
           print("Manifest = four image seeds = all cumulative Challenge answers: PASS")
           PY
+      - name: Verify curriculum and generated coverage
+        run: python3 scripts/validate_web_curriculum.py
       - name: Build the target image
         run: |
           docker build --pull --progress=plain -t ttp-gavel:ci -f labs/gavel/Dockerfile labs/gavel

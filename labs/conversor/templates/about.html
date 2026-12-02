@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}About · Conversor{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">ABOUT THE PROJECT</p>
+  <h1>Conversor</h1>
+  <p class="muted">A lightweight tool for transforming Nmap XML output into readable HTML reports.</p>
+</section>
+<section class="panel prose">
+  <h2>How it works</h2>
+  <p>Upload an Nmap XML scan together with an XSLT stylesheet. The conversion engine applies the stylesheet and stores the resulting HTML in your workspace.</p>
+  <h2>Source code</h2>
+  <p>The application source and deployment notes are available for local review.</p>
+  <a class="button-link" href="{{ url_for('source_archive') }}">Download source_code.tar.gz</a>
+  <h2>Credits</h2>
+  <p>Conversor project contributors: FisMatHack, David and Arturo.</p>
+</section>
+{% endblock %}
