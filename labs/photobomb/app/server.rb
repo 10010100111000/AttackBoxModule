@@ -125,7 +125,7 @@ post '/estimate' do
   unless product && %w[jpg png].include?(filetype) && quantity.match?(/\A(?:[1-9]|[1-4][0-9]|50)\z/)
     status 422
     content_type :html
-    return site_page('Invalid estimate', '<p>Choose a listed product, valid image format, and quantity of 1–50.</p><p><a href="/catalog">Return to products</a></p>')
+    halt 422, site_page('Invalid estimate', '<p>Choose a listed product, valid image format, and quantity of 1–50.</p><p><a href="/catalog">Return to products</a></p>')
   end
   count = quantity.to_i
   amount = product[:price] * count
