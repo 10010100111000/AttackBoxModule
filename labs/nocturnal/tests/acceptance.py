@@ -102,7 +102,7 @@ def register_and_upload():
     )
     known_empty = requests.get(
         BASE + "/view.php",
-        params={"username": "tobias", "file": "missing.pdf"},
+        params={"username": "admin", "file": "missing.pdf"},
         allow_redirects=False,
         timeout=20,
     )
