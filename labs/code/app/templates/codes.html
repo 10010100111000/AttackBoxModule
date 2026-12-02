@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My Codes - Python Code Editor{% endblock %}
+{% block content %}
+<section class="list-wrap">
+  <div class="list-title"><div><h1>My Codes</h1><p class="muted">Your saved Python snippets</p></div><a class="primary link-button" href="{{ url_for('index') }}">New snippet</a></div>
+  {% if codes %}
+    <div class="snippet-list">
+      {% for item in codes %}
+        <div class="snippet">
+          <div><a class="snippet-title" href="{{ url_for('index',code_id=item.id) }}">{{ item.name }}</a><p>Snippet #{{ item.id }} · {{ item.code|length }} characters</p></div>
+          <form action="{{ url_for('delete_code',code_id=item.id) }}" method="post"><button class="danger" type="submit">Delete</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No saved code yet.</p><a href="{{ url_for('index') }}">Write your first snippet</a></div>
+  {% endif %}
+</section>
+{% endblock %}
