@@ -52,7 +52,7 @@ jobs:
               (root / "challenges/linux-privilege-escalation/conversor/Conversor Root.md", "root"),
           ]
           for key, flag in flags.items():
-              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", flag)
               assert (root / f"labs/conversor/flags/{key}.txt").read_text().strip() == flag
           for path, key in paths:
               assert path.read_text().count(f'answer: "{flags[key]}"') == 1
