@@ -1,7 +1,7 @@
 name: Dog staged security and Flag acceptance
 on:
   push:
-    branches: [lab/dog-security-stages]
+    branches: [lab/dog-security-stages, lab/dog-stage-integration]
     paths:
       - 'labs/dog/**'
       - 'challenges/**/dog/**'
@@ -24,7 +24,7 @@ jobs:
       - name: Check immutable image seeds and quiz answers
         run: |
           set -euo pipefail
-          python3 scripts/generate_dog_release.py --version 0.1.0
+          python3 scripts/generate_dog_release.py --version 0.1.0 --check
           git diff --exit-code -- labs/dog/flags challenges || exit 1
           python3 -m py_compile scripts/generate_dog_release.py
       - name: Build actual Backdrop CMS image
