@@ -47,8 +47,19 @@ else
 fi
 chmod 0640 "$security_file"
 
-if grep -q '^Listen 8080$' /etc/apache2/ports.conf; then
-    sed -i 's/^Listen 8080$/Listen 127.0.0.1:8080/' /etc/apache2/ports.conf
+# ISPConfig writes listeners into 000-ispconfig.vhost and 000-apps.vhost,
+# not necessarily into ports.conf. Keep both control-panel ports on loopback.
+for config in /etc/apache2/ports.conf /etc/apache2/sites-available/*.vhost; do
+    [ -f "$config" ] || continue
+    sed -i -E \
+        -e 's/^[[:space:]]*Listen[[:space:]]+8080([[:space:]]*)$/Listen 127.0.0.1:8080/' \
+        -e 's/^[[:space:]]*Listen[[:space:]]+8081([[:space:]]*)$/Listen 127.0.0.1:8081/' \
+        "$config"
+done
+if grep -E '^[[:space:]]*Listen[[:space:]]+808[01]([[:space:]]|$)' \
+    /etc/apache2/ports.conf /etc/apache2/sites-available/*.vhost; then
+    echo "ISPConfig has an unbound wildcard listener" >&2
+    exit 1
 fi
 
 service apache2 stop >/dev/null 2>&1 || true
