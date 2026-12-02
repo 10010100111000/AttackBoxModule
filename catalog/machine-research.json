@@ -108,7 +108,7 @@
         "platform": "htb",
         "id": "conversor",
         "name": "Conversor",
-        "status": "next_single_machine",
+        "status": "in_progress",
         "priority": "P1",
         "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
@@ -118,7 +118,8 @@
           "needrestart CVE-2024-48990 privilege escalation"
         ],
         "merge_status": "do_not_merge_before_individual_acceptance",
-        "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html"
+        "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
+        "note": "Implementation branch lab/htb-conversor created. Independent target/application, three Challenges, versioned Flag generator and full-chain E2E are being built; do not select another machine until its acceptance passes."
       }
     ]
   },
