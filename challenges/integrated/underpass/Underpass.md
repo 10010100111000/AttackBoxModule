@@ -14,7 +14,7 @@ lab: underpass
 title: User Flag
 kind: flag
 prompt: |
-  调查目标主机，找到可行的 Linux 普通用户登录方式，并提交该用户的 Flag。
+  调查目标主机，取得普通 Linux 用户权限，读取该用户主目录下的 `user.txt`，提交其中的 Flag。
 answer: "TTP{hgbqh6etktab5ixl}"
 match: trim
 hint: 不要仅凭最初的 TCP 扫描结果判断目标运行了哪些服务。
@@ -24,7 +24,7 @@ hint: 不要仅凭最初的 TCP 扫描结果判断目标运行了哪些服务。
 title: Root Flag
 kind: flag
 prompt: |
-  在获得普通用户访问权限后，分析主机本地配置和授权，取得管理员权限并提交 Root Flag。
+  在获得普通用户访问权限后，分析主机本地配置和授权，取得管理员权限，读取 `/root/root.txt`，提交其中的 Root Flag。
 answer: "TTP{347kuig7xm626qdx}"
 match: trim
 hint: 检查普通用户能够以更高权限调用哪些程序，以及这些程序的实际用途。
