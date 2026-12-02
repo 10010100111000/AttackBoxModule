@@ -38,9 +38,10 @@ curl -fsS --user yuri:mustang ftp://127.0.0.1/php8.2_conf/ssh2.ini | grep -Fq ss
 php -r '
   $s=@fopen("ssh2.exec://eric:america@127.0.0.1:22/whoami", "r");
   if (!$s) { fwrite(STDERR, "SSH2 stream unavailable\n"); exit(1); }
+  stream_set_blocking($s, true);
   $output=trim(stream_get_contents($s));
   fclose($s);
-  if ($output !== "eric") { fwrite(STDERR, "SSH2 result mismatch\n"); exit(1); }
+  if ($output !== "eric") { fwrite(STDERR, "SSH2 result mismatch: ".json_encode($output)."\n"); exit(1); }
 '
 echo 'PASS Era native FTP and internal SSH2 service'
 bash /root/initiate_monitoring.sh
