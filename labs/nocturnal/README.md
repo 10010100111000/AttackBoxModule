@@ -2,6 +2,12 @@
 
 A standalone reconstruction of the original HTB Nocturnal Linux machine. The public PHP file-sharing application, SQLite database, OpenSSH user pivot and internal ISPConfig control panel are kept on one target host.
 
+## Normal file-sharing functionality
+
+The previous public PHP site exposed only bare, unstyled form pages, and uploading a document under an existing filename silently replaced the bytes while inserting a duplicate SQLite `files` row each time. Its file list also omitted size and upload date, and offered no way for members to remove their own documents. The rebuilt Web interface now has consistent public/login/registration/document/admin pages, populated document metadata and functioning search, while continuing to use the existing genuine PHP 7.4/SQLite document application. Members can upload, view, replace and delete their own files; deletions are protected by an unpredictable session token and an owner-scoped database lookup. No fake API or external document service is involved.
+
+**Intentional vulnerability remains unchanged:** `/view.php?username=...&file=...` does not perform an owner/session check, has the same username oracle, and still allows discovering Amanda's ODT as a legitimate training step. The admin source browser and intentionally unsafe backup shell command in `admin.php` remain intact, as do SQLite hash recovery, actual SSH and ISPConfig CVE-2023-46818. The new acceptance asserts actual file listing, no duplicate same-name rows, updated file bytes and deletion through real HTTP before continuing through all four existing Flag stages.
+
 ## Player path
 
 1. Register a normal account and upload a document to understand the application workflow.
