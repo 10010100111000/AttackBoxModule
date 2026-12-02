@@ -24,6 +24,8 @@ mysqladmin --protocol=socket -uroot -pNocturnalDbRoot-2026! ping --silent >/dev/
 
 /usr/local/bin/nocturnal-seed
 service cron start
+service php7.4-fpm start
+service nginx start
 
 /usr/sbin/sshd -D &
 sshd_pid=$!
@@ -32,6 +34,8 @@ apache_pid=$!
 
 cleanup() {
     kill "$apache_pid" "$sshd_pid" 2>/dev/null || true
+    service nginx stop >/dev/null 2>&1 || true
+    service php7.4-fpm stop >/dev/null 2>&1 || true
     service cron stop >/dev/null 2>&1 || true
     service mariadb stop >/dev/null 2>&1 || true
 }
