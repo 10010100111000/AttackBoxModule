@@ -15,9 +15,9 @@ MANIFESTS = FLAGS / "releases"
 CHALLENGES = (
     ROOT / "challenges/file-security/conversor/Conversor Web.md",
     ROOT / "challenges/network-services/conversor/Conversor Access.md",
-    ROOT / "challenges/linux-privilege-escalation/conversor/Conversor Root.md",
 )
-NAMES = ("web", "user", "root")
+NAMES = ("web", "user", "root")  # Three versioned seeds; root remains reserved for later.
+ACTIVE_NAMES = ("web", "user")  # Only these Challenges are currently published.
 FLAG_RE = re.compile(r"^TTP\{[a-f0-9]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
@@ -69,7 +69,7 @@ def main() -> None:
     for name in NAMES:
         (FLAGS / f"{name}.txt").write_text(flags[name] + "\n")
 
-    for challenge, name in zip(CHALLENGES, NAMES):
+    for challenge, name in zip(CHALLENGES, ACTIVE_NAMES):
         content = challenge.read_text()
         matches = list(re.finditer(r'(?m)^answer: "[^"]+"$', content))
         if len(matches) != 1:
@@ -80,7 +80,7 @@ def main() -> None:
         content = content[:match.start()] + f'answer: "{flags[name]}"' + content[match.end():]
         challenge.write_text(content)
 
-    print(f"Conversor {args.version}: {action}; target seeds and three Challenge answers synchronized")
+    print(f"Conversor {args.version}: {action}; three target seeds and two active Challenge answers synchronized; Root deferred")
 
 
 if __name__ == "__main__":

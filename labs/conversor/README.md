@@ -11,7 +11,7 @@
 - SQLite
 - OpenSSH
 - Cron
-- Upstream needrestart **v3.7** with the original vulnerable interpreter scan behavior
+- Upstream needrestart **v3.7** retained for a deferred, unverified Root exercise (not part of the current Challenges)
 
 The original application source archive is exposed by the About page. This project independently recreates its observable Flask routes, SQLite schema, XML/XSLT conversion, upload handling, session model and installation notes. It is not a byte-for-byte copy of private upstream source.
 
@@ -25,11 +25,11 @@ The original application source archive is exposed by the About page. This proje
 4. Identify the cron entry in the deployment notes. It runs Python scripts in the application scripts directory as `www-data`.
 5. Use the resulting Web foothold to inspect the SQLite `users` table, recover the MD5 hash and identify the reused SSH credential.
 6. SSH as `labuser` and inspect the permitted sudo command.
-7. Exploit upstream needrestart v3.7 / CVE-2024-48990 through a running Python process with attacker-controlled `PYTHONPATH` and a native `importlib/__init__.so` extension to reach root.
+7. Stop at `/home/labuser/user.txt`. The Root exercise is postponed; it is not an active Challenge under the current default Docker deployment.
 
 ## Intentional reconstruction choices
 
-The SSH account and password are lab-authored values, not claims about the original HTB account. The original machine's User and Root stages remain the same type of boundary: SSH user access followed by local root escalation. TryToPwn adds a Web-stage Flag at the `www-data` boundary.
+The SSH account and password are lab-authored values, not claims about the original HTB account. The current TryToPwn release has two active learning checkpoints: Web (`www-data`) and User (`labuser` over SSH). The original Root stage is documented for future deployment but is not offered or claimed as validated.
 
 ## Build and run
 
@@ -46,11 +46,15 @@ Browse to `http://127.0.0.1:8080`. The original virtual host name is `conversor.
 
 ## Verification
 
-The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the three baked Flags exactly match the versioned release manifest and Challenge answers.
+The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the two active Web/User Flags match the versioned release manifest and their Challenge answers. The historical Root seed remains reserved in the manifest and image, without an active Challenge.
 
 The startup/application and Flag smoke passed on commit `8f18ca7` ([CI run #46934192882](https://github.com/10010100111000/AttackBoxModule/actions/runs/46934192882)).
 
-This is a **target startup and application smoke check**, not an independent exploitation test. The previous full-chain attacker script is not part of the required CI gate because its historical runs failed and that validation scope is not required for Lab releases. Web exploitation, SSH pivot and needrestart privilege escalation are **not reported as E2E-verified**.
+This is a **target startup and application smoke check**, not an independent exploitation test. The previous full-chain attacker script is not part of the required CI gate because its historical runs failed and that validation scope is not required for Lab releases. The independent CI has successfully reached the Web and SSH/User stages (for example [run #46941395995](https://github.com/10010100111000/AttackBoxModule/actions/runs/46941395995)), but its overall outcome failed at Root. There is no verified Root completion, so no Root Challenge is shipped.
+## Deferred Root stage
+
+`labs/conversor/ROOT_DEFERRED.md` records the postponed Root exercise. Do not grant extra Docker capabilities globally for this Lab, and do not advertise or synchronize a Root Challenge answer until the same deployment constraints have passed validation. Historical 0.1.0 Root seeds are retained solely for compatibility; there is no active Root quiz.
+
 ## Sources
 
 - [HTB Conversor](https://www.hackthebox.com/machines/conversor)
