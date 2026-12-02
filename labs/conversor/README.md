@@ -25,7 +25,7 @@ The original application source archive is exposed by the About page. This proje
 4. Identify the cron entry in the deployment notes. It runs Python scripts in the application scripts directory as `www-data`.
 5. Use the resulting Web foothold to inspect the SQLite `users` table, recover the MD5 hash and identify the reused SSH credential.
 6. SSH as `labuser` and inspect the permitted sudo command.
-7. Exploit upstream needrestart v3.7 / CVE-2024-48990 through a process with attacker-controlled `PYTHONPATH` to reach root.
+7. Exploit upstream needrestart v3.7 / CVE-2024-48990 through a running Python process with attacker-controlled `PYTHONPATH` and a startup-loaded `sitecustomize.py` to reach root.
 
 ## Intentional reconstruction choices
 
