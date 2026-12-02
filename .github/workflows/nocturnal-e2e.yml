@@ -167,6 +167,12 @@ jobs:
             exit 1
           fi
 
+          # Configuration-only diagnostics: not used for Flag retrieval or grading.
+          docker exec "$target" sh -c 'apache2ctl -S 2>&1 | head -n 35'
+          docker exec "$target" sh -c 'grep -nE "VirtualHost|Listen|DocumentRoot|ServerName|Alias|ProxyPass|Directory" /etc/apache2/sites-enabled/000-ispconfig.vhost /etc/apache2/sites-enabled/000-apps.vhost /etc/apache2/ports.conf 2>/dev/null | head -n 65 || true'
+          docker exec "$target" sh -c 'for p in /usr/local/ispconfig/interface/web/login/index.php /usr/local/ispconfig/interface/web/admin/language_edit.php; do if [ -f "$p" ]; then echo "PANEL_FILE_OK $p"; else echo "PANEL_FILE_MISSING $p"; fi; done'
+          docker exec "$target" sh -c 'curl -sS -o /dev/null -w "PANEL_LOCAL_LOGIN_HTTP=%{http_code}\\n" http://127.0.0.1:8080/login/ || true'
+
           docker run --rm --name nocturnal-attacker --network "$network" \
             --network-alias nocturnal-attacker \
             --memory 1g --cpus 1 --pids-limit 128 \
