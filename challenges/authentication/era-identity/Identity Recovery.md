@@ -6,6 +6,10 @@ lab: era
 
 # Identity Recovery
 
+## 实验访问
+
+使用实验环境分配的目标 IP，在攻击盒子 `/etc/hosts` 中添加 `<目标IP> era.test file.era.test`。访问 Web 入口 `http://era.test/` 和文件平台 `http://file.era.test/`；FTP 位于同一目标的 TCP 21 端口。这是仅供实验使用的域名，不需要查询公网 DNS。
+
 ## 场景
 
 文件服务使用安全问题作为备用登录方式，登录后还可以修改自己的安全问题。你已获得一个普通账户和网站备份。

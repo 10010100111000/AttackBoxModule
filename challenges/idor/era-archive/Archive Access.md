@@ -6,6 +6,10 @@ lab: era
 
 # Archive Access
 
+## 实验访问
+
+使用实验环境分配的目标 IP，在攻击盒子 `/etc/hosts` 中添加 `<目标IP> era.test file.era.test`。访问 Web 入口 `http://era.test/` 和文件平台 `http://file.era.test/`；FTP 位于同一目标的 TCP 21 端口。这是仅供实验使用的域名，不需要查询公网 DNS。
+
 ## 场景
 
 ERA 为设计团队提供文件托管服务。你可以创建自己的账户并上传文件，平台会为每个文件分配数字编号。

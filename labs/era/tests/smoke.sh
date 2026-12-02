@@ -31,6 +31,16 @@ test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://
 curl -fsS -H "Host: file.era.test" -d "username=eraciuser&password=TestPass123" http://127.0.0.1/register.php >/dev/null
 curl -fsS -H "Host: file.era.test" -c /tmp/era-ci-cookie -b /tmp/era-ci-cookie -d "username=eraciuser&password=TestPass123" http://127.0.0.1/login.php >/dev/null
 curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie http://127.0.0.1/manage.php | grep -F "Manage files" >/dev/null
+
+echo "CHECK real upload and download for a new regular account"
+printf "ERA ordinary upload smoke fixture\n" > /tmp/era-upload.txt
+upload_page="$(curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie -F "uploaded_file=@/tmp/era-upload.txt;filename=era-smoke.txt" http://127.0.0.1/upload.php)"
+printf "%s\n" "$upload_page" | grep -F "Upload saved with file ID" >/dev/null
+uploaded_id="$(printf "%s\n" "$upload_page" | grep -oE "Upload saved with file ID [0-9]+" | tail -n 1 | grep -oE "[0-9]+$")"
+test -n "$uploaded_id"
+curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie "http://127.0.0.1/download.php?id=$uploaded_id" | grep -F "Your download is ready" >/dev/null
+curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie "http://127.0.0.1/download.php?id=$uploaded_id&dl=true" | cmp - /tmp/era-upload.txt
+echo "PASS normal account file storage"
 php -r '\''
 $d=new SQLite3("/var/lib/era/filedb.sqlite");
 if($d->querySingle("SELECT count(*) FROM users")<5) exit(1);

@@ -6,6 +6,10 @@ lab: era
 
 # Credential Discovery
 
+## 实验访问
+
+使用实验环境分配的目标 IP，在攻击盒子 `/etc/hosts` 中添加 `<目标IP> era.test file.era.test`。访问 Web 入口 `http://era.test/` 和文件平台 `http://file.era.test/`；FTP 位于同一目标的 TCP 21 端口。这是仅供实验使用的域名，不需要查询公网 DNS。
+
 ## 场景
 
 ERA 的 FTP 服务不允许匿名访问；开发团队曾把服务账户信息保存在应用数据库里。
