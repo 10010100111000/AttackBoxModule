@@ -7,7 +7,6 @@
     "all_entries_are_implementation_approved": false,
     "one_target_host_per_lab": true,
     "multiple_services_and_challenges_allowed": true,
-    "combination_requires_real_business_data_identity_or_service_relationship": true,
     "do_not_merge_only_because_tags_overlap": true,
     "source_priority": [
       "HTB",
@@ -15,7 +14,11 @@
       "VulnHub supplemental",
       "THM/other supplemental"
     ],
-    "status": "research_only"
+    "status": "research_only",
+    "connected_attack_chain_requires_real_relationship": true,
+    "technique_variant_suite_requires_meaningful_learning_variants": true,
+    "multi_application_suite_may_use_independent_real_applications": true,
+    "combination_rule": "A connected chain must preserve a real data/identity/service relationship. A technique suite may group independent real vulnerable applications when they teach meaningful variants of the same Topic/Skill family; the Challenge defines each route. Tag overlap alone is never sufficient."
   },
   "summary": {
     "total_entries": 148,
@@ -2795,9 +2798,28 @@
         "PG Play/Practice DC-9",
         "VulnHub SkyTower (C10/C126)"
       ],
-      "candidate_tag_signals": 17,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Potentially host several genuine query surfaces or business functions in one target. Each Challenge asks for a distinct SQLi variant and a different business-data Flag. Do not simply duplicate the same login form; vary query context, feedback, schema, or constraint. Existing main Labs are references, not targets to merge retroactively."
+      "notes": "Potentially host several genuine query surfaces or business functions in one target. Each Challenge asks for a distinct SQLi variant and a different business-data Flag. Do not simply duplicate the same login form; vary query context, feedback, schema, or constraint. Existing main Labs are references, not targets to merge retroactively.",
+      "candidate_tag_signal_records": [
+        "htb:cronos",
+        "htb:falafel",
+        "htb:fatty",
+        "htb:gavel",
+        "htb:health",
+        "htb:lantern",
+        "htb:monitored",
+        "htb:monitorsthree",
+        "htb:pandora",
+        "htb:pc",
+        "htb:seventeen",
+        "htb:shared",
+        "htb:watcher",
+        "htb:whiterabbit",
+        "htb:writer",
+        "htb:writeup",
+        "htb:zetta"
+      ],
+      "candidate_tag_signal_count": 17
     },
     {
       "id": "file-processing-suite",
@@ -2830,9 +2852,45 @@
         "File processing pipeline (C122)",
         "VulnHub Zico2 (C129)"
       ],
-      "candidate_tag_signals": 39,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "A single document/media/backup workflow can contain several real processing stages. Keep the parser and file APIs genuine; each Challenge targets one input/processing boundary and its natural data or file Flag."
+      "notes": "A single document/media/backup workflow can contain several real processing stages. Keep the parser and file APIs genuine; each Challenge targets one input/processing boundary and its natural data or file Flag.",
+      "candidate_tag_signal_records": [
+        "htb:aragog",
+        "htb:broscience",
+        "htb:caption",
+        "htb:carpediem",
+        "htb:chemistry",
+        "htb:code",
+        "htb:conversor",
+        "htb:derailed",
+        "htb:down",
+        "htb:falafel",
+        "htb:fatty",
+        "htb:friendzone",
+        "htb:fulcrum",
+        "htb:guardian",
+        "htb:imagery",
+        "htb:instant",
+        "htb:lantern",
+        "htb:moderators",
+        "htb:monitorsthree",
+        "htb:nineveh",
+        "htb:ouija",
+        "htb:pandora",
+        "htb:paper",
+        "htb:patents",
+        "htb:pit",
+        "htb:pollution",
+        "htb:previous",
+        "htb:response",
+        "htb:rope",
+        "htb:seventeen",
+        "htb:snoopy",
+        "htb:strutted",
+        "htb:unbalanced",
+        "htb:yummy"
+      ],
+      "candidate_tag_signal_count": 34
     },
     {
       "id": "ssrf-internal-service-suite",
@@ -2866,9 +2924,27 @@
         "C09 Extract",
         "C116 Nagini"
       ],
-      "candidate_tag_signals": 17,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Use multiple real fetch/import/webhook surfaces or one application plus a genuine loopback-only service. Challenge prompts can scope the intended internal endpoint and Flag. Do not invent an internal API solely to return a Flag."
+      "notes": "Use multiple real fetch/import/webhook surfaces or one application plus a genuine loopback-only service. Challenge prompts can scope the intended internal endpoint and Flag. Do not invent an internal API solely to return a Flag.",
+      "candidate_tag_signal_records": [
+        "htb:carpediem",
+        "htb:down",
+        "htb:extension",
+        "htb:fulcrum",
+        "htb:giveback",
+        "htb:gofer",
+        "htb:health",
+        "htb:lantern",
+        "htb:monitored",
+        "htb:oouch",
+        "htb:playertwo",
+        "htb:rainyday",
+        "htb:response",
+        "htb:skyfall",
+        "htb:travel",
+        "htb:twomillion"
+      ],
+      "candidate_tag_signal_count": 16
     },
     {
       "id": "xss-browser-suite",
@@ -2904,9 +2980,20 @@
         "HTB Stacked",
         "HTB CrossFit"
       ],
-      "candidate_tag_signals": 9,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Use real browser execution and distinct contexts (reflected, stored, DOM, blind/admin review). Existing main Labs already cover several variants; do not create a new Lab unless the new context adds a measurable learning variant."
+      "notes": "Use real browser execution and distinct contexts (reflected, stored, DOM, blind/admin review). Existing main Labs already cover several variants; do not create a new Lab unless the new context adds a measurable learning variant.",
+      "candidate_tag_signal_records": [
+        "htb:caption",
+        "htb:corporate",
+        "htb:crossfit",
+        "htb:derailed",
+        "htb:extension",
+        "htb:guardian",
+        "htb:imagery",
+        "htb:mailroom",
+        "htb:stacked"
+      ],
+      "candidate_tag_signal_count": 9
     },
     {
       "id": "identity-and-access-suite",
@@ -2942,9 +3029,23 @@
         "HTB Guardian",
         "HTB RainyDay"
       ],
-      "candidate_tag_signals": 12,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "A coherent multi-account business portal can host several independent identity boundaries. Use distinct accounts/roles and real state changes; do not reduce all cases to a single weak-password login."
+      "notes": "A coherent multi-account business portal can host several independent identity boundaries. Use distinct accounts/roles and real state changes; do not reduce all cases to a single weak-password login.",
+      "candidate_tag_signal_records": [
+        "htb:bamboo",
+        "htb:brainfuck",
+        "htb:corporate",
+        "htb:derailed",
+        "htb:extension",
+        "htb:gavel",
+        "htb:guardian",
+        "htb:pandora",
+        "htb:previous",
+        "htb:rainyday",
+        "htb:soulmate",
+        "htb:writer"
+      ],
+      "candidate_tag_signal_count": 12
     },
     {
       "id": "command-execution-suite",
@@ -2984,9 +3085,38 @@
         "HTB BroScience",
         "HTB Doctor"
       ],
-      "candidate_tag_signals": 30,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "Can combine several execution primitives when they arise from real application features (template rendering, diagnostic commands, parsers). Keep each primitive distinct and ensure no route depends on fake command output."
+      "notes": "Can combine several execution primitives when they arise from real application features (template rendering, diagnostic commands, parsers). Keep each primitive distinct and ensure no route depends on fake command output.",
+      "candidate_tag_signal_records": [
+        "htb:artificial",
+        "htb:broker",
+        "htb:broscience",
+        "htb:caption",
+        "htb:chainsaw",
+        "htb:chemistry",
+        "htb:cozyhosting",
+        "htb:cronos",
+        "htb:derailed",
+        "htb:doctor",
+        "htb:editor",
+        "htb:eureka",
+        "htb:extension",
+        "htb:fatty",
+        "htb:giveback",
+        "htb:horizontall",
+        "htb:imagery",
+        "htb:mailroom",
+        "htb:mischief",
+        "htb:oouch",
+        "htb:outbound",
+        "htb:pandora",
+        "htb:stacked",
+        "htb:surveillance",
+        "htb:travel",
+        "htb:twomillion",
+        "htb:writer"
+      ],
+      "candidate_tag_signal_count": 27
     },
     {
       "id": "network-service-pivot-suite",
@@ -3012,9 +3142,26 @@
         "PG Chatty",
         "C120–C123"
       ],
-      "candidate_tag_signals": 15,
       "status": "grouping_hypothesis_not_implementation_approval",
-      "notes": "This is a service-topology composition mode rather than one vulnerability family. The selected PG examples show how FTP/Redis, SMB/Cassandra/FreeSWITCH, APISIX, Grafana, TeamCity and Rocket.Chat can support multiple Challenges within one target. Resource-heavy stacks remain standalone if they outweigh the reuse benefit."
+      "notes": "This is a service-topology composition mode rather than one vulnerability family. The selected PG examples show how FTP/Redis, SMB/Cassandra/FreeSWITCH, APISIX, Grafana, TeamCity and Rocket.Chat can support multiple Challenges within one target. Resource-heavy stacks remain standalone if they outweigh the reuse benefit.",
+      "candidate_tag_signal_records": [
+        "htb:bamboo",
+        "htb:brainfuck",
+        "htb:carpediem",
+        "htb:extension",
+        "htb:fulcrum",
+        "htb:giveback",
+        "htb:monitored",
+        "htb:oouch",
+        "htb:pandora",
+        "htb:playertwo",
+        "htb:previous",
+        "htb:rainyday",
+        "htb:soulmate",
+        "htb:twomillion",
+        "htb:writer"
+      ],
+      "candidate_tag_signal_count": 15
     }
   ],
   "candidate_tag_signals": {
@@ -3233,6 +3380,30 @@
       ],
       "evidence_level": "community_tag_signal_only",
       "warning": "Tags are discovery hints, not verified target-vulnerability evidence. Confirm the actual target path in a reliable writeup/source before using a record in a composition."
+    },
+    "jwt": {
+      "candidate_count": 0,
+      "candidate_record_keys": [],
+      "evidence_level": "community_tag_signal_only",
+      "warning": "JWT-related tag variants are not yet mapped in this first-pass exact-token matrix."
+    },
+    "oauth": {
+      "candidate_count": 0,
+      "candidate_record_keys": [],
+      "evidence_level": "community_tag_signal_only",
+      "warning": "OAuth tag variants are not yet mapped in this first-pass exact-token matrix."
+    },
+    "csrf": {
+      "candidate_count": 0,
+      "candidate_record_keys": [],
+      "evidence_level": "community_tag_signal_only",
+      "warning": "CSRF tag variants are not yet mapped in this first-pass exact-token matrix."
+    },
+    "dom_vulnerabilities": {
+      "candidate_count": 0,
+      "candidate_record_keys": [],
+      "evidence_level": "community_tag_signal_only",
+      "warning": "DOM vulnerability tags are not yet mapped in this first-pass exact-token matrix."
     }
   }
 }
