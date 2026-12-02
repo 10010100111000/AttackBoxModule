@@ -19,9 +19,9 @@ The live machine inventory and all per-Lab evidence are maintained only in [`doc
 
 - **Main:** 32 Labs; all 32 pass their recorded dedicated independent-attacker E2E or full-chain CI. Race is Lab 31 and Environment is Lab 32. Its two Challenges share one image; Web/User/Root release 1.1.0 passed CI. GHCR publication remains a separate release action.
 - **Current release:** Environment (#105) is merged into main. Its dedicated E2E [run #46688468671](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) passed the complete Laravel preprod bypass → real UniSharp v2.8.1 upload/PHP execution → Web Flag → GPG vault → SSH hish/User Flag → sudo-preserved BASH_ENV/Root Flag path. All six relevant PR workflows passed on final PR commit `12caa05`. Target image: 212,852,620 bytes; E2E target memory: 65.5 MiB; 66 PIDs. Main-branch image publication is pending confirmation.
-- **Next planned Lab:** Browsed. The source/architecture/Challenge/Flag/CI plan is [`docs/BROWSED_LAB_PLAN.md`](BROWSED_LAB_PLAN.md), with the portfolio sequence in [`docs/NEXT_WEB_LABS_PLAN.md`](NEXT_WEB_LABS_PLAN.md). Plan/research is allowed now; do not create its implementation branch until Environment main-branch image publication is confirmed.
+- **Next planned Lab:** HTB Conversor. It is an independent reproduction of that single upstream machine; follow the existing source research and do not combine it with other machines. The structured queue and state are in [`catalog/web-curriculum.json`](../catalog/web-curriculum.json).
 
-The portfolio retains Race, Environment, Browsed, Code and Interpreter as candidates, not as parallel implementation tasks. Continue one Lab at a time. A Lab may contain several real vulnerabilities/services and multiple stage Flags; do not force a fixed OSCP template or split one flaw into artificial Challenges.
+The candidate shortlist is frozen. Work one standalone machine at a time. A Lab must preserve one upstream machine's application and attack path. Multiple Challenges may be split from distinct objectives already present in that same machine, but do not combine separate upstream machines or add artificial stages. Only after several independent reproductions have been completed and measured may consolidation be discussed.
 
 ## 2. Non-negotiable user requirements
 

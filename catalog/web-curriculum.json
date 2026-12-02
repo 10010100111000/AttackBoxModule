@@ -2730,8 +2730,9 @@
       "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
       "source_status": "official_synopsis_verified",
       "review_status": "research_required",
-      "review_note": "HTB retired Linux Medium. Official synopsis and independent writeups corroborate the extension-upload/headless-Chrome path, Gitea 1.24.5, localhost Flask on 127.0.0.1:5000, Bash [[ \"$1\" -eq N ]] arithmetic injection, and sudo extension_tool.py importing into world-writable __pycache__ under CPython 3.12. Full original app repository is not independently public; reconstruct the observed app and disclose that. Qualitative review prioritizes it for its distinct Manifest V3 browser-context internal-fetch, Bash arithmetic injection and CPython bytecode-cache stages. Before implementation, pin the exact Chrome for Testing build and Flask/Werkzeug dependencies, prove Manifest V3 service-worker loading in --headless=new, and measure Gitea+Chrome resource use. Implementation must wait for Environment PR #105 merge and main release.",
-      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary."
+      "review_note": "Deferred from the current production queue. Retained as a standalone HTB candidate for possible later selection; do not combine it with other machines.",
+      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
+      "selection_note": "当前先完成 HTB Conversor 的单机复刻。Browsed 仅作为后续独立候选保留，不属于当前制作队列。"
     }
   ],
   "lightweight_selection_policy": {
@@ -2767,18 +2768,17 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "候选库冻结；恢复逐台独立靶机制作。当前下一台为 HTB Conversor，先按原题独立复刻和验收，不做跨机器合并。",
+    "preferred_start": "候选库冻结；逐台独立复刻。当前下一台为 HTB Conversor，按原题独立复刻和验收，不做跨机器合并。",
     "next_candidates": [
       "conversor"
     ],
-    "next_review": "2026-12-02：Single-Machine First。先完成 HTB Conversor 的真实应用、漏洞路径、四枚版本化 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论跨机器合并。候选库继续冻结，Java 排最后。",
-    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。只有完成若干单机并有实测证据后，才判断是否值得合并。",
+    "next_review": "2026-12-02：Single-Machine First。先完成 HTB Conversor 的真实应用、漏洞路径、版本化 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论跨机器合并。候选库继续冻结，Java 排最后。",
+    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。完成若干单机并有实测证据后，再判断是否值得合并。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",
-    "user_excluded_candidates": [
-      "browsed"
-    ]
-  }
+    "user_excluded_candidates": []
+  },
+  "machine_research_catalog": "catalog/machine-research.json"
 }

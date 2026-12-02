@@ -82,7 +82,7 @@
 
 ## 下一步
 
-**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台候选为 Browsed。
+**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
 
 ## Race 发布门槛
 
@@ -94,9 +94,9 @@
 - [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
 - [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
-## 下一台靶机：Browsed
+## 下一台靶机：HTB Conversor
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 和 [Environment 专项制作计划](ENVIRONMENT_LAB_PLAN.md) 执行。拟复用一个 Debian 12/Laravel Lab，分别提供 Web Security 与 Linux Privilege Escalation 两道 Challenge。CVE-2024-52301 已有明确依据；上传漏洞归因仍待核实：HTB 标注的 CVE-2024-2154 与目标无关，CVE-2025-27515 只有在真实请求使用 files.* 数组通配验证时才成立。先还原上传请求、Controller 和 Composer 依赖，再决定正确漏洞描述；同时保留 www-data 可读取的原始 User Flag 权限，不为分阶段而人为修改。不要在源码/组件版本核实前开始镜像实现。
+按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 与 catalog 中的 Conversor 记录执行。当前目标是独立复刻 HTB Conversor：只还原该机器自身的 Flask/XSLT/文件写入、cron、SQLite、SSH 与 needrestart 提权链；不得把其他机器的组件或漏洞拼入。先核对原始来源、真实依赖版本与攻击路径，再完成单机镜像、Flag 和独立 E2E。Browsed 保留为后续独立候选，不是当前制作任务。
 
 ## 文档入口
 

@@ -1,8 +1,8 @@
 # Next Web Lab Build Plan
 
 **Updated:** 2026-12-02  
-**Status:** Race is merged into main; all 32 main Labs pass E2E; Environment is merged and awaits main image publication; Browsed is next after publication confirmation  
-**Scope:** Web curriculum coverage first, with high content density per target image.
+**Status:** 32 existing Labs are complete; Environment main image publication remains a separate release concern; HTB Conversor is the next independent reproduction.  
+**Scope:** Reproduce each selected upstream machine independently and faithfully. Do not combine different upstream machines into one Lab during this phase.
 
 ## Challenge category policy
 
@@ -15,34 +15,34 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 - Selected Web scenario backlog: 21 planned variants remain.
 - Environment is now in the main inventory. Its full Web → GPG → SSH → BASH_ENV path and six relevant PR workflows passed; main image publication is pending confirmation.
 - No Worker deployment or platform grading work is part of this build plan.
-- A Lab may reuse one target image across several Challenges and Flags. A coherent composite from multiple real sources is allowed when dependencies and attack paths genuinely fit together.
+- A Lab represents one original upstream machine. Multiple Challenges may describe genuinely distinct learning objectives found within that same machine; this does not authorize combining separate machines.
 
-## Next Lab portfolio
+## Independent reproduction queue
 
-All five candidates are retained. This is a build sequence, not a competition where four must be discarded.
+The queue is sequential. Each entry is an independent reproduction of one upstream machine; do not merge components, vulnerabilities or attack paths from different machines. The remaining shortlist is retained for later, not developed in parallel.
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
 | 1 | Race | Grav CMS discovery, password-reset workflow, Twig SSTI, information disclosure | SSH pivot, filesystem TOCTOU/FIFO root | Merged into main; two Challenges and Web/User/Root Flags 1.1.0 pass CI; GHCR publication remains a separate release action |
 | 2 | Environment | Laravel environment/authentication handling, real UniSharp upload, GPG credential recovery | SSH pivot, sudo-preserved BASH_ENV root | Merged into main; full Web/GPG/SSH/Root E2E and all PR CI checks pass; main image publication pending |
-| 3 | Browsed | Manifest V3 browser-extension security, browser-context internal fetch, source discovery | Bash arithmetic injection, CPython 3.12 bytecode-cache privilege escalation | Next design plan written; implementation waits for Environment main image publication confirmation; Chrome/Manifest V3 and resource gates remain |
-| 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Planned; lightweight reference baseline |
-| 5 | Interpreter | Java/XStream deserialization, internal service discovery | Database credentials, SSH, local Python service | Planned; Java/Mirth footprint gate |
+| 3 | Browsed | Manifest V3 browser-extension security, browser-context internal fetch, source discovery | Bash arithmetic injection, CPython 3.12 bytecode-cache privilege escalation | Deferred; do not implement until separately reselected |
+| 4 | Code | Python execution sandbox boundary, application/database discovery | Credential pivot, backup path traversal | Deferred; independent reproduction only |
+| 5 | Interpreter | Java/XStream deserialization, internal service discovery | Database credentials, SSH, local Python service | Last priority; Java/Mirth footprint gate |
 
 BoidCMS remains a small Web-only supplement. Connected and Cobblestone remain later candidates.
 
-## Portfolio design rules
+## Independent reproduction rules
 
-1. Do not impose a fixed number of vulnerabilities, Challenges or Flags.
-2. Prefer multiple meaningful attack paths and stages per target image.
-3. Do not split near-identical impacts of one vulnerability into artificial Challenges.
-4. Use one comprehensive Challenge with multiple stage Flags where that is the clearest learning experience; add focused Challenges only for genuinely distinct objectives.
-5. Use real affected versions, real components and real vulnerability/misconfiguration mechanics.
-6. Composite construction is allowed; disclose it as a TryToPwn composite and preserve authentic component behavior.
-7. Do not fabricate footholds, SSH credentials, sudo rules, root mechanisms or Flag locations.
-8. CI generates versioned Flags and synchronizes manifests, image seeds and Challenge answers. No runtime randomization.
-9. Build one Lab at a time; no parallel implementation branches for all five.
-10. CI checks build/startup/health and each Lab's dedicated independent-attacker E2E checks the intended player path. Test attacker artifacts are temporary and never published.
+1. One Lab must correspond to one selected upstream machine/source. Preserve that machine's own application, services, dependencies, vulnerabilities and privilege boundaries.
+2. Do not combine two or more upstream machines, transplant unrelated vulnerabilities, or invent a composite attack chain during this phase.
+3. First reproduce the selected machine as a standalone target. Record any unavoidable deviations explicitly; never disguise a reconstruction as the original source.
+4. Do not add extra services or attack stages merely to increase Challenge count or Flag count.
+5. Multiple Challenges are allowed only when they isolate genuinely distinct objectives that already exist within the same reproduced machine. Decide this after understanding the complete original machine, not before.
+6. Use authentic components and affected versions. Do not fabricate footholds, credentials, sudo rules, root mechanisms or Flag locations.
+7. CI generates versioned Flags and synchronizes manifests, image seeds and Challenge answers. No runtime randomization.
+8. Build and validate one standalone Lab at a time. Do not open parallel implementation branches for later candidates.
+9. Capture real dependency versions, image size, runtime memory, startup time, services and attack-path evidence for each standalone reproduction.
+10. Only after multiple standalone reproductions are complete and measured should we separately evaluate whether any consolidation is worthwhile. Consolidation is a later architecture decision, not part of machine reproduction.
 
 ## Race — first implementation
 
