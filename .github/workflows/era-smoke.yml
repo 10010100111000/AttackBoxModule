@@ -1,0 +1,49 @@
+name: Era lab smoke check
+
+on:
+  pull_request:
+    paths:
+      - "labs/era/**"
+      - "scripts/generate_era_release.py"
+      - "challenges/idor/era-archive/**"
+      - "challenges/authentication/era-identity/**"
+      - "challenges/network-services/era-ftp/**"
+      - "challenges/startpoint/era-user/**"
+      - "challenges/linux-privilege-escalation/era-signer/**"
+      - "challenges/integrated/era/**"
+      - ".github/workflows/era-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate versioned Flags and Challenges
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_era_release.py --version 0.1.0 --check
+          python3 scripts/generate_era_release.py --version 0.1.0
+          git diff --exit-code -- labs/era/flags challenges/integrated/era challenges/idor/era-archive \
+            challenges/authentication/era-identity challenges/network-services/era-ftp \
+            challenges/startpoint/era-user challenges/linux-privilege-escalation/era-signer
+      - name: Check shell syntax
+        run: bash -n labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh
+      - name: Build one Era target
+        run: docker build -f labs/era/Dockerfile -t ttp-era:ci labs/era
+      - name: Start one Era target
+        run: docker run -d --name era-ci --network bridge --memory 1g --cpus 2 ttp-era:ci
+      - name: Verify services, application and image assets
+        run: bash labs/era/tests/smoke.sh era-ci
+      - name: Print logs on failure
+        if: failure()
+        run: |
+          docker logs era-ci 2>&1 || true
+          docker inspect era-ci --format '{{json .State}}' || true
+      - name: Remove target
+        if: always()
+        run: docker rm -f era-ci >/dev/null 2>&1 || true
