@@ -10,4 +10,4 @@ The Web runtime operates as `app-production`; the User Flag is a filesystem file
 
 Backy accepts JSON describing archive destinations and source directories. The wrapper attempts to strip `../` only once, checks string prefixes, and passes those strings to the backup program. In the original source-backed behavior, a path can be transformed after a non-recursive replacement and later resolve beyond an apparently allowed prefix. This represents a genuine path validation issue; no custom mock backup endpoint is involved.
 
-**Evidence status:** Source/image build and native business CI have passed (GitHub Actions run #46993124775). Full network-only security stage E2E remains unverified, so this is not a completed exploit verification record.
+**Evidence status:** Source image build, native editor business, Web-account User Flag readability, OpenSSH service banner and a genuine user-owned Backy archive have passed (GitHub Actions run #46997389426). These tests do not exercise the full exploit chain; network-client User/Root Flag retrieval remains unverified.

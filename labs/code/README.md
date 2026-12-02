@@ -23,8 +23,8 @@
 | Save/edit/delete/reload code | Actual SQLite persistence, ownership checks | Passed in native business CI #46993124775 |
 | About and navigation | Real pages and coherent login/logout state | Passed in native business CI #46993124775 |
 | Vendor assets | Served by Flask locally, no remote dependency at runtime | Passed in native business CI #46993124775 |
-| OpenSSH | Actual Linux users and SSH daemon | Build/smoke passed #46993124775 |
-| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Basic binary/permission smoke passed; exploitation not independently verified |
+| OpenSSH | Actual Linux users and SSH daemon | Network SSH-2.0 banner and account configuration passed #46996900215 |
+| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Genuine unprivileged archive creation passed #46997389426; Root exploit not independently verified |
 
 The intentional Python execution flaw is NOT a secure sandbox. `exec` runs with actual application module globals (Flask DB objects and imported modules). Run only on an isolated private lab network. Never expose TCP 5000 or TCP 22 to the public Internet.
 
@@ -67,6 +67,6 @@ Player stories deliberately omit all hints and attack-route clues. Their `quiz.t
 
 ## Acceptance / limitations
 
-The dedicated `.github/workflows/code-business.yml` runs one clean target and verifies native HTTP business flows, static assets, auth/session correctness, working snippet persistence, environment consistency, and Flag/quiz agreement. [CI #46993124775](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993124775) passed on commit `747f84e0aabd769ed463a231dcd8ebdfe07cc8a9`; measured image 67,255,433 bytes, runtime memory 67.68 MiB and 5 PIDs. This is evidence for the business scope only. It does NOT claim a complete independent HTTP-to-Root exploit chain. Full exploit-path validation, main merge, and GHCR publication are pending. Keep the Lab out of completed status until acceptance is established.
+The dedicated `.github/workflows/code-business.yml` runs one clean target and verifies native HTTP business flows, static assets, auth/session correctness, working snippet persistence, environment consistency, and Flag/quiz agreement, plus real SSH banner, web-user Flag file permission, restart persistence, and normal Backy archive creation. [Latest CI #46997389426](https://github.com/10010100111000/AttackBoxModule/actions/runs/46997389426) passed on commit `6f76441c2f494b5b9114a38522ca9c03a204de79`; image 67,255,553 bytes, runtime memory 66.54 MiB, 5 PIDs. These are only normal-service and privilege-boundary checks; independent User/Root attacker-chain recovery remains unverified. The Lab is not yet approved for main merge or GHCR publication.
 
 This original HTB application has a deliberately sparse product surface; ordinary Code features are real rather than filled with invented unrelated modules.
