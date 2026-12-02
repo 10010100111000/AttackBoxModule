@@ -108,7 +108,8 @@ def upload():
     uploaded_file = request.files.get("file")
     if not uploaded_file or not uploaded_file.filename:
         return render_template("upload.html", message="Choose a file or select Upload from URL.")
-    name = store_response(uploaded_file.read())
+    data = uploaded_file.read()
+    name = store_response(data)
     return render_template("uploaded.html", file_url=url_for("uploaded", name=name), is_image=bool(image_mime(data)))
 
 @app.route("/announcements")
