@@ -1,14 +1,14 @@
-# Next Web Lab Build Plan
+# Next Web Lab Build Plan — historical snapshot
 
-**Updated:** 2026-12-02  
-**Status:** 32 existing Labs are complete; Environment main image publication remains a separate release concern; HTB Conversor is the current independent reproduction in progress on branch `lab/htb-conversor`.  
-**Scope:** Reproduce each selected upstream machine independently and faithfully. Do not combine different upstream machines into one Lab during this phase.
+**Snapshot:** 2026-12-02. This is **archived planning history, not a live schedule**.  
+**Current truth:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md); Conversor and Gavel are now present on main.  
+**Archived scope:** independent reproductions. Numbers, CI status, GHCR notes, and 'next Lab' below describe the old plan and must not be treated as current.
 
 ## Challenge category policy
 
 TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Fundamentals、Linux Privilege Escalation、Windows Fundamentals、Windows Privilege Escalation、Active Directory。分类按 Challenge 的主要学习目标确定，不是固定的 OS 枚举；未来有稳定内容方向时可以新增。Tag 通常 1–3 个，优先行业通用英文缩写。完整规则见 [Challenge Taxonomy](CHALLENGE_TAXONOMY.md)。
 
-## Current baseline
+## Historical baseline (2026-12-02)
 
 - Existing main Labs: 32; all 32 pass their recorded independent-attacker E2E or dedicated full-chain CI.
 - Race is Lab 31 and Environment is Lab 32; both dedicated full-chain CI paths passed.
@@ -17,9 +17,9 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 - No Worker deployment or platform grading work is part of this build plan.
 - A Lab represents one original upstream machine. Multiple Challenges may describe genuinely distinct learning objectives found within that same machine; this does not authorize combining separate machines.
 
-## Independent reproduction queue
+## Historical proposed queue (not an active schedule)
 
-The queue is sequential. Each entry is an independent reproduction of one upstream machine; do not merge components, vulnerabilities or attack paths from different machines. The remaining shortlist is retained for later, not developed in parallel.
+This table is an archived proposal; it is not a live execution order. Do not open a branch solely from the old priority here. Current choices must follow the catalog and an inspection of main.
 
 | Order | Lab | Primary Web learning | Additional path | Current status |
 |---:|---|---|---|---|
@@ -139,7 +139,7 @@ All seven implementation gates below were completed in PR #105; the full single-
 
 References: [HTB Environment](https://www.hackthebox.com/machines/environment), [Ryuki's Environment writeup](https://blog.ryuki.dev/ctf/htb/machines/environment), [Axura's Environment writeup](https://4xura.com/writeups-for-ctfs/htb-writeup-environment/), [CVE-2024-52301 advisory](https://github.com/advisories/GHSA-gv7v-rgg6-548h), [CVE-2024-21546 UniSharp advisory](https://advisories.gitlab.com/composer/unisharp/laravel-filemanager/CVE-2024-21546/).
 
-## Next Lab: Browsed
+## Archived Browsed proposal (deferred)
 
 **Next candidate: Browsed (HTB, Linux, Medium).** Detailed research and build design are recorded in [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md). It reuses one target image for a focused Web Challenge and an integrated Linux Privilege Escalation Challenge. The source-supported path is Manifest V3 extension upload → real headless Chrome logs → internal Gitea/Flask discovery → browser-context localhost fetch → Bash arithmetic injection as larry → SSH → CPython 3.12 pycache poisoning through sudo.
 
