@@ -12,7 +12,7 @@ raise 'printer auth failed' unless response.code == '200' && response.body.inclu
 # instead of checking only the attacker-preferred sample photo.
 raise 'incomplete photo gallery' unless response.body.scan(/name="photo"/).length == 12
 photo = Net::HTTP.get_response(URI('http://127.0.0.1/ui_images/andrea-de-santis-uCFuP0Gc_MM-unsplash.jpg'))
-raise 'photo preview missing' unless photo.code == '200' && photo.body.start_with?("\\xFF\\xD8".b)
+raise 'photo preview missing' unless photo.code == '200' && photo.body.b.start_with?([0xFF, 0xD8].pack("C*"))
 socket = TCPSocket.new('127.0.0.1', 22)
 banner = socket.gets.to_s
 socket.close
