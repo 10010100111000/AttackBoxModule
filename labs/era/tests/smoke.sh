@@ -42,6 +42,9 @@ uploaded_id="$(printf "%s\n" "$upload_page" | grep -oE "Upload saved with file I
 test -n "$uploaded_id"
 curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie "http://127.0.0.1/download.php?id=$uploaded_id" | grep -F "Your download is ready" >/dev/null
 curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie "http://127.0.0.1/download.php?id=$uploaded_id&dl=true" | cmp - /tmp/era-upload.txt
+curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie "http://127.0.0.1/manage.php?q=era-smoke" | grep -F "era-smoke" >/dev/null
+curl -fsS -H "Host: file.era.test" -b /tmp/era-ci-cookie "http://127.0.0.1/manage.php?q=absent" | grep -F "No files found" >/dev/null
+echo "PASS searchable owner file list"
 echo "PASS normal account file storage"
 php -r '\''
 $d=new SQLite3("/var/lib/era/filedb.sqlite");
