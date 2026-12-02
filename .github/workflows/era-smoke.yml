@@ -33,7 +33,7 @@ jobs:
             challenges/startpoint/era-user challenges/linux-privilege-escalation/era-signer
       - name: Check shell syntax
         run: |
-          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh; do
+          for script in labs/era/scripts/entrypoint.sh labs/era/scripts/monitor.sh labs/era/tests/smoke.sh labs/era/tests/e2e.sh labs/era/tests/flag-targets.sh labs/era/tests/web-preview-proof.sh labs/era/tests/root-exploit-proof.sh; do
             bash -n "$script"
           done
       - name: Build one Era target
@@ -50,6 +50,16 @@ jobs:
         run: |
           docker cp labs/era/tests/flag-targets.sh era-ci:/tmp/era-flag-targets.sh
           docker exec era-ci bash /tmp/era-flag-targets.sh
+      - name: Prove Web preview opens internal SSH2 stream
+        run: |
+          docker cp labs/era/tests/web-preview-proof.sh era-ci:/tmp/era-web-preview-proof.sh
+          docker exec era-ci bash /tmp/era-web-preview-proof.sh
+      - name: Prove original signer check accepts devs modification under real cron
+        run: |
+          gcc -static -O2 -Wall -Wextra -o /tmp/era-monitor-proof labs/era/tests/monitor-proof.c
+          docker cp /tmp/era-monitor-proof era-ci:/tmp/era-monitor-proof
+          docker cp labs/era/tests/root-exploit-proof.sh era-ci:/tmp/era-root-exploit-proof.sh
+          docker exec era-ci bash /tmp/era-root-exploit-proof.sh
       - name: Print logs on failure
         if: failure()
         run: |
