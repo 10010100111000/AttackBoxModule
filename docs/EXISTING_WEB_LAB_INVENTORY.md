@@ -31,10 +31,11 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-以下 30 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。Race 与 Environment 通过各自专用完整攻击链 CI；两者均已验证各自 Challenge 的完整预期路径。不要重复制作或重新排入待办。
+以下 33 台 Lab 已由独立攻击端通过真实网络入口完成预期攻击链并取回精确 Flag。Race、Environment 与 Nocturnal 通过各自专用完整攻击链 CI；它们均已验证各自 Challenge 的预期路径。不要重复制作或重新排入待办。
 
 | Lab | E2E 证据 |
 |---|---|
+| Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46937264385) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
 | Inject | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46286769401) | 单靶机、单 Web Challenge 完整 E2E 通过：真实 Java UrlResource 上传目录枚举与路径遍历 -> pom.xml 指纹识别 -> Spring Cloud Function Web 3.2.2 / CVE-2022-22963 -> /functionRouter SpEL RCE -> Web Flag 回调提取。镜像 110520594 bytes，运行内存 118.2 MiB，27 PIDs。只交付靶机镜像，测试客户端不发布；不包含 SSH、phil 或 Root 阶段。 |
@@ -70,7 +71,9 @@
 
 ## 其余 main Lab
 
-当前没有其他待完成或 E2E 失败的 main Lab。
+| Lab | E2E 状态 | 说明 |
+|---|---|---|
+| Conversor | configured | 独立复刻进行中；专用完整链路工作流已建立，尚待完整 E2E 验收。此状态不计入已通过总数。 |
 
 ## 状态定义
 
@@ -82,7 +85,7 @@
 
 ## 下一步
 
-**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
+**当前目录登记 34 台 Lab：30 台统一 E2E 通过、Race/Environment/Nocturnal 共 3 台通过专用完整攻击链 CI，Conversor 仍处于 configured 状态。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
 
 ## Race 发布门槛
 
