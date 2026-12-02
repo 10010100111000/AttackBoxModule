@@ -9,18 +9,18 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **32 台 Lab**
+- **34 台 Lab**
 - **30 台统一 E2E 通过**
 - **2 台专用完整攻击链 CI 通过**
-- **0 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：32 台 `full_chain_ci`、0 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：32 台 `full_chain_ci`、2 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **31 / 31 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
+- **31 / 33 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **1 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **46 / 219 个细分技能**至少有一台 Lab 通过完整 E2E。
 - **79 条通过 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -70,7 +70,12 @@
 
 ## 其余 main Lab
 
-当前没有其他待完成或 E2E 失败的 main Lab。
+| Lab | PR / CI | 状态 | 说明 |
+|---|---|---|---|
+| Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | configured | 独立单机复刻与完整攻击链验收进行中；不与其他靶机合并 |
+| Gavel | [PR #112](https://github.com/10010100111000/AttackBoxModule/pull/112) | configured | 四道累计 Challenge、四枚版本化 Flag；独立攻击链仍待通过 |
+
+
 
 ## 状态定义
 
@@ -82,7 +87,7 @@
 
 ## 下一步
 
-**32 台 Lab 均已有完整攻击链 CI 证据：30 台通过统一独立攻击端 E2E，Race 与 Environment 通过专用完整攻击链 CI。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
+**当前 catalog 有 34 台 Lab：32 台已有完整攻击链 CI 通过证据（30 台统一 E2E、Race 与 Environment 专用 E2E），另有 Conversor 与 Gavel 两台处于独立验收进行中。** Race 的 Web Security 与 Linux Privilege Escalation 两道 Challenge 已在同一镜像上通过版本化 1.1.0 完整验证；[release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) 和 [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) 均通过。GHCR 发布仍需明确批准。Environment 已合并；main 分支镜像构建与 GHCR 发布仍需确认。下一台制作对象为 HTB Conversor，按单台原版机器独立复刻；不与其他靶机拼接。
 
 ## Race 发布门槛
 
