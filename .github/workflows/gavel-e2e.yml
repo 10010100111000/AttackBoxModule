@@ -157,6 +157,12 @@ jobs:
             test "$(stat -c "%U:%G:%a" /home/auctioneer/user.txt)" = "root:auctioneer:640"
             test "$(stat -c "%U:%G:%a" /root/root.txt)" = "root:root:400"
             test "$(stat -c "%U:%G:%a" /var/run/gaveld.sock)" = "root:gavel-seller:660"
+            su -s /bin/sh www-data -c "test -r /opt/gavel/flags/web.txt"
+            su -s /bin/sh www-data -c "test ! -r /root/.gavel-seed/root.txt"
+            su -s /bin/sh www-data -c "test ! -r /home/auctioneer/user.txt"
+            su -s /bin/sh auctioneer -c "test -r /home/auctioneer/user.txt"
+            su -s /bin/sh auctioneer -c "test ! -r /root/.gavel-seed/root.txt"
+            su -s /bin/sh auctioneer -c "test ! -r /root/root.txt"
           '
           docker pull python:3.12-slim
           docker run -d --pull=never --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
