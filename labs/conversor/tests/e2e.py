@@ -178,7 +178,7 @@ def main() -> None:
     # Recover the custom lab password from the real MD5 record and SSH.
     candidate = next((p for p in ["ConversorLab!2026", "password", "letmein"] if hashlib.md5(p.encode()).hexdigest() == HASH), None)
     assert candidate == SSH_PASSWORD
-    login = ssh("id -un; cat /home/labuser/user.txt; sudo -n -l; /usr/sbin/needrestart -V")
+    login = ssh("id -un; cat /home/labuser/user.txt; sudo -n -l; /usr/sbin/needrestart --version")
     assert login.returncode == 0, (login.stdout, login.stderr)
     assert login.stdout.splitlines()[0] == "labuser", login.stdout
     assert USER_FLAG in login.stdout, login.stdout
