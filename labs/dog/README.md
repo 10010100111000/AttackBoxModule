@@ -44,3 +44,5 @@ See [Dog acceptance plan](../../docs/DOG_LAB_PLAN.md). Worker/platform deploymen
 ## Security-stage integration
 
 Original Backdrop PHP routes, real upstream assets and native database remain present. The image adds a deliberately readable Git history with previously committed site configuration, a seeded native CMS admin account, OpenSSH and a narrow sudo permission for real Bee. Three baked release Flags (`web`, `user`, `root`) are bound to integrated and focused Challenge documents. `labs/dog/tests/web_stage.py` is an external CI client generating a disposable test module archive and is never shipped inside the target. The current integration branch must pass both business and stage CI on one common commit before release; the independent stage checks do not establish a continuous reconnaissance-to-root run.
+
+**Integration CI note:** the native business acceptance workflow checks the current generated Lab coverage matrix as well as the real CMS; both the JSON and generated coverage row are kept aligned on this branch.
