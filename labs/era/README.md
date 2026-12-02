@@ -1,6 +1,6 @@
 # Era â€” independently authored single-container lab
 
-**Branch:** `lab/htb-era`. **Status:** Docker/CI smoke verification pending. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
+**Branch:** `lab/htb-era`. **Status:** PR smoke passed on commit `0d3dcb7`; subsequent file-management improvements require a new CI run. This is an independently developed HTB Era-inspired reconstruction, not an official HTB image.
 
 ## Web upstream provenance
 
@@ -50,4 +50,4 @@ For FTP passive connections made from outside the container, route ports 30000â€
 
 Source reference: https://0xdf.gitlab.io/2025/11/29/htb-era.html
 
-The storage portal uses real PHP entry files (index/login/register/security_login/reset/upload/manage/download/logout) and a shared application router; every request executes native PHP with SQLite and Session state. The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.
+The storage portal supports ordinary owner-scoped file search, file-size and upload-time metadata, upload and download flows. Search is intentionally separate from the lab's unscoped file download behavior.\n\nThe storage portal uses real PHP entry files (index/login/register/security_login/reset/upload/manage/download/logout) and a shared application router; every request executes native PHP with SQLite and Session state. The IDOR, insecure security-question ownership and PHP stream parsing are intentionally scoped to the target image. There are no attack-container artifacts, host mounts, privileged runtime flags or production Worker validations.
