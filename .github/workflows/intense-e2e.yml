@@ -8,15 +8,6 @@ on:
       - "scripts/generate_intense_release.py"
       - ".github/workflows/intense-e2e.yml"
       - ".github/workflows/intense-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/intense/**"
-      - "challenges/sql-injection/09-intense/**"
-      - "scripts/generate_intense_release.py"
-      - ".github/workflows/intense-e2e.yml"
-      - ".github/workflows/intense-release.yml"
-
 permissions:
   contents: read
 

@@ -8,15 +8,6 @@ on:
       - "scripts/generate_goodgames_release.py"
       - ".github/workflows/goodgames-e2e.yml"
       - ".github/workflows/goodgames-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/goodgames/**"
-      - "challenges/startpoint/goodgames/**"
-      - "scripts/generate_goodgames_release.py"
-      - ".github/workflows/goodgames-e2e.yml"
-      - ".github/workflows/goodgames-release.yml"
-
 permissions:
   contents: read
 

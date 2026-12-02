@@ -9,15 +9,6 @@ on:
       - "challenges/linux-privilege-escalation/nibbles/**"
       - "scripts/generate_nibbles_release.py"
       - ".github/workflows/nibbles-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/nibbles/**"
-      - "challenges/startpoint/nibbles/**"
-      - "challenges/file-security/nibbles/**"
-      - "challenges/linux-privilege-escalation/nibbles/**"
-      - "scripts/generate_nibbles_release.py"
-      - ".github/workflows/nibbles-e2e.yml"
   workflow_dispatch:
     inputs:
       version:
