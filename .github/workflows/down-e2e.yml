@@ -1,0 +1,53 @@
+name: Down Web/User independent E2E
+on:
+  pull_request:
+    paths:
+      - 'labs/down/**'
+      - 'challenges/integrated/down/**'
+      - 'scripts/generate_down_release.py'
+      - '.github/workflows/down-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  down-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate versioned Flag source
+        run: |
+          python3 scripts/generate_down_release.py --version 0.1.0
+          python3 - <<'PY'
+          import json, pathlib
+          m=json.loads(pathlib.Path("labs/down/flags/releases/0.1.0.json").read_text())
+          flag=m['flag']
+          assert pathlib.Path("labs/down/flags/user.txt").read_text().strip()==flag
+          assert 'answer: "'+flag+'"' in pathlib.Path("challenges/integrated/down/Down.md").read_text()
+          PY
+          python3 -m py_compile scripts/generate_down_release.py labs/down/tests/attacker.py
+      - name: Build target and independent attacker
+        run: |
+          docker build --pull -t ttp-down:e2e -f labs/down/Dockerfile labs/down
+          docker build --pull -t ttp-down-attacker:e2e -f labs/down/tests/Dockerfile.attacker labs/down/tests
+          docker image inspect ttp-down:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+      - name: One target, network-only attack verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker logs --tail 80 down-target 2>/dev/null || true; docker rm -f down-target 2>/dev/null || true; docker network rm down-e2e 2>/dev/null || true' EXIT
+          docker network create down-e2e
+          docker run -d --name down-target --network down-e2e --memory 192m --pids-limit 96 ttp-down:e2e
+          for i in $(seq 1 45); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' down-target)"
+            if [ "$status" = healthy ]; then break; fi
+            test "$status" != unhealthy
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' down-target)" = healthy
+          flag="$(cat labs/down/flags/user.txt)"
+          docker run --rm --network down-e2e \
+            -e TARGET_URL=http://down-target \
+            -e EXPECTED_FLAG="$flag" \
+            ttp-down-attacker:e2e
+          docker stats --no-stream down-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'

@@ -1,0 +1,6 @@
+README.md
+writeup.md
+tests/
+flags/releases/
+**/__pycache__/
+*.pyc
