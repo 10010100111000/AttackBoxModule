@@ -2688,8 +2688,9 @@
       "signature": "Manifest V3 extension service-worker browser-context fetch -> Chrome log leaks internal Gitea vhost -> localhost Flask -> Bash arithmetic command injection -> larry -> CPython 3.12 pycache poisoning",
       "source_status": "official_synopsis_verified",
       "review_status": "research_required",
-      "review_note": "用户明确要求不考虑 Browsed；保留历史资料，不进入当前制作队列。review_status 使用 validator 支持的 research_required，仅表示来源/技术资料仍可追溯，不代表恢复候选或批准制作。",
-      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary."
+      "review_note": "User-excluded; retained as historical reference only.",
+      "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
+      "selection_note": "用户明确排除 Browsed。保留历史来源记录仅用于避免重复研究；不得进入技术组合候选、制作队列或后续优先级。"
     }
   ],
   "lightweight_selection_policy": {
