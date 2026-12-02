@@ -1,5 +1,7 @@
 # 靶机组合与架构复用研究（技术优先模型）
 
+> **历史研究档案，非当前计划：** OS、应用及技术栈复用分析仅作为历史参考，不决定当前选型或部署。 当前状态请查 [web-curriculum.json](../catalog/web-curriculum.json) 和 [main 靶机清单](EXISTING_WEB_LAB_INVENTORY.md)。旧的“下一台”“已完成”“进行中”文字仅代表当时记录，不应据此开新分支或修改发布流程。
+
 > **模型修正（2026-12-02）：** 本文前几轮的 OS / Runtime 分组仅用于实现兼容性分析，不再作为选题主轴。新的选题顺序以攻击技术与 Skill 为先，再选择真实应用和组件，最后评估 OS、Runtime、服务包装与资源成本。完整执行规则见 [NEXT_WEB_LABS_PLAN.md](NEXT_WEB_LABS_PLAN.md) 和 [WEB_MACHINE_SELECTION.md](WEB_MACHINE_SELECTION.md)。
 
 **Updated:** 2026-12-02  
