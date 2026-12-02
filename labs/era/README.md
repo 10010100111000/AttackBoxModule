@@ -1,6 +1,6 @@
 # Era — independently authored single-container lab
 
-**Status:** 5 independent Flag targets are documented and checked by `tests/flag-targets.sh` in CI (verification pending for this change). This is an independently developed HTB Era-inspired lab, not an official HTB image.
+**Status:** Era CI checks the five independently obtainable Flag targets as well as native Web-SSH2 and signed-monitor exploitation paths. See the latest PR checks for verification status. This is an independently developed HTB Era-inspired lab, not an official HTB image.
 
 ## Web upstream provenance
 
@@ -44,9 +44,9 @@ bash labs/era/tests/smoke.sh era-dev
 
 For FTP passive connections made from outside the container, route ports 30000–30010 on the lab network. Runtime/Worker network configuration is outside the scope of the image.
 
-`tests/e2e.sh` checks normal user journeys in the disposable target: registration, login, upload, download, recovery login/logout, native FTP/SSH2, and the original monitor. `tests/flag-targets.sh` separately obtains and compares all five exact target values: archive document via authenticated download, admin review token via recovered session, FTP audit field via FTP, user file via SSH2 as `eric`, and root file as root after confirming `eric` cannot read it. The latter is a privileged-file **reachability** check, not a claim that automated ELF escalation has been proven. Each independent stage may start from a known account or fixture; a full chained exploitation script is not required.
+`tests/e2e.sh` checks normal user journeys in the disposable target: registration, login, upload, download, recovery login/logout, native FTP/SSH2, and the original monitor. `tests/flag-targets.sh` separately obtains and compares all five exact target values: archive document via authenticated download, admin review token via recovered session, FTP audit field via FTP, user file via SSH2 as `eric`, and root file as root after confirming `eric` cannot read it. The Root reachability check alone is not an exploitation proof. The separate `tests/root-exploit-proof.sh` uses the ordinary `eric` account, preserves the original embedded signature while changing the group-writable monitor executable, and waits for the real root cron job to run a CI-only proof ELF that reads `/root/root.txt`; the retrieved Flag is compared with the release seed. `tests/web-preview-proof.sh` uses a recovered administrator session to exercise the actual HTTP file-preview endpoint and open a native `ssh2.exec://` command stream. Since the Web preview is blind, that proof and the separate SSH2 User Flag read are independently asserted rather than claiming that HTTP returns the Flag. A complete uninterrupted chain is not required.
 
-`.github/workflows/era-smoke.yml` runs the Docker health, normal-service E2E and Flag-target checks on PR changes. The existing shared `lab-images.yml` builds changed Lab directories and publishes images on `main` pushes. Test clients are copied into the disposable CI container and not packaged into the published image.
+`.github/workflows/era-smoke.yml` runs Docker health, normal-service E2E, Flag-target checks, the HTTP preview exploit test, and the actual root cron signer-trust test on PR changes. The existing shared `lab-images.yml` builds changed Lab directories and publishes images on `main` pushes. Test clients are copied into the disposable CI container and not packaged into the published image.
 
 ## Provenance / boundaries
 
