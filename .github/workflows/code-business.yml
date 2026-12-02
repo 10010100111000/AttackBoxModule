@@ -65,6 +65,10 @@ jobs:
           docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
           docker exec code-business-ci /usr/sbin/sshd -t
           docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
+          docker exec --user martin code-business-ci test ! -r /root/root.txt
+          docker exec --user app-production code-business-ci test ! -r /root/root.txt
+          docker exec --user martin code-business-ci sudo -n -l
+          echo 'PASS: the Root Flag remains inaccessible to ordinary service and login accounts'
           test "$(docker exec --user app-production code-business-ci cat /home/app-production/user.txt)" = "$(cat labs/code/flags/user.txt)"
           echo 'PASS: the intended non-root Web service identity can read its versioned User Flag'
       - name: Check real service ports and backup CLI
