@@ -1,0 +1,112 @@
+name: Nocturnal versioned Flag preparation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/nocturnal-release.yml"
+      - "scripts/generate_nocturnal_release.py"
+      - "labs/nocturnal/**"
+      - "challenges/idor/nocturnal-file-access/**"
+      - "challenges/command-injection/nocturnal-backup/**"
+      - "challenges/startpoint/nocturnal-ssh/**"
+      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+  pull_request:
+    paths:
+      - ".github/workflows/nocturnal-release.yml"
+      - "scripts/generate_nocturnal_release.py"
+      - "labs/nocturnal/flags/**"
+      - "challenges/idor/nocturnal-file-access/**"
+      - "challenges/command-injection/nocturnal-backup/**"
+      - "challenges/startpoint/nocturnal-ssh/**"
+      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 0.1.0"
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nocturnal-release-@${{ inputs.version || '0.1.0' }
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: @${{ github.event.pull_request.head.ref || github.ref_name }
+          fetch-depth: 0
+
+      - name: Generate or reuse the four versioned Flags
+        env:
+          EVENT_NAME: @${{ github.event_name }
+          RELEASE_VERSION: @${{ inputs.version || '0.1.0' }
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then RELEASE_VERSION="0.0.0-ci"; fi
+          python3 scripts/generate_nocturnal_release.py --version "$RELEASE_VERSION"
+          manifest="labs/nocturnal/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_nocturnal_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "Nocturnal same-version Flag generation is deterministic: PASS"
+
+      - name: Verify Manifest, image seeds and Challenge answers
+        env:
+          EVENT_NAME: @${{ github.event_name }
+          RELEASE_VERSION: @${{ inputs.version || '0.1.0' }
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then RELEASE_VERSION="0.0.0-ci"; fi
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads(pathlib.Path(f"labs/nocturnal/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          paths = {
+              "web_idor": ("labs/nocturnal/flags/web-idor.txt", "challenges/idor/nocturnal-file-access/Nocturnal File Access.md"),
+              "web_rce": ("labs/nocturnal/flags/web-rce.txt", "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md"),
+              "user": ("labs/nocturnal/flags/user.txt", "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md"),
+              "root": ("labs/nocturnal/flags/root.txt", "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md"),
+          }
+          assert manifest["version"] == version and set(flags) == set(paths)
+          assert len(set(flags.values())) == 4
+          for name, (seed_path, challenge_path) in paths.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flags[name])
+              assert pathlib.Path(seed_path).read_text().strip() == flags[name]
+              challenge = pathlib.Path(challenge_path).read_text()
+              assert "lab: nocturnal" in challenge
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flags[name]]
+              print("::add-mask::" + flags[name])
+          print("PASS: Manifest = all four image seeds = all four Challenge answers")
+          PY
+
+      - name: Commit validated release artifacts
+        if: github.event_name != 'pull_request'
+        env:
+          RELEASE_VERSION: @${{ inputs.version || '0.1.0' }
+          BRANCH_NAME: @${{ github.event.pull_request.head.ref || github.ref_name }
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/nocturnal/flags/releases/$RELEASE_VERSION.json" \
+            labs/nocturnal/flags/web-idor.txt labs/nocturnal/flags/web-rce.txt \
+            labs/nocturnal/flags/user.txt labs/nocturnal/flags/root.txt \
+            "challenges/idor/nocturnal-file-access/Nocturnal File Access.md" \
+            "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md" \
+            "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md" \
+            "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(nocturnal): generate four Flags for $RELEASE_VERSION"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
