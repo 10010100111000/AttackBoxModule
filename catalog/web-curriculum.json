@@ -2250,8 +2250,8 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46990532338",
-      "note": "Independent HTB Dog reconstruction in branch lab/dog. Pinned native Backdrop CMS 1.27.1 / Bee CLI; real multi-post blog, search, login, create/edit persistence and logout passed HTTP business CI (46990532338), asset checks passed 46990869337. Immutable 0.1.0 User and Root Flag seeds and integrated Challenge are staged; image permission checks, original disclosure-to-CMS-to-SSH-to-Bee path, and independent network-client Flag E2E are NOT verified. Do not merge or release based on business CI.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46991424105",
+      "note": "Independent HTB Dog reconstruction in branch lab/dog. Pinned native Backdrop CMS 1.27.1 / Bee CLI; real multi-post blog, search, login, create/edit persistence and logout passed HTTP business CI (46990532338), asset checks passed 46990869337; the complete native business/manifest/coverage smoke succeeded 46991424105. Immutable 0.1.0 User and Root Flag seeds and integrated Challenge are staged; image permission checks, original disclosure-to-CMS-to-SSH-to-Bee path, and independent network-client Flag E2E are NOT verified. Do not merge or release based on business CI.",
       "variant_profile": {
         "incremental_learning_value": "One genuine Backdrop CMS blog with normal native content/authentication workflows; planned public Git disclosure, CMS foothold, local account trust and Bee CLI privilege boundary remain unverified."
       },
