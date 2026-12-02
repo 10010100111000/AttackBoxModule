@@ -1,0 +1,73 @@
+name: Code native editor and Flag acceptance
+on:
+  push:
+    branches: [lab/htb-code]
+    paths:
+      - 'labs/code/**'
+      - 'scripts/generate_code_release.py'
+      - 'challenges/integrated/code/**'
+      - 'challenges/code-execution/code-editor/**'
+      - 'challenges/linux-privilege-escalation/code-backup/**'
+      - '.github/workflows/code-business.yml'
+  pull_request:
+    paths:
+      - 'labs/code/**'
+      - 'scripts/generate_code_release.py'
+      - 'challenges/integrated/code/**'
+      - 'challenges/code-execution/code-editor/**'
+      - 'challenges/linux-privilege-escalation/code-backup/**'
+      - '.github/workflows/code-business.yml'
+permissions:
+  contents: read
+jobs:
+  code-business:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versioned flags and quiz answers
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_code_release.py --version 0.1.0
+          git diff --exit-code -- labs/code/flags challenges/integrated/code challenges/code-execution/code-editor challenges/linux-privilege-escalation/code-backup
+          python3 -m py_compile labs/code/app/app.py labs/code/tests/business.py scripts/generate_code_release.py
+      - name: Build real app and upstream backup utility
+        run: docker build --pull -t code-business-ci labs/code
+      - name: Start one isolated disposable target
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name code-business-ci --memory 800m --pids-limit 256 -p 127.0.0.1:15000:5000 code-business-ci
+          ready=0
+          for i in $(seq 1 90); do
+            status="$(docker inspect --format '{{.State.Status}}' code-business-ci)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' code-business-ci)"
+            test "$status" = running || { docker logs code-business-ci; exit 1; }
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1 || { docker logs code-business-ci; exit 1; }
+      - name: Exercise ordinary editor and account business
+        run: |
+          python3 -m pip install requests==2.32.5
+          CODE_URL=http://127.0.0.1:15000 python3 labs/code/tests/business.py
+      - name: Native Unix account and backup configuration checks
+        run: |
+          set -euo pipefail
+          docker exec code-business-ci test -s /usr/bin/backy
+          docker exec code-business-ci test -x /usr/bin/backy.sh
+          docker exec code-business-ci test -s /home/app-production/user.txt
+          docker exec code-business-ci test -s /root/root.txt
+          docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /root/root.txt)" = 600
+          docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
+          docker exec code-business-ci /usr/sbin/sshd -t
+          docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
+      - name: Report resource usage
+        if: always()
+        run: |
+          docker image inspect code-business-ci --format 'IMAGE_BYTES={{.Size}}' || true
+          docker stats --no-stream code-business-ci --format 'MEM={{.MemUsage}} PIDS={{.PIDs}}' || true
+          docker logs --tail 60 code-business-ci 2>/dev/null || true
+      - name: Remove test target
+        if: always()
+        run: docker rm -f code-business-ci || true
