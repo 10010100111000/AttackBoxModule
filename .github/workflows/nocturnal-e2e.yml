@@ -22,9 +22,6 @@ on:
       - "scripts/generate_nocturnal_release.py"
       - ".github/workflows/nocturnal-e2e.yml"
       - ".github/workflows/nocturnal-release.yml"
-  workflow_run:
-    workflows: ["Nocturnal versioned Flag preparation"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -36,14 +33,14 @@ concurrency:
 
 jobs:
   nocturnal-e2e:
-    if: github.event_name == 'push' || github.event_name == 'pull_request' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Check out the pull request or released main snapshot
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'workflow_run' && 'main' || github.sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
       - name: Generate disposable PR Flags or select the committed release
