@@ -70,13 +70,13 @@
 
 ## 当前制作中（尚未合并 main）
 
-- **HTB Conversor**：独立复刻分支 `lab/htb-conversor` 已建立；Flask/XSLT 应用、Ubuntu 22.04 Docker 目标、三个 Challenge、版本化 Flag 生成器与独立攻击端 E2E 正在实现。当前 CI 尚未通过，不计入 main 已完成 Lab 数量。
+- **HTB Conversor**：独立复刻分支 `lab/htb-conversor` 已包含 Flask/XSLT 应用、Ubuntu 22.04 Docker 目标、三个 Challenge 和版本化 Flag。基础镜像、应用与 Flag smoke CI 已提交，尚待当前提交验证；完整攻击链未验收，不计入 main 已完成 Lab 数量。
 
 ## 其余 main Lab
 
 | Lab | 状态 | 验收 | 说明 |
 |---|---|---|---|
-| Conversor | configured | [独立完整链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/workflows/conversor-e2e.yml) | 单机复刻制作中；尚未通过完整攻击链验收 |
+| Conversor | pending | [启动与 Flag smoke](https://github.com/10010100111000/AttackBoxModule/actions/workflows/conversor-e2e.yml) | 单机复刻制作中；已改为基础 CI，尚待最新运行结果；完整攻击链未验收 |
 
 ## 状态定义
 
@@ -102,7 +102,7 @@
 
 ## 当前靶机：HTB Conversor
 
-按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 与 catalog 中的 Conversor 记录执行。当前目标是独立复刻 HTB Conversor：只还原该机器自身的 Flask/XSLT/文件写入、cron、SQLite、SSH 与 needrestart 提权链；不得把其他机器的组件或漏洞拼入。先核对原始来源、真实依赖版本与攻击路径，再完成单机镜像、Flag 和独立 E2E。Browsed 保留为后续独立候选，不是当前制作任务。
+按 [下一台靶机计划](NEXT_WEB_LABS_PLAN.md) 与 catalog 中的 Conversor 记录执行。当前目标是独立复刻 HTB Conversor：只还原该机器自身的 Flask/XSLT/文件写入、cron、SQLite、SSH 与 needrestart 提权链；不得把其他机器的组件或漏洞拼入。先核对原始来源、真实依赖版本与攻击路径，再完成单机镜像、Flag 和基础功能 CI；完整攻击链不作为本次发布的自动化门槛。Browsed 保留为后续独立候选，不是当前制作任务。
 
 ## 文档入口
 
