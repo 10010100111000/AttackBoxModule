@@ -2268,7 +2268,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
-      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merge/GHCR pending.",
+      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Verified image tags dog-latest and dog-sha-0b14be9f8ea8 with identical digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f.",
       "variant_profile": {
         "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
         "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
@@ -2288,7 +2288,11 @@
         "challenges/linux-privilege-escalation/dog/site-maintenance.md"
       ],
       "ci_smoke_workflow": ".github/workflows/dog-business.yml",
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
+      "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
     }
   ],
   "backlog": [
