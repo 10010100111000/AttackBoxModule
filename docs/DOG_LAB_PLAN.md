@@ -1,6 +1,6 @@
 # Dog Lab — implementation and acceptance plan
 
-Status: native CMS baseline implemented; acceptance incomplete. No active Challenge or Flag release yet. This document is not a completion or publication record.
+Status: native CMS baseline implemented and business CI passed; security objectives and release acceptance incomplete. No active Challenge or Flag release yet. This document is not a completion or publication record.
 
 ## Source and fidelity
 
@@ -14,14 +14,14 @@ Status: native CMS baseline implemented; acceptance incomplete. No active Challe
 
 | Feature | Required evidence | State |
 |---|---|---|
-| Public homepage and navigation | Real rendered CMS pages with coherent pet-blog content | Pending |
-| Article listing and detail | Multiple stored articles, native detail routes | Pending |
-| About page | Real CMS content and site-consistent navigation | Pending |
-| Search | Known seeded article found; unmatched query returns meaningful empty state | Pending |
-| Login and password-reset UI | Native forms; correct and incorrect input behavior | Pending |
-| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Pending |
-| Account/logout | Session ends and restricted views require authentication again | Pending |
-| Links and assets | Check representative navigation; unsupported decorative links do not pretend to work | Pending |
+| Public homepage and navigation | Real rendered CMS pages with coherent pet-blog content | Passed in business CI |
+| Article listing and detail | Multiple stored articles, native detail routes | Passed in business CI |
+| About page | Real CMS content and site-consistent navigation | Passed in business CI |
+| Search | Known seeded article found; unmatched query returns meaningful empty state | Passed in business CI |
+| Login and password-reset UI | Native forms; correct and incorrect input behavior | Passed in business CI |
+| Authenticated content editing | Create/edit an ordinary test article and verify persistence after a fresh request | Passed in business CI |
+| Account/logout | Session ends and restricted views require authentication again | Passed in business CI |
+| Links and assets | Check representative navigation; unsupported decorative links do not pretend to work | Article/About links tested; full asset/link audit pending |
 
 Use test-only accounts and disposable content in isolated CI. Restore or discard test state. Retain the genuine application's default features; do not add arbitrary unrelated subsystems.
 
@@ -29,7 +29,7 @@ Use test-only accounts and disposable content in isolated CI. Restore or discard
 
 - [x] Pin upstream commit `6c95358d78f1eae7edb2956134b45ab43b8afd59`; Debian 12 slim, native Apache/PHP and MariaDB. Original OS/package versions differ.
 - [x] Implement single-container CMS baseline, local database socket, HTTP healthcheck and loopback-only CI port.
-- [ ] Validate the native CMS and the ordinary business acceptance table using a clean target.
+- [x] Validate representative native CMS business flows in clean target (run 46989631167). Full asset audit remains pending.
 - [ ] Define active Challenge objectives and distinct Flag locations based on the original machine, with stage prerequisites documented.
 - [ ] Validate each active objective in isolated, disposable CI; exact Flag matches current release manifest and bound Challenge. Report stage-based validation separately from full-chain validation.
 - [ ] Synchronize Lab README, writeup, Challenge metadata, versioned Flag manifest, catalog/web-curriculum.json, catalog/machine-research.json and applicable coverage/inventory documents using actual evidence.
@@ -43,3 +43,5 @@ No Worker changes or public exposure. Do not record unimplemented stages or test
 - [46989362422](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989362422): build and startup passed; native edit persistence assertion failed. Image reported 149715598 bytes; PHP 8.2.36, MariaDB 10.11.19 in build logs.
 - [46989428684](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989428684): build and startup passed; anonymous search returned HTTP 403. Corrected with native CMS role permissions. Edit test now explicitly submits Save and resolves the updated article link. Both corrections require fresh CI evidence.
 - No Flag E2E, release, or main merge has been completed.
+
+- [46989631167](https://github.com/10010100111000/AttackBoxModule/actions/runs/46989631167): successful build, startup, native HTTP business flows, image measurement and cleanup at commit `11598571344193fcacfaaa7b5a91e0ac0b0962c7`. This is business acceptance only.
