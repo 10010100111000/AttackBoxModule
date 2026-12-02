@@ -59,3 +59,9 @@ The production Dog player path is **not available** just because the versioned F
 ## Security stage integration (PR #157)
 
 The staged branch CI [#46991949747](https://github.com/10010100111000/AttackBoxModule/actions/runs/46991949747) passed Git HTTP exposure, native Backdrop installer Web Flag, SSH User and Bee sudo Root Flag checks. The current integration branch preserves the expanded native article/FAQ business site. Re-run both workflows on its head and distinguish independent stage success from full-chain E2E. The target is still not merged or published to main.
+
+## Integrated branch CI (same source tree)
+
+- [Dog business CI #46992936803](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936803): **success** — real CMS pages, login, CRUD persistence across restart, assets, manifest check and generated catalog consistency.
+- [Dog staged security CI #46992936763](https://github.com/10010100111000/AttackBoxModule/actions/runs/46992936763): **success** — single target build, Git exposure, native CMS module-upload Web Flag, real SSH User Flag, real sudo Bee Root Flag. This is **three individually validated stages**, not an uninterrupted discovery-to-root full-chain run.
+- `main` merge and GHCR publication: **not performed**.
