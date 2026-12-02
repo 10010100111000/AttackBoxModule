@@ -9,9 +9,6 @@ on:
       - "scripts/generate_environment_release.py"
       - ".github/workflows/environment-e2e.yml"
       - ".github/workflows/environment-release.yml"
-  workflow_run:
-    workflows: ["Environment versioned Flag preparation"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:

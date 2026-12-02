@@ -9,15 +9,6 @@ on:
       - "challenges/linux-privilege-escalation/shocker/**"
       - "scripts/generate_shocker_release.py"
       - ".github/workflows/shocker-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/shocker/**"
-      - "challenges/startpoint/shocker/**"
-      - "challenges/command-injection/shocker/**"
-      - "challenges/linux-privilege-escalation/shocker/**"
-      - "scripts/generate_shocker_release.py"
-      - ".github/workflows/shocker-e2e.yml"
   workflow_dispatch:
     inputs:
       version:

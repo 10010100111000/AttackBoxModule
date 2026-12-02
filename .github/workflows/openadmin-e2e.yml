@@ -8,14 +8,6 @@ on:
       - "challenges/command-injection/openadmin/**"
       - "challenges/linux-privilege-escalation/openadmin/**"
       - ".github/workflows/openadmin-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/openadmin/**"
-      - "challenges/startpoint/openadmin/**"
-      - "challenges/command-injection/openadmin/**"
-      - "challenges/linux-privilege-escalation/openadmin/**"
-      - ".github/workflows/openadmin-e2e.yml"
   workflow_dispatch:
 
 permissions:

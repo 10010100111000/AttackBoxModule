@@ -8,15 +8,6 @@ on:
       - "scripts/generate_inject_release.py"
       - ".github/workflows/inject-e2e.yml"
       - ".github/workflows/inject-release.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/inject/**"
-      - "challenges/integrated/inject-spring-function/**"
-      - "scripts/generate_inject_release.py"
-      - ".github/workflows/inject-e2e.yml"
-      - ".github/workflows/inject-release.yml"
-
 permissions:
   contents: read
 

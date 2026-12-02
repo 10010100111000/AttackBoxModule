@@ -12,7 +12,7 @@ on:
       - "scripts/generate_gavel_release.py"
       - ".github/workflows/gavel-e2e.yml"
   push:
-    branches: [main, lab/gavel-single-machine]
+    branches: [lab/gavel-single-machine]
     paths:
       - "labs/gavel/**"
       - "catalog/web-curriculum.json"

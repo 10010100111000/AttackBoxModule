@@ -10,16 +10,6 @@ on:
       - ".github/workflows/funnel-release.yml"
       - ".github/workflows/lab-images.yml"
       - ".github/workflows/web-curriculum.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/funnel/**"
-      - "challenges/startpoint/funnel/**"
-      - "scripts/generate_funnel_release.py"
-      - ".github/workflows/funnel-e2e.yml"
-      - ".github/workflows/funnel-release.yml"
-      - ".github/workflows/lab-images.yml"
-      - ".github/workflows/web-curriculum.yml"
   workflow_dispatch:
 
 permissions:

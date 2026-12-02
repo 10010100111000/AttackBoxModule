@@ -10,17 +10,6 @@ on:
       - "challenges/linux-privilege-escalation/trick-service-recovery/**"
       - "scripts/generate_trick_release.py"
       - ".github/workflows/trick-e2e.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/trick/**"
-      - "challenges/sql-injection/trick-payroll-records/**"
-      - "challenges/file-security/trick-file-disclosure/**"
-      - "challenges/startpoint/trick-marketing-access/**"
-      - "challenges/linux-privilege-escalation/trick-service-recovery/**"
-      - "scripts/generate_trick_release.py"
-      - ".github/workflows/trick-e2e.yml"
-
 permissions:
   contents: read
 

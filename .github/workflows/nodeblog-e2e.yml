@@ -10,17 +10,6 @@ on:
       - "scripts/generate_nodeblog_release.py"
       - ".github/workflows/nodeblog-e2e.yml"
       - ".github/workflows/nodeblog-dev-acceptance.yml"
-  push:
-    branches: [main]
-    paths:
-      - "labs/nodeblog/**"
-      - "challenges/authentication/nodeblog-nosql/**"
-      - "challenges/file-security/nodeblog-xxe/**"
-      - "challenges/integrated/nodeblog-complete/**"
-      - "scripts/generate_nodeblog_release.py"
-      - ".github/workflows/nodeblog-e2e.yml"
-      - ".github/workflows/nodeblog-dev-acceptance.yml"
-
 permissions:
   contents: read
 

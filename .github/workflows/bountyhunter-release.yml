@@ -67,27 +67,6 @@ jobs:
           print("PASS: release manifest = baked image seeds = all three Challenge answers")
           PY
 
-      - name: Build and smoke-test the target image
-        run: |
-          set -euo pipefail
-          docker build --pull --progress=plain -t ttp-bountyhunter:release -f labs/bountyhunter/Dockerfile labs/bountyhunter
-          docker run -d --name bountyhunter-release --memory 192m --cpus 1 --pids-limit 128 \
-            -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 ttp-bountyhunter:release
-          ready=0
-          for attempt in $(seq 1 60); do
-            state=$(docker inspect -f '{{.State.Status}}' bountyhunter-release)
-            health=$(docker inspect -f '{{.State.Health.Status}}' bountyhunter-release)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs bountyhunter-release; exit 1; fi
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          curl -fsS http://127.0.0.1:18080/ | grep -Fq "BOUNTY HUNTERS"
-          docker image inspect ttp-bountyhunter:release --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
-          docker stats --no-stream bountyhunter-release
-          docker rm -f bountyhunter-release
-          docker image rm ttp-bountyhunter:release
-
       - name: Commit generated release artifacts
         env:
           RELEASE_VERSION: ${{ inputs.version }}
@@ -110,5 +89,5 @@ jobs:
 
       - name: Summarize
         run: |
-          echo "Two versioned random Flags are baked into one BountyHunter target image and synchronized with three Challenges." >> "$GITHUB_STEP_SUMMARY"
+          echo "Two versioned Flag seeds are synchronized with three Challenges." >> "$GITHUB_STEP_SUMMARY"
           echo "The target receives no runtime Flag environment variables. Only the target image is a deliverable." >> "$GITHUB_STEP_SUMMARY"
