@@ -58,6 +58,7 @@ RUN chmod 0755 /usr/local/bin/dog-entrypoint \
  && chown johncusack:johncusack /home/johncusack/user.txt \
  && chmod 0640 /home/johncusack/user.txt \
  && chmod 0600 /root/root.txt /opt/dog/shared_password \
+ && chown www-data:www-data /var/www/html \
  && chmod 0750 /home/johncusack \
  && php -l /opt/dog/seed.php \
  && apache2ctl configtest \
