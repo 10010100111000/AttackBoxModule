@@ -48,6 +48,8 @@ Browse to `http://127.0.0.1:8080`. The original virtual host name is `conversor.
 
 The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the three baked Flags exactly match the versioned release manifest and Challenge answers.
 
+The startup/application and Flag smoke passed on commit `8f18ca7` ([CI run #46934192882](https://github.com/10010100111000/AttackBoxModule/actions/runs/46934192882)).
+
 This is a **target startup and application smoke check**, not an independent exploitation test. The previous full-chain attacker script is not part of the required CI gate because its historical runs failed and that validation scope is not required for Lab releases. Web exploitation, SSH pivot and needrestart privilege escalation are **not reported as E2E-verified**.
 ## Sources
 
