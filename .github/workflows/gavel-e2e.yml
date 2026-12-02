@@ -1,4 +1,4 @@
-name: Gavel startup, health and Flag smoke
+name: Gavel single-instance four-Flag E2E
 on:
   pull_request:
     paths:
@@ -153,11 +153,51 @@ jobs:
           cmp labs/gavel/flags/root.txt <(docker exec gavel-smoke cat /root/root.txt)
           echo "PASS: Gavel build, startup, PHP/MySQL health, HTTP and SSH, daemon socket, Flag permissions and seeds"
 
+      - name: Run four-Flag player path from a separate non-root attacker
+        shell: bash
+        env:
+          EXPECTED_FLAG01: ${{ steps.flags.outputs.flag01 }}
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 160 gavel-target 2>/dev/null || true
+            docker rm -f gavel-target gavel-attacker 2>/dev/null || true
+            docker network rm gavel-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          python3 -m py_compile labs/gavel/tests/attack.py
+          # Disposable CI-only attacker image; never published.
+          docker build --pull -t ttp-gavel-attacker:ci -f labs/gavel/tests/Dockerfile.attacker labs/gavel/tests
+          docker network create --internal gavel-e2e
+          docker run -d --name gavel-target --network gavel-e2e --network-alias gavel-target \\
+            --memory 768m --cpus 2 --pids-limit 256 ttp-gavel:ci >/dev/null
+          ready=0
+          for attempt in $(seq 1 100); do
+            state=$(docker inspect -f '{{.State.Status}}' gavel-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' gavel-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker inspect gavel-target --format '{{json .State.Health}}' || true
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          timeout 240 docker run --rm --name gavel-attacker --network gavel-e2e \\
+            --network-alias gavel-attacker --memory 256m --cpus 1 --pids-limit 128 \\
+            -e EXPECTED_FLAG01 -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \\
+            ttp-gavel-attacker:ci
+          docker stats --no-stream gavel-target --format "Gavel memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: four exact Gavel Flags over the single target's network entry points"
+
       - name: Record test boundary
         if: always()
         run: |
-          echo 'Gavel CI validates real startup, health, databases, services, Flag permissions and Challenge synchronization.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'The independent SQLi/Runkit/su/root exploitation sequence is not claimed as E2E-verified.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Gavel CI validates startup/health, versioned Flag and Challenge synchronization, and the independent non-root four-stage network attack path.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Only the target Lab image is delivered; the disposable CI-only attacker is never published.' >> "$GITHUB_STEP_SUMMARY"
       - name: Commit verified release artifacts
         if: github.event_name == 'workflow_dispatch'
         env:
