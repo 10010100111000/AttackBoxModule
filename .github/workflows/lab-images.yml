@@ -81,9 +81,9 @@ jobs:
                       raise SystemExit(f'Validation release manifest does not exist: {version}')
                   manifest = json.loads(manifest_path.read_text())
                   flags = manifest.get('flags', {})
-                  if manifest.get('version') != version or not isinstance(flag, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', flag):
+                  if manifest.get('version') != version or not isinstance(flags, dict) or set(flags) != {'user', 'root'}:
                       raise SystemExit('Validation release manifest is invalid or version-mismatched')
-                  if any(not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
+                  if any(not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value) for value in flags.values()):
                       raise SystemExit('Validation release contains a Flag with an invalid format')
                   for name, value in flags.items():
                       seed = repo / f'labs/validation/flags/{name}.txt'
