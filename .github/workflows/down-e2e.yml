@@ -1,9 +1,11 @@
-name: Down Web/User independent E2E
+name: Down independent Web -> PSWM -> SSH -> sudo E2E
 on:
   pull_request:
     paths:
       - 'labs/down/**'
       - 'challenges/integrated/down/**'
+      - 'challenges/file-security/down/**'
+      - 'challenges/linux-privilege-escalation/down/**'
       - 'scripts/generate_down_release.py'
       - '.github/workflows/down-e2e.yml'
   workflow_dispatch:
@@ -12,42 +14,69 @@ permissions:
 jobs:
   down-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 22
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
-      - name: Validate versioned Flag source
+      - name: Verify immutable Flag release and all Challenge answers
         run: |
-          python3 scripts/generate_down_release.py --version 0.1.0
+          set -euo pipefail
+          python3 scripts/generate_down_release.py --version 0.2.0
+          sum_before="$(sha256sum labs/down/flags/releases/0.2.0.json | cut -d' ' -f1)"
+          python3 scripts/generate_down_release.py --version 0.2.0
+          sum_after="$(sha256sum labs/down/flags/releases/0.2.0.json | cut -d' ' -f1)"
+          test "$sum_before" = "$sum_after"
           python3 - <<'PY'
-          import json, pathlib
-          m=json.loads(pathlib.Path("labs/down/flags/releases/0.1.0.json").read_text())
-          flag=m['flag']
-          assert pathlib.Path("labs/down/flags/user.txt").read_text().strip()==flag
-          assert 'answer: "'+flag+'"' in pathlib.Path("challenges/integrated/down/Down.md").read_text()
+          import json,pathlib,re
+          d=json.loads(pathlib.Path("labs/down/flags/releases/0.2.0.json").read_text())["flags"]
+          assert set(d)=={"user","root"} and len(set(d.values()))==2
+          for k,v in d.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}",v)
+              assert pathlib.Path(f"labs/down/flags/{k}.txt").read_text().strip()==v
+          for p,expected in {
+              "challenges/integrated/down/Down.md":[d["user"],d["root"]],
+              "challenges/file-security/down/source-review.md":[d["user"]],
+              "challenges/linux-privilege-escalation/down/vault-recovery.md":[d["root"]],
+          }.items():
+              content=pathlib.Path(p).read_text()
+              assert re.findall(r'(?m)^answer: "([^"]+)"$',content)==expected
+              assert re.search(r"(?m)^lab: down$",content)
+          print("PASS: both versioned Flags, seeds and all Challenge answers agree")
           PY
           python3 -m py_compile scripts/generate_down_release.py labs/down/tests/attacker.py
-      - name: Build target and independent attacker
+      - name: Build authentic services and independent non-root attacker
         run: |
-          docker build --pull -t ttp-down:e2e -f labs/down/Dockerfile labs/down
-          docker build --pull -t ttp-down-attacker:e2e -f labs/down/tests/Dockerfile.attacker labs/down/tests
+          docker build --pull --progress=plain -t ttp-down:e2e -f labs/down/Dockerfile labs/down
+          docker build --pull --progress=plain -t ttp-down-attacker:e2e -f labs/down/tests/Dockerfile.attacker labs/down/tests
           docker image inspect ttp-down:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-      - name: One target, network-only attack verification
+          docker run --rm --entrypoint /bin/sh ttp-down:e2e -c 'apache2 -v | head -2; /usr/bin/curl --version | head -1; ssh -V 2>&1; php -v | head -1; python3 -c "import cryptocode,prettytable; print(\"Original PSWM dependencies: PASS\")"'
+      - name: One target, independent network-only full-chain E2E
         shell: bash
         run: |
           set -euo pipefail
-          trap 'docker logs --tail 80 down-target 2>/dev/null || true; docker rm -f down-target 2>/dev/null || true; docker network rm down-e2e 2>/dev/null || true' EXIT
-          docker network create down-e2e
-          docker run -d --name down-target --network down-e2e --memory 192m --pids-limit 96 ttp-down:e2e
-          for i in $(seq 1 45); do
-            status="$(docker inspect -f '{{.State.Health.Status}}' down-target)"
-            if [ "$status" = healthy ]; then break; fi
-            test "$status" != unhealthy
+          cleanup() {
+            docker logs --tail 80 down-target 2>/dev/null || true
+            docker rm -f down-target 2>/dev/null || true
+            docker network rm down-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal down-e2e
+          docker run -d --name down-target --network down-e2e \
+            --network-alias down-target --memory 256m --pids-limit 128 ttp-down:e2e
+          ready=0
+          for i in $(seq 1 55); do
+            status="$(docker inspect -f '{{.State.Status}}' down-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' down-target)"
+            if [ "$status" != running ] || [ "$health" = unhealthy ]; then
+              docker logs down-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
-          test "$(docker inspect -f '{{.State.Health.Status}}' down-target)" = healthy
-          flag="$(cat labs/down/flags/user.txt)"
+          test "$ready" = 1
           docker run --rm --network down-e2e \
             -e TARGET_URL=http://down-target \
-            -e EXPECTED_FLAG="$flag" \
+            -e EXPECTED_USER_FLAG="$(cat labs/down/flags/user.txt)" \
+            -e EXPECTED_ROOT_FLAG="$(cat labs/down/flags/root.txt)" \
             ttp-down-attacker:e2e
           docker stats --no-stream down-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'

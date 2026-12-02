@@ -1,6 +1,6 @@
 ---
-summary: 从公开的网站检测服务开始，分析远程探测工具如何处理不可信参数，并调查执行权限。
-level: easy
+summary: 从公开网络检测服务开始，追踪 Web 文件读取、远程执行、主机凭据与 Linux 权限边界。
+level: medium
 lab: down
 ---
 
@@ -8,20 +8,29 @@ lab: down
 
 ## 场景
 
-一家网络监控服务提供在线网站可用性检测。用户只需输入目标 URL，即可查看服务端探测结果。
+一家网络监控服务提供网站可用性检测。你只有目标主机地址，需从公开功能开始调查其诊断方式和运行环境。
 
 ## 任务
 
-从正常业务功能与 HTTP 请求开始，判断服务器如何处理地址和诊断参数。调查检测过程中的输入边界，找到并提交 User Flag。
-
-当前 Docker 版本考察 Web 检测与应用服务账户的权限；不包含原题后续 SSH 或 Root 阶段。
+1. 从 Web 服务调查并提交 User Flag。
+2. 继续分析目标主机中应用用户能够接触到的信息，完成本地账户登录和权限提升，提交 Root Flag。
 
 ~~~quiz
-title: 获取 User Flag
+title: User Flag
 kind: flag
 prompt: |
-  分析公开网络检测服务，获取存放在目标环境中的 User Flag。
+  调查 Web 服务并取得用户阶段 Flag。
 answer: "TTP{mhgr354or3l53zrg}"
 match: trim
-hint: 对比正常检测行为和服务端命令调用方式，留意公开页面之外的诊断功能。
+hint: 先观察 URL 检测的真实行为，再分析源码中是否存在未公开的功能。
+~~~
+
+~~~quiz
+title: Root Flag
+kind: flag
+prompt: |
+  继续从应用身份调查本地凭据与账户权限，提交 Root Flag。
+answer: "TTP{a4ps7u2ql6evx3nr}"
+match: trim
+hint: 检查主机上的用户目录、凭据存储与可用的系统管理权限。
 ~~~

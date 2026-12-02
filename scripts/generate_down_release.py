@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Versioned CI-baked Down flag and synchronized Challenge answer."""
+"""Versioned immutable Flag pairs, baked image seeds and reusable Down Challenges."""
 import argparse
 import base64
 import json
@@ -7,38 +7,57 @@ import pathlib
 import re
 import secrets
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-FLAGS = ROOT / "labs/down/flags"
-CHALLENGE = ROOT / "challenges/integrated/down/Down.md"
-VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-FLAG = re.compile(r"TTP\{[a-z2-7]{16}\}")
+ROOT=pathlib.Path(__file__).resolve().parents[1]
+FLAGS=ROOT/"labs/down/flags"
+RELEASES=FLAGS/"releases"
+VERSION=re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+FLAG=re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+CHALLENGES={
+    ROOT/"challenges/integrated/down/Down.md":("user","root"),
+    ROOT/"challenges/file-security/down/source-review.md":("user",),
+    ROOT/"challenges/linux-privilege-escalation/down/vault-recovery.md":("root",),
+}
 
-def run():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--version", required=True)
-    version = parser.parse_args().version
+def random_flag():
+    return "TTP{"+base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()+"}"
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--version",required=True)
+    version=parser.parse_args().version
     if not VERSION.fullmatch(version):
-        raise SystemExit("Version must be numeric semver")
-    releases = FLAGS / "releases"
-    releases.mkdir(parents=True, exist_ok=True)
-    target = releases / (version + ".json")
-    if target.exists():
-        manifest = json.loads(target.read_text())
-        if manifest.get("version") != version or not FLAG.fullmatch(manifest.get("flag", "")):
-            raise SystemExit("Invalid existing release")
-        value = manifest["flag"]
+        raise SystemExit("Release version must be numeric x.y.z")
+    if version=="0.1.0":
+        raise SystemExit("0.1.0 is historical Web-only; use >=0.2.0")
+    RELEASES.mkdir(parents=True,exist_ok=True)
+    path=RELEASES/(version+".json")
+    if path.exists():
+        manifest=json.loads(path.read_text())
+        flags=manifest.get("flags")
+        if manifest.get("version")!=version or not isinstance(flags,dict):
+            raise SystemExit("Existing release format mismatch")
     else:
-        value = "TTP{" + base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower() + "}"
-        target.write_text(json.dumps({"version": version, "flag": value}, indent=2) + "\n")
-    FLAGS.joinpath("user.txt").write_text(value + "\n")
-    content = CHALLENGE.read_text()
-    if not re.search(r"(?m)^lab: down$", content):
-        raise SystemExit("Challenge lab binding mismatch")
-    pattern = re.compile(r'(?m)^answer: "[^"]+"$')
-    if len(pattern.findall(content)) != 1:
-        raise SystemExit("Expected exactly one Challenge answer")
-    CHALLENGE.write_text(pattern.sub(lambda _: 'answer: "' + value + '"', content))
-    print("Down release " + version + ": Manifest, seed and Challenge synchronized")
+        flags={"user":random_flag(),"root":random_flag()}
+        while flags["user"]==flags["root"]:
+            flags["root"]=random_flag()
+        manifest={"version":version,"flags":flags}
+        path.write_text(json.dumps(manifest,indent=2)+"\n")
+    if set(flags)!={"user","root"} or len(set(flags.values()))!=2 or not all(isinstance(v,str) and FLAG.fullmatch(v) for v in flags.values()):
+        raise SystemExit("Invalid or duplicate Down Flags")
+    for name,value in flags.items():
+        (FLAGS/(name+".txt")).write_text(value+"\n")
+    for path,names in CHALLENGES.items():
+        content=path.read_text()
+        if not re.search(r"(?m)^lab: down$",content):
+            raise SystemExit(f"Missing down binding in {path}")
+        answer=re.compile(r'(?m)^answer: "[^"]+"$')
+        found=answer.findall(content)
+        if len(found)!=len(names):
+            raise SystemExit(f"Wrong Flag count in {path}: {len(found)} instead of {len(names)}")
+        iterator=iter(names)
+        rewritten=answer.sub(lambda _: 'answer: "'+flags[next(iterator)]+'"',content)
+        path.write_text(rewritten)
+    print(f"Down {version}: {len(flags)} immutable image seeds; {len(CHALLENGES)} Challenge answers synchronized")
 
-if __name__ == "__main__":
-    run()
+if __name__=="__main__":
+    main()
