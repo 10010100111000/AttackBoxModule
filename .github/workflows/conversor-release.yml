@@ -1,0 +1,67 @@
+name: Conversor versioned Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Conversor release version; rerunning the same version reuses its Flags."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: conversor-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse release Flags
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_conversor_release.py --version "$RELEASE_VERSION"
+          manifest="labs/conversor/flags/releases/$RELEASE_VERSION.json"
+          before=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python3 scripts/generate_conversor_release.py --version "$RELEASE_VERSION"
+          after=$(sha256sum "$manifest" | cut -d' ' -f1)
+          test "$before" = "$after"
+
+      - name: Verify target seeds and Challenge answers
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          version = os.environ["RELEASE_VERSION"]
+          root = pathlib.Path(".")
+          flags = json.loads((root / f"labs/conversor/flags/releases/{version}.json").read_text())["flags"]
+          paths = [
+              (root / "challenges/file-security/conversor/Conversor Web.md", "web"),
+              (root / "challenges/network-services/conversor/Conversor Access.md", "user"),
+              (root / "challenges/linux-privilege-escalation/conversor/Conversor Root.md", "root"),
+          ]
+          for key, flag in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
+              assert (root / f"labs/conversor/flags/{key}.txt").read_text().strip() == flag
+          for path, key in paths:
+              assert path.read_text().count(f'answer: "{flags[key]}"') == 1
+          print("Release Manifest, target seeds and three Challenge answers match.")
+          PY
+
+      - name: Commit release manifest, target seeds and Challenge answers
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/conversor/flags challenges/file-security/conversor challenges/network-services/conversor challenges/linux-privilege-escalation/conversor
+          git commit -m "release(conversor): publish Flags ${{ inputs.version }}" || echo "No release changes to commit"
+          git push
