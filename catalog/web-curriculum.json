@@ -2245,6 +2245,51 @@
         "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
       }
+    },
+    {
+      "id": "code",
+      "path": "labs/code",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "exposed_interface",
+      "secondary_categories": [
+        "information_disclosure",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "HTB Code independent reconstruction in lab/htb-code. Native Flask/SQLAlchemy Python Code Editor, registered users and working SQLite-backed snippet CRUD, true Python execution, SSH user and upstream Go Backy backup wrapper; 0.1.0 has two versioned Flag seeds and three bound Challenges. Current build/business CI pending. No claim of exploit-stage E2E, main merge, or GHCR publication.",
+      "variant_profile": {
+        "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
+        "initial_discovery": "Python Code Editor on 5000 and SSH 22",
+        "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
+        "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
+        "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
+        "confidence": "implemented_pending_image_build_and_business_ci"
+      },
+      "skill_mapping_stage": "implementation_pending_ci",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/code-business.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "ci_smoke_workflow": ".github/workflows/code-business.yml",
+      "challenge_slugs": [
+        "challenges/integrated/code/Code.md",
+        "challenges/code-execution/code-editor/python-editor.md",
+        "challenges/linux-privilege-escalation/code-backup/backup-review.md"
+      ]
     }
   ],
   "backlog": [
