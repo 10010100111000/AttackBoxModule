@@ -1886,16 +1886,16 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Independent single-source reconstruction in progress. Reconstructed Flask/lxml conversion flow, absolute upload filename path override, EXSLT document file write, cron execution as www-data, lab-authored SQLite MD5 credential and SSH pivot, and upstream needrestart 3.7 / CVE-2024-48990. Three learner Challenges and three versioned Flags (Web/User/Root). Lab-only SSH account/password are disclosed as reconstruction choices. No cross-machine composite.",
+      "note": "Conversor Docker release currently offers two Challenges (Web and SSH/User) on one target. Web file-write/cron execution and SQLite credential/SSH pivot succeeded in independent CI before the deferred Root stage failed. The needrestart 3.7/Root route and reserved Root seed are retained for future work but are not an active Challenge or an E2E-verified claim. No SYS_PTRACE or Worker changes required for current scope.",
       "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
+        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH (needrestart 3.7 reserved for future Root exercise)",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
         "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
-        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data -> SQLite MD5 recovery of lab-authored credential -> SSH labuser -> sudo needrestart 3.7 / CVE-2024-48990 -> root",
-        "incremental_learning_value": "One original machine provides two distinct Web file-write techniques, a real cron execution boundary, database credential recovery, SSH pivot and a Python interpreter environment-variable privilege escalation. TryToPwn uses a lab-authored SSH credential and adds a Web-stage checkpoint.",
-        "confidence": "independent_reconstruction_implementation_in_progress_full_chain_ci_not_yet_passed"
+        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data Web Flag -> SQLite MD5 recovery -> SSH labuser/User Flag (current finish; Root deferred)",
+        "incremental_learning_value": "Two active Challenges on one Docker Lab: Web file-write and cron execution, followed by database credential recovery and SSH User Flag. Root privilege escalation is deferred until validated under production-equivalent container constraints.",
+        "confidence": "Web and SSH/User checkpoints reached in independent CI; Root unverified and no longer offered"
       },
-      "skill_mapping_stage": "single_machine_reconstruction_and_full_chain_ci_pending",
+      "skill_mapping_stage": "web_and_user_active_root_deferred",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,

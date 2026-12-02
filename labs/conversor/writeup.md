@@ -24,13 +24,9 @@ The source identifies the SQLite database at `/var/www/conversor.htb/instance/us
 
 Retrieve the User Flag from `/home/labuser/user.txt`.
 
-## 5. needrestart and Root
+## 5. Current completion boundary
 
-Inspect sudo permissions and identify the NOPASSWD allowance for `/usr/sbin/needrestart`. Verify the installed upstream version is 3.7. Jammy's current security package is patched, so this target builds the vulnerable upstream v3.7 source rather than installing the patched package.
-
-CVE-2024-48990 allows a user-controlled `PYTHONPATH` from a running Python process to influence imports performed by the privileged needrestart interpreter scan. A process owned by `labuser` can therefore place a native Python extension at `importlib/__init__.so` on its `PYTHONPATH`. When needrestart launches Python to inspect that process, Python's initialization loads the attacker-controlled extension in the privileged context. The extension must be built for the target's Python ABI; this reconstruction includes the target-side compiler and Python headers for that reason.
-
-The CI acceptance must verify the extension is loaded by needrestart's privileged interpreter probe and executes with effective UID 0 before the Root Flag is accepted. It must not use a fake helper or runtime Flag injection.
+The current Docker Lab ends with SSH access as `labuser` and the User Flag. The original machine's Root stage is intentionally deferred; see `ROOT_DEFERRED.md`. Do not claim a successful needrestart privilege escalation for this release.
 
 ## 6. Flag boundaries
 
@@ -38,7 +34,6 @@ The CI acceptance must verify the extension is loaded by needrestart's privilege
 |---|---|---|
 | Web foothold | www-data | Web Flag |
 | SSH pivot | labuser | User Flag |
-| Local privilege escalation | root | Root Flag |
 
 ## 7. Remediation
 
