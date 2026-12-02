@@ -15,11 +15,10 @@
 
 ### Current status and handoff
 
-The live machine inventory and all per-Lab evidence are maintained only in [`docs/EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md) and [`catalog/web-curriculum.json`](../catalog/web-curriculum.json). Do not duplicate the completed-Lab table here.
+Do not duplicate a fixed Lab count, release list, next machine, or active branch here. Check [catalog/web-curriculum.json](../catalog/web-curriculum.json), the [generated inventory](EXISTING_WEB_LAB_INVENTORY.md), and the latest GitHub Actions run for the relevant Lab.
 
-- **Main:** 32 Labs; all 32 pass their recorded dedicated independent-attacker E2E or full-chain CI. Race is Lab 31 and Environment is Lab 32. Its two Challenges share one image; Web/User/Root release 1.1.0 passed CI. GHCR publication remains a separate release action.
-- **Current release:** Environment (#105) is merged into main. Its dedicated E2E [run #46688468671](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) passed the complete Laravel preprod bypass → real UniSharp v2.8.1 upload/PHP execution → Web Flag → GPG vault → SSH hish/User Flag → sudo-preserved BASH_ENV/Root Flag path. All six relevant PR workflows passed on final PR commit `12caa05`. Target image: 212,852,620 bytes; E2E target memory: 65.5 MiB; 66 PIDs. Main-branch image publication is pending confirmation.
-- **Current Lab in progress:** HTB Conversor on branch `lab/htb-conversor`. It is an independent reproduction of that single upstream machine; follow the existing source research and do not combine it with other machines. The dedicated E2E is configured but must pass before the Lab is considered complete. The structured queue and state are in [`catalog/web-curriculum.json`](../catalog/web-curriculum.json).
+A previous commit's success is historical evidence, not a current result. Only advertise the **currently active Challenge objectives**; if a Root stage is deferred, keep it out of the active Challenge tree and describe the limitation in that Lab's README. Conversor is already in main; its Docker delivery is being narrowed to Web/User in PR #122.
+
 
 The candidate shortlist is frozen. Work one standalone machine at a time. A Lab must preserve one upstream machine's application and attack path. Multiple Challenges may be split from distinct objectives already present in that same machine, but do not combine separate upstream machines or add artificial stages. Only after several independent reproductions have been completed and measured may consolidation be discussed.
 
@@ -35,7 +34,7 @@ The candidate shortlist is frozen. Work one standalone machine at a time. A Lab 
 8. Use Flag count according to each Challenge's intended objective. A Web-only Challenge normally has one Web Flag; only add a Root Flag to a Challenge that genuinely tests a real Linux privilege-escalation stage. Multiple Challenges may reuse the same Lab image and may each have their own Flag.
 9. Keep images small: multi-stage builds where useful, minimal runtime packages, remove caches/build tools, use a non-root runtime user, healthchecks and resource limits.
 10. Include a clear `README.md` and a discovery-led `writeup.md` for the Lab. Keep filenames compatible with the existing AttackBox parser; use simple names without spaces.
-11. Do not ask the user to manually walk through the Lab or verify it. The Lab-specific GitHub Actions E2E must do this.
+11. Do not ask the user to manually verify the Lab. PR checks should verify the active learning objectives without pretending deferred or untested stages have passed.
 12. Keep this workflow limited to repository-side Lab implementation, documentation and CI. Platform deployment and runtime operations are outside this task.
 
 ### Challenge and Lab reuse
@@ -106,9 +105,9 @@ For each Lab release version:
 
 Do not leave static placeholder answers such as `HTB{replace_this...}` in a completed Challenge.
 
-### E. Lab-specific end-to-end CI is mandatory
+### E. Independent acceptance is scoped to active Challenges
 
-Every Lab needs a dedicated E2E workflow that:
+Use independent E2E when asserting an intended attack path is verified. For active Challenge objectives, the E2E should:
 
 1. Loads the selected release version's deterministic Flag Manifest and checks baked target data = manifest = every relevant Challenge answer. A disposable test-only Flag may be used for isolated test runs, but it must not be confused with the published release answer.
 2. Builds the real target image.
@@ -139,12 +138,12 @@ Update `web-curriculum.yml` to check the selected Lab's Flag generator determini
 
 ### G. Evidence and status
 
-Only after the actual E2E workflow passes:
+Only after the actual E2E workflow passes for the declared active scope:
 
-- Set `e2e_ci_status` to `passed`.
+- Set `e2e_ci_status` to `passed` only if the recorded scope and all its active Flag objectives passed. Deferred stages must remain explicitly unverified.
 - Record the exact workflow path, successful run URL and tested commit SHA in `catalog/web-curriculum.json`.
 - Update `lab_ci_status` and validated skills only when supported by that run.
-- Update the inventory counts, completed-Lab section and next-Lab order.
+- Regenerate inventory counts and coverage using `scripts/generate_lab_skill_coverage.py` rather than hand-editing the generated blocks.
 - Update the design plan if its summary or current position changed.
 - Never mark `passed` based only on code review, syntax checks, smoke tests or a historical run from another commit.
 
@@ -161,9 +160,9 @@ Use these E2E states consistently:
 - Keep the PR limited to that Lab, its Challenge/Writeup, its dedicated workflows, and the necessary catalog/inventory documentation.
 - Run the actual PR checks. Read job steps and logs for failures; do not infer success from workflow creation or queued status.
 - Fix failures in the same Lab branch. Re-run the checks after the final code change.
-- Merge only when the Lab-specific E2E, image build/start/smoke and curriculum consistency checks pass.
-- After merge, verify the main-branch E2E run and curriculum consistency run. Update the final evidence to the main commit/run.
-- Do not claim the Lab is complete until the main-branch evidence is successful.
+- Merge after relevant PR checks pass; a narrowed active Challenge scope must be recorded, with deferred stages explicitly not published.
+- After merge, verify that `main` builds/publishes changed images; do not rerun full exploitation E2E merely because the PR merged.
+- Preserve evidence for the tested commit and actual active Challenge objectives.
 - Leave unrelated branches and PRs alone unless explicitly asked to clean them up.
 
 ## 5. Known lessons from completed Labs
