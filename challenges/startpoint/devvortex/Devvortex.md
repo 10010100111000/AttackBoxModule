@@ -1,24 +1,28 @@
 ---
-summary: 某科技公司正在开发新的技术门户。检查公开站点及其内容管理系统，了解应用暴露的信息，并取得 Web 服务的初始访问权限。
+category: Web Security
+tags:
+  - Info Disclosure
+  - CMS
+summary: 一座研发门户表面平静，真正的秘密却藏在尚未公开的站点里。
 level: intermediate
 lab: devvortex
 ---
 
-# 场景
+Devvortex 对外提供技术门户与内容管理服务。面向访客的主页和内部使用的开发站点位于同一 HTTP 服务后面，但展示的内容并不相同。
 
-某科技公司正在开发新的技术门户。公开站点与内容管理系统由不同的虚拟主机提供服务，管理员使用 CMS 管理网站内容。
+**访问方式：** 启动靶机后，通过 HTTP 80 访问目标。该 Lab 当前真实使用 `devvortex.htb` 和 `dev.devvortex.htb` 两个虚拟主机。请在攻击机的 `/etc/hosts` 中加入：
 
-请从公开页面开始，检查目标的 HTTP 服务、站点结构和应用行为，逐步找出能够进入管理界面的线索。
+```text
+<靶机IP> devvortex.htb dev.devvortex.htb
+```
 
-# 任务
-
-评估目标 Web 应用的安全性，并取得 Web 服务账户权限范围内的 Flag。
+然后打开 `http://devvortex.htb/`。这两个名称只用于本地靶机解析，不需要公网 DNS。
 
 ```quiz
-title: 获取 Web Flag
+title: 获取 Web 服务账户 /home/www-data/user.txt 中的 Flag
 kind: flag
 prompt: |
-  从公开技术门户开始进行枚举，利用应用中真实存在的安全缺陷获得 Web 服务执行上下文，并读取目标账户目录中的 Flag。
+  目标 Flag 位于 Web 服务账户 www-data 的 /home/www-data/user.txt 中。请通过目标 Web 服务取得文件内容，并提交完整 Flag。本 Challenge 不要求 SSH 登录或系统提权。
 answer: "TTP{ijxgfqrlht3dvvgu}"
 match: trim
 ```

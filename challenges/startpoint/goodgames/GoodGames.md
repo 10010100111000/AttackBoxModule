@@ -1,24 +1,28 @@
 ---
-summary: 一家游戏门户网站提供公开的游戏资讯和会员服务，另有一个供内部人员使用的管理站点。检查应用的认证流程与账户功能，找到通往目标文件的路径。
+category: Web Security
+tags:
+  - SQLi
+  - SSTI
+summary: 游戏门户的排行榜热闹非凡，后台却还保留着不该被玩家掌握的另一套规则。
 level: intermediate
 lab: goodgames
 ---
 
-# 场景
+GoodGames 提供游戏资讯、社区和会员功能，同时使用另一套界面管理内部账户。公开会员业务与管理系统并存，请从正常的游戏门户开始了解它们。
 
-一家游戏门户网站提供公开的游戏资讯和会员服务。网站还链接到一个供内部人员使用的管理站点，但它的访问方式和前台并不完全相同。
+**访问方式：** 启动靶机后，通过 HTTP 5000 访问 Web 服务。当前 Lab 的前台与后台按 Host 名区分，请将以下两项映射到靶机 IP：
 
-请从公开页面开始，检查应用的请求、响应和账户行为，逐步了解不同站点之间的关系。
+```text
+<靶机IP> goodgames.htb internal-administration.goodgames.htb
+```
 
-# 任务
-
-完成对该应用的安全评估，取得 Web 服务账户权限范围内的 Flag。
+在浏览器打开 `http://goodgames.htb:5000/`。上述域名仅用于本地虚拟主机访问，无需公网 DNS。此题仅考察 Web 攻击目标，不包含 Linux Root 提权。
 
 ```quiz
-title: 获取 Web Flag
+title: 获取 Web 服务账户 /home/augustus/user.txt 中的 Flag
 kind: flag
 prompt: |
-  从公开游戏门户开始调查，沿着应用提供的账户与管理功能寻找可利用的安全缺陷，最终读取 Web 服务账户目录中的 Flag。
+  目标 Flag 位于 GoodGames 的 Web 服务账户 augustus 家目录 /home/augustus/user.txt 中。请通过应用取得文件内容，并提交完整 Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
 ```
