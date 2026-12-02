@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "archive": "TTP{4rht22etlbor44mu}",
+    "identity": "TTP{v474xfgkr6kn7sou}",
+    "ftp": "TTP{37ccqul6fhuaste7}",
+    "user": "TTP{4t5ieypauufs2rbt}",
+    "root": "TTP{q7ffyssqih7xosbr}"
+  }
+}
