@@ -128,27 +128,34 @@ jobs:
           for attempt in $(seq 1 100); do
             state=$(docker inspect -f '{{.State.Status}}' gavel-target)
             health=$(docker inspect -f '{{.State.Health.Status}}' gavel-target)
-            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs gavel-target; exit 1; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs gavel-target || true
+              docker inspect gavel-target --format '{{json .State.Health}}' || true
+              exit 1
+            fi
             if [ "$health" = healthy ]; then ready=1; break; fi
             sleep 2
           done
           test "$ready" = 1
-          set +e
-          docker run --pull=never --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
-            -e EXPECTED_FLAG01="$EXPECTED_FLAG01" -e EXPECTED_WEB_FLAG="$EXPECTED_WEB_FLAG" \
+          docker pull python:3.12-slim
+          docker run -d --pull=never --name gavel-attacker --network gavel-e2e --network-alias gavel-attacker \
+            --memory 256m --cpus 1 --pids-limit 64 \
+            -e PYTHONUNBUFFERED=1 -e EXPECTED_FLAG01="$EXPECTED_FLAG01" -e EXPECTED_WEB_FLAG="$EXPECTED_WEB_FLAG" \
             -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" -e EXPECTED_ROOT_FLAG="$EXPECTED_ROOT_FLAG" \
             -e TARGET_URL=http://gavel-target -v "$PWD/labs/gavel/tests/attack.py:/attack.py:ro" \
-            python:3.12-slim python -u /attack.py
-          attacker_rc=$?
-          set -e
-          echo "ATTACKER_EXIT_CODE=$attacker_rc"
-          docker inspect gavel-attacker --format 'ATTACKER_STATUS={{.State.Status}} ATTACKER_EXIT={{.State.ExitCode}}' 2>/dev/null || true
+            python:3.12-slim python -u /attack.py >/dev/null
+          finished=0
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' gavel-attacker)
+            if [ "$state" = exited ] || [ "$state" = dead ]; then finished=1; break; fi
+            sleep 2
+          done
+          docker inspect gavel-attacker --format 'ATTACKER_STATUS={{.State.Status}} ATTACKER_EXIT={{.State.ExitCode}} OOM={{.State.OOMKilled}}' || true
           docker logs gavel-attacker || true
           docker inspect gavel-target --format 'TARGET_OOM={{.State.OOMKilled}} STATUS={{.State.Status}}'
-          if [ "$attacker_rc" -ne 0 ]; then
-            docker inspect gavel-target --format '{{json .State.Health}}'
-            exit "$attacker_rc"
-          fi
+          test "$finished" = 1
+          attacker_rc=$(docker inspect -f '{{.State.ExitCode}}' gavel-attacker)
+          test "$attacker_rc" = 0
           docker stats --no-stream gavel-target --format "Gavel memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one Gavel target completed SQLi -> Runkit www-data -> su auctioneer -> native gaveld RULE_PATH root; all four exact Flags verified"
       - name: Commit verified release artifacts
