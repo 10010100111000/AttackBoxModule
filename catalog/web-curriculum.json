@@ -2030,25 +2030,30 @@
         "command_injection",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "ssrf.basic",
+        "ssrf.blacklist-bypass",
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
+      ],
       "implemented_skills": [
         "ssrf.basic",
         "ssrf.blacklist-bypass",
         "command_injection.argument-injection",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46953738789",
-      "note": "PR #129 switched Down to release 0.3.0: four distinct CI-baked Flags (curl file read, www-data Web execution, real PSWM -> aleks SSH User, sudo Root) and five Challenges on one Ubuntu 22.04 Docker image. Historical 0.2.0 two-Flag full-chain CI passed, but the new four-Flag image has not yet had an independent CI run. Web curl and Shell share UID www-data, so the first two Flags cannot be treated as a forced privilege boundary. SSH User file is owned by aleks (0400), Root file by root (0600). Preserve native curl/nc, upstream PSWM 1.5, OpenSSH and sudo. Do not claim 0.3.0 is verified until its own full-chain E2E passes. Worker deployment and publication excluded.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
+      "note": "HTB Down independent Ubuntu 22.04 single Docker Lab, versioned 0.3.0 with four distinct CI-generated-seed Flags and five reuse Challenges. Full real network-only E2E passed at https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005 (merge commit 0eb0077e): curl file:// local read Flag01, genuine nc netcat argument injection as www-data Web Flag02, genuine PSWM 1.5 cryptocode vault and OpenSSH aleks User Flag, sudo UID 0 Root Flag, including negative permission checks. Curl and Web Shell share www-data UID and Flag02 is not artificially shell-gated. Actual target image 92,433,014 bytes, 14.66 MiB RAM, 9 PIDs. Separate non-root attacker only in CI. PR #129 not merged to main or published; Worker deployment excluded. The original complete PHP site source is not publicly released and its page is independently authored.",
       "variant_profile": {
         "technology": "Ubuntu 22.04; Apache 2.4.52 (Ubuntu family), PHP 8.1, curl 7.81.0, netcat-traditional, OpenSSH 8.9p1, PSWM 1.5 (upstream GPL-2.0) with cryptocode 0.1, sudo",
         "initial_discovery": "Port 80 URL availability checker and port 22 SSH; dynamic server-side curl",
         "key_constraint_or_mechanism": "HTTP URL-prefix check vs curl multi-argument file:// read; intval(port) validated while raw port passed to nc -e; world-readable weak-master PSWM vault; aleks is sudo group member",
         "attack_path": "URL checker -> file:// source disclosure -> hidden expertmode TCP checker -> nc argument injection www-data -> PSWM encrypted vault -> recover aleks password -> SSH aleks -> sudo root",
         "incremental_learning_value": "Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries.",
-        "confidence": "four_stage_reconstruction_requires_new_ci_verification"
+        "confidence": "four_stage_independent_network_full_chain_e2e_passed"
       },
-      "skill_mapping_stage": "four_flag_five_challenges_docker_build_and_full_e2e_pending",
+      "skill_mapping_stage": "four_flag_five_challenges_real_single_target_full_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2058,10 +2063,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "e2e_ci_type": "dedicated_lab_four_flag_pending",
+      "e2e_ci_status": "passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
+      "e2e_ci_commit": "0eb0077ef8bb2d0e6db0e2427f058efac0cbd654",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
       "challenge_slugs": [
         "down",

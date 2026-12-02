@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **36** Labs in the current catalog: **35 Web Labs** and **1 non-Web/service Labs**.
-- **33 / 35** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **34 / 35** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **50 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
-- **87** passing Lab-to-skill mappings across those 50 skills.
+- **51 / 219** Academy granular skills map to at least one Lab with a passing full E2E.
+- **90** passing Lab-to-skill mappings across those 51 skills.
 - **14 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared player path. It does not prove every possible skill variant or production Worker deployment.
@@ -25,13 +25,13 @@
 | SQL injection (`sqli`) | 11 / 15 | `gavel`、`goodgames`、`intense`、`pebbles`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 3 / 9 | `base`、`environment`、`intense`、`nocturnal`、`race` |
 | Path traversal (`file_read`) | 4 / 9 | `alert`、`forge`、`inject`、`intense`、`trick`、`zipping` |
-| OS command injection (`command_injection`) | 5 / 7 | `environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
+| OS command injection (`command_injection`) | 5 / 7 | `down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
 | Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`nocturnal`、`race` |
 | Access control (`idor`) | 2 / 7 | `cap`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
-| Server-side request forgery (SSRF) (`ssrf`) | 4 / 9 | `editorial`、`forge` |
+| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `down`、`editorial`、`forge` |
 | XML external entity injection (XXE) (`xxe`) | 1 / 7 | `bountyhunter`、`nodeblog` |
 | NoSQL injection (`nosql`) | 1 / 6 | `nodeblog` |
 | API testing (`api_testing`) | 0 / 7 | — |
@@ -95,7 +95,7 @@
 | **conversor** | file_upload, file_read, command_injection, service_pivot | Two active Challenges on one Docker Lab: Web file-write and cron execution, followed by database credential recovery and SSH User Flag. Root privilege escalation is deferred until validated under production-equivalent container constraints. | — | `file_upload.path-override` | 待验收 |
 | **gavel** | sqli, information_disclosure, exposed_interface, service_pivot | One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target. | `sqli.where-hidden`<br>`sqli.db-enumeration` | `exposed_interface.admin-console`<br>`service_pivot.db-service` | E2E 通过 |
 | **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
-| **down** | ssrf, information_disclosure, command_injection, service_pivot | Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries. | — | `ssrf.basic`<br>`ssrf.blacklist-bypass`<br>`command_injection.argument-injection`<br>`service_pivot.ssh-credential` | E2E 已配置 |
+| **down** | ssrf, information_disclosure, command_injection, service_pivot | Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries. | `ssrf.basic`<br>`ssrf.blacklist-bypass`<br>`command_injection.argument-injection`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

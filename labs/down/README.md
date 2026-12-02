@@ -1,6 +1,6 @@
 # Down — single-container HTB Down Web-to-root reconstruction
 
-**Status:** [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129), not merged or published. Original two-stage 0.2.0 full-chain [E2E passed](https://github.com/10010100111000/AttackBoxModule/actions/runs/46953738789); new 0.3.0 **four-Flag** CI requires a separate passing run before it can be marked verified.
+**Status:** [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129), not merged or published. Release 0.3.0 **four-Flag independent full-chain E2E passed** ([run 46957566005](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005)). The previous 0.2.0 two-Flag evidence is retained as history.
 
 This is independently authored PHP based on the public HTB Down source excerpts, **not** an official HTB image.
 
@@ -55,4 +55,4 @@ docker run --rm -p 8080:80 -p 2222:22 ttp-down:dev
 
 `.github/workflows/down-e2e.yml` validates the release/quiz mapping and, over actual HTTP/SSH, retrieves all four Flags in the real chain. It also checks that `www-data` cannot read the SSH User Flag and that the ordinary SSH user cannot read Root without sudo.
 
-The last fully verified **prior release** was 0.2.0: image 92,431,824 bytes, 14.55 MiB memory, 9 PIDs, Apache 2.4.52, curl 7.81.0, OpenSSH 8.9p1 and PHP 8.1.2 Ubuntu build. These are **not** 0.3.0 resource measurements.
+**Measured on 0.3.0:** target image **92,433,014 bytes** (88.15 MiB), **14.66 MiB** RAM, **9 PIDs**. The full-chain E2E run proves all four distinct Flags via native components and actual HTTP/SSH; it does not test production Worker deployment. Main GHCR publication is not part of this PR.

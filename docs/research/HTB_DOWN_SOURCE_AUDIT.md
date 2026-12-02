@@ -27,4 +27,4 @@ No source-level upstream application distribution has been verified; do not desc
 - `user` is in `/home/aleks/user.txt` (0400 owned by aleks), only accessible after a real account boundary.
 - `root` is in `/root/root.txt` (0600 root), protected from aleks until normal sudo authentication.
 - Release version `0.3.0` has four independent Flag values and five Challenge mappings. Old 0.1.0 and 0.2.0 Manifests are kept as history.
-- The complete 0.3.0 independent E2E and image sizing must be verified separately; the metrics above are previous-release evidence.
+- 0.3.0's dedicated real network E2E **passed**: https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005. Measured target image **92,433,014 bytes**, **14.66 MiB** memory and **9 PIDs**; earlier 0.2.0 measurements above are historical.
