@@ -25,6 +25,9 @@ COPY --from=source /src/contrib/db/fr3-mariadb-freeradius.sql /opt/underpass/fre
 COPY --from=source /src/contrib/db/mariadb-daloradius.sql /opt/underpass/daloradius.sql
 COPY --from=source /src/LICENSE /usr/share/doc/underpass-daloradius/LICENSE
 RUN cp /var/www/html/daloradius/app/common/includes/daloradius.conf.php.sample /var/www/html/daloradius/app/common/includes/daloradius.conf.php \
+ && sed -i '/^else if ( !function_exists("__autoload") ) {/,/^}/d' /var/www/html/daloradius/app/users/notifications/dompdf/include/autoload.inc.php \
+ && mkdir -p /var/www/html/daloradius/app/common/library/htmlpurifier/HTMLPurifier/DefinitionCache/Serializer \
+ && chown -R www-data:www-data /var/www/html/daloradius/app/common/library/htmlpurifier/HTMLPurifier/DefinitionCache/Serializer \
  && test -s /var/www/html/index.html \
  && chown -R www-data:www-data /var/www/daloradius/var
 COPY config/snmpd.conf /etc/snmp/snmpd.conf
