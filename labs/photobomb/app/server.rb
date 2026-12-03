@@ -24,7 +24,7 @@ get '/' do
   <a href="/catalog">Products &amp; prices</a>
   <a href="/gallery">Photo gallery</a>
   <a href="/help">Help</a>
-  <a href="#" aria-disabled="true" title="Order tracking is not available">Order tracking</a>
+  <span class="disabled-nav" aria-disabled="true" title="Order tracking is not available">Order tracking</span>
 </nav>
         <article>
           <h2>Welcome to your new Photobomb franchise!</h2>
@@ -72,7 +72,7 @@ def site_page(title, body)
         <nav class="site-nav" aria-label="Site navigation">
           <a href="/">Home</a><a href="/catalog">Products &amp; prices</a>
           <a href="/gallery">Photo gallery</a><a href="/help">Help</a>
-          <a href="#" aria-disabled="true" title="Order tracking is not available">Order tracking</a>
+          <span class="disabled-nav" aria-disabled="true" title="Order tracking is not available">Order tracking</span>
         </nav>
         <article><h2>#{title}</h2>#{body}</article>
       </div>
@@ -201,7 +201,7 @@ get '/printer' do
   <a href="/catalog">Products &amp; prices</a>
   <a href="/gallery">Photo gallery</a>
   <a href="/help">Help</a>
-  <a href="#" aria-disabled="true" title="Order tracking is not available">Order tracking</a>
+  <span class="disabled-nav" aria-disabled="true" title="Order tracking is not available">Order tracking</span>
 </nav>
         <form id="photo-form" action="/printer" method="post">
           <h3>Select an image</h3>
