@@ -84,4 +84,4 @@ The current runtime uses Debian 12, PHP 8.3 from packages.sury.org, Apache, Mari
 - Rebuild the ordinary HTTP Monitoring Tool business from the recovered routes and UI: normal homepage, Test, Create, task detail, Delete, URL validation, persisted task records, frequency and only-error behavior.
 - Keep the two distinct URL paths honest: the Web controller validates submitted URLs; the root scheduler later trusts the already-persisted database row.
 - Use a real MySQL-compatible server and real OpenSSH. Any deviation from the original OS or database version must be listed in README.
-- Challenge/Flag count and locations remain undecided until the real app and attack path are implemented. Do not add a fake Flag endpoint or extra service to manufacture stages.
+- Three independently retrieved stages are now implemented: Web (Gogs profile description), User (/home/susanne/user.txt), and Root (/root/root.txt). The Web Flag is a training-only value placed in an existing Gogs profile field; the User and Root Flags use the actual OS permission boundaries.

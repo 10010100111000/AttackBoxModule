@@ -33,6 +33,7 @@ jobs:
       - name: Verify immutable release and Challenge answers
         run: |
           python3 scripts/generate_health_release.py --version 0.1.0 --check
+          python3 scripts/sync_challenge_writeups.py --lab health --check
           git diff --exit-code -- labs/health/flags challenges/health-web challenges/health-user challenges/health-root
 
       - name: Build one target image
