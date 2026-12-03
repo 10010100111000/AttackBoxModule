@@ -68,6 +68,7 @@ RUN set -eux; \
     useradd --create-home --home-dir /home/susanne --shell /bin/bash susanne; \
     mkdir -p /opt/gogs/custom/conf /opt/gogs/data/repositories /opt/gogs/data/attachments /opt/gogs/data/sessions /opt/gogs/log /run/sshd /run/mysqld /var/www/health/storage /var/www/health/bootstrap/cache; \
     chown -R gogs:gogs /opt/gogs; \
+    chown -R root:root /opt/health/flags; chmod 0700 /opt/health/flags; chmod 0600 /opt/health/flags/*.txt; \
     chown -R www-data:www-data /var/www/health/storage /var/www/health/bootstrap/cache; \
     chmod -R 0775 /var/www/health/storage /var/www/health/bootstrap/cache; \
     chmod 0755 /usr/local/bin/health-entrypoint /usr/local/bin/health-healthcheck; \

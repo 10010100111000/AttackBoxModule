@@ -142,6 +142,7 @@ def main() -> None:
 
     user_flag = ssh(password, "cat /home/susanne/user.txt")
     assert user_flag == EXPECTED["user"], "SSH user Flag did not match this image release"
+    ssh(password, "test ! -r /opt/health/flags/web.txt && test ! -r /opt/health/flags/user.txt && test ! -r /opt/health/flags/root.txt")
 
     # Create a legitimate monitoring task, then alter only that persisted row
     # over the SSH user's database credentials, as in the original attack path.
