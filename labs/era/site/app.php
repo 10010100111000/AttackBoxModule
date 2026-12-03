@@ -23,7 +23,7 @@ function page(string $title, string $body): never {
     $nav = $signedIn
         ? '<a href="/manage.php">Manage Files</a><a href="/upload.php">Upload Files</a>'
           .'<a href="/reset.php">Update Security Questions</a><a href="/logout.php">Sign Out</a>'
-        : '<a href="/">Home</a><a href="/login.php">Sign In</a><a href="/security_login.php">Security Questions</a>';
+        : '<a href="/">Home</a><a href="/login.php">Sign In</a><a href="/register.php">Create Account</a><a href="/security_login.php">Security Questions</a>';
     echo '<!DOCTYPE HTML><!-- Adapted from Identity by HTML5 UP. Licensed CC BY 3.0. https://html5up.net/identity -->'
         .'<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         .'<title>'.esc($title).' | Era Storage</title>'
@@ -83,7 +83,8 @@ if ($route === '' || $route === 'app.php' || $route === 'index.php') {
         .'<div class="actions"><a class="action" href="/manage.php">Manage Files</a>'
         .'<a class="action" href="/upload.php">Upload Files</a>'
         .'<a class="action" href="/reset.php">Update Security Questions</a>'
-        .'<a class="action" href="/login.php">Sign In</a></div>';
+        .'<a class="action" href="/login.php">Sign In</a>'
+        .'<a class="action" href="/register.php">Create Account</a></div>';
     page('Welcome to Era Storage!', $intro);
 }
 
@@ -102,7 +103,8 @@ if ($route === 'login.php') {
     page('Sign in', '<p>Access your company file storage.</p><p class="error">'.esc($error).'</p>'
         . '<form method="post"><label>Username<input name="username"></label>'
         . '<label>Password<input name="password" type="password"></label><button>Sign in</button></form>'
-        . '<p><a href="/security_login.php">Login using security questions</a></p>');
+        . '<p><a href="/security_login.php">Login using security questions</a></p>'
+        . '<p>New to Era? <a href="/register.php">Create an account</a>.</p>');
 }
 if ($route === 'security_login.php') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
