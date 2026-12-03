@@ -1,6 +1,6 @@
 # BoardLight — single-container HTB machine reproduction
 
-**Status: original Dolibarr 17.0.0 Lab and continuous Web → SSH → Root E2E passed.** [BoardLight CI #47123068955](https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955) verifies the authentic CMS vulnerability, extracts the actual application credential through Web RCE, authenticates over SSH, and obtains the exact Root Flag through the native Enlightenment SUID helper. All three Flags and the normal business checks passed in one target container. The previous Dolibarr 24.0.4 business prototype has been superseded.
+**Status: original Dolibarr 17.0.0 Lab and continuous Web → SSH → Root E2E passed.** [BoardLight CI #47128596397](https://github.com/10010100111000/AttackBoxModule/actions/runs/47128596397) verifies the authentic CMS vulnerability, extracts the actual application credential through Web RCE, authenticates over SSH, and obtains the exact Root Flag through the native Enlightenment SUID helper. All three Flags and the normal business checks passed in one target container. The previous Dolibarr 24.0.4 business prototype has been superseded.
 
 ## Evidence and source
 
@@ -59,7 +59,7 @@ The reconstructed corporate marketing pages are custom PHP/CSS based on publicly
 | Orders | `/commande/list.php` | Display linked real orders | Passed CI #47002393154 |
 | Invoices | `/compta/facture/list.php` | Display linked real invoices | Passed CI #47002393154 |
 | Website module | Native `/website/index.php` | Authentic CMS page editor, create/edit/view HTML; restricted PHP bypass | Native HTTP editor and exact Web Flag proven by CI #47004718850 |
-| SSH | TCP 22 | OpenSSH password authentication for larissa | Credential recovered through Web RCE, actual SSH login and exact User Flag passed CI #47123068955 |
+| SSH | TCP 22 | OpenSSH password authentication for larissa | Credential recovered through Web RCE, actual SSH login and exact User Flag passed CI #47128596397 |
 
 No fake-success routes, no direct links from homepage to the hidden CRM. The public form stores inquiries in `/var/lib/boardlight/contacts/messages.jsonl` and explicitly says email is not sent. Raw CMS data is not exposed through the public vhost.
 
@@ -86,7 +86,7 @@ Map `boardlight.trytopwn.test` and `crm.boardlight.trytopwn.test` to `127.0.0.1`
 
 ## Current verification evidence
 
-**[CI #47123068955](https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955) — full-chain success, 2026-12-03 (UTC).**
+**[CI #47128596397](https://github.com/10010100111000/AttackBoxModule/actions/runs/47128596397) — full-chain success, 2026-12-03 (UTC).**
 
 All checks ran in one workflow against **one target container**, with one external test client. Unlike the earlier staged checks, the attack path now carries the credential extracted by the Web foothold into the actual SSH login and invokes the Root helper from that same SSH identity.
 
@@ -98,7 +98,7 @@ All checks ran in one workflow against **one target container**, with one extern
 | Root | The same SSH login invokes the authentic Enlightenment 0.23.1-4 SUID helper; it produces an effective UID 0 proof and reads the exact Root Flag | **PASS** |
 | Operations | Container restart and health check; cleanup | **PASS** |
 
-Measured from this run: image **285,143,594 bytes**, memory **110.7 MiB**, **41 PIDs** after restart. The log confirms `larissa` has `groups=1000(larissa),4(adm)`, and the helper is `4750 root:larissa`.
+Measured from this run: image **285,143,575 bytes**, memory **113.3 MiB**, **42 PIDs** after restart. The log confirms `larissa` has `groups=1000(larissa),4(adm)`, and the helper is `4750 root:larissa`.
 
 ### Earlier Root blocker and fix
 
