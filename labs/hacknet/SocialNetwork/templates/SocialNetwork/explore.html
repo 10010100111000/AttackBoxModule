@@ -23,7 +23,7 @@
     <div class="pagination">{% if page > 1 %}<a href="?page={{ page|add:'-1' }}&keyword={{ keyword|urlencode }}">Previous</a>{% endif %}{% if has_next %}<a href="?page={{ page|add:'1' }}&keyword={{ keyword|urlencode }}">Next</a>{% endif %}</div>
   </section>
   <aside class="side-column">
-    <section class="side-card"><p class="eyebrow">Community notes</p><h3>From the network</h3>{% for item in news %}<p class="news-item">{{ item }}</p>{% endfor %}</section>
+    <section class="side-card"><p class="eyebrow">Live security news</p><h3>From The Hacker News</h3>{% for item in news %}<p class="news-item"><a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></p>{% empty %}<p class="muted">Live feed is temporarily unavailable.</p>{% endfor %}</section>
     <section class="side-card"><p class="eyebrow">Your account</p><h3>Keep your profile current</h3><p class="muted">Add a short description and connect with researchers whose work you follow.</p><a href="/profile/edit" class="text-link">Edit profile →</a></section>
   </aside>
 </div>

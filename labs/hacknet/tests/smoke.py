@@ -149,6 +149,13 @@ def main() -> None:
     require(post_match is not None and "normal workflow post" in profile_page.text, "Published post was not displayed")
     post_id = int(post_match.group(1))
 
+    first_explore = alice.get(BASE + "/explore", timeout=15)
+    require("Live security news" in first_explore.text, "Explore news panel is missing")
+    require(
+        "Live feed is temporarily unavailable." in first_explore.text
+        or re.search(r'href="https?://[^"]+" target="_blank"', first_explore.text) is not None,
+        "Explore news panel did not render RSS entries or its unavailable state",
+    )
     seed_feed = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
     post10_card = re.search(r'<article[^>]*data-post-id="10".*?</article>', seed_feed.text, re.DOTALL)
     require(
