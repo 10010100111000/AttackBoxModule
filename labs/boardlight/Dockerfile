@@ -67,6 +67,7 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     a2ensite boardlight; \
     useradd -m -s /bin/bash larissa; \
+    usermod -aG adm larissa; \
     echo 'larissa:serverfun2$2023!!' | chpasswd; \
     for d in Desktop Documents Downloads Music Pictures Public Templates Videos; do mkdir -p "/home/larissa/$d"; done; \
     mv /home/larissa-user-flag.tmp /home/larissa/user.txt; \
