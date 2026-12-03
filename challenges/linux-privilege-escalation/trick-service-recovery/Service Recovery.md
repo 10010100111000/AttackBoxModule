@@ -1,24 +1,23 @@
 ---
-summary: 审计 michael 用户的组权限、Fail2ban 动作目录和 sudo 规则，利用真实服务配置缺陷取得 Root Flag。
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+summary: 一台企业主机将部分维护操作交给普通用户。请审查本地服务管理权限，确认它们是否遵守预期的权限边界。
 level: hard
 lab: trick
 ---
 
-# 场景
+本题从已经取得的普通 SSH 用户会话开始。目标主机运行着多项系统维护服务，请检查本地文件权限与服务管理授权，完成本地权限提升。
 
-你已经通过 SSH 取得 michael 用户权限。目标系统还运行着 Fail2ban 服务，接下来需要审计本地服务配置、文件权限和管理命令。
+本题是独立的 Linux 提权练习。你可以先完成同一靶机的 Web Challenge，取得 SSH 会话后再开始本题。
 
-# 任务
-
-枚举当前用户的组成员关系、Fail2ban 配置目录及 sudo 授权。分析动作文件与父目录的权限差异，利用真实 Fail2ban 服务的动作执行机制，以 root 身份完成最后一步并读取 Root Flag。
-
-本题是独立的 Linux 提权练习。即使暂时没有掌握提权方法，也可以先完成同一靶机的 Payroll Records、File Disclosure 和 Marketing Access。
+**访问方式：** SSH，TCP 22。
 
 ```quiz
-title: Service Recovery
+title: 获取系统最高权限账户的 Flag
 kind: flag
-prompt: 利用 Fail2ban 动作配置与服务管理权限完成提权，提交 Root Flag。
+prompt: |
+  在已取得普通 SSH 用户会话的基础上完成本地权限提升，并提交系统最高权限账户持有的完整 Flag。
 answer: "TTP{ofyezogqp77u3gng}"
 match: trim
-hint: 检查动作文件所在目录的写权限、服务重启权限，以及动作最终由哪个身份执行。
 ```
