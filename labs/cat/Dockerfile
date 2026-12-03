@@ -1,4 +1,5 @@
 FROM gitea/gitea:1.22.0@sha256:ff5addffde6abf6e57a7def08f45281eab2a86d2ff6cd92ac88ff84263a87547 AS gitea-binary
+RUN apk add --no-cache xz && xz -9 /app/gitea/gitea
 
 FROM debian:bullseye-slim
 ENV DEBIAN_FRONTEND=noninteractive
@@ -12,12 +13,12 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       apache2 php7.4 libapache2-mod-php7.4 php7.4-sqlite3 php7.4-gd php7.4-mbstring php7.4-xml \
       sqlite3 openssh-server git postfix mailutils supervisor curl ca-certificates \
-      chromium chromium-driver python3 python3-selenium iproute2 procps musl; \
+      chromium chromium-driver python3 python3-selenium iproute2 procps musl xz-utils; \
     rm -rf /var/lib/apt/lists/*; \
     mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
       /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data /var/lib/gitea/log \
       /var/lib/gitea/repositories /var/mail /opt/cat
-COPY --from=gitea-binary /app/gitea/gitea /usr/local/bin/gitea
+COPY --from=gitea-binary /app/gitea/gitea.xz /opt/gitea.xz
 COPY --from=gitea-binary /lib/ld-musl-x86_64.so.1 /lib/ld-musl-x86_64.so.1
 COPY --from=gitea-binary /lib/libc.musl-x86_64.so.1 /lib/libc.musl-x86_64.so.1
 COPY site/ /var/www/cat.trytopwn.test/
@@ -33,7 +34,7 @@ COPY flags/root.txt /opt/cat/flags/root.txt
 COPY gitea-seed/ /opt/cat/gitea-seed/
 COPY scripts/ /opt/cat/scripts/
 RUN set -eu; \
-    /usr/local/bin/gitea --version; \
+    xz -t /opt/gitea.xz; \
     groupadd --gid 1000 axel; useradd --uid 1000 --gid axel --create-home --shell /bin/bash axel; \
     groupadd --gid 1001 rosa; useradd --uid 1001 --gid rosa --groups adm --create-home --shell /bin/bash rosa; \
     groupadd --gid 1003 reviewer; useradd --uid 1002 --create-home --groups mail,reviewer --shell /bin/bash jobert; \
@@ -43,7 +44,6 @@ RUN set -eu; \
     chmod 0755 /var/www/cat.trytopwn.test; \
     chmod 0775 /var/www/cat.trytopwn.test/uploads; \
     a2enmod rewrite headers; \
-    chown root:root /usr/local/bin/gitea; chmod 0755 /usr/local/bin/gitea; \
     chmod 0600 /opt/cat/schema.sql; \
     chmod 0700 /opt/cat/scripts/entrypoint.sh /opt/cat/scripts/init-gitea.sh /opt/cat/scripts/seed-access-log.sh /opt/cat/scripts/healthcheck.sh; \
     chown root:reviewer /opt/cat/scripts/reviewer.py; chmod 0750 /opt/cat/scripts/reviewer.py; \

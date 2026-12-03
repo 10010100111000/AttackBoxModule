@@ -6,6 +6,12 @@ mkdir -p /var/www/cat.trytopwn.test/uploads /var/www/flags /databases /var/mail 
     /run/sshd /run/supervisor /var/log/apache2 /var/log/supervisor \
     /home/jobert/.cache/cat-reviewer
 
+if [ ! -x /usr/local/bin/gitea ]; then
+    xz -dc /opt/gitea.xz > /usr/local/bin/gitea.tmp
+    chmod 0755 /usr/local/bin/gitea.tmp
+    mv /usr/local/bin/gitea.tmp /usr/local/bin/gitea
+fi
+
 if [ ! -s /databases/cat.db ]; then
     sqlite3 /databases/cat.db < /opt/cat/schema.sql
 fi
