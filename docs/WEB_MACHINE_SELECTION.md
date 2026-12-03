@@ -38,7 +38,9 @@
 
 **HTB Conversor** 已通过 [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205) 合并 main。真实 Web→User→Root 完整玩家侧 E2E [CI #47198016385](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) 与 GHCR 发布 [CI #47198016122](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) 均通过。已发布 `conversor-latest` 与 `conversor-sha-4ffbc8820950`，digest `sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a`。目标镜像 269,313,560 bytes，运行样本 59.1 MiB / 68 PIDs。Root 阶段需要单独配置目标容器私有 PID namespace 内的 `CAP_SYS_PTRACE`，没有增加全局默认 capabilities。
 
-**HTB Artificial** 是当前唯一活动项目，已有 [PR #115](https://github.com/10010100111000/AttackBoxModule/pull/115)，但分支落后 main 381 个提交且尚未通过完整验收。先同步主分支、检查正常业务与四阶段真实攻击链，再决定是否合并。Bamboo 保留为下一候选，不与 Artificial 并行制作。
+**HTB Delivery** 已完成单目标重建，最终 PR-head 完整玩家侧 E2E [CI #47203717412](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412) 通过：真实工单邮件验证、Mattermost Internal、SSH User、bcrypt 离线恢复、`su` Root、负面认证与重启持久性均通过；镜像 849,055,778 bytes，运行 198.4 MiB / 67 PIDs。独立 Web Flag 是 TryToPwn 教学扩展，原机目标为 User / Root。PR #203 待合并。
+
+**HTB Artificial** 是是下一待处理项目，已有 [PR #115](https://github.com/10010100111000/AttackBoxModule/pull/115)，但分支落后 main 381 个提交且尚未通过完整验收。先同步主分支、检查正常业务与四阶段真实攻击链，再决定是否合并。Bamboo 保留为下一候选，不与 Artificial 并行制作。
 
 
 ## 合并的准入条件

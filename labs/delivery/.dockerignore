@@ -1,0 +1,6 @@
+tests/
+.git/
+*.log
+__pycache__/
+*.pyc
+flags/releases/*.tmp

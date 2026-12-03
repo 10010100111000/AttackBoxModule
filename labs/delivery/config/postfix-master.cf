@@ -1,0 +1,2 @@
+osticket  unix  -       n       n       -       -       pipe
+  flags=Rq user=www-data argv=/usr/bin/python3 /usr/local/bin/delivery-ticket-pipe.py ${recipient}

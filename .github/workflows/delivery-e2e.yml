@@ -1,0 +1,160 @@
+name: Delivery single-target build and player E2E
+
+on:
+  push:
+    branches: [lab/htb-delivery]
+    paths:
+      - "labs/delivery/**"
+      - "scripts/generate_delivery_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/LAB_WRITEUP_STANDARD.md"
+      - "challenges/delivery-identity/**"
+      - "challenges/delivery-user/**"
+      - "challenges/delivery-root/**"
+      - "catalog/web-curriculum.json"
+      - "docs/WEB_ROADMAP.md"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/delivery-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/delivery/**"
+      - "scripts/generate_delivery_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/LAB_WRITEUP_STANDARD.md"
+      - "challenges/delivery-identity/**"
+      - "challenges/delivery-user/**"
+      - "challenges/delivery-root/**"
+      - "catalog/web-curriculum.json"
+      - "docs/WEB_ROADMAP.md"
+      - "docs/CHALLENGE_TAXONOMY.md"
+      - ".github/workflows/delivery-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: delivery
+  cancel-in-progress: true
+
+jobs:
+  delivery:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release and generated Challenge writeups
+        run: |
+          python3 scripts/generate_delivery_release.py --version 0.1.0 --check
+          python3 scripts/sync_challenge_writeups.py --lab delivery --check
+          git diff --exit-code -- labs/delivery/flags challenges/delivery-identity challenges/delivery-user challenges/delivery-root
+
+      - name: Build one target image
+        run: docker build --pull -t ttp-delivery:ci -f labs/delivery/Dockerfile labs/delivery
+
+      - name: Record image size
+        run: docker image inspect ttp-delivery:ci --format 'DELIVERY_IMAGE_BYTES={{.Size}}'
+
+      - name: Start one isolated target
+        run: |
+          echo "127.0.0.1 delivery.trytopwn.test helpdesk.delivery.trytopwn.test" | sudo tee -a /etc/hosts
+          docker run -d --name delivery-ci \
+            --memory 2g --cpus 2 --pids-limit 512 \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:18065:8065 -p 127.0.0.1:12222:22 \
+            ttp-delivery:ci
+
+      - name: Wait for target health
+        run: |
+          for i in $(seq 1 180); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' delivery-ci)"
+            if [ "$status" = healthy ]; then exit 0; fi
+            if [ "$(docker inspect -f '{{.State.Status}}' delivery-ci)" != running ]; then
+              docker logs delivery-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs delivery-ci
+          exit 1
+
+      - name: Record target runtime resources
+        run: docker stats --no-stream --format 'DELIVERY_MEMORY={{.MemUsage}} DELIVERY_PIDS={{.PIDs}}' delivery-ci
+
+      - name: Inspect image layer and runtime footprint
+        run: |
+          docker history --no-trunc --format 'LAYER_SIZE={{.Size}} CREATED_BY={{.CreatedBy}}' ttp-delivery:ci
+          docker exec delivery-ci sh -c 'du -xhd1 /opt /usr /var 2>/dev/null | sort -h'
+          docker exec delivery-ci sh -c 'du -xhd2 /opt/mattermost 2>/dev/null | sort -h | tail -n 40'
+          docker exec delivery-ci sh -c 'du -xhd2 /usr 2>/dev/null | sort -h | tail -n 40'
+
+      - name: Verify public and application entry points
+        run: |
+          curl -fsS -H 'Host: delivery.trytopwn.test' http://127.0.0.1:18080/ | grep -q 'DELIVERY'
+          curl -fsS -H 'Host: helpdesk.delivery.trytopwn.test' http://127.0.0.1:18080/ | grep -qi 'osticket'
+          curl -fsS http://127.0.0.1:18065/api/v4/system/ping | grep -q 'OK'
+          ssh-keyscan -p 12222 127.0.0.1 >/dev/null 2>&1
+
+      - name: Install network test dependencies
+        run: python3 -m pip install --disable-pip-version-check requests beautifulsoup4 paramiko bcrypt
+
+      - name: Verify Postfix dynamic recipient routing
+        run: |
+          docker exec delivery-ci postconf -h local_recipient_maps | grep -q 'local-recipient-regexp'
+          docker exec delivery-ci postmap -q '870508@delivery.trytopwn.test' regexp:/etc/postfix/local-recipient-regexp | grep -qx ticket
+          docker exec delivery-ci postmap -q '870508@delivery.trytopwn.test' regexp:/etc/postfix/transport-regexp | grep -qx 'osticket:'
+
+      - name: Run the real player-side attack chain
+        env:
+          DELIVERY_LANDING_URL: http://delivery.trytopwn.test:18080
+          DELIVERY_HELPDESK_URL: http://helpdesk.delivery.trytopwn.test:18080
+          DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:18065
+          DELIVERY_SSH_PORT: "12222"
+          DELIVERY_RELEASE_MANIFEST: labs/delivery/flags/releases/0.1.0.json
+          DELIVERY_E2E_STATE: /tmp/delivery-e2e-state.json
+        run: python3 labs/delivery/tests/e2e.py
+
+      - name: Restart target and verify business persistence
+        run: |
+          docker restart delivery-ci
+          for i in $(seq 1 90); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' delivery-ci)"
+            if [ "$status" = healthy ]; then break; fi
+            if [ "$(docker inspect -f '{{.State.Status}}' delivery-ci)" != running ]; then
+              docker logs delivery-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' delivery-ci)" = healthy
+          python3 labs/delivery/tests/persistence.py
+        env:
+          DELIVERY_HELPDESK_URL: http://helpdesk.delivery.trytopwn.test:18080
+          DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:18065
+          DELIVERY_SSH_PORT: "12222"
+          DELIVERY_RELEASE_MANIFEST: labs/delivery/flags/releases/0.1.0.json
+          DELIVERY_E2E_STATE: /tmp/delivery-e2e-state.json
+
+      - name: Inspect target logs on failure
+        if: failure()
+        run: |
+          docker logs delivery-ci || true
+          docker exec delivery-ci sh -c 'for f in /var/log/mail.log /var/log/supervisor/postfix.log /var/log/supervisor/postfix-error.log /var/log/supervisor/mattermost.log /var/log/supervisor/mattermost-error.log; do if [ -f "$f" ]; then echo "--- $f ---"; tail -n 160 "$f"; fi; done' || true
+          docker exec delivery-ci postconf -n || true
+          docker exec delivery-ci postmap -q '870508@delivery.trytopwn.test' regexp:/etc/postfix/local-recipient-regexp || true
+          docker exec delivery-ci postmap -q '870508@delivery.trytopwn.test' regexp:/etc/postfix/transport-regexp || true
+          docker exec delivery-ci postqueue -p || true
+          docker exec delivery-ci mysql --protocol=socket -uroot osticket -e 'SELECT ticket_id, number, user_id FROM ost_ticket ORDER BY ticket_id DESC LIMIT 5' || true
+          docker exec delivery-ci mysql --protocol=socket -uroot osticket -e 'SELECT id, thread_id, type, title FROM ost_thread_entry ORDER BY id DESC LIMIT 10' || true
+          mkdir -p /tmp/delivery-debug
+          for file in osticket-prereq.html osticket-config.html osticket-install-form.html osticket-install-result.html; do
+            docker cp "delivery-ci:/tmp/$file" "/tmp/delivery-debug/$file" >/dev/null 2>&1 || true
+          done
+          for file in /tmp/delivery-debug/*.html; do
+            [ -f "$file" ] || continue
+            echo "--- $file ---"
+            sed 's/<[^>]*>/ /g' "$file" | tr -s ' ' | grep -iE 'error|failed|unable|requires|invalid|database|missing|writable' | head -n 30 || true
+          done
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f delivery-ci >/dev/null 2>&1 || true

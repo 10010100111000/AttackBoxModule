@@ -2768,6 +2768,56 @@
         "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md",
         "challenges/integrated/cat-complete/Cat.md"
       ]
+    },
+    {
+      "id": "delivery",
+      "path": "labs/delivery",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "service_pivot",
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "business_logic.type-trust",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.weak-password-controls"
+      ],
+      "implemented_skills": [
+        "business_logic.type-trust",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.weak-password-controls"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412",
+      "note": "HTB Delivery single-target reconstruction. Final PR-head player E2E passed: real osTicket ticket creation and SMTP verification mail, Mattermost email verification/open-team membership, Web/User/Root stages, offline bcrypt recovery, real su, and restart persistence. The standalone Web Flag and Email Identity Challenge are TryToPwn teaching extensions; the original HTB objectives are User and Root. Exact original osTicket patch version remains unconfirmed; selected upstream commit is disclosed as a reconstruction candidate. No Worker deployment or GHCR publication is claimed.",
+      "variant_profile": {
+        "technology": "Debian 10/Buster, Nginx, PHP 7.3, osTicket 1.14.1 candidate, Postfix, Mattermost 5.30.0, MariaDB, OpenSSH",
+        "initial_discovery": "Public logistics landing page, guest HelpDesk and Mattermost Team Workspace",
+        "key_constraint_or_mechanism": "Trust boundary between ticket-number-derived email aliases and Mattermost email ownership verification; subsequent credential disclosure and password reuse",
+        "attack_path": "Guest support ticket -> generated email alias -> real SMTP verification email in osTicket thread -> Mattermost Internal channel -> SSH maildeliverer -> Mattermost DB bcrypt hash -> offline password recovery -> su root",
+        "incremental_learning_value": "One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities.",
+        "confidence": "single_target_full_chain_e2e_passed_pending_merge"
+      },
+      "skill_mapping_stage": "delivery_single_target_full_chain_verified",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412",
+      "e2e_ci_commit": "0a0ad92de43dbfcc472f38fa597174ca1b5a1b45",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [

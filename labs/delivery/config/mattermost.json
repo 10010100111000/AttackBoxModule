@@ -1,0 +1,60 @@
+{
+  "ServiceSettings": {
+    "SiteURL": "http://delivery.trytopwn.test:8065",
+    "ListenAddress": ":8065",
+    "EnableEmailInvitations": false,
+    "EnableOnlyAdminIntegrations": false,
+    "EnableCustomEmoji": true,
+    "EnableIncomingWebhooks": true,
+    "EnableOutgoingWebhooks": true
+  },
+  "TeamSettings": {
+    "SiteName": "Delivery",
+    "EnableUserCreation": true,
+    "EnableOpenServer": true,
+    "EnableTeamCreation": false,
+    "ExperimentalDefaultChannels": [
+      "town-square"
+    ]
+  },
+  "SqlSettings": {
+    "DriverName": "mysql",
+    "DataSource": "mmuser:Crack_The_MM_Admin_PW@tcp(127.0.0.1:3306)/mattermost?charset=utf8mb4,utf8&readTimeout=30s&writeTimeout=30s",
+    "DataSourceReplicas": [],
+    "MaxIdleConns": 10,
+    "MaxOpenConns": 10,
+    "Trace": false,
+    "AtRestEncryptKey": "0123456789abcdef0123456789abcdef"
+  },
+  "EmailSettings": {
+    "EnableSignUpWithEmail": true,
+    "EnableSignInWithEmail": true,
+    "EnableSignInWithUsername": true,
+    "RequireEmailVerification": true,
+    "SendEmailNotifications": true,
+    "FeedbackName": "Mattermost",
+    "FeedbackEmail": "no-reply@delivery.trytopwn.test",
+    "ReplyToAddress": "no-reply@delivery.trytopwn.test",
+    "EnableSMTPAuth": false,
+    "SMTPUsername": "",
+    "SMTPPassword": "",
+    "SMTPServer": "127.0.0.1",
+    "SMTPPort": "25",
+    "ConnectionSecurity": "",
+    "SkipServerCertificateVerification": true
+  },
+  "LogSettings": {
+    "EnableConsole": true,
+    "ConsoleLevel": "INFO",
+    "EnableFile": true,
+    "FileLevel": "INFO",
+    "FileLocation": "/opt/mattermost/logs"
+  },
+  "FileSettings": {
+    "Directory": "/opt/mattermost/data"
+  },
+  "PluginSettings": {
+    "Directory": "/opt/mattermost/plugins",
+    "ClientDirectory": "/opt/mattermost/client/plugins"
+  }
+}
