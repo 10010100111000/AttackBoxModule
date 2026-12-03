@@ -1,0 +1,83 @@
+{
+  "lab": "perfection",
+  "reference_machine": "HTB Perfection",
+  "reference_release": "2024-03-02",
+  "references": [
+    "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
+    "https://01xjb.github.io/writeups/hackthebox/linux/easy/perfection/",
+    "https://writeups.csirt.muni.cz/content/htb/Machines/Perfection/writeup/"
+  ],
+  "application_source": {
+    "availability": "The original Sinatra application is not published as a standalone upstream repository. The complete relevant main.rb implementation is documented in the 0xdf Beyond Root analysis.",
+    "implementation": "The route and vulnerable ERB construction are reconstructed from that source listing. Public pages are a restrained functional reconstruction, not a claim of pixel-identical original HTML.",
+    "vulnerability_fidelity": "Preserves the original /weighted-grade and /weighted-grade-calc routes, five category/grade/weight fields, line-anchored allowlist validation, dynamic ERB template concatenation and result(binding) evaluation."
+  },
+  "runtime": {
+    "os": "Ubuntu 22.04",
+    "ruby": "Ubuntu Jammy Ruby 3.0.x",
+    "sinatra": "Ubuntu ruby-sinatra package",
+    "webrick": "Ubuntu ruby-webrick package; target footer identifies WEBrick 1.7.0",
+    "web_server": "Nginx reverse proxy to Sinatra on 127.0.0.1:3000",
+    "ssh": "OpenSSH server",
+    "database": "SQLite 3",
+    "privilege_escalation": "Ubuntu sudo group default policy"
+  },
+  "services": [
+    {
+      "name": "nginx",
+      "listen": "0.0.0.0:80",
+      "purpose": "public website and reverse proxy"
+    },
+    {
+      "name": "sinatra-webrick",
+      "listen": "127.0.0.1:3000",
+      "purpose": "weighted grade calculator"
+    },
+    {
+      "name": "sshd",
+      "listen": "0.0.0.0:22",
+      "purpose": "Susan's real SSH account"
+    }
+  ],
+  "intended_stages": [
+    {
+      "id": "user-flag",
+      "mechanism": "Ruby ERB SSTI through newline bypass of the category allowlist; the Sinatra process runs as susan.",
+      "classification": "application-level SSTI; no third-party CVE is claimed."
+    },
+    {
+      "id": "root-flag",
+      "mechanism": "Read the local password policy and SQLite SHA-256 hash, recover the policy-conforming password with a Hashcat mask attack, authenticate over SSH and use the actual sudo group permission."
+    }
+  ],
+  "deterministic_ci_fixture": {
+    "reason": "The original published Susan hash corresponds to a nine-digit suffix that would require hundreds of millions of SHA-256 candidates in a CPU-only CI runner.",
+    "difference": "The CI image uses a different SHA-256 value for Susan, generated from the valid policy-conforming password susan_nasus_7. Hashcat still performs the real SHA-256 mask attack with incremental digit lengths; no password or command is returned by a test endpoint.",
+    "other_user_hashes": "The other four published credential hashes are retained."
+  },
+  "acceptance": {
+    "status": "passed",
+    "workflow": ".github/workflows/perfection-lab.yml",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47158859711",
+    "tested_commit": "de4530a4553ac81b4e457a660e06b0d8424376a5",
+    "checks": [
+      "Flag Manifest and Challenge answer synchronization",
+      "Ruby, shell, Python and JSON syntax",
+      "Generated Challenge Writeup consistency",
+      "One-target Docker build and health startup",
+      "Home, About, calculator, CSS, normal weighted calculation and invalid-total behavior",
+      "HTTP newline-filter bypass and real ERB SSTI returning exact User Flag",
+      "Mail password policy and SQLite SHA-256 disclosure through the same HTTP SSTI",
+      "Hashcat incremental SHA-256 mask recovery",
+      "Real SSH authentication and exact User Flag",
+      "Real sudo authorization and exact Root Flag",
+      "Container restart and health recovery"
+    ],
+    "measured_runtime": {
+      "image_bytes": 68073274,
+      "memory_mib": "43.03",
+      "pids": 11,
+      "measurement": "GitHub Actions runner, after restart and health recovery; one container"
+    }
+  }
+}

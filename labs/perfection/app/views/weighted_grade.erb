@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfection | Weighted Grade Calculator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Perfection</a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/weighted-grade" aria-current="page">Weighted Grade Calculator</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="page-heading">
+      <p class="eyebrow">ACADEMIC TOOL</p>
+      <h1>Weighted Grade Calculator</h1>
+      <p>Enter a maximum of five category names, your grade in each category out of 100, and its weight. Enter N/A and 0 for any unused row.</p>
+    </section>
+    <form class="panel calculator" action="/weighted-grade-calc" method="post">
+      <div class="form-head"><span>Category</span><span>Grade</span><span>Weight</span></div>
+      <% 5.times do |index| %>
+        <div class="form-row">
+          <label class="sr-only" for="category<%= index + 1 %>">Category <%= index + 1 %></label>
+          <input id="category<%= index + 1 %>" name="category<%= index + 1 %>" placeholder="Category <%= index + 1 %>" required>
+          <label class="sr-only" for="grade<%= index + 1 %>">Grade <%= index + 1 %></label>
+          <input id="grade<%= index + 1 %>" name="grade<%= index + 1 %>" type="number" min="0" max="100" placeholder="0-100" required>
+          <label class="sr-only" for="weight<%= index + 1 %>">Weight <%= index + 1 %></label>
+          <input id="weight<%= index + 1 %>" name="weight<%= index + 1 %>" type="number" min="0" max="100" placeholder="%" required>
+        </div>
+      <% end %>
+      <button type="submit">Calculate</button>
+    </form>
+  </main>
+  <footer class="site-footer">Powered by WEBrick 1.7.0</footer>
+</body>
+</html>
