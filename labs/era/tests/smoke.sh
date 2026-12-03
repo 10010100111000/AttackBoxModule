@@ -30,6 +30,9 @@ test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "Sign in" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -F "Create an account" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/security_login.php | grep -F "security questions" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -F 'href="/register.php">Create Account</a>' >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F 'href="/register.php">Create an account</a>' >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/security_login.php | grep -F 'href="/register.php">Create an account</a>' >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/files/site-backup-30-08-24.zip)" = 403
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" "http://127.0.0.1/download.php?id=54&dl=true")" = 302
 echo "PASS: direct backup storage is denied and unauthenticated IDOR is blocked"
