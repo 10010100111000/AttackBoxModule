@@ -1,0 +1,48 @@
+{
+  "users": [
+    {
+      "username": "admin@imagery.lab",
+      "password": "5d9c1d507a3f76af1e5c97a3ad1eaa31",
+      "isAdmin": true,
+      "displayId": "f8p10uw0",
+      "isTestuser": false
+    },
+    {
+      "username": "testuser@imagery.lab",
+      "password": "2c65c8d7bfbca32a3ed42596192384f6",
+      "isAdmin": false,
+      "displayId": "8utz23o5",
+      "isTestuser": true
+    },
+    {
+      "username": "mark@imagery.lab",
+      "password": "01c3d2e5bdaf6134cec0a367cf53e535",
+      "isAdmin": false,
+      "displayId": "868facaf",
+      "isTestuser": false
+    },
+    {
+      "username": "web@imagery.lab",
+      "password": "84e3c804cf1fa14306f26f9f3da177e0",
+      "isAdmin": true,
+      "displayId": "7be291d4",
+      "isTestuser": false
+    }
+  ],
+  "images": [],
+  "image_collections": [
+    {
+      "name": "My Images"
+    },
+    {
+      "name": "Unsorted"
+    },
+    {
+      "name": "Converted"
+    },
+    {
+      "name": "Transformed"
+    }
+  ],
+  "bug_reports": []
+}

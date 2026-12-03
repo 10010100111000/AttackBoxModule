@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **46 台 Lab**
+- **47 台 Lab**
 - **31 台统一 E2E 通过**
-- **10 台专用完整攻击链 CI 通过**
+- **11 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：41 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：42 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **43 / 44 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
+- **44 / 45 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **59 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **115 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 15 / 31 个主题。
+- **120 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 15 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 44 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、10 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
+当前 45 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、11 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -83,6 +83,7 @@
 | Ledger | [单目标 HTTP + 桌面浏览器 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程与三个真实 HTTP 阶段通过；桌面浏览器只做关键页面和发票控件 smoke，不做移动端或产品级 UI 验收。镜像 148,668,970 bytes，运行内存 56.49 MiB，3 PIDs。 |
 | Health | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767) | 单容器 Debian 12 / PHP 8.3 / Laravel 13.17+ / MariaDB 10.11；真实 Gogs 0.5.5.1010 Beta。普通 Webhook CRUD、重定向 SSRF、Gogs SQLi、PBKDF2 凭据恢复、SSH User、Root cron 文件读取与 SSH Root 全链通过。三枚版本化 Flag、三个累积 Challenge；镜像 647,125,447 bytes，运行内存 130.2 MiB、33 PIDs；GHCR `health-latest` / `health-sha-b419b2fe010d` 已发布。 |
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
+| Imagery | [三 Flag 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665) | 单容器 Flask/Chromium/ImageMagick/Charcol。独立非特权玩家完整通过存储型 XSS、管理员路径遍历、MD5/pyAesCrypt 恢复、crop 命令注入、mark、root cron，并逐一验证三枚 Manifest/Challenge Flag。镜像 341,700,394 bytes；运行 247.1 MiB / 131 PIDs。PR #201 已 ready for review，尚未合并或发布 GHCR。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异已披露。 |
 
 ## 其余 main Lab
 
@@ -102,7 +103,7 @@
 
 ## 下一步
 
-**当前 catalog 共 46 台 Lab，44 台具备相应 E2E 通过证据（30 台统一、10 台专用完整链、3 台专用分段），其余以 JSON 的状态为准。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
+**当前 catalog 共 47 台 Lab，45 台具备相应 E2E 通过证据（31 台统一、11 台专用完整链、3 台专用分段），其余 2 台以 JSON 状态为准：Conversor、Underpass。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
 
 ## Race 发布门槛
 

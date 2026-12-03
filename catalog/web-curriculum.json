@@ -2631,6 +2631,63 @@
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767",
       "e2e_ci_commit": "e0fcdfb931afd17f46d1c536bed16ea268c067ec"
+    },
+    {
+      "id": "imagery",
+      "path": "labs/imagery",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "file_read",
+        "command_injection",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "file_read.path-traversal",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "file_read.path-traversal",
+        "command_injection.basic-rce",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
+      "note": "HTB Imagery 的单目标三 Flag 玩家侧完整攻击链 E2E 已通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。PR #201 已 ready for review，尚未合并或发布 GHCR。",
+      "variant_profile": {
+        "technology": "Python 3.12.7, Flask/Werkzeug, persistent Chromium, ImageMagick, pyAesCrypt, OpenSSH, cron",
+        "initial_discovery": "Public image gallery with registration, upload and bug-report workflows",
+        "key_constraint_or_mechanism": "Stored XSS in the admin report renderer; admin log path traversal; ImageMagick crop shell=True; encrypted backup and custom Charcol cron manager",
+        "attack_path": "Report XSS -> admin session -> log path traversal -> testuser MD5 recovery -> crop command injection as web -> pyAesCrypt/mark credential recovery -> local su -> Charcol root cron -> Root Flag",
+        "incremental_learning_value": "One machine covers a genuine admin-browser XSS, filesystem path traversal, image-processing command injection, encrypted backup recovery and a custom root cron trust boundary.",
+        "confidence": "independent_three_flag_full_chain_e2e_passed; original application source and Charcol binary unavailable, reconstruction boundaries and teaching Web Flag documented in source-lock.json."
+      },
+      "skill_mapping_stage": "three_flag_full_chain_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
+      "e2e_ci_commit": "0b96877b0bf6ca1bcc7dc5c947c6023b44945724",
+      "challenge_slugs": [
+        "imagery-web",
+        "imagery-linux"
+      ]
     }
   ],
   "backlog": [
@@ -3455,6 +3512,21 @@
       "review_note": "Deferred from the current production queue. Retained as a standalone HTB candidate for possible later selection; do not combine it with other machines.",
       "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
       "selection_note": "当前先完成 HTB Conversor 的单机复刻。Browsed 仅作为后续独立候选保留，不属于当前制作队列。"
+    },
+    {
+      "id": "imagery",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/imagery",
+      "skills": [
+        "xss.stored",
+        "file_read.path-traversal",
+        "command_injection.basic-rce"
+      ],
+      "signature": "Stored XSS in the admin review browser -> activity-log path traversal -> ImageMagick crop shell injection -> encrypted backup credential pivot -> Charcol root cron",
+      "source_status": "source_verified",
+      "review_status": "in_progress",
+      "review_note": "用户已选定并正在制作。One target container, three versioned Flag stages. The original full Flask source and Charcol binary are unavailable; reconstructed boundaries are explicitly documented. Full E2E pending.",
+      "supplemental_objective": "TryToPwn adds a separate Web Flag to an existing admin-only audit record; original User and Root objectives remain distinct."
     }
   ],
   "lightweight_selection_policy": {

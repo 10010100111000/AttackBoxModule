@@ -34,7 +34,7 @@
 
 用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 已由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 发布：`health-latest` / `health-sha-b419b2fe010d`，digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`。
 
-当前主分支生产队列优先收尾 **Conversor Root 阶段**。Health 合并后不改变该队列顺序；按研究目录完成 Conversor Root 后再决定下一项。Java 方向仍排最后。
+**HTB Imagery** 已完成实现，PR #201 已 ready for review。2026-12-04 的专用三 Flag 完整玩家侧 E2E [CI #47185201665](https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665) 通过；普通页面、管理员 Chromium、真实攻击链、三枚 Manifest/Challenge Flag、重启健康检查、Writeup/课程校验及通用镜像构建均通过。单镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。原始完整 Flask 源码与 Charcol 二进制不可得，Web Flag 是已披露的 TryToPwn 教学扩展，重建边界已记录。PR 尚未合并，GHCR 尚未发布。完成 Imagery 后，制作队列回到 Conversor Root 阶段收尾建议；Java 方向仍排最后。
 
 ## 合并的准入条件
 
@@ -64,3 +64,13 @@
 ## Java
 
 Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成。
+
+
+## HTB Imagery — 实现与验收结果
+
+- **状态：** 实现完成，PR #201 ready for review；尚未合并 / 发布 GHCR。
+- **来源：** [HTB Imagery](https://www.hackthebox.com/machines/imagery)；主要研究依据为 [0xdf Writeup](https://0xdf.gitlab.io/2026/01/24/htb-imagery.html)。
+- **攻击阶段：** 管理员审阅流程中的存储型 XSS；管理日志路径遍历与 ImageMagick crop 命令注入；pyAesCrypt 备份凭据恢复与本地用户切换；Charcol root cron 权限边界。
+- **交付：** 一个目标镜像、两道可复用范围的 Challenge、三枚版本化 Flag。额外 Web Flag 是 TryToPwn 教学扩展，原机 User/Root 阶段保持独立。
+- **真实性边界：** 原始完整 Flask 源码与 Charcol 二进制不可得，重建部分会在 source-lock 中明确说明；不声称字节级复刻。
+- **验收：** [三 Flag 完整玩家侧 E2E #47185201665](https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665)、Writeup consistency、Web curriculum consistency、lab image build 均通过；重启健康检查通过。Worker 部署不属于本任务。

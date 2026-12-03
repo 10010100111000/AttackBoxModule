@@ -1,0 +1,6 @@
+tests/
+README.md
+writeup.md
+writeup-challenges.json
+source-lock.json
+.dockerignore
