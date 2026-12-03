@@ -95,8 +95,8 @@ if __name__ == '__main__':""",
 # Add a real downloadable PDF invoice endpoint using the upstream ORM models.
 # ReportLab is already a pinned runtime dependency in requirements.txt.
 source = source.replace(
-    "import os\\n",
-    "import os\\nfrom io import BytesIO\\nfrom flask import send_file\\nfrom reportlab.lib.pagesizes import A4\\nfrom reportlab.pdfgen import canvas\\n",
+    "import os\n",
+    "import os\nfrom io import BytesIO\nfrom flask import send_file\nfrom reportlab.lib.pagesizes import A4\nfrom reportlab.pdfgen import canvas\n",
     1,
 )
 pdf_route = r'''
