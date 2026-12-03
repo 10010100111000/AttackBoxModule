@@ -100,34 +100,176 @@ def main():
     assert "Technology that moves your business forward" in marketing
     print("PASS: default, payroll and marketing virtual hosts are distinct")
 
-    # Ordinary authenticated workflows must operate on actual MariaDB records,
-    # not just a fake admin dashboard reachable after a vulnerable login.
+    # Exercise the public SourceCodester payroll application as an ordinary administrator.
     from http.cookiejar import CookieJar
     from urllib.request import HTTPCookieProcessor, build_opener
+
     browser = build_opener(HTTPCookieProcessor(CookieJar()))
+
     def payroll_page(path, form=None):
         headers = {"Host": "preprod-payroll.trick.test"}
-        payload = None if form is None else urlencode(form).encode()
+        payload = None if form is None else urlencode(form, doseq=True).encode()
         if payload is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = Request(BASE + path, data=payload, headers=headers)
-        with browser.open(req, timeout=8) as reply:
+        with browser.open(req, timeout=12) as reply:
             return reply.geturl(), reply.read().decode("utf-8", errors="replace")
-    _, valid_login = payroll_page("/ajax.php?action=login", {"username": "Enemigosss", "password": "SuperGucciRainbowCake"})
+
+    def payroll_ajax(action, fields):
+        _, body = payroll_page("/ajax.php?action=" + action, fields)
+        value = body.strip()
+        assert value == "1", f"Payroll action {action} failed: {value!r}"
+        return value
+
+    _, valid_login = payroll_page(
+        "/ajax.php?action=login",
+        {"username": "Enemigosss", "password": "SuperGucciRainbowCake"},
+    )
     assert valid_login.strip() == "1", "Ordinary payroll login failed"
-    _, dashboard = payroll_page("/dashboard.php")
-    assert "Payroll overview" in dashboard and "12" in dashboard and "Pending reviews" in dashboard
-    _, employees = payroll_page("/employees.php")
-    assert "Employee directory" in employees and "Avery Cole" in employees and "Jordan Blake" in employees
-    _, filtered = payroll_page("/employees.php?q=Avery")
-    assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
-    _, payroll_list = payroll_page("/payroll.php")
-    assert "November 2022 payroll" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
-    _, signed_out = payroll_page("/logout.php")
-    assert "Sign in to your account" in signed_out, "Sign out did not return to login"
-    _, session_after_logout = payroll_page("/dashboard.php")
-    assert "Sign in to your account" in session_after_logout, "Payroll session survived sign out"
-    print("PASS: real employee, payroll, search, statistics and logout workflows")
+
+    _, dashboard = payroll_page("/index.php?page=home")
+    assert "Welcome back Administrator" in dashboard
+    for page, marker in (
+        ("department", "IT Department"),
+        ("position", "Programmer"),
+        ("allowances", "Phone"),
+        ("deductions", "Cash Advance"),
+        ("employee", "Employee List"),
+        ("attendance", "Attendance List"),
+        ("payroll", "Payroll List"),
+        ("users", "Administrator"),
+        ("site_settings", "Employee Payroll Management System"),
+    ):
+        _, rendered = payroll_page("/index.php?page=" + page)
+        assert marker in rendered, f"Payroll module {page} did not render its seeded business data"
+    print("PASS: original Payroll dashboard, departments, positions, allowances, deductions, employees, attendance, payroll, users and settings pages")
+
+    # Create a normal department/position and a new employee through the
+    # application's real AJAX actions, then attach recurring and one-time
+    # payroll adjustments. Monthly/semi-monthly rows must accept NULL dates.
+    payroll_ajax("save_department", {"name": "TTP Acceptance Operations"})
+    _, departments = payroll_page("/index.php?page=department")
+    assert "TTP Acceptance Operations" in departments
+
+    payroll_ajax("save_position", {
+        "name": "Acceptance Analyst",
+        "department_id": "4",
+    })
+    _, positions = payroll_page("/index.php?page=position")
+    assert "Acceptance Analyst" in positions
+
+    payroll_ajax("save_allowances", {
+        "allowance": "Shift Premium",
+        "description": "Acceptance recurring and one-time allowance",
+    })
+    _, allowances = payroll_page("/index.php?page=allowances")
+    assert "Shift Premium" in allowances
+
+    payroll_ajax("save_deductions", {
+        "deduction": "Meal Recovery",
+        "description": "Acceptance recurring and one-time deduction",
+    })
+    _, deductions = payroll_page("/index.php?page=deductions")
+    assert "Meal Recovery" in deductions
+
+    payroll_ajax("save_employee", {
+        "firstname": "Taylor",
+        "middlename": "",
+        "lastname": "Nguyen",
+        "position_id": "5",
+        "department_id": "4",
+        "salary": "42000",
+    })
+    _, employee_list = payroll_page("/index.php?page=employee")
+    assert "Taylor" in employee_list and "Nguyen" in employee_list
+    assert "Employee List" in employee_list
+    employee_id = 10
+
+    payroll_ajax("save_employee_allowance", [
+        ("employee_id", str(employee_id)),
+        ("allowance_id[]", "5"), ("type[]", "2"), ("amount[]", "500"), ("effective_date[]", ""),
+        ("allowance_id[]", "5"), ("type[]", "3"), ("amount[]", "250"), ("effective_date[]", "2025-01-15"),
+    ])
+    payroll_ajax("save_employee_deduction", [
+        ("employee_id", str(employee_id)),
+        ("deduction_id[]", "4"), ("type[]", "2"), ("amount[]", "100"), ("effective_date[]", ""),
+        ("deduction_id[]", "4"), ("type[]", "3"), ("amount[]", "50"), ("effective_date[]", "2025-01-15"),
+    ])
+    _, employee_detail = payroll_page("/view_employee.php?id=" + str(employee_id))
+    assert "Shift Premium" in employee_detail and "Meal Recovery" in employee_detail
+
+    payroll_ajax("save_employee_attendance", [
+        ("employee_id[]", str(employee_id)), ("log_type[]", "1"), ("datetime_log[]", "2025-01-15 08:00"),
+        ("employee_id[]", str(employee_id)), ("log_type[]", "2"), ("datetime_log[]", "2025-01-15 12:00"),
+        ("employee_id[]", str(employee_id)), ("log_type[]", "3"), ("datetime_log[]", "2025-01-15 13:00"),
+        ("employee_id[]", str(employee_id)), ("log_type[]", "4"), ("datetime_log[]", "2025-01-15 17:00"),
+    ])
+    _, attendance = payroll_page("/index.php?page=attendance")
+    assert "Taylor" in attendance and "2025-01-15" in attendance
+
+    payroll_ajax("save_payroll", {
+        "date_from": "2025-01-15",
+        "date_to": "2025-01-15",
+        "type": "2",
+    })
+    payroll_id = 2
+    _, edit_form = payroll_page("/manage_payroll.php?id=" + str(payroll_id))
+    assert 'name="date_from" value="2025-01-15"' in edit_form
+    assert 'name="date_to" value="2025-01-15"' in edit_form
+    assert 'value="2" selected' in edit_form
+
+    payroll_ajax("save_payroll", {
+        "id": str(payroll_id),
+        "date_from": "2025-01-14",
+        "date_to": "2025-01-15",
+        "type": "2",
+    })
+    _, edited_form = payroll_page("/manage_payroll.php?id=" + str(payroll_id))
+    assert 'name="date_from" value="2025-01-14"' in edited_form
+    assert 'name="date_to" value="2025-01-15"' in edited_form
+
+    payroll_ajax("calculate_payroll", {"id": str(payroll_id)})
+    _, payroll_items = payroll_page("/index.php?page=payroll_items&id=" + str(payroll_id))
+    assert "Taylor" in payroll_items and "Nguyen" in payroll_items
+    item_buttons = re.findall(r'class="btn btn-sm btn-outline-primary view_payroll" data-id="(\d+)"', payroll_items)
+    assert len(item_buttons) == 2, f"Payroll detail is not scoped to its selected cut-off: {len(item_buttons)} items"
+    _, payslip = payroll_page("/view_payslip.php?id=" + item_buttons[-1])
+    assert "Shift Premium Allowance" in payslip and "Meal Recovery Deduction" in payslip
+    _, print_view = payroll_page("/print_payroll.php?id=" + str(payroll_id))
+    assert "Taylor" in print_view
+    assert "Angel Jude" not in print_view, "Payroll print view leaked another cut-off"
+    print("PASS: department/position/allowance/deduction/employee CRUD, recurring and one-time adjustments, attendance, payroll edit/calculate, scoped payslip and print")
+
+    payroll_ajax("save_user", {
+        "name": "Acceptance Staff",
+        "username": "accept_staff",
+        "password": "acceptance-password",
+        "type": "2",
+    })
+    _, users = payroll_page("/index.php?page=users")
+    assert "accept_staff" in users
+    payroll_ajax("delete_user", {"id": "2"})
+    _, users_after_delete = payroll_page("/index.php?page=users")
+    assert "accept_staff" not in users_after_delete
+    print("PASS: user creation and deletion")
+
+    _, settings = payroll_page("/index.php?page=site_settings")
+    assert "System Name" in settings and "payroll@trick.test" in settings
+    payroll_ajax("save_settings", {
+        "name": "Trick Payroll Administration",
+        "email": "payroll-qa@trick.test",
+        "contact": "+1 555 0199",
+        "about": "Payroll settings acceptance record",
+    })
+    _, updated_settings = payroll_page("/index.php?page=site_settings")
+    assert "Trick Payroll Administration" in updated_settings
+    assert "payroll-qa@trick.test" in updated_settings
+    print("PASS: system settings load and persist without requiring a new image upload")
+
+    payroll_page("/ajax.php?action=logout")
+    _, signed_out = payroll_page("/index.php?page=home")
+    assert "Login" in signed_out or "login" in signed_out.lower()
+    print("PASS: payroll logout revokes the authenticated session")
 
 
 
