@@ -67,10 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 91,
+        "candidate_recorded": 90,
         "not_reviewed": 215,
-        "existing_lab": 33,
-        "implementation_in_progress": 2
+        "existing_lab": 34,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "imagery",
-    "note": "Health 已合并 main 并完成完整 E2E 与 GHCR 发布。用户本轮明确选定 HTB Imagery，当前正在单机实现；不因历史 Conversor 收尾建议擅自切换。Worker 部署不属于此制作流程。",
+    "recommended_next": "chemistry",
+    "note": "Imagery 已合并 main，三 Flag 完整攻击链、Writeup、Web 课程、BoardLight 回归与 GHCR 发布均通过（主分支 CI #47195040400、#47195040787、#47195040379、#47195040344、#47195040658）。用户已明确选定 HTB Chemistry，当前开始单机制作；Conversor 的 Root 阶段仍单独记录为 partial_release，不擅自插队。Worker 部署不属于制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -252,25 +252,41 @@
         "platform": "htb",
         "id": "imagery",
         "name": "Imagery",
-        "status": "implementation_in_progress",
+        "status": "completed",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
           "Stored XSS in the administrator bug-report view -> session disclosure -> administrative log path traversal -> Web Flag",
           "ImageMagick crop shell injection -> web account -> pyAesCrypt backup and MD5 credential recovery -> local su mark User Flag",
           "Reconstructed Charcol password reset and auto-job management -> real root cron -> Root Flag"
         ],
-        "merge_status": "single_target_implementation_in_progress",
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
-        "note": "One Linux Docker target and three versioned Flags. The Web Flag is a TryToPwn teaching extension in an existing admin-only audit record; original User/Root stages remain separate. User transition is local su, not an added SSH-key pivot. Original Flask source and Charcol binary are unavailable; reconstruction differences are documented. Full E2E pending."
+        "note": "PR #201 已合并 main。主分支三 Flag 完整攻击链 E2E #47195040400、Writeup #47195040787、Web 课程 #47195040379、通用镜像构建与 GHCR 发布 #47195040658 均通过。单目标单容器，GHCR latest 与 SHA 标签已由主分支发布工作流生成。Web Flag 是披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建边界见 labs/imagery/source-lock.json。"
+      },
+      {
+        "platform": "htb",
+        "id": "chemistry",
+        "name": "Chemistry",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "CIF upload and real pymatgen CVE-2024-23346 code execution as app; recover the live SQLite account hash and obtain rosa SSH access/User Flag",
+          "Discover loopback-only aiohttp 3.9.1 monitoring service; reach it through a player-controlled tunnel and exploit CVE-2024-23334 static path traversal to recover root SSH key and Root Flag"
+        ],
+        "merge_status": "single_target_implementation_in_progress",
+        "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
+        "note": "One Linux target container, two versioned Flags and two progressive Challenges planned. Exact affected dependency versions and authentic vulnerable code paths are mandatory; normal Flask CIF analysis and internal monitoring site workflows must be functional. Original source/runtime details to be pinned in source-lock; no fake parser, simulated service or test-only target endpoint."
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "imagery",
-      "name": "Imagery",
-      "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
+      "id": "chemistry",
+      "name": "Chemistry",
+      "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
       "stage": "implementation_in_progress"
     }
   },
@@ -778,10 +794,10 @@
         "status": "existing_lab",
         "existing_lab_id": "imagery",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "实现已完成，PR #201 已 ready for review。单目标三 Flag 玩家侧完整攻击链 E2E 通过（CI #47185201665），Writeup/课程校验和通用镜像 CI 均通过。一个目标容器，镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。Web Flag 为披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建差异已记录。PR 尚未合并，GHCR 尚未发布。",
+        "selection_note": "PR #201 已合并 main（79cefe98485bce900da1b00e071dd21fb367ac29）。主分支三 Flag 完整攻击链 E2E #47195040400、Writeup #47195040787、Web 课程 #47195040379、通用镜像构建与 GHCR 发布 #47195040658 均通过。单目标单容器，镜像构建、启动健康检查及发布成功；Web Flag 为明确披露的 TryToPwn 教学扩展，原始 Flask 源码与 Charcol 二进制不可得，重建边界记录在 source-lock。",
         "tags": [
           "xss",
           "flask",
@@ -2020,13 +2036,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "19 Oct 2024",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "已选定开始制作。单目标单容器，真实 Flask CIF Analyzer + pymatgen CVE-2024-23346（受影响版本）作为 Web foothold；恢复真实 SQLite 用户凭据并通过 OpenSSH 取得 User Flag；本机仅监听 loopback 的 aiohttp 3.9.1 静态资源服务保留 follow_symlinks=True，利用 CVE-2024-23334 读取 root SSH 私钥取得 Root Flag。禁止用模拟解析器或伪造 HTTP 路由；原始应用源码不可得部分须披露并记录版本与重建边界。",
         "tags": [
           "cif",
           "flask",
