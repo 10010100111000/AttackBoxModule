@@ -169,5 +169,18 @@ if "download_invoice_pdf" not in view:
     view = view.replace(marker, link + marker, 1)
     view_path.write_text(view)
 
+# Do not advertise SMTP-dependent sending when no real mail transport is configured.
+invoice_list_path = path.parent / "templates" / "seller" / "invoices.html"
+invoice_list = invoice_list_path.read_text()
+email_action = '''                            {% if invoice.customer_email %}
+                            <a href="{{ url_for('send_invoice_email', invoice_id=invoice.id) }}" class="btn btn-outline btn-sm" title="Send Invoice via Email" onclick="return confirm('Send invoice to {{ invoice.customer_email }}?')">
+                                <i class="fas fa-envelope"></i>
+                            </a>
+                            {% endif %}
+'''
+if email_action in invoice_list:
+    invoice_list = invoice_list.replace(email_action, "", 1)
+    invoice_list_path.write_text(invoice_list)
+
 path.write_text(source)
 print("Pinned upstream patched: invoice ownership, admin seller read, local signup, health and owner-scoped PDF invoices")
