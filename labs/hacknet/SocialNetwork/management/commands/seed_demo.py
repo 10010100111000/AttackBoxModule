@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import secrets
 import subprocess
 from datetime import datetime, timedelta, timezone as datetime_timezone
 from pathlib import Path
@@ -46,13 +45,12 @@ class Command(BaseCommand):
         users_by_name = {}
 
         for item in seed["users"]:
-            generated_password = secrets.token_urlsafe(18)
             user, _ = SocialUser.objects.get_or_create(
                 email=item["email"],
                 defaults={
                     "id": item["id"],
                     "username": item["username"],
-                    "password": generated_password,
+                    "password": item["password"],
                     "about": item["about"],
                     "picture": "avatar.svg",
                     "is_public": item.get("is_public", True),

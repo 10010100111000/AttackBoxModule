@@ -16,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server-core mariadb-client nginx openssh-server \
-      cron gnupg ca-certificates curl procps tini openssl sudo sudo \
+      cron gnupg ca-certificates curl procps tini openssl sudo \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/* \
       /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/*
 
@@ -51,6 +51,7 @@ RUN set -eux; \
     ln -s /dev/null /home/mikey/.mysql_history; \
     ln -s /dev/null /home/mikey/.python_history; \
     chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
+    install -d -o mikey -g mikey -m 0700 /home/mikey/.ssh; \
     install -d -o sandy -g sandy -m 0700 /home/sandy/.ssh; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
@@ -58,8 +59,8 @@ RUN set -eux; \
     install -d -o sandy -g www-data -m 0775 /var/www/HackNet/media; \
     install -d -o sandy -g sandy -m 0755 /var/www/HackNet/backups; \
     chown -R root:www-data /var/www/HackNet; \
-    find /var/www/HackNet -type d -exec chmod 0750 {} +; \
-    find /var/www/HackNet -type f -exec chmod 0640 {} +; \
+    find /var/www/HackNet -type d -exec chmod 0755 {} +; \
+    find /var/www/HackNet -type f -exec chmod 0644 {} +; \
     chmod 0755 /var/www/HackNet; \
     chown -R sandy:www-data /var/www/HackNet/media; \
     chown -R sandy:sandy /var/www/HackNet/backups; \

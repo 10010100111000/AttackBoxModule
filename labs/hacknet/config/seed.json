@@ -4,154 +4,179 @@
       "email": "hexhunter@ciphermail.com",
       "username": "hexhunter",
       "about": "A seasoned reverse engineer specializing in binary exploitation. Loves diving into hex editors and uncovering hidden data.",
-      "id": 2
+      "id": 2,
+      "password": "H3xHunt3r!"
     },
     {
       "email": "mikey@hacknet.trytopwn.test",
       "username": "backdoor_bandit",
       "about": "Specializes in creating and exploiting backdoors in systems. Always leaves a way back in after an attack.",
       "linux_user": "mikey",
-      "id": 4
+      "id": 4,
+      "password": "mYd4rks1dEisH3re"
     },
     {
       "email": "rootbreaker@exploitmail.net",
       "username": "rootbreaker",
       "about": "Expert in privilege escalation and bypassing security measures. Always on the lookout for new zero-day vulnerabilities.",
-      "id": 3
+      "id": 3,
+      "password": "R00tBr3@ker#"
     },
     {
       "email": "shadowcaster@darkmail.net",
       "username": "shadowcaster",
       "about": "Specializes in social engineering and OSINT techniques. A master of blending into the digital shadows.",
-      "id": 6
+      "id": 6,
+      "password": "Sh@d0wC@st!"
     },
     {
       "email": "blackhat_wolf@cypherx.com",
       "username": "blackhat_wolf",
       "about": "A black hat hacker with a passion for ransomware development. Has a reputation for leaving no trace behind.",
-      "id": 7
+      "id": 7,
+      "password": "Bl@ckW0lfH@ck"
     },
     {
       "email": "glitch@cypherx.com",
       "username": "glitch",
       "about": "Specializes in glitching and fault injection attacks. Loves causing unexpected behavior in software and hardware.",
-      "id": 9
+      "id": 9,
+      "password": "Gl1tchH@ckz"
     },
     {
       "email": "codebreaker@ciphermail.com",
       "username": "codebreaker",
       "about": "A programmer with a talent for writing malicious code and cracking software protections. Loves breaking encryption algorithms.",
       "is_public": false,
-      "id": 12
+      "id": 12,
+      "password": "C0d3Br3@k!"
     },
     {
       "email": "shadowmancer@cypherx.com",
       "username": "shadowmancer",
       "about": "A master of disguise in the digital world, using cloaking techniques and evasion tactics to remain unseen.",
-      "id": 16
+      "id": 16,
+      "password": "Sh@d0wM@ncer"
     },
     {
       "email": "whitehat@darkmail.net",
       "username": "whitehat",
       "about": "An ethical hacker with a mission to improve cybersecurity. Works to protect systems by exposing and patching vulnerabilities.",
-      "id": 21
+      "id": 21,
+      "password": "Wh!t3H@t2024"
     },
     {
       "email": "brute_force@ciphermail.com",
       "username": "brute_force",
       "about": "Specializes in password cracking. Loves the challenge of breaking into locked systems.",
-      "id": 24
+      "id": 24,
+      "password": "BrUt3F0rc3#"
     },
     {
       "email": "netninja@hushmail.com",
       "username": "netninja",
       "about": "Network security expert focused on intrusion detection and prevention. Known for slicing through firewalls with ease.",
-      "id": 13
+      "id": 13,
+      "password": "N3tN1nj@2024"
     },
     {
       "email": "stealth_hawk@exploitmail.net",
       "username": "stealth_hawk",
       "about": "Focuses on stealth operations, avoiding detection while infiltrating systems. A ghost in the machine.",
-      "id": 20
+      "id": 20,
+      "password": "St3@lthH@wk"
     },
     {
       "email": "virus_viper@securemail.org",
       "username": "virus_viper",
       "about": "A malware creator focused on developing viruses that spread rapidly. Known for unleashing digital plagues.",
-      "id": 23
+      "id": 23,
+      "password": "V!rusV!p3r2024"
     },
     {
       "email": "packetpirate@exploitmail.net",
       "username": "packetpirate",
       "about": "A packet sniffer who loves capturing and analyzing network traffic. Always hunting for sensitive data in the ether.",
-      "id": 18
+      "id": 18,
+      "password": "P@ck3tP!rat3"
     },
     {
       "email": "deepdive@hacknet.trytopwn.test",
       "username": "deepdive",
       "about": "Specializes in deep web exploration and data extraction. Always looking for hidden gems in the darkest corners of the web.",
-      "id": 15
+      "id": 15,
+      "password": "D33pD!v3r"
     },
     {
       "email": "bytebandit@exploitmail.net",
       "username": "bytebandit",
       "about": "A skilled penetration tester and ethical hacker. Enjoys dismantling security systems and exposing their weaknesses.",
-      "id": 5
+      "id": 5,
+      "password": "Byt3B@nd!t123"
     },
     {
       "email": "cryptoraven@securemail.org",
       "username": "cryptoraven",
       "about": "Cryptography expert with a love for breaking and creating secure communication protocols. Always one step ahead in the encryption game.",
-      "id": 8
+      "id": 8,
+      "password": "CrYptoR@ven42"
     },
     {
       "email": "cyberghost@darkmail.net",
       "username": "cyberghost",
       "about": "A digital nomad with a knack for uncovering vulnerabilities in the deep web. Passionate about cryptography and secure communications.",
-      "id": 10
+      "id": 10,
+      "password": "Gh0stH@cker2024"
     },
     {
       "email": "darkseeker@darkmail.net",
       "username": "darkseeker",
       "about": "A hacker who thrives in the dark web. Specializes in anonymity tools and hidden service exploitation.",
-      "id": 11
+      "id": 11,
+      "password": "D@rkSeek3r#"
     },
     {
       "email": "datadive@darkmail.net",
       "username": "datadive",
       "about": "A data miner and analyst with a focus on extracting and analyzing large datasets from breached databases.",
-      "id": 14
+      "id": 14,
+      "password": "D@taD1v3r"
     },
     {
       "email": "exploit_wizard@hushmail.com",
       "username": "exploit_wizard",
       "about": "An expert in exploit development and vulnerability research. Loves crafting new ways to exploit systems.",
-      "id": 17
+      "id": 17,
+      "password": "Expl01tW!zard"
     },
     {
       "email": "phreaker@securemail.org",
       "username": "phreaker",
       "about": "Old-school hacker with roots in phone phreaking. Now enjoys exploiting telecom systems and VoIP networks.",
-      "id": 19
+      "id": 19,
+      "password": "Phre@k3rH@ck"
     },
     {
       "email": "trojanhorse@securemail.org",
       "username": "trojanhorse",
       "about": "Malware developer with a focus on creating and deploying Trojan horses. Enjoys watching systems crumble from within.",
-      "id": 22
+      "id": 22,
+      "password": "Tr0j@nH0rse!"
     },
     {
       "email": "zero_day@hushmail.com",
       "username": "zero_day",
       "about": "Focused on discovering zero-day vulnerabilities and creating proof-of-concept exploits. A dark web enthusiast.",
-      "id": 26
+      "id": 26,
+      "password": "Zer0D@yH@ck"
     },
     {
       "email": "shadowwalker@hushmail.com",
       "username": "shadowwalker",
       "about": "A digital infiltrator who excels in covert operations. Always finds a way to walk through the shadows undetected.",
       "is_public": false,
-      "id": 25
+      "id": 25,
+      "password": "Sh@dowW@lk2024"
     }
   ],
   "post_texts": [

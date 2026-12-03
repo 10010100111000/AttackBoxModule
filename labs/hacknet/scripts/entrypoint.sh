@@ -4,11 +4,9 @@ set -euo pipefail
 cd /var/www/HackNet
 umask 077
 
-mkdir -p /run/sshd /run/mysqld /run/gunicorn /run/hacknet /var/log/hacknet /var/tmp/django_cache
+mkdir -p /run/sshd /run/mysqld /run/gunicorn /var/log/hacknet /var/tmp/django_cache
 chown sandy:www-data /run/gunicorn
 chmod 0770 /run/gunicorn
-chown root:www-data /run/hacknet
-chmod 0750 /run/hacknet
 chown mysql:mysql /run/mysqld
 chown sandy:www-data /var/tmp/django_cache
 chmod 0777 /var/tmp/django_cache
@@ -23,21 +21,13 @@ create_secret() {
 }
 
 create_secret /root/.hacknet-db-root-password 24
-create_secret /root/.hacknet-db-password 24
 create_secret /root/.hacknet-root-password 16
 create_secret /root/.hacknet-sandy-password 24
-create_secret /root/.hacknet-django-secret 32
 
 DB_ROOT_PASSWORD="$(cat /root/.hacknet-db-root-password)"
-DB_PASSWORD="$(cat /root/.hacknet-db-password)"
+DB_PASSWORD='h@ckn3tDBpa$$'
 ROOT_LOGIN_PASSWORD="$(cat /root/.hacknet-root-password)"
 SANDY_SSH_PASSWORD="$(cat /root/.hacknet-sandy-password)"
-DJANGO_SECRET_KEY="$(cat /root/.hacknet-django-secret)"
-
-printf '%s\n' "$DB_PASSWORD" > /run/hacknet/db-password
-printf '%s\n' "$DJANGO_SECRET_KEY" > /run/hacknet/django-secret
-chown root:www-data /run/hacknet/db-password /run/hacknet/django-secret
-chmod 0640 /run/hacknet/db-password /run/hacknet/django-secret
 
 printf 'root:%s\n' "$ROOT_LOGIN_PASSWORD" | chpasswd
 printf 'sandy:%s\n' "$SANDY_SSH_PASSWORD" | chpasswd
