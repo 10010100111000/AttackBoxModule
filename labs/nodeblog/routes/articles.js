@@ -78,5 +78,13 @@ module.exports = (authenticated) => {
     if (!article) return res.status(404).send('Not Found');
     res.redirect('/articles/' + article.slug);
   }));
+
+  // The original author interface includes article deletion as a normal
+  // content-management action. Keep it behind the same authenticated session.
+  router.post('/:slug/delete', requireAuth, wrap(async (req, res) => {
+    const article = await Article.findOneAndDelete({ slug: req.params.slug });
+    if (!article) return res.status(404).send('Not Found');
+    res.redirect('/');
+  }));
   return router;
 };
