@@ -2,13 +2,14 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from urllib.parse import parse_qs, urlsplit
 
 LOG_PATH = os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl")
-REDIRECT_TO = os.environ.get("HEALTH_REDIRECT_TO", "")
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/monitored":
+        parsed = urlsplit(self.path)
+        if parsed.path == "/monitored":
             body = b"monitor-target-ok"
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
@@ -16,9 +17,13 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if self.path == "/redirect" and REDIRECT_TO:
+        if parsed.path == "/redirect":
+            target = parse_qs(parsed.query).get("to", [""])[0]
+            if not target.startswith("http://127.0.0.1:3000/api/v1/users/search?"):
+                self.send_error(400)
+                return
             self.send_response(302)
-            self.send_header("Location", REDIRECT_TO)
+            self.send_header("Location", target)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
