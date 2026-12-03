@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import base64
 import os
 import re
 import socket
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -115,10 +117,10 @@ def main():
         with browser.open(req, timeout=12) as reply:
             return reply.geturl(), reply.read().decode("utf-8", errors="replace")
 
-    def payroll_ajax(action, fields):
+    def payroll_ajax(action, fields, expected="1"):
         _, body = payroll_page("/ajax.php?action=" + action, fields)
         value = body.strip()
-        assert value == "1", f"Payroll action {action} failed: {value!r}"
+        assert value == expected, f"Payroll action {action} returned {value!r}, expected {expected!r}"
         return value
 
     _, valid_login = payroll_page(
