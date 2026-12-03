@@ -2659,17 +2659,17 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47184884760",
-      "note": "HTB Imagery single-container reconstruction. Dedicated independent player E2E #47184884760 passed the complete Web→User→Root chain: real target-local Chromium stored XSS, admin log path traversal, offline MD5/pyAesCrypt credential recovery, real ImageMagick crop shell injection, local su to mark, Charcol configuration reset and actual root cron/SUID Bash. Three immutable Flags match the release Manifest and both Challenge answer sets. Web is a disclosed TryToPwn teaching extension; original User/Root boundaries remain. Image 341700587 bytes; runtime 240.4 MiB, 128 PIDs. Full application source and Charcol binary are unavailable; reconstruction deviations are recorded.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
+      "note": "HTB Imagery 的单目标三 Flag 玩家侧完整攻击链 E2E 已通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。PR #201 已 ready for review，尚未合并或发布 GHCR。",
       "variant_profile": {
         "technology": "Python 3.12.7, Flask/Werkzeug, persistent Chromium, ImageMagick, pyAesCrypt, OpenSSH, cron",
         "initial_discovery": "Public image gallery with registration, upload and bug-report workflows",
         "key_constraint_or_mechanism": "Stored XSS in the admin report renderer; admin log path traversal; ImageMagick crop shell=True; encrypted backup and custom Charcol cron manager",
         "attack_path": "Report XSS -> admin session -> log path traversal -> testuser MD5 recovery -> crop command injection as web -> pyAesCrypt/mark credential recovery -> local su -> Charcol root cron -> Root Flag",
         "incremental_learning_value": "One machine covers a genuine admin-browser XSS, filesystem path traversal, image-processing command injection, encrypted backup recovery and a custom root cron trust boundary.",
-        "confidence": "Public 0xdf source excerpts and observed behavior reviewed. Full application source and Charcol binary are unavailable; reconstruction differences are documented. Independent player-side full-chain E2E passed."
+        "confidence": "independent_three_flag_full_chain_e2e_passed; original application source and Charcol binary unavailable, reconstruction boundaries and teaching Web Flag documented in source-lock.json."
       },
-      "skill_mapping_stage": "ci_verified_real_browser_stored_xss_admin_path_traversal_imagemagick_rce_pyaescrypt_mark_su_charcol_root_cron_full_chain",
+      "skill_mapping_stage": "three_flag_full_chain_e2e_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2682,8 +2682,12 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47184884760",
-      "e2e_ci_commit": "a7e7c6c6e1836e28c89880f75267eb8dd103ae13"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
+      "e2e_ci_commit": "0b96877b0bf6ca1bcc7dc5c947c6023b44945724",
+      "challenge_slugs": [
+        "imagery-web",
+        "imagery-linux"
+      ]
     }
   ],
   "backlog": [

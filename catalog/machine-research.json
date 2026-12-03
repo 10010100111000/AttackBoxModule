@@ -781,7 +781,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "已完成单容器重建。PR #201 的专用完整攻击链 E2E #47184884760 通过：真实管理员 Chromium 存储型 XSS、日志路径遍历、MD5/pyAesCrypt 凭据恢复、ImageMagick crop 命令注入、web→mark 本地 su、Charcol 真实 root crontab/SUID Bash；三枚固定 Flag 与 Manifest 和两个 Challenge 答案一致。镜像 341700587 bytes，运行内存 240.4 MiB，128 PIDs。Web Flag 是 TryToPwn 教学扩展；原始完整应用源码及 Charcol 二进制不可得，重建差异已记录。PR 尚未合并 main，GHCR 发布待合并后由主分支 CI 处理。",
+        "selection_note": "实现已完成，PR #201 已 ready for review。单目标三 Flag 玩家侧完整攻击链 E2E 通过（CI #47185201665），Writeup/课程校验和通用镜像 CI 均通过。一个目标容器，镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。Web Flag 为披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建差异已记录。PR 尚未合并，GHCR 尚未发布。",
         "tags": [
           "xss",
           "flask",

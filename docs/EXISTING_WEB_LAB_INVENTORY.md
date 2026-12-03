@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 44 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、10 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
+当前 45 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、11 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -83,7 +83,7 @@
 | Ledger | [单目标 HTTP + 桌面浏览器 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程与三个真实 HTTP 阶段通过；桌面浏览器只做关键页面和发票控件 smoke，不做移动端或产品级 UI 验收。镜像 148,668,970 bytes，运行内存 56.49 MiB，3 PIDs。 |
 | Health | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767) | 单容器 Debian 12 / PHP 8.3 / Laravel 13.17+ / MariaDB 10.11；真实 Gogs 0.5.5.1010 Beta。普通 Webhook CRUD、重定向 SSRF、Gogs SQLi、PBKDF2 凭据恢复、SSH User、Root cron 文件读取与 SSH Root 全链通过。三枚版本化 Flag、三个累积 Challenge；镜像 647,125,447 bytes，运行内存 130.2 MiB、33 PIDs；GHCR `health-latest` / `health-sha-b419b2fe010d` 已发布。 |
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
-| Imagery | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47184884760) | 单容器 Web→User→Root 全链通过：真实 Chromium 存储型 XSS、管理员日志路径遍历、MD5/pyAesCrypt 凭据恢复、ImageMagick 命令注入、`web`→`mark` 本地 su 与真实 Charcol Root Cron。三枚版本化 Flag 与 Manifest/两个 Challenge 答案一致；镜像 341700587 bytes，运行内存 240.4 MiB，128 PIDs。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异见 source-lock.json。 |
+| Imagery | [三 Flag 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665) | 单容器 Flask/Chromium/ImageMagick/Charcol。独立非特权玩家完整通过存储型 XSS、管理员路径遍历、MD5/pyAesCrypt 恢复、crop 命令注入、mark、root cron，并逐一验证三枚 Manifest/Challenge Flag。镜像 341,700,394 bytes；运行 247.1 MiB / 131 PIDs。PR #201 已 ready for review，尚未合并或发布 GHCR。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异已披露。 |
 
 ## 其余 main Lab
 
