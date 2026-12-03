@@ -20,7 +20,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server mariadb-client nginx openssh-server \
       cron gnupg ca-certificates curl procps iproute2 tini \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/*
 
 COPY --from=python-builder /opt/venv /opt/venv
 COPY requirements.txt manage.py /var/www/HackNet/

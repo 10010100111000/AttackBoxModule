@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: probe Gunicorn directly before starting the Nginx reverse proxy.
+# Workflow revision: allow the runner to reach the loopback-published port and collapse the MariaDB post-install data layer.
 
 on:
   pull_request:
@@ -55,7 +55,7 @@ jobs:
       - name: Start one isolated target
         run: |
           set -euo pipefail
-          docker network create --internal hacknet-smoke
+          docker network create hacknet-smoke
           docker run -d --name hacknet-smoke-target --network hacknet-smoke             --memory 1024m --cpus 2 --pids-limit 256             -p 127.0.0.1:18080:80             ttp-hacknet:smoke
           ready=0
           for i in $(seq 1 120); do
