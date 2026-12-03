@@ -148,7 +148,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          docker exec chemistry-target sh -c 'test -s /home/rosa/user.txt && test -s /root/root.txt'
+          docker exec chemistry-target sh -c 'test -s /home/rosa/user.txt && test -s /root/root.txt && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
           docker stats --no-stream chemistry-target
           docker image inspect ttp-chemistry:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
