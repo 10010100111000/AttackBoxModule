@@ -17,7 +17,7 @@
       <h1>Analysis Results</h1>
       {% for structure in structures %}
       <article class="analysis">
-        <h2>{{ structure.formula }}</h2>
+        <h2>Reduced formula: {{ structure.formula }}</h2>
         <div class="metrics">
           <div><small>Density</small><strong>{{ "%.5f"|format(structure.density) }} g/cm³</strong></div>
           <div><small>Unit Cell Volume</small><strong>{{ "%.3f"|format(structure.lattice.volume) }} Å³</strong></div>
@@ -31,7 +31,7 @@
           <div><small>β</small><strong>{{ "%.2f"|format(structure.lattice.beta) }}°</strong></div>
           <div><small>γ</small><strong>{{ "%.2f"|format(structure.lattice.gamma) }}°</strong></div>
         </div>
-        <h3>Atomic Sites</h3>
+        <h3>Atomic sites</h3>
         <div class="table site-table">
           <div class="site-head"><span>Element</span><span>x</span><span>y</span><span>z</span></div>
           {% for site in structure.sites %}
