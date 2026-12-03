@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: authenticate correctly to MariaDB both before and after the first-run password transition.
+# Workflow revision: remove unused system tools/docs and generate SSH host keys uniquely at runtime.
 
 on:
   pull_request:

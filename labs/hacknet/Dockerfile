@@ -19,8 +19,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server-core mariadb-client nginx openssh-server \
-      cron gnupg ca-certificates curl procps iproute2 tini \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/*
+      cron gnupg ca-certificates curl procps tini \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/* /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/*
 
 COPY --from=python-builder /opt/venv /opt/venv
 COPY requirements.txt manage.py /var/www/HackNet/
@@ -71,9 +71,10 @@ RUN set -eux; \
     rm -f /etc/nginx/sites-enabled/*; \
     ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default; \
     ssh-keygen -A; \
+    /usr/sbin/sshd -t; \
+    rm -f /etc/ssh/ssh_host_*; \
     /opt/venv/bin/python /var/www/HackNet/manage.py collectstatic --noinput; \
     nginx -t; \
-    /usr/sbin/sshd -t; \
     /opt/venv/bin/python /var/www/HackNet/manage.py check
 
 WORKDIR /var/www/HackNet
