@@ -1,11 +1,11 @@
 compatibility_level = 2
 myhostname = delivery.trytopwn.test
-mydomain = delivery.trytopwn.test
+mydomain = trytopwn.test
 myorigin = $mydomain
 inet_interfaces = loopback-only
 inet_protocols = ipv4
 mydestination = localhost.$mydomain, localhost
-virtual_alias_domains = $mydomain
+virtual_alias_domains = delivery.trytopwn.test
 mynetworks = 127.0.0.0/8
 smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
 smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
