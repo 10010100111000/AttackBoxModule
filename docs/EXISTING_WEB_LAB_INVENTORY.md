@@ -90,6 +90,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
+| Imagery | [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201)、[专用 E2E](https://github.com/10010100111000/AttackBoxModule/actions/workflows/imagery-e2e.yml) | configured | 单容器重建：管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick 裁剪命令注入、pyAesCrypt 备份与 Charcol root cron。三枚 Flag（Web 为 TryToPwn 教学扩展，User/Root 保留原机边界）；源码与 Charcol 二进制不可得的重建差异已记录。完整玩家侧 E2E 尚待通过。 |
 
 
 ## 状态定义
@@ -102,7 +103,7 @@
 
 ## 下一步
 
-**当前 catalog 共 46 台 Lab，44 台具备相应 E2E 通过证据（30 台统一、10 台专用完整链、3 台专用分段），其余以 JSON 的状态为准。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
+**当前 catalog 共 47 台 Lab，44 台具备相应 E2E 通过证据（31 台统一、10 台专用完整链、3 台专用分段），其余 3 台以 JSON 状态为准：Conversor、Underpass、Imagery。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
 
 ## Race 发布门槛
 

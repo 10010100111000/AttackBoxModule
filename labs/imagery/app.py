@@ -32,6 +32,18 @@ def main_dashboard():
     return render_template("index.html")
 
 
+@app_core.get("/login")
+@app_core.get("/register")
+@app_core.get("/gallery")
+@app_core.get("/upload")
+@app_core.get("/report_bug")
+@app_core.get("/admin")
+@app_core.get("/about")
+def application_page():
+    """Serve the single-page application for its ordinary browser routes."""
+    return render_template("index.html")
+
+
 @app_core.get("/healthz")
 def healthcheck():
     return jsonify({"status": "ok"})

@@ -202,9 +202,17 @@ window.deleteBugReport = deleteBugReport;
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     await checkAuthStatus();
-    const requested = window.location.hash.replace("#", "");
-    if (requested === "adminPanel" && currentUser?.isAdmin) navigateTo("adminPanel");
-    else if (requested === "gallery" && currentUser) navigateTo("gallery");
-    else navigateTo("home");
+    const routePages = {
+      "/login": "login",
+      "/register": "register",
+      "/gallery": "gallery",
+      "/upload": "upload",
+      "/report_bug": "reportBug",
+      "/admin": "adminPanel",
+      "/about": "home"
+    };
+    const requested = window.location.hash.replace("#", "") || routePages[window.location.pathname] || "home";
+    if (requested === "adminPanel" && !currentUser?.isAdmin) navigateTo("login");
+    else navigateTo(requested);
   } catch (_) { navigateTo("home"); }
 });

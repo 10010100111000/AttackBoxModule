@@ -796,7 +796,6 @@
           "pyaescrypt",
           "sudo",
           "cron",
-          "authorized-keys",
           "ubuntu",
           "feroxbuster",
           "flask-cookies",
