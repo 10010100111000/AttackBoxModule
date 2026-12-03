@@ -64,3 +64,13 @@
 ## Java
 
 Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成。
+
+
+## HTB Imagery — 当前制作目标
+
+- **状态：** 已选定，单台 Linux Docker Lab 制作中。
+- **来源：** [HTB Imagery](https://www.hackthebox.com/machines/imagery)；主要研究依据为 [0xdf Writeup](https://0xdf.gitlab.io/2026/01/24/htb-imagery.html)。
+- **攻击阶段：** 管理员审阅流程中的存储型 XSS；管理日志路径遍历与 ImageMagick crop 命令注入；pyAesCrypt 备份凭据恢复与本地用户切换；Charcol root cron 权限边界。
+- **交付：** 一个目标镜像、两道可复用范围的 Challenge、三枚版本化 Flag。额外 Web Flag 是 TryToPwn 教学扩展，原机 User/Root 阶段保持独立。
+- **真实性边界：** 原始完整 Flask 源码与 Charcol 二进制不可得，重建部分会在 source-lock 中明确说明；不声称字节级复刻。
+- **验收：** 逐阶段真实利用 E2E 必须通过后才提交一个 PR；Worker 部署不属于本任务。
