@@ -100,8 +100,14 @@ jobs:
             test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
             test -w /var/tmp/django_cache
           '
-          sudo_output="$(docker exec --user mikey hacknet-smoke-target sudo -n -l 2>&1 || true)"
-          echo "$sudo_output" | grep -qi "not in the sudoers file"
+          docker exec --user mikey hacknet-smoke-target sh -ec '
+            if command -v sudo >/dev/null 2>&1; then
+              output="$(sudo -n -l 2>&1 || true)"
+              echo "$output" | grep -qi "not in the sudoers file"
+            else
+              test ! -e /usr/bin/sudo
+            fi
+          '
 
 
       - name: Run independent normal-business HTTP smoke

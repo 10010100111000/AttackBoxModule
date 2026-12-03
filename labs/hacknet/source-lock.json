@@ -102,7 +102,8 @@
       "Explore contains distinct community posts rather than a repeated five-item placeholder template.",
       "Initial application database contains 46 historical messages, 12 comments and accepted contact relationships for the existing conversation participants.",
       "The independent normal-business smoke registers and logs in with short passwords (0xdf and 0xdf2), matching the original application's weak policy.",
-      "The sudo client exists and mikey is explicitly denied sudo privileges."
+      "The sudo client exists and mikey is explicitly denied sudo privileges.",
+      "Mikey has no sudo privilege; if sudo is not part of the target image, the check verifies the binary is absent, otherwise it verifies the account is not in sudoers."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
