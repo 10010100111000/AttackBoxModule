@@ -32,6 +32,8 @@
 
 ## Realism and fidelity requirements
 
+- Match the public Flask app.py listing: User(id, username, password) and Structure(id, user_id, filename, identifier); registration auto-logs in, login checks the MD5 value, upload stores identifier_filename, View calls CifParser.parse_structures(), and Delete removes both the row and file.
+- Render the original analysis data: formula, lattice a/b/c and angles, volume, density, and each atomic site's fractional x/y/z. Preserve the original fixed-silicon density calculation rather than silently changing observed behavior.
 - Flask routes, authentication, CIF uploads, file validation, analysis result rendering, and ordinary navigation must work as a coherent application; avoid a one-page exploit-only facade.
 - The CIF must be processed by the real pinned `pymatgen` package and vulnerable code path. Keep a benign valid CIF sample for normal business regression.
 - SQLite must be the live application data store used by the application, not a detached flag database.
