@@ -32,6 +32,13 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Generate or reuse immutable Flag release
+        run: |
+          before=$(sha256sum labs/ledger/flags/releases/0.1.0.json | cut -d' ' -f1)
+          python3 scripts/generate_ledger_release.py --version 0.1.0
+          after=$(sha256sum labs/ledger/flags/releases/0.1.0.json | cut -d' ' -f1)
+          test "$before" = "$after"
+          git diff --exit-code -- labs/ledger/flags challenges/ledger-invoice-archive challenges/ledger-stock-transfer challenges/ledger-office-directory
       - name: Verify immutable release
         run: python3 scripts/generate_ledger_release.py --version 0.1.0 --check
       - name: Generate Challenge writeups and validate curriculum
