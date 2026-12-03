@@ -119,7 +119,7 @@ Measured from this run: image **285,143,383 bytes**, memory **110.7 MiB**, **41 
 
 ## Acceptance and release
 
-- [PR #168](https://github.com/10010100111000/AttackBoxModule/pull/168) is merged into `main`; the release is published as `ghcr.io/10010100111000/attackbox-labs:boardlight-latest`.
+- [PR #160](https://github.com/10010100111000/AttackBoxModule/pull/160) is merged into `main`; the release is published as `ghcr.io/10010100111000/attackbox-labs:boardlight-latest`.
 - [Main-branch build and publication CI #47132990252](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132990252) passed.
 - `.github/workflows/boardlight-lab.yml` verifies the Lab build, healthcheck, public business routes/contact form, authentic CRM fixture smoke, versioned Flag/Quiz synchronization, restart and resource metrics.
 - [Full-chain CI #47129777560](https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560) verifies native Website create/edit/render, CVE-2023-30253 Web execution, credential recovery, real SSH login and the Enlightenment Root helper in one continuous external-client flow against one target container. Browser GUI automation itself was not executed.
