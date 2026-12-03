@@ -14,6 +14,8 @@ WORKDIR /opt/app
 COPY config.py /opt/app/config.py
 COPY scripts/patch_upstream.py /tmp/patch_upstream.py
 RUN python /tmp/patch_upstream.py /opt/app/app.py && rm /tmp/patch_upstream.py
+COPY patches/responsive.css /tmp/ledger-responsive.css
+RUN cat /tmp/ledger-responsive.css >> /opt/app/static/css/style.css && rm /tmp/ledger-responsive.css
 COPY scripts/seed.py /opt/app/seed.py
 COPY flags /opt/app/flags
 RUN groupadd -r ledger && useradd -r -g ledger -d /opt/app ledger \
