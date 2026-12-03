@@ -66,9 +66,9 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 96,
-        "existing_lab": 27,
-        "not_reviewed": 216,
+        "candidate_recorded": 94,
+        "not_reviewed": 215,
+        "existing_lab": 30,
         "implementation_in_progress": 1
       }
     },
@@ -100,9 +100,25 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "previous",
-    "note": "HTB Previous 的四阶段真实攻击链 E2E 已通过（CI #47154889678）；PR #189 已同步最新 main，待合并。合并前不切换下一台。Conversor 保留 Web/User 部分交付、Root 延后状态；Cronos 的 PR #134 已合并且四阶段 E2E 通过。Worker 部署不属于本制作流程。",
+    "recommended_next": "perfection",
+    "note": "HTB Previous 已合并 main。Perfection 的单容器完整攻击链 E2E 已通过（CI #47165013073）；当前只剩 PR #194 的课程校验与合并。下一台机器在 Perfection 合并后再选。Worker 部署不属于本制作流程。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "perfection",
+        "name": "Perfection",
+        "status": "ready_for_review",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Ruby Sinatra ERB SSTI through newline bypass obtains the User Flag as susan",
+          "Local mail policy and SQLite SHA-256 hash enable Hashcat mask recovery; SSH and sudo obtain the Root Flag"
+        ],
+        "merge_status": "single_container_full_chain_e2e_passed_pr_194_latest_main",
+        "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
+        "note": "专用完整攻击链 CI #47165013073 通过，测试代码提交 75a0118148e5d43b0329236e307309213c6d8f5c；镜像 68,073,395 bytes，运行内存 42.91 MiB，11 PIDs。最新 main rebase、完整题解和手工验收清单已同步，PR #194 等待最后课程校验。"
+      },
       {
         "platform": "htb",
         "id": "conversor",
@@ -117,7 +133,8 @@
         ],
         "merge_status": "merged_main_web_user_root_deferred",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收，不应标记完整攻击链通过。"
+        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收，不应标记完整攻击链通过。",
+        "queue_order": null
       },
       {
         "platform": "htb",
@@ -196,9 +213,9 @@
         "platform": "htb",
         "id": "previous",
         "name": "Previous",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
           "Next.js Middleware authorization bypass -> protected docs Flag",
@@ -206,17 +223,17 @@
           "Compiled NextAuth credential -> SSH User Flag",
           "sudo Terraform symlink path -> Root Flag"
         ],
-        "merge_status": "PR_189_open_e2e_passed_main_synced",
+        "merge_status": "merged_main_full_chain_e2e_passed",
         "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-        "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
+        "note": "PR #189 已合并 main；四阶段真实攻击链 E2E 通过（CI #47154889678），四枚 Flag 与五道 Challenge 已进入主分支。"
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "previous",
-      "name": "Previous",
-      "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-      "stage": "four_stage_e2e_passed_pr_189_main_synced_pending_merge"
+      "id": "perfection",
+      "name": "Perfection",
+      "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
+      "stage": "full_chain_e2e_passed_pr_194_latest_main_sync"
     }
   },
   "inventories": {
@@ -803,13 +820,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Aug 2025",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "existing_lab_id": "previous",
-        "priority": "P1",
-        "queue_order": 1,
+        "priority": null,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "HTB Previous 已通过专用完整攻击链 E2E（CI #47154889678）。四枚版本化 Flag、五个 Challenge、单容器构建和运行限制通过；PR #189 已同步最新 main，待合并。",
+        "selection_note": "PR #189 已合并 main；四阶段真实攻击链 E2E 通过（CI #47154889678）。",
         "tags": [
           "ubuntu",
           "nginx",
@@ -2926,13 +2943,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "02 Mar 2024",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "low",
+        "selection_note": "单容器 Ruby/Sinatra ERB SSTI 与凭据恢复链；专用完整攻击链 E2E 已通过（CI #47165013073），当前 PR #194 等待最终文档校验与合并。",
         "tags": [
           "ubuntu",
           "ruby",

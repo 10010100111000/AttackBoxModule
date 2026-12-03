@@ -1,0 +1,115 @@
+name: Perfection Lab acceptance
+
+on:
+  pull_request:
+    paths:
+      - 'labs/perfection/**'
+      - 'challenges/perfection-web/**'
+      - 'challenges/perfection-linux/**'
+      - 'scripts/generate_perfection_release.py'
+      - '.github/workflows/perfection-lab.yml'
+  push:
+    branches: [main, lab/htb-perfection]
+    paths:
+      - 'labs/perfection/**'
+      - 'challenges/perfection-web/**'
+      - 'challenges/perfection-linux/**'
+      - 'scripts/generate_perfection_release.py'
+      - '.github/workflows/perfection-lab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - name: Verify versioned Flags and Challenge answers
+        run: |
+          python3 scripts/generate_perfection_release.py --version 1.0.0
+          git diff --exit-code -- labs/perfection/flags/ challenges/perfection-web/ challenges/perfection-linux/
+      - name: Check source syntax, JSON and generated Challenge writeups
+        run: |
+          ruby -c labs/perfection/app/main.rb
+          bash -n labs/perfection/scripts/entrypoint.sh
+          bash -n labs/perfection/scripts/healthcheck.sh
+          bash -n labs/perfection/scripts/seed_database.sh
+          python3 -m py_compile scripts/generate_perfection_release.py labs/perfection/tests/test_attack_chain.py
+          python3 -m json.tool labs/perfection/source-lock.json >/dev/null
+          python3 -m json.tool labs/perfection/flags/releases/1.0.0.json >/dev/null
+          python3 -m json.tool labs/perfection/writeup-challenges.json >/dev/null
+          python3 scripts/sync_challenge_writeups.py --lab perfection --check
+      - name: Cache Hashcat OpenCL packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: hashcat-opencl-${{ runner.os }}-${{ hashFiles('.github/workflows/perfection-lab.yml') }}
+      - name: Install external Hashcat and SSH test tools
+        run: |
+          echo "Refreshing package indexes"
+          timeout 300 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 update -qq
+          echo "Installing CPU OpenCL and Hashcat"
+          timeout 900 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 -o Acquire::https::Timeout=60 install -y --no-install-recommends hashcat pocl-opencl-icd ocl-icd-libopencl1 clinfo sshpass
+          sudo ldconfig
+          echo "Available OpenCL platforms"
+          timeout 60 clinfo -l
+          echo "Hashcat backend discovery"
+          timeout 60 hashcat -I
+      - name: Build one target image
+        run: timeout 600 docker build --pull --progress=plain -t perfection:ci labs/perfection
+      - name: Start one isolated target container
+        run: |
+          docker network create perfection-ci
+          docker run -d --name perfection-ci --network perfection-ci \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:10022:22 perfection:ci
+          for i in $(seq 1 90); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' perfection-ci)"
+            [ "$health" = healthy ] && break
+            [ "$health" = unhealthy ] && { docker logs perfection-ci; exit 1; }
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' perfection-ci)" = healthy
+      - name: Verify the real HTTP to Hashcat to SSH to Root chain
+        env:
+          PERFECTION_BASE: http://127.0.0.1:18080
+          PERFECTION_SSH_PORT: "10022"
+        run: python3 labs/perfection/tests/test_attack_chain.py
+      - name: Verify restart and runtime footprint
+        run: |
+          docker restart -t 10 perfection-ci
+          for i in $(seq 1 45); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' perfection-ci)" = healthy ] && break
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' perfection-ci)" = healthy
+          docker image inspect --format 'image-bytes={{.Size}}' perfection:ci
+          docker stats --no-stream perfection-ci
+      - name: Regenerate Lab skill coverage reports
+        if: success()
+        run: python3 scripts/generate_lab_skill_coverage.py
+      - name: Commit generated coverage reports to the working branch
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        run: |
+          if git diff --quiet -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md; then
+            echo "Generated coverage reports are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          git commit -m "docs(perfection): regenerate Lab coverage reports"
+          target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          git push origin "HEAD:$target_branch"
+      - name: Show target logs if acceptance fails
+        if: failure()
+        run: docker logs --tail 120 perfection-ci || true
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f perfection-ci || true
+          docker network rm perfection-ci || true

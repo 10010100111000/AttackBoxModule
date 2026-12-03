@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfection | Calculation Results</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Perfection</a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/weighted-grade">Weighted Grade Calculator</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="page-heading">
+      <p class="eyebrow">CALCULATION</p>
+      <h1>Your results</h1>
+    </section>
+    <section class="panel result-panel">
+      <%= @result %>
+      <a class="primary-link" href="/weighted-grade">Calculate another result</a>
+    </section>
+  </main>
+  <footer class="site-footer">Powered by WEBrick 1.7.0</footer>
+</body>
+</html>

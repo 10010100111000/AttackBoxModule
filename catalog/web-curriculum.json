@@ -2523,6 +2523,58 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "perfection",
+      "path": "labs/perfection",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "ssti",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "ssti.expression",
+        "ssti.code-execution",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "ssti.expression",
+        "ssti.engine-detection",
+        "ssti.code-execution",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
+      "note": "单容器 HTB Perfection 重建。原始 Sinatra 路由、五组成绩计算表单、行锚点验证与 ERB result(binding) 漏洞按公开源码分析复现。专用 CI #47165013073 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,395 bytes，运行内存 42.91 MiB，11 PIDs。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
+        "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
+        "key_constraint_or_mechanism": "Ruby 行锚点正则允许换行绕过类别白名单；用户输入随后被拼接进 ERB 模板并通过 result(binding) 求值",
+        "attack_path": "HTTP form -> newline bypass -> Ruby ERB SSTI as susan -> User Flag -> mail password policy + SQLite SHA-256 -> Hashcat mask -> SSH -> sudo -> Root Flag",
+        "incremental_learning_value": "Ruby ERB SSTI 与 newline filter bypass 的独立场景；随后练习密码策略分析、SHA-256 掩码恢复、SSH 凭据复用和 sudo 权限边界",
+        "confidence": "Public vulnerable route logic reconstructed from the complete 0xdf source listing; dedicated full-chain E2E passed in CI run 47165013073. Ordinary public pages are functional reconstructions, not claimed pixel-identical. The CI Susan hash uses a documented short policy-conforming fixture."
+      },
+      "skill_mapping_stage": "dedicated_full_chain_ci_passed_http_ssti_to_hashcat_ssh_sudo_root",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
+      "e2e_ci_commit": "75a0118148e5d43b0329236e307309213c6d8f5c",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "perfection-web",
+        "perfection-linux"
+      ]
     }
   ],
   "backlog": [
@@ -3382,11 +3434,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Previous 四阶段真实攻击链 E2E 已通过；先完成 PR #189 的 main 同步与合并，再选择下一台。",
+    "preferred_start": "HTB Previous 已合并 main；当前由用户确认继续完成 HTB Perfection。Perfection 的单容器完整攻击链 E2E 已通过，先完成最新 main 同步、文档校验与 PR #194 合并，再选择下一台。",
     "next_candidates": [
-      "previous"
+      "perfection"
     ],
-    "next_review": "2026-12-04：HTB Previous 已通过专用完整攻击链 E2E（CI #47154889678），四枚 Flag、五个 Challenge、单容器构建和运行限制均通过。PR #189 已同步最新 main，待完成合并；合并前不切换下一台。",
+    "next_review": "2026-12-04：HTB Previous 已合并 main。当前 HTB Perfection 的真实 HTTP SSTI -> Hashcat -> SSH -> sudo Root 全链 E2E 已通过（CI #47163226748）；完成 PR #194 最新 main 同步、文档校验和合并后，再选择下一台。候选库继续冻结，Java 排最后。",
     "selection_reason": "HTB Previous 补充现代 Next.js Middleware 授权绕过、真实下载路径遍历、SSH 凭据发现和 Terraform 提权链；四阶段 Flag 分别对应独立学习目标。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
