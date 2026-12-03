@@ -10,11 +10,11 @@
 ## Overall coverage
 
 - **40** Labs in the current catalog: **38 Web Labs** and **2 non-Web/service Labs**.
-- **36 / 38** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **37 / 38** Web Labs declare `validated_skills`; **1** Web Lab has no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **51 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **94** passing Lab-to-skill mappings across those 51 skills.
-- **14 / 31** Academy topics currently have at least one verified skill mapping.
+- **52 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **96** passing Lab-to-skill mappings across those 52 skills.
+- **15 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -99,7 +99,7 @@
 | **cronos** | sqli, command_injection, service_pivot | Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges. | `sqli.auth-bypass`<br>`command_injection.basic-rce` | `command_injection.argument-injection` | E2E 通过 |
 | **era** | idor, auth_session, information_disclosure, service_pivot | Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E. | `idor.direct-object-access`<br>`information_disclosure.backup-files` | `idor.horizontal`<br>`idor.vertical`<br>`information_disclosure.chain-credential` | E2E 通过 |
 | **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
-| **boardlight** | cms_vulnerability, http_host, auth_session, command_injection, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | — | `http_host.vhost-enumeration`<br>`auth_session.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | E2E 通过 |
+| **boardlight** | cms_vulnerability, http_host, auth_session, service_pivot, information_disclosure | Website CMS PHP code injection, virtual-host discovery, default credentials, application credential disclosure and SSH pivot in one target | `http_host.host-recon`<br>`information_disclosure.chain-credential`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`exposed_interface.default-credentials`<br>`service_pivot.ssh-credential` | — | 专用完整攻击链 E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
