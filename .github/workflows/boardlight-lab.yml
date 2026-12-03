@@ -15,6 +15,9 @@ on:
       - 'challenges/boardlight-web/**'
       - '.github/workflows/boardlight-lab.yml'
   workflow_dispatch:
+concurrency:
+  group: boardlight-lab-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
