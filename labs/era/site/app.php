@@ -81,7 +81,7 @@ if ($route === 'register.php') {
 }
 if ($route === '' || $route === 'app.php' || $route === 'index.php') {
     $intro = '<p class="lead">Secure, simple and smart file storage for the ERA team.</p>';
-    if ($signedIn) {
+    if ($user) {
         $intro .= '<div class="actions"><a class="action" href="/manage.php">Manage Files</a>'
             .'<a class="action" href="/upload.php">Upload Files</a>'
             .'<a class="action" href="/reset.php">Update Security Questions</a></div>';
