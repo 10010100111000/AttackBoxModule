@@ -1,3 +1,19 @@
+/* Shared header correction: the upstream absolute back button overlapped the brand. */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.header .back-btn {
+    position: static;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    flex: 0 0 auto;
+}
+
 /* Ledger mobile layout corrections.
    The upstream application stylesheet is retained; these overrides only
    repair narrow-screen navigation and keep wide data tables inside cards. */
