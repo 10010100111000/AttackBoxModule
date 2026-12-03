@@ -26,17 +26,16 @@ def new_flag() -> str:
     return f"TTP{{{token}}}"
 
 
-def sync_answer(path: Path, value: str) -> None:
+def sync_answers(path: Path, values: list[str]) -> None:
     content = path.read_text(encoding="utf-8")
     if not re.search(r"(?m)^lab: chemistry$", content):
         raise SystemExit(f"Challenge is not mapped to Chemistry: {path}")
     matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
-    if len(matches) != 1:
-        raise SystemExit(f"{path} must contain exactly one Flag answer")
-    match = matches[0]
-    content = content[:match.start(1)] + value + content[match.end(1):]
+    if len(matches) != len(values):
+        raise SystemExit(f"{path} must contain exactly {len(values)} Flag answers")
+    for match, value in reversed(list(zip(matches, values))):
+        content = content[:match.start(1)] + value + content[match.end(1):]
     path.write_text(content, encoding="utf-8")
-
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -75,7 +74,8 @@ def main() -> None:
 
     for name, value in values.items():
         (FLAGS / f"{name}.txt").write_text(value + "\n", encoding="utf-8")
-        sync_answer(CHALLENGES[name], value)
+    sync_answers(CHALLENGES["user"], [values["user"]])
+    sync_answers(CHALLENGES["root"], [values["user"], values["root"]])
 
     print(f"Chemistry release {args.version}: {action}; two image goals and Challenge answers synchronized.")
     print("Flag values are intentionally not printed.")
