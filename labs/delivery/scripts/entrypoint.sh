@@ -15,7 +15,7 @@ done
 install -d -o mysql -g mysql -m 0750 /var/lib/mysql /run/mysqld
 install -d -o root -g root -m 0755 /run/sshd /run/php /var/log/supervisor /var/lib/delivery
 install -d -o maildeliverer -g maildeliverer -m 0750 /home/maildeliverer
-install -d -o mattermost -g mattermost -m 0750 /opt/mattermost/data /opt/mattermost/logs
+install -d -o mattermost -g mattermost -m 0750 /opt/mattermost/data /opt/mattermost/logs /opt/mattermost/plugins /opt/mattermost/client/plugins
 install -d -o www-data -g www-data -m 0750 /var/www/osticket/include
 
 printf 'maildeliverer:%s\n' 'Youve_G0t_Mail!' | chpasswd
