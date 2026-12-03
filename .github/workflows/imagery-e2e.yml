@@ -106,10 +106,8 @@ jobs:
       - name: Smoke-check normal public pages and assets
         run: |
           set -euo pipefail
-          curl -fsS http://127.0.0.1:18000/ >/dev/null
-          curl -fsS http://127.0.0.1:18000/login >/dev/null
-          curl -fsS http://127.0.0.1:18000/register >/dev/null
-          curl -fsS http://127.0.0.1:18000/about >/dev/null
+          curl -fsS http://127.0.0.1:18000/ | grep -q 'id="loginForm"'
+          curl -fsS http://127.0.0.1:18000/ | grep -q 'id="registerForm"'
           curl -fsS http://127.0.0.1:18000/static/app.css >/dev/null
           curl -fsS http://127.0.0.1:18000/static/app.js >/dev/null
           curl -fsS http://127.0.0.1:18000/healthz | grep -q '"status":"ok"'
