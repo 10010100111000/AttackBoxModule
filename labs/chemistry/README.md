@@ -4,7 +4,7 @@
 
 Implementation and fidelity work are in progress on `lab/htb-chemistry-single-machine`. One Linux target image and one target container are planned. The disposable player used by CI is separate and is never published.
 
-Latest CI: [#47209573659](https://github.com/10010100111000/AttackBoxModule/actions/runs/47209573659). Target build, health check and the expanded normal-business regression passed. The full-chain test still fails before the User stage: the malicious CIF reaches pymatgen, but its transformation string is rejected before the command callback. The current fixture omitted whitespace before Python call parentheses; pymatgen's implicit-multiplication preprocessing therefore rewrites the expression. No RCE, User Flag or Root Flag is claimed as verified.
+Latest CI: [#47210381225](https://github.com/10010100111000/AttackBoxModule/actions/runs/47210381225). Target build, health check and expanded normal-business regression passed. An isolated second-stage test also passed: using the publicly known `rosa` credential as a pre-established foothold, SSH reads the User Flag, a local forward reaches the loopback monitor, `curl --path-as-is` traverses aiohttp static resources, and root SSH reads the Root Flag. This does **not** verify how the player obtains the `rosa` credential. The full-chain test still fails before that point: the malicious CIF reaches pymatgen, but its transformation string is rejected before the command callback. The current fixture omitted whitespace before Python call parentheses; pymatgen's implicit-multiplication preprocessing therefore rewrites the expression. No full-chain/User-stage RCE pass is claimed.
 
 ## Upstream evidence
 
