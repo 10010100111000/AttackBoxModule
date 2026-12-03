@@ -4,10 +4,20 @@ require 'socket'
 
 root = Net::HTTP.get_response(URI('http://127.0.0.1/'))
 raise 'root page failed' unless root.code == '200' && root.body.include?('Photobomb')
+raise 'unsupported order tracking is still a clickable link' if root.body.include?('href="#"')
+raise 'disabled order tracking label missing' unless root.body.include?('<span class="disabled-nav"')
+%w[/catalog /gallery /help].each do |path|
+  page = Net::HTTP.get_response(URI('http://127.0.0.1' + path))
+  raise "page failed: #{path}" unless page.code == '200'
+  raise "dead hash link on #{path}" if page.body.include?('href="#"')
+  raise "disabled order tracking label missing on #{path}" unless page.body.include?('<span class="disabled-nav"')
+end
 printer = Net::HTTP::Get.new(URI('http://127.0.0.1/printer'))
 printer.basic_auth('pH0t0', 'b0Mb!')
 response = Net::HTTP.start('127.0.0.1', 80) { |http| http.request(printer) }
 raise 'printer auth failed' unless response.code == '200' && response.body.include?('Select an image')
+raise 'dead hash link on printer page' if response.body.include?('href="#"')
+raise 'disabled order tracking label missing on printer page' unless response.body.include?('<span class="disabled-nav"')
 # Original application offers twelve images; verify the non-vulnerability gallery
 # instead of checking only the attacker-preferred sample photo.
 raise 'incomplete photo gallery' unless response.body.scan(/name="photo"/).length == 12
