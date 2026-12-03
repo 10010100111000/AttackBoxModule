@@ -61,6 +61,8 @@ RUN set -eux; \
     chown -R gogs:gogs /opt/gogs; \
     chown -R www-data:www-data /var/www/health/storage /var/www/health/bootstrap/cache; \
     chmod -R 0775 /var/www/health/storage /var/www/health/bootstrap/cache; \
+    chmod 0700 /opt/health/flags; \
+    chmod 0600 /opt/health/flags/*.txt /opt/health/flags/releases/*.json; \
     chmod 0755 /usr/local/bin/health-entrypoint /usr/local/bin/health-healthcheck; \
     apache2ctl -t; php -v | head -n 1; /opt/gogs/gogs --version
 
