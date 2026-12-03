@@ -2645,12 +2645,10 @@
       ],
       "validated_skills": [],
       "implemented_skills": [
-        "business_logic.email-identity-trust",
-        "service_pivot.smtp-to-ticket",
-        "auth_session.email-verification",
-        "network_services.ssh",
-        "credential_reuse.bcrypt-password-recovery",
-        "linux_privilege_escalation.su"
+        "business_logic.type-trust",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.weak-password-controls"
       ],
       "lab_ci_status": "partial",
       "evidence": null,
