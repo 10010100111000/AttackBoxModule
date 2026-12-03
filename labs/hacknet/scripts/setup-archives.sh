@@ -42,5 +42,10 @@ rm -f /tmp/backup01.sql /tmp/backup02.sql /tmp/backup03.sql
 chown -R sandy:www-data "$BACKUPS" /home/sandy/.gnupg
 chmod 0644 "$BACKUPS"/*.gpg
 chmod 0700 /home/sandy/.gnupg
+tar -czf /home/sandy/hacknet-recovery.tar \
+    -C /home/sandy/.gnupg/private-keys-v1.d armored_key.asc \
+    -C "$BACKUPS" backup01.sql.gpg backup02.sql.gpg backup03.sql.gpg
+chown sandy:www-data /home/sandy/hacknet-recovery.tar
+chmod 0600 /home/sandy/hacknet-recovery.tar
 touch "$BACKUPS/.archive-ready"
 chown sandy:www-data "$BACKUPS/.archive-ready"
