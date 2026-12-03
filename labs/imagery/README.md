@@ -2,7 +2,7 @@
 
 ## Scope
 
-Imagery is delivered as one Linux Docker target and one target container. The normal image-gallery application includes registration, login, image upload, gallery browsing, collection filters, image transformations, support reports and an administrator review panel.
+Imagery is delivered as one Linux Docker target and one target container. The normal image-gallery application uses a client-rendered single-page UI with registration, login, image upload, gallery browsing, collection filters, image transformations, support reports and an administrator review panel.
 
 The target contains the actual security-relevant components used by the reconstructed path:
 
