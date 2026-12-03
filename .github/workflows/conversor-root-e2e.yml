@@ -45,6 +45,9 @@ jobs:
           print("PASS: all three disposable image seeds match the release manifest")
           PY
 
+      - name: Prepare the PYTHONPATH payload before process start
+        run: python3 labs/conversor/tests/prepare_e2e.py
+
       - name: Syntax-check independent attacker
         run: python3 -m py_compile labs/conversor/tests/e2e.py
 
