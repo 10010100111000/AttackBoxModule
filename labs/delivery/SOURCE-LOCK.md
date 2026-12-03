@@ -19,7 +19,7 @@ Research snapshot: 2026-12-04. Separate original observations, reconstruction pi
 | Mattermost | TCP 8065; `X-Version-Id` header identifies 5.30.0 | Direct HTTP fingerprint |
 | MariaDB | 10.3.27-MariaDB-0+deb10u1 | Direct client banner |
 | osTicket | Real guest-facing helpdesk with ticket creation, ticket status and thread updates | Product confirmed; exact patch version not reported by primary write-up |
-| Ticket alias | Generated address of the form `<ticket-id>@delivery.htb` | Directly observed behavior |
+| Ticket alias | Generated address of the form `<ticket-id>@delivery.htb` | Directly observed original behavior; TryToPwn uses `<ticket-id>@delivery.trytopwn.test` |
 | Mattermost trust | Signup accepts the generated alias; verification email is readable in the originating osTicket thread | Directly observed attack path |
 | Credential path | Internal Mattermost channel exposes `maildeliverer` credential and phrase-variation hint | Directly observed messages |
 | Root path | Mattermost config discloses MariaDB credentials; Users table exposes bcrypt hash; recovered password is reused for Linux root | Directly observed attack path |
@@ -47,7 +47,7 @@ Research snapshot: 2026-12-04. Separate original observations, reconstruction pi
 
 - Original MariaDB banner: 10.3.27-MariaDB-0+deb10u1.
 - Mattermost's original `SqlSettings.DriverName` is `mysql`; use a real MariaDB/MySQL-compatible server, not SQLite substitution.
-- The real verification email must pass through an SMTP transport and osTicket's supported `api/pipe.php` mechanism so that the ticket thread is the genuine mailbox view.
+- The real verification email must pass through an SMTP transport and osTicket's supported `api/pipe.php` mechanism so that the ticket thread is the genuine mailbox view. The target's player-facing hosts are `delivery.trytopwn.test` and `helpdesk.delivery.trytopwn.test`; original `.htb` hostnames are never used in Challenge instructions.
 - Source inspection of the selected osTicket 1.14.1 tag shows its native email-to-ticket fallback looks for a `[#ticket-number]` marker in the subject and requires the sender address to match the ticket owner or collaborator. It does not itself establish the observed `<ticket-id>@delivery.htb` alias behavior. The alias routing is therefore a separate original-machine integration boundary that must be reproduced and tested explicitly.
 - The original external mail delivery infrastructure is not part of the target; implement only a local SMTP/MTA adapter that maps the observed per-ticket alias into the supported osTicket pipeline. Any header mapping/rewrite must be deterministic, documented, and tested through the resulting real ticket thread. Never use direct SQL writes to insert the verification message.
 
