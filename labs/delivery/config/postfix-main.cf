@@ -9,6 +9,7 @@ mynetworks = 127.0.0.0/8
 smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
 smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
 transport_maps = regexp:/etc/postfix/transport-regexp
+local_recipient_maps = regexp:/etc/postfix/local-recipient-regexp proxy:unix:passwd.byname $alias_maps
 maillog_file = /var/log/mail.log
 alias_maps = hash:/etc/aliases
 alias_database = hash:/etc/aliases

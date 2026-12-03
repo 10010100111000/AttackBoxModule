@@ -33,6 +33,14 @@ if [[ ! -d /var/lib/mysql/mysql ]]; then
 fi
 
 ssh-keygen -A
+# The ticket aliases are dynamic addresses, not UNIX users. Postfix validates
+# them through local-recipient-regexp; the normal support/admin mailboxes
+# remain real local aliases delivered to root's system mailbox.
+touch /etc/aliases
+grep -q '^admin:' /etc/aliases || printf '%s\n' 'admin: root' >> /etc/aliases
+grep -q '^support:' /etc/aliases || printf '%s\n' 'support: root' >> /etc/aliases
+newaliases
+
 postfix check
 if [[ ! -f /etc/postfix/transport-regexp ]]; then
     echo '/^[0-9]+@delivery\.trytopwn\.test$/ osticket:' > /etc/postfix/transport-regexp
@@ -137,4 +145,3 @@ MM_ROOT_PASSWORD='PleaseSubscribe!21' DELIVERY_WEB_FLAG="$FLAG_DIR/web.txt" pyth
 unset FLAG_DIR
 
 wait "$SUPERVISOR_PID"
-exit 1
