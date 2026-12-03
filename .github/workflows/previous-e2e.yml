@@ -1,7 +1,9 @@
 name: Previous four-stage real Web to Root E2E
 
 on:
-  pull_request:
+  push:
+    branches:
+      - lab/htb-previous
     paths:
       - "labs/previous/**"
       - "challenges/previous-*/**"
