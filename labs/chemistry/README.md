@@ -2,7 +2,7 @@
 
 ## Current status
 
-<badge>Not merged</badge> The Chemistry implementation is complete on `lab/htb-chemistry-single-machine`; it is awaiting a single consolidated PR. It uses one Linux target image and one target container. The disposable player and CI callback service are test-only and are never published.
+**Status: E2E passed; awaiting merge.** The Chemistry implementation is complete on `lab/htb-chemistry-single-machine`; it is awaiting a single consolidated PR. It uses one Linux target image and one target container. The disposable player and CI callback service are test-only and are never published.
 
 Latest full acceptance CI: [#47221055766](https://github.com/10010100111000/AttackBoxModule/actions/runs/47221055766) — **all checks passed**. The independent player completed the real CIF upload → pymatgen CVE-2024-23346 RCE → live SQLite credential recovery → SSH `rosa`/User Flag → SSH local forward → aiohttp CVE-2024-23334 traversal → Root SSH/Root Flag chain. Both Flags matched the immutable release manifest and Challenge answers.
 
@@ -62,7 +62,7 @@ See `source-lock.json` for component versions, CVE boundaries, reconstruction ch
 
 ## Build and resource constraints
 
-The target is one container. Runtime requires the narrowly scoped `NET_ADMIN` capability to install the original owner-based OUTPUT firewall rule. It does not require privileged mode, a Docker socket, host mounts or a test-only target endpoint.
+The target is one container, with `tini` as PID 1 supervising the entrypoint and child services. Runtime requires the narrowly scoped `NET_ADMIN` capability to install the original owner-based OUTPUT firewall rule. It does not require privileged mode, a Docker socket, host mounts or a test-only target endpoint.
 
 ~~~sh
 docker build -t ttp-chemistry:local -f labs/chemistry/Dockerfile labs/chemistry
@@ -70,4 +70,4 @@ docker run -d --name ttp-chemistry --cap-drop ALL --cap-add NET_ADMIN --memory 1
 docker inspect -f '{{.State.Health.Status}}' ttp-chemistry
 ~~~
 
-The two Flag stages remain unaccepted until an independent unprivileged player proves the complete CIF-to-`rosa` and SSH-tunnel-to-root paths and retrieves the exact versioned Flag values.
+Both Flag stages are accepted by the independent unprivileged player E2E. The CI also verifies that the app UID cannot read immutable Flag sources or destinations, and that both Flag destination files survive a container restart.
