@@ -1,0 +1,149 @@
+/* Ledger mobile layout corrections.
+   The upstream application stylesheet is retained; these overrides only
+   repair narrow-screen navigation and keep wide data tables inside cards. */
+@media (max-width: 768px) {
+    .header {
+        padding: 12px 0;
+    }
+
+    .header-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand user"
+            "nav nav";
+        align-items: center;
+        gap: 10px 12px;
+    }
+
+    .header-left {
+        grid-area: brand;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .header .back-btn {
+        position: static;
+        top: auto;
+        left: auto;
+        z-index: auto;
+        flex: 0 0 auto;
+    }
+
+    .logo {
+        min-width: 0;
+        font-size: 15px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .header-nav {
+        grid-area: nav;
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        min-width: 0;
+        gap: 4px 12px;
+    }
+
+    .header-nav a {
+        padding: 5px 0;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .user-menu {
+        grid-area: user;
+        justify-self: end;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .user-toggle {
+        max-width: 132px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .user-toggle .fa-user,
+    .user-toggle .fa-chevron-down {
+        flex: 0 0 auto;
+    }
+
+    .card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        min-width: 680px;
+    }
+
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        min-width: 0;
+        padding: 16px 10px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+    }
+
+    .main-content {
+        padding: 20px 0;
+    }
+
+    .section-actions {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .form-section-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .form-section-header > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+    .header-content {
+        column-gap: 8px;
+    }
+
+    .logo {
+        font-size: 14px;
+    }
+
+    .header-nav {
+        column-gap: 9px;
+    }
+
+    .header-nav a {
+        font-size: 11px;
+    }
+
+    .user-toggle {
+        max-width: 112px;
+        padding: 6px 8px;
+    }
+
+    .stat-card {
+        padding: 14px 8px;
+    }
+}
