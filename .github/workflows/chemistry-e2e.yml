@@ -1,0 +1,176 @@
+name: Chemistry two-Flag full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/chemistry/**"
+      - "challenges/chemistry-web/**"
+      - "challenges/chemistry-linux/**"
+      - "scripts/generate_chemistry_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - "docs/CHEMISTRY_LAB_PLAN.md"
+      - ".github/workflows/chemistry-e2e.yml"
+  push:
+    branches: [main, lab/htb-chemistry-single-machine]
+    paths:
+      - "labs/chemistry/**"
+      - "challenges/chemistry-web/**"
+      - "challenges/chemistry-linux/**"
+      - "scripts/generate_chemistry_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - "docs/CHEMISTRY_LAB_PLAN.md"
+      - ".github/workflows/chemistry-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Generate or reuse immutable release
+        id: flags
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_chemistry_release.py --version 1.0.0
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/chemistry/flags/releases/1.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["lab"] == "chemistry" and manifest["version"] == "1.0.0"
+          assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"labs/chemistry/flags/{name}.txt").read_text().strip() == value
+              print("::add-mask::" + value)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write(f"{name}={value}" + chr(10))
+          expected_answers = {
+              "challenges/chemistry-web/CIF Analyzer.md": [flags["user"]],
+              "challenges/chemistry-linux/Monitoring Dashboard.md": [flags["user"], flags["root"]],
+          }
+          for path, expected in expected_answers.items():
+              text = (root / path).read_text()
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', text) == expected
+          print("PASS: release manifest, baked flag files and Challenge answers agree")
+          PY
+
+      - name: Static validation
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py labs/chemistry/tests/root_stage.py scripts/generate_chemistry_release.py
+          bash -n labs/chemistry/scripts/entrypoint.sh
+          python3 -m json.tool labs/chemistry/source-lock.json >/dev/null
+          python3 scripts/sync_challenge_writeups.py --lab chemistry
+          python3 scripts/sync_challenge_writeups.py --lab chemistry --check
+          grep -q 'pymatgen==2023.12.18' labs/chemistry/requirements.txt
+          grep -q 'aiohttp==3.9.1' labs/chemistry/requirements.txt
+          grep -q 'follow_symlinks=True' labs/chemistry/monitor.py
+
+      - name: Build the single target image
+        run: docker build --pull --progress=plain -t ttp-chemistry:ci -f labs/chemistry/Dockerfile labs/chemistry
+
+      - name: Build the disposable independent player
+        run: docker build --pull --progress=plain -t ttp-chemistry-player:ci -f labs/chemistry/tests/Dockerfile.attacker labs/chemistry/tests
+
+      - name: Start one isolated target container
+        run: |
+          set -euo pipefail
+          docker network create --internal chemistry-acceptance
+          docker run -d --name chemistry-target --network chemistry-acceptance --network-alias chemistry-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SYS_CHROOT --cap-add KILL --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE ttp-chemistry:ci
+          ready=0
+          for attempt in $(seq 1 120); do
+            state="$(docker inspect -f '{{.State.Status}}' chemistry-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs chemistry-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker inspect chemistry-target --format 'TARGET_MEMORY_LIMIT={{.HostConfig.Memory}}'
+
+      - name: Verify service identities and loopback firewall boundary
+        run: |
+          set -euo pipefail
+          docker exec chemistry-target sh -c 'test "$(ps -p 1 -o comm= | tr -d " ")" = "tini"'
+          docker exec chemistry-target sh -c 'ps -eo uid,args | grep "/home/app/app.py" | grep -v grep | grep -q "^ *1001 "'
+          docker exec chemistry-target sh -c 'netstat -lntp 2>/dev/null | grep -q "127.0.0.1:8080"'
+          if docker exec --user 1001 chemistry-target curl -fsS --max-time 3 http://127.0.0.1:8080/ >/dev/null 2>&1; then
+            echo "The app service account unexpectedly reached the root-owned monitor"
+            exit 1
+          fi
+          docker exec chemistry-target curl -fsS http://127.0.0.1:8080/ | grep -q "System Status"
+          docker exec chemistry-target sh -c 'test "$(stat -c "%a" /run/chemistry-secrets)" = "700" && test "$(stat -c "%a" /run/chemistry-secrets/user.txt)" = "600" && test "$(stat -c "%a" /run/chemistry-secrets/root.txt)" = "600" && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
+          if docker exec --user 1001 chemistry-target sh -c 'test -r /run/chemistry-secrets/user.txt || test -r /run/chemistry-secrets/root.txt || test -r /home/rosa/user.txt || test -r /root/root.txt'; then
+            echo "The app service account can read a protected Flag"
+            exit 1
+          fi
+          echo "PASS: app identity, loopback boundary and root-only immutable Flag source"
+
+      - name: Verify normal Flask application business
+        run: |
+          docker run --rm --name chemistry-business --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 ttp-chemistry-player:ci python /attacker/business.py
+
+      - name: Verify isolated rosa-to-root stage from the published foothold
+        env:
+          ROSA_PASSWORD: unicorniosrosados
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          docker run --rm --name chemistry-root-stage --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_HOST=chemistry-target -e ROSA_PASSWORD -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci python /attacker/root_stage.py
+
+      - name: Execute the real CIF to Root player chain
+        env:
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          docker run --rm --name chemistry-attacker --network chemistry-acceptance --network-alias chemistry-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 -e TARGET_HOST=chemistry-target -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci
+
+      - name: Verify restart health and target footprint
+        run: |
+          set -euo pipefail
+          docker restart chemistry-target
+          ready=0
+          for attempt in $(seq 1 60); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' chemistry-target)"
+            [ "$health" = healthy ] && { ready=1; break; }
+            [ "$health" = unhealthy ] && { docker logs chemistry-target; exit 1; }
+            sleep 2
+          done
+          test "$ready" = 1
+          docker exec chemistry-target sh -c 'test -s /home/rosa/user.txt && test -s /root/root.txt && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
+          docker stats --no-stream chemistry-target
+          docker image inspect ttp-chemistry:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs --tail 160 chemistry-target || true
+
+      - name: Commit generated release and Challenge artifacts
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- labs/chemistry/flags/ challenges/chemistry-web/ challenges/chemistry-linux/)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/chemistry/flags/ challenges/chemistry-web/ challenges/chemistry-linux/
+          git commit -m "chore(chemistry): synchronize immutable release and Challenge answers"
+          git push origin "HEAD:$TARGET_BRANCH"
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f chemistry-target chemistry-attacker || true
+          docker network rm chemistry-acceptance || true

@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-client sshpass curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir requests==2.32.3
+WORKDIR /attacker
+COPY e2e.py /attacker/e2e.py
+COPY business.py /attacker/business.py
+COPY root_stage.py /attacker/root_stage.py
+CMD ["python", "/attacker/e2e.py"]

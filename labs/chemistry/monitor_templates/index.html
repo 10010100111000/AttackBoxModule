@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System Monitor</title><link rel="stylesheet" href="/assets/monitor.css"></head>
+<body><header><div><span class="mark">C</span><strong>CHEMISTRY / MONITOR</strong></div><span class="status">● ALL SYSTEMS NORMAL</span></header>
+<main><section class="intro"><p>INFRASTRUCTURE OVERVIEW</p><h1>System Status</h1><span>Live service and resource overview for the Chemistry host.</span></section>
+<section class="cards"><article><small>CPU LOAD</small><strong>{{ cpu }}</strong><span>Within expected range</span></article><article><small>MEMORY</small><strong>{{ memory }}</strong><span>Within expected range</span></article><article><small>DISK</small><strong>{{ disk }}</strong><span>Storage healthy</span></article><article><small>UPTIME</small><strong>{{ uptime }}</strong><span>Monitoring active</span></article></section>
+<section class="panel"><h2>Service controls</h2><p>Manage the host services and inspect current service state.</p><button onclick="serviceAction()">Start Service</button><button onclick="serviceAction()">Stop Service</button><button onclick="loadServices()">List Services</button><pre id="services">Select List Services to inspect the host.</pre></section>
+<section class="panel"><h2>Security events</h2><p>Review the latest security events recorded by the host.</p><button onclick="checkAttacks()">Check Attacks</button><pre id="attack-status" hidden></pre></section></main>
+<script src="/assets/monitor.js"></script></body></html>
