@@ -100,8 +100,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "conversor",
-    "note": "Perfection 已合并 main、完整攻击链 E2E 通过并发布 GHCR。Health 已通过 PR #198 合并 main，完整玩家侧 Web→User→Root E2E、版本化 Flag、三个累积 Challenge、课程校验与 GHCR 发布通过。当前优先收尾 Conversor 的 Root 阶段；Worker 部署不属于此制作流程。",
+    "recommended_next": "imagery",
+    "note": "Health 已合并 main 并完成完整 E2E 与 GHCR 发布。用户本轮明确选定 HTB Imagery，当前正在单机实现；不因历史 Conversor 收尾建议擅自切换。Worker 部署不属于此制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -246,9 +246,32 @@
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "note": "PR #198 已合并 main。普通 HTTP 业务、健康检查、真实 Web→User→Root 玩家侧 E2E、版本化 Flag、三个累积 Challenge、派生 Writeup 与课程目录校验通过（CI #47169948767、#47169948621、#47169948666）。GHCR 已发布：ghcr.io/10010100111000/attackbox-labs:health-latest 与不可变标签 health-sha-b419b2fe010d，digest sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac。单容器镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。原 Laravel 源码不可得，按公开证据重建；版本差异已记录。",
         "existing_lab_id": "health"
+      },
+      {
+        "platform": "htb",
+        "id": "imagery",
+        "name": "Imagery",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Stored XSS in the administrator bug-report view -> session disclosure -> administrative log path traversal",
+          "ImageMagick crop shell injection -> web account -> pyAesCrypt backup and MD5 credential recovery -> mark User Flag",
+          "SSH key pivot -> reconstructed Charcol password reset and auto-job management -> real root cron -> Root Flag"
+        ],
+        "merge_status": "single_target_implementation_in_progress",
+        "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
+        "note": "用户已明确同意选定 Imagery。一个 Linux Docker 目标容器；目标内使用真实 Chromium 管理员审核、ImageMagick、OpenSSH、cron。攻击端仅用于 CI，独立且非特权。原始自定义 Flask 源码未找到；Charcol 是依据公开 CLI 行为的功能重建，不声称原二进制复刻。正式完成状态以最终 E2E/Flag/课程校验为准。"
       }
     ],
-    "selected_next_new_lab": null
+    "selected_next_new_lab": {
+      "platform": "htb",
+      "id": "imagery",
+      "name": "Imagery",
+      "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
+      "stage": "implementation_in_progress"
+    }
   },
   "inventories": {
     "htb_linux": [
@@ -751,13 +774,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "27 Sep 2025",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "用户已明确选定 Imagery。正在按一台 Linux Docker 目标重建：保留真实 Flask/Chromium/XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt 备份、mark SSH 与 Charcol root cron；原始应用源码及 Charcol 二进制不可得，重建差异会明确记录。",
         "tags": [
           "xss",
           "flask",
