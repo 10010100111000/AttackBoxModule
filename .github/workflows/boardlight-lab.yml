@@ -38,6 +38,7 @@ jobs:
         run: |
           sudo sh -c 'echo "127.0.0.1 boardlight.trytopwn.test crm.boardlight.trytopwn.test" >> /etc/hosts'
           docker run -d --name boardlight-ci -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:10022:22 \
             -e DOLI_URL_ROOT=http://crm.boardlight.trytopwn.test:18080 boardlight:ci
           for i in $(seq 1 100); do
             health="$(docker inspect -f '{{.State.Health.Status}}' boardlight-ci)"
@@ -51,6 +52,12 @@ jobs:
           for path in index.php about.php do.php contact.php; do
             curl -fsS "http://boardlight.trytopwn.test:18080/$path" | grep -q BoardLight
           done
+          test "$(curl -sS -o /tmp/bad-message -w '%{http_code}' -d 'name=Example&email=invalid&message=hi' http://boardlight.trytopwn.test:18080/contact.php)" = 422
+          curl -fsS --data-urlencode 'name=BoardLight Visitor' --data-urlencode 'email=visitor@example.test' --data-urlencode 'message=Please contact us about a security review.' http://boardlight.trytopwn.test:18080/contact.php | grep -q 'saved for review'
+          docker exec boardlight-ci grep -q 'visitor@example.test' /var/lib/boardlight/contacts/messages.jsonl
+          docker exec boardlight-ci grep -q "define('DOL_VERSION', '17.0.0')" /var/www/html/filefunc.inc.php
+          docker exec boardlight-ci test -u /usr/lib/x86_64-linux-gnu/enlightenment/utils/enlightenment_sys
+          docker exec boardlight-ci dpkg-query -W -f='enlightenment ${Version}\\n' enlightenment
           ADMIN_PASSWORD=admin BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
             python3 labs/boardlight/tests/test_business.py
           for table in societe product commande facture commandedet facturedet; do
@@ -58,6 +65,13 @@ jobs:
             test "$count" -ge 3
           done
           docker exec boardlight-ci test -f /var/www/documents/.boardlight-fixtures-v1
+          docker exec boardlight-ci mysql -N -uroot -e "SELECT name FROM dolibarr.llx_const WHERE name='MAIN_MODULE_WEBSITE' AND value='1'" | grep -q MAIN_MODULE_WEBSITE
+          python3 - <<'PY'
+          import socket
+          connection = socket.create_connection(("127.0.0.1", 10022), timeout=5)
+          assert b"SSH-2.0" in connection.recv(100)
+          connection.close()
+          PY
       - name: Check runtime and restart
         run: |
           docker restart -t 15 boardlight-ci
