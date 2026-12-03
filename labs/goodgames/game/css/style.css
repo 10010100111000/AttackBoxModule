@@ -1208,6 +1208,13 @@ ol {
 	font-weight: 500;
 }
 
+.community-filter-status {
+	display: inline-block;
+	margin-left: 12px;
+	color: #777;
+	font-size: 13px;
+}
+
 /*-----------------
   Contact page
 --------------------*/
