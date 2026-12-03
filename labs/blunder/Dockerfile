@@ -20,6 +20,7 @@ RUN mkdir -p /var/www/html \
     && chown -R www-data:www-data /var/www/html/bl-content \
     && rm -rf /var/www/html/.git /tmp/*
 COPY entrypoint.sh /usr/local/bin/blunder-entrypoint
+COPY seed-content.php /usr/local/share/blunder/seed-content.php
 RUN chmod 0755 /usr/local/bin/blunder-entrypoint
 EXPOSE 80
 HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=9 \
