@@ -47,6 +47,14 @@ def send(path, data=None, headers=None):
 print("[1/7] Public site and loopback-only message reader")
 _, page = send("/index.php")
 assert "Visualize your Markdown" in page
+assert 'href="#"' not in page, "A disabled navigation item is still a clickable placeholder"
+assert '<span class="disabled-nav" aria-disabled="true"' in page
+for path in ("/index.php?page=about", "/index.php?page=contact"):
+    _, section = send(path)
+    assert 'href="#"' not in section, f"Dead hash link remains on {path}"
+    assert '<span class="disabled-nav" aria-disabled="true"' in section
+_, stylesheet = send("/assets/style.css")
+assert ".disabled-nav" in stylesheet
 try:
     send("/messages.php")
     raise AssertionError("Public player reached loopback-only message reader")
