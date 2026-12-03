@@ -63,9 +63,9 @@
 
 ## Final validation
 
-Final CI [#47220285656](https://github.com/10010100111000/AttackBoxModule/actions/runs/47220285656) passed every acceptance gate on the final implementation:
+Final CI [#47221055766](https://github.com/10010100111000/AttackBoxModule/actions/runs/47221055766) passed every acceptance gate on the final implementation:
 
-- One target image builds successfully; image size is 219,587,504 bytes (about 209.4 MiB).
+- One target image builds successfully; image size is 219,586,101 bytes (about 209.4 MiB).
 - The target container starts, passes its health check and restarts successfully; both Flag destination files survive restart.
 - Normal Flask business passes: registration auto-login, duplicate username handling, invalid login feedback, example CIF download, extension validation, upload, real structure parsing/rendering, per-user access isolation and deletion.
 - Service boundary checks pass: Flask runs as UID 1001, the Root monitor binds only to loopback, and the OUTPUT owner rule prevents UID 1001 from reaching TCP/8080.
