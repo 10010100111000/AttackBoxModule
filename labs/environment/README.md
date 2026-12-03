@@ -1,6 +1,6 @@
 # Environment Lab
 
-**Status:** Full single-target Web → GPG → SSH → BASH_ENV attack-chain E2E passed in [CI run #46680975483](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). All six relevant PR workflows passed on commit `c54c829`. The target image is 212,852,620 bytes (203.0 MiB); E2E measured 65.5 MiB target memory and 66 PIDs. PR #105 is awaiting merge and main-branch publication. The TryToPwn reproduction pins real UniSharp Laravel Filemanager v2.8.1; the exact original HTB package patch is not independently confirmed.
+**Status:** PR #105 merged on 2026-12-01. The versioned Flag release and main-branch image workflow succeeded; `environment-latest` was published in [Actions run #46997026401](https://github.com/10010100111000/AttackBoxModule/actions/runs/46997026401). The full single-target Web → GPG → SSH → BASH_ENV attack-chain E2E passed in [CI run #46680975483](https://github.com/10010100111000/AttackBoxModule/actions/runs/46680975483). The target image is 212,852,620 bytes (203.0 MiB); E2E measured 65.5 MiB target memory and 66 PIDs. The TryToPwn reproduction pins real UniSharp Laravel Filemanager v2.8.1; the exact original HTB package patch is not independently confirmed.
 
 ## Implemented Challenge split
 
@@ -37,3 +37,8 @@ The successful dedicated E2E uses one clean Environment target and one disposabl
 6. Sudo-preserved `BASH_ENV` execution through the real `/usr/bin/systeminfo` and exact Root Flag retrieval.
 
 The same run validates the release manifest, image seeds and both Challenge answer sets. The attacker is UID 65534, temporary and never included in the published target image. Worker deployment and platform grading remain outside this repository-side acceptance.
+
+
+## Profile picture workflow (2026-12-03)
+
+The authenticated profile page previously sent an image to the real UniSharp upload controller but only printed the returned URL; it never saved an avatar reference or displayed the uploaded image. The users table now has a nullable `avatar_path`, and the profile controller accepts only an image that already exists under the local public filemanager storage, checks its real path remains within that storage root and validates its detected image MIME. The profile page saves the returned path for the current authenticated user and displays the persistent avatar on subsequent visits. The original UniSharp upload route, filename normalization and vulnerable trailing-dot PHP upload behavior are unchanged. The independent acceptance first verifies a normal PNG avatar upload, persistence and rendering, then continues with the original polyglot upload and three-stage Flag chain.
