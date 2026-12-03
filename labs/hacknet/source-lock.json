@@ -67,7 +67,8 @@
       "Encrypted SQL backup files are readable by mikey while Sandy's home, .gnupg private key and recovery archive remain inaccessible until the Sandy execution stage.",
       "Pillow-backed ImageField profile upload stored under MEDIA_ROOT and served by Nginx",
       "Sandy account has a per-instance password and can accept the intended public-key login after the cache stage",
-      "Encrypted backup directory is traversable/readable by mikey while Sandy home, .gnupg and recovery archive remain private"
+      "Encrypted backup directory is traversable/readable by mikey while Sandy home, .gnupg and recovery archive remain private",
+      "CI reads the actual User/Root Flag files from the built container and checks their exact immutable Manifest values and ownership/mode."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",

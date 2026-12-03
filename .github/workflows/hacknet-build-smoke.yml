@@ -70,6 +70,15 @@ jobs:
           done
           test "$ready" = 1
 
+      - name: Verify immutable Flag contents and file ownership
+        run: |
+          set -euo pipefail
+          USER_FLAG="$(cat labs/hacknet/flags/user.txt)"
+          ROOT_FLAG="$(cat labs/hacknet/flags/root.txt)"
+          docker exec hacknet-smoke-target sh -ec 'test "$(cat /home/mikey/user.txt)" = "$1" && test "$(cat /root/root.txt)" = "$2"' sh "$USER_FLAG" "$ROOT_FLAG"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/mikey/user.txt)" = "root:mikey:640"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+
       - name: Verify per-user filesystem and credential boundaries
         run: |
           set -euo pipefail
