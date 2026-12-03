@@ -55,4 +55,6 @@ Add `127.0.0.1 previous.test` to the local hosts file when testing the published
 - The sudo Terraform command uses the preserved HOME configuration and real Provider; a symlink passes the weak `source_path` validation, the Provider reads the root-only file, and the player retrieves the exact Root Flag through the normal public examples path.
 - Manifest, image seeds and all Challenge answers match the immutable release version.
 
-The current branch has not yet passed Docker build or E2E. No successful CI run, image-size measurement, GHCR publication or Worker deployment is claimed.
+The dedicated E2E starts the same target image with `TTP_E2E=1`; the entrypoint adds Terraform's `-auto-approve` CLI argument to the SSH session environment so the CI player can exercise the exact sudo command non-interactively. Normal player launches do not set this variable and retain Terraform's ordinary approval prompt.
+
+Docker build has succeeded at approximately 154 MB, but the complete four-stage E2E has not passed yet. No successful full-chain CI run, GHCR publication or Worker deployment is claimed.

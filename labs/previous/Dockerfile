@@ -32,7 +32,7 @@ FROM node:20.18.1-bullseye-slim AS node-runtime
 
 FROM ubuntu:22.04 AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
-ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=production TF_CLI_ARGS_apply="-auto-approve -input=false"
+ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=production
 RUN apt-get update \
  && apt-get install -y --no-install-recommends nginx openssh-server sudo curl ca-certificates netcat-openbsd bash login libatomic1 libstdc++6 \
  && rm -rf /var/lib/apt/lists/* \

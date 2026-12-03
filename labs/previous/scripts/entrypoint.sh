@@ -2,6 +2,9 @@
 set -eu
 
 mkdir -p /run/sshd /run/nginx
+if [ "${TTP_E2E:-0}" = "1" ]; then
+  printf '\nSetEnv TF_CLI_ARGS_apply=-auto-approve\n' >> /etc/ssh/sshd_config
+fi
 ssh-keygen -A
 /usr/sbin/sshd -t
 /usr/sbin/sshd
