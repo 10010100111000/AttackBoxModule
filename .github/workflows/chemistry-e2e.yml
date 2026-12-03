@@ -68,7 +68,7 @@ jobs:
       - name: Static validation
         run: |
           set -euo pipefail
-          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py scripts/generate_chemistry_release.py
+          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py scripts/generate_chemistry_release.py
           bash -n labs/chemistry/scripts/entrypoint.sh
           python3 -m json.tool labs/chemistry/source-lock.json >/dev/null
           grep -q 'pymatgen==2023.12.18' labs/chemistry/requirements.txt
