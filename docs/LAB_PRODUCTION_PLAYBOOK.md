@@ -106,7 +106,7 @@
 - 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`category`、`tags`；**新题不填写 hint**，不要把整个 Lab 的所有技能强加给每一道专项题。
 - 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。正文不强制「场景／任务／考察方向／提示」等章节模板，不为重复 Tag 的技术知识点增设固定说明段落。
 - **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、实际利用过程和 Flag 验证记录、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
-- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替开放阶段真实利用 E2E。
+- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替 PR 阶段的 Flag/Manifest/Challenge 一致性检查。
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。任何 Flag/答案修改都必须回到 PR 准备与测试阶段重新验证，并随同一 PR 合入。
 
 ## 6. 文档、提交、发布（制作门 G6）
