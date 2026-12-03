@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: initialize MariaDB with a known local root bootstrap and re-run target startup acceptance.
+# Workflow revision: preserve literal dollar signs in the MariaDB application account password.
 
 on:
   pull_request:

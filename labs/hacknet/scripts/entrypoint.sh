@@ -20,8 +20,8 @@ if [ ! -f /var/lib/mysql/.hacknet-initialized ]; then
     mariadb --protocol=socket -uroot <<SQL
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
 CREATE DATABASE IF NOT EXISTS hacknet CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-CREATE USER IF NOT EXISTS 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa$$';
-ALTER USER 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa$$';
+CREATE USER IF NOT EXISTS 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa\$\$';
+ALTER USER 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa\$\$';
 GRANT ALL PRIVILEGES ON hacknet.* TO 'sandy'@'localhost';
 FLUSH PRIVILEGES;
 SQL
@@ -30,7 +30,7 @@ fi
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" <<SQL
 CREATE DATABASE IF NOT EXISTS hacknet CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-CREATE USER IF NOT EXISTS 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa$$';
+CREATE USER IF NOT EXISTS 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa\$\$';
 GRANT ALL PRIVILEGES ON hacknet.* TO 'sandy'@'localhost';
 FLUSH PRIVILEGES;
 SQL
