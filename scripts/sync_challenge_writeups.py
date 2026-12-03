@@ -150,6 +150,21 @@ def sync_lab(root: Path, lab: str, check: bool = False) -> list[Path]:
             raise ValueError(f"{challenge}: stages must follow Lab writeup order")
 
         challenge_dir = root / "challenges" / challenge
+        if not challenge_dir.is_dir():
+            # Backward-compatible lookup for existing legacy Challenges whose
+            # directories predate the flat challenges/<slug>/ layout. New
+            # Challenges must continue to use the documented flat structure.
+            legacy_matches = sorted({
+                item.parent
+                for item in (root / "challenges").rglob("*.md")
+                if item.parent.name == challenge
+                and item.name not in {"writeup.md", "README.md"}
+            })
+            if len(legacy_matches) != 1:
+                raise ValueError(
+                    f"{challenge}: expected one flat or uniquely matched legacy Challenge directory"
+                )
+            challenge_dir = legacy_matches[0]
         title = challenge_title(challenge_dir, lab)
         source = "\n\n".join([common] + [sections[stage] for stage in selected])
         output = (
