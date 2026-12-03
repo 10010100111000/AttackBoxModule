@@ -239,7 +239,11 @@ tr '\000' '\n' < /proc/$pid/environ | grep -Fxq 'PYTHONPATH=/home/labuser/.cache
 """)
     assert preflight.returncode == 0, ("Python process preflight failed", preflight.stdout, preflight.stderr)
     print("PROCESS PREFLIGHT:", preflight.stdout, flush=True)
-    escalate = ssh("sudo -n /usr/sbin/needrestart -v", timeout=90)
+    process_table = ssh(r"""pid=$(cat /home/labuser/.cache/ttp-conversor-pypath/hold.pid)
+perl -MProc::ProcessTable -MData::Dumper -e 'my $pid=shift; my $t=Proc::ProcessTable->new; print Dumper([grep { $_->pid == $pid } @{$t->table}]);' "$pid"
+""")
+    print("PROC::PROCESSTABLE:", process_table.stdout, process_table.stderr, flush=True)
+    escalate = ssh("sudo -n /usr/sbin/needrestart -vv", timeout=90)
     print("NEEDRESTART STDOUT:", escalate.stdout[-3000:], flush=True)
     print("NEEDRESTART STDERR:", escalate.stderr[-3000:], flush=True)
     pid_line = next((line for line in preflight.stdout.splitlines() if line.startswith("PID=")), "")
