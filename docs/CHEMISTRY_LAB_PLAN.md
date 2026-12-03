@@ -61,14 +61,20 @@
 6. Verify immutable manifest, baked target values, Challenge answers, generated writeups and curriculum mapping.
 7. Publish only the target image through the existing main-branch GHCR workflow after merge.
 
-## Validation status
+## Final validation
 
-The complete player-side chain passed in [CI #47217298213](https://github.com/10010100111000/AttackBoxModule/actions/runs/47217298213): normal Flask business, CIF-triggered pymatgen RCE, live SQLite hash recovery, SSH as rosa and User Flag, SSH local forwarding, aiohttp 3.9.1 traversal, root SSH private key, Root Flag, exact immutable Flag comparison and restart health all passed.
+Final CI [#47220285656](https://github.com/10010100111000/AttackBoxModule/actions/runs/47220285656) passed every acceptance gate on the final implementation:
 
-The next run [CI #47218016158](https://github.com/10010100111000/AttackBoxModule/actions/runs/47218016158) also passed the full chain after adding root-only immutable Flag source files and idempotent restart installation. Its only failure was the workflow's final automatic git push: the branch advanced while CI was running, so the runner's generated Flag commit was rejected as non-fast-forward. The target build, business tests, full attack chain, secret-readability checks and restart-health checks all passed. A clean run on a stable branch head is required to commit the generated Flag manifest/answers and derived Challenge writeups.
+- One target image builds successfully; image size is 219,587,504 bytes (about 209.4 MiB).
+- The target container starts, passes its health check and restarts successfully; both Flag destination files survive restart.
+- Normal Flask business passes: registration auto-login, duplicate username handling, invalid login feedback, example CIF download, extension validation, upload, real structure parsing/rendering, per-user access isolation and deletion.
+- Service boundary checks pass: Flask runs as UID 1001, the Root monitor binds only to loopback, and the OUTPUT owner rule prevents UID 1001 from reaching TCP/8080.
+- The app UID cannot read the immutable Flag source files or either Flag destination. The source directory is root-only; entrypoint installation is idempotent.
+- The independent player completes the real CIF upload → pymatgen CVE-2024-23346 RCE → live SQLite credential recovery → SSH rosa/User Flag → SSH local forward → aiohttp CVE-2024-23334 traversal → Root SSH/Root Flag chain. Both retrieved values exactly match the immutable release manifest and Challenge answers.
+- The Web and Linux Challenge writeups are generated from `labs/chemistry/writeup.md`; the writeup mapping check passes.
+- Measured steady-state target footprint: 107 MiB RAM, 11 PIDs, with a 1.367 GiB CI memory limit.
 
-The CIF test preserves the original PoC's whitespace around Python function calls. Its callback uses the attacker's numeric container IP because the parser's implicit-multiplication rewrite can alter a hostname containing an `a` followed by `c`; the SQLite file is passed to curl via a shell-resolved file path so curl sends a known Content-Length. The test client uses `curl --path-as-is` for aiohttp traversal because ordinary URL clients normalize `../` before transmission. These are test-harness compatibility details; the vulnerable pymatgen and aiohttp code paths remain unmodified.
-
+The generated immutable release manifest, Flag files, Challenge answers and derived Challenge writeups were committed to the development branch. GHCR publication is intentionally deferred until merge to `main`.
 ## Source references
 
 - [0xdf HTB Chemistry](https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html)
