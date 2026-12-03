@@ -2303,7 +2303,8 @@
         "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180",
         "scope": "Original CMS edit and Web Flag over HTTP; CRM credentials then SSH login User Flag; native SUID helper privilege proof and Root Flag as larissa, all on one container",
         "limitation": "Staged checks within one CI run; not an uninterrupted attacker session from web shell to root"
-      }
+      },
+      "e2e_ci_type": "dedicated_lab_segmented"
     }
   ],
   "backlog": [
