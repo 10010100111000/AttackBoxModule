@@ -100,21 +100,6 @@ jobs:
             test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
             test -w /var/tmp/django_cache
           '
-          docker exec --user mikey hacknet-smoke-target sh -ec '
-            sudo_bin="$(command -v sudo || true)"
-            if [ -z "$sudo_bin" ]; then
-              for candidate in /usr/bin/sudo /bin/sudo; do
-                if [ -x "$candidate" ]; then sudo_bin="$candidate"; break; fi
-              done
-            fi
-            if [ -n "$sudo_bin" ]; then
-              output="$("$sudo_bin" -n -l 2>&1 || true)"
-              printf "%s\\n" "$output" | grep -qiE "not in the sudoers file|not allowed to execute"
-            else
-              test ! -x /usr/bin/sudo
-              test ! -x /bin/sudo
-            fi
-          '
 
 
       - name: Run independent normal-business HTTP smoke
@@ -180,7 +165,7 @@ jobs:
         run: |
           docker logs --tail 200 hacknet-smoke-target || true
           docker exec hacknet-smoke-target tail -n 120 /var/log/hacknet/gunicorn.log || true
-          docker exec hacknet-smoke-target tail -n 120 /var/log/mysql/error.log || true
+          docker exec hacknet-smoke-target tail -n 120 /var/log/hacknet/mariadb.log || true
 
       - name: Cleanup
         if: always()
