@@ -87,6 +87,7 @@ RUN set -eux; \
     php -v | grep -q 'PHP 7.4'; \
     php -m | grep -q '^mysqli$'; \
     php -m | grep -q '^gd$'
+WORKDIR /var/www/html
 EXPOSE 22 80
 HEALTHCHECK --interval=15s --timeout=6s --start-period=240s --retries=12 \
     CMD ["/usr/local/bin/boardlight-healthcheck"]
