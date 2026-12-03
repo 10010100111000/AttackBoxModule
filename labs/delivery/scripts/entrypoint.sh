@@ -119,7 +119,7 @@ fi
 # original contact email so the real verification message can be read in-thread.
 mysql --protocol=socket -uroot osticket -e "UPDATE ost_config SET value='0' WHERE \`key\`='client_verify_email'"
 
-/opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json db migrate
+# Mattermost 5.30.0 applies database migrations when the first CLI app context initializes.
 if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
       user create --email root@delivery.trytopwn.test --username root --password 'PleaseSubscribe!21' --system_admin
