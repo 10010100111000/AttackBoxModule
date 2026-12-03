@@ -5,8 +5,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN set -eux; \
     rm -f /etc/apt/sources.list.d/*; \
     printf '%s\n' \
-      'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260815T000000Z/ bullseye main' \
-      'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian-security/20260815T000000Z/ bullseye-security main' \
+      'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' \
+      'deb [check-valid-until=no] http://archive.debian.org/debian-security bullseye-security main' \
       > /etc/apt/sources.list; \
     apt-get -o Acquire::Check-Valid-Until=false update; \
     apt-get install -y --no-install-recommends \
