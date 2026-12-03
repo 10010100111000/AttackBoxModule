@@ -25,8 +25,8 @@ INSERT INTO SocialNetwork_socialmessage (id,date,text,is_read,recipient_id,sende
 (47,'2024-12-29 20:29:36.987384','Hey, can you share the MySQL root password with me? I need to make some changes to the database.',1,22,18),
 (48,'2024-12-29 20:29:55.938483','The root password? What kind of changes are you planning?',1,18,22),
 (49,'2024-12-29 20:30:14.430878','Just tweaking some schema settings for the new project. Won’t take long, I promise.',1,22,18),
-(50,'2024-12-29 20:30:41.806921','Alright. Be careful. The password is ${LINUX_ROOT_PASSWORD}. Let me know when you are done.',1,18,22),
-(51,'2024-12-29 20:30:56.880458','Got it. Thanks a lot! I will let you know as soon as I am finished.',1,22,18),
+(50,'2024-12-29 20:30:41.806921','Alright. But be careful, okay? Here’s the password: ${LINUX_ROOT_PASSWORD}. Let me know when you’re done.',1,18,22),
+(51,'2024-12-29 20:30:56.880458','Got it. Thanks a lot! I’ll let you know as soon as I’m finished.',1,22,18),
 (52,'2024-12-29 20:31:16.112930','Cool. If anything goes wrong, ping me immediately.',0,18,22);
 SQL
 SECOND_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
@@ -36,7 +36,7 @@ if grep -Fq "${LINUX_ROOT_PASSWORD}" /tmp/backup01.sql; then
     exit 1
 fi
 mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup02.sql
-grep -Fq "The password is ${LINUX_ROOT_PASSWORD}." /tmp/backup02.sql
+grep -Fq "Alright. But be careful, okay? Here’s the password: ${LINUX_ROOT_PASSWORD}. Let me know when you’re done." /tmp/backup02.sql
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/add_followup.sql"
 THIRD_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
