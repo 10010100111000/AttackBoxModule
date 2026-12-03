@@ -1,78 +1,50 @@
 FROM debian:buster-slim AS source
 ARG OSTICKET_COMMIT=f1e9e88a1d159ce0e9531c4984aa5ac7257e3820
 ARG MATTERMOST_VERSION=5.30.0
-
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tar gzip \
- && rm -rf /var/lib/apt/lists/*
-
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tar gzip && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /src/osticket /opt/mattermost \
- && curl -fsSL "https://codeload.github.com/osTicket/osTicket/tar.gz/${OSTICKET_COMMIT}" \
-    | tar -xz --strip-components=1 -C /src/osticket \
- && test -f /src/osticket/include/class.ticket.php \
- && test -f /src/osticket/api/pipe.php
-
-RUN curl -fsSL --retry 3 \
-    "https://releases.mattermost.com/${MATTERMOST_VERSION}/mattermost-team-${MATTERMOST_VERSION}-linux-amd64.tar.gz" \
-    -o /tmp/mattermost.tar.gz \
+ && curl -fsSL "https://codeload.github.com/osTicket/osTicket/tar.gz/${OSTICKET_COMMIT}" | tar -xz --strip-components=1 -C /src/osticket \
+ && test -f /src/osticket/include/class.ticket.php && test -f /src/osticket/api/pipe.php
+RUN curl -fsSL --retry 3 "https://releases.mattermost.com/${MATTERMOST_VERSION}/mattermost-team-${MATTERMOST_VERSION}-linux-amd64.tar.gz" -o /tmp/mattermost.tar.gz \
  && tar -xzf /tmp/mattermost.tar.gz -C /opt \
  && test -x /opt/mattermost/bin/mattermost \
  && /opt/mattermost/bin/mattermost version \
  && rm -f /tmp/mattermost.tar.gz
 
 FROM debian:buster-slim AS runtime
-ENV DEBIAN_FRONTEND=noninteractive
-ENV LANG=C.UTF-8
-ENV LC_ALL=C.UTF-8
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORKDIR /opt/delivery
-
-RUN printf '%s\n' \
-      'deb http://archive.debian.org/debian buster main' \
-      'deb http://archive.debian.org/debian-security buster/updates main' \
-      > /etc/apt/sources.list \
+RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' 'deb http://archive.debian.org/debian-security buster/updates main' > /etc/apt/sources.list \
  && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive \
  && echo 'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
  && echo 'postfix postfix/mailname string delivery.trytopwn.test' | debconf-set-selections \
  && apt-get update \
- && apt-get install -y --no-install-recommends \
-      ca-certificates curl nginx \
-      php7.3-cli php7.3-fpm php7.3-mysql php7.3-gd php7.3-mbstring php7.3-xml \
-      php7.3-curl php7.3-intl php7.3-zip php7.3-gettext \
-      mariadb-server mariadb-client \
-      postfix supervisor \
-      openssh-server \
-      python3 python3-pymysql \
-      procps netcat-openbsd \
+ && apt-get install -y --no-install-recommends ca-certificates curl nginx \
+      php7.3-cli php7.3-fpm php7.3-mysql php7.3-gd php7.3-mbstring php7.3-xml php7.3-curl php7.3-intl php7.3-zip php7.3-gettext \
+      mariadb-server mariadb-client postfix supervisor openssh-server python3 python3-pymysql procps netcat-openbsd \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
-
 COPY --from=source /src/osticket /var/www/osticket
 COPY --from=source /opt/mattermost /opt/mattermost
-
 COPY public/ /var/www/delivery/
 COPY config/nginx.conf /etc/nginx/sites-available/default
-COPY config/supervisord.conf /etc/supervisor/conf.d/delivery.conf
+COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY config/mattermost.json /opt/mattermost/config/config.json
 COPY config/postfix-main.cf /etc/postfix/main.cf
-COPY config/postfix-master.cf /etc/postfix/master.cf
+COPY config/postfix-master.cf /tmp/delivery-master.cf
+COPY config/postfix-transport-regexp /etc/postfix/transport-regexp
 COPY config/ssh/sshd_config /etc/ssh/sshd_config
 COPY scripts/entrypoint.sh /usr/local/bin/delivery-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/delivery-healthcheck
 COPY scripts/delivery-ticket-pipe.py /usr/local/bin/delivery-ticket-pipe.py
 COPY scripts/seed_mattermost.py /usr/local/bin/delivery-seed-mattermost.py
 COPY flags/ /opt/delivery/flags/
-
-RUN set -eux; \
-    groupadd --system mattermost; \
-    useradd --system --gid mattermost --home-dir /opt/mattermost --shell /usr/sbin/nologin mattermost; \
+RUN set -eux; cat /tmp/delivery-master.cf >> /etc/postfix/master.cf; rm -f /tmp/delivery-master.cf; \
+    groupadd --system mattermost; useradd --system --gid mattermost --home-dir /opt/mattermost --shell /usr/sbin/nologin mattermost; \
     useradd --create-home --home-dir /home/maildeliverer --shell /bin/bash maildeliverer; \
-    mkdir -p /run/php /run/sshd /run/mysqld /var/log/supervisor /var/lib/delivery; \
-    chown -R mattermost:mattermost /opt/mattermost; \
-    chown -R www-data:www-data /var/www/osticket /var/www/delivery; \
+    mkdir -p /run/php /run/sshd /run/mysqld /var/log/supervisor /var/lib/delivery /opt/mattermost/logs; \
+    chown -R mattermost:mattermost /opt/mattermost; chown -R www-data:www-data /var/www/osticket /var/www/delivery; \
     chmod 0755 /usr/local/bin/delivery-entrypoint /usr/local/bin/delivery-healthcheck /usr/local/bin/delivery-ticket-pipe.py /usr/local/bin/delivery-seed-mattermost.py; \
-    php -v | head -n 1; \
-    php -m | grep -E '^(curl|gd|gettext|intl|mbstring|mysqli|pdo_mysql|xml|zip)$'; \
-    nginx -t; \
-    /opt/mattermost/bin/mattermost version
-
+    php -v | head -n 1; php -m | grep -E '^(curl|gd|gettext|intl|mbstring|mysqli|pdo_mysql|xml|zip)$'; nginx -t; /opt/mattermost/bin/mattermost version
 EXPOSE 22/tcp 80/tcp 8065/tcp
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=4 CMD ["/usr/local/bin/delivery-healthcheck"]
