@@ -32,7 +32,8 @@
     "gpg_passphrase": "Preserves the original rockyou-crackable passphrase recovery path. The passphrase is written to a root-only runtime file for key generation and removed after all three encrypted SQL backups are verified.",
     "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
     "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable.",
-    "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; the first player-created account is ID 27, matching the published player workflow."
+    "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; the first player-created account is ID 27, matching the published player workflow.",
+    "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -73,7 +74,9 @@
       "Encrypted backup directory is traversable/readable by mikey while Sandy home and .gnupg remain private",
       "CI reads the actual User/Root Flag files from the built container and checks their exact immutable Manifest values and ownership/mode.",
       "The first player account is ID 27; seeded post 10 is authored by glitch and includes the Mikey account in its likes.",
-      "All three encrypted backups are full-schema SQL dumps; backup02 and backup03 are successively larger than backup01."
+      "All three encrypted backups are full-schema SQL dumps; backup02 and backup03 are successively larger than backup01.",
+      "Real Django admin static asset /static/admin/css/base.css is collected and served; no admin URL is exposed.",
+      "Mikey cannot read root-only entrypoint/archive scripts or runtime secrets; Sandy can read the armored GPG key, while Mikey cannot."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",

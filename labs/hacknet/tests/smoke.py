@@ -87,6 +87,8 @@ def main() -> None:
     require(anonymous_search.status_code == 302 and anonymous_search.headers.get("Location") == "/", "Private search did not redirect anonymous visitors to the home page")
     css = requests.get(BASE + "/static/style.css", headers={"Host": HOST}, timeout=15)
     require(css.status_code == 200 and "profile-head" in css.text, "Static CSS did not load")
+    admin_css = requests.get(BASE + "/static/admin/css/base.css", headers={"Host": HOST}, timeout=15)
+    require(admin_css.status_code == 200 and "Django" in admin_css.text, "Django admin static assets were not collected")
 
     alice = session()
     bob = session()

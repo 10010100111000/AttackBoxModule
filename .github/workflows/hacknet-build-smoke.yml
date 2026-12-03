@@ -94,6 +94,8 @@ jobs:
             test ! -r /run/hacknet/django-secret
             test ! -r /var/www/HackNet/HackNet/settings.py
             test ! -r /usr/local/share/hacknet/archive/base-messages.sql
+            test ! -r /usr/local/bin/hacknet-entrypoint
+            test ! -r /usr/local/bin/hacknet-setup-archives
             test -r /var/www/HackNet/backups/backup01.sql.gpg
             test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
             test -w /var/tmp/django_cache
@@ -120,6 +122,8 @@ jobs:
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup02.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup03.sql.gpg
           docker exec hacknet-smoke-target test -s /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
+          docker exec --user sandy hacknet-smoke-target test -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
+          docker exec hacknet-smoke-target test ! -e /root/.hacknet-gpg-passphrase
           size01="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup01.sql.gpg)"
           size02="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup02.sql.gpg)"
           size03="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup03.sql.gpg)"
@@ -127,8 +131,14 @@ jobs:
           test "$size03" -gt "$size02"
           docker exec hacknet-smoke-target test ! -d /var/www/HackNet/archive
           docker exec hacknet-smoke-target test ! -e /var/www/HackNet/flags
-          docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/.hacknet-secrets
-          docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/hacknet-seed.json
+          docker exec hacknet-smoke-target runuser -u sandy -- sh -ec '
+            test ! -r /root/.hacknet-db-root-password
+            test ! -r /root/.hacknet-db-password
+            test ! -r /root/.hacknet-root-password
+            test ! -r /root/.hacknet-sandy-password
+            test ! -r /root/.hacknet-django-secret
+            test ! -r /root/hacknet-seed.json
+          '
           cache_modes="$(docker exec hacknet-smoke-target find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\n')"
           printf '%s\n' "$cache_modes" | grep -q '^600$'
       - name: Verify restart and record actual runtime footprint
