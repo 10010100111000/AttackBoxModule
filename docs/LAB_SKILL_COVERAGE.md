@@ -10,7 +10,7 @@
 ## Overall coverage
 
 - **40** Labs in the current catalog: **38 Web Labs** and **2 non-Web/service Labs**.
-- **37 / 38** Web Labs declare `validated_skills`; **1** Web Lab has no granular validated-skill mapping recorded.
+- **37 / 38** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **52 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **96** passing Lab-to-skill mappings across those 52 skills.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 4 / 9 | `alert`、`forge`、`inject`、`intense`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `devvortex`、`environment`、`era`、`nocturnal`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `boardlight`、`devvortex`、`environment`、`era`、`nocturnal`、`race` |
 | Access control (`idor`) | 2 / 7 | `cap`、`era`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -47,7 +47,7 @@
 | GraphQL API vulnerabilities (`graphql`) | 0 / 6 | — |
 | Server-side template injection (`ssti`) | 3 / 6 | `bike`、`goodgames`、`race` |
 | Web cache poisoning (`cache_poisoning`) | 0 / 6 | — |
-| HTTP Host header attacks (`http_host`) | 0 / 5 | — |
+| HTTP Host header attacks (`http_host`) | 1 / 5 | `boardlight` |
 | HTTP request smuggling (`request_smuggling`) | 0 / 9 | — |
 | OAuth authentication (`oauth`) | 0 / 6 | — |
 | JWT attacks (`jwt`) | 0 / 6 | — |
