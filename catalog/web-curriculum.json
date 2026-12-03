@@ -2546,8 +2546,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
-      "note": "单容器 HTB Perfection 重建。原始 Sinatra 路由、五组成绩计算表单、行锚点验证与 ERB result(binding) 漏洞按公开源码分析复现。专用 CI #47165013073 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,395 bytes，运行内存 42.91 MiB，11 PIDs。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613",
+      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。主分支专用 CI #47166641613 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
         "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
@@ -2568,8 +2568,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
-      "e2e_ci_commit": "75a0118148e5d43b0329236e307309213c6d8f5c",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613",
+      "e2e_ci_commit": "c57939049814708940f62811ddcda918b918a02c",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "perfection-web",
@@ -3434,11 +3434,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Previous 已合并 main；当前由用户确认继续完成 HTB Perfection。Perfection 的单容器完整攻击链 E2E 已通过，先完成最新 main 同步、文档校验与 PR #194 合并，再选择下一台。",
+    "preferred_start": "HTB Perfection 已合并 main 并发布 GHCR。下一步建议收尾 Conversor 尚未验收的 Root 阶段，再选择下一台全新靶机。",
     "next_candidates": [
-      "perfection"
+      "conversor"
     ],
-    "next_review": "2026-12-04：HTB Previous 已合并 main。当前 HTB Perfection 的真实 HTTP SSTI -> Hashcat -> SSH -> sudo Root 全链 E2E 已通过（CI #47163226748）；完成 PR #194 最新 main 同步、文档校验和合并后，再选择下一台。候选库继续冻结，Java 排最后。",
+    "next_review": "2026-12-04：HTB Perfection 已通过主分支完整攻击链 CI #47166641613 并发布 GHCR（PR #194）。Conversor 已有 Web/User 交付，但 Root 阶段仍 deferred；优先收尾该阶段，再选择下一台新靶机。候选库继续冻结，Java 排最后。",
     "selection_reason": "HTB Previous 补充现代 Next.js Middleware 授权绕过、真实下载路径遍历、SSH 凭据发现和 Terraform 提权链；四阶段 Flag 分别对应独立学习目标。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",

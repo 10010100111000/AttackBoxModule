@@ -58,8 +58,8 @@
   "acceptance": {
     "status": "passed",
     "workflow": ".github/workflows/perfection-lab.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
-    "tested_commit": "75a0118148e5d43b0329236e307309213c6d8f5c",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613",
+    "tested_commit": "c57939049814708940f62811ddcda918b918a02c",
     "checks": [
       "Flag Manifest and Challenge answer synchronization",
       "Ruby, shell, Python and JSON syntax",
@@ -74,10 +74,17 @@
       "Container restart and health recovery"
     ],
     "measured_runtime": {
-      "image_bytes": 68073395,
-      "memory_mib": "42.91",
+      "image_bytes": 68073528,
+      "memory_mib": "42.74",
       "pids": 11,
       "measurement": "GitHub Actions runner, after restart and health recovery; one container"
     }
+  },
+  "release": {
+    "status": "published",
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626",
+    "image": "ghcr.io/10010100111000/attackbox-labs:perfection-latest",
+    "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:perfection-sha-c57939049814",
+    "digest": "sha256:17e3296de9e7c3fe199d435308fdaedf33e54074083cd3df850b81fc07e1177a"
   }
 }
