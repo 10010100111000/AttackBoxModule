@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 45 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、11 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
+当前 46 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、12 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -84,12 +84,12 @@
 | Health | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767) | 单容器 Debian 12 / PHP 8.3 / Laravel 13.17+ / MariaDB 10.11；真实 Gogs 0.5.5.1010 Beta。普通 Webhook CRUD、重定向 SSRF、Gogs SQLi、PBKDF2 凭据恢复、SSH User、Root cron 文件读取与 SSH Root 全链通过。三枚版本化 Flag、三个累积 Challenge；镜像 647,125,447 bytes，运行内存 130.2 MiB、33 PIDs；GHCR `health-latest` / `health-sha-b419b2fe010d` 已发布。 |
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
 | Imagery | [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) / [三 Flag 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400) | E2E 通过 | 单容器 Flask/Chromium/ImageMagick/Charcol；存储型 XSS、管理员路径遍历、凭据恢复、crop 命令注入、mark 与 root cron 完整验证。镜像 341,700,394 bytes；运行 247.1 MiB / 131 PIDs。PR #201 已合并，GHCR 已发布 imagery-latest 与 imagery-sha-79cefe98485b（sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8）。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异已披露。 |
+| Conversor | [Root Web→User→Root 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814) | 真实绝对上传路径/EXSLT 写入、cron www-data、SQLite MD5 凭据恢复、SSH labuser、needrestart 3.7 / CVE-2024-48990 Root 全链通过。Release 0.2.0 启用第三个 Challenge。目标容器需要私有 PID namespace 内的 per-target CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。 |
 
 ## 其余 main Lab
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
-| Conversor | [Root Web→User→Root 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814) | E2E 通过，待 PR | Web 文件写入/cron、SQLite MD5 凭据恢复、SSH labuser、needrestart 3.7 / CVE-2024-48990 Root 已由独立玩家侧 CI 验证。Root 阶段要求目标容器私有 PID namespace 内的 CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。Release 0.2.0 激活第三个 Challenge。 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
 
 
