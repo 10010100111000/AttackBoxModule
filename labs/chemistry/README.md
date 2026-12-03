@@ -2,9 +2,11 @@
 
 ## Current status
 
-Implementation and fidelity work are in progress on `lab/htb-chemistry-single-machine`. One Linux target image and one target container are planned. The disposable player used by CI is separate and is never published.
+<badge>Not merged</badge> The Chemistry implementation is complete on `lab/htb-chemistry-single-machine`; it is awaiting a single consolidated PR. It uses one Linux target image and one target container. The disposable player and CI callback service are test-only and are never published.
 
-Latest CI: [#47210381225](https://github.com/10010100111000/AttackBoxModule/actions/runs/47210381225). Target build, health check and expanded normal-business regression passed. An isolated second-stage test also passed: using the publicly known `rosa` credential as a pre-established foothold, SSH reads the User Flag, a local forward reaches the loopback monitor, `curl --path-as-is` traverses aiohttp static resources, and root SSH reads the Root Flag. This does **not** verify how the player obtains the `rosa` credential. The full-chain test still fails before that point: the malicious CIF reaches pymatgen, but its transformation string is rejected before the command callback. The current fixture omitted whitespace before Python call parentheses; pymatgen's implicit-multiplication preprocessing therefore rewrites the expression. No full-chain/User-stage RCE pass is claimed.
+Latest full acceptance CI: [#47221055766](https://github.com/10010100111000/AttackBoxModule/actions/runs/47221055766) — **all checks passed**. The independent player completed the real CIF upload → pymatgen CVE-2024-23346 RCE → live SQLite credential recovery → SSH `rosa`/User Flag → SSH local forward → aiohttp CVE-2024-23334 traversal → Root SSH/Root Flag chain. Both Flags matched the immutable release manifest and Challenge answers.
+
+The same run also passed ordinary Flask business regression, UID 1001/loopback firewall isolation, root-only Flag-source permissions, Flag destination permissions, restart health and Flag persistence after restart. The target image is 219,586,101 bytes (about 209.4 MiB); the CI memory limit is 1.367 GiB. GHCR publication is intentionally deferred until merge to `main`.
 
 ## Upstream evidence
 
