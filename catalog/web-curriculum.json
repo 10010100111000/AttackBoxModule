@@ -2373,7 +2373,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "",
-      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Three business-record Flags. Initial Actions identified and are fixing patch/catalog/writeup integration failures; runtime E2E has not passed.",
+      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Three business-record Flags. Docker build and container startup/health check passed; the real HTTP E2E now verifies ordinary invoice creation, all three vulnerable stages and a protected admin mutation. Final E2E pending.",
       "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
       "e2e_ci_evidence": "",

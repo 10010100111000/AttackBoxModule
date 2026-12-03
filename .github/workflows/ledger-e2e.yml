@@ -3,21 +3,25 @@ on:
   pull_request:
     paths:
       - 'labs/ledger/**'
-      - 'challenges/idor/ledger-invoice/**'
-      - 'challenges/business-logic/ledger-stock/**'
-      - 'challenges/idor/ledger-admin/**'
+      - 'challenges/ledger-invoice-archive/**'
+      - 'challenges/ledger-stock-transfer/**'
+      - 'challenges/ledger-office-directory/**'
       - 'scripts/generate_ledger_release.py'
       - 'catalog/web-curriculum.json'
+      - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
+      - 'docs/LAB_SKILL_COVERAGE.md'
       - '.github/workflows/ledger-e2e.yml'
   push:
     branches: [lab/ledger-invoice-boundaries]
     paths:
       - 'labs/ledger/**'
-      - 'challenges/idor/ledger-invoice/**'
-      - 'challenges/business-logic/ledger-stock/**'
-      - 'challenges/idor/ledger-admin/**'
+      - 'challenges/ledger-invoice-archive/**'
+      - 'challenges/ledger-stock-transfer/**'
+      - 'challenges/ledger-office-directory/**'
       - 'scripts/generate_ledger_release.py'
       - 'catalog/web-curriculum.json'
+      - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
+      - 'docs/LAB_SKILL_COVERAGE.md'
       - '.github/workflows/ledger-e2e.yml'
   workflow_dispatch:
 permissions:
@@ -49,16 +53,19 @@ jobs:
           done
           docker logs ledger-ci
           exit 1
-      - name: Execute real HTTP stages as an unprivileged client
+      - name: Expose masked release Flags to E2E
         run: |
-          python3 - <<'PY' >> "$GITHUB_ENV"
-          import json
-          f=json.load(open('labs/ledger/flags/releases/0.1.0.json'))['flags']
-          print('FLAG_INVOICE='+f['invoice'])
-          print('FLAG_INVENTORY='+f['inventory'])
-          print('FLAG_OFFICE='+f['office'])
+          python3 - <<'PY'
+          import json, os
+          flags=json.load(open('labs/ledger/flags/releases/0.1.0.json'))['flags']
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              for name, value in flags.items():
+                  key='FLAG_'+name.upper()
+                  print('::add-mask::'+value)
+                  env.write(key+'='+value+'\\n')
           PY
-          python3 labs/ledger/tests/e2e.py
+      - name: Execute real HTTP stages as an unprivileged client
+        run: python3 labs/ledger/tests/e2e.py
       - name: Inspect logs on failure
         if: failure()
         run: docker logs ledger-ci || true
