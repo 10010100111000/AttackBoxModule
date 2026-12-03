@@ -76,6 +76,8 @@ jobs:
         run: |
           ADMIN_PASSWORD=admin BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
             python3 labs/boardlight/tests/test_native_website.py
+      - name: Verify genuine SSH User and local privileged-helper stages
+        run: bash labs/boardlight/tests/test_linux_stages.sh
       - name: Check runtime and restart
         run: |
           docker restart -t 15 boardlight-ci
