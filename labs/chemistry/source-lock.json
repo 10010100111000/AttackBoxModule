@@ -78,20 +78,21 @@
     "The dashboard sorts the current user's structures newest-first to keep the latest upload immediately accessible; the public app.py listing does not specify an explicit ordering."
   ],
   "validation": {
-    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47209573659",
-    "latest_commit": "82478d94c2539646fab690e9ea58ebcf5e22096a",
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47210381225",
+    "latest_commit": "c75e9ba909285e02cc284dafcd6542369d7e67a8",
     "passed": [
       "single target image build",
       "target container start and healthcheck",
       "normal Flask registration auto-login",
       "duplicate username and invalid login feedback",
       "valid CIF download/upload and real pymatgen structure rendering",
-      "per-user structure authorization and deletion"
+      "per-user structure authorization and deletion",
+      "isolated second-stage verification from a pre-established rosa foothold: SSH User Flag, local forwarding, aiohttp path traversal with curl --path-as-is, root SSH Root Flag"
     ],
     "blocked": [
       "CVE-2024-23346 RCE E2E: malicious CIF reaches parse_structures but pymatgen reports Failed to parse transformation string; the test CIF's method-call spacing does not preserve the upstream PoC's parser-sensitive whitespace",
-      "User Flag and Root Flag stages have not been verified"
+      "Full player chain from public CIF upload through RCE and credential recovery to rosa has not passed"
     ],
-    "note": "The current exploit fixture must be corrected using the original public PoC's whitespace before __getattribute__, load_module and system calls. Do not weaken the parser, add a fake execution endpoint, or mark the stage passed."
+    "note": "The isolated root-stage test deliberately uses the publicly known rosa password as a pre-established foothold. It proves only the downstream SSH tunnel/aiohttp/root path, not the RCE or password-recovery stage. The full-chain fixture must be corrected using the original public PoC's whitespace before the User stage can be accepted. Do not weaken the parser, add a fake execution endpoint, or mark the stage passed."
   }
 }
