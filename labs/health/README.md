@@ -23,7 +23,7 @@ Recovered from public source excerpts and observed requests. The original Larave
 
 The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. Normal business behavior must be tested before the exploit chain is accepted.
 
-The Gogs user-search API is a genuine internal application. For TryToPwn scoring, the existing `rocky` user's ordinary `rands` field will hold the Web Flag. This is an explicitly documented training-data addition, not an original HTB Flag or a new endpoint; the SQL injection must retrieve it through the real Gogs user-search query.
+The Gogs user-search API is a genuine internal application. For TryToPwn scoring, the existing `susanne` user's ordinary `rands` field will hold the Web Flag. This is an explicitly documented training-data addition, not an original HTB Flag or a new endpoint; the SQL injection must retrieve it through the real Gogs user-search query.
 
 ## Confirmed exploit and privilege boundaries
 
@@ -57,7 +57,7 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 - Added a pinned Laravel 13.17+ reconstruction with real MySQL-backed tasks, the recovered routes, URL rule, webhook checker and root scheduler.
 - Added a one-container Debian/PHP/Apache/MariaDB/OpenSSH runtime and the official Gogs v0.5.5 release download. Gogs is configured for loopback-only port 3000 and SQLite.
 - The original application source was not public; the Laravel code is a reconstruction from recovered source excerpts. The original Laravel patch release remains unknown.
-- The Gogs install is automated through its genuine first-run web installer. The Gogs account is `rocky`; the separate SSH account is `susanne`.
+- The Gogs install is automated through its genuine first-run web installer. The Gogs account is `susanne`; the separate SSH account is `susanne`.
 - The Web Flag is seeded into the existing Gogs `user.rands` field for `susanne`; User and Root Flags use the actual Linux account files. This is a training-only data addition, not an original HTB fact.
 - Docker image build passed with PHP 8.3.37 and the Gogs binary reported `0.5.5.1010 Beta`; MariaDB 10.11.19 initialized and all Laravel migrations passed. The first container health run failed because Gogs started from the wrong working directory; this is being corrected.
 - The first runtime image measured 973,628,888 bytes (~928 MiB), which is too large. The runtime base is being changed from the PHP upstream image to Ubuntu 24.04 packages to reduce the image before acceptance.

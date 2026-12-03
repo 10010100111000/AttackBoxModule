@@ -45,7 +45,7 @@ opt.Keyword = strings.ToLower(opt.Keyword)
 err = x.Limit(opt.Limit).Where("type=0").And("lower_name like '%" + opt.Keyword + "%'").Find(&us)
 ```
 
-The API response serializes `us[i].Name` as `username` and `us[i].AvatarLink()` as `avatar`. This is a real vulnerable SQL query in the pinned Gogs source, not a simulated endpoint. The source's password derivation is PBKDF2-HMAC-SHA256, 10,000 iterations, 50-byte output, with the per-user salt.
+The API response serializes `us[i].Name` as `username` and `us[i].AvatarLink()` as `avatar`. A UNION query can place the existing `description` column into the third result column (`name`), which the API then returns as `username`; this is how the training Web Flag is retrieved without a custom endpoint. This is a real vulnerable SQL query in the pinned Gogs source, not a simulated endpoint. The source's password derivation is PBKDF2-HMAC-SHA256, 10,000 iterations, 50-byte output, with the per-user salt.
 
 The release archive is preferred over compiling this 2014 codebase with a modern Go toolchain. Before pinning it in the Dockerfile, verify the downloaded archive digest, executable architecture, shared-library requirements and runtime version in CI.
 

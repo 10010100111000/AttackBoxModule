@@ -30,7 +30,7 @@ RUN curl -fsSL --retry 3 https://github.com/gogs/gogs/releases/download/v0.5.5/l
 FROM php:8.3-apache-bookworm AS runtime
 WORKDIR /var/www/health
 RUN apt-get update \
- && apt-get install -y --no-install-recommends cron curl sqlite3 mariadb-server openssh-server ca-certificates libicu72 libzip4 libonig5 libxml2 libcurl4 \
+ && apt-get install -y --no-install-recommends cron curl git sqlite3 mariadb-server openssh-server ca-certificates libicu72 libzip4 libonig5 libxml2 libcurl4 \
  && docker-php-ext-enable opcache \
  && a2enmod rewrite headers \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
