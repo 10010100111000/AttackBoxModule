@@ -29,7 +29,7 @@ chmod 0600 /home/susanne/user.txt
 printf '%s\n' "$ROOT_FLAG" > /root/root.txt
 chown root:root /root/root.txt
 chmod 0600 /root/root.txt
-unset USER_FLAG ROOT_FLAG FLAG_DIR
+unset WEB_FLAG USER_FLAG ROOT_FLAG FLAG_DIR
 
 if [[ ! -d /var/lib/mysql/mysql ]]; then
     mariadb-install-db --user=mysql --datadir=/var/lib/mysql --skip-test-db --auth-root-authentication-method=normal
@@ -54,7 +54,7 @@ SQL
 chown root:www-data /var/www/health/.env
 chmod 0644 /var/www/health/.env
 cd /var/www/health
-php artisan key:generate --force --no-interaction
+if ! grep -q '^APP_KEY=base64:' /var/www/health/.env; then php artisan key:generate --force --no-interaction; fi
 php artisan config:clear
 php artisan migrate --force
 php artisan config:cache

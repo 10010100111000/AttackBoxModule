@@ -58,7 +58,7 @@ Publicly recovered source fragments establish:
 - `HealthChecker::check` calls `file_get_contents($monitoredUrl, false)`. PHP follows HTTP redirects by default, so validating only the initial URL does not prevent a redirect to the loopback-only Gogs service.
 - The `tasks` table has fields `id`, `webhookUrl`, `onlyError`, `monitoredUrl`, `frequency`, `created_at`, `updated_at`.
 
-The exact Laravel framework patch release has not been established by the public material reviewed so far. The reconstruction must pin its own real Laravel release in `composer.json` and `composer.lock`, and document it as a reconstruction choice rather than an original-machine fact. The vulnerable behavior is application logic, not a Laravel CVE.
+The exact original Laravel framework patch release has not been established by the public material reviewed so far. The reconstruction uses Laravel 13.17+ on PHP 8.3, with the Laravel skeleton pinned to commit `f32d7019cbd0ab0c378b3154c551d0c60c553ebc`. This is a supported reconstruction choice, not an original-machine fact. Composer's security-advisory blocking remains enabled; no old advisory is ignored. The vulnerable behavior is application logic, not a Laravel CVE.
 
 ## Confirmed attack chain
 

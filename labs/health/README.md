@@ -48,13 +48,13 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 ## Current implementation decisions
 
 - Pin the real Gogs v0.5.5.1010 Beta binary and SQLite database.
-- Reconstruct the normal HTTP Monitoring Tool behavior with a real pinned Laravel framework release. The original Laravel patch version remains unverified and will not be guessed.
+- Reconstruct the normal HTTP Monitoring Tool behavior with a real pinned Laravel 13.x framework release. The original Laravel patch version remains unverified and will not be guessed.
 - Use a real MySQL-compatible database, real OpenSSH and a real root scheduler. Record all OS/database version deviations.
 - Derive Challenge and Flag boundaries only after the normal application and all actual security boundaries are implemented. No arbitrary extra services, fake endpoints or predeclared Flag count.
 
 ## Current implementation
 
-- Added a pinned Laravel 10.18.0 reconstruction with real MySQL-backed tasks, the recovered routes, URL rule, webhook checker and root scheduler.
+- Added a pinned Laravel 13.17+ reconstruction with real MySQL-backed tasks, the recovered routes, URL rule, webhook checker and root scheduler.
 - Added a one-container Debian/PHP/Apache/MariaDB/OpenSSH runtime and the official Gogs v0.5.5 release download. Gogs is configured for loopback-only port 3000 and SQLite.
 - The original application source was not public; the Laravel code is a reconstruction from recovered source excerpts. The original Laravel patch release remains unknown.
 - The Gogs install is automated through its genuine first-run web installer. The Gogs account is `rocky`; the separate SSH account is `susanne`.
