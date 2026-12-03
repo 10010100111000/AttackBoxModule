@@ -25,18 +25,18 @@ The original application source archive is exposed by the About page. This proje
 4. Identify the cron entry in the deployment notes. It runs Python scripts in the application scripts directory as `www-data`.
 5. Use the resulting Web foothold to inspect the SQLite `users` table, recover the MD5 hash and identify the reused SSH credential.
 6. SSH as `labuser` and inspect the permitted sudo command.
-7. Stop at `/home/labuser/user.txt`. The Root exercise is postponed; it is not an active Challenge under the current default Docker deployment.
+7. For the Root exercise, start a long-running Python process with a controlled `PYTHONPATH` under `/dev/shm`, then invoke the permitted `needrestart` command. The target runtime requires `CAP_SYS_PTRACE` within its isolated PID namespace so the real v3.7 process scanner can inspect sibling processes. No host PID namespace or privileged container is required.
 
 ## Intentional reconstruction choices
 
-The SSH account and password are lab-authored values, not claims about the original HTB account. The current TryToPwn release has two active learning checkpoints: Web (`www-data`) and User (`labuser` over SSH). The original Root stage is documented for future deployment but is not offered or claimed as validated.
+The SSH account and password are lab-authored values, not claims about the original HTB account. The current published release has two active learning checkpoints: Web (`www-data`) and User (`labuser` over SSH). Root remains unpublished until the dedicated CVE E2E passes with the documented runtime capability.
 
 ## Build and run
 
 ```sh
 docker build -t ttp-conversor:local -f labs/conversor/Dockerfile labs/conversor
 docker run --rm -d --name conversor \
-  --memory 700m --cpus 1 --pids-limit 180 \
+  --memory 700m --cpus 1 --pids-limit 180 --cap-add SYS_PTRACE \
   -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
   ttp-conversor:local
 docker inspect -f '{{.State.Health.Status}}' conversor
@@ -54,7 +54,7 @@ Previously the hourly cleanup deleted old generated HTML but left SQLite `files`
 
 ## Verification
 
-The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the two active Web/User Flags match the versioned release manifest and their Challenge answers. The historical Root seed remains reserved in the manifest and image, without an active Challenge.
+The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the two active Web/User Flags match the versioned release manifest and their Challenge answers. The historical Root seed remains reserved in the current published manifest. Root Challenge publication is gated on the dedicated CVE E2E and a new versioned release.
 
 The startup/application and Flag smoke passed on commit `8f18ca7` ([CI run #46934192882](https://github.com/10010100111000/AttackBoxModule/actions/runs/46934192882)).
 
