@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "lab": "ledger",
+  "upstream": {
+    "repository": "https://github.com/KushagraJain17/Invoice-Management-System",
+    "commit": "0cf5d2dd7058d7a206e8aec4bb24919b133756c9",
+    "license": "MIT",
+    "original_stack": "Python 3.7+, Flask 2.3.3, Flask-SQLAlchemy 3.0.5, PyMySQL 1.1.0, MySQL 5.7+, Flask-Mail 0.9.1"
+  },
+  "adaptation": {
+    "runtime": "Python 3.11 Alpine 3.22, Gunicorn 21.2.0, SQLite; build tools only in the builder stage",
+    "database": "SQLite (single-container build)",
+    "registration": "local seller signup without external SMTP",
+    "stage1": "deliberately remove owner check from upstream invoice view",
+    "stage2": "original upstream invoice creation performs unscoped Product lookup",
+    "stage3": "deliberately remove admin role check on seller list, leaving login required",
+    "responsive_ui": "Append a small local CSS override to the real upstream stylesheet: mobile header grid, non-overlapping back button, wrapped navigation, two-column dashboard stats and horizontally scrollable wide tables. No JavaScript or browser runtime is added to the target image.",
+    "image_optimization": "Use matching python:3.11-alpine3.22 builder/runtime stages, install required shared libraries only in runtime, and remove pip/setuptools/wheel from the copied virtual environment after dependency installation."
+  },
+  "claim": "training-specific access-control changes, not an upstream CVE"
+}

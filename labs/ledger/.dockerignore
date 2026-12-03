@@ -1,0 +1,8 @@
+*.pyc
+__pycache__/
+tests/
+README.md
+writeup.md
+writeup-challenges.json
+source-lock.json
+flags/releases/
