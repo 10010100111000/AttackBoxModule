@@ -9,12 +9,13 @@ RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt
 
 FROM debian:12-slim
+ARG ROOT_LOGIN_PASSWORD="h4ck3rs4re3veRywh3re99"
+ARG GPG_KEY_PASSPHRASE="sweetheart"
 ENV DEBIAN_FRONTEND=noninteractive \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DB_ROOT_PASSWORD="LocalDbRoot-Only-2026!" \
-    GPG_KEY_PASSPHRASE="sweetheart"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server mariadb-client nginx openssh-server \
@@ -22,7 +23,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 COPY --from=python-builder /opt/venv /opt/venv
-COPY . /var/www/HackNet/
+COPY requirements.txt manage.py /var/www/HackNet/
+COPY HackNet/ /var/www/HackNet/HackNet/
+COPY SocialNetwork/ /var/www/HackNet/SocialNetwork/
+COPY archive/ /var/www/HackNet/archive/
+COPY config/seed.json /root/hacknet-seed.json
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/60-hacknet.cnf
@@ -36,7 +41,7 @@ RUN set -eux; \
     useradd --uid 1000 --create-home --shell /bin/bash mikey; \
     useradd --uid 1001 --create-home --gid www-data --groups www-data --shell /bin/bash sandy; \
     echo 'mikey:mYd4rks1dEisH3re' | chpasswd; \
-    echo "root:${DB_ROOT_PASSWORD}" | chpasswd; \
+    echo "root:${ROOT_LOGIN_PASSWORD}" | chpasswd; \
     passwd -l sandy; \
     install -d -o root -g mikey -m 0750 /home/mikey; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
@@ -48,6 +53,11 @@ RUN set -eux; \
     find /var/www/HackNet -type d -exec chmod 0755 {} +; \
     find /var/www/HackNet -type f -exec chmod 0644 {} +; \
     chown -R sandy:www-data /var/www/HackNet/media /var/www/HackNet/backups; \
+    chmod 0700 /var/www/HackNet/archive; \
+    chmod 0600 /var/www/HackNet/archive/*.sql; \
+    chown root:root /root/hacknet-seed.json; chmod 0600 /root/hacknet-seed.json; \
+    printf 'GPG_KEY_PASSPHRASE=%s\\n' "$GPG_KEY_PASSPHRASE" > /root/.hacknet-secrets; \
+    chmod 0600 /root/.hacknet-secrets; \
     chmod 0777 /var/tmp/django_cache; \
     install -d -o mysql -g mysql -m 0755 /run/mysqld; \
     install -d -o root -g root -m 0755 /run/sshd; \

@@ -39,7 +39,11 @@ SQL
 /opt/venv/bin/python manage.py seed_demo
 
 if [ ! -f /var/www/HackNet/backups/.archive-ready ]; then
+    set -a
+    . /root/.hacknet-secrets
+    set +a
     /usr/local/bin/hacknet-setup-archives
+    unset GPG_KEY_PASSPHRASE
 fi
 
 service cron start

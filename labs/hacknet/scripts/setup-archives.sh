@@ -4,7 +4,7 @@ set -euo pipefail
 BASE=/var/www/HackNet
 BACKUPS="$BASE/backups"
 DB_ROOT_PASSWORD="${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required}"
-GPG_KEY_PASSPHRASE="${GPG_KEY_PASSPHRASE:-sweetheart}"
+GPG_KEY_PASSPHRASE="${GPG_KEY_PASSPHRASE:?GPG_KEY_PASSPHRASE is required}"
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e \
   "DROP DATABASE IF EXISTS hacknet_archive; CREATE DATABASE hacknet_archive CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
@@ -42,5 +42,11 @@ rm -f /tmp/backup01.sql /tmp/backup02.sql /tmp/backup03.sql
 chown -R sandy:www-data "$BACKUPS" /home/sandy/.gnupg
 chmod 0644 "$BACKUPS"/*.gpg
 chmod 0700 /home/sandy/.gnupg
+tar -czf /home/sandy/hacknet-recovery.tar \
+    -C /home/sandy/.gnupg/private-keys-v1.d armored_key.asc \
+    -C "$BACKUPS" backup01.sql.gpg backup02.sql.gpg backup03.sql.gpg
+chown sandy:www-data /home/sandy/hacknet-recovery.tar
+chmod 0600 /home/sandy/hacknet-recovery.tar
+rm -f "$BASE"/archive/*.sql
 touch "$BACKUPS/.archive-ready"
 chown sandy:www-data "$BACKUPS/.archive-ready"

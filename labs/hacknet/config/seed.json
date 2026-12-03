@@ -1,0 +1,161 @@
+{
+  "users": [
+    {
+      "email": "hexhunter@ciphermail.com",
+      "username": "hexhunter",
+      "password": "H3xHunt3r!",
+      "about": "A seasoned reverse engineer specializing in binary exploitation."
+    },
+    {
+      "email": "mikey@hacknet.trytopwn.test",
+      "username": "backdoor_bandit",
+      "password": "mYd4rks1dEisH3re",
+      "about": "Specializes in creating and exploiting backdoors in systems."
+    },
+    {
+      "email": "rootbreaker@exploitmail.net",
+      "username": "rootbreaker",
+      "password": "R00tBr3@ker#",
+      "about": "Expert in privilege escalation and bypassing security measures."
+    },
+    {
+      "email": "shadowcaster@darkmail.net",
+      "username": "shadowcaster",
+      "password": "Sh@d0wC@st!",
+      "about": "Specializes in social engineering and OSINT."
+    },
+    {
+      "email": "blackhat_wolf@cypherx.com",
+      "username": "blackhat_wolf",
+      "password": "Bl@ckW0lfH@ck",
+      "about": "A black hat hacker with a passion for ransomware development."
+    },
+    {
+      "email": "glitch@cypherx.com",
+      "username": "glitch",
+      "password": "Gl1tchH@ckz",
+      "about": "Specializes in fault injection attacks."
+    },
+    {
+      "email": "codebreaker@ciphermail.com",
+      "username": "codebreaker",
+      "password": "C0d3Br3@k!",
+      "about": "A programmer who enjoys uncovering weak cryptographic designs."
+    },
+    {
+      "email": "shadowmancer@cypherx.com",
+      "username": "shadowmancer",
+      "password": "Sh@d0wM@ncer",
+      "about": "A master of disguise and covert operations."
+    },
+    {
+      "email": "whitehat@darkmail.net",
+      "username": "whitehat",
+      "password": "Wh!t3H@t2024",
+      "about": "An ethical hacker focused on responsible disclosure."
+    },
+    {
+      "email": "brute_force@ciphermail.com",
+      "username": "brute_force",
+      "password": "BrUt3F0rc3#",
+      "about": "Studies password security and authentication controls."
+    },
+    {
+      "email": "netninja@hushmail.com",
+      "username": "netninja",
+      "password": "N3tN1nj@2024",
+      "about": "Network security expert focused on intrusion detection."
+    },
+    {
+      "email": "stealth_hawk@exploitmail.net",
+      "username": "stealth_hawk",
+      "password": "St3@lthH@wk",
+      "about": "Focuses on stealth operations and monitoring."
+    },
+    {
+      "email": "virus_viper@securemail.org",
+      "username": "virus_viper",
+      "password": "V!rusV!p3r2024",
+      "about": "A malware researcher studying defensive techniques."
+    },
+    {
+      "email": "packetpirate@exploitmail.net",
+      "username": "packetpirate",
+      "password": "P@ck3tP!rat3",
+      "about": "A packet analyst interested in network protocols."
+    },
+    {
+      "email": "deepdive@hacknet.trytopwn.test",
+      "username": "deepdive",
+      "password": "D33pD!v3r",
+      "about": "Specializes in deep web exploration and data extraction."
+    },
+    {
+      "email": "bytebandit@exploitmail.net",
+      "username": "bytebandit",
+      "password": "Byt3B@nd!t123",
+      "about": "A skilled penetration tester and ethical hacker."
+    },
+    {
+      "email": "cryptoraven@securemail.org",
+      "username": "cryptoraven",
+      "password": "CrYptoR@ven42",
+      "about": "Cryptography enthusiast."
+    },
+    {
+      "email": "cyberghost@darkmail.net",
+      "username": "cyberghost",
+      "password": "Gh0stH@cker2024",
+      "about": "A digital nomad who studies privacy and anonymity."
+    },
+    {
+      "email": "darkseeker@darkmail.net",
+      "username": "darkseeker",
+      "password": "D@rkSeek3r#",
+      "about": "Studies anonymity and hidden services."
+    },
+    {
+      "email": "datadive@darkmail.net",
+      "username": "datadive",
+      "password": "D@taD1v3",
+      "about": "A data miner focused on exposed records."
+    },
+    {
+      "email": "exploit_wizard@hushmail.com",
+      "username": "exploit_wizard",
+      "password": "Expl01tW!zard",
+      "about": "An expert in exploit development."
+    },
+    {
+      "email": "phreaker@securemail.org",
+      "username": "phreaker",
+      "password": "Phre@k3rH@ck",
+      "about": "A malware developer focused on detection engineering."
+    },
+    {
+      "email": "trojanhorse@securemail.org",
+      "username": "trojanhorse",
+      "password": "Tr0j@nH0rse!",
+      "about": "A malware researcher focused on detection engineering."
+    },
+    {
+      "email": "zero_day@hushmail.com",
+      "username": "zero_day",
+      "password": "Zer0D@yH@ck",
+      "about": "Focused on vulnerability research."
+    },
+    {
+      "email": "shadowwalker@hushmail.com",
+      "username": "shadowwalker",
+      "password": "Sh@dowW@lk2024",
+      "about": "A digital investigator interested in incident response."
+    }
+  ],
+  "post_templates": [
+    "A short note on responsible disclosure and vulnerability triage.",
+    "Today I have been reviewing packet captures and service metadata.",
+    "A reminder to keep research notes reproducible and well scoped.",
+    "The best exploit is the one you can explain and then fix.",
+    "Comparing application behavior across versions can reveal subtle assumptions."
+  ]
+}

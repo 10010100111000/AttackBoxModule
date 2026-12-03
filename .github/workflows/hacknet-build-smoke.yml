@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/hacknet/**"
+      - "scripts/generate_hacknet_release.py"
       - "challenges/hacknet-social/**"
       - "challenges/from-mikey-to-root/**"
       - ".github/workflows/hacknet-build-smoke.yml"
@@ -33,7 +34,7 @@ jobs:
           set -euo pipefail
           python3 scripts/generate_hacknet_release.py --version 0.1.0 --check
           git diff --exit-code -- labs/hacknet/flags challenges/hacknet-social challenges/from-mikey-to-root
-          python3 -m py_compile             labs/hacknet/manage.py             labs/hacknet/HackNet/settings.py             labs/hacknet/HackNet/urls.py             labs/hacknet/SocialNetwork/views.py             labs/hacknet/SocialNetwork/management/commands/seed_demo.py             labs/hacknet/scripts/generate_hacknet_release.py             labs/hacknet/tests/smoke.py
+          python3 -m py_compile scripts/generate_hacknet_release.py labs/hacknet/manage.py             labs/hacknet/HackNet/settings.py             labs/hacknet/HackNet/urls.py             labs/hacknet/SocialNetwork/views.py             labs/hacknet/SocialNetwork/management/commands/seed_demo.py             scripts/generate_hacknet_release.py             labs/hacknet/tests/smoke.py
           python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
 
       - name: Build one target image
