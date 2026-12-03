@@ -1,6 +1,6 @@
 # Zipping — Web-only reconstruction
 
-**Status: historical single-Flag Web chain passed CI; the three-Challenge redesign is awaiting its new single-instance E2E.** This is not an official Hack The Box image or a copy of the unavailable original private source.
+**Status: three-Challenge Web-only reconstruction; single-instance business and three-Flag E2E passed** ([run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201886289)). This is not an official Hack The Box image or a copy of the unavailable original private source.
 
 ## Exploit route and source fidelity
 
@@ -18,7 +18,9 @@ The original private PHP source and theme assets are not available. Functionalit
 
 ## Normal watch-store functionality
 
-The original watch storefront supports shopping cart and order placement, but the initial reconstruction only displayed a catalog and product details. This revision preserves the existing vulnerable `/shop/index.php?page=product&id=...` and normal resumes route, while adding real session-backed cart quantity management and a database-backed order-request checkout flow. Submitting checkout writes an `orders` row and individual `order_items` into **MariaDB**; the buyer receives an unguessable receipt token and can revisit the order status. No actual payment provider or shipment is simulated. The cart, checkout and receipt are standalone PHP pages, not fake placeholder links. Additional database write privileges are scoped to the two new order tables; the original shop account's SQL injection, MariaDB FILE rights, Flag tables and upload/LFI paths are preserved.
+The original watch storefront supports shopping cart and order placement, but the initial reconstruction only displayed a catalog and product details. This revision preserves the existing vulnerable `/shop/index.php?page=product&id=...` and normal resumes route, while adding real session-backed cart quantity management and a database-backed order-request checkout flow. The cart supports add, quantity update and removal. Submitting checkout writes an `orders` row and individual `order_items` into **MariaDB**; the buyer receives an unguessable receipt token and can revisit the order status. No actual payment provider or shipment is simulated. The cart, checkout and receipt are standalone PHP pages, not fake placeholder links. Additional database write privileges are scoped to the two new order tables; the original shop account's SQL injection, MariaDB FILE rights, Flag tables and upload/LFI paths are preserved. The original theme also contains dead section anchors and a non-working Contact form; this reconstruction does not turn those into invented business systems. Its navigation points to the working storefront, cart and Careers flow.
+
+The normal-business acceptance also uploads a regular one-PDF ZIP through Careers, checks that the published PDF can be opened, rejects a non-PDF archive, exercises cart add/update/remove, completes an order request, revisits its receipt and verifies that checkout clears the session cart.
 
 Original machine's cart/order functionality is documented at [0xdf](https://0xdf.gitlab.io/2024/01/13/htb-zipping.html) and [Jacob Krell](https://jacobkrell.com/writeups/ctf-writeups/htb-machines/zipping). Photographs and exact branding are not the point of reconstruction; functional business workflows matter.
 
@@ -29,6 +31,25 @@ Original machine's cart/order functionality is documented at [0xdf](https://0xdf
 - **File to Execution** — `integrated`: MariaDB FILE write plus the existing PHP LFI include; Flag 03 proves execution as `www-data`.
 
 All three Challenges map to `lab: zipping` and share exactly one target image and one running target instance. They have independent answers and can be assigned separately by the platform.
+
+## Challenge and Writeup structure
+
+The three player-facing Challenges share one target image but have separate objectives and Flags:
+
+- Archive Exposure covers the Careers archive-processing workflow.
+- Broken Query covers the product-detail data query.
+- File to Execution covers the SQL-to-file-to-page-loading chain and can be started from the public storefront; it does not require the other two Challenge Flags.
+
+The complete technical explanation lives in `labs/zipping/writeup.md`. `labs/zipping/writeup-challenges.json` maps each Challenge slug to its relevant stage. The three `challenges/*/writeup.md` files are generated from that master source; do not edit the derived files independently.
+
+Regenerate or verify them with:
+
+```bash
+python3 scripts/sync_challenge_writeups.py --lab zipping
+python3 scripts/sync_challenge_writeups.py --lab zipping --check
+```
+
+The Zipping E2E runs the `--check` command to prevent drift between the Lab master and the learner-facing Challenge writeups.
 
 ## Build and local run
 
