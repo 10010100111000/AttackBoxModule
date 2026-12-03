@@ -19,10 +19,7 @@ ALIAS_RE = re.compile(r"^([0-9]+)@delivery\.trytopwn\.test$", re.IGNORECASE)
 SUPPORT_ADDRESS = "support@delivery.trytopwn.test"
 OSTICKET_PIPE = "/var/www/osticket/api/pipe.php"
 DB = {
-    "host": "127.0.0.1",
-    "user": "osticket_router",
-    "password": "TicketRouterReadOnly-2021",
-    "database": "osticket",
+    "read_default_file": "/etc/delivery-ticket-router.cnf",
     "charset": "utf8mb4",
     "connect_timeout": 5,
 }
