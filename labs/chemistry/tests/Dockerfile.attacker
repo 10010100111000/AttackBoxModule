@@ -4,4 +4,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssh-client 
  && pip install --no-cache-dir requests==2.32.3
 WORKDIR /attacker
 COPY e2e.py /attacker/e2e.py
+COPY business.py /attacker/business.py
 CMD ["python", "/attacker/e2e.py"]
