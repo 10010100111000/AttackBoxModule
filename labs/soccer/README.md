@@ -33,6 +33,21 @@ CI generates one random 80-bit Web Flag per Soccer release and writes it directl
 
 The running container receives no Flag environment variable and performs no runtime Flag injection. The Flag exists only in the database, not in a standalone `user.txt` file. The image protects `/opt/soccer/init.sql` from the PHP service account.
 
+## Challenge and Writeup structure
+
+Soccer currently ships one integrated Web Security Challenge and one Web Flag. Its learning path includes the file-manager foothold, the secondary club vhost, supporter registration/ticketing and the WebSocket database query. The original machine's SSH and Linux privilege-escalation stages are outside this Web-only Lab.
+
+The complete technical explanation lives in `labs/soccer/writeup.md`. `labs/soccer/writeup-challenges.json` maps the Challenge slug to its verified stage. The Challenge's `writeup.md` is generated from that master source; do not edit the derived file independently.
+
+Regenerate or verify it with:
+
+```bash
+python3 scripts/sync_challenge_writeups.py --lab soccer
+python3 scripts/sync_challenge_writeups.py --lab soccer --check
+```
+
+The Soccer E2E runs the `--check` command to prevent drift between the Lab master and the delivered Challenge writeup.
+
 ## Isolated local build
 
 ```bash
