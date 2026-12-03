@@ -97,6 +97,10 @@ jobs:
           test "$ready" = 1
           docker inspect chemistry-target --format 'TARGET_MEMORY_LIMIT={{.HostConfig.Memory}}'
 
+      - name: Verify normal Flask application business
+        run: |
+          docker run --rm --name chemistry-business --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 ttp-chemistry-player:ci python /attacker/business.py
+
       - name: Execute the real CIF to Root player chain
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
