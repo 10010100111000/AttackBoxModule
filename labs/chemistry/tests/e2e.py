@@ -59,9 +59,9 @@ def main():
     login = session.post(TARGET + "/login", data={"username": username, "password": "CiTestPass123!"}, allow_redirects=True, timeout=10)
     assert login.status_code == 200 and "Your Structures" in login.text
 
-    sample = pathlib.Path("/opt/chemistry-samples/example.cif")
-    with sample.open("rb") as handle:
-        uploaded = session.post(TARGET + "/upload", files={"file": ("example.cif", handle, "chemical/x-cif")}, allow_redirects=True, timeout=15)
+    sample = session.get(TARGET + "/example.cif", timeout=10)
+    assert sample.status_code == 200 and "attachment" in sample.headers.get("Content-Disposition", "").lower()
+    uploaded = session.post(TARGET + "/upload", files={"file": ("example.cif", sample.content, "chemical/x-cif")}, allow_redirects=True, timeout=15)
     assert uploaded.status_code == 200 and "example.cif" in uploaded.text
     match = re.search(r'href="/structure/([0-9a-f-]{36})"', uploaded.text)
     assert match, "Normal CIF upload did not create a viewable structure"
