@@ -1,0 +1,22 @@
+{
+  "component": "SourceCodester Employee's Payroll Management System",
+  "source_page": "https://www.sourcecodester.com/php/14989/employees-payroll-management-system-phpmysql.html",
+  "public_mirror": "https://github.com/freesourcecode/Payroll-Management-System-Project-in-PHP-with-Source-Code",
+  "pinned_commit": "94f5bc4195b2de2301572f093159a568d016cf97",
+  "commit_date": "2024-11-15T03:19:25Z",
+  "copied_paths": [
+    "root-level PHP application files except db_connect.php",
+    "assets/",
+    "database/payroll.sql"
+  ],
+  "runtime_adaptations": [
+    "db_connect.php is generated per container with the local remo database account",
+    "the HTB Trick administrator username/password are retained",
+    "the Challenge Flag table and system_settings table are added to the imported schema",
+    "known upstream employee-list, payroll-period, payroll-detail, edit-form and user-delete workflow defects are patched"
+  ],
+  "notes": [
+    "The SourceCodester page publicly provides the project source for download and modification.",
+    "The GitHub mirror does not include a separate LICENSE file; attribution and source provenance are retained here."
+  ]
+}
