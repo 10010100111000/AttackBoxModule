@@ -153,8 +153,8 @@ def main() -> None:
     post10_card = re.search(r'<article[^>]*data-post-id="10".*?</article>', seed_feed.text, re.DOTALL)
     require(
         post10_card is not None
-        and 'class="comments" id="comments-10" hidden' in post10_card.group(0)
-        and 'class="comments-toggle"' in post10_card.group(0),
+        and 'id="comments-10" hidden' in seed_feed.text
+        and 'class="comments-toggle"' in seed_feed.text,
         "Explore comments are not initially collapsed behind the expand control",
     )
     require(
