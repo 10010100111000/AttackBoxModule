@@ -8,7 +8,8 @@
     "release_date": "2024-10-19",
     "retire_date": "2025-03-08",
     "official_url": "https://www.hackthebox.com/machines/chemistry",
-    "primary_writeup": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html"
+    "primary_writeup": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
+    "secondary_writeup": "https://wangw115.github.io/2025/01/07/HTB-Chemistry/"
   },
   "observed_runtime": {
     "python": "3.9.5 (observed in HTTP Server header)",
@@ -72,6 +73,8 @@
     "The target uses a Python 3.9.5 Debian container rather than the original Ubuntu 20.04.6 host. The OpenSSH package build and base OS differ; real protocol and account transitions are preserved.",
     "The original monitor's Start/Stop and Check Attacks controls are not working APIs; the reconstruction does not add fake server routes for them.",
     "The original owner-based iptables OUTPUT rule is reproduced with a narrowly scoped NET_ADMIN capability, not Docker privileged mode.",
-    "The original density helper's fixed silicon mass/two-atom calculation is preserved even when the uploaded CIF contains different species."
+    "The original density helper's fixed silicon mass/two-atom calculation is preserved even when the uploaded CIF contains different species.",
+    "A dedicated /example.cif download alias is retained for the sample file in addition to its static resource path; the upstream public writeup confirms the sample download but does not establish the exact URL.",
+    "The dashboard sorts the current user's structures newest-first to keep the latest upload immediately accessible; the public app.py listing does not specify an explicit ordering."
   ]
 }
