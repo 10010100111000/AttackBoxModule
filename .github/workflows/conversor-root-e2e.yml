@@ -74,9 +74,9 @@ jobs:
 
       - name: Run independent Web-to-Root player E2E
         env:
-          EXPECTED_WEB_FLAG: \${{ steps.flags.outputs.web }}
-          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           docker run --rm --network conversor-root-e2e --network-alias conversor-player \
