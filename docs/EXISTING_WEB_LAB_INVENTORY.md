@@ -12,11 +12,11 @@
 - **40 台 Lab**
 - **30 台统一 E2E 通过**
 - **6 台专用完整攻击链 CI 通过**
-- **1 台专用分段利用 E2E 通过**
+- **2 台专用分段利用 E2E 通过**
 - **2 台待完成**
-- **1 台当前 E2E 失败**
+- **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：37 台 `full_chain_ci`、3 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 37 台 Lab 有相应 E2E 通过证据：30 台使用统一 E2E，Race、Environment、Nocturnal、Gavel、Down、Cronos 共 6 台通过专用完整攻击链 CI；Era 另有 1 台专用**分段利用 E2E**。分段测试允许在独立阶段准备账户/立足点，但需真实触发被测机制及核对该阶段的 Flag，不能误称五段连续攻击链。
+当前 38 台 Lab 有相应 E2E 通过证据：30 台使用统一 E2E，Race、Environment、Nocturnal、Gavel、Down、Cronos 共 6 台通过专用完整攻击链 CI；Era 与 BoardLight 各有 1 台专用**分段利用 E2E**。分段测试允许在独立阶段准备账户/立足点，但需真实触发被测机制及核对该阶段的 Flag，不能误称五段连续攻击链。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -77,7 +77,7 @@
 
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
 
-## 其余 main Lab
+| BoardLight | [三阶段 Flag 验证 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180) | **专用分段 E2E 已通过，PR #160 尚未合并。** 原版 Dolibarr 17.0.0 Website PHP 大小写权限绕过取得 Web Flag；真实应用凭据复用与 SSH larissa 登录取得 User Flag；原生 Enlightenment SUID 程序执行取得 Root Flag。三个阶段在同一目标容器内独立验证（非一段不中断的攻击会话）；镜像 285,143,399 bytes、运行内存 110.5 MiB。 |\n\n## 其余 main Lab
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
@@ -95,7 +95,7 @@
 
 ## 下一步
 
-**当前 catalog 共 39 台 Lab，37 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、1 台 Era 专用分段），其余以 JSON 的状态为准。Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
+**当前 catalog 共 40 台 Lab，38 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、2 台专用分段：Era 与 BoardLight），其余以 JSON 的状态为准。Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
 
 ## Race 发布门槛
 
