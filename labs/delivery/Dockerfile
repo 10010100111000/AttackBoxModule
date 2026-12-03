@@ -20,8 +20,8 @@ RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' 'deb http:/
  && echo 'postfix postfix/mailname string delivery.trytopwn.test' | debconf-set-selections \
  && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl nginx \
-      php7.3-cli php7.3-fpm php7.3-mysql php7.3-gd php7.3-mbstring php7.3-xml php7.3-curl php7.3-intl php7.3-zip php7.3-gettext \
-      mariadb-server mariadb-client postfix supervisor openssh-server python3 python3-pymysql procps netcat-openbsd \
+      php7.3-cli php7.3-fpm php7.3-mysql php7.3-gd php7.3-mbstring php7.3-xml php7.3-curl php7.3-intl php7.3-zip php7.3-gettext php7.3-imap \
+      mariadb-server mariadb-client postfix supervisor openssh-server python3 python3-pymysql procps iproute2 netcat-openbsd \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
 COPY --from=source /src/osticket /var/www/osticket
 COPY --from=source /opt/mattermost /opt/mattermost
