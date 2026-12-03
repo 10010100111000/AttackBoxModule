@@ -4,6 +4,8 @@
 
 Implementation and fidelity work are in progress on `lab/htb-chemistry-single-machine`. One Linux target image and one target container are planned. The disposable player used by CI is separate and is never published.
 
+Latest CI: [#47209573659](https://github.com/10010100111000/AttackBoxModule/actions/runs/47209573659). Target build, health check and the expanded normal-business regression passed. The full-chain test still fails before the User stage: the malicious CIF reaches pymatgen, but its transformation string is rejected before the command callback. The current fixture omitted whitespace before Python call parentheses; pymatgen's implicit-multiplication preprocessing therefore rewrites the expression. No RCE, User Flag or Root Flag is claimed as verified.
+
 ## Upstream evidence
 
 - [0xdf — HTB: Chemistry](https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html): observed ports, Werkzeug/Python versions, CIF parsing trigger, user database, SSH pivot, loopback monitor, iptables rule and original aiohttp source.
