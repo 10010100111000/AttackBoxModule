@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "platform": "Hack The Box",
+    "machine": "Chemistry",
+    "os": "Linux",
+    "difficulty": "Easy",
+    "release_date": "2024-10-19",
+    "retire_date": "2025-03-08",
+    "official_url": "https://www.hackthebox.com/machines/chemistry",
+    "primary_writeup": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html"
+  },
+  "observed_runtime": {
+    "flask": "To be confirmed from public evidence and implementation",
+    "pymatgen": "Vulnerable release < 2024.2.20; exact pin to be selected and verified",
+    "sqlite": "Live application database",
+    "ssh": "OpenSSH",
+    "aiohttp": "3.9.1",
+    "monitor_bind": "127.0.0.1:8080"
+  },
+  "vulnerabilities": [
+    {
+      "id": "CVE-2024-23346",
+      "component": "pymatgen",
+      "affected": "< 2024.2.20",
+      "fixed": "2024.2.20",
+      "mechanism": "JonesFaithfulTransformation.from_transformation_str() evaluates attacker-controlled CIF transformation data; malicious CIF parsing can execute code.",
+      "source": "https://github.com/advisories/GHSA-vgv8-5cpj-qj2f"
+    },
+    {
+      "id": "CVE-2024-23334",
+      "component": "aiohttp",
+      "affected": ">= 1.0.5, < 3.9.2",
+      "fixed": "3.9.2",
+      "mechanism": "Static resource route with follow_symlinks=True permits traversal outside the configured static root.",
+      "source": "https://github.com/advisories/GHSA-5h86-8mv2-jq9f"
+    }
+  ],
+  "reconstruction": {
+    "application_source": "Original application source availability has not yet been established. Reconstruct observed workflows and disclose any differences; do not claim byte-for-byte fidelity.",
+    "monitoring_service": "Implement a real aiohttp service on loopback only, with the original static route behavior and ordinary UI/assets.",
+    "database": "Use SQLite as the live application database and preserve the real credential recovery boundary.",
+    "ssh": "Use actual OpenSSH for the intended rosa and root transitions."
+  },
+  "intended_path": [
+    "CIF upload -> real vulnerable pymatgen parser -> execution as app",
+    "SQLite credential recovery -> offline password recovery -> OpenSSH as rosa -> User Flag",
+    "SSH local port forward -> loopback-only aiohttp static service -> CVE-2024-23334 traversal -> root SSH key -> OpenSSH as root -> Root Flag"
+  ],
+  "deviations": [
+    "All implementation differences from the upstream host, framework versions, service layout and filesystem must be recorded here after source/runtime verification."
+  ]
+}
