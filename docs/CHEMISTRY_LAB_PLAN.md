@@ -60,6 +60,10 @@
 6. Verify immutable manifest, baked target values, Challenge answers, generated writeups and curriculum mapping.
 7. Publish only the target image through the existing main-branch GHCR workflow after merge.
 
+## Current implementation blocker
+
+The latest CI (#47209573659) passes image build, container health and normal application business regression. The malicious CIF is stored and reaches the genuine `CifParser.parse_structures()` call, but pymatgen rejects the transformation string before execution. The current test fixture omitted whitespace before `__getattribute__`, `load_module` and `system` calls; the original PoC requires those spaces because the vulnerable parser inserts implicit multiplication. The fixture must be corrected and the callback observed before the User stage can be accepted. Do not change the vulnerable dependency, patch the parser, add a test-only endpoint, or weaken the assertion. No User/Root E2E pass is claimed.
+
 ## Source references
 
 - [0xdf HTB Chemistry](https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html)
