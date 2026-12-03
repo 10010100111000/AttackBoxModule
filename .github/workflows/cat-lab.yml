@@ -91,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal cat-e2e
-          docker run -d --name cat-target --network cat-e2e --network-alias cat-target \
+          docker run -d --name cat-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
             --memory 1g --cpus 2 --pids-limit 256 \
             -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
             ttp-cat:e2e
@@ -151,6 +151,28 @@ jobs:
           docker stats --no-stream cat-target --format 'Cat memory={{.MemUsage}} pids={{.PIDs}}'
           echo "PASS: SSH listener, SQLite seed, Flag permissions and Apache access-log seed"
 
+      - name: Build temporary player-side E2E client
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-cat-attacker:e2e \
+            -f labs/cat/tests/Dockerfile.attacker labs/cat/tests
+
+      - name: Verify the complete player attack chain against the single target
+        env:
+          RELEASE_VERSION: 0.1.0-ci.${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          WEB_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["web"])')
+          USER_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["user"])')
+          ROOT_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["root"])')
+          docker run --rm --network cat-e2e --network-alias cat-attacker \
+            --memory 512m --cpus 1 --pids-limit 128 \
+            -e TARGET_HOST=cat.trytopwn.test \
+            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            ttp-cat-attacker:e2e
+
       - name: Print target logs on failure
         if: failure()
         run: docker logs cat-target || true
@@ -161,3 +183,4 @@ jobs:
           docker rm -f cat-target 2>/dev/null || true
           docker network rm cat-e2e 2>/dev/null || true
           docker image rm ttp-cat:e2e 2>/dev/null || true
+          docker image rm ttp-cat-attacker:e2e 2>/dev/null || true
