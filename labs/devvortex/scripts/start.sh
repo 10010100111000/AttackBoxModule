@@ -4,7 +4,7 @@ export DEBIAN_FRONTEND=noninteractive
 DB_USER='lewis'
 DB_PASS='P4ntherg0t1n5r3c0n##'
 DB_NAME='joomla'
-WEBROOT='/var/www/dev.devvortex.htb'
+WEBROOT='/var/www/dev.devvortex.trytopwn.test'
 
 mkdir -p /run/mysqld /run/php
 chown mysql:mysql /run/mysqld
@@ -41,8 +41,8 @@ if [[ ! -f "$WEBROOT/configuration.php" ]]; then
     mariadb --protocol=socket -uroot "$DB_NAME" <<SQL
 INSERT INTO sd4fg_users (id, name, username, email, password, block, sendEmail, registerDate, lastvisitDate, activation, params)
 VALUES
-(1, 'Lewis', 'lewis', 'lewis@devvortex.htb', '$LEWIS_HASH', 0, 1, NOW(), '0000-00-00 00:00:00', '', '{}'),
-(2, 'Logan', 'logan', 'logan@devvortex.htb', '$LOGAN_HASH', 0, 0, NOW(), '0000-00-00 00:00:00', '', '{}');
+(1, 'Lewis', 'lewis', 'lewis@devvortex.trytopwn.test', '$LEWIS_HASH', 0, 1, NOW(), '0000-00-00 00:00:00', '', '{}'),
+(2, 'Logan', 'logan', 'logan@devvortex.trytopwn.test', '$LOGAN_HASH', 0, 0, NOW(), '0000-00-00 00:00:00', '', '{}');
 INSERT INTO sd4fg_user_usergroup_map (user_id, group_id) VALUES (1, 8), (2, 2);
 SQL
 
@@ -71,8 +71,8 @@ class JConfig
     public $secret = 'k3Y9wZ1vB2c8X7m4L5p0Q6r1S2t3U4v5';
     public $gzip = false;
     public $error_reporting = 'default';
-    public $tmp_path = '/var/www/dev.devvortex.htb/tmp';
-    public $log_path = '/var/www/dev.devvortex.htb/administrator/logs';
+    public $tmp_path = '/var/www/dev.devvortex.trytopwn.test/tmp';
+    public $log_path = '/var/www/dev.devvortex.trytopwn.test/administrator/logs';
     public $live_site = '';
     public $force_ssl = 0;
     public $offset = 'UTC';
@@ -82,7 +82,7 @@ class JConfig
     public $session_metadata = true;
     public $mailonline = true;
     public $mailer = 'mail';
-    public $mailfrom = 'lewis@devvortex.htb';
+    public $mailfrom = 'lewis@devvortex.trytopwn.test';
     public $fromname = 'Devvortex';
     public $caching = 0;
     public $cachetime = 15;
