@@ -26,6 +26,10 @@ The dedicated GitHub Actions workflow builds the image and runs an independent p
 
 The review queue stores each payload under its own job ID before dispatch, so concurrent submissions cannot silently replace one another. The Fastify process and Bull worker share the queue definition, but only the worker process launches Chromium.
 
+## Public navigation and guide markup
+
+The public home and Guidelines pages use direct, visible navigation at all viewport sizes. The previous hamburger button opened an empty offcanvas panel while the Guidelines link sat outside it; the empty control and panel have been removed rather than presenting a nonfunctional menu. The CSP Directive Reference heading uses matching HTML tags. The independent business smoke verifies the home/Guidelines links, return navigation, guide anchor, Vite CSS/JavaScript assets and public images before the original browser exploitation test.
+
 ## Scope
 
 This is a Web-only exercise. It does not require Linux privilege escalation or container escape.

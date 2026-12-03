@@ -57,7 +57,7 @@ jobs:
           python3 scripts/generate_cursed_stale_policy_release.py --version "$RELEASE_VERSION"
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          python3 -m py_compile scripts/generate_cursed_stale_policy_release.py labs/cursed-stale-policy/tests/attack.py
+          python3 -m py_compile scripts/generate_cursed_stale_policy_release.py labs/cursed-stale-policy/tests/attack.py labs/cursed-stale-policy/tests/business.py
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "Cursed Stale Policy versioned Flag generation and same-version idempotency: PASS"
 
@@ -146,7 +146,9 @@ jobs:
             --network cursed-stale-policy-e2e \
             -e TARGET_URL=http://cursed-target:8000 \
             -e EXPECTED_FLAG="$EXPECTED_FLAG" \
-            ttp-cursed-stale-policy-attacker:ci
+            --entrypoint sh \
+            ttp-cursed-stale-policy-attacker:ci \
+            -c 'python /attack/business.py && exec python /attack/attack.py'
 
           docker stats --no-stream cursed-target --format "Cursed Stale Policy memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one baked Flag completed stale CSP nonce -> stored XSS -> Puppeteer Chromium -> callback cookie disclosure"
