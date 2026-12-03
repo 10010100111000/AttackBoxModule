@@ -12,7 +12,7 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends \
       apache2 php7.4 libapache2-mod-php7.4 php7.4-sqlite3 php7.4-gd php7.4-mbstring php7.4-xml \
       sqlite3 openssh-server git postfix mailutils supervisor curl ca-certificates \
-      chromium chromium-driver python3 python3-selenium; \
+      chromium chromium-driver python3 python3-selenium iproute2 procps; \
     rm -rf /var/lib/apt/lists/*; \
     mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
       /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data /var/lib/gitea/log \
