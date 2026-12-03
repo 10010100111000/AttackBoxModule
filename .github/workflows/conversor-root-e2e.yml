@@ -1,0 +1,98 @@
+name: Conversor Root stage - needrestart CVE acceptance
+
+on:
+  push:
+    branches: [lab/htb-conversor-root]
+    paths:
+      - 'labs/conversor/**'
+      - 'scripts/generate_conversor_release.py'
+      - '.github/workflows/conversor-root-e2e.yml'
+  pull_request:
+    paths:
+      - 'labs/conversor/**'
+      - 'scripts/generate_conversor_release.py'
+      - '.github/workflows/conversor-root-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  root-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate disposable three-Flag CI release
+        id: flags
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_conversor_release.py --version 0.0.0
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          manifest = json.loads(pathlib.Path("labs/conversor/flags/releases/0.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert len(set(flags.values())) == 3
+          for key in ("web", "user", "root"):
+              assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", flags[key])
+              assert pathlib.Path(f"labs/conversor/flags/{key}.txt").read_text().strip() == flags[key]
+              print("::add-mask::" + flags[key])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for key, value in flags.items():
+                  out.write(f"{key}={value}\n")
+          print("PASS: all three disposable image seeds match the release manifest")
+          PY
+
+      - name: Syntax-check independent attacker
+        run: python3 -m py_compile labs/conversor/tests/e2e.py
+
+      - name: Build target with upstream needrestart 3.7
+        run: docker build --pull --progress=plain -t ttp-conversor:root-e2e -f labs/conversor/Dockerfile labs/conversor
+
+      - name: Build isolated attacker
+        run: docker build --pull -t ttp-conversor-player:root-e2e -f labs/conversor/tests/player.Dockerfile labs/conversor/tests
+
+      - name: Start one isolated target
+        run: |
+          set -euo pipefail
+          docker network create --internal conversor-root-e2e
+          docker run -d --name conversor-root-target --network conversor-root-e2e \
+            --network-alias conversor-target --network-alias conversor.htb \
+            --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:root-e2e
+          for i in $(seq 1 75); do
+            state="$(docker inspect -f '{{.State.Status}}' conversor-root-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' conversor-root-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs conversor-root-target; exit 1; fi
+            if [ "$health" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' conversor-root-target)" = healthy
+          docker image inspect ttp-conversor:root-e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker stats --no-stream conversor-root-target
+
+      - name: Run independent Web-to-Root player E2E
+        env:
+          EXPECTED_WEB_FLAG: \${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: \${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: \${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network conversor-root-e2e --network-alias conversor-player \
+            -v "$GITHUB_WORKSPACE/labs/conversor/tests:/tests:ro" \
+            -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-conversor-player:root-e2e
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          docker logs conversor-root-target || true
+          docker top conversor-root-target || true
+          docker stats --no-stream conversor-root-target || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f conversor-root-target >/dev/null 2>&1 || true
+          docker network rm conversor-root-e2e >/dev/null 2>&1 || true
