@@ -34,39 +34,75 @@
 
 ## Tag 规范：以筛选质量为准
 
-**Tag 是玩家跨 Challenge 查找知识点的关键筛选索引，而不是随手附加的关键词。** 每份**新交付的 Challenge 至少填写 1 个**有真实考察依据的 Tag；平台解析器本身允许省略 `tags`，因此“必填”是本题库**新 Lab 制作规范**，并非平台已实现强制校验。平台限制：最多 **8 个**、每个 **1–32 字符**，不允许重复。简单题不凑数，综合题可有多个真正有价值的标签。
+**一句话原则：Web Tag 用业内公认的漏洞类型名，统一为一套固定显示名称；SQLi 就叫 `SQLi`，XSS 就叫 `XSS`。** 不把同一种漏洞拆成多个玩家筛选项，不用 AI 自创的“Browser Security”“Cookie Security”“Browser Automation”之类模糊标签替代具体漏洞。
 
-### AI 选取规则
+### 标准来源与边界
 
-1. **按单道 Challenge 的目标选，不按整台 Lab 的技术栈选。** 对照该题真正考核的 Quiz、Flag、利用阶段和 Writeup，选择玩家为了完成目标确实需要理解、识别或使用的技术；只因为服务安装了某个软件、开放了某个端口或代码引入某个库，不算考核。
-2. **优先复用已有规范词。** 先查本节常用标签和题库中现有的 Tag，再决定名称。平台仅以 `trim().toLowerCase()` 做重复判断；`SQLi`、`SQL Injection`、`SQL注入` **不会自动合并**，必须由内容作者统一选为 `SQLi`。不能把大小写合并误认为同义词合并。
-3. **按筛选价值排序。** 最关键的漏洞类别或知识机制放前面，重要的协议、会话、授权、执行环境等其次。卡片展示前 **4 个**，详情展示全部（最多 8 个）；不要按代码出现顺序、Flag 文件名顺序来排列。
-4. **Tag 是领域提示，不是完整解题提示。** `XSS`、`CSP`、`SQLi` 这样的技术名有必要帮助用户筛题，不能为了“不剧透”全部删去。但不把隐藏页面、具体利用参数、命令、Payload、用户名、精确 Flag 位置或 `Nonce Reuse` 这类特定利用条件作为 Tag。
-5. **只标确实参与学习目标的环境知识。** `WebSocket` 只在消息分析/交互本身参与考核时使用，不因应用使用它作普通通信就添加；`Info Disclosure` 只在敏感信息泄露是明确考点时使用，不把所有侦察都标为信息泄露。MySQL、Redis、Docker、Node.js 等纯运行依赖一般不应成为标签。
-6. **专项与综合题分别决定 Tag。** 同一 Lab 的专项 Challenge 只标其实际考核范围；综合或渐进式 Challenge 重新考核前面的 Flag 时，可以保留对应知识点 Tag。超过 8 个时保留最能帮助筛选的核心技能，全部细分考察点仍以 `catalog/web-curriculum.json`、`catalog/web-competencies.json` 记录；不把每个 Skill ID 都做成一个玩家标签。
-7. **新 Tag 可扩展但不能任意造词。** 现有规范词确实不覆盖新的考点时，新增通用、清晰、可被玩家理解的英文术语或缩写；同步在本文件补充标准名称及同义表达，审查与现有 Tag 的冲突。此处不设计永久封闭的枚举白名单。
+- **优先参考**：[PortSwigger Web Security Academy · All topics](https://portswigger.net/web-security/all-topics) 与 [OWASP Web Security Testing Guide（WSTG）](https://wstg.owasp.org/)。前者有面向训练的具体漏洞主题，后者包含有明确测试目标的安全测试条目。
+- **辅助参考**：[OWASP Top 10:2025](https://top10.owasp.org/) 是宏观风险分类，例如 Injection 和 Broken Access Control；它不适合直接充当所有靶机的具体 Tag 名称。可在 Writeup 中标明相应 CWE/WSTG/OWASP 参考，但不把它们机械叠加为玩家 Tag。
+- **说明**：下表是 **trytopwn 为稳定筛选而选定的显示名称**，参考行业标准术语，并非宣称 OWASP 或 PortSwigger 官方强制采用 `SQLi`、`NoSQLi` 等缩写。
+- Web 题目优先选择下面的**漏洞类别/可独立练习的技术类别**；Linux、Windows、AD 题目依照本节非 Web 规范。未来确有新类型，可依据官方或广泛接受的名称扩展，但**不得由 AI 自由起新词**。
 
-### 常用规范名称（供复用，非封闭枚举）
+### Web Tag 规范名称（新 Challenge 按此写）
 
-| 领域 | 建议统一使用 | 说明 |
+| 唯一显示 Tag | 行业对应的漏洞或训练主题 | 不再另建的同义/细分 Tag |
 |---|---|---|
-| Web 核心漏洞 | `SQLi`、`NoSQLi`、`XSS`、`SSTI`、`SSRF`、`IDOR`、`XXE`、`LFI` | 不新增 `SQL Injection` / `SQL注入`、`Server-Side Template Injection` / `Template Injection` 等同义 Tag |
-| 输入与执行 | `Path Traversal`、`File Upload`、`Command Injection`、`Deserialization`、`CSRF` | 真正考核漏洞机制时使用，不因表面出现上传、系统命令而贴标签 |
-| 认证与会话 | `Authentication`、`Access Control`、`Session Security`、`Cookie Security`、`Info Disclosure` | 仅对考核目标确实涉及的身份、权限、会话或信息泄露标注 |
-| 浏览器机制 | `CSP`、`WebSocket`、`Browser Automation`、`JWT` | 技术必须参与本题的判断或利用，而非普通依赖 |
-| 网络与初始访问 | `SSH`、`SMB`、`FTP`、`DNS`、`PCAP Analysis`、`Linux Enumeration`、`Credential Discovery` | 对网络分析、认证访问或枚举本身有实质考核时使用 |
-| Linux 提权 | `Sudo`、`SUID`、`Capabilities`、`Cron`、`PATH Hijacking`、`TOCTOU` | 按真正突破的权限边界选 |
-| Windows / AD | `PowerShell`、`RDP`、`UAC`、`Token Impersonation`、`Kerberos`、`LDAP`、`ACL`、`ADCS`、`Delegation` | 考核机制相关才选；新知识可扩展 |
+| `SQLi` | SQL Injection | SQL Injection、SQL注入、Blind SQLi、Union SQLi、Time-based SQLi |
+| `NoSQLi` | NoSQL Injection | NoSQL Injection、MongoDB Injection |
+| `XSS` | Cross-Site Scripting | Cross-Site Scripting、Stored XSS、Reflected XSS、DOM XSS、Blind XSS |
+| `CSRF` | Cross-Site Request Forgery | Cross-Site Request Forgery |
+| `SSRF` | Server-Side Request Forgery | Server-Side Request Forgery、Blind SSRF |
+| `SSTI` | Server-Side Template Injection | Server-Side Template Injection、Template Injection |
+| `XXE` | XML External Entity Injection | XXE Injection、XML External Entity |
+| `IDOR` | Insecure Direct Object References | BOLA、Insecure Direct Object Reference（本题库统一归 IDOR 筛选） |
+| `Path Traversal` | Path Traversal | Directory Traversal、路径遍历 |
+| `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
+| `RFI` | Remote File Inclusion | Remote File Inclusion |
+| `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
+| `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
+| `Insecure Deserialization` | Insecure Deserialization | Deserialization、PHP Deserialization |
+| `HTTP Request Smuggling` | HTTP Request Smuggling | Request Smuggling、CL.TE、TE.CL |
+| `Web Cache Poisoning` | Web Cache Poisoning | Cache Poisoning |
+| `Web Cache Deception` | Web Cache Deception | Cache Deception |
+| `CORS` | Cross-Origin Resource Sharing Misconfiguration | CORS Misconfiguration |
+| `Clickjacking` | Clickjacking | UI Redressing |
+| `Prototype Pollution` | Prototype Pollution | Client-side Prototype Pollution、Server-side Prototype Pollution |
+| `Race Conditions` | Race Conditions（并发竞态漏洞） | Web Race Condition、Single-packet Race |
+| `Authentication Bypass` | Authentication Bypass | Auth Bypass、Login Bypass；普通登录功能不算考点 |
+| `Business Logic` | Business Logic Vulnerabilities | Business Logic Flaw、Logic Abuse |
+| `HTTP Host Header` | HTTP Host Header Attacks | Host Header Injection |
+| `OAuth` | OAuth Authentication Vulnerabilities | OAuth Misconfiguration、OAuth Bypass |
+| `JWT` | JWT Attacks | JWT Forgery、JWT Misconfiguration（确实考核 JWT 安全时） |
 
-本表是**规范写法参考**，不是要求每题都从每一行选一个，也不在平台解析器中硬编码这些词。
+**只使用一个主漏洞名**：一个 SQLi 题无论涉及 UNION、布尔盲注、时间盲注还是读文件，均统一用 `SQLi`；一个 XSS 题无论反射型、存储型还是 DOM 型，均统一用 `XSS`。具体手法和细分考点放在 `catalog/web-competencies.json`、`catalog/web-curriculum.json` 及 Writeup 中，不另建筛选标签。确有**两种不同漏洞**且都被实际考核时，可同时标注 `SQLi` 和 `XSS`。
 
-### 交付前 Tag 验收
+**不要以结果或组件代替漏洞**：`RCE`（结果）、`Info Disclosure`（结果/泛类）、`Authentication`、`Access Control`（宽泛领域）、`Browser Security`、`Cookie Security`、`Browser Automation`、`Web`、`Redis`、`Docker`、`MySQL` 默认不应作为 Web 漏洞 Tag。已经能用 `IDOR` 或 `Authentication Bypass` 准确表达时，就不再额外加 `Access Control`；已经能用 `SSTI` 表达时，不再用 `RCE` 重复标注结果。个别确实以信息泄露或业务权限控制本身为核心、无法归入更明确类型的题，可依据 PortSwigger 的 `Information Disclosure` 或 `Access Control` 主题做有依据的例外，不能作为凑数兜底。
 
-- **非空、合法、无重复**：新 Challenge 须有 1–8 个 Tag，均为非空字符串，长度 1–32 个字符，遵循现有解析器的大小写去重逻辑。
-- **可解释**：每个 Tag 都能对应一个具体考核阶段或必要知识点。审核时能回答“用户只按这个 Tag 筛题，会不会认为这道题匹配？”；不匹配则删除。
-- **归一化**：与既有规范词和实际题库比较，不制造同义词碎片；新增名词时更新本文规范词及别名说明。
-- **优先级正确**：前 4 个具有最高筛选价值，且专项/渐进题对实际目标的标签范围有区分。
-- **线上显示不等于 Git 默认值**：YAML 的 Tag 可以被 AttackBox 后台覆盖，后续同步会保留覆盖状态；只有确认后台使用文档默认值或已经主动更新后台配置，才能说玩家实际筛选标签已更新。
+`CSP`、`WebSockets` 等是**安全机制/技术方向而非漏洞名称**：只有在它本身是明确学习目标（例如理解 CSP 策略的作用与安全边界、实际分析 WebSocket 消息安全）且现有漏洞类 Tag 不足以体现考点时，才允许作为辅 Tag；单纯应用使用 CSP 或 WebSocket 并不构成贴标签的理由。不要用 `Nonce Reuse`、Payload、隐藏路径等特定利用细节作为 Tag。
+
+### 非 Web 题目的规范命名
+
+OWASP Web 安全分类不适合直接套到 Linux、Windows、AD 提权上。仍以**实际考核机制**选择短、常用且稳定的行业名称：
+
+| 范围 | 规范候选示例 | 使用条件 |
+|---|---|---|
+| Linux | `Sudo`、`SUID`、`Capabilities`、`Cron`、`TOCTOU`、`PATH Hijacking` | 确实考核对应权限边界，不因系统存在 cron 就标注 |
+| Windows / AD | `Kerberos`、`ADCS`、`Delegation`、`ACL`、`UAC`、`Token Impersonation` | 确实参与认证、委派、权限控制或提权考核 |
+| 网络与服务 | `DNS`、`SMB`、`FTP`、`SSH`、`PCAP Analysis` | 服务或协议的枚举/利用是具体考点，而不是仅仅端口开放 |
+
+没有适用名称时应核对可信技术分类或正式资料后再扩充此表，不盲目改用宽泛自造词。
+
+### AI 选取流程与验收
+
+1. **确定考点**：对照该 Challenge 的 Quiz/Flag 和已经实现的利用阶段，选它实际考核的漏洞；不按整台 Lab 的所有组件选，不因 Web 使用 Linux 就自动增加 Linux 类 Tag。
+2. **从规范表中选择唯一名称**：先查 Web 表/非 Web 表和已有题库，统一大小写及缩写；不允许 `SQLi`、`SQL Injection`、`SQL注入` 共存，也不额外创建 `Stored XSS` 等同义或细分筛选项。
+3. **同一漏洞只标一次，不凑标签数**：新 Challenge 至少 1 个；平台最多支持 **8 个**、每个 **1–32 字符**，不重复。通常 1–4 个准确 Tag 比 8 个泛标签更有筛选价值。前 4 个以**核心漏洞/学习目标**优先排序。
+4. **多题复用合理**：同一 Lab 的专项题只标当前考核点；多阶段/综合题可以包含各个**确实考核**的漏洞 Tag，重复 Flag 不产生新的标签种类。八个标签不足以覆盖全部细分技能时，不创造组合词，细分点留在课程 catalog。
+5. **防剧透不等于不标漏洞名**：既然 Tag 用于按知识点筛题，`SQLi`、`XSS` 等漏洞大类可以公开；不得出现精确参数、隐藏后台、凭据、Payload、Flag 具体位置、特定绕过条件。
+6. **名称必须可追溯**：新增此表尚未涵盖的**新漏洞类别**时，必须引用 PortSwigger/WSTG/其他行业权威资料并补充唯一名称及别名，不由 AI 临时发明。它是可扩展的受控词表，不是永久封闭白名单。
+7. **线上展示要核对**：本规范约束新制作的 Challenge，不自动批量修改旧题。平台解析器对 Tag 执行大小写不敏感的字面合并，**不会自动合并同义词**；且后台手动覆盖的 Tag 不会随 Git YAML 自动变更，不能只检查提交就认定线上筛选已统一。
+
+**提交前必须能回答**：每个 Tag 对应哪个真正考察的漏洞/学习目标？命名是否为本规范中的唯一名称？用户按它筛选时是否能练习到所选漏洞？字段是否为 1–8 个、不重复、长度合法？若答案不能确定，就先修正 Tag 再交付。
 
 ## Race 分类示例
 
@@ -74,7 +110,7 @@ Race 使用同一套 Lab 镜像，拆分为两个不同学习目标：
 
 | Challenge | Category | Tags | Objective |
 |---|---|---|---|
-| Race Web | Web Security | Info Disclosure、SSTI | 从 phpSysInfo 与 Grav 业务流程发现凭据、恢复账户并利用 Twig sandbox bypass，取得 Web Flag |
+| Race Web | Web Security | SSTI | 从 phpSysInfo 与 Grav 业务流程发现凭据、恢复账户并利用 Twig sandbox bypass，取得 Web Flag；Tag 优先呈现实际漏洞而不是笼统的 Info Disclosure |
 | Race | Linux Privilege Escalation | TOCTOU | 在完整前置链之后，从 max 利用 FIFO/TOCTOU 取得 Root Flag；保留 User/Root 两阶段 |
 
 两个 Challenge 通过 lab 字段复用同一个 Race 镜像，不复制应用或容器。Web Challenge 在 www-data 阶段结束；综合 Race Challenge 继续验证 SSH 立足点和 Linux Root 提权。

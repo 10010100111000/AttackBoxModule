@@ -21,22 +21,22 @@
 | `quiz.answer` | CI 当前发布版本生成并同步的精确答案 | 手工生成随机答案、占位符、运行时变化值 |
 | `kind` / `match` | 用平台实际支持的合法值，和题目类型/匹配规则一致 | 编造解析器不认识的字段 |
 | `category` | 以这份 Challenge 的主要训练方向选一个分类 | 直接用容器 OS 或整台 Lab 的所有漏洞决定分类 |
-| `tags` | **新 Challenge 必填 1–8 个**，每个 1–32 字符；统一规范名称、真实考点对应、前 4 个最具筛选价值 | 同义词分裂、复制整台 Lab 的标签、只根据依赖猜测标签、直接暴露漏洞特殊条件 |
+| `tags` | **新 Challenge 必填 1–8 个**，每个 1–32 字符；Web 漏洞用受控的唯一名称（如 SQLi/XSS/SSRF），前 4 个按核心漏洞优先 | 自造宽泛名称、细分同一漏洞的多个别名、按运行依赖贴标签、剧透特定绕过条件 |
 | `lab` | 实际绑定的 Lab slug | 未验证的错误名称或另一个 Lab |
 
 **正文考察方向**通常一句话足够，例如“浏览器安全策略、网页内容安全与自动化审阅机制”。只描述领域，不要写“利用重复 CSP nonce 读取管理员 Cookie”。非 Web 靶机根据实际服务/协议描述入口，不必为了保持格式强行加 Web URL。
 
 ### Tag 选择流程（新 Challenge 必须执行）
 
-Tag 是筛选维度，**不能把解析器允许省略误解为本题库可以不填**。为每份新 Challenge：
+**Web 漏洞 Tag 必须采用 [Challenge 分类与标签规范](CHALLENGE_TAXONOMY.md#tag-规范以筛选质量为准) 定义的唯一名称**，依据 PortSwigger Web Security Academy 和 OWASP WSTG 的通行漏洞术语。不能把 `SQLi` 改写成 `SQL Injection` / `Blind SQLi`，不能把 `XSS` 改写成 `Stored XSS` / `DOM XSS`。技术子类、Payload、表现形式和运行依赖留在 Writeup、catalog，不拆成新筛选项。
 
-1. 对照其 Quiz、Flag、实际利用和 Writeup 列出**真正考核**的技术，而不是照抄整台 Lab 所用组件。
-2. 优先复用 [Tag 统一命名规范](CHALLENGE_TAXONOMY.md#tag-规范以筛选质量为准) 和题库已有标签。`SQLi` 与 `SQL Injection`、`SQL注入` 不能创建为三个筛选项；新术语需先明确标准写法与别名。
-3. 从高到低按主要漏洞/机制、重要辅助考点排序；最多 8 个，前 4 个尤其关键。无需填满上限。
-4. 一道综合/渐进式 Challenge 可以包含重复考核的前置 Flag 对应标签；专项 Challenge 仅标本题的真实目标。普通运行依赖不自动成为 Tag。
-5. 保留 `XSS`、`CSP` 等必要的筛选性技术词；删除直接指向特定 Payload、隐藏入口或 Flag 精确位置的标签。
+1. **先从 Quiz 和真实利用阶段确定主要漏洞**，再按规范词表查找唯一标签。典型名称：`SQLi`、`XSS`、`SSRF`、`SSTI`、`XXE`、`IDOR`、`CSRF`、`Path Traversal`、`Command Injection`。
+2. **同一漏洞只贴一个 Tag**；多个独立漏洞都真正参与考核时，才贴多个。不要添加笼统的 `Browser Security`、`Cookie Security`、`Info Disclosure` 或 `RCE` 来凑数。 `CSP` 等机制型 Tag 只有它确实被单独考察时才可作辅 Tag。
+3. **每份新 Challenge 至少 1 个、最多 8 个**；前 4 个按用户筛选价值排序，不强行凑满。综合/渐进题可以覆盖自身确实考察的前序阶段漏洞，但不因 Flag 在多个 Quiz 中重复出现而制造新名称。
+4. **新类别必须有行业名称依据**，先扩充规范表的唯一名称与别名，再用于 Challenge；不由 AI 在 YAML 中自由起词。玩家只按某个 Tag 筛题，应当能练习到它所代表的漏洞类型。
+5. **不剧透精确解法**：漏洞类别名用于教学筛选，可以公开；具体漏洞参数、Payload、隐藏路径、特殊绕过条件和 Flag 存放地点不得写成 Tag。
 
-提交前问自己：**用户以这个 Tag 筛选时，能否在本 Challenge 中练习到这一知识点？** 如果不能，就不应该添加。Git 中的标签是默认值；后台已经覆盖时，不代表同步 Markdown 后线上筛选立即改变。
+`tags` 在平台解析器层面允许省略，但本仓库的**新 Challenge 制作规范要求非空**；后台覆盖标签时需单独核对实际线上筛选结果。
 
 ## 3. 示例（语法示意，不是可直接发布的实际答案）
 
@@ -44,10 +44,8 @@ Tag 是筛选维度，**不能把解析器允许省略误解为本题库可以�
 ---
 category: Web Security
 tags:
-  - CSP
   - XSS
-  - WebSocket
-  - Browser Automation
+  - CSP
 summary: 一套自称严格的审阅流程，真的能分清访客与管理员吗？
 level: advanced
 lab: example-lab
@@ -126,7 +124,7 @@ match: trim
 2. `summary` 与正文是否有区分度？是否重复标题/题干，或照抄其他 Challenge？
 3. `quiz.title` 是否明确业务目标，`prompt` 是否比标题多提供一条实际有用的线索？
 4. 是否透露了隐藏后台、漏洞位置、payload、精确 Flag 路径或不必要的利用技术？
-5. **Tags 是否必填且合法（1–8 个）？是否复用规范名称、按实际考核内容选择且前 4 个优先？** 是否避免同义词分裂、纯环境依赖、对专项范围的误标以及直接剧透？
+5. **Tags 是否使用规范表的唯一漏洞名称（SQLi/XSS/SSRF 等）、合法（1–8 个）且与本题实际漏洞对应？** 是否删除了同一漏洞的细分别名、自造宽泛名称、纯技术栈标签和直接剧透？
 6. 当前 `quiz.answer`、阶段顺序和 `lab` 绑定是否与版本化 Manifest/镜像一致？题解是否准确对应本题的范围？
 7. 这份 Challenge 是否建立在已实现并检查过普通业务的 Lab 上，而不是靠文案弥补 Web 空页面、死链接和未实现功能？
 8. **本题所有开放的独立取旗阶段是否在真实利用 E2E 中取得对应 Flag，并与 CI Manifest、`quiz.answer` 匹配？** 后续阶段的前置立足点是否已验证、是否有证据可查？
