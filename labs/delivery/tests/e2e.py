@@ -102,7 +102,7 @@ def create_ticket():
     require(response.ok, "osTicket ticket submission failed: HTTP %s" % response.status_code)
     soup = BeautifulSoup(response.text, "html.parser")
     alias = soup.select_one(".ticket-reply-address strong")
-    require(alias is not None, "ticket confirmation did not display the generated reply alias")
+    require(alias is not None, "ticket alias missing: " + soup.get_text(" ", strip=True)[-1000:])
     address = alias.get_text(strip=True)
     match = re.fullmatch(r"([0-9]+)@delivery\.trytopwn\.test", address, re.I)
     require(match is not None, "unexpected generated ticket alias: %s" % address)
