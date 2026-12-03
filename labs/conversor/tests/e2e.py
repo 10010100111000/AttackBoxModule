@@ -246,7 +246,7 @@ tr '\000' '\n' < /proc/$pid/environ | grep -Fxq 'PYTHONPATH=/home/labuser/.cache
     target_pid = pid_line.split("=", 1)[1] if pid_line else ""
     expected_source = "/home/labuser/.cache/ttp-conversor-pypath/hold.py"
     if not target_pid or f"[Core] #{target_pid} is a NeedRestart::Interp::Python" not in escalate.stderr or f"[Python] #{target_pid}: source={expected_source}" not in escalate.stderr:
-        diagnostics = ssh("ps -eo pid,ppid,uid,comm,args; echo PROC; for p in /proc/[0-9]*; do x=$(readlink \\"$p/exe\\" 2>/dev/null || true); case \\"$x\\" in *python*) echo \\"$(basename "$p") $x $(tr '\\\\000' ' ' < \\"$p/cmdline\\" 2>/dev/null)\\";; esac; done", timeout=30)
+        diagnostics = ssh("ps -eo pid,ppid,uid,comm,args; echo PROC; ls -l /proc/[0-9]*/exe 2>/dev/null | grep python || true", timeout=30)
         raise AssertionError(("needrestart did not identify the attacker-controlled Python process", preflight.stdout, escalate.stdout, escalate.stderr, diagnostics.stdout))
     proof = ssh("cat /tmp/ttp-conversor-root-proof", timeout=30)
     assert proof.returncode == 0 and proof.stdout.strip() == ROOT_FLAG, (
