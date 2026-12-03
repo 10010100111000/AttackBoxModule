@@ -9,6 +9,7 @@ class SocialUser(models.Model):
     password = models.CharField(max_length=255)
     picture = models.ImageField(upload_to="avatars/", default="avatar.svg")
     about = models.TextField(blank=True)
+    moderation_note = models.TextField(blank=True, default="")
     contact_requests = models.PositiveIntegerField(default=0)
     unread_messages = models.PositiveIntegerField(default=0)
     is_public = models.BooleanField(default=True)
