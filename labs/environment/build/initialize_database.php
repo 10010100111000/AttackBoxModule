@@ -25,10 +25,16 @@ CREATE TABLE IF NOT EXISTS users (
     email_verified_at DATETIME NULL,
     password VARCHAR(255) NOT NULL,
     remember_token VARCHAR(100) NULL,
+    avatar_path TEXT NULL,
     created_at DATETIME NULL,
     updated_at DATETIME NULL
 )
 SQL);
+
+$columns = $pdo->query("PRAGMA table_info(users)")->fetchAll(PDO::FETCH_COLUMN, 1);
+if (!in_array('avatar_path', $columns, true)) {
+    $pdo->exec('ALTER TABLE users ADD COLUMN avatar_path TEXT NULL');
+}
 
 $statement = $pdo->prepare(<<<'SQL'
 INSERT INTO users (id, name, email, email_verified_at, password, remember_token, created_at, updated_at)
