@@ -253,7 +253,7 @@ def main():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     flags = manifest["flags"]
     require(set(flags) == {"web", "user", "root"}, "release manifest must contain web/user/root Flags")
-    wait_for("http://127.0.0.1:8065/api/v4/system/ping")
+    wait_for(MATTERMOST + "/api/v4/system/ping")
     wait_for(HELPDESK + "/")
     session, ticket_number, alias = create_ticket()
     user_id = register_mattermost(alias)
