@@ -1,12 +1,16 @@
 {
+  "lab": "imagery",
   "version": "1.0.0",
   "format": "TTP{16-lowercase-base32}",
   "flags": {
+    "web": "TTP{c5e4z3nfgwi6oa2y}",
     "user": "TTP{f46lfaxuu6ixli6d}",
     "root": "TTP{fnucmoxulklmboxa}"
   },
   "locations": {
+    "web": "admin-only bug_reports audit record",
     "user": "/home/mark/user.txt",
     "root": "/root/root.txt"
-  }
+  },
+  "notes": "Static release values are baked into the image; startup never generates or rotates Flags."
 }

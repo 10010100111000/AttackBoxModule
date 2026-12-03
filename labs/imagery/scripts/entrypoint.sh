@@ -4,7 +4,10 @@ set -euo pipefail
 APP_ROOT=/home/web/web
 RUNTIME=/run/imagery
 mkdir -p "$RUNTIME" /run/sshd /var/backup "$APP_ROOT/uploads" "$APP_ROOT/logs"
-chmod 0755 "$RUNTIME" "$APP_ROOT" "$APP_ROOT/uploads" "$APP_ROOT/logs"
+chown root:imagerybot "$RUNTIME"
+chmod 0775 "$RUNTIME"
+rm -f "$RUNTIME/bot.ready"
+chmod 0755 "$APP_ROOT" "$APP_ROOT/uploads" "$APP_ROOT/logs"
 
 if [ ! -s "$APP_ROOT/db.json" ]; then
   cp /opt/imagery/seed/live-db.json "$APP_ROOT/db.json"
@@ -22,11 +25,10 @@ openssl rand -hex 32 > "$RUNTIME/secret.key"
 chown web:web "$RUNTIME/secret.key"
 chmod 0400 "$RUNTIME/secret.key"
 
-mkdir -p "$RUNTIME/browser-profile" "$RUNTIME/bot"
-chown -R imagerybot:imagerybot "$RUNTIME/browser-profile" "$RUNTIME/bot"
+mkdir -p "$RUNTIME/browser-profile"
+chown -R imagerybot:imagerybot "$RUNTIME/browser-profile"
 chown -R web:web "$APP_ROOT/uploads" "$APP_ROOT/logs"
 chmod 0750 /home/mark
-chmod 0750 /home/mark/.ssh 2>/dev/null || true
 
 ssh-keygen -A
 /usr/sbin/sshd

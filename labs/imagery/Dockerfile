@@ -6,11 +6,13 @@ RUN pip install --no-cache-dir --prefix=/install -r /build/requirements.txt
 FROM python:3.12.7-slim-bookworm
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8000
 RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium imagemagick openssh-server cron sudo curl openssl ca-certificates passwd procps \
+ && apt-get install -y --no-install-recommends bash login chromium imagemagick openssh-server cron sudo curl openssl ca-certificates passwd procps \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --create-home --shell /bin/bash web \
- && useradd --create-home --shell /bin/bash mark \
- && useradd --create-home --shell /usr/sbin/nologin imagerybot \
+ && groupadd --gid 1001 web \
+ && useradd --uid 1001 --gid web --create-home --home-dir /home/web --shell /bin/bash web \
+ && groupadd --gid 1002 mark \
+ && useradd --uid 1002 --gid mark --create-home --home-dir /home/mark --shell /bin/bash mark \
+ && useradd --system --create-home --home-dir /home/imagerybot --shell /usr/sbin/nologin imagerybot \
  && echo 'mark:$6$ttpImagery2026$KB6Lg4KUURHr5uCkKtHDSy3E4iiACQMp5RauQhrKNLB.3.JKfNX1wCcA4MoMzFJ87EckRHenbbl.4qgQCbArt1' | chpasswd -e \
  && mkdir -p /home/web/web /opt/imagery/bot /opt/imagery/scripts /opt/imagery/seed /home/mark /var/backup /run/sshd \
  && printf '%s\n' 'mark ALL=(ALL) NOPASSWD: /usr/local/bin/charcol' > /etc/sudoers.d/mark-charcol \
@@ -41,5 +43,5 @@ RUN chmod 0755 /opt/imagery/scripts/entrypoint.sh \
  && python3 /opt/imagery/scripts/build_backup.py \
  && test -x /usr/bin/chromium
 EXPOSE 22 8000
-HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:8000/healthz >/dev/null && test -f /run/imagery/bot/bot.ready && kill -0 $(pgrep -x sshd | head -n1)"]
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:8000/healthz >/dev/null && test -f /run/imagery/bot.ready && kill -0 $(pgrep -x sshd | head -n1)"]
 ENTRYPOINT ["/opt/imagery/scripts/entrypoint.sh"]

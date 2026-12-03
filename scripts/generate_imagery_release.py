@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate or reuse Imagery release Flags and synchronize Challenge answers."""
+"""Generate/reuse Imagery release Flags and synchronize image seeds and Challenge answers."""
 from __future__ import annotations
 
 import argparse
@@ -11,10 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/imagery"
-FLAGS = LAB / "flags"
-MANIFEST_DIR = FLAGS / "releases"
+FLAGS_DIR = LAB / "flags"
+MANIFEST_DIR = FLAGS_DIR / "releases"
+LIVE_DB = LAB / "seed/live-db.json"
 WEB_CHALLENGE = ROOT / "challenges/imagery-web/Image Gallery.md"
 LINUX_CHALLENGE = ROOT / "challenges/imagery-linux/Charcol Backup Suite.md"
+NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
@@ -42,29 +44,58 @@ def main() -> None:
     args = parser.parse_args()
     if not VERSION_RE.fullmatch(args.version):
         raise SystemExit("version must be numeric semver, e.g. 1.0.0")
+
     MANIFEST_DIR.mkdir(parents=True, exist_ok=True)
     manifest_path = MANIFEST_DIR / f"{args.version}.json"
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         flags = manifest.get("flags", {})
-        if manifest.get("version") != args.version or not all(FLAG_RE.fullmatch(flags.get(name, "")) for name in ("user", "root")):
-            raise SystemExit("Imagery release manifest is invalid")
+        if manifest.get("lab") != "imagery" or manifest.get("version") != args.version:
+            raise SystemExit("Imagery release manifest Lab/version mismatch")
+        if set(flags) != set(NAMES) or any(not isinstance(flags[name], str) or not FLAG_RE.fullmatch(flags[name]) for name in NAMES):
+            raise SystemExit("Imagery release manifest must contain three valid Flags")
+        if len(set(flags.values())) != 3:
+            raise SystemExit("Imagery release Flags must be distinct")
         action = "reused"
     else:
-        flags = {"user": new_flag(), "root": new_flag()}
+        flags = {name: new_flag() for name in NAMES}
         manifest = {
+            "lab": "imagery",
             "version": args.version,
             "format": "TTP{16-lowercase-base32}",
             "flags": flags,
-            "locations": {"user": "/home/mark/user.txt", "root": "/root/root.txt"},
+            "locations": {
+                "web": "admin-only bug_reports audit record",
+                "user": "/home/mark/user.txt",
+                "root": "/root/root.txt",
+            },
+            "notes": "Static release values are baked into the image; startup never generates or rotates Flags.",
         }
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
-    (FLAGS / "user.txt").write_text(flags["user"] + "\n", encoding="utf-8")
-    (FLAGS / "root.txt").write_text(flags["root"] + "\n", encoding="utf-8")
-    sync_answers(WEB_CHALLENGE, [flags["user"]])
+
+    for name in NAMES:
+        (FLAGS_DIR / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
+
+    database = json.loads(LIVE_DB.read_text(encoding="utf-8"))
+    report = next((item for item in database["bug_reports"] if item.get("id") == "imagery-audit-record"), None)
+    if report is None:
+        raise SystemExit("Imagery live seed is missing its audit report")
+    details = str(report.get("details", ""))
+    placeholders = details.count("__IMAGERY_WEB_FLAG__")
+    if placeholders == 1:
+        details = details.replace("__IMAGERY_WEB_FLAG__", flags["web"])
+    else:
+        found = list(re.finditer(r"TTP\{[a-z2-7]{16}\}", details))
+        if len(found) != 1:
+            raise SystemExit("Imagery audit record must contain one Web Flag placeholder/value")
+        details = details[:found[0].start()] + flags["web"] + details[found[0].end():]
+    report["details"] = details
+    LIVE_DB.write_text(json.dumps(database, indent=2) + "\n", encoding="utf-8")
+
+    sync_answers(WEB_CHALLENGE, [flags["web"]])
     sync_answers(LINUX_CHALLENGE, [flags["user"], flags["root"]])
-    print(f"Imagery release {args.version}: {action}; two target Flags and all Challenge answers synchronized.")
+    print(f"Imagery release {args.version}: {action}; three image goals and all Challenge answers synchronized.")
     print("Flag values are intentionally not printed.")
 
 
