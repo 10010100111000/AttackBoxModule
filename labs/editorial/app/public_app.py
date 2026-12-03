@@ -156,6 +156,9 @@ def upload_cover():
                 pass
     elif file and file.filename:
         content = file.read(256 * 1024 + 1)
+        is_image = content.startswith(b"\xff\xd8\xff") or content.startswith(b"\x89PNG\r\n\x1a\n")
+        if not is_image:
+            content = None
     if not content or len(content) > 256 * 1024:
         return Response(FALLBACK, mimetype="text/plain")
     name = uuid.uuid4().hex
