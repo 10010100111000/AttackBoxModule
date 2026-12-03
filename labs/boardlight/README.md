@@ -1,6 +1,15 @@
 # BoardLight — single-container HTB machine reproduction
 
-**Status: original Dolibarr 17.0.0 Lab and continuous Web → SSH → Root E2E passed.** [BoardLight CI #47129777560](https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560) verifies the authentic CMS vulnerability, extracts the actual application credential through Web RCE, authenticates over SSH, and obtains the exact Root Flag through the native Enlightenment SUID helper. All three Flags and the normal business checks passed in one target container. The previous Dolibarr 24.0.4 business prototype has been superseded.
+**Status: merged into `main` and published to GHCR.** [BoardLight full-chain CI #47132270054](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132270054) verifies the authentic CMS vulnerability, extracts the actual application credential through Web RCE, authenticates over SSH, and obtains the exact Root Flag through the native Enlightenment SUID helper. All three Flags and normal business checks passed in one target container. The main-branch image build and publication passed in [CI #47132990252](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132990252).
+
+
+## Published image
+
+- Registry: `ghcr.io/10010100111000/attackbox-labs:boardlight-latest`
+- Main merge: `50bbc84ceb61d19b1a7f7abd30b084bfa0ab0c54`
+- Publish workflow: [#47132990252](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132990252)
+- Published digest: `sha256:ca33ae216f98406967625010fc242ef5d3c607b221fdbe2e5f75626754d444cc`
+- Pull: `docker pull ghcr.io/10010100111000/attackbox-labs:boardlight-latest`
 
 ## Evidence and source
 
