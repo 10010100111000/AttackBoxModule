@@ -78,7 +78,7 @@
 
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
 | Code | [PR #175 merged](https://github.com/10010100111000/AttackBoxModule/pull/175)、[main E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517)、[main GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357) | passed | 已在 main 单靶机独立 HTTP→User Flag→SQLite 凭据→SSH martin→真实 sudo Backy→Root Flag 全链验收；两枚 Flag 匹配 0.1.0 发布 Manifest。镜像 `code-latest` 及不可变 `code-sha-f76d222c7359` 已发布，digest `sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf`；无 Worker 变更。 |
-| Ledger | [专用分阶段 HTTP E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686) | 单目标、单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常登录、租户数据列表、发票创建、卖家注册和管理员角色控制均通过；跨卖家发票读取、外部商品引用和管理员目录读取三个独立阶段真实取旗。镜像 81,662,467 bytes，运行内存 61.85 MiB，3 PIDs。属于分阶段 E2E，不宣称三个漏洞存在前后依赖。 |
+| Ledger | [单目标 HTTP + Chromium E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655)、[15 张页面截图](https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655/artifacts/15743060196) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程、三阶段 HTTP 取旗均通过；15 张桌面和移动端页面截图，390px 移动视口无横向溢出、无 JS/一方 HTTP 错误。镜像 148,698,024 bytes（约 141.8 MiB），运行内存采样 56.7 MiB，3 PIDs。 |
 
 ## 其余 main Lab
 
