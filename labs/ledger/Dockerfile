@@ -1,12 +1,22 @@
 # MIT-licensed upstream invoice manager, pinned to an immutable commit.
-FROM python:3.11-slim AS build
+# Alpine keeps the single runtime image small; build tools stay in the builder stage.
+FROM python:3.11-alpine3.22 AS build
 ARG SOURCE_SHA=0cf5d2dd7058d7a206e8aec4bb24919b133756c9
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache git ca-certificates build-base libffi-dev openssl-dev jpeg-dev zlib-dev freetype-dev
 RUN git clone --depth 1 https://github.com/KushagraJain17/Invoice-Management-System.git /opt/upstream \
     && cd /opt/upstream && test "$(git rev-parse HEAD)" = "$SOURCE_SHA" && rm -rf .git
-RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -r /opt/upstream/requirements.txt gunicorn==21.2.0
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -r /opt/upstream/requirements.txt gunicorn==21.2.0 \
+    && rm -rf /opt/venv/lib/python3.11/site-packages/pip \
+              /opt/venv/lib/python3.11/site-packages/pip-* \
+              /opt/venv/lib/python3.11/site-packages/setuptools \
+              /opt/venv/lib/python3.11/site-packages/setuptools-* \
+              /opt/venv/lib/python3.11/site-packages/wheel \
+              /opt/venv/lib/python3.11/site-packages/wheel-* \
+              /opt/venv/bin/pip*
 
-FROM python:3.11-slim
+FROM python:3.11-alpine3.22
+RUN apk add --no-cache ca-certificates libffi openssl libjpeg-turbo zlib freetype libgcc libstdc++
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FLASK_DEBUG=False
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /opt/upstream /opt/app
@@ -18,7 +28,7 @@ COPY patches/responsive.css /tmp/ledger-responsive.css
 RUN cat /tmp/ledger-responsive.css >> /opt/app/static/css/style.css && rm /tmp/ledger-responsive.css
 COPY scripts/seed.py /opt/app/seed.py
 COPY flags /opt/app/flags
-RUN groupadd -r ledger && useradd -r -g ledger -d /opt/app ledger \
+RUN addgroup -S ledger && adduser -S -G ledger -h /opt/app ledger \
     && mkdir -p /var/lib/ledger && chown ledger:ledger /var/lib/ledger \
     && chmod -R a+rX /opt/app
 USER ledger
