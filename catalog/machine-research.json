@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "hacknet",
-    "note": "HTB Perfection PR #194 已合并 main（commit c57939049814708940f62811ddcda918b918a02c）；完整攻击链 E2E 与 GHCR 发布均通过。下一台 HTB HackNet 已建立 lab/htb-hacknet 分支。单台 Debian 12 目标容器。工程/正常业务/权限边界/Flag 文件内容/重启 CI #47189487591（commit b75879cb6cb3aff8862bc01149aec5b716fa25f3）通过：Flag/Challenge 同步、单镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、注册/登录/资料/真实 ImageField 上传/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey/Sandy 文件权限、缓存与 GPG/SQL backup 关键路径、实际 User/Root Flag 内容和权限、重启恢复。镜像 389,618,001 bytes（约 371.6 MiB）；首次运行 190.4 MiB/29 PIDs，重启后 174.3 MiB/27 PIDs。完整玩家侧 SSTI→SSH→Pickle→Sandy SSH→GPG/SQL diff→Root 尚待人工逐阶段验证；按项目规则 CI 不跑完整攻击链，不得合并或标记完成。",
+    "note": "HTB Perfection PR #194 已合并 main（commit c57939049814708940f62811ddcda918b918a02c）；完整攻击链 E2E 与 GHCR 发布均通过。下一台 HTB HackNet 已建立 lab/htb-hacknet 分支。单台 Debian 12 目标容器。工程/正常业务/权限边界/Flag 文件内容/全库备份/重启 CI #47200988546（commit adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128）通过：Flag/Challenge 同步、单镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、Django admin 静态资源、jQuery 3.7.1、匿名跳转/登录登出/404、资料/真实 ImageField 上传/发帖/搜索/联系人/评论/私信/点赞/Explore、原题种子 ID 与 Post #10/#14 点赞关系、Mikey/Sandy 文件权限、真实 GPG key 与全 Schema SQL backup 关键路径、实际 User/Root Flag 内容和权限、重启恢复。镜像 390,206,398 bytes（约 372.1 MiB）；首次运行 204.7 MiB/30 PIDs，重启后 184.6 MiB/25 PIDs。完整玩家侧 SSTI→SSH→Pickle→Sandy SSH→GPG/SQL diff→Root 尚待人工逐阶段验证；按项目规则 CI 不跑完整攻击链，不得合并或标记完成。",
     "items": [
       {
         "platform": "htb",
@@ -243,7 +243,7 @@
           "Crack sandy's GPG private-key passphrase, decrypt SQL backups, diff historical messages and recover the Linux root credential"
         ],
         "merge_status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
-        "note": "单台 Debian 12 目标容器。工程/正常业务/权限边界/Flag 文件内容/重启 CI #47189487591（commit b75879cb6cb3aff8862bc01149aec5b716fa25f3）通过：Flag/Challenge 同步、单镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、注册/登录/资料/真实 ImageField 上传/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey/Sandy 文件权限、缓存与 GPG/SQL backup 关键路径、实际 User/Root Flag 内容和权限、重启恢复。镜像 389,618,001 bytes（约 371.6 MiB）；首次运行 190.4 MiB/29 PIDs，重启后 174.3 MiB/27 PIDs。完整玩家侧 SSTI→SSH→Pickle→Sandy SSH→GPG/SQL diff→Root 尚待人工逐阶段验证；按项目规则 CI 不跑完整攻击链，不得合并或标记完成。"
+        "note": "单台 Debian 12 目标容器。工程/正常业务/权限边界/Flag 文件内容/全库备份/重启 CI #47200988546（commit adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128）通过：Flag/Challenge 同步、单镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、Django admin 静态资源、jQuery 3.7.1、匿名跳转/登录登出/404、资料/真实 ImageField 上传/发帖/搜索/联系人/评论/私信/点赞/Explore、原题种子 ID 与 Post #10/#14 点赞关系、Mikey/Sandy 文件权限、真实 GPG key 与全 Schema SQL backup 关键路径、实际 User/Root Flag 内容和权限、重启恢复。镜像 390,206,398 bytes（约 372.1 MiB）；首次运行 204.7 MiB/30 PIDs，重启后 184.6 MiB/25 PIDs。完整玩家侧 SSTI→SSH→Pickle→Sandy SSH→GPG/SQL diff→Root 尚待人工逐阶段验证；按项目规则 CI 不跑完整攻击链，不得合并或标记完成。"
       }
     ],
     "selected_next_new_lab": {
@@ -800,7 +800,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Perfection PR #194 已合并 main。HackNet 已建立 lab/htb-hacknet 分支；公开 Writeup 已核实 Django SSTI、SSH mikey、FileBasedCache Pickle 反序列化至 sandy、GPG 私钥口令恢复、加密 SQL 备份差异与 root 凭据复用。最新工程/业务/权限/Flag 内容/重启 CI #47189487591 通过，镜像 389,618,001 bytes（371.6 MiB），首次运行 190.4 MiB/29 PIDs，重启后 174.3 MiB/27 PIDs。完整玩家路径待人工逐阶段验证；CI 不执行完整攻击链。",
+        "selection_note": "Perfection PR #194 已合并 main。HackNet 已建立 lab/htb-hacknet 分支；公开 Writeup 已核实 Django SSTI、SSH mikey、FileBasedCache Pickle 反序列化至 sandy、GPG 私钥口令恢复、加密 SQL 备份差异与 root 凭据复用。最新工程/业务/权限/Flag/全库备份/重启 CI #47200988546 通过，镜像 390,206,398 bytes（372.1 MiB），首次运行 204.7 MiB/30 PIDs，重启后 184.6 MiB/25 PIDs。完整玩家路径待人工逐阶段验证；CI 不执行完整攻击链。",
         "tags": [
           "debian",
           "django",
@@ -861,15 +861,15 @@
           ]
         },
         "implementation_evidence": {
-          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591",
-          "tested_commit": "b75879cb6cb3aff8862bc01149aec5b716fa25f3",
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546",
+          "tested_commit": "adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128",
           "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
-          "image_bytes": 389618001,
-          "memory_mib_first_start": 190.4,
-          "memory_mib_after_restart": 174.3,
-          "pids_first_start": 29,
-          "pids_after_restart": 27,
-          "ci_scope": "engineering, normal business, permissions, exact Flag contents, cache/backup/GPG key artifacts, restart; no full attack-chain E2E in CI"
+          "image_bytes": 390206398,
+          "memory_mib_first_start": 204.7,
+          "memory_mib_after_restart": 184.6,
+          "pids_first_start": 30,
+          "pids_after_restart": 25,
+          "ci_scope": "engineering, normal business, exact Flags, permissions, cache/GPG/full-schema backup artifacts, restart; no full attack-chain E2E in CI"
         }
       },
       {

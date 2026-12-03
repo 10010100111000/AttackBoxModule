@@ -100,11 +100,11 @@ One Debian 12 target container
 1. **Web Security — HackNet Social**：从正常社交网站入口完成 Django SSTI 数据读取并识别 SSH 用户，最终取得 mikey User Flag。
 2. **Linux Privilege Escalation — From Mikey to Root**：从已验证的 mikey 前置立足点开始，利用真实缓存反序列化到 sandy，恢复 GPG 私钥口令、解密并比较 SQL 备份，取得 Root Flag；复用 User Flag，不增加 sandy Flag。
 
-Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通过后定稿。完整攻击链不纳入 CI 自动执行。
+Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通过后定稿。完整攻击链不纳入 CI 自动执行。完整攻击链不纳入 CI 自动执行。
 
 ## 6. 镜像与资源策略
 
-当前已完成 Docker build 与正常业务 Smoke。最新 CI 实测镜像 389,618,001 bytes（约 371.6 MiB），首次运行 190.4 MiB/29 PIDs，重启后 174.3 MiB/27 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
+当前已完成 Docker build 与正常业务 Smoke。最新 CI [#47200988546](https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546) 实测镜像 390,206,398 bytes（约 372.1 MiB），首次运行 204.7 MiB/30 PIDs，重启后 184.6 MiB/25 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
 - 使用 Debian 12 slim；
 - 使用多阶段构建，把编译工具留在 builder；
 - Gunicorn、Django 与 mysqlclient 版本固定；
@@ -124,9 +124,9 @@ Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通�
 
 ## 8. 当前工程验证（2026-12-04）
 
-最新 CI：[GitHub Actions #47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087)，commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3`，结果 PASS。
+最新 CI：[GitHub Actions #47200988546](https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546)，commit `adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128`，结果 PASS。
 
-- 镜像：389,624,549 bytes（约 371.6 MiB）
+- 镜像：390,206,398 bytes（约 372.1 MiB）
 - 内存：首次 189.5 MiB；重启后 174.4 MiB
 - PIDs：首次 30；重启后 27
 - 正常业务：注册/登录、资料与真实 ImageField 上传、发帖、搜索、联系人、评论、私信、点赞和 Explore

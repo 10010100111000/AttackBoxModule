@@ -876,17 +876,18 @@ Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除
 
 ## Round 12 implementation update — 2026-12-04 — HTB HackNet engineering verification
 
-HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087) 在 commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3` 通过：
+HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47200988546](https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546) 在 commit `adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128` 通过：
 
-- Flag Manifest 与两个 Challenge 答案同步、Python/JSON 校验；
-- 单一 Debian 12 镜像构建；
-- 首次启动时生成独立的数据库、Mikey/Sandy SSH、Linux root 和 Django signing secrets；没有将登录口令或 GPG passphrase 写入 Docker build args、image ENV 或 seed JSON；
-- MariaDB 10.11.19 初始化、Django 4.2.16 migrations 和 25 个种子账户/文章；
+- Flag Manifest 与两个 Challenge 答案同步、实际 User/Root Flag 内容与文件权限校验；
+- 单一 Debian 12 镜像构建，MariaDB 10.11.19 初始化，Django 4.2.16 migrations；
+- 首次启动时生成独立的数据库、Mikey/Sandy SSH、Linux root 和 Django signing secrets；原题可由 RockYou 破解的 GPG passphrase 保留在 root-only 启动路径中，归档完成后删除运行时口令文件；
 - Nginx 1.22.1、Gunicorn 22.0.0、OpenSSH 9.2p1 Debian-2+deb12u10 启动和 healthcheck；
-- 注册、登录、资料修改、真实 ImageField/Pillow 图片上传、发帖、搜索、联系人请求/接受、评论、私信、点赞、Explore；
-- Mikey 文件权限：可读 User Flag、加密 SQL backups、可写缓存目录；不能读 Django settings、数据库/root secrets、Sandy GPG 私钥或恢复归档；
-- 真实缓存文件权限、GPG key/备份文件存在性、Sandy SSH 账号状态、容器重启与健康恢复。
+- 真实 Django admin 静态资源、jQuery 3.7.1 本地资源、Django 默认 404；
+- 注册、登录/登出、资料修改、空 multipart 图片字段、真实 ImageField/Pillow 图片上传、发帖、搜索可见性、联系人请求/接受、非联系人评论/私信限制、点赞/取消点赞、Explore；
+- 种子关系：25 个初始用户 ID 2–26，第一个玩家 ID 27；Post #10 与 Post #14 的点赞用户集合匹配公开 Writeup；Mikey 通过其他帖子的点赞枚举发现，不在 Post #10 的初始点赞列表；
+- 完整业务数据库克隆为临时归档库，创建 46 条基线消息、47–52 号凭据对话和 53 号后续消息；三份全 Schema SQL dump 使用真实 GPG 加密并在启动时自检解密；
+- Mikey/Sandy 文件权限、缓存目录/文件权限、Sandy GPG key、加密备份可读性、容器重启与健康恢复。
 
-实测镜像 **389,618,001 bytes（约 371.6 MiB）**；首次运行 **190.4 MiB / 29 PIDs**，重启后 **174.3 MiB / 27 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
+实测镜像 **390,206,398 bytes（约 372.1 MiB）**；首次运行 **204.7 MiB / 30 PIDs**，重启后 **184.6 MiB / 25 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
 
 **验收边界：** 当前 CI 只验证工程、正常业务、Flag/Challenge 同步、权限、缓存/备份/GPG key 关键路径和重启；按项目规则不在 CI 执行完整攻击链。SSTI→mikey SSH→FileBasedCache/Pickle→Sandy SSH→GPG/SQL diff→Linux root 的完整玩家侧路径仍待人工逐阶段验证，因此 HackNet 仍为 `implementation_in_progress`，不能合并或发布为完成状态。

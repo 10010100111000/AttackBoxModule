@@ -61,8 +61,8 @@
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591",
-    "tested_commit": "b75879cb6cb3aff8862bc01149aec5b716fa25f3",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546",
+    "tested_commit": "adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -72,7 +72,7 @@
       "Normal registration, login, profile edit, post creation, search, contacts, comments, private messages, likes and Explore",
       "Container restart and health recovery",
       "Mikey cannot read the Django source/settings, root-only seed file, per-instance DB/root secrets or archive source files; the world-writable Django cache directory remains accessible as intended.",
-      "Encrypted SQL backup files are readable by mikey while Sandy's home, .gnupg private key and recovery archive remain inaccessible until the Sandy execution stage.",
+      "Encrypted SQL backup files are readable by mikey while Sandy's home and .gnupg private key remain inaccessible until the Sandy execution stage.",
       "Pillow-backed ImageField profile upload stored under MEDIA_ROOT and served by Nginx",
       "Sandy account has a per-instance password and can accept the intended public-key login after the cache stage",
       "Encrypted backup directory is traversable/readable by mikey while Sandy home and .gnupg remain private",
@@ -82,7 +82,8 @@
       "Mikey cannot read root-only entrypoint/archive scripts or runtime secrets; Sandy can read the armored GPG key, while Mikey cannot.",
       "Pinned jQuery 3.7.1 asset is served locally; real Django admin static assets are collected.",
       "Missing and hidden profile routes use Django's default production 404 response.",
-      "Seeded Post #10 matches the original nine-user likes set; Post #14 matches its published subset; Mikey is discoverable across other post likes."
+      "Seeded Post #10 matches the original nine-user likes set; Post #14 matches its published subset; Mikey is discoverable across other post likes.",
+      "Post-restart target health and process footprint are measured after a clean container restart."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
@@ -95,13 +96,13 @@
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
   },
   "measured_runtime": {
-    "image_bytes": 389618001,
-    "image_mib": 371.6,
-    "memory_mib_first_start": 190.4,
-    "memory_mib_after_restart": 174.3,
-    "pids_first_start": 29,
-    "pids_after_restart": 27,
+    "image_bytes": 390206398,
+    "image_mib": 372.1,
+    "memory_mib_first_start": 204.7,
+    "memory_mib_after_restart": 184.6,
+    "pids_first_start": 30,
+    "pids_after_restart": 25,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546"
   }
 }
