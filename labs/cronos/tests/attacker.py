@@ -32,7 +32,8 @@ set_cookie=laravel.headers.get("Set-Cookie","")
 demand(laravel.status_code==200 and "Cronos" in laravel.text
        and all(x.lower() in laravel.text.lower() for x in ("Documentation","Laracasts","News","Forge","GitHub")),
        "Cronos public Laravel landing page or its original resource links are missing")
-demand("laravel_session" in set_cookie,"Laravel session cookie missing from the public VHost")
+css=requests.get(BASE+"/cronos.css",headers={"Host":"cronos.test"},timeout=12)
+demand(css.status_code==200 and ".landing" in css.text,"Cronos landing page stylesheet is not served by the Laravel VHost")
 www=requests.get(BASE+"/",headers={"Host":"www.cronos.test"},timeout=15)
 demand(www.status_code==200 and "Cronos" in www.text,"www.cronos.test does not serve the public Cronos page")
 
