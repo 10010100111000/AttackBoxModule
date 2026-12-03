@@ -1,6 +1,6 @@
 # Perfection — single-container HTB Linux Lab
 
-**Status: implementation committed to the development branch; CI acceptance pending.**
+**Status: merged into main; dedicated full-chain E2E and GHCR publication passed.**
 
 ## Source and fidelity
 
