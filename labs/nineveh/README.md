@@ -1,6 +1,6 @@
 # HTB Nineveh — single-target reconstruction
 
-**Status: research/design gate.** This branch is selected from the existing candidate queue; implementation has not yet been claimed complete.
+**Status: deferred before implementation.** The current Worker target runtime does not expose Docker capabilities, so the original firewall-based port-knocking stage cannot be reproduced faithfully without a narrowly scoped `CAP_NET_ADMIN` capability. No fake application-level knock or privileged container will be used.
 
 ## Selection
 
@@ -30,7 +30,7 @@ No SQL injection is claimed in the Department login; public evidence describes w
 ## Hard feasibility gates
 
 - Preserve two distinct HTTP/HTTPS virtual hosts and the real phpLiteAdmin 1.9.x behavior.
-- Preserve port knocking as a real network boundary. Do not replace it with a fake route or a hard-coded SSH toggle. Determine whether the target container can safely use a private network namespace and the required packet/firewall capability without requiring privileged mode or weakening the Worker security model. If it cannot, stop and select another candidate rather than silently exposing SSH.
+- **Blocking finding (2026-12-04):** current Worker `TargetSettings` / `targets.Bundle` expose image, environment variables and resource limits only. `DockerEngine.Up` creates `HostConfig` with network mode, memory, CPU and PID limits, but no `CapAdd`. Authentic knockd -> iptables requires `CAP_NET_ADMIN`; the target cannot request it through the current contract. Do not use `--privileged`, fake an application-level knock toggle, or expose SSH permanently. Revisit only if the platform deliberately adds a narrowly scoped capability option.
 - Pin and verify the exact vulnerable chkrootkit release/behavior. Public references disagree on package version; do not infer a version from the CVE alone.
 - Reproduce the PHP 7-era application behavior using an isolated legacy runtime or a documented compatible reconstruction. Keep build tooling out of the runtime and measure the resulting image before deciding.
 - The original Department application source is not established as publicly available. Reconstruct only its evidenced normal behavior and document that boundary; reuse genuine phpLiteAdmin source and preserve its license.
@@ -51,3 +51,9 @@ Do not finalize the number or placement of Flags until the original stages and r
 ## Acceptance
 
 One image, one target container, ordinary-business acceptance, health checks, versioned Flag consistency, and independent player-side E2E for every opened Flag stage. Do not merge or mark complete while any stage is unverified.
+
+## Deferral decision (2026-12-04)
+
+The current platform cannot grant the target container `CAP_NET_ADMIN`. The original knockd behavior changes per-source INPUT firewall rules after TCP SYN sequence 571, 290, 911; this cannot be implemented in the existing default container capability set. Since the user has explicitly kept Worker deployment/management outside this lab task, Nineveh is deferred rather than altering Worker code or weakening the original network boundary. The next candidate is Delivery.
+
+Evidence: `attackbox/node/targets/engine.go` (`DockerEngine.Up` HostConfig) and `protocol/targets.go` (`TargetSettings`) in the current `10010100111000/attackbox` main branch. See also the official [Docker capabilities documentation](https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities).
