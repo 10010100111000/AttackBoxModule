@@ -133,6 +133,25 @@ jobs:
           docker exec --user martin code-business-ci sudo -n /usr/bin/backy.sh /home/martin/backups/ci-business.json
           docker exec --user martin code-business-ci sh -c 'find /home/martin/backups/ci-output -type f -name "*.tar.bz2" | grep -q "."'
           echo "PASS: real sudo Backy wrapper archives ordinary user-owned files"
+      - name: Verify archive path processing on harmless fixture
+        run: |
+          set -euo pipefail
+          docker exec code-business-ci sh -c 'mkdir -p /srv/code-ci-fixture && printf "authorized-test-data\n" > /srv/code-ci-fixture/sample.txt'
+          docker exec --user martin code-business-ci mkdir -p /home/martin/backups/ci-path-output
+          cat <<'JSON' | docker exec -i --user martin code-business-ci sh -c 'cat > /home/martin/backups/ci-path-test.json'
+          {
+            "destination": "/home/martin/backups/ci-path-output",
+            "archiving_cycle": "hourly",
+            "multiprocessing": false,
+            "verbose_log": false,
+            "directories_to_sync": [],
+            "directories_to_archive": ["/var/....//srv/code-ci-fixture"],
+            "exclude": []
+          }
+          JSON
+          docker exec --user martin code-business-ci sudo -n /usr/bin/backy.sh /home/martin/backups/ci-path-test.json
+          docker exec --user martin code-business-ci sh -c 'find /home/martin/backups/ci-path-output -type f -name "*.tar.bz2" | grep -q "."'
+          echo "PASS: original-style path normalization reaches a non-sensitive synthetic fixture"
       - name: Report resource usage
         if: always()
         run: |
