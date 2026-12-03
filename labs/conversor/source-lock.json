@@ -19,7 +19,7 @@
       "upstream_tag": "v3.7",
       "vulnerability": "CVE-2024-48990",
       "reason_for_source_build": "Ubuntu Jammy security repositories backport the fix, so the target builds the vulnerable upstream tag.",
-      "proof": "Python importlib/__init__.py loaded from an attacker-controlled PYTHONPATH by needrestart's privileged Python process scan"
+      "proof": "Python sitecustomize.py loaded from an attacker-controlled PYTHONPATH by needrestart's privileged Python process scan"
     }
   },
   "deliberate_deviations": [
@@ -34,6 +34,6 @@
     "Upload filenames are passed through os.path.join without path normalization.",
     "Cron executes Python scripts from the application scripts directory as www-data.",
     "The application stores unsalted MD5 hashes in SQLite.",
-    "The Root E2E stages the long-running Python process and importlib/__init__.py under /dev/shm because the stock needrestart configuration blacklists interpreter scripts under /tmp, /var and /run. The runtime adds only CAP_SYS_PTRACE within the isolated target PID namespace."
+    "The E2E uses sitecustomize.py under /dev/shm as a deterministic Python startup hook for the same CVE-2024-48990 PYTHONPATH trust flaw; the vulnerable component remains upstream needrestart v3.7."
   ]
 }
