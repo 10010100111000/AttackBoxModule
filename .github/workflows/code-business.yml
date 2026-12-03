@@ -62,6 +62,8 @@ jobs:
           docker exec code-business-ci test -s /home/app-production/user.txt
           docker exec code-business-ci test -s /root/root.txt
           docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /root/root.txt)" = 600
+          test "$(docker exec code-business-ci cat /root/root.txt)" = "$(cat labs/code/flags/root.txt)"
+          echo 'PASS: baked Root Flag equals the immutable release manifest'
           docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
           docker exec code-business-ci /usr/sbin/sshd -t
           docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
