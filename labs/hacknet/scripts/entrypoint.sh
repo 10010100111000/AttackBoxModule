@@ -21,11 +21,14 @@ create_secret() {
 }
 
 create_secret /root/.hacknet-db-root-password 24
-create_secret /root/.hacknet-root-password 16
 create_secret /root/.hacknet-sandy-password 24
 
 DB_ROOT_PASSWORD="$(cat /root/.hacknet-db-root-password)"
 DB_PASSWORD='h@ckn3tDBpa$$'
+if [ ! -s /root/.hacknet-root-password ]; then
+    printf '%s\n' 'h4ck3rs4re3veRywh3re99' > /root/.hacknet-root-password
+    chmod 0600 /root/.hacknet-root-password
+fi
 ROOT_LOGIN_PASSWORD="$(cat /root/.hacknet-root-password)"
 SANDY_SSH_PASSWORD="$(cat /root/.hacknet-sandy-password)"
 

@@ -25,7 +25,8 @@
     "new_player_visibility": "The published SSTI user dump shows the newly registered player account with is_hidden=True and is_public=True after the profile edit script; the reconstruction preserves hidden-by-default registration.",
     "registration": "The published reference walkthrough creates the initial player account with the three-character password '0xdf'; the reconstruction deliberately does not enforce an artificial eight-character minimum.",
     "sudo": "sudo is installed; /home/mikey/.sudo_as_admin_successful exists, but sudo -l reports that mikey may not run sudo. Mikey is not a member of the sudo group.",
-    "database_password": "h@ckn3tDBpa$$, stored in HackNet/settings.py and readable by mikey. The local MySQL-compatible database can be queried as sandy, but the active database does not contain the root credential message."
+    "database_password": "h@ckn3tDBpa$$, stored in HackNet/settings.py and readable by mikey. The local MySQL-compatible database can be queried as sandy, but the active database does not contain the root credential message.",
+    "root_password": "h4ck3rs4re3veRywh3re99, disclosed in message 50 of backup02 and reused as the Linux root SSH password."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -50,7 +51,9 @@
     "password_policy": "Preserve the original weak registration policy. Registration requires non-empty email, username and password but does not impose a minimum password length; the account password is stored as recoverable text in the historical application model.",
     "sudo": "Debian sudo package is installed; the .sudo_as_admin_successful marker is present, but mikey is not in the sudo group and no sudoers rule grants access.",
     "application_permissions": "Django source and settings are root:www-data with directories 0755 and files 0644, readable by mikey as in the reference machine. Root-only seed metadata and archive source files remain outside the application tree and inaccessible to mikey.",
-    "seed_credentials": "The 25 seeded application accounts use the exact passwords shown in the public HackNet writeup. The backdoor_bandit account password is also applied to Linux user mikey, preserving the original SSTI-to-SSH credential reuse."
+    "seed_credentials": "The 25 seeded application accounts use the exact passwords shown in the public HackNet writeup. The backdoor_bandit account password is also applied to Linux user mikey, preserving the original SSTI-to-SSH credential reuse.",
+    "root_login": "The original Linux root password h4ck3rs4re3veRywh3re99 is restored exactly; it is inserted into the historical message in backup02 and is not present in the active hacknet database.",
+    "sandy_ssh": "Sandy's password remains per-instance and is not disclosed to Mikey; the intended access path is public-key injection through Django FileBasedCache pickle deserialization. Sandy's .ssh directory is sandy:www-data 0755, matching the observed service group."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -61,7 +64,7 @@
     "cache": "Real Django FileBasedCache and Python pickle. mikey can replace files through the world-writable cache directory; the next /explore cache lookup unpickles the file under the Gunicorn sandy identity.",
     "gpg": "Real RSA-1024 GPG key, armored private-key export, and three full-schema SQL snapshots cloned from the initialized application database. The original rockyou-based passphrase recovery path is preserved.",
     "archive_difference": "backup01 contains the baseline 46-message application database; backup02 adds messages 47-52 including the Linux root password; backup03 adds message 53.",
-    "root_credential_reuse": "The password disclosed in the decrypted SQL backup is also the Linux root password. The MariaDB service root password is separate and local to the database.",
+    "root_credential_reuse": "The exact original password h4ck3rs4re3veRywh3re99 is disclosed in message 50 of backup02 and is reused for Linux root authentication. The active application database and backup01 do not contain this message.",
     "sandy_access": "Sandy's SSH password is generated per instance and never exposed to mikey. The intended transition is to install a player's public key into Sandy's authorized_keys through the real Django FileBasedCache pickle deserialization path.",
     "web_foothold": "Post #10 is authored by glitch and its seeded likes match the nine usernames/IDs shown in the public reference. The backdoor_bandit account uses the original mikey password and is discoverable through other post likes, so players enumerate multiple /likes/<id> results to find the mikey@hacknet.trytopwn.test account."
   },
@@ -69,7 +72,8 @@
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
     "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation.",
     "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and published passwords are preserved. The application DB password is restored to the original readable settings.py value.",
-    "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and all 25 published account passwords are preserved. The application DB password is restored to the original readable settings.py value."
+    "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and all 25 published account passwords are preserved. The application DB password is restored to the original readable settings.py value.",
+    "Sandy's SSH password remains per-instance because the original writeup uses public-key access after the cache stage; the Mikey and Linux root passwords, application DB password, seeded account passwords and GPG passphrase match the published reference values."
   ],
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
@@ -109,7 +113,9 @@
       "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse.",
       "Mikey can read the original Django source/settings and retrieve the original sandy database password, then connect to the local hacknet database; root secrets and seed/archive setup data remain inaccessible.",
       "Mikey's account has the .sudo_as_admin_successful marker and installed sudo client, but sudo -l -U mikey denies privilege.",
-      "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse."
+      "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse.",
+      "The Linux root password is restored to the exact published value and inserted into backup02 message 50; backup01 and the active database do not contain the credential.",
+      "Sandy's .ssh directory is sandy:www-data 0755, matching the original Gunicorn group and authorized_keys write path."
     ],
     "not_yet_verified": [
       "OpenSSH mikey login and exact User Flag",

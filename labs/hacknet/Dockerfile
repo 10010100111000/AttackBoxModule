@@ -52,7 +52,7 @@ RUN set -eux; \
     ln -s /dev/null /home/mikey/.python_history; \
     chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
     install -d -o mikey -g mikey -m 0700 /home/mikey/.ssh; \
-    install -d -o sandy -g sandy -m 0700 /home/sandy/.ssh; \
+    install -d -o sandy -g www-data -m 0755 /home/sandy/.ssh; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
     install -d -o sandy -g www-data -m 0777 /var/tmp/django_cache; \
