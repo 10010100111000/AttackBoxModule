@@ -20,16 +20,16 @@ RUN set -eux; \
 
 FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
-RUN set -eux; apt-get update; apt-get install -y --no-install-recommends nginx mariadb-server mariadb-client php8.1-fpm php8.1-cli php8.1-mysql php8.1-xml php8.1-mbstring php8.1-curl php8.1-zip php8.1-gd php8.1-intl curl procps; rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /var/log/apt/* /var/log/dpkg.log; mkdir -p /var/www/dev.devvortex.htb /var/www/devvortex.htb /run/php /var/lib/devvortex
+RUN set -eux; apt-get update; apt-get install -y --no-install-recommends nginx mariadb-server mariadb-client php8.1-fpm php8.1-cli php8.1-mysql php8.1-xml php8.1-mbstring php8.1-curl php8.1-zip php8.1-gd php8.1-intl curl procps; rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb /var/log/apt/* /var/log/dpkg.log; mkdir -p /var/www/dev.devvortex.trytopwn.test /var/www/devvortex.trytopwn.test /run/php /var/lib/devvortex
 
-COPY --from=artifacts --chown=www-data:www-data /opt/artifacts/joomla/ /var/www/dev.devvortex.htb/
+COPY --from=artifacts --chown=www-data:www-data /opt/artifacts/joomla/ /var/www/dev.devvortex.trytopwn.test/
 COPY config/nginx.conf /etc/nginx/sites-available/default
-COPY --from=artifacts /opt/artifacts/landing/ /var/www/devvortex.htb/
-COPY site/contact.php /var/www/devvortex.htb/contact.php
+COPY --from=artifacts /opt/artifacts/landing/ /var/www/devvortex.trytopwn.test/
+COPY site/contact.php /var/www/devvortex.trytopwn.test/contact.php
 COPY flags/user.txt /tmp/devvortex-user.txt
 COPY scripts/start.sh /usr/local/bin/start-lab
 COPY scripts/healthcheck.sh /usr/local/bin/healthcheck.sh
-RUN set -eux; chmod 755 /usr/local/bin/start-lab /usr/local/bin/healthcheck.sh; install -d -o www-data -g www-data -m 0750 /home/www-data; install -d -o www-data -g www-data -m 0700 /var/lib/devvortex; php -l /var/www/devvortex.htb/contact.php; install -o www-data -g www-data -m 0400 /tmp/devvortex-user.txt /home/www-data/user.txt; rm -f /tmp/devvortex-user.txt; rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/lintian/* /var/cache/man/* /tmp/*
+RUN set -eux; chmod 755 /usr/local/bin/start-lab /usr/local/bin/healthcheck.sh; install -d -o www-data -g www-data -m 0750 /home/www-data; install -d -o www-data -g www-data -m 0700 /var/lib/devvortex; php -l /var/www/devvortex.trytopwn.test/contact.php; install -o www-data -g www-data -m 0400 /tmp/devvortex-user.txt /home/www-data/user.txt; rm -f /tmp/devvortex-user.txt; rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/lintian/* /var/cache/man/* /tmp/*
 
 EXPOSE 80
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=3 CMD ["/usr/local/bin/healthcheck.sh"]

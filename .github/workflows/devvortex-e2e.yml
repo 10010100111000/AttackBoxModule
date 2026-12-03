@@ -55,7 +55,7 @@ jobs:
           set -euo pipefail
           docker network create --internal devvortex-e2e
           docker run -d --name devvortex-target --network devvortex-e2e \
-            --network-alias devvortex.htb --network-alias dev.devvortex.htb \
+            --network-alias devvortex.trytopwn.test --network-alias dev.devvortex.trytopwn.test \
             --memory 1100m --cpus 2 --pids-limit 220 \
             --security-opt no-new-privileges ttp-devvortex:e2e
           ready=0
@@ -88,7 +88,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/labs/devvortex/exploit.py:/exploit.py:ro" \
             -e EXPECTED_FLAG \
             python:3.12-alpine python /exploit.py \
-              --url http://dev.devvortex.htb \
+              --url http://dev.devvortex.trytopwn.test \
               --expected-flag "$EXPECTED_FLAG"
 
       - name: Record acceptance scope
