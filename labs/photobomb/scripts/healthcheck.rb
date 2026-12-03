@@ -39,7 +39,7 @@ bad_request = Net::HTTP::Post.new(URI('http://127.0.0.1/estimate'))
 bad_request.set_form_data('dimensions' => '300x200', 'filetype' => 'bad', 'quantity' => '2')
 bad_estimate = Net::HTTP.start('127.0.0.1', 80) { |http| http.request(bad_request) }
 raise 'estimate input validation failed' unless bad_estimate.code == '422'
-raise 'unsupported link must be inert' unless root.body.include?('href="#" aria-disabled="true"')
+raise 'unsupported link must be inert' unless root.body.include?('<span class="disabled-nav" aria-disabled="true"')
 
 socket = TCPSocket.new('127.0.0.1', 22)
 banner = socket.gets.to_s
