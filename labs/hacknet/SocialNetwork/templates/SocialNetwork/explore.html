@@ -29,27 +29,33 @@
 {% endblock %}
 {% block scripts %}
 <script>
-document.querySelectorAll(".like-button").forEach(function(button) {
-  button.addEventListener("click", async function() {
-    const id = button.dataset.post;
-    const response = await fetch("/like/" + id, {
+$(function() {
+  $(".like-button").on("click", function() {
+    const button = $(this);
+    const id = button.data("post");
+    $.ajax({
+      url: "/like/" + id,
       method: "POST",
-      headers: {"X-CSRFToken": getCookie("csrftoken"), "X-Requested-With": "XMLHttpRequest"}
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      dataType: "json"
+    }).done(function(data) {
+      button.text(data.liked ? "♥ Liked" : "♡ Like");
+      $('[data-count="' + id + '"]').text(data.count + " likes");
     });
-    if (!response.ok) return;
-    const data = await response.json();
-    button.textContent = data.liked ? "♥ Liked" : "♡ Like";
-    document.querySelector('[data-count="' + id + '"]').textContent = data.count + " likes";
+  });
+
+  $(".likes-toggle").on("click", function() {
+    const id = $(this).data("post");
+    const panel = $("#likes-" + id);
+    $.get("/likes/" + id, function(html) {
+      panel.html(html);
+    });
   });
 });
-document.querySelectorAll(".likes-toggle").forEach(function(button) {
-  button.addEventListener("click", async function() {
-    const id = button.dataset.post;
-    const panel = document.getElementById("likes-" + id);
-    const response = await fetch("/likes/" + id, {headers: {"X-Requested-With": "XMLHttpRequest"}});
-    if (response.ok) panel.innerHTML = await response.text();
-  });
-});
+
 function getCookie(name) {
   const row = document.cookie.split("; ").find(function(item) { return item.startsWith(name + "="); });
   return row ? decodeURIComponent(row.split("=").slice(1).join("=")) : "";

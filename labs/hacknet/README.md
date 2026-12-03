@@ -26,7 +26,7 @@ The database listens only on loopback. The target exposes HTTP and SSH only. The
 
 The reconstructed social network provides:
 - account registration, sign-in and sign-out;
-- real Django admin static assets are collected and served, matching the original application's static surface (the admin URL itself is not exposed);
+- real Django admin static assets and the pinned jQuery 3.7.1 distribution are served, matching the original application's static surface (the admin URL itself is not exposed);
 - profile viewing, editing, visibility controls and real ImageField profile-image uploads (PNG/JPEG/WebP validated with Pillow);
 - post creation, Explore feed, keyword search and pagination;
 - like/unlike actions and the likes fragment;

@@ -18,7 +18,8 @@
     "cache": "django.core.cache.backends.filebased.FileBasedCache at /var/tmp/django_cache, TIMEOUT 60, MAX_ENTRIES 1000",
     "cache_permissions": "Directory sandy:www-data 0777; cache files sandy:www-data 0600. Encrypted backup files are sandy:sandy 0644 and readable by mikey; sandy's home and .gnupg are sandy:sandy 0700.",
     "web_process": "Gunicorn runs as sandy:www-data with three workers",
-    "gpg_passphrase": "Recovered from the armored private-key export with Hashcat mode 17010 and the rockyou wordlist in the public reference walkthrough."
+    "gpg_passphrase": "Recovered from the armored private-key export with Hashcat mode 17010 and the rockyou wordlist in the public reference walkthrough.",
+    "jquery": "3.7.1, observed from /static/jquery-3.7.1.min.js"
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -33,7 +34,9 @@
     "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
     "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable.",
     "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; the first player-created account is ID 27, matching the published player workflow.",
-    "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path."
+    "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path.",
+    "jquery": "Official jQuery 3.7.1 minified distribution from jquery/jquery tag 3.7.1, served as a local static asset and used by the Explore like/likes interactions.",
+    "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -76,7 +79,9 @@
       "The first player account is ID 27; seeded post 10 is authored by glitch and includes the Mikey account in its likes.",
       "All three encrypted backups are full-schema SQL dumps; backup02 and backup03 are successively larger than backup01.",
       "Real Django admin static asset /static/admin/css/base.css is collected and served; no admin URL is exposed.",
-      "Mikey cannot read root-only entrypoint/archive scripts or runtime secrets; Sandy can read the armored GPG key, while Mikey cannot."
+      "Mikey cannot read root-only entrypoint/archive scripts or runtime secrets; Sandy can read the armored GPG key, while Mikey cannot.",
+      "Pinned jQuery 3.7.1 asset is served locally; real Django admin static assets are collected.",
+      "Missing and hidden profile routes use Django's default production 404 response."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",

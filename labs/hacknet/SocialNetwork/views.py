@@ -4,7 +4,7 @@ from functools import wraps
 
 from django.contrib import messages
 from django.db.models import Q
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import engines
 from django.utils import timezone
@@ -105,7 +105,7 @@ def profile_view(request, pk):
     viewer = current_user(request)
     profile_user = get_object_or_404(SocialUser, pk=pk)
     if profile_user.is_hidden and profile_user.pk != viewer.pk:
-        return render(request, "SocialNetwork/not_found.html", status=404)
+        raise Http404
     articles = profile_user.articles.select_related("author").prefetch_related("likes", "comments__author").order_by("-date")
     outgoing = ContactRequest.objects.filter(sender=viewer, recipient=profile_user, status=ContactRequest.PENDING).exists()
     incoming = ContactRequest.objects.filter(sender=profile_user, recipient=viewer, status=ContactRequest.PENDING).exists()
