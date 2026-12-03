@@ -83,7 +83,6 @@ def main():
             request("POST", "/posts", token, {
                 "channel_id": channel_id,
                 "message": message,
-                "user_id": user_id,
             })
     print("Mattermost Internal channel and original-style operational posts are ready")
 
