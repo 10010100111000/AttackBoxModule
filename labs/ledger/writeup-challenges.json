@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "ledger-invoice-archive": [
+      "invoice-flag"
+    ],
+    "ledger-stock-transfer": [
+      "invoice-flag",
+      "inventory-flag"
+    ],
+    "ledger-office-directory": [
+      "invoice-flag",
+      "inventory-flag",
+      "office-flag"
+    ]
+  }
+}
