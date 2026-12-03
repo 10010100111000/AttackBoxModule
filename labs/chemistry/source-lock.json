@@ -79,8 +79,8 @@
     "The dashboard sorts the current user's structures newest-first to keep the latest upload immediately accessible; the public app.py listing does not specify an explicit ordering."
   ],
   "validation": {
-    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47220285656",
-    "latest_commit": "428ba1c47d0616b8d8ea57201922960d6736262d",
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47221055766",
+    "latest_commit": "621b109931c40c4157a4d9bab51fb60f54eeae24",
     "passed": [
       "versioned release manifest, baked User/Root Flag files and both Challenge answer mappings agree",
       "derived Web and Linux Challenge writeups generated and --check validation passed",
@@ -100,6 +100,6 @@
       "steady-state target footprint: 107 MiB memory, 11 PIDs, 1.367 GiB configured CI memory limit"
     ],
     "blocked": [],
-    "note": "Final CI #47220285656 passed all target, business, service-boundary, full-chain, Flag-security, restart, Flag-sync and generated Challenge-writeup checks. Its generated immutable release manifest and Challenge answer/writeup artifacts were committed successfully to the development branch. GHCR publication is intentionally deferred until merge to main."
+    "note": "Final acceptance CI #47221055766 passed every check on the completed implementation: normal business, service identity and network isolation, root-only Flag source and destination permissions, independent full-chain CIF→RCE→SQLite→SSH→Root player E2E, exact immutable Flag/Challenge comparison, restart health and Flag persistence, and generated Challenge writeup checks. The image is 219,586,101 bytes (about 209.4 MiB). Immutable release manifest, Flag files, Challenge answers and generated Challenge writeups are committed to the development branch. GHCR publication is intentionally deferred until merge to main."
   }
 }
