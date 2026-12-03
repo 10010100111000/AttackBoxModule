@@ -181,6 +181,13 @@ def show_structure(identifier):
         app.config["UPLOAD_FOLDER"],
         structure_entry.identifier + "_" + structure_entry.filename,
     )
+    database_path = INSTANCE_DIR / "database.db"
+    app.logger.warning(
+        "CHEMISTRY_DEBUG_DB_PATH=%s exists=%s size=%s",
+        database_path,
+        database_path.exists(),
+        database_path.stat().st_size if database_path.exists() else -1,
+    )
     parser = CifParser(filepath)
     for cif_block in parser._cif.data.values():
         transform = cif_block.data.get("_space_group_magn.transform_BNS_Pp_abc")
