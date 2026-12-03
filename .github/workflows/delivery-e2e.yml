@@ -105,6 +105,7 @@ jobs:
           DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:18065
           DELIVERY_SSH_PORT: "12222"
           DELIVERY_RELEASE_MANIFEST: labs/delivery/flags/releases/0.1.0.json
+          DELIVERY_E2E_STATE: /tmp/delivery-e2e-state.json
         run: python3 labs/delivery/tests/e2e.py
 
       - name: Restart target and verify business persistence
