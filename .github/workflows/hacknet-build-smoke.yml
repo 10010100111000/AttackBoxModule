@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: preserve literal dollar signs in the MariaDB application account password.
+# Workflow revision: create the Gunicorn Unix socket inside a sandy-owned runtime directory.
 
 on:
   pull_request:

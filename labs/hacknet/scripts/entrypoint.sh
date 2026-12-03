@@ -2,7 +2,9 @@
 set -euo pipefail
 
 cd /var/www/HackNet
-mkdir -p /run/sshd /run/mysqld /var/log/hacknet /var/tmp/django_cache
+mkdir -p /run/sshd /run/mysqld /run/gunicorn /var/log/hacknet /var/tmp/django_cache
+chown sandy:www-data /run/gunicorn
+chmod 0770 /run/gunicorn
 chown mysql:mysql /run/mysqld
 chown sandy:www-data /var/tmp/django_cache
 chmod 0777 /var/tmp/django_cache
@@ -50,7 +52,7 @@ service cron start
 ssh-keygen -A
 /usr/sbin/sshd
 
-su -s /bin/bash sandy -c 'cd /var/www/HackNet && exec /opt/venv/bin/gunicorn --workers 3 --access-logfile - --error-logfile - --bind unix:/run/gunicorn.sock --umask 007 HackNet.wsgi:application' \
+su -s /bin/bash sandy -c 'cd /var/www/HackNet && exec /opt/venv/bin/gunicorn --workers 3 --access-logfile - --error-logfile - --bind unix:/run/gunicorn/gunicorn.sock --umask 007 HackNet.wsgi:application' \
     >>/var/log/hacknet/gunicorn.log 2>&1 &
 
 ready=0
