@@ -1,17 +1,13 @@
-FROM ubuntu:24.04 AS app-build
-
-ENV DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
+FROM php:8.3-cli-bookworm AS app-build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl git unzip libsqlite3-0 php-cli php-common php-bcmath php-curl php-intl php-mbstring php-mysql php-xml php-zip \
- && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/*
+ && apt-get install -y --no-install-recommends curl git unzip libicu-dev libzip-dev libonig-dev libxml2-dev libcurl4-openssl-dev \
+ && docker-php-ext-install -j"$(nproc)" bcmath curl intl mbstring pdo_mysql xml zip \
+ && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/health
-
-RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/f32d7019cbd0ab0c378b3154c551d0c60c553ebc \
-    | tar -xz --strip-components=1
+RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/f32d7019cbd0ab0c378b3154c551d0c60c553ebc | tar -xz --strip-components=1
 COPY composer.json /var/www/health/composer.json
 RUN composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
-
 COPY app/ /var/www/health/app/
 COPY routes/web.php /var/www/health/routes/web.php
 COPY routes/console.php /var/www/health/routes/console.php
@@ -25,24 +21,21 @@ RUN mkdir -p public/css && cp resources/css/app.css public/css/app.css \
  && php -l app/Http/Controllers/HealthChecker.php \
  && php -l app/Rules/SafeUrlRule.php \
  && php -l routes/console.php
-
 RUN curl -fsSL --retry 3 https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip -o /tmp/gogs.zip \
  && unzip -q /tmp/gogs.zip -d /opt \
  && chmod +x /opt/gogs/gogs \
  && /opt/gogs/gogs --version \
  && rm -f /tmp/gogs.zip
 
-FROM ubuntu:24.04 AS runtime
-ENV DEBIAN_FRONTEND=noninteractive
+FROM php:8.3-apache-bookworm AS runtime
 WORKDIR /var/www/health
-
 RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      apache2 libapache2-mod-php php-cli php-common php-bcmath php-curl php-intl php-mbstring php-mysql php-opcache php-xml php-zip \
-      cron curl git sqlite3 libsqlite3-0 mariadb-server openssh-server ca-certificates \
+ && apt-get install -y --no-install-recommends cron curl sqlite3 mariadb-server openssh-server ca-certificates libicu72 libzip4 libonig5 libxml2 libcurl4 \
+ && docker-php-ext-enable opcache \
  && a2enmod rewrite headers \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
-
+COPY --from=app-build /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=app-build /usr/local/etc/php/conf.d/docker-php-ext-*.ini /usr/local/etc/php/conf.d/
 COPY --from=app-build /var/www/health /var/www/health
 COPY --from=app-build /opt/gogs /opt/gogs
 COPY config/apache-health.conf /etc/apache2/sites-available/000-default.conf
@@ -52,20 +45,17 @@ COPY flags/ /opt/health/flags/
 COPY scripts/entrypoint.sh /usr/local/bin/health-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/health-healthcheck
 COPY LICENSE-GOGS.txt /usr/share/doc/health/LICENSE-GOGS.txt
-
 RUN set -eux; \
     groupadd --system gogs; \
     useradd --system --gid gogs --home-dir /opt/gogs --shell /usr/sbin/nologin gogs; \
     useradd --create-home --home-dir /home/susanne --shell /bin/bash susanne; \
-    mkdir -p /opt/gogs/custom/conf /opt/gogs/data/repositories /run/sshd /run/mysqld /var/www/health/storage /var/www/health/bootstrap/cache; \
+    mkdir -p /opt/gogs/custom/conf /opt/gogs/data/repositories /opt/gogs/data/attachments /opt/gogs/data/sessions /opt/gogs/log /run/sshd /run/mysqld /var/www/health/storage /var/www/health/bootstrap/cache; \
     chown -R gogs:gogs /opt/gogs; \
     chown -R www-data:www-data /var/www/health/storage /var/www/health/bootstrap/cache; \
     chmod -R 0775 /var/www/health/storage /var/www/health/bootstrap/cache; \
-    chmod 0700 /opt/health/flags; \
-    chmod 0600 /opt/health/flags/*.txt /opt/health/flags/releases/*.json; \
     chmod 0755 /usr/local/bin/health-entrypoint /usr/local/bin/health-healthcheck; \
-    apache2ctl -t; php -v | head -n 1; /opt/gogs/gogs --version
-
+    apache2ctl -t; php -v | head -n 1; /opt/gogs/gogs --version; \
+    php -m | grep -E '^(bcmath|curl|intl|mbstring|PDO|pdo_mysql|xml|zip)$'
 EXPOSE 22 80
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=4 CMD ["/usr/local/bin/health-healthcheck"]
