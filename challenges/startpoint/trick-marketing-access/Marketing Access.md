@@ -1,22 +1,23 @@
 ---
-summary: 通过 Marketing 网站的 PHP 文件包含漏洞绕过路径过滤，读取 SSH 私钥并取得 michael 用户立足点。
+category: Web Security
+tags:
+  - LFI
+summary: Marketing 团队的网站承载着企业的公开业务信息。请完成对该站点的安全评估，并取得目标主机的普通用户访问。
 level: medium
 lab: trick
 ---
 
-# 场景
+Payroll 调查已经提供了另一项企业业务的线索。请定位 Marketing 网站，检查其正常页面与服务端行为，完成站点安全评估，并取得目标主机普通用户的访问权限。
 
-你已经从 Payroll 的配置文件中发现了 Marketing 网站。现在需要检查该站点的页面加载方式，确认用户输入是否影响服务端文件访问。
+访问前，请将前序调查中实际发现的 Marketing 主机名映射到靶机 IP。不要提前猜测或批量添加未知子域名。
 
-# 任务
-
-访问 Marketing 站点前，确认你已按前一题的说明，将实际发现的 Marketing 主机名映射到靶机 IP 的 `/etc/hosts`；不要提前猜测子域名。\n\n调查页面参数与服务端文件加载行为，绕过路径过滤，利用真实 PHP-FPM 进程的文件访问权限读取 michael 的 SSH 私钥。使用该密钥登录 SSH，读取用户目录中的 Flag。
+**访问入口：** 使用前序枚举中发现的 Marketing 站点。
 
 ```quiz
-title: Marketing Access
+title: 获取 Marketing 主机普通用户的 Flag
 kind: flag
-prompt: 通过 Marketing 网站的文件包含漏洞取得 SSH 立足点，并提交 michael 用户的 Flag。
+prompt: |
+  取得目标主机普通用户的访问权限，并提交该用户持有的完整 Flag。
 answer: "TTP{x4onlgicwazpqipo}"
 match: trim
-hint: 不要只检查过滤规则本身；还要理解字符串替换的执行顺序，以及 PHP-FPM 工作进程的身份。
 ```
