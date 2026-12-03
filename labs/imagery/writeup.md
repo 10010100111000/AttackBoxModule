@@ -3,202 +3,103 @@
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 环境与目标
 
-本题重建自 HTB Imagery。目标是一台 Linux 主机，公开服务是一个允许注册、上传图片、管理图库和提交 Bug Report 的 Flask 应用。普通玩家从网站开始，后续需要发现管理端的浏览器信任边界、日志下载路径、图片处理功能、历史账户备份以及本机备份工具。
+Imagery 是一套面向个人与小团队的图片管理服务。公开页面提供账户注册、登录、图片上传、图库浏览、图片转换和问题报告。管理员浏览器会定期打开管理面板，检查用户提交的问题报告。
 
-连接前，将目标 IP 映射到本题使用的替代主机名：
+本次复现将 Web 应用、管理员 Chromium、ImageMagick、OpenSSH、cron 和 Charcol 放在同一个 Linux 目标容器中。玩家只需从 HTTP 端口 8000 开始调查；SSH 端口 22 保留为主机服务，但禁用了密码认证。原题的 SSH 用户访问异常不作为必须步骤，用户身份转换使用本地 su。
 
-```text
-<TARGET_IP> imagery.lab
-```
+当前重建依据 0xdf 对原机的公开分析。原始完整 Flask 源码和 Charcol 二进制没有公开，因此普通业务页面与 Charcol CLI 是依据可观察行为重建的实现，不宣称与原始文件逐字节相同。平台额外在已有的管理员审计报告中加入 Web Flag，作为独立的 Web 学习目标；原机的 User 与 Root 目标仍保持独立。
 
-访问 `http://imagery.lab:8000`。SSH 也使用 `imagery.lab`。原题中的 `imagery.htb` 已替换为 `imagery.lab`，避免在玩家环境中暴露 HTB 域名。
+参考资料：[0xdf — HTB Imagery](https://0xdf.gitlab.io/2026/01/24/htb-imagery.html)。
 
-本 Lab 只使用原题的两个实际取旗边界：`/home/mark/user.txt` 与 `/root/root.txt`。Web 服务账户本身没有额外的合成 Flag。Web 专项 Challenge 在取得 mark 的 User Flag 后结束；综合 Challenge 复用同一 User Flag 并继续到 Root。
-
-公开参考：
-- [0xdf — HTB: Imagery](https://0xdf.gitlab.io/2026/01/24/htb-imagery.html)
-- [HTB Imagery](https://www.hackthebox.com/machines/imagery)
-
-**复现差异：** 原题的自定义 Flask 应用源码没有找到公开仓库，因此正常业务页面与后端路由根据公开观察和源代码片段重建；不声称逐字节复制原站。原题 Charcol 是私有/自定义工具，原始二进制不可得，本 Lab 按公开 CLI 行为实现了可工作的 Python 版本，明确不声称与原二进制相同。容器使用 Debian Bookworm + Python 3.12.7；应用漏洞、ImageMagick shell 调用、pyAesCrypt 文件格式、SSH 认证边界和 Cron 提权关系按公开证据保留。
 <!-- TTP-WRITEUP:COMMON:END -->
 
-<!-- TTP-WRITEUP:STAGE:BEGIN user-flag -->
-## 第一阶段：User Flag
+<!-- TTP-WRITEUP:STAGE:BEGIN web-flag -->
+## 第一阶段：通过管理员审阅流程取得 Web Flag
 
 ### 目标与前置条件
 
-起点是公开 Image Gallery。先像普通用户一样浏览网站，完成注册并进入图库。站点包含图片上传、个人图库、Bug Report 和管理员审核功能；不要只围绕已知漏洞接口做请求。
+从公开图片管理页面开始。注册一个普通账户，登录后可以浏览图库、上传图片并提交问题报告。报告提交成功后，页面会返回确认信息，记录会出现在管理员的审阅列表中。
 
-### 通过管理员审核流程发现 Stored XSS
+### 侦察、发现与判断
 
-登录后提交一条正常 Bug Report。管理员会使用独立的 Chromium 浏览器定期检查报告。观察报告详情在管理面板中的呈现方式，可以发现详情内容被当作 HTML 插入页面，而不是作为纯文本显示。
+检查问题报告的提交与审阅流程时，重点观察报告详情在管理员浏览器中的呈现方式。应用把报告详情作为 HTML 片段插入管理面板，而不是先转义为普通文本。由于管理员浏览器会定期刷新报告列表，用户提交的内容会在管理员身份的浏览器上下文中被解析。
 
-漏洞根因是 DOM sink 使用未转义的用户输入。将 HTML 内容写入报告后，管理员浏览器打开管理面板时会解析并执行其中的事件处理器。由于管理员会话 Cookie 没有设置 HttpOnly，页面脚本可以读取 `document.cookie`。在授权的实验环境中，可以让报告内容将 Cookie 发送到自己的回连监听器。
+管理员会话 Cookie 未设置 HttpOnly。因此，一旦攻击者控制的脚本在管理员页面中执行，就可以读取 document.cookie，并将会话值发送到自己控制的回调地址。SameSite=Lax 并不能阻止同源页面内已经执行的脚本读取非 HttpOnly Cookie。
 
-概念上，利用链由三部分组成：
+### 利用过程与 Flag 验证
 
-1. 攻击者可控的持久化报告内容；
-2. 管理员浏览器自动访问报告；
-3. 未转义的 HTML sink 与可被 JavaScript 读取的会话 Cookie。
+在普通账户中提交一条包含 HTML 的问题报告，并在其中加入一个能触发脚本执行的元素。脚本通过 Image 请求把当前页面的 Cookie 发送到攻击者监听的 HTTP 回调。无需读取管理员密码，也不需要破解 Flask 签名；窃取到的签名会话 Cookie 可以直接用于后续请求。
 
-这不是普通的反射型 XSS：载荷保存在服务端，执行发生在另一个用户的浏览器中，因此属于 Stored XSS，并跨越了用户之间的信任边界。
+将 Cookie 放入新的 HTTP 客户端会话，访问管理员报告列表接口。响应中的审计报告包含本阶段的 Web Flag。此 Flag 位于已有的业务报告记录中，不是新增的隐藏读取 API。
 
-### 利用管理员日志下载功能读取文件
-
-取得管理员会话后，检查管理面板提供的系统日志下载功能。服务端将请求参数与日志目录拼接成文件路径，却没有在规范化路径后确认文件仍处于日志目录内。
-
-路径遍历的关键不在于简单地出现 `../`，而在于服务端是否对最终路径实施目录边界检查。若仅使用 `os.path.join(base, user_input)`，再直接检查文件是否存在并发送文件，攻击者就可能离开原目录。
-
-利用该功能读取应用源码，重点检查：
-- 管理日志下载路由如何构造文件路径；
-- 图片转换路由如何处理裁剪参数；
-- 用户数据文件中保存的账户字段和密码哈希；
-- 备份文件的位置、权限和格式。
-
-随后读取实时 JSON 用户数据。应用保存的是未加盐 MD5 密码哈希。对 testuser 的哈希进行离线字典恢复，可得到其明文密码，并登录该测试账户。
-
-### ImageMagick 裁剪参数中的命令注入
-
-testuser 可以使用仍处于开发状态的图片转换功能。先上传一张普通、有效的图片，再对自己的图片调用裁剪功能。
-
-服务端将裁剪宽度、高度和坐标拼接到 ImageMagick 命令字符串中，并通过 `subprocess.run(..., shell=True)` 执行。问题不是 ImageMagick 本身存在某个已知 CVE，而是应用把用户输入作为 Shell 语法的一部分执行。
-
-安全的实现应使用参数数组：
-
-```python
-subprocess.run(
-    [convert_path, source, "-crop", geometry, destination],
-    check=True,
-)
-```
-
-并对几何参数进行严格的数值解析和范围验证。仅仅过滤几个特殊字符并不能可靠地替代参数化进程调用。
-
-在当前靶机中，裁剪坐标没有进行安全的数值约束，因此可以利用 Shell 元字符从 ImageMagick 进程身份取得命令执行。此时的身份是低权限系统用户 `web`。
-
-### 从 web 账户恢复 mark 凭据
-
-Web foothold 并不等于 User Flag。继续枚举文件系统，可以发现 `/var/backup` 中的历史数据库备份：
-
-```text
-/var/backup/web_20250806_120723.zip.aes
-```
-
-检查文件头可识别出 pyAesCrypt 6.1.1 格式。将文件复制到攻击端后，使用候选密码字典进行离线解密。解密得到的 ZIP 中包含历史 `db.json`，其中保留了 mark 账户的 MD5 哈希。
-
-对该哈希进行离线恢复后，使用本地用户切换验证凭据：
-
-```sh
-su - mark
-```
-
-这里需要区分两个认证边界：mark 的密码可以用于本机 `su`，但 SSH 禁用了密码认证。要获得稳定的 SSH 访问，需要先在 mark 的本地会话中创建 `~/.ssh/authorized_keys`，写入攻击端公钥，再通过密钥登录。
-
-读取 mark 的 User Flag：
-
-```sh
-cat /home/mark/user.txt
-```
-
-**验证状态：** User Flag 的真实利用 E2E 由本 Lab 专用工作流从独立攻击端执行；最终验收报告会记录该阶段的实际运行结果和提交 SHA。此处不把镜像内文件检查或 CI 直接读取文件当作玩家取旗证据。
+独立 E2E 从普通账户注册和报告提交开始，等待真实目标内的 Chromium 打开报告，捕获管理员 Cookie，再通过正常管理员 API 读取审计记录，并将取得的 Flag 与发布 Manifest 逐字比对。
 
 ### 原理与漏洞根因
 
-这一阶段包含多个不同的 Web 安全问题，不能把它们笼统归为一个 RCE：
+这里存在两个相互配合的信任边界问题：
 
-- **Stored XSS：** 管理面板把不可信的报告详情作为 HTML 插入 DOM，缺少上下文相关输出编码。
-- **Path Traversal：** 文件下载接口没有把规范化后的路径限制在允许的日志目录中。
-- **Command Injection：** 图片处理代码将未验证的用户输入拼入 Shell 命令，并通过 Shell 解释器执行。
-- **Weak Password Hashing：** 无盐 MD5 速度快，且容易通过常见密码字典恢复。
-- **Weak Backup Passphrase：** 备份采用了真实的 pyAesCrypt 加密，但弱口令仍可通过离线字典攻击恢复。强加密算法不能弥补弱密码。
+- **存储型 XSS**：报告内容由用户控制，却在管理员页面中作为 HTML 解析。把数据插入 innerHTML 会使浏览器把其中的标签和事件处理器当成页面代码执行。
+- **会话保护不足**：管理员 Cookie 缺少 HttpOnly，脚本执行后便可以读取会话值。SameSite 主要约束跨站请求携带 Cookie 的行为，并不隔离已经在受信任页面中运行的脚本。
 
-### 防护与修复
+修复时应在渲染报告详情前进行上下文正确的 HTML 转义，或使用安全的 DOM API 将内容作为文本插入。管理员会话 Cookie 应设置 HttpOnly、Secure 和适当的 SameSite 属性。内容安全策略可以降低部分脚本注入风险，但不能替代正确的输出编码。
 
-- 对报告详情使用纯文本节点或可靠的 HTML sanitizer；管理员界面不应直接将用户内容传入 `innerHTML`。
-- 设置 HttpOnly、Secure 和合适的 SameSite Cookie 属性；同时修复 XSS 根因，Cookie 属性不能替代输出编码。
-- 使用 `Path.resolve()` 或等效规范化逻辑，并确认最终路径位于允许的目录下。
-- 使用参数数组调用 ImageMagick，不通过 Shell 拼接命令；对图像处理参数执行严格类型、范围和格式校验。
-- 使用现代密码哈希方案，例如 Argon2id、scrypt 或 bcrypt，并使用独立随机盐。
-- 备份采用高熵、独立管理的密钥或强口令，并限制备份文件读取权限。
+<!-- TTP-WRITEUP:STAGE:END web-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN user-flag -->
+## 第二阶段：从图片处理服务取得本地 User Flag
+
+### 目标与前置条件
+
+本阶段以第一阶段已经取得的管理员会话为起点。目标是从图片处理业务中取得 Web 服务进程执行能力，再利用历史备份中的凭据切换到本地普通用户 mark。
+
+### 侦察、发现与判断
+
+管理员面板提供用户活动日志下载功能。下载接口将用户提供的 log_identifier 与日志目录直接拼接，没有检查规范化后的路径是否仍处于日志目录内。利用该路径边界，可以读取应用模块与实时 JSON 数据库。
+
+源码显示，testuser@imagery.lab 是允许使用图片裁剪功能的专用账户。数据库保存的是 MD5 密码摘要；通过离线字典恢复得到该账户的密码 iambatman。管理员文件读取能力还可以取得 /var/backup 下的历史加密备份。备份采用 pyAesCrypt 加密，恢复其口令后可以读取备份数据库，其中保存着 mark 的 MD5 密码摘要。该摘要可恢复为 supersmash。
+
+### 利用过程与 Flag 验证
+
+使用恢复出的测试账户登录，上传一张真实 PNG 图片，并从正常图库中选择图片转换功能。裁剪处理使用真实的 ImageMagick convert 程序，但应用把裁剪坐标直接拼入 shell 命令字符串，再通过 subprocess.run(..., shell=True) 执行。
+
+由于坐标参数没有限制为数值，输入中的 shell 元字符会改变原本的命令结构，使后续命令以 Flask 服务进程的 web 身份执行。E2E 通过该真实裁剪入口执行 id -un，确认命令身份为 web，然后使用恢复的系统密码执行 su - mark 并读取 /home/mark/user.txt。取得的内容与 User Flag Manifest 一致。
+
+### 原理与漏洞根因
+
+路径遍历的根因是只对文件名做了路径拼接，却没有使用规范化路径并验证其仍位于预期目录之下。修复时应使用固定的文件 ID 映射、拒绝路径分隔符，并在打开文件前检查解析后的绝对路径是否位于允许目录内。
+
+命令注入来自把用户输入作为 shell 语法的一部分执行。shell=True 会让 /bin/sh 解析拼接后的字符串；输入中的分号、重定向和管道因此可以创建新的命令。正确做法是使用参数数组调用进程，不启用 shell，并将裁剪坐标解析为整数，验证范围和边界。即使使用参数数组，也应对图片尺寸和坐标做业务校验。
+
+MD5 不适合存储用户密码，因为它速度很快且没有独立随机盐，适合离线枚举的攻击者可以高效比较候选密码。历史备份的加密口令也不应使用容易出现在字典中的短语。生产系统应使用 Argon2id、scrypt 或合适参数的 bcrypt，并为每个账户生成独立盐；备份密钥应来自高熵秘密并通过独立密钥管理系统保存。
+
 <!-- TTP-WRITEUP:STAGE:END user-flag -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN root-flag -->
-## 第二阶段：Root Flag
+## 第三阶段：利用 Charcol 的 Cron 管理功能取得 Root Flag
 
 ### 目标与前置条件
 
-本阶段以前一阶段验证得到的 mark 本地账户为前置立足点。mark 已能通过 SSH 公钥登录；SSH 密码认证仍保持关闭。
+本阶段以前一阶段取得的 mark 本地账户及其系统密码为前提。目标是检查该账户可调用的管理工具，理解工具配置重置、自动任务管理与系统计划任务之间的权限关系。
 
-先检查 sudo 权限：
+### 侦察、发现与判断
 
-```sh
-sudo -l
-```
+检查 mark 的 sudo 权限后，可以发现该账户无需输入 sudo 密码即可运行 /usr/local/bin/charcol。Charcol 是原机的自定义备份工具。由于原始二进制没有公开，本复现以功能性 CLI 重建其可观察的备份、下载、配置重置和自动任务管理行为；它操作真实文件、真实 /etc/shadow、真实 root crontab 和系统 cron 服务，不是模拟提权接口。
 
-可以发现 mark 被允许以 root 身份执行自定义的 `/usr/local/bin/charcol`。该程序不是系统自带命令，而是 Imagery 使用的备份管理工具。
+Charcol 的 -R 重置流程会要求输入当前系统账户密码进行确认，然后删除应用自己的配置文件。重新启动交互式 shell 时，首次配置流程允许选择无应用密码模式。auto add 随后把用户提供的任务命令写入 root 的 crontab。
 
-### 检查 Charcol 的配置重置功能
+### 利用过程与 Flag 验证
 
-查看帮助信息和交互式 Shell。Charcol 提供应用密码重置选项。重置操作要求验证当前系统账户的密码，而不是要求输入原 Charcol 应用密码。
+以 mark 身份运行 sudo charcol -R，输入已恢复的系统密码。配置被移除后再次进入 Charcol shell，选择无密码模式。随后使用 auto add 创建一个定时任务，让 root 的 cron 服务复制系统 Bash 并设置 SUID 位。
 
-执行重置后，首次启动 Shell 时可以选择不设置应用密码。再次进入 Shell，便可使用自动任务管理功能。
-
-这里需要区分两种密码：
-- **系统账户密码：** mark 登录 Linux 使用的密码，用于确认敏感配置变更；
-- **Charcol 应用密码：** 保护 Charcol 自身配置和自动任务操作的应用层密码。
-
-重置应用密码并不会改变 mark 的 Linux 账户密码。
-
-### 利用自动任务管理功能获得 Root
-
-Charcol 的 `auto add` 功能允许管理 Cron 作业。程序会验证 mark 的系统密码，但不会验证用户提供的命令是否安全。由于 Charcol 由 sudo 以 root 身份运行，写入的作业也会以 root 身份执行。
-
-添加一个周期任务，将系统 Bash 复制到可写目录，并设置 SUID 权限：
-
-```text
-auto add --schedule "* * * * *" --command "cp /bin/bash /var/tmp/ttp-bash; chown root:root /var/tmp/ttp-bash; chmod 6777 /var/tmp/ttp-bash" --name "backup maintenance"
-```
-
-Charcol 将任务写入 root 的 crontab。等待任务执行后，检查生成文件的权限：
-
-```sh
-ls -l /var/tmp/ttp-bash
-```
-
-使用 Bash 的特权模式保留有效 UID：
-
-```sh
-/var/tmp/ttp-bash -p
-```
-
-随后读取 Root Flag：
-
-```sh
-cat /root/root.txt
-```
-
-**验证状态：** Root 阶段必须从 mark 的真实 SSH 会话出发，完成 Charcol 密码重置、首次配置、自动任务写入、root Cron 执行以及 Root Flag 读取。最终 E2E 报告会记录实际运行结果和提交 SHA。
+等待真实 cron 服务执行该任务，确认生成的 Bash 文件具有 SUID 权限。通过 bash -p 保留有效 UID 0，再读取 /root/root.txt。独立 E2E 会检查取得的 Root Flag 与当前版本 Manifest 及 Challenge 答案完全一致。
 
 ### 原理与漏洞根因
 
-该阶段的核心不是普通的 Cron 文件权限错误，而是一个具有高权限的管理程序提供了任意命令调度能力：
+问题不只是 sudoers 中出现了一个自定义工具，而是该工具在 root 权限上下文中允许普通用户创建任意 root cron 命令。NOPASSWD 让 mark 无需再次验证即可调用 Charcol；Charcol 自己的系统密码确认只证明调用者知道 mark 的密码，并没有限制其能够安排的 root 操作。
 
-1. sudo 允许 mark 以 root 身份执行 Charcol；
-2. Charcol 的自动任务功能接受用户控制的 Shell 命令；
-3. 程序只验证调用者的系统密码，却没有限制命令的执行权限；
-4. 最终命令被写入 root 的 Cron 配置；
-5. Cron 以 root 身份执行攻击者指定的命令。
+Cron 以任务所属账户的权限执行命令。写入 root crontab 的命令因此会以 UID 0 运行。复制 Bash 并设置 SUID 位后，普通用户可以通过 -p 保留提升后的有效 UID，从而访问 Root Flag。
 
-即使管理程序要求再次输入 mark 密码，也不意味着它可以安全地接受任意 root 命令。身份验证只证明操作者是谁，并不自动证明被授权的操作符合最小权限原则。
+正确的修复方式是删除这类宽泛的 sudo 授权，或将 sudoers 权限限制到经过审计、参数固定的安全子命令。任务管理功能不应接受任意 shell 命令；如果业务确实需要调度，应使用受控的任务类型、固定执行身份、允许列表和独立的权限边界，并禁止普通用户修改 root 的 crontab。
 
-本 Lab 的 Charcol 是依据公开 CLI 交互重建的功能实现。原题的自定义二进制无法公开取得，因此这里验证的是公开行为所描述的权限设计缺陷，不声称二进制哈希或内部实现与原题完全一致。
-
-### 防护与修复
-
-- 不要通过 sudo 允许普通用户执行能够调度任意命令的 root 管理程序。
-- 将备份、下载和 Cron 管理拆分为不同的最小权限操作。
-- 对自动任务使用固定命令模板和严格参数白名单，不接受任意 Shell 字符串。
-- 如果必须由特权服务创建任务，应校验任务的执行用户、路径、命令及所有参数，并使用受限服务账户。
-- 对 root Cron 配置及其调用的脚本实施最小写权限原则和完整审计。
-- 避免把 SUID Shell 作为常规维护手段。
 <!-- TTP-WRITEUP:STAGE:END root-flag -->
+

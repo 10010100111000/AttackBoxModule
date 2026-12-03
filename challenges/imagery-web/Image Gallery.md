@@ -2,26 +2,22 @@
 category: Web Security
 tags:
   - XSS
-  - Path Traversal
-  - Command Injection
-summary: Investigate an image gallery's report review, administrative logs and image-processing workflow to reach a local account.
+summary: 图片工作区的审核团队会打开用户提交的问题报告。
 level: medium
 lab: imagery
 ---
 
-# Image Gallery
+Image Gallery 为用户提供图片上传、整理与问题反馈功能。近期，审核团队收到了一批需要进一步检查的报告。请从公开的图片管理服务开始，完成对审核流程的安全评估。
 
-A small image-hosting service lets members upload pictures, organize collections and report problems. Its administration team reviews incoming reports and maintains activity logs.
+**访问入口：** http://<靶机IP>:8000/
 
-**Connection:** Add the target IP and the hostname `imagery.lab` to your local hosts file, then visit `http://imagery.lab:8000`. The same hostname is used for SSH after you discover a valid account.
-
-**Objective:** Start with the public website, investigate the application's trust boundaries and obtain the User Flag from a normal local account. The target includes ordinary registration, image upload, gallery management and image transformations; do not assume every visible feature is an exploit.
+提交管理员审阅流程中保存的完整 Flag。
 
 ~~~quiz
-title: User Flag
+title: 取得管理员审阅记录中的 Flag
 kind: flag
 prompt: |
-  Complete the Web-to-local-user path and submit the exact User Flag.
-answer: "TTP{f46lfaxuu6ixli6d}"
+  找到管理员审阅记录所包含的完整 Flag，并提交答案。
+answer: "TTP{c5e4z3nfgwi6oa2y}"
 match: trim
 ~~~

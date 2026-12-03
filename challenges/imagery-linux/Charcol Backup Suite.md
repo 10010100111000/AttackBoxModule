@@ -1,35 +1,33 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Command Injection
+  - Path Traversal
   - Sudo
   - Cron
-summary: Continue from the image service foothold, recover the local account and investigate the privileged backup utility's scheduled-job management.
+summary: 一套图片处理与备份工具，连接着 Web 服务和本地系统账户。
 level: medium
 lab: imagery
 ---
 
-# Charcol Backup Suite
+Image Gallery 的图片处理与备份任务由同一台 Linux 主机承载。请从公开服务开始，检查应用账户、历史备份与本地管理工具之间的信任边界，完成主机安全评估。
 
-The image service is only one part of this host. A local account has access to a custom backup utility that manages encrypted archives and scheduled jobs.
-
-**Connection:** Add the target IP and the hostname `imagery.lab` to your local hosts file. Start at `http://imagery.lab:8000`; the SSH service uses the same hostname.
-
-**Objective:** Reproduce the initial Web path, recover the normal local account, then investigate the utility's password-reset and automated-job features. Obtain both Flags through the intended account and privilege boundaries.
+提交普通用户与系统管理员两个阶段的完整 Flag。两个阶段共用同一台靶机。
 
 ~~~quiz
-title: User Flag
+title: 取得本地普通用户的 Flag
 kind: flag
 prompt: |
-  Recover the normal local account and submit its exact User Flag.
+  取得主机上的普通用户访问权限后，提交该用户的完整 Flag。
 answer: "TTP{f46lfaxuu6ixli6d}"
 match: trim
 ~~~
 
 ~~~quiz
-title: Root Flag
+title: 取得系统管理员的 Flag
 kind: flag
 prompt: |
-  From the normal local account, cross the privileged backup and scheduled-job boundary and submit the exact Root Flag.
+  完成 Linux 本地权限提升并取得系统管理员权限，提交 Root Flag。
 answer: "TTP{fnucmoxulklmboxa}"
 match: trim
 ~~~

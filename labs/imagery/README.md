@@ -1,52 +1,60 @@
-# Imagery — HTB Linux Lab
-
-**Status:** Implementation in progress. The final acceptance status is determined only by the dedicated single-target E2E workflow.
+# HTB Imagery — TryToPwn Lab
 
 ## Scope
 
-Reconstruct the public behavior of the HTB Imagery machine as one Linux target image and one target container. The target contains the Flask image gallery, its local administrator Chromium reviewer, ImageMagick, OpenSSH, the encrypted backup, the custom Charcol utility reconstruction and the root cron service.
+Imagery is delivered as one Linux Docker target and one target container. The normal image-gallery application includes registration, login, image upload, gallery browsing, collection filters, image transformations, support reports and an administrator review panel.
 
-The CI attacker is a separate, unprivileged container. It is not part of the published target image. No Worker, platform API, host networking, Docker socket, nested container or container escape is involved.
+The target contains the actual security-relevant components used by the reconstructed path:
 
-## Player-facing application
+- Flask and Werkzeug with a persistent JSON-backed application database.
+- A real Chromium administrator browser running as the separate unprivileged imagerybot account.
+- The report-rendering stored-XSS sink and administrator session boundary.
+- The activity-log download path traversal.
+- The real ImageMagick convert executable and shell-based crop handler.
+- A real pyAesCrypt 6.1.1 encrypted backup.
+- OpenSSH, local Linux accounts, sudo, the root crontab and cron daemon.
+- A functional Charcol CLI reconstruction which manages real backup operations and root cron jobs.
 
-The application includes ordinary account registration and login, private image collections, image upload, gallery browsing, report submission, an administrator member/report panel, activity-log downloads and image transformations. The frontend is reconstructed from public observations because the original custom application repository was not located; it is not claimed to be a byte-for-byte copy.
+## Three Flags, one image
 
-The original HTB host label is replaced with `imagery.lab`. Players must add the target IP to their local hosts file before visiting `http://imagery.lab:8000`. SSH uses the same hostname.
+1. **Web** — administrator review session and an existing audit record. This is a TryToPwn teaching extension; the original HTB machine has no separate Web Flag.
+2. **User** — the mark account's /home/mark/user.txt.
+3. **Root** — /root/root.txt, reached through the real Charcol-to-root-cron boundary.
 
-## Authentic attack mechanisms
+Release Flags are versioned in labs/imagery/flags/releases/1.0.0.json. The release generator synchronizes the manifest, baked target seed and all Challenge answers. Container startup does not generate or rotate Flag values.
 
-- The admin report view renders the stored report details as HTML without escaping, and a persistent Chromium administrator session reviews reports.
-- The admin log-download route joins a user-controlled identifier to the log directory without verifying that the resolved path remains inside that directory.
-- The test account's image transformation route validates ownership and image type, but the crop branch builds a shell command string and executes it with ImageMagick.
-- The live JSON account store uses MD5 password hashes. A world-readable pyAesCrypt 6.1.1 backup contains the historical mark account record.
-- The web account can use the recovered mark password with local `su`. SSH password authentication is disabled; the player establishes key-based SSH access from the mark shell.
-- `mark` may run `/usr/local/bin/charcol` through sudo. The custom Charcol executable is not publicly available, so this Lab includes a functional reconstruction of its observed CLI rather than claiming to ship the original binary. Its reset-password and auto-job operations verify the mark system password; its auto-job feature writes a real root crontab entry.
+## Fidelity and limitations
 
-Only the original User and Root Flag boundaries are used. No artificial Web Flag is inserted at the web foothold.
+The original complete Flask application repository and custom Charcol binary are not public. The normal UI and application glue are reconstructed from the public 0xdf analysis, route names, source excerpts and observed behavior. Charcol is a functional CLI reconstruction, not a byte-identical copy. These boundaries are recorded in source-lock.json.
+
+The target preserves the actual vulnerability mechanisms and real tools rather than simulating their outputs. The test account hash, backup encryption, ImageMagick shell invocation, local user pivot, sudo rule and cron execution all operate on real data and processes.
 
 ## Build and run
 
-```sh
+~~~sh
 docker build -t ttp-imagery:local -f labs/imagery/Dockerfile labs/imagery
-docker run -d --name ttp-imagery --memory 1200m --cpus 2 --pids-limit 256 \
+docker run -d --name ttp-imagery --memory 1400m --cpus 2 --pids-limit 256 \
   -p 127.0.0.1:8000:8000 -p 127.0.0.1:2222:22 ttp-imagery:local
 docker inspect -f '{{.State.Health.Status}}' ttp-imagery
-```
+~~~
 
-The target entrypoint creates a per-instance Flask secret and a random administrator reviewer password. The reviewer password is readable only by the dedicated reviewer account; it is not embedded in the application source or exposed through the application database. The release Flags are static image files generated by the versioned release script.
+HTTP is exposed on port 8000 and SSH on port 22. SSH password authentication is disabled; the intended user pivot is local su. No hosts-file changes are required.
 
-## Verification plan
+## Ordinary application routes
 
-The dedicated acceptance workflow must prove, from a separate unprivileged attacker container:
+| Surface | Expected behavior |
+|---|---|
+| / | Public landing page and navigation |
+| /register, /login, /logout | Account lifecycle |
+| /images, /upload_image, /uploads/<file> | Authenticated gallery and image uploads |
+| /report_bug | Persist a support report and queue it for admin review |
+| /admin/users, /admin/bug_reports | Admin-only account and report management |
+| /admin/get_system_log | Admin activity-log download |
+| /apply_visual_transform, /delete_image | Test-account image transformations and image deletion |
+| /healthz | Container health endpoint |
 
-1. Normal account registration and report submission.
-2. Real target-local Chromium execution of stored XSS and retrieval of the administrator session cookie.
-3. Administrative log path traversal to the real application source, live JSON database and encrypted backup.
-4. Offline recovery of the test account MD5 password, pyAesCrypt archive password and mark password.
-5. Image upload and real ImageMagick crop command injection to a web shell.
-6. Local account switch, User Flag retrieval and public-key SSH access as mark.
-7. Real Charcol password reset, first-run setup and authenticated auto-job creation.
-8. Root cron execution, retrieval of the actual Root Flag, and exact comparison with the immutable release manifest and Challenge answers.
+## Acceptance
 
-The workflow must not use Docker exec, target filesystem mounts, direct reads from the target database or image layers, test-only endpoints, or CI-side Flag injection.
+The dedicated GitHub Actions workflow builds one real target image and runs a separate disposable, non-root player container on an isolated internal network. The player registers and submits a report, waits for target-local Chromium to execute the stored XSS, reuses the stolen admin session, reads the source and encrypted backup through the actual path traversal, recovers credentials offline, triggers the real ImageMagick crop command injection, switches to mark, and exercises Charcol against the real root crontab and cron daemon.
+
+The E2E retrieves all three Flags through player-reachable HTTP results and compares them with the immutable release Manifest and Challenge answers. The attacker helper is temporary CI infrastructure and is not included in the published target image. Worker deployment and production networking are outside this Lab's acceptance scope.
