@@ -42,6 +42,15 @@ def main() -> None:
 
     shutil.copytree(upstream / "assets", web / "assets", dirs_exist_ok=True)
     shutil.copy2(upstream / "database" / "payroll.sql", export / "payroll.sql")
+    payroll_sql = export / "payroll.sql"
+    sql_text = payroll_sql.read_text(encoding="utf-8")
+    old_date = "`effective_date` date NOT NULL,"
+    if sql_text.count(old_date) != 2:
+        raise SystemExit("payroll.sql: expected allowance and deduction effective_date columns")
+    payroll_sql.write_text(
+        sql_text.replace(old_date, "`effective_date` date DEFAULT NULL,"),
+        encoding="utf-8",
+    )
 
     replace_once(
         web / "employee.php",
@@ -98,6 +107,57 @@ def main() -> None:
         "if (session_status() === PHP_SESSION_NONE) { session_start(); }",
         1,
     )
+    allowance_function = """function save_employee_allowance(){
+		extract($_POST);
+		if(!isset($allowance_id) || !is_array($allowance_id) || count($allowance_id) === 0)
+			return 0;
+
+		foreach($allowance_id as $k =>$v){
+			if((int)$type[$k] === 3 && empty($effective_date[$k]))
+				return 0;
+			$effective = empty($effective_date[$k]) ? "NULL" : "'".$effective_date[$k]."'";
+			$data =" employee_id='$employee_id' ";
+			$data .=", allowance_id = '$allowance_id[$k]' ";
+			$data .=", type = '$type[$k]' ";
+			$data .=", amount = '$amount[$k]' ";
+			$data .=", effective_date = ".$effective." ";
+			$save[] = $this->db->query("INSERT INTO employee_allowances set ".$data);
+		}
+
+		if(isset($save) && !in_array(false, $save, true))
+			return 1;
+		return 0;
+	}"""
+    deduction_function = allowance_function.replace(
+        "save_employee_allowance", "save_employee_deduction"
+    ).replace(
+        "$allowance_id", "$deduction_id"
+    ).replace(
+        "employee_allowances", "employee_deductions"
+    ).replace(
+        "allowance_id", "deduction_id"
+    )
+    admin_text, allowance_count = re.subn(
+        r"function save_employee_allowance\(\)\{[\s\S]*?\n\t\}",
+        allowance_function,
+        admin_text,
+        count=1,
+    )
+    admin_text, deduction_count = re.subn(
+        r"function save_employee_deduction\(\)\{[\s\S]*?\n\t\}",
+        deduction_function,
+        admin_text,
+        count=1,
+    )
+    if allowance_count != 1 or deduction_count != 1:
+        raise SystemExit("admin_class.php: could not repair recurring allowance/deduction saves")
+
+    admin_text = admin_text.replace(
+        "if($_FILES['img']['tmp_name'] != ''){",
+        "if(isset($_FILES['img']) && !empty($_FILES['img']['tmp_name'])){",
+        1,
+    )
+
     delete_user = (
         "\tfunction delete_user(){\n"
         "\t\textract($_POST);\n"
