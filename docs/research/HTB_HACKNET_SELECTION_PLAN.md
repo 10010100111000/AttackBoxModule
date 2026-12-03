@@ -100,7 +100,7 @@ One Debian 12 target container
 1. **Web Security — HackNet Social**：从正常社交网站入口完成 Django SSTI 数据读取并识别 SSH 用户，最终取得 mikey User Flag。
 2. **Linux Privilege Escalation — From Mikey to Root**：从已验证的 mikey 前置立足点开始，利用真实缓存反序列化到 sandy，恢复 GPG 私钥口令、解密并比较 SQL 备份，取得 Root Flag；复用 User Flag，不增加 sandy Flag。
 
-Challenge 最终题面与题解在普通业务完成、逐阶段 E2E 通过后定稿。
+Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通过后定稿。完整攻击链不纳入 CI 自动执行。
 
 ## 6. 镜像与资源策略
 
