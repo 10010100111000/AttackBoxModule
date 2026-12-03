@@ -27,7 +27,8 @@
     "excluded_low_value": "入口或提权学习价值不足，暂不优先。",
     "review_incomplete": "公开来源资料不足，需补充证据后再评估。",
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
-    "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。"
+    "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
+    "e2e_passed_pending_merge": "完整玩家侧攻击链与 Challenge/Writeup 校验 CI 通过，等待 PR 合并到 main。"
   },
   "sources": [
     {
@@ -66,10 +67,9 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 96,
-        "existing_lab": 27,
-        "not_reviewed": 216,
-        "implementation_in_progress": 1
+        "candidate_recorded": 93,
+        "not_reviewed": 215,
+        "existing_lab": 33
       }
     },
     "offsec_pg_linux": {
@@ -100,9 +100,25 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "previous",
-    "note": "Previous, Down and Cronos are already in main. Health is being developed on a separate branch and is not duplicated. Nineveh is deferred because the current Worker target runtime cannot grant CAP_NET_ADMIN for authentic firewall-based port knocking without a Worker capability change. Delivery is the next eligible first-tier HTB Linux candidate and is being evaluated as one real single-container target.",
+    "recommended_next": "conversor",
+    "note": "Perfection 已合并 main、完整攻击链 E2E 通过并发布 GHCR。Health 已通过 PR #198 合并 main，完整玩家侧 Web→User→Root E2E、版本化 Flag、三个累积 Challenge、课程校验与 GHCR 发布通过。当前优先收尾 Conversor 的 Root 阶段；Worker 部署不属于此制作流程。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "perfection",
+        "name": "Perfection",
+        "status": "completed",
+        "priority": "P1",
+        "queue_order": null,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Ruby Sinatra ERB SSTI through newline bypass obtains the User Flag as susan",
+          "Local mail policy and SQLite SHA-256 hash enable Hashcat mask recovery; SSH and sudo obtain the Root Flag"
+        ],
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
+        "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
+        "note": "PR #194 已合并 main。最新主分支完整攻击链 E2E #47167560639 通过；GHCR 发布 CI #47167560565 成功，ghcr.io/10010100111000/attackbox-labs:perfection-latest 与 perfection-sha-ecd70237353b 已发布，digest sha256:da58d2a274cf1bf32b05c0e9454a54e5cd9ce3340c500e7c6163d9066b28a0b3。"
+      },
       {
         "platform": "htb",
         "id": "conversor",
@@ -117,7 +133,8 @@
         ],
         "merge_status": "merged_main_web_user_root_deferred",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收，不应标记完整攻击链通过。"
+        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收。建议作为下一项收尾任务，不能标记完整攻击链通过。",
+        "queue_order": 1
       },
       {
         "platform": "htb",
@@ -196,9 +213,9 @@
         "platform": "htb",
         "id": "previous",
         "name": "Previous",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
           "Next.js Middleware authorization bypass -> protected docs Flag",
@@ -206,47 +223,32 @@
           "Compiled NextAuth credential -> SSH User Flag",
           "sudo Terraform symlink path -> Root Flag"
         ],
-        "merge_status": "PR_189_open_e2e_passed_main_synced",
+        "merge_status": "merged_main_full_chain_e2e_passed",
         "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-        "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
+        "note": "PR #189 已合并 main；四阶段真实攻击链 E2E 通过（CI #47154889678），四枚 Flag 与五道 Challenge 已进入主分支。"
       },
       {
         "platform": "htb",
-        "id": "nineveh",
-        "name": "Nineveh",
-        "status": "deprioritized",
-        "priority": "P1",
+        "id": "health",
+        "name": "Health",
+        "status": "completed",
+        "priority": null,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
-        "branch": "lab/htb-nineveh",
-        "source_url": "https://0xdf.gitlab.io/2020/04/22/htb-nineveh.html",
-        "note": "Deferred before implementation: current Worker Docker HostConfig omits CapAdd and target protocol exposes no capability request. The original port-knocking firewall behavior requires CAP_NET_ADMIN. No fake app-level knock, privileged container or Worker changes were made."
-      },
-      {
-        "platform": "htb",
-        "id": "delivery",
-        "name": "Delivery",
-        "status": "implementation_in_progress",
-        "priority": "P1",
-        "queue_order": 1,
-        "scope": "faithful_single_machine_reconstruction",
-        "branch": "lab/htb-delivery",
-        "source_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
+        "branch": "lab/htb-health",
+        "source_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html",
         "intended_stages": [
-          "Guest osTicket ticket creation and generated @delivery.test reply identity",
-          "Mattermost 5.30.0 registration and email verification through the real ticket thread",
-          "Internal channel credential discovery and SSH maildeliverer",
-          "Mattermost configuration disclosure, bcrypt hash recovery and real root password reuse"
+          "Webhook redirect SSRF reaches the loopback-only real Gogs service",
+          "Gogs 0.5.5.1010 Beta user-search SQL injection returns profile data and PBKDF2 credential material",
+          "Dictionary recovery and real OpenSSH susanne access",
+          "SSH user updates a persisted MySQL-compatible task row; root scheduler reads a root-only file and returns it through the webhook"
         ],
-        "note": "Selected as the next first-tier candidate after Nineveh was deferred for the current Worker capability boundary. Must preserve the genuine ticket/email workflow and prove one-container build/health/normal-business/real stage E2E. No Flag count is finalized yet."
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
+        "note": "PR #198 已合并 main。普通 HTTP 业务、健康检查、真实 Web→User→Root 玩家侧 E2E、版本化 Flag、三个累积 Challenge、派生 Writeup 与课程目录校验通过（CI #47169948767、#47169948621、#47169948666）。GHCR 已发布：ghcr.io/10010100111000/attackbox-labs:health-latest 与不可变标签 health-sha-b419b2fe010d，digest sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac。单容器镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。原 Laravel 源码不可得，按公开证据重建；版本差异已记录。",
+        "existing_lab_id": "health"
       }
     ],
-    "selected_next_new_lab": {
-      "platform": "htb",
-      "id": "delivery",
-      "name": "Delivery",
-      "source_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
-      "stage": "research_locked_branch_created_implementation_in_progress"
-    }
+    "selected_next_new_lab": null
   },
   "inventories": {
     "htb_linux": [
@@ -832,13 +834,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Aug 2025",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "existing_lab_id": "previous",
-        "priority": "P1",
-        "queue_order": 1,
+        "priority": null,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "HTB Previous 已通过专用完整攻击链 E2E（CI #47154889678）。四枚版本化 Flag、五个 Challenge、单容器构建和运行限制通过；PR #189 已同步最新 main，待合并。",
+        "selection_note": "PR #189 已合并 main；四阶段真实攻击链 E2E 通过（CI #47154889678）。",
         "tags": [
           "ubuntu",
           "nginx",
@@ -2955,13 +2957,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "02 Mar 2024",
-        "status": "not_reviewed",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "perfection",
         "priority": null,
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "low",
+        "selection_note": "PR #194 已合并 main；主分支专用完整攻击链 E2E #47167560639 通过，GHCR 发布 #47167560565 成功。",
         "tags": [
           "ubuntu",
           "ruby",
@@ -5200,13 +5202,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "20 Aug 2022",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "health",
         "priority": null,
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "HTB Health 已通过 PR #198 合并 main。普通业务、健康检查、Web→User→Root 完整玩家侧 E2E、版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup、技能覆盖与清单校验均通过 CI #47169948767。GHCR 镜像已由 CI #47170630506 发布。",
         "tags": [
           "feroxbuster",
           "laravel",
@@ -5214,15 +5216,12 @@
           "hook",
           "gogs",
           "ssrf",
-          "python",
-          "flask",
           "sqli",
           "sqli-union",
           "sqlite",
           "sqli-sqlite",
           "hashcat",
-          "sha256",
-          "chatgpt"
+          "sha256"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html"
       },
@@ -8229,13 +8228,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "09 Jan 2021",
-        "status": "implementation_in_progress",
+        "status": "candidate_recorded",
         "existing_lab_id": null,
-        "priority": "P1",
-        "queue_order": 1,
-        "product_fit": "high",
-        "implementation_risk": "medium",
-        "selection_note": "Next candidate in the existing first-tier HTB sequence after Nineveh was deferred for the Worker capability constraint. One-container feasibility to be proven with genuine osTicket, Mattermost 5.30.0 and MariaDB; measure image size and preserve the real ticket-email verification flow.",
+        "priority": null,
+        "queue_order": null,
+        "product_fit": null,
+        "implementation_risk": null,
+        "selection_note": null,
         "tags": [
           "vhosts",
           "osticket",
@@ -8247,8 +8246,7 @@
           "oscp-like-v2",
           "cpts-like"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
-        "branch": "lab/htb-delivery"
+        "writeup_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html"
       },
       {
         "id": "kotarak",
@@ -9993,13 +9991,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "04 Aug 2017",
-        "status": "deprioritized",
+        "status": "candidate_recorded",
         "existing_lab_id": null,
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": "Deferred after inspecting the current Worker target runtime: Docker HostConfig has no CapAdd and TargetSettings/Bundle expose only image, env vars and resource limits. Authentic TCP port knocking requires CAP_NET_ADMIN to install the per-source firewall allow rule; do not replace it with a fake application toggle or privileged container. Revisit only if the platform deliberately adds a narrowly scoped NET_ADMIN capability.",
+        "selection_note": null,
         "tags": [
           "vhosts",
           "gobuster",

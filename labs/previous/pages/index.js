@@ -21,7 +21,7 @@ export default function Home() {
         <p className="hero-copy">PreviousJS gives your team a clear, predictable foundation for modern web applications. Focus on the product. We will take care of the rest.</p>
         <div className="hero-actions">
           <Link className="primary-button" href="/signin">Get Started <span>→</span></Link>
-          <Link className="secondary-button" href="/signin">Read the Docs</Link>
+          <Link className="secondary-button" href="/docs">Read the Docs</Link>
         </div>
         <div className="hero-meta">
           <span><i className="dot"></i> Built for production</span>
@@ -34,7 +34,7 @@ export default function Home() {
           <article><div className="feature-number">03</div><h2>Ready to grow</h2><p>Start small and keep the same foundations as your application evolves.</p></article>
         </section>
       </main>
-      <footer className="footer"><span>© 2025 PreviousJS</span><span>Documentation · Community · Status</span></footer>
+      <footer className="footer"><span>© 2025 PreviousJS</span><span><Link href="/docs">Documentation</Link> · <Link href="/signin">Sign in</Link></span></footer>
     </>
   );
 }

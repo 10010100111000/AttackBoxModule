@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "perfection-web": ["user-flag"],
+    "perfection-linux": ["user-flag", "root-flag"]
+  }
+}
