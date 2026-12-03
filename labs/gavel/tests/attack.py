@@ -106,6 +106,21 @@ print("[1/4] Register and authenticate a normal user", flush=True)
 request("/register.php", {"username": "student", "password": "student-pass-2026"})
 login("student", "student-pass-2026")
 
+# Expired auctions must not appear as live or accept a stale bid.
+for path in ("/", "/bidding.php"):
+    page = request(path)
+    if "One-Way Portal Key" in page:
+        raise RuntimeError("expired auction is still shown in live listings")
+expired_detail = request("/auction.php?id=3")
+if "CLOSED" not in expired_detail and "Auction has ended" not in expired_detail:
+    raise RuntimeError("expired auction detail does not show its closed state")
+expired_bid = json.loads(request("/includes/bid_handler.php", {
+    "auction_id": "3", "bid_amount": "10000"
+}))
+if expired_bid.get("success") or "ended" not in expired_bid.get("message", "").lower():
+    raise RuntimeError("expired auction accepted a stale bid")
+print("PASS: expired auction hidden, closed detail state and bid rejection", flush=True)
+
 # Validate normal user-facing auction behavior on a different item so this
 # cannot alter the original Flag extraction and rule-execution target (item 1).
 empty_inventory = request("/inventory.php")
