@@ -34,7 +34,10 @@
 
 用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 已由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 发布：`health-latest` / `health-sha-b419b2fe010d`，digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`。
 
-**HTB Imagery** 已完成实现，PR #201 已 ready for review。2026-12-04 的专用三 Flag 完整玩家侧 E2E [CI #47185201665](https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665) 通过；普通页面、管理员 Chromium、真实攻击链、三枚 Manifest/Challenge Flag、重启健康检查、Writeup/课程校验及通用镜像构建均通过。单镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。原始完整 Flask 源码与 Charcol 二进制不可得，Web Flag 是已披露的 TryToPwn 教学扩展，重建边界已记录。PR 尚未合并，GHCR 尚未发布。完成 Imagery 后，制作队列回到 Conversor Root 阶段收尾建议；Java 方向仍排最后。
+**HTB Imagery** 已通过 [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) 合并 main。三 Flag 玩家侧完整攻击链 E2E [CI #47195040400](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400) 通过，GHCR 主分支发布 [CI #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 成功。已发布 `imagery-latest` 与 `imagery-sha-79cefe98485b`，digest `sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8`。单镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。原始完整 Flask 源码与 Charcol 二进制不可得，Web Flag 是已披露的 TryToPwn 教学扩展，重建边界已记录。
+
+**HTB Conversor** 的 Root closeout 已完成。真实绝对路径上传/EXSLT 写入、cron Web foothold、SQLite MD5 恢复、SSH User，以及 needrestart 3.7 / CVE-2024-48990 Root 均通过独立玩家侧完整 E2E [CI #47194759814](https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814)。Release 0.2.0 启用第三个 Root Challenge。目标容器需要单独配置 `CAP_SYS_PTRACE`，范围仅限其私有 PID namespace；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。当前准备一个完整 PR，合并前不启动下一台。Worker 部署不属于本制作流程；Java 方向仍排最后。
+
 
 ## 合并的准入条件
 
@@ -68,9 +71,18 @@ Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成�
 
 ## HTB Imagery — 实现与验收结果
 
-- **状态：** 实现完成，PR #201 ready for review；尚未合并 / 发布 GHCR。
+- **状态：** PR #201 已合并 main，GHCR 已发布。
 - **来源：** [HTB Imagery](https://www.hackthebox.com/machines/imagery)；主要研究依据为 [0xdf Writeup](https://0xdf.gitlab.io/2026/01/24/htb-imagery.html)。
 - **攻击阶段：** 管理员审阅流程中的存储型 XSS；管理日志路径遍历与 ImageMagick crop 命令注入；pyAesCrypt 备份凭据恢复与本地用户切换；Charcol root cron 权限边界。
-- **交付：** 一个目标镜像、两道可复用范围的 Challenge、三枚版本化 Flag。额外 Web Flag 是 TryToPwn 教学扩展，原机 User/Root 阶段保持独立。
-- **真实性边界：** 原始完整 Flask 源码与 Charcol 二进制不可得，重建部分会在 source-lock 中明确说明；不声称字节级复刻。
-- **验收：** [三 Flag 完整玩家侧 E2E #47185201665](https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665)、Writeup consistency、Web curriculum consistency、lab image build 均通过；重启健康检查通过。Worker 部署不属于本任务。
+- **交付：** 一个目标镜像、两道 Challenge、三枚版本化 Flag。额外 Web Flag 是 TryToPwn 教学扩展，原机 User/Root 阶段保持独立。
+- **真实性边界：** 原始完整 Flask 源码与 Charcol 二进制不可得，重建差异已在 source-lock 中说明。
+- **验收：** [主分支三 Flag 完整玩家侧 E2E #47195040400](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400)、[GHCR 发布 #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 均通过。镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。
+
+## HTB Conversor — Root closeout
+
+- **状态：** Release 0.2.0 已在独立分支完成，Root Challenge 已恢复；完整 PR 待提交。
+- **攻击链：** 真实绝对上传路径/EXSLT document 写入 -> cron www-data Web Flag -> SQLite MD5 凭据恢复 -> SSH labuser User Flag -> sudo needrestart 3.7 / CVE-2024-48990 -> root-context Python startup module -> Root Flag。
+- **验收：** [独立玩家侧 Web→User→Root 完整 E2E #47194759814](https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814) 通过；正常注册、登录、XSLT 转换与两条独立文件写入路径均有测试。
+- **运行边界：** 目标容器需要 per-target `CAP_SYS_PTRACE`，仅作用于私有 PID namespace；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。不要将该 capability 添加到全局默认容器配置。
+- **交付：** 三个独立 Challenge，原 Web/User Flag 保持不变，Root Flag 由 0.2.0 Manifest 与 Root Challenge 同步。
+
