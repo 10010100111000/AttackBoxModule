@@ -5,9 +5,10 @@
 ## 路径与文件职责
 
 - labs/<lab-slug>/README.md：靶机服务、组件版本、普通业务、Flag 放置、测试证据及限制，不作为学员挑战正文。
-- labs/<lab-slug>/writeup.md：可保存整台 Lab 的内部技术研究和完整链路记录；平台当前不会自动同步这个文件。
+- `labs/<lab-slug>/writeup.md`：**新 Lab 的唯一完整技术题解母稿**，按 Flag 阶段写发现、利用与取旗验证，随后解释原理和修复；平台不会自动同步它，具体格式见 [Lab Writeup 规范](LAB_WRITEUP_STANDARD.md)。
 - `challenges/<challenge-slug>/<自定义挑战名称>.md`：Challenge 目录**直接位于 `challenges/` 下**，目录名是全仓唯一的 Challenge slug；Markdown 文件名（去掉 `.md`）是前端显示名称，**可根据每道题自由命名，不要求等于靶机 slug、漏洞类别或 Challenge slug**。每个 Challenge 目录只放一篇正文。
-- `challenges/<challenge-slug>/writeup.md`：与该 Challenge 对应的官方题解，平台会在同步此题时一并读取。
+- `labs/<lab-slug>/writeup-challenges.json`：声明每个 Challenge slug 选取哪些 Lab 母稿阶段。
+- `challenges/<challenge-slug>/writeup.md`：由 `scripts/sync_challenge_writeups.py` 从唯一 Lab 母稿**直接截取**的官方题解，平台会在同步该 Challenge 时读取。新 Lab 不分别撰写多份彼此独立的 Writeup。
 - **平铺目录结构**：有效例子为 `challenges/code-editor/一行不差.md`；无效例子为 `challenges/web/code/editor.md`、`challenges/<分类>/<lab-slug>/<标题>.md`。分类仅由 YAML `category` 表达，Lab 通过 YAML `lab` 绑定；新题不增加分类或 Lab 中间目录，也不因这次规范修订自动迁移历史文件。
 - **一台 Lab 可以关联多道 Challenge**：各自使用唯一 Challenge slug、自由选择显示名称、考察范围与 Quiz；多道题的 YAML 可以都写 `lab: code`，并按学习目标复用 Flag、前置阶段与同一靶机镜像。
 - 分类属于 YAML 的 category，不属于目录层级。正式发布前确认内容仓库扫描配置指向 AttackBoxModule 正确分支和 challenges 根目录。
@@ -62,7 +63,7 @@ match: trim
 
 1. 验证新题路径采用 `challenges/<唯一 challenge-slug>/<任意挑战名>.md`，目录直接位于 `challenges/` 下；同目录不得含两篇挑战正文，不按类别或 Lab 再嵌套。
 2. 检查 YAML category、level、lab、summary，验证 quiz 的 title/prompt/answer/match 与目标一致，无 hint 或明示的解题路径。
-3. 检查同目录 writeup.md 是否对应当前 Challenge，不把 labs/<slug>/writeup.md 误认为已被平台导入。
+3. 检查 `labs/<lab-slug>/writeup.md` 母稿及阶段映射是否齐全，并运行 `python3 scripts/sync_challenge_writeups.py --lab <lab-slug> --check` 核实同目录派生 `writeup.md` 与母稿一致；平台只导入 Challenge 题解，不会导入 Lab 母稿。
 4. 对齐 Flag 版本 Manifest、镜像种子、quiz.answer 和 Challenge 数量；CI 核对普通业务与真实可达性，未跑通的阶段不能标为验证通过。
 5. 新 Challenge 的路径、同级 writeup 和阶段标题在发布前固定；发布后的更名需评估进度兼容性。
 

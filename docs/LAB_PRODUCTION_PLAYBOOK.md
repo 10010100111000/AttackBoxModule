@@ -102,7 +102,8 @@
 - 在 G2 的正常业务检查完成，G3 的真实考核目标/Flag 关系明确，G4 的**工程检查和全部开放阶段真实利用 E2E**已有通过证据后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
 - 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`category`、`tags`；**新题不填写 hint**，不要把整个 Lab 的所有技能强加给每一道专项题。
 - 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。正文不强制「场景／任务／考察方向／提示」等章节模板，不为重复 Tag 的技术知识点增设固定说明段落。
-- 同目录 `writeup.md` 是**技术教学文章而非利用操作清单**。按 [Challenge Authoring · Writeup](CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章) 编写：介绍读者需要的概念与正常机制，按侦察证据→漏洞根因→真实利用→权限/Flag 验证解释每一步**为什么这样做、为什么有效、结果说明什么**，并讨论有针对性的修复。采用准确、连贯、克制的技术书籍语言，不使用空泛 AI 套话；未实测步骤与推断明确区分。
+- **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、利用和真实 Flag 验证、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
+- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替开放阶段真实利用 E2E。
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。
 
 ## 6. 文档、提交、发布（制作门 G6）
@@ -112,14 +113,15 @@
 | 位置 | 本次需写入的内容 |
 |---|---|
 | `labs/<slug>/README.md` | 来源/AI 自编范围、真实组件版本、Web 普通路由/交互验收表、已知偏差、Docker 资源及当前证据 |
-| `labs/<slug>/writeup.md`（若已有） | Lab 级完整发现与利用机制、可证实的阶段及限制；不得编造 |
+| `labs/<slug>/writeup.md`（新 Lab 必须） | **唯一题解母稿**：按 Flag 阶段依次写出利用/取旗及紧随其后的原理和修复；标记格式见 [Lab Writeup 规范](LAB_WRITEUP_STANDARD.md) |
 | `challenges/<challenge-slug>/<自定义显示名称>.md` | **平铺的独立 Challenge**：目录名为唯一 Challenge slug，文件名为自由命名的显示名称，通过 YAML `lab` 关联靶机；保存题面、分类、Tag、Quiz 与 CI 同步答案 |
-| `challenges/<challenge-slug>/writeup.md` | 与同一 Challenge 目录内唯一题面配套的原理驱动教学题解：背景概念、因果分析、可复现关键步骤、实测证据、修复与必要来源 |
+| `labs/<slug>/writeup-challenges.json` | 各 Challenge slug 到所需 Flag 阶段的映射（包括复用的前置阶段）；按母稿顺序生成 |
+| `challenges/<challenge-slug>/writeup.md` | 从 Lab 母稿**自动截取**的官方题解：只含该题选择的公共说明和阶段，不能手动另写独立版本 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
 | `.github/workflows/` | 当前 Lab 的工程检查、**逐阶段真实利用 E2E（所有开放 Flag）**、Flag/Quiz 一致性及 `main` 发布触发条件 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
 
-- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。
+- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。每台采用母稿流程的新 Lab 在 PR CI 中执行 `python3 scripts/sync_challenge_writeups.py --lab <slug> --check`，避免派生文件与母稿分叉。此文档校验不替代真实利用 E2E。
 - **合并前必须核实最终 PR 提交上的工程 CI 和全部实际开放的独立取旗阶段 E2E 均通过**，记录工作流、提交 SHA、各阶段 PASS、允许的前置立足点，以及哪些 Challenge/Quiz 复用其结果；任何未通过的独立开放阶段均阻止合并。合并后检查 `main` 的镜像构建/发布工作流是否按已有约定运行并产出 GHCR 镜像；不因合并再次强制重复已验证的整条攻击链，也不能仅凭“已合并”声称“已发布”。
 - 本仓库制作完成后，Worker 的上线部署和生产网络由用户自行处理，不作为本流程阻塞项。
 - 若关键业务功能缺失、Flag/Quiz 不一致或任一已开放阶段 E2E 不能真实取得 Flag，则修复并重跑；在通过前不得标记完成或合并。无法验证的阶段只能延期并明确排除出本次开放范围（保留现有发布进度约束）。

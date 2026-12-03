@@ -11,7 +11,8 @@
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
 | 新 Lab 的 AI 执行入口与范围 | [AGENTS.md](../AGENTS.md) |
 | 新 Lab 的 G1–G6 制作、业务、Flag、CI 与交付流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
-| 新 Lab 的 Challenge 正文、Quiz、Hints 和 Writeup | [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) |
+| 新 Lab 的 Challenge 正文、Quiz、Tag、Writeup | [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) |
+| **Lab 唯一 Writeup 母稿、Flag 分段与派生工具** | [LAB_WRITEUP_STANDARD.md](LAB_WRITEUP_STANDARD.md) |
 | Challenge 主分类与标签 | [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) |
 | 课程设计与覆盖逻辑 | [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md) |
 
@@ -20,9 +21,10 @@
 **Lab 与 Challenge 不是一对一的目录关系。** 一个 `labs/<lab-slug>/` 可以对应多个 `challenges/<不同的 challenge-slug>/`，通过 YAML `lab` 指向同一靶机。Challenge 目录现在直接平铺在 `challenges/` 下，不按类别或 Lab 增加目录层级；题目显示名称来自 Markdown 文件名，可以自由命名。本规范不要求迁移历史内容。
 
 - `labs/<slug>/README.md`：真实组件、Docker 运行约束、可用的 Challenge 范围与验证证据。
-- `labs/<slug>/writeup.md`：发现步骤与已验证路线；不能把未经复现的路径写成已完成。
+- `labs/<slug>/writeup.md`：新 Lab 的**唯一完整题解母稿**，按 Flag 依次编写取旗、原理与修复，不能把未经复现的路径写成已完成。
+- `labs/<slug>/writeup-challenges.json`：按 Challenge slug 指定从母稿提取的 Flag 阶段。
 - `challenges/<challenge-slug>/<自定义挑战名称>.md`：直接位于 `challenges/` 下的平铺 Challenge，目录名是唯一 Challenge slug，文件名是自由命名的玩家显示名称；每道题通过 YAML `lab` 独立绑定靶机，包含玩家题面、Quiz 与答案。
-- `challenges/<challenge-slug>/writeup.md`：同一 Challenge 目录的官方题解（平台解析器可选；本题库制作流程要求已开放题目配备），不混入无关阶段。
+- `challenges/<challenge-slug>/writeup.md`：从 Lab 母稿按阶段**自动生成**的官方题解（平台解析器可选；本题库制作流程要求已开放题目配备），只包含本题需要的内容；禁止手动维护第二套不同的漏洞解释。生成/校验命令见 [Lab Writeup 标准](LAB_WRITEUP_STANDARD.md)。
 - 不能上线的 Root 等阶段放在 Lab 的明确延期文档，而不是继续留作活跃 Challenge。
 
 ## 研究资料是制作靶机的正式输入
