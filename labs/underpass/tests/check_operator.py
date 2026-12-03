@@ -2,6 +2,7 @@
 """Smoke-check the genuine daloRADIUS 2.2 beta operator workflow without modifying upstream."""
 from __future__ import annotations
 import os
+import secrets
 import socket
 from urllib.parse import urlsplit
 from http.cookiejar import CookieJar
@@ -93,6 +94,83 @@ def main():
     if portal.status != 200 or 'name="login_user"' not in portal_html or "</html>" not in portal_html.lower():
         raise AssertionError("original end-user portal login failed to render")
     print("PASS: native end-user login page")
+
+
+    # Exercise actual native daloRADIUS management forms, not just direct SQL.
+    # A disposable user is created, edited, listed and removed through HTTP.
+    test_user = "ttp-ci-" + secrets.token_hex(4)
+    new_page = good.open(BASE + "mng-new.php", timeout=10).read().decode("utf-8", "replace")
+    new_token = Token()
+    new_token.feed(new_page)
+    if not new_token.value:
+        raise AssertionError("native create-user form has no CSRF token")
+
+    create_data = urlencode({
+        "csrf_token": new_token.value,
+        "authType": "userAuth",
+        "username": test_user,
+        "password": "TtpCi-Disposable-Password-2026",
+        "passwordType": "Cleartext-Password",
+        "firstname": "CI",
+        "lastname": "Disposable",
+        "email": "underpass-ci@example.test",
+        "department": "Quality Assurance",
+        "company": "TryToPwn",
+        "submit": "Apply",
+    }).encode()
+    try:
+        created_response = good.open(BASE + "mng-new.php", create_data, timeout=12)
+        created_html = created_response.read().decode("utf-8", "replace")
+        if test_user not in created_html or "Inserted new" not in created_html:
+            raise AssertionError("native create-user form did not report the created account")
+        listing = good.open(BASE + "mng-list-all.php", timeout=10).read().decode("utf-8", "replace")
+        if test_user not in listing or "CI Disposable" not in listing:
+            raise AssertionError("created account is not visible in the real RADIUS user listing")
+
+        edit_url = BASE + "mng-edit.php?username=" + test_user
+        edit_page = good.open(edit_url, timeout=10).read().decode("utf-8", "replace")
+        edit_token = Token()
+        edit_token.feed(edit_page)
+        if not edit_token.value:
+            raise AssertionError("native edit-user form has no CSRF token")
+        update_data = urlencode({
+            "csrf_token": edit_token.value,
+            "username": test_user,
+            "firstname": "CI Edited",
+            "lastname": "Member",
+            "email": "underpass-edited@example.test",
+            "department": "Integration Testing",
+            "company": "TryToPwn",
+            "submit": "Apply",
+        }).encode()
+        edited_response = good.open(edit_url, update_data, timeout=12)
+        edited_html = edited_response.read().decode("utf-8", "replace")
+        if "Successfully updated user" not in edited_html:
+            raise AssertionError("native edit-user form did not confirm the update")
+        detail = good.open(edit_url, timeout=10).read().decode("utf-8", "replace")
+        if "CI Edited" not in detail or "underpass-edited@example.test" not in detail:
+            raise AssertionError("native edit-user form did not persist user-info changes")
+        print("PASS: native daloRADIUS create and edit forms persist a disposable subscriber", flush=True)
+    finally:
+        # Remove the disposable account through the genuine operator delete form.
+        delete_page = good.open(BASE + "mng-del.php", timeout=10).read().decode("utf-8", "replace")
+        delete_token = Token()
+        delete_token.feed(delete_page)
+        if not delete_token.value:
+            raise AssertionError("native delete-user form has no CSRF token")
+        delete_data = urlencode([
+            ("csrf_token", delete_token.value),
+            ("username[]", test_user),
+            ("delradacct", "no"),
+            ("submit", "Apply"),
+        ]).encode()
+        good.open(BASE + "mng-del.php", delete_data, timeout=12).read()
+        listing_after_delete = good.open(BASE + "mng-list-all.php", timeout=10).read().decode("utf-8", "replace")
+        if test_user in listing_after_delete:
+            raise AssertionError("native delete-user form left the disposable subscriber behind")
+        print("PASS: native daloRADIUS delete form removes the disposable subscriber", flush=True)
+
+
 
 
 
