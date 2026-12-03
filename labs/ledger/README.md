@@ -4,7 +4,7 @@
 
 - Upstream: [KushagraJain17/Invoice-Management-System](https://github.com/KushagraJain17/Invoice-Management-System), MIT, pinned to commit `0cf5d2dd7058d7a206e8aec4bb24919b133756c9`.
 - The real Flask/Jinja/SQLAlchemy application provides seller dashboards, customer/product/invoice CRUD, owner-scoped PDF generation and administrator seller management.
-- This Lab uses SQLite instead of the upstream MySQL service to keep one small container. SMTP-dependent OTP registration is replaced with local seller registration; the upstream seller model and login flow remain.
+- This Lab uses SQLite instead of the upstream MySQL service to keep one small container. SMTP-dependent OTP registration is replaced with local seller registration; the upstream seller model and login flow remain. Invoice email delivery is not configured, so the inactive Send Email action is removed from the UI rather than offering a broken control.
 - Three explicit TryToPwn training modifications are applied at build time. They are not upstream CVEs: invoice detail misses its seller ownership check; invoice creation accepts a foreign seller's product ID; the seller directory checks login but misses the administrator role check.
 - Flags are stored in ordinary customer, product and seller business records. There are no Flag-specific routes or readback helpers.
 
