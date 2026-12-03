@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-03",
-  "main_snapshot_commit": "ee062f1eeee46f932fb28aafbddc7e500aee9448",
+  "updated_on": "2026-12-04",
+  "main_snapshot_commit": "b5394b91607c653f9516812befbe7bb8a5df9631",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -731,6 +731,164 @@
       "e2e_ci_commit": "cc3d5f8bf2ebbf7507243ee615a96a4413446e26"
     },
     {
+      "id": "code",
+      "path": "labs/code",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "exposed_interface",
+      "secondary_categories": [
+        "information_disclosure",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "file_read.nested-traversal",
+        "file_read.prefix-validation",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "file_read.nested-traversal",
+        "file_read.prefix-validation",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
+      "note": "Code was merged as Lab PR #163 and GHCR published by #47001008300 (existing code-latest and immutable code-sha-a3994b7a3e9a). Follow-up PR #175 adds independent full-chain E2E #47004725557: from public HTTP Python editor the tester extracted actual User Flag and SQLite account verifier, matched the verifier against a bounded training wordlist, authenticated as martin over SSH, proved Root Flag initially unreadable, invoked real sudo Backy path-validation flaw, and extracted actual Root Flag from archive. Both recovered Flags matched the immutable 0.1.0 release and all three Challenge answers. One isolated target; no Docker exec or direct filesystem access for player Flag retrieval. Normal-service CI and scope validation remain separate; Worker deployment not touched. Verified again on main: full-chain E2E #47005600517 passed and GHCR publisher #47005600357 pushed code-latest/code-sha-f76d222c7359 at sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf.",
+      "variant_profile": {
+        "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
+        "initial_discovery": "Python Code Editor on 5000 and SSH 22",
+        "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
+        "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
+        "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
+        "confidence": "independent_real_http_user_ssh_sudo_backy_root_flag_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "full_independent_player_path_verified",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/code-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517",
+      "e2e_ci_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+      "ci_smoke_workflow": ".github/workflows/code-business.yml",
+      "challenge_slugs": [
+        "challenges/code/Code.md",
+        "challenges/code-editor/一行不差.md",
+        "challenges/code-night-shift/夜班守则.md"
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
+      "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "conversor",
+      "path": "labs/conversor",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "file_upload.path-override"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
+      "note": "Conversor Docker release currently offers two Challenges (Web and SSH/User) on one target. Web file-write/cron execution and SQLite credential/SSH pivot succeeded in independent CI before the deferred Root stage failed. The needrestart 3.7/Root route and reserved Root seed are retained for future work but are not an active Challenge or an E2E-verified claim. No SYS_PTRACE or Worker changes required for current scope.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH (needrestart 3.7 reserved for future Root exercise)",
+        "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
+        "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
+        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data Web Flag -> SQLite MD5 recovery -> SSH labuser/User Flag (current finish; Root deferred)",
+        "incremental_learning_value": "Two active Challenges on one Docker Lab: Web file-write and cron execution, followed by database credential recovery and SSH User Flag. Root privilege escalation is deferred until validated under production-equivalent container constraints.",
+        "confidence": "Web and SSH/User checkpoints reached in independent CI; Root unverified and no longer offered"
+      },
+      "skill_mapping_stage": "web_and_user_active_root_deferred",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml"
+    },
+    {
+      "id": "cronos",
+      "path": "labs/cronos",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.auth-bypass",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "sqli.auth-bypass",
+        "command_injection.basic-rce",
+        "command_injection.argument-injection"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
+      "note": "HTB Cronos source-backed independent reconstruction: Ubuntu 24.04 / BIND9 TCP/UDP 53 PTR+AXFR / Apache 3 VHosts / genuine Laravel Framework 13.45.0 built with Composer / PHP mysqli + MariaDB real SQL auth bypass / native ping and traceroute OS command injection / www-data-owned genuine Artisan executed by root cron. Four distinct CI-baked immutable 0.1.0 Flags and five Lab-reuse Challenges. Full current hardened network-only E2E passed at commit cdd23178 (run 46963748238), including command injection through normal ping host input and negative direct root read. Target image 145,685,786 bytes, 146.3 MiB runtime RAM, 32 PIDs. Generic image smoke passed at run 46963748233. Original 2017 Ubuntu 16.04, MySQL 5.7 and Laravel version do not match this modern maintained runtime. PR #134 is not merged or GHCR-published; Worker deployment out of scope.",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04, BIND9, Apache2/PHP8.3, MariaDB mysqli, native ping/traceroute, genuine Composer Laravel 13 Artisan, cron, OpenSSH",
+        "initial_discovery": "TCP 22/53/80 and UDP 53, reverse PTR then DNS AXFR reveals admin VHost",
+        "key_constraint_or_mechanism": "BIND permit-transfer + PHP mysqli authentication query concatenation + shell command concatenation in network tools + www-data-writable artisan executed by root cron",
+        "attack_path": "PTR -> zone transfer -> hidden admin VHost -> SQLi auth bypass -> PHP exec command injection as www-data -> writable real Laravel artisan -> root cron",
+        "incremental_learning_value": "Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges.",
+        "confidence": "source_verified_genuine_4_stage_ci_passed"
+      },
+      "skill_mapping_stage": "four_flag_five_challenge_real_native_services_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/cronos-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
+      "e2e_ci_commit": "cdd23178186385d379d604ec61c86ee9c2ff70e9",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/cronos-e2e.yml",
+      "challenge_slugs": [
+        "cronos",
+        "dns-discovery",
+        "admin-access",
+        "net-tool",
+        "cron-audit"
+      ]
+    },
+    {
       "id": "cursed-stale-policy",
       "path": "labs/cursed-stale-policy",
       "track": "web",
@@ -863,6 +1021,112 @@
       "e2e_ci_commit": "cd5790d7c0b7b6b5b5a21efa6942ddb12ee64aaf"
     },
     {
+      "id": "dog",
+      "path": "labs/dog",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest.",
+      "variant_profile": {
+        "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
+        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
+        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
+      },
+      "skill_mapping_stage": "validated_stage_based_network_e2e",
+      "manual_validation": {
+        "status": "not_reviewed"
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
+      "challenge_slugs": [
+        "challenges/integrated/dog/Dog.md",
+        "challenges/authentication/dog/blog-access.md",
+        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
+      ],
+      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
+      "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
+    },
+    {
+      "id": "down",
+      "path": "labs/down",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "information_disclosure",
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "ssrf.basic",
+        "ssrf.blacklist-bypass",
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "ssrf.basic",
+        "ssrf.blacklist-bypass",
+        "command_injection.argument-injection",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
+      "note": "HTB Down independent Ubuntu 22.04 single Docker Lab, versioned 0.3.0 with four distinct CI-generated-seed Flags and five reuse Challenges. Full real network-only E2E passed at https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005 (merge commit 0eb0077e): curl file:// local read Flag01, genuine nc netcat argument injection as www-data Web Flag02, genuine PSWM 1.5 cryptocode vault and OpenSSH aleks User Flag, sudo UID 0 Root Flag, including negative permission checks. Curl and Web Shell share www-data UID and Flag02 is not artificially shell-gated. Actual target image 92,433,014 bytes, 14.66 MiB RAM, 9 PIDs. Separate non-root attacker only in CI. PR #129 not merged to main or published; Worker deployment excluded. The original complete PHP site source is not publicly released and its page is independently authored.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04; Apache 2.4.52 (Ubuntu family), PHP 8.1, curl 7.81.0, netcat-traditional, OpenSSH 8.9p1, PSWM 1.5 (upstream GPL-2.0) with cryptocode 0.1, sudo",
+        "initial_discovery": "Port 80 URL availability checker and port 22 SSH; dynamic server-side curl",
+        "key_constraint_or_mechanism": "HTTP URL-prefix check vs curl multi-argument file:// read; intval(port) validated while raw port passed to nc -e; world-readable weak-master PSWM vault; aleks is sudo group member",
+        "attack_path": "URL checker -> file:// source disclosure -> hidden expertmode TCP checker -> nc argument injection www-data -> PSWM encrypted vault -> recover aleks password -> SSH aleks -> sudo root",
+        "incremental_learning_value": "Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries.",
+        "confidence": "four_stage_independent_network_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "four_flag_five_challenges_real_single_target_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
+      "e2e_ci_commit": "0eb0077ef8bb2d0e6db0e2427f058efac0cbd654",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
+      "challenge_slugs": [
+        "down",
+        "source-review",
+        "tcp-shell",
+        "ssh-credential",
+        "vault-recovery"
+      ],
+      "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
+    },
+    {
       "id": "editorial",
       "path": "labs/editorial",
       "track": "web",
@@ -964,6 +1228,64 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
+      "id": "era",
+      "path": "labs/era",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "auth_session",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "idor.direct-object-access",
+        "information_disclosure.backup-files"
+      ],
+      "implemented_skills": [
+        "idor.direct-object-access",
+        "idor.horizontal",
+        "idor.vertical",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
+      "note": "Era merged into main via PR #136/#142/#147; 5 distinct release-versioned Flag values for 6 Challenges. Five separate Flag-location checks pass (46984455426): authenticated IDOR retrieves the admin ZIP/Archive Flag, account recovery exposes admin Identity token, native FTP obtains its audit Flag, a real SSH2 session reads User Flag, and root-file access is verified separately. Additional CI (46986576791) proves that the admin HTTP file preview opens a real SSH2 execution stream and that an eric-modified ELF with copied signer data is executed by actual root cron and retrieves the exact Root Flag. E2E is segmented, not a single uninterrupted attack path; HTTP's blind preview does not directly return the User Flag. Worker deployment is not tested.",
+      "variant_profile": {
+        "technology": "Debian 12, Nginx, PHP 8.2-FPM, SQLite, PHP SSH2, vsftpd, loopback OpenSSH, OpenSSL CMS, objcopy, cron",
+        "initial_discovery": "Static Era landing vhost and separate file.era.test storage application; numeric file IDs and real ZIP backup",
+        "key_constraint_or_mechanism": "Record lookup without user_id authorization; security-question reset uses untrusted username; admin preview accepts PHP stream wrappers; group-writable ELF executed by privileged cron",
+        "attack_path": "Register -> file IDOR/source+SQLite ZIP -> arbitrary security-question update -> administrator session -> FTP or PHP SSH2 -> ordinary user -> signed ELF monitor/cron privilege boundary",
+        "incremental_learning_value": "Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E.",
+        "confidence": "independent_stage_ci_verified_not_continuous_full_chain"
+      },
+      "skill_mapping_stage": "segmented_five_target_ci_and_web_ssh2_root_cron_mechanism_verified",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "ci_smoke_workflow": ".github/workflows/era-smoke.yml",
+      "challenge_slugs": [
+        "era-archive",
+        "era-identity",
+        "era-ftp",
+        "era-user",
+        "era-signer",
+        "era"
+      ],
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
+      "e2e_ci_commit": "edc0f5b2bb996e7c3de5b54b0d41b1d7b1a02bfd"
+    },
+    {
       "id": "forge",
       "path": "labs/forge",
       "track": "web",
@@ -1047,6 +1369,53 @@
       "e2e_ci_workflow": ".github/workflows/funnel-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041",
       "e2e_ci_commit": "2948369efc144b8ae53275a1f6e64c50b22ad6f6"
+    },
+    {
+      "id": "gavel",
+      "path": "labs/gavel",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "information_disclosure",
+        "exposed_interface",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.where-hidden",
+        "sqli.db-enumeration"
+      ],
+      "implemented_skills": [
+        "sqli.where-hidden",
+        "exposed_interface.admin-console",
+        "service_pivot.db-service"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
+      "note": "HTB Gavel 独立单靶机复刻进行中：Ubuntu 22.04 / PHP 8.1 / Runkit7 / MySQL / OpenSSH，一个目标镜像复用四道累计 Challenge 与四枚版本化 Flag。实现暴露 Git 元数据、PDO emulated-prepare sort 注入、真实 Runkit bid-rule 执行，以及原生 C gavel-util/gaveld Unix-socket + SO_PEERCRED + RULE_PATH PHP CLI 配置边界。单靶机独立非 root 攻击端四阶段完整 E2E 已通过（https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407），准确验证 SQLi、Web、User、Root 四枚 Flag；lab_ci_status 为 full_chain_ci。Flag 01/02 是明确披露的 TryToPwn 学习阶段新增；原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制。与 Conversor/Bamboo 保持独立，不做跨机器合并。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache 2.4, PHP 8.1, PECL runkit7 4.0.0a6, MySQL 8.0, OpenSSH, native C Unix-socket client/daemon",
+        "initial_discovery": "HTTP/SSH enumeration, gavel.htb vhost, exposed application .git metadata",
+        "key_constraint_or_mechanism": "PDO emulated-prepares placeholder desynchronization through the backtick-wrapped sort identifier; dynamic PHP rule execution via Runkit; local su transition despite SSH DenyUsers; root daemon trusts a caller-supplied readable RULE_PATH PHP ini",
+        "attack_path": "exposed Git -> PDO sort/user_id SQLi -> auctioneer bcrypt recovery -> Runkit bid-rule execution as www-data -> su auctioneer -> gavel-util/gaveld Unix-socket protocol -> RULE_PATH PHP CLI sandbox override -> root",
+        "incremental_learning_value": "One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target.",
+        "confidence": "independent_four_flag_e2e_passed_original_native_elf_reconstructed"
+      },
+      "skill_mapping_stage": "verified_four_flag_lab_skill_mapping",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
+      "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml"
     },
     {
       "id": "goodgames",
@@ -1239,6 +1608,56 @@
       "e2e_ci_commit": "7410abd7dd6cfbe1ce4222ad5234e5b062f24edf"
     },
     {
+      "id": "ledger",
+      "path": "labs/ledger",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "business_logic"
+      ],
+      "validated_skills": [
+        "idor.horizontal",
+        "idor.tenant-boundary",
+        "idor.vertical"
+      ],
+      "implemented_skills": [
+        "idor.horizontal",
+        "idor.tenant-boundary",
+        "idor.vertical"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
+      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated HTTP stages and normal business paths passed. A small desktop-browser smoke check verified the real login, seller, invoice and admin pages, upstream CSS/JS, and core invoice controls; no mobile or product-design acceptance is in scope. Final tested image 148,668,970 bytes; startup memory 56.49 MiB; 3 PIDs.",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
+      "e2e_ci_commit": "00645a3c0100c62acb9f2a2720e738df1cebdb2b",
+      "challenge_slugs": [
+        "challenges/ledger-invoice-archive/Invoice-Archive.md",
+        "challenges/ledger-stock-transfer/Stock-Transfer.md",
+        "challenges/ledger-office-directory/Office-Directory.md"
+      ],
+      "variant_profile": {
+        "technology": "Python 3.11, Flask 2.3.3, Flask-SQLAlchemy 3.0.5, SQLite, Gunicorn",
+        "initial_discovery": "Authenticated seller dashboard, invoice list and customer/product management",
+        "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
+        "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
+        "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
+        "confidence": "MIT upstream pinned; one-target Docker build, startup/health, normal business and three staged real-HTTP Flag checks passed; a small desktop Chromium smoke test verified core seller/admin pages and invoice controls with no first-party HTTP or JavaScript errors."
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_type": "dedicated_lab_segmented"
+    },
+    {
       "id": "nibbles",
       "path": "labs/nibbles",
       "track": "web",
@@ -1280,6 +1699,67 @@
       "e2e_ci_workflow": ".github/workflows/nibbles-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294",
       "e2e_ci_commit": "0e331a7f39b0d11e1b08c931a77c9087c04fc370"
+    },
+    {
+      "id": "nocturnal",
+      "path": "labs/nocturnal",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "auth_session",
+        "command_injection",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "idor.direct-object-access",
+        "idor.horizontal",
+        "auth_session.username-enumeration",
+        "command_injection.basic-rce",
+        "command_injection.escape-context",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "idor.direct-object-access",
+        "idor.horizontal",
+        "auth_session.username-enumeration",
+        "command_injection.basic-rce",
+        "command_injection.escape-context",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
+      "note": "One standalone HTB Nocturnal reproduction with four progressive Challenges and four distinct versioned Flags. Independent non-root network E2E verified IDOR, Amanda ODT disclosure, newline/Tab backup injection, SQLite MD5 and Tobias SSH, plus a real local ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP injection yielding UID 0 and the exact Root Flag. No composite machine or platform deployment. Target image 160080135 bytes, runtime 109.1 MiB and 46 PIDs.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Nginx 1.18, PHP 7.4, SQLite, OpenSSH, MariaDB, ISPConfig 3.2.10p1 PHP CLI loopback panel",
+        "initial_discovery": "File-sharing portal, account creation and view.php username/file URL; response differences enumerate user accounts",
+        "key_constraint_or_mechanism": "The document viewer omits owner authorization; admin backup concatenates blacklist-filtered password into shell and misses newline/Tab; weak MD5 storage yields SSH pivot; real ISPConfig language editor is reachable only via local SSH forwarding",
+        "attack_path": "Public view.php IDOR -> Amanda privacy.odt Flag/admin credential -> backup shell injection as www-data Flag -> SQLite MD5 Tobias credential -> SSH User Flag -> SSH tunnel to 127.0.0.1:8080 -> ISPConfig CVE-2023-46818 -> Root Flag",
+        "incremental_learning_value": "Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target",
+        "confidence": "four_distinct_flags_real_network_only_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "four_stage_idor_shell_injection_ssh_ispconfig_full_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/nocturnal-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
+      "e2e_ci_commit": "92c9932bc45c6196d7b3582a0f8c5ff798e593d2",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "nocturnal-file-access",
+        "nocturnal-backup",
+        "nocturnal-ssh",
+        "nocturnal-ispconfig"
+      ]
     },
     {
       "id": "nodeblog",
@@ -1498,6 +1978,59 @@
       "e2e_ci_commit": "e4d1777b2c42f344b0fe8ff31193f907055b25d2"
     },
     {
+      "id": "previous",
+      "path": "labs/previous",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "auth_session.middleware-authorization-bypass",
+        "file_read.path-traversal"
+      ],
+      "implemented_skills": [
+        "auth_session.middleware-authorization-bypass",
+        "file_read.path-traversal"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+      "note": "HTB Previous is independently reconstructed as one Ubuntu 22.04 single-container Lab with four distinct Flags and five reusable Challenges. The real Next.js 15.2.2 / NextAuth 4.24.11 app, Middleware bypass, download traversal, compiled-handler credential recovery, OpenSSH and Terraform Provider privilege path all passed the dedicated four-stage E2E. Docker image: 154,088,097 bytes; target runtime: 49.7 MiB and 18 PIDs. No GHCR publication or Worker deployment is claimed.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Nginx, Next.js 15.2.2, NextAuth 4.24.11, OpenSSH, Terraform 1.8.5, HashiCorp Terraform Plugin SDK",
+        "initial_discovery": "PreviousJS public product page -> sign-in -> protected /docs/content/examples and downloadable example",
+        "key_constraint_or_mechanism": "Next.js Middleware authorization bypass (CVE-2025-29927); genuine download API path traversal to the compiled NextAuth handler and adjacent flag2.txt; reused credential for SSH; sudo Terraform rule and weak source_path validation",
+        "attack_path": "Middleware bypass -> Docs Flag -> download path traversal -> flag2.txt -> compiled NextAuth credential -> SSH jeremy/User Flag -> sudo Terraform symlink read -> Root Flag",
+        "incremental_learning_value": "Four independently graded stages on one target: modern Next.js authorization bypass, direct path traversal file read, application credential discovery and SSH foothold, then Terraform-based Linux privilege escalation. Flag 2 is deliberately a standalone adjacent file; inspecting the compiled handler is only required for the SSH stage.",
+        "confidence": "independent_four_stage_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/previous-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678",
+      "e2e_ci_commit": "516ce9edaf2f4da49eea448cb663014d70287430",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/previous-e2e.yml",
+      "challenge_slugs": [
+        "previous-docs-access",
+        "previous-file-read",
+        "previous-linux-foothold",
+        "previous-linux-root",
+        "previous-integrated"
+      ]
+    },
+    {
       "id": "race",
       "path": "labs/race",
       "track": "web",
@@ -1695,6 +2228,63 @@
       "e2e_ci_workflow": ".github/workflows/trick-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402",
       "e2e_ci_commit": "714048f8b63c66cf13f4dbd9ec54e8f44d674392"
+    },
+    {
+      "id": "underpass",
+      "path": "labs/underpass",
+      "track": "network-services",
+      "provisional_difficulty": "beginner",
+      "primary_category": "service_pivot",
+      "secondary_categories": [
+        "exposed_interface"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "service_pivot.snmp-enumeration",
+        "service_pivot.ssh-credential",
+        "service_pivot.mosh-privilege-escalation"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072",
+      "note": "Historical real daloRADIUS 2.2 beta, SNMP, MariaDB (nine RADIUS records), SSH and Mosh. Independent non-root network client confirmed both active objectives: SSH authenticated as svcMosh and read /home/svcMosh/user.txt; genuine sudo mosh-server with interactive UDP mosh-client at UID 0 read /root/root.txt, exact matches to immutable manifest and three Challenge answers. Staged Flag CI https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072; merged main PR #146 at 9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c; GHCR https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028. Discovery/credential recovery from initial SNMP and complete native Web CRUD remain untested. Full-chain E2E remains configured, while staged_flag_e2e.status is passed.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Apache/PHP daloRADIUS 2.2 beta, MariaDB, net-snmp, OpenSSH, sudo, Mosh",
+        "initial_discovery": "UDP 161 SNMP system MIB points to authentic daloRADIUS operator UI",
+        "key_constraint_or_mechanism": "Historical default operator authentication, real radcheck MD5 user data, SSH and passwordless sudo mosh-server",
+        "attack_path": "SNMP discovery -> real daloRADIUS operator login -> offline credential recovery -> SSH svcMosh -> sudo mosh-server high UDP -> root",
+        "incremental_learning_value": "Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE",
+        "confidence": "original_upstream_php_ui_and_independent_ssh_user_mosh_udp_root_stage_flag_reads_verified_full_discovery_chain_unverified"
+      },
+      "skill_mapping_stage": "native_service_smoke_and_both_independent_stage_flag_reads_verified_full_attack_chain_not_replayed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/underpass-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "challenges/integrated/underpass/Underpass.md",
+        "challenges/network-services/underpass/snmp.md",
+        "challenges/linux-privilege-escalation/underpass/mosh.md"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "test_type": "independent_disposable_nonroot_network_client",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072",
+        "tested_commit": "4f8147120b7795d0c4f8d9d191e6c81ee9521df0",
+        "user": "real OpenSSH password authentication as svcMosh; cat /home/svcMosh/user.txt exact manifest/Challenge match",
+        "root": "real sudo mosh-server from svcMosh foothold; mosh-client UDP 60002 shell UID 0; cat /root/root.txt exact manifest/Challenge match",
+        "limitation": "SNMP recon, default operator credential discovery and offline hash recovery not replayed; full-chain E2E not asserted",
+        "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
+      }
     },
     {
       "id": "union",
@@ -1933,543 +2523,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "conversor",
-      "path": "labs/conversor",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "file_upload",
-      "secondary_categories": [
-        "file_read",
-        "command_injection",
-        "service_pivot"
-      ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "file_upload.path-override"
-      ],
-      "lab_ci_status": "partial",
-      "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Conversor Docker release currently offers two Challenges (Web and SSH/User) on one target. Web file-write/cron execution and SQLite credential/SSH pivot succeeded in independent CI before the deferred Root stage failed. The needrestart 3.7/Root route and reserved Root seed are retained for future work but are not an active Challenge or an E2E-verified claim. No SYS_PTRACE or Worker changes required for current scope.",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH (needrestart 3.7 reserved for future Root exercise)",
-        "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
-        "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
-        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data Web Flag -> SQLite MD5 recovery -> SSH labuser/User Flag (current finish; Root deferred)",
-        "incremental_learning_value": "Two active Challenges on one Docker Lab: Web file-write and cron execution, followed by database credential recovery and SSH User Flag. Root privilege escalation is deferred until validated under production-equivalent container constraints.",
-        "confidence": "Web and SSH/User checkpoints reached in independent CI; Root unverified and no longer offered"
-      },
-      "skill_mapping_stage": "web_and_user_active_root_deferred",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "pending",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "e2e_ci_type": "not_verified",
-      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml"
-    },
-    {
-      "id": "gavel",
-      "path": "labs/gavel",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "information_disclosure",
-        "exposed_interface",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "sqli.where-hidden",
-        "sqli.db-enumeration"
-      ],
-      "implemented_skills": [
-        "sqli.where-hidden",
-        "exposed_interface.admin-console",
-        "service_pivot.db-service"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://0xdf.gitlab.io/2026/03/14/htb-gavel.html",
-      "note": "HTB Gavel 独立单靶机复刻进行中：Ubuntu 22.04 / PHP 8.1 / Runkit7 / MySQL / OpenSSH，一个目标镜像复用四道累计 Challenge 与四枚版本化 Flag。实现暴露 Git 元数据、PDO emulated-prepare sort 注入、真实 Runkit bid-rule 执行，以及原生 C gavel-util/gaveld Unix-socket + SO_PEERCRED + RULE_PATH PHP CLI 配置边界。单靶机独立非 root 攻击端四阶段完整 E2E 已通过（https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407），准确验证 SQLi、Web、User、Root 四枚 Flag；lab_ci_status 为 full_chain_ci。Flag 01/02 是明确披露的 TryToPwn 学习阶段新增；原始 PHP/MySQL patch 未完全确认，原生二进制为行为/协议重建而非原 ELF 复制。与 Conversor/Bamboo 保持独立，不做跨机器合并。",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache 2.4, PHP 8.1, PECL runkit7 4.0.0a6, MySQL 8.0, OpenSSH, native C Unix-socket client/daemon",
-        "initial_discovery": "HTTP/SSH enumeration, gavel.htb vhost, exposed application .git metadata",
-        "key_constraint_or_mechanism": "PDO emulated-prepares placeholder desynchronization through the backtick-wrapped sort identifier; dynamic PHP rule execution via Runkit; local su transition despite SSH DenyUsers; root daemon trusts a caller-supplied readable RULE_PATH PHP ini",
-        "attack_path": "exposed Git -> PDO sort/user_id SQLi -> auctioneer bcrypt recovery -> Runkit bid-rule execution as www-data -> su auctioneer -> gavel-util/gaveld Unix-socket protocol -> RULE_PATH PHP CLI sandbox override -> root",
-        "incremental_learning_value": "One coherent PHP-to-root chain combines a non-obvious PDO emulated-prepare SQLi, real dynamic PHP function creation, a local-user pivot, and native Unix-socket peer-credential/protocol analysis with a PHP CLI configuration trust-boundary flaw. Four cumulative Challenges share one target.",
-        "confidence": "independent_four_flag_e2e_passed_original_native_elf_reconstructed"
-      },
-      "skill_mapping_stage": "verified_four_flag_lab_skill_mapping",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407",
-      "e2e_ci_commit": "c9ed54a0f77da212956569d256e3f7b2deffb1f9",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_workflow": ".github/workflows/gavel-e2e.yml"
-    },
-    {
-      "id": "nocturnal",
-      "path": "labs/nocturnal",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "idor",
-      "secondary_categories": [
-        "auth_session",
-        "command_injection",
-        "information_disclosure",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "idor.direct-object-access",
-        "idor.horizontal",
-        "auth_session.username-enumeration",
-        "command_injection.basic-rce",
-        "command_injection.escape-context",
-        "information_disclosure.chain-credential"
-      ],
-      "implemented_skills": [
-        "idor.direct-object-access",
-        "idor.horizontal",
-        "auth_session.username-enumeration",
-        "command_injection.basic-rce",
-        "command_injection.escape-context",
-        "information_disclosure.chain-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
-      "note": "One standalone HTB Nocturnal reproduction with four progressive Challenges and four distinct versioned Flags. Independent non-root network E2E verified IDOR, Amanda ODT disclosure, newline/Tab backup injection, SQLite MD5 and Tobias SSH, plus a real local ISPConfig 3.2.10p1 CVE-2023-46818 language-editor PHP injection yielding UID 0 and the exact Root Flag. No composite machine or platform deployment. Target image 160080135 bytes, runtime 109.1 MiB and 46 PIDs.",
-      "variant_profile": {
-        "technology": "Ubuntu 20.04, Nginx 1.18, PHP 7.4, SQLite, OpenSSH, MariaDB, ISPConfig 3.2.10p1 PHP CLI loopback panel",
-        "initial_discovery": "File-sharing portal, account creation and view.php username/file URL; response differences enumerate user accounts",
-        "key_constraint_or_mechanism": "The document viewer omits owner authorization; admin backup concatenates blacklist-filtered password into shell and misses newline/Tab; weak MD5 storage yields SSH pivot; real ISPConfig language editor is reachable only via local SSH forwarding",
-        "attack_path": "Public view.php IDOR -> Amanda privacy.odt Flag/admin credential -> backup shell injection as www-data Flag -> SQLite MD5 Tobias credential -> SSH User Flag -> SSH tunnel to 127.0.0.1:8080 -> ISPConfig CVE-2023-46818 -> Root Flag",
-        "incremental_learning_value": "Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target",
-        "confidence": "four_distinct_flags_real_network_only_full_chain_e2e_passed"
-      },
-      "skill_mapping_stage": "four_stage_idor_shell_injection_ssh_ispconfig_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/nocturnal-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430",
-      "e2e_ci_commit": "92c9932bc45c6196d7b3582a0f8c5ff798e593d2",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "nocturnal-file-access",
-        "nocturnal-backup",
-        "nocturnal-ssh",
-        "nocturnal-ispconfig"
-      ]
-    },
-    {
-      "id": "down",
-      "path": "labs/down",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "ssrf",
-      "secondary_categories": [
-        "information_disclosure",
-        "command_injection",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "ssrf.basic",
-        "ssrf.blacklist-bypass",
-        "command_injection.argument-injection",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "ssrf.basic",
-        "ssrf.blacklist-bypass",
-        "command_injection.argument-injection",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
-      "note": "HTB Down independent Ubuntu 22.04 single Docker Lab, versioned 0.3.0 with four distinct CI-generated-seed Flags and five reuse Challenges. Full real network-only E2E passed at https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005 (merge commit 0eb0077e): curl file:// local read Flag01, genuine nc netcat argument injection as www-data Web Flag02, genuine PSWM 1.5 cryptocode vault and OpenSSH aleks User Flag, sudo UID 0 Root Flag, including negative permission checks. Curl and Web Shell share www-data UID and Flag02 is not artificially shell-gated. Actual target image 92,433,014 bytes, 14.66 MiB RAM, 9 PIDs. Separate non-root attacker only in CI. PR #129 not merged to main or published; Worker deployment excluded. The original complete PHP site source is not publicly released and its page is independently authored.",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04; Apache 2.4.52 (Ubuntu family), PHP 8.1, curl 7.81.0, netcat-traditional, OpenSSH 8.9p1, PSWM 1.5 (upstream GPL-2.0) with cryptocode 0.1, sudo",
-        "initial_discovery": "Port 80 URL availability checker and port 22 SSH; dynamic server-side curl",
-        "key_constraint_or_mechanism": "HTTP URL-prefix check vs curl multi-argument file:// read; intval(port) validated while raw port passed to nc -e; world-readable weak-master PSWM vault; aleks is sudo group member",
-        "attack_path": "URL checker -> file:// source disclosure -> hidden expertmode TCP checker -> nc argument injection www-data -> PSWM encrypted vault -> recover aleks password -> SSH aleks -> sudo root",
-        "incremental_learning_value": "Single original Down Web-to-root chain with four distinct graded objectives: curl local-file read (Flag01), www-data native netcat argument injection (Flag02), upstream PSWM credential recovery and real SSH aleks (User), then native sudo root (Root). One Lab image is reused by five Challenges; Web flags share UID and are not artificially locked; SSH and Root Flags enforce real Unix access boundaries.",
-        "confidence": "four_stage_independent_network_full_chain_e2e_passed"
-      },
-      "skill_mapping_stage": "four_flag_five_challenges_real_single_target_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005",
-      "e2e_ci_commit": "0eb0077ef8bb2d0e6db0e2427f058efac0cbd654",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "ci_smoke_workflow": ".github/workflows/down-e2e.yml",
-      "challenge_slugs": [
-        "down",
-        "source-review",
-        "tcp-shell",
-        "ssh-credential",
-        "vault-recovery"
-      ],
-      "e2e_ci_workflow": ".github/workflows/down-e2e.yml"
-    },
-    {
-      "id": "cronos",
-      "path": "labs/cronos",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "sqli",
-      "secondary_categories": [
-        "command_injection",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "sqli.auth-bypass",
-        "command_injection.basic-rce"
-      ],
-      "implemented_skills": [
-        "sqli.auth-bypass",
-        "command_injection.basic-rce",
-        "command_injection.argument-injection"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
-      "note": "HTB Cronos source-backed independent reconstruction: Ubuntu 24.04 / BIND9 TCP/UDP 53 PTR+AXFR / Apache 3 VHosts / genuine Laravel Framework 13.45.0 built with Composer / PHP mysqli + MariaDB real SQL auth bypass / native ping and traceroute OS command injection / www-data-owned genuine Artisan executed by root cron. Four distinct CI-baked immutable 0.1.0 Flags and five Lab-reuse Challenges. Full current hardened network-only E2E passed at commit cdd23178 (run 46963748238), including command injection through normal ping host input and negative direct root read. Target image 145,685,786 bytes, 146.3 MiB runtime RAM, 32 PIDs. Generic image smoke passed at run 46963748233. Original 2017 Ubuntu 16.04, MySQL 5.7 and Laravel version do not match this modern maintained runtime. PR #134 is not merged or GHCR-published; Worker deployment out of scope.",
-      "variant_profile": {
-        "technology": "Ubuntu 24.04, BIND9, Apache2/PHP8.3, MariaDB mysqli, native ping/traceroute, genuine Composer Laravel 13 Artisan, cron, OpenSSH",
-        "initial_discovery": "TCP 22/53/80 and UDP 53, reverse PTR then DNS AXFR reveals admin VHost",
-        "key_constraint_or_mechanism": "BIND permit-transfer + PHP mysqli authentication query concatenation + shell command concatenation in network tools + www-data-writable artisan executed by root cron",
-        "attack_path": "PTR -> zone transfer -> hidden admin VHost -> SQLi auth bypass -> PHP exec command injection as www-data -> writable real Laravel artisan -> root cron",
-        "incremental_learning_value": "Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges.",
-        "confidence": "source_verified_genuine_4_stage_ci_passed"
-      },
-      "skill_mapping_stage": "four_flag_five_challenge_real_native_services_full_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/cronos-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238",
-      "e2e_ci_commit": "cdd23178186385d379d604ec61c86ee9c2ff70e9",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "ci_smoke_workflow": ".github/workflows/cronos-e2e.yml",
-      "challenge_slugs": [
-        "cronos",
-        "dns-discovery",
-        "admin-access",
-        "net-tool",
-        "cron-audit"
-      ]
-    },
-    {
-      "id": "era",
-      "path": "labs/era",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "idor",
-      "secondary_categories": [
-        "auth_session",
-        "information_disclosure",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "idor.direct-object-access",
-        "information_disclosure.backup-files"
-      ],
-      "implemented_skills": [
-        "idor.direct-object-access",
-        "idor.horizontal",
-        "idor.vertical",
-        "information_disclosure.backup-files",
-        "information_disclosure.chain-credential"
-      ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
-      "note": "Era merged into main via PR #136/#142/#147; 5 distinct release-versioned Flag values for 6 Challenges. Five separate Flag-location checks pass (46984455426): authenticated IDOR retrieves the admin ZIP/Archive Flag, account recovery exposes admin Identity token, native FTP obtains its audit Flag, a real SSH2 session reads User Flag, and root-file access is verified separately. Additional CI (46986576791) proves that the admin HTTP file preview opens a real SSH2 execution stream and that an eric-modified ELF with copied signer data is executed by actual root cron and retrieves the exact Root Flag. E2E is segmented, not a single uninterrupted attack path; HTTP's blind preview does not directly return the User Flag. Worker deployment is not tested.",
-      "variant_profile": {
-        "technology": "Debian 12, Nginx, PHP 8.2-FPM, SQLite, PHP SSH2, vsftpd, loopback OpenSSH, OpenSSL CMS, objcopy, cron",
-        "initial_discovery": "Static Era landing vhost and separate file.era.test storage application; numeric file IDs and real ZIP backup",
-        "key_constraint_or_mechanism": "Record lookup without user_id authorization; security-question reset uses untrusted username; admin preview accepts PHP stream wrappers; group-writable ELF executed by privileged cron",
-        "attack_path": "Register -> file IDOR/source+SQLite ZIP -> arbitrary security-question update -> administrator session -> FTP or PHP SSH2 -> ordinary user -> signed ELF monitor/cron privilege boundary",
-        "incremental_learning_value": "Real PHP/SQLite file IDOR and backup disclosure, account recovery authorization, genuine FTP and SSH2 services, and a group-writable signed ELF executed by root cron. Five distinct Flag targets have stage-specific CI proofs and explicit Challenge locations; avoid claiming one continuous full attack-chain E2E.",
-        "confidence": "independent_stage_ci_verified_not_continuous_full_chain"
-      },
-      "skill_mapping_stage": "segmented_five_target_ci_and_web_ssh2_root_cron_mechanism_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "ci_smoke_workflow": ".github/workflows/era-smoke.yml",
-      "challenge_slugs": [
-        "era-archive",
-        "era-identity",
-        "era-ftp",
-        "era-user",
-        "era-signer",
-        "era"
-      ],
-      "e2e_ci_type": "dedicated_lab_segmented",
-      "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
-      "e2e_ci_commit": "edc0f5b2bb996e7c3de5b54b0d41b1d7b1a02bfd"
-    },
-    {
-      "id": "underpass",
-      "path": "labs/underpass",
-      "track": "network-services",
-      "provisional_difficulty": "beginner",
-      "primary_category": "service_pivot",
-      "secondary_categories": [
-        "exposed_interface"
-      ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "service_pivot.snmp-enumeration",
-        "service_pivot.ssh-credential",
-        "service_pivot.mosh-privilege-escalation"
-      ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072",
-      "note": "Historical real daloRADIUS 2.2 beta, SNMP, MariaDB (nine RADIUS records), SSH and Mosh. Independent non-root network client confirmed both active objectives: SSH authenticated as svcMosh and read /home/svcMosh/user.txt; genuine sudo mosh-server with interactive UDP mosh-client at UID 0 read /root/root.txt, exact matches to immutable manifest and three Challenge answers. Staged Flag CI https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072; merged main PR #146 at 9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c; GHCR https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028. Discovery/credential recovery from initial SNMP and complete native Web CRUD remain untested. Full-chain E2E remains configured, while staged_flag_e2e.status is passed.",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache/PHP daloRADIUS 2.2 beta, MariaDB, net-snmp, OpenSSH, sudo, Mosh",
-        "initial_discovery": "UDP 161 SNMP system MIB points to authentic daloRADIUS operator UI",
-        "key_constraint_or_mechanism": "Historical default operator authentication, real radcheck MD5 user data, SSH and passwordless sudo mosh-server",
-        "attack_path": "SNMP discovery -> real daloRADIUS operator login -> offline credential recovery -> SSH svcMosh -> sudo mosh-server high UDP -> root",
-        "incremental_learning_value": "Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE",
-        "confidence": "original_upstream_php_ui_and_independent_ssh_user_mosh_udp_root_stage_flag_reads_verified_full_discovery_chain_unverified"
-      },
-      "skill_mapping_stage": "native_service_smoke_and_both_independent_stage_flag_reads_verified_full_attack_chain_not_replayed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "configured",
-      "e2e_ci_workflow": ".github/workflows/underpass-e2e.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "challenge_slugs": [
-        "challenges/integrated/underpass/Underpass.md",
-        "challenges/network-services/underpass/snmp.md",
-        "challenges/linux-privilege-escalation/underpass/mosh.md"
-      ],
-      "staged_flag_e2e": {
-        "status": "passed",
-        "test_type": "independent_disposable_nonroot_network_client",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072",
-        "tested_commit": "4f8147120b7795d0c4f8d9d191e6c81ee9521df0",
-        "user": "real OpenSSH password authentication as svcMosh; cat /home/svcMosh/user.txt exact manifest/Challenge match",
-        "root": "real sudo mosh-server from svcMosh foothold; mosh-client UDP 60002 shell UID 0; cat /root/root.txt exact manifest/Challenge match",
-        "limitation": "SNMP recon, default operator credential discovery and offline hash recovery not replayed; full-chain E2E not asserted",
-        "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
-        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
-      }
-    },
-    {
-      "id": "dog",
-      "path": "labs/dog",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "cms_vulnerability",
-      "secondary_categories": [
-        "information_disclosure",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "information_disclosure.config-leak",
-        "cms_vulnerability.plugin-rce",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "information_disclosure.config-leak",
-        "cms_vulnerability.plugin-rce",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
-      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest.",
-      "variant_profile": {
-        "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
-        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
-        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
-      },
-      "skill_mapping_stage": "validated_stage_based_network_e2e",
-      "manual_validation": {
-        "status": "not_reviewed"
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
-      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
-      "challenge_slugs": [
-        "challenges/integrated/dog/Dog.md",
-        "challenges/authentication/dog/blog-access.md",
-        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
-      ],
-      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
-      "e2e_ci_type": "dedicated_lab_segmented",
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
-      "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
-    },
-    {
-      "id": "code",
-      "path": "labs/code",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "exposed_interface",
-      "secondary_categories": [
-        "information_disclosure",
-        "file_read",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "file_read.path-traversal",
-        "file_read.nested-traversal",
-        "file_read.prefix-validation",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "implemented_skills": [
-        "file_read.path-traversal",
-        "file_read.nested-traversal",
-        "file_read.prefix-validation",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
-      "note": "Code was merged as Lab PR #163 and GHCR published by #47001008300 (existing code-latest and immutable code-sha-a3994b7a3e9a). Follow-up PR #175 adds independent full-chain E2E #47004725557: from public HTTP Python editor the tester extracted actual User Flag and SQLite account verifier, matched the verifier against a bounded training wordlist, authenticated as martin over SSH, proved Root Flag initially unreadable, invoked real sudo Backy path-validation flaw, and extracted actual Root Flag from archive. Both recovered Flags matched the immutable 0.1.0 release and all three Challenge answers. One isolated target; no Docker exec or direct filesystem access for player Flag retrieval. Normal-service CI and scope validation remain separate; Worker deployment not touched. Verified again on main: full-chain E2E #47005600517 passed and GHCR publisher #47005600357 pushed code-latest/code-sha-f76d222c7359 at sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf.",
-      "variant_profile": {
-        "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
-        "initial_discovery": "Python Code Editor on 5000 and SSH 22",
-        "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
-        "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
-        "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
-        "confidence": "independent_real_http_user_ssh_sudo_backy_root_flag_full_chain_e2e_passed"
-      },
-      "skill_mapping_stage": "full_independent_player_path_verified",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/code-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517",
-      "e2e_ci_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
-      "ci_smoke_workflow": ".github/workflows/code-business.yml",
-      "challenge_slugs": [
-        "challenges/code/Code.md",
-        "challenges/code-editor/一行不差.md",
-        "challenges/code-night-shift/夜班守则.md"
-      ],
-      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
-      "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
-      "e2e_ci_type": "dedicated_lab_full_chain"
-    },
-    {
-      "id": "previous",
-      "path": "labs/previous",
-      "track": "web",
-      "provisional_difficulty": "intermediate",
-      "primary_category": "auth_session",
-      "secondary_categories": [
-        "file_read",
-        "service_pivot"
-      ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "auth_session.middleware-authorization-bypass",
-        "file_read.path-traversal"
-      ],
-      "lab_ci_status": "partial",
-      "evidence": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-      "note": "HTB Previous is being reconstructed as one Ubuntu 22.04 single-container Lab with four separate Flag stages and five reusable Challenges. The implementation branch lab/htb-previous includes the real Next.js 15.2.2 / NextAuth 4.24.11 app, Middleware authorization boundary, download path traversal, compiled-handler credential disclosure, OpenSSH and Terraform Provider path. Docker build and independent four-stage E2E are not yet verified; no GHCR publication is claimed.",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Nginx, Next.js 15.2.2, NextAuth 4.24.11, OpenSSH, Terraform 1.8.5, HashiCorp Terraform Plugin SDK",
-        "initial_discovery": "PreviousJS public product page -> sign-in -> protected /docs/content/examples and downloadable example",
-        "key_constraint_or_mechanism": "Next.js Middleware authorization bypass (CVE-2025-29927); genuine download API path traversal to the compiled NextAuth handler and adjacent flag2.txt; reused credential for SSH; sudo Terraform rule and weak source_path validation",
-        "attack_path": "Middleware bypass -> Docs Flag -> download path traversal -> flag2.txt -> compiled NextAuth credential -> SSH jeremy/User Flag -> sudo Terraform symlink read -> Root Flag",
-        "incremental_learning_value": "Four independently graded stages on one target: modern Next.js authorization bypass, direct path traversal file read, application credential discovery and SSH foothold, then Terraform-based Linux privilege escalation. Flag 2 is deliberately a standalone adjacent file; inspecting the compiled handler is only required for the SSH stage.",
-        "confidence": "implementation_in_progress_no_docker_or_e2e_evidence"
-      },
-      "skill_mapping_stage": "awaiting_dedicated_e2e_validation",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": ".github/workflows/previous-e2e.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "e2e_ci_type": "not_verified",
-      "ci_smoke_workflow": ".github/workflows/previous-e2e.yml",
-      "challenge_slugs": [
-        "previous-docs-access",
-        "previous-file-read",
-        "previous-linux-foothold",
-        "previous-linux-root",
-        "previous-integrated"
-      ]
     }
   ],
   "backlog": [
@@ -3297,7 +3350,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选库冻结，按原题逐台独立复刻并完成验收。当前先做 HTB Conversor；不在单机完成前规划跨机器合并。",
+    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成 HTTP E2E 与基础桌面页面 smoke，之后继续处理 main 中已有的 HTB Conversor。",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -3329,12 +3382,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Previous 已由用户选定为当前制作目标；先完成四阶段真实攻击链 E2E，再选择下一台。",
+    "preferred_start": "HTB Previous 四阶段真实攻击链 E2E 已通过；先完成 PR #189 的 main 同步与合并，再选择下一台。",
     "next_candidates": [
       "previous"
     ],
-    "next_review": "2026-12-03：Code 已完成完整攻击链 CI。用户选定 HTB Previous；四个 Flag、五个 Challenge、单容器方案已写入分支 lab/htb-previous。当前 Docker 构建和专用 E2E 尚待执行，不得提前标记完成。",
-    "selection_reason": "优先补充现代 Next.js Middleware 授权绕过与真实路径遍历场景，同时保留原题 SSH/Terraform 提权链；四个 Flag 分别对应独立学习阶段。",
+    "next_review": "2026-12-04：HTB Previous 已通过专用完整攻击链 E2E（CI #47154889678），四枚 Flag、五个 Challenge、单容器构建和运行限制均通过。PR #189 已同步最新 main，待完成合并；合并前不切换下一台。",
+    "selection_reason": "HTB Previous 补充现代 Next.js Middleware 授权绕过、真实下载路径遍历、SSH 凭据发现和 Terraform 提权链；四阶段 Flag 分别对应独立学习目标。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
