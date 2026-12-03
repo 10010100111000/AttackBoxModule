@@ -1,4 +1,4 @@
-name: Health application and target smoke
+name: Health application and target acceptance
 
 on:
   push:
@@ -83,9 +83,23 @@ jobs:
           HEALTH_RECEIVER_LOG: /tmp/health-receiver.jsonl
         run: python3 labs/health/tests/business.py
 
+      - name: Install SSH password test client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+
+      - name: Verify the complete player-side Web-to-Root chain
+        env:
+          HEALTH_BASE_URL: http://127.0.0.1:18000
+          HEALTH_RECEIVER_LOG: /tmp/health-receiver.jsonl
+          HEALTH_SSH_PORT: "12222"
+        run: python3 labs/health/tests/attack_chain.py
+
       - name: Inspect target logs on failure
         if: failure()
-        run: docker logs health-ci || true
+        run: |
+          docker logs health-ci || true
+          tail -n 30 /tmp/health-receiver.log || true
 
       - name: Cleanup
         if: always()
