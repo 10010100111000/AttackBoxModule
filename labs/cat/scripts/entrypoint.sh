@@ -5,6 +5,7 @@ grep -q 'cat.trytopwn.test' /etc/hosts || printf '127.0.0.1 cat.trytopwn.test\n'
 mkdir -p /var/www/cat.trytopwn.test/uploads /var/www/flags /databases /var/mail \
     /run/sshd /run/supervisor /var/log/apache2 /var/log/supervisor \
     /home/jobert/.cache/cat-reviewer
+chown -R jobert:jobert /home/jobert/.cache
 
 if [ ! -x /usr/local/bin/gitea ]; then
     xz -dc /opt/gitea.xz > /usr/local/bin/gitea.tmp
