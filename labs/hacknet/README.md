@@ -25,7 +25,7 @@ The database listens only on loopback. The target exposes HTTP and SSH only. The
 ## Application behavior
 
 The reconstructed social network provides:
-- account registration, sign-in and sign-out;
+- account registration, sign-in and sign-out (the original weak password policy is preserved, including short passwords);
 - real Django admin static assets, the pinned jQuery 3.7.1 distribution and the `/static/icon.png` asset are served, matching the original application's static surface (the admin URL itself is not exposed);
 - registration creates hidden-by-default player profiles; users can independently control search visibility and hidden status; profile viewing, editing and real ImageField profile-image uploads (PNG/JPEG/WebP validated with Pillow);
 - post creation, 25 distinct community notes, Explore feed, keyword search and pagination;

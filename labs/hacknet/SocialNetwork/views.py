@@ -59,8 +59,6 @@ def register(request):
         password = request.POST.get("password", "")
         if not email or not username or not password:
             messages.error(request, "Complete every field before creating an account.")
-        elif len(password) < 8:
-            messages.error(request, "Use a password with at least eight characters.")
         elif SocialUser.objects.filter(Q(email=email) | Q(username=username)).exists():
             messages.error(request, "User exists. Choose a different email and username.")
         else:

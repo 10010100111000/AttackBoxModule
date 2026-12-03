@@ -100,10 +100,10 @@ def main() -> None:
 
     alice = session()
     bob = session()
-    register(alice, "smoke-alice@trytopwn.test", "smoke-alice", "Smoke-Alice-Password")
-    register(bob, "smoke-bob@trytopwn.test", "smoke-bob", "Smoke-Bob-Password")
-    login(alice, "smoke-alice@trytopwn.test", "Smoke-Alice-Password")
-    login(bob, "smoke-bob@trytopwn.test", "Smoke-Bob-Password")
+    register(alice, "smoke-alice@trytopwn.test", "smoke-alice", "0xdf")
+    register(bob, "smoke-bob@trytopwn.test", "smoke-bob", "0xdf2")
+    login(alice, "smoke-alice@trytopwn.test", "0xdf")
+    login(bob, "smoke-bob@trytopwn.test", "0xdf2")
 
     alice_profile = alice.get(BASE + "/profile", allow_redirects=True, timeout=15)
     alice_match = re.search(r"/profile/(\d+)", alice_profile.url)

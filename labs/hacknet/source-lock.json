@@ -22,7 +22,8 @@
     "jquery": "3.7.1, observed from /static/jquery-3.7.1.min.js",
     "post_10": "Post #10 is authored by glitch and dated 2025-02-10 20:09 (UTC); the public writeup's SSTI walkthrough targets /likes/10.",
     "static_icon": "/static/icon.png returns a PNG asset; /static/ directory listing is disabled.",
-    "new_player_visibility": "The published SSTI user dump shows the newly registered player account with is_hidden=True and is_public=True after the profile edit script; the reconstruction preserves hidden-by-default registration."
+    "new_player_visibility": "The published SSTI user dump shows the newly registered player account with is_hidden=True and is_public=True after the profile edit script; the reconstruction preserves hidden-by-default registration.",
+    "registration": "The published reference walkthrough creates the initial player account with the three-character password '0xdf'; the reconstruction deliberately does not enforce an artificial eight-character minimum."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -43,7 +44,8 @@
     "post_dates": "Seeded Post #10 uses the original observed timestamp 2025-02-10 20:09 UTC. Other seed post timestamps are placed at one-hour intervals around it so the Explore feed remains deterministic.",
     "comment_ui": "Explore comment threads are collapsed by default and expanded on demand, matching the original click-to-expand interaction.",
     "player_visibility": "Newly registered SocialUser rows are created with is_hidden=True. The profile editor uses a hidden input plus checkbox to preserve the existing value when the exploit client's multipart request omits is_hidden, while allowing ordinary users to explicitly unhide.",
-    "community_seed": "25 distinct natural-language posts with deterministic historical dates, 12 seeded discussion comments, 46 historical messages and accepted contact links for the existing message participants. Post #10 remains at the observed 2025-02-10 20:09 UTC."
+    "community_seed": "25 distinct natural-language posts with deterministic historical dates, 12 seeded discussion comments, 46 historical messages and accepted contact links for the existing message participants. Post #10 remains at the observed 2025-02-10 20:09 UTC.",
+    "password_policy": "Preserve the original weak registration policy. Registration requires non-empty email, username and password but does not impose a minimum password length; the account password is stored as recoverable text in the historical application model."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -96,7 +98,8 @@
       "Explore comment threads expand/collapse through the local jQuery interaction.",
       "New player accounts start hidden; an owner can unhide through the profile editor, and hidden profiles return the default Django 404 to other users.",
       "Explore contains distinct community posts rather than a repeated five-item placeholder template.",
-      "Initial application database contains 46 historical messages, 12 comments and accepted contact relationships for the existing conversation participants."
+      "Initial application database contains 46 historical messages, 12 comments and accepted contact relationships for the existing conversation participants.",
+      "The independent normal-business smoke registers and logs in with short passwords (0xdf and 0xdf2), matching the original application's weak policy."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
