@@ -28,7 +28,7 @@
 
 ## 当前制作顺序
 
-当前由用户选定的 **HTB Previous** 是正在制作的单机目标。范围为 Next.js 15.2.2 Middleware 授权绕过、下载接口路径遍历、编译后的 NextAuth 凭据发现、SSH User 与 Terraform Root。四个 Flag、五个 Challenge 和单镜像单容器方案已确定；分支 `lab/htb-previous` 正在实现。Docker 构建和四阶段独立 E2E 尚未通过，不得提前标记完成。
+用户选定的 **HTB Previous** 已完成四阶段真实攻击链 E2E（[CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)）：Next.js Middleware 绕过、下载路径遍历、NextAuth 凭据恢复与 SSH、sudo Terraform Provider symlink Root 均通过。目标镜像 154,088,097 bytes，运行内存 49.7 MiB、18 PIDs。PR #189 已同步最新 main，待完成合并；合并前不启动下一台。
 
 候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 

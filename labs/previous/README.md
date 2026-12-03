@@ -1,6 +1,6 @@
 # Previous — HTB single-target reconstruction
 
-**Status:** implementation in progress on branch lab/htb-previous; no PR opened. This is an independent reconstruction from public evidence, not an official HTB image.
+**Status:** four-stage dedicated E2E passed (CI [#47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)); PR [#189](https://github.com/10010100111000/AttackBoxModule/pull/189) is open, synchronized with latest main and pending merge. This is an independent reconstruction from public evidence, not an official HTB image.
 
 ## Sources and fidelity
 
