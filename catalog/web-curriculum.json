@@ -2268,7 +2268,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47002393154",
-      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Normal public site, CRM auth and data, Flag seed sync, restart and health smoke CI #47002393154 passed (285,143,094-byte image, 111 MiB runtime). Staged CI #47004718850 and #47005136314 proved native Website create/edit lower-case PHP denial plus case-variant CVE-2023-30253 execution returning exact Web Flag over HTTP, then actual CRM credential reuse via SSH larissa returning exact User Flag. Both full workflow attempts FAILED at native Enlightenment SUID root stage; restoring /dev/net did not fix it. Root Flag unverified; PR #160 draft, not merged/published.",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Normal public site, CRM auth and data, Flag seed sync, restart and health smoke CI #47002393154 passed (285,143,094-byte image, 111 MiB runtime). Staged CI #47004718850 and #47005136314 proved native Website create/edit lower-case PHP denial plus case-variant CVE-2023-30253 execution returning exact Web Flag over HTTP, then actual CRM credential reuse via SSH larissa returning exact User Flag. Both full workflow attempts FAILED at native Enlightenment SUID root stage; Root cause diagnosed in CI #47006159795: larissa belongs to no allowed Enlightenment sysactions groups (adm group empty; user * deny *), despite native helper mode 4750 root:larissa. The Root stage still needs a successful retest. Root Flag unverified; PR #160 draft, not merged/published.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
         "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
@@ -2289,8 +2289,8 @@
       },
       "e2e_ci_status": "failed",
       "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314",
-      "e2e_ci_commit": "0b71a49d62e3db1ac51b3f85f1cef7e2b331a8e3",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006159795",
+      "e2e_ci_commit": "76e7885cc655db40bc97ee6a5c73b49e92c7c4fd",
       "challenge_slugs": [
         "boardlight-web",
         "boardlight"
@@ -2300,8 +2300,9 @@
         "web": "passed",
         "user": "passed",
         "root": "failed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314",
-        "scope": "HTTP Website editor Web Flag; SSH as larissa User Flag; local SUID Root attempt failed"
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006159795",
+        "scope": "HTTP Website editor Web Flag; SSH as larissa User Flag; local SUID Root attempt failed",
+        "blocker": "CI confirms larissa supplementary groups omitted (only larissa:1000), while genuine sysactions.conf allows adm and then denies everyone else; SUID 4750 root:larissa is present but does not bypass internal authorization."
       }
     }
   ],
