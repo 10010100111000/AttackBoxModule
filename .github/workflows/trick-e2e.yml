@@ -9,7 +9,7 @@ on:
       - "challenges/startpoint/trick-marketing-access/**"
       - "challenges/linux-privilege-escalation/trick-service-recovery/**"
       - "scripts/generate_trick_release.py"
-      - "scripts/prepare_trick_payroll_source.py"
+      - "labs/trick/scripts/prepare_payroll_source.py"
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/trick-e2e.yml"
 permissions:
@@ -78,7 +78,7 @@ jobs:
           PY
 
       - name: Syntax-check generator and acceptance client
-        run: python3 -m py_compile scripts/generate_trick_release.py scripts/prepare_trick_payroll_source.py scripts/sync_challenge_writeups.py labs/trick/tests/acceptance.py
+        run: python3 -m py_compile scripts/generate_trick_release.py labs/trick/scripts/prepare_payroll_source.py scripts/sync_challenge_writeups.py labs/trick/tests/acceptance.py
 
       - name: Build the single Trick target image
         run: |
