@@ -1,0 +1,66 @@
+{
+  "users": [
+    {
+      "username": "admin@imagery.lab",
+      "password": "5d9c1d507a3f76af1e5c97a3ad1eaa31",
+      "isAdmin": true,
+      "displayId": "a1b2c3d4",
+      "login_attempts": 0,
+      "isTestuser": false,
+      "failed_login_attempts": 0,
+      "locked_until": null,
+      "createdAt": "2025-08-06T11:55:00Z",
+      "displayName": "admin"
+    },
+    {
+      "username": "testuser@imagery.lab",
+      "password": "2c65c8d7bfbca32a3ed42596192384f6",
+      "isAdmin": false,
+      "displayId": "e5f6g7h8",
+      "login_attempts": 0,
+      "isTestuser": true,
+      "failed_login_attempts": 0,
+      "locked_until": null,
+      "createdAt": "2025-08-06T11:55:00Z",
+      "displayName": "testuser"
+    },
+    {
+      "username": "gallery.member@imagery.lab",
+      "password": "465e929fc1e0853025faad58fc8cb47d",
+      "isAdmin": false,
+      "displayId": "3500c683",
+      "login_attempts": 0,
+      "isTestuser": false,
+      "failed_login_attempts": 0,
+      "locked_until": null,
+      "createdAt": "2025-08-06T11:55:00Z",
+      "displayName": "gallery.member"
+    }
+  ],
+  "images": [],
+  "image_collections": [
+    {
+      "name": "My Images"
+    },
+    {
+      "name": "Unsorted"
+    },
+    {
+      "name": "Converted"
+    },
+    {
+      "name": "Transformed"
+    }
+  ],
+  "bug_reports": [
+    {
+      "id": "imagery-audit-record",
+      "name": "Quarterly image-service integration audit",
+      "details": "Internal review reference: TTP{c5e4z3nfgwi6oa2y}",
+      "reporter": "security@imagery.lab",
+      "reporterDisplayId": "a1b2c3d4",
+      "timestamp": "2025-08-06T12:00:00",
+      "createdAt": "2025-08-06T12:00:00"
+    }
+  ]
+}

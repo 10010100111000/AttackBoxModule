@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Gallery</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <nav class="topbar">
+    <a class="brand" href="/" onclick="navigateTo('home');return false"><span class="brand-mark">I</span><span>Image Gallery</span></a>
+    <div class="nav-links">
+      <button onclick="navigateTo('home')">Home</button>
+      <button onclick="navigateTo('gallery')">Gallery</button>
+      <button onclick="navigateTo('upload')">Upload</button>
+      <button id="reportNav" onclick="navigateTo('reportBug')">Report Bug</button>
+      <button id="adminNav" class="hidden" onclick="navigateTo('adminPanel')">Admin</button>
+    </div>
+    <div class="account-actions">
+      <span id="accountName" class="account-name"></span>
+      <button id="loginNav" class="button button-quiet" onclick="navigateTo('login')">Sign in</button>
+      <button id="registerNav" class="button button-primary" onclick="navigateTo('register')">Create account</button>
+      <button id="logoutNav" class="button button-quiet hidden" onclick="logout()">Sign out</button>
+    </div>
+  </nav>
+  <main class="shell">
+    <div id="notice" class="notice hidden" role="status"></div>
+    <section id="homePage" class="page-content hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR PERSONAL IMAGE SPACE</p>
+        <h1>A place for every picture.</h1>
+        <p class="hero-subtitle">Upload, organize and revisit the moments worth keeping. Keep your collections tidy and your favorite images close.</p>
+        <div class="hero-actions"><button class="button button-primary button-large" onclick="navigateTo('gallery')">Open gallery</button><button class="button button-outline button-large" onclick="navigateTo('upload')">Upload an image</button></div>
+        <div class="hero-meta"><span class="status-dot"></span> Private collections · Simple image management</div>
+      </div>
+      <div class="hero-art"><div class="photo photo-back"></div><div class="photo photo-front"><div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div></div><div class="art-note"><span class="note-icon">✦</span><span><strong>Your memories</strong><small>Organized in one place</small></span></div></div>
+    </section>
+    <section id="loginPage" class="page-content auth-page hidden"><div class="auth-card"><p class="eyebrow">WELCOME BACK</p><h1>Sign in</h1><p class="muted">Access your gallery and collections.</p><form id="loginForm" class="stack-form"><label>Email address<input name="username" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="button button-primary button-full" type="submit">Sign in</button></form><p class="auth-switch">New here? <a href="#" onclick="navigateTo('register');return false">Create an account</a></p></div></section>
+    <section id="registerPage" class="page-content auth-page hidden"><div class="auth-card"><p class="eyebrow">START COLLECTING</p><h1>Create account</h1><p class="muted">Set up a personal space for your images.</p><form id="registerForm" class="stack-form"><label>Email address<input name="username" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label><button class="button button-primary button-full" type="submit">Create account</button></form><p class="auth-switch">Already registered? <a href="#" onclick="navigateTo('login');return false">Sign in</a></p></div></section>
+    <section id="galleryPage" class="page-content hidden"><div class="section-heading"><div><p class="eyebrow">YOUR COLLECTIONS</p><h1>Gallery</h1><p class="muted">Browse the images you have uploaded.</p></div><button class="button button-primary" onclick="navigateTo('upload')">＋ Upload image</button></div><div id="collectionFilters" class="filter-row"></div><div id="galleryGrid" class="gallery-grid"></div><div id="emptyGallery" class="empty-state hidden"><div class="empty-icon">▧</div><h2>Your gallery is waiting</h2><p>Upload your first image to start a collection.</p><button class="button button-primary" onclick="navigateTo('upload')">Upload an image</button></div></section>
+    <section id="uploadPage" class="page-content hidden"><div class="section-heading"><div><p class="eyebrow">ADD TO YOUR SPACE</p><h1>Upload image</h1><p class="muted">Add a picture with a title and a little context.</p></div></div><div class="form-card"><form id="uploadForm" class="stack-form"><label class="file-drop"><span class="file-icon">↥</span><strong>Choose an image</strong><small>PNG, JPG, GIF or WEBP · Up to 8 MiB</small><input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required></label><div class="form-grid"><label>Title<input name="title" maxlength="120" placeholder="A memorable title"></label><label>Collection<select name="group"><option>My Images</option><option>Unsorted</option><option>Converted</option><option>Transformed</option></select></label></div><label>Description<textarea name="description" rows="3" maxlength="500" placeholder="Add a short description (optional)"></textarea></label><div class="form-actions"><button class="button button-primary" type="submit">Upload image</button><button class="button button-quiet" type="button" onclick="navigateTo('gallery')">Cancel</button></div></form></div></section>
+    <section id="reportBugPage" class="page-content hidden"><div class="section-heading"><div><p class="eyebrow">HELP US IMPROVE</p><h1>Report a bug</h1><p class="muted">Describe what happened and our team will review your report.</p></div></div><div class="form-card narrow-card"><form id="bugForm" class="stack-form"><label>Report title<input name="name" required maxlength="120" placeholder="A short description"></label><label>Details<textarea name="details" required rows="6" maxlength="5000" placeholder="What did you expect to happen? What happened instead?"></textarea></label><button class="button button-primary" type="submit">Submit report</button></form></div></section>
+    <section id="adminPanelPage" class="page-content hidden"><div class="section-heading"><div><p class="eyebrow">WORKSPACE MANAGEMENT</p><h1>Admin panel</h1><p class="muted">Review member activity and submitted reports.</p></div><button class="button button-outline" onclick="loadAdminPanelContent()">Refresh</button></div><div class="admin-columns"><div class="panel-card"><div class="panel-heading"><h2>Members</h2><span id="memberCount" class="count-pill">0</span></div><div id="usersList" class="users-list"></div></div><div class="panel-card"><div class="panel-heading"><h2>Bug reports</h2><span id="reportCount" class="count-pill">0</span></div><div id="bugReportsList" class="reports-list"></div><p id="noBugReports" class="muted empty-inline hidden">No reports have been submitted.</p></div></div></section>
+  </main>
+  <div id="transformModal" class="modal hidden"><div class="modal-backdrop" onclick="closeTransform()"></div><div class="modal-card"><button class="modal-close" onclick="closeTransform()">×</button><p class="eyebrow">IMAGE TOOLS</p><h2>Visual transformation</h2><form id="transformForm" class="stack-form"><label>Transformation<select name="transformType" id="transformType"><option value="crop">Crop</option><option value="rotate">Rotate</option><option value="saturation">Saturation</option><option value="brightness">Brightness</option><option value="contrast">Contrast</option></select></label><div id="cropFields" class="form-grid"><label>X<input name="x" value="0"></label><label>Y<input name="y" value="0"></label><label>Width<input name="width" value="160"></label><label>Height<input name="height" value="160"></label></div><label id="valueField" class="hidden">Value<input name="value" type="number" step="0.1" value="1"></label><label id="degreesField" class="hidden">Degrees<input name="degrees" type="number" value="90"></label><button class="button button-primary button-full" type="submit">Apply transformation</button></form></div></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

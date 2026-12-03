@@ -1,0 +1,116 @@
+name: Usage player-facing Challenge content validation
+
+on:
+  pull_request:
+    paths:
+      - "challenges/startpoint/usage/**"
+      - "challenges/sql-injection/11-usage/**"
+      - "challenges/file-security/usage/**"
+      - "challenges/linux-privilege-escalation/usage/**"
+      - ".github/workflows/usage-business.yml"
+      - ".github/workflows/usage-challenge-content.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  challenge-content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Challenge metadata, objectives and player disclosure
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+
+          root = pathlib.Path(".")
+          flags = json.loads(
+              (root / "labs/usage/flags/releases/0.1.0.json").read_text()
+          )["flags"]
+
+          cases = {
+              "challenges/startpoint/usage/Usage.md": {
+                  "category": "Linux Privilege Escalation",
+                  "level": "hard",
+                  "tags": ["SQLi", "File Upload", "Sudo"],
+                  "answers": [flags["user"], flags["root"]],
+                  "titles": ["Web foothold (User Flag)", "System privilege (Root Flag)"],
+                  "ports": ["TCP 80", "TCP 22"],
+              },
+              "challenges/sql-injection/11-usage/blind-recovery.md": {
+                  "category": "Web Security",
+                  "level": "hard",
+                  "tags": ["SQLi"],
+                  "answers": [flags["database"]],
+                  "titles": ["Blind Recovery"],
+                  "ports": ["TCP 80"],
+              },
+              "challenges/file-security/usage/admin-avatar-upload.md": {
+                  "category": "Web Security",
+                  "level": "medium",
+                  "tags": ["File Upload"],
+                  "answers": [flags["user"]],
+                  "titles": ["Admin Avatar Upload"],
+                  "ports": ["TCP 80"],
+              },
+              "challenges/linux-privilege-escalation/usage/7za-listfile.md": {
+                  "category": "Linux Privilege Escalation",
+                  "level": "medium",
+                  "tags": ["Sudo"],
+                  "answers": [flags["root"]],
+                  "titles": ["Archive Maintenance"],
+                  "ports": ["TCP 22"],
+              },
+          }
+
+          internal_details = (
+              "admin_users", "remember_token", "/root/root.txt",
+              "/home/dash/user.txt", "@listfile", "p7zip", "1.8.19",
+              "dash", "xander", "admin.usage.htb",
+          )
+
+          for relative, expected in cases.items():
+              text = (root / relative).read_text()
+              match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
+              assert match, f"{relative}: missing YAML frontmatter"
+              frontmatter, body = match.groups()
+
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              lab = re.search(r"(?m)^lab:\s*(.+)$", frontmatter)
+              tags_block = re.search(
+                  r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter
+              )
+              assert category and category.group(1).strip() == expected["category"], relative
+              assert level and level.group(1).strip() == expected["level"], relative
+              assert lab and lab.group(1).strip() == "usage", relative
+              assert tags_block, relative
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
+              assert tags == expected["tags"], (relative, tags)
+              assert not re.search(r"(?m)^hint\s*:", text), f"{relative}: legacy hint remains"
+
+              answers = re.findall(r'(?m)^answer:\s*"([^"]+)"\s*$', text)
+              titles = re.findall(r"(?m)^title:\s*(.+)$", text)
+              assert answers == expected["answers"], (relative, answers)
+              assert titles == expected["titles"], (relative, titles)
+
+              assert "<TARGET_IP> usage.htb" in body, f"{relative}: missing hosts setup"
+              assert "admin.usage.htb" not in body, f"{relative}: hidden vhost pre-disclosed"
+              for port in expected["ports"]:
+                  assert port in body, f"{relative}: missing {port}"
+              for detail in internal_details:
+                  assert detail.lower() not in body.lower(), (
+                      f"{relative}: player-facing implementation detail {detail!r}"
+                  )
+
+          admin = (root / "challenges/file-security/usage/admin-avatar-upload.md").read_text()
+          archive = (root / "challenges/linux-privilege-escalation/usage/7za-listfile.md").read_text()
+          assert "前置条件" in admin and "管理后台" in admin
+          assert "前置条件" in archive and "SSH" in archive and "TCP 22" in archive
+
+          print("PASS: Usage Challenge metadata, Flag bindings, hosts/ports, prerequisites and non-disclosure")
+          PY

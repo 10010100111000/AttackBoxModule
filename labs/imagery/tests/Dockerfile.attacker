@@ -1,0 +1,8 @@
+FROM python:3.12.7-slim-bookworm
+RUN pip install --no-cache-dir requests==2.32.3 pyAesCrypt==6.1.1
+WORKDIR /attack
+COPY test_attack_chain.py wordlist.txt /attack/
+ENV HOME=/tmp/attacker
+RUN mkdir -p /tmp/attacker && chown -R 65534:65534 /tmp/attacker /attack
+USER 65534:65534
+CMD ["python3", "/attack/test_attack_chain.py"]
