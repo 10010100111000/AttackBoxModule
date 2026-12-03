@@ -70,6 +70,8 @@ def main():
     profile = session.get(f"{base}/management/profile", timeout=timeout)
     profile.raise_for_status()
     assert "Profile Picture" in profile.text, "profile page was not reached"
+    token = re.search(r'name="_token"\s+value="([^"]+)"', profile.text)
+    assert token, "authenticated profile page did not expose a fresh CSRF token"
 
     # A normal image upload must become the authenticated user's persistent profile picture.
     avatar_image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=")
