@@ -68,3 +68,8 @@ The dedicated black-box CI must pass the complete target-to-bot-to-Flag path. On
 The runtime image is based on Alpine 3.23 to use the stable `chromium-headless-shell` package. It deliberately does **not** install `chromium-chromedriver`, since that package depends on the full `chromium` browser. Bot automation uses `pyppeteer==2.0.0` with the explicit system executable `/usr/bin/chromium-headless-shell`; it does not download another browser. The bot remains in the same target container and does not use Worker for reviews or Flags.
 
 Run the CI end-to-end attacker-path test before marking the Lab complete. Actual target image size and memory must be measured from the built target image; do not include CI helper image sizes in the Lab's delivery metrics.
+
+
+## Contact form validation
+
+The contact form now preserves the visitor's entered values when server-side validation fails, with all values HTML-escaped before they are placed back into the form. Age uses a numeric control with the same 1–120 range enforced by the backend. After a successful queue operation the form is cleared, while the receipt remains available through the separate submission workflow. The black-box test checks both validation feedback and the successful submission handoff.
