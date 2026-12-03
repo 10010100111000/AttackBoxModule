@@ -68,7 +68,7 @@ jobs:
       - name: Static validation
         run: |
           set -euo pipefail
-          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py scripts/generate_chemistry_release.py
+          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py labs/chemistry/tests/root_stage.py scripts/generate_chemistry_release.py
           bash -n labs/chemistry/scripts/entrypoint.sh
           python3 -m json.tool labs/chemistry/source-lock.json >/dev/null
           grep -q 'pymatgen==2023.12.18' labs/chemistry/requirements.txt
@@ -100,6 +100,14 @@ jobs:
       - name: Verify normal Flask application business
         run: |
           docker run --rm --name chemistry-business --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 ttp-chemistry-player:ci python /attacker/business.py
+
+      - name: Verify isolated rosa-to-root stage from the published foothold
+        env:
+          ROSA_PASSWORD: unicorniosrosados
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          docker run --rm --name chemistry-root-stage --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_HOST=chemistry-target -e ROSA_PASSWORD -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-chemistry-player:ci python /attacker/root_stage.py
 
       - name: Execute the real CIF to Root player chain
         env:
