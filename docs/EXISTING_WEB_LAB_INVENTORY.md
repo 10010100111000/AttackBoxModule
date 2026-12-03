@@ -98,7 +98,7 @@
 
 ## 下一步
 
-**当前 catalog 共 41 台 Lab，38 台具备相应 E2E 通过证据（30 台统一、6 台专用完整链、2 台 Era/Dog 专用分段），其余以 JSON 的状态为准。Dog 已合并 main 并经 GHCR CI 发布；Era 已合并 main 并自动发布，5 枚 Flag 与 6 道 Challenge 已同步；其 Web SSH2 和 Root Cron 的验证范围在专项 CI 中独立标记。** 原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。 Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；未独立验证完整 Mosh UDP/PTY 与写表单，故 E2E 仍归类为 `configured`。
+**当前 catalog 共 42 台 Lab，40 台具备相应 E2E 通过证据（30 台统一、7 台专用完整链、3 台专用分段），其余以 JSON 的状态为准。** Ledger 已完成单容器构建、普通业务回归及三阶段真实 HTTP E2E，PR #179 待评审合并；Dog 与 Era 已合并 main 并自动发布。原有 Race、Environment、Gavel 和 Down 状态不受本轮修改影响。Underpass 的真实 Operator 登录、9 条 RADIUS 账户、PHP 语法、Flag 映射、服务启动及 GHCR 主分支发布已通过；完整 Mosh UDP/PTY 和写表单范围仍标记为 `configured`.
 
 ## Race 发布门槛
 
