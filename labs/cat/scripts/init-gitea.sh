@@ -10,6 +10,8 @@ AXEL_PASSWORD='aNdZwgC4tI9gnVXv_e3Q'
 
 mkdir -p /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data \
     /var/lib/gitea/log /var/lib/gitea/repositories
+chown git:git /etc/gitea
+chmod 0750 /etc/gitea
 if [ -f /var/lib/gitea/.initialized ]; then
     exit 0
 fi
