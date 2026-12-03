@@ -84,6 +84,8 @@ jobs:
           set -euo pipefail
           docker exec hacknet-smoke-target passwd -S sandy | awk '$2 == "P" { ok=1 } END { exit !ok }'
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/mikey/.sudo_as_admin_successful)" = "mikey:mikey:644"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.ssh)" = "sandy:www-data:755"
+          docker exec hacknet-smoke-target sh -ec 'test "$(cat /root/.hacknet-root-password)" = "h4ck3rs4re3veRywh3re99"'
           sudo_output="$(docker exec hacknet-smoke-target sudo -l -U mikey 2>&1 || true)"
           echo "$sudo_output" | grep -qi "not allowed to run sudo"
           docker exec --user mikey hacknet-smoke-target sh -ec '
