@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "previous",
-    "note": "HTB Previous 的四阶段真实攻击链 E2E 已通过（CI #47154889678）；PR #189 已同步最新 main，待合并。合并前不切换下一台。Conversor 保留 Web/User 部分交付、Root 延后状态；Cronos 的 PR #134 已合并且四阶段 E2E 通过。Worker 部署不属于本制作流程。",
+    "note": "Previous, Down and Cronos are already in main. Health is being developed on a separate branch and is not duplicated. Nineveh is deferred because the current Worker target runtime cannot grant CAP_NET_ADMIN for authentic firewall-based port knocking without a Worker capability change. Delivery is the next eligible first-tier HTB Linux candidate and is being evaluated as one real single-container target.",
     "items": [
       {
         "platform": "htb",
@@ -209,14 +209,43 @@
         "merge_status": "PR_189_open_e2e_passed_main_synced",
         "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
         "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
+      },
+      {
+        "platform": "htb",
+        "id": "nineveh",
+        "name": "Nineveh",
+        "status": "deprioritized",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/htb-nineveh",
+        "source_url": "https://0xdf.gitlab.io/2020/04/22/htb-nineveh.html",
+        "note": "Deferred before implementation: current Worker Docker HostConfig omits CapAdd and target protocol exposes no capability request. The original port-knocking firewall behavior requires CAP_NET_ADMIN. No fake app-level knock, privileged container or Worker changes were made."
+      },
+      {
+        "platform": "htb",
+        "id": "delivery",
+        "name": "Delivery",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/htb-delivery",
+        "source_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
+        "intended_stages": [
+          "Guest osTicket ticket creation and generated @delivery.test reply identity",
+          "Mattermost 5.30.0 registration and email verification through the real ticket thread",
+          "Internal channel credential discovery and SSH maildeliverer",
+          "Mattermost configuration disclosure, bcrypt hash recovery and real root password reuse"
+        ],
+        "note": "Selected as the next first-tier candidate after Nineveh was deferred for the current Worker capability boundary. Must preserve the genuine ticket/email workflow and prove one-container build/health/normal-business/real stage E2E. No Flag count is finalized yet."
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "previous",
-      "name": "Previous",
-      "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-      "stage": "four_stage_e2e_passed_pr_189_main_synced_pending_merge"
+      "id": "delivery",
+      "name": "Delivery",
+      "source_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
+      "stage": "research_locked_branch_created_implementation_in_progress"
     }
   },
   "inventories": {
@@ -8200,13 +8229,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "09 Jan 2021",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Next candidate in the existing first-tier HTB sequence after Nineveh was deferred for the Worker capability constraint. One-container feasibility to be proven with genuine osTicket, Mattermost 5.30.0 and MariaDB; measure image size and preserve the real ticket-email verification flow.",
         "tags": [
           "vhosts",
           "osticket",
@@ -8218,7 +8247,8 @@
           "oscp-like-v2",
           "cpts-like"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html"
+        "writeup_url": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
+        "branch": "lab/htb-delivery"
       },
       {
         "id": "kotarak",
@@ -9963,13 +9993,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "04 Aug 2017",
-        "status": "candidate_recorded",
+        "status": "deprioritized",
         "existing_lab_id": null,
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Deferred after inspecting the current Worker target runtime: Docker HostConfig has no CapAdd and TargetSettings/Bundle expose only image, env vars and resource limits. Authentic TCP port knocking requires CAP_NET_ADMIN to install the per-source firewall allow rule; do not replace it with a fake application toggle or privileged container. Revisit only if the platform deliberately adds a narrowly scoped NET_ADMIN capability.",
         "tags": [
           "vhosts",
           "gobuster",
