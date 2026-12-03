@@ -119,10 +119,10 @@ Measured from this run: image **285,143,383 bytes**, memory **110.7 MiB**, **41 
 
 ## Acceptance and release
 
-- `.github/workflows/boardlight-lab.yml`: passing Lab build, healthcheck, public business routes/form and authentic CRM fixture smoke, static Flag/Quiz release sync, restart/resource metrics.
-- Native HTTP Website create/edit/render and CVE-2023-30253 Web execution have been verified in staged CI; browser GUI automation itself was not executed.
-- Genuine Enlightenment privileged-helper Root stage now passes CI #47006880180; preserve the run link as evidence and do not equate it with a continuous SSH-to-root replay.
-- No worker scheduling, platform deployment or automatic publication from this research branch.
-- Only merge and release once required CI is green, metadata is consistent and any unverified attack-chain stages are transparently documented.
+- [PR #168](https://github.com/10010100111000/AttackBoxModule/pull/168) is merged into `main`; the release is published as `ghcr.io/10010100111000/attackbox-labs:boardlight-latest`.
+- [Main-branch build and publication CI #47132990252](https://github.com/10010100111000/AttackBoxModule/actions/runs/47132990252) passed.
+- `.github/workflows/boardlight-lab.yml` verifies the Lab build, healthcheck, public business routes/contact form, authentic CRM fixture smoke, versioned Flag/Quiz synchronization, restart and resource metrics.
+- [Full-chain CI #47129777560](https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560) verifies native Website create/edit/render, CVE-2023-30253 Web execution, credential recovery, real SSH login and the Enlightenment Root helper in one continuous external-client flow against one target container. Browser GUI automation itself was not executed.
+- Worker scheduling and production platform deployment are outside this Lab's scope.
 
 **Reference answer keys must remain synchronized with the versioned image seeds.**
