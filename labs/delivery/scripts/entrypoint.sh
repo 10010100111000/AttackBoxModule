@@ -29,7 +29,7 @@ chmod 0600 /root/root.txt
 chmod 0644 /opt/mattermost/config/config.json
 
 if [[ ! -d /var/lib/mysql/mysql ]]; then
-    mariadb-install-db --user=mysql --datadir=/var/lib/mysql --skip-test-db
+    mysql_install_db --user=mysql --datadir=/var/lib/mysql --skip-test-db
 fi
 
 ssh-keygen -A
@@ -47,11 +47,11 @@ cleanup() {
 trap cleanup EXIT
 
 for i in $(seq 1 90); do
-    if mariadb-admin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then break; fi
+    if mysqladmin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then break; fi
     if ! kill -0 "$SUPERVISOR_PID" 2>/dev/null; then echo "[delivery] supervisor exited during startup" >&2; exit 1; fi
     sleep 1
 done
-mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
+mysqladmin --protocol=socket -uroot ping --silent >/dev/null
 
 mariadb --protocol=socket -uroot <<'SQL'
 CREATE DATABASE IF NOT EXISTS osticket CHARACTER SET utf8 COLLATE utf8_general_ci;
