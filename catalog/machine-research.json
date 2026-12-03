@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "perfection",
-    "note": "HTB Previous 已合并 main。HTB Perfection 是当前主分支生产队列中的活动项目（PR #194，等待最终课程校验与合并）。HTB Health 已在独立分支完成普通业务、完整 Web→User→Root 玩家侧 E2E、版本化 Flag、Challenge 与派生 Writeup 校验（CI #47166979413），现已同步最新 main，准备一个 PR；保留在队列中，待当前 Perfection 队列项完成后再继续。Worker 部署不属于本制作流程。",
+    "recommended_next": "conversor",
+    "note": "Perfection 已合并 main、完整攻击链 E2E 通过并发布 GHCR。当前优先收尾 Conversor 的 Root 阶段；Health 已在独立分支完成完整玩家侧 E2E、三枚版本化 Flag、三个累积 Challenge 与 Writeup 校验，等待一个 PR，不改变当前队列顺序。Health 合并后再按队列决定下一项。Worker 部署不属于此制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -234,7 +234,7 @@
         "name": "Health",
         "status": "e2e_passed_pending_merge",
         "priority": "P1",
-        "queue_order": 2,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "branch": "lab/htb-health",
         "source_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html",
@@ -245,16 +245,10 @@
           "SSH user updates a persisted MySQL-compatible task row; root scheduler reads a root-only file and returns it through the webhook"
         ],
         "merge_status": "e2e_passed_docs_verified_pending_pr",
-        "note": "Normal HTTP business, target health, all three player-side Flag stages and generated Challenge Writeup consistency passed CI #47166979413. Three immutable Flags, three cumulative Challenges, one target image. Image 647,125,447 bytes; runtime sample 130.2 MiB / 33 PIDs. Real Gogs v0.5.5.1010 Beta; original Laravel source was unavailable and is reconstructed from recovered evidence. Runtime uses PHP 8.3/Laravel 13.17+/MariaDB 10.11 on Debian 12; deviations documented. Branch synchronized with current main; one PR pending. No Worker deployment."
+        "note": "Normal HTTP business, target health, all three player-side Flag stages and generated Challenge Writeup consistency passed CI #47166979413. Three immutable Flags, three cumulative Challenges, one target image. Image 647,125,447 bytes; runtime sample 130.2 MiB / 33 PIDs. Real Gogs v0.5.5.1010 Beta; original Laravel source was unavailable and is reconstructed from recovered evidence. Runtime uses PHP 8.3/Laravel 13.17+/MariaDB 10.11 on Debian 12; deviations documented. Branch synchronized with current main; one PR pending. The active production queue remains Conversor Root closeout. No Worker deployment."
       }
     ],
-    "selected_next_new_lab": {
-      "platform": "htb",
-      "id": "perfection",
-      "name": "Perfection",
-      "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
-      "stage": "full_chain_e2e_passed_pr_194_latest_main_sync"
-    }
+    "selected_next_new_lab": null
   },
   "inventories": {
     "htb_linux": [
