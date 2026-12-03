@@ -81,13 +81,15 @@ if [[ ! -s /opt/gogs/data/gogs.db ]]; then
         --data-urlencode "repo_path=/opt/gogs/data/repositories" \
         --data-urlencode "run_user=gogs" --data-urlencode "domain=localhost" \
         --data-urlencode "app_url=http://127.0.0.1:3000/" \
-        --data-urlencode "admin_name=susanne" --data-urlencode "admin_pwd=february15" \
+        --data-urlencode "admin_name=rocky" --data-urlencode "admin_pwd=february15" \
         --data-urlencode "confirm_passwd=february15" \
-        --data-urlencode "admin_email=susanne@health.test" >/dev/null
+        --data-urlencode "admin_email=rocky@health.test" >/dev/null
+    GOGS_USER_READY=0
     for i in $(seq 1 30); do
-        if curl -fsS 'http://127.0.0.1:3000/api/v1/users/search?q=susanne' | grep -q susanne; then break; fi
+        if curl -fsS 'http://127.0.0.1:3000/api/v1/users/search?q=rocky' | grep -q rocky; then GOGS_USER_READY=1; break; fi
         sleep 1
     done
+    [[ "$GOGS_USER_READY" -eq 1 ]] || { echo "[health] Gogs account was not created" >&2; exit 1; }
     kill "$GOGS_PID" 2>/dev/null || true
     wait "$GOGS_PID" 2>/dev/null || true
 fi

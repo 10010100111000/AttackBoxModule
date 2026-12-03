@@ -1,6 +1,6 @@
 # HTB Health — single-target reconstruction
 
-**Status:** source research has established the original attack path and the vulnerable Gogs source. Application implementation and runtime verification have not yet passed. No Challenge is open and no Flag is marked validated.
+**Status:** source research has established the original attack path and the vulnerable Gogs source. The first Laravel application/runtime implementation is now committed. Image build, startup, normal-business checks and exploit E2E are still unverified. No Challenge is open and no Flag is marked validated.
 
 ## Original machine and implementation scope
 
@@ -14,12 +14,12 @@ Recovered from public source excerpts and observed requests. The original Larave
 
 | Player-visible entry | Route / action | Expected normal behavior | Current verification |
 |---|---|---|---|
-| Homepage | GET `/` | Render HTTP Monitoring Tool and Webhook form | Not implemented |
-| Webhook form | POST `/webhook`, action `Test` | Validate submitted fields, fetch monitored URL and report health | Not implemented |
-| Webhook form | POST `/webhook`, action `Create` | Validate fields, persist a scheduled task and redirect to task detail | Not implemented |
-| Task detail | GET `/webhook/{uuid}` | Display saved task information and Delete action | Not implemented |
-| Task detail | POST `/webhook`, action `Delete` | Delete the selected task and return to homepage | Not implemented |
-| Internal Gogs | GET `/api/v1/users/search?q=...` | Real Gogs user search; only reachable from target loopback | Not implemented |
+| Homepage | GET `/` | Render HTTP Monitoring Tool and Webhook form | Implemented; runtime not yet tested |
+| Webhook form | POST `/webhook`, action `Test` | Validate submitted fields, fetch monitored URL and report health | Implemented; runtime not yet tested |
+| Webhook form | POST `/webhook`, action `Create` | Validate fields, persist a scheduled task and redirect to task detail | Implemented; runtime not yet tested |
+| Task detail | GET `/webhook/{uuid}` | Display saved task information and Delete action | Implemented; runtime not yet tested |
+| Task detail | POST `/webhook`, action `Delete` | Delete the selected task and return to homepage | Implemented; runtime not yet tested |
+| Internal Gogs | GET `/api/v1/users/search?q=...` | Real Gogs user search; only reachable from target loopback | Configured; runtime not yet tested |
 
 The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. Normal business behavior must be tested before the exploit chain is accepted.
 
@@ -27,7 +27,7 @@ The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. N
 
 1. Redirect-following SSRF through the normal Webhook test reaches loopback Gogs despite initial URL validation.
 2. Gogs v0.5.5.1010 Beta has a source-confirmed SQL injection in the user-search query. Its real SQLite user records expose the PBKDF2 hash and salt through the JSON response.
-3. The recovered credential authenticates to the real SSH user account.
+3. The recovered Gogs account credential is reused for the separate real SSH user account `susanne` (Gogs account `rocky`; Linux account `susanne`).
 4. The SSH user can read the Laravel `.env` MySQL credentials and update task records directly.
 5. A root-run per-minute Artisan scheduler reads task rows and calls `HealthChecker::check`. The checker uses `file_get_contents` on `monitoredUrl`, then POSTs the result to `webhookUrl`.
 6. Altering a stored task bypasses the Web controller's URL validation; the root scheduler can read a root-only local file and send its contents to the webhook. The recovered root SSH key provides the final root login.
@@ -49,6 +49,14 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 - Reconstruct the normal HTTP Monitoring Tool behavior with a real pinned Laravel framework release. The original Laravel patch version remains unverified and will not be guessed.
 - Use a real MySQL-compatible database, real OpenSSH and a real root scheduler. Record all OS/database version deviations.
 - Derive Challenge and Flag boundaries only after the normal application and all actual security boundaries are implemented. No arbitrary extra services, fake endpoints or predeclared Flag count.
+
+## Current implementation
+
+- Added a pinned Laravel 10.18.0 reconstruction with real MySQL-backed tasks, the recovered routes, URL rule, webhook checker and root scheduler.
+- Added a one-container Debian/PHP/Apache/MariaDB/OpenSSH runtime and the official Gogs v0.5.5 release download. Gogs is configured for loopback-only port 3000 and SQLite.
+- The original application source was not public; the Laravel code is a reconstruction from recovered source excerpts. The original Laravel patch release remains unknown.
+- The Gogs install is automated through its genuine first-run web installer. The Gogs account is `rocky`; the separate SSH account is `susanne`.
+- **No Docker build, container startup, Gogs install, or exploit path has passed yet.** The initial implementation needs CI-driven runtime validation and fixes before it can be treated as functional.
 
 ## Acceptance gates
 

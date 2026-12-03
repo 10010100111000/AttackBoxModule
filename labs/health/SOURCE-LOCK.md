@@ -29,7 +29,7 @@ The original Laravel application source is not available as a public upstream re
 - Official release archive: https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip
 - Archive size reported by GitHub Releases API: 7,831,817 bytes. SHA-256 has not yet been independently measured; do not invent one.
 - Runtime version reported by the binary: `0.5.5.1010 Beta`
-- License: MIT; include the upstream license notice in the target source tree.
+- License: the v0.5.5 `LICENSE` file contains a BSD-style 3-clause license text; its exact text is copied to `LICENSE-GOGS.txt` in the target source tree.
 
 Relevant source:
 - `routers/api/v1/users.go`: https://github.com/gogs/gogs/blob/v0.5.5/routers/api/v1/users.go
@@ -65,7 +65,7 @@ The exact Laravel framework patch release has not been established by the public
 1. A normal Webhook test makes the application fetch the monitored URL and POST the response body to the configured webhook.
 2. The submitted URL passes the initial host validation, then responds with an HTTP redirect to loopback TCP 3000. The HTTP client follows the redirect and exposes the internal Gogs page/API response through the webhook.
 3. The Gogs user-search API's real SQL injection exposes user-table fields. Gogs's password hash and salt can be recovered and checked against the original PBKDF2 implementation.
-4. The recovered credential authenticates to the real OpenSSH user account.
+4. The cracked credential is reused for the separate OpenSSH user account `susanne`.
 5. The SSH user can read the Laravel `.env` database credentials.
 6. Root's scheduled Artisan task loads rows from MySQL and invokes the same HealthChecker. The SSH user can alter a task row directly in MySQL, bypassing the Web controller's URL validation.
 7. The root-run HealthChecker reads the task's `monitoredUrl` as a local file path and POSTs the resulting body to the task's webhook URL. This can disclose root-readable material, including the root SSH private key, which is then used with the real SSH service to obtain root.
