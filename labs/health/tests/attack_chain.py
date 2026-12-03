@@ -159,6 +159,7 @@ def main() -> None:
         raise AssertionError("could not create a normal scheduled monitoring task")
     task_id = task_match.group(1)
 
+    root_callback_start = len(callbacks())
     sql = ("UPDATE tasks SET webhookUrl='http://host.docker.internal:18080/root', "
            "monitoredUrl='/root/.ssh/id_rsa', onlyError=0, frequency='* * * * *' "
            f"WHERE id='{task_id}';")
@@ -169,7 +170,7 @@ def main() -> None:
     # The root-owned scheduler must fetch the local key and deliver it through
     # the configured webhook. The test only observes the public callback.
     root_callback = wait_callback(
-        len(callbacks()),
+        root_callback_start,
         lambda item: "BEGIN OPENSSH PRIVATE KEY" in item.get("body", "")
                      or "BEGIN RSA PRIVATE KEY" in item.get("body", ""),
         timeout=100,
