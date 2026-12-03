@@ -872,3 +872,19 @@ Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除
 - https://www.hackthebox.com/machines/hacknet
 - https://docs.djangoproject.com/en/5.2/topics/cache/
 - https://docs.djangoproject.com/en/5.2/ref/templates/api/
+
+
+## Round 12 implementation update — 2026-12-04 — HTB HackNet engineering smoke
+
+HackNet 的单容器 Debian 12 实现已进入可启动状态。独立 build/normal-business smoke workflow [#47182103015](https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015) 在 commit `ccb2a4ee85f0ec519576605981ce61970c353f08` 通过：
+
+- Flag Manifest 与 Challenge answer 同步、Python/JSON 校验；
+- 单一目标镜像构建；
+- MariaDB 10.11.19 初始化、Django 4.2.16 migrations 和 25 个种子账户/文章；
+- Nginx 1.22.1、Gunicorn 22.0.0、OpenSSH 9.2p1 启动和 healthcheck；
+- 注册、登录、资料修改、发帖、搜索、联系人请求/接受、评论、私信、点赞、Explore 普通业务；
+- 容器重启与健康恢复。
+
+实测 镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。 镜像大小 491,001,059 bytes（约 468.3 MiB）。MariaDB 使用 Debian 12 的 10.11.19 server-core + client；这是公开原题 MySQL Server 精确版本未知时的兼容性实现，不冒称原题使用 MariaDB。实际 OpenSSH 为 Debian-2+deb12u10，原题公开 banner 为 Debian-2+deb12u7。
+
+**当前证据仅覆盖工程与正常业务。** Django SSTI、mikey SSH、真实 FileBasedCache/Pickle 到 sandy、GPG 私钥口令恢复、SQL 备份差异和 Root SSH/Flag 的独立玩家侧 E2E 尚未通过；不能声称完整攻击链成功，也不能合并或发布为完成状态。

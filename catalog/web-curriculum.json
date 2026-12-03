@@ -3413,7 +3413,7 @@
       "signature": "Social-network username -> Django Template.from_string SSTI -> account disclosure -> SSH mikey -> writable FileBasedCache pickle -> sandy -> GPG private-key recovery -> SQL backup diff -> Linux root",
       "source_status": "writeup_verified",
       "review_status": "in_progress",
-      "review_note": "0xdf source excerpt confirms the vulnerable likes() implementation, Django mysql backend, Gunicorn 22.0.0, FileBasedCache location/TTL, cache directory permissions, GPG-encrypted SQL backups and credential reuse. Complete original app source and exact Django/Python/MySQL server versions were not found; the ordinary application is reconstructed from public evidence, and compatibility versions must be disclosed.",
+      "review_note": "0xdf source excerpt confirms the vulnerable likes() implementation, Django mysql backend, Gunicorn 22.0.0, FileBasedCache location/TTL, cache directory permissions, GPG-encrypted SQL backups and credential reuse. Complete original app source and exact Django/Python/MySQL server versions were not found. Build/normal-business smoke CI #47182103015 passed on one Debian 12 target; 镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。Full player-path SSTI→SSH→Pickle→GPG→Root E2E remains unverified.",
       "supplemental_objective": "One Debian 12 target container with two real Flag boundaries: mikey User and Linux root. sandy is an intermediate Gunicorn/cache-execution identity and does not receive an artificial Flag. No container escape or second target container."
     }
   ],
@@ -3450,11 +3450,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Perfection PR #194 已合并 main，完整攻击链 E2E 与 GHCR 发布通过。下一台选择 HTB HackNet；公开 Writeup 已核实攻击链，现进入单机实现。原始 Django 应用源码及 Django/MySQL 精确版本未找到，必须在 source-lock 中如实披露并用真实 Django、MySQL-compatible 数据库、Gunicorn、Nginx、OpenSSH 与 GPG 复现。一次只制作一台，Worker 部署不属于范围。",
+    "preferred_start": "HTB Perfection 已合并 main 并完成完整攻击链 E2E/GHCR 发布。下一台 HTB HackNet 已建立 lab/htb-hacknet 分支；build/normal-business smoke CI #47182103015 通过，镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。真实 SSTI、SSH、Pickle、GPG/SQL diff 和 Root 阶段 E2E 尚未通过，仍在制作，不得合并。",
     "next_candidates": [
       "hacknet"
     ],
-    "next_review": "2026-12-04：Perfection PR #194 已合并 main（c57939049814708940f62811ddcda918b918a02c），主分支完整链 E2E #47166641613 与 GHCR 发布 #47166641626 通过。HTB HackNet 接替成为下一台 Lab，已建立 lab/htb-hacknet 分支。0xdf 公开资料确认 Django likes() 模板注入、SSH mikey、FileBasedCache/Pickle 反序列化为 sandy、GPG 私钥口令恢复和 SQL 备份差异至 Linux root。原始应用源码、Django/Python/MySQL 精确版本未公开，须明确标注重建与兼容性选择。",
+    "next_review": "2026-12-04：HTB HackNet 单容器工程与普通业务 smoke CI #47182103015 PASS；真实攻击链 E2E 仍 pending。",
     "selection_reason": "HackNet 提供与已完成机器不同的 Python/Django 攻击链：用户名字段进入 Django Template.from_string 的 SSTI/数据泄露、真实 FileBasedCache pickle 反序列化与目录权限组合、GPG 私钥口令恢复和历史 SQL 备份差异；完整单机链不依赖容器逃逸，且可在一个 Debian 12 Docker 目标内重建。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",

@@ -32,6 +32,8 @@ HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811d
 
 下一台已选定 **HTB HackNet**，研究证据与单机复现边界见 [HackNet 选型与复现计划](research/HTB_HACKNET_SELECTION_PLAN.md)。分支 `lab/htb-hacknet` 从当前 main 创建。公开 Writeup 支持 Django 模板注入、SSH、FileBasedCache/Pickle、GPG 加密备份和 Root 凭据复用；完整原始应用源码及 Django/Python/MySQL 精确版本未公开，需明确记录重建和兼容性选择。只制作一个 Debian 12 目标容器，不处理 Worker。
 
+2026-12-04：build/normal-business smoke CI [#47182103015](https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015) 已通过，包含真实普通业务 HTTP、首次启动、健康检查和重启恢复。镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。**完整 SSTI→SSH→Pickle→GPG/SQL diff→Root 玩家侧 E2E 仍未通过，HackNet 不得合并或标记完成。**
+
 候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
 ## 合并的准入条件
