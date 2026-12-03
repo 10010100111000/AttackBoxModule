@@ -2321,7 +2321,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
-      "note": "Code was merged as Lab PR #163 and GHCR published by #47001008300 (existing code-latest and immutable code-sha-a3994b7a3e9a). Follow-up PR #175 adds independent full-chain E2E #47004725557: from public HTTP Python editor the tester extracted actual User Flag and SQLite account verifier, matched the verifier against a bounded training wordlist, authenticated as martin over SSH, proved Root Flag initially unreadable, invoked real sudo Backy path-validation flaw, and extracted actual Root Flag from archive. Both recovered Flags matched the immutable 0.1.0 release and all three Challenge answers. One isolated target; no Docker exec or direct filesystem access for player Flag retrieval. Normal-service CI and scope validation remain separate; Worker deployment not touched.",
+      "note": "Code was merged as Lab PR #163 and GHCR published by #47001008300 (existing code-latest and immutable code-sha-a3994b7a3e9a). Follow-up PR #175 adds independent full-chain E2E #47004725557: from public HTTP Python editor the tester extracted actual User Flag and SQLite account verifier, matched the verifier against a bounded training wordlist, authenticated as martin over SSH, proved Root Flag initially unreadable, invoked real sudo Backy path-validation flaw, and extracted actual Root Flag from archive. Both recovered Flags matched the immutable 0.1.0 release and all three Challenge answers. One isolated target; no Docker exec or direct filesystem access for player Flag retrieval. Normal-service CI and scope validation remain separate; Worker deployment not touched. Verified again on main: full-chain E2E #47005600517 passed and GHCR publisher #47005600357 pushed code-latest/code-sha-f76d222c7359 at sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",
@@ -2342,8 +2342,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/code-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
-      "e2e_ci_commit": "b1cda52ae85e703c1f8d19ce7ec24f65de539f17",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517",
+      "e2e_ci_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
       "ci_smoke_workflow": ".github/workflows/code-business.yml",
       "challenge_slugs": [
         "challenges/code/Code.md",
@@ -2351,9 +2351,9 @@
         "challenges/code-night-shift/夜班守则.md"
       ],
       "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-a3994b7a3e9a",
-      "published_commit": "a3994b7a3e9a58fdc1041960e8f5a32b7a892d82",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
+      "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
