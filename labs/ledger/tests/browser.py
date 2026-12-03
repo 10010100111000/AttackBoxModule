@@ -24,13 +24,22 @@ def check_layout(page, name):
       const n = document.querySelector('.header-nav');
       return {viewport: innerWidth, document: document.documentElement.scrollWidth,
         body: document.body.scrollWidth, navClient: n ? n.clientWidth : null,
-        navScroll: n ? n.scrollWidth : null};
+        navScroll: n ? n.scrollWidth : null,
+        backLogoOverlap: (() => {
+          const back = document.querySelector('.header .back-btn');
+          const logo = document.querySelector('.header .logo');
+          if (!back || !logo) return false;
+          const a = back.getBoundingClientRect(), b = logo.getBoundingClientRect();
+          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        })()};
     }""")
     samples.append({"page": name, **m})
     if m["document"] > m["viewport"] + 2:
         issues.append(f"{name}: document width {m['document']} exceeds viewport {m['viewport']}")
     if m["navClient"] is not None and m["navScroll"] > m["navClient"] + 4:
         issues.append(f"{name}: navigation is clipped ({m['navScroll']} > {m['navClient']})")
+    if m["backLogoOverlap"]:
+        issues.append(f"{name}: back button overlaps the brand logo")
 
 def snap(page, name):
     path = OUT / f"{name}.png"
