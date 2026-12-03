@@ -2363,18 +2363,17 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "idor",
       "secondary_categories": [
-        "business_logic",
-        "access_control"
+        "business_logic"
       ],
       "validated_skills": [],
       "implemented_skills": [
-        "idor.authenticated-cross-seller-invoice-read",
-        "idor.cross-tenant-product-reference",
-        "access_control.authenticated-admin-directory"
+        "idor.horizontal",
+        "idor.tenant-boundary",
+        "idor.vertical"
       ],
       "lab_ci_status": "partial",
       "evidence": "",
-      "note": "Initial implementation on lab/ledger-invoice-boundaries. MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Three business-record Flags. Docker build and independent HTTP E2E pending Actions.",
+      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Three business-record Flags. Initial Actions identified and are fixing patch/catalog/writeup integration failures; runtime E2E has not passed.",
       "e2e_ci_status": "configured",
       "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
       "e2e_ci_evidence": "",
@@ -2383,7 +2382,24 @@
         "challenges/ledger-invoice-archive/Invoice-Archive.md",
         "challenges/ledger-stock-transfer/Stock-Transfer.md",
         "challenges/ledger-office-directory/Office-Directory.md"
-      ]
+      ],
+      "variant_profile": {
+        "technology": "Python 3.11, Flask 2.3.3, Flask-SQLAlchemy 3.0.5, SQLite, Gunicorn",
+        "initial_discovery": "Authenticated seller dashboard, invoice list and customer/product management",
+        "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
+        "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
+        "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
+        "confidence": "upstream source pinned; Docker build and HTTP E2E pending"
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      }
     }
   ],
   "backlog": [

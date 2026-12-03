@@ -2,7 +2,6 @@
 category: Web Security
 tags:
   - IDOR
-  - Access Control
 summary: A finance team says its invoices are private. Verify that the archive respects company boundaries.
 level: easy
 lab: ledger

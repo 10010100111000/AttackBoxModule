@@ -1,48 +1,54 @@
 #!/usr/bin/env python3
 """Apply narrow, explicit training changes to the real MIT-licensed app.
 
-Deliberately not advertised as an upstream CVE. The product selection bug
-remains unmodified upstream; two access checks are relaxed for this lab.
+These are TryToPwn training modifications, not upstream CVEs.
 """
 from pathlib import Path
+import re
 import sys
 
 path = Path(sys.argv[1])
-s = path.read_text()
+source = path.read_text()
 
-def replace_once(old, new):
-    global s
-    count = s.count(old)
+
+def replace_once(old: str, new: str) -> None:
+    global source
+    count = source.count(old)
     if count != 1:
-        raise SystemExit(f"upstream drift: expected one matching block, got {count}: {old[:100]!r}")
-    s = s.replace(old, new, 1)
+        raise SystemExit(
+            f"upstream drift: expected one matching block, got {count}: {old[:100]!r}"
+        )
+    source = source.replace(old, new, 1)
 
-# Lab stage 1: an authenticated invoice read misses its seller ownership test.
+
+# Stage 1: remove only the invoice-owner comparison. Match the actual source
+# block without depending on whitespace-only separator lines around it.
+invoice_owner_check = re.compile(
+    r"(?m)^    # Check if seller has access to this invoice\n"
+    r"    if invoice\.s_id != session\['user_id'\]:\n"
+    r"        flash\('Access denied', 'error'\)\n"
+    r"        return redirect\(url_for\('seller_dashboard'\)\)\n"
+)
+source, removed = invoice_owner_check.subn("", source, count=1)
+if removed != 1:
+    raise SystemExit(
+        f"upstream drift: expected one invoice-owner check, removed {removed}"
+    )
+
+# Stage 3: seller directory remains authenticated but loses its admin-role gate.
 replace_once(
-    """    # Check if seller has access to this invoice
-    if invoice.s_id != session['user_id']:
-        flash('Access denied', 'error')
-        return redirect(url_for('seller_dashboard'))
-
-""",
-    "")
-
-# Lab stage 3: the management overview checks login, but not the admin role.
-# Write and delete management routes retain their original admin guard.
-replace_once(
-    """@app.route('/admin/sellers')
-@login_required
-@role_required('admin')
-def admin_sellers():""",
-    """@app.route('/admin/sellers')
-@login_required
-def admin_sellers():"""
+    "@app.route('/admin/sellers')\n@login_required\n@role_required('admin')\ndef admin_sellers():",
+    "@app.route('/admin/sellers')\n@login_required\ndef admin_sellers():",
 )
 
-# The upstream mail-dependent registration cannot work without SMTP.
-# Use a local registration flow and preserve its existing form / seller model.
-start = s.index("@app.route('/register', methods=['GET', 'POST'])")
-end = s.index("@app.route('/verify-otp', methods=['GET', 'POST'])", start)
+# Keep the upstream registration page and model, but remove the external SMTP
+# dependency from the registration path so the one-container lab is usable.
+start_marker = "@app.route('/register', methods=['GET', 'POST'])"
+end_marker = "@app.route('/verify-otp', methods=['GET', 'POST'])"
+if source.count(start_marker) != 1 or source.count(end_marker) != 1:
+    raise SystemExit("upstream drift: registration route markers changed")
+start = source.index(start_marker)
+end = source.index(end_marker, start)
 registration = """@app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -70,8 +76,9 @@ def register():
             return redirect(url_for('seller_dashboard'))
     return render_template('auth/register.html')
 
+
 """
-s = s[:start] + registration + s[end:]
+source = source[:start] + registration + source[end:]
 
 replace_once(
     "if __name__ == '__main__':",
@@ -81,7 +88,9 @@ def healthz():
     db.session.execute(text('SELECT 1'))
     return 'ok', 200, {'Content-Type': 'text/plain'}
 
-if __name__ == '__main__':"""
+
+if __name__ == '__main__':""",
 )
-path.write_text(s)
-print("Pinned upstream code patched: invoice ownership, admin seller read, local signup, health")
+
+path.write_text(source)
+print("Pinned upstream patched: invoice ownership, admin seller read, local signup, health")
