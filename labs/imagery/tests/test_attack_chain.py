@@ -88,6 +88,11 @@ def main() -> None:
     if not re.fullmatch(r"TTP\{[a-z2-7]{16}\}", EXPECTED_ROOT):
         raise SystemExit("Root Flag format is invalid")
 
+    landing = requests.get(BASE + "/", timeout=20)
+    landing.raise_for_status()
+    assert "Image Gallery" in landing.text and "/static/app.js" in landing.text
+    assert requests.get(BASE + "/static/app.css", timeout=20).status_code == 200
+
     callback_server = start_callback_server()
     print("[1/8] Register a normal account and submit a stored bug report")
     player = requests.Session()
@@ -168,6 +173,21 @@ def main() -> None:
     )
     response.raise_for_status()
     image_id = response.json()["image"]["id"]
+    gallery = player.get(BASE + "/images", timeout=20)
+    gallery.raise_for_status()
+    assert any(image["id"] == image_id for image in gallery.json()["images"])
+    original_image = gallery.json()["images"][0]
+    image_response = player.get(BASE + original_image["url"], timeout=20)
+    image_response.raise_for_status()
+    assert image_response.headers.get("Content-Type", "").startswith("image/")
+
+    normal_transform = player.post(
+        BASE + "/apply_visual_transform",
+        json={"imageId": image_id, "transformType": "crop", "params": {"x": "0", "y": "0", "width": "1", "height": "1"}},
+        timeout=20,
+    )
+    normal_transform.raise_for_status()
+    assert normal_transform.json()["success"] is True
 
     reverse_listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     reverse_listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
