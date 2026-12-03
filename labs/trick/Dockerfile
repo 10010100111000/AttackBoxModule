@@ -65,6 +65,8 @@ RUN set -eu; \
     find /var/www -type f -exec chmod 0644 {} \;; \
     chown nginx:nginx /var/www/payroll/assets/img; \
     chmod 0775 /var/www/payroll/assets/img; \
+    chown root:root /opt/trick/payroll.sql; \
+    chmod 0400 /opt/trick/payroll.sql; \
     chown root:root /opt/trick/flags/database.txt; \
     chmod 0600 /opt/trick/flags/database.txt; \
     chown root:mysql /etc/nginx/audit; \
