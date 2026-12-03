@@ -2546,8 +2546,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613",
-      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。主分支专用 CI #47166641613 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
+      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。最新主分支专用 CI #47167560639 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
         "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
@@ -2568,8 +2568,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613",
-      "e2e_ci_commit": "c57939049814708940f62811ddcda918b918a02c",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
+      "e2e_ci_commit": "ecd70237353b3243d02384b077909ff29781062a",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "perfection-web",

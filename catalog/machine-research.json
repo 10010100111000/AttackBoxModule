@@ -100,7 +100,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "conversor",
-    "note": "Perfection 已合并 main、完整攻击链 E2E 通过并发布 GHCR。下一项建议收尾 Conversor 的 Root 阶段；完成前不扩展新候选。Worker 部署不属于此制作流程。",
+    "note": "Perfection 已合并 main、最新主分支完整攻击链 E2E 通过并发布 GHCR。下一项建议收尾 Conversor 的 Root 阶段；完成前不扩展新候选。Worker 部署不属于此制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -116,7 +116,7 @@
         ],
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
-        "note": "PR #194 已合并 main。主分支专用完整攻击链 E2E #47166641613 通过；GHCR 发布 CI #47166641626 成功，ghcr.io/10010100111000/attackbox-labs:perfection-latest 与 perfection-sha-c57939049814 已发布，digest sha256:17e3296de9e7c3fe199d435308fdaedf33e54074083cd3df850b81fc07e1177a。"
+        "note": "PR #194 已合并 main。最新主分支完整攻击链 E2E #47167560639 通过；GHCR 发布 CI #47167560565 成功，ghcr.io/10010100111000/attackbox-labs:perfection-latest 与 perfection-sha-ecd70237353b 已发布，digest sha256:da58d2a274cf1bf32b05c0e9454a54e5cd9ce3340c500e7c6163d9066b28a0b3。"
       },
       {
         "platform": "htb",
@@ -2942,7 +2942,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "low",
-        "selection_note": "PR #194 已合并 main；专用完整攻击链 E2E #47166641613 通过，GHCR latest 与不可变 SHA 标签均已发布。",
+        "selection_note": "PR #194 已合并 main；最新主分支完整攻击链 E2E #47167560639 通过，GHCR latest 与不可变 SHA 标签已发布。",
         "tags": [
           "ubuntu",
           "ruby",
