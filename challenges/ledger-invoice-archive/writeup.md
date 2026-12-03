@@ -4,14 +4,37 @@
 
 ## Application and starting point
 
-Ledger is a Flask invoice management application. Sellers maintain their own customers, products and invoices; administrators manage seller accounts. A signed Flask session identifies the current user and role. Authentication does not authorize access to every record: each route must check object ownership and required role.
+Ledger is a Flask invoice management application. Sellers maintain their own customers, products and invoices; administrators manage seller accounts. The application stores the authenticated seller identifier and role in a signed Flask session. A valid session establishes identity, but every object read and write still needs an authorization check against that identity.
 
-The target exposes one HTTP service on port 8000. A demonstration seller account is provided in the Lab README. Other seller records and their private business data are ordinary application records.
+The target exposes one HTTP service on port 8000. The demonstration seller account is documented in the Lab README. The second seller, its customer and its product are ordinary records in the same application database. The three training Flags are stored in those records; they are not exposed through special-purpose endpoints.
 
-## Invoice archive - cross-seller access
+The normal workflow is: sign in, select a customer, add one or more products to an invoice, submit the invoice, and open the resulting invoice detail page. This workflow is useful for understanding the two object-level authorization failures: the first affects a read operation, while the second affects a write operation.
 
-Authenticate as the demonstration seller and inspect the invoice list. The invoice detail route retrieves a record by primary key and requires a valid login. In the training build, it no longer compares the invoice seller ID with the seller ID in the session. Requesting another seller's invoice therefore crosses the tenant boundary.
+## Invoice archive - horizontal access across sellers
 
-The response renders the invoice customer details. The finance seller's customer record contains the first Flag in its ordinary display name. This is an Insecure Direct Object Reference (IDOR): the identifier selects an object, but the server checks only authentication, not authorization for that object.
+After signing in as the demonstration seller, open the invoice list and inspect the links to individual invoices. The detail route is \`/invoice/<invoice_id>\`. The identifier is a database primary key, so it is an object reference supplied by the client.
 
-Fix the lookup by scoping it to both invoice ID and current seller ID, returning 404 or 403 when no owned record matches. Hiding links in the UI is not authorization.
+The upstream route loads the requested record with \`db.session.get(Invoice, invoice_id)\`. In the original application, the handler then compares \`invoice.s_id\` with the seller ID in the session. The training patch removes that owner comparison while retaining the login and seller-role decorators. The route therefore verifies that the caller is a seller, but not that the requested invoice belongs to that seller.
+
+Keep the login session in a cookie jar and request another seller's invoice:
+
+\`\`\`sh
+curl -i -c ledger.cookies \\
+  -d 'email=alex@ledger.local&password=ledger2026' \\
+  http://TARGET:8000/login
+
+curl -i -b ledger.cookies http://TARGET:8000/invoice/2
+\`\`\`
+
+The response contains the invoice details and its customer information. The finance customer's display name contains the first Flag. This is a horizontal Insecure Direct Object Reference (IDOR): the caller remains in the seller role but crosses into another seller's data by changing an object identifier.
+
+The important distinction is between authentication and object authorization. Requiring a valid session is not sufficient when a route accepts a client-controlled identifier. A robust implementation scopes the lookup to the current seller:
+
+\`\`\`python
+invoice = Invoice.query.filter_by(
+    invoice_no=invoice_id,
+    s_id=session["user_id"],
+).first_or_404()
+\`\`\`
+
+The server should return a not-found or forbidden response when no owned invoice matches. Hiding links in the interface is not a security boundary because the route remains directly addressable.

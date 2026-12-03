@@ -5,9 +5,10 @@
     "repository": "https://github.com/KushagraJain17/Invoice-Management-System",
     "commit": "0cf5d2dd7058d7a206e8aec4bb24919b133756c9",
     "license": "MIT",
-    "original_stack": "Flask 2.3.3, SQLAlchemy 3.0.5, MySQL, Flask-Mail"
+    "original_stack": "Python 3.7+, Flask 2.3.3, Flask-SQLAlchemy 3.0.5, PyMySQL 1.1.0, MySQL 5.7+, Flask-Mail 0.9.1"
   },
   "adaptation": {
+    "runtime": "Python 3.11 slim, Gunicorn 21.2.0, SQLite",
     "database": "SQLite (single-container build)",
     "registration": "local seller signup without external SMTP",
     "stage1": "deliberately remove owner check from upstream invoice view",
