@@ -1,16 +1,14 @@
-FROM php:8.3-cli-bookworm AS app-build
+FROM ubuntu:24.04 AS app-build
 
+ENV DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl git unzip libicu-dev libzip-dev libonig-dev libxml2-dev libcurl4-openssl-dev \
- && docker-php-ext-install -j"$(nproc)" bcmath curl intl mbstring pdo_mysql xml zip \
- && rm -rf /var/lib/apt/lists/*
-
+ && apt-get install -y --no-install-recommends ca-certificates curl git unzip php-cli php-common php-bcmath php-curl php-intl php-mbstring php-mysql php-xml php-zip \
+ && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/*
 COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/health
 
 RUN curl -fsSL https://codeload.github.com/laravel/laravel/tar.gz/f32d7019cbd0ab0c378b3154c551d0c60c553ebc \
     | tar -xz --strip-components=1
-
 COPY composer.json /var/www/health/composer.json
 RUN composer update --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
 
@@ -21,7 +19,6 @@ COPY database/migrations/ /var/www/health/database/migrations/
 COPY resources/views/ /var/www/health/resources/views/
 COPY resources/css/ /var/www/health/resources/css/
 COPY .env.example /var/www/health/.env.example
-
 RUN mkdir -p public/css && cp resources/css/app.css public/css/app.css \
  && composer dump-autoload --no-dev --optimize \
  && php -l app/Http/Controllers/TaskController.php \
@@ -29,16 +26,25 @@ RUN mkdir -p public/css && cp resources/css/app.css public/css/app.css \
  && php -l app/Rules/SafeUrlRule.php \
  && php -l routes/console.php
 
-FROM php:8.3-apache-bookworm AS runtime
+RUN curl -fsSL --retry 3 https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip -o /tmp/gogs.zip \
+ && unzip -q /tmp/gogs.zip -d /opt \
+ && chmod +x /opt/gogs/gogs \
+ && /opt/gogs/gogs --version \
+ && rm -f /tmp/gogs.zip
+
+FROM ubuntu:24.04 AS runtime
+ENV DEBIAN_FRONTEND=noninteractive
 WORKDIR /var/www/health
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends cron curl git unzip sqlite3 libsqlite3-0 mariadb-server openssh-server libicu-dev libzip-dev libonig-dev libxml2-dev libcurl4-openssl-dev \
- && docker-php-ext-install -j"$(nproc)" bcmath curl intl mbstring pdo_mysql xml zip opcache \
+ && apt-get install -y --no-install-recommends \
+      apache2 libapache2-mod-php php-cli php-common php-bcmath php-curl php-intl php-mbstring php-mysql php-opcache php-xml php-zip \
+      cron curl git sqlite3 libsqlite3-0 mariadb-server openssh-server ca-certificates \
  && a2enmod rewrite headers \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
 
 COPY --from=app-build /var/www/health /var/www/health
+COPY --from=app-build /opt/gogs /opt/gogs
 COPY config/apache-health.conf /etc/apache2/sites-available/000-default.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/gogs-app.ini /opt/gogs/custom/conf/app.ini
@@ -48,9 +54,6 @@ COPY scripts/healthcheck.sh /usr/local/bin/health-healthcheck
 COPY LICENSE-GOGS.txt /usr/share/doc/health/LICENSE-GOGS.txt
 
 RUN set -eux; \
-    curl -fsSL --retry 3 https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip -o /tmp/gogs.zip; \
-    unzip -q /tmp/gogs.zip -d /opt; rm -f /tmp/gogs.zip; \
-    chmod +x /opt/gogs/gogs; test -x /opt/gogs/gogs; \
     groupadd --system gogs; \
     useradd --system --gid gogs --home-dir /opt/gogs --shell /usr/sbin/nologin gogs; \
     useradd --create-home --home-dir /home/susanne --shell /bin/bash susanne; \

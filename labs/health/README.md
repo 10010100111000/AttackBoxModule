@@ -59,7 +59,9 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 - The original application source was not public; the Laravel code is a reconstruction from recovered source excerpts. The original Laravel patch release remains unknown.
 - The Gogs install is automated through its genuine first-run web installer. The Gogs account is `rocky`; the separate SSH account is `susanne`.
 - The Web Flag is seeded into the existing Gogs `user.description` field for `rocky`; User and Root Flags use the actual Linux account files. This is a training-only data addition, not an original HTB fact.
-- **No Docker build, container startup, Gogs install, or exploit path has passed yet.** The initial implementation needs CI-driven runtime validation and fixes before it can be treated as functional.
+- Docker image build passed with PHP 8.3.37 and the Gogs binary reported `0.5.5.1010 Beta`; MariaDB 10.11.19 initialized and all Laravel migrations passed. The first container health run failed because Gogs started from the wrong working directory; this is being corrected.
+- The first runtime image measured 973,628,888 bytes (~928 MiB), which is too large. The runtime base is being changed from the PHP upstream image to Ubuntu 24.04 packages to reduce the image before acceptance.
+- No normal-business E2E or exploit E2E has passed yet.
 
 ## Acceptance gates
 
