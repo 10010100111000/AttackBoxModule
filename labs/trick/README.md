@@ -31,9 +31,19 @@ The root-stage behavior follows the public Trick writeup's Fail2ban action misco
 
 ## Normal Payroll business functionality
 
-The initial recreation had a functional authentication SQL injection but a nearly empty post-login UI: summary numbers were hard-coded and its “Sign out” link did not terminate the session. This version seeds a small set of fictional employees, departments and November 2022 payroll entries into the **actual MariaDB schema**, then reads them through live PHP/MariaDB queries. An authenticated administrator can browse and search employees, view payroll records, and see dashboard statistics computed from database records. The sign-out route destroys the PHP session. Unimplemented settings and self-service recovery links use `href="#"` and `aria-disabled="true"` rather than broken routes. These are believable reconstructed business features, not claims that the original HTB site included the exact records.
+The Payroll virtual host now uses the publicly downloadable **SourceCodester Employee's Payroll Management System** application rather than a small hand-built dashboard. The source is pinned in `source-lock.json` and fetched at build time from the public GitHub mirror; the original SourceCodester project page documents the same workflow and feature set.
 
-The original deliberately unsafe SQL construction in `admin_class.php` is unchanged. The original Challenge database Flags, FILE privilege, Marketing site and all non-Web escalation components are unchanged. The independent acceptance checks real login, data-backed screens, search and logout before executing any challenge-specific checks.
+The imported application provides the real login and administration UI, dashboard, department and position management, allowance and deduction catalogs, employee records, per-employee allowance/deduction assignments, attendance records, payroll cut-off creation and editing, payroll calculation, payroll item review, payslip display, payroll printing, user management and system settings. The original MariaDB schema and sample data are imported; the HTB-specific payroll administrator credentials and separate Challenge Flag records are retained.
+
+The upstream source has several known normal-business defects, which are patched during the reproducible source preparation step:
+- The Employee List query contains a stray backtick and fails to load.
+- Monthly and semi-monthly employee allowances/deductions submit an empty effective date into a NOT NULL date column. These recurring records now store NULL; one-time entries still require an effective date, and failed inserts no longer return a false success.
+- The User List exposes a Delete action but the upstream `admin_class.php` has no `delete_user()` implementation.
+- Payroll calculation used `date_from` for both ends of the attendance/adjustment range.
+- Payroll detail and print views were not scoped to the selected payroll, and the edit form did not repopulate the selected period.
+- The published SQL dump omits the `system_settings` table referenced by the settings screen; the table and a default record are added.
+
+The app still uses the original SourceCodester login and business workflows. The deliberately unsafe SQL construction used by the Trick Challenge remains intact. The per-container `remo` account has the DML permissions required by the application plus the existing MariaDB FILE privilege. Marketing, DNS, SSH, Fail2ban and all four Flag locations are unchanged.
 
 ## Real components and deliberate reconstruction choices
 
@@ -41,8 +51,8 @@ The original deliberately unsafe SQL construction in `admin_class.php` is unchan
 |---|---|
 | DNS | ISC BIND authoritative zone, AXFR enabled, per-instance PTR record |
 | Web | Nginx with separate default, Payroll and Marketing virtual hosts |
-| Payroll | PHP 8.4 application with a real MariaDB query and an intentionally unsafe username interpolation |
-| Database | MariaDB; the remo account has SELECT on the application schema and the genuine global FILE privilege |
+| Payroll | Pinned public SourceCodester PHP application, adapted to PHP 8.4 and the per-instance MariaDB seed |
+| Database | MariaDB; the remo account has SELECT/INSERT/UPDATE/DELETE on the payroll schema and the genuine global FILE privilege |
 | Marketing | PHP-FPM pool runs as the real michael Unix account |
 | SSH | OpenSSH; a real per-instance keypair is generated for michael |
 | Privilege boundary | Fail2ban 1.1, an OpenSSH-session-aware Fail2ban filter, iptables, a real group-writable action directory and a real sudo service restart |
