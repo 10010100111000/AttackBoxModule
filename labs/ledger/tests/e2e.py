@@ -12,7 +12,7 @@ assert flags['FLAG_INVOICE'] in a.req('/invoice/2')
 print('invoice ownership boundary: PASS')
 form=a.req('/seller/invoices/create'); assert 'Create New Invoice' in form
 # Upstream form submits product_<index>_id and quantity_<index>.
-a.req('/seller/invoices/create',{'customer_id':'C001','due_date':'2030-01-01','product_0_id':'P003','quantity_0':'1','discount_0':'0'})
+a.req('/seller/invoices/create',{'customer_id':'C001','due_date':'2030-01-01','product_1_id':'P003','quantity_1':'1','discount_1':'0'})
 listing=a.req('/seller/invoices'); ids=re.findall(r'href=[\"\'](?:https?://[^/]+)?/invoice/(\d+)',listing)
 assert ids, 'new invoice missing from normal seller invoice list'
 detail=a.req('/invoice/'+ids[-1]); assert flags['FLAG_INVENTORY'] in detail
