@@ -8,7 +8,7 @@ FROM python:3.9.5-slim-buster
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g; s|security.debian.org/debian-security|archive.debian.org/debian-security|g' /etc/apt/sources.list \
  && apt-get -o Acquire::Check-Valid-Until=false update \
- && apt-get install -y --no-install-recommends openssh-server iptables sqlite3 curl procps net-tools init-system-helpers passwd ca-certificates \
+ && apt-get install -y --no-install-recommends openssh-server iptables sqlite3 curl procps net-tools init-system-helpers passwd ca-certificates util-linux \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1000 rosa \
  && useradd --uid 1000 --gid rosa --create-home --home-dir /home/rosa --shell /bin/bash rosa \
