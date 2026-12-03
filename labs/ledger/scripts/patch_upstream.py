@@ -77,7 +77,8 @@ replace_once(
     "if __name__ == '__main__':",
     """@app.route('/healthz')
 def healthz():
-    db.session.execute(db.text('SELECT 1'))
+    from sqlalchemy import text
+    db.session.execute(text('SELECT 1'))
     return 'ok', 200, {'Content-Type': 'text/plain'}
 
 if __name__ == '__main__':"""
