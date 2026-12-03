@@ -28,7 +28,9 @@
 
 ## 当前制作顺序
 
-从 [机器候选库](WEB_MACHINE_CANDIDATE_CATALOG.md)、[HTB/PG 索引](HTB_PG_LINUX_MASTER_INDEX.md) 和 [技术研究](WEB_RESEARCH_LOG.md) 中挑选有学习价值的目标，再以 [结构化机器清单](../catalog/web-curriculum.json)、[现有 Lab 清单](EXISTING_WEB_LAB_INVENTORY.md) 及当前 PR 做去重和状态核验。不在这里固定单一“下一台”；研究资料仍可持续更新。Conversor 已在 main；当前 Docker 交付阶段为 Web/User，Root 延后。
+当前由用户选定的 **HTB Previous** 是正在制作的单机目标。范围为 Next.js 15.2.2 Middleware 授权绕过、下载接口路径遍历、编译后的 NextAuth 凭据发现、SSH User 与 Terraform Root。四个 Flag、五个 Challenge 和单镜像单容器方案已确定；分支 `lab/htb-previous` 正在实现。Docker 构建和四阶段独立 E2E 尚未通过，不得提前标记完成。
+
+候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
 ## 合并的准入条件
 

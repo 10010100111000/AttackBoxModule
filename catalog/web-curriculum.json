@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-03",
-  "main_snapshot_commit": "e52d090d175afe0c5e195fb7ac8b264a95a2ac36",
+  "main_snapshot_commit": "ee062f1eeee46f932fb28aafbddc7e500aee9448",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2422,44 +2422,32 @@
       "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
-      "id": "ledger",
-      "path": "labs/ledger",
+      "id": "previous",
+      "path": "labs/previous",
       "track": "web",
       "provisional_difficulty": "intermediate",
-      "primary_category": "idor",
+      "primary_category": "auth_session",
       "secondary_categories": [
-        "business_logic"
+        "file_read",
+        "service_pivot"
       ],
-      "validated_skills": [
-        "idor.horizontal",
-        "idor.tenant-boundary",
-        "idor.vertical"
-      ],
+      "validated_skills": [],
       "implemented_skills": [
-        "idor.horizontal",
-        "idor.tenant-boundary",
-        "idor.vertical"
+        "auth_session.middleware-authorization-bypass",
+        "file_read.path-traversal"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
-      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated HTTP stages and normal business paths passed. A small desktop-browser smoke check verified the real login, seller, invoice and admin pages, upstream CSS/JS, and core invoice controls; no mobile or product-design acceptance is in scope. Final tested image 148,668,970 bytes; startup memory 56.49 MiB; 3 PIDs.",
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
-      "e2e_ci_commit": "00645a3c0100c62acb9f2a2720e738df1cebdb2b",
-      "challenge_slugs": [
-        "challenges/ledger-invoice-archive/Invoice-Archive.md",
-        "challenges/ledger-stock-transfer/Stock-Transfer.md",
-        "challenges/ledger-office-directory/Office-Directory.md"
-      ],
+      "evidence": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+      "note": "HTB Previous is being reconstructed as one Ubuntu 22.04 single-container Lab with four separate Flag stages and five reusable Challenges. The implementation branch lab/htb-previous includes the real Next.js 15.2.2 / NextAuth 4.24.11 app, Middleware authorization boundary, download path traversal, compiled-handler credential disclosure, OpenSSH and Terraform Provider path. Docker build and independent four-stage E2E are not yet verified; no GHCR publication is claimed.",
       "variant_profile": {
-        "technology": "Python 3.11, Flask 2.3.3, Flask-SQLAlchemy 3.0.5, SQLite, Gunicorn",
-        "initial_discovery": "Authenticated seller dashboard, invoice list and customer/product management",
-        "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
-        "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
-        "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
-        "confidence": "MIT upstream pinned; one-target Docker build, startup/health, normal business and three staged real-HTTP Flag checks passed; a small desktop Chromium smoke test verified core seller/admin pages and invoice controls with no first-party HTTP or JavaScript errors."
+        "technology": "Ubuntu 22.04, Nginx, Next.js 15.2.2, NextAuth 4.24.11, OpenSSH, Terraform 1.8.5, HashiCorp Terraform Plugin SDK",
+        "initial_discovery": "PreviousJS public product page -> sign-in -> protected /docs/content/examples and downloadable example",
+        "key_constraint_or_mechanism": "Next.js Middleware authorization bypass (CVE-2025-29927); genuine download API path traversal to the compiled NextAuth handler and adjacent flag2.txt; reused credential for SSH; sudo Terraform rule and weak source_path validation",
+        "attack_path": "Middleware bypass -> Docs Flag -> download path traversal -> flag2.txt -> compiled NextAuth credential -> SSH jeremy/User Flag -> sudo Terraform symlink read -> Root Flag",
+        "incremental_learning_value": "Four independently graded stages on one target: modern Next.js authorization bypass, direct path traversal file read, application credential discovery and SSH foothold, then Terraform-based Linux privilege escalation. Flag 2 is deliberately a standalone adjacent file; inspecting the compiled handler is only required for the SSH stage.",
+        "confidence": "implementation_in_progress_no_docker_or_e2e_evidence"
       },
+      "skill_mapping_stage": "awaiting_dedicated_e2e_validation",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2469,7 +2457,19 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/previous-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/previous-e2e.yml",
+      "challenge_slugs": [
+        "previous-docs-access",
+        "previous-file-read",
+        "previous-linux-foothold",
+        "previous-linux-root",
+        "previous-integrated"
+      ]
     }
   ],
   "backlog": [
@@ -3147,7 +3147,7 @@
   "academy_index": {
     "source": "https://portswigger.net/web-security/all-topics",
     "official_topics": 31,
-    "learning_objectives": 219,
+    "learning_objectives": 220,
     "groups": {
       "server": 14,
       "client": 6,
@@ -3297,7 +3297,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成 HTTP E2E 与基础桌面页面 smoke，之后继续处理 main 中已有的 HTB Conversor。",
+    "preferred_start": "候选库冻结，按原题逐台独立复刻并完成验收。当前先做 HTB Conversor；不在单机完成前规划跨机器合并。",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -3329,12 +3329,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "Ledger（PR #179）已完成真实业务、版本化 Flag、单容器构建、分阶段 HTTP E2E 和必要桌面页面 smoke；合并后继续 main 中已有的 HTB Conversor。候选库继续冻结，Java 排最后。",
+    "preferred_start": "HTB Previous 已由用户选定为当前制作目标；先完成四阶段真实攻击链 E2E，再选择下一台。",
     "next_candidates": [
-      "conversor"
+      "previous"
     ],
-    "next_review": "2026-12-03：Ledger（PR #179）已完成并待合并；之后按原排期继续 HTB Conversor。候选库继续冻结，Java 排最后。",
-    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。完成若干单机并有实测证据后，再判断是否值得合并。",
+    "next_review": "2026-12-03：Code 已完成完整攻击链 CI。用户选定 HTB Previous；四个 Flag、五个 Challenge、单容器方案已写入分支 lab/htb-previous。当前 Docker 构建和专用 E2E 尚待执行，不得提前标记完成。",
+    "selection_reason": "优先补充现代 Next.js Middleware 授权绕过与真实路径遍历场景，同时保留原题 SSH/Terraform 提权链；四个 Flag 分别对应独立学习阶段。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
