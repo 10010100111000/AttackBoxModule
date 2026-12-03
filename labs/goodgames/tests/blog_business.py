@@ -19,6 +19,19 @@ assert 'href="/signin"' in article and 'href="/join"' in article
 assert 'id="comments"' in article
 assert "blog-comments.js" in article
 assert 'name="q"' in get("/categories.html")
+categories = get("/categories.html")
+assert 'href="single-blog.html">Suspendisse ut justo tem por, rutrum</a>' in categories
+community = get("/community.html")
+assert "Community Updates" in community
+assert 'id="community-filter-select"' in community
+assert 'value="all"' in community and 'value="attachments"' in community and 'value="text"' in community
+main_js = get("/js/main.js")
+assert "applyCommunityFilter" in main_js
+contact = get("/contact.html")
+assert 'id="map-canvas"' in contact and "js/map.js" in contact
+map_js = get("/js/map.js")
+assert "new google.maps.InfoWindow" in map_js and "Map preview is unavailable" in map_js
+
 
 values = {
     "name": "Ordinary Reader",

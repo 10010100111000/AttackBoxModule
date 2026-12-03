@@ -18,6 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify committed 0.1.0 release and generator idempotency
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_goodgames_release.py --version 0.1.0
+          git diff --exit-code -- labs/goodgames/flags/user.txt labs/goodgames/flags/releases/0.1.0.json challenges/startpoint/goodgames/GoodGames.md
+
       - name: Generate a fresh random Flag for this CI instance
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
@@ -53,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal goodgames-e2e
-          docker run -d --name goodgames-target --network goodgames-e2e --network-alias goodgames.htb \
+          docker run -d --name goodgames-target --network goodgames-e2e --network-alias goodgames.trytopwn.test \
             --read-only --tmpfs /tmp:rw,size=32m --tmpfs /data:rw,uid=1000,gid=1000,mode=0750,size=32m \
             --memory 700m --cpus 2 --pids-limit 160 --cap-drop ALL \
             --security-opt no-new-privileges ttp-goodgames:e2e
@@ -86,7 +92,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/labs/goodgames/exploit.py:/exploit.py:ro" \
             -e EXPECTED_FLAG \
             python:3.12-alpine python /exploit.py \
-              --url http://goodgames.htb:5000 \
+              --url http://goodgames.trytopwn.test:5000 \
               --expected-flag "$EXPECTED_FLAG"
 
       - name: Record acceptance scope

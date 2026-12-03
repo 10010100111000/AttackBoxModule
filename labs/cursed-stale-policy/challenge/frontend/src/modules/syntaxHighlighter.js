@@ -109,15 +109,8 @@ const codeMirrorInitializationPromise = new Promise((resolve) => {
     }
 
     if (xssInputElement) {
-        xssInputElement.value = [
-            "<script>",
-            "   fetch('/callback', {",
-            "       method: 'POST',",
-            "       headers: { 'Content-Type': 'application/json' },",
-            "       body: JSON.stringify({ cookies: document.cookie })",
-            "   });",
-            "</script>"
-        ].join("\n");
+        // Keep the review editor empty; do not disclose a ready-made XSS payload.
+        xssInputElement.value = '';
     
         window.codeMirrorEditors.xssEditor = initializeCodeMirrorEditor(xssInputElement, {
             mode: 'javascript',

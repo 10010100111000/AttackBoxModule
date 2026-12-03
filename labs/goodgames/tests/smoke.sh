@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"
-ADMIN_HOST="${ADMIN_HOST:-internal-administration.goodgames.htb}"
+ADMIN_HOST="${ADMIN_HOST:-internal-administration.goodgames.trytopwn.test}"
 
 printf '[1/5] health endpoint... '
 curl -fsS "$BASE_URL/healthz" | grep -q '"status":"ok"'

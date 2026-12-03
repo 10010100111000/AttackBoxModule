@@ -1,16 +1,16 @@
 <?php
 // Run the vendor's own one-click installer during Docker build.
 chdir('/var/www/localhost/htdocs/nibbleblog');
-putenv('HTTP_HOST=127.0.0.1');
+putenv('HTTP_HOST=nibbles.trytopwn.test');
 putenv('SCRIPT_NAME=/nibbleblog/install.php');
-$_SERVER['HTTP_HOST'] = '127.0.0.1';
+$_SERVER['HTTP_HOST'] = 'nibbles.trytopwn.test';
 $_SERVER['SCRIPT_NAME'] = '/nibbleblog/install.php';
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $_GET = array('language' => 'en_US');
 $_POST = array(
     'name' => 'Nibbles',
     'slogan' => 'A small corner of the internet',
-    'url' => 'http://127.0.0.1/nibbleblog/',
+    'url' => 'http://nibbles.trytopwn.test/nibbleblog/',
     'path' => '/nibbleblog/',
     'email' => 'nibbles@nibbles.local',
     'username' => 'admin',
