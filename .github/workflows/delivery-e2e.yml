@@ -34,8 +34,8 @@ jobs:
           assert set(flags) == {"web", "user", "root"}
           assert len(set(flags.values())) == 3
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value)
-              assert (root / f"{name}.txt").read_text() == value + "\\n"
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"{name}.txt").read_text() == value + "\n"
           print("Delivery 0.1.0: three immutable image Flag seeds match manifest")
           PY
 
