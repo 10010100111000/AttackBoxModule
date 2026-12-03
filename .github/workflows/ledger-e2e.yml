@@ -77,6 +77,23 @@ jobs:
           PY
       - name: Execute real HTTP stages as an unprivileged client
         run: python3 labs/ledger/tests/e2e.py
+      - name: Install isolated browser test runtime
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Verify desktop and mobile pages in Chromium
+        env:
+          LEDGER_URL: http://127.0.0.1:18000
+          BROWSER_ARTIFACT_DIR: artifacts/ledger-browser
+        run: python3 labs/ledger/tests/browser.py
+      - name: Upload rendered page screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-browser-screenshots-${{ github.run_id }}
+          path: artifacts/ledger-browser/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Inspect logs on failure
         if: failure()
         run: docker logs ledger-ci || true
