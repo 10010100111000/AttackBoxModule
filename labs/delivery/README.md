@@ -47,7 +47,9 @@ Use `scripts/generate_delivery_release.py --version 0.1.0` to create/reuse the i
 | SSH Foothold | Linux Fundamentals | Web + User |
 | Root Access | Linux Privilege Escalation | Web + User + Root |
 
-Flag locations follow their actual boundaries: Web in a Mattermost Internal channel message, User in `/home/maildeliverer/user.txt`, and Root in `/root/root.txt`.
+**Flag fidelity:** the original HTB machine has the original User and Root objectives. The Web Flag and standalone Email Identity Challenge are TryToPwn teaching extensions, added to grade the ticket-alias/email-verification business-logic boundary separately; the Web Flag is placed in an Internal channel post and is not claimed to be an original HTB Flag.
+
+Flag locations follow their actual boundaries: Web extension in a Mattermost Internal channel message, User in `/home/maildeliverer/user.txt`, and Root in `/root/root.txt`.
 
 ## CI acceptance
 

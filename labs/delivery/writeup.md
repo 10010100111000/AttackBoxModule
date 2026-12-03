@@ -21,6 +21,8 @@ Mattermost 使用真实 MariaDB 数据库和 bcrypt 口令哈希。后续阶段�
 <!-- TTP-WRITEUP:STAGE:BEGIN web-flag -->
 ## 第一阶段：内部团队中的 Web Flag
 
+> **TryToPwn 教学扩展：** 原始 HTB Delivery 以 User / Root 两个原题目标为准。本阶段 Web Flag 与独立 Email Identity Challenge 是 TryToPwn 新增的教学检查点，用于单独评估工单邮件别名与 Mattermost 邮箱验证之间的业务逻辑信任边界；不要把这枚 Web Flag 描述成原机原有 Flag。
+
 ### 从公开业务发现邮件身份关系
 
 先用端口扫描确认主机上不止一个 Web 应用：

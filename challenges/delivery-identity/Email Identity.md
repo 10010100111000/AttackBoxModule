@@ -19,6 +19,8 @@ TARGET_IP delivery.trytopwn.test helpdesk.delivery.trytopwn.test
 
 将 `TARGET_IP` 替换为当前靶机实例的 IP。Team Workspace 使用 TCP 8065。
 
+> 本题的 Web Flag 是 TryToPwn 教学扩展，不属于原始 HTB Delivery 的 User / Root Flag 集合；它用于单独标记邮件身份信任边界的 Web 学习目标。
+
 ~~~quiz
 title: 获取内部团队的 Flag
 kind: flag

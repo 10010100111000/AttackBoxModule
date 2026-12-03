@@ -9,9 +9,9 @@
 
 - **Lab:** `labs/delivery/`; one Linux target image and one target instance.
 - **Reference:** HTB Delivery. Public landing/HelpDesk and Mattermost services; local SMTP-to-osTicket integration reconstructs the observed ticket-alias email trust boundary.
-- **Challenges:** Email Identity (Web Security), SSH Foothold (Linux Fundamentals), Root Access (Linux Privilege Escalation). The latter two cumulatively reuse earlier Flag answers.
+- **Challenges:** Email Identity (Web Security), SSH Foothold (Linux Fundamentals), Root Access (Linux Privilege Escalation). The standalone Web Flag / Email Identity Challenge is a TryToPwn teaching extension; original HTB objectives are User and Root. The latter two cumulatively reuse earlier Flag answers.
 - **Implementation:** genuine osTicket source pinned to upstream commit `f1e9e88a1d159ce0e9531c4984aa5ac7257e3820`, Mattermost Team Edition 5.30.0, MariaDB, Postfix, Nginx/PHP-FPM and OpenSSH. Exact original osTicket patch version is not known from the source evidence.
 - **Verified:** one-target build/health, public entry points, dynamic Postfix recipient map, real SMTP-to-osTicket verification email, Mattermost registration and open-team membership, Web Flag, SSH User Flag, offline bcrypt recovery, real `su` Root Flag, and ticket/account persistence after container restart.
-- **Evidence:** [final PR-head E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201658557), commit `35c6ffa0a6e07776a25955ee2dfdabe5c8df1400`. Immutable release, generated Challenge writeups, full player-side Web→User→Root chain, negative auth cases and restart persistence all pass.
+- **Evidence:** [final PR-head E2E run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47202402992), commit `db002462db034a310be58c26c09a7339f525b760`. Immutable release, generated Challenge writeups, full player-side Web→User→Root chain, negative auth cases and restart persistence all pass.
 - **Resources:** optimized image `849,055,778` bytes (~809.7 MiB), runtime `198.7 MiB / 67 PIDs` under 2 vCPU / 2 GiB CI limit.
 - **Remaining:** repository-wide PR checks and final merge; no GHCR publication or Worker deployment is included.
