@@ -41,5 +41,5 @@ RUN chmod 0755 /opt/imagery/scripts/entrypoint.sh \
  && python3 /opt/imagery/scripts/build_backup.py \
  && test -x /usr/bin/chromium
 EXPOSE 22 8000
-HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:8000/healthz >/dev/null && test -f /run/imagery/bot.ready && kill -0 $(pgrep -x sshd | head -n1)"]
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:8000/healthz >/dev/null && test -f /run/imagery/bot/bot.ready && kill -0 $(pgrep -x sshd | head -n1)"]
 ENTRYPOINT ["/opt/imagery/scripts/entrypoint.sh"]
