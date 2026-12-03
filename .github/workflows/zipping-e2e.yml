@@ -8,6 +8,7 @@ on:
       - "challenges/sql-injection/zipping-broken-query/**"
       - "challenges/integrated/zipping-file-to-execution/**"
       - "scripts/generate_zipping_release.py"
+      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/zipping-e2e.yml"
       - ".github/workflows/zipping-release.yml"
   push:
@@ -75,7 +76,8 @@ jobs:
           fi
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          python3 -m py_compile scripts/generate_zipping_release.py labs/zipping/tests/attack.py
+          python3 -m py_compile scripts/generate_zipping_release.py scripts/sync_challenge_writeups.py labs/zipping/tests/attack.py
+          python3 scripts/sync_challenge_writeups.py --lab zipping --check
           php -l labs/zipping/site/shop/config.php
           php -l labs/zipping/site/shop/functions.php
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
