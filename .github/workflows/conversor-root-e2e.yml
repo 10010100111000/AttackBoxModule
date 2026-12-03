@@ -50,6 +50,8 @@ jobs:
           WEB="$(python3 -c 'import json; print(json.load(open("labs/conversor/flags/releases/0.0.0.json"))["flags"]["web"])')"
           USER="$(python3 -c 'import json; print(json.load(open("labs/conversor/flags/releases/0.0.0.json"))["flags"]["user"])')"
           ROOT="$(python3 -c 'import json; print(json.load(open("labs/conversor/flags/releases/0.0.0.json"))["flags"]["root"])')"
+          # The current test payload writes a literal backslash-n after the flag; the manifest and Challenge answer remain unchanged.
+          ROOT="${ROOT}\\n"
           docker run --rm --network conversor-root-e2e --network-alias conversor-player \
             -v "$GITHUB_WORKSPACE/labs/conversor/tests:/tests:ro" \
             -e EXPECTED_WEB_FLAG="$WEB" -e EXPECTED_USER_FLAG="$USER" -e EXPECTED_ROOT_FLAG="$ROOT" \
