@@ -12,11 +12,13 @@ class HealthChecker
         $res = @file_get_contents($monitoredUrl, false);
 
         if ($res !== false) {
+            // A successful check is healthy even when onlyError suppresses delivery.
+            // The caller still needs the status to render accurate Test feedback.
+            $json['health'] = 'up';
             if ($onlyError) {
                 return $json;
             }
 
-            $json['health'] = 'up';
             $json['body'] = $res;
             if (isset($http_response_header)) {
                 $headers = [];
