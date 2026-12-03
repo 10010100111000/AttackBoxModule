@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{j6jijotrg24frqx2}",
+    "user": "TTP{pp6pe5nie54g4cpa}",
+    "root": "TTP{lzcdqyhcck2pynnu}"
+  },
+  "stages": [
+    "gogs-user-description",
+    "ssh-user",
+    "root-scheduled-file-read"
+  ]
+}

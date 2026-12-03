@@ -1,0 +1,94 @@
+name: Health application and target smoke
+
+on:
+  push:
+    branches: [lab/htb-health]
+    paths:
+      - 'labs/health/**'
+      - 'challenges/health-web/**'
+      - 'challenges/health-user/**'
+      - 'challenges/health-root/**'
+      - 'scripts/generate_health_release.py'
+      - '.github/workflows/health-e2e.yml'
+  pull_request:
+    paths:
+      - 'labs/health/**'
+      - 'challenges/health-web/**'
+      - 'challenges/health-user/**'
+      - 'challenges/health-root/**'
+      - 'scripts/generate_health_release.py'
+      - '.github/workflows/health-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release and Challenge answers
+        run: |
+          python3 scripts/generate_health_release.py --version 0.1.0 --check
+          git diff --exit-code -- labs/health/flags challenges/health-web challenges/health-user challenges/health-root
+
+      - name: Build one target image
+        run: docker build --pull -t ttp-health:ci -f labs/health/Dockerfile labs/health
+
+      - name: Record image size
+        run: docker image inspect ttp-health:ci --format 'HEALTH_IMAGE_BYTES={{.Size}}'
+
+      - name: Start independent webhook receiver
+        run: |
+          python3 labs/health/tests/receiver.py > /tmp/health-receiver.log 2>&1 &
+          echo $! > /tmp/health-receiver.pid
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18080/monitored | grep -q monitor-target-ok; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/health-receiver.log
+          exit 1
+
+      - name: Start one isolated target
+        run: |
+          docker run -d --name health-ci \
+            --memory 768m --cpus 2 --pids-limit 256 \
+            --add-host host.docker.internal:host-gateway \
+            -p 127.0.0.1:18000:80 -p 127.0.0.1:12222:22 \
+            ttp-health:ci
+
+      - name: Wait for target health
+        run: |
+          for i in $(seq 1 180); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' health-ci)"
+            if [ "$status" = healthy ]; then exit 0; fi
+            if [ "$(docker inspect -f '{{.State.Status}}' health-ci)" != running ]; then
+              docker logs health-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs health-ci
+          exit 1
+
+      - name: Record target runtime resources
+        run: docker stats --no-stream --format 'HEALTH_MEMORY={{.MemUsage}} HEALTH_PIDS={{.PIDs}}' health-ci
+
+      - name: Verify ordinary Web business from an independent client
+        env:
+          HEALTH_BASE_URL: http://127.0.0.1:18000
+          HEALTH_RECEIVER_LOG: /tmp/health-receiver.jsonl
+        run: python3 labs/health/tests/business.py
+
+      - name: Inspect target logs on failure
+        if: failure()
+        run: docker logs health-ci || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f health-ci >/dev/null 2>&1 || true
+          if [ -f /tmp/health-receiver.pid ]; then kill "$(cat /tmp/health-receiver.pid)" 2>/dev/null || true; fi
