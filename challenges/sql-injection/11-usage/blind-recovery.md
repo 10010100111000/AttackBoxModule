@@ -1,25 +1,33 @@
 ---
-summary: 检查 Daily Blogs 密码恢复功能是否会通过响应差异泄露数据库查询结果。
-level: advanced
+category: Web Security
+tags:
+  - SQLi
+summary: Daily Blogs 提供账户恢复服务。检查这项公开功能在处理账户信息时是否遵守预期的隐私边界。
+level: hard
 lab: usage
 ---
 
-# 场景
+Daily Blogs 允许访客提交账户邮箱以申请恢复服务。系统会根据请求返回处理结果。
 
-Daily Blogs 为用户提供密码恢复功能。用户提交邮箱后，页面会返回处理结果，但不会直接显示数据库中的账户信息。
+请从公开账户恢复流程开始，评估它如何处理用户提交的信息，以及这些响应是否会暴露超出预期的数据。
 
-请从正常的密码恢复请求开始，比较不同输入条件下的响应，并判断应用是否泄露了可用于推断数据库内容的信息。
+**访问准备**
 
-# 任务
+将目标 IP 添加到本机 hosts 文件：
 
-利用密码恢复流程中的数据库查询缺陷，通过布尔/时间盲注提取管理员记录中的持久登录令牌，并提交数据库 Flag。
+```text
+<TARGET_IP> usage.htb
+```
+
+**任务**
+
+完成对账户恢复功能的安全评估，取得与受保护账户记录相关的数据库 Flag。
 
 ```quiz
 title: Blind Recovery
 kind: flag
 prompt: |
-  通过密码恢复流程中的真实数据库响应差异，提取 admin_users.remember_token 并提交数据库 Flag。
+  提交账户记录中保存的完整数据库 Flag。
 answer: "TTP{e5m776ewghhlzoen}"
 match: trim
-hint: 同时观察布尔条件与响应时间，不要假设页面必须直接回显查询结果。
 ```
