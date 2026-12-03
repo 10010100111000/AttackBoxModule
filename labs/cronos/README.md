@@ -1,6 +1,6 @@
 # HTB Cronos — source-backed one-container reconstruction
 
-**Status: PR #134; four-stage independent full-chain E2E verified. Not yet merged or GHCR-published.** Independent reproduction, not a redistribution of the original HTB VM or its visual assets.
+**Status: PR #134 merged on 2026-12-02.** Four-stage independent full-chain E2E passed, and `cronos-latest` was published by the main-branch image workflow in [run #46964851996](https://github.com/10010100111000/AttackBoxModule/actions/runs/46964851996). Independent reproduction, not a redistribution of the original HTB VM or its visual assets.
 
 ## Public primary sources
 - https://0xdf.gitlab.io/2020/04/14/htb-cronos.html
@@ -14,7 +14,7 @@
 - **Real Laravel 13 app and Artisan**, installed using Composer in build stage. The original PHP cron task runs as root every minute, while `/var/www/laravel/artisan` is owned by www-data (actual file permissions).
 - **OpenSSH** 22/tcp for original reconnaissance fingerprint; not a forced challenge requirement.
 
-Original VM ran Ubuntu 16.04 with Apache 2.4.18, BIND 9.10, PHP 7-era Laravel and MySQL 5.7. This independent reconstruction uses Ubuntu 24.04 / PHP 8.3 / MariaDB / Laravel 13. **The vulnerable conditions are application-side SQL construction, command concatenation and cron file permissions** and do not require outdated binary CVEs. Laravel 13 is a genuine framework and `artisan` a real executable, but is not the original Laravel version; no exact-version claim is made.
+Original VM ran Ubuntu 16.04 with Apache 2.4.18, BIND 9.10, PHP 7-era Laravel and MySQL 5.7. The public `cronos.test` page now reproduces the observed minimal CRONOS wordmark and five external Laravel-resource links (Documentation, Laracasts, News, Forge and GitHub) instead of exposing Laravel's unrelated stock welcome screen. The original private landing-page source/assets were not published; this is a small source-informed Blade reconstruction, not a claimed pixel-perfect copy. This independent reconstruction uses Ubuntu 24.04 / PHP 8.3 / MariaDB / Laravel 13. **The vulnerable conditions are application-side SQL construction, command concatenation and cron file permissions** and do not require outdated binary CVEs. Laravel 13 is a genuine framework and `artisan` a real executable, but is not the original Laravel version; no exact-version claim is made.
 
 ## Flag / Challenge reuse
 
