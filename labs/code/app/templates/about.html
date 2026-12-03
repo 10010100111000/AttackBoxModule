@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}About - Python Code Editor{% endblock %}
+{% block content %}
+<section class="info-wrap">
+  <h1>About Python Code Editor</h1>
+  <p>Experiment with small Python scripts in your browser. Write some code and use Run to see printed output and errors without installing a local interpreter.</p>
+  <p>Create an account to save, revisit and edit your snippets. Saved snippets are private to your account.</p>
+  <p>For practice, start with basic Python data types, loops and functions. Some language features are restricted in this environment.</p>
+  <a class="primary link-button" href="{{ url_for('index') }}">Open editor</a>
+</section>
+{% endblock %}

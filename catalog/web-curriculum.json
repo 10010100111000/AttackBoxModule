@@ -2293,6 +2293,51 @@
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
       "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
+    },
+    {
+      "id": "code",
+      "path": "labs/code",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "exposed_interface",
+      "secondary_categories": [
+        "information_disclosure",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258",
+      "note": "HTB Code independently recreated on Draft PR #163; native Flask/SQLite/CodeMirror editor, real OpenSSH, source-built upstream Go Backy, two immutable release Flags and three platform-compatible Challenges with per-Challenge writeups and no hint fields. CI #47000074258 passed real Web business, Python global context disclosure, database persistence, both baked Flag checks and a narrowly scoped privileged Backy path-validation bypass using a root-owned 0600 synthetic fixture outside the allowed prefixes. This demonstrates the vulnerable archive mechanism but NOT player retrieval of /root/root.txt or a continuous Web/SSH/Root Flag E2E. Root-owned canary mechanism and normal business have engineering acceptance; real Flag extraction stays pending and must not be labeled full E2E. Main branch GHCR publishing is automated and requires separate success evidence.",
+      "variant_profile": {
+        "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
+        "initial_discovery": "Python Code Editor on 5000 and SSH 22",
+        "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
+        "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
+        "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
+        "confidence": "web_native_and_privileged_backy_root_owned_fixture_ci_passed_actual_flag_e2e_pending"
+      },
+      "skill_mapping_stage": "web_context_and_privileged_backup_fixture_verified_actual_user_root_flag_e2e_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/code-business.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "ci_smoke_workflow": ".github/workflows/code-business.yml",
+      "challenge_slugs": [
+        "challenges/code/Code.md",
+        "challenges/code-editor/一行不差.md",
+        "challenges/code-night-shift/夜班守则.md"
+      ]
     }
   ],
   "backlog": [

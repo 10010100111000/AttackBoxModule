@@ -32,13 +32,15 @@
 - **Active Directory**：独立于 Windows 本机基础与本地提权，因为域身份、票据、委派、证书服务和横向移动构成独立学习方向。
 - 网络服务不是独立主分类。SMB、FTP、SSH、DNS、SNMP、MSSQL 等根据题目的主要目标归入 Web、Linux Fundamentals、Windows Fundamentals 或其他适当方向；必要时用 Tag 表达服务类型。
 
+**Challenge 文件位置、官方题解、Quiz 标题与写作口吻**统一见 [Challenge 编写与题解规范](CHALLENGE_AUTHORING_STANDARD.md)。主分类写在 YAML 的 `category`，不允许通过层层目录表达分类。
+
 ## Tag 规范
 
 Tag 用于补充可搜索的技术主题，不重复主分类，也不把完整攻击链拆成一长串步骤。
 
-- **按实际考察知识点设置标签，不硬性限制为 1–3 个。** 平台最多支持 **8 个 Tag**，每个 1–32 字符；综合题可以覆盖更多技能，简单题不必凑数。优先把最有辨识度的 4 个排在前面（挑战卡片显示前 4 个，详情显示全部）。
+- **按实际考察知识点设置标签，不硬性限制为 1–3 个。** 平台最多支持 **8 个 Tag**，每个 1–32 字符；简单题不凑数，综合题可含更多实际知识点。优先把最有辨识度的 4 个排在前面（卡片显示前 4 个，详情显示全部）。
 - 优先采用行业通用英文名、缩写或常用术语，例如 SQLi、XSS、SSTI、SSRF、IDOR、Info Disclosure、Kerberos、ADCS、SUID、Sudo、TOCTOU。
-- 不把具体产品名、账户名、命令、每个攻击步骤或 Flag 阶段都做成 Tag；可以标注确实考察的多个技术领域（如 CSP、XSS、WebSocket、Browser Automation、Cookie Security、Info Disclosure），但不在标签中暴露特定利用条件或 payload。
+- 不把具体产品名、账户名、命令、每个攻击步骤或 Flag 阶段都做成 Tag；可以标注确实考察的多个领域，但不能用标签暴露特定利用条件、payload 或答案。
 - 同义词统一使用一个写法，例如统一使用 SSTI，不同时创建 Server-Side Template Injection、Template Injection 等重复标签。
 - Tag 是跨分类的筛选维度，不要求每个分类拥有固定、互斥的 Tag 列表。
 

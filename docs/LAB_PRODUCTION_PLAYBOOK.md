@@ -10,6 +10,7 @@
 - `docs/EXISTING_WEB_LAB_INVENTORY.md` is the human-readable inventory and next-Lab queue.
 - `docs/WEB_LAB_DESIGN.md` is the broader Web curriculum and design plan.
 - `docs/CHALLENGE_TAXONOMY.md` defines the extensible Challenge categories and Tag rules.
+- `docs/CHALLENGE_AUTHORING_STANDARD.md` defines the importer path contract, no-hint quiz style, and per-Challenge official writeup layout.
 - `catalog/web-competencies.json` is the canonical skill taxonomy.
 - This playbook defines the execution procedure and user constraints.
 
@@ -89,9 +90,9 @@ CI should build the Lab image once and verify normal services and Flag consisten
 |---|---|---|
 | `summary` | 独有、稍有悬念的业务故事与吸引力；与真实网站/服务相符 | 每台都写“检查网站寻找漏洞获取 Flag”；假造不存在的业务；直述全部攻击链 |
 | 正文 | 平台的真实业务与玩家角色；公开入口、访问方式；一小句考察方向 | 默认套用 `## 场景` / `## 任务`；复述每道 Quiz；泄露隐藏入口、账号、参数、payload、Flag 精确存储位置 |
-| `quiz.title` | **玩家应去哪里或从谁手中取得什么**，清楚但适度概括，例如“获取审阅后台的 Flag”“获取内部数据库中的 Flag”“获取普通用户的 Flag” | “Web Flag”“获取 Flag”；真实数据库名/表名、用户名、绝对文件路径、漏洞名称或利用方式 |
-| `quiz.prompt` | **题目本身**：给出与本阶段相关、能够实际调查的业务线索和任务边界，告诉玩家可观察什么、目标是谁 | 原样重复标题；泛泛的“取得 Flag 并提交”；提前写出利用步骤或技术答案 |
-| `quiz.hint` | **可选的进一步提示**；需要时只提供一层循序渐进的线索 | 不必要的提示；直接点名漏洞入口、请求参数、payload 或现成利用命令 |
+| `quiz.title` | **明确 Flag 的目标角色或业务区域**：例如服务账户、后台、内部数据、系统管理员；不公开隐藏绝对路径或漏洞位置。 | “Web Flag”“获取 Flag”等含糊标题；透露具体利用技术、请求参数或 payload |
+| `quiz.prompt` | 清晰要求提交完整 Flag，可简述目标角色和必要授权范围；把个性化业务故事留在 summary/正文。 | 操作步骤、漏洞入口、命令、特定 payload 或多余教学文字 |
+| `quiz.hint` | **本题库不填写该字段**；不要用技术提示替代真实业务背景。 | 漏洞入口、请求参数、payload、现成利用命令及暗示性的解题建议 |
 | `writeup.md` | 完整技术路径及验证范围：正常浏览/服务探测、发现、利用、真实 Flag 取得、根因与修复 | 把题面当题解；复制其他 Challenge 的完整路径并假装本专项也考察这些步骤；把未验证阶段写成成功 |
 
 **访问与难度**：
@@ -131,7 +132,7 @@ B. 已有 Challenge 审稿：按文件最初提交时间，一次检查一份 Ch
 4. 再审定本份 Challenge 的 summary、正文、category、tags、lab 与 Quiz：
    summary 有辨识度，正文写业务背景/公开访问方式/一点考察方向；
    quiz.title 明确获取哪个业务区域或权限范围的 Flag，而不暴露精确路径；
-   quiz.prompt 给玩家适量业务线索、不能重复 title；hint 可选且不能泄露解法。
+   quiz.prompt 简洁描述提交目标，不泄露隐藏路径；不填写 hint 字段。
 5. Tags 依当前 Challenge 实际知识点编写（至多 8 个），多个 Challenge 不能机械复制；
    同目录提供有证据的 writeup.md，完整技术细节只放题解不放玩家正文。
 6. 保留已发布阶段身份、quiz.answer、kind、match、lab 关联和版本化 CI Flag 关系；
@@ -143,7 +144,7 @@ B. 已有 Challenge 审稿：按文件最初提交时间，一次检查一份 Ch
 不要因图片并非原图、站点原本简洁等无关差异进行过度重构。
 ```
 
-**完成前逐项自检**：玩家从公开入口能顺利浏览正常功能吗？可见链接/按钮/表单是否存在无意义 404、空白或假响应？是否因为仅漏洞路径可用而让攻击点过于显眼？已核对当前实际运行的 AI/开源源码与参考证据吗？Quiz 是否只给目标而没有答案？`prompt` 是否比 `title` 多提供有效信息？Tag 是否覆盖真实学习目标且没有凑数？同 Lab 的别的 Challenge 有没有被误当成这题的目标？`writeup.md` 是否存在且没有编造？答案、阶段身份、CI 与文档是否一致？未验证的内容是否明确保留为未验证？
+**完成前逐项自检**：玩家从公开入口能顺利浏览正常功能吗？可见链接/按钮/表单是否存在无意义 404、空白或假响应？是否因为仅漏洞路径可用而让攻击点过于显眼？已核对当前实际运行的 AI/开源源码与参考证据吗？Quiz 是否只给目标而没有答案？`prompt` 是否清楚简短、不透露利用路径？Tag 是否覆盖真实学习目标且没有凑数？同 Lab 的别的 Challenge 有没有被误当成这题的目标？`writeup.md` 是否存在且没有编造？答案、阶段身份、CI 与文档是否一致？未验证的内容是否明确保留为未验证？
 
 ## 3. Required implementation workflow
 
