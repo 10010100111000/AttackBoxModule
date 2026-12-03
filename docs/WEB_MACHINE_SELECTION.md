@@ -28,7 +28,7 @@
 
 ## 当前制作顺序
 
-HTB Perfection 已通过主分支完整攻击链 CI [#47166641613](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613)，并由 [PR #194](https://github.com/10010100111000/AttackBoxModule/pull/194) 合并。GHCR 发布也已通过 [CI #47166641626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626)，镜像 68,073,528 bytes，运行内存 42.74 MiB、11 PIDs。
+HTB Perfection 已通过主分支完整攻击链 CI [#47167560639](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639)，并由 [PR #194](https://github.com/10010100111000/AttackBoxModule/pull/194) 合并。GHCR 发布也已通过 [CI #47167560565](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560565)，镜像 68,073,528 bytes，运行内存 42.74 MiB、11 PIDs。
 
 研究队列当前将 **Conversor Root 阶段**列为下一项收尾任务；其 Web/User 两阶段已在 main，Root 尚未验收。开始前仍需核实是否已有其他分支正在处理，避免重复实现。若该阶段已有人负责，再按研究目录选择下一台未在制作中的原题。Java 方向仍排最后。
 

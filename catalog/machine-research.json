@@ -2942,7 +2942,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "low",
-        "selection_note": "PR #194 已合并 main；最新主分支完整攻击链 E2E #47167560639 通过，GHCR latest 与不可变 SHA 标签已发布。",
+        "selection_note": "PR #194 已合并 main；主分支专用完整攻击链 E2E #47167560639 通过，GHCR 发布 #47167560565 成功。",
         "tags": [
           "ubuntu",
           "ruby",
