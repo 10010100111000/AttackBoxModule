@@ -16,8 +16,8 @@ CHALLENGES = {
     ROOT / "challenges/hacknet-social/HackNet Social.md": ("user",),
     ROOT / "challenges/from-mikey-to-root/From Mikey to Root.md": ("user", "root"),
 }
-VERSION = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-FLAG = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+FLAG = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 
 
 def new_flag() -> str:
@@ -42,14 +42,11 @@ def main() -> None:
             "lab": "hacknet",
             "version": args.version,
             "format": "TTP{16-lowercase-base32}",
-            "flags": {
-                "user": "TTP{m7x4q2k6v5n3p7ra}",
-                "root": "TTP{r5n2k7v4m6q3xapb}"
-            },
+            "flags": {"user": new_flag(), "root": new_flag()},
             "locations": {"user": "/home/mikey/user.txt", "root": "/root/root.txt"},
         }
         release_path.parent.mkdir(parents=True, exist_ok=True)
-        release_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        release_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     flags = manifest.get("flags", {})
     if manifest.get("lab") != "hacknet" or manifest.get("version") != args.version:
@@ -65,7 +62,7 @@ def main() -> None:
             if not path.is_file() or path.read_text(encoding="utf-8").strip() != value:
                 raise SystemExit(f"Image seed differs from manifest: {path}")
         else:
-            path.write_text(value + "\\n", encoding="utf-8")
+            path.write_text(value + "\n", encoding="utf-8")
 
     for path, stages in CHALLENGES.items():
         body = path.read_text(encoding="utf-8")

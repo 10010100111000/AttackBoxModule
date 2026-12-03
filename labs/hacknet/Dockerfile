@@ -15,7 +15,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DB_ROOT_PASSWORD="LocalDbRoot-Only-2026!" \
+    DB_ROOT_PASSWORD="LocalDbRoot-Only-2026!"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server mariadb-client nginx openssh-server \
@@ -56,7 +56,7 @@ RUN set -eux; \
     chmod 0700 /var/www/HackNet/archive; \
     chmod 0600 /var/www/HackNet/archive/*.sql; \
     chown root:root /root/hacknet-seed.json; chmod 0600 /root/hacknet-seed.json; \
-    printf 'GPG_KEY_PASSPHRASE=%s\\n' "$GPG_KEY_PASSPHRASE" > /root/.hacknet-secrets; \
+    printf '%s\n' "GPG_KEY_PASSPHRASE=$GPG_KEY_PASSPHRASE" > /root/.hacknet-secrets; \
     chmod 0600 /root/.hacknet-secrets; \
     chmod 0777 /var/tmp/django_cache; \
     install -d -o mysql -g mysql -m 0755 /run/mysqld; \
