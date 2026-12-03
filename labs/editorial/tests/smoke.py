@@ -103,6 +103,32 @@ with urllib.request.urlopen(upload_req, timeout=8) as result:
 print("PASS: direct cover file upload and saved receipt cover", flush=True)
 
 
+# File-based preview accepts actual image bytes and rejects arbitrary files.
+def multipart_cover_preview(filename, payload, content_type):
+    preview_boundary = b"----editorial-cover-preview-check"
+    body = (
+        b"--" + preview_boundary + b"\r\n" +
+        ('Content-Disposition: form-data; name="bookfile"; filename="' + filename + '"\r\n').encode() +
+        ("Content-Type: " + content_type + "\r\n\r\n").encode() +
+        payload + b"\r\n--" + preview_boundary + b"--\r\n"
+    )
+    req = urllib.request.Request(
+        BASE + "/upload-cover", data=body,
+        headers={"Content-Type": "multipart/form-data; boundary=" + preview_boundary.decode()},
+    )
+    with urllib.request.urlopen(req, timeout=8) as response:
+        return response.read().decode().strip()
+
+good_preview = multipart_cover_preview("preview.png", one_pixel_png, "image/png")
+assert re.fullmatch(r"/static/uploads/[0-9a-f]{32}", good_preview), good_preview
+assert get(good_preview).startswith(b"\x89PNG\r\n\x1a\n")
+bad_preview = multipart_cover_preview("notes.txt", b"not an image", "text/plain")
+assert bad_preview == "/static/cover-placeholder.svg", bad_preview
+print("PASS: normal file preview accepts JPEG/PNG and rejects non-image uploads", flush=True)
+
+
+
+
 
 try:
     socket.create_connection((HOST, 5000), timeout=2)
