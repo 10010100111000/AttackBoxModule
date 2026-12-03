@@ -6,6 +6,8 @@ import re
 import time
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
 CAT_URL = "http://cat.trytopwn.test"
@@ -28,7 +30,7 @@ def build_browser():
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1280,900")
     options.add_argument("--no-first-run")
-    return webdriver.Chrome(executable_path="/usr/bin/chromedriver", options=options)
+    return webdriver.Chrome(service=Service("/usr/bin/chromedriver"), options=options)
 
 def login_cat(driver):
     driver.get(CAT_URL + "/join.php")
@@ -36,17 +38,17 @@ def login_cat(driver):
         "document.querySelector('.register').style.display='none';"
         "document.querySelector('.login').style.display='block';"
     )
-    driver.find_element_by_name("loginUsername").send_keys("axel")
-    driver.find_element_by_name("loginPassword").send_keys(AXEL_PASSWORD)
-    driver.find_element_by_css_selector(".login input[type='submit']").click()
+    driver.find_element(By.NAME, "loginUsername").send_keys("axel")
+    driver.find_element(By.NAME, "loginPassword").send_keys(AXEL_PASSWORD)
+    driver.find_element(By.CSS_SELECTOR, ".login input[type='submit']").click()
     WebDriverWait(driver, 15).until(lambda d: d.current_url != CAT_URL + "/join.php")
     log("logged in to the cat application")
 
 def login_gitea(driver):
     driver.get(GITEA_URL + "/user/login")
-    driver.find_element_by_name("user_name").send_keys(GITEA_ADMIN)
-    driver.find_element_by_name("password").send_keys(GITEA_ADMIN_PASSWORD)
-    driver.find_element_by_css_selector("form.ui.form button.ui.primary.button").click()
+    driver.find_element(By.NAME, "user_name").send_keys(GITEA_ADMIN)
+    driver.find_element(By.NAME, "password").send_keys(GITEA_ADMIN_PASSWORD)
+    driver.find_element(By.CSS_SELECTOR, "form.ui.form button.ui.primary.button").click()
     WebDriverWait(driver, 20).until(lambda d: "/user/login" not in d.current_url)
     log("logged in to the source-control application")
 
@@ -55,7 +57,7 @@ def review_new_cats(driver, reviewed):
     WebDriverWait(driver, 10).until(
         lambda d: d.execute_script("return document.readyState") == "complete"
     )
-    view_buttons = driver.find_elements_by_css_selector("button.view-button")
+    view_buttons = driver.find_elements(By.CSS_SELECTOR, "button.view-button")
     if not view_buttons:
         return
     onclick_values = driver.execute_script(
@@ -86,7 +88,7 @@ def review_repository(driver, url):
     log("opening repository URL delivered to the reviewer")
     driver.get(url)
     link = WebDriverWait(driver, 12).until(
-        lambda d: d.find_element_by_xpath("//a[starts-with(@href, concat('java','script',':'))]")
+        lambda d: d.find_element(By.XPATH, "//a[starts-with(@href, concat('java','script',':'))]")
     )
     link.click()
     time.sleep(1.5)

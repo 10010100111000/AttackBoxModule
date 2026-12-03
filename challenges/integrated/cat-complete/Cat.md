@@ -2,15 +2,24 @@
 summary: 从猫咪比赛网站的公开业务开始，贯通管理员审核、员工账户与内部项目审阅流程。
 level: hard
 lab: cat
+category: Web Security
+tags:
+  - Stored XSS
+  - SQLi
+  - SSH
 ---
 
 # Cat
 
-The Best Cat Competition has invited an external security review. Begin with its public registration and submission workflow, then follow the evidence into staff operations and the internal project-review service.
+The Best Cat Competition 邀请你对其网站与内部开发流程进行安全评估。从公开注册和猫咪投稿开始，逐步调查管理员审核、员工账户和内部项目审阅服务。
 
-**Access:** http://cat.trytopwn.test/
+**访问地址：** http://cat.trytopwn.test/
 
-Add the target IP and \`cat.trytopwn.test\` to your hosts file before opening the site.
+首次访问前，将靶机 IP 与 \`cat.trytopwn.test\` 添加到本机 hosts 文件。
+
+## 任务
+
+完成从公开 Web 应用到内部代码托管服务的完整攻击链，依次提交 Web、User 和 Root 三个 Flag。
 
 ~~~quiz
 title: Cat — Web Flag

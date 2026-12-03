@@ -1,37 +1,53 @@
-# HTB Cat — single-target reconstruction
+# HTB Cat — 单靶机重建
 
-**Status:** implementation and single-target smoke CI are in place; full player-path E2E is still being completed. The original PHP application files and visual assets are reused from a public source mirror. The target uses one Debian-based container; PHP, SSH, local SMTP, upstream Gitea 1.22.0 and both real Chromium review workflows run inside that one target.
+**状态：完整玩家攻击链 E2E 已通过。** CI 使用一台目标容器，真实执行 Cat 的 Web、SSH、邮件和内部代码审查链；三个 Flag 均与同一份不可变 Release Manifest 一致。
 
-## Preserved attack chain
+本靶机保留公开可获取的原始 PHP 应用、样式和猫咪图片。原题的私有 Employee Management 仓库没有公开完整源码，因此保留可验证的 README 与 Basic Auth 入口，并将后台页面重建为可操作的员工任务管理原型。
 
-1. Exposed Git metadata discloses the original PHP application source.
-2. The public registration flow stores an unescaped username. The real admin review browser opens the original cat detail page, where the Owner field renders that username without HTML escaping. PHP session cookies remain script-readable.
-3. The admin-only acceptance endpoint passes the cat name directly into a SQLite INSERT statement. The real SQLite engine supports the original stacked-query file-write path, which produces a PHP webshell under the Apache document root.
-4. The web foothold exposes the real SQLite user table. The rosa hash is crackable and the real OpenSSH service accepts the recovered password.
-5. rosa belongs to adm and can read Apache access logs. Axel's original GET-based login flow records the plaintext password in the access log; that credential works for SSH and exposes user.txt.
-6. Axel's mailbox points to a private Employee Management repository on a localhost-only Gitea 1.22.0 instance. SMTP on localhost:25 delivers messages to jobert. The real Chromium reviewer opens the submitted repository URL and clicks the repository-description link, exercising CVE-2024-6886 in the actual Gitea binary.
-7. The XSS runs in the authenticated Gitea browser context and can read the private repository's index.php. Its Basic Auth password is reused by Linux root.
+## 攻击链
 
-## Network surface
+1. **Web 源码发现：** 网站公开暴露 Git 元数据，可恢复原始 PHP 业务源码。
+2. **管理员审核 XSS：** 注册用户名未做 HTML 编码；真实审核浏览器打开原始猫咪详情页时，会在 Owner 字段中渲染该用户名。
+3. **SQLite 文件写入：** 管理员接受投稿时，原始业务代码将猫咪名称拼接进 SQLite INSERT。通过真实 SQLite 多语句执行写入 PHP 文件，取得 www-data 命令执行。
+4. **数据库凭据：** 从真实 SQLite 用户表恢复 Rosa 的 MD5 密码，并通过 OpenSSH 登录。
+5. **日志凭据泄露：** Rosa 属于 adm 组，可读取 Apache 访问日志；Axel 的原始 GET 登录流程将密码写入日志。使用该凭据 SSH 登录并读取 User Flag。
+6. **内部项目审核：** Axel 的邮件说明指向仅监听本机的 Gitea 1.22.0。通过本地 sendmail 向 Jobert 提交仓库链接，真实 Chromium 审核机器人打开仓库并点击描述链接，触发 CVE-2024-6886。
+7. **Root：** XSS 在 Gitea 管理员会话中读取私有 Employee Management 仓库的 index.php，恢复 Basic Auth 密码；该密码同时可用于 Linux root。
 
-Only HTTP/80 and SSH/22 are exposed by the target. Gitea binds to 127.0.0.1:3000 and SMTP binds to 127.0.0.1:25. Players use SSH local forwarding to reach Gitea. Mail is submitted through the real local sendmail interface to jobert@localhost; the SMTP listener remains loopback-only. The website host is cat.trytopwn.test; add the target IP and that hostname to the player's hosts file.
+## 网络与访问
 
-## Fidelity notes
+- 对外只暴露 HTTP/80 和 SSH/22。
+- 网站域名：`cat.trytopwn.test`。玩家需要将靶机 IP 与该域名写入本机 hosts 文件。
+- Gitea 仅监听 `127.0.0.1:3000`，通过 SSH 本地端口转发访问。
+- Postfix SMTP 仅监听 `127.0.0.1:25`。玩家通过 Axel 的本地 `sendmail` 提交邮件，不需要暴露 SMTP 端口。
 
-- The original public Cat PHP source, CSS, images and business routes are retained from the pinned source mirror.
-- The application uses the original /databases/cat.db location, original user hashes, empty pending-submission table and accepted-cat records.
-- The Gitea service is the upstream 1.22.0 binary, not a fake Git UI or a reimplemented CVE.
-- The private Employee Management repository preserves the recovered README and Basic Auth entry point. Its dashboard, styling and Chart.js asset are reconstructed as a working development prototype because the original private repository source is not publicly available.
-- Chart.js 2.9.4 is an upstream MIT-licensed dependency; see THIRD-PARTY-NOTICES.md.
-- The reviewer is a single real Chromium process which handles both cat submissions and mail-submitted Gitea repositories.
-- The target image is the only published deliverable. The temporary player-side E2E client is not part of the target image.
+## 真实性与实现边界
 
-## Build
+- 原始公开 Cat PHP 页面、CSS、图片、SQLite 路径、用户记录和业务路由均保留。
+- Gitea 使用上游 1.22.0 二进制，真实运行 CVE-2024-6886；没有模拟 Git 服务或伪造漏洞接口。
+- 猫咪审核与邮件仓库审核由同一个真实 Chromium 进程完成。
+- 私有 Employee Management 仓库的 README 和 Basic Auth index.php 按公开 writeup 证据重建；dashboard.php、logout.php、style.css 是明确标注的功能性重建，不声称与原私有源码逐字节一致。
+- Chart.js 2.9.4 使用上游发行文件，MIT License 已保留，见 `THIRD-PARTY-NOTICES.md`。
+- 只有目标镜像会发布。CI 攻击端仅在测试期间创建，完成后删除，不会生成第二个靶机镜像。
+
+## 自动化验收
+
+专用 `.github/workflows/cat-lab.yml` 会：
+
+- 生成三个不同的版本化 Flag，并同步目标种子和三个 Challenge 的答案。
+- 构建并启动且只启动一个 Cat 目标容器。
+- 验证原始 PHP 业务路由、Git 元数据、真实 Gitea 版本、私有仓库、本机 SMTP、SSH、SQLite、Flag 权限和资源占用。
+- 使用临时攻击端从注册、投稿、管理员 XSS、SQLite 文件写入、Rosa/Axel SSH、Apache 日志、sendmail、Gitea 存储型 XSS 一直走到 root。
+- 比对 Web/User/Root 三个 Flag 与本次 Release Manifest，最后清理目标、网络和临时攻击端。
+
+最近一次完整 E2E：通过。目标镜像约 352 MB；单容器 smoke 测试的内存占用约 240 MiB（1 GiB 限额）。
+
+## 本地构建
 
 ~~~sh
 docker build -t ttp-cat:local -f labs/cat/Dockerfile labs/cat
-docker run -d --name cat-local -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 ttp-cat:local
+docker run -d --name cat-local \
+  -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
+  ttp-cat:local
 docker inspect -f '{{.State.Health.Status}}' cat-local
 ~~~
-
-The current CI validates Flag generation, startup, the original PHP routes, exposed Git metadata, real Gitea 1.22.0, private repository access, loopback-only internal services, SSH, SQLite seeds, Flag permissions and resource usage. It does not yet claim a full player-path exploit-chain pass.

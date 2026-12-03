@@ -1,16 +1,25 @@
 ---
-summary: 从猫咪比赛网站的注册、投稿与管理员审核流程入手，取得 Web 服务端访问权限。
+summary: 从猫咪比赛网站的注册、投稿与管理员审核流程入手，完成 Web 利用并取得服务端权限。
 level: medium
 lab: cat
+category: Web Security
+tags:
+  - Stored XSS
+  - SQLi
+  - SQLite
 ---
 
 # Cat Contest
 
-The Best Cat Competition is accepting new entries. Register an account, submit a cat for review, and investigate how the competition handles submitted entries and accepted cats.
+The Best Cat Competition 正在接受新的猫咪参赛作品。请注册账号、提交猫咪资料，并调查网站如何处理投稿与管理员审核。
 
-**Access:** http://cat.trytopwn.test/
+**访问地址：** http://cat.trytopwn.test/
 
-Add the target IP and \`cat.trytopwn.test\` to your hosts file before opening the site.
+首次访问前，将靶机 IP 与 \`cat.trytopwn.test\` 添加到本机 hosts 文件。
+
+## 任务
+
+从公开网站与正常业务流程开始，调查投稿和审核功能，利用应用中的真实业务缺陷取得 Web 服务端命令执行，并提交 Web Flag。
 
 ~~~quiz
 title: Competition Web Flag

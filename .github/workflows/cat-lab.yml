@@ -27,7 +27,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: cat-single-target-smoke
@@ -190,6 +190,27 @@ jobs:
             -e EXPECTED_USER_FLAG="$USER_FLAG" \
             -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
             ttp-cat-attacker:e2e
+
+      - name: Commit stable Cat release manifest and synchronized Challenge answers
+        if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- \
+            "labs/cat/flags/releases/${RELEASE_VERSION}.json" \
+            labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
+            "challenges/xss/cat-contest/Cat Contest.md" \
+            "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md" \
+            "challenges/integrated/cat-complete/Cat.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Stable Cat release artifacts already match the selected version."
+          fi
 
       - name: Print target logs on failure
         if: failure()

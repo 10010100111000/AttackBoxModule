@@ -15,6 +15,7 @@ RUN set -eux; \
       sqlite3 openssh-server git postfix mailutils rsyslog supervisor curl ca-certificates \
       chromium chromium-driver python3 python3-selenium iproute2 procps musl xz-utils; \
     sed -i 's/^smtp      inet  n       -       y       -       -       smtpd$/smtp      inet  n       -       n       -       -       smtpd/' /etc/postfix/master.cf; \
+    sed -i '/imklog/d' /etc/rsyslog.conf; \
     grep -q '^smtp      inet  n       -       n       -       -       smtpd$' /etc/postfix/master.cf; \
     rm -rf /var/lib/apt/lists/*; \
     mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
