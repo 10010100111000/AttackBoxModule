@@ -151,7 +151,7 @@ def download_invoice_pdf(invoice_id):
 if "def download_invoice_pdf(" not in source:
     source = source.replace(
         "@app.route('/seller/invoices/delete/<invoice_id>')",
-        pdf_route + "\\n@app.route('/seller/invoices/delete/<invoice_id>')",
+        pdf_route + "\n@app.route('/seller/invoices/delete/<invoice_id>')",
         1,
     )
 
