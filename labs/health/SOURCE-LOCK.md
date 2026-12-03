@@ -78,10 +78,10 @@ The current runtime uses Debian 12, PHP 8.3 from packages.sury.org, Apache, Mari
 
 - Training-only Flag placement: seed the Web Flag into the existing `susanne` row's `description` field. It must be recovered by exploiting the real `/api/v1/users/search` SQL query and returned `username` field; do not add a custom API route.
 
-- One Linux Docker target and one container only. Apache/PHP, MySQL, Gogs, OpenSSH and the root scheduler share that target's network namespace.
+- One Linux Docker target and one container only. Apache/PHP, MariaDB, Gogs, OpenSSH and the root scheduler share that target's network namespace.
 - Expose the original public services (HTTP 80 and SSH 22). Keep Gogs bound to loopback on 3000; do not publish that port to the player.
 - Use a real Gogs v0.5.5.1010 Beta binary with SQLite, not a replacement API or modern Gogs version.
 - Rebuild the ordinary HTTP Monitoring Tool business from the recovered routes and UI: normal homepage, Test, Create, task detail, Delete, URL validation, persisted task records, frequency and only-error behavior.
 - Keep the two distinct URL paths honest: the Web controller validates submitted URLs; the root scheduler later trusts the already-persisted database row.
-- Use a real MySQL-compatible server and real OpenSSH. Any deviation from the original OS or database version must be listed in README.
+- Use a real MySQL-compatible server and real OpenSSH. The current runtime uses MariaDB 10.11 in place of the original MySQL 5.7; the current PHP/Laravel and OS versions are documented in README.
 - Three independently retrieved stages are now implemented: Web (Gogs profile description), User (/home/susanne/user.txt), and Root (/root/root.txt). The Web Flag is a training-only value placed in an existing Gogs profile field; the User and Root Flags use the actual OS permission boundaries.
