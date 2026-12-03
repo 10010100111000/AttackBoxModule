@@ -172,6 +172,12 @@ def main() -> None:
             raise SystemExit("admin_class.php: save_settings insertion point missing")
         admin_text = admin_text.replace(anchor, delete_user + anchor, 1)
 
+    admin_text = admin_text.replace(
+        "if($_FILES['img']['tmp_name'] != ''){",
+        "if(isset($_FILES['img']) && !empty($_FILES['img']['tmp_name'])){",
+        1,
+    )
+
     old_period = """between '".$pay['date_from']."' and '".$pay['date_from']."'"""
     count = admin_text.count(old_period)
     if count != 3:
