@@ -109,11 +109,12 @@ curl --fail --silent --show-error \
 for file in /opt/cat/gitea-seed/Employee-management/*; do
     name=$(basename "$file")
     encoded=$(base64 -w0 "$file")
+    printf '{"content":"%s","message":"Seed Employee Management"}' "$encoded" | \
     curl --fail --silent --show-error \
         --user "$ADMIN_USER:$ADMIN_PASSWORD" \
         --header 'Content-Type: application/json' \
         --request POST \
-        --data "{\"content\":\"$encoded\",\"message\":\"Seed Employee Management\"}" \
+        --data-binary @- \
         "http://127.0.0.1:3000/api/v1/repos/administrator/Employee-management/contents/$name" >/dev/null
 done
 
