@@ -34,7 +34,7 @@
 
 用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 已由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 发布：`health-latest` / `health-sha-b419b2fe010d`，digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`。
 
-**HTB Imagery** 已通过 [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) 合并 main。三 Flag 玩家侧完整攻击链 E2E [CI #47195040400](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400) 通过，GHCR 主分支发布 [CI #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 成功。已发布 `imagery-latest` 与 `imagery-sha-79cefe98485b`，digest `sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8`。单镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。原始完整 Flask 源码与 Charcol 二进制不可得，Web Flag 是已披露的 TryToPwn 教学扩展，重建边界已记录。
+**HTB Imagery** 已通过 [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) 合并 main。三 Flag 玩家侧完整攻击链 E2E [CI #47198016202](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202) 通过，GHCR 主分支发布 [CI #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 成功。已发布 `imagery-latest` 与 `imagery-sha-79cefe98485b`，digest `sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8`。单镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。原始完整 Flask 源码与 Charcol 二进制不可得，Web Flag 是已披露的 TryToPwn 教学扩展，重建边界已记录。
 
 **HTB Conversor** 已通过 [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205) 合并 main。真实 Web→User→Root 完整玩家侧 E2E [CI #47198016385](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) 与 GHCR 发布 [CI #47198016122](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) 均通过。已发布 `conversor-latest` 与 `conversor-sha-4ffbc8820950`，digest `sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a`。目标镜像 269,313,560 bytes，运行样本 59.1 MiB / 68 PIDs。Root 阶段需要单独配置目标容器私有 PID namespace 内的 `CAP_SYS_PTRACE`，没有增加全局默认 capabilities。
 
@@ -78,7 +78,7 @@ Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成�
 - **攻击阶段：** 管理员审阅流程中的存储型 XSS；管理日志路径遍历与 ImageMagick crop 命令注入；pyAesCrypt 备份凭据恢复与本地用户切换；Charcol root cron 权限边界。
 - **交付：** 一个目标镜像、两道 Challenge、三枚版本化 Flag。额外 Web Flag 是 TryToPwn 教学扩展，原机 User/Root 阶段保持独立。
 - **真实性边界：** 原始完整 Flask 源码与 Charcol 二进制不可得，重建差异已在 source-lock 中说明。
-- **验收：** [主分支三 Flag 完整玩家侧 E2E #47195040400](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400)、[GHCR 发布 #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 均通过。镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。
+- **验收：** [主分支三 Flag 完整玩家侧 E2E #47198016202](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202)、[GHCR 发布 #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 均通过。镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。
 
 ## HTB Conversor — Root closeout
 
