@@ -1,6 +1,6 @@
 myhostname = cat.trytopwn.test
 myorigin = $myhostname
-mydestination = $myhostname, localhost
+mydestination = $myhostname, localhost.$mydomain, localhost
 inet_interfaces = loopback-only
 inet_protocols = ipv4
 mynetworks = 127.0.0.0/8

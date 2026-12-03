@@ -14,7 +14,7 @@
 
 ## Network surface
 
-Only HTTP/80 and SSH/22 are exposed by the target. Gitea binds to 127.0.0.1:3000 and SMTP binds to 127.0.0.1:25. Players must use SSH local forwarding to reach those local services. The website host is cat.trytopwn.test; add the target IP and that hostname to the player's hosts file.
+Only HTTP/80 and SSH/22 are exposed by the target. Gitea binds to 127.0.0.1:3000 and SMTP binds to 127.0.0.1:25. Players use SSH local forwarding to reach Gitea. Mail is submitted through the real local sendmail interface to jobert@localhost; the SMTP listener remains loopback-only. The website host is cat.trytopwn.test; add the target IP and that hostname to the player's hosts file.
 
 ## Fidelity notes
 
