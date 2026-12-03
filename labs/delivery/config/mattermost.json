@@ -38,7 +38,7 @@
     "SMTPPassword": "",
     "SMTPServer": "127.0.0.1",
     "SMTPPort": "25",
-    "ConnectionSecurity": "NONE",
+    "ConnectionSecurity": "",
     "SkipServerCertificateVerification": true
   },
   "LogSettings": {
