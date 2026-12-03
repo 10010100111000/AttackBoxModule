@@ -19,8 +19,9 @@ import paramiko
 import requests
 from bs4 import BeautifulSoup
 
-HELPDESK = "http://helpdesk.delivery.trytopwn.test"
-MATTERMOST = "http://delivery.trytopwn.test:8065"
+HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.trytopwn.test")
+MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.trytopwn.test:8065")
+SSH_PORT = int(os.environ.get("DELIVERY_SSH_PORT", "2222"))
 TICKET_EMAIL = "delivery-e2e@example.net"
 MM_USER = "deliverye2e"
 MM_PASSWORD = "E2E-Player-Password-2026!"
@@ -58,7 +59,17 @@ def parse_hidden(form):
 
 def create_ticket():
     session = requests.Session()
-    response = wait_for(HELPDESK + "/open.php")
+    deadline = time.time() + 180
+    response = None
+    while time.time() < deadline:
+        try:
+            response = session.get(HELPDESK + "/open.php", timeout=5)
+            if response.ok:
+                break
+        except requests.RequestException:
+            pass
+        time.sleep(2)
+    require(response is not None and response.ok, "osTicket guest form did not become ready")
     soup = BeautifulSoup(response.text, "html.parser")
     form = soup.select_one("form#ticketForm")
     require(form is not None, "osTicket guest ticket form missing")
@@ -125,8 +136,18 @@ def ticket_thread(session, ticket_number, timeout=90):
     deadline = time.time() + timeout
     while time.time() < deadline:
         page = session.get(HELPDESK + "/tickets.php", timeout=15)
-        if page.ok and "do_verify_email" in page.text:
-            return page.text
+        candidates = [page.text] if page.ok else []
+        if page.ok:
+            soup = BeautifulSoup(page.text, "html.parser")
+            for link in soup.select("a[href]"):
+                href = link.get("href", "")
+                if "tickets.php?id=" in href:
+                    detail = session.get(requests.compat.urljoin(HELPDESK + "/", href), timeout=15)
+                    if detail.ok:
+                        candidates.append(detail.text)
+        for html in candidates:
+            if "do_verify_email" in html:
+                return html
         time.sleep(2)
     raise AssertionError("Mattermost verification email did not appear in the real osTicket ticket thread")
 
@@ -188,7 +209,7 @@ def ssh_command(client, command):
 def ssh_stages(expected_user_flag, expected_root_flag):
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect("127.0.0.1", port=2222, username="maildeliverer",
+    client.connect("127.0.0.1", port=SSH_PORT, username="maildeliverer",
                    password=SSH_USER_PASSWORD, timeout=20, banner_timeout=20)
     try:
         user_flag = ssh_command(client, "cat /home/maildeliverer/user.txt")
@@ -232,7 +253,6 @@ def main():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     flags = manifest["flags"]
     require(set(flags) == {"web", "user", "root"}, "release manifest must contain web/user/root Flags")
-    wait_for("http://127.0.0.1/healthcheck-does-not-exist", timeout=1) if False else None
     wait_for("http://127.0.0.1:8065/api/v4/system/ping")
     wait_for("http://helpdesk.delivery.trytopwn.test/")
     session, ticket_number, alias = create_ticket()
