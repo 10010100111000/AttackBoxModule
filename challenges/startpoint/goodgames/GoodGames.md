@@ -29,6 +29,6 @@ title: 获取 Web Flag
 kind: flag
 prompt: |
   从公开游戏门户开始调查，沿着应用提供的账户与管理功能寻找可利用的安全缺陷，最终读取 Web 服务账户目录中的 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+answer: "TTP{xzwq356ff42cladb}"
 match: trim
 ```
