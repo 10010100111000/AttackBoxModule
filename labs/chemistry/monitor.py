@@ -22,14 +22,8 @@ async def list_services(request):
     return web.json_response({"services": result.decode("utf-8", errors="replace").splitlines()})
 
 
-async def service_unavailable(request):
-    return web.json_response({"message": "Service control is not available from this dashboard."}, status=200)
-
-
 app.router.add_get("/", index)
 app.router.add_get("/list_services", list_services)
-app.router.add_get("/start_service", service_unavailable)
-app.router.add_get("/stop_service", service_unavailable)
 # Intentionally vulnerable historical route: the upstream Chemistry monitor used
 # aiohttp 3.9.1 and follow_symlinks=True (CVE-2024-23334).
 app.router.add_static("/assets/", path=str(BASE / "static"), follow_symlinks=True)
