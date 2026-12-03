@@ -37,7 +37,17 @@ async def review_forever() -> None:
     page = await browser.newPage()
     page.setDefaultNavigationTimeout(15000)
     try:
-        await page.goto(BASE_URL, waitUntil="domcontentloaded")
+        last_error = None
+        for _ in range(60):
+            try:
+                await page.goto(BASE_URL, waitUntil="domcontentloaded")
+                last_error = None
+                break
+            except Exception as error:
+                last_error = error
+                await asyncio.sleep(1)
+        if last_error is not None:
+            raise RuntimeError("Image Gallery did not become ready") from last_error
         result = await page.evaluate(
             """async (password) => {
                 const response = await fetch('/login', {
