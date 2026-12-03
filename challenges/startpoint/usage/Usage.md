@@ -15,7 +15,7 @@ Daily Blogs 是一个提供公开文章与用户账户服务的网站。访客�
 
 **访问准备**
 
-将目标 IP 添加到本机 hosts 文件：
+公开 Web 服务开放在 TCP 80；后续主机访问使用 TCP 22 的 SSH。将目标 IP 添加到本机 hosts 文件：
 
 ```text
 <TARGET_IP> usage.htb
