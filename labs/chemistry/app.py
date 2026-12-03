@@ -125,7 +125,7 @@ def logout():
 
 @app.get("/example.cif")
 def example_cif():
-    return send_from_directory(BASE / "samples", "example.cif", as_attachment=True)
+    return send_from_directory("/opt/chemistry-samples", "example.cif", as_attachment=True)
 
 
 @app.get("/dashboard")
