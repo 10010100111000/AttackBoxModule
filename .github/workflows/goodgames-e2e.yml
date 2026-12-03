@@ -18,6 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify committed 0.1.0 release and generator idempotency
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_goodgames_release.py --version 0.1.0
+          git diff --exit-code -- labs/goodgames/flags/user.txt labs/goodgames/flags/releases/0.1.0.json challenges/startpoint/goodgames/GoodGames.md
+
       - name: Generate a fresh random Flag for this CI instance
         env:
           RELEASE_VERSION: 0.0.0-ci.${{ github.run_id }}
