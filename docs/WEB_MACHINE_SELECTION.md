@@ -28,9 +28,11 @@
 
 ## 当前制作顺序
 
-用户选定的 **HTB Previous** 已完成四阶段真实攻击链 E2E（[CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)）：Next.js Middleware 绕过、下载路径遍历、NextAuth 凭据恢复与 SSH、sudo Terraform Provider symlink Root 均通过。目标镜像 154,088,097 bytes，运行内存 49.7 MiB、18 PIDs。PR #189 已同步最新 main，待完成合并；合并前不启动下一台。
+**HTB Previous** 已完成四阶段真实攻击链 E2E（[CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)），PR #189 已同步最新 main，仍待合并。
 
-候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
+用户随后明确同意将 **HTB Health** 作为下一台，因此已建立独立分支 `lab/htb-health`。Health 的普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47162250452](https://github.com/10010100111000/AttackBoxModule/actions/runs/47162250452)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 已整理；单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。当前正在完成目录/文档同步与 PR 收尾，Health 尚未合并到 main。
+
+在 Health 合并前不再启动第三台。候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
 ## 合并的准入条件
 
