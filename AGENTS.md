@@ -21,7 +21,7 @@
 
 - 可构建的 Lab、真实业务功能和健康检查，以及 README 中的 Web 路由/正常交互核查结果。
 - 真实漏洞机制和阶段边界的证据；版本化 Flag Manifest、镜像数据、各 `quiz.answer` 一致；**每个开放阶段的真实利用 E2E PASS、前置立足点证据、CI 运行链接与提交 SHA**。
-- 对应 Challenge Markdown（标题、正文、Quiz、Tags）及 **原理驱动的 `writeup.md`**：不仅复现取得 Flag 的操作，还要解释必要概念、正常机制、漏洞根因、每个关键步骤为何有效、如何验证与如何修复。采用专业技术书籍风格，杜绝空泛、模板化的 AI 叙述；详见 [Challenge Authoring · Writeup](docs/CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章)。同步 catalog、必要的生成报告和相关 CI。
+- 对应 Challenge Markdown（标题、正文、Quiz、**至少 1 个有真实考察依据且名称规范的 Tag**）及 **原理驱动的 `writeup.md`**：不仅复现取得 Flag 的操作，还要解释必要概念、正常机制、漏洞根因、每个关键步骤为何有效、如何验证与如何修复。采用专业技术书籍风格，杜绝空泛、模板化的 AI 叙述；详见 [Challenge Authoring · Writeup](docs/CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章)。同步 catalog、必要的生成报告和相关 CI。
 - 报告实际执行过的验证、失败或未验证项、PR/合并与 `main` 发布状态；不要声称未执行的验证已通过。
 
 **禁止**：用容器内文件读取、直连后台数据库、Docker exec、挂载目标目录、伪造利用输出或测试后门替代阶段 E2E；仅按 Writeup 造一个攻击按钮；用假 API、静态响应或测试后门替代真实漏洞；为过 CI 删除业务功能；在玩家题面公布 payload/Flag 路径；在一个 PR 中顺便修改无关 Lab；把旧靶机反查任务自动扩展进本制作流程。
