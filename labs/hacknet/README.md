@@ -77,9 +77,9 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 ## Current verification — 2026-12-04
 
-The latest build and normal-business smoke workflow passed on commit aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b:
+The latest build and normal-business smoke workflow passed on commit b75879cb6cb3aff8862bc01149aec5b716fa25f3:
 
-- [GitHub Actions #47187969087](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087) — PASS
+- [GitHub Actions #47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591) — PASS
 - Immutable Flag Manifest and Challenge answer mapping: PASS
 - Python syntax and source-lock JSON validation: PASS
 - One Debian 12 target image build: PASS
@@ -93,8 +93,8 @@ Measured on the GitHub Actions runner:
 
 | Metric | First startup | After restart |
 |---|---:|---:|
-| Image | 389,624,549 bytes (about 371.6 MiB) | same |
-| Runtime memory | 189.5 MiB | 174.4 MiB |
+| Image | 389,618,001 bytes (about 371.6 MiB) | same |
+| Runtime memory | 190.4 MiB | 174.3 MiB |
 | PIDs | 30 | 27 |
 
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0 and mysqlclient 2.2.4.

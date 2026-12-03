@@ -53,8 +53,8 @@
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087",
-    "tested_commit": "aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591",
+    "tested_commit": "b75879cb6cb3aff8862bc01149aec5b716fa25f3",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -81,13 +81,13 @@
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
   },
   "measured_runtime": {
-    "image_bytes": 389624549,
+    "image_bytes": 389618001,
     "image_mib": 371.6,
-    "memory_mib_first_start": 189.5,
-    "memory_mib_after_restart": 174.4,
-    "pids_first_start": 30,
+    "memory_mib_first_start": 190.4,
+    "memory_mib_after_restart": 174.3,
+    "pids_first_start": 29,
     "pids_after_restart": 27,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591"
   }
 }

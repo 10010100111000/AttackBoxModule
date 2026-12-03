@@ -104,7 +104,7 @@ Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通�
 
 ## 6. 镜像与资源策略
 
-当前已完成 Docker build 与正常业务 Smoke。最新 CI 实测镜像 389,624,549 bytes（约 371.6 MiB），首次运行 189.5 MiB/30 PIDs，重启后 174.4 MiB/27 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
+当前已完成 Docker build 与正常业务 Smoke。最新 CI 实测镜像 389,618,001 bytes（约 371.6 MiB），首次运行 190.4 MiB/29 PIDs，重启后 174.3 MiB/27 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
 - 使用 Debian 12 slim；
 - 使用多阶段构建，把编译工具留在 builder；
 - Gunicorn、Django 与 mysqlclient 版本固定；
@@ -124,7 +124,7 @@ Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通�
 
 ## 8. 当前工程验证（2026-12-04）
 
-最新 CI：[GitHub Actions #47187969087](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087)，commit `aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b`，结果 PASS。
+最新 CI：[GitHub Actions #47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087)，commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3`，结果 PASS。
 
 - 镜像：389,624,549 bytes（约 371.6 MiB）
 - 内存：首次 189.5 MiB；重启后 174.4 MiB
