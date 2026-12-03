@@ -95,6 +95,8 @@ def first_run_setup() -> None:
         print("Charcol application password saved. Please restart the application for changes to take effect.")
     else:
         answer = input("Are you sure you want to use 'no password' mode? (yes/no): ").strip().lower()
+        while not answer:
+            answer = input("Please answer yes or no: ").strip().lower()
         if answer != "yes":
             raise RuntimeError("Setup cancelled.")
         save_config({"mode": "none"})
