@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+mkdir -p /run/sshd /run/nginx
+ssh-keygen -A
+/usr/sbin/sshd -t
+/usr/sbin/sshd
+
+su -s /bin/sh -c '
+  cd /home/jeremy/docker/previous
+  export DOCS_FLAG="$(cat /opt/previous/flags/web.txt)"
+  export NEXTAUTH_URL="http://previous.test"
+  export NEXTAUTH_SECRET="previousjs-session-secret-for-local-training"
+  export NODE_ENV="production"
+  export PORT="3000"
+  export HOSTNAME="127.0.0.1"
+  exec node server.js
+' www-data &
+
+exec nginx -g "daemon off;"
