@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: run only MariaDB core/client components and supervise the DB process directly.
+# Workflow revision: authenticate correctly to MariaDB both before and after the first-run password transition.
 
 on:
   pull_request:

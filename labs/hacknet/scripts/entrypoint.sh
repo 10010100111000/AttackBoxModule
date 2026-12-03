@@ -13,15 +13,23 @@ chmod 0777 /var/tmp/django_cache
     --pid-file=/run/mysqld/mysqld.pid --bind-address=127.0.0.1 --console \
     >>/var/log/hacknet/mariadb.log 2>&1 &
 for _ in $(seq 1 60); do
-    if mariadb --protocol=socket -uroot -e 'SELECT 1' >/dev/null 2>&1; then
+    if mariadb-admin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then
         break
     fi
     sleep 1
 done
-mariadb --protocol=socket -uroot -e 'SELECT 1' >/dev/null
+mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
+
+DB_AUTH=()
+if [ -f /var/lib/mysql/.hacknet-initialized ]; then
+    DB_AUTH=(-p"${DB_ROOT_PASSWORD}")
+elif ! mariadb --protocol=socket -uroot -e 'SELECT 1' >/dev/null 2>&1; then
+    DB_AUTH=(-p"${DB_ROOT_PASSWORD}")
+fi
+mariadb --protocol=socket -uroot "${DB_AUTH[@]}" -e 'SELECT 1' >/dev/null
 
 if [ ! -f /var/lib/mysql/.hacknet-initialized ]; then
-    mariadb --protocol=socket -uroot <<SQL
+    mariadb --protocol=socket -uroot "${DB_AUTH[@]}" <<SQL
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${DB_ROOT_PASSWORD}';
 CREATE DATABASE IF NOT EXISTS hacknet CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 CREATE USER IF NOT EXISTS 'sandy'@'localhost' IDENTIFIED BY 'h@ckn3tDBpa\$\$';
