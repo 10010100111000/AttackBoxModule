@@ -73,9 +73,12 @@ def main() -> None:
     for path, stages in CHALLENGES.items():
         content = path.read_text(encoding="utf-8")
         for stage in stages:
+            current_answer = f'answer: "{flags[stage]}"'
+            if current_answer in content:
+                continue
             placeholder = PLACEHOLDERS[stage]
             if content.count(placeholder) != 1:
-                raise SystemExit(f"expected exactly one {stage} placeholder in {path}")
+                raise SystemExit(f"expected exactly one {stage} placeholder or current release answer in {path}")
             content = content.replace(placeholder, flags[stage], 1)
         path.write_text(content, encoding="utf-8")
 
