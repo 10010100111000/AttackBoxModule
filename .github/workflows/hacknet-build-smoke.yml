@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: verify root-only seed/Flag restoration and corrected Debian image build.
+# Workflow revision: initialize MariaDB with a known local root bootstrap and re-run target startup acceptance.
 
 on:
   pull_request:

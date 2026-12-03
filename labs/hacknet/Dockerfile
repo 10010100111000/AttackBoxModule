@@ -59,7 +59,9 @@ RUN set -eux; \
     printf '%s\n' "GPG_KEY_PASSPHRASE=$GPG_KEY_PASSPHRASE" > /root/.hacknet-secrets; \
     chmod 0600 /root/.hacknet-secrets; \
     chmod 0777 /var/tmp/django_cache; \
-    install -d -o mysql -g mysql -m 0755 /run/mysqld; \
+    rm -rf /var/lib/mysql/*; \
+    install -d -o mysql -g mysql -m 0755 /var/lib/mysql /run/mysqld; \
+    mariadb-install-db --user=mysql --datadir=/var/lib/mysql --auth-root-authentication-method=normal; \
     install -d -o root -g root -m 0755 /run/sshd; \
     chmod 0755 /usr/local/bin/hacknet-entrypoint /usr/local/bin/hacknet-healthcheck /usr/local/bin/hacknet-setup-archives; \
     printf '*/5 * * * * root find /var/tmp/django_cache -maxdepth 1 -type f -name "*.djcache*" -mmin +5 -delete\n' > /etc/cron.d/hacknet-cache-cleanup; \
