@@ -1,6 +1,6 @@
 # HTB Health — single-target reconstruction
 
-**Status:** complete single-target implementation; normal-business CI and all three player-side Flag stages passed in [Health acceptance CI #47166979413](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166979413). The branch has been synchronized with current `main` (`22cf991f3dd0`); the Health changes are ready for one PR. The active production queue remains Conversor Root closeout.
+**Status:** complete single-target implementation; normal-business CI and all three player-side Flag stages passed in [Health acceptance CI #47166979413](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166979413). Merged to `main` via [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198). Full acceptance on the final PR commit passed [CI #47169934468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468). Main-branch GHCR publication is running in [CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506). The active production queue remains Conversor Root closeout.
 
 ## Original machine and implementation scope
 

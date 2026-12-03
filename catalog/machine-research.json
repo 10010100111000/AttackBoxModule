@@ -69,8 +69,8 @@
       "by_status": {
         "candidate_recorded": 93,
         "not_reviewed": 215,
-        "existing_lab": 31,
-        "e2e_passed_pending_merge": 1
+        "existing_lab": 32,
+        "e2e_passed_pending_merge": 0
       }
     },
     "offsec_pg_linux": {
@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "conversor",
-    "note": "Perfection 已合并 main、最新主分支完整攻击链 E2E 通过并发布 GHCR。下一项建议收尾 Conversor 的 Root 阶段；完成前不扩展新候选。Worker 部署不属于此制作流程。 Health 已在独立分支完成完整玩家侧 E2E 与文档同步（CI #47166979413），准备一个 PR；不改变当前队列顺序。",
+    "note": "HTB Health 已通过 PR #198 合并 main；完整玩家侧 Web→User→Root E2E、正常业务、题解与课程校验通过。GHCR 发布正在执行。当前生产队列继续收尾 Conversor Root 阶段；完成前不扩展新候选。Worker 部署不属于此制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -232,8 +232,8 @@
         "platform": "htb",
         "id": "health",
         "name": "Health",
-        "status": "e2e_passed_pending_merge",
-        "priority": "P1",
+        "status": "completed",
+        "priority": null,
         "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "branch": "lab/htb-health",
@@ -244,8 +244,8 @@
           "Dictionary recovery and real OpenSSH susanne access",
           "SSH user updates a persisted MySQL-compatible task row; root scheduler reads a root-only file and returns it through the webhook"
         ],
-        "merge_status": "e2e_passed_docs_verified_pending_pr",
-        "note": "Normal HTTP business, target health, all three player-side Flag stages and generated Challenge Writeup consistency passed CI #47166979413. Three immutable Flags, three cumulative Challenges, one target image. Image 647,125,447 bytes; runtime sample 130.2 MiB / 33 PIDs. Real Gogs v0.5.5.1010 Beta; original Laravel source was unavailable and is reconstructed from recovered evidence. Runtime uses PHP 8.3/Laravel 13.17+/MariaDB 10.11 on Debian 12; deviations documented. Branch synchronized with current main; one PR pending. Current production queue remains Conversor Root closeout. No Worker deployment."
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_pending",
+        "note": "PR #198 已合并 main。普通 HTTP 业务、目标健康检查、三枚 Flag 玩家侧完整 Web→User→Root E2E 与题解一致性通过 CI #47169934468；主分支 GHCR 镜像发布正在执行 CI #47170630506。单镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。真实 Gogs v0.5.5.1010 Beta；Laravel 原始源码未公开，使用 PHP 8.3/Laravel 13.17+/MariaDB 10.11 的证据重建，差异已记录。Worker 部署不属于本制作流程。"
       }
     ],
     "selected_next_new_lab": null
@@ -5202,13 +5202,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "20 Aug 2022",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
-        "priority": "P1",
-        "queue_order": 2,
+        "status": "existing_lab",
+        "existing_lab_id": "health",
+        "priority": null,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "HTB Health 已完成单容器重建。普通业务、健康检查、Web→User→Root 完整玩家侧 E2E、版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup 和同步校验均通过 CI #47166979413。分支已同步最新 main；等待一个 PR。",
+        "selection_note": "PR #198 已合并 main。普通业务、健康检查、Web→User→Root 完整玩家侧 E2E、版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup 和同步校验均通过（CI #47169934468）。主分支 GHCR 发布正在执行（CI #47170630506）。",
         "tags": [
           "feroxbuster",
           "laravel",
