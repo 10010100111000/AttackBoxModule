@@ -313,7 +313,7 @@ def main():
     ], "acceptance.png", png)
     assert upload_result == "1", f"Payroll cover image upload failed: {upload_result!r}"
     _, uploaded_settings = payroll_page("/index.php?page=site_settings")
-    uploaded_image = re.search(r"(\d+_acceptance\.png)", uploaded_settings)
+    uploaded_image = re.search(r"(\d{14}_[a-f0-9]{12}\.png)", uploaded_settings)
     assert uploaded_image, "Settings page did not persist the uploaded cover image name"
     _, stored_image = payroll_page("/assets/img/" + uploaded_image.group(1))
     assert stored_image, "Uploaded settings image is not web-accessible"
