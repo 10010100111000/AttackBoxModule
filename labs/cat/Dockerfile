@@ -1,4 +1,4 @@
-FROM gitea/gitea:1.22.0 AS gitea-binary
+FROM gitea/gitea:1.22.0@sha256:ff5addffde6abf6e57a7def08f45281eab2a86d2ff6cd92ac88ff84263a87547 AS gitea-binary
 
 FROM debian:bullseye-slim
 ENV DEBIAN_FRONTEND=noninteractive
@@ -18,6 +18,8 @@ RUN set -eux; \
       /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data /var/lib/gitea/log \
       /var/lib/gitea/repositories /var/mail /opt/cat
 COPY --from=gitea-binary /app/gitea/gitea /usr/local/bin/gitea
+COPY --from=gitea-binary /lib/ld-musl-x86_64.so.1 /lib/ld-musl-x86_64.so.1
+COPY --from=gitea-binary /lib/libc.musl-x86_64.so.1 /lib/libc.musl-x86_64.so.1
 COPY site/ /var/www/cat.trytopwn.test/
 COPY config/apache-cat.conf /etc/apache2/sites-available/000-default.conf
 COPY config/php-cat.ini /etc/php/7.4/apache2/conf.d/99-cat.ini
@@ -31,6 +33,7 @@ COPY flags/root.txt /opt/cat/flags/root.txt
 COPY gitea-seed/ /opt/cat/gitea-seed/
 COPY scripts/ /opt/cat/scripts/
 RUN set -eu; \
+    /usr/local/bin/gitea --version; \
     groupadd --gid 1000 axel; useradd --uid 1000 --gid axel --create-home --shell /bin/bash axel; \
     groupadd --gid 1001 rosa; useradd --uid 1001 --gid rosa --groups adm --create-home --shell /bin/bash rosa; \
     groupadd --gid 1003 reviewer; useradd --uid 1002 --create-home --groups mail,reviewer --shell /bin/bash jobert; \
