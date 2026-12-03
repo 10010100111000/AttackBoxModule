@@ -10,12 +10,20 @@ declare(strict_types=1);
 
 $message = '';
 $status = 200;
+$values = ['name' => '', 'email' => '', 'age' => '', 'country' => '', 'website' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim((string)($_POST['name'] ?? ''));
-    $email = trim((string)($_POST['email'] ?? ''));
-    $age = trim((string)($_POST['age'] ?? ''));
-    $country = trim((string)($_POST['country'] ?? ''));
-    $website = trim((string)($_POST['website'] ?? ''));
+    $values = [
+        'name' => trim((string)($_POST['name'] ?? '')),
+        'email' => trim((string)($_POST['email'] ?? '')),
+        'age' => trim((string)($_POST['age'] ?? '')),
+        'country' => trim((string)($_POST['country'] ?? '')),
+        'website' => trim((string)($_POST['website'] ?? '')),
+    ];
+    $name = $values['name'];
+    $email = $values['email'];
+    $age = $values['age'];
+    $country = $values['country'];
+    $website = $values['website'];
 
     $parts = $website !== '' ? parse_url($website) : false;
     $validUrl = is_array($parts)
@@ -61,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $message = 'Your message could not be queued. Please try again.';
                 } else {
                     $message = 'Thank you. Your website has been submitted to our editorial team for review.';
+                    $values = array_fill_keys(array_keys($values), '');
                 }
             }
         }
@@ -97,11 +106,11 @@ button{margin-top:22px;border:0;border-radius:4px;background:#2c7897;color:#fff;
 <div class="notice<?= $status >= 400 ? ' error' : '' ?>"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
 <?php endif; ?>
 <form method="post" action="/contact.php">
-<label for="name">Name</label><input id="name" name="name" maxlength="100" required>
-<label for="email">Email</label><input id="email" name="email" type="email" required>
-<label for="age">Age</label><input id="age" name="age" inputmode="numeric" required>
-<label for="country">Country</label><input id="country" name="country" maxlength="80" required>
-<label for="website">Website</label><input id="website" name="website" type="url" placeholder="https://your-website.example/" required>
+<label for="name">Name</label><input id="name" name="name" maxlength="100" value="<?= htmlspecialchars($values['name'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" value="<?= htmlspecialchars($values['email'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="age">Age</label><input id="age" name="age" type="number" inputmode="numeric" min="1" max="120" value="<?= htmlspecialchars($values['age'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="country">Country</label><input id="country" name="country" maxlength="80" value="<?= htmlspecialchars($values['country'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="website">Website</label><input id="website" name="website" type="url" maxlength="4096" placeholder="https://your-website.example/" value="<?= htmlspecialchars($values['website'], ENT_QUOTES, 'UTF-8') ?>" required>
 <button type="submit">Send to editorial</button>
 </form>
 </main>
