@@ -236,9 +236,20 @@ profile_data = json.loads(profile)
 assert profile_data['username'] == fan
 ticket_id = int(profile_data['ticket_id'])
 assert 100000 <= ticket_id <= 999999
+fan_two = 'fan_' + uuid.uuid4().hex[:8]
+_, registered_two = post_form('/register', {'username':fan_two,'password':fan_password}, host='soc-player.soccer.htb')
+assert 'Check your ticket.' in registered_two
+_, profile_two = get('/api/me', host='soc-player.soccer.htb')
+ticket_id_two = int(json.loads(profile_two)['ticket_id'])
+assert 100000 <= ticket_id_two <= 999999 and ticket_id_two != ticket_id
+post_form('/logout', {}, host='soc-player.soccer.htb')
+_, logged_back = post_form('/login', {'username':fan,'password':fan_password}, host='soc-player.soccer.htb')
+assert 'Check your ticket.' in logged_back
+_, profile_after_registration = get('/api/me', host='soc-player.soccer.htb')
+assert int(json.loads(profile_after_registration)['ticket_id']) == ticket_id
 cookies = '; '.join(c.name + '=' + c.value for c in jar if c.name == 'soccer.sid')
 assert 'soccer.sid=' in cookies, 'No signed supporter session cookie'
-print('PASS: supporter account, password hash, assigned ticket and HTTP session persisted')
+print('PASS: separate supporter accounts receive unique tickets and keep them across sign-in')
 
 print('[7/10] Session-gated real WebSocket / MariaDB boolean oracle')
 try:
