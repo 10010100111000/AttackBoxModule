@@ -27,7 +27,9 @@ curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/identity.css | grep -
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/assets/era.css | grep -F ".era-menu" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "id=\"wrapper\"" >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/does-not-exist.php)" = 404
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/ | grep -F 'href="/register.php">Create Account</a>' >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F "Sign in" >/dev/null
+curl -fsS -H "Host: file.era.test" http://127.0.0.1/login.php | grep -F 'href="/register.php">Create an account</a>' >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/register.php | grep -F "Create an account" >/dev/null
 curl -fsS -H "Host: file.era.test" http://127.0.0.1/security_login.php | grep -F "security questions" >/dev/null
 test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Host: file.era.test" http://127.0.0.1/files/site-backup-30-08-24.zip)" = 403
