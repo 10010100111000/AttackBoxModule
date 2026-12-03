@@ -2704,7 +2704,7 @@
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
       "evidence": null,
-      "note": "HTB Chemistry 已完成完整玩家侧 CIF→pymatgen RCE→SQLite 凭据恢复→SSH rosa/User Flag→SSH local forward→aiohttp 路径遍历→Root SSH/Root Flag E2E（CI #47217298213），普通业务、app UID 1001 隔离、Root monitor Loopback 绑定和重启健康通过。CI #47218016158 进一步验证了 root-only Flag 源目录与重启安全安装，完整链再次通过；该次自动提交 release artifacts 因分支并发更新而 push rejected，正在稳定分支重跑并生成/校验 Challenge writeups。",
+      "note": "HTB Chemistry 最终 CI #47220285656 全部通过：完整 CIF→pymatgen RCE→SQLite→SSH rosa/User Flag→SSH local forward→aiohttp 路径遍历→Root SSH/Root Flag、正常业务、app UID 1001 隔离、Root-only Flag source、重启、版本化 Flag/Challenge 同步及两个派生 Writeup 生成/校验。镜像 219,587,504 bytes，稳态内存 107 MiB / 11 PIDs。Flags/Writeups 已提交开发分支；GHCR 等待 main 合并后发布。",
       "variant_profile": {
         "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
         "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
@@ -2726,8 +2726,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47217298213",
-      "e2e_ci_commit": "56800a8e7ebef1c9f617f2ac67a25f816ada3d03",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47220285656",
+      "e2e_ci_commit": "428ba1c47d0616b8d8ea57201922960d6736262d",
       "challenge_slugs": [
         "chemistry-web",
         "chemistry-linux"
