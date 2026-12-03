@@ -1,36 +1,46 @@
 ---
-summary: 一家日常博客平台提供账户注册、密码恢复与内容管理后台。评估从公开账户流程到服务器权限边界的完整安全链。
+category: Linux Privilege Escalation
+tags:
+  - SQLi
+  - File Upload
+  - Sudo
+summary: 一家日常博客平台开放文章与账户服务，站点还提供受限的管理功能。请评估公开业务与主机维护流程之间的安全边界。
 level: hard
 lab: usage
 ---
 
-# 场景
+Daily Blogs 是一个提供公开文章与用户账户服务的网站。访客可以浏览文章、注册账户并使用账户恢复功能。站点还提供管理功能，但公开导航不会列出所有可访问入口。
 
-Daily Blogs 是一个提供日常文章与用户账户服务的网站。访客可以注册账户、恢复密码并浏览公开内容。站点还为内容管理员提供独立的后台入口。
+请从公开业务开始，了解账户功能与主机日常维护之间的关系。
 
-请从公开业务功能开始，分析账户恢复、后台内容管理和服务器运维之间的关系。
+**访问准备**
 
-# 任务
+将目标 IP 添加到本机 hosts 文件：
 
-1. 从公开账户流程开始，取得 Web 应用运行账户的执行权限，并提交 User Flag。
-2. 继续调查系统账户与维护程序，取得 root 权限并提交 Root Flag。
+```text
+<TARGET_IP> usage.htb
+```
+
+不要预先添加未发现的子域名。若目标使用独立虚拟主机，请通过正常的 HTTP 资产枚举发现后再添加。
+
+**任务**
+
+完成对目标的安全评估，先取得 Web 应用运行环境中的普通账户访问，再继续调查主机维护与权限边界，最终取得系统最高权限。
 
 ```quiz
 title: Web foothold (User Flag)
 kind: flag
 prompt: |
-  从 Daily Blogs 的账户功能开始调查，取得应用运行账户 dash 的权限并读取 /home/dash/user.txt。
+  从 Daily Blogs 的公开业务开始调查，取得 Web 应用运行账户的权限，并提交该账户持有的完整 Flag。
 answer: "TTP{ylvdllgpxmtr72a5}"
 match: trim
-hint: 先区分正常注册与密码恢复请求，比较不同输入条件下服务器响应的差异。
 ```
 
 ```quiz
 title: System privilege (Root Flag)
 kind: flag
 prompt: |
-  从 dash 的权限继续调查，取得 xander 账户并利用其维护权限读取 /root/root.txt。
+  继续调查主机上的维护任务与权限配置，取得系统最高权限并提交对应的完整 Flag。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
-hint: 不要只检查 sudo 命令本身。注意它调用的归档工具如何解释传入的文件列表。
 ```
