@@ -1,6 +1,5 @@
 FROM python:3.12.7-slim-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends openssh-client ca-certificates && rm -rf /var/lib/apt/lists/* \
- && pip install --no-cache-dir requests==2.32.3 pyAesCrypt==6.1.1 pexpect==4.9.0
+RUN pip install --no-cache-dir requests==2.32.3 pyAesCrypt==6.1.1
 WORKDIR /attack
 COPY test_attack_chain.py wordlist.txt /attack/
 ENV HOME=/tmp/attacker
