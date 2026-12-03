@@ -11,12 +11,9 @@ aiohttp_jinja2.setup(app, loader=jinja2.FileSystemLoader(str(BASE / "templates")
 
 
 async def index(request):
-    data = {
-        "cpu": "Normal",
-        "memory": "Normal",
-        "disk": "Normal",
-        "uptime": "Monitoring active",
-    }
+    import json
+    with open(BASE / "data" / "data.json", encoding="utf-8") as handle:
+        data = json.load(handle)
     return aiohttp_jinja2.render_template("index.html", request, data)
 
 
