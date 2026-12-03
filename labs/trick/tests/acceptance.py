@@ -301,7 +301,37 @@ def main():
     _, updated_settings = payroll_page("/index.php?page=site_settings")
     assert "Trick Payroll Administration" in updated_settings
     assert "payroll-qa@trick.test" in updated_settings
-    print("PASS: system settings load and persist without requiring a new image upload")
+
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jWZsAAAAASUVORK5CYII="
+    )
+    upload_result = payroll_multipart("save_settings", [
+        ("name", "Trick Payroll Administration"),
+        ("email", "payroll-qa@trick.test"),
+        ("contact", "+1 555 0199"),
+        ("about", "Payroll settings acceptance record with uploaded cover image"),
+    ], "acceptance.png", png)
+    assert upload_result == "1", f"Payroll cover image upload failed: {upload_result!r}"
+    _, uploaded_settings = payroll_page("/index.php?page=site_settings")
+    uploaded_image = re.search(r"(\d+_acceptance\.png)", uploaded_settings)
+    assert uploaded_image, "Settings page did not persist the uploaded cover image name"
+    _, stored_image = payroll_page("/assets/img/" + uploaded_image.group(1))
+    assert stored_image, "Uploaded settings image is not web-accessible"
+    print("PASS: system settings text and cover-image upload persist")
+
+    # Delete operations must also remove dependent rows rather than leaving
+    # stale payroll items, attendance or employee adjustment records behind.
+    payroll_ajax("delete_payroll", {"id": str(payroll_id)})
+    _, deleted_items = payroll_page("/index.php?page=payroll_items&id=" + str(payroll_id))
+    assert "Taylor" not in deleted_items
+    payroll_ajax("delete_employee", {"id": str(employee_id)})
+    _, employees_after_delete = payroll_page("/index.php?page=employee")
+    assert "Taylor" not in employees_after_delete
+    payroll_ajax("delete_position", {"id": "5"})
+    payroll_ajax("delete_department", {"id": "4"})
+    payroll_ajax("delete_allowances", {"id": "5"})
+    payroll_ajax("delete_deductions", {"id": "4"})
+    print("PASS: payroll and employee deletion clean up dependent records")
 
     payroll_page("/ajax.php?action=logout")
     _, signed_out = payroll_page("/index.php?page=home")
