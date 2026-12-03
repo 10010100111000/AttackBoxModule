@@ -19,7 +19,7 @@ def new_flag():
 def challenge_markdown(category, tags, summary, level, intro, task, stages):
     lines = ["---", f"category: {category}", "tags:"]
     lines.extend(f"  - {tag}" for tag in tags)
-    lines.extend([f"summary: {summary}", f"level: {level}", "lab: nodeblog", "---", "", intro, "", task, ""])
+    lines.extend([f"summary: {summary}", f"level: {level}", "lab: nodeblog", "---", "", intro, "", "**访问入口：** http://<TARGET_IP>:5000/", "", task, ""])
     for title, prompt, answer in stages:
         lines.extend([FENCE + "quiz", f"title: {title}", "kind: flag", "prompt: |",
                       f"  {prompt}", f'answer: "{answer}"', "match: trim", FENCE, ""])
