@@ -24,6 +24,8 @@ if [[ ! -f bl-content/databases/site.php ]]; then
     --data-urlencode "timezone=UTC" \
     http://127.0.0.1/install.php
   test -f bl-content/databases/site.php || { echo "Bludit installation failed" >&2; exit 1; }
+  php /usr/local/share/blunder/seed-content.php
+  chown -R www-data:www-data /var/www/html/bl-content
   kill -TERM "$installer_pid"
   wait "$installer_pid" || true
   trap - EXIT
