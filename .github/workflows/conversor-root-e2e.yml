@@ -1,0 +1,69 @@
+name: Conversor Root CVE-2024-48990 diagnostic E2E
+
+on:
+  push:
+    branches: [fix/conversor-root-cve]
+    paths:
+      - 'labs/conversor/**'
+      - '.github/workflows/conversor-root-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conversor-root:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate disposable release Flags
+        run: |
+          python3 scripts/generate_conversor_release.py --version 0.0.0
+          python3 -m py_compile labs/conversor/tests/e2e.py
+
+      - name: Build target and isolated attacker
+        run: |
+          docker build --pull -t ttp-conversor:root -f labs/conversor/Dockerfile labs/conversor
+          docker build --pull -t ttp-conversor-player:root -f labs/conversor/tests/player.Dockerfile .
+
+      - name: Start one target on an internal network
+        run: |
+          docker network create --internal conversor-root-e2e
+          docker run -d --name conversor-root --network conversor-root-e2e \
+            --network-alias conversor-target --network-alias conversor.htb \
+            --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:root
+          for i in $(seq 1 75); do
+            state="$(docker inspect -f '{{.State.Status}}' conversor-root)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' conversor-root)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs conversor-root; exit 1; fi
+            if [ "$health" = healthy ]; then exit 0; fi
+            sleep 2
+          done
+          docker logs conversor-root
+          exit 1
+
+      - name: Run player-side Web to Root E2E with process diagnostics
+        run: |
+          set -euo pipefail
+          WEB="$(python3 -c 'import json; print(json.load(open("labs/conversor/flags/releases/0.0.0.json"))["flags"]["web"])')"
+          USER="$(python3 -c 'import json; print(json.load(open("labs/conversor/flags/releases/0.0.0.json"))["flags"]["user"])')"
+          ROOT="$(python3 -c 'import json; print(json.load(open("labs/conversor/flags/releases/0.0.0.json"))["flags"]["root"])')"
+          docker run --rm --network conversor-root-e2e --network-alias conversor-player \
+            -v "$GITHUB_WORKSPACE/labs/conversor/tests:/tests:ro" \
+            -e EXPECTED_WEB_FLAG="$WEB" -e EXPECTED_USER_FLAG="$USER" -e EXPECTED_ROOT_FLAG="$ROOT" \
+            ttp-conversor-player:root
+
+      - name: Capture target diagnostics
+        if: always()
+        run: |
+          docker logs conversor-root || true
+          docker top conversor-root || true
+          docker stats --no-stream conversor-root || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f conversor-root >/dev/null 2>&1 || true
+          docker network rm conversor-root-e2e >/dev/null 2>&1 || true
