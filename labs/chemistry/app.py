@@ -5,7 +5,7 @@ import os
 import uuid
 from pathlib import Path
 
-from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, url_for
 from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
 from flask_sqlalchemy import SQLAlchemy
 from pymatgen.io.cif import CifParser
@@ -121,6 +121,11 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for("index"))
+
+
+@app.get("/example.cif")
+def example_cif():
+    return send_from_directory(BASE / "samples", "example.cif", as_attachment=True)
 
 
 @app.get("/dashboard")
