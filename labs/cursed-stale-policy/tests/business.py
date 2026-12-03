@@ -75,6 +75,8 @@ assert not guide_page.has_empty_menu, "A non-functional mobile menu button is st
 for asset in set(home_page.assets + guide_page.assets):
     asset_status, _, body = get(asset)
     assert asset_status == 200 and len(body) > 100, f"Frontend asset failed: {asset}"
+    if asset.endswith(".js"):
+        assert b"fetch('/callback'" not in body, "The built public bundle must not ship a ready-made cookie callback payload"
 
 for asset in ("/static/images/favicon.png", "/static/images/pumpkin.gif"):
     asset_status, _, body = get(asset)
