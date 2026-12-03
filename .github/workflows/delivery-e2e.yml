@@ -95,7 +95,9 @@ jobs:
         if: failure()
         run: |
           docker logs delivery-ci || true
-          docker exec delivery-ci sh -c 'tail -n 120 /var/log/mail.log 2>/dev/null || true; tail -n 80 /var/log/supervisor/postfix-error.log 2>/dev/null || true; tail -n 80 /var/log/supervisor/mattermost-error.log 2>/dev/null || true' || true
+          docker exec delivery-ci sh -c 'for f in /var/log/mail.log /var/log/supervisor/postfix.log /var/log/supervisor/postfix-error.log /var/log/supervisor/mattermost.log /var/log/supervisor/mattermost-error.log; do if [ -f "$f" ]; then echo "--- $f ---"; tail -n 160 "$f"; fi; done' || true
+          docker exec delivery-ci postconf -n || true
+          docker exec delivery-ci postmap -q '870508@delivery.trytopwn.test' regexp:/etc/postfix/transport-regexp || true
           docker exec delivery-ci postqueue -p || true
           docker exec delivery-ci mysql --protocol=socket -uroot osticket -e 'SELECT ticket_id, number, user_id FROM ost_ticket ORDER BY ticket_id DESC LIMIT 5' || true
           docker exec delivery-ci mysql --protocol=socket -uroot osticket -e 'SELECT id, thread_id, type, title FROM ost_thread_entry ORDER BY id DESC LIMIT 10' || true
