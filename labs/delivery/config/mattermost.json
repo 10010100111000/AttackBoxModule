@@ -13,7 +13,9 @@
     "EnableUserCreation": true,
     "EnableOpenServer": true,
     "EnableTeamCreation": false,
-    "ExperimentalDefaultChannels": ["town-square"]
+    "ExperimentalDefaultChannels": [
+      "town-square"
+    ]
   },
   "SqlSettings": {
     "DriverName": "mysql",
@@ -47,5 +49,12 @@
     "EnableFile": true,
     "FileLevel": "INFO",
     "FileLocation": "/opt/mattermost/logs"
+  },
+  "FileSettings": {
+    "Directory": "/opt/mattermost/data"
+  },
+  "PluginSettings": {
+    "Directory": "/opt/mattermost/plugins",
+    "ClientDirectory": "/opt/mattermost/client/plugins"
   }
 }
