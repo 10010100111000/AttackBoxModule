@@ -56,3 +56,8 @@ The Web process runs as the unprivileged frank account. SSH lateral movement to 
 - Spring CVE-2022-22963 advisory: https://spring.io/security/cve-2022-22963
 - GitHub Reviewed Advisory: https://github.com/advisories/GHSA-6v73-fgf6-w5j7
 - Additional UI and traversal observations: https://bardificer.com/writeup/inject/
+
+
+## Web-surface review (2026-12-03)
+
+The normal upload confirmation now renders its immediate image preview through the existing safe `/gallery/image/{filename}` route, which returns the correct PNG/JPEG/GIF/WebP MIME type. The original `/show_image?img=` UrlResource endpoint remains unchanged and its link is still present for the original file-viewing flow. The public navigation now exposes the already implemented Release Notes page from every visitor page. The three non-implemented blog article actions are rendered as honest “Full article coming soon” text rather than clickable `#` anchors. Acceptance checks the upload confirmation preview bytes and MIME, Release Notes navigation and absence of fake blog links before the existing traversal and CVE path.
