@@ -20,9 +20,9 @@ ARG TERRAFORM_VERSION=1.8.5
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl unzip \
  && rm -rf /var/lib/apt/lists/*
-RUN curl -fsSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_$TERRAFORM_VERSION_linux_amd64.zip" \
- && curl -fsSLo /tmp/SHA256SUMS "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_$TERRAFORM_VERSION_SHA256SUMS" \
- && grep "terraform_$TERRAFORM_VERSION_linux_amd64.zip$" /tmp/SHA256SUMS | sha256sum -c - \
+RUN curl -fsSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_"$TERRAFORM_VERSION"_linux_amd64.zip" \
+ && curl -fsSLo /tmp/SHA256SUMS "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_"$TERRAFORM_VERSION"_SHA256SUMS" \
+ && grep "terraform_"$TERRAFORM_VERSION"_linux_amd64.zip$" /tmp/SHA256SUMS | sha256sum -c - \
  && unzip -q /tmp/terraform.zip -d /out \
  && test -x /out/terraform
 
@@ -51,32 +51,58 @@ COPY config/sudoers-previous /etc/sudoers.d/previous
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY scripts/entrypoint.sh /usr/local/bin/previous-entrypoint
 COPY public/examples/hello-world.ts /root/examples/hello-world.ts
-RUN set -eux; \
-    install -m 0644 /tmp/flag2.txt .next/server/pages/api/auth/flag2.txt; \
-    rm -f /tmp/flag2.txt; \
-    mkdir -p /home/jeremy/docker/previous/public/examples; \
-    chown -R root:www-data /home/jeremy/docker/previous; \
-    chmod 0755 /home/jeremy /home/jeremy/docker /home/jeremy/docker/previous; \
-    chmod 0755 /home/jeremy/docker/previous/public /home/jeremy/docker/previous/public/examples; \
-    chown root:www-data /opt/previous/flags/web.txt; chmod 0440 /opt/previous/flags/web.txt; \
-    chown root:jeremy /home/jeremy/user.txt; chmod 0440 /home/jeremy/user.txt; \
-    chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
-    chown root:root /usr/local/go/bin/terraform-provider-examples /usr/bin/terraform; \
-    chmod 0755 /usr/local/go/bin/terraform-provider-examples /usr/bin/terraform /usr/local/bin/previous-entrypoint; \
-    printf 'provider_installation {\\n  dev_overrides {\\n    "previous.test/terraform/examples" = "/usr/local/go/bin"\\n  }\\n  direct {}\\n}\\n' > /home/jeremy/.terraformrc; \
-    chown jeremy:jeremy /home/jeremy/.terraformrc; chmod 0664 /home/jeremy/.terraformrc; \
-    printf 'hello from the PreviousJS examples provider\\n' > /root/examples/hello-world.ts; \
-    chown root:root /root/examples/hello-world.ts; chmod 0644 /root/examples/hello-world.ts; \
-    chown root:root /opt/examples/main.tf; chmod 0644 /opt/examples/main.tf; \
-    chmod 0440 /etc/sudoers.d/previous; \
-    visudo -cf /etc/sudoers.d/previous; \
-    HOME=/home/jeremy /usr/bin/terraform -chdir=/opt/examples init -backend=false -input=false; \
-    chown -R root:root /opt/examples; \
-    nginx -t; \
-    test -s .next/server/pages/api/auth/'[...nextauth].js'; \
-    test -s .next/server/pages/api/auth/flag2.txt; \
-    test "$(stat -c %a /root/root.txt)" = 600; \
-    test "$(stat -c %a /home/jeremy/user.txt)" = 440
+RUN <<'EOF'
+set -eux
+install -m 0644 /tmp/flag2.txt .next/server/pages/api/auth/flag2.txt
+rm -f /tmp/flag2.txt
+mkdir -p /home/jeremy/docker/previous/public/examples
+chown -R root:www-data /home/jeremy/docker/previous
+chmod 0755 /home/jeremy /home/jeremy/docker /home/jeremy/docker/previous
+chmod 0755 /home/jeremy/docker/previous/public /home/jeremy/docker/previous/public/examples
+chown root:www-data /opt/previous/flags/web.txt
+chmod 0440 /opt/previous/flags/web.txt
+chown root:jeremy /home/jeremy/user.txt
+chmod 0440 /home/jeremy/user.txt
+chown root:root /root/root.txt
+chmod 0600 /root/root.txt
+chown root:root /usr/local/go/bin/terraform-provider-examples /usr/bin/terraform
+chmod 0755 /usr/local/go/bin/terraform-provider-examples /usr/bin/terraform /usr/local/bin/previous-entrypoint
+printf 'hello from the PreviousJS examples provider\n' > /root/examples/hello-world.ts
+chown root:root /root/examples/hello-world.ts
+chmod 0644 /root/examples/hello-world.ts
+chown root:root /opt/examples/main.tf
+chmod 0644 /opt/examples/main.tf
+chmod 0440 /etc/sudoers.d/previous
+visudo -cf /etc/sudoers.d/previous
+mkdir -p /opt/provider-mirror/previous.test/terraform/examples/0.1.0/linux_amd64
+cp /usr/local/go/bin/terraform-provider-examples /opt/provider-mirror/previous.test/terraform/examples/0.1.0/linux_amd64/terraform-provider-examples_v0.1.0
+cat > /tmp/terraform-init.rc <<'TFR'
+provider_installation {
+  filesystem_mirror {
+    path = "/opt/provider-mirror"
+    include = ["previous.test/terraform/examples"]
+  }
+}
+TFR
+HOME=/home/jeremy TF_CLI_CONFIG_FILE=/tmp/terraform-init.rc /usr/bin/terraform -chdir=/opt/examples init -backend=false -input=false
+rm -rf /opt/provider-mirror /tmp/terraform-init.rc
+cat > /home/jeremy/.terraformrc <<'TFR'
+provider_installation {
+  dev_overrides {
+    "previous.test/terraform/examples" = "/usr/local/go/bin"
+  }
+  direct {}
+}
+TFR
+chown jeremy:jeremy /home/jeremy/.terraformrc
+chmod 0664 /home/jeremy/.terraformrc
+chown -R root:root /opt/examples
+nginx -t
+test -s .next/server/pages/api/auth/'[...nextauth].js'
+test -s .next/server/pages/api/auth/flag2.txt
+test "$(stat -c %a /root/root.txt)" = 600
+test "$(stat -c %a /home/jeremy/user.txt)" = 440
+EOF
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=3 CMD curl -fsS http://127.0.0.1/ >/dev/null && nc -z 127.0.0.1 22
 ENTRYPOINT ["/usr/local/bin/previous-entrypoint"]
