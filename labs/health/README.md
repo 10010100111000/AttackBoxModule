@@ -1,6 +1,6 @@
 # HTB Health — single-target reconstruction
 
-**Status:** source research has established the original attack path and the vulnerable Gogs source. The first Laravel application/runtime implementation is now committed. Image build, startup, normal-business checks and exploit E2E are still unverified. No Challenge is open and no Flag is marked validated.
+**Status:** source research has established the original attack path and the vulnerable Gogs source. The Laravel application/runtime implementation is committed. A first image build succeeded, but target startup failed during Gogs initialization; the Gogs working-directory and data-directory permissions have since been corrected. The next CI run must verify startup and normal-business flows. Draft Challenge files and a versioned three-Flag manifest are present; no Flag stage is validated yet.
 
 ## Original machine and implementation scope
 
@@ -28,8 +28,8 @@ The Gogs user-search API is a genuine internal application. For TryToPwn scoring
 ## Confirmed exploit and privilege boundaries
 
 1. Redirect-following SSRF through the normal Webhook test reaches loopback Gogs despite initial URL validation.
-2. Gogs v0.5.5.1010 Beta has a source-confirmed SQL injection in the user-search query. Its real SQLite user records expose the PBKDF2 hash and salt through the JSON response.
-3. The recovered Gogs account credential is reused for the separate real SSH user account `susanne` (Gogs account `rocky`; Linux account `susanne`).
+2. Gogs v0.5.5.1010 Beta has a source-confirmed SQL injection in the user-search query. Its real SQLite user records expose the PBKDF2 hash and salt through a UNION-controlled username field.
+3. The recovered Gogs account credential is reused for the separate real SSH user account `susanne` (Gogs account `susanne`; Linux account `susanne`).
 4. The SSH user can read the Laravel `.env` MySQL credentials and update task records directly.
 5. A root-run per-minute Artisan scheduler reads task rows and calls `HealthChecker::check`. The checker uses `file_get_contents` on `monitoredUrl`, then POSTs the result to `webhookUrl`.
 6. Altering a stored task bypasses the Web controller's URL validation; the root scheduler can read a root-only local file and send its contents to the webhook. The recovered root SSH key provides the final root login.
@@ -58,7 +58,7 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 - Added a one-container Debian/PHP/Apache/MariaDB/OpenSSH runtime and the official Gogs v0.5.5 release download. Gogs is configured for loopback-only port 3000 and SQLite.
 - The original application source was not public; the Laravel code is a reconstruction from recovered source excerpts. The original Laravel patch release remains unknown.
 - The Gogs install is automated through its genuine first-run web installer. The Gogs account is `rocky`; the separate SSH account is `susanne`.
-- The Web Flag is seeded into the existing Gogs `user.rands` field for `rocky`; User and Root Flags use the actual Linux account files. This is a training-only data addition, not an original HTB fact.
+- The Web Flag is seeded into the existing Gogs `user.rands` field for `susanne`; User and Root Flags use the actual Linux account files. This is a training-only data addition, not an original HTB fact.
 - Docker image build passed with PHP 8.3.37 and the Gogs binary reported `0.5.5.1010 Beta`; MariaDB 10.11.19 initialized and all Laravel migrations passed. The first container health run failed because Gogs started from the wrong working directory; this is being corrected.
 - The first runtime image measured 973,628,888 bytes (~928 MiB), which is too large. The runtime base is being changed from the PHP upstream image to Ubuntu 24.04 packages to reduce the image before acceptance.
 - No normal-business E2E or exploit E2E has passed yet.
