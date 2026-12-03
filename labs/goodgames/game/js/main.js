@@ -106,6 +106,34 @@ $(window).on('load', function() {
     link.addEventListener('click', event => event.preventDefault());
   });
 
+  const communityFilter = document.querySelector('.community-filter');
+  if (communityFilter) {
+    const select = communityFilter.querySelector('select');
+    const posts = Array.from(document.querySelectorAll('.community-post-list > li'));
+    const status = document.createElement('span');
+    status.className = 'community-filter-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    communityFilter.appendChild(status);
+
+    const applyCommunityFilter = function () {
+      const mode = select.value;
+      let visible = 0;
+      posts.forEach(function (post) {
+        const hasAttachment = Boolean(post.querySelector('.attachment-file'));
+        const matches = mode === 'all' ||
+          (mode === 'attachments' && hasAttachment) ||
+          (mode === 'text' && !hasAttachment);
+        post.hidden = !matches;
+        if (matches) visible++;
+      });
+      status.textContent = visible + (visible === 1 ? ' update shown' : ' updates shown');
+    };
+
+    select.addEventListener('change', applyCommunityFilter);
+    applyCommunityFilter();
+  }
+
   const form = document.querySelector('.search-widget');
   if (!form) return;
   const input = form.querySelector('input');
