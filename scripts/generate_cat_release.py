@@ -17,11 +17,6 @@ FLAG_FILES = {
     "user": LAB / "flags/user.txt",
     "root": LAB / "flags/root.txt",
 }
-PLACEHOLDERS = {
-    "web": "TTP{cat_web_placeholder}",
-    "user": "TTP{cat_user_placeholder}",
-    "root": "TTP{cat_root_placeholder}",
-}
 CHALLENGES = {
     ROOT / "challenges/xss/cat-contest/Cat Contest.md": ("web",),
     ROOT / "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md": ("user", "root"),
@@ -29,6 +24,7 @@ CHALLENGES = {
 }
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+ANSWER_RE = re.compile(r'^answer:\s*"([^"]+)"\s*$')
 
 
 def new_flag() -> str:
@@ -71,16 +67,19 @@ def main() -> None:
         path.write_text(flags[name] + "\n", encoding="utf-8")
 
     for path, stages in CHALLENGES.items():
-        content = path.read_text(encoding="utf-8")
-        for stage in stages:
-            current_answer = f'answer: "{flags[stage]}"'
-            if current_answer in content:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        stage_index = 0
+        for index, line in enumerate(lines):
+            if not ANSWER_RE.fullmatch(line):
                 continue
-            placeholder = PLACEHOLDERS[stage]
-            if content.count(placeholder) != 1:
-                raise SystemExit(f"expected exactly one {stage} placeholder or current release answer in {path}")
-            content = content.replace(placeholder, flags[stage], 1)
-        path.write_text(content, encoding="utf-8")
+            if stage_index >= len(stages):
+                raise SystemExit(f"unexpected extra quiz answer in {path}")
+            stage = stages[stage_index]
+            lines[index] = f'answer: "{flags[stage]}"'
+            stage_index += 1
+        if stage_index != len(stages):
+            raise SystemExit(f"expected {len(stages)} quiz answers in {path}, found {stage_index}")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(f"Cat release {version}: {action}; three distinct versioned Flags")
     print(f"Manifest: {manifest_path.relative_to(ROOT)}")
