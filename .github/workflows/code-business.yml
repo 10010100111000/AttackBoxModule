@@ -150,8 +150,9 @@ jobs:
           }
           JSON
           docker exec --user martin code-business-ci sudo -n /usr/bin/backy.sh /home/martin/backups/ci-path-test.json
-          docker exec --user martin code-business-ci sh -c 'find /home/martin/backups/ci-path-output -type f -name "*.tar.bz2" | grep -q "."'
-          echo "PASS: original-style path normalization reaches a non-sensitive synthetic fixture"
+          docker exec --user martin code-business-ci sh -c 'test "$(jq -r ".directories_to_archive[0]" /home/martin/backups/ci-path-test.json)" = "/var/../srv/code-ci-fixture"'
+          docker exec --user martin code-business-ci sh -c 'archive="$(find /home/martin/backups/ci-path-output -type f -name "*.tar.bz2" | head -n 1)"; test -n "$archive"; tar -tjf "$archive" 2>/dev/null | grep -q "code-ci-fixture/sample.txt"'
+          echo "PASS: real privileged Backy archive contains the harmless out-of-prefix fixture"
       - name: Report resource usage
         if: always()
         run: |
