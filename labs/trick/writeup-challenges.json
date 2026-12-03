@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "trick-payroll-records": [
+      "payroll-flag"
+    ],
+    "trick-file-disclosure": [
+      "payroll-flag",
+      "file-flag"
+    ],
+    "trick-marketing-access": [
+      "payroll-flag",
+      "file-flag",
+      "marketing-flag"
+    ],
+    "trick-service-recovery": [
+      "payroll-flag",
+      "file-flag",
+      "marketing-flag",
+      "root-flag"
+    ]
+  }
+}
