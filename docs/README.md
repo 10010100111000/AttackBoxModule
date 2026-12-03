@@ -9,8 +9,9 @@
 | Lab 列表、候选、状态、CI 证据与下一步 | [web-curriculum.json](../catalog/web-curriculum.json) |
 | 人类可读 Lab 清单、生成的覆盖摘要 | [EXISTING_WEB_LAB_INVENTORY.md](EXISTING_WEB_LAB_INVENTORY.md) |
 | Web 技能结构及完整知识点 ID | [web-competencies.json](../catalog/web-competencies.json) |
-| 每台靶机的制作、Flag、CI、PR 与交接流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
-| Challenge 正文、Quiz、Hints、Writeup 的写作规范和可复制提示词 | [Lab Production Playbook · Challenge 编写规范与提示词](LAB_PRODUCTION_PLAYBOOK.md#challenge-编写规范与提示词) |
+| 新 Lab 的 AI 执行入口与范围 | [AGENTS.md](../AGENTS.md) |
+| 新 Lab 的 G1–G6 制作、业务、Flag、CI 与交付流程 | [LAB_PRODUCTION_PLAYBOOK.md](LAB_PRODUCTION_PLAYBOOK.md) |
+| 新 Lab 的 Challenge 正文、Quiz、Hints 和 Writeup | [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) |
 | Challenge 主分类与标签 | [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) |
 | 课程设计与覆盖逻辑 | [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md) |
 
@@ -45,11 +46,11 @@
 3. 和 [catalog/web-curriculum.json](../catalog/web-curriculum.json)、当前 `main/labs/`、正在处理的 PR 去重，确认它不是已完成或正在制作的同一目标。
 4. 选定后在开发分支实现并验证，记录对应 Challenge/Flag 和实际 CI 结果，再更新 catalog。**不要用研究文件里的旧“下一台”“已完成”字样代替实时状态，也不要因这些字样丢弃研究内容。**
 
-每台 Lab 完成时，必须同步其 README、writeup、活跃 Challenge、Flag 对应关系、catalog 状态和 CI 证据，并运行覆盖报告生成器。具体逐项检查见 [Lab Production Playbook：Mandatory documentation sync](LAB_PRODUCTION_PLAYBOOK.md#h-mandatory-documentation-sync-at-lab-completion)。研究文档中已有的来源和技术发现应保留，相关候选状态变化时同步修正。
+新 Lab 完成时，必须同步 README、Writeup、活跃 Challenge、Flag 对应关系、catalog 状态和 CI 证据，并运行覆盖报告生成器。具体要求见 [Lab Production Playbook · 文档、提交、发布](LAB_PRODUCTION_PLAYBOOK.md#6-文档提交发布)。已有研究文档继续保留为选题依据，不将其历史状态当作当前结果。
 
 ## CI 与交付范围
 
-1. **PR 阶段**验证相应 Lab 的构建、健康、功能、版本化 Flag 与当前活跃 Challenge；独立 E2E 成功才记录该范围的 E2E 通过。
+1. **PR 阶段**默认核查 Lab 构建、启动、健康、正常业务与版本化 Flag/Quiz 一致性；进攻性 E2E 非默认必跑门禁，只有实际运行成功才记录对应范围的 E2E 通过。
 2. **main 阶段**构建和发布改变的目标镜像；不因合并再次执行整套攻击链。
 3. 某原题有 Root 不代表本平台必须同时上线 Root。无法在默认 Docker 环境验证的阶段应明确延后，不得用烟雾测试或额外 CI 权限伪装成生产验收。
 4. `docs/LAB_SKILL_COVERAGE.md` 与 `docs/EXISTING_WEB_LAB_INVENTORY.md` 内的自动生成内容由 `scripts/generate_lab_skill_coverage.py` 更新，禁止手动维护生成计数。
