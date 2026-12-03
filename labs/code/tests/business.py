@@ -24,6 +24,11 @@ for asset in ("static/main.js", "static/style.css", "static/vendor/codemirror.js
 r = session.post(urljoin(BASE, "run_code"), data={"code": "print(2+3)"}, timeout=12)
 r.raise_for_status()
 assert r.json()["output"].strip() == "5"
+# The editor is actual Python execution in the Flask module's context,
+# rather than a simulated interpreter or a fully isolated sandbox.
+r = session.post(urljoin(BASE, "run_code"), data={"code": "print('db' in globals())"}, timeout=12)
+r.raise_for_status()
+assert r.json()["output"].strip() == "True", "editor did not expose its application runtime context"
 r = session.post(urljoin(BASE, "run_code"), data={"code": "import os"}, timeout=12)
 assert "restricted keywords" in r.json()["output"]
 r = session.post(urljoin(BASE, "run_code"), data={"code": "print("}, timeout=12)

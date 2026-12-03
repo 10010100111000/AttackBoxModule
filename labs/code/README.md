@@ -63,7 +63,7 @@ Code has three parser-compatible Challenge directories, all bound by `lab: code`
 - `challenges/code-editor/一行不差.md` and `challenges/code-editor/writeup.md` — the focused User objective.
 - `challenges/code-night-shift/夜班守则.md` and `challenges/code-night-shift/writeup.md` — the focused Root objective.
 
-Player stories deliberately omit all hints and attack-route clues. Their `quiz.title` and prompt identify the exact Flag file target, not the means of reaching it. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
+Player stories deliberately omit all hints and attack-route clues. Their `quiz.title` and prompt identify the Flag's owner or business area, not the hidden absolute file path or the means of reaching it. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
 
 ## Acceptance / limitations
 
