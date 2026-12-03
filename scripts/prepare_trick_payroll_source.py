@@ -18,7 +18,7 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
 
 def patch_update_response(text: str, name: str) -> str:
     pattern = re.compile(
-        rf"(function {re.escape(name)}\(\)\s*\{[\s\S]*?\n\s*if\(\$save\)\s*\n\s*return )1;",
+        rf"(function {re.escape(name)}\(\)\s*\{{[\s\S]*?\n\s*if\(\$save\)\s*\n\s*return )1;",
         re.M,
     )
     updated, count = pattern.subn(r"\g<1>empty($id) ? 1 : 2;", text, count=1)
@@ -145,23 +145,23 @@ def main() -> None:
     manage_text = manage_text.replace(old_header, new_header, 1)
     manage_text = manage_text.replace(
         '<input type="hidden" name="id" value="">',
-        '<input type="hidden" name="id" value="<?php echo (int)$payroll_data[\\'id\\'] ?>">',
+        '<input type="hidden" name="id" value="<?php echo (int)$payroll_data[\'id\'] ?>">',
     )
     manage_text = manage_text.replace(
         '<input type="date" class="form-control" name="date_from">',
-        '<input type="date" class="form-control" name="date_from" value="<?php echo htmlspecialchars($payroll_data[\\'date_from\\']) ?>">',
+        '<input type="date" class="form-control" name="date_from" value="<?php echo htmlspecialchars($payroll_data[\'date_from\']) ?>">',
     )
     manage_text = manage_text.replace(
         '<input type="date" class="form-control" name="date_to">',
-        '<input type="date" class="form-control" name="date_to" value="<?php echo htmlspecialchars($payroll_data[\\'date_to\\']) ?>">',
+        '<input type="date" class="form-control" name="date_to" value="<?php echo htmlspecialchars($payroll_data[\'date_to\']) ?>">',
     )
     manage_text = manage_text.replace(
         '<option value="1">Monthly</option>',
-        '<option value="1" <?php echo (int)$payroll_data[\\'type\\'] === 1 ? \\'selected\\' : \\'\\' ?>>Monthly</option>',
+        '<option value="1" <?php echo (int)$payroll_data[\'type\'] === 1 ? \'selected\' : \'\' ?>>Monthly</option>',
     )
     manage_text = manage_text.replace(
         '<option value="2">Semi-Monthly</option>',
-        '<option value="2" <?php echo (int)$payroll_data[\\'type\\'] === 2 ? \\'selected\\' : \\'\\' ?>>Semi-Monthly</option>',
+        '<option value="2" <?php echo (int)$payroll_data[\'type\'] === 2 ? \'selected\' : \'\' ?>>Semi-Monthly</option>',
     )
     manage_payroll.write_text(manage_text, encoding="utf-8")
 
@@ -169,19 +169,19 @@ def main() -> None:
         path = web / filename
         text = path.read_text(encoding="utf-8")
         old_query = 'FROM payroll_items p inner join employee e on e.id = p.employee_id ")'
-        new_query = 'FROM payroll_items p inner join employee e on e.id = p.employee_id where p.payroll_id = ".(int)$_GET[\\'id\\'])'
+        new_query = 'FROM payroll_items p inner join employee e on e.id = p.employee_id where p.payroll_id = ".(int)$_GET[\'id\'])'
         if text.count(old_query) != 1:
             raise SystemExit(f"{filename}: payroll item query anchor missing")
         path.write_text(text.replace(old_query, new_query, 1), encoding="utf-8")
 
     navbar = web / "navbar.php"
     navbar_text = navbar.read_text(encoding="utf-8")
-    users_link = '<a href="index.php?page=users" class="nav-item nav-users"><span class=\\'icon-field\\'><i class="fa fa-users"></i></span> Users</a>'
+    users_link = '<a href="index.php?page=users" class="nav-item nav-users"><span class=\'icon-field\'><i class="fa fa-users"></i></span> Users</a>'
     if navbar_text.count(users_link) != 1:
         raise SystemExit("navbar.php: admin Users link anchor missing")
     settings_link = (
         '<a href="index.php?page=site_settings" class="nav-item nav-site_settings">'
-        '<span class=\\'icon-field\\'><i class="fa fa-cog"></i></span> System Settings</a>'
+        '<span class=\'icon-field\'><i class="fa fa-cog"></i></span> System Settings</a>'
     )
     navbar.write_text(navbar_text.replace(users_link, users_link + "\n\t\t\t\t" + settings_link, 1), encoding="utf-8")
 
