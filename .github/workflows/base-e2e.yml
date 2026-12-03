@@ -81,6 +81,40 @@ jobs:
           docker image inspect ttp-base:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
           docker stats --no-stream base-target
 
+      - name: Verify real public contact form submission
+        run: |
+          set -euo pipefail
+          docker exec base-target php -r '
+            $headers = "Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\n";
+            $body = http_build_query(array(
+              "name" => "Business Visitor",
+              "email" => "visitor@example.invalid",
+              "subject" => "Storage inquiry",
+              "message" => "Please send details about file storage."
+            ));
+            $context = stream_context_create(array("http" => array(
+              "method" => "POST", "header" => $headers, "content" => $body,
+              "ignore_errors" => true
+            )));
+            $response = json_decode(file_get_contents("http://127.0.0.1/contact.php", false, $context), true);
+            if (!is_array($response) || empty($response["success"])) exit(1);
+            $records = file("/var/lib/base/contact-messages.jsonl", FILE_IGNORE_NEW_LINES);
+            $record = json_decode(end($records), true);
+            if (!is_array($record) || $record["email"] !== "visitor@example.invalid"
+                || $record["subject"] !== "Storage inquiry") exit(2);
+            $invalid = http_build_query(array("name" => "Visitor", "email" => "bad-address",
+                                             "subject" => "Inquiry", "message" => "Test"));
+            $badContext = stream_context_create(array("http" => array(
+              "method" => "POST", "header" => $headers, "content" => $invalid,
+              "ignore_errors" => true
+            )));
+            $bad = json_decode(file_get_contents("http://127.0.0.1/contact.php", false, $badContext), true);
+            if (!is_array($bad) || !empty($bad["success"])) exit(3);
+            $again = file("/var/lib/base/contact-messages.jsonl", FILE_IGNORE_NEW_LINES);
+            if (count($records) !== count($again)) exit(4);
+          '
+          echo "PASS: real HTTP contact POST, durable JSONL record and input rejection"
+
       - name: Run independent attacker through both Flags
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
