@@ -1,6 +1,6 @@
 # Previous — HTB single-target reconstruction
 
-**Status:** four-stage dedicated E2E passed (CI [#47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)); PR [#189](https://github.com/10010100111000/AttackBoxModule/pull/189) is open, synchronized with latest main and pending merge. This is an independent reconstruction from public evidence, not an official HTB image.
+**Status:** [PR #189](https://github.com/10010100111000/AttackBoxModule/pull/189) merged on 2026-12-03. The four-stage dedicated E2E passed ([run #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)); the main-branch image build and GHCR publication also passed ([run #47160031646](https://github.com/10010100111000/AttackBoxModule/actions/runs/47160031646)). This is an independent reconstruction from public evidence, not an official HTB image.
 
 ## Sources and fidelity
 
@@ -57,4 +57,9 @@ Add `127.0.0.1 previous.test` to the local hosts file when testing the published
 
 The dedicated E2E starts the same target image with `TTP_E2E=1`; the entrypoint adds Terraform's `-auto-approve` CLI argument to the SSH session environment so the CI player can exercise the exact sudo command non-interactively. Normal player launches do not set this variable and retain Terraform's ordinary approval prompt.
 
-Docker build has succeeded at approximately 154 MB, but the complete four-stage E2E has not passed yet. No successful full-chain CI run, GHCR publication or Worker deployment is claimed.
+The merged target image is approximately 154 MB. The dedicated four-stage E2E and main-branch GHCR publication both passed. No Worker deployment is claimed.
+
+
+## Navigation and example fidelity review
+
+The public Read the Docs and footer Documentation links now point to the protected `/docs` route, allowing NextAuth middleware to redirect anonymous visitors and letting authenticated users reach the documentation directly. The footer only advertises implemented destinations; the former nonfunctional Community and Status labels were removed. The downloadable TypeScript starter and its on-page sample now agree on the `App` import and constructor. The Flag remains in the same protected Examples page and is described as a release fingerprint rather than an explicit verification token.
