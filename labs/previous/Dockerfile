@@ -27,15 +27,20 @@ RUN curl -fsSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$TE
  && unzip -q /tmp/terraform.zip -d /out \
  && test -x /out/terraform
 
-FROM node:20.18.1-bookworm-slim AS runtime
-ENV NODE_ENV=production
+FROM node:20.18.1-bookworm-slim AS node-runtime
+
+FROM ubuntu:22.04 AS runtime
+ARG DEBIAN_FRONTEND=noninteractive
+ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=production
 RUN apt-get update \
- && apt-get install -y --no-install-recommends nginx openssh-server sudo curl ca-certificates netcat-openbsd bash \
+ && apt-get install -y --no-install-recommends nginx openssh-server sudo curl ca-certificates netcat-openbsd bash libatomic1 libstdc++6 \
  && rm -rf /var/lib/apt/lists/* \
- && mkdir -p /run/sshd /run/nginx /opt/previous/flags /opt/examples /root/examples /usr/local/go/bin /home/jeremy/.cache \
+ && mkdir -p /run/sshd /run/nginx /opt/previous/flags /opt/examples /root/examples /usr/local/go/bin \
  && rm -f /etc/nginx/sites-enabled/default
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 RUN useradd --create-home --uid 1000 --shell /bin/bash jeremy \
  && echo 'jeremy:MyNameIsJeremyAndILovePancakes' | chpasswd \
+ && mkdir -p /home/jeremy/.cache \
  && chown -R jeremy:jeremy /home/jeremy/.cache
 WORKDIR /home/jeremy/docker/previous
 COPY --from=web-build /src/.next/standalone/ ./
@@ -101,6 +106,9 @@ chmod 0664 /home/jeremy/.terraformrc
 HOME=/home/jeremy /usr/bin/terraform -chdir=/opt/examples apply -auto-approve
 chown -R root:root /opt/examples
 nginx -t
+node --version
+nginx -v
+/usr/sbin/sshd -t
 test -s .next/server/pages/api/auth/'[...nextauth].js'
 test -s .next/server/pages/api/auth/flag2.txt
 test -x /usr/local/go/bin/terraform-provider-examples

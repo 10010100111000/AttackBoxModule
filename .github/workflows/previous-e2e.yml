@@ -1,6 +1,14 @@
 name: Previous four-stage real Web to Root E2E
 
 on:
+  push:
+    branches:
+      - lab/htb-previous
+    paths:
+      - "labs/previous/**"
+      - "challenges/previous-*/**"
+      - "scripts/generate_previous_release.py"
+      - ".github/workflows/previous-e2e.yml"
   pull_request:
     paths:
       - "labs/previous/**"
@@ -61,7 +69,7 @@ jobs:
           docker build --pull --progress=plain -t ttp-previous:e2e -f labs/previous/Dockerfile labs/previous
           docker build --pull --progress=plain -t ttp-previous-attacker:e2e -f labs/previous/tests/Dockerfile.attacker labs/previous/tests
           docker image inspect ttp-previous:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
-          docker run --rm --entrypoint /bin/sh ttp-previous:e2e -c '/usr/bin/terraform version; node --version; /usr/sbin/sshd -V 2>&1 | head -1'
+          docker run --rm --entrypoint /bin/sh ttp-previous:e2e -c '/usr/bin/terraform version; node --version; nginx -v 2>&1; ssh -V 2>&1'
 
       - name: One isolated target and independent network-only player
         shell: bash

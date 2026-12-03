@@ -10,7 +10,7 @@
 
 The original target exposes SSH and an Nginx-hosted PreviousJS website. Its public product page routes users to sign-in; the protected docs contain `/docs`, `/docs/content/getting-started`, `/docs/content/examples`, `/docs/components/layout` and `/docs/components/sidebar`. The Examples page downloads `/api/download?example=hello-world.ts`. Public writeups identify Next.js 15.2.2, NextAuth 4.24.11, a genuine download path traversal, a hard-coded `jeremy` password fallback in the compiled NextAuth handler, SSH password reuse, and a sudo Terraform rule that preserves HOME and loads a user-controlled Terraform CLI configuration.
 
-The original complete application source is not publicly available. The normal PreviousJS site, documentation and download handler are independently reconstructed. The security boundaries are real components: vulnerable Next.js 15.2.2 middleware, NextAuth Credentials, a real path-joining file read, OpenSSH, Terraform 1.8.5, and a real Terraform Provider binary built with the HashiCorp Plugin SDK. The target uses Debian Bookworm slim for a compact single-container reconstruction; it does not claim byte-identical Ubuntu packages.
+The original complete application source is not publicly available. The normal PreviousJS site, documentation and download handler are independently reconstructed. The security boundaries are real components: vulnerable Next.js 15.2.2 middleware, NextAuth Credentials, a real path-joining file read, OpenSSH, Terraform 1.8.5, and a real Terraform Provider binary built with the HashiCorp Plugin SDK. The runtime uses Ubuntu 22.04 packages for Nginx and OpenSSH to stay close to the original host family.
 
 ## Four distinct Flags
 
@@ -19,7 +19,7 @@ The original complete application source is not publicly available. The normal P
 | 1 | CVE-2025-29927 bypass of Next.js Middleware authorization | Flag displayed in protected `/docs/content/examples` |
 | 2 | Directory traversal in the real example-download API | Standalone `flag2.txt` beside the compiled NextAuth handler in `.next/server/pages/api/auth/` |
 | 3 | Inspect the compiled NextAuth handler, recover the configured account credential, then authenticate over OpenSSH | `/home/jeremy/user.txt` |
-| 4 | Abuse the sudo Terraform rule and writable `.terraformrc` to load a player-controlled provider executable as root | `/root/root.txt`, read after obtaining a genuine UID 0 shell |
+| 4 | Abuse the sudo Terraform rule and weak path validation with a symlink to read a root-only file through the real provider | `/root/root.txt`, copied to the public examples directory by the provider running as root |
 
 Flag 2 is intentionally a separate `flag2.txt`. It is adjacent to the compiled authentication handler but is not embedded in JavaScript. Players can read it directly with the download traversal; source inspection is only required to discover the SSH credential for Flag 3.
 
@@ -52,7 +52,7 @@ Add `127.0.0.1 previous.test` to the local hosts file when testing the published
 - The genuine download path traversal reads a real system file, `flag2.txt`, and the compiled NextAuth handler over HTTP.
 - The credential recovered from the compiled handler authenticates over real SSH and retrieves the exact User Flag.
 - `jeremy` cannot directly read `/root/root.txt`.
-- The sudo Terraform command reads `/home/jeremy/.terraformrc` through preserved HOME and launches a player-controlled provider executable as root; the provider creates a real SUID binary and the player proves UID 0 before reading the exact Root Flag.
+- The sudo Terraform command uses the preserved HOME configuration and real Provider; a symlink passes the weak `source_path` validation, the Provider reads the root-only file, and the player retrieves the exact Root Flag through the normal public examples path.
 - Manifest, image seeds and all Challenge answers match the immutable release version.
 
 The current branch has not yet passed Docker build or E2E. No successful CI run, image-size measurement, GHCR publication or Worker deployment is claimed.
