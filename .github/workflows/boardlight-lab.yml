@@ -72,6 +72,10 @@ jobs:
           assert b"SSH-2.0" in connection.recv(100)
           connection.close()
           PY
+      - name: Verify native CMS Website interaction and Web Flag
+        run: |
+          ADMIN_PASSWORD=admin BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
+            python3 labs/boardlight/tests/test_native_website.py
       - name: Check runtime and restart
         run: |
           docker restart -t 15 boardlight-ci
