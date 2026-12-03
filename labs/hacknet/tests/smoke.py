@@ -154,7 +154,8 @@ def main() -> None:
     require(
         post10_card is not None
         and 'id="comments-10" hidden' in seed_feed.text
-        and 'class="text-button comments-toggle"' in seed_feed.text,
+        and 'class="text-button comments-toggle"' in seed_feed.text
+        and '$(".comments-toggle").on("click"' in seed_feed.text,
         "Explore comments are not initially collapsed behind the expand control",
     )
     require(
@@ -240,6 +241,8 @@ def main() -> None:
 
     private_search = alice.get(BASE + "/search", params={"q": "codebreaker"}, timeout=15)
     require(private_search.status_code == 200 and "No matching profiles." in private_search.text, "A non-public seeded profile appeared in search")
+    hidden_search = bob.get(BASE + "/search", params={"q": "smoke-alice-updated"}, timeout=15)
+    require(hidden_search.status_code == 200 and "No matching profiles." in hidden_search.text, "A hidden player profile appeared in search")
 
     liked = alice.post(
         BASE + "/like/10",
@@ -254,7 +257,12 @@ def main() -> None:
         and "likes-review-item" in likes.text
         and 'title="hexhunter"' in likes.text
         and 'title="smoke-alice-updated"' in likes.text,
-        "Likes panel did not render the seeded Mikey account and current player account",
+        "Likes panel did not render the seeded account and the hidden current player account to its owner",
+    )
+    other_view_likes = bob.get(BASE + "/likes/10", timeout=15)
+    require(
+        other_view_likes.status_code == 200 and 'title="smoke-alice-updated"' not in other_view_likes.text,
+        "A hidden account was exposed in another user's likes panel",
     )
     unliked = alice.post(
         BASE + "/like/10",
