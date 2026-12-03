@@ -42,11 +42,22 @@
     }
   ],
   "reconstruction": {
-    "application_source": "The full original Flask application source is not included in the public writeup and has not been found in an upstream repository. Reconstructing the observed routes and workflows with Flask-SQLAlchemy; this is not byte-for-byte source fidelity.",
-    "monitoring_service": "The original monitor source is shown in the 0xdf Beyond Root section. Reconstruct the root-owned aiohttp/Jinja2 dashboard and its exact route shape, including add_static('/assets/', path='static/', follow_symlinks=True), /list_services, /start_service and /stop_service.",
-    "database": "Reconstruct the original user and structure tables in a live SQLite database. Seed the published rosa MD5 hash and use the matching Linux account password so the credential pivot remains real.",
+    "application_source": "The full upstream source repository has not been located. A complete app.py listing is publicly reproduced at https://wangw115.github.io/2025/01/07/HTB-Chemistry/ and is the primary implementation reference. The Flask app follows its User/Structure model shape, route behavior and rendering calculations; this is a reconstruction from a public listing, not byte-for-byte source identity.",
+    "monitoring_service": "The 0xdf Beyond Root listing shows the original root-owned aiohttp/Jinja2 app: GET /, GET /list_services and static /assets/ configured with follow_symlinks=True. Start/Stop controls are client-side unavailable alerts; Check Attacks is a nonfunctional UI surface, not an extra API.",
+    "database": "The public app.py listing defines user(id, username, password) and structure(id, user_id, filename, identifier). The live SQLite DB is at /home/app/instance/database.db. Seeded user hashes match the public 15-row dataset; only app (UID 1001) and rosa (UID 1000) are Linux login accounts.",
     "ssh": "Use actual OpenSSH for the intended rosa and root transitions.",
-    "network_boundary": "The original host has an OUTPUT owner rule rejecting TCP/8080 for UID 1001 (app), while the root-owned monitor listens on 127.0.0.1:8080. The container reproduces this with iptables when started with NET_ADMIN; the player reaches the monitor through an SSH local forward as rosa."
+    "network_boundary": "The original host has an OUTPUT owner rule rejecting TCP/8080 for UID 1001 (app), while the root-owned monitor listens on 127.0.0.1:8080. The container reproduces this with iptables when started with NET_ADMIN; the player reaches the monitor through an SSH local forward as rosa.",
+    "application_routes": [
+      "GET /",
+      "GET/POST /register",
+      "GET/POST /login",
+      "GET /logout",
+      "GET /dashboard",
+      "POST /upload",
+      "GET /structure/<identifier>",
+      "POST /delete_structure/<identifier>"
+    ],
+    "structure_view": "The original view calls CifParser(filepath).parse_structures(), then renders each structure's formula, lattice a/b/c and alpha/beta/gamma, volume, density and fractional atom-site coordinates. The original calculate_density helper hard-codes silicon atomic mass and two atoms; that behavior is preserved."
   },
   "intended_path": [
     "Register, upload a benign CIF and view parsed crystallographic output through the normal Flask app.",
@@ -56,9 +67,11 @@
     "Exploit the real aiohttp 3.9.1 static route configured with follow_symlinks=True to retrieve /root/.ssh/id_rsa, SSH as root and retrieve the Root Flag."
   ],
   "deviations": [
-    "The complete original Flask application source is not publicly available; normal routes are reconstructed from the public route list and source excerpts.",
-    "The original monitor UI includes controls whose Start/Stop and Check Attacks actions are nonfunctional; this reconstruction preserves their visible behavior and makes the List Services endpoint real.",
-    "The target uses a Python 3.9.5 Debian container rather than the original Ubuntu 20.04 filesystem. OpenSSH package build and base OS differ; the real protocol and account transitions are preserved.",
-    "The original owner-based iptables OUTPUT rule is reproduced with a narrowly scoped NET_ADMIN capability, not Docker privileged mode."
+    "The full upstream source repository has not been located, but a complete Flask app.py listing is reproduced in a public writeup; implementation follows that listing and documents template/monitor UI reconstruction.",
+    "The exact original Flask package version and pymatgen version are not established. Flask 3.0.3 and pymatgen 2023.12.18 are explicit reconstruction pins; Werkzeug 3.0.3, Python 3.9.5 and aiohttp 3.9.1 are supported by observed headers.",
+    "The target uses a Python 3.9.5 Debian container rather than the original Ubuntu 20.04.6 host. The OpenSSH package build and base OS differ; real protocol and account transitions are preserved.",
+    "The original monitor's Start/Stop and Check Attacks controls are not working APIs; the reconstruction does not add fake server routes for them.",
+    "The original owner-based iptables OUTPUT rule is reproduced with a narrowly scoped NET_ADMIN capability, not Docker privileged mode.",
+    "The original density helper's fixed silicon mass/two-atom calculation is preserved even when the uploaded CIF contains different species."
   ]
 }
