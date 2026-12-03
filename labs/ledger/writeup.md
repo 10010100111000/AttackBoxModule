@@ -13,30 +13,30 @@ The normal workflow is: sign in, select a customer, add one or more products to 
 <!-- TTP-WRITEUP:STAGE:BEGIN invoice-flag -->
 ## Invoice archive - horizontal access across sellers
 
-After signing in as the demonstration seller, open the invoice list and inspect the links to individual invoices. The detail route is \`/invoice/<invoice_id>\`. The identifier is a database primary key, so it is an object reference supplied by the client.
+After signing in as the demonstration seller, open the invoice list and inspect the links to individual invoices. The detail route is `/invoice/<invoice_id>`. The identifier is a database primary key, so it is an object reference supplied by the client.
 
-The upstream route loads the requested record with \`db.session.get(Invoice, invoice_id)\`. In the original application, the handler then compares \`invoice.s_id\` with the seller ID in the session. The training patch removes that owner comparison while retaining the login and seller-role decorators. The route therefore verifies that the caller is a seller, but not that the requested invoice belongs to that seller.
+The upstream route loads the requested record with `db.session.get(Invoice, invoice_id)`. In the original application, the handler then compares `invoice.s_id` with the seller ID in the session. The training patch removes that owner comparison while retaining the login and seller-role decorators. The route therefore verifies that the caller is a seller, but not that the requested invoice belongs to that seller.
 
 Keep the login session in a cookie jar and request another seller's invoice:
 
-\`\`\`sh
+```sh
 curl -i -c ledger.cookies \\
   -d 'email=alex@ledger.local&password=ledger2026' \\
   http://TARGET:8000/login
 
 curl -i -b ledger.cookies http://TARGET:8000/invoice/2
-\`\`\`
+```
 
 The response contains the invoice details and its customer information. The finance customer's display name contains the first Flag. This is a horizontal Insecure Direct Object Reference (IDOR): the caller remains in the seller role but crosses into another seller's data by changing an object identifier.
 
 The important distinction is between authentication and object authorization. Requiring a valid session is not sufficient when a route accepts a client-controlled identifier. A robust implementation scopes the lookup to the current seller:
 
-\`\`\`python
+```python
 invoice = Invoice.query.filter_by(
     invoice_no=invoice_id,
     s_id=session["user_id"],
 ).first_or_404()
-\`\`\`
+```
 
 The server should return a not-found or forbidden response when no owned invoice matches. Hiding links in the interface is not a security boundary because the route remains directly addressable.
 <!-- TTP-WRITEUP:STAGE:END invoice-flag -->
@@ -46,21 +46,21 @@ The server should return a not-found or forbidden response when no owned invoice
 
 The invoice creation page displays only products belonging to the current seller. The GET handler builds that list using a seller-scoped query:
 
-\`\`\`python
+```python
 products = Product.query.filter_by(s_id=session["user_id"]).all()
-\`\`\`
+```
 
 That filtering controls what appears in the HTML form, but it does not secure the POST handler. When processing each submitted line item, the upstream code resolves the submitted product identifier with an unscoped primary-key lookup:
 
-\`\`\`python
+```python
 product = db.session.get(Product, product_id)
-\`\`\`
+```
 
 It checks that the product exists and that sufficient stock is available, but does not compare the product's seller ID with the authenticated seller. A client can therefore submit an identifier that was not present in its own product dropdown.
 
-The following request illustrates the relevant form fields. In a browser, the first item row is created by the Add Item control; an intercepted request contains the corresponding indexed fields. The CI seed uses a foreign product with ID \`P003\`:
+The following request illustrates the relevant form fields. In a browser, the first item row is created by the Add Item control; an intercepted request contains the corresponding indexed fields. The CI seed uses a foreign product with ID `P003`:
 
-\`\`\`sh
+```sh
 curl -i -b ledger.cookies -c ledger.cookies \\
   -d 'customer_id=C001' \\
   -d 'due_date=2030-01-01' \\
@@ -68,7 +68,7 @@ curl -i -b ledger.cookies -c ledger.cookies \\
   -d 'quantity_1=1' \\
   -d 'discount_1=0' \\
   http://TARGET:8000/seller/invoices/create
-\`\`\`
+```
 
 The application accepts the product, creates an invoice owned by the current seller, and stores an invoice item referencing the foreign product. Opening the newly created invoice uses the ordinary invoice detail page, which renders the product name. The second Flag is part of that restricted product's name.
 
@@ -80,17 +80,17 @@ The fix is to resolve every submitted product using both the product ID and the 
 <!-- TTP-WRITEUP:STAGE:BEGIN office-flag -->
 ## Office directory - vertical role authorization failure
 
-The application distinguishes ordinary sellers from administrators. The seller management directory at \`/admin/sellers\` is intended to be administrator-only. The upstream route originally uses both \`@login_required\` and \`@role_required('admin')\`. The training patch retains the login requirement but removes the administrator-role decorator from this read route.
+The application distinguishes ordinary sellers from administrators. The seller management directory at `/admin/sellers` is intended to be administrator-only. The upstream route originally uses both `@login_required` and `@role_required('admin')`. The training patch retains the login requirement but removes the administrator-role decorator from this read route.
 
 A seller who already has a valid session can consequently request the directory:
 
-\`\`\`sh
+```sh
 curl -i -b ledger.cookies http://TARGET:8000/admin/sellers
-\`\`\`
+```
 
 The response lists seller records, including the confidential office record. Its address field contains the third Flag. The caller has not become an administrator; instead, the server failed to authorize the caller's role for this particular route. This is a vertical privilege-boundary failure.
 
-The other seller-management routes retain their administrator-role checks. In particular, a seller session requesting \`/admin/sellers/S002/edit\` is redirected to the login page, while a real administrator session can open the edit form. The negative control matters: it shows that the lab isolates the missing check to the directory read route rather than removing the entire role system.
+The other seller-management routes retain their administrator-role checks. In particular, a seller session requesting `/admin/sellers/S002/edit` is redirected to the login page, while a real administrator session can open the edit form. The negative control matters: it shows that the lab isolates the missing check to the directory read route rather than removing the entire role system.
 
 Restore the administrator decorator and apply deny-by-default authorization to every administrative route. Review both read and write operations; protecting only mutations still allows confidential information to leak. Also minimize the fields returned in directory views so an administrator sees only the information required for the task.
 <!-- TTP-WRITEUP:STAGE:END office-flag -->
