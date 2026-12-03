@@ -77,6 +77,7 @@
 | Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 尚未合并，GHCR 未发布。 |
 
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
+| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300) | passed | **完整玩家路径 E2E 已通过**：Web 在线编辑器取得真实 User Flag → SQLite 摘要恢复 SSH 账户凭据 → 登录 `martin` → 经真实 sudo Backy 获取实际 Root Flag；CI 分别校验两枚版本化 Flag，且仅启动一个隔离靶机。已合并并发布镜像 `code-latest` 与 `code-sha-a3994b7a3e9a`；该测试与 Worker 部署无关。 |
 
 ## 其余 main Lab
 
@@ -84,7 +85,6 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
-| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300) | passed | **完整玩家路径 E2E 已通过**：Web 在线编辑器取得真实 User Flag → SQLite 摘要恢复 SSH 账户凭据 → 登录 `martin` → 经真实 sudo Backy 获取实际 Root Flag；CI 分别校验两枚版本化 Flag，且仅启动一个隔离靶机。已合并并发布镜像 `code-latest` 与 `code-sha-a3994b7a3e9a`；该测试与 Worker 部署无关。 |
 
 
 ## 状态定义
