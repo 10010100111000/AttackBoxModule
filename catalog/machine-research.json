@@ -208,7 +208,7 @@
         ],
         "merge_status": "PR_189_open_e2e_passed_main_synced",
         "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-        "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,088,097 bytes，运行内存 49.7 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
+        "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
       }
     ],
     "selected_next_new_lab": {

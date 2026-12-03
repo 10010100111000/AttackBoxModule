@@ -1997,7 +1997,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-      "note": "HTB Previous is independently reconstructed as one Ubuntu 22.04 single-container Lab with four distinct Flags and five reusable Challenges. The real Next.js 15.2.2 / NextAuth 4.24.11 app, Middleware bypass, download traversal, compiled-handler credential recovery, OpenSSH and Terraform Provider privilege path all passed the dedicated four-stage E2E. Docker image: 154,088,097 bytes; target runtime: 49.7 MiB and 18 PIDs. No GHCR publication or Worker deployment is claimed.",
+      "note": "HTB Previous is independently reconstructed as one Ubuntu 22.04 single-container Lab with four distinct Flags and five reusable Challenges. The real Next.js 15.2.2 / NextAuth 4.24.11 app, Middleware bypass, download traversal, compiled-handler credential recovery, OpenSSH and Terraform Provider privilege path all passed the dedicated four-stage E2E. Docker image: 154,089,873 bytes; target runtime: 50.59 MiB and 18 PIDs. No GHCR publication or Worker deployment is claimed.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Nginx, Next.js 15.2.2, NextAuth 4.24.11, OpenSSH, Terraform 1.8.5, HashiCorp Terraform Plugin SDK",
         "initial_discovery": "PreviousJS public product page -> sign-in -> protected /docs/content/examples and downloadable example",
