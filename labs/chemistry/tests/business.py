@@ -70,7 +70,7 @@ def main():
     require(forbidden.status_code == 404, "A different user can view another account's structure")
 
     deleted = anonymous.post(TARGET + "/delete_structure/" + identifier, allow_redirects=True, timeout=10)
-    require(deleted.status_code == 200 and "example.cif" not in deleted.text, "Structure deletion did not remove the record")
+    require(deleted.status_code == 200 and identifier not in deleted.text, "Structure deletion did not remove the record")
 
     print("PASS: public navigation, CSS and login boundary")
     print("PASS: registration auto-login, duplicate-user handling and invalid-login feedback")
