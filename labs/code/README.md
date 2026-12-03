@@ -11,6 +11,22 @@
 - Open-source CodeMirror v5.65.16 is used for local Python syntax highlighting. No external CDN or dead decorative links are required.
 - Original backup wrapper's jq string substitution and prefix-only validation are reproduced. This intentionally incorrect path validation is a real shell/Backy interaction, not a fake privileged endpoint.
 
+## Web application fidelity
+
+This Lab uses independently written Flask/SQLAlchemy/Jinja/CSS source for the publicly observable Code editor workflow, not unavailable proprietary HTB source. CodeMirror 5.65.16 is reused as a locally packaged open-source frontend dependency. The OpenSSH server and Go Backy 1.2 are real upstream components, not simulated APIs.
+
+| Visible feature | Route / API | Expected normal result | Acceptance |
+| --- | --- | --- | --- |
+| Python editor / Run | `GET /`, `POST /run_code` | Execute actual Python source, return stdout and errors | CI passed |
+| About | `GET /about` | Working explanatory page and route back to editor | CI passed |
+| Registration | `GET/POST /register` | Validate and persist a new SQLite user | CI passed |
+| Sign-in / logout | `GET/POST /login`, `GET /logout` | Establish/clear session, persist accounts after restart | CI passed |
+| My Codes and load | `GET /codes`, `GET /?code_id=...` | Show only current user's saved snippets | CI passed |
+| Save / update / delete | `POST /save_code`, `POST /delete_code/<id>` | Real per-user snippet CRUD, unauthenticated writes blocked | CI passed |
+| Editor assets / navigation | `GET /static/...` | Local CodeMirror JS/CSS and Python highlighting without broken CDN dependencies | CI passed |
+
+The original complete application source is not available; the target runs Python 3.11/Flask 3.0.3 rather than Ubuntu 20.04-era versions. Business features were independently reconstructed from observed pages/flows. The original editor has a deliberately small menu; unrelated decorative pages were not invented.
+
 ## Functionality implemented
 
 | Web feature | Implementation | Test state |
