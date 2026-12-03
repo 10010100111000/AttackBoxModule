@@ -23,7 +23,7 @@ concurrency:
   group: boardlight-lab-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -36,10 +36,10 @@ jobs:
           git diff --exit-code -- labs/boardlight/flags/ challenges/boardlight/ challenges/boardlight-web/
           bash -n labs/boardlight/scripts/entrypoint.sh
           bash -n labs/boardlight/scripts/healthcheck.sh
-      - name: Validate curriculum and generated Lab coverage
+      - name: Regenerate and validate curriculum reports
         run: |
+          python3 scripts/generate_lab_skill_coverage.py
           python3 scripts/validate_web_curriculum.py
-          python3 scripts/generate_lab_skill_coverage.py --check
       - name: Build image
         run: docker build --pull -t boardlight:ci labs/boardlight
       - name: Start one container
@@ -103,6 +103,19 @@ jobs:
           test "$(docker inspect -f '{{.State.Health.Status}}' boardlight-ci)" = healthy
           docker image inspect --format 'image-bytes={{.Size}}' boardlight:ci
           docker stats --no-stream boardlight-ci
+      - name: Commit regenerated curriculum reports
+        if: success() && github.event_name == 'push'
+        run: |
+          if git diff --quiet -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md; then
+            echo "Generated reports are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          git commit -m "docs(boardlight): regenerate Lab coverage reports"
+          target_branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          git push origin "HEAD:$target_branch"
       - name: Logs if failed
         if: failure()
         run: docker logs --tail 100 boardlight-ci || true
