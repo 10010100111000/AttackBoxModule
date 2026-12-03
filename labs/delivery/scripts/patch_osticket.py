@@ -34,10 +34,17 @@ patch(
     "ticket-reply-address",
     "ticket reply alias confirmation",
 )
-patch(
-    root / "setup/inc/class.installer.php",
-    "'helpdesk_title'=>$vars['name']",
-    "'helpdesk_title'=>$vars['name'],\n            'client_verify_email'=>0",
-    "'client_verify_email'=>0",
-    "guest ticket status access",
-)
+installer = root / "setup/inc/class.installer.php"
+if installer.exists():
+    patch(
+        installer,
+        "'helpdesk_title'=>$vars['name']",
+        "'helpdesk_title'=>$vars['name'],\n            'client_verify_email'=>0",
+        "'client_verify_email'=>0",
+        "guest ticket status access",
+    )
+else:
+    installed_config = root / "include/ost-config.php"
+    if not installed_config.is_file() or "OSTINSTALLED" not in installed_config.read_text(encoding="utf-8"):
+        raise SystemExit("osTicket installer source is missing before a completed installation")
+    print("guest ticket status access already applied; native installer was removed after installation")
