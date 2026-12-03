@@ -28,7 +28,13 @@ print("PASS 01: real reverse PTR + TCP AXFR reveals admin VHost and DNS Flag",fl
 home=requests.get(BASE+"/",timeout=12)
 demand(home.status_code==200 and "Apache" in home.text,"Default IP landing missing")
 laravel=requests.get(BASE+"/",headers={"Host":"cronos.test"},timeout=15)
-demand(laravel.status_code==200 and "Laravel" in laravel.text,"Actual Laravel VHost unavailable")
+set_cookie=laravel.headers.get("Set-Cookie","")
+demand(laravel.status_code==200 and "Cronos" in laravel.text
+       and all(x in laravel.text for x in ("DOCUMENTATION","LARACASTS","NEWS","FORGE","GITHUB")),
+       "Cronos public Laravel landing page or its original resource links are missing")
+demand("laravel_session" in set_cookie,"Laravel session cookie missing from the public VHost")
+www=requests.get(BASE+"/",headers={"Host":"www.cronos.test"},timeout=15)
+demand(www.status_code==200 and "Cronos" in www.text,"www.cronos.test does not serve the public Cronos page")
 
 http=requests.Session()
 http.headers.update({"Host":"admin.cronos.test"})
