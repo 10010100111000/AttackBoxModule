@@ -44,6 +44,7 @@ RUN set -eux; cat /tmp/delivery-master.cf >> /etc/postfix/master.cf; rm -f /tmp/
     mkdir -p /run/php /run/sshd /run/mysqld /var/log/supervisor /var/lib/delivery /opt/mattermost/logs; \
     chown -R mattermost:mattermost /opt/mattermost; chown -R www-data:www-data /var/www/osticket /var/www/delivery; \
     chmod 0755 /usr/local/bin/delivery-entrypoint /usr/local/bin/delivery-healthcheck /usr/local/bin/delivery-ticket-pipe.py /usr/local/bin/delivery-seed-mattermost.py; \
+    ln -s /usr/bin/mysqladmin /usr/bin/mariadb-admin; \
     php -v | head -n 1; php -m | grep -E '^(curl|gd|gettext|intl|mbstring|mysqli|pdo_mysql|xml|zip)$'; nginx -t
 EXPOSE 22/tcp 80/tcp 8065/tcp
 STOPSIGNAL SIGTERM
