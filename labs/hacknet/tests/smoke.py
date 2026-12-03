@@ -103,7 +103,7 @@ def main() -> None:
     alice_match = re.search(r"/profile/(\d+)", alice_profile.url)
     require(alice_match is not None and int(alice_match.group(1)) == 27, "First player account did not receive the expected post-seed ID")
     missing_profile = alice.get(BASE + "/profile/999999", timeout=15)
-    require(missing_profile.status_code == 404 and "Page not found" in missing_profile.text, "Missing profile did not use Django's default 404 response")
+    require(missing_profile.status_code == 404 and "Not Found" in missing_profile.text, "Missing profile did not use Django's default 404 response")
     profile = bob.get(BASE + "/profile", allow_redirects=True, timeout=15)
     match = re.search(r"/profile/(\d+)", profile.url)
     require(match is not None and int(match.group(1)) == 28, "Second player profile ID did not follow the seeded account range")
