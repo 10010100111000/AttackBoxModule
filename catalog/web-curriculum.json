@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "b5394b91607c653f9516812befbe7bb8a5df9631",
+  "main_snapshot_commit": "35cbd1998ad08cf1b6e5e6c13bb310e4f5160305",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2532,6 +2532,7 @@
       "primary_category": "ssrf",
       "secondary_categories": [
         "sqli",
+        "file_read",
         "information_disclosure",
         "service_pivot"
       ],
@@ -2539,20 +2540,22 @@
         "ssrf.redirect-bypass",
         "ssrf.internal-service-chain",
         "sqli.union",
-        "sqli.db-enumeration",
         "auth_session.weak-password-controls",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "file_read.absolute-path"
       ],
       "implemented_skills": [
         "ssrf.redirect-bypass",
         "ssrf.internal-service-chain",
         "sqli.union",
-        "sqli.db-enumeration",
+        "sqli.union-column-count",
+        "sqli.union-type",
         "auth_session.weak-password-controls",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "file_read.absolute-path"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47164496850",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165355587",
       "note": "HTB Health 单容器重建的正常业务与完整玩家侧 Web→User→Root E2E 通过。公开 Webhook Test 的重定向 SSRF 访问真实 Gogs 0.5.5.1010 Beta；真实 Gogs 用户搜索 SQLi 提取 profile description、PBKDF2 哈希和盐；恢复密码后 SSH susanne；读取 Laravel .env 并更新真实 MariaDB tasks 记录；root cron 读取 root SSH 私钥并通过 webhook 返回，最后 SSH Root。三枚版本化 Flag 与三个累积 Challenge 答案一致。Web Flag 位于现有 Gogs user.description 字段，是 TryToPwn 训练数据补充，不属于原题。原 Laravel 源码未公开，应用按公开证据重建；当前运行时 PHP 8.3/Laravel 13.17+/MariaDB 10.11 与原题版本有明确记录。单镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。没有 Worker 部署。",
       "variant_profile": {
         "technology": "Debian 12, PHP 8.3, Laravel 13.17+, Apache, MariaDB 10.11, Gogs 0.5.5.1010 Beta, SQLite, OpenSSH, cron",
@@ -2574,8 +2577,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47164496850",
-      "e2e_ci_commit": "5cb5d6c14d544e5918fbfff522717c421d52bdc7"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165355587",
+      "e2e_ci_commit": "76857fb6672dc7bd1c709e714d88b3fb1da2cbfa"
     }
   ],
   "backlog": [
