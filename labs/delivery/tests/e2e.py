@@ -254,7 +254,7 @@ def main():
     flags = manifest["flags"]
     require(set(flags) == {"web", "user", "root"}, "release manifest must contain web/user/root Flags")
     wait_for("http://127.0.0.1:8065/api/v4/system/ping")
-    wait_for("http://helpdesk.delivery.trytopwn.test/")
+    wait_for(HELPDESK + "/")
     session, ticket_number, alias = create_ticket()
     user_id = register_mattermost(alias)
     thread = ticket_thread(session, ticket_number)
