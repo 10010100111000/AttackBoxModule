@@ -48,7 +48,8 @@
       <span id="cspIcon" class="ms-3 material-icons" data-bs-toggle="tooltip" title="Loading tooltip...">policy</span>
     </h1>
 
-    <textarea id="cspInput" class="form-control bg-dark text-light mb-3" spellcheck="false"></textarea>
+    <label for="cspInput" class="form-label text-light">Content Security Policy</label>
+    <textarea id="cspInput" class="form-control bg-dark text-light mb-3" spellcheck="false" aria-label="Content Security Policy"></textarea>
 
     <div class="button-group d-flex mb-3">
       <button id="unsafePolicyButton" class="btn btn-danger btn-sm me-2">Sample Unsafe Policy</button>
@@ -56,7 +57,8 @@
       <button id="analyzeButton" class="btn btn-primary btn-sm">Check CSP</button>
     </div>
 
-    <textarea id="xssInput" class="form-control bg-dark text-light mb-3" spellcheck="false"></textarea>
+    <label for="xssInput" class="form-label text-light">Content for administrator review</label>
+    <textarea id="xssInput" class="form-control bg-dark text-light mb-3" spellcheck="false" aria-label="Content for administrator review"></textarea>
     <button id="triggerButton" class="btn btn-warning btn-sm mb-5">Trigger Bot</button>
 
     <div id="analysisResults" class="card bg-dark text-light mb-5 hidden">

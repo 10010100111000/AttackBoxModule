@@ -33,3 +33,5 @@ The public home and Guidelines pages use direct, visible navigation at all viewp
 ## Scope
 
 This is a Web-only exercise. It does not require Linux privilege escalation or container escape.
+
+The public review editor starts empty and does not prefill a cookie-reading callback payload. Both editors now have explicit accessible labels; the business smoke checks the controls and confirms the XSS textarea is empty. The independent browser E2E constructs its own test payload and still verifies the real nonce-reuse-to-Flag path.
