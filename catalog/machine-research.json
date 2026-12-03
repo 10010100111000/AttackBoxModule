@@ -1357,8 +1357,8 @@
         "priority": "P1",
         "queue_order": null,
         "product_fit": "native_python_code_editor_full_business",
-        "implementation_risk": "native_build_business_ci_passed_full_security_chain_e2e_pending",
-        "selection_note": "Code in Draft PR #163. Native Flask/CodeMirror business, original MD5 account seeds, working snippets, pre-existing app archive, OpenSSH and real upstream Backy. CI #46998644778 passed image, normal Web, benign sudo Backy archive, root-file permissions and Flag/quiz consistency. Full independent User/Root exploitation unverified; no merge, GHCR release or Worker-deployment claim.",
+        "implementation_risk": "scoped_privileged_backup_fixture_passes_exact_flag_player_e2e_unverified",
+        "selection_note": "Code Draft PR #163: real business editor, original-style SQLite seeds, real SSH and source-built Backy. CI #47000074258 proves the root-owned 0600 synthetic file can be archived via the privileged wrapper despite disallowed path, as well as ordinary Web runtime and Flag seed checks. The exact User/Root Flag player retrieval path is still unverified; no main merge, release, or Worker scope.",
         "tags": [
           "ubuntu",
           "python",

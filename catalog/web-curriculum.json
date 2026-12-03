@@ -2308,17 +2308,17 @@
       "validated_skills": [],
       "implemented_skills": [],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46998644778",
-      "note": "HTB Code independent recreation in Draft PR #163: genuine Flask/SQLite/CodeMirror editor, registration/login and private snippets, original database MD5 verifiers and Test snippet, pre-existing tar.bz2 application backup, OpenSSH plus source-built upstream Go Backy. Two immutable 0.1.0 Flag seeds and three importer-compatible Challenges with per-Challenge writeups; no hints. CI #46998644778 at 4dd93c84cd15 passed native Web functions, user-account Flag read, real sudo Backy benign backup, root-file isolation, image/Flag/Challenge consistency and data persistence. Independent security exploit-chain Flag retrieval is unverified. No main merge or GHCR publication.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258",
+      "note": "HTB Code independently recreated on Draft PR #163; native Flask/SQLite/CodeMirror editor, real OpenSSH, source-built upstream Go Backy, two immutable release Flags and three platform-compatible Challenges with per-Challenge writeups and no hint fields. CI #47000074258 passed real Web business, Python global context disclosure, database persistence, both baked Flag checks and a narrowly scoped privileged Backy path-validation bypass using a root-owned 0600 synthetic fixture outside the allowed prefixes. This demonstrates the vulnerable archive mechanism but NOT player retrieval of /root/root.txt or a continuous Web/SSH/Root Flag E2E. Do not publish or mark e2e_ci_status passed.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",
         "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
         "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
         "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
-        "confidence": "native_business_ssh_and_backy_smoke_passed_security_chain_pending"
+        "confidence": "web_native_and_privileged_backy_root_owned_fixture_ci_passed_actual_flag_e2e_pending"
       },
-      "skill_mapping_stage": "native_editor_business_CI_passed_full_security_stage_E2E_pending",
+      "skill_mapping_stage": "web_context_and_privileged_backup_fixture_verified_actual_user_root_flag_e2e_pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,

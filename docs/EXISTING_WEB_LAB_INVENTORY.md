@@ -84,7 +84,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
-| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[业务与服务 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46996900215) | pending | **仅开发分支，尚未合并或发布。** 真实 Flask/SQLite Python 编辑器、账号与代码片段业务、OpenSSH、上游 Backy 已通过镜像构建与业务检查；3 道平铺 Challenge 分别附带官方 writeup，2 枚版本化 Flag 与题面同步。Web 到 User 与 Linux Root 的独立攻击链仍未通过，不能标记完整 E2E。 |
+| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[Code Scoped CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258) | pending | **仅开发分支，未发布。** Flask/SQLite Python 编辑器、OpenSSH、Go Backy、3 道 Challenge/2 枚不可变 Flag。当前 CI 验证了真实 Python 运行上下文、Root Flag 镜像种子、一般账户权限与 **Root-owned 0600 无敏感测试文件通过 sudo Backy 缺陷进入归档**。该证明仅覆盖提权机制，未从独立玩家路径取得真实 User/Root Flag，因此完整 E2E 仍待验收。 |
 
 
 ## 状态定义
