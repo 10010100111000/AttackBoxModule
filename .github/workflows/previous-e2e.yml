@@ -1,0 +1,100 @@
+name: Previous four-stage real Web to Root E2E
+
+on:
+  push:
+    branches:
+      - lab/htb-previous
+    paths:
+      - "labs/previous/**"
+      - "challenges/previous-*/**"
+      - "scripts/generate_previous_release.py"
+      - ".github/workflows/previous-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  previous-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release and all Challenge answers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_previous_release.py --version 0.1.0
+          before="$(sha256sum labs/previous/flags/releases/0.1.0.json | cut -d' ' -f1)"
+          python3 scripts/generate_previous_release.py --version 0.1.0
+          after="$(sha256sum labs/previous/flags/releases/0.1.0.json | cut -d' ' -f1)"
+          test "$before" = "$after"
+          python3 - <<'PY'
+          import json, pathlib, re
+          manifest = json.loads(pathlib.Path("labs/previous/flags/releases/0.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "file", "user", "root"}
+          assert len(set(flags.values())) == 4
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              print("::add-mask::" + value)
+          seeds = {"web":"web.txt", "file":"flag2.txt", "user":"user.txt", "root":"root.txt"}
+          for name, filename in seeds.items():
+              assert pathlib.Path("labs/previous/flags/" + filename).read_text().strip() == flags[name]
+          checks = {
+              "challenges/previous-integrated/Previous.md": ["web", "file", "user", "root"],
+              "challenges/previous-docs-access/Docs.md": ["web"],
+              "challenges/previous-file-read/Download.md": ["file"],
+              "challenges/previous-linux-foothold/SSH.md": ["user"],
+              "challenges/previous-linux-root/Terraform.md": ["root"],
+          }
+          for filename, names in checks.items():
+              body = pathlib.Path(filename).read_text()
+              assert re.search(r"(?m)^lab: previous$", body), filename
+              answers = re.findall(r'(?m)^answer: "([^"]+)"$', body)
+              assert answers == [flags[name] for name in names], filename
+          print("PASS: release Manifest, four seeds and five Challenge answer maps agree")
+          PY
+          python3 -m py_compile scripts/generate_previous_release.py labs/previous/tests/e2e.py
+
+      - name: Build target and temporary non-root attacker
+        run: |
+          docker build --pull --progress=plain -t ttp-previous:e2e -f labs/previous/Dockerfile labs/previous
+          docker build --pull --progress=plain -t ttp-previous-attacker:e2e -f labs/previous/tests/Dockerfile.attacker labs/previous/tests
+          docker image inspect ttp-previous:e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker run --rm --entrypoint /bin/sh ttp-previous:e2e -c '/usr/bin/terraform version; node --version; nginx -v 2>&1; ssh -V 2>&1'
+
+      - name: One isolated target and independent network-only player
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 100 previous-target 2>/dev/null || true
+            docker rm -f previous-target 2>/dev/null || true
+            docker network rm previous-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          docker network create --internal previous-e2e
+          docker run -d --name previous-target --network previous-e2e \
+            --network-alias previous.test --memory 512m --pids-limit 160 -e TTP_E2E=1 ttp-previous:e2e
+          ready=0
+          for i in $(seq 1 60); do
+            state="$(docker inspect -f '{{.State.Status}}' previous-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' previous-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs previous-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker run --rm --network previous-e2e \
+            -e TARGET_URL=http://previous.test \
+            -e EXPECTED_WEB_FLAG="$(cat labs/previous/flags/web.txt)" \
+            -e EXPECTED_FILE_FLAG="$(cat labs/previous/flags/flag2.txt)" \
+            -e EXPECTED_USER_FLAG="$(cat labs/previous/flags/user.txt)" \
+            -e EXPECTED_ROOT_FLAG="$(cat labs/previous/flags/root.txt)" \
+            ttp-previous-attacker:e2e
+          docker stats --no-stream previous-target --format 'TARGET_MEMORY={{.MemUsage}} PIDS={{.PIDs}}'

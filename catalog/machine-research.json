@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-03",
+  "updated_on": "2026-12-04",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -100,31 +100,30 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": null,
-    "note": "Era merged to main, 5 Flag target checks and independent Web SSH2 / signed ELF root-cron E2E passed (PR #147, CI 46986576791), GHCR published. Underpass independently obtained User and Root Flags via staged SSH / real Mosh UDP tests but SNMP discovery and complete Web CRUD remain unverified; preserve separate `configured` full-chain status. Conversor and Cronos queue records remain separate; Worker deployment is out of scope.",
+    "recommended_next": "previous",
+    "note": "HTB Previous 的四阶段真实攻击链 E2E 已通过（CI #47154889678）；PR #189 已同步最新 main，待合并。合并前不切换下一台。Conversor 保留 Web/User 部分交付、Root 延后状态；Cronos 的 PR #134 已合并且四阶段 E2E 通过。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
         "id": "conversor",
         "name": "Conversor",
-        "status": "in_progress",
+        "status": "partial_release",
         "priority": "P1",
-        "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
           "Web foothold via real XSLT/EXSLT file write or upload-path write",
           "SQLite credential discovery and SSH user access",
           "needrestart CVE-2024-48990 privilege escalation"
         ],
-        "merge_status": "do_not_merge_before_individual_acceptance",
+        "merge_status": "merged_main_web_user_root_deferred",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-        "note": "Implementation branch lab/htb-conversor created. Independent target/application, three Challenges, versioned Flag generator and full-chain E2E are being built; do not select another machine until its acceptance passes."
+        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收，不应标记完整攻击链通过。"
       },
       {
         "platform": "htb",
         "id": "cronos",
         "name": "Cronos",
-        "status": "implemented_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "queue_order": 2,
         "scope": "faithful_single_machine_reconstruction",
@@ -134,9 +133,9 @@
           "Authenticated PHP network tool uses actual OS ping/traceroute and OS command injection",
           "True www-data shell and root cron job running a writable Laravel artisan"
         ],
-        "merge_status": "PR_134_current_version_full_e2e_passed",
+        "merge_status": "merged_main_full_chain_e2e_passed",
         "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-        "note": "PR #134 full 0.1.0 four-Flag single-target real native service E2E passed 46963748238; normal ping host injection/negative direct root read verified, Docker smoke 46963748233 passed. Catalog and generated coverage synced. Pending PR merge and main GHCR publish. Modern Laravel 13 instead of original 2017 Laravel family is declared."
+        "note": "PR #134 已合并 main；四个版本化 Flag、五个复用 Challenge 和单容器真实攻击链 E2E 通过（CI #46963748238）。"
       },
       {
         "platform": "htb",
@@ -192,14 +191,32 @@
         ],
         "merge_status": "merged_main_ghcr_published",
         "note": "PR #164 merged 0b14be9f8ea8; isolated non-root Git/CMS/SSH/Bee real stage tests CI #46995219944, native business/restart CI #46995219723, main GHCR image CI #46995623198 all green. Published ghcr.io/10010100111000/attackbox-labs:dog-latest and immutable tag dog-sha-0b14be9f8ea8; Worker deployment out of scope."
+      },
+      {
+        "platform": "htb",
+        "id": "previous",
+        "name": "Previous",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Next.js Middleware authorization bypass -> protected docs Flag",
+          "Download API path traversal -> adjacent flag2.txt",
+          "Compiled NextAuth credential -> SSH User Flag",
+          "sudo Terraform symlink path -> Root Flag"
+        ],
+        "merge_status": "PR_189_open_e2e_passed_main_synced",
+        "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+        "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "cronos",
-      "name": "Cronos",
-      "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-      "stage": "implementation_complete_pr_134_ready_for_review"
+      "id": "previous",
+      "name": "Previous",
+      "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+      "stage": "four_stage_e2e_passed_pr_189_main_synced_pending_merge"
     }
   },
   "inventories": {
@@ -786,13 +803,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Aug 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": "previous",
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "HTB Previous 已通过专用完整攻击链 E2E（CI #47154889678）。四枚版本化 Flag、五个 Challenge、单容器构建和运行限制通过；PR #189 已同步最新 main，待合并。",
         "tags": [
           "ubuntu",
           "nginx",

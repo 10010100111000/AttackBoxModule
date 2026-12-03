@@ -1,0 +1,3 @@
+Defaults:jeremy !env_reset
+Defaults:jeremy env_delete += "PATH"
+jeremy ALL=(root) /usr/bin/terraform -chdir\=/opt/examples apply
