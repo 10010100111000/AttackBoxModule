@@ -1,0 +1,43 @@
+name: Lab Writeup consistency
+
+on:
+  pull_request:
+    paths:
+      - "labs/**/writeup.md"
+      - "labs/**/writeup-challenges.json"
+      - "labs/**/images/**"
+      - "challenges/**/writeup.md"
+      - "challenges/**/images/**"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/tests/test_sync_challenge_writeups.py"
+      - ".github/workflows/lab-writeup-consistency.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/**/writeup.md"
+      - "labs/**/writeup-challenges.json"
+      - "labs/**/images/**"
+      - "challenges/**/writeup.md"
+      - "challenges/**/images/**"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/tests/test_sync_challenge_writeups.py"
+      - ".github/workflows/lab-writeup-consistency.yml"
+
+jobs:
+  writeup-consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test stage extraction
+        run: python3 -m unittest discover -s scripts/tests -p 'test_sync_challenge_writeups.py' -v
+
+      - name: Check generated Challenge writeups for all opted-in Labs
+        shell: bash
+        run: |
+          shopt -s nullglob
+          manifests=(labs/*/writeup-challenges.json)
+          for manifest in "${manifests[@]}"; do
+            lab="$(basename "$(dirname "$manifest")")"
+            python3 scripts/sync_challenge_writeups.py --lab "$lab" --check
+          done
