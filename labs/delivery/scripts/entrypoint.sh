@@ -148,7 +148,7 @@ for i in $(seq 1 120); do
 done
 curl -fsS http://127.0.0.1:8065/api/v4/system/ping >/dev/null
 MM_ROOT_PASSWORD='PleaseSubscribe!21' DELIVERY_WEB_FLAG="$FLAG_DIR/web.txt" python3 /usr/local/bin/delivery-seed-mattermost.py
-touch /run/delivery-seeded
+printf 'ready\n' > /run/delivery-seeded
 chmod 0644 /run/delivery-seeded
 unset FLAG_DIR
 
