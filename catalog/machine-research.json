@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "previous",
-    "note": "HTB Previous 的四阶段真实攻击链 E2E 已通过（CI #47154889678）；PR #189 已同步最新 main，待合并。合并前不切换下一台。Conversor 保留 Web/User 部分交付、Root 延后状态；Cronos 的 PR #134 已合并且四阶段 E2E 通过。Worker 部署不属于本制作流程。",
+    "note": "HTB Previous is merged into main and exists in labs/previous. Health is already in progress on a separate branch and is not duplicated. Nineveh is the next eligible HTB Linux candidate from the existing research order; build one Lab at a time. Worker deployment remains outside this workflow.",
     "items": [
       {
         "platform": "htb",
@@ -209,14 +209,32 @@
         "merge_status": "PR_189_open_e2e_passed_main_synced",
         "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
         "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
+      },
+      {
+        "platform": "htb",
+        "id": "nineveh",
+        "name": "Nineveh",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/htb-nineveh",
+        "intended_stages": [
+          "Two-origin HTTP/HTTPS reconnaissance and weak web authentication",
+          "phpLiteAdmin SQLite database-to-PHP execution through the Department notes include path",
+          "Embedded SSH key extraction and genuine port knocking to SSH user amrois",
+          "Verified vulnerable chkrootkit scheduled execution to root"
+        ],
+        "source_url": "https://0xdf.gitlab.io/2020/04/22/htb-nineveh.html",
+        "note": "Selected from the existing candidate order. One target/one container. Hard gates: genuine port knocking must work without privileged mode or fake application toggles; exact chkrootkit behavior and normal application flows must be verified. No Flag stages are considered passed yet."
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "previous",
-      "name": "Previous",
-      "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-      "stage": "four_stage_e2e_passed_pr_189_main_synced_pending_merge"
+      "id": "nineveh",
+      "name": "Nineveh",
+      "source_url": "https://0xdf.gitlab.io/2020/04/22/htb-nineveh.html",
+      "stage": "research_locked_branch_created_implementation_in_progress"
     }
   },
   "inventories": {
@@ -9963,13 +9981,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "04 Aug 2017",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected from the existing HTB candidate order after excluding Health (already in progress elsewhere), Facts (deprioritized due to Camaleon footprint), Previous/Down/Cronos (already in main), and deferring Java Interpreter. Single-target feasibility is gated on genuine port-knocking support without privileged mode and verified chkrootkit 0.49 behavior.",
         "tags": [
           "vhosts",
           "gobuster",
@@ -9993,7 +10011,8 @@
           "pspy",
           "oscp-like-v1"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2020/04/22/htb-nineveh.html"
+        "writeup_url": "https://0xdf.gitlab.io/2020/04/22/htb-nineveh.html",
+        "branch": "lab/htb-nineveh"
       },
       {
         "id": "mango",
