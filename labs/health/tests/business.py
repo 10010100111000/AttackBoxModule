@@ -6,16 +6,24 @@ import json
 import os
 import re
 import time
-from urllib.parse import urlencode
-from urllib.request import Request, build_opener, HTTPCookieProcessor
+from urllib.parse import urlencode, urlsplit
+from urllib.error import HTTPError
+from urllib.request import Request, build_opener, HTTPCookieProcessor, HTTPRedirectHandler
 
 BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000")
 RECEIVER_LOG = os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl")
 HEADERS = {"Host": "health.test"}
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 class Client:
     def __init__(self):
-        self.opener = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.opener = build_opener(
+            HTTPCookieProcessor(http.cookiejar.CookieJar()),
+            NoRedirect(),
+        )
 
     def request(self, path, data=None):
         body = urlencode(data).encode() if data is not None else None
@@ -23,8 +31,19 @@ class Client:
         if body is not None:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
         req = Request(BASE + path, data=body, headers=headers)
-        with self.opener.open(req, timeout=20) as response:
-            return response.status, response.read().decode("utf-8", "replace")
+        try:
+            with self.opener.open(req, timeout=20) as response:
+                return response.status, response.read().decode("utf-8", "replace")
+        except HTTPError as error:
+            if error.code in (301, 302, 303, 307, 308):
+                location = error.headers.get("Location", "")
+                parsed = urlsplit(location)
+                if parsed.hostname in ("health.test", "127.0.0.1", None):
+                    next_path = parsed.path or "/"
+                    if parsed.query:
+                        next_path += "?" + parsed.query
+                    return self.request(next_path)
+            return error.code, error.read().decode("utf-8", "replace")
 
 def token_from(html: str) -> str:
     match = re.search(r'name="_token" value="([^"]+)"', html)
