@@ -9,7 +9,7 @@
 主分类描述用户想学习的主要方向或能力目标，不单纯描述靶机操作系统、某个组件或单一漏洞。用户先通过主分类找到学习方向，再用与真实考核相匹配的 Tag 缩小范围。
 
 - 每个 Challenge 只设置一个主分类。
-- 同一个 Lab 可以被多个 Challenge 复用；不同 Challenge 可以有不同主分类和独立 Flag。
+- 同一个 Lab 可以被多个 Challenge 复用；不同 Challenge 有各自唯一的 Challenge slug、可自由命名的显示名称和主分类，通过同一个 YAML `lab` 字段共享靶机。**Flag 也可以复用**，不要求每道 Challenge 都有独立 Flag。
 - 分类以 Challenge 的主要学习目标为准。综合攻击链如果最终目标是 Linux Root，可以归入 Linux Privilege Escalation；其中独立的 Web 攻击目标可以另建 Web Security Challenge。
 - 不因为一个 Challenge 使用 Linux/Windows 主机，就自动决定分类；也不因为它包含 Web 入口，就一定归入 Web Security。
 - 主分类由内容规划维护。未来出现新的稳定学习方向时可以新增分类，不限制在当前六类。
