@@ -1,4 +1,11 @@
-# HTB Bamboo — 单机靶机制作计划
+# HTB Bamboo — 暂停：PaperCut 授权阻塞
+
+**状态：** 选题研究已完成，但暂停实现；不得构建或发布含 PaperCut NG 二进制的 TryToPwn 镜像，除非取得 PaperCut 明确书面授权。
+**原因：** PaperCut 当前 EULA 对第三方服务、向第三方披露软件及转让/再许可有明确限制（第 4.5 条）。TryToPwn 的在线靶场服务和公开 GHCR 镜像可能落入这些限制。此处不是法律意见；在取得厂商书面许可或律师确认前，不把“可下载试用版”视为允许公开托管和再分发。
+**保留内容：** 原选题研究和真实漏洞机制仍有参考价值。后续若取得书面授权，可从本分支恢复研究；否则不继续制作。
+**替代选题：** 当前转向 HTB Strutted，使用 Apache Struts、Tomcat、Nginx、OpenSSH、tcpdump 等开源组件。
+
+---
 
 **状态：** 已选题，开始制作；开发分支 `lab/htb-bamboo`。本 Lab 独立于正在制作的 HackNet，不修改 HackNet 或 Artificial。
 **来源：** [HTB Bamboo](https://www.hackthebox.com/machines/bamboo) · [0xdf — HTB Bamboo](https://0xdf.gitlab.io/2026/02/03/htb-bamboo.html)
@@ -47,3 +54,11 @@ PaperCut 页面需呈现真实产品的正常登录/管理与打印管理业务�
 ## 7. 验收
 
 按仓库 `docs/LAB_PRODUCTION_PLAYBOOK.md` 执行 G1–G6：先完整正常业务，再真实漏洞与 Flag；PR 阶段同步版本 Manifest、初始化数据与 Challenge 答案；CI 验证构建、启动、健康、端口、业务关键路径与 Flag 写入一致性。完整玩家侧攻击链只在实际执行后如实记录。main 镜像流程仅构建并发布，不再生成/检查 Flag。Worker 部署不属于本任务。
+
+
+## 授权阻塞证据
+
+- PaperCut EULA：<https://www.papercut.com/help/manuals/ng-mf/common/license/>
+- 第 4.5 条限制将软件用于第三方服务/第三方利益、向第三方披露软件、转让或再许可。
+- 当前 PaperCut 旧版本下载页只列出 22.x 最新旧版本 22.1.5；原题版本 22.0.5 Build 63914 在官方 release history 可核实，但未列在旧版本下载页中。
+- 在获得书面许可前，不把 PaperCut 安装包放入仓库、构建上下文、容器镜像或 GHCR。
