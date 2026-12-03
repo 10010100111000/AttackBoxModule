@@ -2,7 +2,7 @@ FROM ubuntu:24.04 AS app-build
 
 ENV DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl git unzip php-cli php-common php-bcmath php-curl php-intl php-mbstring php-mysql php-xml php-zip \
+ && apt-get install -y --no-install-recommends ca-certificates curl git unzip libsqlite3-0 php-cli php-common php-bcmath php-curl php-intl php-mbstring php-mysql php-xml php-zip \
  && rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/*
 COPY --from=composer:2.8 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/health
