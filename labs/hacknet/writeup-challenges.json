@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "hacknet-social": ["user-flag"],
+    "from-mikey-to-root": ["user-flag", "root-flag"]
+  }
+}
