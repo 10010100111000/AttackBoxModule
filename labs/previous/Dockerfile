@@ -12,9 +12,10 @@ RUN npm run build \
 FROM golang:1.23.6-bookworm AS provider-build
 WORKDIR /src/provider
 COPY provider/go.mod ./
-RUN go mod download
 COPY provider/main.go ./
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/terraform-provider-examples .
+RUN go mod tidy \
+ && go mod verify \
+ && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /out/terraform-provider-examples .
 
 FROM debian:bookworm-slim AS terraform-build
 ARG TERRAFORM_VERSION=1.8.5
