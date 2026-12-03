@@ -92,5 +92,82 @@ def healthz():
 if __name__ == '__main__':""",
 )
 
+# Add a real downloadable PDF invoice endpoint using the upstream ORM models.
+# ReportLab is already a pinned runtime dependency in requirements.txt.
+source = source.replace(
+    "import os\\n",
+    "import os\\nfrom io import BytesIO\\nfrom flask import send_file\\nfrom reportlab.lib.pagesizes import A4\\nfrom reportlab.pdfgen import canvas\\n",
+    1,
+)
+pdf_route = r'''
+@app.route('/invoice/<invoice_id>/pdf')
+@login_required
+@role_required('seller')
+def download_invoice_pdf(invoice_id):
+    invoice = Invoice.query.filter_by(invoice_no=invoice_id, s_id=session['user_id']).first()
+    if not invoice:
+        abort(404)
+    output = BytesIO()
+    document = canvas.Canvas(output, pagesize=A4)
+    document.setTitle(f"Invoice {invoice.display_id}")
+    document.setFont("Helvetica-Bold", 18)
+    document.drawString(48, 790, "Invoice Management System")
+    document.setFont("Helvetica", 11)
+    document.drawString(48, 758, f"Invoice: {invoice.display_id}")
+    document.drawString(48, 740, f"Date: {invoice.date}")
+    document.drawString(48, 722, f"Due date: {invoice.due_date_str}")
+    document.drawString(48, 704, f"Customer: {invoice.customer_name}")
+    document.drawString(48, 686, f"Email: {invoice.customer_email}")
+    y = 640
+    document.setFont("Helvetica-Bold", 10)
+    document.drawString(48, y, "Product")
+    document.drawString(300, y, "Qty")
+    document.drawString(350, y, "Unit price")
+    document.drawString(455, y, "Line total")
+    y -= 20
+    document.setFont("Helvetica", 9)
+    for item in invoice.invoice_items:
+        if y < 90:
+            document.showPage()
+            y = 790
+            document.setFont("Helvetica", 9)
+        document.drawString(48, y, str(item.product_name)[:42])
+        document.drawRightString(330, y, str(item.item_quantity))
+        document.drawRightString(420, y, f"{item.price:.2f}")
+        document.drawRightString(540, y, f"{item.total:.2f}")
+        y -= 17
+    y -= 12
+    document.drawRightString(540, y, f"Subtotal: {invoice.amount - invoice.tax:.2f}")
+    y -= 17
+    document.drawRightString(540, y, f"Tax: {invoice.tax:.2f}")
+    y -= 20
+    document.setFont("Helvetica-Bold", 12)
+    document.drawRightString(540, y, f"Total: {invoice.amount:.2f}")
+    document.save()
+    output.seek(0)
+    return send_file(output, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"invoice-{invoice.display_id}.pdf")
+'''
+if "def download_invoice_pdf(" not in source:
+    source = source.replace(
+        "@app.route('/seller/invoices/delete/<invoice_id>')",
+        pdf_route + "\\n@app.route('/seller/invoices/delete/<invoice_id>')",
+        1,
+    )
+
+# Expose the PDF only in the authenticated owner-scoped invoice detail view.
+view_path = path.parent / "templates" / "invoice" / "view.html"
+view = view_path.read_text()
+link = '''      <a href="{{ url_for('download_invoice_pdf', invoice_id=invoice.id) }}" class="btn btn-primary" title="Download PDF invoice">
+        Download PDF
+      </a>
+'''
+if "download_invoice_pdf" not in view:
+    marker = '''      {% if invoice.status == 'cancelled' %}'''
+    if marker not in view:
+        raise SystemExit("upstream drift: invoice detail action area changed")
+    view = view.replace(marker, link + marker, 1)
+    view_path.write_text(view)
+
 path.write_text(source)
-print("Pinned upstream patched: invoice ownership, admin seller read, local signup, health")
+print("Pinned upstream patched: invoice ownership, admin seller read, local signup, health and owner-scoped PDF invoices")
