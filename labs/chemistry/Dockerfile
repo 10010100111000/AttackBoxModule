@@ -8,7 +8,7 @@ FROM python:3.9.5-slim-buster
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g; s|security.debian.org/debian-security|archive.debian.org/debian-security|g' /etc/apt/sources.list \
  && apt-get -o Acquire::Check-Valid-Until=false update \
- && apt-get install -y --no-install-recommends openssh-server iptables sqlite3 curl procps net-tools init-system-helpers passwd ca-certificates util-linux \
+ && apt-get install -y --no-install-recommends openssh-server iptables sqlite3 curl procps net-tools init-system-helpers passwd ca-certificates util-linux tini \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1000 rosa \
  && useradd --uid 1000 --gid rosa --create-home --home-dir /home/rosa --shell /bin/bash rosa \
@@ -39,4 +39,4 @@ RUN chmod 0755 /usr/local/sbin/chemistry-entrypoint \
  && chmod 0600 /run/chemistry-secrets/user.txt /run/chemistry-secrets/root.txt
 EXPOSE 22 5000
 HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:5000/ >/dev/null && curl -fsS http://127.0.0.1:8080/ >/dev/null && pgrep -x sshd >/dev/null"]
-ENTRYPOINT ["/usr/local/sbin/chemistry-entrypoint"]
+ENTRYPOINT ["/usr/bin/tini","-g","--","/usr/local/sbin/chemistry-entrypoint"]
