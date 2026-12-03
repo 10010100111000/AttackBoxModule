@@ -9,14 +9,16 @@ chown mysql:mysql /run/mysqld
 chown sandy:www-data /var/tmp/django_cache
 chmod 0777 /var/tmp/django_cache
 
-service mariadb start
+/usr/sbin/mariadbd --user=mysql --datadir=/var/lib/mysql --socket=/run/mysqld/mysqld.sock \
+    --pid-file=/run/mysqld/mysqld.pid --bind-address=127.0.0.1 --console \
+    >>/var/log/hacknet/mariadb.log 2>&1 &
 for _ in $(seq 1 60); do
-    if mariadb-admin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then
+    if mariadb --protocol=socket -uroot -e 'SELECT 1' >/dev/null 2>&1; then
         break
     fi
     sleep 1
 done
-mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
+mariadb --protocol=socket -uroot -e 'SELECT 1' >/dev/null
 
 if [ ! -f /var/lib/mysql/.hacknet-initialized ]; then
     mariadb --protocol=socket -uroot <<SQL

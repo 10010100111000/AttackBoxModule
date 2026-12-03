@@ -18,7 +18,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     DB_ROOT_PASSWORD="LocalDbRoot-Only-2026!"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 libmariadb3 mariadb-server mariadb-client nginx openssh-server \
+      python3 libmariadb3 mariadb-server-core mariadb-client nginx openssh-server \
       cron gnupg ca-certificates curl procps iproute2 tini \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/*
 
@@ -38,6 +38,8 @@ COPY flags/user.txt /home/mikey/user.txt
 COPY flags/root.txt /root/root.txt
 
 RUN set -eux; \
+    getent group mysql >/dev/null 2>&1 || groupadd --system mysql; \
+    getent passwd mysql >/dev/null 2>&1 || useradd --system --gid mysql --home-dir /nonexistent --shell /usr/sbin/nologin mysql; \
     useradd --uid 1000 --create-home --shell /bin/bash mikey; \
     useradd --uid 1001 --create-home --gid www-data --groups www-data --shell /bin/bash sandy; \
     echo 'mikey:mYd4rks1dEisH3re' | chpasswd; \
@@ -78,4 +80,4 @@ WORKDIR /var/www/HackNet
 EXPOSE 22 80
 HEALTHCHECK --interval=15s --timeout=8s --start-period=90s --retries=4 CMD ["/usr/local/bin/hacknet-healthcheck"]
 STOPSIGNAL SIGTERM
-ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/hacknet-entrypoint"]
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/hacknet-entrypoint"]

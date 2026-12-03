@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: allow the runner to reach the loopback-published port and collapse the MariaDB post-install data layer.
+# Workflow revision: run only MariaDB core/client components and supervise the DB process directly.
 
 on:
   pull_request:
