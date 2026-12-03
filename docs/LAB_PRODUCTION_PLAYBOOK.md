@@ -61,7 +61,7 @@
 ## 3. 实现真实考核机制与 Flag（制作门 G3）
 
 - 在已能正常使用的业务中实现预期漏洞，保持其真实条件、受影响依赖、服务身份和权限边界；不为测题添加独立的“读取 Flag”后门。
-- 一个 Lab 可以有多个 Challenge，一个 Challenge 也可以包含多个 Quiz；每一阶段的 Flag/学习目标对应**真实存在的业务对象或权限边界**，不强制 Web→SSH→Root，也不限制只有两枚 Flag。
+- 一个 Lab 可以有多个 Challenge，一个 Challenge 也可以包含多个 Quiz；每一阶段的 Flag/学习目标对应**真实存在的业务对象或权限边界**，不强制 Web→SSH→Root，也不限制只有两枚 Flag。**Challenge slug 与显示名称独立于 Lab slug**：多道不同名称的 Challenge 可以分别存于 `challenges/<challenge-slug>/<自定义显示名>.md`，并通过相同的 YAML `lab` 字段共用靶机。新目录平铺，不按 Web/类别/Lab 再增加中间层级。
 - **允许同 Lab 渐进式 Challenge 重复使用 Flag**：例如 Lab 有 F1–F6 六枚 Flag，C1 考察 F1，C2 考察 F1+F2，依次到 C6 考察 F1–F6。总计六个独立取旗阶段，而不是因为 Flag 在多个 Quiz 中重复出现就把它们视为新的 Flag、要求生成新答案或重复测试 21 次。复用 Flag 时各 `quiz.answer` 必须使用同一版本值。
 - Flag 允许在数据库记录、页面/受保护接口、浏览器会话、配置或合理的文件位置；选择与实际漏洞一致的位置，不把所有题变成读取 `user.txt`、`root.txt`。
 - **发布版本固定 Flag**：由现有 CI 生成或复用版本化 Manifest，构建时写入镜像或初始化数据；同步精确值到全部相关 Challenge 的 `quiz.answer`。相同版本重建与重启不变，升级版本才允许按发布策略旋转。
@@ -113,8 +113,8 @@
 |---|---|
 | `labs/<slug>/README.md` | 来源/AI 自编范围、真实组件版本、Web 普通路由/交互验收表、已知偏差、Docker 资源及当前证据 |
 | `labs/<slug>/writeup.md`（若已有） | Lab 级完整发现与利用机制、可证实的阶段及限制；不得编造 |
-| `challenges/**/<slug>/*.md` | 各独立 Challenge 的题面、分类、Tag、Quiz 与 CI 同步答案 |
-| `challenges/**/<slug>/writeup.md` | 每份已交付 Challenge 的原理驱动教学题解：背景概念、因果分析、可复现关键步骤、实测证据、修复与必要来源 |
+| `challenges/<challenge-slug>/<自定义显示名称>.md` | **平铺的独立 Challenge**：目录名为唯一 Challenge slug，文件名为自由命名的显示名称，通过 YAML `lab` 关联靶机；保存题面、分类、Tag、Quiz 与 CI 同步答案 |
+| `challenges/<challenge-slug>/writeup.md` | 与同一 Challenge 目录内唯一题面配套的原理驱动教学题解：背景概念、因果分析、可复现关键步骤、实测证据、修复与必要来源 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
 | `.github/workflows/` | 当前 Lab 的工程检查、**逐阶段真实利用 E2E（所有开放 Flag）**、Flag/Quiz 一致性及 `main` 发布触发条件 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
