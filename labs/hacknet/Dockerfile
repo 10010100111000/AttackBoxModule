@@ -16,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server-core mariadb-client nginx openssh-server \
-      cron gnupg ca-certificates curl procps tini openssl wamerican \
+      cron gnupg ca-certificates curl procps tini openssl \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/* \
       /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/*
 
@@ -26,7 +26,7 @@ COPY HackNet/ /var/www/HackNet/HackNet/
 COPY SocialNetwork/ /var/www/HackNet/SocialNetwork/
 COPY SocialNetwork/static/avatar.svg /var/www/HackNet/media/avatar.svg
 COPY config/seed.json /root/hacknet-seed.json
-COPY archive/create.sql /usr/local/share/hacknet/archive/create.sql
+COPY archive/create.sql /usr/local/share/hacknet/archive/base-messages.sql
 COPY archive/add_followup.sql /usr/local/share/hacknet/archive/add_followup.sql
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -67,7 +67,8 @@ RUN set -eux; \
     chmod 0777 /var/tmp/django_cache; \
     install -d -o mysql -g mysql -m 0755 /var/lib/mysql /run/mysqld; \
     install -d -o root -g root -m 0755 /run/sshd; \
-    chmod 0755 /usr/local/bin/hacknet-entrypoint /usr/local/bin/hacknet-healthcheck /usr/local/bin/hacknet-setup-archives; \
+    chmod 0700 /usr/local/bin/hacknet-entrypoint /usr/local/bin/hacknet-setup-archives; \
+    chmod 0755 /usr/local/bin/hacknet-healthcheck; \
     printf '*/5 * * * * root find /var/tmp/django_cache -maxdepth 1 -type f -name "*.djcache*" -mmin +5 -delete\n' > /etc/cron.d/hacknet-cache-cleanup; \
     chmod 0644 /etc/cron.d/hacknet-cache-cleanup; \
     rm -f /etc/nginx/sites-enabled/*; \

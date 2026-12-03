@@ -17,7 +17,8 @@
     "mysql_server": "Exact server version not reported",
     "cache": "django.core.cache.backends.filebased.FileBasedCache at /var/tmp/django_cache, TIMEOUT 60, MAX_ENTRIES 1000",
     "cache_permissions": "Directory sandy:www-data 0777; cache files sandy:www-data 0600. Encrypted backup files are sandy:sandy 0644 and readable by mikey; sandy's home and .gnupg are sandy:sandy 0700.",
-    "web_process": "Gunicorn runs as sandy:www-data with three workers"
+    "web_process": "Gunicorn runs as sandy:www-data with three workers",
+    "gpg_passphrase": "Recovered from the armored private-key export with Hashcat mode 17010 and the rockyou wordlist in the public reference walkthrough."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -28,9 +29,10 @@
     "database_server": "Debian 12 MariaDB 10.11.19 server-core. Database root, sandy database, Linux root, Django secret, and Mikey/Sandy SSH credentials are generated per target instance at first boot and are not Docker build arguments or image environment values.",
     "web_server": "Debian 12 Nginx package; actual installed version is recorded in CI",
     "ssh_server": "Debian 12 OpenSSH 9.2p1 Debian-2+deb12u10 observed in the current image; original public evidence reported Debian-2+deb12u7.",
-    "gpg_passphrase": "A per-instance lowercase English word is selected from the Debian wamerican dictionary at first boot; the armored private key is protected with that passphrase and the passphrase file is deleted after encrypted backups are created.",
+    "gpg_passphrase": "Preserves the original rockyou-crackable passphrase recovery path. The passphrase is written to a root-only runtime file for key generation and removed after all three encrypted SQL backups are verified.",
     "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
-    "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable."
+    "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable.",
+    "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; the first player-created account is ID 27, matching the published player workflow."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -39,8 +41,8 @@
   },
   "archive_and_privilege_path": {
     "cache": "Real Django FileBasedCache and Python pickle. mikey can replace files through the world-writable cache directory; the next /explore cache lookup unpickles the file under the Gunicorn sandy identity.",
-    "gpg": "Real RSA-1024 GPG key protected by a passphrase, armored private-key export and three encrypted SQL snapshots generated from a temporary MariaDB archive database.",
-    "archive_difference": "backup02 contains a later private message disclosing the Linux root password; backup01 does not. backup03 contains a subsequent message.",
+    "gpg": "Real RSA-1024 GPG key, armored private-key export, and three full-schema SQL snapshots cloned from the initialized application database. The original rockyou-based passphrase recovery path is preserved.",
+    "archive_difference": "backup01 contains the baseline 46-message application database; backup02 adds messages 47-52 including the Linux root password; backup03 adds message 53.",
     "root_credential_reuse": "The password disclosed in the decrypted SQL backup is also the Linux root password. The MariaDB service root password is separate and local to the database.",
     "sandy_access": "Sandy's SSH password is generated per instance and never exposed to mikey. The intended transition is to install a player's public key into Sandy's authorized_keys through the real Django FileBasedCache pickle deserialization path."
   },
@@ -48,7 +50,8 @@
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
     "The original machine's full 25-user dataset is only partially represented in the public writeup; the seed dataset is reconstructed from published account examples and expanded with clearly synthetic community users.",
     "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation.",
-    "Per-instance credentials replace the published demonstration values so credentials are not exposed through Dockerfile history, application source, seed JSON or image layers. The same vulnerability and credential-reuse path is preserved."
+    "Per-instance credentials replace the published demonstration values so credentials are not exposed through Dockerfile history, application source, seed JSON or image layers. The same vulnerability and credential-reuse path is preserved.",
+    "The crackable GPG passphrase preserves the original rockyou recovery path; application, database, Mikey, Sandy and Linux root login credentials remain per-instance."
   ],
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
@@ -67,16 +70,18 @@
       "Encrypted SQL backup files are readable by mikey while Sandy's home, .gnupg private key and recovery archive remain inaccessible until the Sandy execution stage.",
       "Pillow-backed ImageField profile upload stored under MEDIA_ROOT and served by Nginx",
       "Sandy account has a per-instance password and can accept the intended public-key login after the cache stage",
-      "Encrypted backup directory is traversable/readable by mikey while Sandy home, .gnupg and recovery archive remain private",
-      "CI reads the actual User/Root Flag files from the built container and checks their exact immutable Manifest values and ownership/mode."
+      "Encrypted backup directory is traversable/readable by mikey while Sandy home and .gnupg remain private",
+      "CI reads the actual User/Root Flag files from the built container and checks their exact immutable Manifest values and ownership/mode.",
+      "The first player account is ID 27; seeded post 10 is authored by glitch and includes the Mikey account in its likes.",
+      "All three encrypted backups are full-schema SQL dumps; backup02 and backup03 are successively larger than backup01."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
       "OpenSSH mikey login and exact User Flag",
       "mikey replacement of a real Django FileBasedCache entry and Pickle execution as sandy",
       "Sandy SSH public-key login after the cache deserialization stage",
-      "GPG private-key hash extraction, dictionary passphrase recovery and decryption of all three SQL backups",
-      "Historical SQL diff, per-instance Linux root credential reuse and exact Root Flag retrieval"
+      "Historical SQL diff, per-instance Linux root credential reuse and exact Root Flag retrieval",
+      "GPG private-key hash extraction, Hashcat mode 17010 with rockyou recovery, and decryption of all three SQL backups"
     ],
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
   },

@@ -23,23 +23,24 @@ class Command(BaseCommand):
             raise RuntimeError("Root-only HackNet seed file is missing")
         seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
         users = []
-        for item in seed["users"]:
-            password = secrets.token_urlsafe(18)
-            user, created = SocialUser.objects.get_or_create(
+        for index, item in enumerate(seed["users"], start=2):
+            generated_password = secrets.token_urlsafe(18)
+            user, _ = SocialUser.objects.get_or_create(
                 email=item["email"],
                 defaults={
+                    "id": index,
                     "username": item["username"],
-                    "password": password,
+                    "password": generated_password,
                     "about": item["about"],
                     "picture": "avatar.svg",
-                    "is_public": True,
-                    "is_hidden": False,
+                    "is_public": item.get("is_public", True),
+                    "is_hidden": item.get("is_hidden", False),
                 },
             )
             if item.get("linux_user"):
                 subprocess.run(
                     ["chpasswd"],
-                    input=f"{item['linux_user']}:{password}\n",
+                    input=f"{item['linux_user']}:{user.password}\n",
                     text=True,
                     check=True,
                 )
@@ -56,6 +57,9 @@ class Command(BaseCommand):
             )
             liked = [users[(number + offset * 4) % len(users)] for offset in range(7)]
             article.likes.set(liked)
+
+        if users[5].username != "glitch" or users[1].username != "backdoor_bandit":
+            raise RuntimeError("HackNet seed order no longer matches the original post-10 attack path")
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(users)} community accounts and 25 posts."

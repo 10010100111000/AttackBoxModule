@@ -11,16 +11,21 @@ GPG_KEY_PASSPHRASE="$(cat /root/.hacknet-gpg-passphrase)"
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e \
   "DROP DATABASE IF EXISTS hacknet_archive; CREATE DATABASE hacknet_archive CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
-mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/create.sql"
+
+mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --single-transaction hacknet \
+  | mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive
+
+mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/base-messages.sql"
 mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup01.sql
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive <<SQL
 INSERT INTO SocialNetwork_socialmessage (id,date,text,is_read,recipient_id,sender_id) VALUES
-(3,'2024-12-29 20:29:36.987384','Hey, can you share the MySQL root password with me? I need to make some changes to the database.',1,22,18),
-(4,'2024-12-29 20:29:55.938483','The root password? What kind of changes are you planning?',1,18,22),
-(5,'2024-12-29 20:30:14.430878','Just tweaking some schema settings for the new project. Won’t take long, I promise.',1,22,18),
-(6,'2024-12-29 20:30:41.806921','Alright. Be careful. The password is ${LINUX_ROOT_PASSWORD}. Let me know when you are done.',1,18,22),
-(7,'2024-12-29 20:30:56.880458','Got it. Thanks a lot! I will let you know as soon as I am finished.',1,22,18);
+(47,'2024-12-29 20:29:36.987384','Hey, can you share the MySQL root password with me? I need to make some changes to the database.',1,22,18),
+(48,'2024-12-29 20:29:55.938483','The root password? What kind of changes are you planning?',1,18,22),
+(49,'2024-12-29 20:30:14.430878','Just tweaking some schema settings for the new project. Won’t take long, I promise.',1,22,18),
+(50,'2024-12-29 20:30:41.806921','Alright. But be careful, okay? Here’s the password: ${LINUX_ROOT_PASSWORD}. Let me know when you’re done.',1,18,22),
+(51,'2024-12-29 20:30:56.880458','Got it. Thanks a lot! I’ll let you know as soon as I’m finished.',1,22,18),
+(52,'2024-12-29 20:31:16.112930','Cool. If anything goes wrong, ping me immediately.',0,18,22);
 SQL
 mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup02.sql
 
@@ -45,17 +50,13 @@ test -n "$FPR"
 for version in 01 02 03; do
     chown sandy:www-data "/tmp/backup${version}.sql"
     su -s /bin/bash sandy -c "gpg --batch --yes --trust-model always --recipient '${FPR}' --output '${BACKUPS}/backup${version}.sql.gpg' --encrypt '/tmp/backup${version}.sql'"
+    su -s /bin/bash sandy -c "gpg --batch --yes --pinentry-mode loopback --passphrase '${GPG_KEY_PASSPHRASE}' --decrypt '${BACKUPS}/backup${version}.sql.gpg' >/dev/null"
 done
 
 rm -f /tmp/backup01.sql /tmp/backup02.sql /tmp/backup03.sql
 chown -R sandy:sandy "$BACKUPS" /home/sandy/.gnupg
-chmod 0644 "$BACKUPS"/*.gpg
+chmod 0644 "$BACKUPS"/*.sql.gpg
 chmod 0700 /home/sandy/.gnupg
-tar -czf /home/sandy/hacknet-recovery.tar \
-    -C /home/sandy/.gnupg/private-keys-v1.d armored_key.asc \
-    -C "$BACKUPS" backup01.sql.gpg backup02.sql.gpg backup03.sql.gpg
-chown sandy:sandy /home/sandy/hacknet-recovery.tar
-chmod 0600 /home/sandy/hacknet-recovery.tar
 touch "$BACKUPS/.archive-ready"
 chown sandy:sandy "$BACKUPS/.archive-ready"
 rm -f /root/.hacknet-gpg-passphrase

@@ -34,7 +34,8 @@
     {
       "email": "codebreaker@ciphermail.com",
       "username": "codebreaker",
-      "about": "A programmer who enjoys uncovering weak cryptographic designs."
+      "about": "A programmer who enjoys uncovering weak cryptographic designs.",
+      "is_public": false
     },
     {
       "email": "shadowmancer@cypherx.com",
@@ -124,7 +125,8 @@
     {
       "email": "shadowwalker@hushmail.com",
       "username": "shadowwalker",
-      "about": "A digital investigator interested in incident response."
+      "about": "A digital investigator interested in incident response.",
+      "is_public": false
     }
   ],
   "post_templates": [

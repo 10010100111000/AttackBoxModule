@@ -82,6 +82,9 @@ def png_1x1() -> bytes:
 def main() -> None:
     home = requests.get(BASE + "/", headers={"Host": HOST}, timeout=15)
     require(home.status_code == 200 and "Create an account" in home.text, "Public home page is not functional")
+    anonymous = requests.Session()
+    anonymous_search = anonymous.get(BASE + "/search", headers={"Host": HOST}, allow_redirects=False, timeout=15)
+    require(anonymous_search.status_code == 302 and anonymous_search.headers.get("Location") == "/", "Private search did not redirect anonymous visitors to the home page")
     css = requests.get(BASE + "/static/style.css", headers={"Host": HOST}, timeout=15)
     require(css.status_code == 200 and "profile-head" in css.text, "Static CSS did not load")
 
@@ -92,9 +95,12 @@ def main() -> None:
     login(alice, "smoke-alice@trytopwn.test", "Smoke-Alice-Password")
     login(bob, "smoke-bob@trytopwn.test", "Smoke-Bob-Password")
 
+    alice_profile = alice.get(BASE + "/profile", allow_redirects=True, timeout=15)
+    alice_match = re.search(r"/profile/(\d+)", alice_profile.url)
+    require(alice_match is not None and int(alice_match.group(1)) == 27, "First player account did not receive the expected post-seed ID")
     profile = bob.get(BASE + "/profile", allow_redirects=True, timeout=15)
     match = re.search(r"/profile/(\d+)", profile.url)
-    require(match is not None, "Profile redirect did not resolve")
+    require(match is not None and int(match.group(1)) == 28, "Second player profile ID did not follow the seeded account range")
     bob_id = int(match.group(1))
 
     created = bob.post(
@@ -109,6 +115,16 @@ def main() -> None:
     post_match = re.search(r'data-post-id="(\d+)"', profile_page.text)
     require(post_match is not None and "normal workflow post" in profile_page.text, "Published post was not displayed")
     post_id = int(post_match.group(1))
+
+    seed_feed = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
+    require('data-post-id="10"' in seed_feed.text and "glitch" in seed_feed.text, "The original Glitch post #10 is missing from Explore")
+    seed_likes = alice.get(BASE + "/likes/10", timeout=15)
+    require(seed_likes.status_code == 200 and 'title="backdoor_bandit"' in seed_likes.text, "The Mikey account is not among the seeded likes on post #10")
+
+    blocked_comment = post(alice, f"/comment/{post_id}", {"text": "This comment must be blocked before contact acceptance."})
+    require(blocked_comment.status_code == 302, "Comment endpoint did not redirect a non-contact")
+    blocked_message = post(alice, f"/messages/{bob_id}", {"text": "This message must be blocked before contact acceptance."})
+    require(blocked_message.status_code == 302 and blocked_message.headers.get("Location") == "/contacts", "Private messaging was not restricted to accepted contacts")
 
     requested = post(alice, f"/contacts/request/{bob_id}", {})
     require(requested.status_code == 302, "Contact request failed")
@@ -125,6 +141,21 @@ def main() -> None:
     conversation = alice.get(BASE + f"/messages/{bob_id}", timeout=15)
     require("private message from the smoke test" in conversation.text, "Private message was not persisted")
 
+    empty_upload_edit = alice.post(
+        BASE + "/profile/edit",
+        data={
+            "csrfmiddlewaretoken": token(alice, "/profile/edit"),
+            "email": "",
+            "username": "smoke-alice-updated",
+            "about": "Profile updates persist.",
+            "is_public": "on",
+        },
+        files={"picture": ("", b"", "application/octet-stream")},
+        headers={"Referer": f"http://{HOST}/profile/edit"},
+        allow_redirects=False,
+        timeout=15,
+    )
+    require(empty_upload_edit.status_code == 302, "An empty multipart image field blocked a normal profile update")
     edited = alice.post(
         BASE + "/profile/edit",
         data={
@@ -139,25 +170,45 @@ def main() -> None:
         allow_redirects=False,
         timeout=15,
     )
-    require(edited.status_code == 302, "Profile update failed")
+    require(edited.status_code == 302, "Profile update with a real image failed")
     updated_profile = alice.get(BASE + edited.headers["Location"], timeout=15)
     require("/media/avatars/" in updated_profile.text, "Uploaded profile image was not stored and displayed")
     search = alice.get(BASE + "/search", params={"q": "smoke-bob"}, timeout=15)
     require(search.status_code == 200 and "smoke-bob" in search.text, "Profile search failed")
 
+    private_search = alice.get(BASE + "/search", params={"q": "codebreaker"}, timeout=15)
+    require(private_search.status_code == 200 and "No matching profiles." in private_search.text, "A non-public seeded profile appeared in search")
+
     liked = alice.post(
-        BASE + "/like/1",
+        BASE + "/like/10",
         data={"csrfmiddlewaretoken": alice.cookies.get("csrftoken")},
         headers={"Referer": f"http://{HOST}/explore", "X-Requested-With": "XMLHttpRequest"},
         timeout=15,
     )
     require(liked.status_code == 200 and liked.json().get("liked") is True, "Like action failed")
-    likes = alice.get(BASE + "/likes/1", timeout=15)
-    require(likes.status_code == 200 and "likes-review-item" in likes.text, "Likes panel did not render")
+    likes = alice.get(BASE + "/likes/10", timeout=15)
+    require(
+        likes.status_code == 200
+        and "likes-review-item" in likes.text
+        and 'title="backdoor_bandit"' in likes.text
+        and 'title="smoke-alice-updated"' in likes.text,
+        "Likes panel did not render the seeded Mikey account and current player account",
+    )
+    unliked = alice.post(
+        BASE + "/like/10",
+        data={"csrfmiddlewaretoken": alice.cookies.get("csrftoken")},
+        headers={"Referer": f"http://{HOST}/explore", "X-Requested-With": "XMLHttpRequest"},
+        timeout=15,
+    )
+    require(unliked.status_code == 200 and unliked.json().get("liked") is False, "Unlike action failed")
 
     explore = alice.get(BASE + "/explore", timeout=15)
     require(explore.status_code == 200 and "Explore" in explore.text, "Explore feed failed")
-    print("PASS: public pages, static assets, registration, login, profiles, posts, search, contacts, comments, messaging, likes and Explore")
+    logged_out = bob.get(BASE + "/logout", allow_redirects=False, timeout=15)
+    require(logged_out.status_code == 302 and logged_out.headers.get("Location") == "/", "GET logout did not return to the public home page")
+    protected_after_logout = bob.get(BASE + "/explore", allow_redirects=False, timeout=15)
+    require(protected_after_logout.status_code == 302 and protected_after_logout.headers.get("Location") == "/", "Logout did not clear the session")
+    print("PASS: public pages, auth redirects, registration, login/logout, profiles, empty and real image uploads, posts, search visibility, contacts, comments, messaging, likes/unlikes and the seeded post-10 foothold")
 
 
 if __name__ == "__main__":

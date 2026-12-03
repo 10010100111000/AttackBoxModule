@@ -10,7 +10,7 @@ from django.template import engines
 from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
 from django.views.decorators.cache import cache_page
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import (
     ContactLink,
@@ -88,7 +88,7 @@ def login_view(request):
     return render(request, "SocialNetwork/login.html")
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 def logout_view(request):
     request.session.flush()
     return redirect("index")
@@ -141,7 +141,7 @@ def profile_edit(request):
             user.about = about
             user.is_public = request.POST.get("is_public") == "on"
             picture = request.FILES.get("picture")
-            if picture:
+            if picture and picture.name and picture.size > 0:
                 suffix = os.path.splitext(picture.name)[1].lower()
                 if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
                     messages.error(request, "Choose a PNG, JPG or WebP image.")
@@ -193,7 +193,11 @@ def explore(request):
         if not post.author.is_hidden or post.author_id == user.pk:
             post.is_like = post.likes.filter(pk=user.pk).exists()
             visible.append(post)
-    page = max(1, int(request.GET.get("page", "1") or "1"))
+    try:
+        page = int(request.GET.get("page", "1") or "1")
+    except (TypeError, ValueError):
+        page = 1
+    page = max(1, page)
     start = (page - 1) * 10
     page_posts = visible[start:start + 10]
     request.session["requests"] = user.received_contact_requests.filter(status=ContactRequest.PENDING).count()
@@ -212,6 +216,7 @@ def explore(request):
 
 
 @login_required
+@login_required
 def search(request):
     query = request.GET.get("q", "").strip()
     users = SocialUser.objects.none()
@@ -222,7 +227,7 @@ def search(request):
             is_public=True,
             is_hidden=False,
         ).order_by("username")[:30]
-        posts = SocialArticle.objects.filter(text__icontains=query).select_related("author").order_by("-date")[:20]
+        posts = SocialArticle.objects.filter(text__icontains=query, author__is_hidden=False).select_related("author").order_by("-date")[:20]
     return render(request, "SocialNetwork/search.html", {"query": query, "users": users, "posts": posts})
 
 

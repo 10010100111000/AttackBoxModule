@@ -43,9 +43,7 @@ printf 'root:%s\n' "$ROOT_LOGIN_PASSWORD" | chpasswd
 printf 'sandy:%s\n' "$SANDY_SSH_PASSWORD" | chpasswd
 
 if [ ! -f /var/www/HackNet/backups/.archive-ready ] && [ ! -s /root/.hacknet-gpg-passphrase ]; then
-    GPG_KEY_PASSPHRASE="$(grep -E '^[a-z]{8,14}$' /usr/share/dict/american-english | shuf -n 1)"
-    test -n "$GPG_KEY_PASSPHRASE"
-    printf '%s\n' "$GPG_KEY_PASSPHRASE" > /root/.hacknet-gpg-passphrase
+    printf '%s\n' 'sweetheart' > /root/.hacknet-gpg-passphrase
     chmod 0600 /root/.hacknet-gpg-passphrase
 fi
 
