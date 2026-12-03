@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "31b78e31eb503431848b8c4b205b680132a2be72",
+  "main_snapshot_commit": "79cefe98485bce900da1b00e071dd21fb367ac29",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2659,8 +2659,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
-      "note": "HTB Imagery 的单目标三 Flag 玩家侧完整攻击链 E2E 已通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。PR #201 已 ready for review，尚未合并或发布 GHCR。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400",
+      "note": "HTB Imagery 已合并 main（79cefe98485bce900da1b00e071dd21fb367ac29）。主分支三 Flag 玩家侧完整攻击链 E2E、Writeup、Web 课程及 GHCR 发布均通过（#47195040400、#47195040787、#47195040379、#47195040658）。",
       "variant_profile": {
         "technology": "Python 3.12.7, Flask/Werkzeug, persistent Chromium, ImageMagick, pyAesCrypt, OpenSSH, cron",
         "initial_discovery": "Public image gallery with registration, upload and bug-report workflows",
@@ -2682,11 +2682,55 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400",
       "e2e_ci_commit": "0b96877b0bf6ca1bcc7dc5c947c6023b44945724",
       "challenge_slugs": [
         "imagery-web",
         "imagery-linux"
+      ]
+    },
+    {
+      "id": "chemistry",
+      "path": "labs/chemistry",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "file_read",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "HTB Chemistry 已选定，正在制作。目标为真实 CIF Analyzer / pymatgen CVE-2024-23346 foothold、SQLite 凭据恢复与 SSH User 阶段，以及 loopback aiohttp 3.9.1 / CVE-2024-23334 静态路径遍历与 Root SSH 阶段。当前尚无实现或 E2E 通过声明。",
+      "variant_profile": {
+        "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
+        "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
+        "key_constraint_or_mechanism": "CIF parsing reaches vulnerable pymatgen JonesFaithfulTransformation eval; internal root-owned aiohttp static route uses follow_symlinks=True",
+        "attack_path": "CIF upload -> pymatgen CVE-2024-23346 RCE as app -> SQLite credential recovery -> SSH rosa/User Flag -> tunnel to loopback monitoring site -> aiohttp CVE-2024-23334 traversal -> root SSH private key -> Root Flag",
+        "incremental_learning_value": "One machine links a real scientific file parser vulnerability, credential recovery, SSH pivoting, local port forwarding and a separate internal static-file traversal boundary.",
+        "confidence": "Planning based on public HTB writeup and upstream security advisories; exact source/runtime and dependency pins must be confirmed during implementation."
+      },
+      "skill_mapping_stage": "not_started",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
+      "challenge_slugs": [
+        "chemistry-web",
+        "chemistry-linux"
       ]
     }
   ],
