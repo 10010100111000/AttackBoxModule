@@ -23,7 +23,7 @@ button:hover { background: #b2e7ed; }
 /* Ordinary franchise site sections. Keep unsupported navigation non-operational. */
 .site-nav { display: flex; gap: 18px; flex-wrap: wrap; padding: 0 0 24px; }
 .site-nav a { text-decoration: none; }
-.site-nav a[aria-disabled="true"] { color: #9eacb4; cursor: default; }
+.site-nav .disabled-nav { color: #9eacb4; cursor: default; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 16px; margin: 24px 0; }
 .feature, .panel { background: #172631; border: 1px solid #344653; border-radius: 8px; padding: 20px; }
 .feature h3, .panel h3 { margin-top: 0; color: #e9eef2; }
