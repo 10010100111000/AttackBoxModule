@@ -1,0 +1,51 @@
+name: Blunder upstream CMS smoke
+on:
+  push:
+    branches: [lab/blunder]
+    paths:
+      - 'labs/blunder/**'
+      - '.github/workflows/blunder-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  blunder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build original Bludit 3.9.2
+        run: |
+          bash -n labs/blunder/entrypoint.sh
+          docker build --pull -t blunder:ci labs/blunder
+      - name: Start and smoke test
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          docker run -d --name blunder-smoke -p 127.0.0.1:18081:80 -e BLUDIT_ADMIN_PASSWORD="$password" blunder:ci
+          for i in $(seq 1 80); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' blunder-smoke)"
+            if [ "$health" = "healthy" ]; then break; fi
+            if [ "$health" = "unhealthy" ]; then docker logs blunder-smoke; exit 1; fi
+            sleep 3
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' blunder-smoke)" = "healthy"
+          curl -fsS http://127.0.0.1:18081/ -o /tmp/index.html
+          curl -fsS http://127.0.0.1:18081/admin/login -o /tmp/login.html
+          grep -qi 'bludit' /tmp/index.html
+          grep -qi 'password' /tmp/login.html
+          docker exec blunder-smoke grep -q "'3.9.2'" /var/www/html/bl-kernel/boot/init.php
+          docker exec blunder-smoke test -f /var/www/html/bl-content/databases/users.php
+          docker exec blunder-smoke php -m | grep -E '^gd$|^mbstring$'
+          echo "Single-container health and real login page succeeded" >> "$GITHUB_STEP_SUMMARY"
+      - name: Runtime measurements
+        run: |
+          docker image ls blunder:ci
+          docker stats --no-stream blunder-smoke
+          docker inspect --format 'Image bytes: {{.Size}}' "$(docker inspect -f '{{.Image}}' blunder-smoke)"
+      - name: Logs on failure
+        if: failure()
+        run: docker logs blunder-smoke || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f blunder-smoke || true
