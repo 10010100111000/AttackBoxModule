@@ -8,6 +8,15 @@ on:
       - "scripts/generate_soccer_release.py"
       - ".github/workflows/soccer-e2e.yml"
       - ".github/workflows/soccer-release.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "labs/soccer/**"
+      - "challenges/integrated/soccer/**"
+      - "scripts/generate_soccer_release.py"
+      - ".github/workflows/soccer-e2e.yml"
+      - ".github/workflows/soccer-release.yml"
 permissions:
   contents: read
 
