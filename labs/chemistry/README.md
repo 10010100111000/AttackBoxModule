@@ -20,6 +20,7 @@ The public CIF Analyzer listens on TCP/5000. Its normal application routes are:
 | Route | Method | Expected behavior |
 |---|---|---|
 | `/` | GET | Landing page with login and registration |
+| `/example.cif` | GET | Reconstruction download alias for the bundled sample CIF (the file is also available under Flask static resources) |
 | `/register` | GET/POST | Create a user with MD5 password storage; successful registration logs the user in |
 | `/login` | GET/POST | Authenticate against the live SQLite user table |
 | `/logout` | GET | End the current session |
