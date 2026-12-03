@@ -95,6 +95,10 @@ jobs:
         if: failure()
         run: |
           docker logs delivery-ci || true
+          docker exec delivery-ci sh -c 'tail -n 120 /var/log/mail.log 2>/dev/null || true; tail -n 80 /var/log/supervisor/postfix-error.log 2>/dev/null || true; tail -n 80 /var/log/supervisor/mattermost-error.log 2>/dev/null || true' || true
+          docker exec delivery-ci postqueue -p || true
+          docker exec delivery-ci mysql --protocol=socket -uroot osticket -e 'SELECT ticket_id, number, user_id FROM ost_ticket ORDER BY ticket_id DESC LIMIT 5' || true
+          docker exec delivery-ci mysql --protocol=socket -uroot osticket -e 'SELECT id, thread_id, type, title FROM ost_thread_entry ORDER BY id DESC LIMIT 10' || true
           mkdir -p /tmp/delivery-debug
           for file in osticket-prereq.html osticket-config.html osticket-install-form.html osticket-install-result.html; do
             docker cp "delivery-ci:/tmp/$file" "/tmp/delivery-debug/$file" >/dev/null 2>&1 || true
