@@ -1,6 +1,6 @@
 # Chemistry Lab Plan
 
-> Status: implementation in progress on `lab/htb-chemistry-single-machine`.
+> Status: complete; full-chain E2E and restart/Flag-security gates passed on `lab/htb-chemistry-single-machine`; awaiting one consolidated PR.
 > Source: [HTB Chemistry — 0xdf](https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html).
 
 ## Product scope
