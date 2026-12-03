@@ -1,0 +1,9 @@
+myhostname = cat.trytopwn.test
+myorigin = $myhostname
+mydestination = $myhostname, localhost.$mydomain, localhost
+inet_interfaces = loopback-only
+inet_protocols = ipv4
+mynetworks = 127.0.0.0/8
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+mailbox_size_limit = 0
+recipient_delimiter = +
