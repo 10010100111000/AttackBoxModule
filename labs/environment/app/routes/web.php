@@ -15,6 +15,7 @@ Route::post('/mailing', [EnvironmentController::class, 'mailing']);
 Route::middleware(EnvironmentSessionAuth::class)->group(function () {
     Route::get('/management/dashboard', [EnvironmentController::class, 'dashboard']);
     Route::get('/management/profile', [EnvironmentController::class, 'profile']);
+    Route::post('/management/profile/avatar', [EnvironmentController::class, 'updateAvatar']);
     Route::post('/logout', [EnvironmentController::class, 'logout']);
 
     // The upload handler is the real UniSharp Laravel Filemanager controller.
