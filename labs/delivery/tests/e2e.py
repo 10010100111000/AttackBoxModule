@@ -167,6 +167,27 @@ def register_mattermost(alias):
 
 
 def ticket_thread(session, ticket_number, timeout=120):
+    # The ticket number alone must not disclose the thread to a different
+    # contact address. Use a separate session so this negative test cannot
+    # affect the legitimate ticket-status session below.
+    invalid_session = requests.Session()
+    invalid_page = invalid_session.get(HELPDESK + "/login.php", timeout=15)
+    invalid_soup = BeautifulSoup(invalid_page.text, "html.parser")
+    invalid_form = invalid_soup.select_one("form#clientLogin")
+    require(invalid_form is not None, "osTicket ticket status form missing for negative test")
+    invalid_data = parse_hidden(invalid_form)
+    invalid_data.update({"lemail": "not-the-ticket-owner@example.net", "lticket": ticket_number})
+    invalid_response = invalid_session.post(
+        HELPDESK + "/login.php", data=invalid_data, allow_redirects=False, timeout=20
+    )
+    invalid_location = invalid_response.headers.get("Location", "")
+    require(
+        not (invalid_response.is_redirect and "tickets.php" in invalid_location)
+        and "Delivery E2E support request" not in invalid_response.text
+        and "do_verify_email" not in invalid_response.text,
+        "osTicket exposed a ticket thread to an incorrect contact email",
+    )
+
     response = session.get(HELPDESK + "/login.php", timeout=15)
     soup = BeautifulSoup(response.text, "html.parser")
     form = soup.select_one("form#clientLogin")
@@ -201,6 +222,12 @@ def ticket_thread(session, ticket_number, timeout=120):
 
 
 def verify_mattermost_email(thread_html):
+    invalid_response = requests.post(
+        MATTERMOST + "/api/v4/users/email/verify", json={"token": "invalid-verification-token"}, timeout=20
+    )
+    require(invalid_response.status_code == 400,
+            "Mattermost accepted an invalid email-verification token")
+
     soup = BeautifulSoup(thread_html, "html.parser")
     links = [a.get("href", "") for a in soup.select("a[href]")]
     link = next((value for value in links if "do_verify_email" in value), None)
