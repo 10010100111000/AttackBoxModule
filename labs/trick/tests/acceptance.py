@@ -123,6 +123,34 @@ def main():
         assert value == expected, f"Payroll action {action} returned {value!r}, expected {expected!r}"
         return value
 
+    def payroll_multipart(action, fields, filename, file_bytes):
+        boundary = "----TTPPayroll" + uuid.uuid4().hex
+        chunks = []
+        for name, value in fields:
+            part = (
+                "--" + boundary + "\r\n"
+                + 'Content-Disposition: form-data; name="' + name + '"\r\n\r\n'
+                + value + "\r\n"
+            )
+            chunks.append(part.encode())
+        file_header = (
+            "--" + boundary + "\r\n"
+            + 'Content-Disposition: form-data; name="img"; filename="' + filename + '"\r\n'
+            + "Content-Type: image/png\r\n\r\n"
+        )
+        chunks.append(file_header.encode() + file_bytes + b"\r\n")
+        chunks.append(("--" + boundary + "--\r\n").encode())
+        req = Request(
+            BASE + "/ajax.php?action=" + action,
+            data=b"".join(chunks),
+            headers={
+                "Host": "preprod-payroll.trick.test",
+                "Content-Type": "multipart/form-data; boundary=" + boundary,
+            },
+        )
+        with browser.open(req, timeout=12) as reply:
+            return reply.read().decode("utf-8", errors="replace").strip()
+
     _, valid_login = payroll_page(
         "/ajax.php?action=login",
         {"username": "Enemigosss", "password": "SuperGucciRainbowCake"},
