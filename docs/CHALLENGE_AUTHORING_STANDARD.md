@@ -1,6 +1,6 @@
 # TryToPwn Challenge 编写与题解规范
 
-本规范以 attackbox/main 的真实解析器和 docs/content-authoring.md 为依据；如格式规则变化，应先更新平台解析器与测试，再同步本文件。分类体系见 CHALLENGE_TAXONOMY.md。
+本规范记录平台导入路径与 Quiz 格式合约；**未来新 Lab 的写作、Writeup 深度和统一 Tag 选择以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 与 [CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md) 为准**。平台解析语法始终以 attackbox/main 的实际解析器和 docs/content-authoring.md 为准。若字段规则变化，应同步更新相关文档与测试。
 
 ## 路径与文件职责
 
@@ -19,7 +19,7 @@
 - level：easy、medium 或 hard。
 - lab：已规划的单台靶机 slug；提交前核对 Lab 绑定。
 - summary：卡片简介，可以是世界观、广告、角色台词、调侃、悬念；应真实对应题目场景，不泄露技术路径。平台限制最多 500 字。
-- tags：可选，最多 8 个，每个 1–32 字符；按实际考察知识点选取，简单题不凑数，不在 Tag 中泄露解法或具体账户。
+- tags：平台解析器层面可选，但本题库**新 Challenge 必须填写 1–8 个**、每个 1–32 字符，必须采用 [统一漏洞 Tag 名称](CHALLENGE_TAXONOMY.md#tag-规范以筛选质量为准)（例如 SQLi、XSS），按真实考点标注；不为凑数罗列无关技术、子类型别名或透露解法。
 
 YAML 配置头不接受随意添加的字段。标题来自文件名，不要把 title 当作新的 YAML 字段。
 
