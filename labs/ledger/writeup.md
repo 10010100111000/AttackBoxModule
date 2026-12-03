@@ -99,4 +99,4 @@ Restore the administrator decorator and apply deny-by-default authorization to e
 
 The dedicated workflow uses one real target container and an independent HTTP client. It verifies normal seller login and tenant-scoped lists, creates a legitimate invoice, retrieves the three Flags through their intended business boundaries, checks that an ordinary seller cannot open the admin edit form, verifies that an administrator can, and tests SMTP-free seller registration.
 
-Evidence: [Ledger real business-boundary E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47126620848). All three stage checks and the normal business/authorization controls passed on the tested commit.
+Evidence: [Ledger real business-boundary E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686). All three stage checks and the normal business/authorization controls passed on the tested commit.

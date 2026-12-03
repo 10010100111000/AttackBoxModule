@@ -40,10 +40,10 @@
 
 ## Resource and CI evidence
 
-Latest dedicated single-target E2E: [GitHub Actions run #47126620848](https://github.com/10010100111000/AttackBoxModule/actions/runs/47126620848).
+Latest dedicated single-target E2E: [GitHub Actions run #47126620848](https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686).
 
-- Runtime image: **81,662,334 bytes** (about 77.9 MiB).
-- Startup memory sample: **61.9 MiB**.
+- Runtime image: **81,662,467 bytes** (about 77.9 MiB).
+- Startup memory sample: **61.85 MiB**.
 - Process count sample: **3 PIDs**.
 - One target container, limited to 768 MiB RAM, 2 CPUs and 256 PIDs in CI.
 - Real HTTP tests verified all three Flag stages, normal invoice creation, tenant-scoped lists, registration and the admin authorization negative control.

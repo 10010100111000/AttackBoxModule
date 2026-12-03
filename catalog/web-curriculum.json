@@ -2365,19 +2365,23 @@
       "secondary_categories": [
         "business_logic"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "idor.horizontal",
+        "idor.tenant-boundary",
+        "idor.vertical"
+      ],
       "implemented_skills": [
         "idor.horizontal",
         "idor.tenant-boundary",
         "idor.vertical"
       ],
       "lab_ci_status": "partial",
-      "evidence": "",
-      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Three business-record Flags. Docker build and container startup/health check passed; the real HTTP E2E now verifies ordinary invoice creation, all three vulnerable stages and a protected admin mutation. Final E2E pending.",
-      "e2e_ci_status": "configured",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686",
+      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated real-HTTP staged E2E passed: normal login, tenant-scoped lists, own invoice creation, all three exact business-record Flag reads, seller/admin role allow-deny controls and SMTP-free seller registration. Image 81,662,467 bytes; startup sample 61.85 MiB, 3 PIDs.",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686",
+      "e2e_ci_commit": "3840d7c77297da822586b38045fd4194d0355f06",
       "challenge_slugs": [
         "challenges/ledger-invoice-archive/Invoice-Archive.md",
         "challenges/ledger-stock-transfer/Stock-Transfer.md",
@@ -2389,7 +2393,7 @@
         "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
         "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
         "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
-        "confidence": "upstream source pinned; Docker build and HTTP E2E pending"
+        "confidence": "MIT upstream pinned; one-target Docker build, startup/health and all normal business and three staged real-HTTP Flag checks passed; exact release Manifest and Challenge answers verified."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -2399,7 +2403,8 @@
         "scope": null,
         "evidence": [],
         "failure_reason": null
-      }
+      },
+      "e2e_ci_type": "dedicated_lab_segmented"
     }
   ],
   "backlog": [
@@ -3227,7 +3232,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选库冻结，按原题逐台独立复刻并完成验收。当前先做 HTB Conversor；不在单机完成前规划跨机器合并。",
+    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成分阶段 E2E，之后继续处理 main 中已有的 HTB Conversor。",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -3259,11 +3264,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "候选库冻结；逐台独立复刻。当前下一台为 HTB Conversor，按原题独立复刻和验收，不做跨机器合并。",
+    "preferred_start": "候选库冻结，逐台独立复刻。Ledger 是当前新增的独立训练 Lab（PR #179，基于 MIT Flask 发票管理应用），已通过单目标分阶段 HTTP E2E；HTB Conversor 仍保留为 main 现有待完成项，Ledger 完成评审后再恢复原排期。",
     "next_candidates": [
       "conversor"
     ],
-    "next_review": "2026-12-02：Single-Machine First。先完成 HTB Conversor 的真实应用、漏洞路径、版本化 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论跨机器合并。候选库继续冻结，Java 排最后。",
+    "next_review": "2026-12-03：Ledger（PR #179）已完成真实业务、版本化 Flag、单容器构建与分阶段 HTTP E2E；合并后按现有排期继续 HTB Conversor。候选库继续冻结，Java 排最后。",
     "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。完成若干单机并有实测证据后，再判断是否值得合并。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
