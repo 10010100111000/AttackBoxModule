@@ -32,7 +32,7 @@ HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811d
 
 下一台已选定 **HTB HackNet**，研究证据与单机复现边界见 [HackNet 选型与复现计划](research/HTB_HACKNET_SELECTION_PLAN.md)。分支 `lab/htb-hacknet` 从当前 main 创建。公开 Writeup 支持 Django 模板注入、SSH、FileBasedCache/Pickle、GPG 加密备份和 Root 凭据复用；完整原始应用源码及 Django/Python/MySQL 精确版本未公开，需明确记录重建和兼容性选择。只制作一个 Debian 12 目标容器，不处理 Worker。
 
-2026-12-04：工程/正常业务/权限边界/重启 CI [#47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087) 已通过，commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3`。覆盖 Flag/Challenge 同步、单镜像构建、MariaDB/Django 启动、Nginx/Gunicorn/OpenSSH 健康、ImageField 上传、注册/登录/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey/Sandy 文件权限、加密备份和重启恢复。镜像 389,618,001 bytes（约 371.6 MiB）；首次运行 190.4 MiB/29 PIDs，重启后 174.3 MiB/27 PIDs。**完整玩家侧攻击链尚待人工逐阶段验证；按项目规则不在 CI 执行完整攻击链，HackNet 仍不得合并或标记完成。**
+2026-12-04：工程/正常业务/权限边界/重启 CI [#47211195682](https://github.com/10010100111000/AttackBoxModule/actions/runs/47211195682) 已通过，commit `072fc1d917d1c134b541a424f8cc70742d7dc4a2`。覆盖 Flag/Challenge 同步、单镜像构建、MariaDB/Django 启动、Nginx/Gunicorn/OpenSSH 健康、ImageField 上传、注册/登录/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey/Sandy 文件权限、加密备份和重启恢复。镜像 392,603,625 bytes（约 374.4 MiB）；首次运行 205.2 MiB/30 PIDs，重启后 180.9 MiB/26 PIDs。**完整玩家侧攻击链尚待人工逐阶段验证；按项目规则不在 CI 执行完整攻击链，HackNet 仍不得合并或标记完成。**
 
 候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 

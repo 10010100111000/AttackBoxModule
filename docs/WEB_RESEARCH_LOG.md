@@ -876,7 +876,7 @@ Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除
 
 ## Round 12 implementation update — 2026-12-04 — HTB HackNet engineering verification
 
-HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47200988546](https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546) 在 commit `adf4fe09c7f69c09e4eaf072a3fb0a640ca9d128` 通过：
+HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47211195682](https://github.com/10010100111000/AttackBoxModule/actions/runs/47211195682) 在 commit `072fc1d917d1c134b541a424f8cc70742d7dc4a2` 通过：
 
 - Flag Manifest 与两个 Challenge 答案同步、实际 User/Root Flag 内容与文件权限校验；
 - 单一 Debian 12 镜像构建，MariaDB 10.11.19 初始化，Django 4.2.16 migrations；
@@ -888,6 +888,6 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 - 完整业务数据库克隆为临时归档库，创建 46 条基线消息、47–52 号凭据对话和 53 号后续消息；三份全 Schema SQL dump 使用真实 GPG 加密并在启动时自检解密；
 - Mikey/Sandy 文件权限、缓存目录/文件权限、Sandy GPG key、加密备份可读性、容器重启与健康恢复。
 
-实测镜像 **390,206,398 bytes（约 372.1 MiB）**；首次运行 **204.7 MiB / 30 PIDs**，重启后 **184.6 MiB / 25 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
+实测镜像 **392,603,625 bytes（约 374.4 MiB）**；首次运行 **205.2 MiB / 30 PIDs**，重启后 **180.9 MiB / 26 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
 
 **验收边界：** 当前 CI 只验证工程、正常业务、Flag/Challenge 同步、权限、缓存/备份/GPG key 关键路径和重启；按项目规则不在 CI 执行完整攻击链。SSTI→mikey SSH→FileBasedCache/Pickle→Sandy SSH→GPG/SQL diff→Linux root 的完整玩家侧路径仍待人工逐阶段验证，因此 HackNet 仍为 `implementation_in_progress`，不能合并或发布为完成状态。
