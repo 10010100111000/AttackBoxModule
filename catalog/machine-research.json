@@ -69,8 +69,8 @@
       "by_status": {
         "candidate_recorded": 91,
         "not_reviewed": 215,
-        "existing_lab": 33,
-        "implementation_in_progress": 2
+        "e2e_passed_pending_merge": 1,
+        "existing_lab": 33
       }
     },
     "offsec_pg_linux": {
@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "imagery",
-    "note": "Health 已合并 main 并完成完整 E2E 与 GHCR 发布。用户本轮明确选定 HTB Imagery，当前正在单机实现；不因历史 Conversor 收尾建议擅自切换。Worker 部署不属于此制作流程。",
+    "recommended_next": "conversor",
+    "note": "HTB Imagery 已通过 PR #201 合并 main，三 Flag 玩家侧完整 E2E 与 GHCR 发布均成功（https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400、https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658）。HTB Conversor 的 Root closeout 已通过真实 Web→User→Root 玩家侧完整 E2E（https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814），Release 0.2.0 启用 Root Challenge；仅需目标容器私有 PID namespace 内的 CAP_SYS_PTRACE，不使用 privileged/host PID/Docker Socket。当前准备一个完整 PR；合并前不启动下一台。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -124,7 +124,7 @@
         "platform": "htb",
         "id": "conversor",
         "name": "Conversor",
-        "status": "partial_release",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
@@ -132,9 +132,9 @@
           "SQLite credential discovery and SSH user access",
           "needrestart CVE-2024-48990 privilege escalation"
         ],
-        "merge_status": "merged_main_web_user_root_deferred",
+        "merge_status": "full_chain_e2e_passed_root_cve_pending_pr",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收。建议作为下一项收尾任务，不能标记完整攻击链通过。",
+        "note": "PR #111 的 Web/User 版本已在 main。Root closeout 的完整玩家侧 Web→User→Root E2E 通过 https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814：真实 needrestart 3.7 / CVE-2024-48990，目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE，不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。Release 0.2.0 激活第三个 Root Challenge；等待一个完整 PR。",
         "queue_order": 1
       },
       {
@@ -266,13 +266,7 @@
         "note": "One Linux Docker target and three versioned Flags. The Web Flag is a TryToPwn teaching extension in an existing admin-only audit record; original User/Root stages remain separate. User transition is local su, not an added SSH-key pivot. Original Flask source and Charcol binary are unavailable; reconstruction differences are documented. Full E2E pending."
       }
     ],
-    "selected_next_new_lab": {
-      "platform": "htb",
-      "id": "imagery",
-      "name": "Imagery",
-      "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
-      "stage": "implementation_in_progress"
-    }
+    "selected_next_new_lab": null
   },
   "inventories": {
     "htb_linux": [
@@ -393,13 +387,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "25 Oct 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": "conversor",
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "low",
-        "selection_note": "工程复杂度相对可控，适合先启动单机多阶段制作",
+        "selection_note": "Conversor 已完成三阶段单容器重建。普通业务、Web→User→Root 完整玩家侧 E2E、版本化 Flag 0.2.0、三个独立 Challenge 和 Root needrestart 3.7 / CVE-2024-48990 均通过 CI #47194759814。目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。等待一个完整 PR。",
         "tags": [
           "burp",
           "burp-repeater",
@@ -777,11 +771,11 @@
         "release_date": "27 Sep 2025",
         "status": "existing_lab",
         "existing_lab_id": "imagery",
-        "priority": "P1",
-        "queue_order": 1,
+        "priority": null,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "实现已完成，PR #201 已 ready for review。单目标三 Flag 玩家侧完整攻击链 E2E 通过（CI #47185201665），Writeup/课程校验和通用镜像 CI 均通过。一个目标容器，镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。Web Flag 为披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建差异已记录。PR 尚未合并，GHCR 尚未发布。",
+        "selection_note": "Imagery 已通过 PR #201 合并 main。主分支三 Flag 玩家侧完整攻击链 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400 通过，GHCR 主分支发布 https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658 成功。镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。Web Flag 为已披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建差异已记录。发布标签 imagery-latest 与 imagery-sha-79cefe98485b，digest sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8。",
         "tags": [
           "xss",
           "flask",

@@ -1,0 +1,20 @@
+{
+  "lab": "conversor",
+  "version": "0.2.0",
+  "format": "TTP{16-lowercase-hex}",
+  "flags": {
+    "web": "TTP{8ed9639b8ffe90ce}",
+    "user": "TTP{92280af41d90110f}",
+    "root": "TTP{46896c3fa0e8f3bb}"
+  },
+  "locations": {
+    "web": "/var/www/conversor.htb/web.txt",
+    "user": "/home/labuser/user.txt",
+    "root": "/root/root.txt"
+  },
+  "lab_only_credentials": {
+    "ssh_username": "labuser",
+    "ssh_password": "ConversorLab!2026",
+    "note": "Intentionally created for this standalone reproduction; not represented as the original HTB credentials."
+  }
+}

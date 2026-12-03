@@ -6,6 +6,7 @@ on:
       - "labs/conversor/**"
       - "challenges/file-security/conversor/**"
       - "challenges/network-services/conversor/**"
+      - "challenges/linux-privilege-escalation/conversor/**"
       - "scripts/generate_conversor_release.py"
       - "catalog/web-curriculum.json"
       - "docs/LAB_SKILL_COVERAGE.md"
@@ -17,6 +18,7 @@ on:
       - "labs/conversor/**"
       - "challenges/file-security/conversor/**"
       - "challenges/network-services/conversor/**"
+      - "challenges/linux-privilege-escalation/conversor/**"
       - "scripts/generate_conversor_release.py"
       - "catalog/web-curriculum.json"
       - "docs/LAB_SKILL_COVERAGE.md"
@@ -36,7 +38,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
-      - name: Generate disposable CI Flags and verify the two active Challenge answers
+      - name: Generate disposable CI Flags and verify the three active Challenge answers
         run: |
           set -euo pipefail
           python3 scripts/generate_conversor_release.py --version 0.0.0
@@ -46,12 +48,13 @@ jobs:
           manifest = json.loads((root / "labs/conversor/flags/releases/0.0.0.json").read_text())
           assert manifest["lab"] == "conversor" and manifest["version"] == "0.0.0"
           flags = manifest["flags"]
-          active_names = ("web", "user")
+          active_names = ("web", "user", "root")
           assert all(name in flags for name in active_names)
           assert flags["web"] != flags["user"]
           challenges = {
               "web": root / "challenges/file-security/conversor/Conversor Web.md",
               "user": root / "challenges/network-services/conversor/Conversor Access.md",
+              "root": root / "challenges/linux-privilege-escalation/conversor/Root Access.md",
           }
           assert set(challenges) == set(active_names)
           for name in active_names:
@@ -62,7 +65,7 @@ jobs:
               assert "lab: conversor" in content
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == [answer], name
               print("::add-mask::" + answer)
-          print("PASS: Web and User Flag seeds match the two published Challenge answers")
+          print("PASS: Web, User and Root Flag seeds match the three published Challenge answers")
           PY
           python3 -m py_compile scripts/generate_conversor_release.py labs/conversor/app.py labs/conversor/scripts/seed_database.py labs/conversor/scripts/cleanup_uploads.py
 
@@ -117,9 +120,11 @@ jobs:
             test -f /var/www/conversor.htb/instance/users.db
             test -f /var/www/conversor.htb/web.txt
             test -f /home/labuser/user.txt
+            test -f /root/root.txt
           '
           cmp labs/conversor/flags/web.txt <(docker exec conversor-smoke cat /var/www/conversor.htb/web.txt)
           cmp labs/conversor/flags/user.txt <(docker exec conversor-smoke cat /home/labuser/user.txt)
+          cmp labs/conversor/flags/root.txt <(docker exec conversor-smoke cat /root/root.txt)
 
           printf '%s\n' '<?xml version="1.0"?><nmaprun><host/></nmaprun>' > "$RUNNER_TEMP/conversor-smoke.xml"
           cat > "$RUNNER_TEMP/conversor-smoke.xslt" <<'XSL'
@@ -214,10 +219,10 @@ jobs:
             exit 1
           fi
           echo 'PASS: sample XML/XSLT conversion, real report view/download/delete, user isolation, expired-record cleanup'
-          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, Web/User Flags'
+          echo 'PASS: target healthy, HTTP and SSH ready, normal registration/login/conversion, source archive, all three Flag seeds'
 
       - name: Record acceptance boundary
         if: always()
         run: |
-          echo 'Smoke validates Web/User application behavior and Flag/Challenge synchronization. Deferred Root is not tested or claimed as passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Smoke validates Web application behavior and all three Flag/Challenge seeds. The separate root workflow verifies the full player-side attack chain.' >> "$GITHUB_STEP_SUMMARY"
           echo 'It does not claim independent attack-chain or privilege-escalation validation.' >> "$GITHUB_STEP_SUMMARY"

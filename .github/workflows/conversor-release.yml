@@ -6,7 +6,7 @@ on:
       version:
         description: "Conversor release version; rerunning the same version reuses its Flags."
         required: true
-        default: "0.1.0"
+        default: "0.2.0"
         type: string
 
 permissions:
@@ -49,13 +49,14 @@ jobs:
           paths = [
               (root / "challenges/file-security/conversor/Conversor Web.md", "web"),
               (root / "challenges/network-services/conversor/Conversor Access.md", "user"),
+              (root / "challenges/linux-privilege-escalation/conversor/Root Access.md", "root"),
           ]
           for key, flag in flags.items():
               assert re.fullmatch(r"TTP\{[a-f0-9]{16}\}", flag)
               assert (root / f"labs/conversor/flags/{key}.txt").read_text().strip() == flag
           for path, key in paths:
               assert path.read_text().count(f'answer: "{flags[key]}"') == 1
-          print("Release Manifest, three target seeds and two active Challenge answers match; Root reserved.")
+          print("Release Manifest, three target seeds and three active Challenge answers match.")
           PY
 
       - name: Commit release manifest, target seeds and Challenge answers
@@ -63,6 +64,6 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add labs/conversor/flags challenges/file-security/conversor challenges/network-services/conversor
+          git add labs/conversor/flags challenges/file-security/conversor challenges/network-services/conversor challenges/linux-privilege-escalation/conversor
           git commit -m "release(conversor): publish Flags ${{ inputs.version }}" || echo "No release changes to commit"
           git push

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "31b78e31eb503431848b8c4b205b680132a2be72",
+  "main_snapshot_commit": "79cefe98485bce900da1b00e071dd21fb367ac29",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -799,26 +799,34 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "file_upload",
       "secondary_categories": [
-        "file_read",
         "command_injection",
+        "information_disclosure",
         "service_pivot"
       ],
-      "validated_skills": [],
-      "implemented_skills": [
-        "file_upload.path-override"
+      "validated_skills": [
+        "file_upload.path-override",
+        "command_injection.basic-rce",
+        "command_injection.environment-manipulation",
+        "information_disclosure.chain-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-      "note": "Conversor Docker release currently offers two Challenges (Web and SSH/User) on one target. Web file-write/cron execution and SQLite credential/SSH pivot succeeded in independent CI before the deferred Root stage failed. The needrestart 3.7/Root route and reserved Root seed are retained for future work but are not an active Challenge or an E2E-verified claim. No SYS_PTRACE or Worker changes required for current scope.",
+      "implemented_skills": [
+        "file_upload.path-override",
+        "command_injection.basic-rce",
+        "command_injection.environment-manipulation",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814",
+      "note": "HTB Conversor 三阶段单容器重建。普通注册/登录、源码归档、Nmap XML/XSLT 转换、报表管理、用户隔离与清理业务均有独立测试。真实绝对上传路径/EXSLT document 文件写入 -> cron www-data Web Flag -> SQLite MD5 凭据恢复 -> SSH labuser User Flag -> needrestart 3.7 / CVE-2024-48990 PYTHONPATH/sitecustomize Root Flag 完整玩家侧 E2E 通过。Root 目标容器需 CAP_SYS_PTRACE，但保持私有 PID namespace，不使用 privileged/host PID/Docker Socket/SYS_ADMIN。Release 0.2.0 包含三枚版本化 Flag 和三个独立 Challenge。",
       "variant_profile": {
-        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3/Flask, lxml/libxslt, SQLite, cron, OpenSSH (needrestart 3.7 reserved for future Root exercise)",
+        "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3.10/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
-        "key_constraint_or_mechanism": "Two independent real file-write surfaces: os.path.join with user-controlled upload filename and libxslt EXSLT document; cron executes scripts as www-data",
-        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data Web Flag -> SQLite MD5 recovery -> SSH labuser/User Flag (current finish; Root deferred)",
-        "incremental_learning_value": "Two active Challenges on one Docker Lab: Web file-write and cron execution, followed by database credential recovery and SSH User Flag. Root privilege escalation is deferred until validated under production-equivalent container constraints.",
-        "confidence": "Web and SSH/User checkpoints reached in independent CI; Root unverified and no longer offered"
+        "key_constraint_or_mechanism": "Absolute upload filename through os.path.join and native libxslt EXSLT document both write files; cron executes Python scripts as www-data; unsalted SQLite MD5 is reused for SSH; sudo needrestart 3.7 inherits attacker PYTHONPATH during privileged Python process scanning (CVE-2024-48990).",
+        "attack_path": "Absolute upload filename or EXSLT file write -> cron www-data Web Flag -> SQLite MD5 recovery -> SSH labuser User Flag -> sudo needrestart 3.7 Python scan -> PYTHONPATH sitecustomize Root Flag",
+        "incremental_learning_value": "Three separate Challenges on one target: real Web file-write/cron foothold, database credential recovery/SSH pivot, and Python environment trust flaw in a privileged system maintenance utility.",
+        "confidence": "Independent player-side full-chain E2E passed in CI #47193629612; root process scan was verified with CAP_SYS_PTRACE in a private target PID namespace."
       },
-      "skill_mapping_stage": "web_and_user_active_root_deferred",
+      "skill_mapping_stage": "single_target_web_file_write_cron_sqlite_ssh_needrestart_cve_2024_48990_full_chain",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -828,11 +836,12 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
-      "e2e_ci_type": "not_verified",
-      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml"
+      "e2e_ci_status": "passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814",
+      "e2e_ci_commit": "ad47dae45b1b29223af5ae6390fced1c10ce243a",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml",
+      "e2e_ci_workflow": ".github/workflows/conversor-root-e2e.yml"
     },
     {
       "id": "cronos",
@@ -2659,8 +2668,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
-      "note": "HTB Imagery 的单目标三 Flag 玩家侧完整攻击链 E2E 已通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。PR #201 已 ready for review，尚未合并或发布 GHCR。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400",
+      "note": "HTB Imagery 已通过 PR #201 合并 main；单目标三 Flag 玩家侧完整攻击链 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400 通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。GHCR 主分支发布 https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658 成功，已发布 imagery-latest 与 imagery-sha-79cefe98485b，digest sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8。",
       "variant_profile": {
         "technology": "Python 3.12.7, Flask/Werkzeug, persistent Chromium, ImageMagick, pyAesCrypt, OpenSSH, cron",
         "initial_discovery": "Public image gallery with registration, upload and bug-report workflows",
@@ -2682,8 +2691,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47185201665",
-      "e2e_ci_commit": "0b96877b0bf6ca1bcc7dc5c947c6023b44945724",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400",
+      "e2e_ci_commit": "79cefe98485bce900da1b00e071dd21fb367ac29",
       "challenge_slugs": [
         "imagery-web",
         "imagery-linux"
