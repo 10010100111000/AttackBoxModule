@@ -90,37 +90,8 @@ jobs:
           docker exec hacknet-smoke-target test ! -e /var/www/HackNet/flags
           docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/.hacknet-secrets
           docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/hacknet-seed.json
-          docker exec hacknet-smoke-target bash -c "find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\\n' | grep -q '^600        run: |
-          set -euo pipefail
-          docker stats --no-stream hacknet-smoke-target --format 'HACKNET_MEMORY={{.MemUsage}} HACKNET_PIDS={{.PIDs}}'
-          docker restart -t 15 hacknet-smoke-target
-          ready=0
-          for i in $(seq 1 60); do
-            health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-smoke-target)"
-            if [ "$health" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          test "$ready" = 1
-          docker stats --no-stream hacknet-smoke-target --format 'HACKNET_RESTART_MEMORY={{.MemUsage}} HACKNET_RESTART_PIDS={{.PIDs}}'
-          docker exec hacknet-smoke-target nginx -v 2>&1
-          docker exec hacknet-smoke-target ssh -V 2>&1
-          docker exec hacknet-smoke-target mariadb --version
-          docker exec hacknet-smoke-target /opt/venv/bin/pip freeze
-
-      - name: Inspect logs on failure
-        if: failure()
-        run: |
-          docker logs --tail 200 hacknet-smoke-target || true
-          docker exec hacknet-smoke-target tail -n 120 /var/log/hacknet/gunicorn.log || true
-          docker exec hacknet-smoke-target tail -n 120 /var/log/mysql/error.log || true
-
-      - name: Cleanup
-        if: always()
-        run: |
-          docker rm -f hacknet-smoke-target >/dev/null 2>&1 || true
-          docker network rm hacknet-smoke >/dev/null 2>&1 || true
-"
-
+          cache_modes="$(docker exec hacknet-smoke-target find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\\n')"
+          printf '%s\\n' "$cache_modes" | grep -q '^600$'
       - name: Verify restart and record actual runtime footprint
         run: |
           set -euo pipefail
