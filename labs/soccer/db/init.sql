@@ -38,8 +38,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 );
 
 -- The Challenge Flag is held in the real player account row, not a standalone file.
-INSERT IGNORE INTO accounts (id,username,password,email,goal)
-VALUES (1,'player','PlayerOftheMatch2022','player@player.htb','TTP{n6x3k5v2p7q4wzya}');
+INSERT IGNORE INTO accounts (id,username,password,email,goal) VALUES (1,'player','PlayerOftheMatch2022','player@player.htb','TTP{n6x3k5v2p7q4wzya}');
 
 -- Normal supporter accounts have scrypt password hashes and one assigned ticket.
 CREATE TABLE IF NOT EXISTS supporters (
