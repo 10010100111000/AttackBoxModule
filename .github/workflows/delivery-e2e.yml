@@ -97,10 +97,7 @@ jobs:
           ssh-keyscan -p 12222 127.0.0.1 >/dev/null 2>&1
 
       - name: Install network test dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y john
-          python3 -m pip install --disable-pip-version-check requests beautifulsoup4 paramiko
+        run: python3 -m pip install --disable-pip-version-check requests beautifulsoup4 paramiko bcrypt
 
       - name: Verify Postfix dynamic recipient routing
         run: |
