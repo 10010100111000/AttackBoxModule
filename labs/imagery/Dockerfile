@@ -25,7 +25,7 @@ COPY static/ /home/web/web/static/
 COPY bot/review.py /opt/imagery/bot/review.py
 COPY scripts/entrypoint.sh scripts/set_admin_password.py scripts/build_backup.py /opt/imagery/scripts/
 COPY seed/ /opt/imagery/seed/
-COPY charcol.py /usr/local/bin/charcol
+COPY charcol/charcol.py /usr/local/bin/charcol
 COPY sshd_config /etc/ssh/sshd_config
 COPY flags/user.txt /home/mark/user.txt
 COPY flags/root.txt /root/root.txt
