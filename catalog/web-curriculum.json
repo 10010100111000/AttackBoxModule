@@ -2376,12 +2376,12 @@
         "idor.vertical"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686",
-      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated real-HTTP staged E2E passed: normal login, tenant-scoped lists, own invoice creation, all three exact business-record Flag reads, seller/admin role allow-deny controls and SMTP-free seller registration. Image 81,662,467 bytes; startup sample 61.85 MiB, 3 PIDs.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655",
+      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated HTTP stages and normal business paths passed. Desktop/mobile Chromium browser checks also passed (15 screenshots; no horizontal overflow, JS errors or first-party HTTP errors). Final tested image 148,698,024 bytes; startup memory 56.7 MiB; 3 PIDs.",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47127330686",
-      "e2e_ci_commit": "3840d7c77297da822586b38045fd4194d0355f06",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655",
+      "e2e_ci_commit": "c3a4a380debd78eee069a72781af319b6bb646cc",
       "challenge_slugs": [
         "challenges/ledger-invoice-archive/Invoice-Archive.md",
         "challenges/ledger-stock-transfer/Stock-Transfer.md",
@@ -2393,7 +2393,7 @@
         "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
         "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
         "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
-        "confidence": "MIT upstream pinned; one-target Docker build, startup/health and all normal business and three staged real-HTTP Flag checks passed; exact release Manifest and Challenge answers verified."
+        "confidence": "MIT upstream pinned; one-target Docker build, startup/health, all normal business and three staged real-HTTP Flag checks passed; desktop/mobile Chromium rendered 15 pages/screenshots with zero layout, JS or first-party HTTP errors."
       },
       "manual_validation": {
         "status": "not_reviewed",
