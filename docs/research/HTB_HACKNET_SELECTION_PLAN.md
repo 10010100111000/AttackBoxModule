@@ -1,6 +1,6 @@
 # HTB HackNet — 选型与单机复现计划
 
-**状态：** 已选为 Perfection 之后的下一台 Lab；开发分支 `lab/htb-hacknet`。  
+**状态：** 已选为 Perfection 之后的下一台 Lab；工程 Smoke、正常业务、权限边界和重启 CI 已通过；玩家侧完整链路仍待人工逐阶段验证。开发分支 `lab/htb-hacknet`。  
 **目标：** 一台 Debian 12 Linux Docker 目标；容器内运行真实 Nginx、Django/Gunicorn、MySQL-compatible 数据库、OpenSSH、cron 与 GPG。  
 **主要来源：** [0xdf — HTB HackNet](https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html) · [HTB HackNet](https://www.hackthebox.com/machines/hacknet)
 
@@ -53,7 +53,7 @@ HackNet 是值得制作的 Medium Linux 单机靶机。它把 Web 模板处理�
 
 ### Linux：FileBasedCache Pickle 反序列化到 sandy
 
-Gunicorn 以 sandy 用户、www-data 组运行。Django `explore` 路由使用 60 秒页面缓存，FileBasedCache 路径为 `/var/tmp/django_cache`。缓存文件权限为 0600，但父目录权限为 0777，且没有 sticky bit。mikey 虽不能直接读写已有缓存文件内容，仍可通过目录权限重命名/替换目录项。随后 Gunicorn 读取缓存文件时，Django 原生 FileBasedCache 会反序列化 Pickle 对象，代码在 sandy 身份执行。
+Gunicorn 以 sandy 用户、www-data 主组运行。Sandy 的登录密码按实例随机生成，玩家通过缓存反序列化写入自己的 SSH 公钥后使用 OpenSSH 登录。Django `explore` 路由使用 60 秒页面缓存，FileBasedCache 路径为 `/var/tmp/django_cache`。缓存文件权限为 0600，但父目录权限为 0777，且没有 sticky bit。mikey 虽不能直接读写已有缓存文件内容，仍可通过目录权限重命名/替换目录项。加密 SQL 备份文件为 0644 且可由 mikey 读取；Sandy 的 home、.gnupg 和恢复归档保持私有。随后 Gunicorn 读取缓存文件时，Django 原生 FileBasedCache 会反序列化 Pickle 对象，代码在 sandy 身份执行。
 
 复现必须保留：
 - 真正的 Django FileBasedCache；
@@ -104,7 +104,7 @@ Challenge 最终题面与题解在普通业务完成、逐阶段 E2E 通过后�
 
 ## 6. 镜像与资源策略
 
-当前尚未有实际 Docker build，不能给出镜像大小、内存、PID 或启动时间的估值作为事实。实现时：
+当前已完成 Docker build 与正常业务 Smoke。最新 CI 实测镜像 389,624,549 bytes（约 371.6 MiB），首次运行 189.5 MiB/30 PIDs，重启后 174.4 MiB/27 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
 - 使用 Debian 12 slim；
 - 使用多阶段构建，把编译工具留在 builder；
 - Gunicorn、Django 与 mysqlclient 版本固定；
@@ -114,11 +114,23 @@ Challenge 最终题面与题解在普通业务完成、逐阶段 E2E 通过后�
 
 若精确 MySQL Server 版本始终无法从公开证据确认，则选择真实兼容实现并在 `source-lock.json` 中明确标注差异；不使用 SQLite 或伪数据库。
 
-## 7. 强制验收
+## 7. 验收边界
 
 - 普通业务：注册、登录、注销、个人资料编辑、探索/搜索帖子、点赞/取消点赞、点赞列表、消息/联系人等实际实现的可见功能；所有导航链接和表单必须有真实行为。
-- Web 阶段：独立非特权客户端经 HTTP 注册/登录、修改 username、点赞和调用公开 likes 页面，实际触发 Django Template SSTI 并取得 mikey SSH 凭据；随后经 OpenSSH 取得精确 User Flag。
-- Cache 阶段：从已验证的 mikey SSH 前置立足点出发，替换真实缓存文件并触发真实 `explore` 缓存读取，取得 sandy SSH 身份。
-- Root 阶段：从已验证的 sandy SSH 前置立足点出发，下载/分析真实 GPG 私钥导出、通过 hashcat 真实恢复口令、用 GPG 解密 SQL 备份并比较差异，随后以恢复的 root 凭据通过 OpenSSH 取得精确 Root Flag。
-- 工程：构建、启动、healthcheck、正常业务、静态资源、数据库连通、SSH、重启恢复、Flag Manifest/Challenge answer 同步。
-- 禁止 docker exec、目标目录挂载、直连目标数据库、直接读取 Flag 文件、测试后门或硬编码 Flag 代替任何阶段 E2E。
+- CI：仅验证 Flag Manifest/Challenge answer 同步、镜像构建、启动/healthcheck、正常业务、文件权限边界、缓存/备份/GPG key 关键路径、重启恢复和资源实测；不在 CI 执行完整攻击链。
+- 玩家侧人工验收：从 HTTP 注册/登录、修改 username、点赞和 likes 页面开始，实际验证 Django Template SSTI、mikey SSH、User Flag、真实 FileBasedCache/Pickle 到 sandy、Sandy SSH 公钥登录、GPG 私钥离线口令恢复、SQL 备份差异分析和 Root SSH/Flag。
+- 禁止用 docker exec、目标目录挂载、直连目标数据库、直接读取 Flag 文件、测试后门或硬编码 Flag 代替玩家侧路径验证。
+
+
+## 8. 当前工程验证（2026-12-04）
+
+最新 CI：[GitHub Actions #47187969087](https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087)，commit `aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b`，结果 PASS。
+
+- 镜像：389,624,549 bytes（约 371.6 MiB）
+- 内存：首次 189.5 MiB；重启后 174.4 MiB
+- PIDs：首次 30；重启后 27
+- 正常业务：注册/登录、资料与真实 ImageField 上传、发帖、搜索、联系人、评论、私信、点赞和 Explore
+- 权限：mikey 可读 User Flag 与加密 SQL 备份、可写缓存目录；不能读 Django settings、root Flag、数据库密钥、Sandy 私钥或恢复归档
+- 重启：MariaDB、Django、Nginx、Gunicorn、OpenSSH 均恢复健康
+
+完整玩家攻击链尚未人工逐阶段验证。按项目 CI 规则，不新增完整攻击链 E2E CI；此状态不代表 Lab 已完成或可合并。

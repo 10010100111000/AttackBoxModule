@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "hacknet",
-    "note": "HTB Perfection PR #194 已合并 main（commit c57939049814708940f62811ddcda918b918a02c）；完整攻击链 E2E 与 GHCR 发布均通过。下一台 HTB HackNet 已建立 lab/htb-hacknet 分支。build/normal-business smoke CI #47182103015 通过，镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。真实 SSTI、SSH、FileBasedCache/Pickle、GPG/SQL diff 和 Root 利用 E2E 尚未通过；Lab 仍在制作，不得合并或标记完成。Worker 部署不属于范围。",
+    "note": "HTB Perfection PR #194 已合并 main（commit c57939049814708940f62811ddcda918b918a02c）；完整攻击链 E2E 与 GHCR 发布均通过。下一台 HTB HackNet 已建立 lab/htb-hacknet 分支。单台 Debian 12 目标容器。工程/正常业务/权限边界/重启 CI #47187969087（commit aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b）通过：Flag/Challenge 同步、单镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、注册/登录/资料/真实 ImageField 上传/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey/Sandy 文件权限、缓存与 GPG/SQL backup 关键路径、重启恢复。镜像 389,624,549 bytes（约 371.6 MiB）；首次运行 189.5 MiB/30 PIDs，重启后 174.4 MiB/27 PIDs。完整玩家侧 SSTI→SSH→Pickle→Sandy SSH→GPG/SQL diff→Root 尚待人工逐阶段验证；按项目规则 CI 不跑完整攻击链，不得合并或标记完成。",
     "items": [
       {
         "platform": "htb",
@@ -242,8 +242,8 @@
           "Django FileBasedCache pickle deserialization through a world-writable cache directory obtains the real sandy Gunicorn identity",
           "Crack sandy's GPG private-key passphrase, decrypt SQL backups, diff historical messages and recover the Linux root credential"
         ],
-        "merge_status": "build_smoke_passed_full_chain_e2e_pending",
-        "note": "单台 Debian 12 目标容器。build/normal-business smoke CI #47182103015 通过：Flag/Challenge 同步、镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、注册/登录/资料/发帖/搜索/联系人/评论/私信/点赞/Explore 与重启恢复。镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。SSTI→SSH→真实 FileBasedCache/Pickle→sandy→GPG/SQL diff→Root 的玩家侧完整 E2E 尚未通过，不能合并。"
+        "merge_status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
+        "note": "单台 Debian 12 目标容器。工程/正常业务/权限边界/重启 CI #47187969087（commit aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b）通过：Flag/Challenge 同步、单镜像构建、MariaDB/Django 初始化、Nginx/Gunicorn/SSH 健康、注册/登录/资料/真实 ImageField 上传/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey/Sandy 文件权限、缓存与 GPG/SQL backup 关键路径、重启恢复。镜像 389,624,549 bytes（约 371.6 MiB）；首次运行 189.5 MiB/30 PIDs，重启后 174.4 MiB/27 PIDs。完整玩家侧 SSTI→SSH→Pickle→Sandy SSH→GPG/SQL diff→Root 尚待人工逐阶段验证；按项目规则 CI 不跑完整攻击链，不得合并或标记完成。"
       }
     ],
     "selected_next_new_lab": {
@@ -251,7 +251,7 @@
       "id": "hacknet",
       "name": "HackNet",
       "source_url": "https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html",
-      "stage": "implementation_build_smoke_passed_full_chain_e2e_pending"
+      "stage": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci"
     }
   },
   "inventories": {
@@ -800,7 +800,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Perfection PR #194 已合并 main。HackNet 已建立 lab/htb-hacknet 分支；公开 Writeup 已核实 Django SSTI、SSH mikey、FileBasedCache Pickle 反序列化至 sandy、GPG 私钥口令恢复、加密 SQL 备份差异与 root 凭据复用。2026-12-04 build/normal-business smoke CI #47182103015 通过；镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。真实漏洞利用全链 E2E 仍待完成，不能标记完整。",
+        "selection_note": "Perfection PR #194 已合并 main。HackNet 已建立 lab/htb-hacknet 分支；公开 Writeup 已核实 Django SSTI、SSH mikey、FileBasedCache Pickle 反序列化至 sandy、GPG 私钥口令恢复、加密 SQL 备份差异与 root 凭据复用。最新工程/业务/权限/重启 CI #47187969087 通过，镜像 389,624,549 bytes（371.6 MiB），首次运行 189.5 MiB/30 PIDs，重启后 174.4 MiB/27 PIDs。完整玩家路径待人工逐阶段验证；CI 不执行完整攻击链。",
         "tags": [
           "debian",
           "django",
@@ -861,14 +861,15 @@
           ]
         },
         "implementation_evidence": {
-          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015",
-          "tested_commit": "ccb2a4ee85f0ec519576605981ce61970c353f08",
-          "status": "build_and_normal_business_smoke_passed_full_chain_e2e_pending",
-          "image_bytes": 491001059,
-          "memory_mib_first_start": 188.3,
-          "memory_mib_after_restart": 171.9,
-          "pids_first_start": 29,
-          "pids_after_restart": 26
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087",
+          "tested_commit": "aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b",
+          "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
+          "image_bytes": 389624549,
+          "memory_mib_first_start": 189.5,
+          "memory_mib_after_restart": 174.4,
+          "pids_first_start": 30,
+          "pids_after_restart": 27,
+          "ci_scope": "engineering, normal business, permissions, cache/backup/GPG key artifacts, restart; no full attack-chain E2E in CI"
         }
       },
       {

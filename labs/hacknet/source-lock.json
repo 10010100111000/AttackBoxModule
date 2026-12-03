@@ -51,10 +51,10 @@
     "Per-instance credentials replace the published demonstration values so credentials are not exposed through Dockerfile history, application source, seed JSON or image layers. The same vulnerability and credential-reuse path is preserved."
   ],
   "acceptance": {
-    "status": "build_and_normal_business_smoke_passed_secret_boundary_hardening_pending_full_chain_e2e",
+    "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015",
-    "tested_commit": "ccb2a4ee85f0ec519576605981ce61970c353f08",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087",
+    "tested_commit": "aade5fe3149b94b74c3ccfc05a3f324d7bb4df1b",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -64,7 +64,10 @@
       "Normal registration, login, profile edit, post creation, search, contacts, comments, private messages, likes and Explore",
       "Container restart and health recovery",
       "Mikey cannot read the Django source/settings, root-only seed file, per-instance DB/root secrets or archive source files; the world-writable Django cache directory remains accessible as intended.",
-      "Encrypted SQL backup files are readable by mikey while Sandy's home, .gnupg private key and recovery archive remain inaccessible until the Sandy execution stage."
+      "Encrypted SQL backup files are readable by mikey while Sandy's home, .gnupg private key and recovery archive remain inaccessible until the Sandy execution stage.",
+      "Pillow-backed ImageField profile upload stored under MEDIA_ROOT and served by Nginx",
+      "Sandy account has a per-instance password and can accept the intended public-key login after the cache stage",
+      "Encrypted backup directory is traversable/readable by mikey while Sandy home, .gnupg and recovery archive remain private"
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
@@ -73,16 +76,17 @@
       "Sandy SSH public-key login after the cache deserialization stage",
       "GPG private-key hash extraction, dictionary passphrase recovery and decryption of all three SQL backups",
       "Historical SQL diff, per-instance Linux root credential reuse and exact Root Flag retrieval"
-    ]
+    ],
+    "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
   },
   "measured_runtime": {
-    "image_bytes": 491001059,
-    "image_mib": 468.3,
-    "memory_mib_first_start": 188.3,
-    "memory_mib_after_restart": 171.9,
-    "pids_first_start": 29,
-    "pids_after_restart": 26,
+    "image_bytes": 389624549,
+    "image_mib": 371.6,
+    "memory_mib_first_start": 189.5,
+    "memory_mib_after_restart": 174.4,
+    "pids_first_start": 30,
+    "pids_after_restart": 27,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47187969087"
   }
 }
