@@ -10,8 +10,10 @@ export default function GettingStarted() {
           <Link className="brand" href="/">previous<span>JS</span></Link>
           <div className="sidebar-label">DOCUMENTATION</div>
           <Link className="side-link" href="/docs">Overview</Link>
-          <Link className="side-link active" href="/docs/getting-started">Getting started</Link>
-          <Link className="side-link" href="/docs/examples">Examples</Link>
+          <Link className="side-link active" href="/docs/content/getting-started">Getting started</Link>
+          <Link className="side-link" href="/docs/content/examples">Examples</Link>
+          <Link className="side-link" href="/docs/components/layout">Layout component</Link>
+          <Link className="side-link" href="/docs/components/sidebar">Sidebar component</Link>
           <div className="sidebar-bottom">PreviousJS v1.4<br/>Documentation portal</div>
         </aside>
         <main className="docs-content">
@@ -25,7 +27,7 @@ export default function GettingStarted() {
           <p>Routes are organized by page. Keep page-level concerns close to the component that renders them.</p>
           <h2>3. Run the application</h2>
           <p>The development server provides a local preview and reports compilation errors in the terminal.</p>
-          <Link className="inline-link" href="/docs/examples">Continue to the examples →</Link>
+          <Link className="inline-link" href="/docs/content/examples">Continue to the examples →</Link>
         </main>
       </div>
     </>

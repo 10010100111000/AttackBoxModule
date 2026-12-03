@@ -2,11 +2,7 @@ import Head from "next/head";
 import Link from "next/link";
 
 export async function getServerSideProps() {
-  return {
-    props: {
-      docsFlag: process.env.DOCS_FLAG || ""
-    }
-  };
+  return { props: { docsFlag: process.env.DOCS_FLAG || "" } };
 }
 
 export default function Examples({ docsFlag }) {
@@ -18,8 +14,10 @@ export default function Examples({ docsFlag }) {
           <Link className="brand" href="/">previous<span>JS</span></Link>
           <div className="sidebar-label">DOCUMENTATION</div>
           <Link className="side-link" href="/docs">Overview</Link>
-          <Link className="side-link" href="/docs/getting-started">Getting started</Link>
-          <Link className="side-link active" href="/docs/examples">Examples</Link>
+          <Link className="side-link" href="/docs/content/getting-started">Getting started</Link>
+          <Link className="side-link active" href="/docs/content/examples">Examples</Link>
+          <Link className="side-link" href="/docs/components/layout">Layout component</Link>
+          <Link className="side-link" href="/docs/components/sidebar">Sidebar component</Link>
           <div className="sidebar-bottom">PreviousJS v1.4<br/>Documentation portal</div>
         </aside>
         <main className="docs-content">

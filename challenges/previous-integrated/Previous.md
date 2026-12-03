@@ -14,7 +14,7 @@ PreviousJS provides a public product site, developer documentation and downloada
 
 There are four independently graded stages on this single target. Complete the objectives you discover; no artificial unlock sequence is imposed.
 
-**Access:** HTTP and SSH on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+**Access:** HTTP and SSH on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
 
 ~~~quiz
 title: 获取文档门户的 Flag
@@ -47,7 +47,7 @@ match: trim
 title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
-  突破主机的本地权限边界，并提交系统管理员持有的完整 Flag。
+  利用 Terraform 的权限边界获得 Root 权限，并提交 Root Flag。
 answer: "TTP{rqrnzllygn5hbnzn}"
 match: trim
 ~~~

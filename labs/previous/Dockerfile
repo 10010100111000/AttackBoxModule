@@ -6,7 +6,8 @@ RUN npm install --no-audit --no-fund
 COPY . .
 RUN npm run build \
  && test -s .next/server/pages/api/auth/'[...nextauth].js' \
- && test -s .next/server/middleware.js
+ && test -s .next/server/middleware.js \
+ && test -s .next/server/pages/docs/content/examples.js
 
 FROM golang:1.23.6-bookworm AS provider-build
 WORKDIR /src/provider
@@ -31,10 +32,11 @@ ENV NODE_ENV=production
 RUN apt-get update \
  && apt-get install -y --no-install-recommends nginx openssh-server sudo curl ca-certificates netcat-openbsd bash \
  && rm -rf /var/lib/apt/lists/* \
- && mkdir -p /run/sshd /run/nginx /opt/previous/flags /opt/examples /root/examples /usr/local/go/bin \
+ && mkdir -p /run/sshd /run/nginx /opt/previous/flags /opt/examples /root/examples /usr/local/go/bin /home/jeremy/.cache \
  && rm -f /etc/nginx/sites-enabled/default
 RUN useradd --create-home --uid 1000 --shell /bin/bash jeremy \
- && echo 'jeremy:MyNameIsJeremyAndILovePancakes' | chpasswd
+ && echo 'jeremy:MyNameIsJeremyAndILovePancakes' | chpasswd \
+ && chown -R jeremy:jeremy /home/jeremy/.cache
 WORKDIR /home/jeremy/docker/previous
 COPY --from=web-build /src/.next/standalone/ ./
 COPY --from=web-build /src/.next/static/ ./.next/static/
@@ -101,6 +103,7 @@ chown -R root:root /opt/examples
 nginx -t
 test -s .next/server/pages/api/auth/'[...nextauth].js'
 test -s .next/server/pages/api/auth/flag2.txt
+test -x /usr/local/go/bin/terraform-provider-examples
 test "$(stat -c %a /root/root.txt)" = 600
 test "$(stat -c %a /home/jeremy/user.txt)" = 440
 EOF

