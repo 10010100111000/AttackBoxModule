@@ -1,4 +1,4 @@
-FROM debian:buster-slim AS source
+FROM debian:bookworm-slim AS source
 ARG OSTICKET_COMMIT=f1e9e88a1d159ce0e9531c4984aa5ac7257e3820
 ARG MATTERMOST_VERSION=5.30.0
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tar gzip && rm -rf /var/lib/apt/lists/*
