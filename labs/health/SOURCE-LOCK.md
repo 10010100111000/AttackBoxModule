@@ -1,0 +1,83 @@
+# Health source lock and evidence record
+
+Research snapshot: 2026-12-04. This file separates observed original-machine facts from the implementation choices for the TryToPwn reconstruction.
+
+## Original machine facts supported by public evidence
+
+| Item | Observed original | Evidence / confidence |
+|---|---|---|
+| OS | Ubuntu 18.04.6 LTS | Independent SSH banner in Eric Hogue writeup |
+| Public services | TCP 22 OpenSSH 7.6p1 Ubuntu 4ubuntu0.7; TCP 80 Apache 2.4.29 | Independent Nmap output |
+| Internal service | Gogs on TCP 3000, filtered from the player network and reachable from the web application | Independent Nmap + redirect SSRF response |
+| Gogs version | 0.5.5.1010 Beta | Original response footer and matching official release binary |
+| Gogs database | SQLite3; `data/gogs.db`; `user` table has 27 columns | Gogs runtime output and database inspection in independent writeups |
+| Web application | Laravel HTTP Monitoring Tool, title `HTTP Monitoring Tool`, host branding `health.htb` | Original page and framework fingerprints |
+| Main Web routes | GET `/`; POST `/webhook`; GET `/webhook/{uuid}`; Laravel also exposes `api/user` and `sanctum/csrf-cookie` | Recovered `routes/web.php` and route-list output |
+| Webhook fields | `webhookUrl`, `monitoredUrl`, `frequency`, `onlyError`; actions `Test`, `Create`, `Delete` | Recovered TaskController and observed form |
+| Main database | MySQL database `laravel`; `tasks` contains UUID, webhookUrl, onlyError, monitoredUrl, frequency, timestamps | Recovered `.env`, schema and live-row observations |
+| Root scheduler | Root runs `php artisan schedule:run` each minute | pspy observation |
+| Root task behavior | Scheduler loads database tasks and calls HealthChecker; HealthChecker reads `monitoredUrl` with PHP `file_get_contents`, then POSTs result JSON to `webhookUrl` | Recovered scheduler and HealthChecker source |
+| Privilege boundary | The SSH user can read the Laravel `.env` and modify the MySQL task records; root cron processes those records | Independent writeups |
+
+The original Laravel application source is not available as a public upstream repository. Reconstruct its normal pages and behavior from the recovered source excerpts and public observations; do not claim the rebuilt Laravel code is the original source.
+
+## Gogs: exact vulnerable upstream component
+
+- Project: https://github.com/gogs/gogs
+- Upstream tag: `v0.5.5`
+- Tag commit: `54930c001df8316d8dfda450b5c39379df2cc1b1`
+- Official release archive: https://github.com/gogs/gogs/releases/download/v0.5.5/linux_amd64.zip
+- Archive size reported by GitHub Releases API: 7,831,817 bytes. SHA-256 has not yet been independently measured; do not invent one.
+- Runtime version reported by the binary: `0.5.5.1010 Beta`
+- License: MIT; include the upstream license notice in the target source tree.
+
+Relevant source:
+- `routers/api/v1/users.go`: https://github.com/gogs/gogs/blob/v0.5.5/routers/api/v1/users.go
+- `models/user.go`: https://github.com/gogs/gogs/blob/v0.5.5/models/user.go
+- `modules/base/tool.go`: https://github.com/gogs/gogs/blob/v0.5.5/modules/base/tool.go
+
+The vulnerable API handler returns the user name and avatar fields. The model query trims and lowercases the keyword, then constructs the SQL condition by string concatenation:
+
+```go
+opt.Keyword = strings.TrimSpace(opt.Keyword)
+opt.Keyword = strings.Split(opt.Keyword, " ")[0]
+opt.Keyword = strings.ToLower(opt.Keyword)
+err = x.Limit(opt.Limit).Where("type=0").And("lower_name like '%" + opt.Keyword + "%'").Find(&us)
+```
+
+The API response serializes `us[i].Name` as `username` and `us[i].AvatarLink()` as `avatar`. This is a real vulnerable SQL query in the pinned Gogs source, not a simulated endpoint. The source's password derivation is PBKDF2-HMAC-SHA256, 10,000 iterations, 50-byte output, with the per-user salt.
+
+The release archive is preferred over compiling this 2014 codebase with a modern Go toolchain. Before pinning it in the Dockerfile, verify the downloaded archive digest, executable architecture, shared-library requirements and runtime version in CI.
+
+## Laravel application: reconstruction boundary
+
+Publicly recovered source fragments establish:
+- `routes/web.php` renders the homepage, displays a task by UUID and routes POST `/webhook` to `TaskController::create`.
+- `TaskController` validates both submitted URLs with `SafeUrlRule`, tests the monitor immediately for the `Test` action, stores a `Task` for `Create`, and deletes a task for `Delete`.
+- `SafeUrlRule` resolves the submitted hostname and rejects selected loopback/private ranges.
+- `HealthChecker::check` calls `file_get_contents($monitoredUrl, false)`. PHP follows HTTP redirects by default, so validating only the initial URL does not prevent a redirect to the loopback-only Gogs service.
+- The `tasks` table has fields `id`, `webhookUrl`, `onlyError`, `monitoredUrl`, `frequency`, `created_at`, `updated_at`.
+
+The exact Laravel framework patch release has not been established by the public material reviewed so far. The reconstruction must pin its own real Laravel release in `composer.json` and `composer.lock`, and document it as a reconstruction choice rather than an original-machine fact. The vulnerable behavior is application logic, not a Laravel CVE.
+
+## Confirmed attack chain
+
+1. A normal Webhook test makes the application fetch the monitored URL and POST the response body to the configured webhook.
+2. The submitted URL passes the initial host validation, then responds with an HTTP redirect to loopback TCP 3000. The HTTP client follows the redirect and exposes the internal Gogs page/API response through the webhook.
+3. The Gogs user-search API's real SQL injection exposes user-table fields. Gogs's password hash and salt can be recovered and checked against the original PBKDF2 implementation.
+4. The recovered credential authenticates to the real OpenSSH user account.
+5. The SSH user can read the Laravel `.env` database credentials.
+6. Root's scheduled Artisan task loads rows from MySQL and invokes the same HealthChecker. The SSH user can alter a task row directly in MySQL, bypassing the Web controller's URL validation.
+7. The root-run HealthChecker reads the task's `monitoredUrl` as a local file path and POSTs the resulting body to the task's webhook URL. This can disclose root-readable material, including the root SSH private key, which is then used with the real SSH service to obtain root.
+
+**Important correction:** Root is not obtained by replacing a writable Artisan file, exploiting an Artisan CVE, or using a sudo rule. The source-supported mechanism is MySQL task-record manipulation followed by a root-run scheduled file read and webhook exfiltration.
+
+## TryToPwn implementation constraints
+
+- One Linux Docker target and one container only. Apache/PHP, MySQL, Gogs, OpenSSH and the root scheduler share that target's network namespace.
+- Expose the original public services (HTTP 80 and SSH 22). Keep Gogs bound to loopback on 3000; do not publish that port to the player.
+- Use a real Gogs v0.5.5.1010 Beta binary with SQLite, not a replacement API or modern Gogs version.
+- Rebuild the ordinary HTTP Monitoring Tool business from the recovered routes and UI: normal homepage, Test, Create, task detail, Delete, URL validation, persisted task records, frequency and only-error behavior.
+- Keep the two distinct URL paths honest: the Web controller validates submitted URLs; the root scheduler later trusts the already-persisted database row.
+- Use a real MySQL-compatible server and real OpenSSH. Any deviation from the original OS or database version must be listed in README.
+- Challenge/Flag count and locations remain undecided until the real app and attack path are implemented. Do not add a fake Flag endpoint or extra service to manufacture stages.
