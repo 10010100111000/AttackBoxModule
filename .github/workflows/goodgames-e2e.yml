@@ -44,7 +44,7 @@ jobs:
           PY
 
       - name: Syntax-check independent player and release generator
-        run: python3 -m py_compile labs/goodgames/exploit.py scripts/generate_goodgames_release.py
+        run: python3 -m py_compile labs/goodgames/app/app.py labs/goodgames/exploit.py scripts/generate_goodgames_release.py labs/goodgames/tests/blog_business.py
 
       - name: Build real Flask, SQLite and Volt target
         run: docker build --pull --progress=plain -t ttp-goodgames:e2e -f labs/goodgames/Dockerfile labs/goodgames
@@ -71,6 +71,11 @@ jobs:
           test "$ready" = 1
           docker image inspect ttp-goodgames:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
           docker stats --no-stream goodgames-target
+
+      - name: Check ordinary article navigation and reader comments
+        run: |
+          set -euo pipefail
+          docker exec -i goodgames-target python - < labs/goodgames/tests/blog_business.py
 
       - name: Run independent attacker through SQLi, hash recovery, admin login, SSTI and exact Flag
         env:

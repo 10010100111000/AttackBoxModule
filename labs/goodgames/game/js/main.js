@@ -98,6 +98,14 @@ $(window).on('load', function() {
       panel.append(account, document.createTextNode(' / '), logout);
     }).catch(() => {});
 
+  // Stock static template placeholders must not navigate to the top.
+  document.querySelectorAll('a[href="#"]').forEach(link => {
+    if (link.hasAttribute('data-toggle') || link.hasAttribute('data-target')) return;
+    link.setAttribute('aria-disabled', 'true');
+    link.setAttribute('tabindex', '-1');
+    link.addEventListener('click', event => event.preventDefault());
+  });
+
   const form = document.querySelector('.search-widget');
   if (!form) return;
   const input = form.querySelector('input');
@@ -119,4 +127,10 @@ $(window).on('load', function() {
     });
     status.textContent = term ? visible + ' matching game posts' : '';
   });
+  // Sidebar searches from the article page arrive with the same live filter.
+  const initial = new URLSearchParams(window.location.search).get('q');
+  if (initial) {
+    input.value = initial;
+    form.dispatchEvent(new Event('submit', {cancelable: true, bubbles: true}));
+  }
 })();
