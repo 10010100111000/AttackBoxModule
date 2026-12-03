@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "chemistry-web": [
+      "user-flag"
+    ],
+    "chemistry-linux": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
