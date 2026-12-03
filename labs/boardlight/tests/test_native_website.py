@@ -163,8 +163,7 @@ assert match, "Web foothold could not recover the real Dolibarr database passwor
 password = match.group(1)
 output = os.environ.get("BOARDLIGHT_CREDENTIAL_OUTPUT", "/tmp/boardlight-ssh-password")
 with open(output, "w", encoding="utf-8") as handle:
-    handle.write(password + "
-")
+    handle.write(password + chr(10))
 os.chmod(output, 0o600)
 print("PASS: Same native Web RCE disclosed the real application credential for the SSH stage")
 
