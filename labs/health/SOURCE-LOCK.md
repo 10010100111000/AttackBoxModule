@@ -74,6 +74,8 @@ The exact Laravel framework patch release has not been established by the public
 
 ## TryToPwn implementation constraints
 
+- Training-only Flag placement: seed the Web Flag into the existing `rocky` row's `description` field. It must be recovered by exploiting the real `/api/v1/users/search` SQL query and returned `username` field; do not add a custom API route.
+
 - One Linux Docker target and one container only. Apache/PHP, MySQL, Gogs, OpenSSH and the root scheduler share that target's network namespace.
 - Expose the original public services (HTTP 80 and SSH 22). Keep Gogs bound to loopback on 3000; do not publish that port to the player.
 - Use a real Gogs v0.5.5.1010 Beta binary with SQLite, not a replacement API or modern Gogs version.

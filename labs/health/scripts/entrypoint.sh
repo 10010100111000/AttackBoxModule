@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 FLAG_DIR=/opt/health/flags
-for name in user root; do
+for name in web user root; do
     path="$FLAG_DIR/$name.txt"
     [[ -s "$path" ]] || { echo "[health] missing baked $name Flag: $path" >&2; exit 1; }
     value="$(cat "$path")"
@@ -9,7 +9,8 @@ for name in user root; do
 done
 USER_FLAG="$(cat "$FLAG_DIR/user.txt")"
 ROOT_FLAG="$(cat "$FLAG_DIR/root.txt")"
-[[ "$USER_FLAG" != "$ROOT_FLAG" ]] || { echo "[health] release Flags must be distinct" >&2; exit 1; }
+WEB_FLAG="$(cat "$FLAG_DIR/web.txt")"
+[[ "$USER_FLAG" != "$ROOT_FLAG" && "$WEB_FLAG" != "$USER_FLAG" && "$WEB_FLAG" != "$ROOT_FLAG" ]] || { echo "[health] release Flags must be distinct" >&2; exit 1; }
 
 install -d -o mysql -g mysql -m 0750 /var/lib/mysql /run/mysqld
 install -d -o root -g root -m 0755 /run/sshd /root/.ssh
@@ -95,6 +96,9 @@ if [[ ! -s /opt/gogs/data/gogs.db ]]; then
 fi
 chown -R gogs:gogs /opt/gogs/data
 chmod 0750 /opt/gogs/data
+WEB_FLAG_SQL="$(cat /opt/health/flags/web.txt)"
+sqlite3 /opt/gogs/data/gogs.db "UPDATE user SET description='${WEB_FLAG_SQL}' WHERE lower_name='rocky';"
+unset WEB_FLAG_SQL
 
 ssh-keygen -A
 sshd -t

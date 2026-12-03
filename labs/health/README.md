@@ -23,6 +23,8 @@ Recovered from public source excerpts and observed requests. The original Larave
 
 The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. Normal business behavior must be tested before the exploit chain is accepted.
 
+The Gogs user-search API is a genuine internal application. For TryToPwn scoring, the existing `rocky` user's ordinary `description` field will hold the Web Flag. This is an explicitly documented training-data addition, not an original HTB Flag or a new endpoint; the SQL injection must retrieve it through the real Gogs user-search query.
+
 ## Confirmed exploit and privilege boundaries
 
 1. Redirect-following SSRF through the normal Webhook test reaches loopback Gogs despite initial URL validation.
@@ -56,6 +58,7 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 - Added a one-container Debian/PHP/Apache/MariaDB/OpenSSH runtime and the official Gogs v0.5.5 release download. Gogs is configured for loopback-only port 3000 and SQLite.
 - The original application source was not public; the Laravel code is a reconstruction from recovered source excerpts. The original Laravel patch release remains unknown.
 - The Gogs install is automated through its genuine first-run web installer. The Gogs account is `rocky`; the separate SSH account is `susanne`.
+- The Web Flag is seeded into the existing Gogs `user.description` field for `rocky`; User and Root Flags use the actual Linux account files. This is a training-only data addition, not an original HTB fact.
 - **No Docker build, container startup, Gogs install, or exploit path has passed yet.** The initial implementation needs CI-driven runtime validation and fixes before it can be treated as functional.
 
 ## Acceptance gates
