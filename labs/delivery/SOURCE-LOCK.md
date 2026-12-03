@@ -30,7 +30,8 @@ Research snapshot: 2026-12-04. Separate original observations, reconstruction pi
 
 - Upstream: https://github.com/mattermost/mattermost
 - Observed original version: 5.30.0 from the original `X-Version-Id` response header.
-- Use the official Mattermost Team Edition 5.30.0 Linux AMD64 release archive if its availability and digest can be verified. Do not substitute a current release or an unofficial container image.
+- Official archive: `https://releases.mattermost.com/5.30.0/mattermost-team-5.30.0-linux-amd64.tar.gz`.
+- Official Mattermost legacy-release documentation dates v5.30.0 to 2020-12-16. Verify the archive and SHA-256 in the image build before pinning. Do not substitute a current release or an unofficial container image.
 - Mattermost uses its real application binary, bundled web assets, database schema and SMTP delivery behavior.
 - Verify the exact release archive checksum from the official Mattermost version archive or release metadata before pinning.
 
