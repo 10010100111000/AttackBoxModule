@@ -101,7 +101,7 @@ Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, 
 Important boundary: this is engineering and ordinary-business smoke evidence only. The real SSTI to mikey SSH to FileBasedCache/Pickle to sandy to GPG/SQL backup to Linux root attack chain has not yet passed dedicated player-path E2E. The Lab remains in progress and must not be merged or described as complete until both Flag stages are proven through real exploitation.
 ## Acceptance boundary
 
-The dedicated workflow must prove:
+The full-chain player-path E2E workflow (still pending implementation and acceptance) must prove:
 1. normal registration, authentication, profile editing, post publishing, search, contact request/acceptance, comments and messaging;
 2. real Django template injection through the likes UI, account-data recovery and OpenSSH authentication as mikey, obtaining the exact User Flag;
 3. real FileBasedCache entry replacement by mikey and pickle deserialization under the sandy Gunicorn process identity;
@@ -109,4 +109,4 @@ The dedicated workflow must prove:
 5. OpenSSH root authentication and retrieval of the exact Root Flag;
 6. versioned Flag/Challenge consistency, image build, startup health, restart recovery, image size, runtime memory and PIDs.
 
-The workflow uses an independent unprivileged HTTP/SSH client. It must not use `docker exec`, target filesystem mounts, direct target database reads, image-layer inspection for Flag retrieval, hardcoded answers in place of player operations, or test-only endpoints. Worker deployment is outside this Lab's scope.
+When implemented, the full-chain workflow must use an independent unprivileged HTTP/SSH client. The current build-smoke workflow does not yet test the vulnerability chain. The full-chain workflow must not use `docker exec`, target filesystem mounts, direct target database reads, image-layer inspection for Flag retrieval, hardcoded answers in place of player operations, or test-only endpoints. Worker deployment is outside this Lab's scope.
