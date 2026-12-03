@@ -6,7 +6,7 @@
 
 - Reference: [HTB HackNet](https://www.hackthebox.com/machines/hacknet), Linux / Medium.
 - Primary technical source: [0xdf — HTB HackNet](https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html).
-- The complete original Django project repository was not located. The public source documents the vulnerable `likes()` function, `explore()` cache decorator, database/cache settings, service identity and filesystem permissions. Normal social-network functionality is reconstructed; the vulnerable behavior follows the published source excerpt. Seed account metadata is loaded by the root startup process from a root-only file; per-instance account passwords are generated at first boot and are not stored in the seed JSON or application tree. The 25 seeded users occupy IDs 2–26, so the first player-created account receives ID 27 as in the reference flow. Post #10 is authored by Glitch and starts with the same nine-user likes set shown in the public reference; Mikey is not in that list and is discovered by enumerating likes across the other posts. The release Manifest and Flag seed files are likewise excluded from the runtime application directory.
+- The complete original Django project repository was not located. The public source documents the vulnerable `likes()` function, `explore()` cache decorator, database/cache settings, service identity and filesystem permissions. Normal social-network functionality is reconstructed; the vulnerable behavior follows the published source excerpt. Seed account metadata is loaded by the root startup process from a root-only file; per-instance account passwords are generated at first boot and are not stored in the seed JSON or application tree. The 25 seeded users occupy IDs 2–26, so the first player-created account receives ID 27 as in the reference flow. Post #10 is authored by Glitch at the original reference timestamp (10 Feb 2025, 20:09 UTC) and starts with the same nine-user likes set shown in the public reference; Mikey is not in that list and is discovered by enumerating likes across the other posts. The release Manifest and Flag seed files are likewise excluded from the runtime application directory.
 - Original observations and compatibility deviations are recorded in `source-lock.json`. In particular, the exact Django, Python and MySQL Server versions are not reported publicly. This implementation fixes Django 4.2.16 and uses Debian 12 MariaDB 10.11 as a real MySQL-compatible server. That is a disclosed compatibility choice, not a claim about the original database server.
 - The vulnerable Web path uses Django's actual template engine and QuerySet. The cache path uses Django's actual FileBasedCache and Python pickle. No fake evaluator, test endpoint, mock database or Jinja2 substitution is used.
 
@@ -26,10 +26,10 @@ The database listens only on loopback. The target exposes HTTP and SSH only. The
 
 The reconstructed social network provides:
 - account registration, sign-in and sign-out;
-- real Django admin static assets and the pinned jQuery 3.7.1 distribution are served, matching the original application's static surface (the admin URL itself is not exposed);
+- real Django admin static assets, the pinned jQuery 3.7.1 distribution and the `/static/icon.png` asset are served, matching the original application's static surface (the admin URL itself is not exposed);
 - profile viewing, editing, visibility controls and real ImageField profile-image uploads (PNG/JPEG/WebP validated with Pillow);
 - post creation, Explore feed, keyword search and pagination;
-- like/unlike actions and the likes fragment;
+- like/unlike actions, expandable comment threads and the likes fragment;
 - contact requests, acceptance, comments restricted to contacts, and private messages.
 
 The normal business paths are checked through the independent HTTP client in the dedicated workflow. A separate runtime permission check verifies that mikey can access the intended world-writable cache and own User Flag, but cannot read application settings, database secrets, the root-only seed or the Root Flag. The application is not considered complete merely because its routes return HTTP 200.

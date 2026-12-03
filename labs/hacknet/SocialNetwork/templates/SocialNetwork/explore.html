@@ -12,7 +12,8 @@
         <p class="post-text">{{ post.text|linebreaksbr }}</p>
         <div class="post-actions"><button class="text-button like-button" data-post="{{ post.pk }}" type="button">{% if post.is_like %}♥ Liked{% else %}♡ Like{% endif %}</button><span class="muted like-count" data-count="{{ post.pk }}">{{ post.likes_number }} likes</span><button class="text-button likes-toggle" data-post="{{ post.pk }}" type="button">Who liked this?</button></div>
         <div class="likes-panel" id="likes-{{ post.pk }}"></div>
-        <div class="comments">
+        <button class="text-button comments-toggle" type="button" data-post="{{ post.pk }}" data-count="{{ post.comments.count }}" aria-expanded="false">Show comments ({{ post.comments.count }})</button>
+        <div class="comments" id="comments-{{ post.pk }}" hidden>
           {% for comment in post.comments.all %}<p><a href="/profile/{{ comment.author.pk }}">{{ comment.author.username }}</a> {{ comment.text }}</p>{% endfor %}
           <form method="post" action="/comment/{{ post.pk }}" class="comment-form">{% csrf_token %}<input name="text" maxlength="2000" placeholder="Comment (contacts only)" required><button type="submit">Send</button></form>
         </div>
@@ -53,6 +54,16 @@ $(function() {
     $.get("/likes/" + id, function(html) {
       panel.html(html);
     });
+  });
+
+  $(".comments-toggle").on("click", function() {
+    const button = $(this);
+    const id = button.data("post");
+    const panel = $("#comments-" + id);
+    const expanded = button.attr("aria-expanded") === "true";
+    panel.prop("hidden", expanded);
+    button.attr("aria-expanded", String(!expanded));
+    button.text((expanded ? "Show" : "Hide") + " comments (" + button.data("count") + ")");
   });
 });
 

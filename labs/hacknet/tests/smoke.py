@@ -87,6 +87,12 @@ def main() -> None:
     require(anonymous_search.status_code == 302 and anonymous_search.headers.get("Location") == "/", "Private search did not redirect anonymous visitors to the home page")
     css = requests.get(BASE + "/static/style.css", headers={"Host": HOST}, timeout=15)
     require(css.status_code == 200 and "profile-head" in css.text, "Static CSS did not load")
+    icon = requests.get(BASE + "/static/icon.png", headers={"Host": HOST}, timeout=15)
+    require(icon.status_code == 200 and icon.headers.get("Content-Type", "").startswith("image/png") and icon.content.startswith(b"\\x89PNG"), "Original static icon route did not serve a PNG")
+    static_listing = requests.get(BASE + "/static/", headers={"Host": HOST}, timeout=15)
+    require(static_listing.status_code == 403, "Static directory listing should remain disabled")
+    admin_url = requests.get(BASE + "/admin/", headers={"Host": HOST}, timeout=15)
+    require(admin_url.status_code == 404, "Django admin URL should not be exposed")
     admin_css = requests.get(BASE + "/static/admin/css/base.css", headers={"Host": HOST}, timeout=15)
     require(admin_css.status_code == 200 and len(admin_css.content) > 1000, "Django admin static assets were not collected")
     jquery_js = requests.get(BASE + "/static/jquery-3.7.1.min.js", headers={"Host": HOST}, timeout=15)
@@ -127,8 +133,9 @@ def main() -> None:
     require(
         post10_card is not None
         and 'href="/profile/9"' in post10_card.group(0)
-        and "glitch" in post10_card.group(0),
-        "Post #10 is not authored by the reference Glitch account",
+        and "glitch" in post10_card.group(0)
+        and "Feb. 10, 2025 · 20:09" in post10_card.group(0),
+        "Post #10 is not authored by Glitch at the original reference timestamp",
     )
     seed_likes = alice.get(BASE + "/likes/10", timeout=15)
     post10_users = ("hexhunter", "shadowcaster", "blackhat_wolf", "glitch", "codebreaker", "shadowmancer", "whitehat", "brute_force", "shadowwalker")

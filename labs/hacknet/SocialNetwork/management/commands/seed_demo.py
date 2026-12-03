@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import secrets
 import subprocess
+from datetime import datetime, timedelta, timezone as datetime_timezone
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
@@ -96,11 +97,13 @@ class Command(BaseCommand):
                     for offset in range(7)
                 )
 
+            post_date = datetime(2025, 2, 10, 20, 9, tzinfo=datetime_timezone.utc) + timedelta(hours=number - 10)
             article, _ = SocialArticle.objects.update_or_create(
                 pk=number,
                 defaults={
                     "author": author,
                     "text": seed["post_templates"][number % len(seed["post_templates"])] + f" Field note #{number}.",
+                    "date": post_date,
                 },
             )
             article.likes.set([users_by_id[user_id] for user_id in liked_ids])

@@ -19,7 +19,9 @@
     "cache_permissions": "Directory sandy:www-data 0777; cache files sandy:www-data 0600. Encrypted backup files are sandy:sandy 0644 and readable by mikey; sandy's home and .gnupg are sandy:sandy 0700.",
     "web_process": "Gunicorn runs as sandy:www-data with three workers",
     "gpg_passphrase": "Recovered from the armored private-key export with Hashcat mode 17010 and the rockyou wordlist in the public reference walkthrough.",
-    "jquery": "3.7.1, observed from /static/jquery-3.7.1.min.js"
+    "jquery": "3.7.1, observed from /static/jquery-3.7.1.min.js",
+    "post_10": "Post #10 is authored by glitch and dated 2025-02-10 20:09 (UTC); the public writeup's SSTI walkthrough targets /likes/10.",
+    "static_icon": "/static/icon.png returns a PNG asset; /static/ directory listing is disabled."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -36,7 +38,9 @@
     "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; known original IDs from the published likes queries are preserved, and the first player-created account is ID 27.",
     "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path.",
     "jquery": "Official jQuery 3.7.1 minified distribution from jquery/jquery tag 3.7.1, served as a local static asset and used by the Explore like/likes interactions.",
-    "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance."
+    "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance.",
+    "post_dates": "Seeded Post #10 uses the original observed timestamp 2025-02-10 20:09 UTC. Other seed post timestamps are placed at one-hour intervals around it so the Explore feed remains deterministic.",
+    "comment_ui": "Explore comment threads are collapsed by default and expanded on demand, matching the original click-to-expand interaction."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -83,7 +87,10 @@
       "Pinned jQuery 3.7.1 asset is served locally; real Django admin static assets are collected.",
       "Missing and hidden profile routes use Django's default production 404 response.",
       "Seeded Post #10 matches the original nine-user likes set; Post #14 matches its published subset; Mikey is discoverable across other post likes.",
-      "Post-restart target health and process footprint are measured after a clean container restart."
+      "Post-restart target health and process footprint are measured after a clean container restart.",
+      "Static /static/icon.png returns a PNG; /static/ directory listing is disabled; /admin/ remains unregistered.",
+      "Post #10 is rendered by glitch at 2025-02-10 20:09 UTC.",
+      "Explore comment threads expand/collapse through the local jQuery interaction."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
