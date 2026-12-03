@@ -75,7 +75,7 @@ chown root:root /root/root.txt
 chmod 0600 /root/root.txt
 chown root:root /usr/local/go/bin/terraform-provider-examples /usr/bin/terraform
 chmod 0755 /usr/local/go/bin/terraform-provider-examples /usr/bin/terraform /usr/local/bin/previous-entrypoint
-printf 'hello from the PreviousJS examples provider\n' > /root/examples/hello-world.ts
+# Keep the original example as the initial Terraform provider source.
 chown root:root /root/examples/hello-world.ts
 chmod 0644 /root/examples/hello-world.ts
 chown root:root /opt/examples/main.tf
