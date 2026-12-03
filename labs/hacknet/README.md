@@ -100,6 +100,25 @@ Measured on the GitHub Actions runner:
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0 and mysqlclient 2.2.4.
 
 Important boundary: this is engineering and ordinary-business smoke evidence only. The real SSTI to mikey SSH to FileBasedCache/Pickle to sandy to GPG/SQL backup to Linux root player path has not yet been independently verified end to end. CI deliberately stops at engineering, normal-business and permission checks; it does not execute the full attack chain. The Lab remains in progress and must not be merged or described as complete until both Flag stages are proven through real exploitation.
+## Latest engineering CI evidence — 2026-12-04
+
+<badge color="success">PASS</badge> [GitHub Actions #47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591) — commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3`
+
+- Flag Manifest and Challenge answers match the exact User/Root Flag files baked into the image; file owners and modes are checked
+- One Debian 12 image builds and starts; MariaDB, Django, Nginx, Gunicorn and OpenSSH pass health checks
+- Normal business smoke includes registration, login, profile editing, real ImageField/Pillow upload, posts, search, contacts, comments, messages, likes and Explore
+- Runtime permission checks prove mikey can read the User Flag and encrypted SQL backups, write the cache directory, and cannot read root/database secrets, Django settings, Sandy's GPG key or recovery archive
+- Container restart and health recovery pass
+
+Measured on the GitHub Actions runner:
+
+| Measurement | First start | After restart |
+|---|---:|---:|
+| Memory | 190.4 MiB | 174.3 MiB |
+| PIDs | 29 | 27 |
+
+<text color="secondary" size="sm">Image size: 389,618,001 bytes (about 371.6 MiB). These are CI container measurements, not a production Worker benchmark.</text>
+
 ## Acceptance boundary
 
 Manual player-path verification (not automated in CI) must prove:
