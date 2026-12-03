@@ -1,10 +1,22 @@
 # syntax=docker/dockerfile:1.7
-# Validate PHP source in a disposable stage; the runtime receives no build tooling.
+# The original SourceCodester Payroll Management System is fetched at a fixed commit.
+FROM alpine:3.22 AS payroll-source
+RUN apk add --no-cache git python3
+RUN git init /source \
+ && git -C /source remote add origin https://github.com/freesourcecode/Payroll-Management-System-Project-in-PHP-with-Source-Code.git \
+ && git -C /source fetch --depth=1 origin 94f5bc4195b2de2301572f093159a568d016cf97 \
+ && git -C /source checkout --detach FETCH_HEAD
+COPY scripts/prepare_trick_payroll_source.py /tmp/prepare-payroll.py
+RUN python3 /tmp/prepare-payroll.py /source /export
+
+# Validate both reconstructed marketing pages and the prepared upstream Payroll source.
 FROM alpine:3.22 AS web-build
 RUN apk add --no-cache php84 php84-mysqli php84-session
 WORKDIR /build
 COPY site/ ./site/
-RUN find site -type f -name '*.php' -print0 | xargs -0 -r -n1 php84 -l
+COPY --from=payroll-source /export/web/ ./payroll/
+COPY --from=payroll-source /export/payroll.sql ./payroll.sql
+RUN find site payroll -type f -name '*.php' -print0 | xargs -0 -r -n1 php84 -l
 
 FROM alpine:3.22 AS runtime
 RUN apk add --no-cache \
@@ -25,7 +37,8 @@ RUN apk add --no-cache \
     && rm -f /etc/php84/php-fpm.d/www.conf
 
 COPY --from=web-build /build/site/default/ /var/www/default/
-COPY --from=web-build /build/site/payroll/ /var/www/payroll/
+COPY --from=web-build /build/payroll/ /var/www/payroll/
+COPY --from=web-build /build/payroll.sql /opt/trick/payroll.sql
 COPY --from=web-build /build/site/market/ /var/www/market/
 COPY flags/database.txt /opt/trick/flags/database.txt
 COPY flags/file-disclosure.txt /etc/nginx/audit/payroll-audit.txt
