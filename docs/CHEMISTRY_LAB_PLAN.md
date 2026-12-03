@@ -46,6 +46,7 @@
 
 - Generate immutable release Flags through the repository's existing versioned release process.
 - Bake Flag values into the actual intended target locations and synchronize each exact value to its Challenge `quiz.answer`.
+- Keep immutable source values under `/run/chemistry-secrets/` with root-only directory/file permissions. The entrypoint installs target files idempotently on every start; it must never delete the source values or expose them to UID 1001.
 - Do not generate or rotate Flags at container startup.
 - The Web Challenge covers CIF upload/parser execution and the User Flag. The Linux privilege-escalation Challenge is progressive: it reuses the same User Flag as its prerequisite, then adds the loopback service/tunnel, aiohttp traversal, root SSH and Root Flag. Players must be able to solve both stages from a fresh target instance; do not assume Challenge state is persisted between launches.
 - Only expose a stage after its real player-side E2E has passed.
