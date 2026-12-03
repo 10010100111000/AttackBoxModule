@@ -1,0 +1,151 @@
+name: Imagery three-Flag full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/imagery/**"
+      - "challenges/imagery-web/**"
+      - "challenges/imagery-linux/**"
+      - "scripts/generate_imagery_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/imagery-e2e.yml"
+  push:
+    branches: [main, lab/htb-imagery-single-machine]
+    paths:
+      - "labs/imagery/**"
+      - "challenges/imagery-web/**"
+      - "challenges/imagery-linux/**"
+      - "scripts/generate_imagery_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/machine-research.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/imagery-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Verify immutable release Flags and Challenge answers
+        id: flags
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_imagery_release.py --version 1.0.0
+          git diff --exit-code -- labs/imagery/flags/ labs/imagery/seed/live-db.json challenges/imagery-web/ challenges/imagery-linux/
+          python3 - <<'PY'
+          import json, os
+          manifest = json.load(open("labs/imagery/flags/releases/1.0.0.json", encoding="utf-8"))
+          flags = manifest["flags"]
+          assert manifest["lab"] == "imagery" and manifest["version"] == "1.0.0"
+          assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
+          for name, value in flags.items():
+              print("::add-mask::" + value)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write(f"{name}={value}" + chr(10))
+          print("PASS: release Manifest, seed database and all Challenge answers are synchronized")
+          PY
+
+      - name: Validate Python, JSON, generated writeups and curriculum
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/imagery/*.py labs/imagery/bot/review.py labs/imagery/scripts/*.py labs/imagery/tests/test_attack_chain.py scripts/generate_imagery_release.py
+          bash -n labs/imagery/scripts/entrypoint.sh
+          python3 -m json.tool labs/imagery/flags/releases/1.0.0.json >/dev/null
+          python3 -m json.tool labs/imagery/seed/live-db.json >/dev/null
+          python3 -m json.tool labs/imagery/seed/backup-db.json >/dev/null
+          python3 -m json.tool labs/imagery/writeup-challenges.json >/dev/null
+          python3 scripts/sync_challenge_writeups.py --lab imagery --check
+          python3 scripts/generate_lab_skill_coverage.py
+          python3 scripts/validate_web_curriculum.py
+
+      - name: Build the single target image
+        run: |
+          docker build --pull --progress=plain -t ttp-imagery:ci -f labs/imagery/Dockerfile labs/imagery
+          docker image inspect ttp-imagery:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Build the disposable independent player
+        run: docker build --pull --progress=plain -t ttp-imagery-player:ci -f labs/imagery/tests/Dockerfile.attacker labs/imagery/tests
+
+      - name: Start one isolated target container
+        run: |
+          set -euo pipefail
+          docker network create --internal imagery-acceptance
+          docker run -d --name imagery-target --network imagery-acceptance --network-alias imagery-target --memory 1400m --cpus 2 --pids-limit 256 -p 127.0.0.1:18000:8000 -p 127.0.0.1:12222:22 ttp-imagery:ci
+          ready=0
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect -f '{{.State.Status}}' imagery-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' imagery-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs imagery-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Smoke-check the normal public application surface
+        run: |
+          set -euo pipefail
+          curl -fsS http://127.0.0.1:18000/ | grep -q "Image Gallery"
+          curl -fsS http://127.0.0.1:18000/login | grep -q "Sign in"
+          curl -fsS http://127.0.0.1:18000/register | grep -q "Create account"
+          curl -fsS http://127.0.0.1:18000/about | grep -q "Image management"
+          curl -fsS http://127.0.0.1:18000/static/app.css >/dev/null
+          curl -fsS http://127.0.0.1:18000/static/app.js >/dev/null
+          curl -fsS http://127.0.0.1:18000/healthz | grep -q '"status":"ok"'
+
+      - name: Execute the real three-stage player attack chain
+        env:
+          EXPECTED_WEB_FLAG: ${{ steps.flags.outputs.web }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          docker run --rm --name imagery-attacker --network imagery-acceptance --network-alias imagery-attacker --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://imagery-target:8000 -e EXPECTED_WEB_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG ttp-imagery-player:ci
+
+      - name: Verify restart health and record runtime footprint
+        run: |
+          docker restart imagery-target
+          ready=0
+          for attempt in $(seq 1 60); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' imagery-target)"
+            [ "$health" = healthy ] && { ready=1; break; }
+            [ "$health" = unhealthy ] && { docker logs imagery-target; exit 1; }
+            sleep 2
+          done
+          test "$ready" = 1
+          docker image inspect ttp-imagery:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker stats --no-stream imagery-target
+
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs --tail 160 imagery-target || true
+
+      - name: Commit generated Lab coverage reports
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          git commit -m "docs(imagery): regenerate Lab skill coverage"
+          git push origin "HEAD:$TARGET_BRANCH"
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f imagery-target imagery-attacker || true
+          docker network rm imagery-acceptance || true

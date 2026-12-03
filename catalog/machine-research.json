@@ -67,10 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 92,
+        "candidate_recorded": 91,
         "not_reviewed": 215,
         "existing_lab": 33,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 2
       }
     },
     "offsec_pg_linux": {
@@ -257,13 +257,13 @@
         "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
-          "Stored XSS in the administrator bug-report view -> session disclosure -> administrative log path traversal",
-          "ImageMagick crop shell injection -> web account -> pyAesCrypt backup and MD5 credential recovery -> mark User Flag",
-          "SSH key pivot -> reconstructed Charcol password reset and auto-job management -> real root cron -> Root Flag"
+          "Stored XSS in the administrator bug-report view -> session disclosure -> administrative log path traversal -> Web Flag",
+          "ImageMagick crop shell injection -> web account -> pyAesCrypt backup and MD5 credential recovery -> local su mark User Flag",
+          "Reconstructed Charcol password reset and auto-job management -> real root cron -> Root Flag"
         ],
         "merge_status": "single_target_implementation_in_progress",
         "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
-        "note": "用户已明确同意选定 Imagery。一个 Linux Docker 目标容器；目标内使用真实 Chromium 管理员审核、ImageMagick、OpenSSH、cron。攻击端仅用于 CI，独立且非特权。原始自定义 Flask 源码未找到；Charcol 是依据公开 CLI 行为的功能重建，不声称原二进制复刻。正式完成状态以最终 E2E/Flag/课程校验为准。"
+        "note": "One Linux Docker target and three versioned Flags. The Web Flag is a TryToPwn teaching extension in an existing admin-only audit record; original User/Root stages remain separate. User transition is local su, not an added SSH-key pivot. Original Flask source and Charcol binary are unavailable; reconstruction differences are documented. Full E2E pending."
       }
     ],
     "selected_next_new_lab": {
@@ -776,12 +776,12 @@
         "difficulty": "Medium",
         "release_date": "27 Sep 2025",
         "status": "implementation_in_progress",
-        "existing_lab_id": null,
+        "existing_lab_id": "imagery",
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "用户已明确选定 Imagery。正在按一台 Linux Docker 目标重建：保留真实 Flask/Chromium/XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt 备份、mark SSH 与 Charcol root cron；原始应用源码及 Charcol 二进制不可得，重建差异会明确记录。",
+        "selection_note": "用户已明确选定 Imagery。单机重建包含真实 Flask/Chromium/XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt 备份和 Charcol root cron；mark 通过本地 su 转换，不增加 SSH 密码或 SSH key 阶段。原始应用源码及 Charcol 二进制不可得，重建差异会明确记录。",
         "tags": [
           "xss",
           "flask",
