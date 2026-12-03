@@ -78,10 +78,12 @@ Each stage is a separate invocation on a disposable **UID 65534** test container
 
 This validates Flag reachability starting from the relevant already-established access, **not** the independent discovery/recovery of that access from stage zero. It does not imply that every daloRADIUS auxiliary management feature or billing function has been tested.
 
-## Pre-merge documentation and Challenge checklist
+## Main-branch status and remaining validation
 
-- Source code, service ports, normal account dataset and unsupported modules are documented above.
-- The three Challenge files are `challenges/integrated/underpass/Underpass.md`, `challenges/network-services/underpass/snmp.md`, and `challenges/linux-privilege-escalation/underpass/mosh.md`. They all reference the **same** Lab and reuse the two immutable Flag answers. Public instructions do not reveal the upstream operator URL, password, hash, or Mosh route.
-- Before merging, run `python3 scripts/generate_underpass_release.py --version 0.1.0` and confirm no file diff; check the dedicated Underpass CI and curriculum consistency pass on the actual PR head.
-- **Distinguish stage-based Flag reachability from full-chain E2E:** the dedicated independent client genuinely reads both Flag files over SSH and Mosh UDP, but initial SNMP enumeration and offline hash recovery are not replayed in these stage tests. Record stage verification separately; reserve `e2e_ci_status: passed` for evidence covering the catalog's defined full attack path.
-- Once merged to `main`, inspect the normal GHCR publish job; no Worker deployment is part of this change.
+- [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135) added the authentic daloRADIUS target and was merged on 2026-12-02.
+- [PR #146](https://github.com/10010100111000/AttackBoxModule/pull/146) added the independent staged User/Root Flag reads and was merged on 2026-12-02.
+- Main-branch image build and GHCR publication succeeded in [run 46988857028](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028); the image is published as `underpass-latest`.
+- The three Challenge files are `challenges/integrated/underpass/Underpass.md`, `challenges/network-services/underpass/snmp.md`, and `challenges/linux-privilege-escalation/underpass/mosh.md`. They reference the same Lab and reuse the two immutable Flag answers. Public instructions do not reveal the upstream operator URL, password, hash, or Mosh route.
+- **Distinguish stage-based Flag reachability from full-chain E2E:** the independent client genuinely reads both Flag files over SSH and Mosh UDP, but initial SNMP enumeration and offline hash recovery are not replayed in these stage tests. This is not evidence of a complete SNMP-to-root replay.
+- **Remaining Web validation:** native operator login, account listing/detail and create/report page rendering are checked. Submitting the native daloRADIUS create/edit/delete forms, live accounting reports, billing and NAS workflows remain unverified. The source pages exist; do not describe those operations as fully tested until separate HTTP acceptance covers them.
+- Worker deployment is outside this Lab's scope.

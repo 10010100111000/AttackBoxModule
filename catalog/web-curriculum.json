@@ -586,6 +586,71 @@
       "e2e_ci_commit": "05f5c1048a297961e0ff42745e8fae2fbc39bfe2"
     },
     {
+      "id": "boardlight",
+      "path": "labs/boardlight",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "http_host",
+        "auth_session",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47128596397",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Merged into main as 50bbc84 and published to ghcr.io/10010100111000/attackbox-labs:boardlight-latest (digest sha256:ca33ae216f98406967625010fc242ef5d3c607b221fdbe2e5f75626754d444cc; publish CI #47132990252). Continuous full-chain CI #47132270054 PASSED: native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads real CRM DB credential; credential authenticates real SSH larissa session returning exact User Flag; same SSH identity uses genuine Enlightenment 0.23.1-4 SUID helper to obtain effective UID 0 proof and exact Root Flag. Public business pages/form, CRM records, release sync, curriculum validation, health and restart pass. Original larissa adm group restored. CI image 285,143,425 bytes, runtime 110.6 MiB, 41 PIDs. One target container and one continuous external-client flow. No Worker changes.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
+        "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
+        "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
+        "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
+        "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
+        "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
+      },
+      "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47132270054",
+      "e2e_ci_commit": "c877097a014ec01fe0c032b3fe51618a42a3fab2",
+      "challenge_slugs": [
+        "boardlight-web",
+        "boardlight"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560",
+        "scope": "One external client, one target container, continuous native CMS Web RCE -> credential recovery -> real SSH login -> Enlightenment SUID Root; exact Web/User/Root Flags verified"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "bountyhunter",
       "path": "labs/bountyhunter",
       "track": "web",
@@ -2376,12 +2441,12 @@
         "idor.vertical"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655",
-      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated HTTP stages and normal business paths passed. Desktop/mobile Chromium browser checks also passed (15 screenshots; no horizontal overflow, JS errors or first-party HTTP errors). Final tested image 148,698,024 bytes; startup memory 56.7 MiB; 3 PIDs.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
+      "note": "MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Dedicated HTTP stages and normal business paths passed. A small desktop-browser smoke check verified the real login, seller, invoice and admin pages, upstream CSS/JS, and core invoice controls; no mobile or product-design acceptance is in scope. Final tested image 148,668,970 bytes; startup memory 56.49 MiB; 3 PIDs.",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655",
-      "e2e_ci_commit": "c3a4a380debd78eee069a72781af319b6bb646cc",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578",
+      "e2e_ci_commit": "00645a3c0100c62acb9f2a2720e738df1cebdb2b",
       "challenge_slugs": [
         "challenges/ledger-invoice-archive/Invoice-Archive.md",
         "challenges/ledger-stock-transfer/Stock-Transfer.md",
@@ -2393,7 +2458,7 @@
         "key_constraint_or_mechanism": "Missing invoice owner validation; unscoped product lookup in invoice creation; authenticated seller directory without admin role authorization",
         "attack_path": "Seller session -> cross-seller invoice detail -> foreign seller product reference in a new invoice -> authenticated admin seller directory",
         "incremental_learning_value": "A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records.",
-        "confidence": "MIT upstream pinned; one-target Docker build, startup/health, all normal business and three staged real-HTTP Flag checks passed; desktop/mobile Chromium rendered 15 pages/screenshots with zero layout, JS or first-party HTTP errors."
+        "confidence": "MIT upstream pinned; one-target Docker build, startup/health, normal business and three staged real-HTTP Flag checks passed; a small desktop Chromium smoke test verified core seller/admin pages and invoice controls with no first-party HTTP or JavaScript errors."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -3232,7 +3297,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成分阶段 E2E，之后继续处理 main 中已有的 HTB Conversor。",
+    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成 HTTP E2E 与基础桌面页面 smoke，之后继续处理 main 中已有的 HTB Conversor。",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -3264,11 +3329,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "候选库冻结，逐台独立复刻。Ledger 是当前新增的独立训练 Lab（PR #179，基于 MIT Flask 发票管理应用），已通过单目标分阶段 HTTP E2E；HTB Conversor 仍保留为 main 现有待完成项，Ledger 完成评审后再恢复原排期。",
+    "preferred_start": "Ledger（PR #179）已完成真实业务、版本化 Flag、单容器构建、分阶段 HTTP E2E 和必要桌面页面 smoke；合并后继续 main 中已有的 HTB Conversor。候选库继续冻结，Java 排最后。",
     "next_candidates": [
       "conversor"
     ],
-    "next_review": "2026-12-03：Ledger（PR #179）已完成真实业务、版本化 Flag、单容器构建与分阶段 HTTP E2E；合并后按现有排期继续 HTB Conversor。候选库继续冻结，Java 排最后。",
+    "next_review": "2026-12-03：Ledger（PR #179）已完成并待合并；之后按原排期继续 HTB Conversor。候选库继续冻结，Java 排最后。",
     "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。完成若干单机并有实测证据后，再判断是否值得合并。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",

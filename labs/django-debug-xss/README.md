@@ -19,6 +19,13 @@ The learner-facing Challenge is [Harbor Lights](../../challenges/xss/harbor-regi
 
 A public community registry provides profile registration and a separate editorial submissions page. Players enumerate pages, observe that usernames are unique, explore unexpected registration errors, and submit profile URLs for review. This is not a standalone alert-box proof.
 
+### Ordinary registry pages
+
+The first Web-fidelity pass found that the public home consisted of a single registration form, explicitly spotlighted the unique-handle constraint, and provided no way to browse actual member profiles. The website now exposes ordinary Home, Community Profiles and Editorial navigation. The home page renders recent members from the actual PostgreSQL/Django User model; /profiles/ lists registered members and /profiles/<numeric-id>/ displays a real member record with a proper missing-profile state. Successful registration displays a confirmation with a route to the directory. Member handles are HTML-escaped in all normal views, and the public registration form no longer advertises the backend unique-key implementation. No placeholder user cards, fake profile data, third-party frontend dependencies or new database tables are used.
+
+The original User.objects.create() call, PostgreSQL unique constraint, native Django 1.11.4 technical-500 rendering, editorial queue, editor session, bot browser and Flag flow are unchanged. The independent network acceptance now checks ordinary registration, profile listing/details and HTML escaping before running the existing Django error/XSS path. No extra target container or Worker changes.
+
+
 Targeted learning path:
 
 1. Discover the normal registration functionality.

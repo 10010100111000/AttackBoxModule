@@ -1,6 +1,6 @@
 # Down — single-container HTB Down Web-to-root reconstruction
 
-**Status:** [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129), not merged or published. Release 0.3.0 **four-Flag independent full-chain E2E passed** ([run 46957566005](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005)). The previous 0.2.0 two-Flag evidence is retained as history.
+**Status:** [PR #129](https://github.com/10010100111000/AttackBoxModule/pull/129) merged on 2026-12-02. The main-branch image workflow built and published `down-latest` successfully ([run 46960213740](https://github.com/10010100111000/AttackBoxModule/actions/runs/46960213740)). Release 0.3.0 **four-Flag independent full-chain E2E passed** ([run 46957566005](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005)). The previous 0.2.0 two-Flag evidence is retained as history.
 
 This is independently authored PHP based on the public HTB Down source excerpts, **not** an official HTB image.
 

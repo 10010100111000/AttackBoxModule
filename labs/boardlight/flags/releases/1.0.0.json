@@ -1,0 +1,21 @@
+{
+  "lab": "boardlight",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{zpiaxxbtwbg62g4g}",
+    "user": "TTP{nlth7teztkal4ney}",
+    "root": "TTP{g5lz4un5hot7pp2y}"
+  },
+  "locations": {
+    "web": "/var/lib/boardlight/web.txt",
+    "user": "/home/larissa/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "root:www-data 0640",
+    "user": "larissa:larissa 0600",
+    "root": "root:root 0600"
+  },
+  "notes": "The full machine uses one container. Web/User/Root flags are baked at image build. The user flag is restricted to larissa so the SSH stage has a distinct objective."
+}

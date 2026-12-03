@@ -1,10 +1,14 @@
 # HTB Cronos — source-backed one-container reconstruction
 
-**Status: PR #134; four-stage independent full-chain E2E verified. Not yet merged or GHCR-published.** Independent reproduction, not a redistribution of the original HTB VM or its visual assets.
+**Status:** [PR #134](https://github.com/10010100111000/AttackBoxModule/pull/134) merged on 2026-12-02. The main-branch image workflow built and published `cronos-latest` successfully ([run 46964851996](https://github.com/10010100111000/AttackBoxModule/actions/runs/46964851996)). Four-stage independent full-chain E2E passed ([run 46963748238](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238)). Independent reproduction, not a redistribution of the original HTB VM or its visual assets.
 
 ## Public primary sources
 - https://0xdf.gitlab.io/2020/04/14/htb-cronos.html
 - https://davidhamann.de/2020/02/02/htb-writeup-cronos/
+
+## Public website
+
+The public `cronos.test` and `www.cronos.test` hosts now serve the original-style minimal Cronos landing page through the real Laravel application: a centered Cronos wordmark and working links to Laravel Documentation, Laracasts, Laravel News, Forge and GitHub. The IP address still serves the Apache default page, and `admin.cronos.test` remains a separate PHP login portal. The page is intentionally sparse, matching the original public site rather than inventing unrelated marketing features.
 
 ## Target services
 - **BIND9**, authoritative DNS on both TCP/UDP 53. Dynamic `cronos.test` forward zone and matching reverse /24 PTR zone assembled from the **actual Docker address**, AXFR allowed.
