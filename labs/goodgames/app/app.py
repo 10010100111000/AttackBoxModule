@@ -240,7 +240,7 @@ def blog_comments():
     message = request.form.get("message", "").strip()
     if (not 2 <= len(name) <= 100 or
         not 5 <= len(email) <= 190 or
-        (email.count("@") != 1 or "." not in email.split("@")[-1) or
+        (email.count("@") != 1 or "." not in email.split("@")[-1]) or
         not 3 <= len(subject) <= 180 or not 10 <= len(message) <= 4000):
         return "Please complete the comment form with valid details.", 422
     with database() as conn:
