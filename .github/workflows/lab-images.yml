@@ -223,6 +223,34 @@ jobs:
                   if 'lab: funnel' not in challenge or answers != [flag]:
                       raise SystemExit('Funnel Challenge answer does not match release manifest')
                   print(f'Funnel image release {version}: Manifest = PostgreSQL seed = Challenge answer')
+              if selected_path == root / 'cat':
+                  import json
+                  manifest_path = repo / 'labs/cat/flags/releases' / f'{version}.json'
+                  if not manifest_path.is_file():
+                      raise SystemExit(f'Cat release manifest does not exist: {version}')
+                  manifest = json.loads(manifest_path.read_text())
+                  flags = manifest.get('flags', {})
+                  if manifest.get('version') != version or set(flags) != {'web', 'user', 'root'}:
+                      raise SystemExit('Cat release manifest is invalid or version-mismatched')
+                  if len(set(flags.values())) != 3:
+                      raise SystemExit('Cat release must contain three distinct Web/User/Root Flags')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/cat/flags/{name}.txt'
+                      if not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value):
+                          raise SystemExit(f'Cat {name} Flag has an invalid format')
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Cat {name} image seed does not match release manifest')
+                  challenge_paths = {
+                      'challenges/xss/cat-contest/Cat Contest.md': ['web'],
+                      'challenges/linux-privilege-escalation/cat-linux/Cat Operations.md': ['user', 'root'],
+                      'challenges/integrated/cat-complete/Cat.md': ['web', 'user', 'root'],
+                  }
+                  for path, names in challenge_paths.items():
+                      challenge = (repo / path).read_text()
+                      answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
+                      if 'lab: cat' not in challenge or answers != [flags[name] for name in names]:
+                          raise SystemExit(f'Cat Challenge answers do not match release manifest: {path}')
+                  print(f'Cat image release {version}: Manifest = three baked seeds = all Challenge answers')
               selected_dirs = {selected_path}
           else:
               if event == 'pull_request':
@@ -333,6 +361,36 @@ jobs:
                   if web_answers != [flags['web']] or full_answers != [flags['web'], flags['user'], flags['root']]:
                       raise SystemExit('Environment Challenge answers do not match the selected release manifest')
                   version_image = f'ghcr.io/{owner}/attackbox-labs:environment-v{release_version}'
+              elif automatic_publish and slug == 'cat':
+                  releases = repo / 'labs/cat/flags/releases'
+                  manifests = sorted(releases.glob('*.json'), key=lambda item: tuple(int(part) for part in item.stem.split('.')))
+                  if not manifests:
+                      raise SystemExit('Cat release manifest is missing; refusing to publish an unversioned Cat image')
+                  import json
+                  manifest = json.loads(manifests[-1].read_text())
+                  release_version = manifest.get('version')
+                  if release_version != manifests[-1].stem or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', str(release_version)):
+                      raise SystemExit('Cat release manifest version is invalid or does not match its filename')
+                  flags = manifest.get('flags', {})
+                  if set(flags) != {'web', 'user', 'root'} or len(set(flags.values())) != 3:
+                      raise SystemExit('Cat release manifest must contain three distinct Web/User/Root Flags')
+                  for name, value in flags.items():
+                      seed = repo / f'labs/cat/flags/{name}.txt'
+                      if not isinstance(value, str) or not re.fullmatch(r'TTP\{[a-z2-7]{16}\}', value):
+                          raise SystemExit(f'Cat {name} Flag has an invalid format')
+                      if not seed.is_file() or seed.read_text().strip() != value:
+                          raise SystemExit(f'Cat {name} image seed does not match release manifest')
+                  challenge_paths = {
+                      'challenges/xss/cat-contest/Cat Contest.md': ['web'],
+                      'challenges/linux-privilege-escalation/cat-linux/Cat Operations.md': ['user', 'root'],
+                      'challenges/integrated/cat-complete/Cat.md': ['web', 'user', 'root'],
+                  }
+                  for path, names in challenge_paths.items():
+                      challenge = (repo / path).read_text()
+                      answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
+                      if 'lab: cat' not in challenge or answers != [flags[name] for name in names]:
+                          raise SystemExit(f'Cat Challenge answers do not match release manifest: {path}')
+                  version_image = f'ghcr.io/{owner}/attackbox-labs:cat-v{release_version}'
               items.append({'context': directory.relative_to(repo).as_posix(), 'slug': slug,
                   'image': image, 'sha_image': sha_image, 'version_image': version_image,
                   'version': version if publishing else ''})
