@@ -40,25 +40,13 @@
 
 ## Resource and CI evidence
 
-Latest full validation: [GitHub Actions run #47138467655](https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655).
+Latest validation: [Ledger HTTP + desktop browser smoke #47143215578](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578).
 
-- Runtime image: **148,698,024 bytes** (about 141.8 MiB).
-- Startup memory sample: **56.7 MiB**.
+- Runtime image: **148,668,970 bytes** (about 141.8 MiB).
+- Startup memory sample: **56.49 MiB**.
 - Process count sample: **3 PIDs**.
 - One target container, limited to 768 MiB RAM, 2 CPUs and 256 PIDs in CI.
-- Real HTTP tests verified all three Flag stages, normal invoice creation, tenant-scoped lists, registration and the admin authorization negative control.
+- Real HTTP tests verify normal business flows, all three Flag stages, tenant-scoped lists, registration and role controls.
+- A small desktop Chromium smoke verifies the real login, seller, invoice and admin pages, CSS/JS delivery and invoice controls. It is not a visual redesign or mobile-compatibility audit.
 
-### Browser rendering and interaction validation
-
-[Desktop/mobile Chromium run #47138467655](https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655) passed against the same single target container.
-
-- 15 screenshots captured: login, seller dashboard, products, customers, invoice list/create/detail, admin dashboard/seller list/edit, and mobile dashboard/products/customers/invoices/invoice creation.
-- Desktop viewport: 1440 × 1000; mobile viewport: 390 × 844.
-- No horizontal document overflow, clipped navigation, or back-button/brand overlap.
-- Zero JavaScript page errors and zero first-party HTTP errors.
-- Customer add/cancel and invoice product selection/total calculation were exercised.
-- [Download/view the 15-page screenshot artifact](https://github.com/10010100111000/AttackBoxModule/actions/runs/47138467655/artifacts/15743060196) (retained by Actions for 7 days).
-
-Chromium and Playwright run only on the GitHub Actions runner. Neither is installed in or published with the target image.
-
-The source patch checks exact upstream code blocks during image build. Docker build, startup/health, normal business paths, all three real HTTP Flag stages, and desktop/mobile browser checks passed in Actions. Worker deployment is outside this Lab repository task.
+Chromium and Playwright run only on the GitHub Actions runner. Neither is installed in or published with the target image. Worker deployment is outside this Lab repository task.
