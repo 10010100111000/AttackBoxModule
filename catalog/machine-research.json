@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "chemistry",
-    "note": "Imagery 已合并 main 并完成三 Flag E2E、文档校验与 GHCR 发布。用户已明确选定 HTB Chemistry，当前单机制作；Conversor Root 仍记录为 partial_release，不插队。Chemistry 最新 CI #47208023454 已通过镜像构建、启动、注册登录及正常 CIF 查看；恶意 CIF PoC 仍有格式错误，未触发 pymatgen RCE，User/Root 阶段未验收。Worker 部署不属于制作流程。",
+    "note": "Imagery 已合并 main 并完成三 Flag E2E、文档校验与 GHCR 发布。用户已明确选定 HTB Chemistry，当前制作已完成核心攻击链验证；CI #47217298213 全链、普通业务、网络边界与重启均通过。CI #47218016158 验证 root-only Flag 存储及 restart-safe 安装后，全链再次通过，但自动提交 release artifacts 因分支并发更新被拒。正在做最后一次稳定分支 CI、Writeup 生成/校验及 Flag 同步；未创建 PR、未发布 GHCR。Worker 部署不属于制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -2042,7 +2042,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "单目标单容器制作。公开完整 Flask app.py listing 已用于对齐 User/Structure 模型、注册自动登录、CIF 上传/查看/删除、密度和原子坐标输出；监控服务按 0xdf 原始三路由重建。CI #47210381225：镜像构建、健康检查、普通业务回归通过；另以公开已知 rosa 凭据作为预置立足点，独立验证了 SSH User Flag、loopback SSH 转发、aiohttp 3.9.1 路径遍历及 root SSH Root Flag。该结果不验证 RCE 或凭据恢复。完整链仍失败于恶意 CIF PoC 的函数调用空格格式，pymatgen 报 Failed to parse transformation string；User 初始访问尚未验收。",
+        "selection_note": "单目标单容器制作。公开完整 Flask app.py listing 已用于对齐 User/Structure 模型、注册自动登录、CIF 上传/查看/删除、密度和原子坐标输出；监控服务按 0xdf 原始三路由重建。完整玩家侧 CIF→pymatgen CVE-2024-23346 RCE→SQLite 凭据恢复→SSH rosa/User Flag→SSH 本地转发→aiohttp CVE-2024-23334 路径遍历→Root SSH/Root Flag 已通过 CI #47217298213；正常业务、UID 1001 网络隔离、Root 监控 Loopback 绑定和重启健康均通过。随后 CI #47218016158 验证了 root-only Flag 源文件和重启安全安装，完整链再次通过；该次仅因分支在 CI 期间推进导致自动提交 generated Flag 文件 push 被拒，需在稳定分支上重新运行并提交 Flag/Writeup 产物。",
         "tags": [
           "cif",
           "flask",
