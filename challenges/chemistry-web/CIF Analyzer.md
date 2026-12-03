@@ -1,7 +1,7 @@
 ---
 category: Web Security
 tags:
-  - Insecure Deserialization
+  - Command Injection
 summary: Chemistry 提供 CIF 晶体结构上传与分析服务，请检查文件处理链路的安全性。
 level: easy
 lab: chemistry
