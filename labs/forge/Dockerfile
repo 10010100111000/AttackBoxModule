@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
 RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir Flask==2.2.5 Werkzeug==2.2.3 requests==2.31.0
 FROM debian:bookworm-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends bash ca-certificates coreutils curl findutils iproute2 apache2 openssh-server python3 sudo util-linux vsftpd && rm -rf /var/lib/apt/lists/* && useradd --system --home /nonexistent --shell /usr/sbin/nologin forge-web && useradd --create-home --home-dir /home/user --shell /bin/bash user && echo 'user:heightofsecurity123!' | chpasswd && mkdir -p /run/sshd /var/run/vsftpd/empty /opt/forge/uploads /home/user/.ssh /home/user/ftp/backup && chown -R user:user /home/user && chmod 0700 /home/user/.ssh
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends bash ca-certificates coreutils curl findutils iproute2 apache2 openssh-server python3 sudo util-linux vsftpd ssl-cert && rm -rf /var/lib/apt/lists/* && useradd --system --home /nonexistent --shell /usr/sbin/nologin forge-web && useradd --create-home --home-dir /home/user --shell /bin/bash user && echo 'user:heightofsecurity123!' | chpasswd && mkdir -p /run/sshd /var/run/vsftpd/empty /opt/forge/uploads /home/user/.ssh /home/user/ftp/backup && chown -R user:user /home/user && chmod 0700 /home/user/.ssh && make-ssl-cert generate-default-snakeoil --force-overwrite
 COPY --from=python-deps /opt/venv /opt/venv
 COPY app.py /opt/forge/app.py
 COPY app/ /opt/forge/
