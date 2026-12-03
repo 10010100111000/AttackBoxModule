@@ -136,7 +136,8 @@ jobs:
       - name: Verify archive path processing on harmless fixture
         run: |
           set -euo pipefail
-          docker exec code-business-ci sh -c 'mkdir -p /srv/code-ci-fixture && printf "authorized-test-data\n" > /srv/code-ci-fixture/sample.txt'
+          docker exec code-business-ci sh -c 'mkdir -p /srv/code-ci-fixture && printf "authorized-test-data\n" > /srv/code-ci-fixture/sample.txt && chown root:root /srv/code-ci-fixture/sample.txt && chmod 0600 /srv/code-ci-fixture/sample.txt'
+          docker exec --user martin code-business-ci test ! -r /srv/code-ci-fixture/sample.txt
           docker exec --user martin code-business-ci mkdir -p /home/martin/backups/ci-path-output
           cat <<'JSON' | docker exec -i --user martin code-business-ci sh -c 'cat > /home/martin/backups/ci-path-test.json'
           {
@@ -152,7 +153,7 @@ jobs:
           docker exec --user martin code-business-ci sudo -n /usr/bin/backy.sh /home/martin/backups/ci-path-test.json
           docker exec --user martin code-business-ci sh -c 'test "$(jq -r ".directories_to_archive[0]" /home/martin/backups/ci-path-test.json)" = "/var/../srv/code-ci-fixture"'
           docker exec --user martin code-business-ci sh -c 'archive="$(find /home/martin/backups/ci-path-output -type f -name "*.tar.bz2" | head -n 1)"; test -n "$archive"; tar -tjf "$archive" 2>/dev/null | grep -q "code-ci-fixture/sample.txt"'
-          echo "PASS: real privileged Backy archive contains the harmless out-of-prefix fixture"
+          echo "PASS: sudo Backy archives a root-owned unreadable synthetic fixture outside allowed source prefixes"
       - name: Report resource usage
         if: always()
         run: |
