@@ -31,7 +31,7 @@ COPY --chown=mattermost:mattermost --from=source /opt/mattermost /opt/mattermost
 COPY --chown=www-data:www-data public/ /var/www/delivery/
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
-COPY config/mattermost.json /opt/mattermost/config/config.json
+COPY --chown=mattermost:mattermost config/mattermost.json /opt/mattermost/config/config.json
 COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/postfix-master.cf /tmp/delivery-master.cf
 COPY config/postfix-transport-regexp /etc/postfix/transport-regexp
