@@ -162,7 +162,7 @@ def main() -> None:
         post10_card is not None
         and 'href="/profile/9"' in post10_card.group(0)
         and "glitch" in post10_card.group(0)
-        and "Feb. 10, 2025 · 20:09" in post10_card.group(0),
+        and "Feb 10, 2025 · 20:09" in post10_card.group(0),
         "Post #10 is not authored by Glitch at the original reference timestamp",
     )
     seed_likes = alice.get(BASE + "/likes/10", timeout=15)
