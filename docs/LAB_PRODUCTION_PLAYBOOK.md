@@ -64,47 +64,50 @@
 - 一个 Lab 可以有多个 Challenge，一个 Challenge 也可以包含多个 Quiz；每一阶段的 Flag/学习目标对应**真实存在的业务对象或权限边界**，不强制 Web→SSH→Root，也不限制只有两枚 Flag。**Challenge slug 与显示名称独立于 Lab slug**：多道不同名称的 Challenge 可以分别存于 `challenges/<challenge-slug>/<自定义显示名>.md`，并通过相同的 YAML `lab` 字段共用靶机。新目录平铺，不按 Web/类别/Lab 再增加中间层级。
 - **允许同 Lab 渐进式 Challenge 重复使用 Flag**：例如 Lab 有 F1–F6 六枚 Flag，C1 考察 F1，C2 考察 F1+F2，依次到 C6 考察 F1–F6。总计六个独立取旗阶段，而不是因为 Flag 在多个 Quiz 中重复出现就把它们视为新的 Flag、要求生成新答案或重复测试 21 次。复用 Flag 时各 `quiz.answer` 必须使用同一版本值。
 - Flag 允许在数据库记录、页面/受保护接口、浏览器会话、配置或合理的文件位置；选择与实际漏洞一致的位置，不把所有题变成读取 `user.txt`、`root.txt`。
-- **发布版本固定 Flag**：由现有 CI 生成或复用版本化 Manifest，构建时写入镜像或初始化数据；同步精确值到全部相关 Challenge 的 `quiz.answer`。相同版本重建与重启不变，升级版本才允许按发布策略旋转。
-- **允许先生成最小 Challenge 草稿供 CI 使用**：此时只需确定 `lab`、阶段 `kind/title`、`quiz.answer` 等绑定关系；完整 `summary`、正文、`prompt`、Tag 及 Writeup 在 G5 按已实现的实际业务定稿。这样避免“CI 要校验答案，却还没有任何 Challenge 文件”的循环依赖。
+- **PR 阶段固定 Flag**：在 PR 准备/测试阶段由该 Lab 的脚本或 CI 生成/复用版本化 Manifest，按真实目标结构写入镜像构建上下文或初始化数据，并同步精确值到全部相关 Challenge 的 `quiz.answer`。Manifest、种子/初始化数据和 Challenge 答案必须作为同一 PR 的交付内容，并在最终待合并提交上通过检查。相同版本重建与重启不变，升级版本才允许按发布策略旋转；合并后 `main` 镜像发布流程不得重新生成、检查或同步 Flag。
+- **允许先生成最小 Challenge 草稿供 PR 验收使用**：此时只需确定 `lab`、阶段 `kind/title`、`quiz.answer` 等绑定关系；完整 `summary`、正文、`prompt`、Tag 及 Writeup 在 G5 按已实现的实际业务定稿。这样可以先完成 Flag 与 Challenge 的数据绑定，再在最终 PR 中验证。
 - 运行期不由 Worker 注入/生成 Flag；不要修改 Flag 而忘记同步答案。不要打印或在 CI 日志里展示完整 Flag。
-- 对每个阶段记录：预期获取目标、涉及的真实组件、入口、**当前阶段必须跨越的漏洞/权限边界**、允许的前置立足点及其已验证证据、Flag 对应位置、E2E 运行结果。所有**已开放**阶段在合并前必须通过真实利用 E2E；未验证或失败的阶段不得作为活跃 Challenge/Flag 交付。
+- 对每个阶段记录：预期获取目标、涉及的真实组件、入口、实际漏洞/权限边界、Flag 对应位置、初始化方式、版本 Manifest 与 Challenge 绑定关系，以及已执行的验证证据。不要把工程检查描述成玩家侧利用，也不要把未实际验证的结果写成事实。
 
-## 4. CI 与逐阶段真实利用验收（制作门 G4）
+## 4. PR 工程 CI 与 Flag 一致性验收（制作门 G4）
 
-**合并门禁必须同时满足工程 CI 与逐阶段真实利用 E2E；两者缺一不可。** 方案 B 不要求每个 Flag 从零重复整条攻击链，但必须证明每个**已开放** Flag 所对应的实际漏洞或权限边界能被玩家侧真正利用。
+**合并门禁以 PR 最终提交上的工程检查和 Flag 数据一致性为准。** 每台 Lab 的 Flag 数量、存储位置、初始化方式和测试方法都可以不同；不强制统一 Flag 生成器、攻击脚本或完整攻击链 E2E 模板。
 
-### A. 工程 CI（必须通过）
+### A. Flag 与 Challenge 同步（必须通过）
 
-- 构建目标 Docker 镜像、启动容器、确认 healthcheck、端口和关键页面/API 可达。
-- 对普通 Web 功能进行代表性真实业务检查，包括正常内容、导航与链接、表单/状态变化、基本错误输入和权限边界；不能只检查 HTTP 200。
-- 核对版本化 Flag Manifest、镜像内真实业务目标数据和每个绑定的 Challenge `quiz.answer`，确保生成/重建/重启不改变当前版本答案；同一枚 Flag 被复用时答案必须一致。
-- 只为本 Lab 添加必要 CI 路径过滤和测试，不触发与本次任务无关的 Lab 全量重建。
+- 在 PR 准备/测试阶段生成或复用版本化 Manifest；按靶机实际设计将 Flag 写入镜像构建上下文、数据库种子、配置或其他初始化数据。
+- 将同一版本的精确 Flag 同步到所有相关 Challenge 的 `quiz.answer`。一枚 Flag 被多个 Challenge/Quiz 复用时，答案必须完全一致。
+- Manifest、靶机初始化数据、Challenge 答案和必要的生成脚本必须随 PR 提交；最终待合并提交必须验证它们相互一致。若 CI 自动生成或同步文件并推送回 PR 分支，必须让更新后的最终提交重新运行检查，不能合并未经验证的自动提交。
+- 相同版本重复生成、重建和重启不得改变 Flag；需要旋转时使用新版本，不能覆盖已发布版本。
+- 不由 Worker 在运行时生成或注入 Flag；CI 日志不得输出完整 Flag。
+- **合并到 `main` 后，镜像构建/发布工作流不再生成、检查或同步 Flag，也不修改 Challenge。** 它只消费 PR 已验收并合入的仓库内容。
 
-### B. 逐阶段真实利用 E2E（必须通过）
+### B. 工程 CI（PR 必须通过）
 
-1. **按 Lab 的实际取旗阶段验收，不按 Challenge/Quiz 出现次数验收**：先列出全部活跃 Challenge、Quiz 与 Flag 绑定，并归并成 Lab 的各个**实际取旗阶段**。例如六个递进式 Challenge 依次包含 F1、F1–F2、……、F1–F6，只需要证明 F1–F6 **六个真实阶段**各自通过 E2E；前面 Flag 在后面 Challenge 中的重复考核直接复用已有阶段 PASS 与相同 `quiz.answer`，不重复做前置漏洞测试。只有同一 Flag 被用来考核**另一条真正独立的漏洞/权限边界**时，才为该新目标增加对应 E2E，不因文案、前置阶段或 Challenge 名称不同而强行重复测试。
-2. **玩家侧真实操作**：在隔离网络启动真实目标镜像，用独立、临时、非特权的攻击端只通过对玩家开放的网络/终端/业务接口操作。测试需实际触发当前阶段的漏洞或权限边界（如 SQLi 必须利用 SQLi 查询、文件泄露必须经真实泄露入口、Web RCE 必须实际执行目标端代码、Root 阶段必须从低权限身份完成真实提权）。
-3. **允许已验证的前置立足点**：后续阶段可以从此前已经通过独立测试或可信 CI 验证的会话、用户身份、SSH 凭据、文件/Token 等成果开始，无需重复前序侦察和漏洞利用。必须记录其**来源、原先验证证据及适用版本**；注入前置条件不能包含当前阶段的 Flag、越权权限或已经替代当前攻击目标的结果。
-4. **取得并核对精确 Flag**：测试必须从玩家实际可达的目标取得该阶段 Flag，与本发布版本 Manifest 精确比对，并检查**所有引用这一阶段 Flag 的 Challenge/Quiz 答案**相同；逐独立阶段输出 PASS/FAIL、目标、前置立足点和 CI 证据，日志不得泄露完整 Flag。
-5. **明确禁止绕过**：禁止通过 `docker exec`、目标文件系统挂载、Docker socket、直接读取目标内部数据库/镜像层、CI 种子数据/Manifest、测试专用后门或硬编码 Flag 来伪造玩家取旗。服务端 setup 只能准备此前真实获取且已验证的**前置**状态，不得替代本阶段需要跨越的安全边界。
-6. **安全且精简**：默认在临时隔离网络与**一个**真实目标实例上验证多阶段；测试用攻击端不是发布的靶机镜像。仅在目标机制确有必要时使用真实浏览器/管理员 Bot，不能为了 CI 通过把真实受害者流程改成假的。测试结束清理临时环境。
+- 构建本次 Lab 的 Docker 镜像，启动容器，确认进程正常、Healthcheck 通过、预期端口可用、关键页面/API/路径可达。
+- 按该 Lab 的真实存储方式检查 Flag 已正确写入初始化数据，Manifest、靶机种子/初始化数据与所有相关 Challenge `quiz.answer` 精确一致。
+- 对玩家可见的普通业务执行必要的代表性 smoke 检查，包括关键页面、表单、正常状态变化和合理的错误响应；不能只用首页 HTTP 200 代替业务检查。
+- 每台 Lab 可以维护自己的测试脚本和检查逻辑；不同 Flag 布局不需要抽象成统一模板。公共 CI 只统一执行入口、超时、日志和清理等通用工程约束。
+- 可以使用容器内命令、数据库查询或文件检查验证初始化、Flag 写入、权限和服务状态；这些属于工程检查，不得冒充真实漏洞利用或玩家侧取旗证明。
+- 只运行本次 PR 涉及的 Lab 与相关内容检查，不触发无关靶机的全量构建。
 
-### C. 合并判定与失败处理
+### C. 合并与发布判定
 
-- **任一实际开放的独立取旗阶段**的真实利用 E2E 缺失、失败、取得错误 Flag 或与任一复用 Quiz 答案不一致，**当前 Lab PR 不得合并到 `main`，不得宣称该 Lab 已完成**。先修复并重新验证；重复出现的 Quiz 本身不生成新的独立 E2E 门禁。
-- 某阶段暂时无法在标准环境复现时，可以明确延期，**从本次活跃 Challenge/Quiz 交付范围中撤下**，并在 README/catalog 记录延期原因；该阶段不许继续作为“已开放 Flag”或记录为通过。不能删除已发布玩家进度或私自缩小既有已发布目标，遇到历史进度约束先停止并协调。
-- G5 定稿 Challenge、更新版本化 Flag 或修改漏洞实现后，确保**最终待合并提交**有与之匹配的工程 CI、各阶段 E2E 和 Flag/Quiz 一致性证据；必要时重新运行，不能引用变更前的绿灯。
-- `catalog/web-curriculum.json` 中的 `implemented_skills`、`validated_skills`、`lab_ci_status`、`e2e_ci_status` 按实际检查内容、工作流 URL 与提交 SHA 如实更新。完整全链 E2E 只有真实执行完整链才能这样标注；**分阶段 PASS 不得谎称完整全链已验证**。
-- CI 失败时阅读 Job/日志，修复真实实现或测试前提后再跑；禁止删除正常业务功能、跳过当前阶段或降低断言来伪造 PASS。用户不需要逐台手工验收；Worker 部署不属于本任务范围。
-
+- **PR 合并前**：最终提交上的工程 CI 必须通过；Manifest、靶机初始化数据和 Challenge 答案必须一致；关键业务路径和服务状态必须符合该 Lab 的验收要求。
+- 完整攻击链 E2E 或独立漏洞利用测试可以按 Lab 需要单独保留，作为补充验证；它们不构成所有 Lab 的统一常规合并门禁。实际执行过的测试如实记录，未执行不得标记为 PASS。
+- `catalog/web-curriculum.json` 中的 `implemented_skills`、`validated_skills`、`lab_ci_status`、`e2e_ci_status` 按真实验证范围填写。没有运行真实利用 E2E 时，不得把 `e2e_ci_status` 标记为通过。
+- CI 失败时阅读 Job/日志，修复真实实现或测试前提后再跑；不得通过删除正常业务、降低断言或增加测试后门伪造 PASS。
+- **合并后**：`main` 的镜像工作流只识别发生变化的 Lab，构建镜像并推送 GHCR；不重复执行 Flag/Challenge 校验，不生成或改写 Flag/Challenge。检查镜像发布结果即可，不把“已合并”直接等同于“已发布”。
+- Worker 部署和生产网络不属于本流程范围。
+ 
 ## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
 
-- 在 G2 的正常业务检查完成，G3 的真实考核目标/Flag 关系明确，G4 的**工程检查和全部开放阶段真实利用 E2E**已有通过证据后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
+- 在 G2 的正常业务检查完成、G3 的真实考核目标/Flag 关系明确、G4 的**PR 工程 CI 与 Flag/Challenge 一致性检查**通过后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
 - 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`category`、`tags`；**新题不填写 hint**，不要把整个 Lab 的所有技能强加给每一道专项题。
 - 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。正文不强制「场景／任务／考察方向／提示」等章节模板，不为重复 Tag 的技术知识点增设固定说明段落。
-- **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、利用和真实 Flag 验证、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
-- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替开放阶段真实利用 E2E。
-- 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。
+- **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、实际利用过程和 Flag 验证记录、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
+- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替 PR 阶段的 Flag/Manifest/Challenge 一致性检查。
+- 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。任何 Flag/答案修改都必须回到 PR 准备与测试阶段重新验证，并随同一 PR 合入。
 
 ## 6. 文档、提交、发布（制作门 G6）
 
@@ -118,22 +121,22 @@
 | `labs/<slug>/writeup-challenges.json` | 各 Challenge slug 到所需 Flag 阶段的映射（包括复用的前置阶段）；按母稿顺序生成 |
 | `challenges/<challenge-slug>/writeup.md` | 从 Lab 母稿**自动截取**的官方题解：只含该题选择的公共说明和阶段，不能手动另写独立版本 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
-| `.github/workflows/` | 当前 Lab 的工程检查、**逐阶段真实利用 E2E（所有开放 Flag）**、Flag/Quiz 一致性及 `main` 发布触发条件 |
+| `.github/workflows/` | 当前 Lab 的 PR 工程检查、该 Lab 需要的专属测试、Flag/Quiz 一致性；`main` 镜像工作流只负责构建和发布 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
 
-- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。每台采用母稿流程的新 Lab 在 PR CI 中执行 `python3 scripts/sync_challenge_writeups.py --lab <slug> --check`，避免派生文件与母稿分叉。此文档校验不替代真实利用 E2E。
-- **合并前必须核实最终 PR 提交上的工程 CI 和全部实际开放的独立取旗阶段 E2E 均通过**，记录工作流、提交 SHA、各阶段 PASS、允许的前置立足点，以及哪些 Challenge/Quiz 复用其结果；任何未通过的独立开放阶段均阻止合并。合并后检查 `main` 的镜像构建/发布工作流是否按已有约定运行并产出 GHCR 镜像；不因合并再次强制重复已验证的整条攻击链，也不能仅凭“已合并”声称“已发布”。
+- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。每台采用母稿流程的新 Lab 在 PR CI 中执行 `python3 scripts/sync_challenge_writeups.py --lab <slug> --check`，避免派生文件与母稿分叉。此文档校验不替代 Flag/Manifest/Challenge 一致性检查，也不代表已执行真实利用。
+- **合并前必须核实最终 PR 提交上的工程 CI、Flag Manifest、靶机初始化数据和全部相关 Challenge `quiz.answer` 一致性检查均通过**，记录工作流、提交 SHA、必要的业务路径与 Flag 写入验证结果。完整攻击链 E2E 如有执行，作为补充证据单独记录，不作为所有 Lab 的统一合并门禁。合并后检查 `main` 的镜像构建/发布工作流是否成功产出 GHCR 镜像；main 不再重复 Flag 校验或同步。
 - 本仓库制作完成后，Worker 的上线部署和生产网络由用户自行处理，不作为本流程阻塞项。
-- 若关键业务功能缺失、Flag/Quiz 不一致或任一已开放阶段 E2E 不能真实取得 Flag，则修复并重跑；在通过前不得标记完成或合并。无法验证的阶段只能延期并明确排除出本次开放范围（保留现有发布进度约束）。
+- 若关键业务功能缺失、Flag/Manifest/Quiz 不一致、Flag 未正确写入初始化数据或工程 CI 失败，则修复并在 PR 最终提交上重跑；在通过前不得标记完成或合并。真实利用测试如被单独执行且失败，应如实记录并修复，不得伪称通过。
 
 ## 7. AI 最终汇报格式
 
 只针对当前新 Lab，简短报告：
 
 1. **实现**：原版复用 / AI 重建的范围，Web 主要正常功能，真正考察的技术。
-2. **验证**：G2 路由/业务核查、构建/健康/CI、Flag/Quiz 对应，以及**每个开放 Flag 的 E2E PASS 和前置立足点来源**；列出延期/未通过项目。
+2. **验证**：G2 路由/业务核查、PR 构建/启动/健康/端口/关键路径检查、Flag 初始化与 Manifest/Quiz 对应；如有补充利用测试，单独列出实际结果和未验证项。
 3. **交付**：新增或更新的 Challenge 数量、各阶段 Flag/Tag/Writeup、catalog 与自动生成报告。
 4. **GitHub**：分支、PR、当前 commit、是否合并到 `main`、镜像是否实际发布。
 5. **阻碍**：必须由用户决定的产品设计问题、尚未解决的真实缺陷。不要要求用户逐台手工重新测试。
 
-**执行原则**：每一制作门应有具体可见的成果或验证记录。不能因为 README 写了“完成”、CI 只返回 200，或攻击链在源代码里“看起来可行”，就把整个 Lab 标记为完整验收通过。
+**执行原则**：每一制作门应有具体可见的成果或验证记录。不能因为 README 写了“完成”、CI 只返回 200，或初始化数据未实际写入，就把 Lab 标记为验收通过；同时也不把完整攻击链 E2E 强制加入所有 Lab 的常规 PR 门禁。
