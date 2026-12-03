@@ -172,15 +172,13 @@ def main() -> None:
             raise SystemExit("admin_class.php: save_settings insertion point missing")
         admin_text = admin_text.replace(anchor, delete_user + anchor, 1)
 
-    replace_once(
-        admin_class,
-        """function delete_employee(){
+    old_delete_employee = """function delete_employee(){
 		extract($_POST);
 		$delete = $this->db->query("DELETE FROM employee where id = ".$id);
 		if($delete)
 			return 1;
-	}""",
-        """function delete_employee(){
+	}"""
+    new_delete_employee = """function delete_employee(){
 		extract($_POST);
 		$this->db->query("DELETE FROM attendance where employee_id = ".$id);
 		$this->db->query("DELETE FROM employee_allowances where employee_id = ".$id);
@@ -189,26 +187,27 @@ def main() -> None:
 		$delete = $this->db->query("DELETE FROM employee where id = ".$id);
 		if($delete)
 			return 1;
-	}""",
-        "employee delete cleanup",
-    )
-    replace_once(
-        admin_class,
-        """function delete_payroll(){
+	}"""
+    if admin_text.count(old_delete_employee) != 1:
+        raise SystemExit("admin_class.php: employee delete method anchor missing")
+    admin_text = admin_text.replace(old_delete_employee, new_delete_employee, 1)
+
+    old_delete_payroll = """function delete_payroll(){
 		extract($_POST);
 		$delete = $this->db->query("DELETE FROM payroll where id = ".$id);
 		if($delete)
 			return 1;
-	}""",
-        """function delete_payroll(){
+	}"""
+    new_delete_payroll = """function delete_payroll(){
 		extract($_POST);
 		$this->db->query("DELETE FROM payroll_items where payroll_id = ".$id);
 		$delete = $this->db->query("DELETE FROM payroll where id = ".$id);
 		if($delete)
 			return 1;
-	}""",
-        "payroll delete cleanup",
-    )
+	}"""
+    if admin_text.count(old_delete_payroll) != 1:
+        raise SystemExit("admin_class.php: payroll delete method anchor missing")
+    admin_text = admin_text.replace(old_delete_payroll, new_delete_payroll, 1)
 
     admin_text = admin_text.replace(
         "if($_FILES['img']['tmp_name'] != ''){",
