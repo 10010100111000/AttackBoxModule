@@ -69,8 +69,7 @@
       "by_status": {
         "candidate_recorded": 93,
         "not_reviewed": 215,
-        "existing_lab": 32,
-        "e2e_passed_pending_merge": 0
+        "existing_lab": 33
       }
     },
     "offsec_pg_linux": {
@@ -102,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "conversor",
-    "note": "HTB Health 已通过 PR #198 合并 main；完整玩家侧 Web→User→Root E2E、正常业务、题解与课程校验通过。GHCR 发布正在执行。当前生产队列继续收尾 Conversor Root 阶段；完成前不扩展新候选。Worker 部署不属于此制作流程。",
+    "note": "Perfection 已合并 main、完整攻击链 E2E 通过并发布 GHCR。Health 已通过 PR #198 合并 main，完整玩家侧 Web→User→Root E2E、版本化 Flag、三个累积 Challenge 与课程校验通过。当前优先收尾 Conversor 的 Root 阶段；Worker 部署不属于此制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -244,8 +243,9 @@
           "Dictionary recovery and real OpenSSH susanne access",
           "SSH user updates a persisted MySQL-compatible task row; root scheduler reads a root-only file and returns it through the webhook"
         ],
-        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_pending",
-        "note": "PR #198 已合并 main。普通 HTTP 业务、目标健康检查、三枚 Flag 玩家侧完整 Web→User→Root E2E 与题解一致性通过 CI #47169934468；主分支 GHCR 镜像发布正在执行 CI #47170630506。单镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。真实 Gogs v0.5.5.1010 Beta；Laravel 原始源码未公开，使用 PHP 8.3/Laravel 13.17+/MariaDB 10.11 的证据重建，差异已记录。Worker 部署不属于本制作流程。"
+        "merge_status": "merged_main_full_chain_e2e_passed",
+        "note": "PR #198 已合并 main。普通 HTTP 业务、健康检查、真实 Web→User→Root 玩家侧 E2E、版本化 Flag、三个累积 Challenge、派生 Writeup 与课程目录校验通过（CI #47169948767、#47169948621、#47169948666）。单容器镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。GHCR 发布由主分支 CI #47170630506 执行。原 Laravel 源码不可得，按公开证据重建；运行时版本差异已记录。",
+        "existing_lab_id": "health"
       }
     ],
     "selected_next_new_lab": null
@@ -5204,11 +5204,11 @@
         "release_date": "20 Aug 2022",
         "status": "existing_lab",
         "existing_lab_id": "health",
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #198 已合并 main。普通业务、健康检查、Web→User→Root 完整玩家侧 E2E、版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup 和同步校验均通过（CI #47169934468）。主分支 GHCR 发布正在执行（CI #47170630506）。",
+        "selection_note": "HTB Health 已通过 PR #198 合并 main。普通业务、健康检查、Web→User→Root 完整玩家侧 E2E、版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup、技能覆盖与清单校验均通过；CI #47169948767。GHCR 主分支镜像构建与发布另见 CI #47170630506。",
         "tags": [
           "feroxbuster",
           "laravel",

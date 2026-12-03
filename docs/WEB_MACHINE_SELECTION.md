@@ -32,9 +32,9 @@
 
 **HTB Perfection** 已通过 [PR #194](https://github.com/10010100111000/AttackBoxModule/pull/194) 合并 main。单容器完整攻击链 E2E 与 GHCR 发布分别通过 [CI #47166641613](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613) 和 [CI #47166641626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626)。
 
-当前主分支生产队列优先收尾 **Conversor Root 阶段**。用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169934468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和同步校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。主分支 GHCR 发布正在执行（[CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506)）。当前 Conversor Root 收尾队列保持不变。
+用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 发布由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 处理。
 
-Health 合并后，按主分支当前队列决定下一项。候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
+当前主分支生产队列优先收尾 **Conversor Root 阶段**。Health 合并后不改变该队列顺序；按研究目录完成 Conversor Root 后再决定下一项。Java 方向仍排最后。
 
 ## 合并的准入条件
 

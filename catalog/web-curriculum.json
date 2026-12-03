@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "b419b2fe010d2e48049d58db620bbe704e1e18c7",
+  "main_snapshot_commit": "93c53a34e1449ac5fbe2fad5842879df58110f36",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2607,7 +2607,7 @@
         "file_read.absolute-path"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767",
       "note": "HTB Health 已通过 PR #198 合并 main；正常业务与完整玩家侧 Web→User→Root E2E 通过。公开 Webhook Test 的重定向 SSRF 访问真实 Gogs 0.5.5.1010 Beta；真实 Gogs 用户搜索 SQLi 提取 profile description、PBKDF2 哈希和盐；恢复密码后 SSH susanne；读取 Laravel .env 并更新真实 MariaDB tasks 记录；root cron 读取 root SSH 私钥并通过 webhook 返回，最后 SSH Root。三枚版本化 Flag 与三个累积 Challenge 答案一致。Web Flag 位于现有 Gogs user.description 字段，是 TryToPwn 训练数据补充，不属于原题。原 Laravel 源码未公开，应用按公开证据重建；当前运行时 PHP 8.3/Laravel 13.17+/MariaDB 10.11 与原题版本有明确记录。单镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。PR #198 已合并 main；GHCR 发布由主分支 CI #47170630506 执行。没有 Worker 部署。",
       "variant_profile": {
         "technology": "Debian 12, PHP 8.3, Laravel 13.17+, Apache, MariaDB 10.11, Gogs 0.5.5.1010 Beta, SQLite, OpenSSH, cron",
@@ -2629,7 +2629,7 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767",
       "e2e_ci_commit": "e0fcdfb931afd17f46d1c536bed16ea268c067ec"
     }
   ],
