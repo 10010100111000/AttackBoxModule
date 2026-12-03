@@ -14,6 +14,7 @@ UPLOADS.mkdir(parents=True, exist_ok=True)
 DENYLIST = ["forge.test", "127.0.0.1", "10.10.10.10", "::1", "localhost", "0.0.0.0", "[0:0:0:0:0:0:0:0]"]
 ALLOWED_PUBLIC_SCHEMES = {"http", "https"}
 ALLOWED_ADMIN_SCHEMES = {"http", "https", "ftp", "ftps"}
+# FTPS uses explicit TLS via FTP_TLS; the FTP importer above protects the data channel with PROT P.
 
 def is_admin_request():
     return request.host.split(":")[0].lower() == "admin.forge.test"
