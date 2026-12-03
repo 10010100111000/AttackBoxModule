@@ -1,0 +1,69 @@
+FROM debian:12-slim AS python-builder
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-venv python3-dev build-essential pkg-config default-libmysqlclient-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt /tmp/requirements.txt
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt
+
+FROM debian:12-slim
+ENV DEBIAN_FRONTEND=noninteractive \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DB_ROOT_PASSWORD="LocalDbRoot-Only-2026!" \
+    GPG_KEY_PASSPHRASE="sweetheart"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 libmariadb3 mariadb-server mariadb-client nginx openssh-server \
+      cron gnupg ca-certificates curl procps iproute2 tini \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+COPY --from=python-builder /opt/venv /opt/venv
+COPY . /var/www/HackNet/
+COPY config/nginx.conf /etc/nginx/sites-available/default
+COPY config/sshd_config /etc/ssh/sshd_config
+COPY config/mariadb.cnf /etc/mysql/mariadb.conf.d/60-hacknet.cnf
+COPY scripts/entrypoint.sh /usr/local/bin/hacknet-entrypoint
+COPY scripts/healthcheck.sh /usr/local/bin/hacknet-healthcheck
+COPY scripts/setup-archives.sh /usr/local/bin/hacknet-setup-archives
+COPY flags/user.txt /home/mikey/user.txt
+COPY flags/root.txt /root/root.txt
+
+RUN set -eux; \
+    useradd --uid 1000 --create-home --shell /bin/bash mikey; \
+    useradd --uid 1001 --create-home --gid www-data --groups www-data --shell /bin/bash sandy; \
+    echo 'mikey:mYd4rks1dEisH3re' | chpasswd; \
+    echo "root:${DB_ROOT_PASSWORD}" | chpasswd; \
+    passwd -l sandy; \
+    install -d -o root -g mikey -m 0750 /home/mikey; \
+    chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
+    chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
+    install -d -o sandy -g www-data -m 0750 /home/sandy/.ssh; \
+    install -d -o sandy -g www-data -m 0777 /var/tmp/django_cache; \
+    install -d -o sandy -g www-data -m 0775 /var/www/HackNet/media /var/www/HackNet/backups; \
+    chown -R root:www-data /var/www/HackNet; \
+    find /var/www/HackNet -type d -exec chmod 0755 {} +; \
+    find /var/www/HackNet -type f -exec chmod 0644 {} +; \
+    chown -R sandy:www-data /var/www/HackNet/media /var/www/HackNet/backups; \
+    chmod 0777 /var/tmp/django_cache; \
+    install -d -o mysql -g mysql -m 0755 /run/mysqld; \
+    install -d -o root -g root -m 0755 /run/sshd; \
+    chmod 0755 /usr/local/bin/hacknet-entrypoint /usr/local/bin/hacknet-healthcheck /usr/local/bin/hacknet-setup-archives; \
+    printf '*/5 * * * * root find /var/tmp/django_cache -maxdepth 1 -type f -name "*.djcache*" -mmin +5 -delete\n' > /etc/cron.d/hacknet-cache-cleanup; \
+    chmod 0644 /etc/cron.d/hacknet-cache-cleanup; \
+    rm -f /etc/nginx/sites-enabled/*; \
+    ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default; \
+    ssh-keygen -A; \
+    /opt/venv/bin/python /var/www/HackNet/manage.py collectstatic --noinput; \
+    nginx -t; \
+    /usr/sbin/sshd -t; \
+    /opt/venv/bin/python /var/www/HackNet/manage.py check
+
+WORKDIR /var/www/HackNet
+EXPOSE 22 80
+HEALTHCHECK --interval=15s --timeout=8s --start-period=90s --retries=4 CMD ["/usr/local/bin/hacknet-healthcheck"]
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/hacknet-entrypoint"]
