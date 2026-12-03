@@ -27,7 +27,7 @@ INSERT IGNORE INTO matches
   (id,home_team,away_team,home_score,away_score,match_date,venue,status)
 VALUES
   (1,'City FC','United FC',2,1,'2022-12-10 19:00:00','City Stadium','completed'),
-  (2,'Northside FC','Southside FC',NULL,NULL,'2022-12-17 19:00:00','North Arena','upcoming');
+  (2,'Northside FC','Southside FC',1,1,'2022-12-17 19:00:00','North Arena','completed');
 
 CREATE TABLE IF NOT EXISTS accounts (
   id INT PRIMARY KEY AUTO_INCREMENT,
