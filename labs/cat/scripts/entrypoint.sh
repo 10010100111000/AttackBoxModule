@@ -23,6 +23,7 @@ printf 'root:%s\naxel:%s\nrosa:%s\n' \
     'IKw75eR0MR7CMIxhH0' \
     'aNdZwgC4tI9gnVXv_e3Q' \
     'soyunaprincesarosa' | chpasswd
+ssh-keygen -A
 passwd -l jobert >/dev/null 2>&1 || true
 
 cat > /var/mail/axel <<'MAIL'
@@ -59,11 +60,11 @@ chown root:adm /var/log/apache2/*.log
 chmod 0750 /var/log/apache2
 chmod 0640 /var/log/apache2/*.log
 
-git -C /var/www/cat.trytopwn.test init -b master
-git -C /var/www/cat.trytopwn.test config user.name Axel
-git -C /var/www/cat.trytopwn.test config user.email axel2017@gmail.com
-git -C /var/www/cat.trytopwn.test add -A
-git -C /var/www/cat.trytopwn.test commit -m "Cat v1"
+runuser -u www-data -- git -C /var/www/cat.trytopwn.test init -b master
+runuser -u www-data -- git -C /var/www/cat.trytopwn.test config user.name Axel
+runuser -u www-data -- git -C /var/www/cat.trytopwn.test config user.email axel2017@gmail.com
+runuser -u www-data -- git -C /var/www/cat.trytopwn.test add -A
+runuser -u www-data -- git -C /var/www/cat.trytopwn.test commit -m "Cat v1"
 chmod -R a+rX /var/www/cat.trytopwn.test/.git
 
 /opt/cat/scripts/init-gitea.sh
