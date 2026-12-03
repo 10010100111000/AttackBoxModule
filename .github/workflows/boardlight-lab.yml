@@ -1,7 +1,7 @@
 name: BoardLight Lab smoke
 on:
   push:
-    branches: [research/boardlight-business-preview]
+    branches: [main, research/boardlight-business-preview]
     paths:
       - 'labs/boardlight/**'
       - 'challenges/boardlight/**'
@@ -55,6 +55,24 @@ jobs:
             sleep 4
           done
           test "$(docker inspect -f '{{.State.Health.Status}}' boardlight-ci)" = healthy
+      - name: Set up browser test runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix /tmp/boardlight-e2e --no-save playwright@1.56.1 @axe-core/playwright@4.10.2
+          /tmp/boardlight-e2e/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify rendered frontend, responsive layouts and accessibility
+        run: node labs/boardlight/tests/test_frontend.cjs
+      - name: Upload desktop and mobile frontend screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boardlight-frontend-screenshots
+          path: artifacts/boardlight-frontend/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Check pages and fixture records
         run: |
           for path in index.php about.php do.php contact.php; do
