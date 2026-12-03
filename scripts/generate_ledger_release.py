@@ -11,7 +11,7 @@ def main():
  else:
   d={'version':a.version,'format':'TTP{16-lowercase-base32}','flags':{n:'TTP{'+base64.b32encode(secrets.token_bytes(10)).decode().rstrip('=').lower()+'}' for n in N}};m.parent.mkdir(parents=True,exist_ok=True);m.write_text(json.dumps(d,indent=2)+'\n')
  f=d['flags']; assert d['version']==a.version and set(f)==set(N) and len(set(f.values()))==3
- paths=[R/'challenges/idor/ledger-invoice/Invoice-Archive.md',R/'challenges/business-logic/ledger-stock/Stock-Transfer.md',R/'challenges/idor/ledger-admin/Office-Directory.md']
+ paths=[R/'challenges/ledger-invoice-archive/Invoice-Archive.md',R/'challenges/ledger-stock-transfer/Stock-Transfer.md',R/'challenges/ledger-office-directory/Office-Directory.md']
  expected=[[f['invoice']],[f['invoice'],f['inventory']],[f['invoice'],f['inventory'],f['office']]]
  for path,answers in zip(paths,expected):
   s=path.read_text(); found=re.findall(r'(?m)^answer: \"([^\"]+)\"$',s); assert len(found)==len(answers)
