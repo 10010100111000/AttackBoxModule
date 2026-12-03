@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "zipping-archive-exposure": [
+      "archive-flag"
+    ],
+    "zipping-broken-query": [
+      "query-flag"
+    ],
+    "zipping-file-to-execution": [
+      "execution-flag"
+    ]
+  }
+}

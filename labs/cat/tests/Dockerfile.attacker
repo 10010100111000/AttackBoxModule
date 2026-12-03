@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssh-client sshpass ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir requests==2.32.3 pexpect==4.9.0
+WORKDIR /opt/cat-tests
+COPY attack.py /opt/cat-tests/attack.py
+COPY cat1.jpg /opt/cat-tests/cat1.jpg
+CMD ["python3", "/opt/cat-tests/attack.py"]

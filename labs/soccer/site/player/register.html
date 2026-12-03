@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register — Soccer</title>
+  <link rel="stylesheet" href="/assets/soccer.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/">SOCCER <span>/ CITY LEAGUE</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/matches">Match</a>
+      <a href="/login">Login</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">SUPPORTER AREA</p>
+    <h1>Join the supporters.</h1>
+    <p>Create an account to receive your complimentary match ticket and access the ticket office.</p>
+  </section>
+  <form class="form-card" action="/register" method="post">
+    <h2>Create your account</h2>
+    <label for="username">Username</label>
+    <input id="username" name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <button type="submit">Create account</button>
+    <p class="inline-link muted">Already registered? <a href="/login">Sign in</a>.</p>
+  </form>
+</main>
+<footer class="site-footer">Soccer community portal · © 2022</footer>
+</body>
+</html>

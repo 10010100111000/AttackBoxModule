@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "9c90ff41f1d3a305296bcc7fbb582a85e20b292d",
+  "main_snapshot_commit": "c6768e7ae8955a23ed8ffabdd10f393b48169cd3",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2699,6 +2699,77 @@
       ]
     },
     {
+      "id": "cat",
+      "path": "labs/cat",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "sqli",
+        "information_disclosure",
+        "service_pivot",
+        "cms_vulnerability"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "sqli.stacked-query",
+        "sqli.file-operations",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-tunneling",
+        "cms_vulnerability.versioned-cve"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "sqli.stacked-query",
+        "sqli.file-operations",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-tunneling",
+        "cms_vulnerability.versioned-cve"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47202837446",
+      "note": "HTB Cat 单靶机三阶段完整攻击链 E2E 通过：公开 PHP 网站注册/投稿、真实管理员 Chromium Stored XSS、SQLite stacked-query ATTACH 文件写入与 PHP 命令执行、Rosa 数据库凭据、Apache access.log 中 Axel GET 登录密码、Axel SSH、SSH 本地转发访问 loopback-only Gitea/SMTP、sendmail 提交审核、真实 Gitea 1.22.0 CVE-2024-6886 浏览器 XSS、私有 Employee Management index.php 读取与 root 密码复用。Web/User/Root 三枚 1.0.0 Flag 与三个 Challenge 答案一致。原始公开 PHP 页面与图片来自固定 source mirror；私有 Employee Management dashboard 为按公开证据重建的功能原型，边界见 SOURCE-LOCK。目标镜像 352,325,657 bytes，单容器运行样本 238.9 MiB / 86 PIDs。E2E 通过，等待 PR 合并；GHCR 将由 main 的 lab-images.yml 发布。",
+      "variant_profile": {
+        "technology": "Debian Bullseye, PHP 7.4, Apache, SQLite, OpenSSH, Postfix, upstream Gitea 1.22.0, Chromium",
+        "initial_discovery": "公开猫咪比赛网站的注册、登录、投稿与管理员审核业务",
+        "key_constraint_or_mechanism": "注册用户名在真实管理员浏览器中未经 HTML 编码；SQLite 多语句 ATTACH 写入 PHP webshell；Apache access.log 泄露 Axel 的 GET 登录密码；Gitea 1.22.0 的真实 CVE-2024-6886 在审核浏览器中触发",
+        "attack_path": "公开 Git 源码 -> 注册 Stored XSS -> 管理员 PHP session -> SQLite stacked-query 文件写入 -> www-data Web shell -> SQLite Rosa hash -> Rosa SSH/adm -> Apache log 中 Axel 密码 -> Axel SSH -> SSH tunnel 到本机 Gitea/SMTP -> sendmail 审核 -> Gitea CVE-2024-6886 -> 私有仓库 index.php -> root 密码复用",
+        "incremental_learning_value": "在同一靶机内串联两个真实 Stored XSS 信任边界、SQLite 专属 stacked-query 文件写入、Linux 日志凭据横向移动，以及 loopback-only Gitea/SMTP 服务枢纽；可拆为 Web、Linux 和综合三道 Challenge。",
+        "confidence": "independent_single_target_full_player_side_three_flag_e2e_passed; public PHP application source is pinned; private Employee Management source is partially reconstructed from public writeup evidence and explicitly documented."
+      },
+      "skill_mapping_stage": "three_flag_full_chain_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/cat-lab.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47202837446",
+      "e2e_ci_commit": "b33cbaab489c78c47edaee3eec1d7ec97726d86c",
+      "ci_smoke_workflow": ".github/workflows/lab-images.yml",
+      "release_version": "1.0.0",
+      "release_manifest": "labs/cat/flags/releases/1.0.0.json",
+      "challenge_count": 3,
+      "challenge_slugs": [
+        "cat-contest",
+        "cat-linux",
+        "cat-complete"
+      ],
+      "challenge_paths": [
+        "challenges/xss/cat-contest/Cat Contest.md",
+        "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md",
+        "challenges/integrated/cat-complete/Cat.md"
+      ]
+    },
+    {
       "id": "delivery",
       "path": "labs/delivery",
       "track": "web",
@@ -2722,15 +2793,15 @@
         "auth_session.weak-password-controls"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375",
-      "note": "HTB Delivery single-target reconstruction. Final PR-head player-side E2E passed: real osTicket ticket creation and SMTP verification mail, Mattermost email verification/open-team membership, Web/User/Root stages, offline bcrypt recovery, real su, and restart persistence. The standalone Web Flag and Email Identity Challenge are TryToPwn teaching extensions; the original HTB objective set is User/Root. Exact original osTicket patch version remains unconfirmed; selected upstream commit is disclosed as a reconstruction candidate. No Worker deployment or GHCR publication is claimed.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412",
+      "note": "HTB Delivery single-target reconstruction. Final PR-head player E2E passed: real osTicket ticket creation and SMTP verification mail, Mattermost email verification/open-team membership, Web/User/Root stages, offline bcrypt recovery, real su, and restart persistence. The standalone Web Flag and Email Identity Challenge are TryToPwn teaching extensions; the original HTB objectives are User and Root. Exact original osTicket patch version remains unconfirmed; selected upstream commit is disclosed as a reconstruction candidate. No Worker deployment or GHCR publication is claimed.",
       "variant_profile": {
         "technology": "Debian 10/Buster, Nginx, PHP 7.3, osTicket 1.14.1 candidate, Postfix, Mattermost 5.30.0, MariaDB, OpenSSH",
         "initial_discovery": "Public logistics landing page, guest HelpDesk and Mattermost Team Workspace",
         "key_constraint_or_mechanism": "Trust boundary between ticket-number-derived email aliases and Mattermost email ownership verification; subsequent credential disclosure and password reuse",
         "attack_path": "Guest support ticket -> generated email alias -> real SMTP verification email in osTicket thread -> Mattermost Internal channel -> SSH maildeliverer -> Mattermost DB bcrypt hash -> offline password recovery -> su root",
         "incremental_learning_value": "One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities.",
-        "confidence": "single_target_full_chain_e2e_passed_pending_main_merge"
+        "confidence": "single_target_full_chain_e2e_passed_pending_merge"
       },
       "skill_mapping_stage": "delivery_single_target_full_chain_verified",
       "manual_validation": {
@@ -2744,8 +2815,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375",
-      "e2e_ci_commit": "09507aa99b8ba35e32cf1aa059d8cebab45ca376",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412",
+      "e2e_ci_commit": "0a0ad92de43dbfcc472f38fa597174ca1b5a1b45",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],

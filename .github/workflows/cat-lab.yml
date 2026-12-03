@@ -1,0 +1,250 @@
+name: Cat single-target build and service smoke
+
+on:
+  push:
+    branches:
+      - lab/htb-cat
+      - lab/htb-cat-main
+      - main
+    paths:
+      - "labs/cat/**"
+      - "challenges/xss/cat-contest/**"
+      - "challenges/linux-privilege-escalation/cat-linux/**"
+      - "challenges/integrated/cat-complete/**"
+      - "scripts/generate_cat_release.py"
+      - "catalog/machine-research.json"
+      - "catalog/web-curriculum.json"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - ".github/workflows/cat-lab.yml"
+  pull_request:
+    paths:
+      - "labs/cat/**"
+      - "challenges/xss/cat-contest/**"
+      - "challenges/linux-privilege-escalation/cat-linux/**"
+      - "challenges/integrated/cat-complete/**"
+      - "scripts/generate_cat_release.py"
+      - ".github/workflows/cat-lab.yml"
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Optional stable Cat release version (for example 1.0.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cat-single-target-smoke
+  cancel-in-progress: false
+
+jobs:
+  cat-build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate immutable versioned Flag set and synchronize Challenges
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
+          python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
+
+      - name: Validate release manifest, target seeds and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          lab = root / "labs/cat"
+          manifest = json.loads((lab / "flags/releases" / (os.environ["RELEASE_VERSION"] + ".json")).read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert len(set(flags.values())) == 3
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value) for value in flags.values())
+          for name, value in flags.items():
+              assert (lab / "flags" / (name + ".txt")).read_text().strip() == value
+          expected = {
+              "challenges/xss/cat-contest/Cat Contest.md": [flags["web"]],
+              "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md": [flags["user"], flags["root"]],
+              "challenges/integrated/cat-complete/Cat.md": [flags["web"], flags["user"], flags["root"]],
+          }
+          for filename, answers in expected.items():
+              content = (root / filename).read_text()
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
+              assert "lab: cat" in content
+          print("PASS: three unique versioned Flags, target seeds and all Challenge answer mappings")
+          PY
+
+      - name: Syntax-check initialization and release scripts
+        run: |
+          set -euo pipefail
+          bash -n labs/cat/scripts/entrypoint.sh
+          bash -n labs/cat/scripts/init-gitea.sh
+          bash -n labs/cat/scripts/seed-access-log.sh
+          bash -n labs/cat/scripts/healthcheck.sh
+          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py
+
+      - name: Build one Cat target image
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-cat:e2e -f labs/cat/Dockerfile labs/cat
+          docker image inspect ttp-cat:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Start exactly one target instance
+        run: |
+          set -euo pipefail
+          docker network create --internal cat-e2e
+          docker run -d --name cat-target --network cat-e2e --network-alias cat-target --network-alias cat.trytopwn.test \
+            --memory 1g --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
+            ttp-cat:e2e
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' cat-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' cat-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs cat-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Verify original PHP business routes and exposed Git history
+        run: |
+          set -euo pipefail
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
+            http://cat.trytopwn.test/ | grep -q 'Best Cat Competition'
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
+            http://cat.trytopwn.test/join.php | grep -q 'Join the Best Cat Community'
+          code=$(docker exec cat-target curl --silent --output /dev/null --write-out '%{http_code}' \
+            --resolve cat.trytopwn.test:80:127.0.0.1 http://cat.trytopwn.test/contest.php)
+          test "$code" = 302
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
+            http://cat.trytopwn.test/.git/HEAD | grep -q 'refs/heads/master'
+          echo "PASS: original home, registration/login, contest gate and exposed Git metadata"
+
+      - name: Verify real Gitea version, private project and loopback-only service binding
+        run: |
+          set -euo pipefail
+          docker exec cat-target /usr/local/bin/gitea --version | grep -q '1.22.0'
+          docker exec cat-target curl --fail --silent http://127.0.0.1:3000/api/v1/version | grep -q '1.22.0'
+          docker exec cat-target curl --fail --silent --user 'administrator:CatAdmin-2026!' \
+            http://127.0.0.1:3000/administrator/Employee-management/raw/branch/main/index.php \
+            | grep -q 'IKw75eR0MR7CMIxhH0'
+          code=$(docker exec cat-target curl --silent --output /dev/null --write-out '%{http_code}' \
+            http://127.0.0.1:3000/administrator/Employee-management/)
+          test "$code" = 404
+          docker exec cat-target sh -c "ss -ltn | grep -q '127.0.0.1:3000'"
+          docker exec cat-target sh -c "ss -ltn | grep -q '127.0.0.1:25'"
+          docker exec cat-target sh -c "ss -ltn | grep -q ':22 '"
+          docker exec cat-target postfix check
+          docker exec cat-target postfix status
+          docker exec cat-target postconf -M
+          docker exec cat-target postconf -n
+          docker exec cat-target ss -ltnp
+          docker exec cat-target ps -ef | grep -E '[m]aster|[s]mtpd|[r]syslog'
+          if ! docker exec cat-target python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",25),timeout=5); s.settimeout(5); banner=s.recv(512); print("SMTP_BANNER=" + repr(banner)); s.close(); assert banner.startswith(b"220"), banner'; then
+            docker exec cat-target ps -ef
+            docker exec cat-target tail -n 120 /var/log/mail.log /var/log/mail.err /var/log/mail.warn 2>/dev/null || true
+            docker exec cat-target ls -la /var/spool/postfix /var/spool/postfix/pid /var/spool/postfix/private
+            exit 1
+          fi
+          echo "PASS: upstream Gitea 1.22.0, private repository and local-only Gitea/SMTP"
+
+      - name: Verify SSH service, SQLite records, versioned Flag permissions and resource use
+        run: |
+          set -euo pipefail
+          count=$(docker exec cat-target sqlite3 /databases/cat.db "SELECT COUNT(*) FROM users;")
+          test "$count" -ge 10
+          user_mode=$(docker exec cat-target stat -c '%a' /home/axel/user.txt)
+          root_mode=$(docker exec cat-target stat -c '%a' /root/root.txt)
+          test "$user_mode" = 400
+          test "$root_mode" = 600
+          docker exec cat-target grep -q 'loginPassword=' /var/log/apache2/access.log
+          docker stats --no-stream cat-target --format 'Cat memory={{.MemUsage}} pids={{.PIDs}}'
+          echo "PASS: SSH listener, SQLite seed, Flag permissions and Apache access-log seed"
+
+      - name: Build temporary player-side E2E client
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-cat-attacker:e2e \
+            -f labs/cat/tests/Dockerfile.attacker labs/cat/tests
+
+      - name: Verify the complete player attack chain against the single target
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
+        run: |
+          set -euo pipefail
+          WEB_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["web"])')
+          USER_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["user"])')
+          ROOT_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["root"])')
+          docker run --rm --network cat-e2e --network-alias cat-attacker \
+            --memory 512m --cpus 1 --pids-limit 128 \
+            -e TARGET_HOST=cat.trytopwn.test \
+            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            ttp-cat-attacker:e2e
+
+      - name: Commit stable Cat release manifest and synchronized Challenge answers
+        if: github.event_name == 'workflow_dispatch' && inputs.release_version != ''
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- \
+            "labs/cat/flags/releases/${RELEASE_VERSION}.json" \
+            labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
+            "challenges/xss/cat-contest/Cat Contest.md" \
+            "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md" \
+            "challenges/integrated/cat-complete/Cat.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Stable Cat release artifacts already match the selected version."
+          fi
+
+      - name: Regenerate Lab inventory and Web skill coverage
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release_version != '')
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_lab_skill_coverage.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/EXISTING_WEB_LAB_INVENTORY.md docs/LAB_SKILL_COVERAGE.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(cat): regenerate Lab inventory and skill coverage"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Generated Lab inventory and skill coverage are already current."
+          fi
+
+      - name: Print target logs on failure
+        if: failure()
+        run: |
+          docker logs cat-target || true
+          docker exec cat-target tail -n 120 /var/log/mail.log /var/log/mail.err /var/log/mail.warn 2>/dev/null || true
+          docker exec cat-target postconf -M 2>/dev/null || true
+          docker exec cat-target ss -ltnp 2>/dev/null || true
+
+      - name: Clean up the single target and test network
+        if: always()
+        run: |
+          docker rm -f cat-target 2>/dev/null || true
+          docker network rm cat-e2e 2>/dev/null || true
+          docker image rm ttp-cat:e2e 2>/dev/null || true
+          docker image rm ttp-cat-attacker:e2e 2>/dev/null || true

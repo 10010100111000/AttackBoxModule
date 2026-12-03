@@ -8,6 +8,7 @@ on:
       - "challenges/file-security/nodeblog-xxe/**"
       - "challenges/integrated/nodeblog-complete/**"
       - "scripts/generate_nodeblog_release.py"
+      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/nodeblog-e2e.yml"
       - ".github/workflows/nodeblog-dev-acceptance.yml"
 permissions:
@@ -62,7 +63,8 @@ jobs:
           fi
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          python3 -m py_compile scripts/generate_nodeblog_release.py labs/nodeblog/tests/attack.py
+          python3 -m py_compile scripts/generate_nodeblog_release.py scripts/sync_challenge_writeups.py labs/nodeblog/tests/attack.py
+          python3 scripts/sync_challenge_writeups.py --lab nodeblog --check
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "same-version Flag and Challenge generation: PASS"
 
@@ -81,6 +83,42 @@ jobs:
           assert manifest.get("version") == version
           assert set(flags) == set(names)
           assert len(set(flags.values())) == 3
+          metadata = {
+              "challenges/authentication/nodeblog-nosql/Backstage Pass.md": {
+                  "category": "Web Security", "level": "easy",
+                  "tags": ["NoSQLi"],
+                  "titles": ["Flag 01 — Staff Notes"],
+              },
+              "challenges/file-security/nodeblog-xxe/Paper Trail.md": {
+                  "category": "Web Security", "level": "medium",
+                  "tags": ["XXE"],
+                  "titles": ["Flag 01 — Staff Notes Review", "Flag 02 — Import Result"],
+              },
+              "challenges/integrated/nodeblog-complete/Ghost Session.md": {
+                  "category": "Web Security", "level": "hard",
+                  "tags": ["NoSQLi", "XXE", "Insecure Deserialization"],
+                  "titles": ["Flag 01 — Authentication Review", "Flag 02 — Import Result Review", "Flag 03 — Application Access"],
+              },
+          }
+          for path, expected_meta in metadata.items():
+              challenge = (root / path).read_text()
+              front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", challenge, re.S)
+              assert front, f"{path} frontmatter missing"
+              frontmatter, body = front.groups()
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              tags_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter)
+              assert category and category.group(1).strip() == expected_meta["category"], path
+              assert level and level.group(1).strip() == expected_meta["level"], path
+              assert tags_block, f"{path} tags missing"
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
+              assert tags == expected_meta["tags"], (path, tags)
+              titles = re.findall(r"(?m)^title:\s*(.+)$", challenge)
+              assert titles == expected_meta["titles"], (path, titles)
+              assert not re.search(r"(?m)^hint\s*:", challenge), f"{path} legacy hint remains"
+              assert "http://<TARGET_IP>:5000/" in body, f"{path} target port missing"
+              for detail in ("/opt/blog/", "/home/nodeblog/", "node-serialize", "/user.txt", "/articles/xml"):
+                  assert detail not in body, f"{path} leaks implementation detail: {detail}"
           for value in flags.values():
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
           seeds = {
