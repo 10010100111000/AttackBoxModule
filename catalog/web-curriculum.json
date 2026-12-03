@@ -2380,9 +2380,9 @@
       "e2e_ci_evidence": "",
       "e2e_ci_commit": "",
       "challenge_slugs": [
-        "challenges/idor/ledger-invoice/Invoice-Archive.md",
-        "challenges/business-logic/ledger-stock/Stock-Transfer.md",
-        "challenges/idor/ledger-admin/Office-Directory.md"
+        "challenges/ledger-invoice-archive/Invoice-Archive.md",
+        "challenges/ledger-stock-transfer/Stock-Transfer.md",
+        "challenges/ledger-office-directory/Office-Directory.md"
       ]
     }
   ],
