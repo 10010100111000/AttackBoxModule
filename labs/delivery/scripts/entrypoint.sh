@@ -80,7 +80,7 @@ chmod 0640 /etc/delivery-ticket-router.cnf
 
 python3 /usr/local/bin/patch_osticket.py
 if ! grep -q "OSTINSTALLED" /var/www/osticket/include/ost-config.php 2>/dev/null; then
-    printf '%s\n' '<?php' > /var/www/osticket/include/ost-config.php
+    cp /var/www/osticket/include/ost-sampleconfig.php /var/www/osticket/include/ost-config.php
     chown www-data:www-data /var/www/osticket/include/ost-config.php
     chmod 0666 /var/www/osticket/include/ost-config.php
     COOKIE=/tmp/osticket-install.cookies
