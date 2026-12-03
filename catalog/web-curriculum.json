@@ -2258,26 +2258,32 @@
         "command_injection",
         "service_pivot"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
       "implemented_skills": [
-        "http_host.vhost-enumeration",
-        "auth_session.default-credentials",
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
         "cms_vulnerability.dolibarr-website-code-injection",
         "information_disclosure.chain-credential",
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180",
-      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. CI #47006880180 PASSED: genuine native Website create/edit rejects lower-case PHP but vulnerable case-variant executes and returns Web Flag via HTTP; real app-credential reuse via SSH authenticates larissa and returns User Flag; native Enlightenment 0.23.1-4 SUID helper as larissa obtains root UID proof and exact Root Flag. Normal public website/form, CRM records, health and restart also passed. Original larissa adm membership restored; no artificial exploit endpoint. Image 285,143,399 bytes and 110.5 MiB after restart. Checks are staged under one CI against one target, not a single unbroken attacker session. PR #160 remains separate from main until review; no Worker changes.",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Continuous full-chain CI #47123068955 PASSED: genuine native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads the real CRM DB credential; that credential authenticates a real SSH larissa session returning exact User Flag; from the same SSH identity the genuine Enlightenment 0.23.1-4 SUID helper obtains effective UID 0 proof and exact Root Flag. Public business pages/form, native CRM records, release sync, health and restart all pass. Original larissa adm group restored. Image 285,143,594 bytes, 110.7 MiB runtime, 41 PIDs. One target container; one external test client; continuous Web-to-SSH-to-Root flow. PR #160 remains open pending merge synchronization; no Worker changes.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
         "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
         "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
         "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
         "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
-        "confidence": "original_v17_three_flag_staged_ci_passed"
+        "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
       },
-      "skill_mapping_stage": "web_auth_ssh_suid_three_flag_staged_ci_passed",
+      "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2289,8 +2295,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180",
-      "e2e_ci_commit": "937fea469db83f7a505a7fdcd0faead4be93d663",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955",
+      "e2e_ci_commit": "ebe01de0758c399f43a89a942897e71830f98c51",
       "challenge_slugs": [
         "boardlight-web",
         "boardlight"
@@ -2300,11 +2306,10 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180",
-        "scope": "Original CMS edit and Web Flag over HTTP; CRM credentials then SSH login User Flag; native SUID helper privilege proof and Root Flag as larissa, all on one container",
-        "limitation": "Staged checks within one CI run; not an uninterrupted attacker session from web shell to root"
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955",
+        "scope": "One external client, one target container, continuous native CMS Web RCE -> credential recovery -> real SSH login -> Enlightenment SUID Root; exact Web/User/Root Flags verified"
       },
-      "e2e_ci_type": "dedicated_lab_segmented"
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
