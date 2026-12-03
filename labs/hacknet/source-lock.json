@@ -68,8 +68,8 @@
   "known_deviations": [
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
     "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation.",
-    "The 25 public account names, descriptions, visible email values and known IDs are reconstructed from the public writeup; the two hacknet.htb email addresses use trytopwn.test, and account passwords are generated per instance except the root password path remains recoverable from the backup.",
-    "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and published passwords are preserved. The application DB password is restored to the original readable settings.py value."
+    "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and published passwords are preserved. The application DB password is restored to the original readable settings.py value.",
+    "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and all 25 published account passwords are preserved. The application DB password is restored to the original readable settings.py value."
   ],
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
@@ -103,8 +103,10 @@
       "Initial application database contains 46 historical messages, 12 comments and accepted contact relationships for the existing conversation participants.",
       "The independent normal-business smoke registers and logs in with short passwords (0xdf and 0xdf2), matching the original application's weak policy.",
       "The sudo client exists and mikey is explicitly denied sudo privileges.",
-      "Mikey has no sudo privilege; if sudo is not part of the target image, the check verifies the binary is absent, otherwise it verifies the account is not in sudoers.",
       "sudo is installed and the original .sudo_as_admin_successful marker exists, while `sudo -l -U mikey` confirms the account is not allowed to run sudo.",
+      "Mikey can read the original Django source/settings and retrieve the original sandy database password, then connect to the local hacknet database; root secrets and seed/archive setup data remain inaccessible.",
+      "Mikey's account has the .sudo_as_admin_successful marker and installed sudo client, but sudo -l -U mikey denies privilege.",
+      "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse.",
       "Mikey can read the original Django source/settings and retrieve the original sandy database password, then connect to the local hacknet database; root secrets and seed/archive setup data remain inaccessible.",
       "Mikey's account has the .sudo_as_admin_successful marker and installed sudo client, but sudo -l -U mikey denies privilege.",
       "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse."
@@ -115,6 +117,7 @@
       "Sandy SSH public-key login after the cache deserialization stage",
       "Historical SQL diff, per-instance Linux root credential reuse and exact Root Flag retrieval",
       "GPG private-key hash extraction, Hashcat mode 17010 with rockyou recovery, and decryption of all three SQL backups",
+      "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag."
     ],
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
