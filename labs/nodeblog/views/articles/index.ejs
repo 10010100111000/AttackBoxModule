@@ -29,6 +29,9 @@
         <a class="btn blue" href="/articles/<%= article.slug %>">Read More</a>
         <% if (authenticated) { %>
           <a class="btn cyan" href="/articles/<%= article.slug %>/edit">Edit</a>
+          <form method="post" action="/articles/<%= article.slug %>/delete" class="upload-form" onsubmit="return confirm('Delete this article?')">
+            <button class="btn red" type="submit">Delete</button>
+          </form>
         <% } %>
       </article>
     <% }) %>
