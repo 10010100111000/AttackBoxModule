@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "79cefe98485bce900da1b00e071dd21fb367ac29",
+  "main_snapshot_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -816,8 +816,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814",
-      "note": "HTB Conversor 三阶段单容器重建。普通注册/登录、源码归档、Nmap XML/XSLT 转换、报表管理、用户隔离与清理业务均有独立测试。真实绝对上传路径/EXSLT document 文件写入 -> cron www-data Web Flag -> SQLite MD5 凭据恢复 -> SSH labuser User Flag -> needrestart 3.7 / CVE-2024-48990 PYTHONPATH/sitecustomize Root Flag 完整玩家侧 E2E 通过。Root 目标容器需 CAP_SYS_PTRACE，但保持私有 PID namespace，不使用 privileged/host PID/Docker Socket/SYS_ADMIN。Release 0.2.0 包含三枚版本化 Flag 和三个独立 Challenge。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385",
+      "note": "HTB Conversor 三阶段单容器重建已合并 main。普通注册/登录、源码归档、Nmap XML/XSLT 转换、报表管理、用户隔离与清理业务均有独立测试。真实绝对上传路径/EXSLT document 文件写入 -> cron www-data Web Flag -> SQLite MD5 凭据恢复 -> SSH labuser User Flag -> needrestart 3.7 / CVE-2024-48990 PYTHONPATH/sitecustomize Root Flag 完整玩家侧 E2E 通过。Root 目标容器需 CAP_SYS_PTRACE，但保持私有 PID namespace，不使用 privileged/host PID/Docker Socket/SYS_ADMIN。Release 0.2.0 包含三枚版本化 Flag 和三个独立 Challenge。GHCR 已发布 conversor-latest 与 conversor-sha-4ffbc8820950，digest sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/mod_wsgi, Python 3.10/Flask, lxml/libxslt, SQLite, cron, OpenSSH, upstream needrestart 3.7",
         "initial_discovery": "Nmap XML/XSLT conversion service with source archive and install notes",
@@ -837,8 +837,8 @@
         "failure_reason": null
       },
       "e2e_ci_status": "passed",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814",
-      "e2e_ci_commit": "ad47dae45b1b29223af5ae6390fced1c10ce243a",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385",
+      "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/conversor-e2e.yml",
       "e2e_ci_workflow": ".github/workflows/conversor-root-e2e.yml"
@@ -2668,8 +2668,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400",
-      "note": "HTB Imagery 已通过 PR #201 合并 main；单目标三 Flag 玩家侧完整攻击链 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400 通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。GHCR 主分支发布 https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658 成功，已发布 imagery-latest 与 imagery-sha-79cefe98485b，digest sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202",
+      "note": "HTB Imagery 已通过 PR #201 合并 main；主分支单目标三 Flag 玩家侧完整攻击链 E2E #47198016202 通过。真实管理员 Chromium 存储型 XSS、日志路径遍历、ImageMagick crop 命令注入、pyAesCrypt/MD5 凭据恢复、mark 本地切换及 Charcol root cron 均由独立非特权客户端验证。Web Flag 是已披露的 TryToPwn 教学扩展；原始完整 Flask 源码与 Charcol 二进制不可得，重建差异记录在 source-lock。GHCR 主分支发布 #47198016122 成功，已发布 imagery-latest 与 imagery-sha-79cefe98485b，digest sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8。",
       "variant_profile": {
         "technology": "Python 3.12.7, Flask/Werkzeug, persistent Chromium, ImageMagick, pyAesCrypt, OpenSSH, cron",
         "initial_discovery": "Public image gallery with registration, upload and bug-report workflows",
@@ -2691,8 +2691,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400",
-      "e2e_ci_commit": "79cefe98485bce900da1b00e071dd21fb367ac29",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202",
+      "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
       "challenge_slugs": [
         "imagery-web",
         "imagery-linux"

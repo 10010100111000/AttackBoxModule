@@ -36,7 +36,9 @@
 
 **HTB Imagery** 已通过 [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) 合并 main。三 Flag 玩家侧完整攻击链 E2E [CI #47195040400](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400) 通过，GHCR 主分支发布 [CI #47195040658](https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658) 成功。已发布 `imagery-latest` 与 `imagery-sha-79cefe98485b`，digest `sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8`。单镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。原始完整 Flask 源码与 Charcol 二进制不可得，Web Flag 是已披露的 TryToPwn 教学扩展，重建边界已记录。
 
-**HTB Conversor** 的 Root closeout 已完成。真实绝对路径上传/EXSLT 写入、cron Web foothold、SQLite MD5 恢复、SSH User，以及 needrestart 3.7 / CVE-2024-48990 Root 均通过独立玩家侧完整 E2E [CI #47194759814](https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814)。Release 0.2.0 启用第三个 Root Challenge。目标容器需要单独配置 `CAP_SYS_PTRACE`，范围仅限其私有 PID namespace；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。当前准备一个完整 PR，合并前不启动下一台。Worker 部署不属于本制作流程；Java 方向仍排最后。
+**HTB Conversor** 已通过 [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205) 合并 main。真实 Web→User→Root 完整玩家侧 E2E [CI #47198016385](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) 与 GHCR 发布 [CI #47198016122](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) 均通过。已发布 `conversor-latest` 与 `conversor-sha-4ffbc8820950`，digest `sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a`。目标镜像 269,313,560 bytes，运行样本 59.1 MiB / 68 PIDs。Root 阶段需要单独配置目标容器私有 PID namespace 内的 `CAP_SYS_PTRACE`，没有增加全局默认 capabilities。
+
+**HTB Artificial** 是当前唯一活动项目，已有 [PR #115](https://github.com/10010100111000/AttackBoxModule/pull/115)，但分支落后 main 381 个提交且尚未通过完整验收。先同步主分支、检查正常业务与四阶段真实攻击链，再决定是否合并。Bamboo 保留为下一候选，不与 Artificial 并行制作。
 
 
 ## 合并的准入条件
@@ -80,9 +82,16 @@ Java/Spring/Tomcat 保留为最后方向；非 Java 单机候选先逐台完成�
 
 ## HTB Conversor — Root closeout
 
-- **状态：** Release 0.2.0 已在独立分支完成，Root Challenge 已恢复；完整 PR 待提交。
+- **状态：** PR #205 已合并 main，GHCR 已发布。
 - **攻击链：** 真实绝对上传路径/EXSLT document 写入 -> cron www-data Web Flag -> SQLite MD5 凭据恢复 -> SSH labuser User Flag -> sudo needrestart 3.7 / CVE-2024-48990 -> root-context Python startup module -> Root Flag。
-- **验收：** [独立玩家侧 Web→User→Root 完整 E2E #47194759814](https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814) 通过；正常注册、登录、XSLT 转换与两条独立文件写入路径均有测试。
+- **验收：** [主分支独立玩家侧 Web→User→Root 完整 E2E #47198016385](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) 通过；普通业务、课程目录、Writeup 与 Imagery 回归均通过。
+- **发布：** GHCR [CI #47198016122](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) 成功，已发布 `conversor-latest` 和 `conversor-sha-4ffbc8820950`，digest `sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a`。
 - **运行边界：** 目标容器需要 per-target `CAP_SYS_PTRACE`，仅作用于私有 PID namespace；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。不要将该 capability 添加到全局默认容器配置。
-- **交付：** 三个独立 Challenge，原 Web/User Flag 保持不变，Root Flag 由 0.2.0 Manifest 与 Root Challenge 同步。
+
+## HTB Artificial — 当前制作队列
+
+- **状态：** PR #115 已存在，但尚未通过验收，分支比当前 main 落后 381 个提交。
+- **原题链路：** HDF5 Lambda 反序列化 Web foothold -> SQLite MD5 凭据恢复 -> SSH User -> Backrest 备份披露 -> Backrest Run Command / Restic 密码命令 Root。
+- **下一步：** 同步最新 main，审查 Docker/依赖版本与普通 Flask 业务，再执行独立四阶段 E2E。未通过前不发布、不标记完成。
+- **后续候选：** Bamboo（P1，Medium）排在 Artificial 之后；Java 方向仍排最后。
 

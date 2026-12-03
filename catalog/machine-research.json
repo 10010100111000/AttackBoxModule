@@ -67,10 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 91,
+        "candidate_recorded": 90,
         "not_reviewed": 215,
-        "e2e_passed_pending_merge": 1,
-        "existing_lab": 33
+        "existing_lab": 34,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "conversor",
-    "note": "HTB Imagery 已通过 PR #201 合并 main，三 Flag 玩家侧完整 E2E 与 GHCR 发布均成功（https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400、https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658）。HTB Conversor 的 Root closeout 已通过真实 Web→User→Root 玩家侧完整 E2E（https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814），Release 0.2.0 启用 Root Challenge；仅需目标容器私有 PID namespace 内的 CAP_SYS_PTRACE，不使用 privileged/host PID/Docker Socket。当前准备一个完整 PR；合并前不启动下一台。Worker 部署不属于本制作流程。",
+    "recommended_next": "artificial",
+    "note": "Conversor 已通过 PR #205 合并 main，三阶段 Web→User→Root 完整玩家侧 E2E #47198016385 与 GHCR 发布 #47198016122 成功。Imagery 已通过 PR #201 合并，主分支三 Flag E2E #47198016202 与 GHCR 发布 #47198016122 成功。当前优先完成已存在的 HTB Artificial PR #115：分支严重落后 main，先同步最新主分支并完成四阶段 E2E；在 Artificial 完成前不启动 Bamboo 或其他新 Lab。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -124,7 +124,7 @@
         "platform": "htb",
         "id": "conversor",
         "name": "Conversor",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
@@ -132,10 +132,10 @@
           "SQLite credential discovery and SSH user access",
           "needrestart CVE-2024-48990 privilege escalation"
         ],
-        "merge_status": "full_chain_e2e_passed_root_cve_pending_pr",
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-        "note": "PR #111 的 Web/User 版本已在 main。Root closeout 的完整玩家侧 Web→User→Root E2E 通过 https://github.com/10010100111000/AttackBoxModule/actions/runs/47194759814：真实 needrestart 3.7 / CVE-2024-48990，目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE，不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。Release 0.2.0 激活第三个 Root Challenge；等待一个完整 PR。",
-        "queue_order": 1
+        "note": "PR #205 已合并 main。三阶段 Web→User→Root 完整玩家侧 E2E #47198016385 通过，GHCR 发布 #47198016122 成功。已发布 ghcr.io/10010100111000/attackbox-labs:conversor-latest 与 conversor-sha-4ffbc8820950，digest sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a。",
+        "queue_order": null
       },
       {
         "platform": "htb",
@@ -264,9 +264,33 @@
         "merge_status": "single_target_implementation_in_progress",
         "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
         "note": "One Linux Docker target and three versioned Flags. The Web Flag is a TryToPwn teaching extension in an existing admin-only audit record; original User/Root stages remain separate. User transition is local su, not an added SSH-key pivot. Original Flask source and Charcol binary are unavailable; reconstruction differences are documented. Full E2E pending."
+      },
+      {
+        "platform": "htb",
+        "id": "artificial",
+        "name": "Artificial",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "Real HDF5 Lambda deserialization Web foothold",
+          "SQLite MD5 credential recovery and SSH User",
+          "Backrest archive disclosure checkpoint",
+          "Real Backrest Run Command / Restic password-command Root"
+        ],
+        "merge_status": "pr_115_open_needs_latest_main_sync_and_full_chain_e2e",
+        "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
+        "note": "PR #115 已有单容器四 Flag 实现草案；当前分支 381 commits behind main，未完成验收。先同步最新 main 并完成独立四阶段玩家侧 E2E；不与 Bamboo 并行。"
       }
     ],
-    "selected_next_new_lab": null
+    "selected_next_new_lab": {
+      "platform": "htb",
+      "id": "artificial",
+      "name": "Artificial",
+      "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
+      "stage": "existing_pr_115_needs_latest_main_sync_and_full_chain_acceptance"
+    }
   },
   "inventories": {
     "htb_linux": [
@@ -387,13 +411,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "25 Oct 2025",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "existing_lab_id": "conversor",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "low",
-        "selection_note": "Conversor 已完成三阶段单容器重建。普通业务、Web→User→Root 完整玩家侧 E2E、版本化 Flag 0.2.0、三个独立 Challenge 和 Root needrestart 3.7 / CVE-2024-48990 均通过 CI #47194759814。目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。等待一个完整 PR。",
+        "selection_note": "Conversor 已通过 PR #205 合并 main。真实 Web→User→Root 完整玩家侧 E2E #47198016385 与 GHCR 发布 #47198016122 均通过。Release 0.2.0、三个独立 Challenge、needrestart 3.7 / CVE-2024-48990 Root 阶段已交付。运行要求仅为目标容器私有 PID namespace 内的 per-target CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。",
         "tags": [
           "burp",
           "burp-repeater",
@@ -775,7 +799,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Imagery 已通过 PR #201 合并 main。主分支三 Flag 玩家侧完整攻击链 E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040400 通过，GHCR 主分支发布 https://github.com/10010100111000/AttackBoxModule/actions/runs/47195040658 成功。镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。Web Flag 为已披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建差异已记录。发布标签 imagery-latest 与 imagery-sha-79cefe98485b，digest sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8。",
+        "selection_note": "Imagery 已通过 PR #201 合并 main。主分支三 Flag 玩家侧完整攻击链 E2E #47198016202 通过，GHCR 主分支发布 #47198016122 成功。镜像 341,700,394 bytes，运行 247.1 MiB / 131 PIDs。Web Flag 为已披露的 TryToPwn 教学扩展；原始 Flask 源码与 Charcol 二进制不可得，重建差异已记录。",
         "tags": [
           "xss",
           "flask",
@@ -1106,13 +1130,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "21 Jun 2025",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
         "priority": "P1",
-        "queue_order": 3,
+        "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "特色应用与本机备份服务组合",
+        "selection_note": "PR #115 已有单容器四 Flag 实现草案，但未完成验收；分支 381 commits behind main，必须先同步最新 main、修复冲突，再执行真实四阶段玩家侧 E2E。当前作为唯一活动 Lab，未通过验收前不启动 Bamboo。",
         "tags": [
           "ubuntu",
           "tensorflow",
