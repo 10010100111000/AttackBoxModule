@@ -28,7 +28,11 @@
 
 ## 当前制作顺序
 
-用户选定的 **HTB Previous** 已完成四阶段真实攻击链 E2E（[CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)）：Next.js Middleware 绕过、下载路径遍历、NextAuth 凭据恢复与 SSH、sudo Terraform Provider symlink Root 均通过。目标镜像 154,088,097 bytes，运行内存 49.7 MiB、18 PIDs。PR #189 已同步最新 main，待完成合并；合并前不启动下一台。
+**HTB Previous** 已于 2026-12-03 通过 PR #189 合并到 main，四阶段真实攻击链 E2E 通过 [CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)。
+
+**HTB Perfection** 是当前 main 生产队列中的活动项目（PR #194），其单容器完整攻击链 E2E 已通过，等待最后课程校验与合并。
+
+用户此前选择的 **HTB Health** 已在独立分支完成：普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47166979413](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166979413)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和同步校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。Health 分支已同步最新 main，准备一个 PR；在当前 Perfection 队列项完成前不再启动第三台。
 
 候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
