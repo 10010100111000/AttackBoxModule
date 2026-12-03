@@ -2355,6 +2355,35 @@
       "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
       "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "ledger",
+      "path": "labs/ledger",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "idor",
+      "secondary_categories": [
+        "business_logic",
+        "access_control"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "idor.authenticated-cross-seller-invoice-read",
+        "idor.cross-tenant-product-reference",
+        "access_control.authenticated-admin-directory"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "",
+      "note": "Initial implementation on lab/ledger-invoice-boundaries. MIT Flask invoice-management upstream pinned to 0cf5d2dd7058d7a206e8aec4bb24919b133756c9; one SQLite-backed Docker target. Three explicit training modifications: missing invoice owner check, unscoped product lookup during invoice creation, and missing admin-role check on seller directory. Three business-record Flags. Docker build and independent HTTP E2E pending Actions.",
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/ledger-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "challenges/idor/ledger-invoice/Invoice-Archive.md",
+        "challenges/business-logic/ledger-stock/Stock-Transfer.md",
+        "challenges/idor/ledger-admin/Office-Directory.md"
+      ]
     }
   ],
   "backlog": [

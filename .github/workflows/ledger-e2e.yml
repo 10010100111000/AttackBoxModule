@@ -1,0 +1,67 @@
+name: Ledger real business-boundary E2E
+on:
+  pull_request:
+    paths:
+      - 'labs/ledger/**'
+      - 'challenges/idor/ledger-invoice/**'
+      - 'challenges/business-logic/ledger-stock/**'
+      - 'challenges/idor/ledger-admin/**'
+      - 'scripts/generate_ledger_release.py'
+      - 'catalog/web-curriculum.json'
+      - '.github/workflows/ledger-e2e.yml'
+  push:
+    branches: [lab/ledger-invoice-boundaries]
+    paths:
+      - 'labs/ledger/**'
+      - 'challenges/idor/ledger-invoice/**'
+      - 'challenges/business-logic/ledger-stock/**'
+      - 'challenges/idor/ledger-admin/**'
+      - 'scripts/generate_ledger_release.py'
+      - 'catalog/web-curriculum.json'
+      - '.github/workflows/ledger-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable release
+        run: python3 scripts/generate_ledger_release.py --version 0.1.0 --check
+      - name: Generate Challenge writeups and validate curriculum
+        run: |
+          python3 scripts/sync_challenge_writeups.py --lab ledger
+          python3 scripts/sync_challenge_writeups.py --lab ledger --check
+          python3 scripts/validate_web_curriculum.py
+      - name: Build one target image
+        run: docker build --pull -t ttp-ledger:ci -f labs/ledger/Dockerfile labs/ledger
+      - name: Start one isolated target
+        run: |
+          docker run -d --name ledger-ci --memory 768m --cpus 2 --pids-limit 256 -p 127.0.0.1:18000:8000 -e LEDGER_SESSION_KEY=ci-only-session-key ttp-ledger:ci
+      - name: Wait for healthy application
+        run: |
+          for i in $(seq 1 90); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' ledger-ci)" = healthy && exit 0
+            test "$(docker inspect -f '{{.State.Status}}' ledger-ci)" = running || { docker logs ledger-ci; exit 1; }
+            sleep 2
+          done
+          docker logs ledger-ci
+          exit 1
+      - name: Execute real HTTP stages as an unprivileged client
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json
+          f=json.load(open('labs/ledger/flags/releases/0.1.0.json'))['flags']
+          print('FLAG_INVOICE='+f['invoice'])
+          print('FLAG_INVENTORY='+f['inventory'])
+          print('FLAG_OFFICE='+f['office'])
+          PY
+          python3 labs/ledger/tests/e2e.py
+      - name: Inspect logs on failure
+        if: failure()
+        run: docker logs ledger-ci || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f ledger-ci >/dev/null 2>&1 || true
