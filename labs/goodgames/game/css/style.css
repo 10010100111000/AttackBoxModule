@@ -1208,6 +1208,13 @@ ol {
 	font-weight: 500;
 }
 
+.community-filter-status {
+	display: inline-block;
+	margin-left: 12px;
+	color: #777;
+	font-size: 13px;
+}
+
 /*-----------------
   Contact page
 --------------------*/
@@ -1216,6 +1223,17 @@ ol {
 	height: 515px;
 	background: #ddd;
 	margin-bottom: 90px;
+}
+
+.map.map-unavailable {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 32px;
+	color: #1f2225;
+	background: #f1f2f4;
+	text-align: center;
+	font-size: 16px;
 }
 
 .contact-info-list {

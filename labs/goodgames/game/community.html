@@ -97,16 +97,17 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-md-6">
-						<h3 class="community-top-title">All Members (344)</h3>
+						<h3 class="community-top-title">Community Updates</h3>
 					</div>
 					<div class="col-md-6 text-lg-right">
-						<form class="community-filter">
-							<label for="fdf5">Show</label>
-							<select id="fdf5">
-								<option value="#">Everything</option>
-								<option value="#">Everything</option>
-							</select>
-						</form>
+						<div class="community-filter">
+                            <label for="community-filter-select">Show</label>
+                            <select id="community-filter-select" aria-label="Filter community updates">
+                                <option value="all">All updates</option>
+                                <option value="attachments">With attachments</option>
+                                <option value="text">Text only</option>
+                            </select>
+                        </div>
 					</div>
 				</div>
 				<ul class="community-post-list">

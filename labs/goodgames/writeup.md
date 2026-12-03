@@ -51,7 +51,7 @@ sqlmap -u 'http://<TARGET>:5000/login' \
 登录内部管理站点时，先检查公开页面、链接或主机名线索，随后将目标主机映射到：
 
 ```text
-internal-administration.goodgames.htb
+internal-administration.goodgames.trytopwn.test
 ```
 
 在实验环境中可以通过 hosts 文件或代理的 Host header 访问该虚拟主机。使用恢复的管理员凭据登录，进入 User Settings 页面。
