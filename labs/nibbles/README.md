@@ -30,7 +30,7 @@ Public references:
 
 The original public blog was empty: there were no published articles and the ordinary categories were present. The vendor installer creates the default categories (Uncategorised, Music, Videos), theme and sidebar plugins. Do not populate it with invented articles just to make the original sparse site look busier.
 
-Normal features retained from upstream: blog browsing, category navigation, Atom feed, sitemap, native login/session handling, posts/pages management, comments, categories, themes, plugins and settings. These are genuine application functions, not custom mock routes. The revised healthcheck exercises public landing, blog/category views, theme CSS, bundled jQuery, Atom feed, sitemap and admin login page; authenticated publishing, comments, settings and other admin mutations are retained from source but not newly runtime-verified in this review. The original private site configuration and exact screenshots are not available as source. The installed blog URL currently uses a loopback seed for absolute feed/sitemap metadata; ordinary relative navigation is preserved. Do not claim exact original URL metadata fidelity.
+Normal features retained from upstream: blog browsing, category navigation, Atom feed, sitemap, native login/session handling, posts/pages management, comments, categories, themes, plugins and settings. These are genuine application functions, not custom mock routes. The revised healthcheck exercises public landing, blog/category views, theme CSS, bundled jQuery, Atom feed, sitemap and admin login page; authenticated publishing, comments, settings and other admin mutations are retained from source but not newly runtime-verified in this review. The original private site configuration and exact screenshots are not available as source. The installed CMS base URL is `http://nibbles.trytopwn.test/nibbleblog/`, so canonical, Atom feed and sitemap links resolve to the target instead of the player's own loopback interface. Map the public hostname to the target IP in the learner's hosts file.
 
 References: [original root and empty blog](https://0xdf.gitlab.io/2018/06/30/htb-nibbles.html), [independent normal browsing observations](https://jasonlcurby.com/blog/2022/06/19/nibbles-machine-walkthrough-hack-the-box/), [official release archive](https://sourceforge.net/projects/nibbleblog/files/v4.0/).
 
@@ -45,13 +45,22 @@ References: [original root and empty blog](https://0xdf.gitlab.io/2018/06/30/htb
 
 ## Build and local isolated use
 
+For browser access, add the target IP to the learner's hosts file:
+
+```text
+<TARGET_IP> nibbles.trytopwn.test
+```
+
+
 From the repository root:
 
 ~~~sh
 docker build -f labs/nibbles/Dockerfile -t ttp-nibbles:dev labs/nibbles
 docker network create --internal nibbles-lab
 docker run -d --name nibbles-target --network nibbles-lab \
+  --network-alias nibbles.trytopwn.test \
   --memory 160m --pids-limit 128 \
+  -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 \
   ttp-nibbles:dev
 docker inspect -f '{{.State.Health.Status}}' nibbles-target
 ~~~
