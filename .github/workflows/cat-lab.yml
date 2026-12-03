@@ -136,6 +136,10 @@ jobs:
           docker exec cat-target sh -c "ss -ltn | grep -q '127.0.0.1:3000'"
           docker exec cat-target sh -c "ss -ltn | grep -q '127.0.0.1:25'"
           docker exec cat-target sh -c "ss -ltn | grep -q ':22 '"
+          docker exec cat-target postfix status
+          docker exec cat-target postconf -n
+          docker exec cat-target ps -ef | grep -E '[m]aster|[s]mtpd'
+          docker exec cat-target python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",25),timeout=5); s.settimeout(5); banner=s.recv(512); print("SMTP_BANNER=" + repr(banner)); s.close(); assert banner.startswith(b"220"), banner'
           echo "PASS: upstream Gitea 1.22.0, private repository and local-only Gitea/SMTP"
 
       - name: Verify SSH service, SQLite records, versioned Flag permissions and resource use
