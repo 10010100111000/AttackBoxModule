@@ -47,7 +47,7 @@ DATABASES = {
         "NAME": "hacknet",
         "USER": "sandy",
         "PASSWORD": "h@ckn3tDBpa$$",
-        "HOST": "localhost",
+        "HOST": "127.0.0.1",
         "PORT": "3306",
         "OPTIONS": {"charset": "utf8mb4"},
         "CONN_MAX_AGE": 60,
