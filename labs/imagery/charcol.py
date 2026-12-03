@@ -127,10 +127,10 @@ def save_jobs(jobs: list) -> None:
 
 def add_auto(tokens: list[str], config: dict) -> None:
     parser = __import__("argparse").ArgumentParser(prog="auto add")
-    parser.add_argument("--schedule", required=True)
-    parser.add_argument("--command", required=True)
-    parser.add_argument("--name", required=True)
-    parser.add_argument("--log-output", default="/var/log/charcol-auto.log")
+    parser.add_argument("-s", "--schedule", required=True)
+    parser.add_argument("-c", "--command", required=True)
+    parser.add_argument("-n", "--name", required=True)
+    parser.add_argument("-l", "--log-output", default="/var/log/charcol-auto.log")
     args = parser.parse_args(tokens)
     if not re.fullmatch(r"[0-9*/,-]+\s+[0-9*/,-]+\s+[0-9*/,-]+\s+[0-9*/,-]+\s+[0-9*/,-]+", args.schedule):
         raise RuntimeError("Invalid cron schedule.")
