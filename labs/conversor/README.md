@@ -29,7 +29,7 @@ The original application source archive is exposed by the About page. This proje
 
 ## Intentional reconstruction choices
 
-The SSH account and password are lab-authored values, not claims about the original HTB account. The current release has three active learning checkpoints: Web (`www-data`), User (`labuser` over SSH), and Root (`needrestart` CVE-2024-48990). The SSH account and password are lab-authored values, not claims about the original HTB credentials.
+The SSH account and password are lab-authored values, not claims about the original HTB account. The current release has three active learning checkpoints: Web (`www-data`), User (`labuser` over SSH), and Root (`needrestart` CVE-2024-48990).
 
 ## Build and run
 
@@ -56,11 +56,11 @@ Previously the hourly cleanup deleted old generated HTML but left SQLite `files`
 
 The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and all three Web/User/Root Flags match the versioned release manifest and their Challenge answers. Release `0.2.0` publishes the Root Flag and its Challenge answer; release `0.1.0` remains unchanged.
 
-The startup/application and Flag smoke passed on commit `8f18ca7` ([CI run #46934192882](https://github.com/10010100111000/AttackBoxModule/actions/runs/46934192882)).
+The original Web/User smoke passed in CI #46934192882. The final 0.2.0 release and full Root chain passed in [CI #47193629612](https://github.com/10010100111000/AttackBoxModule/actions/runs/47193629612).
 
-This Lab has two complementary CI gates: the normal application smoke and the dedicated independent player-side Web-to-Root E2E. The latter passed in [CI #47190701664](https://github.com/10010100111000/AttackBoxModule/actions/runs/47190701664): absolute upload path / EXSLT write, cron Web foothold, SQLite MD5 recovery, SSH User, and needrestart 3.7 CVE-2024-48990 Root execution. The test uses one target container and one isolated attacker container on an internal network. The target is granted only `CAP_SYS_PTRACE` within its private PID namespace; it is not privileged and shares neither the host PID namespace nor Docker Socket.
+This Lab has two complementary CI gates: the normal application smoke and the dedicated independent player-side Web-to-Root E2E. The latter passed in [CI #47193629612](https://github.com/10010100111000/AttackBoxModule/actions/runs/47193629612): absolute upload path / EXSLT write, cron Web foothold, SQLite MD5 recovery, SSH User, and needrestart 3.7 CVE-2024-48990 Root execution. The test uses one target container and one isolated attacker container on an internal network. The target is granted only `CAP_SYS_PTRACE` within its private PID namespace; it is not privileged and shares neither the host PID namespace nor Docker Socket.
 
-Release `0.2.0` activates the Root Challenge while retaining the existing Web and User Flag values. The previous `0.1.0` manifest remains immutable for historical releases.
+Release `0.2.0` activates the Root Challenge while retaining the existing Web and User Flag values. The previous `0.1.0` manifest remains immutable for historical releases. Final target image: **269,313,567 bytes**; runtime sample: **59.1 MiB / 68 PIDs** under the 700 MiB / 180 PID test limit.
 
 ## Sources
 

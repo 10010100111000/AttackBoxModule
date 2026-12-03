@@ -67,9 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 93,
+        "candidate_recorded": 92,
         "not_reviewed": 215,
-        "existing_lab": 33
+        "existing_lab": 33,
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "conversor",
-    "note": "Perfection 已合并 main、完整攻击链 E2E 通过并发布 GHCR。Health 已通过 PR #198 合并 main，完整玩家侧 Web→User→Root E2E、版本化 Flag、三个累积 Challenge、课程校验与 GHCR 发布通过。当前优先收尾 Conversor 的 Root 阶段；Worker 部署不属于此制作流程。",
+    "note": "Conversor 的完整 Web→User→Root 玩家侧 E2E 已通过 CI #47193629612，Release 0.2.0 的三个 Flag/Challenge 答案一致，正在准备一个 Root closeout PR；该 PR 合并前不启动下一台。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -123,7 +124,7 @@
         "platform": "htb",
         "id": "conversor",
         "name": "Conversor",
-        "status": "partial_release",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
@@ -131,9 +132,9 @@
           "SQLite credential discovery and SSH user access",
           "needrestart CVE-2024-48990 privilege escalation"
         ],
-        "merge_status": "merged_main_web_user_root_deferred",
+        "merge_status": "full_chain_e2e_passed_root_cve_pending_pr",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
-        "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收。建议作为下一项收尾任务，不能标记完整攻击链通过。",
+        "note": "PR #111 的 Web/User 版本已在 main。Root closeout 的完整玩家侧 Web→User→Root E2E 通过 CI #47193629612：真实 needrestart 3.7 / CVE-2024-48990，目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE，不使用 privileged、host PID 或 Docker Socket。Release 0.2.0 激活第三个 Root Challenge；当前准备一个完整 PR。",
         "queue_order": 1
       },
       {
@@ -369,13 +370,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "25 Oct 2025",
-        "status": "candidate_recorded",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "low",
-        "selection_note": "工程复杂度相对可控，适合先启动单机多阶段制作",
+        "selection_note": "Conversor 已完成三阶段单容器重建。普通业务、Web→User→Root 完整玩家侧 E2E、版本化 Flag 0.2.0、三个独立 Challenge 和 Root needrestart 3.7 / CVE-2024-48990 均通过 CI #47193629612。目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE；当前等待一个完整 PR。",
         "tags": [
           "burp",
           "burp-repeater",

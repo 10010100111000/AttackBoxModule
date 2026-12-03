@@ -88,7 +88,7 @@
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
-| Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
+| Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) + Root closeout PR pending | full-chain E2E passed | Three-stage Web/User/Root player-side attack chain passed CI #47193629612; Root uses upstream needrestart 3.7 / CVE-2024-48990 and only requires CAP_SYS_PTRACE inside the private target PID namespace |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
 
 

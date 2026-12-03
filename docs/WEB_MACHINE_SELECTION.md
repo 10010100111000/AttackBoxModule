@@ -34,7 +34,7 @@
 
 用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 已由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 发布：`health-latest` / `health-sha-b419b2fe010d`，digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`。
 
-当前主分支生产队列优先收尾 **Conversor Root 阶段**。Health 合并后不改变该队列顺序；按研究目录完成 Conversor Root 后再决定下一项。Java 方向仍排最后。
+**Conversor** 的完整 Web→User→Root 玩家侧 E2E 已通过 [CI #47193629612](https://github.com/10010100111000/AttackBoxModule/actions/runs/47193629612)。Release 0.2.0 已包含三个版本化 Flag 和三个独立 Challenge；Root 使用真实 needrestart 3.7 / CVE-2024-48990，目标容器只需私有 PID namespace 内的 CAP_SYS_PTRACE。当前准备一个完整 PR，合并前不启动下一台。Java 方向仍排最后。
 
 ## 合并的准入条件
 
