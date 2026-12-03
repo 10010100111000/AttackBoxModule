@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "31b78e31eb503431848b8c4b205b680132a2be72",
+  "main_snapshot_commit": "ff9f79d0953bb5405167715254b01ada3f4a0b54",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2631,6 +2631,52 @@
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767",
       "e2e_ci_commit": "e0fcdfb931afd17f46d1c536bed16ea268c067ec"
+    },
+    {
+      "id": "delivery",
+      "path": "labs/delivery",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "service_pivot",
+        "auth_session",
+        "information_disclosure"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "business_logic.email-identity-trust",
+        "service_pivot.smtp-to-ticket",
+        "auth_session.email-verification",
+        "network_services.ssh",
+        "credential_reuse.bcrypt-password-recovery",
+        "linux_privilege_escalation.su"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": null,
+      "note": "HTB Delivery reconstruction in progress. One target image includes native osTicket, Postfix, Mattermost, MariaDB and OpenSSH. Earlier player E2E failed because Postfix rejected the generated ticket alias; recipient validation and full business/persistence acceptance have been expanded. No E2E pass or GHCR release is claimed yet.",
+      "variant_profile": {
+        "technology": "Debian 10/Buster, Nginx, PHP 7.3, osTicket 1.14.1 candidate, Postfix, Mattermost 5.30.0, MariaDB, OpenSSH",
+        "initial_discovery": "Public logistics landing page, guest HelpDesk and Mattermost Team Workspace",
+        "key_constraint_or_mechanism": "Trust boundary between ticket-number-derived email aliases and Mattermost email ownership verification; subsequent credential disclosure and password reuse",
+        "attack_path": "Guest support ticket -> generated email alias -> real SMTP verification email in osTicket thread -> Mattermost Internal channel -> SSH maildeliverer -> Mattermost DB bcrypt hash -> offline password recovery -> su root",
+        "incremental_learning_value": "One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities.",
+        "confidence": "implementation_in_progress_no_final_e2e_pass"
+      },
+      "skill_mapping_stage": "delivery_single_target_real_mail_ticket_and_staged_ssh_root_acceptance_pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": "Awaiting final single-target business and player-side E2E."
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
     }
   ],
   "backlog": [

@@ -1,6 +1,6 @@
 # HTB Delivery — single-target reconstruction
 
-**Status: source research and implementation plan.** This branch follows the existing HTB candidate order after Nineveh was deferred by the current Worker capability contract. No target implementation or CI pass is claimed yet.
+**Status: implementation in progress; not accepted or released.** The single-container target, staged Challenges, and player-side CI are under active verification. Do not merge or publish until the normal business flows and every open Flag stage pass on the final commit.
 
 ## Selection
 
@@ -58,6 +58,27 @@ Do not decide the final number of Flags until the original workflow and privileg
 - Record all version deviations honestly. Do not claim an original osTicket version without evidence.
 - One target container only. No Worker deployment or configuration changes.
 
+## Current implementation and acceptance status
+
+The current branch contains a single Debian 10/Buster runtime image with Nginx, PHP-FPM/osTicket, MariaDB, Postfix, OpenSSH and Mattermost 5.30.0. The selected osTicket source is pinned to upstream commit `f1e9e88a1d159ce0e9531c4984aa5ac7257e3820`; 1.14.1 is a reconstruction candidate, not a confirmed original-machine patch version.
+
+The player path is intended to use only ordinary public interfaces:
+- Landing page -> guest HelpDesk ticket -> ticket-number email alias.
+- Mattermost registration -> genuine SMTP verification email -> same ticket's real osTicket thread.
+- Verified user -> public Delivery team -> Internal channel -> operational credential and password-pattern clue.
+- OpenSSH `maildeliverer` -> exposed Mattermost config -> real MariaDB Users hash -> offline bcrypt recovery -> `su` to root.
+
+The Postfix alias adapter resolves the generated ticket number to its owner and invokes osTicket's supported `api/pipe.php`; it must not insert ticket-thread rows directly. Dynamic ticket recipients are accepted only by an anchored numeric-address regexp map. Ordinary aliases remain mapped through `/etc/aliases`.
+
+The current CI adds:
+- Immutable Manifest/seed/Challenge answer checks.
+- Single-target build, health, public landing, osTicket and Mattermost readiness.
+- Postfix recipient/transport map checks.
+- Player-side ticket creation, actual Mattermost verification email retrieval, account verification, team/channel membership, Web Flag, SSH User Flag, offline bcrypt cracking and real `su` Root Flag.
+- Container restart followed by ticket-thread, verified Mattermost account and SSH account persistence checks.
+
+**Evidence status:** these are implemented acceptance gates, not a claim of passing tests. The latest known pre-fix player E2E failed because Postfix rejected the generated ticket alias before delivery. The corrected branch must pass a fresh CI run before any stage is marked verified.
+
 ## Acceptance
 
-The target must build, start healthy, pass normal business acceptance, persist real ticket/email verification, and pass independent player-side E2E through each opened Flag boundary. No PR or merge until every active stage is proven on the final commit.
+The target must build, start healthy, pass ordinary business acceptance, persist real ticket/email verification, and pass independent player-side E2E through each open Flag boundary. Every claim in this README must be backed by the final commit's CI evidence. No merge, GHCR publication, or Worker work is part of this branch task.
