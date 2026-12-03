@@ -1,0 +1,7 @@
+.git/
+README.md
+SOURCE-LOCK.md
+tests/
+flags/releases/
+**/__pycache__/
+*.pyc

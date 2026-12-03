@@ -1,24 +1,22 @@
 ---
-summary: A public cat competition accepts community entries and sends selected submissions to an administrator for review.
+summary: 从猫咪比赛网站的注册、投稿与管理员审核流程入手，取得 Web 服务端访问权限。
 level: medium
 lab: cat
-category: Web Security
-tags:
-  - XSS
-  - SQLi
 ---
 
-The Best Cat Competition is accepting new entries. Register an account, submit a cat for review, and investigate how the competition records accepted entries.
+# Cat Contest
+
+The Best Cat Competition is accepting new entries. Register an account, submit a cat for review, and investigate how the competition handles submitted entries and accepted cats.
 
 **Access:** http://cat.trytopwn.test/
 
-Add the target IP and cat.trytopwn.test to your hosts file before opening the site.
+Add the target IP and \`cat.trytopwn.test\` to your hosts file before opening the site.
 
 ~~~quiz
 title: Competition Web Flag
 kind: flag
 prompt: |
-  Retrieve and submit the complete Flag held by the competition's Web environment.
+  从公开比赛网站开始，完成管理员审核与 Web 服务端利用，提交 Web Flag。
 answer: "TTP{cat_web_placeholder}"
 match: trim
 ~~~

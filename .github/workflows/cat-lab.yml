@@ -143,8 +143,10 @@ jobs:
           set -euo pipefail
           count=$(docker exec cat-target sqlite3 /databases/cat.db "SELECT COUNT(*) FROM users;")
           test "$count" -ge 10
-          docker exec cat-target test "$(stat -c '%a' /home/axel/user.txt)" = 400
-          docker exec cat-target test "$(stat -c '%a' /root/root.txt)" = 600
+          user_mode=$(docker exec cat-target stat -c '%a' /home/axel/user.txt)
+          root_mode=$(docker exec cat-target stat -c '%a' /root/root.txt)
+          test "$user_mode" = 400
+          test "$root_mode" = 600
           docker exec cat-target grep -q 'loginPassword=' /var/log/apache2/access.log
           docker stats --no-stream cat-target --format 'Cat memory={{.MemUsage}} pids={{.PIDs}}'
           echo "PASS: SSH listener, SQLite seed, Flag permissions and Apache access-log seed"

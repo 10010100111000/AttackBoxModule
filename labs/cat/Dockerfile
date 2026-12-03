@@ -47,6 +47,7 @@ RUN set -eu; \
     chmod 0600 /opt/cat/schema.sql; \
     chmod 0700 /opt/cat/scripts/entrypoint.sh /opt/cat/scripts/init-gitea.sh /opt/cat/scripts/seed-access-log.sh /opt/cat/scripts/healthcheck.sh; \
     chown root:reviewer /opt/cat/scripts/reviewer.py; chmod 0750 /opt/cat/scripts/reviewer.py; \
+    rm -f /etc/ssh/ssh_host_*; \
     chown root:root /etc/ssh/sshd_config; chmod 0644 /etc/ssh/sshd_config
 EXPOSE 22/tcp 80/tcp
 HEALTHCHECK --interval=20s --timeout=8s --start-period=60s --retries=3 CMD ["/opt/cat/scripts/healthcheck.sh"]

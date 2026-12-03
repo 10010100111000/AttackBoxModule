@@ -91,7 +91,8 @@ def process_mail(driver, processed):
     if not os.path.exists(MAILBOX):
         return
     try:
-        with mailbox.mbox(MAILBOX, create=False) as messages:
+        messages = mailbox.mbox(MAILBOX, create=False)
+        try:
             for message in messages:
                 message_id = message.get("Message-ID") or str(hash(message_text(message)))
                 if message_id in processed:
@@ -102,6 +103,8 @@ def process_mail(driver, processed):
                         review_repository(driver, url)
                     except Exception as exc:
                         log("repository review deferred: " + str(exc))
+        finally:
+            messages.close()
     except Exception as exc:
         log("mailbox read deferred: " + str(exc))
 
