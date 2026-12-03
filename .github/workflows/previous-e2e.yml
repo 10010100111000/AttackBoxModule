@@ -1,14 +1,6 @@
 name: Previous four-stage real Web to Root E2E
 
 on:
-  push:
-    branches:
-      - lab/htb-previous
-    paths:
-      - "labs/previous/**"
-      - "challenges/previous-*/**"
-      - "scripts/generate_previous_release.py"
-      - ".github/workflows/previous-e2e.yml"
   pull_request:
     paths:
       - "labs/previous/**"
