@@ -2704,7 +2704,7 @@
       "implemented_skills": [],
       "lab_ci_status": "unverified",
       "evidence": null,
-      "note": "HTB Chemistry 正在制作。公开 app.py listing 已用于对齐 Flask 业务和 SQLite 模型；原题监控服务三路由及 UID 1001 iptables 边界已重建。CI #47209573659 的镜像构建、健康检查及普通业务回归通过；恶意 CIF 已到达真实 pymatgen parser，但当前测试 fixture 的表达式空格格式不符合原始 PoC，未触发 RCE。User/Root E2E 未通过，不宣称完整攻击链。",
+      "note": "HTB Chemistry 正在制作。公开 app.py listing 已用于对齐 Flask 业务和 SQLite 模型；监控服务三路由及 UID 1001 iptables 边界已重建。CI #47210381225 的镜像构建、健康检查、普通业务回归通过；独立预置 rosa foothold 测试证明 SSH User Flag、SSH local forward、aiohttp 路径遍历和 root SSH Root Flag 可用，但不证明如何获得 rosa 凭据。完整 RCE 链仍因测试 CIF transformation 字符串空格格式不正确而未通过。",
       "variant_profile": {
         "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
         "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
@@ -2726,8 +2726,8 @@
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47209573659",
-      "e2e_ci_commit": "82478d94c2539646fab690e9ea58ebcf5e22096a",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47210381225",
+      "e2e_ci_commit": "c75e9ba909285e02cc284dafcd6542369d7e67a8",
       "challenge_slugs": [
         "chemistry-web",
         "chemistry-linux"
