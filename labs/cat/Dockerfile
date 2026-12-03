@@ -2,13 +2,19 @@ FROM gitea/gitea:1.22.0 AS gitea-binary
 
 FROM debian:bullseye-slim
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
+RUN set -eux; \
+    rm -f /etc/apt/sources.list.d/*; \
+    printf '%s\n' \
+      'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260815T000000Z/ bullseye main' \
+      'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian-security/20260815T000000Z/ bullseye-security main' \
+      > /etc/apt/sources.list; \
+    apt-get -o Acquire::Check-Valid-Until=false update; \
+    apt-get install -y --no-install-recommends \
       apache2 php7.4 libapache2-mod-php7.4 php7.4-sqlite3 php7.4-gd php7.4-mbstring php7.4-xml \
       sqlite3 openssh-server git postfix mailutils supervisor curl ca-certificates \
-      chromium chromium-driver python3 python3-selenium \
- && rm -rf /var/lib/apt/lists/* \
- && mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
+      chromium chromium-driver python3 python3-selenium; \
+    rm -rf /var/lib/apt/lists/*; \
+    mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
       /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data /var/lib/gitea/log \
       /var/lib/gitea/repositories /var/mail /opt/cat
 COPY --from=gitea-binary /usr/local/bin/gitea /usr/local/bin/gitea
