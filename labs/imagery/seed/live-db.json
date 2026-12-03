@@ -8,7 +8,9 @@
       "login_attempts": 0,
       "isTestuser": false,
       "failed_login_attempts": 0,
-      "locked_until": null
+      "locked_until": null,
+      "createdAt": "2025-08-06T11:55:00Z",
+      "displayName": "admin"
     },
     {
       "username": "testuser@imagery.lab",
@@ -18,7 +20,9 @@
       "login_attempts": 0,
       "isTestuser": true,
       "failed_login_attempts": 0,
-      "locked_until": null
+      "locked_until": null,
+      "createdAt": "2025-08-06T11:55:00Z",
+      "displayName": "testuser"
     },
     {
       "username": "gallery.member@imagery.lab",
@@ -28,7 +32,9 @@
       "login_attempts": 0,
       "isTestuser": false,
       "failed_login_attempts": 0,
-      "locked_until": null
+      "locked_until": null,
+      "createdAt": "2025-08-06T11:55:00Z",
+      "displayName": "gallery.member"
     }
   ],
   "images": [],
@@ -53,7 +59,8 @@
       "details": "Internal review reference: TTP{c5e4z3nfgwi6oa2y}",
       "reporter": "security@imagery.lab",
       "reporterDisplayId": "a1b2c3d4",
-      "timestamp": "2025-08-06T12:00:00"
+      "timestamp": "2025-08-06T12:00:00",
+      "createdAt": "2025-08-06T12:00:00"
     }
   ]
 }
