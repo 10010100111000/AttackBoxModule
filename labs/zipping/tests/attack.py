@@ -55,7 +55,7 @@ def leak(target):
     return contents
 
 
-print("[1/12] Recon public watch shop and careers upload")
+print("[1/13] Recon public watch shop and careers upload")
 _, home = get("/")
 assert "ZIPPING" in home and "/shop/" in home
 _, form = get("/upload.php")
@@ -66,10 +66,10 @@ _, item = get("/shop/index.php?page=product&id=1")
 assert "Classic Leather" in item
 valid = io.BytesIO()
 with zipfile.ZipFile(valid, "w") as archive:
-    archive.writestr("resume.pdf", b"%PDF-1.4\\n% Normal resume submission\\n%%EOF\\n")
+    archive.writestr("resume.pdf", b"%PDF-1.4" + bytes([10]) + b"% Normal resume submission" + bytes([10]) + b"%%EOF" + bytes([10]))
 _, uploaded = upload_zip("resume.zip", valid.getvalue())
 assert "Your CV was uploaded successfully." in uploaded
-resume_link = re.search(r'href="(/uploads/[a-f0-9]{32}/resume\\.pdf)"', uploaded)
+resume_link = re.search(r'href="(/uploads/[a-f0-9]{32}/resume[.]pdf)"', uploaded)
 assert resume_link, uploaded[-1000:]
 _, stored_resume = get(resume_link.group(1))
 assert "%PDF-1.4" in stored_resume and "Normal resume submission" in stored_resume
