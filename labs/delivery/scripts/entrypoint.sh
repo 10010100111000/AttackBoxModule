@@ -132,6 +132,11 @@ if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Teams WHERE N
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
       team create --name delivery --display_name 'Delivery' --email root@delivery.trytopwn.test
 fi
+# Mattermost 5.30 creates open teams with AllowOpenInvite=false by default.
+# Explicitly enable open membership so a verified new user can discover and join
+# the public Delivery team through the normal API, matching the intended workflow.
+runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
+  team modify delivery --public
 runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
   channel rename delivery:town-square internal --display_name 'Internal' >/dev/null 2>&1 || true
 

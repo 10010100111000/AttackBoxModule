@@ -236,6 +236,8 @@ def mattermost_channel_flag(user_id, expected_flag):
     team_response = requests.get(MATTERMOST + "/api/v4/teams/name/delivery", headers=headers, timeout=20)
     require(team_response.ok, "Mattermost Delivery team unavailable")
     team = team_response.json()
+    require(team.get("type") == "O" and team.get("allow_open_invite") is True,
+            "Delivery team is not configured for public discovery and open membership")
     join = requests.post(MATTERMOST + "/api/v4/teams/%s/members" % team["id"], headers=headers,
                          json={"team_id": team["id"], "user_id": user_id}, timeout=20)
     require(join.status_code in (200, 201),
