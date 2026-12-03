@@ -6,10 +6,27 @@ trap 'rm -rf "$tmp"' EXIT
 site='http://127.0.0.1'
 host='Host: file.era.test'
 curl -fsS -H "$host" "$site/register.php" | grep -Fq 'Create an account'
-curl -fsS -H "$host" -d 'username=erae2euser&password=TestPass123' "$site/register.php" >/dev/null
+home="$(curl -fsS -H "$host" "$site/")"
+printf '%s' "$home" | grep -Fq 'href="/register.php">Create an account</a>'
+printf '%s' "$home" | grep -Fq 'href="/login.php">Sign In</a>'
+login_page="$(curl -fsS -H "$host" "$site/login.php")"
+printf '%s' "$login_page" | grep -Fq 'href="/register.php">Create an account</a>'
+recovery_page="$(curl -fsS -H "$host" "$site/security_login.php")"
+printf '%s' "$recovery_page" | grep -Fq 'href="/register.php">Create an account</a>'
+registration_headers="$(curl -sS -D - -o /dev/null -H "$host" -d 'username=erae2euser&password=TestPass123' "$site/register.php")"
+printf '%s' "$registration_headers" | grep -Fqi 'Location: /login.php?registered=1'
+registered_page="$(curl -fsS -H "$host" "$site/login.php?registered=1")"
+printf '%s' "$registered_page" | grep -Fq 'Your account has been created. Sign in to continue.'
+echo 'PASS Era guest navigation, registration links and successful-registration confirmation'
 curl -fsS -H "$host" -c "$tmp/regular.cookies" -b "$tmp/regular.cookies" \
  -d 'username=erae2euser&password=TestPass123' "$site/login.php" >/dev/null
-curl -fsS -H "$host" -b "$tmp/regular.cookies" "$site/manage.php" | grep -Fq 'Signed in as erae2euser'
+member_page="$(curl -fsS -H "$host" -b "$tmp/regular.cookies" "$site/manage.php")"
+printf '%s' "$member_page" | grep -Fq 'Signed in as erae2euser'
+printf '%s' "$member_page" | grep -Fq 'href="/">Home</a>'
+if printf '%s' "$member_page" | grep -Fq 'href="/register.php">Create Account</a>'; then
+  echo 'Registration link should not appear in the signed-in navigation' >&2
+  exit 1
+fi
 printf 'ERA document workflow verification\n' > "$tmp/document.txt"
 upload="$(curl -fsS -H "$host" -b "$tmp/regular.cookies" \
  -F "uploaded_file=@$tmp/document.txt;filename=project-notes.txt" "$site/upload.php")"
