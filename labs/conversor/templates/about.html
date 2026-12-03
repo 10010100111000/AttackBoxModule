@@ -9,6 +9,9 @@
 <section class="panel prose">
   <h2>How it works</h2>
   <p>Upload an Nmap XML scan together with an XSLT stylesheet. The conversion engine applies the stylesheet and stores the resulting HTML in your workspace.</p>
+  <h2>Try an example</h2>
+  <p>Download these actual example files, then upload both from your Dashboard to generate your first HTML report.</p>
+  <div class="sample-links"><a href="{{ url_for('static', filename='nmap-example.xml') }}" download="nmap-example.xml">Sample Nmap XML</a><a href="{{ url_for('static', filename='nmap.xslt') }}" download="nmap.xslt">Example XSLT stylesheet</a></div>
   <h2>Source code</h2>
   <p>The application source and deployment notes are available for local review.</p>
   <a class="button-link" href="{{ url_for('source_archive') }}">Download source_code.tar.gz</a>

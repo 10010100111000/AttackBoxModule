@@ -22,10 +22,12 @@ COPY app/ /var/www/usage/app/
 COPY routes/web.php /var/www/usage/routes/web.php
 COPY resources/views/ /var/www/usage/resources/views/
 COPY database/seeders/UsageSeeder.php /var/www/usage/database/seeders/UsageSeeder.php
+COPY database/migrations/2026_12_03_000001_create_blog_content_tables.php /var/www/usage/database/migrations/2026_12_03_000001_create_blog_content_tables.php
 COPY app/Admin/ /var/www/usage/app/Admin/
 RUN composer dump-autoload --no-dev --optimize \
  && php -l app/Http/Controllers/UsageController.php \
  && php -l database/seeders/UsageSeeder.php \
+ && php -l database/migrations/2026_12_03_000001_create_blog_content_tables.php \
  && php -l app/Admin/routes.php
 
 FROM oraclelinux:9-slim AS runtime

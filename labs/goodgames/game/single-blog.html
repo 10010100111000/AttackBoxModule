@@ -40,7 +40,7 @@
 				<img src="img/logo.png" alt="">
 			</a>
 			<div class="user-panel">
-				<a href="#">Login</a>  /  <a href="#">Register</a>
+				<a href="/signin">Login</a>  /  <a href="/join">Register</a>
 			</div>
 			<!-- responsive -->
 			<div class="nav-switch">
@@ -105,7 +105,7 @@
 					</div>
 					<div class="blog-content">
 						<h3>Genji: Suspendisse ut justo tem porrutrum</h3>
-						<a href="" class="meta-comment">3 comment</a>
+						<a href="#comments" class="meta-comment">Reader comments</a>
 						<p>Lorem ipsum dolor sit amet, consectetur adipisc ing ipsum dolor sit amet, consectetur elit. Lorem ipsum dolor sit amet, consectetur adipisc ing ipsum dolor sit amet, consectetur elit.  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi pellentesque id nibh ac congue. Nullam dignissim egestas velit eget tempor. Morbi nec dolor neque. Maecenas quis tincidunt turpis. Cras ultricies pulvinar odio, sit amet lobortis lorem consectetur at. Vivamus risus erat, eleifend a nunc non, lacinia ultrices ante. Suspendisse a lacus at metus convallis maximus. Vivamus fringilla ipsum dolor. Cras pellentesque turpis id lacus condimentum condimentum. Sed tincidunt velit et urna eleifend imperdiet. Quisque euismod nibh at urna pellentesque, sit amet bibendum nibh fringilla. Sed dignissim varius blandit.</p>
 						<p>Donec venenatis at eros sit amet aliquam. Donec vel orci efficitur, dictum nisl vitae, scelerisque nibh. Curabitur eget ipsum pulvinar nunc gravida interdum. Aenean lectus felis, rutrum non quam eu, accumsan semper ligula. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Ut accumsan, mauris nec venenatis gravida, lacus est gravida augue, eu egestas lorem nisi nec nibh. Mauris luctus porttitor elit, ac efficitur nulla consectetur a. Pellentesque scelerisque pulvinar magna sit amet auctor. Fusce tincidunt convallis elit ante, nec ullamcorper ante rhoncus mollis. </p>
 					</div>
@@ -118,7 +118,7 @@
 									<div class="comment-content">
 										<h5>James Smith <span>June 21, 2018</span></h5>
 										<p>Donec venenatis at eros sit amet aliquam. Donec vel orci efficitur, dictum nisl vitae, scelerisque nibh. Curabitur eget ipsum pulvinar nunc gravida interdum. </p>
-										<a href="" class="reply">Reply</a>
+										<a href="#comment-form" class="reply">Add comment</a>
 									</div>
 								</div>
 							</li>
@@ -128,25 +128,31 @@
 									<div class="comment-content">
 										<h5>James Smith <span>June 21, 2018</span></h5>
 										<p>Donec venenatis at eros sit amet aliquam. Donec vel orci efficitur, dictum nisl vitae, scelerisque nibh. Curabitur eget ipsum pulvinar nunc gravida interdum. </p>
-										<a href="" class="reply">Reply</a>
+										<a href="#comment-form" class="reply">Add comment</a>
 									</div>
 								</div>
 							</li>
 						</ul>
 					</div>
-					<div class="comment-form-warp">
+					<div class="comment-warp" id="comments">
+  <h4 class="comment-title">Recent reader comments</h4>
+  <ul class="comment-list" id="reader-comments"></ul>
+  <p id="reader-comments-empty">No reader comments yet. Be the first.</p>
+  <p id="reader-comment-feedback" role="status"></p>
+</div>
+<div class="comment-form-warp" id="comment-form">
 						<h4 class="comment-title">Leave Your Comment</h4>
-						<form class="comment-form">
+						<form class="comment-form" action="/blog/comments" method="post">
 							<div class="row">
 								<div class="col-md-6">
-									<input type="text" placeholder="Name">
+									<input type="text" name="name" placeholder="Name" maxlength="100" required>
 								</div>
 								<div class="col-md-6">
-									<input type="email" placeholder="Email">
+									<input type="email" name="email" placeholder="Email" maxlength="190" required>
 								</div>
 								<div class="col-lg-12">
-									<input type="text" placeholder="Subject">
-									<textarea placeholder="Message"></textarea>
+									<input type="text" name="subject" placeholder="Subject" maxlength="180" required>
+									<textarea name="message" placeholder="Message" maxlength="4000" minlength="10" required></textarea>
 									<button class="site-btn btn-sm">Send</button>
 								</div>
 							</div>
@@ -157,8 +163,8 @@
 				<div class="col-lg-4 col-md-7 sidebar pt-5 pt-lg-0">
 					<!-- widget -->
 					<div class="widget-item">
-						<form class="search-widget">
-							<input type="text" placeholder="Search">
+						<form class="search-widget" action="categories.html" method="get">
+							<input type="search" name="q" placeholder="Search games">
 							<button><i class="fa fa-search"></i></button>
 						</form>
 					</div>
@@ -359,5 +365,6 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 	<script src="js/owl.carousel.min.js"></script>
 	<script src="js/jquery.marquee.min.js"></script>
 	<script src="js/main.js"></script>
-    </body>
+    <script src="js/blog-comments.js"></script>
+</body>
 </html>

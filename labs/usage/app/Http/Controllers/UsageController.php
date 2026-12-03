@@ -11,9 +11,64 @@ use Illuminate\Support\Str;
 
 class UsageController extends Controller
 {
-    public function home()
+    public function home(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $search = mb_substr($search, 0, 80);
+        $query = DB::table('blog_posts')->whereNotNull('published_at');
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('title', 'like', '%' . $search . '%')
+                    ->orWhere('category', 'like', '%' . $search . '%')
+                    ->orWhere('excerpt', 'like', '%' . $search . '%');
+            });
+        }
+        $articles = $query->orderByDesc('published_at')->limit(16)->get();
+        return view('usage.blog', compact('articles', 'search'));
+    }
+
+    public function loginForm()
     {
         return view('usage.home');
+    }
+
+    public function article(string $slug)
+    {
+        $article = DB::table('blog_posts')
+            ->where('slug', $slug)->whereNotNull('published_at')->first();
+        if (!$article) {
+            abort(404);
+        }
+        $comments = DB::table('blog_comments as c')
+            ->join('users as u', 'u.id', '=', 'c.user_id')
+            ->where('c.post_id', $article->id)
+            ->orderByDesc('c.created_at')->limit(30)
+            ->get(['c.id', 'c.body', 'c.created_at', 'u.name']);
+        return view('usage.article', compact('article', 'comments'));
+    }
+
+    public function comment(Request $request, string $slug)
+    {
+        if (!Auth::check()) {
+            return redirect('/login')->with('status', 'Sign in to join the discussion.');
+        }
+        $article = DB::table('blog_posts')
+            ->where('slug', $slug)->whereNotNull('published_at')->first();
+        if (!$article) {
+            abort(404);
+        }
+        $content = $request->validate([
+            'body' => ['required', 'string', 'min:5', 'max:1200'],
+        ]);
+        DB::table('blog_comments')->insert([
+            'post_id' => $article->id,
+            'user_id' => Auth::id(),
+            'body' => trim($content['body']),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        return redirect()->route('articles.show', ['slug' => $article->slug])
+            ->with('status', 'Your comment has been published.');
     }
 
     public function registration()
@@ -85,7 +140,17 @@ class UsageController extends Controller
             return redirect('/login');
         }
 
-        return view('usage.dashboard', ['user' => Auth::user()]);
+        $comments = DB::table('blog_comments as c')
+            ->join('blog_posts as p', 'p.id', '=', 'c.post_id')
+            ->where('c.user_id', Auth::id())
+            ->orderByDesc('c.created_at')->limit(8)
+            ->get(['c.body', 'c.created_at', 'p.title', 'p.slug']);
+        $articles = DB::table('blog_posts')
+            ->orderByDesc('published_at')->limit(3)
+            ->get(['title', 'slug', 'category']);
+        return view('usage.dashboard', [
+            'user' => Auth::user(), 'comments' => $comments, 'articles' => $articles,
+        ]);
     }
 
     public function logout(Request $request)

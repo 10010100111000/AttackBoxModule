@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Gallery — Zodd Cloud</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.1.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/site.css"></head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark site-nav"><div class="container">
+<a class="navbar-brand fw-bold" href="/">zodd<span>cloud</span></a>
+<div class="navbar-nav ms-auto"><a class="nav-link" href="/">Home</a>
+<a class="nav-link" href="/blogs">Blogs</a><a class="nav-link active" href="/gallery">Gallery</a>
+<a class="nav-link" href="/register">Register</a><a class="nav-link" href="/upload">Upload</a><a class="nav-link" href="/release_notes">Updates</a></div></div></nav>
+<main class="container gallery-page">
+  <div class="gallery-heading"><div><span class="eyebrow">THE COMMUNITY LIBRARY</span>
+    <h1>Recently shared images.</h1><p class="lead text-muted">Browse photos shared through the Zodd Cloud uploader.</p></div>
+    <a class="btn btn-primary rounded-pill px-4" href="/upload">Share an image</a>
+  </div>
+  <form method="get" action="/gallery" class="gallery-search">
+    <label for="q" class="form-label fw-semibold">Find a photo</label>
+    <div class="input-group"><input id="q" name="q" type="search" maxlength="80" class="form-control" placeholder="Search by filename" th:value="${q}">
+    <button type="submit" class="btn btn-outline-primary">Search</button></div>
+  </form>
+  <div th:if="${photos.isEmpty()}" class="gallery-empty">
+    <h2 th:if="${q.isEmpty()}">No images shared yet.</h2>
+    <h2 th:unless="${q.isEmpty()}">No matching images.</h2>
+    <p>Images uploaded through Zodd Cloud will appear here.</p>
+    <a href="/upload">Upload a photo</a>
+  </div>
+  <section th:unless="${photos.isEmpty()}" class="gallery-grid" aria-label="Shared photos">
+    <article class="gallery-card" th:each="photo : ${photos}">
+      <a th:href="${photo.url}" class="gallery-photo-link"><img th:src="${photo.url}" th:alt="${photo.name}" loading="lazy"></a>
+      <div class="gallery-photo-info"><strong th:text="${photo.name}">Sample photo</strong>
+      <span th:text="${photo.bytes + ' bytes'}">File size</span></div>
+      <a class="gallery-full-link" th:href="${photo.previewUrl}">View uploaded file</a>
+    </article>
+  </section>
+  <p class="gallery-caption">This gallery shows up to 48 recently uploaded images. Other files are not listed.</p>
+</main>
+<footer class="site-footer"><div class="container">© 2023 Zodd Cloud. Your files, in good hands.</div></footer>
+</body></html>

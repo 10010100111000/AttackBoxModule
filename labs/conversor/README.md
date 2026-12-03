@@ -44,6 +44,14 @@ docker inspect -f '{{.State.Health.Status}}' conversor
 
 Browse to `http://127.0.0.1:8080`. The original virtual host name is `conversor.htb`; add it to the AttackBox hosts file when following the Challenge.
 
+## Ordinary report management and example workflow
+
+The dashboard already performed genuine XML/XSLT conversions, but it described an example XSLT stylesheet on the About page without linking to the bundled `static/nmap.xslt`. A new user therefore had no working example to try from the documented UI. The fixed About and Dashboard pages now link directly to that **existing real stylesheet** and to a small example Nmap XML scan. Uploading both executes the unchanged native lxml/libxslt conversion and creates an actual report.
+
+Previously the hourly cleanup deleted old generated HTML but left SQLite `files` records indefinitely, producing dead report links. The same cleanup job now reconciles its database records, and the Dashboard filters any missing report rows immediately. Each stored report also has a working owner-scoped HTML download and explicit delete operation (CSRF token plus user-bound SQLite lookup), without inventing a separate service or API. The UI states the existing one-hour retention policy. These are normal product workflows, not new vulnerability shortcuts.
+
+**Unchanged intentional behavior:** the registered user's XSLT upload is still parsed by native lxml/libxslt; `os.path.join` still receives the original uploaded filenames; EXSLT document output and the real cron script execution boundary remain exactly as before. No modifications are made to the SSH account, needrestart, privilege settings, versioned Flag seeds, or either active Challenge answer. The expanded CI uses real form uploads and checks the sample conversion, report view/download/delete, cross-account access isolation and expired-file cleanup in the actual container.
+
 ## Verification
 
 The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the two active Web/User Flags match the versioned release manifest and their Challenge answers. The historical Root seed remains reserved in the manifest and image, without an active Challenge.

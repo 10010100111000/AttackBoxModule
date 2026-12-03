@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="workspace">
+  <div class="toolbar">
+    <button type="button" id="run" class="primary">Run <span aria-hidden="true">▶</span></button>
+    <button type="button" id="save" class="primary secondary">Save</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+  <div class="panes">
+    <section class="editor-pane" aria-label="Python source code">
+      <div class="pane-heading">main.py <span>Python 3</span></div>
+      <textarea id="source" spellcheck="false" aria-label="Code editor">{{ code }}</textarea>
+    </section>
+    <section class="output-pane" aria-label="Execution output">
+      <div class="pane-heading">Output <span>Execution results</span></div>
+      <pre id="output" aria-live="polite">Click “Run” to execute code.</pre>
+    </section>
+  </div>
+</section>
+<dialog id="save-dialog">
+  <form id="save-form">
+    <h2>Save your code</h2>
+    <label for="snippet-name">Name</label>
+    <input type="text" name="name" id="snippet-name" maxlength="120" placeholder="My Python snippet" required>
+    <div class="dialog-actions"><button type="button" id="cancel-save">Cancel</button><button class="primary" type="submit">Save code</button></div>
+  </form>
+</dialog>
+<script src="{{ url_for('static',filename='vendor/codemirror.js') }}"></script>
+<script src="{{ url_for('static',filename='vendor/python.js') }}"></script>
+<script src="{{ url_for('static',filename='main.js') }}"></script>
+{% endblock %}

@@ -1,210 +1,139 @@
-# Lab Production Playbook
+# Lab Production Playbook — 新靶机制作规范
 
-**Purpose:** durable handoff for continuing the existing trytopwn Labs one at a time. Read this file before acting on any request such as “下一台靶机” or “继续”.
+> **唯一用途**：指导 AI 从零制作一台新的 trytopwn Lab，或继续制作一台**尚未完成**的 Lab，直到仓库交付。**不约束已经完成靶机的历史反查、批量质量审计或旧 Challenge 逐题重写**；这些任务独立安排，不得因为阅读本规范而自动启动。
+>
+> **执行入口**：[AGENTS.md](../AGENTS.md)。玩家题面的文字和字段规则：[CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。分类与 Tag：[CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md)。平台解析语法以 [AttackBox 内容编写指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 和实际代码为准。课程选题参考 [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md)，不要把其中的历史状态当成当前事实。
 
-## 1. Source of truth and current position
+**路径及 Quiz 格式**另核对 [CHALLENGE_AUTHORING_STANDARD.md](CHALLENGE_AUTHORING_STANDARD.md) 中平台导入目录合约；新 Lab 的 `summary`、`quiz.title`/`prompt`、Tag 与 Writeup 规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准。新题不填写 `hint` 字段。
 
-- Repository: `10010100111000/AttackBoxModule`
-- Work only from the current `main` inventory. Do not start a new Lab while existing main-branch Labs remain in the agreed queue.
-- `catalog/web-curriculum.json` is the structured source of truth for Lab state, E2E status, workflow path, evidence URL and commit SHA.
-- `docs/EXISTING_WEB_LAB_INVENTORY.md` is the human-readable inventory and next-Lab queue.
-- `docs/WEB_LAB_DESIGN.md` is the broader Web curriculum and design plan.
-- `docs/CHALLENGE_TAXONOMY.md` defines the extensible Challenge categories and Tag rules.
-- `catalog/web-competencies.json` is the canonical skill taxonomy.
-- This playbook defines the execution procedure and user constraints.
+## Challenge 编写规范与提示词
 
-### Current status and handoff
+玩家题面与 Writeup 的完整规范已集中到 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。尤其是 [Writeup：原理驱动的技术教学文章](CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章)，要求说明相关概念、漏洞根因、每个关键操作为什么有效、实测证据及修复机制，并采用专业技术书籍的叙述风格。本段保留原有外部文档的章节入口，不在此重复维护写作规则。
 
-Use the research catalogues as the starting point for choosing and designing new Labs: [WEB_MACHINE_CANDIDATE_CATALOG.md](WEB_MACHINE_CANDIDATE_CATALOG.md), [HTB_PG_LINUX_MASTER_INDEX.md](HTB_PG_LINUX_MASTER_INDEX.md), [WEB_RESEARCH_LOG.md](WEB_RESEARCH_LOG.md) and component/combination studies. Do not duplicate a fixed completed-Lab count or current release list here. For current status and deduplication use [catalog/web-curriculum.json](../catalog/web-curriculum.json), the [generated inventory](EXISTING_WEB_LAB_INVENTORY.md), and the latest GitHub Actions run.
+## 0. 每次启动制作任务
 
-A previous commit's success is historical evidence, not a current result. Only advertise the **currently active Challenge objectives**; if a Root stage is deferred, keep it out of the active Challenge tree and describe the limitation in that Lab's README. Conversor is already in main; its Docker delivery is being narrowed to Web/User in PR #122.
+- 只处理用户指定或当前排期中的**一台** Lab；先查看 `main` 实际代码、已有分支/PR、`catalog/web-curriculum.json` 和现有 CI，避免重复做已完成部分。
+- 记录本次交付边界：Lab slug、预期运行环境、参考来源、拟考察知识点、需要支持的普通业务、暂定 Challenge/Quiz/Flag 阶段。这里只是**制作计划**，不是最终玩家题面。
+- 当前容器靶机以 Linux Docker 为主；资源、镜像构建和健康检查须符合仓库现有约束。Windows 等其他环境不自行假设现有发布链已支持。
+- 按本次已确定的目标制作**一台 Lab**，明确当前需要的应用、业务和攻击范围；不要自行扩大选题或增加与目标无关的功能。
 
+## 1. 确认参考证据与真实实现（制作门 G1）
 
-The candidate shortlist is frozen. Work one standalone machine at a time. A Lab must preserve one upstream machine's application and attack path. Multiple Challenges may be split from distinct objectives already present in that same machine, but do not combine separate upstream machines or add artificial stages. Only after several independent reproductions have been completed and measured may consolidation be discussed.
+“源码真实”有两层不同含义，禁止混淆：
 
-## 2. Non-negotiable user requirements
+1. **当前真实实现**：仓库中实际运行的源码、模板、依赖、数据库、Dockerfile、初始化脚本和配置。它们可以由 AI 编写；必须检查代码和运行表现，不能只信 README、生成说明或 Writeup。
+2. **外部参考证据**：原版开源项目及固定版本、公开截图、官方文档、可信 Writeup、实际可观察的业务行为。能直接复用开源项目时优先复用并保留许可信息；拿不到原版源码时，允许据证据重建正常前后端，记录重建范围及差异。
 
-1. Work **one Lab at a time**. Do not batch several Labs; long sessions may be interrupted.
-2. Prioritize Labs already present on `main`; do not invent or add unrelated new Labs.
-3. Preserve real affected components and versions. No simulated vulnerable endpoints, fake interfaces, mock command execution, test backdoors or fabricated privilege-escalation chains.
-4. If the original vulnerability cannot be reproduced with a real affected version/component, stop and explain the gap. Do not claim completion.
-5. Follow the player's natural path: reconnaissance → normal browsing → observe requests/responses → discover clues → identify the component/version → exploit → retrieve the intended Flag. The player-facing Challenge must not reveal the vulnerability location or payload.
-6. Reuse an existing front end or upstream project where appropriate; do not needlessly rebuild a page that already exists. Keep backend behavior faithful to the intended source.
-7. Keep the scope appropriate to this platform: Linux Docker Labs. No Windows Labs, nested containers, container escape or host compromise. Do not force SSH/root stages onto a Web-only Lab.
-8. Use Flag count according to each Challenge's intended objective. A Web-only Challenge normally has one Web Flag; only add a Root Flag to a Challenge that genuinely tests a real Linux privilege-escalation stage. Multiple Challenges may reuse the same Lab image and may each have their own Flag.
-9. Keep images small: multi-stage builds where useful, minimal runtime packages, remove caches/build tools, use a non-root runtime user, healthchecks and resource limits.
-10. Include a clear `README.md` and a discovery-led `writeup.md` for the Lab. Keep filenames compatible with the existing AttackBox parser; use simple names without spaces.
-11. Do not ask the user to manually verify the Lab. PR checks should verify the active learning objectives without pretending deferred or untested stages have passed.
-12. Keep this workflow limited to repository-side Lab implementation, documentation and CI. Platform deployment and runtime operations are outside this task.
+**真实性底线**：
 
-### Web application fidelity (mandatory for new builds and existing Lab reviews)
+- 声称复现某个真实产品 CVE / 已知漏洞时，必须使用真实受影响组件/版本及其实际漏洞机制；不能把判断 payload 字符串、硬编码执行结果、假接口或测试后门包装成“真实漏洞”。
+- 自主设计的训练漏洞允许存在于真实运行的业务代码中，但必须如实标注为自主训练场景，不能冒称第三方产品 CVE。
+- 不要求页面图片、排版与原版完全相同；重点是目标应用的业务功能、服务关系、漏洞形成条件及可复现性。
+- 本门输出：参考链接/版本、复用或 AI 自编组件清单、已知无法确认之处、拟实现的正常业务功能；**没有来源证据的事实不得写成已核实**。
 
-A Lab must reproduce a functioning application and its ordinary business surface, not merely the pages needed for an intended vulnerability.
+## 2. 先实现普通 Web 应用，再考虑出题（制作门 G2）
 
-- Identify the original application, frontend framework or template/theme, backend framework or CMS, runtime, database/storage, plugins, and relevant versions. Distinguish confirmed evidence from inference or unknowns; never invent a framework to fill a gap.
-- Prefer the complete licensed upstream application and original frontend assets when available. Pin the release or commit, preserve license notices, and keep original templates, routing, controllers, persistence, and non-target features rather than replacing them with a hand-written lookalike.
-- If only a UI template is available, reuse that template and implement the ordinary business operations using a source-supported stack. If the original is private, reconstruct observable behavior from screenshots, documentation and independent references; explicitly label approximations. Do not copy unlicensed private source.
-- Preserve the original navigation, public and authenticated areas, real forms and state changes, ordinary data and error responses, search/filtering, account flows, and other observed functions where relevant. Seed data should resemble the original context. Do not invent extra functionality or content when the original is genuinely sparse.
-- Do not replace ordinary routes with static screenshots, placeholder buttons, fake APIs, hard-coded success responses, or attack-only endpoints. Reuse the real application's default functions where possible. Make only necessary integration changes for the isolated container.
-- Each Lab README must include a **Web application fidelity** section: source and version, frontend/backend stack, storage, reused and authored components, normal feature inventory, known deviations, and actual validation evidence. A source-level feature is not automatically a runtime-tested feature.
-- Routine CI verifies the image build, startup, health, normal pages and representative business flows, and versioned Flag/Challenge consistency. Offensive E2E is not a mandatory PR or release gate; retain historical evidence and distinguish it from current engineering smoke results. Never record untested functions as verified.
+**目标**：玩家进入后能像浏览普通网站那样探索，漏洞点不能因为“只有一个页面或按钮能用”而被直接暴露。
 
-For existing Labs, review one Lab at a time in first-submission order; compare with original evidence, fix confirmed gaps in a focused branch, rerun relevant CI and complete the review before moving on. If a genuine upstream project is already complete, prefer targeted fixes and verification over gratuitous rewriting.
+### A. 合理的业务完整性
 
-### Challenge and Lab reuse
+- 查看参考应用真正具有的公开首页、导航、内容页、搜索、用户注册/登录、账号管理、表单、上传/下载、管理员功能等；**只实现原有或当前自编业务实际宣称提供的功能**，不强迫所有 Lab 都有这些栏目。
+- 页面/链接/API/数据要成闭环：例如搜索确实能筛选数据，表单提交确实保存或返回合理的处理结果，登录拥有正常会话状态；单纯 200、静态成功提示、空列表和空壳页面不是通过。
+- 保留合理的普通数据、权限检查、错误反馈与导航连通性；不要仅制作预期利用链上的页面、数据库字段或 API。
+- 可以复用上游源码、模板和图片资源；无法复用时可 AI 自己实现普通业务，需有真实后端/持久化行为，不把 UI 截图冒充站点。
+- 对原网站确实不提供的非关键入口，可改为不可交互的文字/禁用状态，或 `href="#"` 并拦截点击、避免跳转；不要留下误导性的可点击 404 或空白页。**重要或确实存在的业务功能不能靠禁用蒙混过关**。
+- 不为混淆玩家而制造无意义的虚假功能、虚假数据流或几十个空页面。真实网站本来简单，就保持简单。
 
-A **Challenge is a learning/assessment unit; a Lab is the reusable runtime environment**. They are not one-to-one.
+### B. 普通路径验收表（必须记录在 Lab README）
 
-- One Lab image/container may serve multiple Challenge Markdown files. Each Challenge links to the Lab through its `lab: <slug>` front matter.
-- Each Challenge should test a defined subset of skills and have its own objective and Flag answer(s). Different Challenges may use different Flags, or intentionally reuse a Flag when the learning design is cumulative.
-- A Challenge may combine several skills when the intended exercise is an integrated path. A separate focused Challenge may reuse the same Lab to isolate one part of that path.
-- Do not create another Docker image, copy of the vulnerable application, or near-duplicate Lab merely because a new Challenge targets a different skill.
-- Keep the Lab README and technical implementation evidence at the Lab level; keep learner-facing objectives and hints in each Challenge file. A Lab-level writeup may cover the full chain and link the relevant focused Challenges.
+至少从玩家可见的页面、链接、按钮、表单整理以下结构，不要求逐字复制本表：
 
-CI should build the Lab image once and verify normal services and Flag consistency against that same image where practical. If an independent E2E is explicitly run, use **one fresh instance** and check the exact Flag(s) for the selected objective(s). Do not launch a second full instance merely to prove Flag randomness or isolation; only add multi-instance tests when the specific vulnerability or isolation requirement genuinely needs them.
+| 来源页面/控件 | 页面路由或 API | 预期正常行为 | 实际验证 | 结论 |
+|---|---|---|---|---|
+| 首页导航 / 搜索 / 登录等 | HTTP 路径或动作 | 能浏览、提交或正确拒绝 | 实际请求结果、状态与业务数据 | PASS / FIXED / DEFERRED |
 
-## 3. Required implementation workflow
+- 优先检查：主页加载、静态资源、导航与内链、主要详情页、核心表单、正常数据读取/保存、身份状态与合理错误响应。
+- `401/403` 等权限拒绝和真实的资源 `404` 可以是**正确业务行为**；误导性死链接、无理由 `404`、一直空白或假成功不可以。
+- 用实际浏览器/HTTP 请求检查代表性正常流程；从客户端可见入口反查服务器路由，不能只凭“路由函数存在”认定前端可用。
+- **玩家视角复核**：从公开入口开始，不先看漏洞 Writeup。若普通链接几乎全无效、只有攻击页面可以交互，先补功能再继续。
+- 本门未通过时：修当前 Lab 的前后端，不通过改 Challenge 话术来掩盖问题；不得把未测功能写成已验证。
 
-### A. Inspect before editing
+## 3. 实现真实考核机制与 Flag（制作门 G3）
 
-For the selected Lab, inspect:
+- 在已能正常使用的业务中实现预期漏洞，保持其真实条件、受影响依赖、服务身份和权限边界；不为测题添加独立的“读取 Flag”后门。
+- 一个 Lab 可以有多个 Challenge，一个 Challenge 也可以包含多个 Quiz；每一阶段的 Flag/学习目标对应**真实存在的业务对象或权限边界**，不强制 Web→SSH→Root，也不限制只有两枚 Flag。**Challenge slug 与显示名称独立于 Lab slug**：多道不同名称的 Challenge 可以分别存于 `challenges/<challenge-slug>/<自定义显示名>.md`，并通过相同的 YAML `lab` 字段共用靶机。新目录平铺，不按 Web/类别/Lab 再增加中间层级。
+- **允许同 Lab 渐进式 Challenge 重复使用 Flag**：例如 Lab 有 F1–F6 六枚 Flag，C1 考察 F1，C2 考察 F1+F2，依次到 C6 考察 F1–F6。总计六个独立取旗阶段，而不是因为 Flag 在多个 Quiz 中重复出现就把它们视为新的 Flag、要求生成新答案或重复测试 21 次。复用 Flag 时各 `quiz.answer` 必须使用同一版本值。
+- Flag 允许在数据库记录、页面/受保护接口、浏览器会话、配置或合理的文件位置；选择与实际漏洞一致的位置，不把所有题变成读取 `user.txt`、`root.txt`。
+- **发布版本固定 Flag**：由现有 CI 生成或复用版本化 Manifest，构建时写入镜像或初始化数据；同步精确值到全部相关 Challenge 的 `quiz.answer`。相同版本重建与重启不变，升级版本才允许按发布策略旋转。
+- **允许先生成最小 Challenge 草稿供 CI 使用**：此时只需确定 `lab`、阶段 `kind/title`、`quiz.answer` 等绑定关系；完整 `summary`、正文、`prompt`、Tag 及 Writeup 在 G5 按已实现的实际业务定稿。这样避免“CI 要校验答案，却还没有任何 Challenge 文件”的循环依赖。
+- 运行期不由 Worker 注入/生成 Flag；不要修改 Flag 而忘记同步答案。不要打印或在 CI 日志里展示完整 Flag。
+- 对每个阶段记录：预期获取目标、涉及的真实组件、入口、**当前阶段必须跨越的漏洞/权限边界**、允许的前置立足点及其已验证证据、Flag 对应位置、E2E 运行结果。所有**已开放**阶段在合并前必须通过真实利用 E2E；未验证或失败的阶段不得作为活跃 Challenge/Flag 交付。
 
-- All current files and directory layout on `main`.
-- Existing Dockerfile, base image, runtime user, exposed ports, healthcheck and resource use.
-- Actual vulnerable application routes, database schema, dependencies and exact versions.
-- Existing Challenge front matter, Flag count and answer format.
-- Existing smoke/build workflows and catalog entry.
-- Supplied PDFs, writeups and authoritative upstream source where relevant.
+## 4. CI 与逐阶段真实利用验收（制作门 G4）
 
-Do not assume the inventory summary is fully current. Read the actual source files and compare them with the original writeup/source. Keep the task limited to the selected Lab.
+**合并门禁必须同时满足工程 CI 与逐阶段真实利用 E2E；两者缺一不可。** 方案 B 不要求每个 Flag 从零重复整条攻击链，但必须证明每个**已开放** Flag 所对应的实际漏洞或权限边界能被玩家侧真正利用。
 
-### B. Define the real objective
+### A. 工程 CI（必须通过）
 
-Write down, before implementation:
+- 构建目标 Docker 镜像、启动容器、确认 healthcheck、端口和关键页面/API 可达。
+- 对普通 Web 功能进行代表性真实业务检查，包括正常内容、导航与链接、表单/状态变化、基本错误输入和权限边界；不能只检查 HTTP 200。
+- 核对版本化 Flag Manifest、镜像内真实业务目标数据和每个绑定的 Challenge `quiz.answer`，确保生成/重建/重启不改变当前版本答案；同一枚 Flag 被复用时答案必须一致。
+- 只为本 Lab 添加必要 CI 路径过滤和测试，不触发与本次任务无关的 Lab 全量重建。
 
-- The normal user-visible application flow.
-- The actual vulnerable component and affected version.
-- The exact input/request that reaches the vulnerable code.
-- The intended attack chain and its boundaries.
-- The OS identity of the vulnerable process.
-- The exact Flag path(s), ownership and permissions.
-- Explicitly excluded stages (for example SSH, container escape, Root or host access).
+### B. 逐阶段真实利用 E2E（必须通过）
 
-The Challenge should describe the scenario and objective, not give away the vulnerability, route, parameter, payload, credentials or exploit sequence.
+1. **按 Lab 的实际取旗阶段验收，不按 Challenge/Quiz 出现次数验收**：先列出全部活跃 Challenge、Quiz 与 Flag 绑定，并归并成 Lab 的各个**实际取旗阶段**。例如六个递进式 Challenge 依次包含 F1、F1–F2、……、F1–F6，只需要证明 F1–F6 **六个真实阶段**各自通过 E2E；前面 Flag 在后面 Challenge 中的重复考核直接复用已有阶段 PASS 与相同 `quiz.answer`，不重复做前置漏洞测试。只有同一 Flag 被用来考核**另一条真正独立的漏洞/权限边界**时，才为该新目标增加对应 E2E，不因文案、前置阶段或 Challenge 名称不同而强行重复测试。
+2. **玩家侧真实操作**：在隔离网络启动真实目标镜像，用独立、临时、非特权的攻击端只通过对玩家开放的网络/终端/业务接口操作。测试需实际触发当前阶段的漏洞或权限边界（如 SQLi 必须利用 SQLi 查询、文件泄露必须经真实泄露入口、Web RCE 必须实际执行目标端代码、Root 阶段必须从低权限身份完成真实提权）。
+3. **允许已验证的前置立足点**：后续阶段可以从此前已经通过独立测试或可信 CI 验证的会话、用户身份、SSH 凭据、文件/Token 等成果开始，无需重复前序侦察和漏洞利用。必须记录其**来源、原先验证证据及适用版本**；注入前置条件不能包含当前阶段的 Flag、越权权限或已经替代当前攻击目标的结果。
+4. **取得并核对精确 Flag**：测试必须从玩家实际可达的目标取得该阶段 Flag，与本发布版本 Manifest 精确比对，并检查**所有引用这一阶段 Flag 的 Challenge/Quiz 答案**相同；逐独立阶段输出 PASS/FAIL、目标、前置立足点和 CI 证据，日志不得泄露完整 Flag。
+5. **明确禁止绕过**：禁止通过 `docker exec`、目标文件系统挂载、Docker socket、直接读取目标内部数据库/镜像层、CI 种子数据/Manifest、测试专用后门或硬编码 Flag 来伪造玩家取旗。服务端 setup 只能准备此前真实获取且已验证的**前置**状态，不得替代本阶段需要跨越的安全边界。
+6. **安全且精简**：默认在临时隔离网络与**一个**真实目标实例上验证多阶段；测试用攻击端不是发布的靶机镜像。仅在目标机制确有必要时使用真实浏览器/管理员 Bot，不能为了 CI 通过把真实受害者流程改成假的。测试结束清理临时环境。
 
-### C. Implement the Lab and player materials
+### C. 合并判定与失败处理
 
-- Preserve genuine source components and versions; pin dependencies.
-- Keep the original application behavior and visual assets where appropriate.
-- Ensure the intended vulnerability is reachable through the normal exposed interface.
-- Store the Flag at the natural target of the vulnerability: an existing database/business record, protected page/API response, application data, uploaded object or filesystem path as appropriate. Do not force every Flag into a local file. CI must bake the generated release value into the image at that location.
-- Add a standalone `exploit.py` or equivalent independent player only when useful for the real intended route.
-- Write a complete `writeup.md` that starts with reconnaissance and normal behavior, then explains discovery, exploitation, Flag retrieval, root cause and remediation.
-- Do not put the answer or payload in the player-facing Challenge.
+- **任一实际开放的独立取旗阶段**的真实利用 E2E 缺失、失败、取得错误 Flag 或与任一复用 Quiz 答案不一致，**当前 Lab PR 不得合并到 `main`，不得宣称该 Lab 已完成**。先修复并重新验证；重复出现的 Quiz 本身不生成新的独立 E2E 门禁。
+- 某阶段暂时无法在标准环境复现时，可以明确延期，**从本次活跃 Challenge/Quiz 交付范围中撤下**，并在 README/catalog 记录延期原因；该阶段不许继续作为“已开放 Flag”或记录为通过。不能删除已发布玩家进度或私自缩小既有已发布目标，遇到历史进度约束先停止并协调。
+- G5 定稿 Challenge、更新版本化 Flag 或修改漏洞实现后，确保**最终待合并提交**有与之匹配的工程 CI、各阶段 E2E 和 Flag/Quiz 一致性证据；必要时重新运行，不能引用变更前的绿灯。
+- `catalog/web-curriculum.json` 中的 `implemented_skills`、`validated_skills`、`lab_ci_status`、`e2e_ci_status` 按实际检查内容、工作流 URL 与提交 SHA 如实更新。完整全链 E2E 只有真实执行完整链才能这样标注；**分阶段 PASS 不得谎称完整全链已验证**。
+- CI 失败时阅读 Job/日志，修复真实实现或测试前提后再跑；禁止删除正常业务功能、跳过当前阶段或降低断言来伪造 PASS。用户不需要逐台手工验收；Worker 部署不属于本任务范围。
 
-### D. CI-baked Flag and release consistency
+## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
 
-The default trytopwn Flag model is **one versioned Flag set generated by CI, baked into the target image and synchronized to the bound Challenge**.
+- 在 G2 的正常业务检查完成，G3 的真实考核目标/Flag 关系明确，G4 的**工程检查和全部开放阶段真实利用 E2E**已有通过证据后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
+- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`category`、`tags`；**新题不填写 hint**，不要把整个 Lab 的所有技能强加给每一道专项题。
+- 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。正文不强制「场景／任务／考察方向／提示」等章节模板，不为重复 Tag 的技术知识点增设固定说明段落。
+- **先写 Lab 的唯一母稿，再派生 Challenge Writeup**：按 [Lab Writeup 母稿与提取规范](LAB_WRITEUP_STANDARD.md) 编写 `labs/<slug>/writeup.md`；每枚 Flag 为一个稳定标记的阶段，依次写目标与前置条件、侦察证据、利用和真实 Flag 验证、**紧随其后的原理/根因解释**、针对性修复，再进入下一阶段。采用专业技术书籍的自然叙述，不把未验证的推断写成实际结果。
+- 在 `labs/<slug>/writeup-challenges.json` 中用各自的 **Challenge slug** 配置要包含的阶段。运行 `python3 scripts/sync_challenge_writeups.py --lab <slug>`，从母稿按原文截取公共说明与所选阶段，生成各平铺 Challenge 目录的 `writeup.md`。**不要分别让 AI 重写多份题解**；修改母稿后重新生成并用 `--check` 校验。此步骤不代替开放阶段真实利用 E2E。
+- 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。
 
-For each Lab release version:
+## 6. 文档、提交、发布（制作门 G6）
 
-- The CI/release generator creates cryptographically random Flag value(s) once for that version.
-- Store the values in a versioned Manifest. Re-running or rebuilding the same version must reuse the same values; only a new release version may rotate them.
-- During image build, place each Flag in the natural location required by the vulnerability and learning objective: database seed/business row, protected page data, application configuration, or a file when file access is actually the intended skill.
-- Synchronize the exact same value(s) from that Manifest to every relevant Challenge `quiz.answer`. A focused Challenge may reuse the integrated Challenge's Flag when it intentionally tests the same stage.
-- Build and publish the target image and Challenge metadata as one release unit. Do not independently hand-edit the image seed and Challenge answer.
-- Container startup initializes services and imports the baked data; it must not generate a new Flag on every start. Restarting an instance or rebuilding the same release must preserve answer consistency.
-- Mask generated Flag values in CI logs. Do not print secrets unnecessarily.
-- The release workflow must build the target, validate startup/health and relevant normal functionality, and verify baked Flag/Challenge consistency before committing/publishing release artifacts. A separate historical or optional E2E result may be recorded only if actually performed.
+同一 Lab 交付时检查这些位置，不新增第二份重复状态台账：
 
-Do not leave static placeholder answers such as `HTB{replace_this...}` in a completed Challenge.
+| 位置 | 本次需写入的内容 |
+|---|---|
+| `labs/<slug>/README.md` | 来源/AI 自编范围、真实组件版本、Web 普通路由/交互验收表、已知偏差、Docker 资源及当前证据 |
+| `labs/<slug>/writeup.md`（新 Lab 必须） | **唯一题解母稿**：按 Flag 阶段依次写出利用/取旗及紧随其后的原理和修复；标记格式见 [Lab Writeup 规范](LAB_WRITEUP_STANDARD.md) |
+| `challenges/<challenge-slug>/<自定义显示名称>.md` | **平铺的独立 Challenge**：目录名为唯一 Challenge slug，文件名为自由命名的显示名称，通过 YAML `lab` 关联靶机；保存题面、分类、Tag、Quiz 与 CI 同步答案 |
+| `labs/<slug>/writeup-challenges.json` | 各 Challenge slug 到所需 Flag 阶段的映射（包括复用的前置阶段）；按母稿顺序生成 |
+| `challenges/<challenge-slug>/writeup.md` | 从 Lab 母稿**自动截取**的官方题解：只含该题选择的公共说明和阶段，不能手动另写独立版本 |
+| `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
+| `.github/workflows/` | 当前 Lab 的工程检查、**逐阶段真实利用 E2E（所有开放 Flag）**、Flag/Quiz 一致性及 `main` 发布触发条件 |
+| `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
 
-### E. Stage-based real Flag accessibility tests (required for active Flags)
+- 在针对这台 Lab 的独立分支/PR 提交；Review diff 不应夹带无关机器、旧 Challenge 批量审稿或 Worker 部署。每台采用母稿流程的新 Lab 在 PR CI 中执行 `python3 scripts/sync_challenge_writeups.py --lab <slug> --check`，避免派生文件与母稿分叉。此文档校验不替代真实利用 E2E。
+- **合并前必须核实最终 PR 提交上的工程 CI 和全部实际开放的独立取旗阶段 E2E 均通过**，记录工作流、提交 SHA、各阶段 PASS、允许的前置立足点，以及哪些 Challenge/Quiz 复用其结果；任何未通过的独立开放阶段均阻止合并。合并后检查 `main` 的镜像构建/发布工作流是否按已有约定运行并产出 GHCR 镜像；不因合并再次强制重复已验证的整条攻击链，也不能仅凭“已合并”声称“已发布”。
+- 本仓库制作完成后，Worker 的上线部署和生产网络由用户自行处理，不作为本流程阻塞项。
+- 若关键业务功能缺失、Flag/Quiz 不一致或任一已开放阶段 E2E 不能真实取得 Flag，则修复并重跑；在通过前不得标记完成或合并。无法验证的阶段只能延期并明确排除出本次开放范围（保留现有发布进度约束）。
 
-**Every active Challenge Flag must be proven retrievable through the actual player-facing mechanism**, not merely verified to exist in a file, database, image layer, or release manifest. Repeat only the **current stage**, not the entire 0-to-root sequence for every Flag.
+## 7. AI 最终汇报格式
 
-1. Build/start one authentic target, then use a separate, disposable and unprivileged network client.
-2. Compare each *actually retrieved* Flag with the immutable version manifest, baked target answer, and all Challenges reusing that Flag.
-3. Begin each stage at its documented prerequisite: a SQLi Flag stage starts with HTTP access and must exercise the real SQLi query to extract the Flag from the application database; a file disclosure Flag must be read through the real disclosure route; an SSH/User stage may start with already-known credentials; a Linux Root stage may start at a verified user foothold. Earlier recon/exploits need not be repeated.
-4. **Never skip the vulnerability or privilege boundary of the Flag being tested.** Do not replace SQLi with direct database access, RCE with `docker exec`, root escalation with target-container root access, or an authorized UI read with a test-only API endpoint. Stage setup may pre-provide earlier-stage credentials or other legitimately obtained foothold artifacts, but not the current Flag.
-5. Record an independent PASS/FAIL for every stage; fail on a missing/mismatched Flag, incorrect identity, refused service, broken actual interface, or timeout.
-6. Verify that a reused Flag is the same correct `quiz.answer` in every relevant Challenge. A Lab may have any number of stage Flags and reusable Challenges; do not assume every Lab has exactly two.
-7. Keep the test client ephemeral and isolated; never publish it as an AttackBox or target image. Clean up target, client and test network.
+只针对当前新 Lab，简短报告：
 
-Test constraints:
+1. **实现**：原版复用 / AI 重建的范围，Web 主要正常功能，真正考察的技术。
+2. **验证**：G2 路由/业务核查、构建/健康/CI、Flag/Quiz 对应，以及**每个开放 Flag 的 E2E PASS 和前置立足点来源**；列出延期/未通过项目。
+3. **交付**：新增或更新的 Challenge 数量、各阶段 Flag/Tag/Writeup、catalog 与自动生成报告。
+4. **GitHub**：分支、PR、当前 commit、是否合并到 `main`、镜像是否实际发布。
+5. **阻碍**：必须由用户决定的产品设计问题、尚未解决的真实缺陷。不要要求用户逐台手工重新测试。
 
-- The client cannot mount the target filesystem, access its Docker socket, or use `docker exec` to obtain a Flag.
-- It must use the actual network/terminal/user workflow to **read** the stage's Flag; source inspection, a DB seed query from outside the vulnerability, or checking file permissions alone is insufficient.
-- No mock vulnerable program, fake interface, test-only backdoor, runtime Flag injection or public Internet exposure.
-- Basic build, health and generic application smoke checks are useful but **not evidence that any Flag is reachable**.
-
-**Status labels must be precise.** Stage-based Flag accessibility checks establish that each active objective works from its named prerequisite. They do not, by themselves, demonstrate the *entire* reconnaissance → exploitation → privilege-escalation chain end to end. Report stage coverage separately and reserve any "complete full-chain E2E" label for actual full-chain evidence. A failed individual stage blocks declaring that Flag deliverable.
-
-### F. Engineering smoke and curriculum consistency
-
-Keep the existing build/start/health/smoke checks. Add the Lab's paths to the relevant workflow path filters so unrelated Labs are not rebuilt unnecessarily.
-
-Update `web-curriculum.yml` to check the selected Lab's Flag generator determinism and target/Challenge consistency. Avoid duplicating unrelated test logic or changing unrelated Labs.
-
-### G. Evidence and status
-
-Record engineering build/health and application fidelity separately from optional E2E. Only after each active Flag has been read through its real stage and the relevant independent CI has passed:
-
-- Record the stage-by-stage Flag result and prerequisites. Set `e2e_ci_status` to `passed` only if its declared evidence semantics are met; otherwise retain `configured` and report passed stage reachability independently. Deferred stages remain explicitly unverified.
-- Record the exact workflow path, successful run URL and tested commit SHA in `catalog/web-curriculum.json`.
-- Update `lab_ci_status` and validated skills only when supported by that run.
-- Regenerate inventory counts and coverage using `scripts/generate_lab_skill_coverage.py` rather than hand-editing the generated blocks.
-- Update the design plan if its summary or current position changed.
-- Never mark `passed` based only on code review, syntax checks, smoke tests or a historical run from another commit.
-
-Use these E2E states consistently:
-
-- `pending`: no dedicated Lab E2E workflow yet.
-- `configured`: workflow exists but the latest relevant run has not passed.
-- `passed`: the actual isolated attacker completed the intended path and retrieved the exact Flag.
-- `failed`: the latest relevant E2E run failed; preserve the failure reason and distinguish it from normal CI results.
-
-### H. Mandatory documentation sync at Lab completion
-
-**A Lab is not finished just because its code, image or PR is ready.** Update the relevant files in the same Lab PR before marking the active scope complete:
-
-1. `labs/<slug>/README.md`: real component versions and services, Docker runtime constraints, which Challenges/Flags are delivered, which stages are deferred, and what CI actually verified.
-2. `labs/<slug>/writeup.md`: preserve the source-backed discovery/exploitation research, describe the implemented learner path and any reconstruction differences; do not erase original research or pretend deferred steps work.
-3. `challenges/**/<slug>/*.md`: category, objective, hints, `lab` binding, and versioned `quiz.answer` for **every active Challenge**; remove/defer only the unpublished Challenges.
-4. `catalog/web-curriculum.json`: current machine and Challenge scope, implemented versus validated skills, completion/E2E state, actual tested commit, workflow URL and any remaining limitations; do not promote smoke to E2E.
-5. Run `python3 scripts/generate_lab_skill_coverage.py` and commit any generated changes to `docs/LAB_SKILL_COVERAGE.md` and `docs/EXISTING_WEB_LAB_INVENTORY.md`. Never hand-edit their generated regions.
-6. Update the affected candidate/selection/roadmap research when a machine's selection or construction status changes; **retain the historical findings, source links and original analysis**. Correct current-state references without deleting useful research.
-
-Before merge, review the PR diff against this checklist. After merge, check main build/publish evidence; if new verified evidence changes a claim, sync the relevant catalog/README/generated reports in a follow-up documentation commit. Never silently leave a finished Lab marked as merely planned, or record an unverified phase as passed. Worker deployment is outside this checklist.
-
-## 4. GitHub collaboration and merge procedure
-
-- Create one focused branch from the current `main` for the selected Lab.
-- Keep the PR limited to that Lab, its Challenge/Writeup, its dedicated workflows, and the necessary catalog/inventory documentation.
-- Run the actual PR checks. Read job steps and logs for failures; do not infer success from workflow creation or queued status.
-- Fix failures in the same Lab branch. Re-run the checks after the final code change.
-- Merge after relevant PR checks pass; a narrowed active Challenge scope must be recorded, with deferred stages explicitly not published.
-- After merge, verify that `main` builds/publishes changed images; do not rerun full exploitation E2E merely because the PR merged.
-- Preserve evidence for the tested commit and actual active Challenge objectives.
-- Leave unrelated branches and PRs alone unless explicitly asked to clean them up.
-
-## 5. Known lessons from completed Labs
-
-- **Bike:** Handlebars 4.1.2 was not the vulnerable version for the reproduced chain; the Lab was corrected to affected 4.1.1. Verify dependency advisories and upstream versions before pinning a vulnerable package.
-- **Precious:** a normal PDF conversion smoke test did not prove command injection. The independent HTTP attacker had to execute the actual PDFKit 0.8.6 path and read the exact Flag.
-- **GoodGames:** the first E2E attempt exposed two real integration defects: the read-only target's `/data` tmpfs was not writable by UID/GID 1000, and the Flag response included a trailing newline not handled by the attacker's initial matcher. Fix the runtime mount ownership and parse the actual rendered output; do not weaken the Flag comparison.
-- A failed CI run is useful evidence. Read its logs, identify the exact failed stage, fix the real cause and rerun. Do not conceal or relabel failures as passes.
-
-## 6. Handoff checklist for a new conversation
-
-When continuing this project in a new conversation:
-
-1. Read this playbook.
-2. Read the current `main` version of `catalog/web-curriculum.json` and `docs/EXISTING_WEB_LAB_INVENTORY.md`.
-3. Confirm the current main commit and the next Lab in the inventory.
-4. Inspect that Lab's actual files and original source/writeup before making changes.
-5. Work on that one Lab only.
-6. Do not ask the user to repeat the requirements in this document.
-7. At the end, report only the meaningful result: what changed, E2E evidence, merge/main status, and the next Lab.
-
-**Handoff rule:** always read the live catalog and inventory at the start of a session. They are the only source for completed/pending status and next-Lab selection.
+**执行原则**：每一制作门应有具体可见的成果或验证记录。不能因为 README 写了“完成”、CI 只返回 200，或攻击链在源代码里“看起来可行”，就把整个 Lab 标记为完整验收通过。

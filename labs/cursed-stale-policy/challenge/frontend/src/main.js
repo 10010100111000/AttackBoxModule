@@ -1,6 +1,7 @@
 import '@/styles/main.css';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'material-icons/iconfont/filled.css';
 import 'material-icons/iconfont/outlined.css';
 

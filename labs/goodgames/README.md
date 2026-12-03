@@ -17,6 +17,16 @@ This is a deliberately vulnerable, isolated training lab based on the supplied G
 - Do not mount the Docker socket, host home directory, or host root filesystem.
 - Use only in an isolated lab environment. Do not expose it directly to the Internet.
 
+## Normal website functionality
+
+The original Game Warrior HTML/CSS/JS/assets and upstream Volt administration layout are retained. Previously the public **Register** button pointed at the login modal (with no account-creation action), the **Contact** form had no field names or backend and simply reloaded the page, other page headers had inert Login/Register links, the categories search had no behavior, and the ordinary member account page directly advertised the internal administration hostname. These shortcuts made the public site visibly incomplete and supplied unnecessary direction toward the next attack stage.
+
+The new public membership routes `/join` and `/signin` create actual SQLite member records with the app's original MD5 authentication model, reject duplicate emails, retain normal login/logout sessions and make account navigation work across the original Game Warrior pages. `/member/state` is used solely to show the member's own account and logout links in the existing header. The original categories page now filters its already-rendered game cards when a search is submitted. The public Contact form stores ordinary messages in a separate SQLite `contact_requests` table, redirects to an unpredictable private ticket receipt and can display the saved request again. It does not claim to send external email or simulate a support team reply. The member account page offers genuine Games/Community navigation **without directly disclosing the internal admin hostname**; discovery of that vhost remains part of the Lab.
+
+The original Game Warrior homepage's two "Read More" actions and featured article links formerly navigated to `#`. They now link to existing Game Warrior review, category and article pages. The stock `single-blog.html` reader-comment form previously had no field names or submission handler: its form now saves actual comments to a separate SQLite `blog_comments` table and reloads them through a simple first-party JSON endpoint. Reader email addresses are never returned in public comment results, and invalid posts return a real error. The existing category search also accepts article-sidebar searches; unused social/pagination placeholders are visibly inert rather than fake navigation. `tests/blog_business.py` verifies these public operations through HTTP before the dedicated Lab attack checks. No extra CMS, mock success handler or external service has been introduced.
+
+The deliberately vulnerable public login SQL interpolation, stored profile Jinja2 rendering on the internal admin host, seeded admin MD5 hash, actual Web Flag and Challenge answers are **unchanged**. An independent HTTP acceptance now validates real member signup/login/logout, duplicate rejection, public account information boundaries and persisted contact receipts, before following the original SQLi → password recovery → SSTI attack path.
+
 ## Front-end sources
 
 - Main site: the user-provided Game Warrior HTML template. Its Colorlib attribution comment is retained.

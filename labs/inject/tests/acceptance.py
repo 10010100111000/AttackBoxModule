@@ -68,7 +68,9 @@ def multipart_upload():
     if not match:
         match = re.search(rb'src="/show_image\?img=([^"]+)"', page)
     assert match, "successful upload did not return a show_image URL"
-    return urllib.parse.unquote(match.group(1).decode())
+    preview = re.search(rb'src="(/gallery/image/[0-9a-f]{32}-pixel\.png)"', page)
+    assert preview, "upload confirmation did not render the safe image preview"
+    return urllib.parse.unquote(match.group(1).decode()), preview.group(1).decode()
 
 def send_expression(expression):
     headers = {
@@ -90,10 +92,37 @@ def main():
         assert status == 200 and b"Zodd Cloud" in page
         status, upload_page = request("/upload")
         assert status == 200 and b"multipart/form-data" in upload_page
-        uploaded = multipart_upload()
+        status, blank_gallery = request("/gallery")
+        assert status == 200 and b"No images shared yet." in blank_gallery
+        uploaded, upload_preview = multipart_upload()
         status, image = request("/show_image?img=" + urllib.parse.quote(uploaded, safe=""))
         assert status == 200 and image.startswith(b"\x89PNG"), "uploaded image did not round-trip"
-        print("PASS: Zodd Cloud pages and real image upload/viewer")
+        status, immediate_preview = request(upload_preview)
+        assert status == 200 and immediate_preview == image, "upload confirmation preview did not use the stored image"
+        with urllib.request.urlopen(TARGET + upload_preview, timeout=10) as preview_response:
+            assert preview_response.headers.get_content_type() == "image/png", "upload preview returned the wrong MIME type"
+
+        # A normal image upload must create a visible gallery item backed by
+        # exactly those stored bytes. The vulnerable LFI endpoint is separate.
+        status, gallery = request("/gallery")
+        assert status == 200 and b"Recently shared images." in gallery
+        assert b"pixel.png" in gallery and b"/gallery/image/" in gallery
+        safe_photo = re.search(rb'href="(/gallery/image/[0-9a-f]{32}-pixel\.png)"', gallery)
+        assert safe_photo, "Uploaded image is not listed by the real gallery"
+        status, safe_image = request(safe_photo.group(1).decode())
+        assert status == 200 and safe_image == image, "Gallery image bytes differ from stored upload"
+        status, filtered = request("/gallery?q=pixel")
+        assert status == 200 and b"pixel.png" in filtered and b"/gallery/image/" in filtered
+        status, missing = request("/gallery?q=does-not-match")
+        assert status == 200 and b"No matching images." in missing and b"/gallery/image/" not in missing
+        print("PASS: real uploaded image gallery, safe PNG preview and working search")
+        print("PASS: Zodd Cloud pages, upload confirmation preview and correct image MIME")
+        for route in ("/", "/upload", "/gallery", "/blogs", "/register", "/release_notes"):
+            page_status, page_body = request(route)
+            assert page_status == 200 and b'href="/release_notes"' in page_body, f"release notes navigation missing on {route}"
+        blog_status, blog_page = request("/blogs")
+        assert blog_status == 200 and b"Full article coming soon" in blog_page and b'href="#"' not in blog_page
+        print("PASS: release notes reachable from all public pages; unavailable blog articles are not dead links")
 
         print("== Directory listing and file disclosure ==")
         status, listing = request("/show_image?img=..")

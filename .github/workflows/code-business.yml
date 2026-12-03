@@ -1,0 +1,165 @@
+name: Code native editor and Flag acceptance
+on:
+  push:
+    branches: [lab/htb-code]
+    paths:
+      - 'labs/code/**'
+      - 'scripts/generate_code_release.py'
+      - 'challenges/code/**'
+      - 'challenges/code-editor/**'
+      - 'challenges/code-night-shift/**'
+      - '.github/workflows/code-business.yml'
+      - 'scripts/verify_code_challenges.py'
+  pull_request:
+    paths:
+      - 'labs/code/**'
+      - 'scripts/generate_code_release.py'
+      - 'challenges/code/**'
+      - 'challenges/code-editor/**'
+      - 'challenges/code-night-shift/**'
+      - '.github/workflows/code-business.yml'
+      - 'scripts/verify_code_challenges.py'
+permissions:
+  contents: read
+jobs:
+  code-business:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify versioned flags and quiz answers
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_code_release.py --version 0.1.0
+          python3 scripts/verify_code_challenges.py
+          git diff --exit-code -- labs/code/flags challenges/code challenges/code-editor challenges/code-night-shift
+          python3 -m py_compile labs/code/app/app.py labs/code/tests/business.py scripts/generate_code_release.py scripts/verify_code_challenges.py
+      - name: Build real app and upstream backup utility
+        run: docker build --pull -t code-business-ci labs/code
+      - name: Start one isolated disposable target
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name code-business-ci --memory 800m --pids-limit 256 -p 127.0.0.1:15000:5000 -p 127.0.0.1:12222:22 code-business-ci
+          ready=0
+          for i in $(seq 1 90); do
+            status="$(docker inspect --format '{{.State.Status}}' code-business-ci)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' code-business-ci)"
+            test "$status" = running || { docker logs code-business-ci; exit 1; }
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1 || { docker logs code-business-ci; exit 1; }
+      - name: Exercise ordinary editor and account business
+        run: |
+          python3 -m pip install requests==2.32.5
+          CODE_URL=http://127.0.0.1:15000 python3 labs/code/tests/business.py
+      - name: Native Unix account and backup configuration checks
+        run: |
+          set -euo pipefail
+          docker exec code-business-ci test -s /usr/bin/backy
+          docker exec code-business-ci test -x /usr/bin/backy.sh
+          docker exec code-business-ci test -s /home/app-production/user.txt
+          docker exec code-business-ci test -s /root/root.txt
+          docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /root/root.txt)" = 600
+          test "$(docker exec code-business-ci cat /root/root.txt)" = "$(cat labs/code/flags/root.txt)"
+          echo 'PASS: baked Root Flag equals the immutable release manifest'
+          docker exec code-business-ci test "$(docker exec code-business-ci stat -c %a /home/app-production/user.txt)" = 640
+          docker exec code-business-ci /usr/sbin/sshd -t
+          docker exec code-business-ci visudo -cf /etc/sudoers.d/code-backy
+          docker exec code-business-ci test -s /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2
+          docker exec --user martin code-business-ci sh -c 'tar -tjf /home/martin/backups/code_home_app-production_app_2024_August.tar.bz2 | grep -q "^app/app.py$"'
+          docker exec --user app-production code-business-ci python -c 'from app import app, Code; ctx = app.app_context(); ctx.push(); assert Code.query.filter_by(name="Test").count() == 1; ctx.pop()'
+          echo 'PASS: genuine historical archive and original-style saved editor entry'
+          docker exec --user martin code-business-ci test ! -r /root/root.txt
+          docker exec --user app-production code-business-ci test ! -r /root/root.txt
+          docker exec --user martin code-business-ci sudo -n -l
+          echo 'PASS: the Root Flag remains inaccessible to ordinary service and login accounts'
+          test "$(docker exec --user app-production code-business-ci cat /home/app-production/user.txt)" = "$(cat labs/code/flags/user.txt)"
+          echo 'PASS: the intended non-root Web service identity can read its versioned User Flag'
+      - name: Check real service ports and backup CLI
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import socket
+          with socket.create_connection(("127.0.0.1", 12222), timeout=5) as stream:
+              banner = stream.recv(128)
+          assert banner.startswith(b"SSH-2.0-"), banner
+          print("PASS: real OpenSSH service responds to network clients")
+          PY
+          docker exec code-business-ci id martin
+          docker exec code-business-ci id app-production
+          docker exec code-business-ci bash -n /usr/bin/backy.sh
+          output="$(docker exec code-business-ci /usr/bin/backy 2>&1 || true)"
+          printf '%s' "$output" | grep -q 'No task configuration provided'
+          echo "PASS: upstream Backy executable, wrapper syntax and Linux identities"
+      - name: Verify registered accounts survive container restart
+        run: |
+          set -euo pipefail
+          docker restart code-business-ci
+          ready=0
+          for i in $(seq 1 30); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' code-business-ci)" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          python3 - <<'PY'
+          import requests
+          s = requests.Session()
+          response = s.post(
+              "http://127.0.0.1:15000/login",
+              data={"username": "acceptance_one", "password": "correct-horse-46"},
+              timeout=10,
+          )
+          response.raise_for_status()
+          assert "My Codes" in response.text
+          print("PASS: real SQLite users and Flask login survive target restart")
+          PY
+      - name: Verify ordinary Backy archive operation
+        run: |
+          set -euo pipefail
+          docker exec --user martin code-business-ci sh -c 'mkdir -p /home/martin/backups/ci-input /home/martin/backups/ci-output && printf "sample-data\n" > /home/martin/backups/ci-input/sample.txt'
+          cat <<'JSON' | docker exec -i --user martin code-business-ci sh -c 'cat > /home/martin/backups/ci-business.json'
+          {
+            "destination": "/home/martin/backups/ci-output",
+            "archiving_cycle": "hourly",
+            "multiprocessing": false,
+            "verbose_log": false,
+            "directories_to_sync": [],
+            "directories_to_archive": ["/home/martin/backups/ci-input"],
+            "exclude": []
+          }
+          JSON
+          docker exec --user martin code-business-ci sudo -n /usr/bin/backy.sh /home/martin/backups/ci-business.json
+          docker exec --user martin code-business-ci sh -c 'find /home/martin/backups/ci-output -type f -name "*.tar.bz2" | grep -q "."'
+          echo "PASS: real sudo Backy wrapper archives ordinary user-owned files"
+      - name: Verify archive path processing on harmless fixture
+        run: |
+          set -euo pipefail
+          docker exec code-business-ci sh -c 'mkdir -p /srv/code-ci-fixture && printf "authorized-test-data\n" > /srv/code-ci-fixture/sample.txt && chown root:root /srv/code-ci-fixture/sample.txt && chmod 0600 /srv/code-ci-fixture/sample.txt'
+          docker exec --user martin code-business-ci test ! -r /srv/code-ci-fixture/sample.txt
+          docker exec --user martin code-business-ci mkdir -p /home/martin/backups/ci-path-output
+          cat <<'JSON' | docker exec -i --user martin code-business-ci sh -c 'cat > /home/martin/backups/ci-path-test.json'
+          {
+            "destination": "/home/martin/backups/ci-path-output",
+            "archiving_cycle": "hourly",
+            "multiprocessing": false,
+            "verbose_log": false,
+            "directories_to_sync": [],
+            "directories_to_archive": ["/var/....//srv/code-ci-fixture"],
+            "exclude": []
+          }
+          JSON
+          docker exec --user martin code-business-ci sudo -n /usr/bin/backy.sh /home/martin/backups/ci-path-test.json
+          docker exec --user martin code-business-ci sh -c 'test "$(jq -r ".directories_to_archive[0]" /home/martin/backups/ci-path-test.json)" = "/var/../srv/code-ci-fixture"'
+          docker exec --user martin code-business-ci sh -c 'archive="$(find /home/martin/backups/ci-path-output -type f -name "*.tar.bz2" | head -n 1)"; test -n "$archive"; tar -tjf "$archive" 2>/dev/null | grep -q "code-ci-fixture/sample.txt"'
+          echo "PASS: sudo Backy archives a root-owned unreadable synthetic fixture outside allowed source prefixes"
+      - name: Report resource usage
+        if: always()
+        run: |
+          docker image inspect code-business-ci --format 'IMAGE_BYTES={{.Size}}' || true
+          docker stats --no-stream code-business-ci --format 'MEM={{.MemUsage}} PIDS={{.PIDs}}' || true
+          docker logs --tail 60 code-business-ci 2>/dev/null || true
+      - name: Remove test target
+        if: always()
+        run: docker rm -f code-business-ci || true

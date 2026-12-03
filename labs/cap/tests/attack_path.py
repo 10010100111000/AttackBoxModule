@@ -93,8 +93,25 @@ print("PASS: real Python cap_setuid -> UID 0 -> exact Root Flag", flush=True)
 
 # Keep the original live-capture behavior check: the app performs a real
 # five-second tcpdump, creates the next sequential PCAP and redirects to it.
+with urllib.request.urlopen(BASE + "/dashboard", timeout=8) as response:
+    initial_dashboard = response.read().decode("utf-8", "replace")
+assert "Recent Snapshots" in initial_dashboard and "Network Interfaces" in initial_dashboard
+assert 'href="/data/0"' not in initial_dashboard, "Dashboard directly disclosed a historical IDOR object"
+assert "No snapshots have been recorded" in initial_dashboard, "Dashboard initially shows fake capture data"
+print("PASS: monitoring dashboard renders real counters and hides unrelated historical PCAP", flush=True)
+
 try:
-    urllib.request.urlopen(BASE + "/capture", timeout=12)
+    with urllib.request.urlopen(BASE + "/capture", timeout=12) as response:
+        assert response.status == 200
+        match = re.search(r"/data/(\d+)", response.geturl())
+        assert match is not None and int(match.group(1)) >= 1
+        new_id = int(match.group(1))
 except urllib.error.HTTPError as err:
     raise AssertionError(f"capture endpoint failed: {err.code}") from err
-print("PASS: live five-second tcpdump capture still works", flush=True)
+with urllib.request.urlopen(BASE + "/dashboard", timeout=8) as response:
+    updated_dashboard = response.read().decode("utf-8", "replace")
+assert f'href="/data/{new_id}"' in updated_dashboard, "Latest real snapshot not listed on dashboard"
+assert f'href="/download/{new_id}"' in updated_dashboard, "Real snapshot download link missing"
+assert "No snapshots have been recorded" not in updated_dashboard, "Snapshot counters were not updated"
+assert 'href="/data/0"' not in updated_dashboard, "Seeded IDOR object exposed directly on dashboard"
+print("PASS: real tcpdump capture, dynamic counters and working report/download links", flush=True)

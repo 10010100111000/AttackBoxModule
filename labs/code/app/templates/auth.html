@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} - Python Code Editor{% endblock %}
+{% block content %}
+<section class="form-wrap">
+  <h1>{{ heading }}</h1>
+  <p class="muted">Keep your Python snippets together across sessions.</p>
+  <form method="post" action="{{ url_for(action) }}" class="auth-form">
+    <label for="username">Username</label>
+    <input id="username" name="username" minlength="3" maxlength="80" required autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" minlength="6" required autocomplete="{{ 'new-password' if action=='register' else 'current-password' }}">
+    <button class="primary" type="submit">{{ 'Register' if action=='register' else 'Login' }}</button>
+  </form>
+  {% if action == 'register' %}<p>Already registered? <a href="{{ url_for('login') }}">Log in</a></p>{% else %}<p>New here? <a href="{{ url_for('register') }}">Create an account</a></p>{% endif %}
+</section>
+{% endblock %}

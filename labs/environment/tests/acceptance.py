@@ -19,6 +19,43 @@ def command(argv, **kwargs):
                           stderr=subprocess.STDOUT, timeout=timeout, **kwargs).stdout
 
 def main():
+    # The public environmental mailing form is genuine business functionality:
+    # an email must persist in SQLite, deduplicate, and display readable HTML.
+    import uuid
+    marketing = requests.Session()
+    home_page = marketing.get(f"{base}/", timeout=timeout)
+    home_page.raise_for_status()
+    assert 'action="/mailing"' in home_page.text
+    csrf = re.search(r'name="_token"\s+value="([^"]+)"', home_page.text)
+    assert csrf, "public mailing form did not include a real CSRF token"
+    email = "subscriber-" + uuid.uuid4().hex[:12] + "@example.test"
+    first = marketing.post(
+        f"{base}/mailing", data={"_token": csrf.group(1), "email": email},
+        timeout=timeout, allow_redirects=True
+    )
+    first.raise_for_status()
+    assert "Your address has been saved to the Environment Initiative updates list." in first.text
+    assert "<html" in first.text.lower() and '"mailing_status"' not in first.text
+    second_csrf = re.search(r'name="_token"\s+value="([^"]+)"', first.text)
+    assert second_csrf
+    second = marketing.post(
+        f"{base}/mailing", data={"_token": second_csrf.group(1), "email": email},
+        timeout=timeout, allow_redirects=True
+    )
+    second.raise_for_status()
+    assert "already on the Environment Initiative updates list" in second.text
+    invalid_csrf = re.search(r'name="_token"\s+value="([^"]+)"', second.text)
+    assert invalid_csrf
+    invalid = marketing.post(
+        f"{base}/mailing", data={"_token": invalid_csrf.group(1), "email": "not-an-email"},
+        timeout=timeout, allow_redirects=True
+    )
+    invalid.raise_for_status()
+    assert 'role="alert"' in invalid.text, "Bad subscription was not rejected by Laravel validation"
+    anonymous = requests.get(f"{base}/", timeout=timeout)
+    assert "Your address has been saved" not in anonymous.text
+    print("PASS: normal mailing subscription persists, deduplicates and returns HTML feedback", flush=True)
+
     # Authenticate through the intentionally vulnerable Laravel pre-production branch.
     page = session.get(f"{base}/login", timeout=timeout)
     page.raise_for_status()

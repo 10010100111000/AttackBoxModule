@@ -40,7 +40,7 @@
 				<img src="img/logo.png" alt="">
 			</a>
 			<div class="user-panel">
-				<a href="#">Login</a>  /  <a href="#">Register</a>
+				<a href="/signin">Login</a>  /  <a href="/join">Register</a>
 			</div>
 			<!-- responsive -->
 			<div class="nav-switch">
@@ -236,8 +236,8 @@
 				<div class="col-lg-4 col-md-7 sidebar pt-5 pt-lg-0">
 					<!-- widget -->
 					<div class="widget-item">
-						<form class="search-widget">
-							<input type="text" placeholder="Search">
+						<form class="search-widget" action="categories.html" method="get">
+							<input type="search" name="q" placeholder="Search games">
 							<button><i class="fa fa-search"></i></button>
 						</form>
 					</div>

@@ -1,5 +1,7 @@
 import hashlib
 import os
+import re
+import secrets
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -82,9 +84,35 @@ def init_db():
             "INSERT OR IGNORE INTO user (username, email, password) VALUES (?, ?, ?)",
             ("james", "james@goodgames.htb", md5_hex("james123")),
         )
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS contact_requests (
+                receipt TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                message TEXT NOT NULL,
+                received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )"""
+        )
+
+
+def init_blog_comments():
+    # The Game Warrior article's comment form uses real persistent SQLite data.
+    with database() as conn:
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS blog_comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )"""
+        )
 
 
 init_db()
+init_blog_comments()
 
 
 @app.get("/healthz")
@@ -107,6 +135,122 @@ def index():
     return send_from_directory(GAME_DIR, "index.html")
 
 
+@app.route("/join", methods=["GET", "POST"])
+def join():
+    if is_admin_host():
+        abort(404)
+    if request.method == "GET":
+        return render_template("member-join.html", error=None, values={})
+    username = request.form.get("username", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    if (not re.fullmatch(r"[A-Za-z0-9_]{3,32}", username) or
+        not 5 <= len(email) <= 190 or email.count("@") != 1 or
+        len(password) < 8 or len(password) > 128):
+        return render_template(
+            "member-join.html", error="Enter a valid username, email and password (8+ characters).",
+            values=request.form
+        ), 422
+    try:
+        with database() as conn:
+            conn.execute(
+                "INSERT INTO user (username,email,password) VALUES (?,?,?)",
+                (username, email, md5_hex(password))
+            )
+    except sqlite3.IntegrityError:
+        return render_template(
+            "member-join.html", error="This email is already registered.",
+            values=request.form
+        ), 409
+    session.clear()
+    session["main_user"] = username
+    session["main_email"] = email
+    return redirect(url_for("account"))
+
+
+@app.get("/signin")
+def signin():
+    if is_admin_host():
+        return redirect(url_for("login"))
+    return render_template("member-signin.html")
+
+
+@app.get("/member/state")
+def member_state():
+    if is_admin_host() or not session.get("main_user"):
+        return jsonify(signed_in=False)
+    return jsonify(signed_in=True, username=session["main_user"])
+
+
+@app.post("/contact")
+def send_contact():
+    if is_admin_host():
+        abort(404)
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip()
+    subject = request.form.get("subject", "").strip()
+    message = request.form.get("message", "").strip()
+    if (not 2 <= len(name) <= 100 or
+        not 5 <= len(email) <= 190 or email.count("@") != 1 or
+        not 3 <= len(subject) <= 180 or not 10 <= len(message) <= 4000):
+        return render_template(
+            "contact-receipt.html", ticket=None,
+            error="Please complete your name, email, subject and message."
+        ), 422
+    token = secrets.token_hex(16)
+    with database() as conn:
+        conn.execute(
+            "INSERT INTO contact_requests "
+            "(receipt,name,email,subject,message) VALUES (?,?,?,?,?)",
+            (token, name, email, subject, message)
+        )
+    return redirect(url_for("contact_receipt", receipt=token), code=303)
+
+
+@app.get("/contact/received/<receipt>")
+def contact_receipt(receipt):
+    if is_admin_host() or not re.fullmatch(r"[0-9a-f]{32}", receipt):
+        abort(404)
+    with database() as conn:
+        row = conn.execute(
+            "SELECT receipt,name,subject,message,received_at "
+            "FROM contact_requests WHERE receipt=?", (receipt,)
+        ).fetchone()
+    if not row:
+        abort(404)
+    return render_template("contact-receipt.html", ticket=dict(row), error=None)
+
+
+@app.route("/blog/comments", methods=["GET", "POST"])
+def blog_comments():
+    if is_admin_host():
+        abort(404)
+    if request.method == "GET":
+        with database() as conn:
+            rows = conn.execute(
+                "SELECT name,subject,message,created_at "
+                "FROM blog_comments ORDER BY id DESC LIMIT 30"
+            ).fetchall()
+        # A reader's private email address is never exposed in public results.
+        return jsonify(comments=[dict(row) for row in rows])
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip()
+    subject = request.form.get("subject", "").strip()
+    message = request.form.get("message", "").strip()
+    if (not 2 <= len(name) <= 100 or
+        not 5 <= len(email) <= 190 or
+        (email.count("@") != 1 or "." not in email.split("@")[-1]) or
+        not 3 <= len(subject) <= 180 or not 10 <= len(message) <= 4000):
+        return "Please complete the comment form with valid details.", 422
+    with database() as conn:
+        conn.execute(
+            "INSERT INTO blog_comments (name,email,subject,message) "
+            "VALUES (?,?,?,?)", (name, email, subject, message)
+        )
+    return redirect("/single-blog.html?posted=1#comments", code=303)
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if is_admin_host():
@@ -124,7 +268,7 @@ def login():
         return render_template("volt/sign-in.html", error=True), 401
 
     if request.method == "GET":
-        return redirect(url_for("index"))
+        return redirect(url_for("signin"))
 
     email = request.form.get("email", "")
     password = request.form.get("password", "")
@@ -151,7 +295,7 @@ def login():
 def account():
     if not session.get("main_user"):
         return redirect(url_for("index"))
-    return render_template("volt/main-account.html", username=session.get("main_user"))
+    return render_template("volt/main-account.html", username=session.get("main_user"), email=session.get("main_email"))
 
 
 def require_admin():

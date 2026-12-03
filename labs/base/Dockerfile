@@ -22,7 +22,9 @@ RUN set -eux; \
     echo 'john:thisisagoodpassword' | chpasswd; \
     printf '%s\n' 'john ALL=(root) /usr/bin/find' > /etc/sudoers.d/john-find; \
     chmod 0440 /etc/sudoers.d/john-find; \
-    mkdir -p /home/john /var/run/sshd /var/www/html/_uploaded; \
+    mkdir -p /home/john /var/run/sshd /var/www/html/_uploaded /var/lib/base; \
+    chown www-data:www-data /var/lib/base; \
+    chmod 0700 /var/lib/base; \
     sed -ri 's/^#?PasswordAuthentication .*/PasswordAuthentication yes/' /etc/ssh/sshd_config; \
     sed -ri 's/^#?PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config; \
     printf '\nAllowUsers john\n' >> /etc/ssh/sshd_config; \
@@ -42,6 +44,7 @@ RUN set -eux; \
     mkdir -p /var/www/html/_uploaded; \
     chown -R www-data:www-data /var/www/html/_uploaded; \
     chmod 0755 /var/www/html/_uploaded; \
+    php -l /var/www/html/contact.php; \
     chmod 0644 /var/www/html/login/login.php.swp
 
 COPY entrypoint.sh /usr/local/bin/base-entrypoint

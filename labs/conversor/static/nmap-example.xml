@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sV 192.0.2.25" startstr="Example network scan">
+  <host>
+    <status state="up"/>
+    <address addr="192.0.2.25" addrtype="ipv4"/>
+    <hostnames><hostname name="example.internal" type="user"/></hostnames>
+    <ports>
+      <port protocol="tcp" portid="22"><state state="open"/><service name="ssh"/></port>
+      <port protocol="tcp" portid="80"><state state="open"/><service name="http"/></port>
+      <port protocol="tcp" portid="443"><state state="closed"/><service name="https"/></port>
+    </ports>
+  </host>
+</nmaprun>

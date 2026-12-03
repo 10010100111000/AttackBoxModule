@@ -586,6 +586,71 @@
       "e2e_ci_commit": "05f5c1048a297961e0ff42745e8fae2fbc39bfe2"
     },
     {
+      "id": "boardlight",
+      "path": "labs/boardlight",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "http_host",
+        "auth_session",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Continuous full-chain CI #47123068955 PASSED: genuine native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads the real CRM DB credential; that credential authenticates a real SSH larissa session returning exact User Flag; from the same SSH identity the genuine Enlightenment 0.23.1-4 SUID helper obtains effective UID 0 proof and exact Root Flag. Public business pages/form, native CRM records, release sync, health and restart all pass. Original larissa adm group restored. Image 285,143,594 bytes, 110.7 MiB runtime, 41 PIDs. One target container; one external test client; continuous Web-to-SSH-to-Root flow. PR #160 remains open pending merge synchronization; no Worker changes.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
+        "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
+        "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
+        "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
+        "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
+        "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
+      },
+      "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955",
+      "e2e_ci_commit": "ebe01de0758c399f43a89a942897e71830f98c51",
+      "challenge_slugs": [
+        "boardlight-web",
+        "boardlight"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955",
+        "scope": "One external client, one target container, continuous native CMS Web RCE -> credential recovery -> real SSH login -> Enlightenment SUID Root; exact Web/User/Root Flags verified"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "bountyhunter",
       "path": "labs/bountyhunter",
       "track": "web",
@@ -2247,43 +2312,90 @@
       }
     },
     {
-      "id": "boardlight",
-      "path": "labs/boardlight",
+      "id": "dog",
+      "path": "labs/dog",
       "track": "web",
       "provisional_difficulty": "beginner",
       "primary_category": "cms_vulnerability",
       "secondary_categories": [
-        "http_host",
-        "auth_session",
         "information_disclosure",
         "service_pivot"
       ],
       "validated_skills": [
-        "http_host.host-recon",
-        "exposed_interface.default-credentials",
-        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "information_disclosure.config-leak",
+        "cms_vulnerability.plugin-rce",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest.",
+      "variant_profile": {
+        "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
+        "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
+        "attack_path": "Historical Git settings -> real CMS administrator -> native module installer -> SSH account -> sudo Bee Root"
+      },
+      "skill_mapping_stage": "validated_stage_based_network_e2e",
+      "manual_validation": {
+        "status": "not_reviewed"
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/dog-stages.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
+      "e2e_ci_commit": "159ff389321a9c1ca596d05e618c7d7b49ae2c53",
+      "challenge_slugs": [
+        "challenges/integrated/dog/Dog.md",
+        "challenges/authentication/dog/blog-access.md",
+        "challenges/linux-privilege-escalation/dog/site-maintenance.md"
+      ],
+      "ci_smoke_workflow": ".github/workflows/dog-business.yml",
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
+      "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
+    },
+    {
+      "id": "code",
+      "path": "labs/code",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "exposed_interface",
+      "secondary_categories": [
+        "information_disclosure",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "file_read.nested-traversal",
+        "file_read.prefix-validation",
         "information_disclosure.chain-credential",
         "service_pivot.ssh-credential"
       ],
       "implemented_skills": [
-        "http_host.host-recon",
-        "exposed_interface.default-credentials",
-        "cms_vulnerability.dolibarr-website-code-injection",
+        "file_read.path-traversal",
+        "file_read.nested-traversal",
+        "file_read.prefix-validation",
         "information_disclosure.chain-credential",
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180",
-      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Continuous full-chain CI #47123068955 PASSED: genuine native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads the real CRM DB credential; that credential authenticates a real SSH larissa session returning exact User Flag; from the same SSH identity the genuine Enlightenment 0.23.1-4 SUID helper obtains effective UID 0 proof and exact Root Flag. Public business pages/form, native CRM records, release sync, health and restart all pass. Original larissa adm group restored. Image 285,143,594 bytes, 110.7 MiB runtime, 41 PIDs. One target container; one external test client; continuous Web-to-SSH-to-Root flow. PR #160 remains open pending merge synchronization; no Worker changes.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
+      "note": "Code was merged as Lab PR #163 and GHCR published by #47001008300 (existing code-latest and immutable code-sha-a3994b7a3e9a). Follow-up PR #175 adds independent full-chain E2E #47004725557: from public HTTP Python editor the tester extracted actual User Flag and SQLite account verifier, matched the verifier against a bounded training wordlist, authenticated as martin over SSH, proved Root Flag initially unreadable, invoked real sudo Backy path-validation flaw, and extracted actual Root Flag from archive. Both recovered Flags matched the immutable 0.1.0 release and all three Challenge answers. One isolated target; no Docker exec or direct filesystem access for player Flag retrieval. Normal-service CI and scope validation remain separate; Worker deployment not touched. Verified again on main: full-chain E2E #47005600517 passed and GHCR publisher #47005600357 pushed code-latest/code-sha-f76d222c7359 at sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf.",
       "variant_profile": {
-        "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
-        "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
-        "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
-        "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
-        "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
-        "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
+        "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
+        "initial_discovery": "Python Code Editor on 5000 and SSH 22",
+        "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
+        "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
+        "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
+        "confidence": "independent_real_http_user_ssh_sudo_backy_root_flag_full_chain_e2e_passed"
       },
-      "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
+      "skill_mapping_stage": "full_independent_player_path_verified",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2294,21 +2406,19 @@
         "failure_reason": null
       },
       "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955",
-      "e2e_ci_commit": "ebe01de0758c399f43a89a942897e71830f98c51",
+      "e2e_ci_workflow": ".github/workflows/code-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517",
+      "e2e_ci_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+      "ci_smoke_workflow": ".github/workflows/code-business.yml",
       "challenge_slugs": [
-        "boardlight-web",
-        "boardlight"
+        "challenges/code/Code.md",
+        "challenges/code-editor/一行不差.md",
+        "challenges/code-night-shift/夜班守则.md"
       ],
-      "staged_flag_e2e": {
-        "status": "passed",
-        "web": "passed",
-        "user": "passed",
-        "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955",
-        "scope": "One external client, one target container, continuous native CMS Web RCE -> credential recovery -> real SSH login -> Enlightenment SUID Root; exact Web/User/Root Flags verified"
-      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-f76d222c7359",
+      "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],

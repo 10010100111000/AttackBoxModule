@@ -52,3 +52,8 @@ Re-running the same version reuses its manifest values. A new version generates 
 - .github/workflows/base-release.yml: versioned release that must pass the same exploit before committing generated Flag artifacts.
 
 The attacker never mounts the target filesystem, uses the Docker socket or calls docker exec to obtain a Flag.
+
+
+## Public website business fidelity
+
+The landing page retains the original BootstrapMade OnePage-derived design, local Bootstrap/AOS assets, login navigation, and authenticated file upload. The stock template's visible contact form previously had a non-submitting button and no backend. It now POSTs to native PHP at \`/contact.php\`, validates ordinary input and appends real entries to a www-data-owned JSONL mailbox **outside** the Web document root (\`/var/lib/base/contact-messages.jsonl\`). The page reports the server's actual result via a small same-origin JavaScript handler; without JavaScript the endpoint still returns a confirmation page. No email delivery is claimed. Marketing purchase, social and policy links lacking destinations are explicitly disabled, while the Home/About/Services footer links navigate to existing sections. The login bypass, public Vim swap and unrestricted upload execution mechanisms are not changed.

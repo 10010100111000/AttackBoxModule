@@ -8,6 +8,7 @@ and unauthenticated /data/<id> and /download/<id> references (IDOR).
 import glob
 import os
 import re
+import socket
 import subprocess
 import threading
 
@@ -51,7 +52,29 @@ def packet_summary(path):
 @app.route("/")
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html")
+    # /pcaps/0.pcap is the historical capture from a *different* session.
+    # Normal users see only their live dashboard captures, not that seeded
+    # object; the original unprotected /data/<id> route remains intentionally
+    # unchanged for the IDOR exercise.
+    recent_ids = sorted((item for item in capture_ids() if item > 0), reverse=True)
+    recent = []
+    for capture_id in recent_ids[:8]:
+        path = os.path.join(PCAP_DIR, str(capture_id) + ".pcap")
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            continue
+        recent.append({"id": capture_id, "size": size})
+    latest = packet_summary(
+        os.path.join(PCAP_DIR, str(recent[0]["id"]) + ".pcap")
+    ) if recent else {"total": 0, "ip": 0, "tcp": 0, "udp": 0}
+    return render_template(
+        "dashboard.html",
+        snapshots=len(recent_ids),
+        latest_packets=latest["total"],
+        interface_count=len(socket.if_nameindex()),
+        recent=recent,
+    )
 
 
 @app.route("/ip")

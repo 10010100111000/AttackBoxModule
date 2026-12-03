@@ -10,6 +10,10 @@
 4. The seeded PCAP is generated during Docker build by capturing a real `USER nathan` / `PASS ...` exchange against a local vsftpd server. It is not a Scapy-crafted or hand-written packet file. Extract the cleartext FTP password and reuse it on the actual FTP/SSH services.
 5. As Nathan, inspect Linux file capabilities. `/usr/bin/python3.8` has `cap_setuid,cap_net_bind_service+eip`; Python `os.setuid(0)` provides a real root UID and access to `/root/root.txt`.
 
+## Normal monitoring business functionality
+
+The reconstructed Flask Web app already used genuine `ifconfig`, `netstat`, `tcpdump` and downloadable PCAP files, but its dashboard claimed “Security Events: 1”, “Failed Login Attempts: 0” and “Active Sessions: 1” through constants with no backing data. The dashboard now reports actual live-capture counts, packets in the latest PCAP and network-interface count, and lists up to eight real recent captures with working View and Download links. It shows a meaningful empty state before a new capture is recorded. The historical build-time `0.pcap` belongs to another capture session and is deliberately not listed as part of the current user's recent monitoring history. The **original unauthenticated `/data/<id>` and `/download/<id>` IDOR routes and real FTP credential PCAP remain unchanged**, preserving the intended discovery and exploitation path. The existing network-only E2E checks the empty state, live capture, dynamic listing, lack of direct seeded-ID disclosure, and the original User/Root stages.
+
 ## Original source and reconstruction notes
 
 - Original writeup and observed route behavior: https://0xdf.gitlab.io/2021/10/02/htb-cap.html ; https://ch3sh.github.io/hackthebox/HTB-Cap/ ; IppSec video: https://www.youtube.com/watch?v=O_z6o2xuvlw
