@@ -5,8 +5,15 @@ import os
 import uuid
 from pathlib import Path
 
-from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, url_for
-from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
+from flask import Flask, flash, redirect, render_template, request, url_for
+from flask_login import (
+    LoginManager,
+    UserMixin,
+    current_user,
+    login_required,
+    login_user,
+    logout_user,
+)
 from flask_sqlalchemy import SQLAlchemy
 from pymatgen.io.cif import CifParser
 from werkzeug.utils import secure_filename
@@ -14,48 +21,53 @@ from werkzeug.utils import secure_filename
 BASE = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE / "uploads"
 INSTANCE_DIR = BASE / "instance"
-INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
-app.config.update(
-    SECRET_KEY="MyS3cretCh3mistry4PP",
-    SQLALCHEMY_DATABASE_URI=f"sqlite:///{INSTANCE_DIR / 'database.db'}",
-    SQLALCHEMY_TRACK_MODIFICATIONS=False,
-    UPLOAD_FOLDER=str(UPLOAD_DIR),
-    MAX_CONTENT_LENGTH=8 * 1024 * 1024,
-)
+app.config["SECRET_KEY"] = "MyS3cretCh3mistry4PP"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
+app.config["UPLOAD_FOLDER"] = "uploads/"
+app.config["ALLOWED_EXTENSIONS"] = {"cif"}
+
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
 
 
 class User(UserMixin, db.Model):
-    __tablename__ = "user"
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False)
-    password = db.Column(db.String(32), nullable=False)
+    username = db.Column(db.String(150), nullable=False, unique=True)
+    password = db.Column(db.String(150), nullable=False)
 
 
 class Structure(db.Model):
-    __tablename__ = "structure"
-    id = db.Column(db.String(36), primary_key=True)
-    filename = db.Column(db.String(255), nullable=False)
-    original_name = db.Column(db.String(255), nullable=False)
+    id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
-    created_at = db.Column(db.DateTime, server_default=db.func.current_timestamp())
+    filename = db.Column(db.String(150), nullable=False)
+    identifier = db.Column(db.String(100), nullable=False, unique=True)
 
 
 @login_manager.user_loader
-def load_user(user_id: str):
-    return db.session.get(User, int(user_id))
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
 
-def md5_password(value: str) -> str:
-    return hashlib.md5(value.encode("utf-8")).hexdigest()
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in app.config["ALLOWED_EXTENSIONS"]
 
 
-def initialize_database() -> None:
+def calculate_density(structure):
+    # Preserve the original application's displayed density calculation.
+    atomic_mass_si = 28.0855
+    num_atoms = 2
+    mass_unit_cell = num_atoms * atomic_mass_si
+    mass_in_grams = mass_unit_cell * 1.66053906660e-24
+    volume_in_cm3 = structure.lattice.volume * 1e-24
+    return mass_in_grams / volume_in_cm3
+
+
+def initialize_database():
     with app.app_context():
         db.create_all()
         seed_users = {
@@ -81,7 +93,7 @@ def initialize_database() -> None:
         db.session.commit()
 
 
-@app.get("/")
+@app.route("/")
 def index():
     return render_template("index.html")
 
@@ -89,104 +101,135 @@ def index():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
-        if not username or not password or len(username) > 80:
-            flash("Please provide a username and password.")
-        elif User.query.filter_by(username=username).first():
+        username = request.form.get("username")
+        password = request.form.get("password")
+        if User.query.filter_by(username=username).first():
             flash("Username already exists.")
-        else:
-            db.session.add(User(username=username, password=md5_password(password)))
-            db.session.commit()
-            flash("Account created. Please log in.")
-            return redirect(url_for("login"))
+            return redirect(url_for("register"))
+        if not username or not password:
+            flash("Please provide a username and password.")
+            return redirect(url_for("register"))
+        hashed_password = hashlib.md5(password.encode()).hexdigest()
+        new_user = User(username=username, password=hashed_password)
+        db.session.add(new_user)
+        db.session.commit()
+        login_user(new_user)
+        return redirect(url_for("dashboard"))
     return render_template("register.html")
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        password = request.form.get("password", "")
+        username = request.form.get("username")
+        password = request.form.get("password")
         user = User.query.filter_by(username=username).first()
-        if user and user.password == md5_password(password):
+        if user and user.password == hashlib.md5(password.encode()).hexdigest():
             login_user(user)
             return redirect(url_for("dashboard"))
-        flash("Invalid credentials.")
+        flash("Invalid credentials")
     return render_template("login.html")
 
 
-@app.get("/logout")
+@app.route("/logout")
 @login_required
 def logout():
     logout_user()
     return redirect(url_for("index"))
 
 
-@app.get("/example.cif")
-def example_cif():
-    return send_from_directory("/opt/chemistry-samples", "example.cif", as_attachment=True)
-
-
-@app.get("/dashboard")
+@app.route("/dashboard")
 @login_required
 def dashboard():
-    structures = Structure.query.filter_by(user_id=current_user.id).order_by(Structure.created_at.desc()).all()
+    structures = Structure.query.filter_by(user_id=current_user.id).all()
     return render_template("dashboard.html", structures=structures)
 
 
-@app.post("/upload")
+@app.route("/upload", methods=["POST"])
 @login_required
-def upload():
-    uploaded = request.files.get("file")
-    if not uploaded or not uploaded.filename:
-        flash("Choose a CIF file.")
+def upload_file():
+    if "file" not in request.files:
+        return redirect(request.url)
+    uploaded = request.files["file"]
+    if uploaded.filename == "":
+        return redirect(request.url)
+    if uploaded and allowed_file(uploaded.filename):
+        filename = secure_filename(uploaded.filename)
+        identifier = str(uuid.uuid4())
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], identifier + "_" + filename)
+        uploaded.save(filepath)
+        new_structure = Structure(user_id=current_user.id, filename=filename, identifier=identifier)
+        db.session.add(new_structure)
+        db.session.commit()
         return redirect(url_for("dashboard"))
-    original = secure_filename(uploaded.filename)
-    if not original.lower().endswith(".cif"):
-        flash("Only CIF files are accepted.")
-        return redirect(url_for("dashboard"))
-    identifier = str(uuid.uuid4())
-    stored_name = f"{identifier}.cif"
-    uploaded.save(UPLOAD_DIR / stored_name)
-    db.session.add(Structure(id=identifier, filename=stored_name, original_name=original, user_id=current_user.id))
-    db.session.commit()
-    flash("Structure uploaded. Open it to analyze the crystallographic data.")
+    flash("Only CIF files are accepted.")
     return redirect(url_for("dashboard"))
 
 
-@app.get("/structure/<identifier>")
+@app.route("/structure/<identifier>")
 @login_required
-def view_structure(identifier: str):
-    structure = Structure.query.filter_by(id=identifier, user_id=current_user.id).first_or_404()
-    path = UPLOAD_DIR / structure.filename
-    # The uploaded CIF is parsed by the real vulnerable pymatgen implementation.
-    parser = CifParser(str(path))
-    parsed = parser.parse_structures(primitive=False)
-    if not parsed:
-        abort(422, "No crystallographic structure could be parsed.")
-    crystal = parsed[0]
-    summary = {
-        "formula": crystal.composition.reduced_formula,
-        "sites": len(crystal),
-        "lattice": " x ".join(f"{length:.3f}" for length in crystal.lattice.abc),
-        "space_group": str(crystal.get_space_group_info()[0]),
-    }
-    return render_template("structure.html", structure=structure, summary=summary)
+def show_structure(identifier):
+    structure_entry = Structure.query.filter_by(
+        identifier=identifier, user_id=current_user.id
+    ).first_or_404()
+    filepath = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        structure_entry.identifier + "_" + structure_entry.filename,
+    )
+    parser = CifParser(filepath)
+    parsed_structures = parser.parse_structures()
+
+    structure_data = []
+    for structure in parsed_structures:
+        sites = [
+            {
+                "label": site.species_string,
+                "x": float(site.frac_coords[0]),
+                "y": float(site.frac_coords[1]),
+                "z": float(site.frac_coords[2]),
+            }
+            for site in structure.sites
+        ]
+        lattice = structure.lattice
+        lattice_data = {
+            "a": float(lattice.a),
+            "b": float(lattice.b),
+            "c": float(lattice.c),
+            "alpha": float(lattice.alpha),
+            "beta": float(lattice.beta),
+            "gamma": float(lattice.gamma),
+            "volume": float(lattice.volume),
+        }
+        structure_data.append(
+            {
+                "formula": structure.formula,
+                "lattice": lattice_data,
+                "density": calculate_density(structure),
+                "sites": sites,
+            }
+        )
+
+    return render_template("structure.html", structures=structure_data)
 
 
-@app.post("/delete_structure/<identifier>")
+@app.route("/delete_structure/<identifier>", methods=["POST"])
 @login_required
-def delete_structure(identifier: str):
-    structure = Structure.query.filter_by(id=identifier, user_id=current_user.id).first_or_404()
-    (UPLOAD_DIR / structure.filename).unlink(missing_ok=True)
+def delete_structure(identifier):
+    structure = Structure.query.filter_by(
+        identifier=identifier, user_id=current_user.id
+    ).first_or_404()
+    filepath = os.path.join(
+        app.config["UPLOAD_FOLDER"],
+        structure.identifier + "_" + structure.filename,
+    )
+    if os.path.exists(filepath):
+        os.remove(filepath)
     db.session.delete(structure)
     db.session.commit()
-    flash("Structure deleted.")
     return redirect(url_for("dashboard"))
 
 
-@app.get("/healthz")
+@app.route("/healthz")
 def healthz():
     return {"status": "ok"}
 
