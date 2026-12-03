@@ -13,15 +13,58 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/hacknet"
 FLAGS = LAB / "flags"
 CHALLENGES = {
-    ROOT / "challenges/hacknet-social/HackNet Social.md": ("user",),
-    ROOT / "challenges/from-mikey-to-root/From Mikey to Root.md": ("user", "root"),
+    ROOT / "challenges/hacknet-social/HackNet Social.md": ("web", "user"),
+    ROOT / "challenges/from-mikey-to-root/From Mikey to Root.md": (
+        "web", "user", "sandy", "backup", "root"
+    ),
 }
-VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-FLAG = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
+FLAG_NAMES = ("web", "user", "sandy", "backup", "root")
+LEGACY_FLAG_NAMES = ("user", "root")
+VERSION = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+FLAG = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+LOCATIONS = {
+    "web": "SocialUser.moderation_note for backdoor_bandit, exposed by the likes template",
+    "user": "/home/mikey/user.txt",
+    "sandy": "The additional public-key UID in Sandy's GPG keyring",
+    "backup": "Message 53 in backup02.sql.gpg after decrypting the historical snapshot",
+    "root": "/root/root.txt",
+}
+PERMISSIONS = {
+    "web": "Root-only seed metadata; the value is persisted in the application database",
+    "user": "root:mikey 0640",
+    "sandy": "Visible only after obtaining the Sandy execution identity",
+    "backup": "Encrypted in backup02.sql.gpg; the value is visible after decrypting the snapshot",
+    "root": "root:root 0600",
+}
 
 
 def new_flag() -> str:
     return "TTP{" + base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower() + "}"
+
+
+def create_manifest(version: str) -> dict:
+    previous_path = FLAGS / "releases" / "0.1.0.json"
+    previous = json.loads(previous_path.read_text(encoding="utf-8"))
+    old_flags = previous.get("flags", {})
+    return {
+        "lab": "hacknet",
+        "version": version,
+        "format": "TTP{16-lowercase-base32}",
+        "flags": {
+            "web": new_flag(),
+            "user": old_flags["user"],
+            "sandy": new_flag(),
+            "backup": new_flag(),
+            "root": old_flags["root"],
+        },
+        "locations": LOCATIONS,
+        "permissions": PERMISSIONS,
+        "notes": (
+            "Version 0.2.0 preserves the original User and Root Flag values and adds "
+            "three immutable learning-checkpoint Flags. Stage markers are delivered "
+            "through the real application record, GPG key metadata and encrypted SQL archive."
+        ),
+    }
 
 
 def main() -> None:
@@ -38,21 +81,16 @@ def main() -> None:
     elif args.check:
         raise SystemExit(f"Missing immutable release: {release_path}")
     else:
-        manifest = {
-            "lab": "hacknet",
-            "version": args.version,
-            "format": "TTP{16-lowercase-base32}",
-            "flags": {"user": new_flag(), "root": new_flag()},
-            "locations": {"user": "/home/mikey/user.txt", "root": "/root/root.txt"},
-        }
+        manifest = create_manifest(args.version)
         release_path.parent.mkdir(parents=True, exist_ok=True)
-        release_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        release_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
 
     flags = manifest.get("flags", {})
+    expected_names = LEGACY_FLAG_NAMES if args.version == "0.1.0" else FLAG_NAMES
     if manifest.get("lab") != "hacknet" or manifest.get("version") != args.version:
         raise SystemExit("Manifest lab/version mismatch")
-    if set(flags) != {"user", "root"} or len(set(flags.values())) != 2:
-        raise SystemExit("Manifest must contain two distinct Flag values")
+    if set(flags) != set(expected_names) or len(set(flags.values())) != len(expected_names):
+        raise SystemExit(f"Manifest must contain {len(expected_names)} distinct Flag values")
     if any(not isinstance(value, str) or not FLAG.fullmatch(value) for value in flags.values()):
         raise SystemExit("Malformed Flag value")
 
@@ -60,28 +98,55 @@ def main() -> None:
         path = FLAGS / f"{name}.txt"
         if args.check:
             if not path.is_file() or path.read_text(encoding="utf-8").strip() != value:
-                raise SystemExit(f"Image seed differs from manifest: {path}")
+                raise SystemExit(f"Image/seed value differs from manifest: {path}")
         else:
-            path.write_text(value + "\n", encoding="utf-8")
+            path.write_text(value + "\\n", encoding="utf-8")
 
-    for path, stages in CHALLENGES.items():
-        body = path.read_text(encoding="utf-8")
-        if not re.search(r"(?m)^lab: hacknet$", body):
-            raise SystemExit(f"Wrong Lab binding: {path}")
-        pattern = re.compile(r'(?m)^answer: "([^"]+)"$')
-        answers = [flags[stage] for stage in stages]
-        found = pattern.findall(body)
+    if args.version != "0.1.0":
+        seed_path = LAB / "config/seed.json"
+        seed = json.loads(seed_path.read_text(encoding="utf-8"))
+        mikey = next((item for item in seed["users"] if item["username"] == "backdoor_bandit"), None)
+        if mikey is None:
+            raise SystemExit("Mikey seed account is missing")
         if args.check:
-            if found != answers:
-                raise SystemExit(f"Challenge answers differ from manifest: {path}")
+            if mikey.get("moderation_note", "") != flags["web"]:
+                raise SystemExit("Mikey's internal moderation note differs from the Web Flag manifest")
         else:
-            if len(found) != len(answers):
-                raise SystemExit(f"Expected {len(answers)} Quiz answers in {path}, found {len(found)}")
-            iterator = iter(answers)
-            body = pattern.sub(lambda _: 'answer: "' + next(iterator) + '"', body)
-            path.write_text(body, encoding="utf-8")
+            mikey["moderation_note"] = flags["web"]
+            seed_path.write_text(json.dumps(seed, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
 
-    print(f"HackNet {args.version}: {'verified' if args.check else 'generated'}; two Flags and Challenge answers synchronized")
+        dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
+        archive_script = (LAB / "scripts/setup-archives.sh").read_text(encoding="utf-8")
+        required_docker_lines = (
+            "COPY flags/sandy.txt /root/.hacknet-sandy-flag",
+            "COPY flags/backup.txt /root/.hacknet-backup-flag",
+        )
+        if any(line not in dockerfile for line in required_docker_lines):
+            raise SystemExit("Dockerfile does not bake both intermediate Flag seeds into root-only paths")
+        if "SANDY_STAGE_FLAG" not in archive_script or "BACKUP_STAGE_FLAG" not in archive_script:
+            raise SystemExit("Archive setup does not consume both intermediate Flag seeds")
+
+        for path, stages in CHALLENGES.items():
+            body = path.read_text(encoding="utf-8")
+            if not re.search(r"(?m)^lab: hacknet$", body):
+                raise SystemExit(f"Wrong Lab binding: {path}")
+            pattern = re.compile(r'(?m)^answer: "([^"]+)"$')
+            answers = [flags[stage] for stage in stages]
+            found = pattern.findall(body)
+            if args.check:
+                if found != answers:
+                    raise SystemExit(f"Challenge answers differ from manifest: {path}")
+            else:
+                if len(found) != len(answers):
+                    raise SystemExit(f"Expected {len(answers)} Quiz answers in {path}, found {len(found)}")
+                iterator = iter(answers)
+                body = pattern.sub(lambda _: 'answer: "' + next(iterator) + '"', body)
+                path.write_text(body, encoding="utf-8")
+
+    print(
+        f"HackNet {args.version}: {'verified' if args.check else 'generated'}; "
+        f"{len(expected_names)} Flags and Challenge answers synchronized"
+    )
 
 
 if __name__ == "__main__":
