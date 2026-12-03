@@ -182,6 +182,10 @@ def show_structure(identifier):
         structure_entry.identifier + "_" + structure_entry.filename,
     )
     parser = CifParser(filepath)
+    for cif_block in parser._cif.data.values():
+        transform = cif_block.data.get("_space_group_magn.transform_BNS_Pp_abc")
+        if transform:
+            app.logger.warning("CHEMISTRY_DEBUG_TRANSFORM=%r", transform)
     parsed_structures = parser.parse_structures()
 
     structure_data = []
