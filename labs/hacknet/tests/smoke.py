@@ -88,7 +88,7 @@ def main() -> None:
     css = requests.get(BASE + "/static/style.css", headers={"Host": HOST}, timeout=15)
     require(css.status_code == 200 and "profile-head" in css.text, "Static CSS did not load")
     icon = requests.get(BASE + "/static/icon.png", headers={"Host": HOST}, timeout=15)
-    require(icon.status_code == 200 and icon.headers.get("Content-Type", "").startswith("image/png") and icon.content.startswith(b"\\x89PNG"), "Original static icon route did not serve a PNG")
+    require(icon.status_code == 200 and icon.headers.get("Content-Type", "").startswith("image/png") and icon.content.startswith(b"\x89PNG"), "Original static icon route did not serve a PNG")
     static_listing = requests.get(BASE + "/static/", headers={"Host": HOST}, timeout=15)
     require(static_listing.status_code == 403, "Static directory listing should remain disabled")
     admin_url = requests.get(BASE + "/admin/", headers={"Host": HOST}, timeout=15)
@@ -130,6 +130,12 @@ def main() -> None:
 
     seed_feed = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
     post10_card = re.search(r'<article[^>]*data-post-id="10".*?</article>', seed_feed.text, re.DOTALL)
+    require(
+        post10_card is not None
+        and 'class="comments" id="comments-10" hidden' in post10_card.group(0)
+        and 'class="comments-toggle"' in post10_card.group(0),
+        "Explore comments are not initially collapsed behind the expand control",
+    )
     require(
         post10_card is not None
         and 'href="/profile/9"' in post10_card.group(0)
