@@ -11,7 +11,7 @@
   "TeamSettings": {
     "SiteName": "Delivery",
     "EnableUserCreation": true,
-    "EnableOpenServer": false,
+    "EnableOpenServer": true,
     "EnableTeamCreation": false,
     "ExperimentalDefaultChannels": ["town-square"]
   },
