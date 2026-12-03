@@ -27,13 +27,13 @@ RUN curl -fsSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$TE
  && unzip -q /tmp/terraform.zip -d /out \
  && test -x /out/terraform
 
-FROM node:20.18.1-bookworm-slim AS node-runtime
+FROM node:20.18.1-bullseye-slim AS node-runtime
 
 FROM ubuntu:22.04 AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=production
 RUN apt-get update \
- && apt-get install -y --no-install-recommends nginx openssh-server sudo curl ca-certificates netcat-openbsd bash libatomic1 libstdc++6 \
+ && apt-get install -y --no-install-recommends nginx openssh-server sudo curl ca-certificates netcat-openbsd bash login libatomic1 libstdc++6 \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /run/sshd /run/nginx /opt/previous/flags /opt/examples /root/examples /usr/local/go/bin \
  && rm -f /etc/nginx/sites-enabled/default
