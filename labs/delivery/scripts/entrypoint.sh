@@ -115,33 +115,4 @@ if ! grep -q "OSTINSTALLED" /var/www/osticket/include/ost-config.php 2>/dev/null
     rm -f "$COOKIE" /tmp/osticket-*.html
 fi
 
-# Guest ticket status is intentionally accessible with the ticket number and
-# original contact email so the real verification message can be read in-thread.
-mysql --protocol=socket -uroot osticket <<'SQL'
-DELETE FROM ost_config WHERE namespace='core' AND \`key\`='client_verify_email';
-INSERT INTO ost_config (namespace, \`key\`, value) VALUES ('core', 'client_verify_email', '0');
-SQL
 
-if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
-    runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
-      user create --email root@delivery.trytopwn.test --username root --password 'PleaseSubscribe!21' --system_admin
-fi
-mysql --protocol=socket -uroot mattermost -e "UPDATE Users SET EmailVerified=1 WHERE Username='root';"
-if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Teams WHERE Name='delivery' LIMIT 1" | grep -q 1; then
-    runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
-      team create --name delivery --display_name 'Delivery' --email root@delivery.trytopwn.test
-fi
-runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
-  channel rename delivery:town-square internal --display_name 'Internal' >/dev/null 2>&1 || true
-
-supervisorctl -c /etc/supervisor/supervisord.conf start mattermost >/dev/null
-for i in $(seq 1 120); do
-    if curl -fsS http://127.0.0.1:8065/api/v4/system/ping >/dev/null 2>&1; then break; fi
-    sleep 2
-done
-curl -fsS http://127.0.0.1:8065/api/v4/system/ping >/dev/null
-MM_ROOT_PASSWORD='PleaseSubscribe!21' DELIVERY_WEB_FLAG="$FLAG_DIR/web.txt" python3 /usr/local/bin/delivery-seed-mattermost.py
-unset FLAG_DIR
-
-wait "$SUPERVISOR_PID"
-exit 1
