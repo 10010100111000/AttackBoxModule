@@ -2555,7 +2555,7 @@
         "file_read.absolute-path"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165355587",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166521736",
       "note": "HTB Health 单容器重建的正常业务与完整玩家侧 Web→User→Root E2E 通过。公开 Webhook Test 的重定向 SSRF 访问真实 Gogs 0.5.5.1010 Beta；真实 Gogs 用户搜索 SQLi 提取 profile description、PBKDF2 哈希和盐；恢复密码后 SSH susanne；读取 Laravel .env 并更新真实 MariaDB tasks 记录；root cron 读取 root SSH 私钥并通过 webhook 返回，最后 SSH Root。三枚版本化 Flag 与三个累积 Challenge 答案一致。Web Flag 位于现有 Gogs user.description 字段，是 TryToPwn 训练数据补充，不属于原题。原 Laravel 源码未公开，应用按公开证据重建；当前运行时 PHP 8.3/Laravel 13.17+/MariaDB 10.11 与原题版本有明确记录。单镜像 647,125,447 bytes，运行样本 130.2 MiB / 33 PIDs。没有 Worker 部署。",
       "variant_profile": {
         "technology": "Debian 12, PHP 8.3, Laravel 13.17+, Apache, MariaDB 10.11, Gogs 0.5.5.1010 Beta, SQLite, OpenSSH, cron",
@@ -2577,8 +2577,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165355587",
-      "e2e_ci_commit": "76857fb6672dc7bd1c709e714d88b3fb1da2cbfa"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47166521736",
+      "e2e_ci_commit": "9020d2f3c5a24f"
     }
   ],
   "backlog": [

@@ -5205,8 +5205,6 @@
           "hook",
           "gogs",
           "ssrf",
-          "python",
-          "flask",
           "sqli",
           "sqli-union",
           "sqlite",

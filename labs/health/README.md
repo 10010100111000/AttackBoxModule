@@ -73,6 +73,6 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 
 ## Acceptance evidence
 
-- [Health application and target acceptance CI #47165355587](https://github.com/10010100111000/AttackBoxModule/actions/runs/47164496850) passed: manifest/answer consistency, image build, one-container startup, health check, normal business HTTP E2E, redirect SSRF, real Gogs SQLi, PBKDF2 dictionary recovery, SSH User, SSH-side DB task update, root scheduler file-read/webhook and SSH Root.
-- CI does not use `docker exec`, target filesystem mounts, direct target DB reads, manifest/seed reads or test-only endpoints to obtain any Flag. All three values are compared only after player-side retrieval.
+- [Health application and target acceptance CI #47165355587](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166521736) passed: manifest/answer consistency, image build, one-container startup, health check, normal business HTTP E2E, redirect SSRF, real Gogs SQLi, PBKDF2 dictionary recovery, SSH User, SSH-side DB task update, root scheduler file-read/webhook and SSH Root.
+- CI does not use `docker exec`, target filesystem mounts, direct target DB reads, manifest/seed reads or test-only endpoints to obtain any Flag. The image's release-seed directory is root-only; the SSH E2E also verifies that susanne cannot read web/user/root seed files. All three values are compared only after player-side retrieval.
 - Only the target image is a deliverable; the webhook receiver and `sshpass` are temporary CI-side tools.
