@@ -32,6 +32,25 @@ The first reconstruction had two ordinary business gaps: its visible **Edit** li
 
 The single-instance HTTP acceptance now covers normal username/password login, authenticated create/edit/delete, guest restrictions, XML import-to-save, logout, and the existing protected-article visibility behavior. These ordinary business checks run alongside, but remain distinct from, the NoSQLi/XXE/deserialization Flag assertions. The vulnerable native MongoDB operator, libxml2 XXE and upstream `node-serialize` package are unchanged.
 
+## Challenge and Writeup structure
+
+The three player-facing Challenges share one Lab and one target image:
+
+- Backstage Pass covers the author-access stage.
+- Paper Trail repeats the author-access stage and adds the article-import stage.
+- Ghost Session covers all three Web stages, including application-session handling.
+
+The complete technical explanation lives in `labs/nodeblog/writeup.md`. `labs/nodeblog/writeup-challenges.json` maps each Challenge slug to the stages it should receive. The three `challenges/*/writeup.md` files are generated from that master source; do not edit those derived files independently.
+
+Regenerate or verify them with:
+
+```bash
+python3 scripts/sync_challenge_writeups.py --lab nodeblog
+python3 scripts/sync_challenge_writeups.py --lab nodeblog --check
+```
+
+The NodeBlog E2E runs the `--check` command so the delivered Challenge writeups cannot drift from the verified Lab master.
+
 ## Build and local start
 
 ```bash
