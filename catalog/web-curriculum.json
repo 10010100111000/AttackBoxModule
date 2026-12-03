@@ -613,7 +613,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47128596397",
-      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Continuous full-chain CI #47129777560 PASSED after syncing latest main: genuine native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads the real CRM DB credential; that credential authenticates a real SSH larissa session returning exact User Flag; from the same SSH identity the genuine Enlightenment 0.23.1-4 SUID helper obtains effective UID 0 proof and exact Root Flag. Public business pages/form, native CRM records, release sync, curriculum validation, health and restart all pass. Original larissa adm group restored. Image 285,143,383 bytes, 110.7 MiB runtime, 41 PIDs. One target container; one external test client; continuous Web-to-SSH-to-Root flow. PR #160 synchronized with main; no Worker changes.",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Merged into main as 50bbc84 and published to ghcr.io/10010100111000/attackbox-labs:boardlight-latest (digest sha256:ca33ae216f98406967625010fc242ef5d3c607b221fdbe2e5f75626754d444cc; publish CI #47132990252). Continuous full-chain CI #47132270054 PASSED: native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads real CRM DB credential; credential authenticates real SSH larissa session returning exact User Flag; same SSH identity uses genuine Enlightenment 0.23.1-4 SUID helper to obtain effective UID 0 proof and exact Root Flag. Public business pages/form, CRM records, release sync, curriculum validation, health and restart pass. Original larissa adm group restored. CI image 285,143,425 bytes, runtime 110.6 MiB, 41 PIDs. One target container and one continuous external-client flow. No Worker changes.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
         "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
@@ -634,8 +634,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560",
-      "e2e_ci_commit": "5699760322868e2262b00ce5df49f363c006d760",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47132270054",
+      "e2e_ci_commit": "c877097a014ec01fe0c032b3fe51618a42a3fab2",
       "challenge_slugs": [
         "boardlight-web",
         "boardlight"
