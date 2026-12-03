@@ -186,7 +186,23 @@ def show_structure(identifier):
         transform = cif_block.data.get("_space_group_magn.transform_BNS_Pp_abc")
         if transform:
             app.logger.warning("CHEMISTRY_DEBUG_TRANSFORM=%r", transform)
-    parsed_structures = parser.parse_structures()
+    import builtins
+    original_eval = builtins.eval
+
+    def diagnostic_eval(expression, globals=None, locals=None):
+        try:
+            result = original_eval(expression, globals, locals)
+            app.logger.warning("CHEMISTRY_DEBUG_EVAL_OK type=%s result=%r", type(result).__name__, result)
+            return result
+        except Exception:
+            app.logger.exception("CHEMISTRY_DEBUG_EVAL_ERROR expression=%r", expression)
+            raise
+
+    builtins.eval = diagnostic_eval
+    try:
+        parsed_structures = parser.parse_structures()
+    finally:
+        builtins.eval = original_eval
 
     structure_data = []
     for structure in parsed_structures:
