@@ -1,5 +1,5 @@
 name: HackNet build and normal-business smoke
-# Workflow revision: create the Gunicorn Unix socket inside a sandy-owned runtime directory.
+# Workflow revision: probe Gunicorn directly before starting the Nginx reverse proxy.
 
 on:
   pull_request:
