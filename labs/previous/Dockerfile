@@ -21,10 +21,10 @@ ARG TERRAFORM_VERSION=1.8.5
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl unzip \
  && rm -rf /var/lib/apt/lists/*
-RUN curl -fsSLo /tmp/terraform.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_"$TERRAFORM_VERSION"_linux_amd64.zip" \
- && curl -fsSLo /tmp/SHA256SUMS "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_"$TERRAFORM_VERSION"_SHA256SUMS" \
- && grep "terraform_"$TERRAFORM_VERSION"_linux_amd64.zip$" /tmp/SHA256SUMS | sha256sum -c - \
- && unzip -q /tmp/terraform.zip -d /out \
+RUN curl -fsSLo /tmp/terraform_${TERRAFORM_VERSION}_linux_amd64.zip "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_linux_amd64.zip" \
+ && curl -fsSLo /tmp/SHA256SUMS "https://releases.hashicorp.com/terraform/$TERRAFORM_VERSION/terraform_${TERRAFORM_VERSION}_SHA256SUMS" \
+ && (cd /tmp && grep "terraform_${TERRAFORM_VERSION}_linux_amd64.zip$" SHA256SUMS | sha256sum -c -) \
+ && unzip -q /tmp/terraform_${TERRAFORM_VERSION}_linux_amd64.zip -d /out \
  && test -x /out/terraform
 
 FROM node:20.18.1-bullseye-slim AS node-runtime
