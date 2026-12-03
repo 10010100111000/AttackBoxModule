@@ -60,7 +60,7 @@ Publicly recovered source fragments establish:
 
 The exact original Laravel framework patch release has not been established by the public material reviewed so far. The reconstruction uses Laravel 13.17+ on PHP 8.3, with the Laravel skeleton pinned to commit `f32d7019cbd0ab0c378b3154c551d0c60c553ebc`. This is a supported reconstruction choice, not an original-machine fact. Composer's security-advisory blocking remains enabled; no old advisory is ignored.
 
-The current runtime uses Debian 12, PHP 8.3 from packages.sury.org, Apache, MariaDB 10.11, OpenSSH and the original Gogs binary. MariaDB 10.11 is a documented substitute for the original MySQL 5.7 service; the task schema and SQL protocol remain compatible. The vulnerable behavior is application logic, not a Laravel CVE.
+The current runtime uses Debian 12, PHP 8.3 from packages.sury.org, Apache, MariaDB 10.11, OpenSSH and the original Gogs binary. MariaDB 10.11 is a documented substitute for the original MySQL 5.7 service; the task schema and SQL protocol remain compatible. The root cron entry invokes `/usr/bin/php artisan schedule:run` every minute. The vulnerable behavior is application logic, not a Laravel CVE.
 
 ## Confirmed attack chain
 
@@ -76,7 +76,7 @@ The current runtime uses Debian 12, PHP 8.3 from packages.sury.org, Apache, Mari
 
 ## TryToPwn implementation constraints
 
-- Training-only Flag placement: seed the Web Flag into the existing `susanne` row's `rands` field. It must be recovered by exploiting the real `/api/v1/users/search` SQL query and returned `username` field; do not add a custom API route.
+- Training-only Flag placement: seed the Web Flag into the existing `susanne` row's `description` field. It must be recovered by exploiting the real `/api/v1/users/search` SQL query and returned `username` field; do not add a custom API route.
 
 - One Linux Docker target and one container only. Apache/PHP, MySQL, Gogs, OpenSSH and the root scheduler share that target's network namespace.
 - Expose the original public services (HTTP 80 and SSH 22). Keep Gogs bound to loopback on 3000; do not publish that port to the player.
