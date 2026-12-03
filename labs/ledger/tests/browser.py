@@ -71,12 +71,12 @@ def main():
         check_layout(page, "desktop-dashboard")
         snap(page, "02-seller-dashboard-desktop")
 
-        page.get_by_role("link", name="Products", exact=True).click()
+        page.locator('.header-nav a[href="/seller/products"]').click()
         page.wait_for_url("**/seller/products"); wait_ready(page)
         assert page.get_by_text("Website Maintenance").is_visible()
         check_layout(page, "desktop-products"); snap(page, "03-products-desktop")
 
-        page.get_by_role("link", name="Customers", exact=True).click()
+        page.locator('.header-nav a[href="/seller/customers"]').click()
         page.wait_for_url("**/seller/customers"); wait_ready(page)
         assert page.get_by_text("Northwind Workshop").is_visible()
         snap(page, "04-customers-desktop")
@@ -84,17 +84,17 @@ def main():
         assert page.locator("#add-customer-form").is_visible()
         page.locator("#add-customer-form").get_by_role("button", name="Cancel").click()
 
-        page.get_by_role("link", name="Invoices", exact=True).click()
+        page.locator('.header-nav a[href="/seller/invoices"]').click()
         page.wait_for_url("**/seller/invoices"); wait_ready(page)
         assert page.get_by_role("heading", name="Invoice Management").is_visible()
         check_layout(page, "desktop-invoices"); snap(page, "05-invoices-desktop")
         page.locator(".section-actions a").click()
         page.wait_for_url("**/seller/invoices/create"); wait_ready(page)
         assert page.get_by_role("heading", name="Create New Invoice").is_visible()
-        page.get_by_role("button", name="Add Product").click()
+        page.locator('button[onclick="addItem()"]').click()
         page.locator('select[name="product_1_id"]').select_option("P001")
         assert page.locator("#total").inner_text().strip() != "₹0.00"
-        page.get_by_role("button", name="Add New Customer").click()
+        page.locator('button[onclick="showNewCustomerForm()"]').click()
         assert page.locator("#new-customer-form").is_visible()
         check_layout(page, "desktop-invoice-create"); snap(page, "06-invoice-create-desktop")
         open_page(page, "/invoice/1", "Invoice 1")
@@ -106,7 +106,7 @@ def main():
         sign_in(admin, "admin@admin.com", "admin", "/admin")
         assert admin.get_by_role("heading", name="Admin Dashboard").is_visible()
         snap(admin, "08-admin-dashboard-desktop")
-        admin.get_by_role("link", name="Manage Sellers", exact=True).click()
+        admin.locator('.header-nav a[href="/admin/sellers"]').click()
         admin.wait_for_url("**/admin/sellers"); wait_ready(admin)
         assert admin.get_by_role("heading", name="Manage Sellers").is_visible()
         snap(admin, "09-admin-sellers-desktop")
@@ -128,7 +128,7 @@ def main():
         ]:
             open_page(mobile, path, heading); check_layout(mobile, name); snap(mobile, name)
         open_page(mobile, "/seller/invoices/create", "Create New Invoice")
-        mobile.get_by_role("button", name="Add Product").click()
+        mobile.locator('button[onclick="addItem()"]').click()
         mobile.locator('select[name="product_1_id"]').select_option("P001")
         assert mobile.locator("#total").inner_text().strip() != "₹0.00"
         check_layout(mobile, "mobile-invoice-create"); snap(mobile, "15-invoice-create-mobile")
