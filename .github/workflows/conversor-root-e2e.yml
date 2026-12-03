@@ -96,7 +96,7 @@ jobs:
             echo "CAPABILITIES:"
             grep "^Cap" /proc/1/status || true
             echo "ROOT PROC ACCESS:"
-            pid="$(ps -eo pid,args | awk "/[h]old.py/ {print \\$1; exit}")"
+            pid="$(pgrep -f '[h]old.py' | head -n 1)"
             echo "PID=$pid"
             test -n "$pid" && {
               readlink "/proc/$pid/exe" 2>&1 || true
