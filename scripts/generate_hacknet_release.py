@@ -20,8 +20,8 @@ CHALLENGES = {
 }
 FLAG_NAMES = ("web", "user", "sandy", "backup", "root")
 LEGACY_FLAG_NAMES = ("user", "root")
-VERSION = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-FLAG = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+FLAG = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 LOCATIONS = {
     "web": "SocialUser.moderation_note for backdoor_bandit, exposed by the likes template",
     "user": "/home/mikey/user.txt",
@@ -83,7 +83,7 @@ def main() -> None:
     else:
         manifest = create_manifest(args.version)
         release_path.parent.mkdir(parents=True, exist_ok=True)
-        release_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        release_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     flags = manifest.get("flags", {})
     expected_names = LEGACY_FLAG_NAMES if args.version == "0.1.0" else FLAG_NAMES
@@ -100,7 +100,7 @@ def main() -> None:
             if not path.is_file() or path.read_text(encoding="utf-8").strip() != value:
                 raise SystemExit(f"Image/seed value differs from manifest: {path}")
         else:
-            path.write_text(value + "\\n", encoding="utf-8")
+            path.write_text(value + "\n", encoding="utf-8")
 
     if args.version != "0.1.0":
         seed_path = LAB / "config/seed.json"
@@ -113,7 +113,7 @@ def main() -> None:
                 raise SystemExit("Mikey's internal moderation note differs from the Web Flag manifest")
         else:
             mikey["moderation_note"] = flags["web"]
-            seed_path.write_text(json.dumps(seed, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+            seed_path.write_text(json.dumps(seed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
         dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
         archive_script = (LAB / "scripts/setup-archives.sh").read_text(encoding="utf-8")
