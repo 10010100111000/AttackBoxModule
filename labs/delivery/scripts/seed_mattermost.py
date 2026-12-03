@@ -8,6 +8,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Optional
 
 BASE = "http://127.0.0.1:8065/api/v4"
 ROOT_EMAIL = "root@delivery.trytopwn.test"
@@ -16,7 +17,7 @@ ROOT_PASSWORD = os.environ.get("MM_ROOT_PASSWORD", "PleaseSubscribe!21")
 WEB_FLAG_PATH = Path(os.environ.get("DELIVERY_WEB_FLAG", "/opt/delivery/flags/web.txt"))
 
 
-def request(method: str, path: str, token: str | None = None, payload=None):
+def request(method: str, path: str, token: Optional[str] = None, payload=None):
     data = None if payload is None else json.dumps(payload).encode()
     headers = {"Content-Type": "application/json"}
     if token:
