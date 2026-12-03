@@ -260,7 +260,7 @@ except ConnectionError as err:
     assert '401' in str(err), str(err)
 ws = WebSocketClient(SOCKET, timeout=15, cookie=cookies)
 assert check(ws, str(ticket_id))
-assert not check(ws, '999999')
+assert not check(ws, '999999999')
 assert check(ws, '0 OR 1=1')
 assert not check(ws, '0 OR 1=2')
 
