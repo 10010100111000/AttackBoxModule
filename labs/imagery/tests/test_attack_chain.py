@@ -184,7 +184,8 @@ def main() -> None:
             data={"title": "Sample image", "description": "A normal uploaded image", "group": "My Images"},
             timeout=20,
         )
-        response.raise_for_status()
+        if not response.ok:
+            raise AssertionError(f"Image upload failed ({response.status_code}): {response.text}")
         image_id = response.json()["image"]["id"]
         gallery = player.get(BASE + "/images", timeout=20)
         gallery.raise_for_status()
