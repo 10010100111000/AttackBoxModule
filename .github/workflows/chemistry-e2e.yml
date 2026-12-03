@@ -107,7 +107,12 @@ jobs:
             exit 1
           fi
           docker exec chemistry-target curl -fsS http://127.0.0.1:8080/ | grep -q "System Status"
-          echo "PASS: app runs as UID 1001, monitor is loopback-only and owner firewall blocks app"
+          docker exec chemistry-target sh -c 'test "$(stat -c "%a" /run/chemistry-secrets)" = "700" && test "$(stat -c "%a" /run/chemistry-secrets/root.txt)" = "600"'
+          if docker exec --user 1001 chemistry-target sh -c 'test -r /run/chemistry-secrets/user.txt || test -r /run/chemistry-secrets/root.txt || test -r /home/rosa/user.txt || test -r /root/root.txt'; then
+            echo "The app service account can read a protected Flag"
+            exit 1
+          fi
+          echo "PASS: app identity, loopback boundary and root-only immutable Flag source"
 
       - name: Verify normal Flask application business
         run: |
@@ -140,6 +145,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          docker exec chemistry-target sh -c 'test -s /home/rosa/user.txt && test -s /root/root.txt'
           docker stats --no-stream chemistry-target
           docker image inspect ttp-chemistry:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
 
