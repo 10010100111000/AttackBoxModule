@@ -95,11 +95,19 @@ def get_static_text(path: str, timeout: int = 20) -> str:
 
 
 def main() -> None:
-    print("[0/8] Smoke-check public routes, static assets and health")
-    for path in ("/", "/login", "/register", "/about", "/static/app.css", "/static/app.js", "/healthz"):
-        response = requests.get(BASE + path, timeout=15)
+    print("[0/8] Smoke-check the real single-page application, forms, assets and health")
+    landing = requests.get(BASE + "/", timeout=15)
+    landing.raise_for_status()
+    assert 'id="loginForm"' in landing.text
+    assert 'id="registerForm"' in landing.text
+    for asset in ("app.css", "app.js"):
+        response = requests.get(BASE + "/static/" + asset, timeout=15)
         response.raise_for_status()
-    print("PASS: normal application pages, assets and health endpoint")
+        assert response.content
+    health = requests.get(BASE + "/healthz", timeout=15)
+    health.raise_for_status()
+    assert health.json().get("status") == "ok"
+    print("PASS: public SPA, login/register forms, CSS, JavaScript and health endpoint")
 
     for name, value in (("Web", EXPECTED_WEB), ("User", EXPECTED_USER), ("Root", EXPECTED_ROOT)):
         if not re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value):
@@ -165,9 +173,9 @@ def main() -> None:
             return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", checksum)
 
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            bytes.fromhex("89504e470d0a1a0a")
             + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
-            + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00\\x00\\x00\\xff"))
+            + png_chunk(b"IDAT", zlib.compress(bytes.fromhex("00000000ff")))
             + png_chunk(b"IEND", b"")
         )
         response = player.post(
@@ -178,6 +186,9 @@ def main() -> None:
         )
         response.raise_for_status()
         image_id = response.json()["image"]["id"]
+        gallery = player.get(BASE + "/images", timeout=20)
+        gallery.raise_for_status()
+        assert any(image["id"] == image_id for image in gallery.json()["images"])
         user_script = (
             "set -eu\n"
             "id -un > /home/web/web/static/command-user.txt\n"
