@@ -1,6 +1,6 @@
 # HTB Health — single-target reconstruction
 
-**Status:** complete single-target implementation; normal-business CI and all three player-side Flag stages passed in [Health acceptance CI #47162250452](https://github.com/10010100111000/AttackBoxModule/actions/runs/47162250452). The branch is not yet merged to `main`.
+**Status:** complete single-target implementation; normal-business CI and all three player-side Flag stages passed in [Health acceptance CI #47164496850](https://github.com/10010100111000/AttackBoxModule/actions/runs/47164496850). The branch is not yet merged to `main`.
 
 ## Original machine and implementation scope
 
@@ -14,12 +14,12 @@ Recovered from public source excerpts and observed requests. The original Larave
 
 | Player-visible entry | Route / action | Expected normal behavior | Current verification |
 |---|---|---|---|
-| Homepage | GET `/` | Render HTTP Monitoring Tool and Webhook form | PASS in independent HTTP E2E (#47162250452) |
-| Webhook form | POST `/webhook`, action `Test` | Validate submitted fields, fetch monitored URL and report health | PASS in independent HTTP E2E (#47162250452) |
-| Webhook form | POST `/webhook`, action `Create` | Validate fields, persist a scheduled task and redirect to task detail | PASS in independent HTTP E2E (#47162250452) |
-| Task detail | GET `/webhook/{uuid}` | Display saved task information and Delete action | PASS in independent HTTP E2E (#47162250452) |
-| Task detail | POST `/webhook`, action `Delete` | Delete the selected task and return to homepage | PASS in independent HTTP E2E (#47162250452) |
-| Internal Gogs | GET `/api/v1/users/search?q=...` | Real Gogs user search; only reachable from target loopback | PASS in target health and exploit E2E (#47162250452) |
+| Homepage | GET `/` | Render HTTP Monitoring Tool and Webhook form | PASS in independent HTTP E2E (#47164496850) |
+| Webhook form | POST `/webhook`, action `Test` | Validate submitted fields, fetch monitored URL and report health | PASS in independent HTTP E2E (#47164496850) |
+| Webhook form | POST `/webhook`, action `Create` | Validate fields, persist a scheduled task and redirect to task detail | PASS in independent HTTP E2E (#47164496850) |
+| Task detail | GET `/webhook/{uuid}` | Display saved task information and Delete action | PASS in independent HTTP E2E (#47164496850) |
+| Task detail | POST `/webhook`, action `Delete` | Delete the selected task and return to homepage | PASS in independent HTTP E2E (#47164496850) |
+| Internal Gogs | GET `/api/v1/users/search?q=...` | Real Gogs user search; only reachable from target loopback | PASS in target health and exploit E2E (#47164496850) |
 
 The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. Normal business behavior was tested from an independent HTTP client: Test delivers a real callback, Create persists a task, detail displays the saved row, Delete removes it, and direct loopback URLs are rejected.
 
@@ -73,6 +73,6 @@ See [SOURCE-LOCK.md](SOURCE-LOCK.md) for:
 
 ## Acceptance evidence
 
-- [Health application and target acceptance CI #47162250452](https://github.com/10010100111000/AttackBoxModule/actions/runs/47162250452) passed: manifest/answer consistency, image build, one-container startup, health check, normal business HTTP E2E, redirect SSRF, real Gogs SQLi, PBKDF2 dictionary recovery, SSH User, SSH-side DB task update, root scheduler file-read/webhook and SSH Root.
+- [Health application and target acceptance CI #47164496850](https://github.com/10010100111000/AttackBoxModule/actions/runs/47164496850) passed: manifest/answer consistency, image build, one-container startup, health check, normal business HTTP E2E, redirect SSRF, real Gogs SQLi, PBKDF2 dictionary recovery, SSH User, SSH-side DB task update, root scheduler file-read/webhook and SSH Root.
 - CI does not use `docker exec`, target filesystem mounts, direct target DB reads, manifest/seed reads or test-only endpoints to obtain any Flag. All three values are compared only after player-side retrieval.
 - Only the target image is a deliverable; the webhook receiver and `sshpass` are temporary CI-side tools.
