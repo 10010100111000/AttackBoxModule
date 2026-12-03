@@ -11,12 +11,17 @@
     "primary_writeup": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html"
   },
   "observed_runtime": {
-    "flask": "To be confirmed from public evidence and implementation",
-    "pymatgen": "Vulnerable release < 2024.2.20; exact pin to be selected and verified",
-    "sqlite": "Live application database",
-    "ssh": "OpenSSH",
-    "aiohttp": "3.9.1",
-    "monitor_bind": "127.0.0.1:8080"
+    "python": "3.9.5 (observed in HTTP Server header)",
+    "flask": "Flask application observed; exact Flask package version not established",
+    "werkzeug": "3.0.3 (observed)",
+    "pymatgen": "2023.12.18 (implementation pin; vulnerable < 2024.2.20)",
+    "sqlite": "SQLAlchemy-backed SQLite at /home/app/instance/database.db",
+    "ssh": "OpenSSH 8.2p1 Ubuntu 4ubuntu0.11 observed; container uses distro OpenSSH package",
+    "aiohttp": "3.9.1 (observed)",
+    "monitor_bind": "127.0.0.1:8080 (observed)",
+    "monitor_user": "root",
+    "application_user": "app (UID 1001)",
+    "interactive_user": "rosa (UID 1000)"
   },
   "vulnerabilities": [
     {
@@ -37,17 +42,23 @@
     }
   ],
   "reconstruction": {
-    "application_source": "Original application source availability has not yet been established. Reconstruct observed workflows and disclose any differences; do not claim byte-for-byte fidelity.",
-    "monitoring_service": "Implement a real aiohttp service on loopback only, with the original static route behavior and ordinary UI/assets.",
-    "database": "Use SQLite as the live application database and preserve the real credential recovery boundary.",
-    "ssh": "Use actual OpenSSH for the intended rosa and root transitions."
+    "application_source": "The full original Flask application source is not included in the public writeup and has not been found in an upstream repository. Reconstructing the observed routes and workflows with Flask-SQLAlchemy; this is not byte-for-byte source fidelity.",
+    "monitoring_service": "The original monitor source is shown in the 0xdf Beyond Root section. Reconstruct the root-owned aiohttp/Jinja2 dashboard and its exact route shape, including add_static('/assets/', path='static/', follow_symlinks=True), /list_services, /start_service and /stop_service.",
+    "database": "Reconstruct the original user and structure tables in a live SQLite database. Seed the published rosa MD5 hash and use the matching Linux account password so the credential pivot remains real.",
+    "ssh": "Use actual OpenSSH for the intended rosa and root transitions.",
+    "network_boundary": "The original host has an OUTPUT owner rule rejecting TCP/8080 for UID 1001 (app), while the root-owned monitor listens on 127.0.0.1:8080. The container reproduces this with iptables when started with NET_ADMIN; the player reaches the monitor through an SSH local forward as rosa."
   },
   "intended_path": [
-    "CIF upload -> real vulnerable pymatgen parser -> execution as app",
-    "SQLite credential recovery -> offline password recovery -> OpenSSH as rosa -> User Flag",
-    "SSH local port forward -> loopback-only aiohttp static service -> CVE-2024-23334 traversal -> root SSH key -> OpenSSH as root -> Root Flag"
+    "Register, upload a benign CIF and view parsed crystallographic output through the normal Flask app.",
+    "Upload a malicious CIF; viewing the stored structure reaches the real vulnerable pymatgen 2023.12.18 transformation parser and executes as app.",
+    "Recover the live SQLite user table and offline crack the rosa MD5 hash; authenticate with OpenSSH as rosa and retrieve the User Flag.",
+    "Enumerate the loopback-only root-owned aiohttp monitor and establish an SSH local forward as rosa; the app UID's direct connection is blocked by the owner-based OUTPUT rule.",
+    "Exploit the real aiohttp 3.9.1 static route configured with follow_symlinks=True to retrieve /root/.ssh/id_rsa, SSH as root and retrieve the Root Flag."
   ],
   "deviations": [
-    "All implementation differences from the upstream host, framework versions, service layout and filesystem must be recorded here after source/runtime verification."
+    "The complete original Flask application source is not publicly available; normal routes are reconstructed from the public route list and source excerpts.",
+    "The original monitor UI includes controls whose Start/Stop and Check Attacks actions are nonfunctional; this reconstruction preserves their visible behavior and makes the List Services endpoint real.",
+    "The target uses a Python 3.9.5 Debian container rather than the original Ubuntu 20.04 filesystem. OpenSSH package build and base OS differ; the real protocol and account transitions are preserved.",
+    "The original owner-based iptables OUTPUT rule is reproduced with a narrowly scoped NET_ADMIN capability, not Docker privileged mode."
   ]
 }
