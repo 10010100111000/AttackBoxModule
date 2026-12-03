@@ -14,6 +14,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DB_ROOT_PASSWORD="LocalDbRoot-Only-2026!" \
+    ROOT_LOGIN_PASSWORD="h4ck3rs4re3veRywh3re99" \
     GPG_KEY_PASSPHRASE="sweetheart"
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -36,7 +37,7 @@ RUN set -eux; \
     useradd --uid 1000 --create-home --shell /bin/bash mikey; \
     useradd --uid 1001 --create-home --gid www-data --groups www-data --shell /bin/bash sandy; \
     echo 'mikey:mYd4rks1dEisH3re' | chpasswd; \
-    echo "root:${DB_ROOT_PASSWORD}" | chpasswd; \
+    echo "root:${ROOT_LOGIN_PASSWORD}" | chpasswd; \
     passwd -l sandy; \
     install -d -o root -g mikey -m 0750 /home/mikey; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
