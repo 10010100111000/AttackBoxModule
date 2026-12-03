@@ -19,7 +19,7 @@ It does not include SSH, Linux credential pivoting, Apport, container escape or 
 
 One Ubuntu 22.04 container runs nginx, PHP 8.1-FPM, MariaDB and the unmodified Joomla 4.2.6 application. MariaDB listens only on loopback. Two HTTP virtual hosts share port 80:
 
-- `devvortex.htb`: small public landing page
+- `devvortex.htb`: complete five-page Esigned-based public agency website, with original static image/CSS/JS assets and working contact/newsletter forms
 - `dev.devvortex.htb`: real Joomla CMS
 
 The official Joomla 4.2.6 archive is downloaded during the disposable build stage and checked against its published MD5 before being copied into the runtime image. The vulnerable endpoint and administrator/template functionality are provided by Joomla itself; no mock API or fake CMS is used.
@@ -72,3 +72,11 @@ A successful image build, healthcheck or ordinary smoke test alone is not a full
 - `exploit.py`: independent network-only player
 - `writeup.md`: reconnaissance-to-Flag walkthrough
 - `flags/user.txt`: generated Web Flag seed
+
+## Public business-surface restoration (2026-12-03)
+
+The previous public website was a 572-byte placeholder, unlike the reference's multi-page creative-agency site. The upstream **Esigned** HTML agency template by html.design matches the observed About, What we do, Portfolio and Contact structure. Its public mirror is [doniyor1819/esigned-html](https://github.com/doniyor1819/esigned-html), pinned at commit `a836d9c332147480833623df45ee0a7470f7160f`. This is a documented template reconstruction, **not** a claim to possess HTB's private modified site files. The original html.design footer credit is retained.
+
+The disposable build stage copies actual upstream pages, JS, CSS and images; bundles Owl Carousel 2.3.4 locally from a pinned upstream revision; replaces generic branding, placeholder copy, and nonfunctional header controls; and removes the source Git directory. Live public routes are `/index.html`, `/about.html`, `/do.html`, `/portfolio.html` and `/contact.html`. The ordinary contact and newsletter forms post to the dedicated PHP handler and store real entries as JSONL in `/var/lib/devvortex`, outside both document roots. No email sending, newsletter delivery, payment or long-term storage across new target instances is claimed. Unconfigured social/gallery links are disabled rather than navigating to false destinations.
+
+The independent, **official Joomla 4.2.6** developer virtual host and its vulnerability mechanics remain unchanged. The PR's targeted smoke coverage checks each normal page, local assets, form persistence and invalid requests in addition to the existing real Joomla chain tests.
