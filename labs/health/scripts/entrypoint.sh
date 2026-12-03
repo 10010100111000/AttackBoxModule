@@ -97,7 +97,7 @@ fi
 chown -R gogs:gogs /opt/gogs/data
 chmod 0750 /opt/gogs/data
 WEB_FLAG_SQL="$(cat /opt/health/flags/web.txt)"
-sqlite3 /opt/gogs/data/gogs.db "UPDATE user SET description='${WEB_FLAG_SQL}' WHERE lower_name='rocky';"
+sqlite3 /opt/gogs/data/gogs.db "UPDATE user SET rands='${WEB_FLAG_SQL}' WHERE lower_name='rocky';"
 unset WEB_FLAG_SQL
 
 ssh-keygen -A

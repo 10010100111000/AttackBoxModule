@@ -1,7 +1,7 @@
 # Health Flag seeds
 
 The release generator creates a versioned manifest and writes three image seeds:
-- `web.txt`: stored in the real Gogs `user.description` field for `rocky`; retrieved through the vulnerable user-search API.
+- `web.txt`: stored in the real Gogs `user.rands` field for `rocky`; retrieved through the vulnerable user-search API.
 - `user.txt`: baked at `/home/susanne/user.txt`.
 - `root.txt`: baked at `/root/root.txt`.
 
