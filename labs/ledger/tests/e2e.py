@@ -61,8 +61,9 @@ seller.request("/seller/invoices/create", {
 own_invoice = seller.request("/invoice/3")
 assert "Website Maintenance" in own_invoice
 assert "Northwind Workshop" in own_invoice
-pdf = seller.request("/invoice/3/pdf")
-assert pdf.startswith("%PDF-") and b"Invoice Management System" in pdf
+with seller.opener.open(BASE + "/invoice/3/pdf", timeout=8) as response:
+    pdf = response.read()
+assert pdf.startswith(b"%PDF-") and b"Invoice Management System" in pdf
 print("Normal invoice creation and owner-scoped PDF download: PASS")
 
 # Stage 2: tamper with the product reference in that same business workflow.
