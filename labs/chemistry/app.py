@@ -181,35 +181,8 @@ def show_structure(identifier):
         app.config["UPLOAD_FOLDER"],
         structure_entry.identifier + "_" + structure_entry.filename,
     )
-    database_path = INSTANCE_DIR / "database.db"
-    app.logger.warning(
-        "CHEMISTRY_DEBUG_DB_PATH=%s exists=%s size=%s",
-        database_path,
-        database_path.exists(),
-        database_path.stat().st_size if database_path.exists() else -1,
-    )
     parser = CifParser(filepath)
-    for cif_block in parser._cif.data.values():
-        transform = cif_block.data.get("_space_group_magn.transform_BNS_Pp_abc")
-        if transform:
-            app.logger.warning("CHEMISTRY_DEBUG_TRANSFORM=%r", transform)
-    import builtins
-    original_eval = builtins.eval
-
-    def diagnostic_eval(expression, globals=None, locals=None):
-        try:
-            result = original_eval(expression, globals, locals)
-            app.logger.warning("CHEMISTRY_DEBUG_EVAL_OK type=%s result=%r", type(result).__name__, result)
-            return result
-        except Exception:
-            app.logger.exception("CHEMISTRY_DEBUG_EVAL_ERROR expression=%r", expression)
-            raise
-
-    builtins.eval = diagnostic_eval
-    try:
-        parsed_structures = parser.parse_structures()
-    finally:
-        builtins.eval = original_eval
+    parsed_structures = parser.parse_structures()
 
     structure_data = []
     for structure in parsed_structures:
