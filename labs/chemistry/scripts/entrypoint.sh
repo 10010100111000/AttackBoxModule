@@ -3,9 +3,8 @@ set -euo pipefail
 
 install -d -m 0700 -o root -g root /root/.ssh
 install -d -m 0700 -o rosa -g rosa /home/rosa/.ssh
-install -o root -g rosa -m 0640 /tmp/chemistry-user-flag /home/rosa/user.txt
-install -o root -g root -m 0600 /tmp/chemistry-root-flag /root/root.txt
-rm -f /tmp/chemistry-user-flag /tmp/chemistry-root-flag
+install -o root -g rosa -m 0640 /run/chemistry-secrets/user.txt /home/rosa/user.txt
+install -o root -g root -m 0600 /run/chemistry-secrets/root.txt /root/root.txt
 
 # The upstream host blocks the app service account from directly connecting
 # to the root-owned loopback monitor. Keep the owner-based rule when the
