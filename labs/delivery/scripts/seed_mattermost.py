@@ -85,7 +85,15 @@ def main():
                 "channel_id": channel_id,
                 "message": message,
             })
-    print("Mattermost Internal channel and original-style operational posts are ready")
+
+    # Confirm that all seeded posts are visible through Mattermost's own API
+    # before the container is allowed to report healthy.
+    _, verified_posts = request("GET", "/channels/%s/posts?per_page=100" % channel_id, token)
+    verified = [post.get("message", "") for post in verified_posts.get("posts", {}).values()]
+    missing = [message for message in messages if message not in verified]
+    if missing:
+        raise RuntimeError("Mattermost Internal seed verification failed: %s posts missing" % len(missing))
+    print("Mattermost Internal channel and all %s operational posts are ready" % len(messages), flush=True)
 
 
 if __name__ == "__main__":

@@ -12,3 +12,4 @@ test -s /root/root.txt
 ss -lnt | grep -q ':22 '
 ss -lnt | grep -q ':80 '
 ss -lnt | grep -q ':8065 '
+test -s /run/delivery-seeded

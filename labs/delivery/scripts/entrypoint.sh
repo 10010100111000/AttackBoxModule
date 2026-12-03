@@ -14,6 +14,7 @@ done
 
 install -d -o mysql -g mysql -m 0750 /var/lib/mysql /run/mysqld
 install -d -o root -g root -m 0755 /run/sshd /run/php /var/log/supervisor /var/lib/delivery
+rm -f /run/delivery-seeded
 install -d -o maildeliverer -g maildeliverer -m 0750 /home/maildeliverer
 install -d -o mattermost -g mattermost -m 0750 /opt/mattermost/data /opt/mattermost/logs /opt/mattermost/plugins /opt/mattermost/client/plugins
 install -d -o www-data -g www-data -m 0750 /var/www/osticket/include
@@ -147,6 +148,8 @@ for i in $(seq 1 120); do
 done
 curl -fsS http://127.0.0.1:8065/api/v4/system/ping >/dev/null
 MM_ROOT_PASSWORD='PleaseSubscribe!21' DELIVERY_WEB_FLAG="$FLAG_DIR/web.txt" python3 /usr/local/bin/delivery-seed-mattermost.py
+touch /run/delivery-seeded
+chmod 0644 /run/delivery-seeded
 unset FLAG_DIR
 
 wait "$SUPERVISOR_PID"

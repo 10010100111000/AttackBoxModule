@@ -279,13 +279,24 @@ def mattermost_channel_flag(user_id, expected_flag):
     require(join_channel.status_code in (200, 201),
             "new Mattermost user could not join the public Internal channel: HTTP %s" % join_channel.status_code)
 
-    posts_response = requests.get(MATTERMOST + "/api/v4/channels/%s/posts?per_page=100" % channel["id"],
-                                  headers=headers, timeout=20)
-    require(posts_response.ok, "could not read Internal channel posts")
-    messages = [post.get("message", "") for post in posts_response.json().get("posts", {}).values()]
+    # The target is healthy only after startup seeding completes, but poll
+    # the real API as well to avoid a transient read immediately after startup.
+    deadline = time.time() + 60
+    messages = []
+    hint_message = None
+    while time.time() < deadline:
+        posts_response = requests.get(
+            MATTERMOST + "/api/v4/channels/%s/posts?per_page=100" % channel["id"],
+            headers=headers, timeout=20
+        )
+        require(posts_response.ok, "could not read Internal channel posts")
+        messages = [post.get("message", "") for post in posts_response.json().get("posts", {}).values()]
+        hint_message = next((message for message in messages if "Password hygiene reminder:" in message), None)
+        if any(expected_flag in message for message in messages) and hint_message is not None:
+            break
+        time.sleep(1)
     require(any(expected_flag in message for message in messages),
-            "Web Flag not found in the real Internal channel")
-    hint_message = next((message for message in messages if "Password hygiene reminder:" in message), None)
+            "Web Flag not found in the real Internal channel after waiting for startup seed")
     require(hint_message is not None, "root password-pattern hint is missing from Internal channel")
     hint = re.search(r"shared base phrase,\s*([^,\s]+),\s*followed by two digits", hint_message)
     require(hint is not None, "root password-pattern hint is not usable")
