@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate immutable Conversor release Flags and sync all learner answers."""
+"""Generate immutable Conversor release Flags and sync all active Challenge answers."""
 from __future__ import annotations
 
 import argparse
@@ -36,9 +36,9 @@ def main() -> None:
     MANIFESTS.mkdir(parents=True, exist_ok=True)
     path = MANIFESTS / f"{args.version}.json"
     if path.exists():
-        manifest = json.loads(path.read_text())
+        manifest = json.loads(path.read_text(encoding="utf-8"))
         flags = manifest.get("flags", {})
-        if manifest.get("version") != args.version or set(flags) != set(NAMES):
+        if manifest.get("lab") != "conversor" or manifest.get("version") != args.version or set(flags) != set(NAMES):
             raise SystemExit("existing release manifest schema mismatch")
         if any(not isinstance(flags[n], str) or not FLAG_RE.fullmatch(flags[n]) for n in NAMES):
             raise SystemExit("existing release manifest contains invalid Flags")
@@ -57,26 +57,21 @@ def main() -> None:
                 "user": "/home/labuser/user.txt",
                 "root": "/root/root.txt",
             },
-            "credentials": {
-                "username": "labuser",
-                "password": "ConversorLab!2026",
-                "note": "Lab-authored SSH credentials; not represented as original HTB credentials."
+            "lab_only_credentials": {
+                "ssh_username": "labuser",
+                "ssh_password": "ConversorLab!2026",
+                "note": "Intentionally created for this standalone reproduction; not represented as the original HTB credentials."
             },
         }
-        path.write_text(json.dumps(manifest, indent=2) + "\n")
+        path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
     for name in NAMES:
-        (FLAGS / f"{name}.txt").write_text(flags[name] + "\n")
+        (FLAGS / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
 
     for challenge, names in CHALLENGES:
-        content = challenge.read_text()
-        matches = list(re.finditer(r'(?m)^answer: "[^"]+"
-
-
-if __name__ == "__main__":
-    main()
-, content))
+        content = challenge.read_text(encoding="utf-8")
+        matches = list(re.finditer(r'(?m)^answer: "([^"]+)"$', content))
         if len(matches) != len(names):
             raise SystemExit(
                 f"{challenge.relative_to(ROOT)} must have {len(names)} Flag answers, found {len(matches)}"
@@ -84,8 +79,8 @@ if __name__ == "__main__":
         if not re.search(r"(?m)^lab: conversor$", content):
             raise SystemExit(f"{challenge.relative_to(ROOT)} is missing lab: conversor")
         for match, name in reversed(list(zip(matches, names))):
-            content = content[:match.start()] + f'answer: "{flags[name]}"' + content[match.end():]
-        challenge.write_text(content)
+            content = content[:match.start(1)] + flags[name] + content[match.end(1):]
+        challenge.write_text(content, encoding="utf-8")
 
     print(f"Conversor {args.version}: {action}; three target seeds and three active Challenge answers synchronized")
 
