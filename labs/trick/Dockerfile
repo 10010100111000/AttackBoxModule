@@ -6,7 +6,7 @@ RUN git init /source \
  && git -C /source remote add origin https://github.com/freesourcecode/Payroll-Management-System-Project-in-PHP-with-Source-Code.git \
  && git -C /source fetch --depth=1 origin 94f5bc4195b2de2301572f093159a568d016cf97 \
  && git -C /source checkout --detach FETCH_HEAD
-COPY scripts/prepare_trick_payroll_source.py /tmp/prepare-payroll.py
+COPY scripts/prepare_payroll_source.py /tmp/prepare-payroll.py
 RUN python3 /tmp/prepare-payroll.py /source /export
 
 # Validate both reconstructed marketing pages and the prepared upstream Payroll source.
