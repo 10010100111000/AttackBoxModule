@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - XSS
   - Command Injection
   - Path Traversal
   - Sudo
