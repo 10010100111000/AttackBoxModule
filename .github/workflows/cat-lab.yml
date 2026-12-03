@@ -137,11 +137,17 @@ jobs:
           docker exec cat-target sh -c "ss -ltn | grep -q '127.0.0.1:25'"
           docker exec cat-target sh -c "ss -ltn | grep -q ':22 '"
           docker exec cat-target postfix check
+          docker exec cat-target postfix status
           docker exec cat-target postconf -M
           docker exec cat-target postconf -n
+          docker exec cat-target ss -ltnp
           docker exec cat-target ps -ef | grep -E '[m]aster|[s]mtpd|[r]syslog'
-          docker exec cat-target tail -n 80 /var/log/mail.log /var/log/mail.err 2>/dev/null || true
-          docker exec cat-target python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",25),timeout=5); s.settimeout(5); banner=s.recv(512); print("SMTP_BANNER=" + repr(banner)); s.close(); assert banner.startswith(b"220"), banner'
+          if ! docker exec cat-target python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",25),timeout=5); s.settimeout(5); banner=s.recv(512); print("SMTP_BANNER=" + repr(banner)); s.close(); assert banner.startswith(b"220"), banner'; then
+            docker exec cat-target ps -ef
+            docker exec cat-target tail -n 120 /var/log/mail.log /var/log/mail.err /var/log/mail.warn 2>/dev/null || true
+            docker exec cat-target ls -la /var/spool/postfix /var/spool/postfix/pid /var/spool/postfix/private
+            exit 1
+          fi
           echo "PASS: upstream Gitea 1.22.0, private repository and local-only Gitea/SMTP"
 
       - name: Verify SSH service, SQLite records, versioned Flag permissions and resource use
@@ -181,7 +187,11 @@ jobs:
 
       - name: Print target logs on failure
         if: failure()
-        run: docker logs cat-target || true
+        run: |
+          docker logs cat-target || true
+          docker exec cat-target tail -n 120 /var/log/mail.log /var/log/mail.err /var/log/mail.warn 2>/dev/null || true
+          docker exec cat-target postconf -M 2>/dev/null || true
+          docker exec cat-target ss -ltnp 2>/dev/null || true
 
       - name: Clean up the single target and test network
         if: always()
