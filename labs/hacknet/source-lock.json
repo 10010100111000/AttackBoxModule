@@ -21,7 +21,8 @@
     "gpg_passphrase": "Recovered from the armored private-key export with Hashcat mode 17010 and the rockyou wordlist in the public reference walkthrough.",
     "jquery": "3.7.1, observed from /static/jquery-3.7.1.min.js",
     "post_10": "Post #10 is authored by glitch and dated 2025-02-10 20:09 (UTC); the public writeup's SSTI walkthrough targets /likes/10.",
-    "static_icon": "/static/icon.png returns a PNG asset; /static/ directory listing is disabled."
+    "static_icon": "/static/icon.png returns a PNG asset; /static/ directory listing is disabled.",
+    "new_player_visibility": "The published SSTI user dump shows the newly registered player account with is_hidden=True and is_public=True after the profile edit script; the reconstruction preserves hidden-by-default registration."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -40,7 +41,8 @@
     "jquery": "Official jQuery 3.7.1 minified distribution from jquery/jquery tag 3.7.1, served as a local static asset and used by the Explore like/likes interactions.",
     "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance.",
     "post_dates": "Seeded Post #10 uses the original observed timestamp 2025-02-10 20:09 UTC. Other seed post timestamps are placed at one-hour intervals around it so the Explore feed remains deterministic.",
-    "comment_ui": "Explore comment threads are collapsed by default and expanded on demand, matching the original click-to-expand interaction."
+    "comment_ui": "Explore comment threads are collapsed by default and expanded on demand, matching the original click-to-expand interaction.",
+    "player_visibility": "Newly registered SocialUser rows are created with is_hidden=True. The profile editor uses a hidden input plus checkbox to preserve the existing value when the exploit client's multipart request omits is_hidden, while allowing ordinary users to explicitly unhide."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -57,10 +59,10 @@
   },
   "known_deviations": [
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
-    "The original machine's full 25-user dataset is only partially represented in the public writeup; the seed dataset is reconstructed from published account examples and expanded with clearly synthetic community users.",
     "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation.",
     "Per-instance credentials replace the published demonstration values so credentials are not exposed through Dockerfile history, application source, seed JSON or image layers. The same vulnerability and credential-reuse path is preserved.",
-    "The crackable GPG passphrase preserves the original rockyou recovery path; application, database, Mikey, Sandy and Linux root login credentials remain per-instance."
+    "The crackable GPG passphrase preserves the original rockyou recovery path; application, database, Mikey, Sandy and Linux root login credentials remain per-instance.",
+    "The 25 public account names, descriptions, visible email values and known IDs are reconstructed from the public writeup; the two hacknet.htb email addresses use trytopwn.test, and account passwords are generated per instance except the root password path remains recoverable from the backup."
   ],
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
@@ -90,7 +92,8 @@
       "Post-restart target health and process footprint are measured after a clean container restart.",
       "Static /static/icon.png returns a PNG; /static/ directory listing is disabled; /admin/ remains unregistered.",
       "Post #10 is rendered by glitch at 2025-02-10 20:09 UTC.",
-      "Explore comment threads expand/collapse through the local jQuery interaction."
+      "Explore comment threads expand/collapse through the local jQuery interaction.",
+      "New player accounts start hidden; an owner can unhide through the profile editor, and hidden profiles return the default Django 404 to other users."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",

@@ -70,6 +70,7 @@ def register(request):
                 password=password,
                 picture="avatar.svg",
                 about="",
+                is_hidden=True,
             )
             messages.success(request, "User created. You can now sign in.")
     return render(request, "SocialNetwork/register.html")
@@ -140,6 +141,8 @@ def profile_edit(request):
                 request.session["email"] = email
             user.about = about
             user.is_public = request.POST.get("is_public") == "on"
+            if "is_hidden" in request.POST:
+                user.is_hidden = request.POST.get("is_hidden") == "on"
             picture = request.FILES.get("picture")
             if picture and picture.name and picture.size > 0:
                 suffix = os.path.splitext(picture.name)[1].lower()

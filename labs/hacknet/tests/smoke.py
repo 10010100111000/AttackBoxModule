@@ -108,12 +108,33 @@ def main() -> None:
     alice_profile = alice.get(BASE + "/profile", allow_redirects=True, timeout=15)
     alice_match = re.search(r"/profile/(\d+)", alice_profile.url)
     require(alice_match is not None and int(alice_match.group(1)) == 27, "First player account did not receive the expected post-seed ID")
+    alice_hidden_from_bob = bob.get(BASE + "/profile/27", allow_redirects=False, timeout=15)
+    require(alice_hidden_from_bob.status_code == 404, "New player profiles should start hidden from other users")
     missing_profile = alice.get(BASE + "/profile/999999", timeout=15)
     require(missing_profile.status_code == 404 and "Not Found" in missing_profile.text, "Missing profile did not use Django's default 404 response")
     profile = bob.get(BASE + "/profile", allow_redirects=True, timeout=15)
     match = re.search(r"/profile/(\d+)", profile.url)
     require(match is not None and int(match.group(1)) == 28, "Second player profile ID did not follow the seeded account range")
     bob_id = int(match.group(1))
+    bob_hidden_from_alice = alice.get(BASE + f"/profile/{bob_id}", allow_redirects=False, timeout=15)
+    require(bob_hidden_from_alice.status_code == 404, "A newly registered profile was visible before being unhidden")
+    bob_visibility = bob.post(
+        BASE + "/profile/edit",
+        data={
+            "csrfmiddlewaretoken": token(bob, "/profile/edit"),
+            "email": "smoke-bob@trytopwn.test",
+            "username": "smoke-bob",
+            "about": "A public community profile.",
+            "is_public": "on",
+            "is_hidden": "off",
+        },
+        headers={"Referer": f"http://{HOST}/profile/edit"},
+        allow_redirects=False,
+        timeout=15,
+    )
+    require(bob_visibility.status_code == 302, "Profile visibility update failed")
+    visible_profile = alice.get(BASE + f"/profile/{bob_id}", timeout=15)
+    require(visible_profile.status_code == 200 and "smoke-bob" in visible_profile.text, "Unhidden profile was not accessible")
 
     created = bob.post(
         BASE + "/post",

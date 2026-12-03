@@ -9,6 +9,8 @@
     <label>About<textarea name="about" rows="4" maxlength="2000">{{ user.about }}</textarea></label>
     <label>Profile image<input type="file" name="picture" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
     <label class="check-line"><input type="checkbox" name="is_public" {% if user.is_public %}checked{% endif %}> Make my profile visible in search</label>
+    <input type="hidden" name="is_hidden" value="off">
+    <label class="check-line"><input type="checkbox" name="is_hidden" value="on" {% if user.is_hidden %}checked{% endif %}> Hide my profile from community activity</label>
     <div class="actions"><button class="button primary" type="submit">Save changes</button><a class="button secondary" href="/profile">Cancel</a></div>
   </form>
 </section>
