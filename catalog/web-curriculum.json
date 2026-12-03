@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-03",
-  "main_snapshot_commit": "e52d090d175afe0c5e195fb7ac8b264a95a2ac36",
+  "main_snapshot_commit": "ee062f1eeee46f932fb28aafbddc7e500aee9448",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2420,6 +2420,56 @@
       "published_commit": "f76d222c735941845546303d72967f6ca3aa1a5e",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357",
       "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "previous",
+      "path": "labs/previous",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "auth_session.middleware-authorization-bypass",
+        "file_read.path-traversal"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
+      "note": "HTB Previous is being reconstructed as one Ubuntu 22.04 single-container Lab with four separate Flag stages and five reusable Challenges. The implementation branch lab/htb-previous includes the real Next.js 15.2.2 / NextAuth 4.24.11 app, Middleware authorization boundary, download path traversal, compiled-handler credential disclosure, OpenSSH and Terraform Provider path. Docker build and independent four-stage E2E are not yet verified; no GHCR publication is claimed.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Nginx, Next.js 15.2.2, NextAuth 4.24.11, OpenSSH, Terraform 1.8.5, HashiCorp Terraform Plugin SDK",
+        "initial_discovery": "PreviousJS public product page -> sign-in -> protected /docs/content/examples and downloadable example",
+        "key_constraint_or_mechanism": "Next.js Middleware authorization bypass (CVE-2025-29927); genuine download API path traversal to the compiled NextAuth handler and adjacent flag2.txt; reused credential for SSH; sudo Terraform rule and weak source_path validation",
+        "attack_path": "Middleware bypass -> Docs Flag -> download path traversal -> flag2.txt -> compiled NextAuth credential -> SSH jeremy/User Flag -> sudo Terraform symlink read -> Root Flag",
+        "incremental_learning_value": "Four independently graded stages on one target: modern Next.js authorization bypass, direct path traversal file read, application credential discovery and SSH foothold, then Terraform-based Linux privilege escalation. Flag 2 is deliberately a standalone adjacent file; inspecting the compiled handler is only required for the SSH stage.",
+        "confidence": "implementation_in_progress_no_docker_or_e2e_evidence"
+      },
+      "skill_mapping_stage": "awaiting_dedicated_e2e_validation",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "e2e_ci_workflow": ".github/workflows/previous-e2e.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "not_verified",
+      "ci_smoke_workflow": ".github/workflows/previous-e2e.yml",
+      "challenge_slugs": [
+        "previous-docs-access",
+        "previous-file-read",
+        "previous-linux-foothold",
+        "previous-linux-root",
+        "previous-integrated"
+      ]
     }
   ],
   "backlog": [
@@ -3097,7 +3147,7 @@
   "academy_index": {
     "source": "https://portswigger.net/web-security/all-topics",
     "official_topics": 31,
-    "learning_objectives": 219,
+    "learning_objectives": 220,
     "groups": {
       "server": 14,
       "client": 6,
@@ -3279,12 +3329,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "候选库冻结；逐台独立复刻。当前下一台为 HTB Conversor，按原题独立复刻和验收，不做跨机器合并。",
+    "preferred_start": "HTB Previous 已由用户选定为当前制作目标；先完成四阶段真实攻击链 E2E，再选择下一台。",
     "next_candidates": [
-      "conversor"
+      "previous"
     ],
-    "next_review": "2026-12-02：Single-Machine First。先完成 HTB Conversor 的真实应用、漏洞路径、版本化 Flag、Docker 构建和独立验收；记录实测镜像大小、内存、启动时间、服务与组件版本。未完成前不讨论跨机器合并。候选库继续冻结，Java 排最后。",
-    "selection_reason": "先把每台原题独立做成可运行、可验收的 Lab，才能得到真实组件、攻击路径和资源数据。完成若干单机并有实测证据后，再判断是否值得合并。",
+    "next_review": "2026-12-03：Code 已完成完整攻击链 CI。用户选定 HTB Previous；四个 Flag、五个 Challenge、单容器方案已写入分支 lab/htb-previous。当前 Docker 构建和专用 E2E 尚待执行，不得提前标记完成。",
+    "selection_reason": "优先补充现代 Next.js Middleware 授权绕过与真实路径遍历场景，同时保留原题 SSH/Terraform 提权链；四个 Flag 分别对应独立学习阶段。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",

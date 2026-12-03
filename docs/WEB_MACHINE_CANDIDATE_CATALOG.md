@@ -38,7 +38,7 @@
 |---|---|---|---|---|
 | [Health](https://www.hackthebox.com/machines/health) | Medium / Linux | Webhook SSRF → 内部 Gogs → Gogs SQLi → 哈希/凭据 → SSH → 本机数据库文件读取 | SSRF 进入内部真实应用；适合研究同机内网服务 | writeup_verified |
 | [Facts](https://www.hackthebox.com/machines/facts) | Easy / Linux | Camaleon CMS → IDOR/路径遍历/权限问题 → S3 兼容存储 → SSH 私钥 → sudo Facter | CMS 与对象存储同机暴露，服务间存在凭据/文件关系 | writeup_verified |
-| [Previous](https://www.hackthebox.com/machines/previous) | Medium / Linux | Next.js 中间件/认证边界 → 文件读取或源码发现 → 凭据 → SSH → 本机提权 | 现代 Web 框架，不是传统 PHP 站点 | writeup_verified |
+| [Previous](https://www.hackthebox.com/machines/previous) | Medium / Linux | Next.js 中间件/认证边界 → 文件读取或源码发现 → 凭据 → SSH → 本机提权 | 现代 Web 框架，不是传统 PHP 站点 | in_progress（分支 `lab/htb-previous`；E2E 待验收） |
 | [Interpreter](https://www.hackthebox.com/machines/interpreter) | Medium / Linux | Mirth Connect 4.4.0 / CVE-2023-43208 → 配置/数据库凭据 → SSH → 本机 Flask/Python eval 提权 | Java 医疗集成应用、数据库和仅本机监听的 Flask 服务形成单机链 | writeup_verified |
 | [Down](https://www.hackthebox.com/machines/down) | Easy / Linux | URL 检查器 SSRF → curl 协议处理/本地文件读取 → 参数注入 → Web foothold → 密码库 → SSH → sudo | URL 解析与命令参数边界相连，适合完整 Web-to-Linux 路径 | writeup_verified |
 | [Cronos](https://www.hackthebox.com/machines/cronos) | Medium / Linux | DNS 枚举/Zone Transfer → 隐藏 VHost → SQLi → 命令注入 → Cron 提权 | 侦察本身就是题目的一部分；IP 首页不暴露真正入口 | writeup_verified |
