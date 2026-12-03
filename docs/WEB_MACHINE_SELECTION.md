@@ -34,7 +34,7 @@
 
 用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 已由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 发布：`health-latest` / `health-sha-b419b2fe010d`，digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`。
 
-当前主分支生产队列优先收尾 **Conversor Root 阶段**。Health 合并后不改变该队列顺序；按研究目录完成 Conversor Root 后再决定下一项。Java 方向仍排最后。
+**HTB Imagery** 已由用户在 2026-12-04 明确选定，当前正在 `lab/htb-imagery-single-machine` 分支实施。该明确选择覆盖此前 Conversor Root 收尾的建议顺序；Conversor 仍保留为待收尾事项，但本轮不切换目标。Imagery 采用一个 Linux Docker 目标容器，独立非特权 CI 攻击端；原始 Flask 应用源码未找到，Charcol 原始二进制也不可得，相关重建差异必须在 source-lock 与 README 中说明。正式完成仍以普通业务、真实漏洞利用、User/Root 两阶段 E2E、版本化 Flag、Writeup 和课程校验全部通过为准。Java 方向仍排最后。
 
 ## 合并的准入条件
 
