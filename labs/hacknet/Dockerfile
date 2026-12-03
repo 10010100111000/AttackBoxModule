@@ -56,6 +56,7 @@ RUN set -eux; \
     chown -R root:www-data /var/www/HackNet; \
     find /var/www/HackNet -type d -exec chmod 0750 {} +; \
     find /var/www/HackNet -type f -exec chmod 0640 {} +; \
+    chmod 0755 /var/www/HackNet; \
     chown -R sandy:www-data /var/www/HackNet/media; \
     chown -R sandy:sandy /var/www/HackNet/backups; \
     chmod 0775 /var/www/HackNet/media; \
