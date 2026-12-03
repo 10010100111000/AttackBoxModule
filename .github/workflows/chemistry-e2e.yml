@@ -110,7 +110,7 @@ jobs:
             exit 1
           fi
           docker exec chemistry-target curl -fsS http://127.0.0.1:8080/ | grep -q "System Status"
-          docker exec chemistry-target sh -c 'test "$(stat -c "%a" /run/chemistry-secrets)" = "700" && test "$(stat -c "%a" /run/chemistry-secrets/root.txt)" = "600"'
+          docker exec chemistry-target sh -c 'test "$(stat -c "%a" /run/chemistry-secrets)" = "700" && test "$(stat -c "%a" /run/chemistry-secrets/user.txt)" = "600" && test "$(stat -c "%a" /run/chemistry-secrets/root.txt)" = "600" && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
           if docker exec --user 1001 chemistry-target sh -c 'test -r /run/chemistry-secrets/user.txt || test -r /run/chemistry-secrets/root.txt || test -r /home/rosa/user.txt || test -r /root/root.txt'; then
             echo "The app service account can read a protected Flag"
             exit 1
