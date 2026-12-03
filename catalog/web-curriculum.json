@@ -2704,7 +2704,7 @@
       "implemented_skills": [],
       "lab_ci_status": "unverified",
       "evidence": null,
-      "note": "HTB Chemistry 已选定，正在制作。目标为真实 CIF Analyzer / pymatgen CVE-2024-23346 foothold、SQLite 凭据恢复与 SSH User 阶段，以及 loopback aiohttp 3.9.1 / CVE-2024-23334 静态路径遍历与 Root SSH 阶段。当前尚无实现或 E2E 通过声明。",
+      "note": "HTB Chemistry 正在制作。公开 app.py listing 已用于对齐 Flask 业务和 SQLite 模型；原题监控服务三路由及 UID 1001 iptables 边界已重建。最新 CI #47208023454 的镜像构建、健康检查、注册登录、良性 CIF 上传和结构查看通过；恶意 CIF 进入真实 pymatgen 解析但测试样本表达式因空格格式错误未执行，尚无 User/Root E2E 通过证据。",
       "variant_profile": {
         "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
         "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
@@ -2726,8 +2726,8 @@
       "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null,
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47208023454",
+      "e2e_ci_commit": "5f5a0d0ca6f45e1e92e868d76efd0395d43c5bf1",
       "challenge_slugs": [
         "chemistry-web",
         "chemistry-linux"
