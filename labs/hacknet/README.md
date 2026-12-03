@@ -20,7 +20,7 @@ One Debian 12 Docker target
   local     Django FileBasedCache, GPG keyring and encrypted SQL backups
 ```
 
-The database listens only on loopback. The target exposes HTTP and SSH only. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
+The database listens only on loopback. The target exposes HTTP and SSH only. Application source and settings are root:www-data with directories mode 0750 and files mode 0640, so the initial mikey account cannot read the Django database credentials or root-only seed/archive material. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
 
 ## Application behavior
 
@@ -31,7 +31,7 @@ The reconstructed social network provides:
 - like/unlike actions and the likes fragment;
 - contact requests, acceptance, comments restricted to contacts, and private messages.
 
-The normal business paths are being checked through the independent HTTP client in the dedicated workflow. The application is not considered complete merely because its routes return HTTP 200.
+The normal business paths are checked through the independent HTTP client in the dedicated workflow. A separate runtime permission check verifies that mikey can access the intended world-writable cache and own User Flag, but cannot read application settings, database secrets, the root-only seed or the Root Flag. The application is not considered complete merely because its routes return HTTP 200.
 
 ## Vulnerability and privilege boundaries
 
@@ -49,7 +49,7 @@ The cache directory cleanup job runs every five minutes. Cache TTL is 60 seconds
 
 ### Root: GPG private key and historical SQL snapshots
 
-The target creates a real RSA-1024 GPG key protected by a passphrase and three encrypted SQL snapshots. The key is exported in armored form alongside sandy's GPG keyring. The second snapshot contains a later private message disclosing the Linux root password; the first snapshot does not. The third snapshot contains a subsequent message. The password disclosed by the historical SQL diff is reused for Linux root authentication.
+At first boot, the target generates unique database, Mikey SSH, Linux root and Django signing secrets. A random lowercase English word is selected from the Debian wamerican dictionary to protect a real RSA-1024 GPG key. The key is exported in armored form alongside sandy's GPG keyring, and three encrypted SQL snapshots are generated. No login password or GPG passphrase is stored as a Docker build argument, image environment variable, application source value or seed JSON field. The key is exported in armored form alongside sandy's GPG keyring. The second snapshot contains a later private message disclosing that target instance's Linux root password; the first snapshot does not. The third snapshot contains a subsequent message. The password disclosed by the historical SQL diff is reused for Linux root authentication.
 
 The archive snapshots are generated from a temporary MariaDB database using `mariadb-dump`; the temporary database is dropped afterward. The active `hacknet` database does not contain the root-password message. The MariaDB service root password is separate from the reused Linux root password.
 
@@ -62,7 +62,7 @@ One image is shared by two Challenges and two immutable Flags:
 | User | `/home/mikey/user.txt` | Web Security Challenge and integrated Linux Challenge |
 | Root | `/root/root.txt` | Integrated Linux Challenge |
 
-The intermediate sandy execution identity does not receive an artificial third Flag. The release manifest is `flags/releases/0.1.0.json`; run `python3 scripts/generate_hacknet_release.py --version 0.1.0` from the repository root to verify/synchronize the image seeds and Challenge answers.
+The intermediate sandy execution identity does not receive an artificial third Flag. The per-instance GPG passphrase file is deleted after the encrypted recovery archive is created. The release manifest is `flags/releases/0.1.0.json`; run `python3 scripts/generate_hacknet_release.py --version 0.1.0` from the repository root to verify/synchronize the image seeds and Challenge answers.
 
 ## Build and local run
 

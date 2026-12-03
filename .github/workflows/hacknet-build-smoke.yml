@@ -70,6 +70,23 @@ jobs:
           done
           test "$ready" = 1
 
+      - name: Verify per-user filesystem and credential boundaries
+        run: |
+          set -euo pipefail
+          docker exec --user mikey hacknet-smoke-target sh -ec '
+            test -r /home/mikey/user.txt
+            test ! -r /root/root.txt
+            test ! -r /root/.hacknet-root-password
+            test ! -r /root/.hacknet-db-root-password
+            test ! -r /root/.hacknet-db-password
+            test ! -r /root/hacknet-seed.json
+            test ! -r /run/hacknet/db-password
+            test ! -r /run/hacknet/django-secret
+            test ! -r /var/www/HackNet/HackNet/settings.py
+            test ! -r /usr/local/share/hacknet/archive/create.sql
+            test -w /var/tmp/django_cache
+          '
+
       - name: Run independent normal-business HTTP smoke
         env:
           HACKNET_BASE: http://127.0.0.1:18080

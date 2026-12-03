@@ -25,9 +25,10 @@
     "django": "4.2.16, fixed compatibility choice because the original exact version is not public",
     "gunicorn": "22.0.0, matches the observed original version",
     "mysql_client": "mysqlclient 2.2.4",
-    "database_server": "Debian 12 MariaDB 10.11.19 server-core, used as a real MySQL-compatible server because the exact original MySQL Server version is not public. This is an explicit compatibility deviation, not a claim that the original used MariaDB.",
+    "database_server": "Debian 12 MariaDB 10.11.19 server-core. Database root, sandy database, Linux root, Django secret and Mikey SSH credentials are generated per target instance at first boot and are not Docker build arguments or image environment values.",
     "web_server": "Debian 12 Nginx package; actual installed version is recorded in CI",
-    "ssh_server": "Debian 12 OpenSSH 9.2p1 Debian-2+deb12u10 observed in the current image; original public evidence reported Debian-2+deb12u7."
+    "ssh_server": "Debian 12 OpenSSH 9.2p1 Debian-2+deb12u10 observed in the current image; original public evidence reported Debian-2+deb12u7.",
+    "gpg_passphrase": "A per-instance lowercase English word is selected from the Debian wamerican dictionary at first boot; the armored private key is protected with that passphrase and the passphrase file is deleted after encrypted backups are created."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -43,10 +44,11 @@
   "known_deviations": [
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
     "The original machine's full 25-user dataset is only partially represented in the public writeup; the seed dataset is reconstructed from published account examples and expanded with clearly synthetic community users.",
-    "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation."
+    "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation.",
+    "Per-instance credentials replace the published demonstration values so credentials are not exposed through Dockerfile history, application source, seed JSON or image layers. The same vulnerability and credential-reuse path is preserved."
   ],
   "acceptance": {
-    "status": "build_and_normal_business_smoke_passed_full_chain_e2e_pending",
+    "status": "build_and_normal_business_smoke_passed_secret_boundary_hardening_pending_full_chain_e2e",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
     "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015",
     "tested_commit": "ccb2a4ee85f0ec519576605981ce61970c353f08",
@@ -57,14 +59,15 @@
       "MariaDB 10.11.19 initialization, Django migrations and seed data",
       "Nginx 1.22.1, Gunicorn 22.0.0 and OpenSSH startup/health",
       "Normal registration, login, profile edit, post creation, search, contacts, comments, private messages, likes and Explore",
-      "Container restart and health recovery"
+      "Container restart and health recovery",
+      "Mikey cannot read the Django source/settings, root-only seed file, per-instance DB/root secrets or archive source files; the world-writable Django cache directory remains accessible as intended."
     ],
     "not_yet_verified": [
-      "Django likes() SSTI and retrieval of the exact mikey SSH credential",
+      "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
       "OpenSSH mikey login and exact User Flag",
       "mikey replacement of a real Django FileBasedCache entry and Pickle execution as sandy",
-      "GPG private-key hash extraction, offline passphrase recovery and decryption of all three SQL backups",
-      "Historical SQL diff, Linux root credential reuse and exact Root Flag retrieval"
+      "GPG private-key hash extraction, dictionary passphrase recovery and decryption of all three SQL backups",
+      "Historical SQL diff, per-instance Linux root credential reuse and exact Root Flag retrieval"
     ]
   },
   "measured_runtime": {

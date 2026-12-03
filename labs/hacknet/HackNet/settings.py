@@ -2,7 +2,8 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = "ttp-hacknet-training-secret-key-not-for-production"
+SECRET_KEY_FILE = Path("/run/hacknet/django-secret")
+SECRET_KEY = SECRET_KEY_FILE.read_text(encoding="utf-8").strip() if SECRET_KEY_FILE.is_file() else "build-only-placeholder-secret-key"
 DEBUG = False
 ALLOWED_HOSTS = ["hacknet.trytopwn.test", "localhost", "127.0.0.1"]
 CSRF_TRUSTED_ORIGINS = ["http://hacknet.trytopwn.test"]
@@ -46,7 +47,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.mysql",
         "NAME": "hacknet",
         "USER": "sandy",
-        "PASSWORD": "h@ckn3tDBpa$$",
+        "PASSWORD": Path("/run/hacknet/db-password").read_text(encoding="utf-8").strip() if Path("/run/hacknet/db-password").is_file() else "build-only-placeholder-password",
         "HOST": "localhost",
         "PORT": "3306",
         "OPTIONS": {"charset": "utf8mb4"},

@@ -343,8 +343,8 @@ def conversation(request, pk):
         Q(sender=user, recipient=contact) | Q(sender=contact, recipient=user)
     ).select_related("sender", "recipient")
     SocialMessage.objects.filter(sender=contact, recipient=user, is_read=False).update(is_read=True)
-    contact.unread_messages = contact.received_messages.filter(is_read=False).count()
-    contact.save(update_fields=["unread_messages"])
+    user.unread_messages = user.received_messages.filter(is_read=False).count()
+    user.save(update_fields=["unread_messages"])
     return render(request, "SocialNetwork/conversation.html", {
         "contact": contact,
         "conversation_messages": conversation_messages,

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import secrets
+import subprocess
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
@@ -22,17 +24,25 @@ class Command(BaseCommand):
         seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
         users = []
         for item in seed["users"]:
-            user, _ = SocialUser.objects.update_or_create(
+            password = secrets.token_urlsafe(18)
+            user, created = SocialUser.objects.get_or_create(
                 email=item["email"],
                 defaults={
                     "username": item["username"],
-                    "password": item["password"],
+                    "password": password,
                     "about": item["about"],
                     "picture": "/static/avatar.svg",
                     "is_public": True,
                     "is_hidden": False,
                 },
             )
+            if created and item.get("linux_user"):
+                subprocess.run(
+                    ["chpasswd"],
+                    input=f"{item['linux_user']}:{password}\n",
+                    text=True,
+                    check=True,
+                )
             users.append(user)
 
         for number in range(1, 26):
