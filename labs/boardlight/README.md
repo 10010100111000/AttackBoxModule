@@ -1,6 +1,6 @@
 # BoardLight — single-container HTB machine reproduction
 
-**Status: implementation in progress; do not merge into main until the current dedicated CI and all required normal-site paths pass.** This directory supersedes the older `docs/research/boardlight-preview` prototype, which used **Dolibarr 24.0.4** and must never be labeled an original BoardLight Lab.
+**Status: original-version build + functional smoke CI passed; complete offensive chain not yet verified.** [BoardLight Lab CI #47002393154](https://github.com/10010100111000/AttackBoxModule/actions/runs/47002393154) completed successfully, verifying normal site, CRM data and restart. The previous Dolibarr 24.0.4 business prototype has been superseded; do not label that prototype an original BoardLight Lab.
 
 ## Evidence and source
 
@@ -49,17 +49,17 @@ The reconstructed corporate marketing pages are custom PHP/CSS based on publicly
 
 | Visible UI / business operation | Route / destination | Expected behavior | Verification |
 |---|---|---|---|
-| Brand / Home | `/index.php` | Company landing, working service/contact links | Pending current Lab CI |
-| About Us | `/about.php` | Company narrative, team approach | Pending current Lab CI |
-| What We Do | `/do.php` and section anchors | Three detailed service sections | Pending current Lab CI |
-| Contact form | `POST /contact.php` | Validate and persist inquiries locally; invalid input gives 422 | Pending current Lab CI |
-| CRM login | Hidden virtual host root `/` | Native Dolibarr authentication | Pending current Lab CI |
-| Customers | `/societe/list.php` | Display initialized real clients | Pending current Lab CI |
-| Products | `/product/list.php` | Display initialized real products | Pending current Lab CI |
-| Orders | `/commande/list.php` | Display linked real orders | Pending current Lab CI |
-| Invoices | `/compta/facture/list.php` | Display linked real invoices | Pending current Lab CI |
-| Website module | Native `/website/index.php` | Authentic CMS page editor | Version/source verified; live route unverified |
-| SSH | TCP 22 | OpenSSH password authentication for larissa | Pending current Lab CI |
+| Brand / Home | `/index.php` | Company landing, working service/contact links | Passed CI #47002393154 |
+| About Us | `/about.php` | Company narrative, team approach | Passed CI #47002393154 |
+| What We Do | `/do.php` and section anchors | Three detailed service sections | Passed CI #47002393154 |
+| Contact form | `POST /contact.php` | Validate and persist inquiries locally; invalid input gives 422 | Passed CI #47002393154 |
+| CRM login | Hidden virtual host root `/` | Native Dolibarr authentication | Passed CI #47002393154 |
+| Customers | `/societe/list.php` | Display initialized real clients | Passed CI #47002393154 |
+| Products | `/product/list.php` | Display initialized real products | Passed CI #47002393154 |
+| Orders | `/commande/list.php` | Display linked real orders | Passed CI #47002393154 |
+| Invoices | `/compta/facture/list.php` | Display linked real invoices | Passed CI #47002393154 |
+| Website module | Native `/website/index.php` | Authentic CMS page editor | Module activation verified by DB; interactive edit not separately verified |
+| SSH | TCP 22 | OpenSSH password authentication for larissa | Passed CI #47002393154 |
 
 No fake-success routes, no direct links from homepage to the hidden CRM. The public form stores inquiries in `/var/lib/boardlight/contacts/messages.jsonl` and explicitly says email is not sent. Raw CMS data is not exposed through the public vhost.
 
@@ -84,9 +84,22 @@ Map `boardlight.trytopwn.test` and `crm.boardlight.trytopwn.test` to `127.0.0.1`
 4. The original `admin / admin` login and reused DB/user credential are deliberate original machine weaknesses. The application is intended **only** for an isolated local CTF environment.
 5. The Web Flag is an extra focused challenge; the original public HTB progress objectives were User/Root.
 
+## Current verification evidence
+
+**CI #47002393154 — successful, 2026-12-03 (UTC):**
+
+- Original Dolibarr 17.0.0 source and genuine Enlightenment `0.23.1-4` were confirmed in the built image.
+- One container passed healthcheck with MariaDB, Apache vhosts and SSH.
+- Four company routes returned expected content; invalid contact submission returned HTTP 422; valid submission was written to `messages.jsonl`.
+- Real Dolibarr admin login and customers / products / orders / invoices lists passed; corresponding business tables and line-item data passed fixture checks.
+- Website module enabled in the MariaDB settings; actual native Website page editing and PHP execution were **not** exercised by this test.
+- Restart returned to a healthy state.
+- Docker image size from `docker image inspect`: **285,143,094 bytes (approximately 285 MB decimal)**; measured container memory **111 MiB** and **42 PIDs** after restart.
+- Full web exploit → SSH credential reuse → actual root helper exploit E2E remains **unverified**. Component installation and service status alone are not full-chain evidence.
+
 ## Acceptance and release
 
-- `.github/workflows/boardlight-lab.yml`: Lab build, healthcheck, website route and fixture smoke tests, static release sync, restart/resource metrics.
+- `.github/workflows/boardlight-lab.yml`: passing Lab build, healthcheck, public business routes/form and authentic CRM fixture smoke, static Flag/Quiz release sync, restart/resource metrics.
 - Browser-mediated CMS Website editing and actual CVE-2023-30253 Web code execution should not be asserted as tested until explicitly exercised.
 - Privileged SUID helper presence/affected version is not proof of a verified full Root exploit path.
 - No worker scheduling, platform deployment or automatic publication from this research branch.
