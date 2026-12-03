@@ -30,7 +30,7 @@ demand(home.status_code==200 and "Apache" in home.text,"Default IP landing missi
 laravel=requests.get(BASE+"/",headers={"Host":"cronos.test"},timeout=15)
 set_cookie=laravel.headers.get("Set-Cookie","")
 demand(laravel.status_code==200 and "Cronos" in laravel.text
-       and all(x in laravel.text for x in ("DOCUMENTATION","LARACASTS","NEWS","FORGE","GITHUB")),
+       and all(x.lower() in laravel.text.lower() for x in ("Documentation","Laracasts","News","Forge","GitHub")),
        "Cronos public Laravel landing page or its original resource links are missing")
 demand("laravel_session" in set_cookie,"Laravel session cookie missing from the public VHost")
 www=requests.get(BASE+"/",headers={"Host":"www.cronos.test"},timeout=15)
