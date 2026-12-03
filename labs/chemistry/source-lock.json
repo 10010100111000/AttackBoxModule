@@ -79,10 +79,12 @@
     "The dashboard sorts the current user's structures newest-first to keep the latest upload immediately accessible; the public app.py listing does not specify an explicit ordering."
   ],
   "validation": {
-    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47217298213",
-    "latest_commit": "56800a8e7ebef1c9f617f2ac67a25f816ada3d03",
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47220285656",
+    "latest_commit": "428ba1c47d0616b8d8ea57201922960d6736262d",
     "passed": [
-      "single target image build",
+      "versioned release manifest, baked User/Root Flag files and both Challenge answer mappings agree",
+      "derived Web and Linux Challenge writeups generated and --check validation passed",
+      "single target image build: 219587504 bytes",
       "target container start and healthcheck",
       "normal Flask registration auto-login",
       "duplicate username and invalid login feedback",
@@ -90,12 +92,14 @@
       "per-user structure authorization and deletion",
       "app process UID 1001 and root monitor loopback-only bind",
       "iptables owner rule prevents UID 1001 from reaching TCP/8080",
+      "root-only immutable Flag source directory permissions and app UID cannot read either source or target Flag",
       "independent User-stage E2E: malicious CIF triggers the real pymatgen parser RCE, live SQLite user hash is recovered, and SSH rosa reads the exact User Flag",
       "independent Root-stage E2E: SSH local forward reaches the loopback monitor, aiohttp 3.9.1 traversal discloses the actual Root SSH key, and SSH root reads the exact Root Flag",
       "uninterrupted independent CIF-to-Root full-chain E2E and exact immutable Flag comparison",
-      "container restart health"
+      "container restart health and both Flag destination files survive restart",
+      "steady-state target footprint: 107 MiB memory, 11 PIDs, 1.367 GiB configured CI memory limit"
     ],
     "blocked": [],
-    "note": "CI #47217298213 proves the complete player chain and restart health, but that run predates the final root-only Flag source directory change and generated Challenge writeup synchronization. CI #47218016158 tested those final Flag/restart changes and the full chain passed; only its automatic git push of generated artifacts was rejected because the branch advanced during the run. A clean final run is required to verify the complete final tree and commit the generated release files/writeups."
+    "note": "Final CI #47220285656 passed all target, business, service-boundary, full-chain, Flag-security, restart, Flag-sync and generated Challenge-writeup checks. Its generated immutable release manifest and Challenge answer/writeup artifacts were committed successfully to the development branch. GHCR publication is intentionally deferred until merge to main."
   }
 }
