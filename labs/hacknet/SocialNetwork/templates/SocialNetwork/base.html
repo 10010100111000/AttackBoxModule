@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HackNet Social{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">HackNet<span>Social</span></a>
+  <nav>
+    {% if request.session.email %}
+      <a href="/explore">Explore</a>
+      <a href="/search">Search</a>
+      <a href="/post">New post</a>
+      <a href="/contacts">Contacts</a>
+      <a href="/profile">Profile</a>
+      <form method="post" action="/logout" class="inline-form">{% csrf_token %}<button class="nav-button" type="submit">Sign out</button></form>
+    {% else %}
+      <a href="/login">Sign in</a>
+      <a class="nav-join" href="/register">Join</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="shell">
+  {% if messages %}
+    <div class="notices">
+      {% for message in messages %}<div class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">HackNet Social · Share research, build trust, keep learning.</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}HackNet Social · Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">A community for curious minds</p>
+    <h1>Share what you discover.<br><span>Learn from the network.</span></h1>
+    <p class="lead">A place for security researchers to publish field notes, follow other practitioners and exchange ideas.</p>
+    <div class="actions"><a class="button primary" href="/register">Create an account</a><a class="button secondary" href="/login">Sign in</a></div>
+  </div>
+  <div class="hero-panel">
+    <div class="pulse"></div><p class="eyebrow">Community activity</p>
+    <h2>Research is better together.</h2>
+    <p>Follow public profiles, discover posts and build a trusted contact list.</p>
+    <div class="stat-row"><strong>25</strong><span>researcher profiles</span></div>
+    <div class="stat-row"><strong>25</strong><span>community notes</span></div>
+  </div>
+</section>
+<section class="feature-grid">
+  <article class="feature"><span>01</span><h3>Explore</h3><p>Browse community notes and follow topics that matter to you.</p></article>
+  <article class="feature"><span>02</span><h3>Connect</h3><p>Send contact requests and keep conversations between accepted contacts.</p></article>
+  <article class="feature"><span>03</span><h3>Contribute</h3><p>Publish notes, update your profile and join the discussion.</p></article>
+</section>
+{% endblock %}

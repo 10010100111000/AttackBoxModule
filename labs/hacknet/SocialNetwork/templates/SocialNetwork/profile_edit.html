@@ -1,0 +1,15 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}Edit profile · HackNet Social{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Account settings</p><h1>Edit your profile</h1>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <label>Username<input type="text" name="username" value="{{ user.username }}" required maxlength="150"></label>
+    <label>Email address<input type="email" name="email" value="{{ user.email }}" required></label>
+    <label>About<textarea name="about" rows="4" maxlength="2000">{{ user.about }}</textarea></label>
+    <label>Profile image<input type="file" name="picture" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
+    <label class="check-line"><input type="checkbox" name="is_public" {% if user.is_public %}checked{% endif %}> Make my profile visible in search</label>
+    <div class="actions"><button class="button primary" type="submit">Save changes</button><a class="button secondary" href="/profile">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

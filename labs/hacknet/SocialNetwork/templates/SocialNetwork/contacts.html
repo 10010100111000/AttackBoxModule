@@ -1,0 +1,16 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}Contacts · HackNet Social{% endblock %}
+{% block content %}
+<section class="main-column wide"><p class="eyebrow">Your network</p><h1>Contacts</h1>
+  <div class="two-column">
+    <section class="side-card"><h2>Requests received</h2>
+      {% for item in incoming %}<div class="contact-row"><div><strong>{{ item.sender.username }}</strong><span>{{ item.sender.email }}</span></div><form method="post" action="/contacts/accept/{{ item.pk }}">{% csrf_token %}<button class="button primary small" type="submit">Accept</button></form></div>{% empty %}<p class="muted">No pending requests.</p>{% endfor %}
+    </section>
+    <section class="side-card"><h2>Requests sent</h2>
+      {% for item in outgoing %}<div class="contact-row"><div><strong>{{ item.recipient.username }}</strong><span>Waiting for a response</span></div></div>{% empty %}<p class="muted">No outgoing requests.</p>{% endfor %}
+    </section>
+  </div>
+  <section class="section-heading"><div><p class="eyebrow">Accepted connections</p><h2>Your contacts</h2></div></section>
+  <div class="people-grid">{% for person in contacts %}<a class="person-card" href="/messages/{{ person.pk }}"><img class="avatar large" src="{{ person.picture }}" alt=""><strong>{{ person.username }}</strong><span>Open conversation</span></a>{% empty %}<p class="muted">You have not added any contacts yet.</p>{% endfor %}</div>
+</section>
+{% endblock %}

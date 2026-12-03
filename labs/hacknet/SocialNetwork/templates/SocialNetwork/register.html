@@ -1,0 +1,15 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}Create account · HackNet Social{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">Join the network</p><h1>Create your account</h1>
+  <p class="muted">Choose a public username and an email address for your profile.</p>
+  <form method="post">{% csrf_token %}
+    <label>Email address<input type="email" name="email" required autocomplete="email"></label>
+    <label>Username<input type="text" name="username" maxlength="150" required autocomplete="username"></label>
+    <label>Password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+    <button class="button primary full" type="submit">Create account</button>
+  </form>
+  <p class="form-foot">Already registered? <a href="/login">Sign in</a></p>
+</section>
+{% endblock %}

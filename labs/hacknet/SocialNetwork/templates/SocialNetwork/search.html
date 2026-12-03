@@ -1,0 +1,14 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}Search · HackNet Social{% endblock %}
+{% block content %}
+<section class="main-column wide">
+  <p class="eyebrow">Find people and ideas</p><h1>Search the network</h1>
+  <form class="search-bar" method="get"><input name="q" value="{{ query }}" placeholder="Username, email or topic"><button class="button primary" type="submit">Search</button></form>
+  {% if query %}
+    <section class="section-heading"><div><p class="eyebrow">People</p><h2>Profiles</h2></div></section>
+    <div class="people-grid">{% for person in users %}<a class="person-card" href="/profile/{{ person.pk }}"><img class="avatar large" src="{{ person.picture }}" alt=""><strong>{{ person.username }}</strong><span>{{ person.about|default:"Community member" }}</span></a>{% empty %}<p class="muted">No matching profiles.</p>{% endfor %}</div>
+    <section class="section-heading"><div><p class="eyebrow">Writing</p><h2>Posts</h2></div></section>
+    <div class="post-list">{% for post in posts %}<article class="post-card"><div class="post-meta"><img class="avatar" src="{{ post.author.picture }}" alt=""><div><a href="/profile/{{ post.author.pk }}">{{ post.author.username }}</a><span>{{ post.date|date:"M j, Y" }}</span></div></div><p>{{ post.text|linebreaksbr }}</p></article>{% empty %}<p class="muted">No matching posts.</p>{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}
