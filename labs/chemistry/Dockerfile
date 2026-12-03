@@ -37,5 +37,5 @@ RUN chmod 0755 /usr/local/sbin/chemistry-entrypoint \
  && chmod 0700 /opt/monitoring_site /opt/monitoring_site/static /opt/monitoring_site/templates /opt/monitoring_site/data \
  && chmod 0644 /tmp/chemistry-user-flag /tmp/chemistry-root-flag
 EXPOSE 22 5000
-HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:5000/healthz >/dev/null && curl -fsS http://127.0.0.1:8080/ >/dev/null && pgrep -x sshd >/dev/null"]
+HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=3 CMD ["sh","-c","curl -fsS http://127.0.0.1:5000/ >/dev/null && curl -fsS http://127.0.0.1:8080/ >/dev/null && pgrep -x sshd >/dev/null"]
 ENTRYPOINT ["/usr/local/sbin/chemistry-entrypoint"]
