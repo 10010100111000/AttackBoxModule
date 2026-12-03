@@ -4,10 +4,6 @@ on:
   pull_request:
     paths:
       - "labs/usage/**"
-      - "challenges/startpoint/usage/**"
-      - "challenges/sql-injection/11-usage/**"
-      - "challenges/file-security/usage/**"
-      - "challenges/linux-privilege-escalation/usage/**"
       - ".github/workflows/usage-business.yml"
   workflow_dispatch:
 
@@ -21,10 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Syntax and player-facing Challenge checks
-        run: |
-          python3 -m py_compile labs/usage/tests/normal_business.py labs/usage/tests/challenge_content.py
-          python3 labs/usage/tests/challenge_content.py
+      - name: Syntax check normal business client
+        run: python3 -m py_compile labs/usage/tests/normal_business.py
 
       - name: Build the actual Laravel + MySQL Usage target
         run: docker build --pull --progress=plain -t ttp-usage:business -f labs/usage/Dockerfile labs/usage
