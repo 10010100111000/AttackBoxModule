@@ -75,6 +75,30 @@ docker inspect --format '{{.State.Health.Status}}' hacknet
 
 Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then browse to `http://hacknet.trytopwn.test/`. Do not publish the database port or expose the target services directly to the public Internet.
 
+## Current verification — 2026-12-04
+
+The dedicated build and normal-business smoke workflow passed on commit ccb2a4ee85f0ec519576605981ce61970c353f08:
+
+- [GitHub Actions #47182103015](https://github.com/10010100111000/AttackBoxModule/actions/runs/47182103015) — PASS
+- Immutable Flag Manifest and Challenge answer mapping: PASS
+- Python syntax and source-lock JSON validation: PASS
+- One Debian 12 target image build: PASS
+- MariaDB initialization, Django migrations and seed data: PASS
+- Nginx/Gunicorn/SSH startup and healthcheck: PASS
+- Normal registration, login, profile, posts, search, contacts, comments, messages, likes and Explore: PASS
+- Container restart and health recovery: PASS
+
+Measured on the GitHub Actions runner:
+
+| Metric | First startup | After restart |
+|---|---:|---:|
+| Image | 491,001,059 bytes (about 468.3 MiB) | same |
+| Runtime memory | 188.3 MiB | 171.9 MiB |
+| PIDs | 29 | 26 |
+
+Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0 and mysqlclient 2.2.4.
+
+Important boundary: this is engineering and ordinary-business smoke evidence only. The real SSTI to mikey SSH to FileBasedCache/Pickle to sandy to GPG/SQL backup to Linux root attack chain has not yet passed dedicated player-path E2E. The Lab remains in progress and must not be merged or described as complete until both Flag stages are proven through real exploitation.
 ## Acceptance boundary
 
 The dedicated workflow must prove:
