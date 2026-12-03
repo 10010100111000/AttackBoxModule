@@ -117,7 +117,10 @@ fi
 
 # Guest ticket status is intentionally accessible with the ticket number and
 # original contact email so the real verification message can be read in-thread.
-mysql --protocol=socket -uroot osticket -e "UPDATE ost_config SET value='0' WHERE \`key\`='client_verify_email'"
+mysql --protocol=socket -uroot osticket <<'SQL'
+DELETE FROM ost_config WHERE namespace='core' AND \`key\`='client_verify_email';
+INSERT INTO ost_config (namespace, \`key\`, value) VALUES ('core', 'client_verify_email', '0');
+SQL
 
 if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
