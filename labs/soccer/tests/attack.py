@@ -220,7 +220,7 @@ _, matches_json = get('/api/matches', host='soc-player.soccer.htb')
 matches = json.loads(matches_json)
 assert len(matches) >= 2
 assert any(match['status'] == 'completed' for match in matches)
-assert any(match['status'] == 'upcoming' for match in matches)
+assert all(match['status'] == 'completed' for match in matches) and all(match['home_score'] is not None for match in matches)
 _, registration_page = get('/register', host='soc-player.soccer.htb')
 assert 'Create your account' in registration_page
 _, login_screen = get('/check', host='soc-player.soccer.htb')
