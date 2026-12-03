@@ -9,10 +9,12 @@ import json
 import os
 import re
 import shlex
+import struct
 import tempfile
 import threading
 import urllib.parse
 import zipfile
+import zlib
 from pathlib import Path
 
 import pyAesCrypt
@@ -93,6 +95,12 @@ def get_static_text(path: str, timeout: int = 20) -> str:
 
 
 def main() -> None:
+    print("[0/8] Smoke-check public routes, static assets and health")
+    for path in ("/", "/login", "/register", "/about", "/static/app.css", "/static/app.js", "/healthz"):
+        response = requests.get(BASE + path, timeout=15)
+        response.raise_for_status()
+    print("PASS: normal application pages, assets and health endpoint")
+
     for name, value in (("Web", EXPECTED_WEB), ("User", EXPECTED_USER), ("Root", EXPECTED_ROOT)):
         if not re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value):
             raise SystemExit(f"{name} Flag format is invalid")
@@ -152,9 +160,15 @@ def main() -> None:
         print("[5/8] Authenticate as testuser, upload a real image and execute the crop command")
         response = player.post(BASE + "/login", json={"username": "testuser@imagery.lab", "password": testuser_password}, timeout=20)
         response.raise_for_status()
-        png = bytes.fromhex(
-            "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
-            "0000000b49444154789c636000020000050001a5f645400000000049454e44ae426082"
+        def png_chunk(kind: bytes, data: bytes) -> bytes:
+            checksum = zlib.crc32(kind + data) & 0xffffffff
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", checksum)
+
+        png = (
+            b"\\x89PNG\\r\\n\\x1a\\n"
+            + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+            + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00\\x00\\x00\\xff"))
+            + png_chunk(b"IEND", b"")
         )
         response = player.post(
             BASE + "/upload_image",

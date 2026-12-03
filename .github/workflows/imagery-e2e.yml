@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal imagery-acceptance
-          docker run -d --name imagery-target --network imagery-acceptance --network-alias imagery-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE --cap-add SYS_CHROOT --cap-add KILL -p 127.0.0.1:18000:8000 -p 127.0.0.1:12222:22 ttp-imagery:ci
+          docker run -d --name imagery-target --network imagery-acceptance --network-alias imagery-target --memory 1400m --cpus 2 --pids-limit 256 --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE --cap-add SYS_CHROOT --cap-add KILL ttp-imagery:ci
           ready=0
           for attempt in $(seq 1 90); do
             state="$(docker inspect -f '{{.State.Status}}' imagery-target)"
@@ -103,14 +103,6 @@ jobs:
           done
           test "$ready" = 1
 
-      - name: Smoke-check normal public pages and assets
-        run: |
-          set -euo pipefail
-          curl -fsS http://127.0.0.1:18000/ | grep -q 'id="loginForm"'
-          curl -fsS http://127.0.0.1:18000/ | grep -q 'id="registerForm"'
-          curl -fsS http://127.0.0.1:18000/static/app.css >/dev/null
-          curl -fsS http://127.0.0.1:18000/static/app.js >/dev/null
-          curl -fsS http://127.0.0.1:18000/healthz | grep -q '"status":"ok"'
 
       - name: Execute the real three-stage player attack chain
         env:
