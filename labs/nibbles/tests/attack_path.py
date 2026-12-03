@@ -6,7 +6,7 @@ import socket
 import urllib.parse
 import urllib.request
 
-BASE = os.environ.get("TARGET_URL", "http://nibbles-target").rstrip("/")
+BASE = os.environ.get("TARGET_URL", "http://nibbles.trytopwn.test").rstrip("/")
 EXPECTED_USER_FLAG = os.environ["EXPECTED_USER_FLAG"]
 EXPECTED_ROOT_FLAG = os.environ["EXPECTED_ROOT_FLAG"]
 
@@ -68,6 +68,11 @@ status, users = req("/nibbleblog/content/private/users.xml")
 assert status == 200 and "admin" in users
 status, login = req("/nibbleblog/admin.php")
 assert status == 200 and "Nibbleblog" in login
+status, feed = req("/nibbleblog/feed.php")
+assert status == 200 and "nibbles.trytopwn.test" in feed and "127.0.0.1" not in feed
+status, sitemap = req("/nibbleblog/sitemap.php")
+assert status == 200 and "nibbles.trytopwn.test" in sitemap and "127.0.0.1" not in sitemap
+
 
 status, dashboard = req(
     "/nibbleblog/admin.php?controller=user&action=login",

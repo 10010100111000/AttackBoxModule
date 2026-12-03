@@ -4,6 +4,14 @@ level: easy
 lab: nibbles
 ---
 
+## 目标准备
+
+将目标 IP 映射到本机 hosts 文件中的 `nibbles.trytopwn.test`：
+
+```text
+<TARGET_IP> nibbles.trytopwn.test
+```
+
 # 场景
 
 一台小型博客服务器只展示着一条简单的欢迎信息。站点看起来并没有复杂功能，但服务器仍保留着 CMS 管理后台与旧版插件。
