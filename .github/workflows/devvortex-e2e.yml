@@ -73,6 +73,12 @@ jobs:
           docker image inspect ttp-devvortex:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
           docker stats --no-stream devvortex-target
 
+      - name: Verify normal agency pages, assets and contact forms
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -i devvortex-target bash < labs/devvortex/tests/landing-smoke.sh
+
       - name: Run independent HTTP attacker through disclosure, Joomla editor and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}
