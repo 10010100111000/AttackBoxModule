@@ -182,21 +182,21 @@ jobs:
           echo "No Docker socket, target filesystem mount, privileged mode, additional capabilities, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
 , content)
               assert answers == expected, f"{path} Challenge answers mismatch"
-              front = re.match(r"^---\\s*\\n(.*?)\\n---\\s*\\n(.*)$", content, re.S)
+              front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", content, re.S)
               assert front, f"{path} frontmatter missing"
               frontmatter, body = front.groups()
               expected_meta = metadata[path]
-              category = re.search(r"(?m)^category:\\s*(.+)$", frontmatter)
-              level = re.search(r"(?m)^level:\\s*(.+)$", frontmatter)
-              tags_block = re.search(r"(?ms)^tags:\\s*\\n((?:\\s+-\\s+.+\\n)+)", frontmatter)
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              tags_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter)
               assert category and category.group(1).strip() == expected_meta["category"], path
               assert level and level.group(1).strip() == expected_meta["level"], path
               assert tags_block, f"{path} tags missing"
-              tags = re.findall(r"(?m)^\\s+-\\s+(.+)$", tags_block.group(1))
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
               assert tags == expected_meta["tags"], (path, tags)
-              titles = re.findall(r"(?m)^title:\\s*(.+)$", content)
+              titles = re.findall(r"(?m)^title:\s*(.+)$", content)
               assert titles == expected_meta["titles"], (path, titles)
-              assert not re.search(r"(?m)^hint\\s*:", content), f"{path} legacy hint remains"
+              assert not re.search(r"(?m)^hint\s*:", content), f"{path} legacy hint remains"
               assert "http://<TARGET_IP>:5000/" in body, f"{path} target port missing"
               for detail in ("/opt/blog/", "/home/nodeblog/", "node-serialize", "/user.txt", "/articles/xml"):
                   assert detail not in body, f"{path} leaks implementation detail: {detail}"
