@@ -66,11 +66,15 @@ chown root:adm /var/log/apache2/*.log
 chmod 0750 /var/log/apache2
 chmod 0640 /var/log/apache2/*.log
 
-runuser -u www-data -- git -C /var/www/cat.trytopwn.test init -b master
+if [ ! -d /var/www/cat.trytopwn.test/.git ]; then
+    runuser -u www-data -- git -C /var/www/cat.trytopwn.test init -b master
+fi
 runuser -u www-data -- git -C /var/www/cat.trytopwn.test config user.name Axel
 runuser -u www-data -- git -C /var/www/cat.trytopwn.test config user.email axel2017@gmail.com
 runuser -u www-data -- git -C /var/www/cat.trytopwn.test add -A
-runuser -u www-data -- git -C /var/www/cat.trytopwn.test commit -m "Cat v1"
+if ! runuser -u www-data -- git -C /var/www/cat.trytopwn.test rev-parse --verify HEAD >/dev/null 2>&1; then
+    runuser -u www-data -- git -C /var/www/cat.trytopwn.test commit -m "Cat v1"
+fi
 chmod -R a+rX /var/www/cat.trytopwn.test/.git
 
 /opt/cat/scripts/init-gitea.sh
