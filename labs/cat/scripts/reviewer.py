@@ -52,7 +52,12 @@ def login_gitea(driver):
 
 def review_new_cats(driver, reviewed):
     driver.get(CAT_URL + "/admin.php")
-    WebDriverWait(driver, 10).until(lambda d: d.find_elements_by_css_selector("button.view-button"))
+    WebDriverWait(driver, 10).until(
+        lambda d: d.execute_script("return document.readyState") == "complete"
+    )
+    view_buttons = driver.find_elements_by_css_selector("button.view-button")
+    if not view_buttons:
+        return
     onclick_values = driver.execute_script(
         "return Array.from(document.querySelectorAll('button.view-button'))"
         ".map(button => button.getAttribute('onclick'));"
@@ -97,12 +102,16 @@ def process_mail(driver, processed):
                 message_id = message.get("Message-ID") or str(hash(message_text(message)))
                 if message_id in processed:
                     continue
-                processed.add(message_id)
-                for url in REPO_URL_RE.findall(message_text(message)):
+                urls = REPO_URL_RE.findall(message_text(message))
+                completed = True
+                for url in urls:
                     try:
                         review_repository(driver, url)
                     except Exception as exc:
+                        completed = False
                         log("repository review deferred: " + str(exc))
+                if completed:
+                    processed.add(message_id)
         finally:
             messages.close()
     except Exception as exc:
