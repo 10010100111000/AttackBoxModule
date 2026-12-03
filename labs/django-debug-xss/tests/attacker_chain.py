@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """External learner -> genuine Django error page -> admin browser -> Flag callback."""
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -40,6 +41,29 @@ assert "Harbor Registry" in get("/")
 assert "Editorial submissions" in get("/editorial/")
 assert "Forbidden" in get("/staff/flag", (403,))
 print("PASS: normal learner cannot access protected editorial Flag", flush=True)
+
+# Normal public workflows should be useful even when no vulnerability is tried.
+home = get("/")
+assert 'href="/profiles/"' in home
+directory = get("/profiles/")
+assert "Community profiles" in directory
+sample = "harbor_reader_2026"
+registered = get("/create_user/?" + urllib.parse.urlencode({"username": sample}))
+assert "Registration received." in registered and 'href="/profiles/"' in registered
+directory = get("/profiles/")
+assert sample in directory
+match = re.search(r'href="/profiles/([0-9]+)/"', directory)
+assert match, "new member has no profile detail link"
+assert sample in get("/profiles/" + match.group(1) + "/")
+assert "Profile unavailable" in get("/profiles/999999999/", (404,))
+html_name = "<b>harbor_vis</b>"
+assert "Registration received." in get("/create_user/?" + urllib.parse.urlencode({"username": html_name}))
+directory = get("/profiles/")
+assert "&lt;b&gt;harbor_vis&lt;/b&gt;" in directory
+assert "<b>harbor_vis</b>" not in directory
+print("PASS: normal registration, public directory, profile detail and escaped handles", flush=True)
+
+
 
 # This payload is executed only by Django's authentic vulnerable debug page.
 # The external callback must originate from the authenticated editor browser.
