@@ -44,6 +44,19 @@ def list_bug_reports():
     return jsonify({"success": True, "bug_reports": data["bug_reports"]})
 
 
+
+@bp_admin.post("/admin/delete_bug_report")
+@admin_required
+def delete_bug_report():
+    payload = request.get_json(silent=True) or {}
+    report_id = payload.get("reportId")
+    data = _load_data()
+    before = len(data["bug_reports"])
+    data["bug_reports"] = [report for report in data["bug_reports"] if report.get("id") != report_id]
+    _save_data(data)
+    return jsonify({"success": True, "message": "Report deleted." if len(data["bug_reports"]) < before else "Report not found."})
+
+
 @bp_admin.get("/admin/get_system_log")
 @admin_required
 def get_system_log():
