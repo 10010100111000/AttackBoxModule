@@ -53,7 +53,8 @@ export async function connectWebSocket() {
 
 function createWebSocket() {
     return new Promise((resolve, reject) => {
-        const ws = new WebSocket(`ws://${window.location.host}/ws`);
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
 
         ws.onopen = () => {
             console.log("WebSocket connection established.");
