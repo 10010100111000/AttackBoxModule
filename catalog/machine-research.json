@@ -67,9 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 93,
+        "candidate_recorded": 92,
         "not_reviewed": 215,
-        "existing_lab": 33
+        "existing_lab": 33,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
