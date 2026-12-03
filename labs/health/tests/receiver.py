@@ -4,18 +4,25 @@ import json
 import os
 
 LOG_PATH = os.environ.get("HEALTH_RECEIVER_LOG", "/tmp/health-receiver.jsonl")
+REDIRECT_TO = os.environ.get("HEALTH_REDIRECT_TO", "")
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path != "/monitored":
-            self.send_error(404)
+        if self.path == "/monitored":
+            body = b"monitor-target-ok"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
-        body = b"monitor-target-ok"
-        self.send_response(200)
-        self.send_header("Content-Type", "text/plain")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        if self.path == "/redirect" and REDIRECT_TO:
+            self.send_response(302)
+            self.send_header("Location", REDIRECT_TO)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_error(404)
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
