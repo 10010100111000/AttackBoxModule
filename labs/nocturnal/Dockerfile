@@ -37,6 +37,10 @@ COPY scripts/install-ispconfig.sh /usr/local/bin/nocturnal-install-ispconfig
 COPY scripts/entrypoint.sh /usr/local/bin/nocturnal-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/nocturnal-healthcheck
 
+# Match the file-manager's published 24 MiB document limit on the public PHP-FPM site.
+# Keep the internal ISPConfig CLI runtime configuration unchanged.
+RUN printf 'upload_max_filesize=24M\npost_max_size=26M\n' > /etc/php/7.4/fpm/conf.d/99-nocturnal-upload.ini
+
 RUN set -eux; \
     chmod 0755 /usr/local/bin/nocturnal-seed /usr/local/bin/nocturnal-install-ispconfig \
       /usr/local/bin/nocturnal-entrypoint /usr/local/bin/nocturnal-healthcheck; \
