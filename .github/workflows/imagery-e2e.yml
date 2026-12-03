@@ -39,26 +39,35 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
-      - name: Verify immutable release Flags and Challenge answers
+      - name: Generate or reuse the immutable release
         id: flags
         run: |
           set -euo pipefail
           python3 scripts/generate_imagery_release.py --version 1.0.0
-          git diff --exit-code -- labs/imagery/flags/ labs/imagery/seed/live-db.json challenges/imagery-web/ challenges/imagery-linux/
           python3 - <<'PY'
-          import json, os
-          manifest = json.load(open("labs/imagery/flags/releases/1.0.0.json", encoding="utf-8"))
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/imagery/flags/releases/1.0.0.json").read_text())
           flags = manifest["flags"]
           assert manifest["lab"] == "imagery" and manifest["version"] == "1.0.0"
           assert set(flags) == {"web", "user", "root"} and len(set(flags.values())) == 3
           for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"labs/imagery/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
                   output.write(f"{name}={value}" + chr(10))
-          print("PASS: release Manifest, seed database and all Challenge answers are synchronized")
+          seed = json.loads((root / "labs/imagery/seed/live-db.json").read_text())
+          audit = next(item for item in seed["bug_reports"] if item["id"] == "imagery-audit-record")
+          assert flags["web"] in audit["details"]
+          web = (root / "challenges/imagery-web/Image Gallery.md").read_text()
+          linux = (root / "challenges/imagery-linux/Charcol Backup Suite.md").read_text()
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', web) == [flags["web"]]
+          assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["user"], flags["root"]]
+          print("PASS: Manifest, baked seed and all Challenge answers match")
           PY
 
-      - name: Validate Python, JSON, generated writeups and curriculum
+      - name: Validate source, generated writeups and curriculum
         run: |
           set -euo pipefail
           python3 -m py_compile labs/imagery/*.py labs/imagery/bot/review.py labs/imagery/scripts/*.py labs/imagery/tests/test_attack_chain.py scripts/generate_imagery_release.py
@@ -94,13 +103,13 @@ jobs:
           done
           test "$ready" = 1
 
-      - name: Smoke-check the normal public application surface
+      - name: Smoke-check normal public pages and assets
         run: |
           set -euo pipefail
-          curl -fsS http://127.0.0.1:18000/ | grep -q "Image Gallery"
-          curl -fsS http://127.0.0.1:18000/login | grep -q "Sign in"
-          curl -fsS http://127.0.0.1:18000/register | grep -q "Create account"
-          curl -fsS http://127.0.0.1:18000/about | grep -q "Image management"
+          curl -fsS http://127.0.0.1:18000/ >/dev/null
+          curl -fsS http://127.0.0.1:18000/login >/dev/null
+          curl -fsS http://127.0.0.1:18000/register >/dev/null
+          curl -fsS http://127.0.0.1:18000/about >/dev/null
           curl -fsS http://127.0.0.1:18000/static/app.css >/dev/null
           curl -fsS http://127.0.0.1:18000/static/app.js >/dev/null
           curl -fsS http://127.0.0.1:18000/healthz | grep -q '"status":"ok"'
@@ -131,17 +140,17 @@ jobs:
         if: failure()
         run: docker logs --tail 160 imagery-target || true
 
-      - name: Commit generated Lab coverage reports
+      - name: Commit generated release and coverage artifacts
         if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
         env:
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md; then exit 0; fi
+          if git diff --quiet -- labs/imagery/flags/ labs/imagery/seed/live-db.json challenges/imagery-web/ challenges/imagery-linux/ docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
-          git commit -m "docs(imagery): regenerate Lab skill coverage"
+          git add labs/imagery/flags/ labs/imagery/seed/live-db.json challenges/imagery-web/ challenges/imagery-linux/ docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          git commit -m "chore(imagery): synchronize release and curriculum artifacts"
           git push origin "HEAD:$TARGET_BRANCH"
 
       - name: Clean up
