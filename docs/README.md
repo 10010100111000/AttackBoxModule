@@ -17,10 +17,12 @@
 
 ## 一台 Lab 的材料分别放在哪里
 
+**Lab 与 Challenge 不是一对一的目录关系。** 一个 `labs/<lab-slug>/` 可以对应多个 `challenges/<不同的 challenge-slug>/`，通过 YAML `lab` 指向同一靶机。Challenge 目录现在直接平铺在 `challenges/` 下，不按类别或 Lab 增加目录层级；题目显示名称来自 Markdown 文件名，可以自由命名。本规范不要求迁移历史内容。
+
 - `labs/<slug>/README.md`：真实组件、Docker 运行约束、可用的 Challenge 范围与验证证据。
 - `labs/<slug>/writeup.md`：发现步骤与已验证路线；不能把未经复现的路径写成已完成。
-- `challenges/**/<slug>/<挑战名称>.md`：玩家实际可见的题面、测验目标、Hints 和 quiz 答案；每份 Challenge 都需要独立核对其关联 Lab。
-- `challenges/**/<slug>/writeup.md`：这份 Challenge 的官方题解（平台解析器可选；本题库制作流程要求已开放题目配备），不能将无关阶段混入题解。
+- `challenges/<challenge-slug>/<自定义挑战名称>.md`：直接位于 `challenges/` 下的平铺 Challenge，目录名是唯一 Challenge slug，文件名是自由命名的玩家显示名称；每道题通过 YAML `lab` 独立绑定靶机，包含玩家题面、Quiz 与答案。
+- `challenges/<challenge-slug>/writeup.md`：同一 Challenge 目录的官方题解（平台解析器可选；本题库制作流程要求已开放题目配备），不混入无关阶段。
 - 不能上线的 Root 等阶段放在 Lab 的明确延期文档，而不是继续留作活跃 Challenge。
 
 ## 研究资料是制作靶机的正式输入
