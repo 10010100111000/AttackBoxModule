@@ -79,58 +79,38 @@ for attempt in $(seq 1 75); do
 done
 mariadb-admin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping --silent >/dev/null
 
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -e \
+  "CREATE DATABASE payroll_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot payroll_db < /opt/trick/payroll.sql
+
 database_flag="$(cat /opt/trick/flags/database.txt)"
-mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot <<SQL
-CREATE DATABASE payroll_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE payroll_db;
-CREATE TABLE challenge_flags (flag_name VARCHAR(32) PRIMARY KEY, flag_value VARCHAR(64) NOT NULL);
-INSERT INTO challenge_flags (flag_name, flag_value) VALUES ('payroll', '$database_flag');
-CREATE TABLE users (
-  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  doctor_id INT NOT NULL DEFAULT 0,
-  name VARCHAR(128) NOT NULL,
-  type INT NOT NULL DEFAULT 1,
-  address VARCHAR(255) NOT NULL DEFAULT '',
-  contact VARCHAR(64) NOT NULL DEFAULT '',
-  password VARCHAR(255) NOT NULL,
-  username VARCHAR(64) NOT NULL
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot payroll_db <<SQL
+-- Preserve the original SourceCodester schema and seed; retain the HTB Trick login pair.
+UPDATE users
+SET name='Administrator', type=1, username='Enemigosss', password='SuperGucciRainbowCake'
+WHERE id=1;
+
+CREATE TABLE challenge_flags (
+  flag_name VARCHAR(32) PRIMARY KEY,
+  flag_value VARCHAR(64) NOT NULL
 );
-INSERT INTO users (doctor_id, name, type, address, contact, password, username)
-VALUES (0, 'Administrator', 1, '', '', 'SuperGucciRainbowCake', 'Enemigosss');
-CREATE TABLE department (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
-CREATE TABLE position (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
-CREATE TABLE employee (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, department_id INT);
-CREATE TABLE attendance (id INT PRIMARY KEY, employee_id INT, work_date DATE);
-CREATE TABLE allowances (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
-CREATE TABLE deductions (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
-CREATE TABLE payroll (id INT PRIMARY KEY, employee_id INT, period VARCHAR(20), status VARCHAR(16) NOT NULL DEFAULT 'pending');
-CREATE TABLE payroll_items (id INT PRIMARY KEY, payroll_id INT, amount DECIMAL(10,2));
-INSERT INTO department (id,name) VALUES (1,'Engineering'),(2,'Operations'),(3,'Finance');
-INSERT INTO position (id,name) VALUES (1,'Analyst'),(2,'Administrator'),(3,'Manager');
-INSERT INTO employee (id,name,department_id) VALUES
-(1,'Avery Cole',1),(2,'Jordan Blake',1),(3,'Morgan Bell',2),(4,'Riley Patel',3),
-(5,'Casey Wells',2),(6,'Taylor Ross',1),(7,'Rowan Hill',3),(8,'Quinn Rivera',2),
-(9,'Harper Stone',1),(10,'Drew Bennett',3),(11,'Alexis Gray',2),(12,'Jamie Ford',1);
-INSERT INTO payroll (id,employee_id,period,status) VALUES
-(1,1,'2022-11','approved'),(2,2,'2022-11','approved'),
-(3,3,'2022-11','pending'),(4,4,'2022-11','approved'),
-(5,5,'2022-11','pending'),(6,6,'2022-11','approved'),
-(7,7,'2022-11','pending'),(8,8,'2022-11','approved'),
-(9,9,'2022-11','approved'),(10,10,'2022-11','approved'),
-(11,11,'2022-11','approved'),(12,12,'2022-11','approved');
-INSERT INTO payroll_items (id,payroll_id,amount) VALUES
-(1,1,3900.00),(2,2,4100.00),(3,3,3250.00),(4,4,5400.00),
-(5,5,3450.00),(6,6,4000.00),(7,7,4250.00),(8,8,3550.00),
-(9,9,3900.00),(10,10,4650.00),(11,11,3300.00),(12,12,3950.00);
-INSERT INTO attendance (id,employee_id,work_date) VALUES
-(1,1,'2022-11-14'),(2,2,'2022-11-14'),(3,3,'2022-11-14'),
-(4,4,'2022-11-14'),(5,5,'2022-11-14'),(6,6,'2022-11-14'),
-(7,7,'2022-11-14'),(8,8,'2022-11-14'),(9,9,'2022-11-14'),
-(10,10,'2022-11-14'),(11,11,'2022-11-14'),(12,12,'2022-11-14');
-CREATE TABLE employee_allowances (employee_id INT, allowance_id INT);
-CREATE TABLE employee_deductions (employee_id INT, deduction_id INT);
+INSERT INTO challenge_flags (flag_name, flag_value) VALUES ('payroll', '$database_flag');
+
+-- The upstream settings page references this table but the published SQL dump omits it.
+CREATE TABLE system_settings (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(200) NOT NULL DEFAULT '',
+  email VARCHAR(200) NOT NULL DEFAULT '',
+  contact VARCHAR(100) NOT NULL DEFAULT '',
+  about_content TEXT NOT NULL,
+  cover_img VARCHAR(255) NOT NULL DEFAULT ''
+);
+INSERT INTO system_settings (name, email, contact, about_content, cover_img)
+VALUES ('Employee Payroll Management System', 'payroll@trick.test', '+1 555 0100',
+        'Internal payroll administration and employee services.', 'Payroll.png');
+
 CREATE USER 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
-GRANT SELECT ON payroll_db.* TO 'remo'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON payroll_db.* TO 'remo'@'127.0.0.1';
 GRANT FILE ON *.* TO 'remo'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
