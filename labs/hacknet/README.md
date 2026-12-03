@@ -6,7 +6,7 @@
 
 - Reference: [HTB HackNet](https://www.hackthebox.com/machines/hacknet), Linux / Medium.
 - Primary technical source: [0xdf — HTB HackNet](https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html).
-- The complete original Django project repository was not located. The public source documents the vulnerable `likes()` function, `explore()` cache decorator, database/cache settings, service identity and filesystem permissions. Normal social-network functionality is reconstructed; the vulnerable behavior follows the published source excerpt.
+- The complete original Django project repository was not located. The public source documents the vulnerable `likes()` function, `explore()` cache decorator, database/cache settings, service identity and filesystem permissions. Normal social-network functionality is reconstructed; the vulnerable behavior follows the published source excerpt. Seed credentials are loaded by the root startup process from a root-only file and are not copied into the application tree. The release Manifest and Flag seed files are likewise excluded from the runtime application directory.
 - Original observations and compatibility deviations are recorded in `source-lock.json`. In particular, the exact Django, Python and MySQL Server versions are not reported publicly. This implementation fixes Django 4.2.16 and uses Debian 12 MariaDB 10.11 as a real MySQL-compatible server. That is a disclosed compatibility choice, not a claim about the original database server.
 - The vulnerable Web path uses Django's actual template engine and QuerySet. The cache path uses Django's actual FileBasedCache and Python pickle. No fake evaluator, test endpoint, mock database or Jinja2 substitution is used.
 
@@ -20,7 +20,7 @@ One Debian 12 Docker target
   local     Django FileBasedCache, GPG keyring and encrypted SQL backups
 ```
 
-The database listens only on loopback. The target exposes HTTP and SSH only. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
+The database listens only on loopback. The target exposes HTTP and SSH only. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
 
 ## Application behavior
 

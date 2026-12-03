@@ -1,4 +1,5 @@
 name: HackNet build and normal-business smoke
+# Workflow revision: verify root-only seed/Flag restoration and corrected Debian image build.
 
 on:
   pull_request:
