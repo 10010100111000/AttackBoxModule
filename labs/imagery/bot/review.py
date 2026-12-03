@@ -11,7 +11,7 @@ from pyppeteer import launch
 
 BASE_URL = "http://127.0.0.1:8000"
 PASSWORD_FILE = Path("/run/imagery/reviewer-password")
-READY_FILE = Path("/run/imagery/bot.ready")
+READY_FILE = Path("/run/imagery/bot/bot.ready")
 PROFILE = "/run/imagery/browser-profile"
 
 
