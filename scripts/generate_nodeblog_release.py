@@ -16,15 +16,13 @@ def new_flag():
     token = base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower()
     return f"TTP{{{token}}}"
 
-def challenge_markdown(summary, level, intro, stages):
-    lines = ["---", f"summary: {summary}", f"level: {level}", "lab: nodeblog", "---", "",
-             "# 场景", "", intro, "", "# 任务", "",
-             "通过网站的真实功能完成目标。每个阶段都需要提交对应 Flag；后续挑战会重新考察前面阶段，作为复习和综合验证。", ""]
+def challenge_markdown(category, tags, summary, level, intro, task, stages):
+    lines = ["---", f"category: {category}", "tags:"]
+    lines.extend(f"  - {tag}" for tag in tags)
+    lines.extend([f"summary: {summary}", f"level: {level}", "lab: nodeblog", "---", "", intro, "", task, ""])
     for title, prompt, answer in stages:
         lines.extend([FENCE + "quiz", f"title: {title}", "kind: flag", "prompt: |",
-                      f"  {prompt}", f'answer: "{answer}"', "match: trim",
-                      "hint: 从应用实际提供的功能和数据流入手，先观察，再验证。",
-                      FENCE, ""])
+                      f"  {prompt}", f'answer: "{answer}"', "match: trim", FENCE, ""])
     return "\n".join(lines)
 
 def main():
@@ -58,20 +56,32 @@ def main():
 
     docs = {
         ROOT / "challenges/authentication/nodeblog-nosql/Backstage Pass.md":
-            challenge_markdown("调查博客的作者访问边界。", "easy",
-                "一个社区博客开放了公开文章浏览和作者登录功能。请从普通访问者的视角观察页面与请求，找到进入编辑团队区域的方法。",
-                [("Flag 01 — Staff Notes", "找到编辑团队可见的内部记录，提交其中的内容。", flags["flag01"])]),
+            challenge_markdown(
+                "Web Security", ["NoSQLi"],
+                "一篇对外开放的社区博客，将部分编辑内容留给作者查看。", "easy",
+                "NodeBlog 是一个开放浏览的社区博客。访客可以阅读公开文章，作者登录后则能进入编辑区域。",
+                "请从公开首页开始，检查作者访问流程，并取得受限内容中保存的 Flag。" + chr(10) * 2 + "**访问入口：** http://<TARGET_IP>:5000/",
+                [("Flag 01 — Staff Notes", "提交受限编辑内容中保存的完整 Flag。", flags["flag01"])],
+            ),
         ROOT / "challenges/file-security/nodeblog-xxe/Paper Trail.md":
-            challenge_markdown("复习作者访问，并调查文章导入行为。", "medium",
-                "作者区域提供文章导入功能。调查应用如何接收和处理导入内容，并找到处理流程中可取得的信息。",
-                [("Flag 01 — Staff Notes Review", "重新取得编辑团队的内部记录，提交第一枚 Flag。", flags["flag01"]),
-                 ("Flag 02 — Import Result", "调查文章导入的处理结果，提交第二枚 Flag。", flags["flag02"])]),
+            challenge_markdown(
+                "Web Security", ["XXE"],
+                "编辑团队通过文章导入流程整理外部草稿。导入内容会经过哪些处理？", "medium",
+                "NodeBlog 的编辑团队会通过文章导入流程整理外部草稿。",
+                "请先完成作者访问阶段，再评估导入功能对文章内容的处理方式，并确认是否有超出预期的信息被带入编辑页面。" + chr(10) * 2 + "**访问入口：** http://<TARGET_IP>:5000/" + chr(10) * 2 + "本挑战会重新考核作者访问阶段，并在此基础上继续检查文章导入流程。",
+                [("Flag 01 — Staff Notes Review", "重新完成作者访问阶段，提交受限内容中保存的完整 Flag。", flags["flag01"]),
+                 ("Flag 02 — Import Result", "完成文章导入流程的评估，提交其中保存的第二枚完整 Flag。", flags["flag02"])],
+            ),
         ROOT / "challenges/integrated/nodeblog-complete/Ghost Session.md":
-            challenge_markdown("完整评估博客的认证、导入与会话处理流程。", "hard",
-                "对博客进行一次完整安全评估。从访问控制开始，追踪文章导入，再分析应用如何处理浏览器会话。",
-                [("Flag 01 — Authentication Review", "重新完成认证阶段，提交受保护内容中的第一枚 Flag。", flags["flag01"]),
-                 ("Flag 02 — Import Result Review", "重新完成文章导入阶段，提交第二枚 Flag。", flags["flag02"]),
-                 ("Flag 03 — Application Access", "继续调查应用的会话处理方式，完成最后阶段并提交 Flag。", flags["flag03"])])
+            challenge_markdown(
+                "Web Security", ["NoSQLi", "XXE", "Insecure Deserialization"],
+                "从作者访问、文章导入到应用会话，完成一次博客平台的完整 Web 安全评估。", "hard",
+                "请对 NodeBlog 进行一次完整的 Web 安全评估。从公开博客开始，检查作者访问、文章导入和应用会话处理，并完成各阶段目标。",
+                "**访问入口：** http://<TARGET_IP>:5000/" + chr(10) * 2 + "本挑战包含三个连续的 Web 阶段。所有目标均通过 TCP 5000 的 Web 服务完成；本 Lab 不包含 SSH 或 Linux root 阶段。",
+                [("Flag 01 — Authentication Review", "完成作者访问阶段，提交受限内容中保存的完整 Flag。", flags["flag01"]),
+                 ("Flag 02 — Import Result Review", "完成文章导入流程的评估，提交第二枚完整 Flag。", flags["flag02"]),
+                 ("Flag 03 — Application Access", "完成应用会话处理阶段，提交 Web 应用运行账户持有的完整 Flag。", flags["flag03"])],
+            ),
     }
     for path, content in docs.items():
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -21,11 +21,35 @@ Original references:
 - https://www.hackthebox.com/machines/nodeblog
 - https://0xdf.gitlab.io/2022/01/10/htb-nodeblog.html
 - https://7rocky.github.io/en/htb/nodeblog/
+- https://haxez.org/nodeblog/ (documents the original author UI's create/edit/delete and XML upload functions)
 - https://github.com/advisories/GHSA-q4v7-4rhw-9hqm
 
 ## Normal blog functionality
 
-The original reconstruction already stored articles in real MongoDB and supported authentication, article creation and XML imports, but its visible **Edit** link returned a new-article form that posted to `POST /articles`; saving changes created another article instead of changing the selected document. This version uses the existing slug and adds `POST /articles/:slug/edit` to update the same MongoDB document while preserving its identity and access setting. It also adds real cookie-clearing `POST /logout` with a working interface. No dead links were introduced. The normal article edit and logout are tested through a logged-in user session in the existing HTTP client, separately from the XXE/deserialization assertions. The vulnerable native MongoDB operator, libxml2 XXE and upstream `node-serialize` package are unchanged.
+Public writeups of the retired application document an author interface for creating, editing and deleting posts, alongside XML article upload. The original private application source was not released, so those workflows are reconstructed from observed behavior rather than claimed as byte-identical source.
+
+The first reconstruction had two ordinary business gaps: its visible **Edit** link submitted to `POST /articles` and silently created a duplicate instead of updating the selected MongoDB document, and the author interface had no Delete action. The edit flow now updates the existing article by its stable slug, and the author can delete an article from both the list and detail page after confirmation. XML upload populates the editor and can be saved as a new article. A real `POST /logout` clears the authentication cookie.
+
+The single-instance HTTP acceptance now covers normal username/password login, authenticated create/edit/delete, guest restrictions, XML import-to-save, logout, and the existing protected-article visibility behavior. These ordinary business checks run alongside, but remain distinct from, the NoSQLi/XXE/deserialization Flag assertions. The vulnerable native MongoDB operator, libxml2 XXE and upstream `node-serialize` package are unchanged.
+
+## Challenge and Writeup structure
+
+The three player-facing Challenges share one Lab and one target image:
+
+- Backstage Pass covers the author-access stage.
+- Paper Trail repeats the author-access stage and adds the article-import stage.
+- Ghost Session covers all three Web stages, including application-session handling.
+
+The complete technical explanation lives in `labs/nodeblog/writeup.md`. `labs/nodeblog/writeup-challenges.json` maps each Challenge slug to the stages it should receive. The three `challenges/*/writeup.md` files are generated from that master source; do not edit those derived files independently.
+
+Regenerate or verify them with:
+
+```bash
+python3 scripts/sync_challenge_writeups.py --lab nodeblog
+python3 scripts/sync_challenge_writeups.py --lab nodeblog --check
+```
+
+The NodeBlog E2E runs the `--check` command so the delivered Challenge writeups cannot drift from the verified Lab master.
 
 ## Build and local start
 

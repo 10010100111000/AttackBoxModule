@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "nodeblog-nosql": [
+      "author-flag"
+    ],
+    "nodeblog-xxe": [
+      "author-flag",
+      "import-flag"
+    ],
+    "nodeblog-complete": [
+      "author-flag",
+      "import-flag",
+      "session-flag"
+    ]
+  }
+}
