@@ -5,6 +5,9 @@ on:
     branches: [lab/htb-delivery]
     paths:
       - "labs/delivery/**"
+      - "scripts/generate_delivery_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/LAB_WRITEUP_STANDARD.md"
       - "challenges/delivery-identity/**"
       - "challenges/delivery-user/**"
       - "challenges/delivery-root/**"
@@ -15,6 +18,15 @@ on:
   pull_request:
     paths:
       - "labs/delivery/**"
+      - "scripts/generate_delivery_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/LAB_WRITEUP_STANDARD.md"
+      - "challenges/delivery-identity/**"
+      - "challenges/delivery-user/**"
+      - "challenges/delivery-root/**"
+      - "catalog/web-curriculum.json"
+      - "docs/WEB_ROADMAP.md"
+      - "docs/CHALLENGE_TAXONOMY.md"
       - ".github/workflows/delivery-e2e.yml"
 
 permissions:
@@ -31,32 +43,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Verify immutable Flag release
+      - name: Verify immutable release and generated Challenge writeups
         run: |
-          python3 - <<'PY'
-          import json, re
-          from pathlib import Path
-          root = Path("labs/delivery/flags")
-          manifest = json.loads((root / "releases/0.1.0.json").read_text())
-          assert manifest["version"] == "0.1.0"
-          flags = manifest["flags"]
-          assert set(flags) == {"web", "user", "root"}
-          assert len(set(flags.values())) == 3
-          for name, value in flags.items():
-              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
-              assert (root / f"{name}.txt").read_text() == value + "\n"
-          print("Delivery 0.1.0: three immutable image Flag seeds match manifest")
-          expected = {
-              "challenges/delivery-identity/Email Identity.md": [flags["web"]],
-              "challenges/delivery-user/SSH Foothold.md": [flags["web"], flags["user"]],
-              "challenges/delivery-root/Root Access.md": [flags["web"], flags["user"], flags["root"]],
-          }
-          for relative, answers in expected.items():
-              content = Path(relative).read_text(encoding="utf-8")
-              found = [line.split('"')[1] for line in content.splitlines() if line.startswith("answer:")]
-              assert found == answers, f"{relative}: Quiz answers do not match cumulative release stages"
-          print("Delivery Challenge Quiz answers: cumulative Web/User/Root stages match the immutable release")
-          PY
+          python3 scripts/generate_delivery_release.py --version 0.1.0 --check
+          python3 scripts/sync_challenge_writeups.py --lab delivery --check
+          git diff --exit-code -- labs/delivery/flags challenges/delivery-identity challenges/delivery-user challenges/delivery-root
 
       - name: Build one target image
         run: docker build --pull -t ttp-delivery:ci -f labs/delivery/Dockerfile labs/delivery
@@ -88,6 +79,13 @@ jobs:
 
       - name: Record target runtime resources
         run: docker stats --no-stream --format 'DELIVERY_MEMORY={{.MemUsage}} DELIVERY_PIDS={{.PIDs}}' delivery-ci
+
+      - name: Inspect image layer and runtime footprint
+        run: |
+          docker history --no-trunc --format 'LAYER_SIZE={{.Size}} CREATED_BY={{.CreatedBy}}' ttp-delivery:ci
+          docker exec delivery-ci sh -c 'du -xhd1 /opt /usr /var 2>/dev/null | sort -h'
+          docker exec delivery-ci sh -c 'du -xhd2 /opt/mattermost 2>/dev/null | sort -h | tail -n 40'
+          docker exec delivery-ci sh -c 'du -xhd2 /usr 2>/dev/null | sort -h | tail -n 40'
 
       - name: Verify public and application entry points
         run: |

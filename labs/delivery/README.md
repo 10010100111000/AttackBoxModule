@@ -1,8 +1,8 @@
-# HTB Delivery — single-target reconstruction
+# HTB Delivery — TryToPwn reconstruction
 
-**Status: implementation in progress; not accepted or released.** The single-container target, staged Challenges, and player-side CI are under active verification. Do not merge or publish until the normal business flows and every open Flag stage pass on the final commit.
+**Current status: full player-side attack chain and restart persistence pass; image optimization and final documentation CI remain open.** This is one Linux Docker target, one image and one container. No Worker deployment or platform changes are included.
 
-## Selection
+## Reference and fidelity
 
 Primary reference: https://0xdf.gitlab.io/2021/05/22/htb-delivery.html
 
@@ -11,74 +11,61 @@ Independent corroboration:
 - https://blog.raw.pm/en/HackTheBox-Delivery-write-up/
 - https://ilias1988.me/writeups/hackthebox/machines/delivery/
 
-Delivery is a single Linux host with three player-visible services: SSH, an Nginx landing/helpdesk virtual-host pair, and Mattermost on TCP 8065. TryToPwn uses `delivery.trytopwn.test` for the public landing and Mattermost, and `helpdesk.delivery.trytopwn.test` for osTicket; the player maps both names to the target IP in their hosts file. The central learning objective is a trust-boundary failure between guest ticket creation, generated email aliases, Mattermost email verification, and internal collaboration membership. The later host path is credential reuse and offline bcrypt recovery, not a fabricated RCE.
+The original machine exposes SSH, an Nginx landing/HelpDesk pair and Mattermost on TCP 8065. The reconstruction uses `delivery.trytopwn.test` for the landing page and Mattermost, and `helpdesk.delivery.trytopwn.test` for osTicket. Players map both names to the target IP in their hosts file.
 
-## Evidence-backed path
+The original Mattermost version is identified as 5.30.0 by its response header. MariaDB 10.3.27 was observed on Debian 10. The primary write-up does not identify the exact osTicket patch release; the selected osTicket source commit is a period reconstruction candidate, not a confirmed original version.
 
-1. Enumerate the public landing page and discover the HelpDesk virtual host and Mattermost service.
-2. Open a real guest ticket in osTicket. The ticket confirmation exposes a generated `<ticket-id>@delivery.trytopwn.test` reply identity.
-3. Register a Mattermost user using that address. Mattermost sends its actual verification email through SMTP; the message must arrive in the ticket's real thread and be readable through the normal ticket-status workflow.
-4. Verify the account using the complete token URL and join the real Internal team/channel. The channel's original messages disclose the `maildeliverer` SSH credential and the password-pattern hint.
-5. Authenticate to real OpenSSH as `maildeliverer` and retrieve the User Flag.
-6. Read the actual Mattermost configuration and its MariaDB connection string, query the real Mattermost Users table, recover the root bcrypt hash, test the documented phrase variants offline, and use the recovered password with the real Linux `su` path for Root.
+## Single-target implementation
 
-No SQL injection, RCE, PwnKit, or CVE is claimed in the primary path. The main Web weakness is the email-identity trust relationship between osTicket ticket aliases and Mattermost's accepted email domain.
+One Debian 10/Buster runtime container runs:
+- Nginx 1.14-era-compatible virtual hosts and PHP-FPM 7.3.
+- Genuine osTicket source pinned to `f1e9e88a1d159ce0e9531c4984aa5ac7257e3820`.
+- Genuine Mattermost Team Edition 5.30.0 and its bundled application assets.
+- MariaDB, Postfix, OpenSSH and Supervisor.
 
-## One-container implementation boundary
+The local Postfix adapter reconstructs the observed per-ticket email alias integration. Numeric ticket aliases are accepted through a narrowly anchored recipient regexp and routed to a transport that resolves the ticket owner and invokes osTicket's supported `api/pipe.php`. It does not insert ticket-thread records directly. The adapter's sender/subject normalization is a documented reconstruction boundary, not stock osTicket behavior.
 
-One Debian-based Docker target, one image, one container. Candidate services:
-- Nginx 1.14-era-compatible virtual hosts for the public landing page and `helpdesk.delivery.test`.
-- Genuine osTicket source and PHP runtime.
-- Genuine Mattermost Team Edition 5.30.0 binary and its bundled web application, bound to the expected service port.
-- MariaDB compatible with the original 10.3 data model and both applications' database drivers.
-- Genuine OpenSSH for the `maildeliverer` and root accounts.
-- A local SMTP transport that delivers Mattermost's real verification message into the matching osTicket ticket thread through the supported `api/pipe.php` path. The original `delivery.htb` email domain is replaced with the TryToPwn-owned `.trytopwn.test` domain. **Hard gate:** the generated `<ticket-id>@delivery.test` address is observed in the original machine, but it is not a stock osTicket feature. Prove the MTA alias-to-ticket mapping and message attribution using real SMTP and osTicket thread processing; do not fake verification, pre-verify accounts, insert thread rows directly, or invent an application endpoint.
+## Verified player path
 
-Mattermost's response header identifies 5.30.0 (official release dated 16 December 2020). MariaDB was observed as 10.3.27 on Debian 10. The primary write-up does not report the exact osTicket patch version; osTicket 1.14.1 is a candidate period release, not an observed original version. Keep that distinction in all docs and CI.
+1. Enumerate the public landing page, HelpDesk and Mattermost.
+2. Open a guest osTicket ticket and observe its generated `<ticket-id>@delivery.trytopwn.test` reply identity.
+3. Register a Mattermost account using that alias. Mattermost sends a genuine verification message through SMTP.
+4. Read the message in the same ticket's real osTicket status thread and verify the account.
+5. Join the public Delivery team and Internal channel. The channel contains the Web Flag, an operational SSH credential and the password-pattern clue.
+6. SSH as `maildeliverer` and retrieve the User Flag.
+7. Read the Mattermost configuration and its MariaDB connection string, retrieve the real root user's bcrypt hash, recover the password offline from the disclosed phrase pattern, and authenticate through `su` to retrieve the Root Flag.
 
-## Normal business acceptance before exploitation
+The primary path does not claim SQL injection, RCE, PwnKit or a CVE. The Web weakness is the trust relationship between a guest-accessible ticket alias and Mattermost's email-ownership verification.
 
-- Public landing page links to both actual applications and the contact/helpdesk explanation.
-- Guest ticket creation returns a real ticket number and generated reply address.
-- Ticket status lookup with the original contact email and ticket number displays the saved ticket thread.
-- Mattermost signup, login, logout, email verification and team/channel navigation work normally.
-- SMTP verification message is persisted to the matching osTicket ticket via its genuine mail pipeline; no test-only endpoint or direct SQL thread insert.
-- SSH login, database persistence, Mattermost channel messages and account records survive container restart as expected for a fresh instance lifecycle.
-- Invalid ticket credentials, invalid verification tokens and invalid logins fail normally.
+## Flag release and Challenge mapping
 
-## Challenge / Flag design
+Use `scripts/generate_delivery_release.py --version 0.1.0` to create/reuse the immutable release, synchronize the three image seeds and update every cumulative Challenge answer. CI runs the same script with `--check`; it never rotates an existing version.
 
-Do not decide the final number of Flags until the original workflow and privilege boundaries are implemented. Candidate objectives are the Mattermost membership/credential-disclosure boundary, the SSH user identity, and the root identity. The exact placement must follow real business records and account permissions. CI-generated versioned Flags must be baked into the correct target data/files and synchronized with all Challenge quiz answers.
+| Challenge | Category | Stages |
+|---|---|---|
+| Email Identity | Web Security | Web |
+| SSH Foothold | Linux Fundamentals | Web + User |
+| Root Access | Linux Privilege Escalation | Web + User + Root |
 
-## Resource and fidelity gates
+Flag locations follow their actual boundaries: Web in a Mattermost Internal channel message, User in `/home/maildeliverer/user.txt`, and Root in `/root/root.txt`.
 
-- Keep Mattermost's bundled static web assets and official binary; do not replace the app with a lightweight imitation.
-- Use a multi-stage image build and remove build tooling, package caches and test clients from runtime.
-- Measure final image bytes, runtime memory, PID count and startup time. If the image is materially too large, investigate packaging and shared libraries before considering a different machine.
-- Record all version deviations honestly. Do not claim an original osTicket version without evidence.
-- One target container only. No Worker deployment or configuration changes.
+## CI acceptance
 
-## Current implementation and acceptance status
+`.github/workflows/delivery-e2e.yml` verifies:
+- Immutable release Manifest, image seeds and cumulative Challenge answers.
+- Generated Challenge Writeups are in sync with the single Lab mother writeup.
+- Single-target image build, health, service entry points and resource usage.
+- Postfix recipient/transport maps.
+- Guest ticket creation, actual SMTP verification mail in the real osTicket thread, Mattermost email verification and public team/channel access.
+- Web Flag, SSH User Flag, offline bcrypt dictionary recovery and Root Flag through the real `su` path.
+- Restart persistence for the ticket thread, verified Mattermost account/channel data and SSH account.
 
-The current branch contains a single Debian 10/Buster runtime image with Nginx, PHP-FPM/osTicket, MariaDB, Postfix, OpenSSH and Mattermost 5.30.0. The selected osTicket source is pinned to upstream commit `f1e9e88a1d159ce0e9531c4984aa5ac7257e3820`; 1.14.1 is a reconstruction candidate, not a confirmed original-machine patch version.
+Latest complete functional evidence before the documentation/generator additions: [run 47196300734](https://github.com/10010100111000/AttackBoxModule/actions/runs/47196300734), commit `9db1dd421bb605d04b5f183043de1059ff093027`. The final PR head must rerun all checks.
 
-The player path is intended to use only ordinary public interfaces:
-- Landing page -> guest HelpDesk ticket -> ticket-number email alias.
-- Mattermost registration -> genuine SMTP verification email -> same ticket's real osTicket thread.
-- Verified user -> public Delivery team -> Internal channel -> operational credential and password-pattern clue.
-- OpenSSH `maildeliverer` -> exposed Mattermost config -> real MariaDB Users hash -> offline bcrypt recovery -> `su` to root.
+## Resource measurements and remaining gate
 
-The Postfix alias adapter resolves the generated ticket number to its owner and invokes osTicket's supported `api/pipe.php`; it must not insert ticket-thread rows directly. Dynamic ticket recipients are accepted only by an anchored numeric-address regexp map. Ordinary aliases remain mapped through `/etc/aliases`.
+The current image measured **1,410,430,894 bytes (~1.41 GB)**. Runtime in the CI container measured **227.3 MiB and 78 PIDs** under a 2 GiB / 2 vCPU limit. The application works, but the image is too large for a compact lab target. Inspect image-layer and directory breakdown, remove only unnecessary runtime files/packages, then rerun the complete E2E and restart test. Do not replace genuine Mattermost/osTicket behavior with mock services to reduce size.
 
-The current CI adds:
-- Immutable Manifest/seed/Challenge answer checks.
-- Single-target build, health, public landing, osTicket and Mattermost readiness.
-- Postfix recipient/transport map checks.
-- Player-side ticket creation, actual Mattermost verification email retrieval, account verification, team/channel membership, Web Flag, SSH User Flag, offline bcrypt cracking and real `su` Root Flag.
-- Container restart followed by ticket-thread, verified Mattermost account and SSH account persistence checks.
+## Acceptance decision
 
-**Evidence status:** these are implemented acceptance gates, not a claim of passing tests. The latest known pre-fix player E2E failed because Postfix rejected the generated ticket alias before delivery. The corrected branch must pass a fresh CI run before any stage is marked verified.
-
-## Acceptance
-
-The target must build, start healthy, pass ordinary business acceptance, persist real ticket/email verification, and pass independent player-side E2E through each open Flag boundary. Every claim in this README must be backed by the final commit's CI evidence. No merge, GHCR publication, or Worker work is part of this branch task.
+No merge or GHCR release until the optimized final image, release generator, Challenge/Writeup synchronization, business checks, full player-side Flag chain and restart persistence all pass on the final PR commit.

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "delivery-identity": [
+      "web-flag"
+    ],
+    "delivery-user": [
+      "web-flag",
+      "user-flag"
+    ],
+    "delivery-root": [
+      "web-flag",
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
