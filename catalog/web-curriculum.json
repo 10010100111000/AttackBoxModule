@@ -2694,7 +2694,7 @@
       "path": "labs/chemistry",
       "track": "web",
       "provisional_difficulty": "easy",
-      "primary_category": "deserialization",
+      "primary_category": "command_injection",
       "secondary_categories": [
         "file_read",
         "service_pivot",
@@ -2708,8 +2708,8 @@
       "variant_profile": {
         "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
         "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
-        "key_constraint_or_mechanism": "CIF parsing reaches vulnerable pymatgen JonesFaithfulTransformation eval; internal root-owned aiohttp static route uses follow_symlinks=True",
-        "attack_path": "CIF upload -> pymatgen CVE-2024-23346 RCE as app -> SQLite credential recovery -> SSH rosa/User Flag -> tunnel to loopback monitoring site -> aiohttp CVE-2024-23334 traversal -> root SSH private key -> Root Flag",
+        "key_constraint_or_mechanism": "CIF transformation string reaches pymatgen's vulnerable eval() path; root-owned internal aiohttp static route uses follow_symlinks=True",
+        "attack_path": "CIF upload -> pymatgen CVE-2024-23346 arbitrary Python code execution as app -> SQLite credential recovery -> SSH rosa/User Flag -> SSH local tunnel to loopback monitor -> aiohttp CVE-2024-23334 path traversal -> root SSH private key -> Root Flag",
         "incremental_learning_value": "One machine links a real scientific file parser vulnerability, credential recovery, SSH pivoting, local port forwarding and a separate internal static-file traversal boundary.",
         "confidence": "Planning based on public HTB writeup and upstream security advisories; exact source/runtime and dependency pins must be confirmed during implementation."
       },
