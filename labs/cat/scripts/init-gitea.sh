@@ -19,8 +19,6 @@ APP_NAME = Cat
 RUN_USER = git
 RUN_MODE = prod
 WORK_PATH = /var/lib/gitea
-APP_DATA_PATH = /var/lib/gitea/data
-
 [database]
 DB_TYPE = sqlite3
 PATH = /var/lib/gitea/data/gitea.db
