@@ -306,6 +306,7 @@ def ssh_stages(expected_user_flag, expected_root_flag, base_phrase):
     try:
         user_flag = ssh_command(client, "cat /home/maildeliverer/user.txt")
         require(user_flag == expected_user_flag, "SSH User Flag mismatch")
+        print("PASS: User stage — Flag retrieved through the real OpenSSH account")
 
         config_text = ssh_command(client, "cat /opt/mattermost/config/config.json")
         config = json.loads(config_text)
@@ -341,6 +342,7 @@ def ssh_stages(expected_user_flag, expected_root_flag, base_phrase):
             output += channel.recv(4096)
         text = output.decode("utf-8", "replace")
         require(expected_root_flag in text, "Root Flag not obtained through the real su authentication path")
+        print("PASS: Root stage — Flag retrieved after offline bcrypt recovery and real su authentication")
         return root_password
     finally:
         client.close()
@@ -356,6 +358,7 @@ def main():
     thread = ticket_thread(session, ticket_number)
     verify_mattermost_email(thread)
     base_phrase = mattermost_channel_flag(user_id, flags["web"])
+    print("PASS: Web stage — Flag retrieved from the real Mattermost Internal channel")
     root_password = ssh_stages(flags["user"], flags["root"], base_phrase)
     STATE.write_text(json.dumps({
         "ticket_number": ticket_number,

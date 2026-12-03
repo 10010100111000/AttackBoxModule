@@ -8,11 +8,15 @@ RUN mkdir -p /src/osticket /opt/mattermost \
 RUN curl -fsSL --retry 3 "https://releases.mattermost.com/${MATTERMOST_VERSION}/mattermost-team-${MATTERMOST_VERSION}-linux-amd64.tar.gz" -o /tmp/mattermost.tar.gz \
  && tar -xzf /tmp/mattermost.tar.gz -C /opt \
  && test -x /opt/mattermost/bin/mattermost \
+ && rm -rf /opt/mattermost/prepackaged_plugins \
  && rm -f /tmp/mattermost.tar.gz
 
 FROM debian:buster-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORKDIR /opt/delivery
+RUN groupadd --system mattermost \
+ && useradd --system --gid mattermost --home-dir /opt/mattermost --shell /usr/sbin/nologin mattermost \
+ && useradd --create-home --home-dir /home/maildeliverer --shell /bin/bash maildeliverer
 RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' 'deb http://archive.debian.org/debian-security buster/updates main' > /etc/apt/sources.list \
  && printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive \
  && echo 'postfix postfix/main_mailer_type select Internet Site' | debconf-set-selections \
@@ -20,11 +24,11 @@ RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' 'deb http:/
  && apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl nginx \
       php7.3-cli php7.3-fpm php7.3-mysql php7.3-gd php7.3-mbstring php7.3-xml php7.3-curl php7.3-intl php7.3-zip php7.3-gettext php7.3-imap \
-      mariadb-server mariadb-client postfix supervisor openssh-server python3 python3-pymysql procps iproute2 netcat-openbsd \
+      mariadb-server mariadb-client postfix supervisor openssh-server python3 python3-pymysql iproute2 \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /usr/share/doc/* /usr/share/man/* /usr/share/locale/*
-COPY --from=source /src/osticket /var/www/osticket
-COPY --from=source /opt/mattermost /opt/mattermost
-COPY public/ /var/www/delivery/
+COPY --chown=www-data:www-data --from=source /src/osticket /var/www/osticket
+COPY --chown=mattermost:mattermost --from=source /opt/mattermost /opt/mattermost
+COPY --chown=www-data:www-data public/ /var/www/delivery/
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/supervisord.conf /etc/supervisor/supervisord.conf
 COPY config/mattermost.json /opt/mattermost/config/config.json
@@ -41,10 +45,9 @@ COPY scripts/seed_mattermost.py /usr/local/bin/delivery-seed-mattermost.py
 COPY flags/ /opt/delivery/flags/
 RUN set -eux; cat /tmp/delivery-master.cf >> /etc/postfix/master.cf; rm -f /tmp/delivery-master.cf; \
     ln -sf /usr/bin/mysql /usr/bin/mariadb; \
-    groupadd --system mattermost; useradd --system --gid mattermost --home-dir /opt/mattermost --shell /usr/sbin/nologin mattermost; \
-    useradd --create-home --home-dir /home/maildeliverer --shell /bin/bash maildeliverer; \
-    mkdir -p /run/php /run/sshd /run/mysqld /var/log/supervisor /var/lib/delivery /opt/mattermost/logs; \
-    chown -R mattermost:mattermost /opt/mattermost; chown -R www-data:www-data /var/www/osticket /var/www/delivery; \
+    mkdir -p /run/php /run/sshd /run/mysqld /var/log/supervisor /var/lib/delivery; \
+    install -d -o mattermost -g mattermost -m 0750 /opt/mattermost/data /opt/mattermost/logs /opt/mattermost/plugins /opt/mattermost/client/plugins /opt/mattermost/prepackaged_plugins; \
+    install -d -o www-data -g www-data -m 0750 /var/www/osticket/include; \
     chmod 0755 /usr/local/bin/delivery-entrypoint /usr/local/bin/delivery-healthcheck /usr/local/bin/delivery-ticket-pipe.py /usr/local/bin/delivery-seed-mattermost.py; \
     ln -s /usr/bin/mysqladmin /usr/bin/mariadb-admin; \
     php -v | head -n 1; php -m | grep -E '^(curl|gd|gettext|intl|mbstring|mysqli|pdo_mysql|xml|zip)$'; nginx -t
