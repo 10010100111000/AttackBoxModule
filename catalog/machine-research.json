@@ -68,9 +68,10 @@
       },
       "by_status": {
         "candidate_recorded": 90,
-        "not_reviewed": 215,
+        "not_reviewed": 214,
         "existing_lab": 34,
-        "implementation_in_progress": 1
+        "implementation_in_progress": 1,
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -1618,13 +1619,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "01 Feb 2025",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "已完成单台 Debian Docker 靶机重建，三枚固定版本 Flag、三个复用 Challenge 和真实玩家侧 Web→User→Root 完整攻击链 E2E 均通过（CI #47202837446）。公开 PHP 应用来源与私有 Employee Management 仓库的重建边界均已记录。当前等待独立 PR 合并 main；GHCR 镜像将在 main 合并后由 lab-images.yml 自动构建发布。",
         "tags": [
           "ubuntu",
           "feroxbuster",
@@ -1647,7 +1648,8 @@
           "cve-2024-6886",
           "swaks"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/07/05/htb-cat.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/07/05/htb-cat.html",
+        "merge_status": "e2e_passed_pending_merge"
       },
       {
         "id": "data",
