@@ -28,7 +28,7 @@ mkdir -p /run/sshd
 cd /opt/monitoring_site
 python /opt/monitoring_site/app.py &
 MONITOR_PID=$!
-runuser -u app -- env HOME=/home/app python /home/app/app.py &
+runuser -u app -- sh -c "cd /home/app && exec env HOME=/home/app python /home/app/app.py" &
 APP_PID=$!
 /usr/sbin/sshd -D -e &
 SSHD_PID=$!
