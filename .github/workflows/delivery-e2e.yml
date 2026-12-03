@@ -93,7 +93,17 @@ jobs:
 
       - name: Inspect target logs on failure
         if: failure()
-        run: docker logs delivery-ci || true
+        run: |
+          docker logs delivery-ci || true
+          mkdir -p /tmp/delivery-debug
+          for file in osticket-prereq.html osticket-config.html osticket-install-form.html osticket-install-result.html; do
+            docker cp "delivery-ci:/tmp/$file" "/tmp/delivery-debug/$file" >/dev/null 2>&1 || true
+          done
+          for file in /tmp/delivery-debug/*.html; do
+            [ -f "$file" ] || continue
+            echo "--- $file ---"
+            sed 's/<[^>]*>/ /g' "$file" | tr -s ' ' | grep -iE 'error|failed|unable|requires|invalid|database|missing|writable' | head -n 30 || true
+          done
 
       - name: Cleanup
         if: always()
