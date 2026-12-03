@@ -1,7 +1,6 @@
 ---
 category: Web Security
 tags:
-  - Access Control
   - IDOR
 summary: An internal office directory contains information that ordinary sellers should not see.
 level: medium
