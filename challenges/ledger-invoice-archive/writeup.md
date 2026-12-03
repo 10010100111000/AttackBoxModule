@@ -12,29 +12,29 @@ The normal workflow is: sign in, select a customer, add one or more products to 
 
 ## Invoice archive - horizontal access across sellers
 
-After signing in as the demonstration seller, open the invoice list and inspect the links to individual invoices. The detail route is \`/invoice/<invoice_id>\`. The identifier is a database primary key, so it is an object reference supplied by the client.
+After signing in as the demonstration seller, open the invoice list and inspect the links to individual invoices. The detail route is `/invoice/<invoice_id>`. The identifier is a database primary key, so it is an object reference supplied by the client.
 
-The upstream route loads the requested record with \`db.session.get(Invoice, invoice_id)\`. In the original application, the handler then compares \`invoice.s_id\` with the seller ID in the session. The training patch removes that owner comparison while retaining the login and seller-role decorators. The route therefore verifies that the caller is a seller, but not that the requested invoice belongs to that seller.
+The upstream route loads the requested record with `db.session.get(Invoice, invoice_id)`. In the original application, the handler then compares `invoice.s_id` with the seller ID in the session. The training patch removes that owner comparison while retaining the login and seller-role decorators. The route therefore verifies that the caller is a seller, but not that the requested invoice belongs to that seller.
 
 Keep the login session in a cookie jar and request another seller's invoice:
 
-\`\`\`sh
+```sh
 curl -i -c ledger.cookies \\
   -d 'email=alex@ledger.local&password=ledger2026' \\
   http://TARGET:8000/login
 
 curl -i -b ledger.cookies http://TARGET:8000/invoice/2
-\`\`\`
+```
 
 The response contains the invoice details and its customer information. The finance customer's display name contains the first Flag. This is a horizontal Insecure Direct Object Reference (IDOR): the caller remains in the seller role but crosses into another seller's data by changing an object identifier.
 
 The important distinction is between authentication and object authorization. Requiring a valid session is not sufficient when a route accepts a client-controlled identifier. A robust implementation scopes the lookup to the current seller:
 
-\`\`\`python
+```python
 invoice = Invoice.query.filter_by(
     invoice_no=invoice_id,
     s_id=session["user_id"],
 ).first_or_404()
-\`\`\`
+```
 
 The server should return a not-found or forbidden response when no owned invoice matches. Hiding links in the interface is not a security boundary because the route remains directly addressable.
