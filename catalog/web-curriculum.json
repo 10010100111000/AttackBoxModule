@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "b5394b91607c653f9516812befbe7bb8a5df9631",
+  "main_snapshot_commit": "c57939049814708940f62811ddcda918b918a02c",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2546,8 +2546,8 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
-      "note": "单容器 HTB Perfection 重建。原始 Sinatra 路由、五组成绩计算表单、行锚点验证与 ERB result(binding) 漏洞按公开源码分析复现。专用 CI #47165013073 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,395 bytes，运行内存 42.91 MiB，11 PIDs。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
+      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。最新主分支专用 CI #47167560639 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
         "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
@@ -2568,8 +2568,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
-      "e2e_ci_commit": "75a0118148e5d43b0329236e307309213c6d8f5c",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
+      "e2e_ci_commit": "ecd70237353b3243d02384b077909ff29781062a",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "perfection-web",
@@ -3399,6 +3399,22 @@
       "review_note": "Deferred from the current production queue. Retained as a standalone HTB candidate for possible later selection; do not combine it with other machines.",
       "supplemental_objective": "One target image reused by a focused Web Challenge (User Flag) and integrated Linux Privilege Escalation Challenge (User + Root Flags). Browser-context internal fetch and Bash arithmetic command injection lead to larry; sudo CPython 3.12 pycache poisoning leads to root. No artificial third Flag: SSH is not a separate privilege boundary.",
       "selection_note": "当前先完成 HTB Conversor 的单机复刻。Browsed 仅作为后续独立候选保留，不属于当前制作队列。"
+    },
+    {
+      "id": "hacknet",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/hacknet",
+      "skills": [
+        "ssti.engine-detection",
+        "ssti.object-access",
+        "deserialization.unsafe-parse",
+        "information_disclosure.chain-credential"
+      ],
+      "signature": "Social-network username -> Django Template.from_string SSTI -> account disclosure -> SSH mikey -> writable FileBasedCache pickle -> sandy -> GPG private-key recovery -> SQL backup diff -> Linux root",
+      "source_status": "writeup_verified",
+      "review_status": "in_progress",
+      "review_note": "0xdf source excerpt confirms the vulnerable likes() implementation, Django mysql backend, Gunicorn 22.0.0, FileBasedCache location/TTL, cache directory permissions, GPG-encrypted SQL backups and credential reuse. Complete original app source and exact Django/Python/MySQL server versions were not found; the ordinary application is reconstructed from public evidence, and compatibility versions must be disclosed.",
+      "supplemental_objective": "One Debian 12 target container with two real Flag boundaries: mikey User and Linux root. sandy is an intermediate Gunicorn/cache-execution identity and does not receive an artificial Flag. No container escape or second target container."
     }
   ],
   "lightweight_selection_policy": {
@@ -3434,12 +3450,12 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Previous 已合并 main；当前由用户确认继续完成 HTB Perfection。Perfection 的单容器完整攻击链 E2E 已通过，先完成最新 main 同步、文档校验与 PR #194 合并，再选择下一台。",
+    "preferred_start": "HTB Perfection PR #194 已合并 main，完整攻击链 E2E 与 GHCR 发布通过。下一台选择 HTB HackNet；公开 Writeup 已核实攻击链，现进入单机实现。原始 Django 应用源码及 Django/MySQL 精确版本未找到，必须在 source-lock 中如实披露并用真实 Django、MySQL-compatible 数据库、Gunicorn、Nginx、OpenSSH 与 GPG 复现。一次只制作一台，Worker 部署不属于范围。",
     "next_candidates": [
-      "perfection"
+      "hacknet"
     ],
-    "next_review": "2026-12-04：HTB Previous 已合并 main。当前 HTB Perfection 的真实 HTTP SSTI -> Hashcat -> SSH -> sudo Root 全链 E2E 已通过（CI #47163226748）；完成 PR #194 最新 main 同步、文档校验和合并后，再选择下一台。候选库继续冻结，Java 排最后。",
-    "selection_reason": "HTB Previous 补充现代 Next.js Middleware 授权绕过、真实下载路径遍历、SSH 凭据发现和 Terraform 提权链；四阶段 Flag 分别对应独立学习目标。",
+    "next_review": "2026-12-04：Perfection PR #194 已合并 main（c57939049814708940f62811ddcda918b918a02c），主分支完整链 E2E #47166641613 与 GHCR 发布 #47166641626 通过。HTB HackNet 接替成为下一台 Lab，已建立 lab/htb-hacknet 分支。0xdf 公开资料确认 Django likes() 模板注入、SSH mikey、FileBasedCache/Pickle 反序列化为 sandy、GPG 私钥口令恢复和 SQL 备份差异至 Linux root。原始应用源码、Django/Python/MySQL 精确版本未公开，须明确标注重建与兼容性选择。",
+    "selection_reason": "HackNet 提供与已完成机器不同的 Python/Django 攻击链：用户名字段进入 Django Template.from_string 的 SSTI/数据泄露、真实 FileBasedCache pickle 反序列化与目录权限组合、GPG 私钥口令恢复和历史 SQL 备份差异；完整单机链不依赖容器逃逸，且可在一个 Debian 12 Docker 目标内重建。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",

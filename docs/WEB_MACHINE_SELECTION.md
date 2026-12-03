@@ -28,7 +28,9 @@
 
 ## 当前制作顺序
 
-用户选定的 **HTB Previous** 已完成四阶段真实攻击链 E2E（[CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)）：Next.js Middleware 绕过、下载路径遍历、NextAuth 凭据恢复与 SSH、sudo Terraform Provider symlink Root 均通过。目标镜像 154,088,097 bytes，运行内存 49.7 MiB、18 PIDs。PR #189 已同步最新 main，待完成合并；合并前不启动下一台。
+HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811ddcda918b918a02c`）。主分支 HTTP ERB SSTI → Hashcat → SSH → sudo 完整攻击链 E2E #47166641613 通过，GHCR 发布 #47166641626 成功；目标镜像 68,073,528 bytes，运行内存 42.74 MiB、11 PIDs。
+
+下一台已选定 **HTB HackNet**，研究证据与单机复现边界见 [HackNet 选型与复现计划](research/HTB_HACKNET_SELECTION_PLAN.md)。分支 `lab/htb-hacknet` 从当前 main 创建。公开 Writeup 支持 Django 模板注入、SSH、FileBasedCache/Pickle、GPG 加密备份和 Root 凭据复用；完整原始应用源码及 Django/Python/MySQL 精确版本未公开，需明确记录重建和兼容性选择。只制作一个 Debian 12 目标容器，不处理 Worker。
 
 候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
