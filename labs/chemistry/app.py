@@ -5,7 +5,7 @@ import os
 import uuid
 from pathlib import Path
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, send_from_directory, url_for
 from flask_login import (
     LoginManager,
     UserMixin,
@@ -138,10 +138,15 @@ def logout():
     return redirect(url_for("index"))
 
 
+@app.route("/example.cif")
+def example_cif():
+    return send_from_directory(BASE / "static", "example.cif", as_attachment=True)
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    structures = Structure.query.filter_by(user_id=current_user.id).all()
+    structures = Structure.query.filter_by(user_id=current_user.id).order_by(Structure.id.desc()).all()
     return render_template("dashboard.html", structures=structures)
 
 
@@ -228,10 +233,6 @@ def delete_structure(identifier):
     db.session.commit()
     return redirect(url_for("dashboard"))
 
-
-@app.route("/healthz")
-def healthz():
-    return {"status": "ok"}
 
 
 if __name__ == "__main__":
