@@ -26,7 +26,14 @@ def preview(url):
         return res.read().decode("utf-8").strip()
 
 assert b"Editorial Tiempo Arriba" in get("/")
-assert b'name="bookurl"' in get("/upload")
+upload_html = get("/upload").decode()
+assert 'name="bookurl"' in upload_html
+assert 'accept="image/jpeg,image/png"' in upload_html
+assert 'id="preview-status"' in upload_html
+assert "function clearCoverPreview()" in upload_html
+assert "coverUrl.addEventListener('input',clearCoverPreview)" in upload_html
+assert "coverFile.addEventListener('change',clearCoverPreview)" in upload_html
+print("PASS: cover preview state is invalidated when the URL or selected file changes", flush=True)
 assert b"ideas" in get("/about")
 assert json.loads(get("/healthz"))["status"] == "ok"
 with socket.create_connection((HOST, 22), timeout=5) as connection:
