@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan — researched candidates and earlier plan
 
 **Research snapshot:** 2026-12-04; use the candidate technical notes as an input for building future Labs.  
-**Current completion/CI status:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md). Code 的完整攻击链 E2E 已通过；HTB Previous 四阶段完整攻击链 E2E 已通过（CI #47154889678），PR #189 已同步最新 main，待合并。Conversor 当前为 Web/User 部分交付，Root 延后；Cronos 已合并且四阶段 E2E 通过。Ledger 的三个业务授权 Flag 阶段 E2E 已通过。  
+**Current completion/CI status:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md). HTB Perfection PR #194 已合并 main，完整 HTTP → Hashcat → SSH → sudo E2E 通过（[CI #47166641613](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613)），GHCR 发布通过（[CI #47166641626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626)）。Previous、Cronos、Era、Dog 等状态以 catalog 为准；Conversor 的 Web/User 已交付，Root 仍延期。  
 **How to use:** Candidate descriptions, implementation notes and source references remain useful and may be updated. The historic 32-Lab count and dated 'next Lab' order are not binding; verify them against main before implementation.
 
 ## Challenge category policy
