@@ -14,7 +14,7 @@ The current site is an independent pet-blog content seed inside the genuine CMS.
 
 ## Ordinary business surface
 
-The installed CMS provides an actual homepage with eight stored posts, article detail pages, an About page, native search with real index and empty results, native login and password-reset forms, authenticated CMS management, create/edit article persistence and logout. It is **not** an attack-only Web mockup. Any native feature beyond the tested surfaces may need additional validation.
+The installed CMS provides an actual homepage with eight stored posts, article detail pages, an About page, native search with real index and empty results, native login and password-reset forms (the recovery form is present, but outbound email delivery is not configured, so a complete reset cannot be completed), authenticated CMS management, create/edit article persistence and logout. It is **not** an attack-only Web mockup. The native password-recovery route currently has no configured SMTP transport; do not present password recovery as operational until a real mail service or an explicit local delivery mechanism is added. Any native feature beyond the tested surfaces may need additional validation.
 
 The business CI runs entirely against an isolated disposable container. Its HTTP client checks real assets, content creation, editing, search, invalid and valid login, protected admin pages, logout and article persistence across a container restart. It does **not** claim full-chain attack E2E, Flag availability or all CMS administrative features.
 
