@@ -6,7 +6,6 @@ import getpass
 import hashlib
 import json
 import os
-import pwd
 import re
 import shlex
 import subprocess
