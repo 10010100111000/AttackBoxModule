@@ -34,7 +34,7 @@ One Debian-based Docker target, one image, one container. Candidate services:
 - Genuine OpenSSH for the `maildeliverer` and root accounts.
 - A local SMTP transport that delivers Mattermost's real verification message to osTicket's supported email-piping interface. No fake verification route, preverified account, static token, or synthetic ticket-thread insertion.
 
-The original osTicket patch version is not established by the primary write-up. A 1.14.x release is a plausible period match, but it must not be described as an observed original version until corroborated. Pin a real upstream tag and record it as the selected reconstruction version. Mattermost's response header identifies 5.30.0. The MariaDB service was observed as 10.3.27 on Debian 10.
+Mattermost's response header identifies 5.30.0 (official release dated 16 December 2020). MariaDB was observed as 10.3.27 on Debian 10. The primary write-up does not report the exact osTicket patch version; osTicket 1.14.1 is a candidate period release, not an observed original version. Keep that distinction in all docs and CI.
 
 ## Normal business acceptance before exploitation
 
