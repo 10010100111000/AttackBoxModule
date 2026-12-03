@@ -74,7 +74,8 @@ jobs:
           PY
       - name: Verify native CMS Website interaction and Web Flag
         run: |
-          ADMIN_PASSWORD=admin BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
+          BOARDLIGHT_CREDENTIAL_OUTPUT=/tmp/boardlight-ssh-password \
+            ADMIN_PASSWORD=admin BOARDLIGHT_BASE=http://crm.boardlight.trytopwn.test:18080 \
             python3 labs/boardlight/tests/test_native_website.py
       - name: Read-only Enlightenment account and authorization diagnostics
         run: |
@@ -82,7 +83,7 @@ jobs:
           docker exec boardlight-ci getent group adm
           docker exec boardlight-ci sh -c 'grep -E "^[[:space:]]*(user:|group:)" /etc/enlightenment/sysactions.conf | tail -n 30'
           docker exec boardlight-ci stat -c '%n %a %U %G' /usr/lib/x86_64-linux-gnu/enlightenment/utils/enlightenment_sys
-      - name: Verify genuine SSH User and local privileged-helper stages
+      - name: Verify continuous Web-to-SSH-to-Root attack chain
         run: bash labs/boardlight/tests/test_linux_stages.sh
       - name: Check runtime and restart
         run: |
