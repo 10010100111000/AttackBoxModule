@@ -1,6 +1,6 @@
 # HTB Cat — single-target reconstruction
 
-**Status:** initial implementation in progress. The original PHP application files and visual assets are reused from a public source mirror. The target uses one Debian-based container; PHP, SSH, local SMTP, Gitea 1.22.0 and both real Chromium review workflows run inside that one target.
+**Status:** implementation and single-target smoke CI are in place; full player-path E2E is still being completed. The original PHP application files and visual assets are reused from a public source mirror. The target uses one Debian-based container; PHP, SSH, local SMTP, upstream Gitea 1.22.0 and both real Chromium review workflows run inside that one target.
 
 ## Preserved attack chain
 
@@ -18,11 +18,13 @@ Only HTTP/80 and SSH/22 are exposed by the target. Gitea binds to 127.0.0.1:3000
 
 ## Fidelity notes
 
-- The original public PHP source, CSS and cat images are retained without replacing its business pages with mock forms.
-- The app uses the original /databases/cat.db SQLite location and original MD5 user records.
+- The original public Cat PHP source, CSS, images and business routes are retained from the pinned source mirror.
+- The application uses the original /databases/cat.db location, original user hashes, empty pending-submission table and accepted-cat records.
 - The Gitea service is the upstream 1.22.0 binary, not a fake Git UI or a reimplemented CVE.
-- The two reviewer workflows use a real headless Chromium browser. The first reviews cat submissions as Axel; the second reviews mail-submitted Gitea repositories as the Gitea administrator.
-- The target image is the only deliverable. The CI attacker/browser callback client is temporary and is never published.
+- The private Employee Management repository preserves the recovered README and Basic Auth entry point. Its dashboard, styling and Chart.js asset are reconstructed as a working development prototype because the original private repository source is not publicly available.
+- Chart.js 2.9.4 is an upstream MIT-licensed dependency; see THIRD-PARTY-NOTICES.md.
+- The reviewer is a single real Chromium process which handles both cat submissions and mail-submitted Gitea repositories.
+- The target image is the only published deliverable. The temporary player-side E2E client is not part of the target image.
 
 ## Build
 
@@ -32,4 +34,4 @@ docker run -d --name cat-local -p 127.0.0.1:8080:80 -p 127.0.0.1:2222:22 ttp-cat
 docker inspect -f '{{.State.Health.Status}}' cat-local
 ~~~
 
-This README describes the intended chain. No full-chain E2E pass is claimed until the dedicated workflow has exercised each real boundary and retrieved the exact versioned Flags.
+The current CI validates Flag generation, startup, the original PHP routes, exposed Git metadata, real Gitea 1.22.0, private repository access, loopback-only internal services, SSH, SQLite seeds, Flag permissions and resource usage. It does not yet claim a full player-path exploit-chain pass.
