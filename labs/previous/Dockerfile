@@ -96,6 +96,7 @@ provider_installation {
 TFR
 chown jeremy:jeremy /home/jeremy/.terraformrc
 chmod 0664 /home/jeremy/.terraformrc
+HOME=/home/jeremy /usr/bin/terraform -chdir=/opt/examples apply -auto-approve
 chown -R root:root /opt/examples
 nginx -t
 test -s .next/server/pages/api/auth/'[...nextauth].js'

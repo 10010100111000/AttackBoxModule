@@ -19,7 +19,7 @@ The original complete application source is not publicly available. The ordinary
 | 1 | Next.js Middleware authentication bypass | Flag rendered by the protected /docs/examples page |
 | 2 | Directory traversal in the real example download route | Standalone flag2.txt beside the compiled NextAuth handler in .next/server/pages/api/auth/ |
 | 3 | Inspect the compiled NextAuth handler, recover the configured account credential, then authenticate over OpenSSH | /home/jeremy/user.txt |
-| 4 | Abuse the sudo Terraform command, preserved HOME/TF_VAR_source_path, writable .terraformrc, and provider development override; use a symlink to make the root provider read the protected file | /root/root.txt, copied by the genuine provider into the existing public example file and retrieved over HTTP |
+| 4 | Abuse the sudo Terraform command, preserved HOME/TF_VAR_source_path, writable .terraformrc, and provider development override; use a symlink to make the root provider read the protected file | /root/root.txt, copied by the genuine provider into the public examples directory and retrieved over SSH |
 
 Flag 2 is intentionally a separate flag2.txt. It is adjacent to the compiled authentication handler but is not embedded in the JavaScript bundle. Players can read it directly with the download traversal; source inspection is only required to discover the SSH credential for Flag 3.
 
@@ -52,7 +52,7 @@ Add 127.0.0.1 previous.test to the local hosts file when testing the published p
 - The genuine download path traversal reads flag2.txt and the compiled NextAuth handler over HTTP.
 - The credential recovered from the compiled handler authenticates over real SSH and retrieves the exact User Flag.
 - jeremy cannot directly read /root/root.txt.
-- The actual sudo Terraform command runs the real custom provider as root; a symlinked source path passes the weak Terraform validation, the provider reads the root-only file and copies it into the existing public example path, and an ordinary HTTP GET retrieves the exact Root Flag.
+- The actual sudo Terraform command runs the real custom provider as root; a symlinked source path passes the weak Terraform validation, the provider reads the root-only file and copies it into the public examples directory, and jeremy retrieves the exact Root Flag over SSH.
 - Manifest, image seeds and all Challenge answers match the immutable release version.
 
 The current branch has not yet passed Docker build or E2E. No successful CI run, image-size measurement, GHCR publication or Worker deployment is claimed.

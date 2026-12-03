@@ -57,9 +57,6 @@ func createExample(ctx context.Context, data *schema.ResourceData, meta interfac
 	if err := os.WriteFile(destination, contents, 0644); err != nil {
 		return diag.FromErr(err)
 	}
-	if err := os.Chown(destination, 0, 0); err != nil {
-		return diag.FromErr(err)
-	}
 	if err := data.Set("destination_path", destination); err != nil {
 		return diag.FromErr(err)
 	}
