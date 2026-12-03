@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Task;
 use App\Rules\SafeUrlRule;
 use Illuminate\Http\Request;
+use Cron\CronExpression;
 
 class TaskController extends Controller
 {
@@ -20,7 +21,16 @@ class TaskController extends Controller
         $validatedData = $request->validate([
             'webhookUrl' => ['required', 'url', new SafeUrlRule()],
             'monitoredUrl' => ['required', 'url', new SafeUrlRule()],
-            'frequency' => ['required'],
+            'frequency' => [
+                'required',
+                'string',
+                'max:100',
+                function ($attribute, $value, $fail) {
+                    if (!CronExpression::isValidExpression($value)) {
+                        $fail('The frequency must be a valid cron expression.');
+                    }
+                },
+            ],
             'onlyError' => ['required', 'boolean'],
         ]);
 
