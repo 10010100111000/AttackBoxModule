@@ -26,7 +26,7 @@ The database listens only on loopback. The target exposes HTTP and SSH only. App
 
 The reconstructed social network provides:
 - account registration, sign-in and sign-out;
-- profile viewing, editing, visibility controls and profile-image upload;
+- profile viewing, editing, visibility controls and real ImageField profile-image uploads (PNG/JPEG/WebP validated with Pillow);
 - post creation, Explore feed, keyword search and pagination;
 - like/unlike actions and the likes fragment;
 - contact requests, acceptance, comments restricted to contacts, and private messages.

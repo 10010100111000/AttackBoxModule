@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
                 ("email", models.EmailField(max_length=254, unique=True)),
                 ("username", models.CharField(max_length=150, unique=True)),
                 ("password", models.CharField(max_length=255)),
-                ("picture", models.CharField(default="/static/avatar.svg", max_length=255)),
+                ("picture", models.ImageField(default="avatar.svg", upload_to="avatars/")),
                 ("about", models.TextField(blank=True)),
                 ("contact_requests", models.PositiveIntegerField(default=0)),
                 ("unread_messages", models.PositiveIntegerField(default=0)),

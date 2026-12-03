@@ -24,6 +24,7 @@ COPY --from=python-builder /opt/venv /opt/venv
 COPY requirements.txt manage.py /var/www/HackNet/
 COPY HackNet/ /var/www/HackNet/HackNet/
 COPY SocialNetwork/ /var/www/HackNet/SocialNetwork/
+COPY SocialNetwork/static/avatar.svg /var/www/HackNet/media/avatar.svg
 COPY config/seed.json /root/hacknet-seed.json
 COPY archive/create.sql /usr/local/share/hacknet/archive/create.sql
 COPY archive/add_followup.sql /usr/local/share/hacknet/archive/add_followup.sql

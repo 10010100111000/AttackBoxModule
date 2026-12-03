@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 import re
+import struct
+import zlib
 
 import requests
 
@@ -65,6 +67,18 @@ def post(client: requests.Session, path: str, data: dict[str, str]) -> requests.
     )
 
 
+def png_1x1() -> bytes:
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"\x00\xff\x00\x00\xff"))
+        + chunk(b"IEND", b"")
+    )
+
+
 def main() -> None:
     home = requests.get(BASE + "/", headers={"Host": HOST}, timeout=15)
     require(home.status_code == 200 and "Create an account" in home.text, "Public home page is not functional")
@@ -120,11 +134,14 @@ def main() -> None:
             "about": "Profile updates persist.",
             "is_public": "on",
         },
+        files={"picture": ("profile.png", png_1x1(), "image/png")},
         headers={"Referer": f"http://{HOST}/profile/edit"},
         allow_redirects=False,
         timeout=15,
     )
     require(edited.status_code == 302, "Profile update failed")
+    updated_profile = alice.get(BASE + edited.headers["Location"], timeout=15)
+    require("/media/avatars/" in updated_profile.text, "Uploaded profile image was not stored and displayed")
     search = alice.get(BASE + "/search", params={"q": "smoke-bob"}, timeout=15)
     require(search.status_code == 200 and "smoke-bob" in search.text, "Profile search failed")
 

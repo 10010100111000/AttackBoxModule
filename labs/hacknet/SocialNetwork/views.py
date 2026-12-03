@@ -2,14 +2,13 @@ import os
 import uuid
 from functools import wraps
 
-from django.conf import settings
 from django.contrib import messages
-from django.core.files.storage import default_storage
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import engines
 from django.utils import timezone
+from PIL import Image, UnidentifiedImageError
 from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_POST
 
@@ -147,8 +146,17 @@ def profile_edit(request):
                 if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
                     messages.error(request, "Choose a PNG, JPG or WebP image.")
                     return render(request, "SocialNetwork/profile_edit.html", {"user": user})
-                name = default_storage.save(f"avatars/{uuid.uuid4().hex}{suffix}", picture)
-                user.picture = settings.MEDIA_URL + name
+                try:
+                    image = Image.open(picture)
+                    image.verify()
+                    if image.format not in {"PNG", "JPEG", "WEBP"}:
+                        raise ValueError("Unsupported image format")
+                    picture.seek(0)
+                except (UnidentifiedImageError, OSError, ValueError):
+                    messages.error(request, "The uploaded file is not a valid PNG, JPG or WebP image.")
+                    return render(request, "SocialNetwork/profile_edit.html", {"user": user})
+                picture.name = f"{uuid.uuid4().hex}{suffix}"
+                user.picture = picture
             user.save()
             messages.success(request, "Profile updated.")
             return redirect("profile_view", pk=user.pk)
@@ -248,7 +256,7 @@ def likes(request, pk):
         if not user.is_hidden or user == session_user:
             template_string += (
                 '<div class="likes-review-item"><a href="/profile/' + str(user.pk) +
-                '"><img src="' + user.picture + '" title="' + user.username + '"></a></div>'
+                '"><img src="' + user.picture.url + '" title="' + user.username + '"></a></div>'
             )
 
     try:

@@ -31,7 +31,7 @@ class Command(BaseCommand):
                     "username": item["username"],
                     "password": password,
                     "about": item["about"],
-                    "picture": "/static/avatar.svg",
+                    "picture": "avatar.svg",
                     "is_public": True,
                     "is_hidden": False,
                 },

@@ -8,7 +8,7 @@
     <div class="post-list">
     {% for post in posts %}
       <article class="post-card">
-        <div class="post-meta"><a href="/profile/{{ post.author.pk }}"><img class="avatar" src="{{ post.author.picture }}" alt=""></a><div><a class="author-link" href="/profile/{{ post.author.pk }}">{{ post.author.username }}</a><span>{{ post.date|date:"M j, Y · H:i" }} UTC</span></div></div>
+        <div class="post-meta"><a href="/profile/{{ post.author.pk }}"><img class="avatar" src="{{ post.author.picture.url }}" alt=""></a><div><a class="author-link" href="/profile/{{ post.author.pk }}">{{ post.author.username }}</a><span>{{ post.date|date:"M j, Y · H:i" }} UTC</span></div></div>
         <p class="post-text">{{ post.text|linebreaksbr }}</p>
         <div class="post-actions"><button class="text-button like-button" data-post="{{ post.pk }}" type="button">{% if post.is_like %}♥ Liked{% else %}♡ Like{% endif %}</button><span class="muted like-count" data-count="{{ post.pk }}">{{ post.likes_number }} likes</span><button class="text-button likes-toggle" data-post="{{ post.pk }}" type="button">Who liked this?</button></div>
         <div class="likes-panel" id="likes-{{ post.pk }}"></div>

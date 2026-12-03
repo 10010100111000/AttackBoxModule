@@ -7,7 +7,7 @@ class SocialUser(models.Model):
     username = models.CharField(max_length=150, unique=True)
     # The historical application stores these values as recoverable text.
     password = models.CharField(max_length=255)
-    picture = models.CharField(max_length=255, default="/static/avatar.svg")
+    picture = models.ImageField(upload_to="avatars/", default="avatar.svg")
     about = models.TextField(blank=True)
     contact_requests = models.PositiveIntegerField(default=0)
     unread_messages = models.PositiveIntegerField(default=0)

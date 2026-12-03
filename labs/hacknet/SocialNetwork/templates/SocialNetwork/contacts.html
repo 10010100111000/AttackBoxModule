@@ -11,6 +11,6 @@
     </section>
   </div>
   <section class="section-heading"><div><p class="eyebrow">Accepted connections</p><h2>Your contacts</h2></div></section>
-  <div class="people-grid">{% for person in contacts %}<a class="person-card" href="/messages/{{ person.pk }}"><img class="avatar large" src="{{ person.picture }}" alt=""><strong>{{ person.username }}</strong><span>Open conversation</span></a>{% empty %}<p class="muted">You have not added any contacts yet.</p>{% endfor %}</div>
+  <div class="people-grid">{% for person in contacts %}<a class="person-card" href="/messages/{{ person.pk }}"><img class="avatar large" src="{{ person.picture.url }}" alt=""><strong>{{ person.username }}</strong><span>Open conversation</span></a>{% empty %}<p class="muted">You have not added any contacts yet.</p>{% endfor %}</div>
 </section>
 {% endblock %}

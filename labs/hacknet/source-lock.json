@@ -28,7 +28,8 @@
     "database_server": "Debian 12 MariaDB 10.11.19 server-core. Database root, sandy database, Linux root, Django secret, and Mikey/Sandy SSH credentials are generated per target instance at first boot and are not Docker build arguments or image environment values.",
     "web_server": "Debian 12 Nginx package; actual installed version is recorded in CI",
     "ssh_server": "Debian 12 OpenSSH 9.2p1 Debian-2+deb12u10 observed in the current image; original public evidence reported Debian-2+deb12u7.",
-    "gpg_passphrase": "A per-instance lowercase English word is selected from the Debian wamerican dictionary at first boot; the armored private key is protected with that passphrase and the passphrase file is deleted after encrypted backups are created."
+    "gpg_passphrase": "A per-instance lowercase English word is selected from the Debian wamerican dictionary at first boot; the armored private key is protected with that passphrase and the passphrase file is deleted after encrypted backups are created.",
+    "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
