@@ -6,7 +6,7 @@
 
 The earlier reconstruction only implemented Login, Register and Forgot Password on the public hostname. Despite advertising itself as Daily Blogs, it had **no readable posts, article pages, searchable content or member community**; the public navigation also linked every visitor directly to the separate administration vhost. That reduced nearly all meaningful interaction to the eventual attack entry point.
 
-The public site now uses genuine MySQL `blog_posts` and `blog_comments` tables created by a Laravel migration and populated through a regular seeder. Four ordinary authored articles are stored as database rows and can be searched, opened and discussed. Registered members can sign in, submit comments that persist in MySQL and appear to other readers, and browse their own comment history in the member dashboard. Public navigation links to the working blog, sign-in and member routes, not a direct admin-vhost shortcut. The original login/registration flow uses the same Laravel user records.
+The public site now uses genuine MySQL `blog_posts` and `blog_comments` tables created by a Laravel migration and populated through a regular seeder. Four ordinary authored articles are stored as database rows and can be searched, opened and discussed. Registered members can sign in, submit comments that persist in MySQL and appear to other readers, and browse their own comment history in the member dashboard. Public navigation links to the working blog, sign-in and member routes, not a direct admin-vhost shortcut. The original login/registration flow uses the same Laravel user records. The separate administration host uses the genuine Laravel-admin authentication, dashboard and profile-settings routes; the existing attack-chain acceptance reaches the real settings page rather than a mock admin screen.
 
 **Vulnerability contract:** The original `POST /forget-password` still uses the same unsafe MySQL query and true/false response strings. The real Laravel-admin, vulnerable avatar upload, bcrypt administrator record, SSH/Monit/p7zip privileges, baked Flag manifests and Challenge answers are unchanged. Independent PR acceptance exercises normal HTTP blog browsing, search, registration, authenticated comments, cross-visitor persistence, logout and the original non-exploit password recovery responses; there are no synthetic vulnerability endpoints.
 
@@ -42,18 +42,20 @@ The original Usage application source was not published. The main Laravel applic
 
 This Lab is shared by four learner-facing Challenges; they all use the same versioned Usage image and target:
 
-- [Usage](../../challenges/startpoint/usage/Usage.md): integrated User and Root path.
-- [Blind Recovery](../../challenges/sql-injection/11-usage/blind-recovery.md): focused boolean/time blind SQLi objective.
-- [Admin Avatar Upload](../../challenges/file-security/usage/admin-avatar-upload.md): focused Laravel-admin upload objective.
-- [7za Listfile](../../challenges/linux-privilege-escalation/usage/7za-listfile.md): focused xander-to-root privilege objective.
+- [Usage](../../challenges/startpoint/usage/Usage.md): integrated path from the public site through the User and Root objectives; starts from a clean target.
+- [Blind Recovery](../../challenges/sql-injection/11-usage/blind-recovery.md): focused account-recovery objective; starts from the public site.
+- [Admin Avatar Upload](../../challenges/file-security/usage/admin-avatar-upload.md): focused profile-upload objective; requires an authenticated administration session obtained through the preceding account-recovery flow.
+- [7za Listfile](../../challenges/linux-privilege-escalation/usage/7za-listfile.md): focused host-privilege objective; starts from the maintenance-account SSH session obtained through the earlier Web/User path.
 
-The focused Admin Avatar Upload and 7za Listfile Challenges reuse the integrated Lab's User and Root Flags. Blind Recovery has its own Flag in the genuine Laravel-admin admin_users.remember_token field, which the player extracts through the vulnerable password-recovery SQLi. All four Challenges use one image and one target.
+The focused Admin Avatar Upload and 7za Listfile Challenges reuse the integrated Lab's User and Root Flags. Blind Recovery has its own Flag in the genuine Laravel-admin admin_users.remember_token field, which the player extracts through the account-recovery flow. All four Challenges use one image and one target.
+
+**Starting-state contract:** only Usage and Blind Recovery are clean-start Challenges. Admin Avatar Upload and 7za Listfile are explicitly dependent on prior player-earned sessions; the target does not inject administrator or maintenance-account sessions for those focused Challenges.
 
 Detailed discovery-led solution: [writeup.md](writeup.md).
 
 ## Player discovery path
 
-1. Add the target IP to `/etc/hosts` as `usage.htb` and `admin.usage.htb`.
+1. Add only the target IP to `/etc/hosts` as `usage.htb`. Do not pre-add the administration virtual host; discover it through normal HTTP Host enumeration and add it only after discovery.
 2. Browse the normal Daily Blogs site; register a normal user.
 3. Discover the password recovery form and submit an email address.
 4. Compare true/false responses and use the real `POST /forget-password` `email` parameter for blind extraction. The form has Laravel's genuine CSRF token.
