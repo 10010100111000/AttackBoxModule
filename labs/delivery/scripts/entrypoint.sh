@@ -53,7 +53,7 @@ for i in $(seq 1 90); do
 done
 mysqladmin --protocol=socket -uroot ping --silent >/dev/null
 
-mariadb --protocol=socket -uroot <<'SQL'
+mysql --protocol=socket -uroot <<'SQL'
 CREATE DATABASE IF NOT EXISTS osticket CHARACTER SET utf8 COLLATE utf8_general_ci;
 CREATE USER IF NOT EXISTS 'osticket'@'127.0.0.1' IDENTIFIED BY 'HelpdeskDb-2021';
 ALTER USER 'osticket'@'127.0.0.1' IDENTIFIED BY 'HelpdeskDb-2021';
@@ -117,15 +117,15 @@ fi
 
 # Guest ticket status is intentionally accessible with the ticket number and
 # original contact email so the real verification message can be read in-thread.
-mariadb --protocol=socket -uroot osticket -e "UPDATE ost_config SET value='0' WHERE \`key\`='client_verify_email'"
+mysql --protocol=socket -uroot osticket -e "UPDATE ost_config SET value='0' WHERE \`key\`='client_verify_email'"
 
 /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json db migrate
-if ! mariadb --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
+if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
       user create --email root@delivery.trytopwn.test --username root --password 'PleaseSubscribe!21' --system_admin
 fi
-mariadb --protocol=socket -uroot mattermost -e "UPDATE Users SET EmailVerified=1 WHERE Username='root';"
-if ! mariadb --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Teams WHERE Name='delivery' LIMIT 1" | grep -q 1; then
+mysql --protocol=socket -uroot mattermost -e "UPDATE Users SET EmailVerified=1 WHERE Username='root';"
+if ! mysql --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Teams WHERE Name='delivery' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
       team create --name delivery --display_name 'Delivery' --email root@delivery.trytopwn.test
 fi
