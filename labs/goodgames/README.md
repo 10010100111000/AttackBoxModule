@@ -55,13 +55,13 @@ ssh -L 8080:127.0.0.1:8080 your-user@your-linux-server
 On your workstation, add this hosts entry:
 
 ```text
-127.0.0.1 goodgames.htb internal-administration.goodgames.htb
+127.0.0.1 goodgames.trytopwn.test internal-administration.goodgames.trytopwn.test
 ```
 
 Then browse:
 
-- http://goodgames.htb:8080/
-- http://internal-administration.goodgames.htb:8080/login
+- http://goodgames.trytopwn.test:8080/
+- http://internal-administration.goodgames.trytopwn.test:8080/login
 
 ## Seeded lab data
 
