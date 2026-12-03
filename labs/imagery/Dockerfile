@@ -14,7 +14,10 @@ RUN apt-get update \
  && useradd --uid 1002 --gid mark --create-home --home-dir /home/mark --shell /bin/bash mark \
  && useradd --system --create-home --home-dir /home/imagerybot --shell /usr/sbin/nologin imagerybot \
  && echo 'mark:$6$ttpImagery2026$KB6Lg4KUURHr5uCkKtHDSy3E4iiACQMp5RauQhrKNLB.3.JKfNX1wCcA4MoMzFJ87EckRHenbbl.4qgQCbArt1' | chpasswd -e \
- && mkdir -p /home/web/web /opt/imagery/bot /opt/imagery/scripts /opt/imagery/seed /home/mark /var/backup /run/sshd \
+ && mkdir -p /home/web/web /opt/imagery/bot /opt/imagery/scripts /opt/imagery/seed /home/mark /var/backup /run/sshd /root/.charcol \
+ && printf '%s\n' '{"status":1,"mode":"app_password","password_hash":"5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}' > /root/.charcol/.charcol_config \
+ && printf '[]\n' > /root/.charcol/auto_jobs.json \
+ && chmod 0600 /root/.charcol/.charcol_config /root/.charcol/auto_jobs.json \
  && printf '%s\n' 'mark ALL=(ALL) NOPASSWD: /usr/local/bin/charcol' > /etc/sudoers.d/mark-charcol \
  && chmod 0440 /etc/sudoers.d/mark-charcol
 COPY --from=python-deps /install /usr/local
