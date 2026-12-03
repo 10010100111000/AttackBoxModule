@@ -48,6 +48,10 @@ For FTP passive connections made from outside the container, route ports 30000â€
 
 `.github/workflows/era-smoke.yml` runs Docker health, normal-service E2E, Flag-target checks, the HTTP preview exploit test, and the actual root cron signer-trust test on PR changes. The existing shared `lab-images.yml` builds changed Lab directories and publishes images on `main` pushes. Test clients are copied into the disposable CI container and not packaged into the published image.
 
+## Registration and guest navigation
+
+The file portal exposes account creation from its anonymous navigation, landing page, password login and security-question login. After successful registration, the user is redirected to the password login page with an explicit account-created confirmation. Signed-in navigation returns to Home and shows file-management actions instead of guest registration links. The normal-service E2E verifies these visitor paths and the registration-to-login handoff before checking uploads, recovery, FTP/SSH2 and the original monitor behavior.
+
 ## Provenance / boundaries
 
 Source reference: https://0xdf.gitlab.io/2025/11/29/htb-era.html
