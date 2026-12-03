@@ -74,7 +74,6 @@ jobs:
           python3 -m py_compile scripts/generate_soccer_release.py scripts/sync_challenge_writeups.py labs/soccer/tests/attack.py
           python3 scripts/sync_challenge_writeups.py --lab soccer --check
           node --check labs/soccer/app/server.js
-          php -l labs/soccer/scripts/filemanager-config.php
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "same-version release idempotency: PASS"
 
@@ -123,6 +122,7 @@ jobs:
         run: |
           docker build --pull --progress=plain -t ttp-soccer:ci -f labs/soccer/Dockerfile labs/soccer
           docker image inspect ttp-soccer:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+          docker run --rm --entrypoint php ttp-soccer:ci -l /var/www/html/tiny/config.php
 
       - name: Run one target and one disposable HTTP/WebSocket client
         env:
