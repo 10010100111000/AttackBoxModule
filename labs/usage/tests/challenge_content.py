@@ -19,6 +19,7 @@ CASES = {
         "tags": ["SQLi", "File Upload", "Sudo"],
         "answers": [FLAGS["user"], FLAGS["root"]],
         "titles": ["Web foothold (User Flag)", "System privilege (Root Flag)"],
+        "ports": ["TCP 80", "TCP 22"],
     },
     "challenges/sql-injection/11-usage/blind-recovery.md": {
         "category": "Web Security",
@@ -26,6 +27,7 @@ CASES = {
         "tags": ["SQLi"],
         "answers": [FLAGS["database"]],
         "titles": ["Blind Recovery"],
+        "ports": ["TCP 80"],
     },
     "challenges/file-security/usage/admin-avatar-upload.md": {
         "category": "Web Security",
@@ -33,6 +35,7 @@ CASES = {
         "tags": ["File Upload"],
         "answers": [FLAGS["user"]],
         "titles": ["Admin Avatar Upload"],
+        "ports": ["TCP 80"],
     },
     "challenges/linux-privilege-escalation/usage/7za-listfile.md": {
         "category": "Linux Privilege Escalation",
@@ -40,6 +43,7 @@ CASES = {
         "tags": ["Sudo"],
         "answers": [FLAGS["root"]],
         "titles": ["Archive Maintenance"],
+        "ports": ["TCP 22"],
     },
 }
 
@@ -90,6 +94,8 @@ def main() -> None:
         assert titles == expected["titles"], (relative, titles)
 
         assert "<TARGET_IP> usage.htb" in body, f"Missing target setup: {relative}"
+        for port in expected["ports"]:
+            assert port in body, f"Missing access port {port}: {relative}"
         assert "admin.usage.htb" not in body, f"Hidden vhost is pre-disclosed: {relative}"
         for detail in INTERNAL_DETAILS:
             assert detail.lower() not in body.lower(), (
