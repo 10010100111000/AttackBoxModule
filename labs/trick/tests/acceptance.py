@@ -160,6 +160,13 @@ def main():
     _, positions = payroll_page("/index.php?page=position")
     assert "Acceptance Analyst" in positions
 
+    payroll_ajax("save_department", {
+        "id": "4",
+        "name": "TTP Acceptance Operations Updated",
+    }, expected="2")
+    _, departments = payroll_page("/index.php?page=department")
+    assert "TTP Acceptance Operations Updated" in departments
+
     payroll_ajax("save_allowances", {
         "allowance": "Shift Premium",
         "description": "Acceptance recurring and one-time allowance",
