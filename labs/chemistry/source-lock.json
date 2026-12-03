@@ -58,7 +58,8 @@
       "GET /structure/<identifier>",
       "POST /delete_structure/<identifier>"
     ],
-    "structure_view": "The original view calls CifParser(filepath).parse_structures(), then renders each structure's formula, lattice a/b/c and alpha/beta/gamma, volume, density and fractional atom-site coordinates. The original calculate_density helper hard-codes silicon atomic mass and two atoms; that behavior is preserved."
+    "structure_view": "The original view calls CifParser(filepath).parse_structures(), then renders each structure's formula, lattice a/b/c and alpha/beta/gamma, volume, density and fractional atom-site coordinates. The original calculate_density helper hard-codes silicon atomic mass and two atoms; that behavior is preserved.",
+    "flag_storage": "Immutable versioned Flag sources are baked into /run/chemistry-secrets with directory mode 0700 and file mode 0600, readable only by root. Entry-point installation is idempotent: /home/rosa/user.txt is root:rosa 0640 and /root/root.txt is root:root 0600. Source files are not deleted at startup, so restarts retain the objectives and the app UID cannot read the source or destination Flags."
   },
   "intended_path": [
     "Register, upload a benign CIF and view parsed crystallographic output through the normal Flask app.",
@@ -93,6 +94,8 @@
       "CVE-2024-23346 RCE E2E: malicious CIF reaches parse_structures but pymatgen reports Failed to parse transformation string; the test CIF's method-call spacing does not preserve the upstream PoC's parser-sensitive whitespace",
       "Full player chain from public CIF upload through RCE and credential recovery to rosa has not passed"
     ],
-    "note": "The isolated root-stage test deliberately uses the publicly known rosa password as a pre-established foothold. It proves only the downstream SSH tunnel/aiohttp/root path, not the RCE or password-recovery stage. The full-chain fixture must be corrected using the original public PoC's whitespace before the User stage can be accepted. Do not weaken the parser, add a fake execution endpoint, or mark the stage passed."
+    "note": "The isolated root-stage test deliberately uses the publicly known rosa password as a pre-established foothold. It proves only the downstream SSH tunnel/aiohttp/root path, not the RCE or password-recovery stage. The full-chain fixture must be corrected using the original public PoC's whitespace before the User stage can be accepted. Do not weaken the parser, add a fake execution endpoint, or mark the stage passed.",
+    "restart_flag_install": "Fixed: root-only Flag source directory is persistent in the container layer and entrypoint reinstalls both target Flag files on every start.",
+    "app_flag_readability": "Dedicated CI assertion verifies UID 1001 cannot read either source Flag or the User/Root target Flag paths."
   }
 }
