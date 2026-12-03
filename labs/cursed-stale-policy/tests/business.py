@@ -29,8 +29,8 @@ assert '<h2 class="title">CSP Directive Reference</h2>' in guide
 assert 'bd-navbar-toggle' not in guide and 'id="bdNavbar"' not in guide
 
 for page in (home, guide):
-    css = re.search(r'<link rel="stylesheet" href="([^"]+\\.css)"', page)
-    js = re.search(r'<script type="module" src="([^"]+\\.js)"', page)
+    css = re.search(r'<link rel="stylesheet" href="([^"]+\.css)"', page)
+    js = re.search(r'<script type="module" src="([^"]+\.js)"', page)
     assert css and js, "Vite CSS/JavaScript asset references are missing"
     for asset in (css.group(1), js.group(1)):
         asset_status, _, body = get(asset)
