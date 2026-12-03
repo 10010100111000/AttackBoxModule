@@ -236,6 +236,16 @@ profile_data = json.loads(profile)
 assert profile_data['username'] == fan
 ticket_id = int(profile_data['ticket_id'])
 assert 100000 <= ticket_id <= 999999
+try:
+    post_form('/register', {'username':fan,'password':fan_password}, host='soc-player.soccer.htb')
+    raise AssertionError('Duplicate supporter registration was accepted')
+except urllib.error.HTTPError as err:
+    assert err.code == 409
+try:
+    post_form('/login', {'username':fan,'password':'incorrect-password'}, host='soc-player.soccer.htb')
+    raise AssertionError('Incorrect supporter password was accepted')
+except urllib.error.HTTPError as err:
+    assert err.code == 401
 fan_two = 'fan_' + uuid.uuid4().hex[:8]
 _, registered_two = post_form('/register', {'username':fan_two,'password':fan_password}, host='soc-player.soccer.htb')
 assert 'Check your ticket.' in registered_two
