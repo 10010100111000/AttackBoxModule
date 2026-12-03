@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **41** Labs in the current catalog: **39 Web Labs** and **2 non-Web/service Labs**.
-- **38 / 39** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
+- **42** Labs in the current catalog: **40 Web Labs** and **2 non-Web/service Labs**.
+- **38 / 40** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **52 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **99** passing Lab-to-skill mappings across those 52 skills.
@@ -101,6 +101,7 @@
 | **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
 | **dog** | cms_vulnerability, information_disclosure, service_pivot | Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated. | `information_disclosure.config-leak`<br>`cms_vulnerability.plugin-rce`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **code** | exposed_interface, information_disclosure, file_read, service_pivot | Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints | `file_read.path-traversal`<br>`file_read.nested-traversal`<br>`file_read.prefix-validation`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **ledger** | idor, business_logic | A realistic invoice and inventory workflow with three distinct object/tenant and role authorization failures, all exercised through normal business pages and persistent records. | — | `idor.horizontal`<br>`idor.tenant-boundary`<br>`idor.vertical` | E2E 已配置 |
 
 ## Supplemental tags outside the 31 Academy topics
 

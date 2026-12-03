@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **41 台 Lab**
+- **42 台 Lab**
 - **30 台统一 E2E 通过**
 - **7 台专用完整攻击链 CI 通过**
 - **2 台专用分段利用 E2E 通过**
-- **2 台待完成**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：37 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：37 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **38 / 39 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
+- **38 / 40 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **52 / 219 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **99 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
@@ -85,6 +85,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
+| Ledger | [PR #179](https://github.com/10010100111000/AttackBoxModule/pull/179)、[镜像构建与健康检查](https://github.com/10010100111000/AttackBoxModule/actions/runs/47124981883) | configured | MIT Flask 发票管理系统，单容器 SQLite；三道业务权限边界与三枚固定 Flag。专用 HTTP E2E 已配置，上一轮被生成清单统计校验提前拦截，尚未运行实际取旗测试。 |
 
 
 ## 状态定义
