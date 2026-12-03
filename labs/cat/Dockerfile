@@ -12,7 +12,7 @@ RUN set -eux; \
     apt-get -o Acquire::Check-Valid-Until=false update; \
     apt-get install -y --no-install-recommends \
       apache2 php7.4 libapache2-mod-php7.4 php7.4-sqlite3 php7.4-gd php7.4-mbstring php7.4-xml \
-      sqlite3 openssh-server git postfix mailutils supervisor curl ca-certificates \
+      sqlite3 openssh-server git postfix mailutils rsyslog supervisor curl ca-certificates \
       chromium chromium-driver python3 python3-selenium iproute2 procps musl xz-utils; \
     sed -i 's/^smtp      inet  n       -       y       -       -       smtpd$/smtp      inet  n       -       n       -       -       smtpd/' /etc/postfix/master.cf; \
     grep -q '^smtp      inet  n       -       n       -       -       smtpd$' /etc/postfix/master.cf; \
