@@ -115,7 +115,176 @@ jobs:
           for path, expected in docs.items():
               content = (root / path).read_text()
               assert re.search(r"(?m)^lab: nodeblog$", content), f"{path} Lab mapping mismatch"
-              answers = re.findall(r'(?m)^answer: "([^"]+)"          for value in flags.values():
+              answers = re.findall(r'(?m)^answer: "([^"]+)"              print("::add-mask::" + value)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name, value in flags.items():
+                  output.write(f"{name}={value}\n")
+          print("Manifest = three image seeds = all three Challenge answer sets: PASS")
+          PY
+
+      - name: Build the NodeBlog target image only
+        run: |
+          docker build --pull --progress=plain -t ttp-nodeblog:ci -f labs/nodeblog/Dockerfile labs/nodeblog
+          docker image inspect ttp-nodeblog:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one target and one disposable HTTP test client
+        env:
+          EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
+          EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
+          EXPECTED_FLAG_03: ${{ steps.flags.outputs.flag03 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 160 nodeblog-target 2>/dev/null || true
+            docker rm -f nodeblog-target 2>/dev/null || true
+            docker network rm nodeblog-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal nodeblog-e2e
+          docker run -d --name nodeblog-target --network nodeblog-e2e \
+            --network-alias nodeblog-target --memory 1024m --cpus 1.5 --pids-limit 192 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            ttp-nodeblog:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' nodeblog-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' nodeblog-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs nodeblog-target
+              echo "NodeBlog target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+
+          # Use the official Python base image directly. This disposable client is not built,
+          # tagged as a project image, pushed to GHCR, or included in Lab deliverables.
+          docker run --rm --network nodeblog-e2e --user 65534:65534 \
+            --memory 128m --cpus 0.5 --pids-limit 96 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \
+            -e TARGET_URL=http://nodeblog-target:5000 \
+            -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
+            python:3.12-alpine python3 /tmp/attack.py
+
+          docker stats --no-stream nodeblog-target --format "NodeBlog target memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one NodeBlog target completed native MongoDB NoSQLi -> libxml2 XXE -> node-serialize 0.0.4 command execution -> all three exact Web Flags"
+
+      - name: Summarize
+        run: |
+          echo "One NodeBlog target image completed all three Challenge paths in one target instance." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "No Docker socket, target filesystem mount, privileged mode, additional capabilities, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
+, content)
+              assert answers == expected, f"{path} Challenge answers mismatch"
+              front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", content, re.S)
+              assert front, f"{path} frontmatter missing"
+              frontmatter, body = front.groups()
+              expected_meta = metadata[path]
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              tags_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter)
+              assert category and category.group(1).strip() == expected_meta["category"], path
+              assert level and level.group(1).strip() == expected_meta["level"], path
+              assert tags_block, f"{path} tags missing"
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
+              assert tags == expected_meta["tags"], (path, tags)
+              titles = re.findall(r"(?m)^title:\s*(.+)$", content)
+              assert titles == expected_meta["titles"], (path, titles)
+              assert not re.search(r"(?m)^hint\s*:", content), f"{path} legacy hint remains"
+              assert "http://<TARGET_IP>:5000/" in body, f"{path} target port missing"
+              for detail in ("/opt/blog/", "/home/nodeblog/", "node-serialize", "/user.txt", "/articles/xml"):
+                  assert detail not in body, f"{path} leaks implementation detail: {detail}"
+          for value in flags.values():
+              print("::add-mask::" + value)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name, value in flags.items():
+                  output.write(f"{name}={value}\n")
+          print("Manifest = three image seeds = all three Challenge answer sets: PASS")
+          PY
+
+      - name: Build the NodeBlog target image only
+        run: |
+          docker build --pull --progress=plain -t ttp-nodeblog:ci -f labs/nodeblog/Dockerfile labs/nodeblog
+          docker image inspect ttp-nodeblog:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Run one target and one disposable HTTP test client
+        env:
+          EXPECTED_FLAG_01: ${{ steps.flags.outputs.flag01 }}
+          EXPECTED_FLAG_02: ${{ steps.flags.outputs.flag02 }}
+          EXPECTED_FLAG_03: ${{ steps.flags.outputs.flag03 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs --tail 160 nodeblog-target 2>/dev/null || true
+            docker rm -f nodeblog-target 2>/dev/null || true
+            docker network rm nodeblog-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal nodeblog-e2e
+          docker run -d --name nodeblog-target --network nodeblog-e2e \
+            --network-alias nodeblog-target --memory 1024m --cpus 1.5 --pids-limit 192 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            ttp-nodeblog:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' nodeblog-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' nodeblog-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs nodeblog-target
+              echo "NodeBlog target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+
+          # Use the official Python base image directly. This disposable client is not built,
+          # tagged as a project image, pushed to GHCR, or included in Lab deliverables.
+          docker run --rm --network nodeblog-e2e --user 65534:65534 \
+            --memory 128m --cpus 0.5 --pids-limit 96 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/labs/nodeblog/tests/attack.py,dst=/tmp/attack.py,readonly" \
+            -e TARGET_URL=http://nodeblog-target:5000 \
+            -e EXPECTED_FLAG_01 -e EXPECTED_FLAG_02 -e EXPECTED_FLAG_03 \
+            python:3.12-alpine python3 /tmp/attack.py
+
+          docker stats --no-stream nodeblog-target --format "NodeBlog target memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one NodeBlog target completed native MongoDB NoSQLi -> libxml2 XXE -> node-serialize 0.0.4 command execution -> all three exact Web Flags"
+
+      - name: Summarize
+        run: |
+          echo "One NodeBlog target image completed all three Challenge paths in one target instance." >> "$GITHUB_STEP_SUMMARY"
+          echo "Only the target image was built as a project image. The HTTP test client used the upstream Python image temporarily and was not published or delivered." >> "$GITHUB_STEP_SUMMARY"
+          echo "No Docker socket, target filesystem mount, privileged mode, additional capabilities, Worker deployment or platform grading was used." >> "$GITHUB_STEP_SUMMARY"
+, content)
+              assert answers == expected, f"{path} Challenge answers mismatch"
+              front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", content, re.S)
+              assert front, f"{path} frontmatter missing"
+              frontmatter, body = front.groups()
+              expected_meta = metadata[path]
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              tags_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter)
+              assert category and category.group(1).strip() == expected_meta["category"], path
+              assert level and level.group(1).strip() == expected_meta["level"], path
+              assert tags_block, f"{path} tags missing"
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
+              assert tags == expected_meta["tags"], (path, tags)
+              titles = re.findall(r"(?m)^title:\s*(.+)$", content)
+              assert titles == expected_meta["titles"], (path, titles)
+              assert not re.search(r"(?m)^hint\s*:", content), f"{path} legacy hint remains"
+              assert "http://<TARGET_IP>:5000/" in body, f"{path} target port missing"
+              for detail in ("/opt/blog/", "/home/nodeblog/", "node-serialize", "/user.txt", "/articles/xml"):
+                  assert detail not in body, f"{path} leaks implementation detail: {detail}"
+          for value in flags.values():
               print("::add-mask::" + value)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name, value in flags.items():
