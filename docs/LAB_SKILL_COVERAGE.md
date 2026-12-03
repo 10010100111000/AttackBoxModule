@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **44** Labs in the current catalog: **42 Web Labs** and **2 non-Web/service Labs**.
-- **41 / 42** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
+- **45** Labs in the current catalog: **43 Web Labs** and **2 non-Web/service Labs**.
+- **42 / 43** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **56 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **106** passing Lab-to-skill mappings across those 56 skills.
+- **57 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **109** passing Lab-to-skill mappings across those 57 skills.
 - **15 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 5 / 9 | `alert`、`code`、`forge`、`inject`、`intense`、`previous`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `boardlight`、`code`、`devvortex`、`dog`、`environment`、`era`、`nocturnal`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `boardlight`、`code`、`devvortex`、`dog`、`environment`、`era`、`nocturnal`、`perfection`、`race` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -45,7 +45,7 @@
 | Insecure deserialization (`deserialization`) | 2 / 7 | `nodeblog` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 0 / 6 | — |
-| Server-side template injection (`ssti`) | 3 / 6 | `bike`、`goodgames`、`race` |
+| Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`perfection`、`race` |
 | Web cache poisoning (`cache_poisoning`) | 0 / 6 | — |
 | HTTP Host header attacks (`http_host`) | 1 / 5 | `boardlight` |
 | HTTP request smuggling (`request_smuggling`) | 0 / 9 | — |
@@ -104,6 +104,7 @@
 | **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
+| **perfection** | ssti, information_disclosure, service_pivot | Ruby ERB SSTI 与 newline filter bypass 的独立场景；随后练习密码策略分析、SHA-256 掩码恢复、SSH 凭据复用和 sudo 权限边界 | `ssti.expression`<br>`ssti.code-execution`<br>`information_disclosure.chain-credential` | `ssti.engine-detection` | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
