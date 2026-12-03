@@ -50,7 +50,7 @@ jobs:
           assert manifest["lab"] == "chemistry" and manifest["version"] == "1.0.0"
           assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
           for name, value in flags.items():
-              assert re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", value)
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/chemistry/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
