@@ -84,7 +84,7 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
-| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[Code Scope CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258) | pending | 已通过真实 Flask/SQLite 编辑器业务、OpenSSH 服务、原版风格 Go Backy 及版本化 Flag 一致性验证；受控 CI 证明 sudo Backy 可归档普通账户不可读的 Root-owned 0600 **无敏感测试文件**。真实 User/Root Flag 的独立玩家完整链路仍是 `pending`，不能标为全链 E2E 通过；GHCR 发布状态以 main Actions 实际运行结果为准。 |
+| Code | [已合并 PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[专项 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300) | pending | **已合并 main 并自动发布** `ghcr.io/10010100111000/attackbox-labs:code-latest` 与 `code-sha-a3994b7a3e9a`（同一 digest）。真实 Flask/SQLite 编辑器、OpenSSH、上游 Go Backy 和三份 Challenge Writeup；CI 验证 2 枚不可变 Flag 一致性及 Root-owned 0600 **无敏感测试文件**通过 sudo 备份边界进入归档。完整独立玩家 User/Root Flag 链路未运行，继续保留 `e2e_ci_status=pending`，不冒称全链通过。 |
 
 
 ## 状态定义

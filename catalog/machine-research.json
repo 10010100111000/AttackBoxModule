@@ -1358,7 +1358,7 @@
         "queue_order": null,
         "product_fit": "native_python_code_editor_full_business",
         "implementation_risk": "scoped_privileged_backup_canary_ci_passed_continuous_player_flag_e2e_pending",
-        "selection_note": "Code PR #163 acceptance: native Flask/CodeMirror business, original SQLite seeds, SSH and source-built Backy; CI #47000074258 proves the root-owned 0600 synthetic fixture can be archived through the vulnerable privileged wrapper, and both immutable Flag seeds match the runtime image. Full independent User/Root Flag player chain remains pending and not claimed. Main GitHub Actions handles the image build/publish after merge; Worker deployment out of scope.",
+        "selection_note": "Code PR #163 merged to main at a3994b7a3e9a. Existing editor, SSH, original-style SQLite data and real Go Backy have native CI; CI #47000074258 confirms a root-owned 0600 harmless canary can be archived by exploiting the sudo wrapper path boundary. GHCR publish #47001008300 succeeded with code-latest and code-sha-a3994b7a3e9a. Complete independent actual User/Root Flag E2E unverified and remains pending. No Worker deployment scope.",
         "tags": [
           "ubuntu",
           "python",

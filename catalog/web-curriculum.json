@@ -2309,7 +2309,7 @@
       "implemented_skills": [],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258",
-      "note": "HTB Code independently recreated on Draft PR #163; native Flask/SQLite/CodeMirror editor, real OpenSSH, source-built upstream Go Backy, two immutable release Flags and three platform-compatible Challenges with per-Challenge writeups and no hint fields. CI #47000074258 passed real Web business, Python global context disclosure, database persistence, both baked Flag checks and a narrowly scoped privileged Backy path-validation bypass using a root-owned 0600 synthetic fixture outside the allowed prefixes. This demonstrates the vulnerable archive mechanism but NOT player retrieval of /root/root.txt or a continuous Web/SSH/Root Flag E2E. Root-owned canary mechanism and normal business have engineering acceptance; real Flag extraction stays pending and must not be labeled full E2E. Main branch GHCR publishing is automated and requires separate success evidence.",
+      "note": "HTB Code independently recreated on Draft PR #163; native Flask/SQLite/CodeMirror editor, real OpenSSH, source-built upstream Go Backy, two immutable release Flags and three platform-compatible Challenges with per-Challenge writeups and no hint fields. CI #47000074258 passed real Web business, Python global context disclosure, database persistence, both baked Flag checks and a narrowly scoped privileged Backy path-validation bypass using a root-owned 0600 synthetic fixture outside the allowed prefixes. This demonstrates the vulnerable archive mechanism but NOT player retrieval of /root/root.txt or a continuous Web/SSH/Root Flag E2E. Root-owned canary mechanism and normal business have engineering acceptance; real Flag extraction stays pending and must not be labeled full E2E. Merged as PR #163 (a3994b7a3e9a). Main GHCR publication CI #47001008300 passed and pushed code-latest and code-sha-a3994b7a3e9a, both at sha256:81c0c1e4c223c404ca2717a6b1f85528f5aebcdf5487291039d7e27697c01f24. Full player-path E2E stays pending.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",
@@ -2337,7 +2337,11 @@
         "challenges/code/Code.md",
         "challenges/code-editor/一行不差.md",
         "challenges/code-night-shift/夜班守则.md"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-a3994b7a3e9a",
+      "published_commit": "a3994b7a3e9a58fdc1041960e8f5a32b7a892d82",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300"
     }
   ],
   "backlog": [
