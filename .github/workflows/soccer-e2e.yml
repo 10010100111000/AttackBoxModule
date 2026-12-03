@@ -94,19 +94,19 @@ jobs:
           challenge = (root / "challenges/integrated/soccer/Soccer.md").read_text()
           assert re.search(r"(?m)^lab: soccer$", challenge)
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
-          front = re.match(r"^---\\s*\\n(.*?)\\n---\\s*\\n(.*)$", challenge, re.S)
+          front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", challenge, re.S)
           assert front, "Soccer Challenge frontmatter missing"
           frontmatter, body = front.groups()
-          category = re.search(r"(?m)^category:\\s*(.+)$", frontmatter)
-          level = re.search(r"(?m)^level:\\s*(.+)$", frontmatter)
-          tags_block = re.search(r"(?ms)^tags:\\s*\\n((?:\\s+-\\s+.+\\n)+)", frontmatter)
+          category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+          level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+          tags_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter)
           assert category and category.group(1).strip() == "Web Security"
           assert level and level.group(1).strip() == "medium"
           assert tags_block
-          tags = re.findall(r"(?m)^\\s+-\\s+(.+)$", tags_block.group(1))
+          tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
           assert tags == ["SQLi", "File Upload"], tags
-          assert re.findall(r"(?m)^title:\\s*(.+)$", challenge) == ["获取票务账户的 Flag"]
-          assert not re.search(r"(?m)^hint\\s*:", challenge), "Soccer Challenge must not contain a hint"
+          assert re.findall(r"(?m)^title:\s*(.+)$", challenge) == ["获取票务账户的 Flag"]
+          assert not re.search(r"(?m)^hint\s*:", challenge), "Soccer Challenge must not contain a hint"
           assert "http://soccer.htb:8080/" in body
           for detail in ("soc-player.soccer.htb", "9091", "/tiny/", "accounts.goal", "TTP{"):
               assert detail.lower() not in body.lower(), f"Challenge leaks hidden detail: {detail}"
