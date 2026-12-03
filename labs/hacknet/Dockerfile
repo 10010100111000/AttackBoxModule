@@ -16,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server-core mariadb-client nginx openssh-server \
-      cron gnupg ca-certificates curl procps tini openssl sudo \
+      cron gnupg ca-certificates curl procps tini openssl sudo sudo \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/* \
       /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/*
 
@@ -46,6 +46,10 @@ RUN set -eux; \
     passwd -l mikey; \
     passwd -l sandy; \
     chown mikey:mikey /home/mikey; chmod 0700 /home/mikey; \
+    touch /home/mikey/.sudo_as_admin_successful; chown mikey:mikey /home/mikey/.sudo_as_admin_successful; chmod 0644 /home/mikey/.sudo_as_admin_successful; \
+    ln -s /dev/null /home/mikey/.bash_history; \
+    ln -s /dev/null /home/mikey/.mysql_history; \
+    ln -s /dev/null /home/mikey/.python_history; \
     chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
     install -d -o sandy -g sandy -m 0700 /home/sandy/.ssh; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \

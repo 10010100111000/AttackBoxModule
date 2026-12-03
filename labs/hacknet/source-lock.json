@@ -24,7 +24,7 @@
     "static_icon": "/static/icon.png returns a PNG asset; /static/ directory listing is disabled.",
     "new_player_visibility": "The published SSTI user dump shows the newly registered player account with is_hidden=True and is_public=True after the profile edit script; the reconstruction preserves hidden-by-default registration.",
     "registration": "The published reference walkthrough creates the initial player account with the three-character password '0xdf'; the reconstruction deliberately does not enforce an artificial eight-character minimum.",
-    "sudo": "The sudo client is installed; mikey is not authorized to use sudo."
+    "sudo": "sudo is installed; /home/mikey/.sudo_as_admin_successful exists, but `sudo -l` reports that mikey may not run sudo. The account is not a member of the sudo group."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -47,7 +47,7 @@
     "player_visibility": "Newly registered SocialUser rows are created with is_hidden=True. The profile editor uses a hidden input plus checkbox to preserve the existing value when the exploit client's multipart request omits is_hidden, while allowing ordinary users to explicitly unhide.",
     "community_seed": "25 distinct natural-language posts with deterministic historical dates, 12 seeded discussion comments, 46 historical messages and accepted contact links for the existing message participants. Post #10 remains at the observed 2025-02-10 20:09 UTC.",
     "password_policy": "Preserve the original weak registration policy. Registration requires non-empty email, username and password but does not impose a minimum password length; the account password is stored as recoverable text in the historical application model.",
-    "sudo": "Install Debian's real sudo package but do not grant mikey sudoers access, preserving the observed 'not allowed to run sudo' boundary."
+    "sudo": "Debian sudo package is installed to preserve the original command surface. Mikey remains outside the sudo group and has no sudoers rule; the empty .sudo_as_admin_successful marker is present as observed."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -103,7 +103,8 @@
       "Initial application database contains 46 historical messages, 12 comments and accepted contact relationships for the existing conversation participants.",
       "The independent normal-business smoke registers and logs in with short passwords (0xdf and 0xdf2), matching the original application's weak policy.",
       "The sudo client exists and mikey is explicitly denied sudo privileges.",
-      "Mikey has no sudo privilege; if sudo is not part of the target image, the check verifies the binary is absent, otherwise it verifies the account is not in sudoers."
+      "Mikey has no sudo privilege; if sudo is not part of the target image, the check verifies the binary is absent, otherwise it verifies the account is not in sudoers.",
+      "sudo is installed and the original .sudo_as_admin_successful marker exists, while `sudo -l -U mikey` confirms the account is not allowed to run sudo."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
