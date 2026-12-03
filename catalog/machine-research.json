@@ -2049,13 +2049,13 @@
           "feroxbuster",
           "cve-2024-23346",
           "pymatgen",
-          "deserialization",
           "crackstation",
           "python-aiohttp",
           "cve-2024-23334",
           "burp",
           "burp-repeater",
-          "directory-traversal"
+          "directory-traversal",
+          "command-injection"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html"
       },
