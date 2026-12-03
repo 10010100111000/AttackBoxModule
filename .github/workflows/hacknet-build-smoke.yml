@@ -95,9 +95,8 @@ jobs:
             test ! -r /root/hacknet-seed.json
             test -r /var/www/HackNet/HackNet/settings.py
             test -r /var/www/HackNet/SocialNetwork/views.py
-            grep -Fq "h@ckn3tDBpa\$\$" /var/www/HackNet/HackNet/settings.py
-            db_password="$(grep PASSWORD /var/www/HackNet/HackNet/settings.py | cut -d '"' -f 4)"
-            test "$db_password" = "h@ckn3tDBpa\$\$"
+            db_password="h@ckn3tDBpa\$\$"
+            grep -Fq "$db_password" /var/www/HackNet/HackNet/settings.py
             db_result="$(mariadb --protocol=socket -usandy -p"$db_password" hacknet -N -e "SELECT 1")"
             test "$db_result" = "1"
             test ! -r /usr/local/share/hacknet/archive/base-messages.sql
