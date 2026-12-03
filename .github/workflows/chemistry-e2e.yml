@@ -71,6 +71,8 @@ jobs:
           python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py labs/chemistry/tests/root_stage.py scripts/generate_chemistry_release.py
           bash -n labs/chemistry/scripts/entrypoint.sh
           python3 -m json.tool labs/chemistry/source-lock.json >/dev/null
+          python3 scripts/sync_challenge_writeups.py --lab chemistry
+          python3 scripts/sync_challenge_writeups.py --lab chemistry --check
           grep -q 'pymatgen==2023.12.18' labs/chemistry/requirements.txt
           grep -q 'aiohttp==3.9.1' labs/chemistry/requirements.txt
           grep -q 'follow_symlinks=True' labs/chemistry/monitor.py
@@ -153,7 +155,7 @@ jobs:
         if: failure()
         run: docker logs --tail 160 chemistry-target || true
 
-      - name: Commit generated release artifacts
+      - name: Commit generated release and Challenge artifacts
         if: success() && (github.event_name == 'push' || github.event_name == 'pull_request')
         env:
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
