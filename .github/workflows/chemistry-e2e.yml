@@ -97,6 +97,18 @@ jobs:
           test "$ready" = 1
           docker inspect chemistry-target --format 'TARGET_MEMORY_LIMIT={{.HostConfig.Memory}}'
 
+      - name: Verify service identities and loopback firewall boundary
+        run: |
+          set -euo pipefail
+          docker exec chemistry-target sh -c 'test "$(ps -o uid= -p "$(pgrep -f "python /home/app/app.py" | head -n1)" | tr -d " ")" = "1001"'
+          docker exec chemistry-target sh -c 'netstat -lntp 2>/dev/null | grep -q "127.0.0.1:8080"'
+          if docker exec --user 1001 chemistry-target curl -fsS --max-time 3 http://127.0.0.1:8080/ >/dev/null 2>&1; then
+            echo "The app service account unexpectedly reached the root-owned monitor"
+            exit 1
+          fi
+          docker exec chemistry-target curl -fsS http://127.0.0.1:8080/ | grep -q "System Status"
+          echo "PASS: app runs as UID 1001, monitor is loopback-only and owner firewall blocks app"
+
       - name: Verify normal Flask application business
         run: |
           docker run --rm --name chemistry-business --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 -e TARGET_URL=http://chemistry-target:5000 ttp-chemistry-player:ci python /attacker/business.py
