@@ -12,6 +12,8 @@ from SocialNetwork.models import SocialArticle, SocialUser
 
 
 SEED_FILE = Path("/root/hacknet-seed.json")
+POST_10_LIKES = (2, 6, 7, 9, 12, 16, 21, 24, 25)
+POST_14_LIKES = (2, 3, 13, 16, 20, 23, 24)
 
 
 class Command(BaseCommand):
@@ -22,13 +24,15 @@ class Command(BaseCommand):
         if not SEED_FILE.is_file():
             raise RuntimeError("Root-only HackNet seed file is missing")
         seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
-        users = []
-        for index, item in enumerate(seed["users"], start=2):
+        users_by_id = {}
+        users_by_name = {}
+
+        for item in seed["users"]:
             generated_password = secrets.token_urlsafe(18)
             user, _ = SocialUser.objects.get_or_create(
                 email=item["email"],
                 defaults={
-                    "id": index,
+                    "id": item["id"],
                     "username": item["username"],
                     "password": generated_password,
                     "about": item["about"],
@@ -37,6 +41,10 @@ class Command(BaseCommand):
                     "is_hidden": item.get("is_hidden", False),
                 },
             )
+            if user.pk != item["id"]:
+                raise RuntimeError(
+                    f"Seed ID mismatch for {item['username']}: expected {item['id']}, got {user.pk}"
+                )
             if item.get("linux_user"):
                 subprocess.run(
                     ["chpasswd"],
@@ -44,10 +52,30 @@ class Command(BaseCommand):
                     text=True,
                     check=True,
                 )
-            users.append(user)
+            users_by_id[user.pk] = user
+            users_by_name[user.username] = user
+
+        seed_ids = sorted(users_by_id)
+        if len(seed_ids) != 25 or seed_ids != list(range(2, 27)):
+            raise RuntimeError("HackNet seed accounts must occupy IDs 2 through 26")
+        if users_by_name["glitch"].pk != 9 or users_by_name["backdoor_bandit"].pk != 4:
+            raise RuntimeError("HackNet account IDs no longer match the reconstructed reference dataset")
 
         for number in range(1, 26):
-            author = users[(number * 3) % len(users)]
+            if number == 10:
+                author = users_by_name["glitch"]
+                liked_ids = POST_10_LIKES
+            elif number == 14:
+                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                liked_ids = POST_14_LIKES
+            else:
+                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                start = (number * 3) % len(seed_ids)
+                liked_ids = tuple(
+                    seed_ids[(start + offset * 4) % len(seed_ids)]
+                    for offset in range(7)
+                )
+
             article, _ = SocialArticle.objects.update_or_create(
                 pk=number,
                 defaults={
@@ -55,12 +83,8 @@ class Command(BaseCommand):
                     "text": seed["post_templates"][number % len(seed["post_templates"])] + f" Field note #{number}.",
                 },
             )
-            liked = [users[(number + offset * 4) % len(users)] for offset in range(7)]
-            article.likes.set(liked)
-
-        if users[5].username != "glitch" or users[1].username != "backdoor_bandit":
-            raise RuntimeError("HackNet seed order no longer matches the original post-10 attack path")
+            article.likes.set([users_by_id[user_id] for user_id in liked_ids])
 
         self.stdout.write(self.style.SUCCESS(
-            f"Seeded {len(users)} community accounts and 25 posts."
+            f"Seeded {len(users_by_id)} community accounts and 25 posts."
         ))

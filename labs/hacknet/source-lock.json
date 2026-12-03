@@ -33,7 +33,7 @@
     "gpg_passphrase": "Preserves the original rockyou-crackable passphrase recovery path. The passphrase is written to a root-only runtime file for key generation and removed after all three encrypted SQL backups are verified.",
     "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
     "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable.",
-    "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; the first player-created account is ID 27, matching the published player workflow.",
+    "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; known original IDs from the published likes queries are preserved, and the first player-created account is ID 27.",
     "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path.",
     "jquery": "Official jQuery 3.7.1 minified distribution from jquery/jquery tag 3.7.1, served as a local static asset and used by the Explore like/likes interactions.",
     "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance."
@@ -48,7 +48,8 @@
     "gpg": "Real RSA-1024 GPG key, armored private-key export, and three full-schema SQL snapshots cloned from the initialized application database. The original rockyou-based passphrase recovery path is preserved.",
     "archive_difference": "backup01 contains the baseline 46-message application database; backup02 adds messages 47-52 including the Linux root password; backup03 adds message 53.",
     "root_credential_reuse": "The password disclosed in the decrypted SQL backup is also the Linux root password. The MariaDB service root password is separate and local to the database.",
-    "sandy_access": "Sandy's SSH password is generated per instance and never exposed to mikey. The intended transition is to install a player's public key into Sandy's authorized_keys through the real Django FileBasedCache pickle deserialization path."
+    "sandy_access": "Sandy's SSH password is generated per instance and never exposed to mikey. The intended transition is to install a player's public key into Sandy's authorized_keys through the real Django FileBasedCache pickle deserialization path.",
+    "web_foothold": "Post #10 is authored by glitch and its seeded likes match the nine usernames/IDs shown in the public reference. The backdoor_bandit account is deliberately discoverable through other post likes, so players enumerate multiple /likes/<id> results to find the mikey@hacknet.trytopwn.test account."
   },
   "known_deviations": [
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
@@ -76,12 +77,12 @@
       "Sandy account has a per-instance password and can accept the intended public-key login after the cache stage",
       "Encrypted backup directory is traversable/readable by mikey while Sandy home and .gnupg remain private",
       "CI reads the actual User/Root Flag files from the built container and checks their exact immutable Manifest values and ownership/mode.",
-      "The first player account is ID 27; seeded post 10 is authored by glitch and includes the Mikey account in its likes.",
       "All three encrypted backups are full-schema SQL dumps; backup02 and backup03 are successively larger than backup01.",
       "Real Django admin static asset /static/admin/css/base.css is collected and served; no admin URL is exposed.",
       "Mikey cannot read root-only entrypoint/archive scripts or runtime secrets; Sandy can read the armored GPG key, while Mikey cannot.",
       "Pinned jQuery 3.7.1 asset is served locally; real Django admin static assets are collected.",
-      "Missing and hidden profile routes use Django's default production 404 response."
+      "Missing and hidden profile routes use Django's default production 404 response.",
+      "Seeded Post #10 matches the original nine-user likes set; Post #14 matches its published subset; Mikey is discoverable across other post likes."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",

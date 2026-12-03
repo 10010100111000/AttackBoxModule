@@ -125,7 +125,23 @@ def main() -> None:
     seed_feed = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
     require('data-post-id="10"' in seed_feed.text and "glitch" in seed_feed.text, "The original Glitch post #10 is missing from Explore")
     seed_likes = alice.get(BASE + "/likes/10", timeout=15)
-    require(seed_likes.status_code == 200 and 'title="backdoor_bandit"' in seed_likes.text, "The Mikey account is not among the seeded likes on post #10")
+    post10_users = ("hexhunter", "shadowcaster", "blackhat_wolf", "glitch", "codebreaker", "shadowmancer", "whitehat", "brute_force", "shadowwalker")
+    require(
+        seed_likes.status_code == 200
+        and all(f'title="{name}"' in seed_likes.text for name in post10_users)
+        and 'title="backdoor_bandit"' not in seed_likes.text,
+        "Post #10 does not match the original nine-user likes set",
+    )
+    post14_likes = alice.get(BASE + "/likes/14", timeout=15)
+    post14_users = ("hexhunter", "rootbreaker", "netninja", "shadowmancer", "stealth_hawk", "virus_viper", "brute_force")
+    require(all(f'title="{name}"' in post14_likes.text for name in post14_users), "Post #14 does not match the reference likes set")
+    mikey_found = False
+    for post_number in range(1, 26):
+        result = alice.get(BASE + f"/likes/{post_number}", timeout=15)
+        if 'title="backdoor_bandit"' in result.text:
+            mikey_found = True
+            break
+    require(mikey_found, "The Mikey account is not discoverable across the seeded post likes")
 
     blocked_comment = post(alice, f"/comment/{post_id}", {"text": "This comment must be blocked before contact acceptance."})
     require(blocked_comment.status_code == 302, "Comment endpoint did not redirect a non-contact")
@@ -196,7 +212,7 @@ def main() -> None:
     require(
         likes.status_code == 200
         and "likes-review-item" in likes.text
-        and 'title="backdoor_bandit"' in likes.text
+        and 'title="hexhunter"' in likes.text
         and 'title="smoke-alice-updated"' in likes.text,
         "Likes panel did not render the seeded Mikey account and current player account",
     )

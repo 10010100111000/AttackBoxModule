@@ -3,130 +3,155 @@
     {
       "email": "hexhunter@ciphermail.com",
       "username": "hexhunter",
-      "about": "A seasoned reverse engineer specializing in binary exploitation."
+      "about": "A seasoned reverse engineer specializing in binary exploitation.",
+      "id": 2
     },
     {
       "email": "mikey@hacknet.trytopwn.test",
       "username": "backdoor_bandit",
       "about": "Specializes in creating and exploiting backdoors in systems.",
-      "linux_user": "mikey"
+      "linux_user": "mikey",
+      "id": 4
     },
     {
       "email": "rootbreaker@exploitmail.net",
       "username": "rootbreaker",
-      "about": "Expert in privilege escalation and bypassing security measures."
+      "about": "Expert in privilege escalation and bypassing security measures.",
+      "id": 3
     },
     {
       "email": "shadowcaster@darkmail.net",
       "username": "shadowcaster",
-      "about": "Specializes in social engineering and OSINT."
+      "about": "Specializes in social engineering and OSINT.",
+      "id": 6
     },
     {
       "email": "blackhat_wolf@cypherx.com",
       "username": "blackhat_wolf",
-      "about": "A black hat hacker with a passion for ransomware development."
+      "about": "A black hat hacker with a passion for ransomware development.",
+      "id": 7
     },
     {
       "email": "glitch@cypherx.com",
       "username": "glitch",
-      "about": "Specializes in fault injection attacks."
+      "about": "Specializes in fault injection attacks.",
+      "id": 9
     },
     {
       "email": "codebreaker@ciphermail.com",
       "username": "codebreaker",
       "about": "A programmer who enjoys uncovering weak cryptographic designs.",
-      "is_public": false
+      "is_public": false,
+      "id": 12
     },
     {
       "email": "shadowmancer@cypherx.com",
       "username": "shadowmancer",
-      "about": "A master of disguise and covert operations."
+      "about": "A master of disguise and covert operations.",
+      "id": 16
     },
     {
       "email": "whitehat@darkmail.net",
       "username": "whitehat",
-      "about": "An ethical hacker focused on responsible disclosure."
+      "about": "An ethical hacker focused on responsible disclosure.",
+      "id": 21
     },
     {
       "email": "brute_force@ciphermail.com",
       "username": "brute_force",
-      "about": "Studies password security and authentication controls."
+      "about": "Studies password security and authentication controls.",
+      "id": 24
     },
     {
       "email": "netninja@hushmail.com",
       "username": "netninja",
-      "about": "Network security expert focused on intrusion detection."
+      "about": "Network security expert focused on intrusion detection.",
+      "id": 13
     },
     {
       "email": "stealth_hawk@exploitmail.net",
       "username": "stealth_hawk",
-      "about": "Focuses on stealth operations and monitoring."
+      "about": "Focuses on stealth operations and monitoring.",
+      "id": 20
     },
     {
       "email": "virus_viper@securemail.org",
       "username": "virus_viper",
-      "about": "A malware researcher studying defensive techniques."
+      "about": "A malware researcher studying defensive techniques.",
+      "id": 23
     },
     {
       "email": "packetpirate@exploitmail.net",
       "username": "packetpirate",
-      "about": "A packet analyst interested in network protocols."
+      "about": "A packet analyst interested in network protocols.",
+      "id": 18
     },
     {
       "email": "deepdive@hacknet.trytopwn.test",
       "username": "deepdive",
-      "about": "Specializes in deep web exploration and data extraction."
+      "about": "Specializes in deep web exploration and data extraction.",
+      "id": 15
     },
     {
       "email": "bytebandit@exploitmail.net",
       "username": "bytebandit",
-      "about": "A skilled penetration tester and ethical hacker."
+      "about": "A skilled penetration tester and ethical hacker.",
+      "id": 5
     },
     {
       "email": "cryptoraven@securemail.org",
       "username": "cryptoraven",
-      "about": "Cryptography enthusiast."
+      "about": "Cryptography enthusiast.",
+      "id": 8
     },
     {
       "email": "cyberghost@darkmail.net",
       "username": "cyberghost",
-      "about": "A digital nomad who studies privacy and anonymity."
+      "about": "A digital nomad who studies privacy and anonymity.",
+      "id": 10
     },
     {
       "email": "darkseeker@darkmail.net",
       "username": "darkseeker",
-      "about": "Studies anonymity and hidden services."
+      "about": "Studies anonymity and hidden services.",
+      "id": 11
     },
     {
       "email": "datadive@darkmail.net",
       "username": "datadive",
-      "about": "A data miner focused on exposed records."
+      "about": "A data miner focused on exposed records.",
+      "id": 14
     },
     {
       "email": "exploit_wizard@hushmail.com",
       "username": "exploit_wizard",
-      "about": "An expert in exploit development."
+      "about": "An expert in exploit development.",
+      "id": 17
     },
     {
       "email": "phreaker@securemail.org",
       "username": "phreaker",
-      "about": "A malware developer focused on detection engineering."
+      "about": "A malware developer focused on detection engineering.",
+      "id": 19
     },
     {
       "email": "trojanhorse@securemail.org",
       "username": "trojanhorse",
-      "about": "A malware researcher focused on detection engineering."
+      "about": "A malware researcher focused on detection engineering.",
+      "id": 22
     },
     {
       "email": "zero_day@hushmail.com",
       "username": "zero_day",
-      "about": "Focused on vulnerability research."
+      "about": "Focused on vulnerability research.",
+      "id": 26
     },
     {
       "email": "shadowwalker@hushmail.com",
       "username": "shadowwalker",
       "about": "A digital investigator interested in incident response.",
-      "is_public": false
+      "is_public": false,
+      "id": 25
     }
   ],
   "post_templates": [
