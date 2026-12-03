@@ -88,6 +88,43 @@ class EnvironmentController
         return view('management.profile', compact('user'));
     }
 
+    public function updateAvatar(Request $request)
+    {
+        $data = $request->validate([
+            'url' => ['required', 'string', 'max:2048'],
+        ]);
+
+        $path = parse_url($data['url'], PHP_URL_PATH);
+        if (!is_string($path)
+            || (!str_starts_with($path, '/storage/files/') && !str_starts_with($path, '/storage/photos/'))
+            || str_contains($path, '..')
+            || str_contains($path, '\\')) {
+            return response()->json(['error' => ['message' => 'Choose an image uploaded to your file library.']], 422);
+        }
+
+        $storageRoot = realpath(storage_path('app/public'));
+        $relative = ltrim(rawurldecode(substr($path, strlen('/storage/'))), '/');
+        $storedFile = realpath(storage_path('app/public/' . $relative));
+        if (!$storageRoot || !$storedFile
+            || !str_starts_with($storedFile, $storageRoot . DIRECTORY_SEPARATOR)
+            || !is_file($storedFile)) {
+            return response()->json(['error' => ['message' => 'The uploaded image could not be found.']], 422);
+        }
+
+        $mime = mime_content_type($storedFile);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            return response()->json(['error' => ['message' => 'The selected file is not a supported image.']], 422);
+        }
+
+        $publicPath = '/storage/' . str_replace(DIRECTORY_SEPARATOR, '/', substr($storedFile, strlen($storageRoot) + 1));
+        DB::table('users')->where('id', $request->session()->get('user_id'))->update([
+            'avatar_path' => $publicPath,
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['url' => $publicPath]);
+    }
+
     public function logout(Request $request)
     {
         $request->session()->invalidate();
