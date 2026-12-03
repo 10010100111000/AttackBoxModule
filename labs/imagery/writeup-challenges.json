@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "imagery-web": ["user-flag"],
+    "imagery-linux": ["user-flag", "root-flag"]
+  }
+}
