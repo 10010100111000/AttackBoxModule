@@ -1,6 +1,6 @@
 # Zipping — Web-only reconstruction
 
-**Status: three-Challenge Web-only reconstruction; the current PR adds normal-business acceptance and Challenge/writeup checks.** This is not an official Hack The Box image or a copy of the unavailable original private source.
+**Status: three-Challenge Web-only reconstruction; single-instance business and three-Flag E2E passed** ([run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201886289)). This is not an official Hack The Box image or a copy of the unavailable original private source.
 
 ## Exploit route and source fidelity
 
