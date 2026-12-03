@@ -115,6 +115,10 @@ if ! grep -q "OSTINSTALLED" /var/www/osticket/include/ost-config.php 2>/dev/null
     rm -f "$COOKIE" /tmp/osticket-*.html
 fi
 
+# Guest ticket status is intentionally accessible with the ticket number and
+# original contact email so the real verification message can be read in-thread.
+mariadb --protocol=socket -uroot osticket -e "UPDATE ost_config SET value='0' WHERE \`key\`='client_verify_email'"
+
 /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json db migrate
 if ! mariadb --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE Username='root' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
