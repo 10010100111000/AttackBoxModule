@@ -1,0 +1,8 @@
+Flask==2.2.5
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.0.5
+Werkzeug==2.2.3
+pymatgen==2023.12.18
+aiohttp==3.9.1
+aiohttp-jinja2==1.6
+Jinja2==3.1.3
