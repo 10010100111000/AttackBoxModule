@@ -15,7 +15,7 @@ WEB_FLAG="$(cat "$FLAG_DIR/web.txt")"
 install -d -o mysql -g mysql -m 0750 /var/lib/mysql /run/mysqld
 install -d -o root -g root -m 0755 /run/sshd /root/.ssh
 install -d -o susanne -g susanne -m 0750 /home/susanne
-install -d -o gogs -g gogs -m 0750 /opt/gogs/data /opt/gogs/data/repositories /opt/gogs/data/sessions
+install -d -o gogs -g gogs -m 0750 /opt/gogs/data /opt/gogs/data/repositories /opt/gogs/data/attachments /opt/gogs/data/sessions /opt/gogs/log
 chmod 0700 /root/.ssh
 printf 'susanne:%s\n' 'february15' | chpasswd
 
@@ -65,7 +65,7 @@ CRON
 chmod 0644 /etc/cron.d/health-scheduler
 
 if [[ ! -s /opt/gogs/data/gogs.db ]]; then
-    runuser -u gogs -- env USER=gogs HOME=/opt/gogs sh -c 'cd /opt/gogs && exec ./gogs web' &
+    runuser --chdir /opt/gogs -u gogs -- env USER=gogs HOME=/opt/gogs /opt/gogs/gogs web &
     GOGS_PID=$!
     READY=0
     for i in $(seq 1 60); do
@@ -82,12 +82,12 @@ if [[ ! -s /opt/gogs/data/gogs.db ]]; then
         --data-urlencode "repo_path=/opt/gogs/data/repositories" \
         --data-urlencode "run_user=gogs" --data-urlencode "domain=localhost" \
         --data-urlencode "app_url=http://127.0.0.1:3000/" \
-        --data-urlencode "admin_name=rocky" --data-urlencode "admin_pwd=february15" \
+        --data-urlencode "admin_name=susanne" --data-urlencode "admin_pwd=february15" \
         --data-urlencode "confirm_passwd=february15" \
-        --data-urlencode "admin_email=rocky@health.test" >/dev/null
+        --data-urlencode "admin_email=susanne@health.test" >/dev/null
     GOGS_USER_READY=0
     for i in $(seq 1 30); do
-        if curl -fsS 'http://127.0.0.1:3000/api/v1/users/search?q=rocky' | grep -q rocky; then GOGS_USER_READY=1; break; fi
+        if curl -fsS 'http://127.0.0.1:3000/api/v1/users/search?q=susanne' | grep -q susanne; then GOGS_USER_READY=1; break; fi
         sleep 1
     done
     [[ "$GOGS_USER_READY" -eq 1 ]] || { echo "[health] Gogs account was not created" >&2; exit 1; }
@@ -97,14 +97,14 @@ fi
 chown -R gogs:gogs /opt/gogs/data
 chmod 0750 /opt/gogs/data
 WEB_FLAG_SQL="$(cat /opt/health/flags/web.txt)"
-sqlite3 /opt/gogs/data/gogs.db "UPDATE user SET rands='${WEB_FLAG_SQL}' WHERE lower_name='rocky';"
+sqlite3 /opt/gogs/data/gogs.db "UPDATE user SET rands='${WEB_FLAG_SQL}' WHERE lower_name='susanne';"
 unset WEB_FLAG_SQL
 
 ssh-keygen -A
 sshd -t
 /usr/sbin/sshd
 /usr/sbin/cron
-runuser -u gogs -- env USER=gogs HOME=/opt/gogs sh -c 'cd /opt/gogs && exec ./gogs web' &
+runuser --chdir /opt/gogs -u gogs -- env USER=gogs HOME=/opt/gogs /opt/gogs/gogs web &
 GOGS_PID=$!
 apache2ctl -D FOREGROUND &
 APACHE_PID=$!
