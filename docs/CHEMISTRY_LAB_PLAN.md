@@ -61,9 +61,13 @@
 6. Verify immutable manifest, baked target values, Challenge answers, generated writeups and curriculum mapping.
 7. Publish only the target image through the existing main-branch GHCR workflow after merge.
 
-## Current implementation blocker
+## Validation status
 
-The latest CI (#47209573659) passes image build, container health and normal application business regression. The malicious CIF is stored and reaches the genuine `CifParser.parse_structures()` call, but pymatgen rejects the transformation string before execution. The current test fixture omitted whitespace before `__getattribute__`, `load_module` and `system` calls; the original PoC requires those spaces because the vulnerable parser inserts implicit multiplication. The fixture must be corrected and the callback observed before the User stage can be accepted. Do not change the vulnerable dependency, patch the parser, add a test-only endpoint, or weaken the assertion. No User/Root E2E pass is claimed.
+The complete player-side chain passed in [CI #47217298213](https://github.com/10010100111000/AttackBoxModule/actions/runs/47217298213): normal Flask business, CIF-triggered pymatgen RCE, live SQLite hash recovery, SSH as rosa and User Flag, SSH local forwarding, aiohttp 3.9.1 traversal, root SSH private key, Root Flag, exact immutable Flag comparison and restart health all passed.
+
+The next run [CI #47218016158](https://github.com/10010100111000/AttackBoxModule/actions/runs/47218016158) also passed the full chain after adding root-only immutable Flag source files and idempotent restart installation. Its only failure was the workflow's final automatic git push: the branch advanced while CI was running, so the runner's generated Flag commit was rejected as non-fast-forward. The target build, business tests, full attack chain, secret-readability checks and restart-health checks all passed. A clean run on a stable branch head is required to commit the generated Flag manifest/answers and derived Challenge writeups.
+
+The CIF test preserves the original PoC's whitespace around Python function calls. Its callback uses the attacker's numeric container IP because the parser's implicit-multiplication rewrite can alter a hostname containing an `a` followed by `c`; the SQLite file is passed to curl via a shell-resolved file path so curl sends a known Content-Length. The test client uses `curl --path-as-is` for aiohttp traversal because ordinary URL clients normalize `../` before transmission. These are test-harness compatibility details; the vulnerable pymatgen and aiohttp code paths remain unmodified.
 
 ## Source references
 
