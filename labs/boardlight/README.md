@@ -109,7 +109,16 @@ The tests below run against one disposable built Docker target; no second target
 - **[CI #47005136314](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314): FAILED.** Restoring `/dev/net` in the otherwise minimal Docker `/dev` did not resolve the original-helper Root failure; the Web and SSH/User checks passed again. The test's privileged proof output did not exist. Its helper output was suppressed in this run, so the precise reason is **not established**.
 - CI has deliberately not substituted `docker exec -u root` or direct reading of `/root/root.txt` for proof that an ordinary user can exploit the intended SUID defect. The real helper and affected version being present are insufficient.
 
-**Remaining blocker:** independent real local Root privilege escalation and exact Root Flag retrieval. PR #160 stays draft; the structured catalog records the latest failed E2E attempt.
+**[CI #47006159795](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006159795): account authorization root cause confirmed (read-only instrumentation).**
+
+- The target reports `uid=1000(larissa) gid=1000(larissa) groups=1000(larissa)`, while the `adm` group (`gid=4`) has no members.
+- Its actual `/etc/enlightenment/sysactions.conf` explicitly includes `group: adm allow: *` and finally `user: * deny: *`.
+- The native `enlightenment_sys` is still `4750 root larissa`; the Unix executable permission check is therefore distinct from the **Enlightenment internal action authorization**. Its upstream `auth_action_ok()` returns a denial for an ordinary user lacking an allowed group.
+- The source Dockerfile creates only the `larissa` primary group, without the `adm` supplementary membership observed on the original BoardLight target.
+- The earlier local proof attempts redirected both stdout/stderr to `/dev/null` and ignored the exit code, which hid the authorization failure. Recreating `/dev/net` could not fix this earlier rule check.
+- This read-only evidence establishes an account/group configuration mismatch. No privilege escalation or Root Flag acquisition has passed. Do not claim that restoring the original account groups alone proves the later exploit will succeed; it requires its own fresh CI.
+
+**Remaining blocker:** restore original account authorization faithfully and rerun the local Root-stage proof; PR #160 stays draft until Root is actually verified. The structured catalog tracks the latest failed E2E attempt.
 
 ## Acceptance and release
 
