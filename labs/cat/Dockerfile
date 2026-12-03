@@ -17,7 +17,7 @@ RUN set -eux; \
     mkdir -p /run/sshd /var/www/cat.trytopwn.test/uploads /var/www/flags /databases \
       /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data /var/lib/gitea/log \
       /var/lib/gitea/repositories /var/mail /opt/cat
-COPY --from=gitea-binary /usr/local/bin/gitea /usr/local/bin/gitea
+COPY --from=gitea-binary /app/gitea/gitea /usr/local/bin/gitea
 COPY site/ /var/www/cat.trytopwn.test/
 COPY config/apache-cat.conf /etc/apache2/sites-available/000-default.conf
 COPY config/php-cat.ini /etc/php/7.4/apache2/conf.d/99-cat.ini
