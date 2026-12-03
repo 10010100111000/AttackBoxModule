@@ -1,6 +1,6 @@
 # BoardLight — single-container HTB machine reproduction
 
-**Status: original-version build + functional smoke CI passed; complete offensive chain not yet verified.** [BoardLight Lab CI #47002393154](https://github.com/10010100111000/AttackBoxModule/actions/runs/47002393154) completed successfully, verifying normal site, CRM data and restart. The previous Dolibarr 24.0.4 business prototype has been superseded; do not label that prototype an original BoardLight Lab.
+**Status: original-version business CI passed; Web and SSH/User stages are independently verified; Root stage failed in CI. Not ready for main or publication.** [BoardLight Lab CI #47002393154](https://github.com/10010100111000/AttackBoxModule/actions/runs/47002393154) completed successfully, verifying normal site, CRM data and restart. The previous Dolibarr 24.0.4 business prototype has been superseded; do not label that prototype an original BoardLight Lab.
 
 ## Evidence and source
 
@@ -58,8 +58,8 @@ The reconstructed corporate marketing pages are custom PHP/CSS based on publicly
 | Products | `/product/list.php` | Display initialized real products | Passed CI #47002393154 |
 | Orders | `/commande/list.php` | Display linked real orders | Passed CI #47002393154 |
 | Invoices | `/compta/facture/list.php` | Display linked real invoices | Passed CI #47002393154 |
-| Website module | Native `/website/index.php` | Authentic CMS page editor | Module activation verified by DB; interactive edit not separately verified |
-| SSH | TCP 22 | OpenSSH password authentication for larissa | Passed CI #47002393154 |
+| Website module | Native `/website/index.php` | Authentic CMS page editor, create/edit/view HTML; restricted PHP bypass | Native HTTP editor and exact Web Flag proven by CI #47004718850 |
+| SSH | TCP 22 | OpenSSH password authentication for larissa | Actual recovered application password over SSH and exact User Flag passed #47004718850 |
 
 No fake-success routes, no direct links from homepage to the hidden CRM. The public form stores inquiries in `/var/lib/boardlight/contacts/messages.jsonl` and explicitly says email is not sent. Raw CMS data is not exposed through the public vhost.
 
@@ -97,11 +97,25 @@ Map `boardlight.trytopwn.test` and `crm.boardlight.trytopwn.test` to `127.0.0.1`
 - Docker image size from `docker image inspect`: **285,143,094 bytes (approximately 285 MB decimal)**; measured container memory **111 MiB** and **42 PIDs** after restart.
 - Full web exploit → SSH credential reuse → actual root helper exploit E2E remains **unverified**. Component installation and service status alone are not full-chain evidence.
 
+## Authentic staged verification (latest attempts)
+
+The tests below run against one disposable built Docker target; no second target or worker is involved. **They are staged verification**, not an uninterrupted network-only user-to-root attack-chain E2E.
+
+- **[CI #47004718850](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004718850): FAILED overall, but Web and User stages PASSED.**
+  - HTTP admin session created a Website and page using native Dolibarr controllers, edited ordinary HTML and served it through the native public Website renderer.
+  - The ordinary lower-case PHP payload was blocked with Website `writephp` permission revoked, while the case variant passed the upstream parser and returned the exact `web.txt` Flag over HTTP. This verifies the intended CVE-2023-30253 permission bypass, not merely an administrator with unrestricted PHP rights.
+  - The test recovered a credential from the actual CRM config as `www-data`, used it to log into OpenSSH as `larissa`, and retrieved the exact User Flag. The next-stage file remained inaccessible directly to `www-data`.
+  - The native Enlightenment SUID attempt did **not** obtain a root UID proof or the Root Flag.
+- **[CI #47005136314](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314): FAILED.** Restoring `/dev/net` in the otherwise minimal Docker `/dev` did not resolve the original-helper Root failure; the Web and SSH/User checks passed again. The test's privileged proof output did not exist. Its helper output was suppressed in this run, so the precise reason is **not established**.
+- CI has deliberately not substituted `docker exec -u root` or direct reading of `/root/root.txt` for proof that an ordinary user can exploit the intended SUID defect. The real helper and affected version being present are insufficient.
+
+**Remaining blocker:** independent real local Root privilege escalation and exact Root Flag retrieval. PR #160 stays draft; the structured catalog records the latest failed E2E attempt.
+
 ## Acceptance and release
 
 - `.github/workflows/boardlight-lab.yml`: passing Lab build, healthcheck, public business routes/form and authentic CRM fixture smoke, static Flag/Quiz release sync, restart/resource metrics.
-- Browser-mediated CMS Website editing and actual CVE-2023-30253 Web code execution should not be asserted as tested until explicitly exercised.
-- Privileged SUID helper presence/affected version is not proof of a verified full Root exploit path.
+- Native HTTP Website create/edit/render and CVE-2023-30253 Web execution have been verified in staged CI; browser GUI automation itself was not executed.
+- Actual Enlightenment privileged-helper exploit failed in CI; do not assert Root stage completion.
 - No worker scheduling, platform deployment or automatic publication from this research branch.
 - Only merge and release once required CI is green, metadata is consistent and any unverified attack-chain stages are transparently documented.
 
