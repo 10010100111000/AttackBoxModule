@@ -28,13 +28,11 @@
 
 ## 当前制作顺序
 
-**HTB Previous** 已于 2026-12-03 通过 PR #189 合并到 main，四阶段真实攻击链 E2E 通过 [CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)。
+**HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main，完整玩家侧 Web→User→Root E2E、正常业务、题解校验和 GHCR 发布均成功。镜像已发布：`ghcr.io/10010100111000/attackbox-labs:health-latest`。
 
-**HTB Perfection** 已通过 [PR #194](https://github.com/10010100111000/AttackBoxModule/pull/194) 合并 main。单容器完整攻击链 E2E 与 GHCR 发布分别通过 [CI #47166641613](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613) 和 [CI #47166641626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626)。
+用户要求继续挑选新的独立靶机，不因已有部分交付的机器阻塞新选题。当前选择 **HTB Horizontall**，独立分支为 `lab/htb-horizontall`。其核心路径为静态 Vue SPA 隐藏 API vhost → 真实 Strapi 3.0.0-beta.17.4 密码重置与插件安装漏洞 → strapi User Flag → localhost-only Laravel/Ignition CVE-2021-3129 → Root Flag。只做一个 Docker 目标容器，内部服务保持 Loopback；玩家域名改为 `horizontall.test` 与 `api-prod.horizontall.test`，不使用 HTB 原域名。当前已完成来源/版本锁定和单容器设计，正在制作真实应用与运行环境。
 
-用户此前选择的 **HTB Health** 已通过 [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198) 合并 main。普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47169948767](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169948767)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和课程技能校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。GHCR 已由 [主分支 CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506) 发布：`health-latest` / `health-sha-b419b2fe010d`，digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`。
-
-当前主分支生产队列优先收尾 **Conversor Root 阶段**。Health 合并后不改变该队列顺序；按研究目录完成 Conversor Root 后再决定下一项。Java 方向仍排最后。
+Conversor 当前 Web/User 交付保留，needrestart Root 仍是 deferred；它不阻塞本次新机器制作。Horizontall 完成后统一 PR。Worker 部署不属于本制作流程。
 
 ## 合并的准入条件
 
