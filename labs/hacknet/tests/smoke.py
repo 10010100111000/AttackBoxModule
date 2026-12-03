@@ -154,7 +154,7 @@ def main() -> None:
     require(
         post10_card is not None
         and 'id="comments-10" hidden' in seed_feed.text
-        and 'class="comments-toggle"' in seed_feed.text,
+        and 'class="text-button comments-toggle"' in seed_feed.text,
         "Explore comments are not initially collapsed behind the expand control",
     )
     require(
