@@ -1,7 +1,10 @@
 # Minimal upstream Bludit 3.9.2 image, pinned to the upstream release commit.
 FROM php:7.4-apache-bullseye
 ARG BLUDIT_COMMIT=b1fc6cd0be012c038af7ad83ed2209bf7e976f88
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN printf '%s\n' 'deb [check-valid-until=no] http://archive.debian.org/debian bullseye main' > /etc/apt/sources.list \
+    && rm -rf /etc/apt/sources.list.d/* /var/lib/apt/lists/* \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
       curl ca-certificates libonig-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
       libonig5 libpng16-16 libjpeg62-turbo libfreetype6 \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
