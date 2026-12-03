@@ -1,0 +1,47 @@
+{
+  "lab": "boardlight",
+  "reference_machine": "HTB BoardLight",
+  "reference_release": "2024-05-25",
+  "upstream": {
+    "repository": "https://github.com/Dolibarr/dolibarr",
+    "tag": "17.0.0",
+    "git_commit": "33744f74da1a5c20f8aa9950018ab4e549e00205",
+    "license": "GPL-3.0-or-later"
+  },
+  "docker_init": {
+    "repository": "https://github.com/Dolibarr/dolibarr-docker",
+    "commit": "eaf54ac664ca0500c9ee173f132bed3f78d3dc38",
+    "changes": "Remove PHP disable_functions list from Docker launcher so the vulnerable upstream PHP editing path remains executable."
+  },
+  "runtime": {
+    "os": "Ubuntu 20.04",
+    "php": "7.4",
+    "mysql": "MariaDB packaged by Ubuntu 20.04",
+    "web_server": "Apache 2.4",
+    "ssh": "OpenSSH",
+    "local_root_component": "Enlightenment, Ubuntu 20.04 packaged 0.23.1-4 (verify actual built version)"
+  },
+  "intended_vulnerabilities": [
+    {
+      "id": "CVE-2023-30253",
+      "component": "Dolibarr Website module 17.0.0",
+      "validation": "App version and native Website edit workflow must be verified"
+    },
+    {
+      "id": "CVE-2022-37706",
+      "component": "Enlightenment enlightenment_sys setuid helper",
+      "validation": "Native helper version and SUID must be verified; do not infer exploit success merely from package presence"
+    }
+  ],
+  "behavioral_deviations": [
+    "Public marketing pages are a custom reconstruction of the original site's public normal routes",
+    "Everything runs in one Linux Docker target rather than a full graphical VM",
+    "SUID helper is access-group restricted to larissa to preserve Web/SSH stages",
+    "Extra Web Flag supports a focused Web Security challenge"
+  ],
+  "reference_urls": [
+    "https://www.hackthebox.com/machines/boardlight",
+    "https://0xdf.gitlab.io/2024/09/28/htb-boardlight.html",
+    "https://ubuntu.com/security/notices/USN-8981-1"
+  ]
+}
