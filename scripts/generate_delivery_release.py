@@ -14,8 +14,8 @@ LAB = ROOT / "labs/delivery"
 FLAG_DIR = LAB / "flags"
 MANIFEST_DIR = FLAG_DIR / "releases"
 FLAG_NAMES = ("web", "user", "root")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     "web": (ROOT / "challenges/delivery-identity/Email Identity.md", ["web"]),
     "user": (ROOT / "challenges/delivery-user/SSH Foothold.md", ["web", "user"]),
@@ -39,7 +39,7 @@ def validate_flags(flags: dict[str, str]) -> None:
 
 def sync_answers(path: Path, expected: list[str], check: bool) -> None:
     content = path.read_text(encoding="utf-8")
-    if not re.search(r"(?m)^lab:\\s*delivery\\s*$", content):
+    if not re.search(r"(?m)^lab:\s*delivery\s*$", content):
         raise SystemExit(f"{path.relative_to(ROOT)} is not bound to Delivery")
     pattern = re.compile(r'(?m)^answer: "([^"]+)"$')
     matches = list(pattern.finditer(content))
@@ -90,16 +90,16 @@ def main() -> None:
             "flags": flags,
             "stages": ["mattermost-ticket-email-verification", "ssh-maildeliverer", "root-bcrypt-reuse"],
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
     for name in FLAG_NAMES:
         seed = FLAG_DIR / f"{name}.txt"
         if args.check:
-            if not seed.is_file() or seed.read_text(encoding="utf-8") != flags[name] + "\\n":
+            if not seed.is_file() or seed.read_text(encoding="utf-8") != flags[name] + "\n":
                 raise SystemExit(f"Delivery {name} image seed differs from the release manifest")
         else:
-            seed.write_text(flags[name] + "\\n", encoding="utf-8")
+            seed.write_text(flags[name] + "\n", encoding="utf-8")
 
     for _stage, (challenge_path, names) in CHALLENGES.items():
         sync_answers(challenge_path, [flags[name] for name in names], args.check)
