@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "chemistry",
-    "note": "Imagery 已合并 main，三 Flag 完整攻击链、Writeup、Web 课程、BoardLight 回归与 GHCR 发布均通过（主分支 CI #47195040400、#47195040787、#47195040379、#47195040344、#47195040658）。用户已明确选定 HTB Chemistry，当前开始单机制作；Conversor 的 Root 阶段仍单独记录为 partial_release，不擅自插队。Worker 部署不属于制作流程。",
+    "note": "Imagery 已合并 main 并完成三 Flag E2E、文档校验与 GHCR 发布。用户已明确选定 HTB Chemistry，当前单机制作；Conversor Root 仍记录为 partial_release，不插队。Chemistry 最新 CI #47208023454 已通过镜像构建、启动、注册登录及正常 CIF 查看；恶意 CIF PoC 仍有格式错误，未触发 pymatgen RCE，User/Root 阶段未验收。Worker 部署不属于制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -135,7 +135,7 @@
         "merge_status": "merged_main_web_user_root_deferred",
         "source_url": "https://0xdf.gitlab.io/2026/03/21/htb-conversor.html",
         "note": "PR #111 已合并 main。当前 Docker 交付为 Web/User 两阶段；needrestart 3.7/Root 仍未验收。建议作为下一项收尾任务，不能标记完整攻击链通过。",
-        "queue_order": 1
+        "queue_order": null
       },
       {
         "platform": "htb",
@@ -2042,7 +2042,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "已选定开始制作。单目标单容器，真实 Flask CIF Analyzer + pymatgen CVE-2024-23346（受影响版本）作为 Web foothold；恢复真实 SQLite 用户凭据并通过 OpenSSH 取得 User Flag；本机仅监听 loopback 的 aiohttp 3.9.1 静态资源服务保留 follow_symlinks=True，利用 CVE-2024-23334 读取 root SSH 私钥取得 Root Flag。禁止用模拟解析器或伪造 HTTP 路由；原始应用源码不可得部分须披露并记录版本与重建边界。",
+        "selection_note": "已选定单目标制作。已按公开完整 Flask app.py listing 对齐 User/Structure 模型、注册自动登录、CIF 上传/查看/删除、密度和原子坐标输出；监控服务按 0xdf 原始三路由重建。主分支未发布。最新专项 CI #47208023454：镜像构建、容器启动健康检查、注册/登录、良性 CIF 上传与结构查看均通过；恶意 CIF 到达 pymatgen 解析器但测试 PoC 因表达式空格未保留而报 Failed to parse transformation string，尚未触发回调；User/Root 攻击链未验证。",
         "tags": [
           "cif",
           "flask",
