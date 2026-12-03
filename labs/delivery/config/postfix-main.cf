@@ -1,0 +1,16 @@
+compatibility_level = 2
+myhostname = delivery.trytopwn.test
+mydomain = delivery.trytopwn.test
+myorigin = $mydomain
+inet_interfaces = loopback-only
+inet_protocols = ipv4
+mydestination = $myhostname, localhost.$mydomain, localhost
+mynetworks = 127.0.0.0/8
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
+transport_maps = regexp:/etc/postfix/transport-regexp
+alias_maps = hash:/etc/aliases
+alias_database = hash:/etc/aliases
+append_dot_mydomain = no
+biff = no
+readme_directory = no
