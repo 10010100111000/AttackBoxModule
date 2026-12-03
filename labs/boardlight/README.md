@@ -1,6 +1,6 @@
 # BoardLight — single-container HTB machine reproduction
 
-**Status: all three Web / User / Root Flag stages and normal business integrations PASSED in [BoardLight CI #47006880180](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180).** The CI executes real PHP Website flows, real SSH authentication, and the genuine local SUID privilege transition on one container, plus restart verification. These are staged checks, not a single uninterrupted interactive attacker session. The previous Dolibarr 24.0.4 business prototype has been superseded; do not label that prototype an original BoardLight Lab.
+**Status: original Dolibarr 17.0.0 Lab and continuous Web → SSH → Root E2E passed.** [BoardLight CI #47123068955](https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955) verifies the authentic CMS vulnerability, extracts the actual application credential through Web RCE, authenticates over SSH, and obtains the exact Root Flag through the native Enlightenment SUID helper. All three Flags and the normal business checks passed in one target container. The previous Dolibarr 24.0.4 business prototype has been superseded.
 
 ## Evidence and source
 
@@ -59,7 +59,7 @@ The reconstructed corporate marketing pages are custom PHP/CSS based on publicly
 | Orders | `/commande/list.php` | Display linked real orders | Passed CI #47002393154 |
 | Invoices | `/compta/facture/list.php` | Display linked real invoices | Passed CI #47002393154 |
 | Website module | Native `/website/index.php` | Authentic CMS page editor, create/edit/view HTML; restricted PHP bypass | Native HTTP editor and exact Web Flag proven by CI #47004718850 |
-| SSH | TCP 22 | OpenSSH password authentication for larissa | Recovered credential over SSH and exact User Flag passed CI #47006880180 |
+| SSH | TCP 22 | OpenSSH password authentication for larissa | Credential recovered through Web RCE, actual SSH login and exact User Flag passed CI #47123068955 |
 
 No fake-success routes, no direct links from homepage to the hidden CRM. The public form stores inquiries in `/var/lib/boardlight/contacts/messages.jsonl` and explicitly says email is not sent. Raw CMS data is not exposed through the public vhost.
 
@@ -86,37 +86,27 @@ Map `boardlight.trytopwn.test` and `crm.boardlight.trytopwn.test` to `127.0.0.1`
 
 ## Current verification evidence
 
-**CI #47002393154 — successful, 2026-12-03 (UTC):**
+**[CI #47123068955](https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955) — full-chain success, 2026-12-03 (UTC).**
 
-- Original Dolibarr 17.0.0 source and genuine Enlightenment `0.23.1-4` were confirmed in the built image.
-- One container passed healthcheck with MariaDB, Apache vhosts and SSH.
-- Four company routes returned expected content; invalid contact submission returned HTTP 422; valid submission was written to `messages.jsonl`.
-- Real Dolibarr admin login and customers / products / orders / invoices lists passed; corresponding business tables and line-item data passed fixture checks.
-- Website module enabled in the MariaDB settings; actual native Website page editing and PHP execution were **not** exercised by this test.
-- Restart returned to a healthy state.
-- Docker image size from `docker image inspect`: **285,143,094 bytes (approximately 285 MB decimal)**; measured container memory **111 MiB** and **42 PIDs** after restart.
-- This older baseline smoke did not test exploitation; subsequent CI #47006880180 verifies the three stages on one target.
+All checks ran in one workflow against **one target container**, with one external test client. Unlike the earlier staged checks, the attack path now carries the credential extracted by the Web foothold into the actual SSH login and invokes the Root helper from that same SSH identity.
 
-## Verified staged Flag E2E — current passing run
-
-[CI #47006880180](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180) **PASSED in full**, including rebuild, healthcheck, business smoke, three authentic Flag-stage tests and restart. This was performed on **one disposable target container** (no worker, no alternate test-only target).
-
-| Stage | What was actually executed | Outcome |
+| Stage | Actual execution and evidence | Result |
 |---|---|---|
-| Web | Authenticated real Dolibarr 17 Website UI endpoints; created and edited site/page; confirmed ordinary HTML works and lower-case PHP is blocked; case variant of PHP executed using native Dolibarr code and exposed the exact Web Flag over HTTP | **PASS** |
-| User | Read the real app database credential as `www-data`, authenticated to actual OpenSSH as `larissa`, and retrieved the exact User Flag; `www-data` still cannot directly read the User file | **PASS** |
-| Root | Used native Enlightenment `0.23.1-4` SUID helper from `larissa` to produce an effective UID 0 proof and then retrieved the exact Root Flag; no fake elevation endpoint or direct `docker exec -u root` used | **PASS** |
-| Restart | Restarted the same container and waited for its health check | **PASS** |
+| Normal business | Single image build/start; public Home/About/Services/Contact pages; invalid form returns 422; valid form persists; Dolibarr admin login, real customers/products/orders/invoices and Website module | **PASS** |
+| Web | Native Dolibarr Website site/page create/edit; ordinary HTML works; lower-case PHP denied to restricted editor; mixed-case CVE-2023-30253 payload executes; exact Web Flag returned over HTTP; same Web RCE reads the real `conf.php` credential | **PASS** |
+| User | Credential extracted from the Web response is passed to OpenSSH; actual `larissa` SSH login returns the exact User Flag | **PASS** |
+| Root | The same SSH login invokes the authentic Enlightenment 0.23.1-4 SUID helper; it produces an effective UID 0 proof and reads the exact Root Flag | **PASS** |
+| Operations | Container restart and health check; cleanup | **PASS** |
 
-The actual image measured **285,143,399 bytes**, runtime memory **110.5 MiB**, and **41 PIDs** after restart on the GitHub runner.
+Measured from this run: image **285,143,594 bytes**, memory **110.7 MiB**, **41 PIDs** after restart. The log confirms `larissa` has `groups=1000(larissa),4(adm)`, and the helper is `4750 root:larissa`.
 
-**Verification scope:** each stage was exercised separately inside the same CI job/container; this is not a single uninterrupted remote attacker session from the Website shell through SSH to the final Root read. The Root stage was invoked as the legitimate Linux user via a local test shell, not via the prior SSH session. All three intended privilege boundaries and exact Flag values were independently demonstrated.
+### Earlier Root blocker and fix
 
-### Previously failed Root checks and fix
+- Earlier [#47004718850](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004718850) and [#47005136314](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314) verified Web and SSH/User but failed at Root.
+- [#47006159795](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006159795) proved the cause: `larissa` was missing the `adm` supplementary group, while original `sysactions.conf` permits `adm` and denies unmatched users.
+- [Fix commit `937fea4`](https://github.com/10010100111000/AttackBoxModule/commit/937fea469db83f7a505a7fdcd0faead4be93d663) restores the original group membership. The full-chain run confirms the authorization now succeeds.
 
-- [#47004718850](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004718850) and [#47005136314](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314) passed Web and SSH/User but failed the native local Root stage; adding `/dev/net` alone did not fix it.
-- [#47006159795](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006159795) proved the mismatch: `larissa` had only private group `1000` while `sysactions.conf` allowed `adm` and denied unmatched users. `enlightenment_sys` was already `4750 root:larissa`, so Unix execution permission alone was not sufficient.
-- Commit [`937fea4`](https://github.com/10010100111000/AttackBoxModule/commit/937fea469db83f7a505a7fdcd0faead4be93d663) restores original `adm` group membership for `larissa`. The successful CI confirms `groups=1000(larissa),4(adm)`, and the real local privileged stage obtains the exact Root Flag.
+**Verification scope:** This is a continuous external-client flow from the CRM admin foothold through Web RCE, credential recovery, SSH and Root escalation on the same container. VHost discovery and the initial default-credential discovery are represented by the documented starting conditions rather than separately automated in this workflow. Worker deployment is out of scope.
 
 ## Acceptance and release
 
