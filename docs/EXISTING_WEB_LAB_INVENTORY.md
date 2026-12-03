@@ -27,7 +27,7 @@
 - **120 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 15 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
-完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md).
+完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
