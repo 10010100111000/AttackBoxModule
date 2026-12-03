@@ -62,7 +62,7 @@ jobs:
               for name, value in flags.items():
                   key='FLAG_'+name.upper()
                   print('::add-mask::'+value)
-                  env.write(key+'='+value+'\\n')
+                  env.write(key+'='+value+'\n')
           PY
       - name: Execute real HTTP stages as an unprivileged client
         run: python3 labs/ledger/tests/e2e.py
