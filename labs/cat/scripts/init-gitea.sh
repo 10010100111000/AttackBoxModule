@@ -10,6 +10,11 @@ AXEL_PASSWORD='aNdZwgC4tI9gnVXv_e3Q'
 
 mkdir -p /etc/gitea /var/lib/gitea/custom/conf /var/lib/gitea/data \
     /var/lib/gitea/log /var/lib/gitea/repositories
+if [ -f /var/lib/gitea/.initialized ]; then
+    exit 0
+fi
+rm -f /var/lib/gitea/data/gitea.db /etc/gitea/app.ini
+rm -rf /var/lib/gitea/repositories/*
 chown -R git:git /var/lib/gitea
 SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
 INTERNAL_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
@@ -59,7 +64,7 @@ MODE = console
 LEVEL = Info
 ROOT_PATH = /var/lib/gitea/log
 EOF
-chown root:git "$APP_INI"
+chown git:git "$APP_INI"
 chmod 0640 "$APP_INI"
 
 runuser -u git -- "$GITEA" --config "$APP_INI" migrate
@@ -112,4 +117,5 @@ done
 
 cleanup
 trap - EXIT
+touch /var/lib/gitea/.initialized
 chown -R git:git /var/lib/gitea
