@@ -46,7 +46,7 @@
 3. 和 [catalog/web-curriculum.json](../catalog/web-curriculum.json)、当前 `main/labs/`、正在处理的 PR 去重，确认它不是已完成或正在制作的同一目标。
 4. 选定后在开发分支实现并验证，记录对应 Challenge/Flag 和实际 CI 结果，再更新 catalog。**不要用研究文件里的旧“下一台”“已完成”字样代替实时状态，也不要因这些字样丢弃研究内容。**
 
-新 Lab 完成时，必须同步 README、Writeup、活跃 Challenge、Flag 对应关系、catalog 状态和 CI 证据，并运行覆盖报告生成器。具体要求见 [Lab Production Playbook · 文档、提交、发布](LAB_PRODUCTION_PLAYBOOK.md#6-文档提交发布)。已有研究文档继续保留为选题依据，不将其历史状态当作当前结果。
+新 Lab 完成时，必须同步 README、Writeup、活跃 Challenge、Flag 对应关系、catalog 状态和 CI 证据，并运行覆盖报告生成器。具体要求见 [Lab Production Playbook · 文档、提交、发布](LAB_PRODUCTION_PLAYBOOK.md)。已有研究文档继续保留为选题依据，不将其历史状态当作当前结果。
 
 ## CI 与交付范围
 
