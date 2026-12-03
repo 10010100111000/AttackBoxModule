@@ -1,0 +1,14 @@
+{
+  "lab": "chemistry",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{zjwn4c7n6jic7uk2}",
+    "root": "TTP{4wits3fcdmie46uh}"
+  },
+  "locations": {
+    "user": "/home/rosa/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "Static release values are baked into the target image; startup never generates or rotates Flags."
+}

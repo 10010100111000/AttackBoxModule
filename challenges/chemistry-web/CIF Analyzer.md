@@ -18,6 +18,6 @@ title: CIF Analyzer Web Foothold
 kind: flag
 prompt: |
   完成 CIF Analyzer 的安全评估，取得应用主机上的用户阶段 Flag。
-answer: "TTP{aaaaaaaaaaaaaaaa}"
+answer: "TTP{zjwn4c7n6jic7uk2}"
 match: trim
 ~~~

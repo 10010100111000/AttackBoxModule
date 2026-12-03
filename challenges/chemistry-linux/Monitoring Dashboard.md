@@ -20,7 +20,7 @@ title: 取得 rosa 用户访问
 kind: flag
 prompt: |
   完成 CIF Analyzer 的初始访问，取得 rosa 用户权限并提交该阶段 Flag。
-answer: "TTP{bbbbbbbbbbbbbbbb}"
+answer: "TTP{zjwn4c7n6jic7uk2}"
 match: trim
 ~~~
 
@@ -29,6 +29,6 @@ title: Monitoring Dashboard Root
 kind: flag
 prompt: |
   从 rosa 用户立足点出发，完成内部监控服务的安全评估并取得 Root 阶段 Flag。
-answer: "TTP{bbbbbbbbbbbbbbbb}"
+answer: "TTP{4wits3fcdmie46uh}"
 match: trim
 ~~~
