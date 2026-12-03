@@ -5,6 +5,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 site='http://127.0.0.1'
 host='Host: file.era.test'
+curl -fsS -H "$host" "$site/" | grep -Fq 'href="/register.php">Create Account</a>'
+curl -fsS -H "$host" "$site/login.php" | grep -Fq 'href="/register.php">Create an account</a>'
 curl -fsS -H "$host" "$site/register.php" | grep -Fq 'Create an account'
 curl -fsS -H "$host" -d 'username=erae2euser&password=TestPass123' "$site/register.php" >/dev/null
 curl -fsS -H "$host" -c "$tmp/regular.cookies" -b "$tmp/regular.cookies" \
