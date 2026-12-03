@@ -3,12 +3,16 @@ import uuid
 from functools import wraps
 
 from django.contrib import messages
+from django.core.cache import cache
 from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import engines
 from django.utils import timezone
 from PIL import Image, UnidentifiedImageError
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+import xml.etree.ElementTree as ET
 from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -44,6 +48,34 @@ def login_required(view):
 
 def are_contacts(first, second):
     return ContactLink.objects.filter(user=first, contact=second).exists()
+
+
+NEWS_FEED_URL = "https://feeds.feedburner.com/TheHackersNews"
+
+
+def get_news():
+    cached = cache.get("hacknet:news-feed")
+    if cached is not None:
+        return cached
+
+    news = []
+    request = Request(
+        NEWS_FEED_URL,
+        headers={"User-Agent": "HackNetSocial/1.0 (+https://trytopwn.com)"},
+    )
+    try:
+        with urlopen(request, timeout=3) as response:
+            document = ET.fromstring(response.read(1024 * 1024))
+        for item in document.findall("./channel/item")[:5]:
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            if title and link.startswith(("https://", "http://")):
+                news.append({"title": title, "link": link})
+    except (OSError, URLError, ET.ParseError, TimeoutError):
+        news = []
+
+    cache.set("hacknet:news-feed", news, timeout=300)
+    return news
 
 
 def index(request):
@@ -208,11 +240,7 @@ def explore(request):
         "keyword": keyword,
         "page": page,
         "has_next": len(visible) > start + 10,
-        "news": [
-            "Keep test accounts separate from production identities.",
-            "Document the assumptions behind every security finding.",
-            "Review access controls whenever a workflow changes.",
-        ],
+        "news": get_news(),
     })
 
 
@@ -336,7 +364,24 @@ def accept_contact(request, pk):
 
 @login_required
 def messages_home(request):
-    return redirect("contacts")
+    user = current_user(request)
+    conversations = []
+    links = ContactLink.objects.filter(user=user).select_related("contact")
+    for link in links:
+        contact = link.contact
+        thread = SocialMessage.objects.filter(
+            Q(sender=user, recipient=contact) | Q(sender=contact, recipient=user)
+        ).order_by("-date", "-pk")
+        conversations.append({
+            "contact": contact,
+            "last_message": thread.first(),
+            "unread_count": thread.filter(sender=contact, recipient=user, is_read=False).count(),
+        })
+    conversations.sort(
+        key=lambda item: item["last_message"].date if item["last_message"] else item["contact"].created_at,
+        reverse=True,
+    )
+    return render(request, "SocialNetwork/messages.html", {"conversations": conversations})
 
 
 @login_required

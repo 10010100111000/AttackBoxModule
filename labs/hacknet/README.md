@@ -32,7 +32,7 @@ The reconstructed social network provides:
 - like/unlike actions, expandable comment threads and the likes fragment;
 - contact requests, acceptance, seeded accepted conversations, comments restricted to contacts, and private messages. The initial community includes 46 historical messages and 12 discussion comments.
 
-The normal business paths are checked through the independent HTTP client in the dedicated workflow. A separate runtime permission check verifies that mikey can read the original Django source/settings and use the local application database, access the intended world-writable cache and own User Flag, but cannot read the root-only seed or Root Flag. The application is not considered complete merely because its routes return HTTP 200.
+The normal business paths are checked through the independent HTTP client in the dedicated workflow, including inbox ordering and unread-message counts. A separate runtime permission check verifies that mikey can read the original Django source/settings and use the local application database, access the intended world-writable cache and own User Flag, but cannot read the root-only seed or Root Flag. The application is not considered complete merely because its routes return HTTP 200.
 
 ## Vulnerability and privilege boundaries
 

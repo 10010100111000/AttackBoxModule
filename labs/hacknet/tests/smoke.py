@@ -209,6 +209,10 @@ def main() -> None:
     require(comment.status_code == 302, "Comment submission failed")
     message = post(alice, f"/messages/{bob_id}", {"text": "A private message from the smoke test."})
     require(message.status_code == 302, "Private message submission failed")
+    inbox = alice.get(BASE + "/messages", timeout=15)
+    require("smoke-bob" in inbox.text and "private message from the smoke test" in inbox.text, "Messages inbox did not show the latest conversation")
+    bob_inbox = bob.get(BASE + "/messages", timeout=15)
+    require("smoke-alice-updated" in bob_inbox.text and "1</span>" in bob_inbox.text, "Messages inbox did not show the unread counter")
     conversation = alice.get(BASE + f"/messages/{bob_id}", timeout=15)
     require("private message from the smoke test" in conversation.text, "Private message was not persisted")
 

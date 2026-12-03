@@ -53,7 +53,9 @@
     "application_permissions": "Django source and settings are root:www-data with directories 0755 and files 0644, readable by mikey as in the reference machine. Root-only seed metadata and archive source files remain outside the application tree and inaccessible to mikey.",
     "seed_credentials": "The 25 seeded application accounts use the exact passwords shown in the public HackNet writeup. The backdoor_bandit account password is also applied to Linux user mikey, preserving the original SSTI-to-SSH credential reuse.",
     "root_login": "The original Linux root password h4ck3rs4re3veRywh3re99 is restored exactly; it is inserted into the historical message in backup02 and is not present in the active hacknet database.",
-    "sandy_ssh": "Sandy's password remains per-instance and is not disclosed to Mikey; the intended access path is public-key injection through Django FileBasedCache pickle deserialization. Sandy's .ssh directory is sandy:www-data 0755, matching the observed service group."
+    "sandy_ssh": "Sandy's password remains per-instance and is not disclosed to Mikey; the intended access path is public-key injection through Django FileBasedCache pickle deserialization. Sandy's .ssh directory is sandy:www-data 0755, matching the observed service group.",
+    "news_feed": "The original explore view calls get_news(); its implementation was not included in the public source excerpts. The reconstruction fetches the real The Hacker News RSS feed using Python's standard library, caches it for five minutes and gracefully shows an unavailable state when outbound network access is blocked. It does not display fabricated placeholder headlines.",
+    "messages_inbox": "The /messages route renders a real inbox from accepted ContactLink records, showing each contact's latest message and unread count; /messages/<id> remains the conversation detail."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -115,7 +117,9 @@
       "The Linux root password is restored to the exact published value and inserted into backup02 message 50; backup01 and the active database do not contain the credential.",
       "Sandy's .ssh directory is sandy:www-data 0755, matching the original Gunicorn group and authorized_keys write path.",
       "The original Linux root credential is fixed to the published value and the archive setup asserts it appears in backup02 message 50 but not in baseline backup01.",
-      "The baseline, second and third full-schema SQL snapshots contain exactly 46, 52 and 53 historical messages respectively."
+      "The baseline, second and third full-schema SQL snapshots contain exactly 46, 52 and 53 historical messages respectively.",
+      "Messages inbox displays each accepted contact's latest conversation and unread count; the independent smoke verifies both sender and recipient views.",
+      "Explore news panel consumes a real RSS feed and gracefully degrades when the external feed is unavailable; no placeholder headlines are displayed."
     ],
     "not_yet_verified": [
       "OpenSSH mikey login and exact User Flag",
