@@ -21,6 +21,7 @@ $pdo->beginTransaction();
 try {
  $stmt=$pdo->prepare('UPDATE auctions SET current_price=?,highest_bidder=?,ends_at=? WHERE id=?');
  $stmt->execute([$bidAmount,$username,date('Y-m-d H:i:s',time()+120),$auctionId]);
- $stmt=$pdo->prepare('UPDATE users SET money=money-? WHERE id=?');$stmt->execute([$bidAmount,$userId]);$pdo->commit();
+ $stmt=$pdo->prepare('UPDATE users SET money=money-? WHERE id=?');$stmt->execute([$bidAmount,$userId]);
+ $stmt=$pdo->prepare('INSERT INTO bids (auction_id,user_id,amount) VALUES (?,?,?)');$stmt->execute([$auctionId,$userId,$bidAmount]);$pdo->commit();
 } catch(Throwable $e){$pdo->rollBack();echo json_encode(['success'=>false,'message'=>'Transaction failed.']);exit;}
-echo json_encode(['success'=>true,'message'=>'Bid placed successfully!']);
+echo json_encode(['success'=>true,'message'=>'Bid placed successfully!','current_price'=>$bidAmount,'balance'=>(int)$user['money']-$bidAmount]);
