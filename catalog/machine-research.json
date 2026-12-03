@@ -68,9 +68,9 @@
       },
       "by_status": {
         "candidate_recorded": 93,
-        "existing_lab": 29,
         "not_reviewed": 216,
-        "e2e_passed_pending_merge": 2
+        "existing_lab": 30,
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "health",
-    "note": "HTB Previous 的四阶段真实攻击链 E2E 已通过（CI #47154889678），PR #189 已同步 main，仍待合并。用户明确选择 HTB Health 作为下一台；Health 的普通业务、完整 Web→User→Root 玩家侧 E2E、版本化 Flag、Challenge 和 Writeup 同步均通过 CI #47164496850。Health 当前已完成，正在同步最新 main 并准备一个完整 PR。Health 合并前不启动第三台。Worker 部署不属于本制作流程。",
+    "note": "HTB Previous 的 PR #189 已于 2026-12-03 合并到 main，四阶段 E2E 通过（CI #47154889678）。用户随后明确选择 HTB Health 作为下一台；Health 的普通业务、完整 Web→User→Root 玩家侧 E2E、版本化 Flag、Challenge 和 Writeup 同步均通过 CI #47164496850。Health 当前已完成，等待一个 PR。Health 合并前不启动第三台。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -197,7 +197,7 @@
         "platform": "htb",
         "id": "previous",
         "name": "Previous",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "priority": "P1",
         "queue_order": 1,
         "scope": "faithful_single_machine_reconstruction",
@@ -207,9 +207,9 @@
           "Compiled NextAuth credential -> SSH User Flag",
           "sudo Terraform symlink path -> Root Flag"
         ],
-        "merge_status": "PR_189_open_e2e_passed_main_synced",
+        "merge_status": "merged_pr_189",
         "source_url": "https://0xdf.gitlab.io/2026/01/10/htb-previous.html",
-        "note": "四枚版本化 Flag、五道 Challenge、单目标镜像与独立非 root 四阶段 E2E 均通过（CI #47154889678）。目标镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs。PR #189 已同步最新 main，待合并。"
+        "note": "PR #189 已于 2026-12-03 合并到 main。四枚版本化 Flag、五个 Challenge 和独立非 root 四阶段 E2E 均通过 CI #47154889678。"
       },
       {
         "platform": "htb",
@@ -217,7 +217,7 @@
         "name": "Health",
         "status": "e2e_passed_pending_merge",
         "priority": "P1",
-        "queue_order": 5,
+        "queue_order": 2,
         "scope": "faithful_single_machine_reconstruction",
         "branch": "lab/htb-health",
         "source_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html",
@@ -228,14 +228,13 @@
           "SSH user updates a persisted MySQL-compatible task row; root scheduler reads a root-only file and returns it through the webhook"
         ],
         "merge_status": "e2e_passed_docs_verified_pending_pr",
-        "note": "Normal HTTP business, target health, all three player-side Flag stages and generated Challenge Writeup consistency passed CI #47164496850. Three immutable Flags, three cumulative Challenges, one target image. Image 647,125,447 bytes; runtime sample 130.2 MiB / 33 PIDs. Real Gogs v0.5.5.1010 Beta; original Laravel source was unavailable and is reconstructed from recovered evidence. Runtime uses PHP 8.3/Laravel 13.17+/MariaDB 10.11 on Debian 12; deviations documented. Awaiting main synchronization and one PR. No Worker deployment."
+        "note": "Normal HTTP business, target health, all three player-side Flag stages and generated Challenge Writeup consistency passed CI #47164496850. Three immutable Flags, three cumulative Challenges, one target image. Image 647,125,447 bytes; runtime sample 130.2 MiB / 33 PIDs. Real Gogs v0.5.5.1010 Beta; original Laravel source was unavailable and is reconstructed from recovered evidence. Runtime uses PHP 8.3/Laravel 13.17+/MariaDB 10.11 on Debian 12; deviations documented. Awaiting one PR. No Worker deployment."
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
       "id": "health",
       "name": "Health",
-      "branch": "lab/htb-health",
       "source_url": "https://0xdf.gitlab.io/2023/01/07/htb-health.html",
       "stage": "e2e_passed_docs_verified_pending_pr"
     }
@@ -824,13 +823,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Aug 2025",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "existing_lab_id": "previous",
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "HTB Previous 已通过专用完整攻击链 E2E（CI #47154889678）。四枚版本化 Flag、五个 Challenge、单容器构建和运行限制通过；PR #189 已同步最新 main，待合并。",
+        "selection_note": "PR #189 已于 2026-12-03 合并到 main；四阶段独立玩家侧 E2E 通过 CI #47154889678。",
         "tags": [
           "ubuntu",
           "nginx",
@@ -5195,10 +5194,10 @@
         "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P1",
-        "queue_order": 5,
+        "queue_order": 2,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "HTB Health 已完成单容器重建。普通业务、健康检查和 Web→User→Root 完整玩家侧 E2E 通过 CI #47164496850；版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup 与同步校验均完成。当前等待单个 PR 和 main 合并。",
+        "selection_note": "HTB Health 已完成单容器重建。普通业务、健康检查和 Web→User→Root 完整玩家侧 E2E 通过 CI #47164496850；版本化 Flag、三个累积 Challenge、Lab 母稿/派生 Writeup 与同步校验均完成。当前等待一个 PR 和 main 合并。",
         "tags": [
           "feroxbuster",
           "laravel",
