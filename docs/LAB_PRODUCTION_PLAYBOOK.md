@@ -96,7 +96,7 @@
 - 在 G2 的正常业务检查完成，G3 的真实考核目标/Flag 关系明确，G4 的**工程检查和全部开放阶段真实利用 E2E**已有通过证据后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
 - 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、可选 `hint`、`category`、`tags`；不要把整个 Lab 的所有技能强加给每一道专项题。
 - 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。
-- 同目录 `writeup.md` 写完整的、与当前真实实现一致的技术路线、环境范围和已验证证据；未验证内容标注状态。
+- 同目录 `writeup.md` 是**技术教学文章而非利用操作清单**。按 [Challenge Authoring · Writeup](CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章) 编写：介绍读者需要的概念与正常机制，按侦察证据→漏洞根因→真实利用→权限/Flag 验证解释每一步**为什么这样做、为什么有效、结果说明什么**，并讨论有针对性的修复。采用准确、连贯、克制的技术书籍语言，不使用空泛 AI 套话；未实测步骤与推断明确区分。
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。
 
 ## 6. 文档、提交、发布（制作门 G6）
@@ -108,7 +108,7 @@
 | `labs/<slug>/README.md` | 来源/AI 自编范围、真实组件版本、Web 普通路由/交互验收表、已知偏差、Docker 资源及当前证据 |
 | `labs/<slug>/writeup.md`（若已有） | Lab 级完整发现与利用机制、可证实的阶段及限制；不得编造 |
 | `challenges/**/<slug>/*.md` | 各独立 Challenge 的题面、分类、Tag、Quiz 与 CI 同步答案 |
-| `challenges/**/<slug>/writeup.md` | 每份已交付 Challenge 的对应题解 |
+| `challenges/**/<slug>/writeup.md` | 每份已交付 Challenge 的原理驱动教学题解：背景概念、因果分析、可复现关键步骤、实测证据、修复与必要来源 |
 | `catalog/web-curriculum.json` | 当前 Lab/Challenge 关系、技能覆盖、CI 实证与未完成范围 |
 | `.github/workflows/` | 当前 Lab 的工程检查、**逐阶段真实利用 E2E（所有开放 Flag）**、Flag/Quiz 一致性及 `main` 发布触发条件 |
 | `docs/LAB_SKILL_COVERAGE.md`、`docs/EXISTING_WEB_LAB_INVENTORY.md` | 用 `python3 scripts/generate_lab_skill_coverage.py` 自动生成；不要手动改统计区 |
