@@ -9,7 +9,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from SocialNetwork.models import SocialArticle, SocialUser
+from SocialNetwork.models import ContactLink, SocialArticle, SocialComment, SocialUser
 
 
 SEED_FILE = Path("/root/hacknet-seed.json")
@@ -40,6 +40,8 @@ class Command(BaseCommand):
         if not SEED_FILE.is_file():
             raise RuntimeError("Root-only HackNet seed file is missing")
         seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
+        if len(seed.get("post_texts", [])) != 25 or len(set(seed["post_texts"])) != 25:
+            raise RuntimeError("HackNet requires 25 unique community post texts")
         users_by_id = {}
         users_by_name = {}
 
@@ -102,12 +104,42 @@ class Command(BaseCommand):
                 pk=number,
                 defaults={
                     "author": author,
-                    "text": seed["post_templates"][number % len(seed["post_templates"])] + f" Field note #{number}.",
+                    "text": seed["post_texts"][number - 1],
                     "date": post_date,
                 },
             )
             article.likes.set([users_by_id[user_id] for user_id in liked_ids])
 
+        for first_id, second_id in ((6, 17), (18, 22)):
+            ContactLink.objects.get_or_create(user=users_by_id[first_id], contact=users_by_id[second_id])
+            ContactLink.objects.get_or_create(user=users_by_id[second_id], contact=users_by_id[first_id])
+
+        comment_seeds = [
+            (1, 2, 6, "The timing difference is worth keeping in the notes.", datetime(2025, 2, 10, 12, 14, tzinfo=datetime_timezone.utc)),
+            (2, 4, 13, "I saw the same behavior on the staging host.", datetime(2025, 2, 10, 13, 2, tzinfo=datetime_timezone.utc)),
+            (3, 5, 21, "Good catch. The default group is easy to overlook.", datetime(2025, 2, 10, 14, 25, tzinfo=datetime_timezone.utc)),
+            (4, 7, 2, "Keeping the original binary saved me yesterday.", datetime(2025, 2, 10, 15, 18, tzinfo=datetime_timezone.utc)),
+            (5, 9, 16, "I would check the response headers before changing the client.", datetime(2025, 2, 10, 17, 42, tzinfo=datetime_timezone.utc)),
+            (6, 10, 12, "I added the capture to the shared notes.", datetime(2025, 2, 10, 20, 22, tzinfo=datetime_timezone.utc)),
+            (7, 12, 3, "That parser edge case is worth a regression test.", datetime(2025, 2, 10, 21, 11, tzinfo=datetime_timezone.utc)),
+            (8, 14, 20, "The working-directory change explains the difference.", datetime(2025, 2, 11, 8, 34, tzinfo=datetime_timezone.utc)),
+            (9, 16, 24, "I will compare this against the previous release.", datetime(2025, 2, 11, 9, 8, tzinfo=datetime_timezone.utc)),
+            (10, 18, 7, "The trace is much easier to read after filtering the probes.", datetime(2025, 2, 11, 10, 16, tzinfo=datetime_timezone.utc)),
+            (11, 20, 9, "Thanks, I have added a note about the cache behavior.", datetime(2025, 2, 11, 11, 2, tzinfo=datetime_timezone.utc)),
+            (12, 22, 25, "I will keep the old logs until the review is finished.", datetime(2025, 2, 11, 12, 40, tzinfo=datetime_timezone.utc)),
+        ]
+        for comment_id, post_id, author_id, text, date in comment_seeds:
+            SocialComment.objects.update_or_create(
+                pk=comment_id,
+                defaults={
+                    "post_id": post_id,
+                    "author": users_by_id[author_id],
+                    "text": text,
+                    "date": date,
+                },
+            )
+
         self.stdout.write(self.style.SUCCESS(
-            f"Seeded {len(users_by_id)} community accounts and 25 posts."
+            f"Seeded {len(users_by_id)} community accounts, 25 unique posts, "
+            f"{len(comment_seeds)} comments and two accepted conversations."
         ))

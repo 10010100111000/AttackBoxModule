@@ -28,9 +28,9 @@ The reconstructed social network provides:
 - account registration, sign-in and sign-out;
 - real Django admin static assets, the pinned jQuery 3.7.1 distribution and the `/static/icon.png` asset are served, matching the original application's static surface (the admin URL itself is not exposed);
 - registration creates hidden-by-default player profiles; users can independently control search visibility and hidden status; profile viewing, editing and real ImageField profile-image uploads (PNG/JPEG/WebP validated with Pillow);
-- post creation, Explore feed, keyword search and pagination;
+- post creation, 25 distinct community notes, Explore feed, keyword search and pagination;
 - like/unlike actions, expandable comment threads and the likes fragment;
-- contact requests, acceptance, comments restricted to contacts, and private messages.
+- contact requests, acceptance, seeded accepted conversations, comments restricted to contacts, and private messages. The initial community includes 46 historical messages and 12 discussion comments.
 
 The normal business paths are checked through the independent HTTP client in the dedicated workflow. A separate runtime permission check verifies that mikey can access the intended world-writable cache and own User Flag, but cannot read application settings, database secrets, the root-only seed or the Root Flag. The application is not considered complete merely because its routes return HTTP 200.
 

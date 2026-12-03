@@ -154,11 +154,31 @@
       "id": 25
     }
   ],
-  "post_templates": [
-    "A short note on responsible disclosure and vulnerability triage.",
-    "Today I have been reviewing packet captures and service metadata.",
-    "A reminder to keep research notes reproducible and well scoped.",
-    "The best exploit is the one you can explain and then fix.",
-    "Comparing application behavior across versions can reveal subtle assumptions."
+  "post_texts": [
+    "I spent the morning comparing two captures from the same service. The retransmission pattern was more interesting than the payload.",
+    "A small reminder from today's lab: write down the exact build number before changing anything. It saves a surprising amount of time.",
+    "Found a stale service account in a test environment. The permissions were more interesting than the password policy.",
+    "The fastest way to lose a weekend is to forget which copy of the binary you patched.",
+    "I keep a separate notebook for things that look normal but probably aren't.",
+    "A short note on handling a noisy alert without losing the useful context in the packet capture.",
+    "Anyone else seeing odd DNS cache behavior after switching between the office and lab networks?",
+    "Finally cleaned up the scripts I use to compare HTTP responses across releases.",
+    "The first result was misleading. Looking at the response headers made the difference obvious.",
+    "The fault-injection notes from yesterday are up. I added the timing observations and the test setup.",
+    "A quick check of the latest firmware showed the same old assumption about default credentials.",
+    "I have been documenting the edge cases around file uploads. The browser and server disagree more often than expected.",
+    "The packet trace was clean once I filtered out the health checks and background polling.",
+    "I revisited an old privilege-escalation note and found that the service had changed its working directory.",
+    "The new parser handles malformed input better, but it still needs a limit on nested objects.",
+    "Spent an hour tracing a redirect chain that turned out to be a stale hosts entry.",
+    "I prefer to reproduce an issue with the smallest possible request before reaching for a bigger tool.",
+    "The backup comparison was easier once I normalized the dump output and ignored the generated timestamps.",
+    "A quick note: timestamps from the application and the proxy are not always in the same timezone.",
+    "Found a useful way to spot unexpected writes in the application's cache directory.",
+    "I moved the test accounts into a separate group so they stop cluttering the shared directory.",
+    "The service is stable again. I left the old logs in place for anyone reviewing the change.",
+    "Working through a few image-validation edge cases. MIME type alone is not enough.",
+    "A reminder to check what the application actually stores, not just what the form displays.",
+    "Wrapped up the cleanup and left a short reproduction note for the next person."
   ]
 }

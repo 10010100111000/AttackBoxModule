@@ -42,7 +42,8 @@
     "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance.",
     "post_dates": "Seeded Post #10 uses the original observed timestamp 2025-02-10 20:09 UTC. Other seed post timestamps are placed at one-hour intervals around it so the Explore feed remains deterministic.",
     "comment_ui": "Explore comment threads are collapsed by default and expanded on demand, matching the original click-to-expand interaction.",
-    "player_visibility": "Newly registered SocialUser rows are created with is_hidden=True. The profile editor uses a hidden input plus checkbox to preserve the existing value when the exploit client's multipart request omits is_hidden, while allowing ordinary users to explicitly unhide."
+    "player_visibility": "Newly registered SocialUser rows are created with is_hidden=True. The profile editor uses a hidden input plus checkbox to preserve the existing value when the exploit client's multipart request omits is_hidden, while allowing ordinary users to explicitly unhide.",
+    "community_seed": "25 distinct natural-language posts with deterministic historical dates, 12 seeded discussion comments, 46 historical messages and accepted contact links for the existing message participants. Post #10 remains at the observed 2025-02-10 20:09 UTC."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -93,7 +94,9 @@
       "Static /static/icon.png returns a PNG; /static/ directory listing is disabled; /admin/ remains unregistered.",
       "Post #10 is rendered by glitch at 2025-02-10 20:09 UTC.",
       "Explore comment threads expand/collapse through the local jQuery interaction.",
-      "New player accounts start hidden; an owner can unhide through the profile editor, and hidden profiles return the default Django 404 to other users."
+      "New player accounts start hidden; an owner can unhide through the profile editor, and hidden profiles return the default Django 404 to other users.",
+      "Explore contains distinct community posts rather than a repeated five-item placeholder template.",
+      "Initial application database contains 46 historical messages, 12 comments and accepted contact relationships for the existing conversation participants."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",
