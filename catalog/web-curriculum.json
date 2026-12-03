@@ -2245,6 +2245,56 @@
         "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
       }
+    },
+    {
+      "id": "boardlight",
+      "path": "labs/boardlight",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "http_host",
+        "auth_session",
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "http_host.vhost-enumeration",
+        "auth_session.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": "",
+      "note": "BoardLight dedicated Lab under implementation in PR #160, superseding the outdated Dolibarr 24.0.4 business preview. Uses original Dolibarr 17.0.0 source, public marketing pages, native Website module, MariaDB, OpenSSH larissa, and actual Enlightenment SUID helper in one Ubuntu 20.04 target. Web/User/Root immutable 1.0.0 flags shared by two Challenges. CI and full attack behavior remain pending; do not mark completed or published.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
+        "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
+        "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
+        "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
+        "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
+        "confidence": "source_pinned_unverified_build_in_progress"
+      },
+      "skill_mapping_stage": "versioned_three_flag_two_challenge_source_pinned_pending_ci",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "challenge_slugs": [
+        "boardlight-web",
+        "boardlight"
+      ]
     }
   ],
   "backlog": [
