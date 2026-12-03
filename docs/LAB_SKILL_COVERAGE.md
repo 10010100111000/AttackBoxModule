@@ -9,12 +9,12 @@
 
 ## Overall coverage
 
-- **41** Labs in the current catalog: **39 Web Labs** and **2 non-Web/service Labs**.
-- **38 / 39** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
+- **42** Labs in the current catalog: **40 Web Labs** and **2 non-Web/service Labs**.
+- **39 / 40** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **52 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **99** passing Lab-to-skill mappings across those 52 skills.
-- **14 / 31** Academy topics currently have at least one verified skill mapping.
+- **53 / 219** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **101** passing Lab-to-skill mappings across those 53 skills.
+- **15 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 5 / 9 | `alert`、`code`、`forge`、`inject`、`intense`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 0 / 6 | — |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `code`、`devvortex`、`dog`、`environment`、`era`、`nocturnal`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `boardlight`、`code`、`devvortex`、`dog`、`environment`、`era`、`nocturnal`、`race` |
 | Access control (`idor`) | 2 / 7 | `cap`、`era`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 4 / 8 | `base`、`environment`、`nibbles`、`soccer`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -47,7 +47,7 @@
 | GraphQL API vulnerabilities (`graphql`) | 0 / 6 | — |
 | Server-side template injection (`ssti`) | 3 / 6 | `bike`、`goodgames`、`race` |
 | Web cache poisoning (`cache_poisoning`) | 0 / 6 | — |
-| HTTP Host header attacks (`http_host`) | 0 / 5 | — |
+| HTTP Host header attacks (`http_host`) | 1 / 5 | `boardlight` |
 | HTTP request smuggling (`request_smuggling`) | 0 / 9 | — |
 | OAuth authentication (`oauth`) | 0 / 6 | — |
 | JWT attacks (`jwt`) | 0 / 6 | — |
@@ -64,6 +64,7 @@
 | **base** | auth_session, file_upload | PHP type juggling, file upload execution, credential reuse and sudo GTFOBins privilege escalation | `auth_session.login-bypass`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **bashed** | exposed_interface | 主要训练 Web 暴露入口，而非普通命令注入表单 | `exposed_interface.webshell-discovery` | — | E2E 通过 |
 | **bike** | ssti | 需要补原版 Handlebars 利用的独立验收 | `ssti.object-access` | — | E2E 通过 |
+| **boardlight** | cms_vulnerability, http_host, auth_session, information_disclosure, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | `http_host.host-recon`<br>`exposed_interface.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **bountyhunter** | xxe | 与反序列化不同，不以 eval 当反序列化覆盖 | `xxe.file-read` | — | E2E 通过 |
 | **cap** | idor, auth_session | IDOR 对象授权场景 | `idor.direct-object-access` | — | E2E 通过 |
 | **cursed-stale-policy** | xss, http_protocol | 不将存在 CSP 代码当成功绕过 | `xss.stored`<br>`xss.csp-bypass`<br>`xss.blind`<br>`xss.cross-user-action` | — | E2E 通过 |

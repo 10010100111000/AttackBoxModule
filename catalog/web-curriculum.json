@@ -586,6 +586,71 @@
       "e2e_ci_commit": "05f5c1048a297961e0ff42745e8fae2fbc39bfe2"
     },
     {
+      "id": "boardlight",
+      "path": "labs/boardlight",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "cms_vulnerability",
+      "secondary_categories": [
+        "http_host",
+        "auth_session",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "http_host.host-recon",
+        "exposed_interface.default-credentials",
+        "cms_vulnerability.dolibarr-website-code-injection",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47128596397",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Continuous full-chain CI #47129777560 PASSED after syncing latest main: genuine native Website create/edit and lower-case PHP denial; case-variant CVE-2023-30253 executes and returns exact Web Flag over HTTP; same Web RCE reads the real CRM DB credential; that credential authenticates a real SSH larissa session returning exact User Flag; from the same SSH identity the genuine Enlightenment 0.23.1-4 SUID helper obtains effective UID 0 proof and exact Root Flag. Public business pages/form, native CRM records, release sync, curriculum validation, health and restart all pass. Original larissa adm group restored. Image 285,143,383 bytes, 110.7 MiB runtime, 41 PIDs. One target container; one external test client; continuous Web-to-SSH-to-Root flow. PR #160 synchronized with main; no Worker changes.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
+        "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
+        "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
+        "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
+        "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
+        "confidence": "original_v17_continuous_web_to_ssh_to_root_full_chain_ci_passed"
+      },
+      "skill_mapping_stage": "continuous_native_cms_rce_credential_reuse_ssh_suid_root_full_chain_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560",
+      "e2e_ci_commit": "5699760322868e2262b00ce5df49f363c006d760",
+      "challenge_slugs": [
+        "boardlight-web",
+        "boardlight"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47129777560",
+        "scope": "One external client, one target container, continuous native CMS Web RCE -> credential recovery -> real SSH login -> Enlightenment SUID Root; exact Web/User/Root Flags verified"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "bountyhunter",
       "path": "labs/bountyhunter",
       "track": "web",
