@@ -173,9 +173,14 @@ def main() -> None:
         and 'title="backdoor_bandit"' not in seed_likes.text,
         "Post #10 does not match the original nine-user likes set",
     )
+    page_one = alice.get(BASE + "/explore", params={"page": 1}, timeout=15)
     page_three = alice.get(BASE + "/explore", params={"page": 3}, timeout=15)
-    seeded_texts = re.findall(r'<p class="post-text">(.*?)</p>', seed_feed.text + page_three.text, re.DOTALL)
-    require(len(set(seeded_texts)) >= 18, "The community feed still contains repetitive placeholder post content")
+    seeded_texts = re.findall(
+        r'<p class="post-text">(.*?)</p>',
+        page_one.text + seed_feed.text + page_three.text,
+        re.DOTALL,
+    )
+    require(len(set(seeded_texts)) == 26, "The three Explore pages do not contain 25 unique seed posts plus the player post")
     post14_likes = alice.get(BASE + "/likes/14", timeout=15)
     post14_users = ("hexhunter", "rootbreaker", "netninja", "shadowmancer", "stealth_hawk", "virus_viper", "brute_force")
     require(all(f'title="{name}"' in post14_likes.text for name in post14_users), "Post #14 does not match the reference likes set")
