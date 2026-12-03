@@ -1,6 +1,7 @@
 package com.example.WebApp.user;
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.util.UriUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 @Controller
@@ -52,6 +54,7 @@ public class UserController {
         Path destination = Paths.get(UPLOADED_FOLDER + storedName);
         Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
         model.addAttribute("imageUrl", "/show_image?img=" + storedName);
+        model.addAttribute("imagePreviewUrl", "/gallery/image/" + UriUtils.encodePathSegment(storedName, StandardCharsets.UTF_8));
         return "upload";
     }
 
