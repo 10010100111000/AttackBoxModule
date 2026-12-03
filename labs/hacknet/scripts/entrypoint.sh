@@ -25,11 +25,13 @@ create_secret() {
 create_secret /root/.hacknet-db-root-password 24
 create_secret /root/.hacknet-db-password 24
 create_secret /root/.hacknet-root-password 16
+create_secret /root/.hacknet-sandy-password 24
 create_secret /root/.hacknet-django-secret 32
 
 DB_ROOT_PASSWORD="$(cat /root/.hacknet-db-root-password)"
 DB_PASSWORD="$(cat /root/.hacknet-db-password)"
 ROOT_LOGIN_PASSWORD="$(cat /root/.hacknet-root-password)"
+SANDY_SSH_PASSWORD="$(cat /root/.hacknet-sandy-password)"
 DJANGO_SECRET_KEY="$(cat /root/.hacknet-django-secret)"
 
 printf '%s\n' "$DB_PASSWORD" > /run/hacknet/db-password
@@ -38,6 +40,7 @@ chown root:www-data /run/hacknet/db-password /run/hacknet/django-secret
 chmod 0640 /run/hacknet/db-password /run/hacknet/django-secret
 
 printf 'root:%s\n' "$ROOT_LOGIN_PASSWORD" | chpasswd
+printf 'sandy:%s\n' "$SANDY_SSH_PASSWORD" | chpasswd
 
 if [ ! -f /var/www/HackNet/backups/.archive-ready ] && [ ! -s /root/.hacknet-gpg-passphrase ]; then
     GPG_KEY_PASSPHRASE="$(grep -E '^[a-z]{8,14}$' /usr/share/dict/american-english | shuf -n 1)"

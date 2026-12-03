@@ -73,6 +73,7 @@ jobs:
       - name: Verify per-user filesystem and credential boundaries
         run: |
           set -euo pipefail
+          docker exec hacknet-smoke-target passwd -S sandy | awk '$2 == "P" { ok=1 } END { exit !ok }'
           docker exec --user mikey hacknet-smoke-target sh -ec '
             test -r /home/mikey/user.txt
             test ! -r /root/root.txt

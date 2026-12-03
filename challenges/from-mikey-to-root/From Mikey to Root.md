@@ -1,16 +1,26 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Django SSTI
   - Insecure Deserialization
   - SSH
-summary: An ordinary shell has been obtained on the host. Continue the assessment by examining the services and files available to that account.
+  - GPG
+summary: An integrated Linux target begins as a Django social network and progresses from a web foothold through a service account to root.
 level: medium
 lab: hacknet
 ---
 
-You have established an ordinary Linux foothold on the HackNet target. The host also runs the social-network application you assessed earlier. Continue the investigation from this account and determine whether the application's runtime data and local recovery material expose a path to full system access.
+This is the integrated HackNet challenge. Start at the social-network application, establish the initial Linux foothold, and continue through the target's local services and recovery data until you obtain root access.
 
-Use the same target instance; no second machine or replacement container is required.
+**Access:** `http://hacknet.trytopwn.test/`
+
+Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` file:
+
+```text
+<TARGET_IP> hacknet.trytopwn.test
+```
+
+The target uses one instance throughout the challenge. The Web Security exercise uses the same image for a focused first-stage assessment; this integrated exercise includes both the User and Root Flag stages.
 
 ~~~quiz
 title: Retrieve the ordinary Linux user's Flag
