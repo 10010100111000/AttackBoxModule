@@ -1,0 +1,124 @@
+name: Imagery Lab Acceptance
+
+on:
+  push:
+    branches:
+      - main
+      - lab/htb-imagery-single-machine
+    paths:
+      - "labs/imagery/**"
+      - "challenges/imagery-web/**"
+      - "challenges/imagery-linux/**"
+      - "scripts/generate_imagery_release.py"
+      - "catalog/machine-research.json"
+      - ".github/workflows/imagery-lab.yml"
+  pull_request:
+    paths:
+      - "labs/imagery/**"
+      - "challenges/imagery-web/**"
+      - "challenges/imagery-linux/**"
+      - "scripts/generate_imagery_release.py"
+      - "catalog/machine-research.json"
+      - ".github/workflows/imagery-lab.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: imagery-lab-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Synchronize immutable release Flags
+        run: python3 scripts/generate_imagery_release.py --version 1.0.0
+
+      - name: Generate and verify Challenge Writeups
+        run: |
+          python3 scripts/sync_challenge_writeups.py --lab imagery
+          python3 scripts/sync_challenge_writeups.py --lab imagery --check
+
+      - name: Check Python and JSON syntax
+        run: |
+          python3 -m py_compile labs/imagery/*.py labs/imagery/scripts/*.py labs/imagery/bot/*.py labs/imagery/tests/*.py
+          python3 -m json.tool labs/imagery/flags/releases/1.0.0.json >/dev/null
+          python3 -m json.tool labs/imagery/source-lock.json >/dev/null
+          python3 -m json.tool labs/imagery/writeup-challenges.json >/dev/null
+
+      - name: Build the single target image
+        run: docker build --pull -t ttp-imagery:ci -f labs/imagery/Dockerfile labs/imagery
+
+      - name: Build the temporary unprivileged attacker
+        run: docker build --pull -t ttp-imagery-attacker:ci -f labs/imagery/tests/Dockerfile.attacker labs/imagery/tests
+
+      - name: Start one isolated target
+        run: |
+          docker network create imagery-ci
+          docker run -d --name imagery-target --network imagery-ci --network-alias imagery-target \
+            --memory 1200m --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE \
+            --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
+            ttp-imagery:ci
+          for i in $(seq 1 90); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' imagery-target)"
+            [ "$health" = healthy ] && break
+            [ "$health" = unhealthy ] && { docker logs imagery-target; exit 1; }
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' imagery-target)" = healthy
+
+      - name: Run the real Web to User to Root attack chain
+        run: |
+          USER_FLAG="$(python3 -c 'import json; print(json.load(open("labs/imagery/flags/releases/1.0.0.json"))["flags"]["user"])')"
+          ROOT_FLAG="$(python3 -c 'import json; print(json.load(open("labs/imagery/flags/releases/1.0.0.json"))["flags"]["root"])')"
+          docker run --rm --name imagery-attacker --network imagery-ci --network-alias imagery-attacker \
+            --memory 512m --cpus 1 --pids-limit 128 --cap-drop ALL \
+            -e TARGET_URL=http://imagery-target:8000 \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            ttp-imagery-attacker:ci
+
+      - name: Verify restart and runtime footprint
+        run: |
+          docker restart -t 10 imagery-target
+          for i in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' imagery-target)" = healthy ] && break
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' imagery-target)" = healthy
+          docker image inspect --format 'image-bytes={{.Size}}' ttp-imagery:ci
+          docker stats --no-stream imagery-target
+
+      - name: Commit generated Challenge Writeups
+        if: success() && github.event_name == 'push'
+        run: |
+          if git diff --quiet -- challenges/imagery-web/writeup.md challenges/imagery-linux/writeup.md; then
+            echo "Generated Challenge Writeups are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add challenges/imagery-web/writeup.md challenges/imagery-linux/writeup.md
+          git commit -m "docs(imagery): generate Challenge Writeups"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Show target logs if acceptance fails
+        if: failure()
+        run: docker logs --tail 160 imagery-target || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f imagery-target || true
+          docker network rm imagery-ci || true
