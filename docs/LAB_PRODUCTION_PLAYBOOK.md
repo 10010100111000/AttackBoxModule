@@ -4,6 +4,8 @@
 >
 > **执行入口**：[AGENTS.md](../AGENTS.md)。玩家题面的文字和字段规则：[CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。分类与 Tag：[CHALLENGE_TAXONOMY.md](CHALLENGE_TAXONOMY.md)。平台解析语法以 [AttackBox 内容编写指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 和实际代码为准。课程选题参考 [WEB_LAB_DESIGN.md](WEB_LAB_DESIGN.md)，不要把其中的历史状态当成当前事实。
 
+**路径及 Quiz 格式**另核对 [CHALLENGE_AUTHORING_STANDARD.md](CHALLENGE_AUTHORING_STANDARD.md) 中平台导入目录合约；新 Lab 的 `summary`、`quiz.title`/`prompt`、Tag 与 Writeup 规范以 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md) 为准。新题不填写 `hint` 字段。
+
 ## Challenge 编写规范与提示词
 
 玩家题面与 Writeup 的完整规范已集中到 [CHALLENGE_AUTHORING.md](CHALLENGE_AUTHORING.md)。尤其是 [Writeup：原理驱动的技术教学文章](CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章)，要求说明相关概念、漏洞根因、每个关键操作为什么有效、实测证据及修复机制，并采用专业技术书籍的叙述风格。本段保留原有外部文档的章节入口，不在此重复维护写作规则。
@@ -98,7 +100,7 @@
 ## 5. Web 正常功能就绪后，正式编写 Challenge（制作门 G5）
 
 - 在 G2 的正常业务检查完成，G3 的真实考核目标/Flag 关系明确，G4 的**工程检查和全部开放阶段真实利用 E2E**已有通过证据后，才**定稿**玩家看到的 Challenge 内容。G3 为 Flag 同步预先创建的最小 Challenge 草稿不是已完成题面；G5 改动相关文件后须在 G6 确认最终提交对应的检查仍有效。
-- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、可选 `hint`、`category`、`tags`；不要把整个 Lab 的所有技能强加给每一道专项题。
+- 依据 [Challenge 编写规范](CHALLENGE_AUTHORING.md)，逐个确定 `summary`、正文、`quiz.title`、`quiz.prompt`、`category`、`tags`；**新题不填写 hint**，不要把整个 Lab 的所有技能强加给每一道专项题。
 - 玩家应能知道**目标是什么**和**从哪里进入正常业务**，但不应直接得到漏洞类型、参数、隐藏后台、凭据或利用路径。必要的 hosts 修改必须说明，隐藏枚举成果不能剧透。
 - 同目录 `writeup.md` 是**技术教学文章而非利用操作清单**。按 [Challenge Authoring · Writeup](CHALLENGE_AUTHORING.md#4-writeup-原理驱动的技术教学文章) 编写：介绍读者需要的概念与正常机制，按侦察证据→漏洞根因→真实利用→权限/Flag 验证解释每一步**为什么这样做、为什么有效、结果说明什么**，并讨论有针对性的修复。采用准确、连贯、克制的技术书籍语言，不使用空泛 AI 套话；未实测步骤与推断明确区分。
 - 确认 Quiz 标题、阶段身份、答案、Flag 版本和绑定 Lab 一致；不要擅自重新生成 Flag 来修正文案。

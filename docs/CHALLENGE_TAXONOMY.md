@@ -2,6 +2,8 @@
 
 **状态：** 第一阶段采用；分类可随内容方向扩展，不是永久封闭枚举。产品侧规范同步维护于 [AttackBox 内容规范](https://github.com/10010100111000/attackbox/blob/main/docs/challenge-taxonomy.md)，本文作为靶机与 Challenge 制作时的执行约定。
 
+**规范入口：** [新 Lab 的玩家题面与 Writeup 规范](CHALLENGE_AUTHORING.md)；[平台导入目录、Quiz 格式与旧题兼容约定](CHALLENGE_AUTHORING_STANDARD.md)。若旧版写法与新制作标准不同，新建 Challenge 采用前者，解析字段以平台实际代码为准。
+
 ## 设计原则
 
 主分类描述用户想学习的主要方向或能力目标，不单纯描述靶机操作系统、某个组件或单一漏洞。用户先通过主分类找到学习方向，再用与真实考核相匹配的 Tag 缩小范围。

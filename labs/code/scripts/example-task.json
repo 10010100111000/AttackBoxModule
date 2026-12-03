@@ -1,0 +1,13 @@
+{
+  "destination": "/home/martin/backups/",
+  "archiving_cycle": "monthly",
+  "multiprocessing": true,
+  "verbose_log": false,
+  "directories_to_sync": [],
+  "directories_to_archive": [
+    "/home/app-production/app"
+  ],
+  "exclude": [
+    ".*"
+  ]
+}

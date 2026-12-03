@@ -10,8 +10,17 @@ if (empty($_SESSION['file_csrf'])) {
     $_SESSION['file_csrf'] = bin2hex(random_bytes(16));
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!isset($_FILES['document']) || $_FILES['document']['error'] !== UPLOAD_ERR_OK) {
-        $message = 'Choose a document to upload.';
+    if (!isset($_FILES['document'])) {
+        $message = (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 24 * 1024 * 1024
+            ? 'Document too large. The limit is 24 MB.'
+            : 'Choose a document to upload.';
+        $isError = true;
+    } elseif (in_array($_FILES['document']['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+              || (int)($_FILES['document']['size'] ?? 0) > 24 * 1024 * 1024) {
+        $message = 'Document too large. The limit is 24 MB.';
+        $isError = true;
+    } elseif ($_FILES['document']['error'] !== UPLOAD_ERR_OK) {
+        $message = 'Document upload failed. Please try again.';
         $isError = true;
     } else {
         $filename = basename((string)$_FILES['document']['name']);

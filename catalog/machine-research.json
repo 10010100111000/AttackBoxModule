@@ -66,8 +66,8 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 97,
-        "existing_lab": 26,
+        "candidate_recorded": 96,
+        "existing_lab": 27,
         "not_reviewed": 216,
         "implementation_in_progress": 1
       }
@@ -1352,13 +1352,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "22 Mar 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "existing_lab",
+        "existing_lab_id": "code",
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "native_python_code_editor_full_business",
+        "implementation_risk": "scoped_privileged_backup_canary_ci_passed_continuous_player_flag_e2e_pending",
+        "selection_note": "Code PR #163 merged to main at a3994b7a3e9a. Existing editor, SSH, original-style SQLite data and real Go Backy have native CI; CI #47000074258 confirms a root-owned 0600 harmless canary can be archived by exploiting the sudo wrapper path boundary. GHCR publish #47001008300 succeeded with code-latest and code-sha-a3994b7a3e9a. Complete independent actual User/Root Flag E2E unverified and remains pending. No Worker deployment scope.",
         "tags": [
           "ubuntu",
           "python",
