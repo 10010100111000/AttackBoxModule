@@ -32,7 +32,10 @@ jobs:
           test "$(docker inspect -f '{{.State.Health.Status}}' blunder-smoke)" = "healthy"
           curl -fsS http://127.0.0.1:18081/ -o /tmp/index.html
           curl -fsS http://127.0.0.1:18081/admin/login -o /tmp/login.html
-          grep -qi 'bludit' /tmp/index.html
+          grep -qi 'Blunder' /tmp/index.html
+          grep -q 'Three Hearts, One Octopus' /tmp/index.html
+          curl -fsS http://127.0.0.1:18081/about -o /tmp/about.html
+          grep -q 'About Blunder' /tmp/about.html
           grep -qi 'password' /tmp/login.html
           docker exec blunder-smoke grep -q "'3.9.2'" /var/www/html/bl-kernel/boot/init.php
           docker exec blunder-smoke test -f /var/www/html/bl-content/databases/users.php
