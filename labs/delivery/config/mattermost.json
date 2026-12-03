@@ -2,8 +2,6 @@
   "ServiceSettings": {
     "SiteURL": "http://delivery.trytopwn.test:8065",
     "ListenAddress": ":8065",
-    "EnableUserCreation": true,
-    "EnableOpenServer": false,
     "EnableEmailInvitations": false,
     "EnableOnlyAdminIntegrations": false,
     "EnableCustomEmoji": true,
@@ -24,7 +22,7 @@
     "MaxIdleConns": 10,
     "MaxOpenConns": 10,
     "Trace": false,
-    "AtRestEncryptKey": "delivery-lab-encryption-key-2021"
+    "AtRestEncryptKey": "0123456789abcdef0123456789abcdef"
   },
   "EmailSettings": {
     "EnableSignUpWithEmail": true,
