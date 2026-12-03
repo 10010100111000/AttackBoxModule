@@ -68,7 +68,7 @@ def register(request):
                 email=email,
                 username=username,
                 password=password,
-                picture="/static/avatar.svg",
+                picture="avatar.svg",
                 about="",
             )
             messages.success(request, "User created. You can now sign in.")
