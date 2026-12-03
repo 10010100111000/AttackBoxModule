@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **49** Labs in the current catalog: **47 Web Labs** and **2 non-Web/service Labs**.
-- **47 / 47** Web Labs declare `validated_skills`; **0** Web Labs have no granular validated-skill mapping recorded.
+- **50** Labs in the current catalog: **48 Web Labs** and **2 non-Web/service Labs**.
+- **47 / 48** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **62 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **133** passing Lab-to-skill mappings across those 62 skills.
@@ -67,6 +67,7 @@
 | **boardlight** | cms_vulnerability, http_host, auth_session, information_disclosure, service_pivot | Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target | `http_host.host-recon`<br>`exposed_interface.default-credentials`<br>`cms_vulnerability.dolibarr-website-code-injection`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **bountyhunter** | xxe | 与反序列化不同，不以 eval 当反序列化覆盖 | `xxe.file-read` | — | E2E 通过 |
 | **cap** | idor, auth_session | IDOR 对象授权场景 | `idor.direct-object-access` | — | E2E 通过 |
+| **chemistry** | command_injection, file_read, service_pivot, information_disclosure | One machine links a real scientific file parser vulnerability, credential recovery, SSH pivoting, local port forwarding and a separate internal static-file traversal boundary. | — | — | E2E 通过 |
 | **code** | exposed_interface, information_disclosure, file_read, service_pivot | Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints | `file_read.path-traversal`<br>`file_read.nested-traversal`<br>`file_read.prefix-validation`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **conversor** | file_upload, command_injection, information_disclosure, service_pivot | Three separate Challenges on one target: real Web file-write/cron foothold, database credential recovery/SSH pivot, and Python environment trust flaw in a privileged system maintenance utility. | `file_upload.path-override`<br>`command_injection.basic-rce`<br>`command_injection.environment-manipulation`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **cronos** | sqli, command_injection, service_pivot | Real DNS/VHost reconnaissance, PHP/MySQL authentication injection, network diagnostic execution, and root cron writable-script privilege escalation in a single Linux container; four independent Flag checkpoints and five reusable Challenges. | `sqli.auth-bypass`<br>`command_injection.basic-rce` | `command_injection.argument-injection` | E2E 通过 |
