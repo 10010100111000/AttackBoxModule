@@ -24,9 +24,17 @@ The source identifies the SQLite database at `/var/www/conversor.htb/instance/us
 
 Retrieve the User Flag from `/home/labuser/user.txt`.
 
-## 5. Current completion boundary
+## 5. Root via needrestart 3.7 / CVE-2024-48990
 
-The current Docker Lab ends with SSH access as `labuser` and the User Flag. The original machine's Root stage is intentionally deferred; see `ROOT_DEFERRED.md`. Do not claim a successful needrestart privilege escalation for this release.
+The `labuser` account is allowed to run `/usr/sbin/needrestart` as root without a password. The target deliberately builds upstream needrestart v3.7 because Ubuntu Jammy's packaged security version includes the CVE fix.
+
+The vulnerable Python interpreter scan starts a new Python process while inspecting a running Python process. It carries the inspected process's `PYTHONPATH` into that privileged interpreter. A user-controlled startup module can therefore execute in the root context.
+
+The stock needrestart configuration blacklists interpreter sources under `/tmp`, `/var` and `/run`. The player-side E2E stages a long-running Python process and a `sitecustomize.py` startup module under `/dev/shm`, then invokes the sudo-authorized needrestart command. The dedicated E2E confirms that the vulnerable process scan sees the sibling Python process and that the privileged interpreter startup hook executes as root.
+
+The Docker target needs `CAP_SYS_PTRACE` so needrestart can inspect sibling processes inside its own PID namespace. The target remains in a private PID namespace. CI does not use `--privileged`, host PID sharing, `SYS_ADMIN`, Docker Socket, `docker exec` or target filesystem mounts to complete the attack.
+
+After the privileged execution boundary is reached, retrieve the Root Flag from `/root/root.txt`.
 
 ## 6. Flag boundaries
 
@@ -34,6 +42,7 @@ The current Docker Lab ends with SSH access as `labuser` and the User Flag. The 
 |---|---|---|
 | Web foothold | www-data | Web Flag |
 | SSH pivot | labuser | User Flag |
+| Local privilege escalation | root | Root Flag |
 
 ## 7. Remediation
 
@@ -43,6 +52,7 @@ The current Docker Lab ends with SSH access as `labuser` and the User Flag. The 
 - Replace unsalted MD5 with a modern password hashing scheme and unique salts.
 - Do not reuse application passwords for SSH.
 - Remove the unrestricted sudo allowance for needrestart and keep the package patched.
+- Do not launch privileged interpreter processes with environment variables inherited from untrusted users; sanitize `PYTHONPATH` and related variables before process inspection.
 
 ## References
 

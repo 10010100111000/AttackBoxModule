@@ -19,14 +19,18 @@
       "upstream_tag": "v3.7",
       "vulnerability": "CVE-2024-48990",
       "reason_for_source_build": "Ubuntu Jammy security repositories backport the fix, so the target builds the vulnerable upstream tag.",
-      "proof": "Python sitecustomize.py loaded from an attacker-controlled PYTHONPATH by needrestart's privileged Python process scan"
-    }
+      "proof": "needrestart v3.7 privileged Python process scan inherits attacker-controlled PYTHONPATH and loads sitecustomize.py from /dev/shm"
+    },
+    "runtime_capabilities": [
+      "CAP_SYS_PTRACE"
+    ]
   },
   "deliberate_deviations": [
     "The SSH account is named labuser and has a TryToPwn-created password; it is not the original HTB account/password.",
     "A Web Flag is added at the existing www-data execution boundary as a separate learning checkpoint.",
     "The original User and Root privilege boundaries remain separate.",
-    "The target container requires CAP_SYS_PTRACE at runtime so needrestart v3.7 can inspect sibling processes inside its isolated PID namespace. This does not use privileged mode, host PID namespace sharing, SYS_ADMIN or the Docker socket."
+    "The target container requires CAP_SYS_PTRACE at runtime so needrestart v3.7 can inspect sibling processes inside its isolated PID namespace. This does not use privileged mode, host PID namespace sharing, SYS_ADMIN or the Docker socket.",
+    "The target requires CAP_SYS_PTRACE at runtime for needrestart v3.7 to inspect sibling processes in its private PID namespace. The target is not privileged and does not share the host PID namespace or Docker Socket."
   ],
   "fidelity_notes": [
     "The XML parser disables external entity resolution and network access.",
@@ -34,6 +38,6 @@
     "Upload filenames are passed through os.path.join without path normalization.",
     "Cron executes Python scripts from the application scripts directory as www-data.",
     "The application stores unsalted MD5 hashes in SQLite.",
-    "The E2E uses sitecustomize.py under /dev/shm as a deterministic Python startup hook for the same CVE-2024-48990 PYTHONPATH trust flaw; the vulnerable component remains upstream needrestart v3.7."
+    "The CVE-2024-48990 Root path was verified in an independent player-side E2E. The test stages the process and sitecustomize.py under /dev/shm because the stock needrestart configuration blacklists /tmp, /var and /run interpreter sources."
   ]
 }

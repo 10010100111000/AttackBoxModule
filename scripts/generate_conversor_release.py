@@ -13,11 +13,11 @@ LAB = ROOT / "labs/conversor"
 FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
 CHALLENGES = (
-    ROOT / "challenges/file-security/conversor/Conversor Web.md",
-    ROOT / "challenges/network-services/conversor/Conversor Access.md",
+    (ROOT / "challenges/file-security/conversor/Conversor Web.md", ("web",)),
+    (ROOT / "challenges/network-services/conversor/Conversor Access.md", ("user",)),
+    (ROOT / "challenges/linux-privilege-escalation/conversor/Root Access.md", ("root",)),
 )
-NAMES = ("web", "user", "root")  # Three versioned seeds; root remains reserved for later.
-ACTIVE_NAMES = ("web", "user")  # Only these Challenges are currently published.
+NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-f0-9]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
@@ -69,18 +69,25 @@ def main() -> None:
     for name in NAMES:
         (FLAGS / f"{name}.txt").write_text(flags[name] + "\n")
 
-    for challenge, name in zip(CHALLENGES, ACTIVE_NAMES):
+    for challenge, names in CHALLENGES:
         content = challenge.read_text()
-        matches = list(re.finditer(r'(?m)^answer: "[^"]+"$', content))
-        if len(matches) != 1:
-            raise SystemExit(f"{challenge.relative_to(ROOT)} must have exactly one Flag answer")
+        matches = list(re.finditer(r'(?m)^answer: "[^"]+"
+
+
+if __name__ == "__main__":
+    main()
+, content))
+        if len(matches) != len(names):
+            raise SystemExit(
+                f"{challenge.relative_to(ROOT)} must have {len(names)} Flag answers, found {len(matches)}"
+            )
         if not re.search(r"(?m)^lab: conversor$", content):
             raise SystemExit(f"{challenge.relative_to(ROOT)} is missing lab: conversor")
-        match = matches[0]
-        content = content[:match.start()] + f'answer: "{flags[name]}"' + content[match.end():]
+        for match, name in reversed(list(zip(matches, names))):
+            content = content[:match.start()] + f'answer: "{flags[name]}"' + content[match.end():]
         challenge.write_text(content)
 
-    print(f"Conversor {args.version}: {action}; three target seeds and two active Challenge answers synchronized; Root deferred")
+    print(f"Conversor {args.version}: {action}; three target seeds and three active Challenge answers synchronized")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@
 - SQLite
 - OpenSSH
 - Cron
-- Upstream needrestart **v3.7** retained for a deferred, unverified Root exercise (not part of the current Challenges)
+- Upstream needrestart **v3.7** retained to reproduce the original CVE-2024-48990 Root stage
 
 The original application source archive is exposed by the About page. This project independently recreates its observable Flask routes, SQLite schema, XML/XSLT conversion, upload handling, session model and installation notes. It is not a byte-for-byte copy of private upstream source.
 
@@ -25,11 +25,11 @@ The original application source archive is exposed by the About page. This proje
 4. Identify the cron entry in the deployment notes. It runs Python scripts in the application scripts directory as `www-data`.
 5. Use the resulting Web foothold to inspect the SQLite `users` table, recover the MD5 hash and identify the reused SSH credential.
 6. SSH as `labuser` and inspect the permitted sudo command.
-7. For the Root exercise, start a long-running Python process with a controlled `PYTHONPATH` under `/dev/shm`, then invoke the permitted `needrestart` command. The target runtime requires `CAP_SYS_PTRACE` within its isolated PID namespace so the real v3.7 process scanner can inspect sibling processes. No host PID namespace or privileged container is required.
+7. For the Root exercise, start a long-running Python process with a controlled `PYTHONPATH` under `/dev/shm`, then invoke the permitted `needrestart` command. The target runtime requires `CAP_SYS_PTRACE` within its isolated PID namespace so the real v3.7 process scanner can inspect sibling processes. No host PID namespace, privileged mode, `SYS_ADMIN`, or Docker Socket is used.
 
 ## Intentional reconstruction choices
 
-The SSH account and password are lab-authored values, not claims about the original HTB account. The current published release has two active learning checkpoints: Web (`www-data`) and User (`labuser` over SSH). Root remains unpublished until the dedicated CVE E2E passes with the documented runtime capability.
+The SSH account and password are lab-authored values, not claims about the original HTB account. The current release has three active learning checkpoints: Web (`www-data`), User (`labuser` over SSH), and Root (`needrestart` CVE-2024-48990). The SSH account and password are lab-authored values, not claims about the original HTB credentials.
 
 ## Build and run
 
@@ -50,18 +50,17 @@ The dashboard already performed genuine XML/XSLT conversions, but it described a
 
 Previously the hourly cleanup deleted old generated HTML but left SQLite `files` records indefinitely, producing dead report links. The same cleanup job now reconciles its database records, and the Dashboard filters any missing report rows immediately. Each stored report also has a working owner-scoped HTML download and explicit delete operation (CSRF token plus user-bound SQLite lookup), without inventing a separate service or API. The UI states the existing one-hour retention policy. These are normal product workflows, not new vulnerability shortcuts.
 
-**Unchanged intentional behavior:** the registered user's XSLT upload is still parsed by native lxml/libxslt; `os.path.join` still receives the original uploaded filenames; EXSLT document output and the real cron script execution boundary remain exactly as before. No modifications are made to the SSH account, needrestart, privilege settings, versioned Flag seeds, or either active Challenge answer. The expanded CI uses real form uploads and checks the sample conversion, report view/download/delete, cross-account access isolation and expired-file cleanup in the actual container.
+**Unchanged intentional behavior:** the registered user's XSLT upload is still parsed by native lxml/libxslt; `os.path.join` still receives the original uploaded filenames; EXSLT document output and the real cron script execution boundary remain exactly as before. The SSH account remains a Lab-authored credential; the vulnerable needrestart version and its sudo boundary are retained to reproduce the original Root stage. The expanded CI uses real form uploads and checks the sample conversion, report view/download/delete, cross-account access isolation and expired-file cleanup in the actual container.
 
 ## Verification
 
-The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and the two active Web/User Flags match the versioned release manifest and their Challenge answers. The historical Root seed remains reserved in the current published manifest. Root Challenge publication is gated on the dedicated CVE E2E and a new versioned release.
+The CI workflow checks that the real target image builds, starts and reports healthy; Apache, SSH and cron are running; the public routes and source archive work; normal registration/login/XML-XSLT conversion succeeds; and all three Web/User/Root Flags match the versioned release manifest and their Challenge answers. Release `0.2.0` publishes the Root Flag and its Challenge answer; release `0.1.0` remains unchanged.
 
 The startup/application and Flag smoke passed on commit `8f18ca7` ([CI run #46934192882](https://github.com/10010100111000/AttackBoxModule/actions/runs/46934192882)).
 
-This is a **target startup and application smoke check**, not an independent exploitation test. The previous full-chain attacker script is not part of the required CI gate because its historical runs failed and that validation scope is not required for Lab releases. The independent CI has successfully reached the Web and SSH/User stages (for example [run #46941395995](https://github.com/10010100111000/AttackBoxModule/actions/runs/46941395995)), but its overall outcome failed at Root. There is no verified Root completion, so no Root Challenge is shipped.
-## Deferred Root stage
+This Lab has two complementary CI gates: the normal application smoke and the dedicated independent player-side Web-to-Root E2E. The latter passed in [CI #47190701664](https://github.com/10010100111000/AttackBoxModule/actions/runs/47190701664): absolute upload path / EXSLT write, cron Web foothold, SQLite MD5 recovery, SSH User, and needrestart 3.7 CVE-2024-48990 Root execution. The test uses one target container and one isolated attacker container on an internal network. The target is granted only `CAP_SYS_PTRACE` within its private PID namespace; it is not privileged and shares neither the host PID namespace nor Docker Socket.
 
-`labs/conversor/ROOT_DEFERRED.md` records the postponed Root exercise. Do not grant extra Docker capabilities globally for this Lab, and do not advertise or synchronize a Root Challenge answer until the same deployment constraints have passed validation. Historical 0.1.0 Root seeds are retained solely for compatibility; there is no active Root quiz.
+Release `0.2.0` activates the Root Challenge while retaining the existing Web and User Flag values. The previous `0.1.0` manifest remains immutable for historical releases.
 
 ## Sources
 
