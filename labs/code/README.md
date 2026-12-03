@@ -1,6 +1,6 @@
 # Code — authentic Python editor and Linux backup Lab
 
-**Status: development PR #163; native build/business CI passed, full attack-chain E2E and main publication still pending.** Single Linux target, no Worker changes.
+**Acceptance:** real image build, Web business and scoped Backy privilege-boundary fixture CI passed. Continuous independent player retrieval of the actual User/Root Flags remains pending and is not claimed. This repository's current production rules do not make offensive full-chain E2E a mandatory merge gate. Single Linux target; Worker deployment remains out of scope.
 
 ## Reference and source fidelity
 

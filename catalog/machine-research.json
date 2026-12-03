@@ -67,9 +67,9 @@
       },
       "by_status": {
         "candidate_recorded": 96,
-        "existing_lab": 26,
+        "existing_lab": 27,
         "not_reviewed": 216,
-        "implementation_in_progress": 2
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -1352,13 +1352,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "22 Mar 2025",
-        "status": "implementation_in_progress",
+        "status": "existing_lab",
         "existing_lab_id": "code",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "native_python_code_editor_full_business",
-        "implementation_risk": "scoped_privileged_backup_fixture_passes_exact_flag_player_e2e_unverified",
-        "selection_note": "Code Draft PR #163: real business editor, original-style SQLite seeds, real SSH and source-built Backy. CI #47000074258 proves the root-owned 0600 synthetic file can be archived via the privileged wrapper despite disallowed path, as well as ordinary Web runtime and Flag seed checks. The exact User/Root Flag player retrieval path is still unverified; no main merge, release, or Worker scope.",
+        "implementation_risk": "scoped_privileged_backup_canary_ci_passed_continuous_player_flag_e2e_pending",
+        "selection_note": "Code PR #163 acceptance: native Flask/CodeMirror business, original SQLite seeds, SSH and source-built Backy; CI #47000074258 proves the root-owned 0600 synthetic fixture can be archived through the vulnerable privileged wrapper, and both immutable Flag seeds match the runtime image. Full independent User/Root Flag player chain remains pending and not claimed. Main GitHub Actions handles the image build/publish after merge; Worker deployment out of scope.",
         "tags": [
           "ubuntu",
           "python",
