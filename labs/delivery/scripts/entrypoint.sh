@@ -121,7 +121,7 @@ if ! mariadb --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Users WHERE
       user create --email root@delivery.trytopwn.test --username root --password 'PleaseSubscribe!21' --system_admin
 fi
 mariadb --protocol=socket -uroot mattermost -e "UPDATE Users SET EmailVerified=1 WHERE Username='root';"
-if ! /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json team list 2>/dev/null | grep -q '^delivery'; then
+if ! mariadb --protocol=socket -uroot mattermost -Nse "SELECT 1 FROM Teams WHERE Name='delivery' LIMIT 1" | grep -q 1; then
     runuser -u mattermost -- /opt/mattermost/bin/mattermost --config=/opt/mattermost/config/config.json \
       team create --name delivery --display_name 'Delivery' --email root@delivery.trytopwn.test
 fi
