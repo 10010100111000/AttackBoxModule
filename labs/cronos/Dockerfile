@@ -26,6 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && mkdir -p /run/sshd /run/mysqld /var/www/admin /var/www/landing \
               /var/www/laravel /etc/cronos /etc/bind/zones
 COPY --from=laravel-build /app/ /var/www/laravel/
+COPY site/laravel-home.blade.php /var/www/laravel/resources/views/welcome.blade.php
 COPY site/default.html /var/www/landing/index.html
 COPY site/admin/ /var/www/admin/
 COPY apache/000-default.conf /etc/apache2/sites-available/000-default.conf
