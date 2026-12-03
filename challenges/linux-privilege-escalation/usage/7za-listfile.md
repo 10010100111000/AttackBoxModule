@@ -1,25 +1,35 @@
 ---
-summary: 已取得 xander 账户。审计其免密归档维护命令，以及归档工具对文件列表参数的解释方式。
-level: intermediate
+category: Linux Privilege Escalation
+tags:
+  - Sudo
+summary: 主机的日常维护任务需要处理备份文件。检查维护账户能够触发的操作，以及这些操作与系统管理权限之间的边界。
+level: medium
 lab: usage
 ---
 
-# 场景
+目标主机提供了一个用于日常维护的账户。本题从该账户已经建立的 SSH 会话开始。
 
-你已经取得服务器上的 xander 账户。系统为该账户配置了一项免密归档维护任务，用于生成项目备份。
+**前置条件**
 
-请检查该任务调用的程序、参数和文件列表处理方式，判断普通文件名是否可能被解释为额外的程序输入。
+请先完成同一 Usage 靶机的前置访问阶段，取得维护账户的 SSH 会话后再继续。本题不会预置该会话或提供额外凭据。
 
-# 任务
+**访问准备**
 
-利用真实归档工具与 sudo 授权之间的权限边界问题，读取 root-only 文件并提交 Root Flag。
+SSH 服务开放在 TCP 22。将目标 IP 添加到本机 hosts 文件：
+
+```text
+<TARGET_IP> usage.htb
+```
+
+**任务**
+
+检查主机上的日常维护功能与权限配置，突破不合理的权限边界，并提交系统最高权限账户持有的完整 Flag。
 
 ```quiz
 title: Archive Maintenance
 kind: flag
 prompt: |
-  审计 xander 的 sudo 归档命令，利用真实 p7zip 16.02 的文件列表处理行为读取 /root/root.txt 并提交 Root Flag。
+  提交系统最高权限账户持有的完整 Flag。
 answer: "TTP{xwzjtwluo47hecaf}"
 match: trim
-hint: 重点研究 7za 对以特殊前缀开头的文件列表参数的处理方式。
 ```
