@@ -15,6 +15,7 @@ if source.count(launch) != 1 or source.count(anchor) != 1:
     raise SystemExit("Unexpected Conversor E2E setup; refusing an ambiguous rewrite")
 
 source = source.replace(launch, "", 1)
+source = source.replace("sudo -n /usr/sbin/needrestart -vv", "sudo -n /usr/sbin/needrestart -v -n")
 source = source.replace(
     anchor,
     anchor + "\n# The malicious import must exist before Python starts.\n" + launch,
