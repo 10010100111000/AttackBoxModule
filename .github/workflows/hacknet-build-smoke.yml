@@ -93,9 +93,8 @@ jobs:
             test ! -r /run/hacknet/db-password
             test ! -r /run/hacknet/django-secret
             test ! -r /var/www/HackNet/HackNet/settings.py
-            test ! -r /usr/local/share/hacknet/archive/create.sql
+            test ! -r /usr/local/share/hacknet/archive/base-messages.sql
             test -r /var/www/HackNet/backups/backup01.sql.gpg
-            test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
             test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
             test -w /var/tmp/django_cache
           '
@@ -108,7 +107,7 @@ jobs:
           /tmp/hacknet-smoke-client/bin/pip install --disable-pip-version-check requests==2.32.3
           /tmp/hacknet-smoke-client/bin/python labs/hacknet/tests/smoke.py
 
-      - name: Verify runtime cache and recovery-artifact permissions
+      - name: Verify runtime cache, GPG key and backup permissions
         run: |
           set -euo pipefail
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/tmp/django_cache)" = "sandy:www-data:777"
@@ -126,7 +125,7 @@ jobs:
           size03="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup03.sql.gpg)"
           test "$size02" -gt "$size01"
           test "$size03" -gt "$size02"
-          docker exec hacknet-smoke-target test ! -e /var/www/HackNet/archive/add_root_password.sql
+          docker exec hacknet-smoke-target test ! -d /var/www/HackNet/archive
           docker exec hacknet-smoke-target test ! -e /var/www/HackNet/flags
           docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/.hacknet-secrets
           docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/hacknet-seed.json

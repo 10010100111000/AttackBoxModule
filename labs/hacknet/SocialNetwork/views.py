@@ -37,7 +37,7 @@ def login_required(view):
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         if current_user(request) is None:
-            return redirect("login")
+            return redirect("index")
         return view(request, *args, **kwargs)
     return wrapped
 
@@ -215,7 +215,6 @@ def explore(request):
     })
 
 
-@login_required
 @login_required
 def search(request):
     query = request.GET.get("q", "").strip()
