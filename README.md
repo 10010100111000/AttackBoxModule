@@ -8,6 +8,6 @@
 
 机器及候选的**实时主清单**：[catalog/web-curriculum.json](catalog/web-curriculum.json)；技术知识的**唯一技能库**：[catalog/web-competencies.json](catalog/web-competencies.json)。机器实现位于 [labs/](labs/)，平台挑战正文位于 [challenges/](challenges/)，所有 CI 的实际结果请查看 [.github/workflows/](.github/workflows/)。
 
-**验证边界**：区分构建/启动 smoke 与完整攻击链 E2E。验收结果只覆盖当前实际发布的 Challenge/Flag；暂缓的 Root 阶段不能冒充已验证。禁止模拟漏洞、测试后门或以 `docker exec` / 文件系统挂载读取 Flag 冒充攻击链验收。
+**验证边界**：新 Lab 合并必须同时通过工程 CI 与**覆盖所有已开放 Flag 的逐阶段真实利用 E2E**。后续阶段允许使用已验证的前置立足点，但不能绕过当前漏洞/权限边界；分阶段全通过不等于从头完整攻击链通过。暂缓阶段不能冒充已验证，禁止模拟漏洞、测试后门或以 `docker exec` / 文件系统挂载读取 Flag 冒充真实取旗。
 
 **工作原则**：一个 Lab 可以复用给多道 Challenge。开发 PR 负责相关构建、功能和已开放目标的验证，`main` 只构建/发布发生变化的靶机镜像，不重复全量 E2E。未验证的阶段明确延期；本仓库不承担 Worker 部署。

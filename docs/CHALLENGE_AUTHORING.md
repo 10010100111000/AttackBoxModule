@@ -64,6 +64,7 @@ match: trim
 ## 4. Writeup 与多阶段
 
 - 每一份交付的 Challenge 配备同目录 `writeup.md`。平台解析器虽允许省略，但题库交付流程要求提供。Lab 全链 Writeup 可以另置于 `labs/<slug>/writeup.md`。
+- **每个已经开放的 Flag** 必须有 CI 从玩家侧实际触发对应漏洞/权限边界并获取该 Flag 的证据；可使用已验证的前置立足点，但不得跳过当前阶段。Writeup 的未验证推断不能代替 E2E，也不能把阶段 PASS 写成完整全链 PASS。
 - Writeup 介绍该 Challenge 的正常侦察、业务发现、漏洞根因、利用原理、Flag 获取方式和修复建议；**区分实际运行证据与依据源码推断的部分**。
 - 一个 Challenge 内有多个 Quiz 时，title/prompt 分别对应每个阶段的业务目标，顺序与真实先决条件一致；不同 Challenge 可复用同一 Flag，但在文档中要清楚其教学目的。
 - 已发布的 Quiz 标题往往用于平台阶段身份匹配；新 Lab 首次定稿时应尽量一次确定，发布后修改应先检查学员进度影响。不能以编辑正文为由随意修改 Flag 和 Lab 绑定。
@@ -77,3 +78,4 @@ match: trim
 5. Tags 是否覆盖这份 Challenge 的主要技能、不超过 8 个、不凑数、不和其他专项题机械复制？
 6. 当前 `quiz.answer`、阶段顺序和 `lab` 绑定是否与版本化 Manifest/镜像一致？题解是否准确对应本题的范围？
 7. 这份 Challenge 是否建立在已实现并检查过普通业务的 Lab 上，而不是靠文案弥补 Web 空页面、死链接和未实现功能？
+8. **本题所有开放 Flag 是否在真实利用 E2E 中取得并与 CI Manifest、`quiz.answer` 匹配？** 后续阶段的前置立足点是否已验证、是否有证据可查？
