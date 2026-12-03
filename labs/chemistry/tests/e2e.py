@@ -66,7 +66,7 @@ def main():
     match = re.search(r'href="/structure/([0-9a-f-]{36})"', uploaded.text)
     assert match, "Normal CIF upload did not create a viewable structure"
     viewed = session.get(TARGET + "/structure/" + match.group(1), timeout=20)
-    assert viewed.status_code == 200 and "HO" in viewed.text
+    assert viewed.status_code == 200 and "Reduced formula" in viewed.text and "Atomic sites" in viewed.text
 
     # The malicious CIF reaches pymatgen's actual vulnerable transformation parser
     # only when the saved structure is viewed, matching the upstream behavior.
