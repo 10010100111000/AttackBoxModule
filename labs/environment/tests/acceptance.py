@@ -70,6 +70,27 @@ def main():
     profile.raise_for_status()
     assert "Profile Picture" in profile.text, "profile page was not reached"
 
+    # A normal image upload must become the authenticated user's persistent profile picture.
+    avatar_image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=")
+    avatar_upload = session.post(
+        f"{base}/upload", data={"_token": token.group(1)},
+        files={"upload": ("profile-avatar.png", avatar_image, "image/png")},
+        timeout=timeout
+    )
+    assert avatar_upload.status_code == 200, f"profile image upload returned HTTP {avatar_upload.status_code}"
+    avatar_result = avatar_upload.json()
+    assert avatar_result.get("url"), "UniSharp upload did not return an image URL"
+    avatar_saved = session.post(
+        f"{base}/management/profile/avatar",
+        data={"_token": token.group(1), "url": avatar_result["url"]},
+        timeout=timeout
+    )
+    assert avatar_saved.status_code == 200 and avatar_saved.json().get("url"), "profile image was not saved"
+    profile = session.get(f"{base}/management/profile", timeout=timeout)
+    profile.raise_for_status()
+    assert avatar_saved.json()["url"] in profile.text and "avatar-image" in profile.text
+    print("PASS: ordinary UniSharp image upload persists and displays the member profile picture")
+
     # Exercise the real UniSharp upload route using an image/PHP polyglot fixture.
     token = re.search(r'name="_token"\s+value="([^"]+)"', profile.text)
     assert token, "profile page did not expose a CSRF token"
