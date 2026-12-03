@@ -90,6 +90,27 @@ jobs:
           docker logs conversor-root-target || true
           docker top conversor-root-target || true
           docker stats --no-stream conversor-root-target || true
+          docker exec conversor-root-target sh -c '
+            echo "YAMA:"
+            cat /proc/sys/kernel/yama/ptrace_scope 2>&1 || true
+            echo "CAPABILITIES:"
+            grep "^Cap" /proc/1/status || true
+            echo "ROOT PROC ACCESS:"
+            pid="$(ps -eo pid,args | awk "/[h]old.py/ {print \\$1; exit}")"
+            echo "PID=$pid"
+            test -n "$pid" && {
+              readlink "/proc/$pid/exe" 2>&1 || true
+              tr "\\000" "\\n" < "/proc/$pid/environ" 2>&1 | grep -E "^(PYTHONPATH|HOME|USER)=" || true
+              head -n 3 "/proc/$pid/maps" 2>&1 || true
+            }
+          ' || true
+          docker exec conversor-root-target perl -MProc::ProcessTable -MData::Dumper -e '
+            my $t=Proc::ProcessTable->new;
+            for my $p (@{$t->table}) {
+              print join(" ", $p->pid, $p->uid, $p->exec, $p->cmndline), "\\n"
+                if $p->exec =~ /python/;
+            }
+          ' || true
 
       - name: Cleanup
         if: always()
