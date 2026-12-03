@@ -35,6 +35,7 @@ customers = seller.request("/seller/customers")
 assert "Northwind Workshop" in customers and "Quarterly reconciliation" not in customers
 invoices = seller.request("/seller/invoices")
 assert "Invoice Management" in invoices
+assert "send_invoice_email" not in invoices and "Send Invoice via Email" not in invoices
 print("Normal tenant-scoped product/customer/invoice lists: PASS")
 
 # Stage 1: authenticated horizontal access to another seller's invoice.
