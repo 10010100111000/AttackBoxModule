@@ -39,6 +39,7 @@ COPY scripts/delivery-ticket-pipe.py /usr/local/bin/delivery-ticket-pipe.py
 COPY scripts/seed_mattermost.py /usr/local/bin/delivery-seed-mattermost.py
 COPY flags/ /opt/delivery/flags/
 RUN set -eux; cat /tmp/delivery-master.cf >> /etc/postfix/master.cf; rm -f /tmp/delivery-master.cf; \
+    ln -sf /usr/bin/mysql /usr/bin/mariadb; \
     groupadd --system mattermost; useradd --system --gid mattermost --home-dir /opt/mattermost --shell /usr/sbin/nologin mattermost; \
     useradd --create-home --home-dir /home/maildeliverer --shell /bin/bash maildeliverer; \
     mkdir -p /run/php /run/sshd /run/mysqld /var/log/supervisor /var/lib/delivery /opt/mattermost/logs; \
