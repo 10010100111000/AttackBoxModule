@@ -107,8 +107,8 @@ jobs:
           docker exec hacknet-smoke-target test ! -e /var/www/HackNet/flags
           docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/.hacknet-secrets
           docker exec hacknet-smoke-target runuser -u sandy -- test ! -r /root/hacknet-seed.json
-          cache_modes="$(docker exec hacknet-smoke-target find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\\n')"
-          printf '%s\\n' "$cache_modes" | grep -q '^600$'
+          cache_modes="$(docker exec hacknet-smoke-target find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\n')"
+          printf '%s\n' "$cache_modes" | grep -q '^600$'
       - name: Verify restart and record actual runtime footprint
         run: |
           set -euo pipefail

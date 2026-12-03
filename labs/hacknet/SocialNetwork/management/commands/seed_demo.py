@@ -36,7 +36,7 @@ class Command(BaseCommand):
                     "is_hidden": False,
                 },
             )
-            if created and item.get("linux_user"):
+            if item.get("linux_user"):
                 subprocess.run(
                     ["chpasswd"],
                     input=f"{item['linux_user']}:{password}\n",
