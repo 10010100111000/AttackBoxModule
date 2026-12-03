@@ -23,7 +23,8 @@ chown web:web "$RUNTIME/secret.key"
 chmod 0400 "$RUNTIME/secret.key"
 
 mkdir -p "$RUNTIME/browser-profile"
-chown -R imagerybot:imagerybot "$RUNTIME/browser-profile"
+touch "$RUNTIME/bot.ready"
+chown -R imagerybot:imagerybot "$RUNTIME/browser-profile" "$RUNTIME/bot.ready"
 chown -R web:web "$APP_ROOT/uploads" "$APP_ROOT/logs"
 chmod 0750 /home/mark
 chmod 0750 /home/mark/.ssh 2>/dev/null || true
