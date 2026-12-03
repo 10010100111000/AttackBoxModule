@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **47 台 Lab**
+- **48 台 Lab**
 - **31 台统一 E2E 通过**
-- **12 台专用完整攻击链 CI 通过**
+- **13 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：43 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：44 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **45 / 45 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
+- **46 / 46 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **60 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **124 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 15 / 31 个主题。
+- **61 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **128 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 46 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、12 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
+当前 47 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、13 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -71,6 +71,7 @@
 | Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 
+| Delivery | [单目标三 Flag 完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201658557) | 单一 Debian 10/Buster 容器，真实 osTicket / Postfix / Mattermost / MariaDB / OpenSSH。工单别名邮件验证 -> Internal Web Flag -> SSH maildeliverer User Flag -> bcrypt 离线恢复与真实 su Root Flag；错误工单邮箱和无效验证 Token 均被拒绝，容器重启后工单线程、验证账户和 SSH 账户持久。镜像 849,055,778 bytes，运行内存 198.7 MiB，67 PIDs。原始 osTicket 精确补丁版本未确认；本 Lab 的 ticket-alias adapter 属于已披露的集成重建。PR #203 尚未合并。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 |
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
 

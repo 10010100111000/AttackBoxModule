@@ -60,12 +60,12 @@ Flag locations follow their actual boundaries: Web in a Mattermost Internal chan
 - Web Flag, SSH User Flag, offline bcrypt dictionary recovery and Root Flag through the real `su` path.
 - Restart persistence for the ticket thread, verified Mattermost account/channel data and SSH account.
 
-Latest complete functional evidence before the documentation/generator additions: [run 47196300734](https://github.com/10010100111000/AttackBoxModule/actions/runs/47196300734), commit `9db1dd421bb605d04b5f183043de1059ff093027`. The final PR head must rerun all checks.
+Latest final-PR-head evidence: [run 47201658557](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201658557), commit `35c6ffa0a6e07776a25955ee2dfdabe5c8df1400`. Immutable release and generated Challenge writeups, target build/health, Postfix routing, complete Web/User/Root player chain, negative authentication cases, and restart persistence all passed.
 
 ## Resource measurements and remaining gate
 
-The current image measured **1,410,430,894 bytes (~1.41 GB)**. Runtime in the CI container measured **227.3 MiB and 78 PIDs** under a 2 GiB / 2 vCPU limit. The application works, but the image is too large for a compact lab target. Inspect image-layer and directory breakdown, remove only unnecessary runtime files/packages, then rerun the complete E2E and restart test. Do not replace genuine Mattermost/osTicket behavior with mock services to reduce size.
+The optimized image measured **849,055,778 bytes (~809.7 MiB)**. Runtime in the CI container measured **198.7 MiB and 67 PIDs** under a 2 GiB / 2 vCPU limit. The original 1.41 GB build was reduced by about 40% by eliminating duplicate ownership layers and unused prepackaged plugins without replacing the genuine applications.
 
 ## Acceptance decision
 
-No merge or GHCR release until the optimized final image, release generator, Challenge/Writeup synchronization, business checks, full player-side Flag chain and restart persistence all pass on the final PR commit.
+**Acceptance evidence is green on the final PR head.** PR #203 remains unmerged pending the final repository-wide checks and review. No GHCR publication or Worker deployment is claimed.

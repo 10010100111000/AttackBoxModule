@@ -2709,25 +2709,30 @@
         "auth_session",
         "information_disclosure"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "business_logic.type-trust",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "auth_session.weak-password-controls"
+      ],
       "implemented_skills": [
         "business_logic.type-trust",
         "information_disclosure.config-leak",
         "information_disclosure.chain-credential",
         "auth_session.weak-password-controls"
       ],
-      "lab_ci_status": "partial",
-      "evidence": null,
-      "note": "HTB Delivery reconstruction in progress. One target image includes native osTicket, Postfix, Mattermost, MariaDB and OpenSSH. Earlier player E2E failed because Postfix rejected the generated ticket alias; recipient validation and full business/persistence acceptance have been expanded. No E2E pass or GHCR release is claimed yet.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47201658557",
+      "note": "HTB Delivery single-target reconstruction. Final PR-head player-side E2E passed: real osTicket ticket creation and SMTP verification mail, Mattermost email verification/open-team membership, Web/User/Root Flags, offline bcrypt recovery, real su, and restart persistence. Exact original osTicket patch version remains unconfirmed; selected upstream commit is disclosed as a reconstruction candidate. No Worker deployment or GHCR publication is claimed.",
       "variant_profile": {
         "technology": "Debian 10/Buster, Nginx, PHP 7.3, osTicket 1.14.1 candidate, Postfix, Mattermost 5.30.0, MariaDB, OpenSSH",
         "initial_discovery": "Public logistics landing page, guest HelpDesk and Mattermost Team Workspace",
         "key_constraint_or_mechanism": "Trust boundary between ticket-number-derived email aliases and Mattermost email ownership verification; subsequent credential disclosure and password reuse",
         "attack_path": "Guest support ticket -> generated email alias -> real SMTP verification email in osTicket thread -> Mattermost Internal channel -> SSH maildeliverer -> Mattermost DB bcrypt hash -> offline password recovery -> su root",
         "incremental_learning_value": "One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities.",
-        "confidence": "implementation_in_progress_no_final_e2e_pass"
+        "confidence": "single_target_full_chain_e2e_passed_pending_main_merge"
       },
-      "skill_mapping_stage": "delivery_single_target_real_mail_ticket_and_staged_ssh_root_acceptance_pending",
+      "skill_mapping_stage": "delivery_single_target_full_chain_verified",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2735,12 +2740,13 @@
         "reviewed_at": null,
         "scope": null,
         "evidence": [],
-        "failure_reason": "Awaiting final single-target business and player-side E2E."
+        "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
-      "e2e_ci_evidence": null,
-      "e2e_ci_commit": null
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47201658557",
+      "e2e_ci_commit": "35c6ffa0a6e07776a25955ee2dfdabe5c8df1400",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
