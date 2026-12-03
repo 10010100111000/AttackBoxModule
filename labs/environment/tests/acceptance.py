@@ -77,7 +77,7 @@ def main():
         files={"upload": ("profile-avatar.png", avatar_image, "image/png")},
         timeout=timeout
     )
-    assert avatar_upload.status_code == 200, f"profile image upload returned HTTP {avatar_upload.status_code}"
+    assert avatar_upload.status_code in (200, 201), f"profile image upload returned HTTP {avatar_upload.status_code}"
     avatar_result = avatar_upload.json()
     assert avatar_result.get("url"), "UniSharp upload did not return an image URL"
     avatar_saved = session.post(
@@ -86,6 +86,12 @@ def main():
         timeout=timeout
     )
     assert avatar_saved.status_code == 200 and avatar_saved.json().get("url"), "profile image was not saved"
+    rejected_avatar = session.post(
+        f"{base}/management/profile/avatar",
+        data={"_token": token.group(1), "url": "https://example.invalid/storage/files/avatar.png"},
+        timeout=timeout
+    )
+    assert rejected_avatar.status_code == 422, "external avatar URL was accepted"
     profile = session.get(f"{base}/management/profile", timeout=timeout)
     profile.raise_for_status()
     assert avatar_saved.json()["url"] in profile.text and "avatar-image" in profile.text
