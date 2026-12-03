@@ -9,7 +9,6 @@
     <link rel="preload" href="/static/dist/<%= vite['src/main.js'].css[0] %>" as="style"/>
     <link rel="stylesheet" href="/static/dist/<%= vite['src/main.js'].css[0] %>" />
 </head>
-</script>
 <body>
     <img class="pumpkin" src="/static/images/pumpkin.gif" alt="pumpkin">
     <img class="pumpkin2" src="/static/images/pumpkin.gif" alt="pumpkin2">
@@ -24,7 +23,7 @@
   <header class="navbar navbar-expand-lg bg-dark navbar-dark" data-bs-theme="dark">
     <nav class="container-xxl bd-gutter flex-wrap flex-lg-nowrap" aria-label="Main navigation">
         <div class="bd-navbar-toggle">
-            <button class="navbar-toggler p-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#bdSidebar" aria-controls="bdSidebar" aria-label="Toggle docs navigation">
+            <button class="navbar-toggler p-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#bdNavbar" aria-controls="bdNavbar" aria-label="Toggle docs navigation">
                 <i class="material-icons">menu</i>
             </button>
         </div>
@@ -44,7 +43,7 @@
         <div class="ms-auto">
           <ul class="navbar-nav">
             <li class="nav-item">
-                <a class="nav-link py-2 px-0 px-lg-2" href="#guidelines">
+                <a class="nav-link py-2 px-0 px-lg-2" href="#csp-guide">
                     <i class="material-icons">list</i> Guidelines
                 </a>
             </li>
@@ -74,7 +73,7 @@
       <code>Content-Security-Policy</code> is the name of a HTTP response header that modern browsers use to enhance the security of the document (or web page). The Content-Security-Policy header allows you to restrict which resources (such as JavaScript, CSS, Images, etc.) can be loaded, and the URLs that they can be loaded from.
   </p>
   <p class="fs-5 text-light">
-      Although it is primarily used as a HTTP response header, you can also apply it via a <a href="/examples/meta/">meta tag</a>. The term Content Security Policy is often abbreviated as <abbr title="Content Security Policy">CSP</abbr>.
+      Although it is primarily used as a HTTP response header, you can also apply it via a <a href="https://www.w3.org/TR/CSP3/#meta-element">meta tag</a>. The term Content Security Policy is often abbreviated as <abbr title="Content Security Policy">CSP</abbr>.
   </p>
   <p class="fs-5 text-light">
       CSP was first designed to reduce the attack surface of Cross Site Scripting (XSS) attacks, later versions of the spec also protect against other forms of attack such as Click Jacking.
