@@ -2042,7 +2042,7 @@
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "已选定单目标制作。已按公开完整 Flask app.py listing 对齐 User/Structure 模型、注册自动登录、CIF 上传/查看/删除、密度和原子坐标输出；监控服务按 0xdf 原始三路由重建。主分支未发布。最新专项 CI #47208023454：镜像构建、容器启动健康检查、注册/登录、良性 CIF 上传与结构查看均通过；恶意 CIF 到达 pymatgen 解析器但测试 PoC 因表达式空格未保留而报 Failed to parse transformation string，尚未触发回调；User/Root 攻击链未验证。",
+        "selection_note": "单目标单容器制作。已按公开完整 Flask app.py listing 对齐 User/Structure 模型、注册自动登录、CIF 上传/查看/删除、密度和原子坐标输出；监控服务按 0xdf 原始三路由重建。最新专项 CI #47209573659：镜像构建、容器启动健康检查、正常业务回归（注册、登录、CIF 上传/解析、隔离与删除）通过；恶意 CIF 到达 pymatgen 解析器，但测试样本缺少原始 PoC 所需的函数调用前空格，解析器报告 Failed to parse transformation string，尚未触发 RCE 回调；User/Root 攻击链未验证。",
         "tags": [
           "cif",
           "flask",
