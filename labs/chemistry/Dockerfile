@@ -24,6 +24,7 @@ COPY templates/ /home/app/templates/
 COPY static/ /home/app/static/
 COPY monitor_templates/ /opt/monitoring_site/templates/
 COPY monitor_static/ /opt/monitoring_site/static/
+COPY monitor_data/ /opt/monitoring_site/data/
 COPY samples/ /opt/chemistry-samples/
 COPY scripts/entrypoint.sh /usr/local/sbin/chemistry-entrypoint
 COPY sshd_config /etc/ssh/sshd_config
