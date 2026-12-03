@@ -113,6 +113,35 @@ jobs:
               challenge = (root / path).read_text()
               assert re.search(r"(?m)^lab: zipping$", challenge)
               assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flags[name]]
+          metadata = {
+              "challenges/file-security/zipping-archive-exposure/Archive Exposure.md": {
+                  "level": "medium", "tags": ["File Upload"], "title": "Archive Exposure",
+              },
+              "challenges/sql-injection/zipping-broken-query/Broken Query.md": {
+                  "level": "medium", "tags": ["SQLi"], "title": "Broken Query",
+              },
+              "challenges/integrated/zipping-file-to-execution/File to Execution.md": {
+                  "level": "hard", "tags": ["SQLi", "LFI"], "title": "File to Execution",
+              },
+          }
+          for path, expected in metadata.items():
+              challenge = (root / path).read_text()
+              front = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", challenge, re.S)
+              assert front, f"{path} frontmatter missing"
+              frontmatter, body = front.groups()
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              tags_block = re.search(r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter)
+              assert category and category.group(1).strip() == "Web Security", path
+              assert level and level.group(1).strip() == expected["level"], path
+              assert tags_block, f"{path} tags missing"
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
+              assert tags == expected["tags"], (path, tags)
+              assert re.findall(r"(?m)^title:\s*(.+)$", challenge) == [expected["title"]], path
+              assert not re.search(r"(?m)^hint\s*:", challenge), f"{path} legacy hint remains"
+              assert "http://<TARGET_IP>:8080/" in body, f"{path} target port missing"
+              for detail in ("/var/www/html/", "/home/rektsu/", "internal_notes", "CAREERS_AUDIT_TOKEN", "INTO OUTFILE", "secure_file_priv", "www-data", "symlink"):
+                  assert detail.lower() not in body.lower(), f"{path} leaks implementation detail: {detail}"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               for name, flag in flags.items():
                   output.write(f"{name}={flag}\n")
