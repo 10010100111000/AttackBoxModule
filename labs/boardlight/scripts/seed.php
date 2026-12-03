@@ -54,6 +54,26 @@ try {
         must($invoice->create($user), $invoice, 'create draft invoice');
         must($invoice->addline($label, $price, 2, 0, 0, 0, $productId), $invoice, 'create invoice line');
     }
+    // Keep the real CMS editor rights, but withhold the dynamic PHP permission.
+    // Otherwise a successful PHP page would be authorized, not a CVE bypass.
+    $uid = (int) $user->id;
+    foreach ([10001, 10002] as $rightId) {
+        $query = "INSERT INTO llx_user_rights(entity, fk_user, fk_id) "
+            ."SELECT 1, ".$uid.", ".$rightId." FROM DUAL WHERE NOT EXISTS "
+            ."(SELECT 1 FROM llx_user_rights WHERE entity=1 AND fk_user=".$uid
+            ." AND fk_id=".$rightId.")";
+        if (!$db->query($query)) { throw new RuntimeException("Cannot grant Website right ".$rightId.": ".$db->lasterror()); }
+    }
+    if (!$db->query("DELETE FROM llx_user_rights WHERE fk_user=".$uid." AND fk_id=10003")) {
+        throw new RuntimeException("Cannot revoke Website PHP permission: ".$db->lasterror());
+    }
+    if (!$db->query(
+        "DELETE gr FROM llx_usergroup_rights AS gr "
+        ."INNER JOIN llx_usergroup_user AS gu ON gu.fk_usergroup=gr.fk_usergroup "
+        ."WHERE gu.fk_user=".$uid." AND gr.fk_id=10003"
+    )) {
+        throw new RuntimeException("Cannot revoke inherited Website PHP permission: ".$db->lasterror());
+    }
     if (file_put_contents($marker, "fixtures-v1\n") === false) { throw new RuntimeException('Cannot write fixture marker'); }
     echo "BoardLight synthetic business fixtures created.\n";
 } catch (Throwable $e) {
