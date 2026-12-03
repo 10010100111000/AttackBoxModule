@@ -74,26 +74,26 @@ jobs:
 
           for relative, expected in cases.items():
               text = (root / relative).read_text()
-              match = re.match(r"^---\\s*\\n(.*?)\\n---\\s*\\n(.*)$", text, re.S)
+              match = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
               assert match, f"{relative}: missing YAML frontmatter"
               frontmatter, body = match.groups()
 
-              category = re.search(r"(?m)^category:\\s*(.+)$", frontmatter)
-              level = re.search(r"(?m)^level:\\s*(.+)$", frontmatter)
-              lab = re.search(r"(?m)^lab:\\s*(.+)$", frontmatter)
+              category = re.search(r"(?m)^category:\s*(.+)$", frontmatter)
+              level = re.search(r"(?m)^level:\s*(.+)$", frontmatter)
+              lab = re.search(r"(?m)^lab:\s*(.+)$", frontmatter)
               tags_block = re.search(
-                  r"(?ms)^tags:\\s*\\n((?:\\s+-\\s+.+\\n)+)", frontmatter
+                  r"(?ms)^tags:\s*\n((?:\s+-\s+.+\n)+)", frontmatter
               )
               assert category and category.group(1).strip() == expected["category"], relative
               assert level and level.group(1).strip() == expected["level"], relative
               assert lab and lab.group(1).strip() == "usage", relative
               assert tags_block, relative
-              tags = re.findall(r"(?m)^\\s+-\\s+(.+)$", tags_block.group(1))
+              tags = re.findall(r"(?m)^\s+-\s+(.+)$", tags_block.group(1))
               assert tags == expected["tags"], (relative, tags)
-              assert not re.search(r"(?m)^hint\\s*:", text), f"{relative}: legacy hint remains"
+              assert not re.search(r"(?m)^hint\s*:", text), f"{relative}: legacy hint remains"
 
-              answers = re.findall(r'(?m)^answer:\\s*"([^"]+)"\\s*$', text)
-              titles = re.findall(r"(?m)^title:\\s*(.+)$", text)
+              answers = re.findall(r'(?m)^answer:\s*"([^"]+)"\s*$', text)
+              titles = re.findall(r"(?m)^title:\s*(.+)$", text)
               assert answers == expected["answers"], (relative, answers)
               assert titles == expected["titles"], (relative, titles)
 
