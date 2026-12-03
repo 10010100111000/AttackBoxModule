@@ -47,8 +47,9 @@ Research snapshot: 2026-12-04. Separate original observations, reconstruction pi
 
 - Original MariaDB banner: 10.3.27-MariaDB-0+deb10u1.
 - Mattermost's original `SqlSettings.DriverName` is `mysql`; use a real MariaDB/MySQL-compatible server, not SQLite substitution.
-- The real verification email must pass through an SMTP transport and osTicket's supported email-piping mechanism so that the ticket thread is the genuine mailbox view.
-- The original external mail delivery infrastructure is not part of the target; implement only the local routing necessary to reproduce the observed message delivery and document that reconstruction boundary.
+- The real verification email must pass through an SMTP transport and osTicket's supported `api/pipe.php` mechanism so that the ticket thread is the genuine mailbox view.
+- Source inspection of the selected osTicket 1.14.1 tag shows its native email-to-ticket fallback looks for a `[#ticket-number]` marker in the subject and requires the sender address to match the ticket owner or collaborator. It does not itself establish the observed `<ticket-id>@delivery.htb` alias behavior. The alias routing is therefore a separate original-machine integration boundary that must be reproduced and tested explicitly.
+- The original external mail delivery infrastructure is not part of the target; implement only a local SMTP/MTA adapter that maps the observed per-ticket alias into the supported osTicket pipeline. Any header mapping/rewrite must be deterministic, documented, and tested through the resulting real ticket thread. Never use direct SQL writes to insert the verification message.
 
 ## Attack and learning boundaries
 
