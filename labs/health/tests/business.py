@@ -108,6 +108,21 @@ def main() -> None:
     _, rejected = client.request("/webhook", invalid)
     assert "not allowed" in rejected, "Normal URL validation did not reject a direct loopback URL"
 
+    # onlyError suppresses delivery for a healthy host, but the Test result
+    # must still report the actual health state to the user.
+    _, token = home(client)
+    only_error = dict(common, _token=token, action="Test", onlyError="1")
+    _, healthy_suppressed = client.request("/webhook", only_error)
+    assert "The host is healthy!" in healthy_suppressed, "onlyError misreported a healthy monitored host"
+    _, token = home(client)
+    invalid_cron = dict(common, _token=token, action="Create", frequency="not-a-cron")
+    _, cron_error = client.request("/webhook", invalid_cron)
+    assert "valid cron expression" in cron_error.lower(), "invalid cron expression was accepted"
+    _, token = home(client)
+    valid_cron = dict(common, _token=token, action="Create", frequency="*/15 * * * *")
+    _, valid_details = client.request("/webhook", valid_cron)
+    assert "Webhook Details" in valid_details, "valid cron expression was rejected"
+    print("PASS: onlyError healthy feedback and cron-expression validation")
     print("PASS: homepage, Test + webhook delivery, Create + detail, Delete + not-found, loopback URL validation")
 
 if __name__ == "__main__":
