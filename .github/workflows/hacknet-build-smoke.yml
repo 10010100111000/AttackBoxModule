@@ -85,6 +85,9 @@ jobs:
             test ! -r /run/hacknet/django-secret
             test ! -r /var/www/HackNet/HackNet/settings.py
             test ! -r /usr/local/share/hacknet/archive/create.sql
+            test -r /var/www/HackNet/backups/backup01.sql.gpg
+            test ! -r /home/sandy/hacknet-recovery.tar
+            test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
             test -w /var/tmp/django_cache
           '
 
@@ -100,7 +103,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/tmp/django_cache)" = "sandy:www-data:777"
-          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/hacknet-recovery.tar)" = "sandy:www-data:600"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy)" = "sandy:sandy:700"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.gnupg)" = "sandy:sandy:700"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/hacknet-recovery.tar)" = "sandy:sandy:600"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/www/HackNet/backups)" = "sandy:sandy:755"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/www/HackNet/backups/backup01.sql.gpg)" = "sandy:sandy:644"
+          docker exec --user mikey hacknet-smoke-target test -r /var/www/HackNet/backups/backup01.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup01.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup02.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup03.sql.gpg

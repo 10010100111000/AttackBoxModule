@@ -43,7 +43,7 @@ The endpoint only renders users associated with a particular post. Enumeration t
 
 ### Linux: FileBasedCache pickle deserialization
 
-The public source shows `explore` decorated with `cache_page(60)` and Django's `FileBasedCache` at `/var/tmp/django_cache`. The cache directory is owned by sandy:www-data with mode 0777, while individual cache files are created with restrictive permissions. The intended boundary is the writable directory entry: mikey can replace a cache filename without being able to edit the existing file's contents. The next cached `/explore` lookup deserializes the replacement under the Gunicorn process identity, sandy.
+The public source shows `explore` decorated with `cache_page(60)` and Django's `FileBasedCache` at `/var/tmp/django_cache`. The cache directory is owned by sandy:www-data with mode 0777, while individual cache files are created with restrictive permissions. The encrypted SQL backups are deliberately world-readable, matching the reference machine; Sandy's home and GPG keyring remain private. The intended boundary is the writable directory entry: mikey can replace a cache filename without being able to edit the existing file's contents. The next cached `/explore` lookup deserializes the replacement under the Gunicorn process identity, sandy.
 
 The cache directory cleanup job runs every five minutes. Cache TTL is 60 seconds. The dedicated E2E will prime the same authenticated `/explore` cache key before replacing the directory entry and triggering the read.
 

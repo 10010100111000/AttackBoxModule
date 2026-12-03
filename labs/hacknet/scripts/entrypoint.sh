@@ -111,7 +111,7 @@ service cron start
 ssh-keygen -A
 /usr/sbin/sshd
 
-su -s /bin/bash sandy -c 'cd /var/www/HackNet && exec /opt/venv/bin/gunicorn --workers 3 --access-logfile - --error-logfile - --bind unix:/run/gunicorn/gunicorn.sock --umask 007 HackNet.wsgi:application' \
+su -s /bin/bash -g www-data sandy -c 'cd /var/www/HackNet && exec /opt/venv/bin/gunicorn --workers 3 --access-logfile - --error-logfile - --bind unix:/run/gunicorn/gunicorn.sock --umask 0022 HackNet.wsgi:application' \
     >>/var/log/hacknet/gunicorn.log 2>&1 &
 
 ready=0
@@ -126,5 +126,6 @@ if [ "$ready" -ne 1 ]; then
     cat /var/log/hacknet/gunicorn.log || true
     exit 1
 fi
+chmod 0770 /run/gunicorn/gunicorn.sock
 
 exec nginx -g 'daemon off;'

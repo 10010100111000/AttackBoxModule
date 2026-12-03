@@ -16,7 +16,7 @@
     "database": "Django mysql backend, database hacknet, sandy@localhost:3306",
     "mysql_server": "Exact server version not reported",
     "cache": "django.core.cache.backends.filebased.FileBasedCache at /var/tmp/django_cache, TIMEOUT 60, MAX_ENTRIES 1000",
-    "cache_permissions": "Directory sandy:www-data 0777; cache files sandy:www-data 0600",
+    "cache_permissions": "Directory sandy:www-data 0777; cache files sandy:www-data 0600. Encrypted backup files are sandy:sandy 0644 and readable by mikey; sandy's home and .gnupg are sandy:sandy 0700.",
     "web_process": "Gunicorn runs as sandy:www-data with three workers"
   },
   "reconstruction_choices": {
@@ -29,7 +29,8 @@
     "web_server": "Debian 12 Nginx package; actual installed version is recorded in CI",
     "ssh_server": "Debian 12 OpenSSH 9.2p1 Debian-2+deb12u10 observed in the current image; original public evidence reported Debian-2+deb12u7.",
     "gpg_passphrase": "A per-instance lowercase English word is selected from the Debian wamerican dictionary at first boot; the armored private key is protected with that passphrase and the passphrase file is deleted after encrypted backups are created.",
-    "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root."
+    "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
+    "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable."
   },
   "application_source": {
     "availability": "No complete original HackNet Django repository was located during research. The public writeup includes the relevant likes() and explore() source excerpts and the settings values.",
@@ -62,7 +63,8 @@
       "Nginx 1.22.1, Gunicorn 22.0.0 and OpenSSH startup/health",
       "Normal registration, login, profile edit, post creation, search, contacts, comments, private messages, likes and Explore",
       "Container restart and health recovery",
-      "Mikey cannot read the Django source/settings, root-only seed file, per-instance DB/root secrets or archive source files; the world-writable Django cache directory remains accessible as intended."
+      "Mikey cannot read the Django source/settings, root-only seed file, per-instance DB/root secrets or archive source files; the world-writable Django cache directory remains accessible as intended.",
+      "Encrypted SQL backup files are readable by mikey while Sandy's home, .gnupg private key and recovery archive remain inaccessible until the Sandy execution stage."
     ],
     "not_yet_verified": [
       "Django likes() SSTI and retrieval of the per-instance mikey SSH credential",

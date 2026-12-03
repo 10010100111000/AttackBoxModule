@@ -40,21 +40,26 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     getent group mysql >/dev/null 2>&1 || groupadd --system mysql; \
     getent passwd mysql >/dev/null 2>&1 || useradd --system --gid mysql --home-dir /nonexistent --shell /usr/sbin/nologin mysql; \
+    groupadd --gid 1001 sandy; \
     useradd --uid 1000 --create-home --shell /bin/bash mikey; \
-    useradd --uid 1001 --create-home --gid www-data --groups www-data --shell /bin/bash sandy; \
+    useradd --uid 1001 --create-home --gid sandy --groups www-data --shell /bin/bash sandy; \
     passwd -l mikey; \
     passwd -l sandy; \
-    install -d -o root -g mikey -m 0750 /home/mikey; \
+    chown mikey:mikey /home/mikey; chmod 0700 /home/mikey; \
+    chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
+    install -d -o sandy -g sandy -m 0700 /home/sandy/.ssh; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
     chown root:root /root/root.txt; chmod 0600 /root/root.txt; \
-    install -d -o sandy -g www-data -m 0750 /home/sandy/.ssh; \
     install -d -o sandy -g www-data -m 0777 /var/tmp/django_cache; \
-    install -d -o sandy -g www-data -m 0775 /var/www/HackNet/media /var/www/HackNet/backups; \
+    install -d -o sandy -g www-data -m 0775 /var/www/HackNet/media; \
+    install -d -o sandy -g sandy -m 0755 /var/www/HackNet/backups; \
     chown -R root:www-data /var/www/HackNet; \
     find /var/www/HackNet -type d -exec chmod 0750 {} +; \
     find /var/www/HackNet -type f -exec chmod 0640 {} +; \
-    chown -R sandy:www-data /var/www/HackNet/media /var/www/HackNet/backups; \
-    chmod 0775 /var/www/HackNet/media /var/www/HackNet/backups; \
+    chown -R sandy:www-data /var/www/HackNet/media; \
+    chown -R sandy:sandy /var/www/HackNet/backups; \
+    chmod 0775 /var/www/HackNet/media; \
+    chmod 0755 /var/www/HackNet/backups; \
     install -d -o root -g root -m 0700 /usr/local/share/hacknet/archive; \
     chmod 0600 /usr/local/share/hacknet/archive/*.sql; \
     chown root:root /root/hacknet-seed.json; chmod 0600 /root/hacknet-seed.json; \

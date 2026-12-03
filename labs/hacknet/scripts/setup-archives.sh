@@ -28,8 +28,8 @@ mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARC
 mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup03.sql
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e "DROP DATABASE hacknet_archive;"
 
-install -d -o sandy -g www-data -m 0700 /home/sandy/.gnupg
-chown -R sandy:www-data /home/sandy/.gnupg
+install -d -o sandy -g sandy -m 0700 /home/sandy/.gnupg
+chown -R sandy:sandy /home/sandy/.gnupg
 
 if ! su -s /bin/bash sandy -c 'gpg --batch --with-colons --list-secret-keys 2>/dev/null | grep -q "^sec:"'; then
     su -s /bin/bash sandy -c "gpg --batch --pinentry-mode loopback --passphrase '${GPG_KEY_PASSPHRASE}' --quick-generate-key 'Sandy (My key for backups) <sandy@hacknet.trytopwn.test>' rsa1024 sign 0"
@@ -48,14 +48,14 @@ for version in 01 02 03; do
 done
 
 rm -f /tmp/backup01.sql /tmp/backup02.sql /tmp/backup03.sql
-chown -R sandy:www-data "$BACKUPS" /home/sandy/.gnupg
+chown -R sandy:sandy "$BACKUPS" /home/sandy/.gnupg
 chmod 0644 "$BACKUPS"/*.gpg
 chmod 0700 /home/sandy/.gnupg
 tar -czf /home/sandy/hacknet-recovery.tar \
     -C /home/sandy/.gnupg/private-keys-v1.d armored_key.asc \
     -C "$BACKUPS" backup01.sql.gpg backup02.sql.gpg backup03.sql.gpg
-chown sandy:www-data /home/sandy/hacknet-recovery.tar
+chown sandy:sandy /home/sandy/hacknet-recovery.tar
 chmod 0600 /home/sandy/hacknet-recovery.tar
 touch "$BACKUPS/.archive-ready"
-chown sandy:www-data "$BACKUPS/.archive-ready"
+chown sandy:sandy "$BACKUPS/.archive-ready"
 rm -f /root/.hacknet-gpg-passphrase
