@@ -73,13 +73,14 @@
     "The current Debian 12 image uses OpenSSH 9.2p1 Debian-2+deb12u10; the original public evidence reported Debian-2+deb12u7. This is a patch-level package difference, not a different SSH implementation.",
     "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and published passwords are preserved. The application DB password is restored to the original readable settings.py value.",
     "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and all 25 published account passwords are preserved. The application DB password is restored to the original readable settings.py value.",
-    "Sandy's SSH password remains per-instance because the original writeup uses public-key access after the cache stage; the Mikey and Linux root passwords, application DB password, seeded account passwords and GPG passphrase match the published reference values."
+    "Sandy's SSH password remains per-instance because the original writeup uses public-key access after the cache stage; the Mikey and Linux root passwords, application DB password, seeded account passwords and GPG passphrase match the published reference values.",
+    "Only the MariaDB service-root and Sandy SSH passwords are generated per instance. The application DB password, 25 seeded account passwords, Linux root password and GPG passphrase match the published original values."
   ],
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47211195682",
-    "tested_commit": "072fc1d917d1c134b541a424f8cc70742d7dc4a2",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923",
+    "tested_commit": "7fecc4383ecb5af6907174db972cfb4701fcf9e7",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -111,9 +112,6 @@
       "Mikey can read the original Django source/settings and retrieve the original sandy database password, then connect to the local hacknet database; root secrets and seed/archive setup data remain inaccessible.",
       "Mikey's account has the .sudo_as_admin_successful marker and installed sudo client, but sudo -l -U mikey denies privilege.",
       "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse.",
-      "Mikey can read the original Django source/settings and retrieve the original sandy database password, then connect to the local hacknet database; root secrets and seed/archive setup data remain inaccessible.",
-      "Mikey's account has the .sudo_as_admin_successful marker and installed sudo client, but sudo -l -U mikey denies privilege.",
-      "Seeded accounts use the published passwords, including backdoor_bandit/mikey credential reuse.",
       "The Linux root password is restored to the exact published value and inserted into backup02 message 50; backup01 and the active database do not contain the credential.",
       "Sandy's .ssh directory is sandy:www-data 0755, matching the original Gunicorn group and authorized_keys write path.",
       "The original Linux root credential is fixed to the published value and the archive setup asserts it appears in backup02 message 50 but not in baseline backup01.",
@@ -131,13 +129,13 @@
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
   },
   "measured_runtime": {
-    "image_bytes": 392603625,
+    "image_bytes": 392610759,
     "image_mib": 374.4,
-    "memory_mib_first_start": 205.2,
+    "memory_mib_first_start": 206.3,
     "memory_mib_after_restart": 180.9,
     "pids_first_start": 30,
-    "pids_after_restart": 26,
+    "pids_after_restart": 27,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47211195682"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923"
   }
 }

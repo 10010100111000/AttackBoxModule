@@ -53,7 +53,7 @@ HackNet 是值得制作的 Medium Linux 单机靶机。它把 Web 模板处理�
 
 ### Linux：FileBasedCache Pickle 反序列化到 sandy
 
-Gunicorn 以 sandy 用户、www-data 主组运行。Sandy 的登录密码按实例随机生成，玩家通过缓存反序列化写入自己的 SSH 公钥后使用 OpenSSH 登录。Django `explore` 路由使用 60 秒页面缓存，FileBasedCache 路径为 `/var/tmp/django_cache`。缓存文件权限为 0600，但父目录权限为 0777，且没有 sticky bit。mikey 虽不能直接读写已有缓存文件内容，仍可通过目录权限重命名/替换目录项。加密 SQL 备份文件为 0644 且可由 mikey 读取；Sandy 的 home、.gnupg 和恢复归档保持私有。随后 Gunicorn 读取缓存文件时，Django 原生 FileBasedCache 会反序列化 Pickle 对象，代码在 sandy 身份执行。
+Gunicorn 以 sandy 用户、www-data 主组运行。Sandy 的登录密码按实例随机生成；`.ssh` 为 sandy:www-data 0755，玩家通过缓存反序列化写入自己的 SSH 公钥后使用 OpenSSH 登录。Django `explore` 路由使用 60 秒页面缓存，FileBasedCache 路径为 `/var/tmp/django_cache`。缓存文件权限为 0600，但父目录权限为 0777，且没有 sticky bit。mikey 虽不能直接读写已有缓存文件内容，仍可通过目录权限重命名/替换目录项。应用源码与 settings.py 为 0755/0644，Mikey 可读取原始数据库凭据并连接本机 hacknet 数据库；加密 SQL 备份文件为 0644 且可由 mikey 读取；Sandy 的 home 和 .gnupg 保持私有。随后 Gunicorn 读取缓存文件时，Django 原生 FileBasedCache 会反序列化 Pickle 对象，代码在 sandy 身份执行。
 
 复现必须保留：
 - 真正的 Django FileBasedCache；
@@ -104,7 +104,7 @@ Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通�
 
 ## 6. 镜像与资源策略
 
-当前已完成 Docker build 与正常业务 Smoke。最新 CI [#47211195682](https://github.com/10010100111000/AttackBoxModule/actions/runs/47211195682) 实测镜像 392,603,625 bytes（约 374.4 MiB），首次运行 205.2 MiB/30 PIDs，重启后 180.9 MiB/26 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
+当前已完成 Docker build 与正常业务 Smoke。最新 CI [#47214821923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923) 实测镜像 392,610,759 bytes（约 374.4 MiB），首次运行 206.3 MiB/30 PIDs，重启后 180.9 MiB/27 PIDs。后续若改动依赖或镜像层，必须以新 CI 结果更新这些数据。
 - 使用 Debian 12 slim；
 - 使用多阶段构建，把编译工具留在 builder；
 - Gunicorn、Django 与 mysqlclient 版本固定；
@@ -126,11 +126,11 @@ Challenge 最终题面与题解在普通业务完成、逐阶段人工验证通�
 
 最新 CI：[GitHub Actions #47200988546](https://github.com/10010100111000/AttackBoxModule/actions/runs/47200988546)，commit `072fc1d917d1c134b541a424f8cc70742d7dc4a2`，结果 PASS。
 
-- 镜像：390,206,398 bytes（约 372.1 MiB）
+- 镜像：392,610,759 bytes（约 374.4 MiB）
 - 内存：首次 189.5 MiB；重启后 174.4 MiB
 - PIDs：首次 30；重启后 27
 - 正常业务：注册/登录、资料与真实 ImageField 上传、发帖、搜索、联系人、评论、私信、点赞和 Explore
-- 权限：mikey 可读 User Flag 与加密 SQL 备份、可写缓存目录；不能读 Django settings、root Flag、数据库密钥、Sandy 私钥或恢复归档
+- 权限：mikey 可读 User Flag、Django 源码/settings、原始应用 DB 凭据和加密 SQL 备份，可连接本机 hacknet DB、可写缓存目录；不能读 root Flag、MariaDB service-root/Linux root/Sandy SSH 凭据、root-only seed 或 Sandy 私钥
 - 重启：MariaDB、Django、Nginx、Gunicorn、OpenSSH 均恢复健康
 
 完整玩家攻击链尚未人工逐阶段验证。按项目 CI 规则，不新增完整攻击链 E2E CI；此状态不代表 Lab 已完成或可合并。

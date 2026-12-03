@@ -876,18 +876,18 @@ Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除
 
 ## Round 12 implementation update — 2026-12-04 — HTB HackNet engineering verification
 
-HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47211195682](https://github.com/10010100111000/AttackBoxModule/actions/runs/47211195682) 在 commit `072fc1d917d1c134b541a424f8cc70742d7dc4a2` 通过：
+HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47214821923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923) 在 commit `7fecc4383ecb5af6907174db972cfb4701fcf9e7` 通过：
 
 - Flag Manifest 与两个 Challenge 答案同步、实际 User/Root Flag 内容与文件权限校验；
 - 单一 Debian 12 镜像构建，MariaDB 10.11.19 初始化，Django 4.2.16 migrations；
-- 首次启动时生成独立的数据库、Mikey/Sandy SSH、Linux root 和 Django signing secrets；原题可由 RockYou 破解的 GPG passphrase 保留在 root-only 启动路径中，归档完成后删除运行时口令文件；
+- MariaDB service-root 与 Sandy SSH 密码按实例生成；应用 DB 密码、25 个账户密码、Mikey SSH 密码、Linux root 密码及 GPG passphrase 恢复为公开 Writeup 中的原始值。
 - Nginx 1.22.1、Gunicorn 22.0.0、OpenSSH 9.2p1 Debian-2+deb12u10 启动和 healthcheck；
 - 真实 Django admin 静态资源、jQuery 3.7.1 本地资源、Django 默认 404；
 - 注册、登录/登出、资料修改、空 multipart 图片字段、真实 ImageField/Pillow 图片上传、发帖、搜索可见性、联系人请求/接受、非联系人评论/私信限制、点赞/取消点赞、Explore；
 - 种子关系：25 个初始用户 ID 2–26，第一个玩家 ID 27；Post #10 与 Post #14 的点赞用户集合匹配公开 Writeup；Mikey 通过其他帖子的点赞枚举发现，不在 Post #10 的初始点赞列表；
 - 完整业务数据库克隆为临时归档库，创建 46 条基线消息、47–52 号凭据对话和 53 号后续消息；三份全 Schema SQL dump 使用真实 GPG 加密并在启动时自检解密；
-- Mikey/Sandy 文件权限、缓存目录/文件权限、Sandy GPG key、加密备份可读性、容器重启与健康恢复。
+- Mikey 可读 Django source/settings 并使用原始 DB 密码连接本机 hacknet 数据库；sudo client 与 `.sudo_as_admin_successful` 存在但 Mikey 无权限；Mikey/Sandy 文件权限、缓存目录/文件权限、Sandy GPG key、原始 root 凭据只在 backup02 出现、容器重启与健康恢复。
 
-实测镜像 **392,603,625 bytes（约 374.4 MiB）**；首次运行 **205.2 MiB / 30 PIDs**，重启后 **180.9 MiB / 26 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
+实测镜像 **392,610,759 bytes（约 374.4 MiB）**；首次运行 **206.3 MiB / 30 PIDs**，重启后 **180.9 MiB / 27 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
 
 **验收边界：** 当前 CI 只验证工程、正常业务、Flag/Challenge 同步、权限、缓存/备份/GPG key 关键路径和重启；按项目规则不在 CI 执行完整攻击链。SSTI→mikey SSH→FileBasedCache/Pickle→Sandy SSH→GPG/SQL diff→Linux root 的完整玩家侧路径仍待人工逐阶段验证，因此 HackNet 仍为 `implementation_in_progress`，不能合并或发布为完成状态。
