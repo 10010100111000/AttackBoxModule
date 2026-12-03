@@ -10,7 +10,7 @@
 ## 新 Lab 选题与来源建议（制作执行以 Playbook 为准）
 
 - 优先选择有可信来源、可正常运行的单台上游靶机或实际业务应用；有原版开源源码尽量复用并固定版本，只有公开 Writeup/截图时也可以由 AI 重建正常 Web 前后端。**AI 自编源码不等于虚假漏洞**，但不能模拟 CVE 或造假执行行为。
-- **多来源组合仍需产品确认**：若要把不同靶机的组件或攻击阶段重新组合，先论证其正常业务的合理性、真实漏洞机制与资源成本，不要为填补知识点随意拼装。
+- **选题服从当前任务边界**：制作时围绕当前选定 Lab 的真实学习目标和正常业务，不为了凑知识点增加无关功能。
 - 先完成真实服务和普通 Web 页面/导航/表单的有效交互，再定稿 Challenge；详细的 G1–G6 制作门、Flag、CI 和交付要求都在 [Lab Production Playbook](LAB_PRODUCTION_PLAYBOOK.md)。
 - 有多个有价值的独立学习目标，可以在同一个 Lab 中拆分专项与综合 Challenge，Flag 数量依实际目标决定。
 - 当前下一台候选、历史验收、PR 状态仅根据 `catalog/web-curriculum.json` 和实际代码/CI 判断，不沿用旧研究中的“已完成”“候选冻结”等状态。
@@ -41,10 +41,10 @@
 - 每个 Challenge 只考察自己定义的技能子集；不要因为一个 Lab 同时包含多个漏洞，就强迫学员一次完成全部攻击链。
 - 同一 Lab 可以同时承载基础专项、单一漏洞专项和综合挑战。综合挑战可以复习前面 Challenge 的步骤，也可以设置额外 Flag。
 - 不同 Challenge 可以使用不同 Flag；如果是递进式复习，也可以有意复用前置 Flag。Flag 归属应由 Challenge 目标决定，不由 Docker 镜像数量决定。
-- 新增 Challenge 时，确认当前 Lab 中确实具有另一个独立学习目标；是否把不同来源组合成单台 Lab 不由 Challenge 数量决定，而须先按上方选题原则取得确认。
+- 新增 Challenge 时，确认当前 Lab 中确实有另一个独立的学习目标；一个 Lab 可以对应多个 Challenge，但不为凑题目数量人为增加 Flag 或阶段。
 - CI 以 Lab 为单位构建镜像，以 Challenge 为单位定义验收目标。一次构建可验证同一 Lab 下多个 Challenge；默认单实例完成所选目标，不为每个 Challenge 复制容器镜像或启动额外实例。
 
-NodeBlog 是仓库内既有单机内部拆分 Challenge 的示例（不代表允许跨机器拼接）：`Backstage Pass`、`Paper Trail` 和 `Ghost Session` 都通过 `lab: nodeblog` 复用同一套应用环境，分别考察认证、XXE/导入和综合会话流程。
+NodeBlog 是仓库内一台 Lab 拆分多个 Challenge 的示例：`Backstage Pass`、`Paper Trail` 和 `Ghost Session` 都通过 `lab: nodeblog` 复用同一套应用环境，分别考察认证、XXE/导入和综合会话流程。
 
 ## 如何用这份文档选择下一台靶机
 
