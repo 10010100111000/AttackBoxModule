@@ -46,6 +46,16 @@ jobs:
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"{name}.txt").read_text() == value + "\n"
           print("Delivery 0.1.0: three immutable image Flag seeds match manifest")
+          expected = {
+              "challenges/delivery-identity/Email Identity.md": [flags["web"]],
+              "challenges/delivery-user/SSH Foothold.md": [flags["web"], flags["user"]],
+              "challenges/delivery-root/Root Access.md": [flags["web"], flags["user"], flags["root"]],
+          }
+          for relative, answers in expected.items():
+              content = Path(relative).read_text(encoding="utf-8")
+              found = [line.split('"')[1] for line in content.splitlines() if line.startswith("answer:")]
+              assert found == answers, f"{relative}: Quiz answers do not match cumulative release stages"
+          print("Delivery Challenge Quiz answers: cumulative Web/User/Root stages match the immutable release")
           PY
 
       - name: Build one target image
