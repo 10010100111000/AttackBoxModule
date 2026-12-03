@@ -100,7 +100,7 @@ jobs:
       - name: Verify service identities and loopback firewall boundary
         run: |
           set -euo pipefail
-          docker exec chemistry-target sh -c 'test "$(ps -o uid= -p "$(pgrep -f "python /home/app/app.py" | head -n1)" | tr -d " ")" = "1001"'
+          docker exec chemistry-target sh -c 'ps -eo uid,args | grep "/home/app/app.py" | grep -v grep | grep -q "^ *1001 "'
           docker exec chemistry-target sh -c 'netstat -lntp 2>/dev/null | grep -q "127.0.0.1:8080"'
           if docker exec --user 1001 chemistry-target curl -fsS --max-time 3 http://127.0.0.1:8080/ >/dev/null 2>&1; then
             echo "The app service account unexpectedly reached the root-owned monitor"
