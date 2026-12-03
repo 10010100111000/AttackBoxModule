@@ -144,4 +144,48 @@
   window.addEventListener('load', navmenuScrollspy);
   document.addEventListener('scroll', navmenuScrollspy);
 
+  /**
+   * The stock OnePage template does not ship the paid contact handler.
+   * Submit a real message to the local PHP store instead of showing a fake
+   * sent state. Other template links without a destination are inert.
+   */
+  document.querySelectorAll('a[aria-disabled="true"]').forEach(link => {
+    link.addEventListener('click', event => event.preventDefault());
+  });
+
+  const contactForm = document.querySelector('.contact-form');
+  if (contactForm) {
+    const loading = contactForm.querySelector('.loading');
+    const error = contactForm.querySelector('.error-message');
+    const sent = contactForm.querySelector('.sent-message');
+    const send = contactForm.querySelector('button[type="submit"]');
+    contactForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      loading.style.display = 'block';
+      error.style.display = 'none';
+      sent.style.display = 'none';
+      send.disabled = true;
+      try {
+        const response = await fetch(contactForm.action, {
+          method: 'POST',
+          body: new FormData(contactForm),
+          headers: {'Accept': 'application/json'}
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'The message could not be saved.');
+        }
+        sent.textContent = 'Message received. Thank you for contacting BASE.';
+        sent.style.display = 'block';
+        contactForm.reset();
+      } catch (failure) {
+        error.textContent = failure.message || 'The request could not be completed.';
+        error.style.display = 'block';
+      } finally {
+        loading.style.display = 'none';
+        send.disabled = false;
+      }
+    });
+  }
+
 })();
