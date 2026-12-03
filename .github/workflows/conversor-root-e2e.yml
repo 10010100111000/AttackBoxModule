@@ -33,7 +33,7 @@ jobs:
           docker network create --internal conversor-root-e2e
           docker run -d --name conversor-root --network conversor-root-e2e \
             --network-alias conversor-target --network-alias conversor.htb \
-            --memory 700m --cpus 1 --pids-limit 180 ttp-conversor:root
+            --memory 700m --cpus 1 --pids-limit 180 --cap-add SYS_PTRACE ttp-conversor:root
           for i in $(seq 1 75); do
             state="$(docker inspect -f '{{.State.Status}}' conversor-root)"
             health="$(docker inspect -f '{{.State.Health.Status}}' conversor-root)"
