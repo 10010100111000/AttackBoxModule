@@ -28,7 +28,7 @@ export default function Examples({ docsFlag }) {
             <div className="example-head"><span className="language-pill">TYPESCRIPT</span><span className="muted">Starter example</span></div>
             <h2>Hello world</h2>
             <p>Create an application, start the runtime and verify that the project is ready to receive routes.</p>
-            <pre className="code-block">import {"{ app }"} from 'previous';{"\n\n"}const app = new App();{"\n"}app.start();</pre>
+            <pre className="code-block">import {"{ App }"} from "previous";{"\n\n"}const app = new App();{"\n"}app.start();</pre>
             <a className="primary-button download-button" href="/api/download?example=hello-world.ts">Download example <span>↓</span></a>
           </article>
           <article className="example-card compact-card">
@@ -38,7 +38,7 @@ export default function Examples({ docsFlag }) {
           </article>
           <section className="build-note">
             <div className="eyebrow">PREVIOUSJS BUILD VERIFICATION</div>
-            <p>Documentation portal verification token: <strong>{docsFlag}</strong></p>
+            <p>Current release fingerprint: <strong>{docsFlag}</strong></p>
           </section>
         </main>
       </div>

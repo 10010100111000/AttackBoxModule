@@ -9,6 +9,14 @@ on:
       - "challenges/previous-*/**"
       - "scripts/generate_previous_release.py"
       - ".github/workflows/previous-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/previous/**"
+      - "challenges/previous-*/**"
+      - "scripts/generate_previous_release.py"
+      - ".github/workflows/previous-e2e.yml"
   workflow_dispatch:
 
 permissions:
