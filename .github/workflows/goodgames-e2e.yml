@@ -72,6 +72,11 @@ jobs:
           docker image inspect ttp-goodgames:e2e --format 'IMAGE_SIZE_BYTES={{.Size}}'
           docker stats --no-stream goodgames-target
 
+      - name: Check ordinary article navigation and reader comments
+        run: |
+          set -euo pipefail
+          docker exec -i goodgames-target python - < labs/goodgames/tests/blog_business.py
+
       - name: Run independent attacker through SQLi, hash recovery, admin login, SSTI and exact Flag
         env:
           EXPECTED_FLAG: ${{ steps.flag.outputs.expected }}

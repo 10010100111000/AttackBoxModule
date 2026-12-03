@@ -96,7 +96,23 @@ def init_db():
         )
 
 
+def init_blog_comments():
+    # The Game Warrior article's comment form uses real persistent SQLite data.
+    with database() as conn:
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS blog_comments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )"""
+        )
+
+
 init_db()
+init_blog_comments()
 
 
 @app.get("/healthz")
@@ -203,6 +219,36 @@ def contact_receipt(receipt):
     if not row:
         abort(404)
     return render_template("contact-receipt.html", ticket=dict(row), error=None)
+
+
+@app.route("/blog/comments", methods=["GET", "POST"])
+def blog_comments():
+    if is_admin_host():
+        abort(404)
+    if request.method == "GET":
+        with database() as conn:
+            rows = conn.execute(
+                "SELECT name,subject,message,created_at "
+                "FROM blog_comments ORDER BY id DESC LIMIT 30"
+            ).fetchall()
+        # A reader's private email address is never exposed in public results.
+        return jsonify(comments=[dict(row) for row in rows])
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip()
+    subject = request.form.get("subject", "").strip()
+    message = request.form.get("message", "").strip()
+    if (not 2 <= len(name) <= 100 or
+        not 5 <= len(email) <= 190 or
+        (email.count("@") != 1 or "." not in email.split("@")[-1) or
+        not 3 <= len(subject) <= 180 or not 10 <= len(message) <= 4000):
+        return "Please complete the comment form with valid details.", 422
+    with database() as conn:
+        conn.execute(
+            "INSERT INTO blog_comments (name,email,subject,message) "
+            "VALUES (?,?,?,?)", (name, email, subject, message)
+        )
+    return redirect("/single-blog.html?posted=1#comments", code=303)
 
 
 @app.route("/login", methods=["GET", "POST"])
