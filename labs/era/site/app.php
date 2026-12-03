@@ -106,7 +106,7 @@ if ($route === 'login.php') {
         $error = 'Invalid username or password.';
     }
     $registered = ($_GET['registered'] ?? '') === '1'
-        ? '<p class="note" role="status">Your account has been created. Sign in to continue.</p>'
+        ? '<p class="note" role="status">Your account has been created. Sign in to continue. After signing in, set your three security answers under Update Security Questions before using recovery login.</p>'
         : '';
     page('Sign in', '<p>Access your company file storage.</p>'.$registered.'<p class="error">'.esc($error).'</p>'
         . '<form method="post"><label>Username<input name="username"></label>'
