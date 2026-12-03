@@ -1,6 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
+  - Command Injection
   - Path Traversal
   - SSH
 summary: 从 CIF Analyzer 的普通用户立足点开始，检查本机服务、SSH 转发与内部监控站点。
