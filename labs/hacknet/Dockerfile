@@ -16,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 libmariadb3 mariadb-server-core mariadb-client nginx openssh-server \
-      cron gnupg ca-certificates curl procps tini openssl \
+      cron gnupg ca-certificates curl procps tini openssl sudo \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /var/lib/mysql/* \
       /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/*
 

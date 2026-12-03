@@ -20,7 +20,7 @@ One Debian 12 Docker target
   local     Django FileBasedCache, GPG keyring and encrypted SQL backups
 ```
 
-The database listens only on loopback. The target exposes HTTP and SSH only. The application root is traversable so mikey can reach the intentionally readable encrypted backups; application subdirectories are root:www-data mode 0750 and files mode 0640, so mikey cannot read Django settings or database credentials. The root-only seed and archive-source directories are also inaccessible. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
+The database listens only on loopback. The target exposes HTTP and SSH only. The real sudo client is present, but the initial Mikey account is not granted sudo privileges. The application root is traversable so mikey can reach the intentionally readable encrypted backups; application subdirectories are root:www-data mode 0750 and files mode 0640, so mikey cannot read Django settings or database credentials. The root-only seed and archive-source directories are also inaccessible. The MySQL-compatible service is bound to loopback and is not published. The player hostname is `hacknet.trytopwn.test`; the Challenge instructions require adding the target IP to the AttackBox hosts file. No HTB `.htb` hostname is used.
 
 ## Application behavior
 
