@@ -5,6 +5,9 @@ umask 027
 : "${DOLI_DB_PASSWORD:?DOLI_DB_PASSWORD required}"
 : "${DOLI_ADMIN_PASSWORD:?DOLI_ADMIN_PASSWORD required}"
 
+# The original Linux desktop exposes /dev/net; Docker's minimal /dev does not.
+# Recreate the directory in the disposable target, without passing host devices.
+install -d -o root -g root -m 0755 /dev/net
 install -d -o mysql -g mysql -m 0755 /run/mysqld
 install -d -o mysql -g mysql -m 0700 /var/lib/mysql
 install -d -o www-data -g www-data -m 0750 /var/www/documents
