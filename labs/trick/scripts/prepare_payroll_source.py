@@ -152,11 +152,23 @@ def main() -> None:
     if allowance_count != 1 or deduction_count != 1:
         raise SystemExit("admin_class.php: could not repair recurring allowance/deduction saves")
 
-    admin_text = admin_text.replace(
-        "if($_FILES['img']['tmp_name'] != ''){",
-        "if(isset($_FILES['img']) && !empty($_FILES['img']['tmp_name'])){",
-        1,
+    old_image_upload = re.compile(
+        r"if\(\$_FILES\['img'\]\['tmp_name'\] != ''\)\{[\s\S]*?\n\s*\}",
+        re.M,
     )
+    new_image_upload = """if(isset($_FILES['img']) && !empty($_FILES['img']['tmp_name'])){
+			$image_info = @getimagesize($_FILES['img']['tmp_name']);
+			$image_types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
+			if($image_info === false || !isset($image_types[$image_info[2]]))
+				return 0;
+			$fname = date('YmdHis').'_'.bin2hex(random_bytes(6)).'.'.$image_types[$image_info[2]];
+			if(!move_uploaded_file($_FILES['img']['tmp_name'], 'assets/img/'.$fname))
+				return 0;
+			$data .= ", cover_img = '$fname' ";
+		}"""
+    admin_text, image_count = old_image_upload.subn(new_image_upload, admin_text, count=1)
+    if image_count != 1:
+        raise SystemExit("admin_class.php: settings image upload block not found")
 
     delete_user = (
         "\tfunction delete_user(){\n"
