@@ -13,7 +13,7 @@ Daily Blogs 为站点管理人员提供独立的账户管理界面。管理员�
 
 **访问准备**
 
-将目标 IP 添加到本机 hosts 文件：
+公开 Web 服务开放在 TCP 80。将目标 IP 添加到本机 hosts 文件：
 
 ```text
 <TARGET_IP> usage.htb
