@@ -98,6 +98,27 @@ def create_ticket():
                 data[name] = options[0]
         elif element.get("type") not in ("submit", "button", "reset", "file"):
             data[name] = element.get("value", "Delivery E2E")
+
+    # osTicket deliberately randomizes dynamic form input names per session.
+    # Bind required values through their visible labels instead of assuming
+    # static POST keys such as "email" or "message".
+    for label in form.select("label"):
+        label_text = label.get_text(" ", strip=True).lower()
+        control = label.find(["input", "textarea", "select"])
+        if control is None and label.get("for"):
+            control = form.find(id=label.get("for"))
+        if control is None or not control.get("name"):
+            continue
+        field_name = control["name"]
+        if "email address" in label_text:
+            data[field_name] = TICKET_EMAIL
+        elif "full name" in label_text:
+            data[field_name] = "Delivery E2E Learner"
+        elif "issue summary" in label_text or "subject" in label_text:
+            data[field_name] = "Delivery E2E support request"
+        elif "describe your issue" in label_text or "message" in label_text:
+            data[field_name] = "Please confirm the delivery status for reference E2E-2026."
+
     response = session.post(HELPDESK + "/open.php", data=data, timeout=30)
     require(response.ok, "osTicket ticket submission failed: HTTP %s" % response.status_code)
     soup = BeautifulSoup(response.text, "html.parser")
