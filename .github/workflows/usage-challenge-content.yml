@@ -7,6 +7,8 @@ on:
       - "challenges/sql-injection/11-usage/**"
       - "challenges/file-security/usage/**"
       - "challenges/linux-privilege-escalation/usage/**"
+      - "labs/usage/README.md"
+      - ".github/workflows/usage-business.yml"
       - ".github/workflows/usage-challenge-content.yml"
   workflow_dispatch:
 
