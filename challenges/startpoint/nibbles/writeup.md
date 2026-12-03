@@ -6,6 +6,9 @@
 
 ## 1. 侦察公开站点
 
+先将目标 IP 映射到 `nibbles.trytopwn.test`，再通过该主机名访问站点。这样 CMS 生成的 Atom Feed、Sitemap 和规范链接会保持指向目标，而不是错误地跳转到本机回环地址。
+
+
 先访问首页。页面只显示简单的欢迎内容，不要立即假设它是静态站点。查看 HTML 源码，可以发现指向 `/nibbleblog/` 的注释线索。
 
 访问该目录，检查公开 README、配置文件与用户信息文件。README 显示版本为 Nibbleblog 4.0.3。
