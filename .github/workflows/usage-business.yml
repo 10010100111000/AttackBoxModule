@@ -3,8 +3,19 @@ name: Usage normal blog and member business acceptance
 on:
   pull_request:
     paths:
-      - "labs/usage/**"
-      - ".github/workflows/usage-business.yml"
+      - "labs/usage/Dockerfile"
+      - "labs/usage/composer.json"
+      - "labs/usage/.env.example"
+      - "labs/usage/app/**"
+      - "labs/usage/config/**"
+      - "labs/usage/database/**"
+      - "labs/usage/resources/**"
+      - "labs/usage/routes/**"
+      - "labs/usage/scripts/**"
+      - "labs/usage/flags/**"
+      - "labs/usage/tests/normal_business.py"
+      - "labs/usage/tests/attack_chain.py"
+      - "labs/usage/tests/receiver.py"
   workflow_dispatch:
 
 permissions:
