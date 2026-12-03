@@ -33,6 +33,7 @@ COPY config/postfix-main.cf /etc/postfix/main.cf
 COPY config/postfix-master.cf /tmp/delivery-master.cf
 COPY config/postfix-transport-regexp /etc/postfix/transport-regexp
 COPY config/ssh/sshd_config /etc/ssh/sshd_config
+COPY scripts/patch_osticket.py /usr/local/bin/patch_osticket.py
 COPY scripts/entrypoint.sh /usr/local/bin/delivery-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/delivery-healthcheck
 COPY scripts/delivery-ticket-pipe.py /usr/local/bin/delivery-ticket-pipe.py
