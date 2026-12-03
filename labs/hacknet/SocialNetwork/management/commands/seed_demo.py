@@ -14,6 +14,21 @@ from SocialNetwork.models import SocialArticle, SocialUser
 SEED_FILE = Path("/root/hacknet-seed.json")
 POST_10_LIKES = (2, 6, 7, 9, 12, 16, 21, 24, 25)
 POST_14_LIKES = (2, 3, 13, 16, 20, 23, 24)
+REFERENCE_USER_IDS = {
+    "hexhunter": 2,
+    "rootbreaker": 3,
+    "shadowcaster": 6,
+    "blackhat_wolf": 7,
+    "glitch": 9,
+    "codebreaker": 12,
+    "netninja": 13,
+    "shadowmancer": 16,
+    "stealth_hawk": 20,
+    "whitehat": 21,
+    "virus_viper": 23,
+    "brute_force": 24,
+    "shadowwalker": 25,
+}
 
 
 class Command(BaseCommand):
@@ -58,8 +73,13 @@ class Command(BaseCommand):
         seed_ids = sorted(users_by_id)
         if len(seed_ids) != 25 or seed_ids != list(range(2, 27)):
             raise RuntimeError("HackNet seed accounts must occupy IDs 2 through 26")
-        if users_by_name["glitch"].pk != 9 or users_by_name["backdoor_bandit"].pk != 4:
-            raise RuntimeError("HackNet account IDs no longer match the reconstructed reference dataset")
+        for username, expected_id in REFERENCE_USER_IDS.items():
+            if users_by_name[username].pk != expected_id:
+                raise RuntimeError(
+                    f"Reference account ID mismatch for {username}: expected {expected_id}, got {users_by_name[username].pk}"
+                )
+        if users_by_name["backdoor_bandit"].pk != 4:
+            raise RuntimeError("The Mikey application account must retain the expected ID 4")
 
         for number in range(1, 26):
             if number == 10:

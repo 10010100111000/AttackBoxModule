@@ -123,7 +123,13 @@ def main() -> None:
     post_id = int(post_match.group(1))
 
     seed_feed = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
-    require('data-post-id="10"' in seed_feed.text and "glitch" in seed_feed.text, "The original Glitch post #10 is missing from Explore")
+    post10_card = re.search(r'<article[^>]*data-post-id="10".*?</article>', seed_feed.text, re.DOTALL)
+    require(
+        post10_card is not None
+        and 'href="/profile/9"' in post10_card.group(0)
+        and "glitch" in post10_card.group(0),
+        "Post #10 is not authored by the reference Glitch account",
+    )
     seed_likes = alice.get(BASE + "/likes/10", timeout=15)
     post10_users = ("hexhunter", "shadowcaster", "blackhat_wolf", "glitch", "codebreaker", "shadowmancer", "whitehat", "brute_force", "shadowwalker")
     require(
