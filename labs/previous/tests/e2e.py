@@ -37,8 +37,12 @@ def ssh_command(client, command, input_text=None, pty=False):
 
 def main():
     home = requests.get(BASE + "/", timeout=10)
-    require(home.status_code == 200 and "PreviousJS" in home.text,
-            "public PreviousJS landing page and ordinary navigation")
+    require(
+        home.status_code == 200 and "PreviousJS" in home.text
+        and 'href="/docs"' in home.text and 'href="/signin"' in home.text
+        and "Documentation · Community · Status" not in home.text,
+        "public PreviousJS landing page links to real Docs and Sign-in routes"
+    )
 
     denied = requests.get(BASE + "/docs", allow_redirects=False, timeout=10)
     require(denied.status_code in (302, 307) and "/signin" in denied.headers.get("Location", ""),
@@ -71,22 +75,40 @@ def main():
     require(login_response.status_code == 200 and
             any("session-token" in name for name in login.cookies.keys()),
             "real NextAuth Credentials login issues a session")
-    authenticated_docs = login.get(BASE + "/docs", timeout=10)
-    require(authenticated_docs.status_code == 200 and "Getting started" in authenticated_docs.text,
-            "authenticated user can browse the real Docs portal")
+    docs_routes = {
+        "/docs": "Build with confidence.",
+        "/docs/content/getting-started": "Getting started",
+        "/docs/content/examples": "Examples",
+        "/docs/components/layout": "Layout component",
+        "/docs/components/sidebar": "Sidebar component",
+    }
+    for route, expected_title in docs_routes.items():
+        page = login.get(BASE + route, timeout=10)
+        require(page.status_code == 200 and expected_title in page.text,
+                "authenticated Docs route " + route + " renders")
+
 
     bypassed_docs = requests.get(
         BASE + "/docs/content/examples", headers=BYPASS, timeout=10
     )
-    require(bypassed_docs.status_code == 200 and EXPECTED["web"] in bypassed_docs.text,
-            "CVE-2025-29927 bypass reaches the protected Examples page and Flag 1")
+    require(
+        bypassed_docs.status_code == 200 and EXPECTED["web"] in bypassed_docs.text
+        and "Current release fingerprint" in bypassed_docs.text
+        and "verification token" not in bypassed_docs.text,
+        "CVE-2025-29927 bypass reaches the protected Examples page and its release fingerprint"
+    )
 
     normal_example = requests.get(
         BASE + "/api/download", params={"example": "hello-world.ts"},
         headers=BYPASS, timeout=10
     )
-    require(normal_example.status_code == 200 and b"app.start()" in normal_example.content,
-            "normal example download returns the actual example file")
+    require(
+        normal_example.status_code == 200
+        and b'import { App } from "previous";' in normal_example.content
+        and b"const app = new App();" in normal_example.content
+        and b"app.start()" in normal_example.content,
+        "normal example download returns coherent starter source"
+    )
 
     passwd = requests.get(
         BASE + "/api/download", params={"example": "../../../../../../etc/passwd"},

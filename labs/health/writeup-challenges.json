@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "health-web": [
+      "web-flag"
+    ],
+    "health-user": [
+      "web-flag",
+      "user-flag"
+    ],
+    "health-root": [
+      "web-flag",
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}

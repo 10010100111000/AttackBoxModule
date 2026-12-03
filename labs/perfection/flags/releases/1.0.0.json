@@ -1,0 +1,18 @@
+{
+  "lab": "perfection",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{p4n6d2f7k3m5qvta}",
+    "root": "TTP{c5r7h2m4w6k3nqpa}"
+  },
+  "locations": {
+    "user": "/home/susan/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "susan:susan 0640",
+    "root": "root:root 0600"
+  },
+  "notes": "Static release values are baked into the image and do not change at container startup."
+}
