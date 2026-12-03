@@ -19,6 +19,12 @@ on:
       - "challenges/integrated/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - ".github/workflows/cat-lab.yml"
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Optional stable Cat release version (for example 1.0.0)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -38,7 +44,7 @@ jobs:
 
       - name: Generate immutable versioned Flag set and synchronize Challenges
         env:
-          RELEASE_VERSION: 0.1.0-ci.${{ github.run_id }}
+          RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
         run: |
           set -euo pipefail
           python3 scripts/generate_cat_release.py --version "$RELEASE_VERSION"
@@ -46,7 +52,7 @@ jobs:
 
       - name: Validate release manifest, target seeds and Challenge answers
         env:
-          RELEASE_VERSION: 0.1.0-ci.${{ github.run_id }}
+          RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -79,7 +85,7 @@ jobs:
           bash -n labs/cat/scripts/init-gitea.sh
           bash -n labs/cat/scripts/seed-access-log.sh
           bash -n labs/cat/scripts/healthcheck.sh
-          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py
+          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py
 
       - name: Build one Cat target image
         run: |
@@ -171,7 +177,7 @@ jobs:
 
       - name: Verify the complete player attack chain against the single target
         env:
-          RELEASE_VERSION: 0.1.0-ci.${{ github.run_id }}
+          RELEASE_VERSION: ${{ inputs.release_version || format('0.1.0-ci.{0}', github.run_id) }}
         run: |
           set -euo pipefail
           WEB_FLAG=$(python3 -c 'import json,os; print(json.load(open("labs/cat/flags/releases/" + os.environ["RELEASE_VERSION"] + ".json"))["flags"]["web"])')
