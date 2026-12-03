@@ -18,6 +18,7 @@ install -d -o susanne -g susanne -m 0750 /home/susanne
 install -d -o gogs -g gogs -m 0750 /opt/gogs/data /opt/gogs/data/repositories /opt/gogs/data/attachments /opt/gogs/data/sessions /opt/gogs/log
 chmod 0700 /root/.ssh
 printf 'susanne:%s\n' 'february15' | chpasswd
+printf 'root:%s\n' "$(head -c 32 /dev/urandom | base64 -w0)" | chpasswd
 
 if [[ ! -s /root/.ssh/id_rsa ]]; then ssh-keygen -q -t rsa -b 2048 -N '' -f /root/.ssh/id_rsa; fi
 cp /root/.ssh/id_rsa.pub /root/.ssh/authorized_keys
@@ -60,7 +61,7 @@ php artisan migrate --force
 php artisan config:cache
 
 cat > /etc/cron.d/health-scheduler <<'CRON'
-* * * * * root cd /var/www/health && /usr/local/bin/php artisan schedule:run >> /var/log/health-scheduler.log 2>&1
+* * * * * root cd /var/www/health && /usr/bin/php artisan schedule:run >> /var/log/health-scheduler.log 2>&1
 CRON
 chmod 0644 /etc/cron.d/health-scheduler
 
