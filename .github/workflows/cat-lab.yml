@@ -111,14 +111,15 @@ jobs:
       - name: Verify original PHP business routes and exposed Git history
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --resolve cat.trytopwn.test:8080:127.0.0.1 \
-            http://cat.trytopwn.test:8080/ | grep -q 'Best Cat Competition'
-          curl --fail --silent --show-error --resolve cat.trytopwn.test:8080:127.0.0.1 \
-            http://cat.trytopwn.test:8080/join.php | grep -q 'Join the Best Cat Community'
-          test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --resolve cat.trytopwn.test:8080:127.0.0.1 http://cat.trytopwn.test:8080/contest.php)" = 302
-          curl --fail --silent --show-error --resolve cat.trytopwn.test:8080:127.0.0.1 \
-            http://cat.trytopwn.test:8080/.git/HEAD | grep -q 'refs/heads/master'
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
+            http://cat.trytopwn.test/ | grep -q 'Best Cat Competition'
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
+            http://cat.trytopwn.test/join.php | grep -q 'Join the Best Cat Community'
+          code=$(docker exec cat-target curl --silent --output /dev/null --write-out '%{http_code}' \
+            --resolve cat.trytopwn.test:80:127.0.0.1 http://cat.trytopwn.test/contest.php)
+          test "$code" = 302
+          docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
+            http://cat.trytopwn.test/.git/HEAD | grep -q 'refs/heads/master'
           echo "PASS: original home, registration/login, contest gate and exposed Git metadata"
 
       - name: Verify real Gitea version, private project and loopback-only service binding

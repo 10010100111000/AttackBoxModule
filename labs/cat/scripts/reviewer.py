@@ -46,7 +46,7 @@ def login_gitea(driver):
     driver.get(GITEA_URL + "/user/login")
     driver.find_element_by_name("user_name").send_keys(GITEA_ADMIN)
     driver.find_element_by_name("password").send_keys(GITEA_ADMIN_PASSWORD)
-    driver.find_element_by_css_selector("button[type='submit']").click()
+    driver.find_element_by_css_selector("form.ui.form button.ui.primary.button").click()
     WebDriverWait(driver, 20).until(lambda d: "/user/login" not in d.current_url)
     log("logged in to the source-control application")
 
