@@ -172,6 +172,44 @@ def main() -> None:
             raise SystemExit("admin_class.php: save_settings insertion point missing")
         admin_text = admin_text.replace(anchor, delete_user + anchor, 1)
 
+    replace_once(
+        admin_class,
+        """function delete_employee(){
+		extract($_POST);
+		$delete = $this->db->query("DELETE FROM employee where id = ".$id);
+		if($delete)
+			return 1;
+	}""",
+        """function delete_employee(){
+		extract($_POST);
+		$this->db->query("DELETE FROM attendance where employee_id = ".$id);
+		$this->db->query("DELETE FROM employee_allowances where employee_id = ".$id);
+		$this->db->query("DELETE FROM employee_deductions where employee_id = ".$id);
+		$this->db->query("DELETE FROM payroll_items where employee_id = ".$id);
+		$delete = $this->db->query("DELETE FROM employee where id = ".$id);
+		if($delete)
+			return 1;
+	}""",
+        "employee delete cleanup",
+    )
+    replace_once(
+        admin_class,
+        """function delete_payroll(){
+		extract($_POST);
+		$delete = $this->db->query("DELETE FROM payroll where id = ".$id);
+		if($delete)
+			return 1;
+	}""",
+        """function delete_payroll(){
+		extract($_POST);
+		$this->db->query("DELETE FROM payroll_items where payroll_id = ".$id);
+		$delete = $this->db->query("DELETE FROM payroll where id = ".$id);
+		if($delete)
+			return 1;
+	}""",
+        "payroll delete cleanup",
+    )
+
     admin_text = admin_text.replace(
         "if($_FILES['img']['tmp_name'] != ''){",
         "if(isset($_FILES['img']) && !empty($_FILES['img']['tmp_name'])){",
