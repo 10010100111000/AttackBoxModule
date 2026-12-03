@@ -12,7 +12,7 @@ import os
 import re
 import time
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, urljoin
 
 import bcrypt
 import paramiko
@@ -142,7 +142,7 @@ def ticket_thread(session, ticket_number, timeout=90):
             for link in soup.select("a[href]"):
                 href = link.get("href", "")
                 if "tickets.php?id=" in href:
-                    detail = session.get(requests.compat.urljoin(HELPDESK + "/", href), timeout=15)
+                    detail = session.get(urljoin(HELPDESK + "/", href), timeout=15)
                     if detail.ok:
                         candidates.append(detail.text)
         for html in candidates:
