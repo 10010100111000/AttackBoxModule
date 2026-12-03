@@ -11,12 +11,12 @@ Independent corroboration:
 - https://blog.raw.pm/en/HackTheBox-Delivery-write-up/
 - https://ilias1988.me/writeups/hackthebox/machines/delivery/
 
-Delivery is a single Linux host with three player-visible services: SSH, an Nginx landing/helpdesk virtual-host pair, and Mattermost on TCP 8065. The central learning objective is a trust-boundary failure between guest ticket creation, generated email aliases, Mattermost email verification, and internal collaboration membership. The later host path is credential reuse and offline bcrypt recovery, not a fabricated RCE.
+Delivery is a single Linux host with three player-visible services: SSH, an Nginx landing/helpdesk virtual-host pair, and Mattermost on TCP 8065. TryToPwn uses `delivery.trytopwn.test` for the public landing and Mattermost, and `helpdesk.delivery.trytopwn.test` for osTicket; the player maps both names to the target IP in their hosts file. The central learning objective is a trust-boundary failure between guest ticket creation, generated email aliases, Mattermost email verification, and internal collaboration membership. The later host path is credential reuse and offline bcrypt recovery, not a fabricated RCE.
 
 ## Evidence-backed path
 
 1. Enumerate the public landing page and discover the HelpDesk virtual host and Mattermost service.
-2. Open a real guest ticket in osTicket. The ticket confirmation exposes a generated `<ticket-id>@delivery.test` reply identity.
+2. Open a real guest ticket in osTicket. The ticket confirmation exposes a generated `<ticket-id>@delivery.trytopwn.test` reply identity.
 3. Register a Mattermost user using that address. Mattermost sends its actual verification email through SMTP; the message must arrive in the ticket's real thread and be readable through the normal ticket-status workflow.
 4. Verify the account using the complete token URL and join the real Internal team/channel. The channel's original messages disclose the `maildeliverer` SSH credential and the password-pattern hint.
 5. Authenticate to real OpenSSH as `maildeliverer` and retrieve the User Flag.
@@ -32,7 +32,7 @@ One Debian-based Docker target, one image, one container. Candidate services:
 - Genuine Mattermost Team Edition 5.30.0 binary and its bundled web application, bound to the expected service port.
 - MariaDB compatible with the original 10.3 data model and both applications' database drivers.
 - Genuine OpenSSH for the `maildeliverer` and root accounts.
-- A local SMTP transport that delivers Mattermost's real verification message into the matching osTicket ticket thread through the supported `api/pipe.php` path. **Hard gate:** the generated `<ticket-id>@delivery.test` address is observed in the original machine, but it is not a stock osTicket feature. Prove the MTA alias-to-ticket mapping and message attribution using real SMTP and osTicket thread processing; do not fake verification, pre-verify accounts, insert thread rows directly, or invent an application endpoint.
+- A local SMTP transport that delivers Mattermost's real verification message into the matching osTicket ticket thread through the supported `api/pipe.php` path. The original `delivery.htb` email domain is replaced with the TryToPwn-owned `.trytopwn.test` domain. **Hard gate:** the generated `<ticket-id>@delivery.test` address is observed in the original machine, but it is not a stock osTicket feature. Prove the MTA alias-to-ticket mapping and message attribution using real SMTP and osTicket thread processing; do not fake verification, pre-verify accounts, insert thread rows directly, or invent an application endpoint.
 
 Mattermost's response header identifies 5.30.0 (official release dated 16 December 2020). MariaDB was observed as 10.3.27 on Debian 10. The primary write-up does not report the exact osTicket patch version; osTicket 1.14.1 is a candidate period release, not an observed original version. Keep that distinction in all docs and CI.
 
