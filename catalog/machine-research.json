@@ -67,11 +67,11 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 90,
+        "candidate_recorded": 89,
         "not_reviewed": 214,
         "existing_lab": 34,
         "implementation_in_progress": 1,
-        "e2e_passed_pending_merge": 1
+        "e2e_passed_pending_merge": 2
       }
     },
     "offsec_pg_linux": {
@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "artificial",
-    "note": "Conversor 已通过 PR #205 合并 main，三阶段 Web→User→Root 完整玩家侧 E2E #47198016385 与 GHCR 发布 #47198016122 成功。Imagery 已通过 PR #201 合并，主分支三 Flag E2E #47198016202 与 GHCR 发布 #47198016122 成功。当前优先完成已存在的 HTB Artificial PR #115：分支严重落后 main，先同步最新主分支并完成四阶段 E2E；在 Artificial 完成前不启动 Bamboo 或其他新 Lab。Worker 部署不属于本制作流程。",
+    "note": "Chemistry 已完成并通过 PR #210 的最终完整验收 CI #47223441825，当前等待合并；合并后由 main 工作流发布 GHCR。下一项按既定队列继续处理已有 HTB Artificial PR #115：先同步最新 main，再完成独立四阶段 E2E；在 Artificial 完成前不并行启动 Bamboo 或其他新 Lab。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -265,6 +265,22 @@
         "merge_status": "single_target_implementation_in_progress",
         "source_url": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
         "note": "One Linux Docker target and three versioned Flags. The Web Flag is a TryToPwn teaching extension in an existing admin-only audit record; original User/Root stages remain separate. User transition is local su, not an added SSH-key pivot. Original Flask source and Charcol binary are unavailable; reconstruction differences are documented. Full E2E pending."
+      },
+      {
+        "platform": "htb",
+        "id": "chemistry",
+        "name": "Chemistry",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "queue_order": null,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "CIF upload and real pymatgen CVE-2024-23346 code execution as app; recover the live SQLite account hash and obtain rosa SSH access/User Flag",
+          "Discover loopback-only aiohttp 3.9.1 monitoring service; reach it through a player-controlled tunnel and exploit CVE-2024-23334 static path traversal to recover root SSH key and Root Flag"
+        ],
+        "merge_status": "pr_210_open_full_chain_e2e_passed",
+        "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
+        "note": "One target container; two immutable Flags; two progressive Challenges. Full independent player chain, normal business, Flag permissions and restart checks all pass in CI #47223441825. GHCR after merge."
       },
       {
         "platform": "htb",
@@ -2040,26 +2056,26 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "19 Oct 2024",
-        "status": "candidate_recorded",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Chemistry 单目标单容器制作完成，PR #210 已打开，等待合并 main。最终完整验收 CI #47223441825 全部通过：正常 Flask 业务、tini PID 1、UID 1001/Root monitor loopback 隔离、iptables owner 规则、Root-only Flag source 与 app 不可读、真实 pymatgen RCE、SQLite 凭据恢复、SSH rosa/User Flag、SSH 本地转发、aiohttp 路径遍历、Root SSH/Root Flag、完整独立玩家攻击链、版本化 Flag/Challenge 答案及派生 Writeup 同步校验、重启后健康与 Flag 持久性及权限保持。目标镜像 219,902,149 bytes（约 209.7 MiB）；CI 稳态 107.4 MiB RAM / 12 PIDs，内存限制 1.367 GiB。GHCR 等待 main 合并后发布。",
         "tags": [
           "cif",
           "flask",
           "feroxbuster",
           "cve-2024-23346",
           "pymatgen",
-          "deserialization",
           "crackstation",
           "python-aiohttp",
           "cve-2024-23334",
           "burp",
           "burp-repeater",
-          "directory-traversal"
+          "directory-traversal",
+          "command-injection"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html"
       },
