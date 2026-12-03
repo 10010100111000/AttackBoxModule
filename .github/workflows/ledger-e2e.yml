@@ -41,6 +41,8 @@ jobs:
           python3 scripts/validate_web_curriculum.py
       - name: Build one target image
         run: docker build --pull -t ttp-ledger:ci -f labs/ledger/Dockerfile labs/ledger
+      - name: Record runtime image size
+        run: docker image inspect ttp-ledger:ci --format 'LEDGER_IMAGE_BYTES={{.Size}}'
       - name: Start one isolated target
         run: |
           docker run -d --name ledger-ci --memory 768m --cpus 2 --pids-limit 256 -p 127.0.0.1:18000:8000 -e LEDGER_SESSION_KEY=ci-only-session-key ttp-ledger:ci
@@ -53,6 +55,8 @@ jobs:
           done
           docker logs ledger-ci
           exit 1
+      - name: Record target runtime resources
+        run: docker stats --no-stream --format 'LEDGER_MEMORY={{.MemUsage}} LEDGER_PIDS={{.PIDs}}' ledger-ci
       - name: Expose masked release Flags to E2E
         run: |
           python3 - <<'PY'
