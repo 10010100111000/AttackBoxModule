@@ -1,1 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check Ticket | Soccer</title><style>body{background:#091b2b;color:#fff;font:17px system-ui;margin:0}main{max-width:800px;padding:60px;margin:auto}input,button{padding:14px;border:0;border-radius:5px}button{background:#65dba2;cursor:pointer}</style></head><body><main><p>SOCCER // MEMBER SERVICE</p><h1>Check a ticket</h1><p id="supporter" aria-live="polite">Supporter account</p><form action="/logout" method="post"><button type="submit">Sign out</button></form><p>Enter your match ticket ID to confirm it is in the database.</p><form id="check"><input id="ticket" value="86881" aria-label="Ticket ID"><button>Check</button></form><p id="result" aria-live="polite"></p></main><script>fetch('/api/me').then(r=>r.json()).then(data=>{document.querySelector('#supporter').textContent='Signed in as '+data.username}).catch(()=>{});const result=document.querySelector('#result');document.querySelector('#check').onsubmit=e=>{e.preventDefault();result.textContent='Checking...';const ws=new WebSocket(`ws://${location.hostname}:9091`);ws.onopen=()=>ws.send(JSON.stringify({id:document.querySelector('#ticket').value}));ws.onmessage=e=>{result.textContent=e.data;ws.close()};ws.onerror=()=>{result.textContent='Service unavailable'}}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ticket Office — Soccer</title>
+  <link rel="stylesheet" href="/assets/soccer.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/">SOCCER <span>/ CITY LEAGUE</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/matches">Match</a>
+      <a href="/check">Ticket Office</a>
+      <form action="/logout" method="post"><button type="submit">Sign out</button></form>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">MEMBER SERVICE</p>
+    <h1>Check your ticket.</h1>
+    <p id="supporter" class="muted" aria-live="polite">Loading supporter account…</p>
+  </section>
+  <section class="panel">
+    <h2>Your complimentary match ticket</h2>
+    <p class="muted">Keep this number for match-day ticket validation.</p>
+    <p id="ticket-number" class="ticket-number">Loading…</p>
+  </section>
+  <section class="form-card">
+    <h2>Ticket validation</h2>
+    <p class="muted">Enter a ticket number to confirm that it is registered with the club.</p>
+    <form id="check">
+      <label for="ticket">Ticket ID</label>
+      <input id="ticket" inputmode="numeric" autocomplete="off" required>
+      <button type="submit">Check ticket</button>
+    </form>
+    <p id="result" class="result" aria-live="polite"></p>
+  </section>
+</main>
+<footer class="site-footer">Soccer community portal · © 2022</footer>
+<script>
+const supporter = document.querySelector('#supporter');
+const ticketInput = document.querySelector('#ticket');
+const ticketNumber = document.querySelector('#ticket-number');
+fetch('/api/me')
+  .then((response) => {
+    if (!response.ok) throw new Error('Supporter account unavailable');
+    return response.json();
+  })
+  .then((data) => {
+    supporter.textContent = 'Signed in as ' + data.username;
+    ticketInput.value = data.ticket_id;
+    ticketNumber.textContent = data.ticket_id;
+  })
+  .catch(() => {
+    supporter.textContent = 'Unable to load your supporter account.';
+    ticketNumber.textContent = 'Unavailable';
+  });
+
+const result = document.querySelector('#result');
+document.querySelector('#check').onsubmit = (event) => {
+  event.preventDefault();
+  result.textContent = 'Checking…';
+  const ws = new WebSocket('ws://' + location.hostname + ':9091');
+  ws.onopen = () => ws.send(JSON.stringify({ id: ticketInput.value }));
+  ws.onmessage = (message) => {
+    result.textContent = message.data;
+    ws.close();
+  };
+  ws.onerror = () => {
+    result.textContent = 'Ticket service unavailable';
+  };
+};
+</script>
+</body>
+</html>

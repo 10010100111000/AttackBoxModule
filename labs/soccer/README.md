@@ -1,6 +1,6 @@
 # Soccer — HTB Web-only reconstruction
 
-**Status:** historical two-fresh-instance Web attack-chain evidence exists. This branch replaces the old runtime-injected Flag mechanism with a versioned, CI-generated Flag baked into the real MariaDB account seed. A new single-target HTTP/WebSocket E2E is required before this revision is marked complete. This is not the unavailable original private HTB source.
+**Status:** three-stage Web-only reconstruction; the current branch restores the original Match and supporter-ticket business flows and extends the single-target HTTP/WebSocket acceptance. This is not the unavailable original private HTB source.
 
 ## Exploit sequence
 
@@ -9,18 +9,22 @@
 3. Read the actual Nginx virtual-host configuration as the PHP service account, revealing `soc-player.soccer.htb`. The PHP foothold cannot read the MariaDB initialization seed or Node service source.
 4. Discover the ticket office and its JSON WebSocket protocol on TCP 9091.
 5. The Node `ws` service interpolates the supplied ticket ID into a genuine MariaDB query. Ticket-exists responses form a Boolean oracle.
-6. Blind-extract the goal from the real `accounts.goal` record for `player`. No simulated SQL interpreter or hardcoded answer endpoint is used.
+6. Blind-extract the versioned Flag from the reconstruction's real `accounts.goal` field for `player`. This field is an explicit Web-only adaptation; the original machine's SQLi path exposes the player's password for SSH. No simulated SQL interpreter or hardcoded answer endpoint is used.
 
 **Original vs reconstruction:** Tiny File Manager 2.4.3 is fetched from a pinned upstream commit unchanged, with separate lab configuration limiting its writable root. The public site, ticket office, MariaDB data and Node endpoint are independent reconstructions based on published HTB Soccer writeups, not the original inaccessible HTB source. The WebSocket/MySQL mechanism is genuine. SSH and `doas/dstat` system privilege escalation from the full HTB machine are intentionally omitted: this is a Web-only Lab.
 
 ## Normal supporter business functionality
 
-The default public soccer vhost explicitly returns 404 for /player/ assets, preventing the ticket-interface HTML from bypassing the intended vhost discovery. The previous ticket site stored registrations in an in-memory Node.js Map, lacked login/logout and allowed the ticket page and WebSocket to be used anonymously. The new site persists independently registered supporters and scrypt-hashed passwords in a dedicated MariaDB table through the limited-privilege supporter_app account. It uses real express-session HTTP cookies for registration, login, session-protected ticket checks, the account profile and logout. Port 9091 applies the same session check before upgrading the WebSocket connection, but retains its intentionally vulnerable MariaDB ticket-ID query unchanged. The original accounts.goal Flag record and Tiny File Manager remain unchanged. The session store is process-local because each Lab is a single independent instance; registered accounts persist in MariaDB until the container is reset. Acceptance checks signup, restricted ticket access, WebSocket authentication, logout and re-login as normal business workflows.
+The default public soccer vhost explicitly returns 404 for /player/ assets, preventing the ticket-interface HTML from bypassing the intended vhost discovery. The original secondary vhost presents the same club homepage with additional Match, Register and Login navigation. The reconstruction now mirrors that public layout on the supporter vhost and adds a real Match page backed by a small MariaDB fixture table. The match rows are reconstructed sample content; the original private app source and exact match data are not available.
+
+Supporter registration and login use real Express routes and signed HTTP sessions. Accounts and scrypt-hashed passwords persist in a dedicated MariaDB table through the limited-privilege `supporter_app` account. Registration transactionally issues a unique complimentary ticket, stores its ID against the supporter and adds the corresponding row to the real `tickets` table. The authenticated `/check` page displays the assigned ticket and checks ticket IDs through the WebSocket service. `/api/me` supplies only the signed-in username and assigned ticket ID for the page; there is no separate profile-management feature. Port 9091 applies the same session check before upgrading the WebSocket connection, while the intentionally vulnerable MariaDB ticket-ID query remains unchanged. The original Tiny File Manager and vulnerable ticket-query behavior remain in place. The `goal` column is an explicit reconstruction addition that carries the versioned Web Flag instead of continuing into the original SSH password path.
+
+The session store is process-local because each Lab is a single independent instance; registered accounts, assigned tickets and match records persist in MariaDB until the container is reset. Acceptance checks the shared club layout, public Match page and results, signup, unique ticket assignment, login, restricted ticket access, WebSocket authentication, logout and re-login.
 
 ## Challenge classification
 
-- **Soccer — WebSockets (primary):** WebSocket Boolean-blind SQL injection.
-- Secondary categories: SQL injection and file upload.
+- **Soccer — Ticket Office:** one integrated Web Security Challenge covering the genuine file-manager foothold and WebSocket SQL injection.
+- Tags: `SQLi`, `File Upload`. WebSocket is the transport for the SQLi, not a separate vulnerability Tag.
 - One Challenge, one Web Flag, one target image. The PHP upload and virtual-host discovery are foothold/recon stages in the same learning path, not artificial intermediate Flag stages.
 
 ## Versioned Flag lifecycle
@@ -28,6 +32,21 @@ The default public soccer vhost explicitly returns 404 for /player/ assets, prev
 CI generates one random 80-bit Web Flag per Soccer release and writes it directly into the real `accounts.goal` row in `db/init.sql`. The version manifest and Challenge answer are synchronized before the target image is built. The Flag is baked into the MariaDB initialization seed at image-build time.
 
 The running container receives no Flag environment variable and performs no runtime Flag injection. The Flag exists only in the database, not in a standalone `user.txt` file. The image protects `/opt/soccer/init.sql` from the PHP service account.
+
+## Challenge and Writeup structure
+
+Soccer currently ships one integrated Web Security Challenge and one Web Flag. Its learning path includes the file-manager foothold, the secondary club vhost, supporter registration/ticketing and the WebSocket database query. The original machine's SSH and Linux privilege-escalation stages are outside this Web-only Lab.
+
+The complete technical explanation lives in `labs/soccer/writeup.md`. `labs/soccer/writeup-challenges.json` maps the Challenge slug to its verified stage. The Challenge's `writeup.md` is generated from that master source; do not edit the derived file independently.
+
+Regenerate or verify it with:
+
+```bash
+python3 scripts/sync_challenge_writeups.py --lab soccer
+python3 scripts/sync_challenge_writeups.py --lab soccer --check
+```
+
+The Soccer E2E runs the `--check` command to prevent drift between the Lab master and the delivered Challenge writeup.
 
 ## Isolated local build
 
@@ -43,10 +62,10 @@ When using a browser, resolve both `soccer.htb` and `soc-player.soccer.htb` to t
 
 ## Acceptance and delivery
 
-`.github/workflows/soccer-e2e.yml` builds one target image and runs one fresh target. A disposable stock Python client performs the complete path over HTTP and WebSocket: original manager login, native PHP upload, Nginx vhost discovery, normal ticket checks, true/false MariaDB oracle, account enumeration and exact Web Flag extraction.
+`.github/workflows/soccer-e2e.yml` builds one target image and runs one fresh target. A disposable stock Python client checks normal club navigation and Match data, registers a supporter and receives a unique ticket, then performs the complete path over HTTP and WebSocket: original manager login, native PHP upload, Nginx vhost discovery, ticket validation, true/false MariaDB oracle, account enumeration and exact Web Flag extraction.
 
 The test client is temporary CI infrastructure. It is not built as a project image and is not published. **Only the Soccer target image is a deliverable.** Worker deployment and platform grading are outside this repository-side acceptance.
 
-Historical evidence: [Actions run 45478649027](https://github.com/10010100111000/AttackBoxModule/actions/runs/45478649027) solved two fresh targets with distinct runtime-injected Flags. That run predates this revision and is not evidence for the new baked-Flag lifecycle.
+Historical evidence: [Actions run 45478649027](https://github.com/10010100111000/AttackBoxModule/actions/runs/45478649027) solved two fresh targets with distinct runtime-injected Flags. That run predates the versioned database-seed Flag lifecycle and the restored supporter business workflows.
 
 Sources: https://www.hackthebox.com/machines/Soccer ; https://0xdf.gitlab.io/2023/06/10/htb-soccer.html ; https://github.com/prasathmani/tinyfilemanager/releases/tag/2.4.3
