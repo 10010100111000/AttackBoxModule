@@ -1,33 +1,34 @@
 ---
-summary: 复习作者访问，并调查文章导入行为。
+category: Web Security
+tags:
+  - XXE
+summary: 编辑团队通过文章导入流程整理外部草稿。导入内容会经过哪些处理？
 level: medium
 lab: nodeblog
 ---
 
-# 场景
+NodeBlog 的编辑团队会通过文章导入流程整理外部草稿。
 
-作者区域提供文章导入功能。调查应用如何接收和处理导入内容，并找到处理流程中可取得的信息。
+请先完成作者访问阶段，再评估导入功能对文章内容的处理方式，并确认是否有超出预期的信息被带入编辑页面。
 
-# 任务
+**访问入口：** http://<TARGET_IP>:5000/
 
-通过网站的真实功能完成目标。每个阶段都需要提交对应 Flag；后续挑战会重新考察前面阶段，作为复习和综合验证。
+本挑战会重新考核作者访问阶段，并在此基础上继续检查文章导入流程。
 
 ```quiz
 title: Flag 01 — Staff Notes Review
 kind: flag
 prompt: |
-  重新取得编辑团队的内部记录，提交第一枚 Flag。
+  重新完成作者访问阶段，提交受限内容中保存的完整 Flag。
 answer: "TTP{y6txbhboebhld66l}"
 match: trim
-hint: 从应用实际提供的功能和数据流入手，先观察，再验证。
 ```
 
 ```quiz
 title: Flag 02 — Import Result
 kind: flag
 prompt: |
-  调查文章导入的处理结果，提交第二枚 Flag。
+  完成文章导入流程的评估，提交其中保存的第二枚完整 Flag。
 answer: "TTP{fdfh3urqvpj35dcd}"
 match: trim
-hint: 从应用实际提供的功能和数据流入手，先观察，再验证。
 ```
