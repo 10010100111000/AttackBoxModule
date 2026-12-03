@@ -2268,16 +2268,16 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47002393154",
-      "note": "BoardLight authentic original Dolibarr 17.0.0 source-backed one-container Lab. CI #47002393154 passed full normal marketing site pages/contact persistence, genuine Dolibarr admin login and native business records, Website module enabled, SSH banner, real Enlightenment 0.23.1-4 package and SUID helper presence, restart, static Flag/Quiz synchronization. Image size 285,143,094 bytes, 111 MiB runtime, 42 PIDs. Full Web code execution, SSH login and SUID root exploit chain are not validated by this smoke. Draft PR #160; not main or published. Previous 24.0.4 business preview superseded.",
+      "note": "Original Dolibarr 17.0.0 BoardLight one-container Lab. Normal public site, CRM auth and data, Flag seed sync, restart and health smoke CI #47002393154 passed (285,143,094-byte image, 111 MiB runtime). Staged CI #47004718850 and #47005136314 proved native Website create/edit lower-case PHP denial plus case-variant CVE-2023-30253 execution returning exact Web Flag over HTTP, then actual CRM credential reuse via SSH larissa returning exact User Flag. Both full workflow attempts FAILED at native Enlightenment SUID root stage; restoring /dev/net did not fix it. Root Flag unverified; PR #160 draft, not merged/published.",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Apache/PHP 7.4, Dolibarr 17.0.0, MariaDB, OpenSSH, Enlightenment SUID",
         "initial_discovery": "Public cybersecurity consulting website with normal Home/About/Services/Contact PHP pages; VHost enumeration reveals a CRM",
         "key_constraint_or_mechanism": "Original Dolibarr Website module case-sensitive PHP tag filter, local application credential reuse, genuine vulnerable SUID helper",
         "attack_path": "Public site -> hidden CRM VHost -> CMS authentication and native Website PHP injection -> service account -> config credentials -> SSH larissa -> local Enlightenment SUID",
         "incremental_learning_value": "Website CMS code injection plus honest normal web business workflows, credential reuse, SSH and local permissions in one target",
-        "confidence": "original_source_v17_functional_smoke_passed_attack_e2e_unverified"
+        "confidence": "native_web_cve_and_ssh_user_flag_verified_real_root_stage_failed"
       },
-      "skill_mapping_stage": "original_v17_one_container_web_userdata_smoke_passed_full_chain_unverified",
+      "skill_mapping_stage": "native_web_cve_verified_ssh_user_verified_root_stage_failed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2287,14 +2287,22 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "failed",
       "e2e_ci_workflow": ".github/workflows/boardlight-lab.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314",
+      "e2e_ci_commit": "0b71a49d62e3db1ac51b3f85f1cef7e2b331a8e3",
       "challenge_slugs": [
         "boardlight-web",
         "boardlight"
-      ]
+      ],
+      "staged_flag_e2e": {
+        "status": "failed",
+        "web": "passed",
+        "user": "passed",
+        "root": "failed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47005136314",
+        "scope": "HTTP Website editor Web Flag; SSH as larissa User Flag; local SUID Root attempt failed"
+      }
     }
   ],
   "backlog": [
