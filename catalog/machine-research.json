@@ -69,7 +69,7 @@
         "candidate_recorded": 94,
         "not_reviewed": 215,
         "existing_lab": 30,
-        "implementation_in_progress": 1
+        "lab_ci_verified": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,7 +101,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "perfection",
-    "note": "HTB Previous 已合并 main。Perfection 的单容器完整攻击链 E2E 已通过（CI #47165013073）；当前只剩 PR #194 的课程校验与合并。下一台机器在 Perfection 合并后再选。Worker 部署不属于本制作流程。",
+    "note": "HTB Perfection 最新 PR head 的专用完整攻击链 E2E 已通过（CI #47165741649），文档和目录同步完成，当前只剩 PR #194 合并。合并后再按研究文档既有顺序选择下一台。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -115,9 +115,9 @@
           "Ruby Sinatra ERB SSTI through newline bypass obtains the User Flag as susan",
           "Local mail policy and SQLite SHA-256 hash enable Hashcat mask recovery; SSH and sudo obtain the Root Flag"
         ],
-        "merge_status": "single_container_full_chain_e2e_passed_pr_194_latest_main",
+        "merge_status": "single_container_full_chain_e2e_passed_pr_194_latest_main_revalidated",
         "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
-        "note": "专用完整攻击链 CI #47165013073 通过，测试代码提交 75a0118148e5d43b0329236e307309213c6d8f5c；镜像 68,073,395 bytes，运行内存 42.91 MiB，11 PIDs。最新 main rebase、完整题解和手工验收清单已同步，PR #194 等待最后课程校验。"
+        "note": "最新 PR head 1ac77bee22093b6b1b63cc116b4990243f7ad82f 的专用完整攻击链 CI #47165741649 通过；普通页面、HTTP SSTI、Hashcat、SSH、sudo Root、重启/健康检查全部 PASS。镜像 68073259 bytes，运行内存 42.93 MiB，11 PIDs。PR #194 等待最终合并。"
       },
       {
         "platform": "htb",
@@ -233,7 +233,7 @@
       "id": "perfection",
       "name": "Perfection",
       "source_url": "https://0xdf.gitlab.io/2024/07/06/htb-perfection.html",
-      "stage": "full_chain_e2e_passed_pr_194_latest_main_sync"
+      "stage": "latest_pr_head_full_chain_e2e_passed_ready_to_merge"
     }
   },
   "inventories": {
@@ -2943,13 +2943,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "02 Mar 2024",
-        "status": "implementation_in_progress",
+        "status": "lab_ci_verified",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "high",
         "implementation_risk": "low",
-        "selection_note": "单容器 Ruby/Sinatra ERB SSTI 与凭据恢复链；专用完整攻击链 E2E 已通过（CI #47165013073），当前 PR #194 等待最终文档校验与合并。",
+        "selection_note": "单容器 Ruby/Sinatra ERB SSTI 与凭据恢复链的专用完整攻击链 E2E 已通过（CI #47165741649）；PR #194 已同步最新 main，当前准备最终合并。",
         "tags": [
           "ubuntu",
           "ruby",

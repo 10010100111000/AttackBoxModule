@@ -20,7 +20,16 @@
     "web_server": "Nginx reverse proxy to Sinatra on 127.0.0.1:3000",
     "ssh": "OpenSSH server",
     "database": "SQLite 3",
-    "privilege_escalation": "Ubuntu sudo group default policy"
+    "privilege_escalation": "Ubuntu sudo group default policy",
+    "observed_package_versions": {
+      "ruby": "3.0.2-7ubuntu2.14",
+      "sinatra": "2.0.8.1-2+deb11u1build0.22.04.1",
+      "webrick": "1.7.0-3ubuntu0.2",
+      "nginx": "1.18.0-6ubuntu14.24",
+      "sqlite3": "3.37.2-2ubuntu0.8",
+      "openssh_server": "1:8.9p1-3ubuntu0.18",
+      "source": "Ubuntu 22.04 Jammy package repositories observed during the successful CI build; versions are recorded as observed, not individually apt-pinned."
+    }
   },
   "services": [
     {
@@ -58,8 +67,8 @@
   "acceptance": {
     "status": "passed",
     "workflow": ".github/workflows/perfection-lab.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073",
-    "tested_commit": "75a0118148e5d43b0329236e307309213c6d8f5c",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47165741649",
+    "tested_commit": "1ac77bee22093b6b1b63cc116b4990243f7ad82f",
     "checks": [
       "Flag Manifest and Challenge answer synchronization",
       "Ruby, shell, Python and JSON syntax",
@@ -74,8 +83,8 @@
       "Container restart and health recovery"
     ],
     "measured_runtime": {
-      "image_bytes": 68073395,
-      "memory_mib": "42.91",
+      "image_bytes": 68073259,
+      "memory_mib": "42.93",
       "pids": 11,
       "measurement": "GitHub Actions runner, after restart and health recovery; one container"
     }

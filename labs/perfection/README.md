@@ -1,6 +1,8 @@
 # Perfection — single-container HTB Linux Lab
 
-**Status: implementation committed to the development branch; CI acceptance pending.**
+**Status: full-chain E2E passed on the latest PR head; ready for review.**
+
+Latest acceptance: [GitHub Actions #47165741649](https://github.com/10010100111000/AttackBoxModule/actions/runs/47165741649).
 
 ## Source and fidelity
 
@@ -61,10 +63,10 @@ Flags are static, versioned and baked into the image. The generator synchronizes
 
 ## Latest-main revalidation
 
-Latest-main revalidation: branch rebased onto main commit `35cbd1998ad08cf1b6e5e6c13bb310e4f5160305`; the complete HTTP -> Hashcat -> SSH -> sudo acceptance passed on commit `75a0118148e5d43b0329236e307309213c6d8f5c` in [CI #47165013073](https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073). The workflow regenerated the Lab skill coverage report and inventory on the PR branch.
+The branch is based on the latest main commit `35cbd1998ad08cf1b6e5e6c13bb310e4f5160305`. The full HTTP -> Hashcat -> SSH -> sudo attack chain passed again on PR head `1ac77bee22093b6b1b63cc116b4990243f7ad82f` in [CI #47165741649](https://github.com/10010100111000/AttackBoxModule/actions/runs/47165741649). The run also regenerated the Lab skill coverage report and inventory on the PR branch.
 
 ## Acceptance boundary
 
 The workflow builds and starts one target container, checks all ordinary pages and calculator behavior, obtains the User Flag through the real HTTP ERB injection, reads the actual mail and SQLite data through that same injection, cracks the SHA-256 value with Hashcat's incremental digit mask, authenticates to the real SSH daemon, and obtains the Root Flag through sudo.
 
-The attack client uses only HTTP and SSH. It does not use docker exec, target filesystem mounts, direct target database access or test-only endpoints. Hashcat, PoCL, the OpenCL ICD loader and sshpass are installed only on the disposable CI runner; none are included in the target image. Latest dedicated full-chain acceptance: [GitHub Actions #47165013073](https://github.com/10010100111000/AttackBoxModule/actions/runs/47165013073) — PASS. The single target image is **68,073,395 bytes** (about 64.9 MiB); after restart and health recovery, the container used **42.91 MiB** and **11 PIDs** at the CI snapshot. This is a CI-runner measurement, not a production Worker benchmark.
+The attack client uses only HTTP and SSH. It does not use docker exec, target filesystem mounts, direct target database access or test-only endpoints. Hashcat, PoCL, the OpenCL ICD loader and sshpass are installed only on the disposable CI runner; none are included in the target image. Latest dedicated full-chain acceptance: [GitHub Actions #47165741649](https://github.com/10010100111000/AttackBoxModule/actions/runs/47165741649) — PASS. The single target image is **68,073,259 bytes** (about 64.9 MiB); after restart and health recovery, the container used **42.93 MiB** and **11 PIDs** at the CI snapshot. This is a CI-runner measurement, not a production Worker benchmark.
