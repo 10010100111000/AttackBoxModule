@@ -7,6 +7,10 @@ on:
       - 'challenges/boardlight/**'
       - 'challenges/boardlight-web/**'
       - 'scripts/generate_boardlight_release.py'
+      - 'catalog/web-curriculum.json'
+      - 'catalog/web-competencies.json'
+      - 'docs/LAB_SKILL_COVERAGE.md'
+      - 'docs/EXISTING_WEB_LAB_INVENTORY.md'
       - '.github/workflows/boardlight-lab.yml'
   pull_request:
     paths:
@@ -32,6 +36,10 @@ jobs:
           git diff --exit-code -- labs/boardlight/flags/ challenges/boardlight/ challenges/boardlight-web/
           bash -n labs/boardlight/scripts/entrypoint.sh
           bash -n labs/boardlight/scripts/healthcheck.sh
+      - name: Validate curriculum and generated Lab coverage
+        run: |
+          python3 scripts/validate_web_curriculum.py
+          python3 scripts/generate_lab_skill_coverage.py --check
       - name: Build image
         run: docker build --pull -t boardlight:ci labs/boardlight
       - name: Start one container
