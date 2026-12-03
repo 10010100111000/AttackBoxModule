@@ -6,9 +6,10 @@
 
 - labs/<lab-slug>/README.md：靶机服务、组件版本、普通业务、Flag 放置、测试证据及限制，不作为学员挑战正文。
 - labs/<lab-slug>/writeup.md：可保存整台 Lab 的内部技术研究和完整链路记录；平台当前不会自动同步这个文件。
-- challenges/<challenge-slug>/<显示标题>.md：每道 Challenge 只有一个 Markdown 正文；文件名直接用作列表显示名称，目录名就是唯一 slug。
-- challenges/<challenge-slug>/writeup.md：与该 Challenge 对应的官方题解，平台会在同步此题时一并读取。
-- 一台 Lab 允许对应多道 Challenge，但不得通过更深的分类子目录模拟一级分类。错误示例：challenges/web/code/editor.md；正确示例：challenges/code-editor/一行不差.md。
+- `challenges/<challenge-slug>/<自定义挑战名称>.md`：Challenge 目录**直接位于 `challenges/` 下**，目录名是全仓唯一的 Challenge slug；Markdown 文件名（去掉 `.md`）是前端显示名称，**可根据每道题自由命名，不要求等于靶机 slug、漏洞类别或 Challenge slug**。每个 Challenge 目录只放一篇正文。
+- `challenges/<challenge-slug>/writeup.md`：与该 Challenge 对应的官方题解，平台会在同步此题时一并读取。
+- **平铺目录结构**：有效例子为 `challenges/code-editor/一行不差.md`；无效例子为 `challenges/web/code/editor.md`、`challenges/<分类>/<lab-slug>/<标题>.md`。分类仅由 YAML `category` 表达，Lab 通过 YAML `lab` 绑定；新题不增加分类或 Lab 中间目录，也不因这次规范修订自动迁移历史文件。
+- **一台 Lab 可以关联多道 Challenge**：各自使用唯一 Challenge slug、自由选择显示名称、考察范围与 Quiz；多道题的 YAML 可以都写 `lab: code`，并按学习目标复用 Flag、前置阶段与同一靶机镜像。
 - 分类属于 YAML 的 category，不属于目录层级。正式发布前确认内容仓库扫描配置指向 AttackBoxModule 正确分支和 challenges 根目录。
 
 ## YAML 头部
@@ -21,7 +22,7 @@
 - summary：卡片简介，可以是世界观、广告、角色台词、调侃、悬念；应真实对应题目场景，不泄露技术路径。平台限制最多 500 字。
 - tags：平台解析器层面可选，但本题库**新 Challenge 必须填写 1–8 个**、每个 1–32 字符，必须采用 [统一漏洞 Tag 名称](CHALLENGE_TAXONOMY.md#tag-规范以筛选质量为准)（例如 SQLi、XSS），按真实考点标注；不为凑数罗列无关技术、子类型别名或透露解法。
 
-YAML 配置头不接受随意添加的字段。标题来自文件名，不要把 title 当作新的 YAML 字段。
+YAML 配置头不接受随意添加的字段。**Challenge 显示名称来自文件名**，不要添加 YAML 顶层 `title`；`quiz.title` 仅表示取旗阶段的身份和标题，**不是 Challenge 的显示名称**。
 
 ## 场景写作：可以放肆，但不要提示
 
@@ -59,10 +60,10 @@ match: trim
 
 ## 发布前校验
 
-1. 验证路径只有 challenge-slug/标题.md 两段；同目录不得含两篇挑战正文。
+1. 验证新题路径采用 `challenges/<唯一 challenge-slug>/<任意挑战名>.md`，目录直接位于 `challenges/` 下；同目录不得含两篇挑战正文，不按类别或 Lab 再嵌套。
 2. 检查 YAML category、level、lab、summary，验证 quiz 的 title/prompt/answer/match 与目标一致，无 hint 或明示的解题路径。
 3. 检查同目录 writeup.md 是否对应当前 Challenge，不把 labs/<slug>/writeup.md 误认为已被平台导入。
 4. 对齐 Flag 版本 Manifest、镜像种子、quiz.answer 和 Challenge 数量；CI 核对普通业务与真实可达性，未跑通的阶段不能标为验证通过。
 5. 新 Challenge 的路径、同级 writeup 和阶段标题在发布前固定；发布后的更名需评估进度兼容性。
 
-当前 Code 的合法示例：challenges/code/Code.md、challenges/code-editor/一行不差.md、challenges/code-night-shift/夜班守则.md，三者都绑定 lab: code。
+Code 的合法多题示例：`challenges/code/Code.md`、`challenges/code-editor/一行不差.md`、`challenges/code-night-shift/夜班守则.md`。三道题的 Challenge slug 和显示名称各自独立，都可以绑定 `lab: code`，并按需复用同一 Lab 的 Flag。
