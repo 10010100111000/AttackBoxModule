@@ -1,0 +1,65 @@
+name: Code independent Web to Root Flag E2E
+on:
+  pull_request:
+    paths:
+      - "labs/code/**"
+      - "challenges/code/**"
+      - "challenges/code-editor/**"
+      - "challenges/code-night-shift/**"
+      - ".github/workflows/code-e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "labs/code/**"
+      - "challenges/code/**"
+      - "challenges/code-editor/**"
+      - "challenges/code-night-shift/**"
+      - ".github/workflows/code-e2e.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  code-full-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure versioned release and Challenge agreement
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_code_challenges.py
+          test "$(cat labs/code/flags/user.txt)" = "$(python3 -c 'import json; print(json.load(open("labs/code/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          test "$(cat labs/code/flags/root.txt)" = "$(python3 -c 'import json; print(json.load(open("labs/code/flags/releases/0.1.0.json"))["flags"]["root"])')"
+          python3 -m py_compile labs/code/tests/e2e.py
+      - name: Build exact target Lab image
+        run: docker build --pull -t code-complete-e2e labs/code
+      - name: Start one isolated disposable target
+        run: |
+          set -euo pipefail
+          docker run -d --name code-complete-e2e --memory 800m --pids-limit 256 \
+            -p 127.0.0.1:15001:5000 -p 127.0.0.1:12223:22 code-complete-e2e
+          ready=0
+          for i in $(seq 1 70); do
+            state="$(docker inspect --format '{{.State.Status}}' code-complete-e2e)"
+            test "$state" = running || { docker logs code-complete-e2e; exit 1; }
+            health="$(docker inspect --format '{{.State.Health.Status}}' code-complete-e2e)"
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1 || { docker logs code-complete-e2e; exit 1; }
+      - name: Recover real User and Root Flags through independent player access
+        env:
+          CODE_E2E_URL: http://127.0.0.1:15001
+          CODE_E2E_SSH_PORT: "12223"
+        run: |
+          set -euo pipefail
+          python3 -m pip install requests==2.32.5 paramiko==3.5.1
+          export CODE_E2E_USER_FLAG="$(cat labs/code/flags/user.txt)"
+          export CODE_E2E_ROOT_FLAG="$(cat labs/code/flags/root.txt)"
+          python3 labs/code/tests/e2e.py
+      - name: Capture target diagnostics without dumping Flags
+        if: failure()
+        run: docker inspect code-complete-e2e --format 'state={{.State.Status}} health={{.State.Health.Status}}' || true
+      - name: Remove disposable target
+        if: always()
+        run: docker rm -f code-complete-e2e || true

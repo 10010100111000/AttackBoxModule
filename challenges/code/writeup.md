@@ -1,4 +1,4 @@
-# Code — 官方题解（开发稿）
+# Code — 官方题解（已验收）
 
 此题解对应 Code 综合挑战，同一 Lab 的两枚 Flag 分别位于 /home/app-production/user.txt 与 /root/root.txt。
 
@@ -16,6 +16,6 @@
 
 ## 验证范围
 
-此题解描述当前重建代码与公开原版资料对应的设计路线。业务与镜像构建检查通过；受控 CI 已从非特权用户出发使用真实 sudo Backy 包装程序将 Root-owned 0600 的**无敏感测试文件**归档，验证了路径限制失效的实际效果。但完整的 Web→User→Root 玩家路径、以及真正 Root Flag 的读取尚未通过独立 E2E；在完成验证前不得标记本题已验收。
+独立完整攻击链 E2E [#47004725557](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557) **已通过**。测试从 HTTP 在线编辑器取得实际 User Flag，借由 Web 运行上下文读取 `martin` 的 SQLite MD5 凭据摘要，使用测试词库还原密码并通过 SSH 登录；在确认 Root 文件不可直接访问后，经真实 sudo Backy 归档获取 Root Flag，分别与发布 Manifest 中的两枚固定答案比对。使用的是真实网络访问、SSH/SFTP、Backy 二进制与正常文件系统；没有借助容器内部直接读取来伪造玩家成功。可复现实验步骤见 `labs/code/tests/e2e.py`。完整 E2E 不包含 Worker 部署检查。
 
 参考：https://0xdf.gitlab.io/2025/08/02/htb-code.html

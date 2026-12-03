@@ -1,4 +1,4 @@
-# 夜班守则 — 官方题解（开发稿）
+# 夜班守则 — 官方题解（已验收）
 
 ## 前置条件
 
@@ -14,6 +14,6 @@
 
 ## 验收状态
 
-基础构建、账户权限、真实 sudo Backy 备份与路径校验边界均有 CI 证据。CI #47000074258 验证了普通用户不能读取的 Root-owned 0600 无敏感测试文件能通过 Backy 归档。真实 /root/root.txt 尚未通过独立客户端取得，因此本题依旧为待完整验收的官方题解开发稿。
+独立玩家完整 E2E [#47004725557](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557) **通过**：Web 阶段获得真实 SQLite 凭据摘要，测试词库匹配有效密码，通过 OpenSSH 以 `martin` 身份连接，证实不能直接读取 Root Flag；随后使用 SSH/SFTP 提交真实 Backy JSON 任务，经准许的 sudo 包装程序进行归档，下载该归档并恢复 `/root/root.txt` 中的实际 Flag，与固定 Manifest 验证一致。此专项聚焦 Root 阶段；关联的 Web/SSH 立足点由综合测试链路提供，不在玩家正文透露路径。复现脚本见 `labs/code/tests/e2e.py`。
 
 参考：https://0xdf.gitlab.io/2025/08/02/htb-code.html

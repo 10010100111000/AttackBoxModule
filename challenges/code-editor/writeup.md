@@ -1,4 +1,4 @@
-# 一行不差 — 官方题解（开发稿）
+# 一行不差 — 官方题解（已验收）
 
 ## 正常业务
 
@@ -10,6 +10,6 @@
 
 ## 验收状态
 
-当前业务 CI 已验证正常执行、错误处理、登录和片段增删改查。通过漏洞实际获取该 Flag 的独立网络 E2E 仍待验收。本稿不应作为已完全验证的攻击复现记录。
+独立玩家 HTTP E2E [#47004725557](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557) **通过**：浏览器可访问的公开编辑器接收实际 Python 输入，在应用服务的真实权限范围内读取 `/home/app-production/user.txt` 并将获得的 Flag 与 0.1.0 Manifest 对照。该测试没有通过预先创建的测试端点或 `docker exec` 读取文件。完整脚本见 `labs/code/tests/e2e.py`；本专项不强制参与 Linux Root 阶段。
 
 参考：https://0xdf.gitlab.io/2025/08/02/htb-code.html

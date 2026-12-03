@@ -11,20 +11,20 @@
 
 - **41 台 Lab**
 - **30 台统一 E2E 通过**
-- **6 台专用完整攻击链 CI 通过**
+- **7 台专用完整攻击链 CI 通过**
 - **2 台专用分段利用 E2E 通过**
-- **3 台待完成**
+- **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：36 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：37 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **37 / 39 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **38 / 39 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **51 / 219 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **95 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
+- **52 / 219 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **99 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 38 台 Lab 有相应 E2E 通过证据：30 台使用统一 E2E，Race、Environment、Nocturnal、Gavel、Down、Cronos 共 6 台通过专用完整攻击链 CI；Era 和 Dog 共 2 台通过专用**分段利用 E2E**。分段测试允许在独立阶段准备账户/立足点，但需真实触发被测机制及核对该阶段的 Flag，不能误称五段连续攻击链。
+当前 39 台 Lab 有相应 E2E 通过证据：30 台使用统一 E2E，Race、Environment、Nocturnal、Gavel、Down、Cronos、Code 共 7 台通过专用完整攻击链 CI；Era 和 Dog 共 2 台通过专用**分段利用 E2E**。分段测试允许在独立阶段准备账户/立足点，但需真实触发被测机制及核对该阶段的 Flag，不能误称五段连续攻击链。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -77,6 +77,7 @@
 | Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 尚未合并，GHCR 未发布。 |
 
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
+| Code | [PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300) | passed | **完整玩家路径 E2E 已通过**：Web 在线编辑器取得真实 User Flag → SQLite 摘要恢复 SSH 账户凭据 → 登录 `martin` → 经真实 sudo Backy 获取实际 Root Flag；CI 分别校验两枚版本化 Flag，且仅启动一个隔离靶机。已合并并发布镜像 `code-latest` 与 `code-sha-a3994b7a3e9a`；该测试与 Worker 部署无关。 |
 
 ## 其余 main Lab
 
@@ -84,7 +85,6 @@
 |---|---|---|---|
 | Conversor | [PR #111](https://github.com/10010100111000/AttackBoxModule/pull/111) | pending | 已合并到 main，基础构建、Web、Flag CI 已通过；完整攻击链未验收 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
-| Code | [已合并 PR #163](https://github.com/10010100111000/AttackBoxModule/pull/163)、[专项 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300) | pending | **已合并 main 并自动发布** `ghcr.io/10010100111000/attackbox-labs:code-latest` 与 `code-sha-a3994b7a3e9a`（同一 digest）。真实 Flask/SQLite 编辑器、OpenSSH、上游 Go Backy 和三份 Challenge Writeup；CI 验证 2 枚不可变 Flag 一致性及 Root-owned 0600 **无敏感测试文件**通过 sudo 备份边界进入归档。完整独立玩家 User/Root Flag 链路未运行，继续保留 `e2e_ci_status=pending`，不冒称全链通过。 |
 
 
 ## 状态定义

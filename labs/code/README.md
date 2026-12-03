@@ -1,6 +1,6 @@
 # Code — authentic Python editor and Linux backup Lab
 
-**Acceptance:** real image build, Web business and scoped Backy privilege-boundary fixture CI passed. Continuous independent player retrieval of the actual User/Root Flags remains pending and is not claimed. This repository's current production rules do not make offensive full-chain E2E a mandatory merge gate. Single Linux target; Worker deployment remains out of scope.
+**Acceptance:** Complete continuous independent player HTTP → User Flag → SQLite verifier → SSH login → sudo Backy → actual Root Flag E2E passed (CI #47004725557). One Linux Docker target, existing main GHCR image, no Worker changes.
 
 ## Reference and source fidelity
 
@@ -39,12 +39,14 @@ The original complete application source is not available; the target runs Pytho
 | Save/edit/delete/reload code | Actual SQLite persistence, ownership checks | Passed in native business CI #46993124775 |
 | About and navigation | Real pages and coherent login/logout state | Passed in native business CI #46993124775 |
 | Vendor assets | Served by Flask locally, no remote dependency at runtime | Passed in native business CI #46993124775 |
-| OpenSSH | Actual Linux users and SSH daemon | Network SSH-2.0 banner and account configuration passed #46996900215 |
-| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Genuine unprivileged archive creation passed #46997389426; Root exploit not independently verified |
+| OpenSSH | Actual Linux users and SSH daemon | Network password-authenticated SSH login passed dedicated E2E #47004725557 |
+| Backup utility | Source-compiled Go Backy + original-style sudo wrapper | Genuine sudo archive and actual Root Flag recovery passed dedicated E2E #47004725557 |
 
 The intentional Python execution flaw is NOT a secure sandbox. `exec` runs with actual application module globals (Flask DB objects and imported modules). Run only on an isolated private lab network. Never expose TCP 5000 or TCP 22 to the public Internet.
 
-\n### Pre-existing ordinary content\n\nThe original Code user database includes a `development` row and a normal saved `Test` code snippet; the reconstruction now initializes these at image build time and preserves the original published MD5 verifier values rather than inventing a trivially guessable development password. A genuine tar.bz2 archive of the application directory is also pre-populated under martin's backups directory, matching the historical backup artifact visible in the original environment. These are ordinary business data, not learner-facing hints. CI confirms martin can list this archive and the sample Code row exists.\n\n## Lab stages and Flag locations
+### Pre-existing ordinary content
+
+The original Code user database includes a `development` row and a normal saved `Test` code snippet; the reconstruction now initializes these at image build time and preserves the original published MD5 verifier values rather than inventing a trivially guessable development password. A genuine tar.bz2 archive of the application directory is also pre-populated under martin's backups directory, matching the historical backup artifact visible in the original environment. These are ordinary business data, not learner-facing hints. CI confirms martin can list this archive and the sample Code row exists.\n\n## Lab stages and Flag locations
 
 Two immutable versioned Flags (v0.1.0) shared by three Challenge documents:
 
@@ -81,12 +83,16 @@ Code has three parser-compatible Challenge directories, all bound by `lab: code`
 
 Player stories deliberately omit all hints and attack-route clues. Their `quiz.title` and prompt identify the Flag's owner or business area, not the hidden absolute file path or the means of reaching it. The standardized authoring rules live in `docs/CHALLENGE_AUTHORING_STANDARD.md`. `scripts/verify_code_challenges.py` checks layout, title targets, Flag answers, and sibling writeups against the current parser contract.
 
-## Acceptance / limitations
+## Independent full-chain acceptance
 
-The dedicated `.github/workflows/code-business.yml` operates one disposable image and checks ordinary HTTP business, registration/login, SQLite persistence across restart, genuine Python execution in the Flask module context, correct image Flag seeds and synchronized quiz answers, original-style archived app data, the OpenSSH service, Unix account permissions and the sudo Backy wrapper.
+[CI #47004725557](https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557) (commit `b1cda52ae85e`) passed the **actual User and Root Flag extraction in one continuous session from independent HTTP/SSH clients**, not only a synthetic root-owned fixture. The test:
 
-**Scoped security-path evidence:** [CI #47000074258](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258) at `d6a24a77c140` passed a reproducible path-validation boundary test. The tester first creates a harmless root-owned `0600` file outside the allowed backup prefixes, verifies the `martin` account cannot read it, then calls the real `sudo /usr/bin/backy.sh` and checks that Backy archived that fixture through the defective path processing. This demonstrates the privileged-file archive behavior on non-sensitive data, **not** retrieval of `/root/root.txt`. The image's embedded Root Flag is checked directly against the immutable Manifest, and regular users cannot read it directly. HTTP-to-User Flag extraction and SSH-password-to-Root Flag continuous player E2E are still not verified.
+1. Opens public editor HTTP entry; submits real Python code through `POST /run_code` and reads `/home/app-production/user.txt` with the editor process rights, comparing the result to the immutable User Flag.
+2. Uses the same editor runtime context to retrieve the real SQLite `martin` password verifier; recovers its matching candidate from an intentionally bounded test wordlist.
+3. Logs in as `martin` over the network using an ordinary password-based OpenSSH client, confirms the account cannot directly read `/root/root.txt`.
+4. Writes a JSON Backy job through the user's authenticated SFTP session, invokes only the genuine permitted `sudo /usr/bin/backy.sh` wrapper, and downloads the real archive via SFTP.
+5. Extracts `root/root.txt` **from that archive** on the client and confirms it matches the immutable Root Flag. The client never uses `docker exec` or mounts the target filesystem to obtain either Flag.
 
-Latest measured image: 67,355,907 bytes (about 64.2 MiB); 66.27 MiB RAM; 5 processes. Keep the PR in Draft; do not promote `e2e_ci_status` to passed or publish until the remaining acceptance gate is satisfied.
+The test also verifies all three parser-compatible Challenge documents and versioned Flag seeds. The separate Web business CI [#47000074258](https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258) confirms normal editor CRUD, saved state across restart, native SSH/Go Backy services and harmless privilege-boundary fixture behavior. Earlier image size 67,355,907 bytes, RAM ~66 MiB, five PIDs. These data are not deployment/Worker acceptance.
 
 This original HTB application has a deliberately sparse product surface; ordinary Code features are real rather than filled with invented unrelated modules.
