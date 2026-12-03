@@ -2305,20 +2305,32 @@
         "file_read",
         "service_pivot"
       ],
-      "validated_skills": [],
-      "implemented_skills": [],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47000074258",
-      "note": "HTB Code independently recreated on Draft PR #163; native Flask/SQLite/CodeMirror editor, real OpenSSH, source-built upstream Go Backy, two immutable release Flags and three platform-compatible Challenges with per-Challenge writeups and no hint fields. CI #47000074258 passed real Web business, Python global context disclosure, database persistence, both baked Flag checks and a narrowly scoped privileged Backy path-validation bypass using a root-owned 0600 synthetic fixture outside the allowed prefixes. This demonstrates the vulnerable archive mechanism but NOT player retrieval of /root/root.txt or a continuous Web/SSH/Root Flag E2E. Root-owned canary mechanism and normal business have engineering acceptance; real Flag extraction stays pending and must not be labeled full E2E. Merged as PR #163 (a3994b7a3e9a). Main GHCR publication CI #47001008300 passed and pushed code-latest and code-sha-a3994b7a3e9a, both at sha256:81c0c1e4c223c404ca2717a6b1f85528f5aebcdf5487291039d7e27697c01f24. Full player-path E2E stays pending.",
+      "validated_skills": [
+        "file_read.path-traversal",
+        "file_read.nested-traversal",
+        "file_read.prefix-validation",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "file_read.nested-traversal",
+        "file_read.prefix-validation",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
+      "note": "Code was merged as Lab PR #163 and GHCR published by #47001008300 (existing code-latest and immutable code-sha-a3994b7a3e9a). Follow-up PR #175 adds independent full-chain E2E #47004725557: from public HTTP Python editor the tester extracted actual User Flag and SQLite account verifier, matched the verifier against a bounded training wordlist, authenticated as martin over SSH, proved Root Flag initially unreadable, invoked real sudo Backy path-validation flaw, and extracted actual Root Flag from archive. Both recovered Flags matched the immutable 0.1.0 release and all three Challenge answers. One isolated target; no Docker exec or direct filesystem access for player Flag retrieval. Normal-service CI and scope validation remain separate; Worker deployment not touched.",
       "variant_profile": {
         "technology": "Python 3.11, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, Gunicorn 20.0.4, SQLite, CodeMirror 5.65.16, OpenSSH, source-compiled Go Backy",
         "initial_discovery": "Python Code Editor on 5000 and SSH 22",
         "key_constraint_or_mechanism": "Python source substring-denylist does not isolate Flask module globals; DB credential reuse; sudo Backy task JSON path normalization and prefix check",
         "attack_path": "Python editor -> app-production -> SQLite credential -> SSH martin -> sudo Backy archive -> root-only file",
         "incremental_learning_value": "Authentic editor account/snippet business features with Python execution, SQLAlchemy model exposure and a real Go backup program rather than mock Web endpoints",
-        "confidence": "web_native_and_privileged_backy_root_owned_fixture_ci_passed_actual_flag_e2e_pending"
+        "confidence": "independent_real_http_user_ssh_sudo_backy_root_flag_full_chain_e2e_passed"
       },
-      "skill_mapping_stage": "web_context_and_privileged_backup_fixture_verified_actual_user_root_flag_e2e_pending",
+      "skill_mapping_stage": "full_independent_player_path_verified",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2328,10 +2340,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
-      "e2e_ci_workflow": ".github/workflows/code-business.yml",
-      "e2e_ci_evidence": "",
-      "e2e_ci_commit": "",
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/code-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47004725557",
+      "e2e_ci_commit": "b1cda52ae85e703c1f8d19ce7ec24f65de539f17",
       "ci_smoke_workflow": ".github/workflows/code-business.yml",
       "challenge_slugs": [
         "challenges/code/Code.md",
@@ -2341,7 +2353,8 @@
       "published_image": "ghcr.io/10010100111000/attackbox-labs:code-latest",
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:code-sha-a3994b7a3e9a",
       "published_commit": "a3994b7a3e9a58fdc1041960e8f5a32b7a892d82",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300"
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47001008300",
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [
