@@ -11,8 +11,8 @@
 
 - **40 台 Lab**
 - **30 台统一 E2E 通过**
-- **6 台专用完整攻击链 CI 通过**
-- **2 台专用分段利用 E2E 通过**
+- **7 台专用完整攻击链 CI 通过**
+- **1 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
@@ -21,10 +21,10 @@
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、219 个细分技能**，以 Lab 为单位统计。
-- **36 / 38 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **37 / 38 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **51 / 219 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **94 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 14 / 31 个主题。
+- **52 / 219 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **96 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 15 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -77,7 +77,7 @@
 
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
 
-| BoardLight | [三阶段 Flag 验证 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47006880180) | **专用分段 E2E 已通过，PR #160 尚未合并。** 原版 Dolibarr 17.0.0 Website PHP 大小写权限绕过取得 Web Flag；真实应用凭据复用与 SSH larissa 登录取得 User Flag；原生 Enlightenment SUID 程序执行取得 Root Flag。三个阶段在同一目标容器内独立验证（非一段不中断的攻击会话）；镜像 285,143,399 bytes、运行内存 110.5 MiB。 |\n\n## 其余 main Lab
+| BoardLight | [连续 Web→SSH→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47123068955) | **专用完整攻击链 E2E 已通过，PR #160 尚未合并。** 原版 Dolibarr 17.0.0 Website PHP 大小写权限绕过取得 Web Flag；同一 Web RCE 读取真实 CRM 凭据并通过 SSH 登录 larissa 取得 User Flag；保持同一 SSH 身份调用原生 Enlightenment SUID 程序取得 Root Flag。单一 CI 客户端、单一目标容器、连续攻击路径；镜像 285,143,594 bytes、运行内存 110.7 MiB。 |\n\n## 其余 main Lab
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
