@@ -31,14 +31,16 @@ INSERT INTO SocialNetwork_socialmessage (id,date,text,is_read,recipient_id,sende
 SQL
 SECOND_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
 test "$SECOND_MESSAGE_COUNT" = "52"
-grep -Fq "The password is ${LINUX_ROOT_PASSWORD}." /tmp/backup02.sql
 if grep -Fq "${LINUX_ROOT_PASSWORD}" /tmp/backup01.sql; then
     echo "Root credential leaked into baseline backup01" >&2
     exit 1
 fi
 mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup02.sql
+grep -Fq "The password is ${LINUX_ROOT_PASSWORD}." /tmp/backup02.sql
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/add_followup.sql"
+THIRD_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
+test "$THIRD_MESSAGE_COUNT" = "53"
 mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup03.sql
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e "DROP DATABASE hacknet_archive;"
 
