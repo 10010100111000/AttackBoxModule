@@ -76,5 +76,22 @@
     "The original density helper's fixed silicon mass/two-atom calculation is preserved even when the uploaded CIF contains different species.",
     "A dedicated /example.cif download alias is retained for the sample file in addition to its static resource path; the upstream public writeup confirms the sample download but does not establish the exact URL.",
     "The dashboard sorts the current user's structures newest-first to keep the latest upload immediately accessible; the public app.py listing does not specify an explicit ordering."
-  ]
+  ],
+  "validation": {
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47209573659",
+    "latest_commit": "82478d94c2539646fab690e9ea58ebcf5e22096a",
+    "passed": [
+      "single target image build",
+      "target container start and healthcheck",
+      "normal Flask registration auto-login",
+      "duplicate username and invalid login feedback",
+      "valid CIF download/upload and real pymatgen structure rendering",
+      "per-user structure authorization and deletion"
+    ],
+    "blocked": [
+      "CVE-2024-23346 RCE E2E: malicious CIF reaches parse_structures but pymatgen reports Failed to parse transformation string; the test CIF's method-call spacing does not preserve the upstream PoC's parser-sensitive whitespace",
+      "User Flag and Root Flag stages have not been verified"
+    ],
+    "note": "The current exploit fixture must be corrected using the original public PoC's whitespace before __getattribute__, load_module and system calls. Do not weaken the parser, add a fake execution endpoint, or mark the stage passed."
+  }
 }
