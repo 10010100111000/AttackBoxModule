@@ -102,7 +102,7 @@ Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, 
 Important boundary: this is engineering and ordinary-business smoke evidence only. The real SSTI to mikey SSH to FileBasedCache/Pickle to sandy to GPG/SQL backup to Linux root player path has not yet been independently verified end to end. CI deliberately stops at engineering, normal-business and permission checks; it does not execute the full attack chain. The Lab remains in progress and must not be merged or described as complete until both Flag stages are proven through real exploitation.
 ## Latest engineering CI evidence — 2026-12-04
 
-<badge color="success">PASS</badge> [GitHub Actions #47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591) — commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3`
+**PASS** [GitHub Actions #47189487591](https://github.com/10010100111000/AttackBoxModule/actions/runs/47189487591) — commit `b75879cb6cb3aff8862bc01149aec5b716fa25f3`
 
 - Flag Manifest and Challenge answers match the exact User/Root Flag files baked into the image; file owners and modes are checked
 - One Debian 12 image builds and starts; MariaDB, Django, Nginx, Gunicorn and OpenSSH pass health checks
@@ -117,7 +117,7 @@ Measured on the GitHub Actions runner:
 | Memory | 190.4 MiB | 174.3 MiB |
 | PIDs | 29 | 27 |
 
-<text color="secondary" size="sm">Image size: 389,618,001 bytes (about 371.6 MiB). These are CI container measurements, not a production Worker benchmark.</text>
+Image size: 389,618,001 bytes (about 371.6 MiB). These are CI container measurements, not a production Worker benchmark.
 
 ## Acceptance boundary
 
