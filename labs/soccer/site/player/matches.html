@@ -23,7 +23,7 @@
   <section class="hero">
     <p class="eyebrow">CITY LEAGUE / SEASON 2022–2023</p>
     <h1>Matches</h1>
-    <p>Recent results and upcoming fixtures from around the city.</p>
+    <p>Recent results from around the city.</p>
   </section>
   <section>
     <div id="matches" class="grid" aria-live="polite">
@@ -53,7 +53,7 @@ fetch('/api/matches')
       card.className = 'card';
       const status = document.createElement('p');
       status.className = 'eyebrow';
-      status.textContent = match.status === 'completed' ? 'Full time' : 'Upcoming';
+      status.textContent = match.status === 'completed' ? 'Full time' : 'Scheduled';
       const title = document.createElement('h2');
       title.textContent = match.home_team + ' vs ' + match.away_team;
       const score = document.createElement('p');
