@@ -28,9 +28,13 @@
 
 ## 当前制作顺序
 
-HTB Perfection 已通过主分支完整攻击链 CI [#47166641613](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613)，并由 [PR #194](https://github.com/10010100111000/AttackBoxModule/pull/194) 合并。GHCR 发布也已通过 [CI #47166641626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626)，镜像 68,073,528 bytes，运行内存 42.74 MiB、11 PIDs。
+**HTB Previous** 已于 2026-12-03 通过 PR #189 合并到 main，四阶段真实攻击链 E2E 通过 [CI #47154889678](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678)。
 
-研究队列当前将 **Conversor Root 阶段**列为下一项收尾任务；其 Web/User 两阶段已在 main，Root 尚未验收。开始前仍需核实是否已有其他分支正在处理，避免重复实现。若该阶段已有人负责，再按研究目录选择下一台未在制作中的原题。Java 方向仍排最后。
+**HTB Perfection** 已通过 [PR #194](https://github.com/10010100111000/AttackBoxModule/pull/194) 合并 main。单容器完整攻击链 E2E 与 GHCR 发布分别通过 [CI #47166641613](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641613) 和 [CI #47166641626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166641626)。
+
+当前主分支生产队列优先收尾 **Conversor Root 阶段**。用户此前选择的 **HTB Health** 已在独立分支完成：普通 Webhook 业务、真实 Gogs SSRF/SQLi、PBKDF2 凭据恢复、SSH User、数据库任务篡改、Root cron 文件读取和 SSH Root 均通过完整玩家侧 E2E（[CI #47166979413](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166979413)）。三枚版本化 Flag、三个累积 Challenge、母稿及派生 Writeup 和同步校验均通过。单镜像 647,125,447 bytes，运行样本 130.2 MiB、33 PIDs。Health 分支已同步最新 main，准备一个 PR；不改变当前 Conversor 队列顺序。
+
+Health 合并后，按主分支当前队列决定下一项。候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
 ## 合并的准入条件
 
