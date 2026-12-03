@@ -65,7 +65,7 @@ CRON
 chmod 0644 /etc/cron.d/health-scheduler
 
 if [[ ! -s /opt/gogs/data/gogs.db ]]; then
-    runuser --chdir /opt/gogs -u gogs -- env USER=gogs HOME=/opt/gogs /opt/gogs/gogs web &
+    runuser -u gogs -- env USER=gogs HOME=/opt/gogs sh -c 'cd /opt/gogs && exec ./gogs web' &
     GOGS_PID=$!
     READY=0
     for i in $(seq 1 60); do
@@ -104,7 +104,7 @@ ssh-keygen -A
 sshd -t
 /usr/sbin/sshd
 /usr/sbin/cron
-runuser --chdir /opt/gogs -u gogs -- env USER=gogs HOME=/opt/gogs /opt/gogs/gogs web &
+runuser -u gogs -- env USER=gogs HOME=/opt/gogs sh -c 'cd /opt/gogs && exec ./gogs web' &
 GOGS_PID=$!
 apache2ctl -D FOREGROUND &
 APACHE_PID=$!
