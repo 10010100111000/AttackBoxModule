@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal goodgames-e2e
-          docker run -d --name goodgames-target --network goodgames-e2e --network-alias goodgames.htb \
+          docker run -d --name goodgames-target --network goodgames-e2e --network-alias goodgames.trytopwn.test \
             --read-only --tmpfs /tmp:rw,size=32m --tmpfs /data:rw,uid=1000,gid=1000,mode=0750,size=32m \
             --memory 700m --cpus 2 --pids-limit 160 --cap-drop ALL \
             --security-opt no-new-privileges ttp-goodgames:e2e
@@ -86,7 +86,7 @@ jobs:
             -v "$GITHUB_WORKSPACE/labs/goodgames/exploit.py:/exploit.py:ro" \
             -e EXPECTED_FLAG \
             python:3.12-alpine python /exploit.py \
-              --url http://goodgames.htb:5000 \
+              --url http://goodgames.trytopwn.test:5000 \
               --expected-flag "$EXPECTED_FLAG"
 
       - name: Record acceptance scope
