@@ -2722,7 +2722,7 @@
         "auth_session.weak-password-controls"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47202402992",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375",
       "note": "HTB Delivery single-target reconstruction. Final PR-head player-side E2E passed: real osTicket ticket creation and SMTP verification mail, Mattermost email verification/open-team membership, Web/User/Root stages, offline bcrypt recovery, real su, and restart persistence. The standalone Web Flag and Email Identity Challenge are TryToPwn teaching extensions; the original HTB objective set is User/Root. Exact original osTicket patch version remains unconfirmed; selected upstream commit is disclosed as a reconstruction candidate. No Worker deployment or GHCR publication is claimed.",
       "variant_profile": {
         "technology": "Debian 10/Buster, Nginx, PHP 7.3, osTicket 1.14.1 candidate, Postfix, Mattermost 5.30.0, MariaDB, OpenSSH",
@@ -2744,8 +2744,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47202402992",
-      "e2e_ci_commit": "db002462db034a310be58c26c09a7339f525b760",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375",
+      "e2e_ci_commit": "09507aa99b8ba35e32cf1aa059d8cebab45ca376",
       "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],

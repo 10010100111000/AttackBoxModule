@@ -62,11 +62,11 @@ Flag locations follow their actual boundaries: Web extension in a Mattermost Int
 - Web Flag, SSH User Flag, offline bcrypt dictionary recovery and Root Flag through the real `su` path.
 - Restart persistence for the ticket thread, verified Mattermost account/channel data and SSH account.
 
-Latest final-PR-head evidence: [run 47201658557](https://github.com/10010100111000/AttackBoxModule/actions/runs/47201658557), commit `35c6ffa0a6e07776a25955ee2dfdabe5c8df1400`. Immutable release and generated Challenge writeups, target build/health, Postfix routing, complete Web/User/Root player chain, negative authentication cases, and restart persistence all passed.
+Latest final-PR-head evidence: [run 47203155375](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375), commit `09507aa99b8ba35e32cf1aa059d8cebab45ca376`. Immutable release and generated Challenge writeups, target build/health, Postfix routing, complete Web/User/Root player chain, negative authentication cases, and restart persistence all passed.
 
 ## Resource measurements and remaining gate
 
-The optimized image measured **849,055,778 bytes (~809.7 MiB)**. Runtime in the CI container measured **198.7 MiB and 67 PIDs** under a 2 GiB / 2 vCPU limit. The original 1.41 GB build was reduced by about 40% by eliminating duplicate ownership layers and unused prepackaged plugins without replacing the genuine applications.
+The optimized image measured **849,055,778 bytes (~809.7 MiB)**. Runtime in the CI container measured **198.4 MiB and 67 PIDs** under a 2 GiB / 2 vCPU limit. The original 1.41 GB build was reduced by about 40% by eliminating duplicate ownership layers and unused prepackaged plugins without replacing the genuine applications.
 
 ## Acceptance decision
 
