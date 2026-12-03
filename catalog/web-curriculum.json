@@ -2255,7 +2255,7 @@
       "secondary_categories": [
         "http_host",
         "auth_session",
-        "command_injection",
+        "information_disclosure",
         "service_pivot"
       ],
       "validated_skills": [
