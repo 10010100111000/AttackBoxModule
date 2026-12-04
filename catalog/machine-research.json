@@ -66,9 +66,9 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 89,
+        "candidate_recorded": 88,
         "not_reviewed": 213,
-        "existing_lab": 38
+        "existing_lab": 39
       }
     },
     "offsec_pg_linux": {
@@ -100,7 +100,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "conversor",
-    "note": "Perfection 已合并 main 且完整攻击链 E2E/GHCR 发布通过。HackNet 已完成五阶段独立玩家路径 E2E（CI #47416236959），正常业务/权限/重启验收通过（CI #47420798171）；单台 Debian 12 目标容器，镜像约 374.4 MiB。下一项收尾为 Conversor Root：现有 Web/User 两阶段已在 main，needrestart 3.7 / Root 仍未验收。",
+    "note": "Perfection 已合并 main 且完整攻击链 E2E/GHCR 发布通过。HackNet 五阶段独立玩家路径 E2E #47416236959 和正常业务/权限/重启 CI #47420798171 通过；Outbound 四阶段完整玩家链 #47417084981 通过。下一项收尾为 Conversor Root：现有 Web/User 两阶段已在 main，needrestart 3.7 / Root 仍未验收。",
     "items": [
       {
         "platform": "htb",
@@ -1034,13 +1034,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "12 Jul 2025",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "outbound",
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Outbound 四阶段完整玩家链通过 CI #47417084981：真实 Roundcube 1.6.10 CVE-2025-49113 RCE、Session 密码解密、Jacob 邮箱与 Mail Flag、SSH User、below 0.8.0 / CVE-2025-27591 Root。Mail Flag 是 TryToPwn 教学扩展；Postfix/Dovecot 是明确披露的兼容替代，不声称为原机守护进程。",
         "tags": [
           "assume-breach",
           "ubuntu",

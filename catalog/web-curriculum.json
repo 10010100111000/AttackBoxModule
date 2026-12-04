@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-05",
-  "main_snapshot_commit": "fc8c98da274e689ddde217886c744846d24a2a98",
+  "main_snapshot_commit": "1549fbeebd03fe18cc77fdbc81b3d0744dcd670a",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2182,6 +2182,58 @@
       "e2e_ci_workflow": ".github/workflows/openadmin-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173",
       "e2e_ci_commit": "e510506a7da34da0cc27447103d86f1945b0af29"
+    },
+    {
+      "id": "outbound",
+      "path": "labs/outbound",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2025/11/15/htb-outbound.html",
+      "note": "Outbound 四阶段完整玩家链通过 CI #47417084981：真实 Roundcube 1.6.10 CVE-2025-49113 RCE、Session 密码解密、Jacob 邮箱与 Mail Flag、SSH User、below 0.8.0 / CVE-2025-27591 Root。Mail Flag 是 TryToPwn 教学扩展；Postfix/Dovecot 是明确披露的兼容替代，不声称为原机守护进程。",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04、Roundcube 1.6.10、PHP-FPM 8.3、Nginx、MariaDB、Dovecot、Postfix、OpenSSH、below 0.8.0",
+        "initial_discovery": "Roundcube Webmail 登录与身份设置页面",
+        "key_constraint_or_mechanism": "真实 Roundcube PHP 反序列化 RCE、Session 中的邮箱密码加密、邮箱内独立 SSH 凭据、below 日志权限边界",
+        "attack_path": "Roundcube CVE-2025-49113 -> Session decrypt -> Jacob mailbox/Mail Flag -> SSH Jacob/User -> below CVE-2025-27591 -> Root",
+        "incremental_learning_value": "把 Webmail 反序列化、会话凭据解密、真实邮件取证、SSH 和 Linux 本机提权串成四阶段单机链"
+      },
+      "skill_mapping_stage": "validated_by_full_player_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/outbound-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47417084981",
+      "e2e_ci_commit": "b301ccf9bbee40fc0480e4f879720a28c35a55e4",
+      "ci_smoke_workflow": ".github/workflows/outbound-lab.yml",
+      "challenge_slugs": [
+        "challenges/outbound-web/Outbound Webmail.md",
+        "challenges/outbound-mail/Outbound Mailbox.md",
+        "challenges/outbound-user/Outbound SSH.md",
+        "challenges/outbound-root/Outbound Root.md"
+      ]
     },
     {
       "id": "pebbles",
