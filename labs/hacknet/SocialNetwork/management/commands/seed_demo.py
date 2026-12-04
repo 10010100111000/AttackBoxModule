@@ -70,6 +70,7 @@ class Command(BaseCommand):
                     "picture": "avatar.svg",
                     "is_public": item.get("is_public", True),
                     "is_hidden": item.get("is_hidden", False),
+                    "two_fa": item.get("two_fa", False),
                 },
             )
             expected_note = item.get("moderation_note", "")
