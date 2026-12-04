@@ -281,7 +281,7 @@ jobs:
             docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
             reset_token="$(docker exec "$test_container" cat /tmp/race-ci-patrick-reset-token)"
             python3 -m venv /tmp/race-playwright
-            /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.56.1
+            /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3
             /tmp/race-playwright/bin/python -m playwright install --with-deps chromium
             ui_secret="$(openssl rand -hex 16)"
             RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py
