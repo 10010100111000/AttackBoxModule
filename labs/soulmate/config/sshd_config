@@ -1,0 +1,22 @@
+Port 22
+AddressFamily inet
+ListenAddress 0.0.0.0
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM yes
+AllowUsers ben
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:2222
+X11Forwarding no
+AllowAgentForwarding no
+PermitTunnel no
+GatewayPorts no
+PrintMotd no
+PrintLastLog yes
+UseDNS no
+Subsystem sftp internal-sftp
+PidFile /run/sshd/sshd.pid
