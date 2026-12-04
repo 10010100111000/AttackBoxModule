@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-04",
-  "main_snapshot_commit": "c57939049814708940f62811ddcda918b918a02c",
+  "updated_on": "2026-12-05",
+  "main_snapshot_commit": "fc8c98da274e689ddde217886c744846d24a2a98",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -465,6 +465,59 @@
       "e2e_ci_commit": "caf0b0661800e56d94d2fda27855246aacf5d1f7"
     },
     {
+      "id": "artificial",
+      "path": "labs/artificial",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
+      "note": "HTB Artificial 六阶段独立玩家攻击链通过 CI #47383536316：TensorFlow HDF5 Lambda 反序列化、SQLite、SSH、Backrest JWT、快照恢复及 Restic password-command UID 0；Web/User/Root 与两个累积 Challenge 共用同一目标。原 Flask 源码部分不可得，重建边界见 source-lock.json。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04、TensorFlow CPU 2.13.1、Flask、SQLite、OpenSSH、Backrest 1.7.2、Restic 0.17.3",
+        "initial_discovery": "Web 模型上传入口与真实 TensorFlow HDF5 Lambda 反序列化",
+        "key_constraint_or_mechanism": "真实 HDF5 模型加载、SQLite 用户/模型关系、可读备份中的 JWT 密钥、Backrest 快照恢复和 Restic 命令执行",
+        "attack_path": "HDF5 Lambda -> SQLite -> SSH gael -> Backrest JWT/快照 -> Restic password-command -> Root",
+        "incremental_learning_value": "把模型文件反序列化、数据库凭据、备份服务、快照恢复和 Root 命令执行串成六阶段单机路径"
+      },
+      "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/artificial-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316",
+      "e2e_ci_commit": "12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/artificial-validation.yml",
+      "challenge_slugs": [
+        "challenges/artificial-web/Artificial Web.md",
+        "challenges/artificial/Artificial.md"
+      ]
+    },
+    {
       "id": "base",
       "path": "labs/base",
       "track": "web",
@@ -731,6 +784,63 @@
       "e2e_ci_commit": "cc3d5f8bf2ebbf7507243ee615a96a4413446e26"
     },
     {
+      "id": "cat",
+      "path": "labs/cat",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "sqli",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "sqli.stacked-query",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "sqli.stacked-query",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2025/07/05/htb-cat.html",
+      "note": "Cat 单目标完整玩家攻击链通过 CI #47420798037：真实注册/投稿、管理员 Stored XSS、SQLite stacked-query 文件写入、Rosa/Axel SSH、Apache 日志凭据、sendmail 和 Gitea 1.22.0 CVE-2024-6886。私有 Employee Management 后台按公开证据重建，边界见 SOURCE-LOCK.md。",
+      "variant_profile": {
+        "technology": "Debian Bullseye、PHP 7.4、Apache、SQLite、OpenSSH、Postfix、Gitea 1.22.0、Chromium",
+        "initial_discovery": "公开 Git 元数据恢复原始 PHP 业务源码",
+        "key_constraint_or_mechanism": "管理员审核 Stored XSS、SQLite 多语句执行写文件、日志凭据和内部 Gitea 审核浏览器",
+        "attack_path": "Git metadata -> stored XSS -> SQLite stacked query/PHP -> SSH Rosa/Axel -> sendmail -> Gitea CVE-2024-6886 -> Root",
+        "incremental_learning_value": "结合真实内容审核、SQLite 文件写入、日志凭据、邮件工作流和内部代码托管平台的多应用单机链"
+      },
+      "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/cat-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47420798037",
+      "e2e_ci_commit": "fc8c98da274e689ddde217886c744846d24a2a98",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/cat-lab.yml",
+      "challenge_slugs": [
+        "challenges/xss/cat-contest/Cat Contest.md",
+        "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md",
+        "challenges/integrated/cat-complete/Cat.md"
+      ]
+    },
+    {
       "id": "code",
       "path": "labs/code",
       "track": "web",
@@ -934,6 +1044,57 @@
       "e2e_ci_workflow": ".github/workflows/cursed-stale-policy.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010",
       "e2e_ci_commit": "0a66bcafadc02922a75aeed1c61428ebbab57e2c"
+    },
+    {
+      "id": "delivery",
+      "path": "labs/delivery",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "business_logic.multi-step-chain",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "business_logic.multi-step-chain",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2021/05/22/htb-delivery.html",
+      "note": "Delivery 单目标完整玩家链与重启持久化通过 CI #47203717412：osTicket 工单别名承接真实邮件验证，Mattermost Internal 暴露凭据，SSH maildeliverer、bcrypt 离线恢复和 su Root。Web Flag 是 TryToPwn 教学扩展；Postfix alias adapter 与 osTicket 精确补丁版本边界见 README。",
+      "variant_profile": {
+        "technology": "Debian 10、Nginx、PHP-FPM 7.3、osTicket、Mattermost 5.30.0、MariaDB、Postfix、OpenSSH",
+        "initial_discovery": "公开 HelpDesk 工单创建与 Mattermost 注册入口",
+        "key_constraint_or_mechanism": "工单邮件别名与 Mattermost 邮箱所有权验证之间的信任关系",
+        "attack_path": "Guest ticket -> email alias verification -> Mattermost Internal credentials -> SSH maildeliverer -> bcrypt recovery -> su Root",
+        "incremental_learning_value": "真实工单、SMTP、协作平台注册验证和 SSH 凭据复用组成的业务流程链"
+      },
+      "skill_mapping_stage": "validated_by_full_player_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/delivery-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412",
+      "e2e_ci_commit": "0a0ad92de43dbfcc472f38fa597174ca1b5a1b45",
+      "ci_smoke_workflow": ".github/workflows/delivery-e2e.yml",
+      "challenge_slugs": [
+        "challenges/delivery-identity/Email Identity.md",
+        "challenges/delivery-user/SSH Foothold.md",
+        "challenges/delivery-root/Root Access.md"
+      ]
     },
     {
       "id": "devvortex",
@@ -1462,6 +1623,118 @@
       "e2e_ci_commit": "15f616bfbb1c1b0a4d76e99cb207c59797469095"
     },
     {
+      "id": "hacknet",
+      "path": "labs/hacknet",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "ssti",
+      "secondary_categories": [
+        "deserialization",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "ssti.expression",
+        "ssti.object-access",
+        "deserialization.unsafe-parse",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "ssti.expression",
+        "ssti.object-access",
+        "deserialization.unsafe-parse",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html",
+      "note": "HackNet 五阶段独立玩家路径通过 CI #47416236959：真实 Django 模板注入、Mikey SSH、FileBasedCache/Pickle 到 Sandy、GPG 私钥口令恢复、SQL 备份差异与 Linux Root。另有业务/权限/重启验收 CI #47420798171；完整原始 Django 项目源码及精确版本不可得，兼容性选择见 source-lock.json。",
+      "variant_profile": {
+        "technology": "Debian 12、Nginx、Django 4.2.16、Gunicorn 22.0.0、MariaDB 10.11、OpenSSH、GPG、Django FileBasedCache",
+        "initial_discovery": "SocialNetwork likes 端点及公开用户资料/帖子关系",
+        "key_constraint_or_mechanism": "真实 Django Template Engine 编译用户输入、world-writable FileBasedCache 目录中的 Pickle 反序列化、GPG 加密 SQL 备份",
+        "attack_path": "Django SSTI -> Mikey SSH -> FileBasedCache pickle -> Sandy -> GPG/SQL diff -> Root",
+        "incremental_learning_value": "真实 Django 模板注入、缓存反序列化、用户身份切换和加密备份取证的连续单机路径"
+      },
+      "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/hacknet-player-path.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959",
+      "e2e_ci_commit": "a74d829022174442d1435901891ccb6535d49336",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/hacknet-build-smoke.yml",
+      "challenge_slugs": [
+        "challenges/hacknet-social/HackNet Social.md",
+        "challenges/from-mikey-to-root/From Mikey to Root.md"
+      ]
+    },
+    {
+      "id": "health",
+      "path": "labs/health",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "sqli",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain",
+        "sqli.union",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "ssrf.redirect-bypass",
+        "ssrf.internal-service-chain",
+        "sqli.union",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2023/01/07/htb-health.html",
+      "note": "Health 普通 Webhook CRUD 与 Web→Root 完整攻击链通过 CI #47169934468：重定向 SSRF 到真实内网 Gogs、Gogs UNION SQLi、PBKDF2 凭据恢复、SSH User、数据库任务修改及 root scheduler 文件读取/回连。Laravel 应用为公开源码片段基础上的重建，边界见 SOURCE-LOCK.md。",
+      "variant_profile": {
+        "technology": "Debian 12、PHP 8.3、Laravel 13.17+、MariaDB 10.11、Gogs 0.5.5.1010 Beta、OpenSSH、cron",
+        "initial_discovery": "HTTP Monitoring Tool 的 Webhook 测试/创建入口",
+        "key_constraint_or_mechanism": "重定向 SSRF 进入仅 loopback 可达的 Gogs，再利用用户搜索 SQLi 和 Root cron 任务处理",
+        "attack_path": "Webhook redirect SSRF -> internal Gogs SQLi -> PBKDF2/SSH -> database task edit -> root scheduler file read/webhook -> Root",
+        "incremental_learning_value": "展示 SSRF 内网服务发现、真实旧版 Gogs SQLi、凭据恢复及 Root 计划任务数据流"
+      },
+      "skill_mapping_stage": "validated_by_full_player_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/health-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468",
+      "e2e_ci_commit": "e0fcdfb931afd17f46d1c536bed16ea268c067ec",
+      "ci_smoke_workflow": ".github/workflows/health-e2e.yml",
+      "challenge_slugs": [
+        "challenges/health-web/HTTP Monitoring.md",
+        "challenges/health-user/SSH Access.md",
+        "challenges/health-root/Root Access.md"
+      ]
+    },
+    {
       "id": "htb-headless",
       "path": "labs/htb-headless",
       "track": "web",
@@ -1507,6 +1780,64 @@
       "e2e_ci_workflow": ".github/workflows/headless-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46292674223",
       "e2e_ci_commit": "b1004d5fd83de69c7e63e269112ea7ced57a95fb"
+    },
+    {
+      "id": "imagery",
+      "path": "labs/imagery",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "xss",
+      "secondary_categories": [
+        "file_read",
+        "command_injection",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "file_read.path-traversal",
+        "command_injection.basic-rce",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "xss.stored",
+        "xss.cross-user-action",
+        "file_read.path-traversal",
+        "command_injection.basic-rce",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2026/01/24/htb-imagery.html",
+      "note": "Imagery 三 Flag 完整攻击链曾通过 CI #47198016202：管理员审核 Stored XSS、活动日志路径遍历、加密备份凭据恢复、真实 ImageMagick crop 命令注入、mark 和 root cron。最新 #47422281039 在目标构建前被全仓课程目录校验阻断，并非靶机链路失败。",
+      "variant_profile": {
+        "technology": "Ubuntu、Flask/Werkzeug、Chromium、ImageMagick、pyAesCrypt 6.1.1、OpenSSH、sudo、cron",
+        "initial_discovery": "图片画廊、用户注册和 support report 管理审核流程",
+        "key_constraint_or_mechanism": "真实 Chromium 管理员 Stored XSS、日志下载路径遍历、ImageMagick shell crop handler 和 Charcol root cron",
+        "attack_path": "Stored XSS -> admin session -> log path traversal -> encrypted backup -> credential recovery -> ImageMagick command injection -> mark -> Charcol/root cron",
+        "incremental_learning_value": "把浏览器跨用户 XSS、文件路径边界、加密备份、图像处理命令注入与 Root cron 结合"
+      },
+      "skill_mapping_stage": "validated_by_dedicated_full_chain_e2e",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/imagery-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202",
+      "e2e_ci_commit": "4ffbc882095033688e50234649a229d4ac11b4c6",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/imagery-e2e.yml",
+      "challenge_slugs": [
+        "challenges/imagery-web/Image Gallery.md",
+        "challenges/imagery-linux/Charcol Backup Suite.md"
+      ]
     },
     {
       "id": "inject",
@@ -1896,6 +2227,58 @@
       "e2e_ci_commit": "7f434102df963026847b19a05a4a215ef0b303a4"
     },
     {
+      "id": "perfection",
+      "path": "labs/perfection",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "ssti",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "ssti.expression",
+        "ssti.code-execution",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "ssti.expression",
+        "ssti.engine-detection",
+        "ssti.code-execution",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
+      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。最新主分支专用 CI #47167560639 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
+        "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
+        "key_constraint_or_mechanism": "Ruby 行锚点正则允许换行绕过类别白名单；用户输入随后被拼接进 ERB 模板并通过 result(binding) 求值",
+        "attack_path": "HTTP form -> newline bypass -> Ruby ERB SSTI as susan -> User Flag -> mail password policy + SQLite SHA-256 -> Hashcat mask -> SSH -> sudo -> Root Flag",
+        "incremental_learning_value": "Ruby ERB SSTI 与 newline filter bypass 的独立场景；随后练习密码策略分析、SHA-256 掩码恢复、SSH 凭据复用和 sudo 权限边界",
+        "confidence": "Public vulnerable route logic reconstructed from the complete 0xdf source listing; dedicated full-chain E2E passed in CI run 47165013073. Ordinary public pages are functional reconstructions, not claimed pixel-identical. The CI Susan hash uses a documented short policy-conforming fixture."
+      },
+      "skill_mapping_stage": "dedicated_full_chain_ci_passed_http_ssti_to_hashcat_ssh_sudo_root",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
+      "e2e_ci_commit": "ecd70237353b3243d02384b077909ff29781062a",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "perfection-web",
+        "perfection-linux"
+      ]
+    },
+    {
       "id": "photobomb",
       "path": "labs/photobomb",
       "track": "web",
@@ -2178,6 +2561,57 @@
       "e2e_ci_workflow": ".github/workflows/soccer-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451",
       "e2e_ci_commit": "6660f57005f47bac99060027db1b0e47af4dbcd5"
+    },
+    {
+      "id": "strutted",
+      "path": "labs/strutted",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "cms_vulnerability",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_upload.path-override",
+        "cms_vulnerability.versioned-cve"
+      ],
+      "implemented_skills": [
+        "file_upload.path-override",
+        "cms_vulnerability.versioned-cve",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2025/01/28/htb-strutted.html",
+      "note": "Strutted 分阶段 Flag/机制验收通过 CI #47365660283：真实 Struts 6.3.0.1 FileUploadInterceptor 参数覆盖执行 JSP 并读取 Web Flag，SSH User Flag 和 tcpdump post-rotation Root helper 边界通过。它是专用分阶段验收，不宣称一次连续 Web→SSH→Root 玩家 E2E。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04、Apache Struts 6.3.0.1、Tomcat 9.0、OpenJDK 17、Nginx、OpenSSH、tcpdump",
+        "initial_discovery": "公开图片托管页面和项目 ZIP 下载入口",
+        "key_constraint_or_mechanism": "CVE-2024-53677 / S2-067 旧 FileUploadInterceptor 参数绑定与文件路径覆盖",
+        "attack_path": "Struts upload parameter override -> JSP as tomcat -> SQLite Web Flag -> SSH james -> tcpdump post-rotation helper -> Root",
+        "incremental_learning_value": "真实 Struts 版本漏洞、上传参数绑定、Tomcat 身份边界及 tcpdump sudo helper 的分阶段目标"
+      },
+      "skill_mapping_stage": "validated_by_dedicated_lab_segmented_acceptance",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283",
+      "e2e_ci_commit": "1580e1035b47707d38e054b13fd42089c7b40589",
+      "e2e_ci_type": "dedicated_lab_segmented",
+      "ci_smoke_workflow": ".github/workflows/strutted-lab.yml",
+      "challenge_slugs": [
+        "challenges/strutted-web/Strutted Web.md",
+        "challenges/strutted-linux/Strutted Linux.md"
+      ]
     },
     {
       "id": "trick",
@@ -2523,58 +2957,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "perfection",
-      "path": "labs/perfection",
-      "track": "web",
-      "provisional_difficulty": "beginner",
-      "primary_category": "ssti",
-      "secondary_categories": [
-        "information_disclosure",
-        "service_pivot"
-      ],
-      "validated_skills": [
-        "ssti.expression",
-        "ssti.code-execution",
-        "information_disclosure.chain-credential"
-      ],
-      "implemented_skills": [
-        "ssti.expression",
-        "ssti.engine-detection",
-        "ssti.code-execution",
-        "information_disclosure.chain-credential"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
-      "note": "单容器 HTB Perfection 已合并 main 并发布 GHCR。最新主分支专用 CI #47167560639 全链通过：普通业务页面与计算、换行绕过 HTTP SSTI 精确 User Flag、邮件策略与 SQLite 哈希读取、Hashcat 掩码恢复、真实 SSH、sudo 精确 Root Flag、重启健康检查。Susan 的 hash 使用合法短数字 fixture，差异记录在 source-lock.json。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs。",
-      "variant_profile": {
-        "technology": "Ubuntu 22.04, Ruby 3.0.2, Sinatra 2.0.8.1, WEBrick, Nginx 1.18, SQLite 3.37, OpenSSH 8.9p1, sudo",
-        "initial_discovery": "公开加权成绩计算器与 /weighted-grade 页面",
-        "key_constraint_or_mechanism": "Ruby 行锚点正则允许换行绕过类别白名单；用户输入随后被拼接进 ERB 模板并通过 result(binding) 求值",
-        "attack_path": "HTTP form -> newline bypass -> Ruby ERB SSTI as susan -> User Flag -> mail password policy + SQLite SHA-256 -> Hashcat mask -> SSH -> sudo -> Root Flag",
-        "incremental_learning_value": "Ruby ERB SSTI 与 newline filter bypass 的独立场景；随后练习密码策略分析、SHA-256 掩码恢复、SSH 凭据复用和 sudo 权限边界",
-        "confidence": "Public vulnerable route logic reconstructed from the complete 0xdf source listing; dedicated full-chain E2E passed in CI run 47165013073. Ordinary public pages are functional reconstructions, not claimed pixel-identical. The CI Susan hash uses a documented short policy-conforming fixture."
-      },
-      "skill_mapping_stage": "dedicated_full_chain_ci_passed_http_ssti_to_hashcat_ssh_sudo_root",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/perfection-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639",
-      "e2e_ci_commit": "ecd70237353b3243d02384b077909ff29781062a",
-      "e2e_ci_type": "dedicated_lab_full_chain",
-      "challenge_slugs": [
-        "perfection-web",
-        "perfection-linux"
-      ]
     }
   ],
   "backlog": [
