@@ -141,7 +141,7 @@ class Command(BaseCommand):
             )
             article.likes.set([users_by_id[user_id] for user_id in liked_ids])
 
-        for first_id, second_id in ((6, 17), (18, 22)):
+        for first_id, second_id in ((18, 22), (21, 25)):
             ContactLink.objects.get_or_create(user=users_by_id[first_id], contact=users_by_id[second_id])
             ContactLink.objects.get_or_create(user=users_by_id[second_id], contact=users_by_id[first_id])
 
