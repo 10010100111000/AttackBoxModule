@@ -2840,7 +2840,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789",
-      "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated segmented CI #47363738789 passed normal business, real Struts JSP execution as tomcat with a JDBC query of the SQLite Web Flag, exact Manifest comparison, james SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. Lab writeup mother and both generated Challenge writeups pass derivation checks. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed.",
+      "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated segmented CI #47363738789 passed normal business, real Struts JSP execution as tomcat with a JDBC query of the SQLite Web Flag, exact Manifest comparison, james SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. Lab writeup mother and both generated Challenge writeups pass derivation checks. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed. Human-readable completed-Lab inventory entry: docs/EXISTING_WEB_LAB_INVENTORY.md.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Nginx 1.18, OpenJDK 17, Tomcat 9.0, Apache Struts 6.3.0.1, SQLite, OpenSSH 8.9p1, tcpdump 4.99.1",
         "initial_discovery": "正常图片托管服务；首页上传 JPEG/PNG/GIF 并生成短分享链接",
