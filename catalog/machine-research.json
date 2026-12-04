@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-04",
+  "updated_on": "2026-12-05",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -69,8 +69,7 @@
         "candidate_recorded": 93,
         "not_reviewed": 214,
         "implementation_in_progress": 1,
-        "existing_lab": 31,
-        "e2e_passed_pending_merge": 1
+        "existing_lab": 32
       }
     },
     "offsec_pg_linux": {
@@ -1036,7 +1035,7 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "12 Jul 2025",
-        "status": "e2e_passed_pending_merge",
+        "status": "existing_lab",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": 1,
@@ -1065,7 +1064,8 @@
           "sudo"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/11/15/htb-outbound.html",
-        "note": "四阶段真实玩家侧攻击链及母稿/四份 Challenge Writeup 同步 CI 均通过（#47420711917）；等待统一 PR。"
+        "note": "PR #220 已合并 main。四阶段真实玩家侧攻击链和四份累积 Challenge Writeup 同步 CI 通过（#47420711917）；主分支 GHCR 发布 #47426870242 成功。已发布 ghcr.io/10010100111000/attackbox-labs:outbound-latest 与 outbound-sha-16c37fad0a1e，digest sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda。镜像 440,599,247 bytes，启动 6 秒，内存 127.8 MiB、42 PIDs。",
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published"
       },
       {
         "id": "dump",

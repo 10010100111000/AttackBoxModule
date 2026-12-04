@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "outbound",
-  "status": "player_chain_verified",
+  "status": "merged_main_full_chain_e2e_passed_ghcr_published",
   "target": {
     "os": "Ubuntu 24.04",
     "architecture": "linux/amd64",
@@ -155,5 +155,13 @@
       "license": "No license declared; downloaded at test time and not redistributed",
       "purpose": "Required player-side acceptance step in CI and reproducible local maintainer test."
     }
-  ]
+  ],
+  "publication": {
+    "workflow_run_id": 47426870242,
+    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242",
+    "status": "success",
+    "image": "ghcr.io/10010100111000/attackbox-labs:outbound-latest",
+    "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:outbound-sha-16c37fad0a1e",
+    "digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda"
+  }
 }

@@ -4,6 +4,8 @@
 
 **Latest verified runtime:** image 440,599,247 bytes; startup 7 seconds; memory 127.4 MiB after acceptance; 42 PIDs. Only TCP/22 and TCP/80 are exposed to players.
 
+**Published image:** `ghcr.io/10010100111000/attackbox-labs:outbound-latest` and immutable tag `outbound-sha-16c37fad0a1e`; digest `sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda`.
+
 ## Sources and fidelity
 
 - HTB machine: https://www.hackthebox.com/machines/outbound
