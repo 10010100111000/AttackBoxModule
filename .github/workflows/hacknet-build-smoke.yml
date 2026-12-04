@@ -145,6 +145,9 @@ jobs:
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup02.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup03.sql.gpg
           docker exec hacknet-smoke-target test -s /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
+          gpg_packets="$(docker exec hacknet-smoke-target gpg --list-packets /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc 2>&1)"
+          echo "$gpg_packets" | grep -Fq "SHA1 protection, hash: 2"
+          echo "PASS: exported OpenPGP key uses SHA-1 S2K"
           docker exec --user sandy hacknet-smoke-target test -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
           docker exec hacknet-smoke-target test ! -e /root/.hacknet-gpg-passphrase
           size01="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup01.sql.gpg)"
