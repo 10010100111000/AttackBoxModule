@@ -1,0 +1,173 @@
+{
+  "lab": "artificial",
+  "reference": "https://www.hackthebox.com/machines/artificial",
+  "primary_writeup": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
+  "secondary_writeups": [
+    "https://hackpaper.com/2025/htb-artificial-writeup/",
+    "https://erichogue.ca/2025/10/HTB/Artificial",
+    "https://4xura.com/writeups-for-ctfs/htb-writeup-artificial/"
+  ],
+  "status": "six-stage reconstruction implemented; final independent-player E2E pending",
+  "components": [
+    {
+      "name": "OS",
+      "version": "Ubuntu 20.04.6 LTS",
+      "status": "reference_observed",
+      "evidence": "OpenSSH 8.2p1 Ubuntu and Nginx 1.18.0 fingerprints; SSH banner identifies Ubuntu 20.04.6."
+    },
+    {
+      "name": "nginx",
+      "version": "1.18.0",
+      "status": "reference_observed",
+      "evidence": "Original HTTP service fingerprint."
+    },
+    {
+      "name": "openssh-server",
+      "version": "8.2p1 Ubuntu 4ubuntu0.13",
+      "status": "reference_observed",
+      "evidence": "Original Nmap service fingerprint."
+    },
+    {
+      "name": "python",
+      "version": "3.8",
+      "status": "reference_observed",
+      "evidence": "Original /Dockerfile endpoint discloses python:3.8-slim."
+    },
+    {
+      "name": "tensorflow-cpu",
+      "version": "2.13.1",
+      "status": "reference_observed_exact",
+      "vulnerability": "Unsafe legacy Keras HDF5 Lambda deserialization",
+      "evidence": "Original /requirements.txt discloses tensorflow-cpu==2.13.1 and uploaded HDF5 models are loaded for prediction."
+    },
+    {
+      "name": "flask",
+      "version": "2.2.5",
+      "status": "compatible_reconstruction_pin",
+      "evidence": "Original Flask app source is only partially published; routes and normal behavior are reconstructed from observed pages and writeups."
+    },
+    {
+      "name": "flask-sqlalchemy",
+      "version": "3.1.1",
+      "status": "compatible_reconstruction_pin"
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.0.23",
+      "status": "compatible_reconstruction_pin"
+    },
+    {
+      "name": "Backrest",
+      "version": "1.7.2",
+      "status": "reference_observed_exact",
+      "evidence": "Original Backrest binary and independent writeups identify v1.7.2; official release asset is pinned."
+    },
+    {
+      "name": "restic",
+      "version": "0.17.3",
+      "status": "verified_backrest_dependency",
+      "evidence": "Backrest v1.7.2 source pins RequiredResticVersion = 0.17.3."
+    },
+    {
+      "name": "sqlite",
+      "version": "Ubuntu 20.04 package line",
+      "status": "reference_observed_behavior",
+      "evidence": "Original application stores user and model records in instance/users.db."
+    }
+  ],
+  "attack_path": [
+    {
+      "stage": "web",
+      "identity": "app (uid 1001)",
+      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the actual 64-byte Flask session-signing key from the Gunicorn worker's FLASK_SECRET_KEY environment variable; Flask consumes the same key as app.secret_key.",
+      "flag": "prefix of the 64-byte FLASK_SECRET_KEY environment variable configured for the real Flask/Gunicorn process",
+      "status": "pending_six_flag_e2e"
+    },
+    {
+      "stage": "database",
+      "identity": "app (uid 1001)",
+      "mechanism": "Read the existing SQLite user table and recover the Flag embedded in the username of a valid model-review account; that account owns a real model record in the existing model table.",
+      "flag": "SQLite user.username field (linked to a valid Model record)",
+      "status": "pending_six_flag_e2e",
+      "fidelity": "TryToPwn teaching account in the existing user table, linked to a valid model record; no new table or endpoint"
+    },
+    {
+      "stage": "user",
+      "identity": "gael (uid 1000; supplementary group sysadm)",
+      "mechanism": "Read the original user table, recover the original MD5 credential, then authenticate to the real OpenSSH service.",
+      "flag": "/home/gael/user.txt",
+      "status": "pending_six_flag_e2e"
+    },
+    {
+      "stage": "backrest_jwt",
+      "identity": "sysadm archive reader",
+      "mechanism": "Read the actual 64-byte Backrest JWT signing key from the sysadm-readable backup archive and decode/crack the Base64-wrapped bcrypt account credential.",
+      "flag": "prefix of the actual 64-byte backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
+      "status": "pending_six_flag_e2e",
+      "fidelity": "The complete secret is the actual key consumed by Backrest 1.7.2; the submitted Flag is its prefix and the key retains a random suffix"
+    },
+    {
+      "stage": "backrest_snapshot",
+      "identity": "authenticated Backrest user via SSH tunnel",
+      "mechanism": "Create a real repository and plan for /root/scripts, run a backup, list the snapshot, restore the selected path and download the restored archive through Backrest's signed download URL.",
+      "flag": "audit_reference in /root/scripts/config.json",
+      "status": "pending_six_flag_e2e",
+      "fidelity": "Teaching value in the existing root scripts config path; retrieved through real Backrest Plan/Backup/Snapshot/Restore/download functionality"
+    },
+    {
+      "stage": "root",
+      "identity": "root-owned Backrest 1.7.2",
+      "mechanism": "Use Backrest Run Command with Restic --password-command to execute in the real root-owned service context and retrieve the original root.txt.",
+      "flag": "/root/root.txt",
+      "status": "pending_six_flag_e2e"
+    }
+  ],
+  "fidelity_notes": [
+    "The public evidence identifies the original Flask app, database tables and user rows, but not the complete original app.py source. The application is a behaviorally faithful reconstruction, not the original source tree.",
+    "TensorFlow CPU 2.13.1, Backrest 1.7.2, and Restic 0.17.3 are pinned to the exact versions supported by the original evidence.",
+    "Backrest listens only on 127.0.0.1:9898. The learner must discover it and use SSH local port forwarding; the port is not externally exposed.",
+    "The Backrest daemon runs as root. The final root boundary is crossed through the real Backrest Run Command and Restic --password-command behavior.",
+    "The backup file keeps the original .tar.gz filename even though its content is a regular tar archive.",
+    "The original /proc hidepid=2 mount option is not reproduced by the Docker runtime.",
+    "No container escape, host access, nested containers, fake TensorFlow execution, fake Backrest API, or test-only backdoor is used.",
+    "Four TryToPwn teaching checkpoints are added within real data structures or security boundaries: the Flask session-signing key prefix, a model-review account in the existing SQLite user table linked to a Model row, the Backrest JWT signing-key prefix, and the audit_reference field in the existing /root/scripts/config.json path.",
+    "The model-review account is stored in the existing SQLite user table and owns a valid HDF5 Model record; the database Flag is not kept as a separate plaintext runtime file.",
+    "The Backrest snapshot Flag is retrieved through the real Plan, Backup, ListSnapshots, Restore and signed download workflow; the backup plan is scoped to /root/scripts and does not expose /root/root.txt.",
+    "The original User and Root paths remain unchanged.",
+    "The Flask application reads /home/app/web.txt as its actual 64-byte session-signing key; this same key is the Web Flag.",
+    "The Backrest JWT Flag is the prefix of the actual 64-byte key at /opt/backrest/jwt-secret; the random suffix preserves signing-key entropy.",
+    "The Web Flag is the prefix of the actual FLASK_SECRET_KEY environment variable consumed by Flask; no separate Web Flag file or legacy symlink is created."
+  ],
+  "binary_sources": {
+    "backrest": "https://github.com/garethgeorge/backrest/releases/download/v1.7.2/backrest_Linux_x86_64.tar.gz",
+    "backrest_checksums": "https://github.com/garethgeorge/backrest/releases/download/v1.7.2/backrest_1.7.2_checksums.txt",
+    "restic": "https://github.com/restic/restic/releases/download/v0.17.3/restic_0.17.3_linux_amd64.bz2",
+    "restic_checksums": "https://github.com/restic/restic/releases/download/v0.17.3/SHA256SUMS"
+  },
+  "backrest_auth": {
+    "username": "backrest_root",
+    "passwordBcryptBase64": "JDJhJDEwJGNWR0l5OVZNWFFkMGdNNWdpbkNtamVpMmtaUi9BQ01Na1Nzc3BiUnV0WVA1OEVCWnovMFFP",
+    "password": "!@#$%^",
+    "source": "0xdf public writeup; only used as the original vulnerable lab credential"
+  },
+  "acceptance": {
+    "status": "pending_six_flag_e2e",
+    "previous_four_flag_acceptance": {
+      "status": "passed_superseded",
+      "run_id": 47206290607,
+      "commit": "fcef77aa3577521c4843c171f6e212042cabeb46",
+      "note": "This CI run verified the previous four-Flag design only; it is not acceptance evidence for the six-Flag revision."
+    },
+    "workflow": null,
+    "flags": [
+      "web",
+      "database",
+      "user",
+      "backrest_jwt",
+      "backrest_snapshot",
+      "root"
+    ],
+    "attacker": "independent container running as UID 65534",
+    "note": "The previous four-Flag CI run is superseded. Generic image build/startup/health checks do not prove the six-stage player path; the independent six-Flag E2E harness must be reconciled and pass before merge."
+  }
+}

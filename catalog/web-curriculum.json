@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-04",
-  "main_snapshot_commit": "746f35b46feeafa275bed0fc01c1d4b7028852a1",
+  "main_snapshot_commit": "3dfaf6984732c56659d926d2b005fbb4b2ea5911",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2878,6 +2878,53 @@
         "root": "sudo tcpdump post-rotation helper executes with effective UID 0 and verifies /root/root.txt is readable; immutable Root Flag value and location are separately checked against manifest.",
         "limitation": "No single uninterrupted external-client flow extracts the SSH credential through the Web foothold and continues through SSH to Root. Stage checks independently validate JSP/SQLite Web Flag retrieval, SSH login/User Flag, and tcpdump root-helper identity/readability."
       }
+    },
+    {
+      "id": "artificial",
+      "path": "labs/artificial",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot",
+        "command_injection"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "deserialization.unsafe-parse"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
+      "note": "HTB Artificial 已新增六阶段 TryToPwn 复刻：Flask session key、SQLite model 记录、原题 User、Backrest JWT key、Backrest 快照配置、原题 Root。Web 与综合 Linux Challenge 共用一台靶机。版本化 Manifest 与种子已提交；六阶段独立玩家侧 E2E 尚待完成，不将旧四 Flag CI 视为新设计验收。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Python 3.8, Flask, TensorFlow CPU 2.13.1, Backrest 1.7.2, Restic 0.17.3",
+        "initial_discovery": "AI model upload/prediction portal, public Dockerfile and requirements",
+        "key_constraint_or_mechanism": "Legacy Keras HDF5 Lambda deserialization; SQLite weak-MD5 credential storage; sysadm-readable Backrest archive; loopback-only backup service and root-owned Restic execution",
+        "attack_path": "Recon -> HDF5 Lambda deserialization -> SQLite model metadata -> MD5 credential recovery -> SSH gael -> Backrest archive/JWT -> SSH tunnel -> snapshot restore -> Root",
+        "incremental_learning_value": "One integrated chain connects ML model deserialization, application database discovery, Linux credentials, backup administration and the root service boundary. Focused Web and integrated Linux Challenges reuse one target.",
+        "confidence": "six-stage implementation and versioned release artifacts committed; independent six-stage player E2E pending"
+      },
+      "skill_mapping_stage": "pending_six_stage_player_side_e2e; granular skill mapping not yet marked validated",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "pending",
+      "ci_smoke_workflow": ".github/workflows/lab-images.yml",
+      "challenge_slugs": [
+        "artificial-web",
+        "artificial"
+      ],
+      "challenge_paths": [
+        "challenges/artificial-web/Artificial Web.md",
+        "challenges/artificial/Artificial.md"
+      ]
     }
   ],
   "backlog": [
