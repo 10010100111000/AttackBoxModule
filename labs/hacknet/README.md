@@ -46,7 +46,7 @@ The endpoint only renders users associated with a particular post. Enumeration t
 
 The public source shows `explore` decorated with `cache_page(60)` and Django's `FileBasedCache` at `/var/tmp/django_cache`. The cache directory is owned by sandy:www-data with mode 0777, while individual cache files are created with restrictive permissions. The encrypted SQL backups are deliberately world-readable, matching the reference machine; Sandy's home and GPG keyring remain private. The intended boundary is the writable directory entry: mikey can replace a cache filename without being able to edit the existing file's contents. The next cached `/explore` lookup deserializes the replacement under the Gunicorn process identity, sandy.
 
-The cache directory cleanup job runs every five minutes. Cache TTL is 60 seconds. During player verification, the same authenticated `/explore` cache key must be primed before replacing its directory entry and triggering the read.
+The cache directory cleanup job runs every five minutes. Cache TTL is 60 seconds. Django also stores a URL-scoped cache Header Registry entry in the same FileBasedCache directory. Priming `/explore` creates the real registry and page-cache records; the next request consults the registry before looking up the cached page. Manual verification must exercise that real registry-read path under the Gunicorn service identity, rather than merely proving that an arbitrary file can be written to the directory.
 
 ### Root: GPG private key and historical SQL snapshots
 
