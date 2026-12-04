@@ -107,15 +107,15 @@ jobs:
           flags = json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               for name, value in flags.items():
-                  env.write(f"EXPECTED_{name.upper()}_FLAG={value}\\n")
-              env.write("BASE_URL=http://127.0.0.1:18080\\n")
-              env.write("TARGET_HOST=127.0.0.1\\n")
-              env.write("SSH_PORT=18022\\n")
-              env.write("WEB_SHELL_URL=/ci-probe.php\\n")
-              env.write("CI_TEST_USERNAME=soulmate_ci\\n")
-              env.write(f"CI_TEST_PASSWORD=CI-{secrets.token_urlsafe(24)}\\n")
-              env.write("CRUSHFTP_CI_USERNAME=soulmate_ftp_ci\\n")
-              env.write(f"CRUSHFTP_CI_PASSWORD=FTP-{secrets.token_urlsafe(24)}\\n")
+                  env.write(f"EXPECTED_{name.upper()}_FLAG={value}\n")
+              env.write("BASE_URL=http://127.0.0.1:18080\n")
+              env.write("TARGET_HOST=127.0.0.1\n")
+              env.write("SSH_PORT=18022\n")
+              env.write("WEB_SHELL_URL=/ci-probe.php\n")
+              env.write("CI_TEST_USERNAME=soulmate_ci\n")
+              env.write(f"CI_TEST_PASSWORD=CI-{secrets.token_urlsafe(24)}\n")
+              env.write("CRUSHFTP_CI_USERNAME=soulmate_ftp_ci\n")
+              env.write(f"CRUSHFTP_CI_PASSWORD=FTP-{secrets.token_urlsafe(24)}\n")
           PY
       - name: Lint shell and Python sources
         run: |
