@@ -105,6 +105,9 @@ def main() -> None:
     login(alice, "smoke-alice@trytopwn.test", "0xdf")
     login(bob, "smoke-bob@trytopwn.test", "0xdf2")
 
+    mikey_profile = alice.get(BASE + "/profile/4", timeout=15)
+    require(mikey_profile.status_code == 200 and "moderation_note" not in mikey_profile.text, "The private moderation note leaked through the normal profile page")
+
     alice_profile = alice.get(BASE + "/profile", allow_redirects=True, timeout=15)
     alice_match = re.search(r"/profile/(\d+)", alice_profile.url)
     require(alice_match is not None and int(alice_match.group(1)) == 27, "First player account did not receive the expected post-seed ID")
