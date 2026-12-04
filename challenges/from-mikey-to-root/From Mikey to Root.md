@@ -5,12 +5,12 @@ tags:
   - Insecure Deserialization
   - SSH
   - GPG
-summary: An integrated Linux target begins as a Django social network and progresses from a web foothold through a service account to root.
+summary: An integrated Linux target progresses from a Django social network through a service account and encrypted database archives to root.
 level: medium
 lab: hacknet
 ---
 
-This is the integrated HackNet challenge. Start at the social-network application, establish the initial Linux foothold, and continue through the target's local services and recovery data until you obtain root access.
+This is the integrated HackNet challenge. Start at the social-network application and follow the complete attack path through the initial Linux account, the web service identity, encrypted historical backups and root. Each major assessment milestone has its own Flag. The target remains a single instance throughout the challenge.
 
 **Access:** `http://hacknet.trytopwn.test/`
 
@@ -20,14 +20,39 @@ Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` fi
 <TARGET_IP> hacknet.trytopwn.test
 ```
 
-The target uses one instance throughout the challenge. The Web Security exercise uses the same image for a focused first-stage assessment; this integrated exercise includes both the User and Root Flag stages.
-
 ~~~quiz
-title: Retrieve the ordinary Linux user's Flag
+title: Recover the Web assessment marker
 kind: flag
 prompt: |
-  Submit the complete User Flag belonging to the initial Linux account.
+  Submit the marker recovered from the private member record exposed by the likes view.
+answer: "TTP{y7rlhudjleadxyfk}"
+match: trim
+~~~
+
+~~~quiz
+title: Retrieve the initial Linux user's Flag
+kind: flag
+prompt: |
+  Submit the User Flag belonging to the initial Linux account.
 answer: "TTP{m7x4q2k6v5n3p7ra}"
+match: trim
+~~~
+
+~~~quiz
+title: Reach the web service identity
+kind: flag
+prompt: |
+  After obtaining execution as the web service identity, submit the checkpoint marker found in its private home directory.
+answer: "TTP{bd5arylrndjvuvj2}"
+match: trim
+~~~
+
+~~~quiz
+title: Analyze the encrypted historical backups
+kind: flag
+prompt: |
+  Recover the archive marker from the incremental SQL backup after decrypting and comparing the snapshots.
+answer: "TTP{aoj3hggcpgi4p5r6}"
 match: trim
 ~~~
 
