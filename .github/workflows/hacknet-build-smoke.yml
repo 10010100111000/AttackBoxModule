@@ -90,6 +90,8 @@ jobs:
         run: |
           set -euo pipefail
           docker exec hacknet-smoke-target passwd -S sandy | awk '$2 == "P" { ok=1 } END { exit !ok }'
+          docker exec hacknet-smoke-target passwd -S mikey | awk '$2 == "P" { ok=1 } END { exit !ok }'
+          docker exec hacknet-smoke-target passwd -S root | awk '$2 == "P" { ok=1 } END { exit !ok }'
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/mikey/.sudo_as_admin_successful)" = "mikey:mikey:644"
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.ssh)" = "sandy:www-data:755"
           docker exec hacknet-smoke-target sh -ec 'test "$(cat /root/.hacknet-root-password)" = "h4ck3rs4re3veRywh3re99"'
