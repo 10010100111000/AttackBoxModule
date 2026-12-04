@@ -3,27 +3,20 @@ declare(strict_types=1);
 require_once __DIR__ . '/../src/bootstrap.php';
 
 $user = current_user();
-$statement = db()->query(
-    "SELECT username, name, bio, profile_pic
-     FROM users
-     WHERE username <> 'admin'
-     ORDER BY created_at DESC
-     LIMIT 6"
-);
-$profiles = $statement->fetchAll();
 render_header('Discover');
 ?>
 <section class="hero">
     <div class="hero-copy">
         <p class="eyebrow">A little more human, a little less scrolling</p>
         <h1>Meet someone who feels like <em>your kind of person.</em></h1>
-        <p class="hero-lede">A thoughtful community for genuine introductions, shared interests and conversations that go somewhere.</p>
+        <p class="hero-lede">A thoughtful place for genuine introductions, shared interests and conversations that go somewhere.</p>
         <div class="hero-actions">
             <?php if ($user !== null): ?>
-                <a class="button button-primary" href="/profile.php">Complete your profile</a>
+                <a class="button button-primary" href="/dashboard.php">Open your dashboard</a>
+                <a class="button button-secondary" href="/profile.php">Edit your profile</a>
             <?php else: ?>
                 <a class="button button-primary" href="/register.php">Create your profile</a>
-                <a class="button button-secondary" href="/login.php">I already have an account</a>
+                <a class="button button-secondary" href="/login">I already have an account</a>
             <?php endif; ?>
         </div>
         <div class="hero-proof"><span class="proof-dot"></span><span>Real people. Real conversations. Your pace.</span></div>
@@ -35,24 +28,22 @@ render_header('Discover');
     </div>
 </section>
 <section class="section-heading">
-    <div><p class="eyebrow">The community</p><h2>People, not profiles.</h2></div>
-    <p>Share a little about yourself and discover people with something in common.</p>
+    <div><p class="eyebrow">A thoughtful beginning</p><h2>People, not checklists.</h2></div>
+    <p>Share a little about yourself, be clear about what matters to you, and let conversations develop naturally.</p>
 </section>
-<?php if ($profiles !== []): ?>
-<section class="profile-grid" aria-label="Community members">
-    <?php foreach ($profiles as $profile): ?>
-        <article class="profile-card">
-            <?php if (!empty($profile['profile_pic'])): ?>
-                <img src="/<?= h((string) $profile['profile_pic']) ?>" alt="" class="profile-photo">
-            <?php else: ?>
-                <div class="profile-placeholder"><?= h(strtoupper(substr((string) ($profile['name'] ?: $profile['username']), 0, 1))) ?></div>
-            <?php endif; ?>
-            <div class="profile-card-body"><h3><?= h((string) ($profile['name'] ?: $profile['username'])) ?></h3><p><?= h((string) ($profile['bio'] ?: 'Here to meet good people and share good stories.')) ?></p></div>
-        </article>
-    <?php endforeach; ?>
+<section class="profile-grid" aria-label="Ways to connect">
+    <article class="profile-card">
+        <div class="profile-placeholder">♡</div>
+        <div class="profile-card-body"><h3>Start with a story</h3><p>A few honest details make it easier for someone to find a reason to say hello.</p></div>
+    </article>
+    <article class="profile-card">
+        <div class="profile-placeholder">✦</div>
+        <div class="profile-card-body"><h3>Share common ground</h3><p>Talk about your interests and the things you enjoy doing in your own time.</p></div>
+    </article>
+    <article class="profile-card">
+        <div class="profile-placeholder">☼</div>
+        <div class="profile-card-body"><h3>Take it at your pace</h3><p>Keep your profile up to date and choose what you want to share with others.</p></div>
+    </article>
 </section>
-<?php else: ?>
-<div class="empty-community"><span class="empty-icon">✦</span><h3>Your story can be the first.</h3><p>Create a profile and help this little community get started.</p></div>
-<?php endif; ?>
 <section class="closing-banner"><div><p class="eyebrow">A good place to begin</p><h2>Be open to a better conversation.</h2></div><a class="button button-light" href="<?= $user !== null ? '/profile.php' : '/register.php' ?>">Get started <span aria-hidden="true">→</span></a></section>
 <?php render_footer(); ?>
