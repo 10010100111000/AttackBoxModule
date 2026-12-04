@@ -1,0 +1,166 @@
+name: Soulmate core PHP, OpenSSH and Erlang acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-soulmate
+    paths:
+      - "labs/soulmate/**"
+      - "scripts/generate_soulmate_release.py"
+      - "challenges/authentication/soulmate/**"
+      - "challenges/file-security/soulmate/**"
+      - "challenges/network-services/soulmate/**"
+      - "challenges/linux-privilege-escalation/soulmate/**"
+      - "challenges/integrated/soulmate/**"
+      - ".github/workflows/soulmate-core-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/soulmate/**"
+      - "scripts/generate_soulmate_release.py"
+      - "challenges/authentication/soulmate/**"
+      - "challenges/file-security/soulmate/**"
+      - "challenges/network-services/soulmate/**"
+      - "challenges/linux-privilege-escalation/soulmate/**"
+      - "challenges/integrated/soulmate/**"
+      - ".github/workflows/soulmate-core-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soulmate-core-e2e
+  cancel-in-progress: false
+
+jobs:
+  core-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: docker/setup-buildx-action@v3
+      - name: Install independent player dependencies
+        run: python -m pip install --disable-pip-version-check --no-cache-dir requests==2.32.3 paramiko==3.5.1
+      - name: Generate isolated CI release and synchronize all Challenge answers
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_soulmate_release.py --version 0.0.0
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/soulmate/flags/releases/0.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"admin", "web", "credential", "user", "root"}
+          assert len(set(flags.values())) == 5
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"labs/soulmate/flags/{name}.txt").read_text().strip() == value
+          expected = {
+              "challenges/authentication/soulmate/CrushFTP Admin Access.md": [flags["admin"]],
+              "challenges/file-security/soulmate/PHP Webshell Upload.md": [flags["web"]],
+              "challenges/network-services/soulmate/Erlang Credentials.md": [flags["credential"]],
+              "challenges/network-services/soulmate/SSH Foothold.md": [flags["user"]],
+              "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md": [flags["root"]],
+              "challenges/integrated/soulmate/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+          }
+          for filename, answers in expected.items():
+              content = (root / filename).read_text()
+              assert "lab: soulmate" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
+          print("PASS: five CI Flags match five baked seeds and six Challenge documents")
+          PY
+      - name: Lint PHP, shell and Python sources
+        run: |
+          set -euo pipefail
+          find labs/soulmate/public labs/soulmate/src labs/soulmate/scripts -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          bash -n labs/soulmate/scripts/entrypoint.sh labs/soulmate/scripts/healthcheck.sh labs/soulmate/scripts/provision-crushftp.sh labs/soulmate/tests/core-runtime.sh
+          python3 -m py_compile labs/soulmate/tests/acceptance.py scripts/generate_soulmate_release.py
+      - name: Build core-only target (no proprietary CrushFTP binary)
+        run: |
+          docker buildx build --pull --progress=plain --load \
+            --build-arg CRUSHFTP_REQUIRED=0 \
+            -f labs/soulmate/Dockerfile \
+            -t ttp-soulmate:core labs/soulmate
+          docker image inspect ttp-soulmate:core --format 'CORE_IMAGE_SIZE_BYTES={{.Size}}'
+      - name: Start isolated target
+        run: |
+          set -euo pipefail
+          docker run -d --name soulmate \
+            --memory 512m --cpus 1 --pids-limit 128 \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:18022:22 \
+            ttp-soulmate:core
+          ready=0
+          for attempt in $(seq 1 300); do
+            state="$(docker inspect -f '{{.State.Status}}' soulmate)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+              docker logs soulmate
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then
+            docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+            docker logs soulmate
+            exit 1
+          fi
+      - name: Verify baked Flag locations, permissions, process identity and private listeners
+        run: |
+          set -euo pipefail
+          docker cp labs/soulmate/tests/core-runtime.sh soulmate:/tmp/core-runtime.sh
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          flags=json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
+          args=["docker","exec"]
+          for name,value in flags.items():
+              args += ["-e",f"EXPECTED_{name.upper()}_FLAG={value}"]
+          args += ["soulmate","bash","/tmp/core-runtime.sh"]
+          subprocess.run(args,check=True)
+          PY
+      - name: Run independent PHP, OpenSSH and Erlang player acceptance
+        env:
+          TARGET_HOST: 127.0.0.1
+          BASE_URL: http://127.0.0.1:18080
+          SSH_PORT: "18022"
+          CI_TEST_USERNAME: ci_soulmate_${{ github.run_id }}
+          CI_TEST_PASSWORD: Soulmate-CI-${{ github.run_id }}-2026
+        run: |
+          set -euo pipefail
+          export EXPECTED_USER_FLAG="$(python3 -c 'import json;print(json.load(open("labs/soulmate/flags/releases/0.0.0.json"))["flags"]["user"])')"
+          export EXPECTED_ROOT_FLAG="$(python3 -c 'import json;print(json.load(open("labs/soulmate/flags/releases/0.0.0.json"))["flags"]["root"])')"
+          python3 labs/soulmate/tests/acceptance.py
+      - name: Verify SQLite and uploaded profile survive container restart
+        env:
+          CI_TEST_USERNAME: ci_soulmate_${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          docker restart soulmate >/dev/null
+          ready=0
+          for attempt in $(seq 1 90); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' soulmate)" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then docker logs soulmate; exit 1; fi
+          docker exec -e CI_TEST_USERNAME="$CI_TEST_USERNAME" soulmate php -r '
+          $pdo = new PDO("sqlite:/var/www/soulmate.htb/data/soulmate.db");
+          $q = $pdo->prepare("SELECT name, profile_pic FROM users WHERE username = :username");
+          $q->execute([":username" => getenv("CI_TEST_USERNAME")]);
+          $row = $q->fetch(PDO::FETCH_ASSOC);
+          if (!$row || $row["name"] !== "CI Soulmate Updated" || !$row["profile_pic"]) { exit(1); }
+          $path = "/var/www/soulmate.htb/public/" . $row["profile_pic"];
+          if (!is_file($path) || filesize($path) < 20) { exit(1); }
+          echo "PASS: SQLite profile and uploaded image survive a container restart\n";
+          '
+      - name: Record runtime resources
+        run: docker stats --no-stream soulmate --format "Soulmate core memory={{.MemUsage}} pids={{.PIDs}}"
+      - name: Clean up
+        if: always()
+        run: |
+          docker logs soulmate 2>/dev/null || true
+          docker rm -f soulmate 2>/dev/null || true
+          docker image rm ttp-soulmate:core 2>/dev/null || true

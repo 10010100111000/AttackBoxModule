@@ -13,7 +13,7 @@ fi
 # switch in the container entrypoint. The learner uses the real User Manager
 # to create the exploit-created account's VFS mappings.
 for attempt in $(seq 1 180); do
-    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:8080/WebInterface/ 2>/dev/null || true)"
+    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:8080/ 2>/dev/null || true)"
     case "$status" in
         200|301|302|401|403)
             touch "$MARKER"

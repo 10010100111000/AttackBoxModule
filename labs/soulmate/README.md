@@ -3,7 +3,7 @@
 **Status:** implementation in progress; core PHP/SSH services scaffolded. Full target acceptance is blocked on an authorized CrushFTP binary.
 
 - Source write-up: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html
-- Selected branch: \`lab/htb-soulmate\`
+- Selected branch: `lab/htb-soulmate`
 - Target: one Linux container, multiple real services, five immutable Flags and six Challenges.
 
 ## Reconstructed service layout
@@ -16,17 +16,17 @@
 | Erlang/OTP SSH daemon | loopback TCP/2222 | Erlang Shell running in the daemon's root process |
 | EPMD | loopback TCP/4369 | Erlang node discovery; not published |
 
-Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is \`ftp.soulmate.trytopwn.test\`; the main site is \`soulmate.trytopwn.test\`. Add both names to the player's hosts file, pointing at the assigned target IP.
+Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is `ftp.soulmate.trytopwn.test`; the main site is `soulmate.trytopwn.test`. Add both names to the player's hosts file, pointing at the assigned target IP.
 
 The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It includes registration, login, profile editing, SQLite persistence and image upload. It is not claimed to be the unavailable original source tree.
 
 ## Intended learning path and Flags
 
-1. **CrushFTP admin access** — reproduce the real CVE-2025-31161 authentication bypass and reach the management UI. Admin Flag: \`/opt/crushftp/flags/admin.txt\`.
-2. **VFS to PHP execution** — use the real CrushFTP User Manager/VFS to map Ben's \`/webProd\` directory to the actual PHP document root, upload a PHP file, and prove execution as \`www-data\`. Web Flag: \`/var/www/soulmate.htb/data/web.txt\`.
-3. **Erlang credential discovery** — inspect the real Erlang SSH startup script and configuration. Credential Flag: \`/usr/local/lib/erlang_login/credential.flag\`.
-4. **OpenSSH foothold** — authenticate as \`ben\` and read \`/home/ben/user.txt\`.
-5. **Erlang root boundary** — connect to loopback TCP/2222 and verify the Erlang Shell runs in the root-owned daemon process; read \`/root/root.txt\`.
+1. **CrushFTP admin access** — reproduce the real CVE-2025-31161 authentication bypass and reach the management UI. Admin Flag: `/opt/crushftp/flags/admin.txt`.
+2. **VFS to PHP execution** — use the real CrushFTP User Manager/VFS to map Ben's `/webProd` directory to the actual PHP document root, upload a PHP file, and prove execution as `www-data`. Web Flag: `/var/www/soulmate.htb/data/web.txt`.
+3. **Erlang credential discovery** — inspect the real Erlang SSH startup script and configuration. Credential Flag: `/usr/local/lib/erlang_login/credential.flag`.
+4. **OpenSSH foothold** — authenticate as `ben` and read `/home/ben/user.txt`.
+5. **Erlang root boundary** — connect to loopback TCP/2222 and verify the Erlang Shell runs in the root-owned daemon process; read `/root/root.txt`.
 
 The selected OTP runtime is **27.2.5** (ERTS 15.2.5), matching the version fingerprint in the public source research. The source write-up documents the Root transition: reuse the ben credential to SSH to loopback TCP/2222; the real Erlang SSH daemon starts an Erlang Shell inside its root-owned VM. Acceptance must prove os:cmd("id") returns UID 0 and file:read_file("/root/root.txt") returns the Root Flag. This is a service-configuration/privilege-boundary path, not a CVE-2025-32433 exploit; no such CVE exploitation claim is made.
 
@@ -38,25 +38,25 @@ CrushFTP is proprietary software. No CrushFTP JAR or ZIP is stored in Git, and n
 
 The reconstruction currently targets CrushFTP **10.8.0 build 4** as a research-compatible vulnerable build. This is a chosen implementation version within the affected range for CVE-2025-31161; the exact build on the retired HTB machine has not been independently established. See [vendor dependency instructions](vendor/README.md).
 
-The Dockerfile accepts an authorized archive as a BuildKit secret named \`crushftp_archive\` and verifies its SHA-256. Without that archive it builds a **core-only engineering image**; that image is not a deployable Soulmate target and does not simulate CrushFTP.
+The Dockerfile accepts an authorized archive as a BuildKit secret named `crushftp_archive` and verifies its SHA-256. Without that archive it builds a **core-only engineering image**; that image is not a deployable Soulmate target and does not simulate CrushFTP.
 
 ## Build and checks
 
 Core-only engineering build:
 
-\`\`\`sh
+```sh
 docker buildx build --load -f labs/soulmate/Dockerfile -t ttp-soulmate:core labs/soulmate
-\`\`\`
+```
 
 Full target build, only with an authorized archive and permission to use it:
 
-\`\`\`sh
+```sh
 docker buildx build --load \\
   --secret id=crushftp_archive,src=/secure/path/CrushFTP10_10.8.0_4.zip \\
   --build-arg CRUSHFTP_SHA256="$(sha256sum /secure/path/CrushFTP10_10.8.0_4.zip | cut -d' ' -f1)" \\
   --build-arg CRUSHFTP_REQUIRED=1 \\
   -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
-\`\`\`
+```
 
 The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH Shell and service isolation. It cannot validate the CrushFTP authentication bypass, VFS upload or uninterrupted Web-to-Root chain until the authorized binary is supplied. Do not interpret a core CI pass as full target acceptance.
 
@@ -65,5 +65,5 @@ The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH She
 - One target container; no Docker socket, privileged mode, host PID namespace or container escape.
 - Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
 - CrushFTP, when present, runs as an unprivileged service account. The Ben VFS mapping exposes the intended web document root for upload; the CrushFTP process itself is not treated as a filesystem sandbox.
-- Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to \`127.0.0.1:2222\`.
+- Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to `127.0.0.1:2222`.
 - Image size and runtime RSS/PID metrics must be measured after the complete licensed build; no estimate is presented as a measurement.
