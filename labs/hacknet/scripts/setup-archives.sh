@@ -11,18 +11,18 @@ LINUX_ROOT_PASSWORD="$(cat /root/.hacknet-root-password)"
 GPG_KEY_PASSPHRASE="$(cat /root/.hacknet-gpg-passphrase)"
 BACKUP_STAGE_FLAG="$(cat /root/.hacknet-backup-flag)"
 
-mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e \
+mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e \
   "DROP DATABASE IF EXISTS hacknet_archive; CREATE DATABASE hacknet_archive CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
 
-mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --single-transaction hacknet \
-  | mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive
+mariadb-dump --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --single-transaction hacknet \
+  | mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive
 
-mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/base-messages.sql"
-BASE_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
+mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/base-messages.sql"
+BASE_MESSAGE_COUNT="$(mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
 test "$BASE_MESSAGE_COUNT" = "46"
-mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup01.sql
+mariadb-dump --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup01.sql
 
-mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive <<SQL
+mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive <<SQL
 INSERT INTO SocialNetwork_socialmessage (id,date,text,is_read,recipient_id,sender_id) VALUES
 (47,'2024-12-29 20:29:36.987384','Hey, can you share the MySQL root password with me? I need to make some changes to the database.',1,22,18),
 (48,'2024-12-29 20:29:55.938483','The root password? What kind of changes are you planning?',1,18,22),
@@ -32,21 +32,25 @@ INSERT INTO SocialNetwork_socialmessage (id,date,text,is_read,recipient_id,sende
 (52,'2024-12-29 20:31:16.112930','Cool. If anything goes wrong, ping me immediately.',0,18,22),
 (53,'2024-12-29 20:31:45.000000','Backup review marker: ${BACKUP_STAGE_FLAG}.',1,22,18);
 SQL
-SECOND_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
+SECOND_MESSAGE_COUNT="$(mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
 test "$SECOND_MESSAGE_COUNT" = "53"
 if grep -Fq "${LINUX_ROOT_PASSWORD}" /tmp/backup01.sql; then
     echo "Root credential leaked into baseline backup01" >&2
     exit 1
 fi
-mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup02.sql
+if grep -Fq "${BACKUP_STAGE_FLAG}" /tmp/backup01.sql; then
+    echo "Backup checkpoint marker leaked into baseline backup01" >&2
+    exit 1
+fi
+mariadb-dump --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup02.sql
 grep -Fq "Alright. But be careful, okay? Here’s the password: ${LINUX_ROOT_PASSWORD}. Let me know when you’re done." /tmp/backup02.sql
 grep -Fq "Backup review marker: ${BACKUP_STAGE_FLAG}." /tmp/backup02.sql
 
-mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/add_followup.sql"
-THIRD_MESSAGE_COUNT="$(mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
+mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive < "$ARCHIVE_SOURCE/add_followup.sql"
+THIRD_MESSAGE_COUNT="$(mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" hacknet_archive -N -e 'SELECT COUNT(*) FROM SocialNetwork_socialmessage')"
 test "$THIRD_MESSAGE_COUNT" = "54"
-mariadb-dump --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup03.sql
-mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e "DROP DATABASE hacknet_archive;"
+mariadb-dump --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" --skip-comments --compact --single-transaction hacknet_archive > /tmp/backup03.sql
+mariadb --default-character-set=utf8mb4 --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e "DROP DATABASE hacknet_archive;"
 
 install -d -o sandy -g sandy -m 0700 /home/sandy/.gnupg
 chown -R sandy:sandy /home/sandy/.gnupg
