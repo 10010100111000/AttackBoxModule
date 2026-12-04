@@ -91,7 +91,7 @@
     "status": "complete",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
     "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416214453",
-    "tested_commit": "632e03fc5c3149d4d3af0a800bda6fed5fc24acc",
+    "tested_commit": "4d3dc875960c618933f494c074e2758a789d191a",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -154,7 +154,7 @@
     "manual_player_path_status": "verified",
     "manual_player_path_helper": "labs/hacknet/tests/run_player_path.py",
     "player_path_run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959",
-    "player_path_commit": "632e03fc5c3149d4d3af0a800bda6fed5fc24acc",
+    "player_path_commit": "a74d829022174442d1435901891ccb6535d49336",
     "player_path_workflow": ".github/workflows/hacknet-player-path.yml"
   },
   "measured_runtime": {
