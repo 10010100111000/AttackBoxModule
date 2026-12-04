@@ -15,7 +15,7 @@ RUN curl -fsSL "https://codeload.github.com/erlang/otp/tar.gz/7b8942ef7b540bbd13
  && mv otp-7b8942ef7b540bbd1393999e56d0e96b6ab3c276 otp
 WORKDIR /tmp/otp
 RUN ./configure --prefix=/opt/erlang \
-      --without-javac --without-wx --without-odbc \
+      --without-javac --without-wx --without-odbc --without-et \
       --without-debugger --without-observer --without-common_test \
       --without-diameter --without-megaco --without-snmp \
  && make -j2 \
