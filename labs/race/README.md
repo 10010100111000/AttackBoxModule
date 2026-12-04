@@ -46,6 +46,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Real Grav password-reset email captured by the loopback-only Mailpit SMTP service.
 - Chromium-driven native reset form submission and Patrick login.
 - Grav Admin Add → Add Page, content creation, save, edit and re-save through the real browser UI.
+- Grav Admin page deletion through the real browser UI, Pages-list removal and public HTTP 404.
 - Public page rendering and persistence after restarting the target container.
 - CVE-2024-28116 payload executing as www-data and reading the exact Web Flag through that real execution context.
 - SSH/cron service startup and exact filesystem ownership/modes.

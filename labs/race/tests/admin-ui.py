@@ -6,7 +6,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("RACE_BASE_URL", "http://127.0.0.1:18081/racers").rstrip("/")
-TOKEN = os.environ["RACE_RESET_TOKEN"]
+TOKEN = os.environ.get("RACE_RESET_TOKEN", "")
 PASSWORD = os.environ["RACE_UI_TEST_SECRET"]
 SLUG = "race-ci-admin-ui"
 CREATED = "Created through the real Grav Admin page editor."
@@ -52,7 +52,78 @@ def save_page(page, expected_content):
     )
 
 
+def delete_page_after_restart():
+    """Delete the persisted page through the native Grav Admin UI."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        context = browser.new_context(viewport={"width": 1440, "height": 1000})
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        try:
+            response = page.goto(f"{BASE}/admin/login", wait_until="domcontentloaded")
+            assert response and response.status == 200, "Grav Admin login page did not load for delete"
+            username = page.locator('input[name="data[username]"]')
+            password = page.locator('input[name="data[password]"]')
+            assert username.count() == 1 and password.count() == 1, "native Admin login fields missing"
+            username.fill("patrick")
+            password.fill(PASSWORD)
+            page.locator('button[name="task"][value="login"]').click()
+            page.wait_for_load_state("domcontentloaded")
+            assert page.locator("#admin-sidebar").count() == 1, (
+                "Patrick did not obtain an authenticated Grav Admin session for delete"
+            )
+
+            page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
+            item = page.locator(f'.page-item[data-nav-id="/{SLUG}"]')
+            assert item.count() == 1, "persisted page is missing from the native Pages list"
+            delete_link = item.locator("a.page-delete")
+            assert delete_link.count() == 1, "native page Delete action is missing"
+            delete_url = delete_link.get_attribute("data-delete-url")
+            if delete_url:
+                delete_link.click()
+                modal = page.locator('[data-remodal-id="delete"]')
+                modal.wait_for(state="visible", timeout=10000)
+                secure_field = modal.locator("#secure-delete-field")
+                if secure_field.count():
+                    secure_field.fill("DELETE")
+                    secure_field.press("End")
+                action = modal.locator("[data-delete-action]")
+                assert action.count() == 1, "native Delete confirmation action is missing"
+                action.click()
+            else:
+                delete_link.click()
+
+            page.wait_for_url(
+                re.compile(r"/racers/admin/pages/?(?:[?#]|$)"),
+                timeout=20000,
+            )
+            assert page.locator(f'.page-item[data-nav-id="/{SLUG}"]').count() == 0, (
+                "deleted page is still present in the native Pages list"
+            )
+            response = page.goto(f"{BASE}/{SLUG}", wait_until="domcontentloaded")
+            assert response and response.status == 404, (
+                f"deleted public page should return HTTP 404, got {response.status if response else 'no response'}"
+            )
+            assert not errors, f"browser JavaScript errors during page deletion: {errors}"
+            print("PASS: native Grav Admin page deletion, list refresh and public HTTP 404")
+        except Exception:
+            try:
+                page.screenshot(path="/tmp/race-admin-delete-failure.png", full_page=True)
+                print("DEBUG screenshot: /tmp/race-admin-delete-failure.png", file=sys.stderr)
+                print("DEBUG URL: " + page.url, file=sys.stderr)
+                print("DEBUG page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
+            except Exception as diagnostic_error:
+                print("DEBUG diagnostics unavailable: " + str(diagnostic_error), file=sys.stderr)
+            raise
+        finally:
+            context.close()
+            browser.close()
+
+
 def main():
+    if not TOKEN:
+        raise RuntimeError("RACE_RESET_TOKEN is required for the initial password-reset and page-create test")
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
@@ -147,4 +218,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--delete" in sys.argv:
+        delete_page_after_restart()
+    else:
+        main()

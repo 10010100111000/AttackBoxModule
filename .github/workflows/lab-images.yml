@@ -303,6 +303,9 @@ jobs:
             docker exec "$test_container" grep -Fq 'Edited and saved through the real Grav Admin page editor.' /var/www/html/racers/user/pages/race-ci-admin-ui/default.md
             docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-admin-ui | grep -Fq "Edited and saved through the real Grav Admin page editor."'
             echo "PASS: Admin UI-created and edited page persisted across container restart"
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py --delete
+            docker exec "$test_container" test ! -e /var/www/html/racers/user/pages/race-ci-admin-ui/default.md
+            echo "PASS: Admin-created page deleted through the real Grav Admin UI"
             expected_web_flag="$(cat labs/race/flags/web.txt)"
             expected_user_flag="$(cat labs/race/flags/user.txt)"
             expected_root_flag="$(cat labs/race/flags/root.txt)"
