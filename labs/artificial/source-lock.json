@@ -7,7 +7,7 @@
     "https://erichogue.ca/2025/10/HTB/Artificial",
     "https://4xura.com/writeups-for-ctfs/htb-writeup-artificial/"
   ],
-  "status": "six-stage single-machine reconstruction implemented; final six-Flag player-side E2E pending",
+  "status": "six-stage reconstruction implemented; final independent-player E2E pending",
   "components": [
     {
       "name": "OS",
@@ -79,8 +79,8 @@
     {
       "stage": "web",
       "identity": "app (uid 1001)",
-      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the complete 64-byte Flask session-signing key from /home/app/.flask-secret (also exposed through a legacy E2E symlink at /home/app/web.txt), which the real Flask application loads as app.secret_key.",
-      "flag": "/home/app/.flask-secret (the actual Flask session-signing key)",
+      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the actual 64-byte Flask session-signing key from the Gunicorn worker's FLASK_SECRET_KEY environment variable; Flask consumes the same key as app.secret_key.",
+      "flag": "prefix of the 64-byte FLASK_SECRET_KEY environment variable configured for the real Flask/Gunicorn process",
       "status": "pending_six_flag_e2e"
     },
     {
@@ -89,7 +89,7 @@
       "mechanism": "Read the existing SQLite user table and recover the Flag embedded in the username of a valid model-review account; that account owns a real model record in the existing model table.",
       "flag": "SQLite user.username field (linked to a valid Model record)",
       "status": "pending_six_flag_e2e",
-      "fidelity": "TryToPwn teaching record in existing Model table; no new table or endpoint"
+      "fidelity": "TryToPwn teaching account in the existing user table, linked to a valid model record; no new table or endpoint"
     },
     {
       "stage": "user",
@@ -101,10 +101,10 @@
     {
       "stage": "backrest_jwt",
       "identity": "sysadm archive reader",
-      "mechanism": "Read the complete actual Backrest JWT signing key from the sysadm-readable backup archive and decode/crack the Base64-wrapped bcrypt account credential.",
-      "flag": "the complete 64-byte backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
+      "mechanism": "Read the actual 64-byte Backrest JWT signing key from the sysadm-readable backup archive and decode/crack the Base64-wrapped bcrypt account credential.",
+      "flag": "prefix of the actual 64-byte backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
       "status": "pending_six_flag_e2e",
-      "fidelity": "The secret is the actual key consumed by Backrest 1.7.2; the Flag is its prefix and the key retains a random suffix"
+      "fidelity": "The complete secret is the actual key consumed by Backrest 1.7.2; the submitted Flag is its prefix and the key retains a random suffix"
     },
     {
       "stage": "backrest_snapshot",
@@ -130,13 +130,13 @@
     "The backup file keeps the original .tar.gz filename even though its content is a regular tar archive.",
     "The original /proc hidepid=2 mount option is not reproduced by the Docker runtime.",
     "No container escape, host access, nested containers, fake TensorFlow execution, fake Backrest API, or test-only backdoor is used.",
-    "Four TryToPwn teaching checkpoints are added within real data structures or security boundaries: the Flask session-signing key prefix, an existing SQLite Model row, the Backrest JWT signing-key prefix, and the audit_reference field in the existing /root/scripts/config.json path.",
-    "The database model record is owned by the existing 0xdf app account and points to a valid HDF5 model; the database Flag is not kept as a separate plaintext runtime file.",
+    "Four TryToPwn teaching checkpoints are added within real data structures or security boundaries: the Flask session-signing key prefix, a model-review account in the existing SQLite user table linked to a Model row, the Backrest JWT signing-key prefix, and the audit_reference field in the existing /root/scripts/config.json path.",
+    "The model-review account is stored in the existing SQLite user table and owns a valid HDF5 Model record; the database Flag is not kept as a separate plaintext runtime file.",
     "The Backrest snapshot Flag is retrieved through the real Plan, Backup, ListSnapshots, Restore and signed download workflow; the backup plan is scoped to /root/scripts and does not expose /root/root.txt.",
     "The original User and Root paths remain unchanged.",
     "The Flask application reads /home/app/web.txt as its actual 64-byte session-signing key; this same key is the Web Flag.",
-    "The Backrest JWT Flag is the complete 64-byte key at /opt/backrest/jwt-secret, not a prefix marker.",
-    "The old independent player harness reads /home/app/web.txt, which is a symlink to the real /home/app/.flask-secret session key; there is one key value, not two independent Flags."
+    "The Backrest JWT Flag is the prefix of the actual 64-byte key at /opt/backrest/jwt-secret; the random suffix preserves signing-key entropy.",
+    "The Web Flag is the prefix of the actual FLASK_SECRET_KEY environment variable consumed by Flask; no separate Web Flag file or legacy symlink is created."
   ],
   "binary_sources": {
     "backrest": "https://github.com/garethgeorge/backrest/releases/download/v1.7.2/backrest_Linux_x86_64.tar.gz",
@@ -151,7 +151,7 @@
     "source": "0xdf public writeup; only used as the original vulnerable lab credential"
   },
   "acceptance": {
-    "status": "pending_six_flag_revalidation",
+    "status": "pending_six_flag_e2e",
     "previous_four_flag_acceptance": {
       "status": "passed_superseded",
       "run_id": 47206290607,
@@ -167,6 +167,7 @@
       "backrest_snapshot",
       "root"
     ],
-    "attacker": "independent container running as UID 65534"
+    "attacker": "independent container running as UID 65534",
+    "note": "The earlier four-Flag CI run is superseded; only the new six-stage independent-player E2E is valid acceptance evidence."
   }
 }
