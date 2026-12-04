@@ -1,0 +1,87 @@
+name: HackNet isolated player-path acceptance
+
+on:
+  # One-off acceptance runner. This file-only push trigger keeps the attack chain
+  # out of the normal build/smoke workflow and runs only when this verifier is added.
+  push:
+    branches:
+      - lab/htb-hacknet
+    paths:
+      - .github/workflows/hacknet-player-path.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  player-path:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the real HackNet target image
+        run: docker build --pull --progress=plain -t ttp-hacknet:player-path labs/hacknet
+
+      - name: Create an isolated private Docker network and start the target
+        run: |
+          set -euo pipefail
+          docker network create hacknet-player-path
+          docker run -d --name hacknet-player-target \
+            --network hacknet-player-path \
+            --network-alias hacknet-target \
+            --memory 1024m --cpus 2 --pids-limit 256 \
+            ttp-hacknet:player-path
+          ready=0
+          for i in $(seq 1 120); do
+            state="$(docker inspect -f '{{.State.Status}}' hacknet-player-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-player-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs hacknet-player-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Run a separate Kali AttackBox against the target over the private bridge
+        run: |
+          set -euo pipefail
+          docker run --rm --name hacknet-player-attacker \
+            --network hacknet-player-path \
+            --memory 3g --cpus 2 --pids-limit 1024 \
+            -v "$GITHUB_WORKSPACE/labs/hacknet/tests/player_path.py:/opt/player_path.py:ro" \
+            kalilinux/kali-rolling bash -lc '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                python3 python3-requests python3-paramiko \
+                gnupg john hashcat wordlists pocl-opencl-icd ca-certificates
+              export PATH="$PATH:/usr/sbin:/usr/share/john"
+              command -v gpg
+              command -v gpg2john
+              command -v hashcat
+              test -s /usr/share/wordlists/rockyou.txt.gz
+              python3 /opt/player_path.py \
+                --base-url http://hacknet-target \
+                --ssh-host hacknet-target \
+                --ssh-port 22 \
+                --http-host hacknet.trytopwn.test \
+                --wordlist /usr/share/wordlists/rockyou.txt.gz \
+                --workdir /tmp/hacknet-player-path
+            '
+
+      - name: Inspect target logs if player-path acceptance fails
+        if: failure()
+        run: |
+          docker logs --tail 250 hacknet-player-target || true
+          docker exec hacknet-player-target tail -n 160 /var/log/hacknet/gunicorn.log || true
+          docker exec hacknet-player-target tail -n 160 /var/log/hacknet/mariadb.log || true
+
+      - name: Destroy the temporary target and private network
+        if: always()
+        run: |
+          docker rm -f hacknet-player-attacker hacknet-player-target >/dev/null 2>&1 || true
+          docker network rm hacknet-player-path >/dev/null 2>&1 || true
