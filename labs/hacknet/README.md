@@ -81,7 +81,7 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 ## Current verification — 2026-12-04
 
-**PASS** [GitHub Actions #47214821923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923) — commit `7fecc4383ecb5af6907174db972cfb4701fcf9e7`
+**PASS** [GitHub Actions #47364406787](https://github.com/10010100111000/AttackBoxModule/actions/runs/47364406787) — commit `43727d975223bef69a552b361fa64a0b2981f760`
 
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
@@ -89,7 +89,7 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 - Django admin static assets and local jQuery 3.7.1 asset: PASS
 - Anonymous redirects, registration, login/logout, profile editing, empty multipart upload, real ImageField/Pillow upload and default Django 404: PASS
 - Posts, Explore pagination, search visibility, contact restrictions, comments, private messaging, likes/unlikes: PASS
-- Reference seed: 25 accounts IDs 2–26, first player ID 27, Post #10 and #14 reference likes sets, Post #15 19-account likes set, Post #23 DeepDive/Mikey foothold: PASS
+- Reference seed: 25 accounts IDs 2–26, first player ID 27, Post #10 and #14 reference likes sets, Post #15 19-account likes set, Post #23 DeepDive/Mikey foothold, with Mikey not authoring any seeded post: PASS
 - Mikey/Sandy file boundaries, Mikey-readable Django source/settings and local database access, real FileBasedCache permissions, Sandy GPG key generation, original root credential in backup02 only, full-schema SQL backups and GPG self-decryption: PASS
 - Container restart and health recovery: PASS
 
@@ -97,9 +97,9 @@ Measured on the GitHub Actions runner:
 
 | Metric | First startup | After restart |
 |---|---:|---:|
-| Image | 392,610,759 bytes (about 374.4 MiB) | same |
-| Runtime memory | 206.3 MiB | 180.9 MiB |
-| PIDs | 30 | 25 |
+| Image | 392,635,226 bytes (about 374.4 MiB) | same |
+| Runtime memory | 209.7 MiB | 185.7 MiB |
+| PIDs | 31 | 28 |
 
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0, mysqlclient 2.2.4 and Pillow 10.4.0. The local jQuery asset is 3.7.1.
 
