@@ -70,7 +70,7 @@ These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the 
 
 ## Verification evidence
 
-**Final target-specific CI #47362681499** passed:
+**Final target-specific CI #47363738789** passed:
 - Immutable Flag manifest, image seeds and Challenge Quiz answers match.
 - Multi-stage image build and one-container startup; Nginx, Tomcat, SSH daemon and application routes healthy.
 - SSH port reachable; password authentication as `james` succeeds and returns the exact User Flag.
@@ -83,7 +83,7 @@ These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the 
 - tcpdump post-rotation helper executed with effective UID 0 and verified that `/root/root.txt` is readable.
 - Container restart and health recovery.
 
-Measured image size: **192,967,886 bytes**. Memory after restart: **163.9 MiB**; PIDs: **49**.
+Measured image size: **192,968,109 bytes**. Memory after restart: **168.3 MiB**; PIDs: **50**.
 
 **Verification boundary:** each important stage has a dedicated passing CI check, but CI does not yet execute one uninterrupted player session that extracts the SSH credential through Web RCE and then continues through SSH to Root. The SSH test uses the known lab credential, and the tcpdump helper test verifies UID 0 and Root Flag readability. Do not describe these independent checks as a full-chain E2E run.
 
