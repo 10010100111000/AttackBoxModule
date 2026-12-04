@@ -1,12 +1,14 @@
 # HTB Soulmate — TryToPwn reconstruction
 
-**Status:** implementation in progress; core PHP/SSH services scaffolded. Full target acceptance is blocked on an authorized CrushFTP binary.
+**Status:** implementation in progress; the single-container reconstruction uses Ubuntu 22.04 with real PHP-FPM, OpenSSH and Erlang/OTP services. Full target acceptance is blocked on an authorized CrushFTP binary.
 
 - Source write-up: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html
 - Selected branch: `lab/htb-soulmate`
 - Target: one Linux container, multiple real services, five immutable Flags and six Challenges.
 
 ## Reconstructed service layout
+
+The target OS family is Ubuntu 22.04, matching the source machine's reported distribution. Erlang/OTP 27.2.5 is built from its upstream source tag; the CrushFTP release is pinned separately as a proprietary build dependency.
 
 | Service | Listener | Purpose |
 |---|---:|---|

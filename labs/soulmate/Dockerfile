@@ -2,7 +2,7 @@
 # Erlang/OTP 27.2.5 is deliberately retained for the isolated SSH training target.
 # CrushFTP is proprietary: supply an authorized archive as BuildKit secret
 # "crushftp_archive". It is never committed to this repository.
-FROM debian:bookworm-slim AS otp-build
+FROM ubuntu:22.04 AS otp-build
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -21,7 +21,7 @@ RUN ./configure --prefix=/opt/erlang \
  && make -j2 \
  && make install
 
-FROM debian:bookworm-slim AS runtime
+FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive \
     PATH="/opt/erlang/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
     CRUSHFTP_ADMIN_PASSWORD="SoulmateAdmin2026"
@@ -29,7 +29,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl tini unzip procps iproute2 util-linux sqlite3 \
       nginx openssh-server \
-      php8.2-cli php8.2-fpm php8.2-sqlite3 php8.2-mbstring php8.2-xml \
+      php8.1-cli php8.1-fpm php8.1-sqlite3 php8.1-mbstring php8.1-xml \
       openjdk-17-jre-headless libncurses6 libtinfo6 libssl3 libstdc++6 zlib1g libzstd1 \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 COPY --from=otp-build /opt/erlang /opt/erlang
@@ -96,7 +96,7 @@ RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=fa
     chown root:root /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
     chmod 0755 /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
     chmod 0644 /etc/ssh/sshd_config; \
-    sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /etc/php/8.2/fpm/pool.d/www.conf; \
+    sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /etc/php/8.1/fpm/pool.d/www.conf; \
     nginx -t; \
     /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 EXPOSE 22 80
