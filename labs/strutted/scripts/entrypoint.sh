@@ -7,7 +7,7 @@ sshd -t
 /usr/sbin/sshd -D -e &
 ssh_pid=$!
 cd /var/lib/tomcat9
-runuser -u tomcat -- env JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9 /usr/share/tomcat9/bin/catalina.sh run &
+runuser -u tomcat -- setpriv --no-new-privs env JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9 /usr/share/tomcat9/bin/catalina.sh run &
 tomcat_pid=$!
 nginx -g 'daemon off;' &
 nginx_pid=$!
