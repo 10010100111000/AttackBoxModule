@@ -8,16 +8,22 @@ on:
       - "scripts/generate_artificial_release.py"
       - "scripts/test_generate_artificial_release.py"
       - "scripts/sync_challenge_writeups.py"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/artificial-validation.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
       - name: Test versioned Flag generator
         run: python3 scripts/test_generate_artificial_release.py
       - name: Verify generated Challenge writeups
@@ -25,6 +31,24 @@ jobs:
           set -euo pipefail
           python3 scripts/sync_challenge_writeups.py --lab artificial
           python3 scripts/sync_challenge_writeups.py --lab artificial --check
+      - name: Regenerate and verify Lab skill coverage documents
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_lab_skill_coverage.py
+          python3 scripts/generate_lab_skill_coverage.py --check
+      - name: Commit generated curriculum documents to the PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: regenerate Lab skill coverage for Artificial"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
       - name: Verify six Flags, real seeds and Challenge answer synchronization
         run: |
           set -euo pipefail
