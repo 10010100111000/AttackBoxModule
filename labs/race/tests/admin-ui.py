@@ -63,9 +63,12 @@ def main():
             page.locator('input[name="data[username]"]').fill("patrick")
             page.locator('input[name="data[password]"]').fill(PASSWORD)
             page.locator('button[name="task"][value="login"]').click()
-            page.wait_for_url(re.compile(r"/racers/admin(?:/|$)"), wait_until="domcontentloaded", timeout=20000)
+            page.locator("#admin-topbar").wait_for(state="visible", timeout=20000)
             page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
-            assert page.locator("#admin-topbar").count() == 1, "Grav Admin Pages view did not load"
+            if page.locator("#admin-topbar").count() != 1:
+                print("DEBUG Admin URL: " + page.url, file=sys.stderr)
+                print("DEBUG Admin page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
+                raise AssertionError("Grav Admin Pages view did not load")
 
             # Create a page through Add -> Add Page in the actual Admin UI.
             page.locator("#admin-topbar .dropdown-toggle").first.click()
@@ -115,8 +118,6 @@ def main():
                 print("DEBUG page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
             except Exception:
                 pass
-        if browser:
-            browser.close()
         raise
 
 if __name__ == "__main__":
