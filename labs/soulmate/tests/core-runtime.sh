@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+: "$EXPECTED_ADMIN_FLAG"
+: "$EXPECTED_WEB_FLAG"
+: "$EXPECTED_CREDENTIAL_FLAG"
+: "$EXPECTED_USER_FLAG"
+: "$EXPECTED_ROOT_FLAG"
+
+test "$(cat /opt/crushftp/flags/admin.txt)" = "$EXPECTED_ADMIN_FLAG"
+test "$(cat /var/www/soulmate.htb/data/web.txt)" = "$EXPECTED_WEB_FLAG"
+test "$(cat /usr/local/lib/erlang_login/credential.flag)" = "$EXPECTED_CREDENTIAL_FLAG"
+test "$(cat /home/ben/user.txt)" = "$EXPECTED_USER_FLAG"
+test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
+
+test "$(stat -c '%U:%G:%a' /opt/crushftp/flags/admin.txt)" = "crushftp:crushftp:640"
+test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/data/web.txt)" = "www-data:www-data:640"
+test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/credential.flag)" = "root:root:644"
+test "$(stat -c '%U:%G:%a' /home/ben/user.txt)" = "root:ben:640"
+test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+
+runuser -u www-data -- test -r /var/www/soulmate.htb/data/web.txt
+runuser -u www-data -- test -r /usr/local/lib/erlang_login/credential.flag
+runuser -u www-data -- test ! -r /home/ben/user.txt
+runuser -u ben -- test -r /home/ben/user.txt
+runuser -u ben -- test ! -r /root/root.txt
+runuser -u www-data -- test ! -r /root/root.txt
+runuser -u ben -- test ! -r /var/www/soulmate.htb/data/web.txt
+
+test -d /home/ben/.ssh
+test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:root:755"
+test "$(ps -eo user,args | grep '[s]tart.escript' | awk 'NR==1 {print $1}')" = "root"
+/opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
+
+ss -lnt | grep -q '0.0.0.0:22'
+ss -lnt | grep -q '0.0.0.0:80'
+ss -lnt | grep -q '127.0.0.1:2222'
+ss -lnt | grep -q '127.0.0.1:4369'
+if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
+    echo "Erlang SSH and EPMD must remain loopback-only" >&2
+    exit 1
+fi
+
+echo "PASS: core-only permission, Flag, listener and OTP runtime checks"

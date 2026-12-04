@@ -20,7 +20,7 @@ Soulmate 是一个 PHP 社区网站。主机还运行着 CrushFTP 文件传输�
 2. 利用真实 VFS 映射写入 PHP WebShell，提交 Web Flag。
 3. 审计 Erlang SSH 配置，提交 Credential Flag。
 4. 使用发现的凭据通过 OpenSSH 登录 ben，提交 User Flag。
-5. 核对 Erlang SSH 与 setuid/服务运行边界，复现原题实际 Root 提权路径并提交 Root Flag。
+5. 使用相同凭据连接 loopback Erlang SSH 服务，验证其 Shell 在 root-owned Erlang VM 中执行，并提交 Root Flag。
 
 \`\`\`quiz
 title: CrushFTP Admin

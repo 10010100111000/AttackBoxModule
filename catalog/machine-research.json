@@ -313,13 +313,13 @@
         "source_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html",
         "intended_stages": [
           "Real CrushFTP 10.8.0 build 4 WebInterface authentication bypass via CVE-2025-31161 creates a verifiable administrative account; retrieve the Admin Flag",
-          "Use the real CrushFTP User Manager and VFS to map Ben's /webProd to the PHP document root, upload a PHP file and prove www-data execution; retrieve the Web Flag",
+          "Use the real CrushFTP User Manager and VFS to map the exploit-created account's /webProd virtual path to the PHP document root, upload a PHP file and prove www-data execution; retrieve the Web Flag",
           "Read the real Erlang SSH service configuration and retrieve the Credential Flag",
           "Reuse the discovered ben credential with real OpenSSH and retrieve the User Flag",
           "Reproduce the exact source-documented Erlang/SSH or setuid privilege boundary, prove root execution and retrieve the Root Flag"
         ],
         "merge_status": "single_target_implementation_in_progress",
-        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.2.5 source-build scaffold, five versioned Flag seeds and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. No full CrushFTP/VFS/Web-to-Root acceptance or GHCR publication is claimed until authorized binary use and redistribution terms are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance. The OTP 27.2.5 runtime is pinned from the source fingerprint, but no CVE-2025-32433 exploit claim is made; the exact Root primitive must be verified before the service scaffold is finalized."
+        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.2.5 source-build scaffold, five versioned Flag seeds and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. No full CrushFTP/VFS/Web-to-Root acceptance or GHCR publication is claimed until authorized binary use and redistribution terms are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance. The OTP 27.2.5 runtime is pinned from the ERTS 15.2.5 source fingerprint. The source-documented Root primitive is authentication to loopback Erlang SSH as ben followed by an Eshell running as root; CVE-2025-32433 is not the attack path."
       }
     ],
     "selected_next_new_lab": null
@@ -693,7 +693,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "Selected as the next single-machine reconstruction. Preserve the real PHP dating site + CrushFTP virtual host + local Erlang SSH service; validate both CrushFTP authentication-bypass paths and choose a deterministic, source-faithful path. Root-stage acceptance must prove the actual Erlang SSH privilege boundary; no simulated services or container escape.",
+        "selection_note": "Selected as the next single-machine reconstruction. Preserve the real PHP dating site, CrushFTP virtual host and root-owned loopback Erlang SSH daemon. CVE-2025-31161 is the deterministic primary CrushFTP path; CVE-2025-54309 is optional and not a required gate. The source-documented Root path is credential reuse to the Erlang SSH daemon and its root Eshell, not CVE-2025-32433. No simulated services or container escape.",
         "tags": [
           "ubuntu",
           "ffuf",

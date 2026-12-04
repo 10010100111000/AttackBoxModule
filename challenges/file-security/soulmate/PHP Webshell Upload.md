@@ -15,11 +15,11 @@ lab: soulmate
 
 CrushFTP 为不同用户提供独立的 Virtual File System。主站 PHP 应用的 Web 文档根目录与文件传输服务运行在同一台主机上。
 
-检查 Ben 用户的 VFS 映射和目录权限，确认文件服务允许访问哪些本地目录。
+使用刚创建的 CrushFTP 管理账户进入 User Manager，为该账户添加名为 /webProd 的 VFS 虚拟路径，并确认它映射到主站的真实 PHP 文档根目录。
 
 ## 任务
 
-通过真实的 CrushFTP 文件管理能力将 PHP 文件写入 Web 文档根目录，并证明它由 PHP-FPM 执行。读取 Web Flag。
+通过真实的 CrushFTP 文件管理能力将 PHP 文件写入 Web 文档根目录，并证明它由 PHP-FPM 以 www-data 身份执行。读取 Web Flag。
 
 \`\`\`quiz
 title: Web Flag

@@ -24,8 +24,7 @@ RUN ./configure --prefix=/opt/erlang \
 FROM debian:bookworm-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive \
     PATH="/opt/erlang/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-    CRUSHFTP_ADMIN_PASSWORD="CrushAdmin!2026" \
-    CRUSHFTP_BEN_PASSWORD="BenFTPInitial!2026"
+    CRUSHFTP_ADMIN_PASSWORD="SoulmateAdmin2026"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl tini unzip procps iproute2 sqlite3 \
@@ -45,7 +44,8 @@ RUN useradd --system --home /opt/crushftp --shell /usr/sbin/nologin crushftp \
  && install -d -o www-data -g www-data -m 0775 /var/www/soulmate.htb/public/assets/images/profiles \
  && install -d -o root -g root -m 0755 /usr/local/lib/erlang_login \
  && install -d -o crushftp -g crushftp -m 0750 /opt/crushftp /opt/crushftp/flags \
- && install -d -o ben -g ben -m 0750 /home/ben
+ && install -d -o ben -g ben -m 0750 /home/ben \
+ && install -d -o ben -g ben -m 0700 /home/ben/.ssh
 COPY src/ /var/www/soulmate.htb/src/
 COPY public/ /var/www/soulmate.htb/public/
 COPY scripts/init-db.php /var/www/soulmate.htb/scripts/init-db.php
