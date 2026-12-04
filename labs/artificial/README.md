@@ -35,7 +35,7 @@ The focused Web Challenge assesses stages 1–2. The integrated Linux Challenge 
 
 ## Validation
 
-The generic `.github/workflows/lab-images.yml` builds the target image and checks startup/health on PRs. The independent six-stage player E2E still requires final harness reconciliation; no full six-Flag acceptance is claimed yet.
+The dedicated `.github/workflows/artificial-e2e.yml` builds the real target and a separate UID 65534 attacker, then exercises all six player paths over an isolated Docker network. The workflow is now wired to the six-stage harness; acceptance remains pending until GitHub Actions completes successfully.
 
 See [source-lock.json](source-lock.json) and [writeup.md](writeup.md) for source evidence and reconstruction details.
 
