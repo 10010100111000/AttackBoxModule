@@ -202,8 +202,9 @@ reset_link = urljoin(BASE, parts.path + (("?" + parts.query) if parts.query else
 reset_parts = [part for part in parts.path.split("/") if part]
 if len(reset_parts) >= 5:
     print("Reset link timestamp age: " + str(int(time.time()) - int(reset_parts[-2])))
-    print("Reset link hash length: " + str(len(reset_parts[-1])))
-    print("Reset link final path characters: " + repr(reset_parts[-1][-6:]))
+    print("Reset link path segment lengths: " + repr([len(part) for part in reset_parts]))
+    print("Reset link query and fragment lengths: " + repr((len(parts.query), len(parts.fragment))))
+    print("Reset email text excerpt: " + re.sub(r"/user/reset/[^\\s<>]+", "/user/reset/<redacted>", message.get("Text", ""))[:1200])
 reset_form_page = mail_client.get(reset_link, timeout=20)
 reset_form_page.raise_for_status()
 all_forms = soup(reset_form_page).find_all("form")
