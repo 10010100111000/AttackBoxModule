@@ -26,10 +26,9 @@ class SocialArticle(models.Model):
     text = models.TextField()
     date = models.DateTimeField(default=timezone.now)
     likes = models.ManyToManyField(SocialUser, related_name="liked_posts", blank=True)
-
-    @property
-    def likes_number(self):
-        return self.likes.count()
+    likes_number = models.IntegerField(default=0)
+    comments_number = models.IntegerField(default=0)
+    is_like = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Post {self.pk} by {self.author.username}"
