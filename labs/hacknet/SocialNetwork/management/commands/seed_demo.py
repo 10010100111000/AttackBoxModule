@@ -117,9 +117,10 @@ class Command(BaseCommand):
                 liked_ids = POST_23_LIKES
             else:
                 author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
-                start = (number * 3) % len(seed_ids)
+                available_ids = [user_id for user_id in seed_ids if user_id != 18]
+                start = (number * 3) % len(available_ids)
                 liked_ids = tuple(
-                    seed_ids[(start + offset * 4) % len(seed_ids)]
+                    available_ids[(start + offset * 4) % len(available_ids)]
                     for offset in range(7)
                 )
 
