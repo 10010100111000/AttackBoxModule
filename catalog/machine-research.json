@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "soulmate_in_progress",
-    "note": "Soulmate is the current single active new Lab on lab/htb-soulmate. The PHP/SQLite, Nginx, OpenSSH and OTP 27.2.5 scaffold plus five Flag/six Challenge structure are in progress. The proprietary CrushFTP dependency is gated on an authorized archive and licensing review. Do not select another new Lab or claim completion until full target E2E, image measurements, docs and CI are complete. Worker deployment remains out of scope.",
+    "note": "Soulmate is the current single active new Lab on lab/htb-soulmate. The PHP/SQLite, Nginx, OpenSSH and OTP 27.3.2 (ERTS 15.2.5) scaffold plus five Flag/six Challenge structure are in progress. The proprietary CrushFTP dependency is gated on an authorized archive and licensing review. Do not select another new Lab or claim completion until full target E2E, image measurements, docs and CI are complete. Worker deployment remains out of scope.",
     "items": [
       {
         "platform": "htb",
@@ -312,7 +312,7 @@
         "branch": "lab/htb-soulmate",
         "source_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html",
         "intended_stages": [
-          "Real CrushFTP 10.8.0 build 4 WebInterface authentication bypass via CVE-2025-31161 creates a verifiable administrative account; retrieve the Admin Flag",
+          "Real CrushFTP 10.8.0 build 4 WebInterface authentication bypass via CVE-2025-31161 creates a verifiable administrative account; create a read-only VFS mapping to /opt/crushftp/flags and retrieve the Admin Flag",
           "Use the real CrushFTP User Manager and VFS to map the exploit-created account's /webProd virtual path to the PHP document root, upload a PHP file and prove www-data execution; retrieve the Web Flag",
           "Read the real Erlang SSH service configuration and retrieve the Credential Flag",
           "Reuse the discovered ben credential with real OpenSSH and retrieve the User Flag",

@@ -16,8 +16,8 @@ Soulmate 是一个 PHP 社区网站。主机还运行着 CrushFTP 文件传输�
 
 依次完成五个阶段：
 
-1. 通过 CrushFTP 认证绕过取得管理访问，提交 Admin Flag。
-2. 利用真实 VFS 映射写入 PHP WebShell，提交 Web Flag。
+1. 通过 CrushFTP 认证绕过取得管理访问，为当前账户建立指向 /opt/crushftp/flags 的只读 VFS 映射，下载 admin.txt 并提交 Admin Flag。
+2. 再建立指向 PHP 文档根目录的 /webProd 可写 VFS 映射，上传 PHP WebShell 并提交 Web Flag。
 3. 审计 Erlang SSH 配置，提交 Credential Flag。
 4. 使用发现的凭据通过 OpenSSH 登录 ben，提交 User Flag。
 5. 使用相同凭据连接 loopback Erlang SSH 服务，验证其 Shell 在 root-owned Erlang VM 中执行，并提交 Root Flag。
