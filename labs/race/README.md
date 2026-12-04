@@ -8,7 +8,7 @@
 - Ubuntu 22.04, Grav Admin distribution 1.7.43, PHP 8.1 and Apache.
 - phpSysInfo 3.3.4 with the real Process Tree plugin, HTTP Basic Auth and a command-scoped sudo rule for `ps` so it can read root-owned process arguments without running Apache as root.
 - Grav flat-file accounts: admin, backup and patrick.
-- Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
+- Native Grav Email/Login plugin configuration. A sender identity is set so the real Forgot Password controller generates and persists its reset token before attempting delivery. The image intentionally has no sendmail/SMTP transport, so outbound email is not delivered; the token is recovered from the native Grav backup.
 - OpenSSH, cron and Supervisor.
 - The original offsite backup script using Ubuntu 22.04's native curl 7.81.0/SFTP client, and the MD5 secure-cron-runner from the reference. CI verified that this curl build leaves the `-u` credential visible in the real process arguments.
 - Dedicated Web Flag at `/var/lib/race/web.txt` (`root:www-data:0640`), plus Linux User/Root flags. The Web Flag is readable by the actual Twig RCE process (`www-data`) but not by `max`; seeds are copied from a separate build stage directly to their final protected paths.
@@ -28,7 +28,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 2. Read the cron-launched curl SFTP process arguments to recover the backup credential.
 3. Reuse that credential to sign into Grav Admin as the restricted backup account.
 4. Use Tools → Backup to export the flat-file account store.
-5. Submit a real Forgot Password request for Patrick, run another native backup and recover the fresh one-hour token from user/accounts/patrick.yaml.
+5. Submit a real Forgot Password request for Patrick, run another native backup and recover the fresh seven-day token from user/accounts/patrick.yaml.
 6. Reset Patrick's password and sign in with his page-editing permissions.
 7. Use the Grav 1.7.43 Twig sandbox bypass (CVE-2024-28116) to obtain a www-data foothold.
 8. Recover max's SSH password from the original backup script comments.
@@ -42,12 +42,15 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Backup account password hash and native account ACLs.
 - Native Grav Admin login as backup.
 - Two native Grav backup actions around a real Patrick Forgot Password request.
-- Fresh Patrick reset token present in the second backup archive.
+- Fresh Patrick seven-day reset token present in the second backup archive.
+- Chromium-driven native reset form submission and Patrick login.
+- Grav Admin Add → Add Page, content creation, save, edit and re-save through the real browser UI.
+- Public page rendering and persistence after restarting the target container.
 - CVE-2024-28116 payload executing as www-data and reading the exact Web Flag through that real execution context.
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Latest [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed all three Flag checks, built the Ubuntu 22.04 image, validated the dedicated Web Flag through real Twig RCE as www-data, and completed the integrated Grav backup/reset, SSH, FIFO/TOCTOU Root path. The CI harness exercises the backup and Forgot Password requests over HTTP, inspects the generated reset token, and serves a CI-injected Twig page through Grav; the Admin UI page-creation interaction itself is documented for the player but is not browser-automated by CI. The [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) also passed. Final runtime image size is 123,289,994 bytes (117.6 MiB). GHCR publication was skipped; no production image has been published.
+Latest [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed all three Flag checks, built the Ubuntu 22.04 image, validated the dedicated Web Flag through real Twig RCE as www-data, and completed the integrated Grav backup/reset, SSH, FIFO/TOCTOU Root path. The CI harness exercises the backup and Forgot Password requests over HTTP, inspects the generated reset token, then uses Chromium to reset Patrick's password and create/edit a normal page through the real Grav Admin UI. It verifies the public page and repeats the public check after restarting the target container. The separate Twig RCE test still injects its exploit page directly into the disposable target filesystem because that test validates the intended execution context, not the normal CMS page-creation workflow. The [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) also passed. Final runtime image size is 123,289,994 bytes (117.6 MiB). GHCR publication was skipped; no production image has been published.
 
 ## Build and local smoke
 
