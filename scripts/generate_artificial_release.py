@@ -123,7 +123,7 @@ def main() -> None:
         manifest = {
             "lab": "artificial",
             "version": version,
-            "format": "TTP{16-lowercase-base32; 59 characters for 64-byte service signing keys}",
+            "format": "TTP{16-lowercase-base32; 64-character service signing keys contain the Flag as a prefix}",
             "flags": flags,
             "secrets": secret_values,
             "locations": {
@@ -136,7 +136,7 @@ def main() -> None:
             },
             "teaching_extensions": [
                 "The Web Flag is the prefix of a 64-byte high-entropy Flask session signing key; the suffix preserves key strength.",
-                "The database Flag is a valid model filename in the existing Model table, owned by the existing 0xdf account; no new table or endpoint is added.",
+                "The database Flag is the username of a valid model-review account in the existing user table; that account owns a valid record in the existing Model table.",
                 "The Backrest JWT Flag is the prefix of the actual 64-byte JWT signing key consumed by Backrest 1.7.2; the suffix preserves key strength.",
                 "The snapshot Flag is an audit_reference value in the existing /root/scripts/config.json path; the player retrieves it through Backrest's real Plan, Backup, Snapshot, Restore and signed-download features.",
                 "These teaching checkpoints are TryToPwn additions, not original HTB Flag values or claims about original file contents."
