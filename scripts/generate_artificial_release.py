@@ -128,7 +128,7 @@ def main() -> None:
             "secrets": secret_values,
             "locations": {
                 "web": "FLASK_SECRET_KEY used by the real Flask session signer and supplied to the Gunicorn worker by Supervisor",
-                "database": "filename field of a valid record in the existing SQLite model table, owned by the existing 0xdf application account",
+                "database": "username field of a valid model-review account in the existing SQLite user table; the account owns a real record in the existing model table",
                 "user": "/home/gael/user.txt",
                 "backrest_jwt": "the actual 64-byte Backrest JWT signing key at backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
                 "backrest_snapshot": "audit_reference in /root/scripts/config.json, retrieved through the real Backrest snapshot restore/download workflow",
