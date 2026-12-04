@@ -199,9 +199,18 @@ def main():
             )
 
             page.goto(f"{BASE}/admin/pages/{SLUG}", wait_until="domcontentloaded")
+            for field_name in ("data[folder]", "data[route]", "data[name]", "data[ordering]", "data[order]", "data[header][title]"):
+                field = page.locator(f'#blueprints [name="{field_name}"]')
+                field_value = field.first.input_value() if field.count() else "<missing>"
+                print(f"DEBUG edit form {field_name}={field_value!r}")
             set_editor_value(page, EDITED)
             save_page(page, EDITED)
+            print("DEBUG admin URL after edit save: " + page.url)
             page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
+            page_items = page.locator(".page-item").evaluate_all(
+                "(items) => items.map(item => ({route: item.getAttribute('data-nav-id'), text: item.innerText}))"
+            )
+            print("DEBUG page list after edit save: " + repr(page_items))
             item = page.locator(f'.page-item[data-nav-id="/{SLUG}"]')
             assert item.count() == 1, "edited page disappeared from the native Pages list"
             print("DEBUG edited page list metadata: " + str(item.get_attribute("data-nav-id")))
