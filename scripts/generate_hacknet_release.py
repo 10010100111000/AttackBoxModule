@@ -94,6 +94,13 @@ def main() -> None:
     if any(not isinstance(value, str) or not FLAG.fullmatch(value) for value in flags.values()):
         raise SystemExit("Malformed Flag value")
 
+    if args.version != "0.1.0":
+        previous = json.loads((FLAGS / "releases" / "0.1.0.json").read_text(encoding="utf-8"))
+        if flags["user"] != previous["flags"]["user"] or flags["root"] != previous["flags"]["root"]:
+            raise SystemExit("The existing User and Root Flag values must remain immutable across releases")
+        if manifest.get("locations") != LOCATIONS or manifest.get("permissions") != PERMISSIONS:
+            raise SystemExit("Manifest checkpoint locations or permissions differ from the release definition")
+
     for name, value in flags.items():
         path = FLAGS / f"{name}.txt"
         if args.check:
