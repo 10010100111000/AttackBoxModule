@@ -33,7 +33,7 @@ jobs:
           names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
           manifest = json.loads(pathlib.Path("labs/artificial/flags/releases/1.0.0.json").read_text())
           flags, secrets = manifest["flags"], manifest["secrets"]
-          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+          pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["lab"] == "artificial" and manifest["version"] == "1.0.0"
           assert set(flags) == set(names) and len(set(flags.values())) == 6
           assert all(re.fullmatch(pattern, flags[name]) for name in names)
