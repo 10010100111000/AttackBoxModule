@@ -29,7 +29,8 @@
     "root_password": "h4ck3rs4re3veRywh3re99, disclosed in message 50 of backup02 and reused as the Linux root SSH password.",
     "mikey_account": "SocialUser ID 18, email mikey@hacknet.trytopwn.test, username backdoor_bandit, is_public=False, is_hidden=False and two_fa=True. The Linux username is mikey and the published account password is reused for SSH.",
     "post_23": "Post #23 is authored by deepdive (SocialUser ID 22) and is initially liked only by backdoor_bandit (SocialUser ID 18). The player likes this post to make the injected player account appear in the same likes QuerySet.",
-    "post_15": "A public player-side writeup captures the seeded likes for Post #15. The reconstruction preserves the 19 visible seeded account IDs: 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24 and 25."
+    "post_15": "A public player-side writeup captures the seeded likes for Post #15. The reconstruction preserves the 19 visible seeded account IDs: 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24 and 25.",
+    "seed_ids": "The public SQL dump lists the 25 original SocialUser records at IDs 1 through 25. The published player workflow shows the first newly registered player at ID 27; the reconstruction preserves both observations by setting AUTO_INCREMENT to 27 after seeding."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -43,7 +44,7 @@
     "gpg_passphrase": "Preserves the original rockyou-crackable passphrase recovery path. The passphrase is written to a root-only runtime file for key generation and removed after all three encrypted SQL backups are verified.",
     "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
     "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable.",
-    "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; the complete account-to-ID mapping from public likes/values output is preserved, including Mikey at ID 18. The first player-created account is ID 27.",
+    "seed_ids": "The 25 original SocialUser records preserve primary keys 1 through 25, including CyberGhost at ID 1, DataDive at ID 10, Mikey at ID 18 and DeepDive at ID 22. The table AUTO_INCREMENT is explicitly set to 27 to preserve the observed first player-created ID without shifting original accounts.",
     "moderation_note": "A private SocialUser moderation_note field is a deliberate TryToPwn training adaptation. It is not rendered by normal profile pages; the real likes() QuerySet context exposes it through the existing template-injection behavior.",
     "sandy_checkpoint": "A private Sandy-owned marker is stored at /home/sandy/.local/share/.cache/assessment.marker with mode 0400 under Sandy home mode 0700.",
     "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path.",
@@ -134,7 +135,8 @@
       "Post #15 preserves the published 19-account likes set and excludes Mikey.",
       "Post #23 is authored by DeepDive (SocialUser ID 22), is initially liked only by Mikey (ID 18), and the player like adds the current account.",
       "Mikey is not the author of any seeded post and is the only seeded liker on Post #23.",
-      "CI verifies the exported OpenPGP secret-key packets use iterated-and-salted SHA-1 S2K (hash algorithm ID 2)."
+      "CI verifies the exported OpenPGP secret-key packets use iterated-and-salted SHA-1 S2K (hash algorithm ID 2).",
+      "Original SocialUser IDs 1–25 are preserved; AUTO_INCREMENT 27 makes the first player-created account ID 27."
     ],
     "not_yet_verified": [
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
