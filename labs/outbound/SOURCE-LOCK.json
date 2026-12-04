@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "lab": "outbound",
+  "status": "player_chain_verified",
+  "target": {
+    "os": "Ubuntu 24.04",
+    "architecture": "linux/amd64",
+    "published_ports": [
+      22,
+      80
+    ],
+    "internal_only_ports": [
+      143,
+      587,
+      3306
+    ]
+  },
+  "components": [
+    {
+      "name": "Roundcube Webmail",
+      "version": "1.6.10",
+      "source_url": "https://github.com/roundcube/roundcubemail/releases/tag/1.6.10",
+      "license": "GPL-3.0-or-later with skin/plugin exceptions",
+      "security_basis": "CVE-2025-49113 affects Roundcube 1.6.x before 1.6.11; 1.6.10 is the exact original version.",
+      "build": "Clone the official 1.6.10 tag and run Composer install using the committed composer.lock; Docker build verifies the lock file exists and emits the resolved source commit.",
+      "artifact_url": "https://github.com/roundcube/roundcubemail/releases/download/1.6.10/roundcubemail-1.6.10-complete.tar.gz",
+      "artifact_size_bytes": 5839015,
+      "sha256": "03cfac2f494dd99c25c35efb0ad4d333f248e32f25f4204fbc8f2731bfbaf0e4",
+      "signed_tag_object": "600303cb726bd028a7c9a2d7ecd4c6480d12efa8",
+      "source_tag": "1.6.10",
+      "commit_resolution": "Resolved from the pinned signed upstream 1.6.10 release tag; archive SHA-256 is verified during the Docker build.",
+      "source_commit": "96903289b760026e65113a82b37f0a8ac1f62521"
+    },
+    {
+      "name": "MariaDB",
+      "version": "10.11.13 (original observed package)",
+      "source_url": "https://mariadb.org/",
+      "license": "GPL-2.0",
+      "verification": "Runtime package and player-side Session/database access verified by CI run 47417084981; original observed machine package is 10.11.13.",
+      "runtime_version": "10.11.14-0ubuntu0.24.04.1"
+    },
+    {
+      "name": "Nginx",
+      "version": "1.24.0 (original observed package)",
+      "source_url": "https://nginx.org/",
+      "license": "BSD-2-Clause",
+      "verification": "Runtime package verified by CI run 47417084981; ordinary Roundcube login and all player-side stages passed.",
+      "runtime_version": "1.24.0-2ubuntu7.21"
+    },
+    {
+      "name": "PHP-FPM",
+      "version": "8.3.6-0ubuntu0.24.04.14",
+      "source_url": "https://www.php.net/",
+      "license": "PHP-3.01",
+      "verification": "PHP CLI/FPM/MySQL extensions and the real Roundcube CVE-2025-49113 RCE were verified by CI run 47417084981.",
+      "runtime_version": "8.3.6-0ubuntu0.24.04.14"
+    },
+    {
+      "name": "Postfix",
+      "version": "3.8.6-1ubuntu0.1",
+      "source_url": "https://www.postfix.org/",
+      "license": "Eclipse Public License 2.0 / IBM Public License 1.0",
+      "role": "Real SMTP submission and local delivery; compatible reconstruction because original daemon is not identified in public writeup.",
+      "runtime_version": "3.8.6-1ubuntu0.1",
+      "verification": "Runtime package, real Roundcube SMTP submission and delivery into Dovecot IMAP verified by CI run 47417084981."
+    },
+    {
+      "name": "Dovecot",
+      "version": "2.3.21+dfsg1-2ubuntu6.5",
+      "source_url": "https://www.dovecot.org/",
+      "license": "LGPL-2.1-or-later",
+      "role": "Real loopback IMAP server backed by system accounts and Maildir; compatible reconstruction because original daemon is not identified in public writeup.",
+      "runtime_version": "2.3.21+dfsg1-2ubuntu6.5",
+      "verification": "Runtime package, Jacob mailbox access and SMTP-to-IMAP delivery verified by CI run 47417084981."
+    },
+    {
+      "name": "OpenSSH",
+      "version": "9.6p1 Ubuntu package family (original observed)",
+      "source_url": "https://www.openssh.com/",
+      "license": "BSD",
+      "verification": "Runtime package, login as Jacob using the password recovered from the real mailbox, and User Flag retrieval verified by CI run 47417084981.",
+      "runtime_version": "9.6p1-3ubuntu13.20"
+    },
+    {
+      "name": "below",
+      "version": "0.8.0",
+      "source_url": "https://github.com/facebookincubator/below/tree/v0.8.0",
+      "source_commit": "717fea0ac202f9279ce5f66de2452c2db3791416",
+      "license": "Apache-2.0",
+      "security_basis": "CVE-2025-27591 fixed in 0.9.0; v0.8.0 is the original affected version.",
+      "source_evidence": [
+        "below/src/main.rs:create_log_dir() creates the configured log directory and chmods it to 0777, including when it already exists.",
+        "below/src/main.rs:run_with_log() derives error_<effective-user>.log, creates the log directory, and calls logging::setup() before launching the requested command.",
+        "below/src/open_source/logging.rs:setup() opens the log path with create+append and chmods the opened file to 0666.",
+        "below/config/src/lib.rs sets the default log directory to /var/log/below.",
+        "The 0xdf walkthrough confirms the actual root invocation creates /var/log/below/error_root.log and the symlink is followed on the subsequent invocation."
+      ],
+      "verification": "v0.8.0 compiled successfully. Engineering checks verify the initial log permission side effect; the player-side symlink exploit, UID 0 transition and Root Flag retrieval all passed in CI run 47417084981."
+    }
+  ],
+  "known_gaps": [
+    "The public HTB walkthrough identifies IMAP on localhost:143 and SMTP on localhost:587 but does not identify the original IMAP/MTA daemon. This reconstruction uses real Dovecot and Postfix as explicit compatible substitutes and does not claim they were the original daemons."
+  ],
+  "runtime_acceptance": {
+    "workflow_run_id": 47417084981,
+    "workflow_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47417084981",
+    "result": "success",
+    "checks": {
+      "image_build": true,
+      "container_start": true,
+      "healthcheck": true,
+      "roundcube_login_and_session_persistence": true,
+      "identity_settings_save_reload": true,
+      "mailbox_search": true,
+      "sent_folder": true,
+      "postfix_smtp_to_dovecot_imap_delivery": true,
+      "flag_seed_and_placement_engineering_check": true,
+      "below_cli": true,
+      "below_root_log_permission_side_effect_engineering_check": true,
+      "player_side_cve_session_ssh_root_chain": true
+    },
+    "player_side_stages": {
+      "roundcube_cve_2025_49113_rce_as_www_data": true,
+      "jacob_session_password_decryption": true,
+      "jacob_mailbox_login_and_mail_flag": true,
+      "ssh_credential_recovery_from_mail": true,
+      "jacob_ssh_login_and_user_flag": true,
+      "below_cve_2025_27591_symlink_to_passwd": true,
+      "uid_0_transition_and_root_flag": true
+    },
+    "measurements": {
+      "image_uncompressed_bytes": 440599247,
+      "startup_seconds": 7,
+      "memory_after_business_and_chain_tests": "127.4 MiB",
+      "pids_after_business_and_chain_tests": 42
+    },
+    "notes": [
+      "Only TCP/22 and TCP/80 are published; IMAP/143, SMTP/587 and MariaDB/3306 remain internal.",
+      "Engineering Flag checks use docker exec only to verify seed files and intended placement; they are explicitly not player exploitation.",
+      "The complete player-side chain uses the actual HTTP PoC, Session decryption, browser-based mailbox access, SSH and below exploitation; no docker exec or mounted target files are used to acquire Flags.",
+      "The Root stage changes /etc/passwd and runs only against a disposable CI target, which is removed by workflow cleanup."
+    ]
+  },
+  "account_uids": {
+    "tyler": 1000,
+    "jacob": 1001,
+    "mel": 1002
+  },
+  "supplemental_test_dependencies": [
+    {
+      "name": "Roundcube CVE-2025-49113 public PoC",
+      "repository_url": "https://github.com/hakaioffsec/CVE-2025-49113-exploit",
+      "commit": "ab06610d71c422baf52610387a61f5d48ab36ccb",
+      "file": "CVE-2025-49113.php",
+      "license": "No license declared; downloaded at test time and not redistributed",
+      "purpose": "Required player-side acceptance step in CI and reproducible local maintainer test."
+    }
+  ]
+}

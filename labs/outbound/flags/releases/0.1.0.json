@@ -1,0 +1,20 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16 lowercase base32 characters}",
+  "flags": {
+    "web": "TTP{4uckdd2bwoek2h67}",
+    "mail": "TTP{ukazt5koihnwrw3v}",
+    "user": "TTP{ie36nxbueaxhz7he}",
+    "root": "TTP{r6336uwggg6ciwgr}"
+  },
+  "stages": [
+    "roundcube-authenticated-rce",
+    "jacob-mailbox-access",
+    "ssh-user",
+    "below-root"
+  ],
+  "notes": [
+    "web and mail are TryToPwn teaching extensions, not original HTB flags.",
+    "user and root preserve the original HTB completion boundaries."
+  ]
+}

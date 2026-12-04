@@ -1,0 +1,120 @@
+name: Outbound Lab Acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-outbound
+    paths:
+      - "labs/outbound/**"
+      - "challenges/outbound-*/**"
+      - "scripts/sync_challenge_writeups.py"
+      - ".github/workflows/outbound-lab.yml"
+  pull_request:
+    paths:
+      - "labs/outbound/**"
+      - "challenges/outbound-*/**"
+      - ".github/workflows/outbound-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outbound-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  outbound:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate immutable Flag release and scripts
+        run: |
+          python3 labs/outbound/scripts/generate_outbound_release.py --version 0.1.0 --check
+          python3 scripts/sync_challenge_writeups.py --lab outbound --check
+          bash -n labs/outbound/scripts/entrypoint.sh
+          bash -n labs/outbound/scripts/seed_jacob_session.sh
+          bash -n labs/outbound/scripts/healthcheck.sh
+          python3 -m py_compile labs/outbound/scripts/generate_outbound_release.py labs/outbound/tests/business.py labs/outbound/tests/engineering_checks.py labs/outbound/tests/attack_chain.py
+
+      - name: Install browser-based business test dependencies
+        run: |
+          sudo apt-get update
+          python3 -m venv /tmp/ttp-outbound-venv
+          /tmp/ttp-outbound-venv/bin/pip install --disable-pip-version-check playwright==1.51.0
+          /tmp/ttp-outbound-venv/bin/python -m playwright install --with-deps chromium
+
+      - name: Build the single target image
+        run: docker build --pull -t ttp-outbound:ci -f labs/outbound/Dockerfile labs/outbound
+
+      - name: Start the target with only player-facing ports
+        run: |
+          echo "127.0.0.1 mail.outbound.test" | sudo tee -a /etc/hosts
+          date +%s > /tmp/outbound-start-epoch
+          docker run -d --name outbound-ci \
+            --memory=768m --cpus=2 --pids-limit=256 \
+            --add-host=host.docker.internal:host-gateway \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 \
+            ttp-outbound:ci
+
+      - name: Wait for healthy Roundcube, mail and SSH services
+        run: |
+          for attempt in $(seq 1 150); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' outbound-ci)"
+            if [ "$status" = "healthy" ]; then
+              echo "startup_seconds=$(( $(date +%s) - $(cat /tmp/outbound-start-epoch) ))"
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs outbound-ci
+              docker inspect --format='health_log={{json .State.Health.Log}}' outbound-ci || true
+              docker exec outbound-ci sh -c 'ls -l /run/php; tail -n 80 /var/log/nginx/error.log /var/log/php8.3-fpm.log 2>/dev/null || true' || true
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs outbound-ci
+          docker inspect --format='health_log={{json .State.Health.Log}}' outbound-ci || true
+          docker exec outbound-ci sh -c 'ls -l /run/php; tail -n 80 /var/log/nginx/error.log /var/log/php8.3-fpm.log 2>/dev/null || true' || true
+          exit 1
+
+      - name: Verify ordinary Roundcube login
+        run: |
+          /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/business.py \
+            --base-url http://mail.outbound.test:18080
+
+      - name: Verify Flag initialization and placement (engineering check)
+        run: |
+          python3 labs/outbound/tests/engineering_checks.py --container outbound-ci --manifest labs/outbound/flags/releases/0.1.0.json
+
+      - name: Install pinned Roundcube CVE exploit prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli sshpass
+          curl -fsSLo /tmp/CVE-2025-49113.php \
+            https://raw.githubusercontent.com/hakaioffsec/CVE-2025-49113-exploit/ab06610d71c422baf52610387a61f5d48ab36ccb/CVE-2025-49113.php
+          php -l /tmp/CVE-2025-49113.php
+
+      - name: Verify complete player-side CVE to Root attack chain
+        run: |
+          /tmp/ttp-outbound-venv/bin/python labs/outbound/tests/attack_chain.py \
+            --base-url http://mail.outbound.test:18080 \
+            --poc /tmp/CVE-2025-49113.php \
+            --callback-port 18081 --ssh-port 12222
+
+      - name: Record image, package versions and runtime footprint
+        if: always()
+        run: |
+          docker exec outbound-ci dpkg-query -W -f='${Package}=${Version}\\n' mariadb-server nginx openssh-server postfix dovecot-core php8.3-fpm php8.3-cli php8.3-mysql 2>/dev/null || true
+          docker exec outbound-ci /usr/bin/below --help >/dev/null && echo 'below_cli=PASS' || true
+          docker image inspect ttp-outbound:ci --format='image_bytes={{.Size}}' || true
+          docker exec outbound-ci sh -c 'du -xhd1 /usr /var /opt 2>/dev/null | sort -h; echo "--- large runtime directories"; for d in /usr/bin /usr/sbin /usr/lib /usr/share /var/lib/mysql /var/lib/dpkg; do du -sh "$d" 2>/dev/null || true; done; echo "--- largest runtime files"; find /usr/bin /usr/sbin /usr/lib /var/lib/mysql -xdev -type f -printf "%s %p\\n" 2>/dev/null | sort -nr | head -n 30' || true
+          docker exec outbound-ci sh -c 'dpkg-query -W -f="\${Installed-Size} \${Package} \${Version}\\n" 2>/dev/null | sort -nr | head -n 35' || true
+          docker stats --no-stream --format='memory={{.MemUsage}} pids={{.PIDs}}' outbound-ci || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f outbound-ci || true

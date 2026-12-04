@@ -1,0 +1,8 @@
+.git
+.github
+README.md
+SOURCE-LOCK.json
+tests/
+scripts/generate_outbound_release.py
+flags/README.md
+flags/releases/
