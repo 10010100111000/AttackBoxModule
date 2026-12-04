@@ -191,9 +191,9 @@ reset_link = None
 # Reassemble the fixed-length URL-safe HMAC from the text body before using
 # Mailpit's HTML preview, which may auto-link only the first wrapped line.
 text_body = message.get("Text", "")
-prefix = re.search(r"https?://[^/\\s<>]+/user/reset/\\d+/\\d+/", text_body)
+prefix = re.search(r"https?://[^/\s<>]+/user/reset/\d+/\d+/", text_body)
 if prefix:
-    tail = re.sub(r"\\s+", "", text_body[prefix.end():])
+    tail = re.sub(r"\s+", "", text_body[prefix.end():])
     candidate = tail[:43]
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", candidate):
         reset_link = prefix.group(0) + candidate
@@ -203,7 +203,7 @@ if not reset_link:
             reset_link = link["href"].rstrip(".,)")
             break
 if not reset_link:
-    match = re.search(r"""https?://[^\\s<>"']+/user/reset/[^\\s<>"']+""", text_body)
+    match = re.search(r"""https?://[^\s<>"']+/user/reset/[^\s<>"']+""", text_body)
     if match:
         reset_link = match.group(0).rstrip(".,)")
 assert reset_link, "Real password-reset email did not contain Backdrop's one-time reset link"
@@ -215,7 +215,7 @@ if len(reset_parts) >= 5:
     print("Reset link timestamp age: " + str(int(time.time()) - int(reset_parts[-2])))
     print("Reset link path segment lengths: " + repr([len(part) for part in reset_parts]))
     print("Reset link query and fragment lengths: " + repr((len(parts.query), len(parts.fragment))))
-    print("Reset email text excerpt: " + re.sub(r"/user/reset/[^\\s<>]+", "/user/reset/<redacted>", message.get("Text", ""))[:1200])
+    print("Reset email text excerpt: " + re.sub(r"/user/reset/[^\s<>]+", "/user/reset/<redacted>", message.get("Text", ""))[:1200])
 reset_form_page = mail_client.get(reset_link, timeout=20)
 reset_form_page.raise_for_status()
 all_forms = soup(reset_form_page).find_all("form")
