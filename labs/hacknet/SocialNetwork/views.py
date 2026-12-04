@@ -225,6 +225,9 @@ def explore(request):
     for post in all_posts:
         if not post.author.is_hidden or post.author_id == user.pk:
             post.is_like = post.likes.filter(pk=user.pk).exists()
+            for liker in post.likes.all():
+                if liker.is_hidden and liker.pk != user.pk:
+                    post.likes_number = max(0, post.likes_number - 1)
             visible.append(post)
     try:
         page = int(request.GET.get("page", "1") or "1")
@@ -266,11 +269,14 @@ def like(request, pk):
     article = get_object_or_404(SocialArticle, pk=pk)
     if article.likes.filter(pk=user.pk).exists():
         article.likes.remove(user)
+        article.likes_number = max(0, article.likes_number - 1)
         liked = False
     else:
         article.likes.add(user)
+        article.likes_number += 1
         liked = True
-    return JsonResponse({"liked": liked, "count": article.likes.count()})
+    article.save(update_fields=["likes_number"])
+    return JsonResponse({"liked": liked, "count": article.likes_number})
 
 
 @login_required
@@ -311,6 +317,8 @@ def comment(request, pk):
         messages.error(request, "Add the author to your contacts before commenting.")
     elif text and len(text) <= 2000:
         SocialComment.objects.create(post=article, author=user, text=text)
+        article.comments_number += 1
+        article.save(update_fields=["comments_number"])
         messages.success(request, "Comment added.")
     else:
         messages.error(request, "Enter a comment under 2,000 characters.")
