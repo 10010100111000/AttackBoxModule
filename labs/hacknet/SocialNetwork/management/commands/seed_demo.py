@@ -52,11 +52,16 @@ class Command(BaseCommand):
                     "username": item["username"],
                     "password": item["password"],
                     "about": item["about"],
+                    "moderation_note": item.get("moderation_note", ""),
                     "picture": "avatar.svg",
                     "is_public": item.get("is_public", True),
                     "is_hidden": item.get("is_hidden", False),
                 },
             )
+            expected_note = item.get("moderation_note", "")
+            if user.moderation_note != expected_note:
+                user.moderation_note = expected_note
+                user.save(update_fields=["moderation_note"])
             if user.pk != item["id"]:
                 raise RuntimeError(
                     f"Seed ID mismatch for {item['username']}: expected {item['id']}, got {user.pk}"
@@ -81,6 +86,8 @@ class Command(BaseCommand):
                 )
         if users_by_name["backdoor_bandit"].pk != 4:
             raise RuntimeError("The Mikey application account must retain the expected ID 4")
+        if not users_by_name["backdoor_bandit"].moderation_note.startswith("TTP{"):
+            raise RuntimeError("The Mikey internal note is missing its seeded assessment marker")
 
         for number in range(1, 26):
             if number == 10:
