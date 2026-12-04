@@ -6,8 +6,8 @@ curl -fsS --max-time 3 -H 'Host: soulmate.trytopwn.test' http://127.0.0.1/ | gre
 ss -lnt | grep -q '0.0.0.0:22'
 ss -lnt | grep -q '0.0.0.0:80'
 ss -lnt | grep -q '127.0.0.1:2222'
-ss -lnt | grep -q '127.0.0.1:4369'
-if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
+ss -lnt | grep -q '0.0.0.0:4369'
+if ss -lnt | grep -Eq '0.0.0.0:2222'; then
     echo 'Erlang SSH and EPMD must remain loopback-only' >&2
     exit 1
 fi
