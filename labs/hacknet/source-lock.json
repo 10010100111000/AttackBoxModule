@@ -87,8 +87,8 @@
   "acceptance": {
     "status": "engineering_build_and_five_flag_artifacts_pending_full_player_path_verification",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47373142267",
-    "tested_commit": "a939b48776504256276ec870530b5fd529f33dc7",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47374168900",
+    "tested_commit": "39b9297500b2cee1025045154b5b6a9a7c6602d9",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
