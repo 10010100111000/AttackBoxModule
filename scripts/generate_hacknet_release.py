@@ -118,7 +118,7 @@ def main() -> None:
         dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
         archive_script = (LAB / "scripts/setup-archives.sh").read_text(encoding="utf-8")
         required_docker_lines = (
-            "COPY flags/sandy.txt /home/sandy/.local/share/.cache/assessment.marker",
+            "COPY flags/sandy.txt /root/.hacknet-sandy-flag",
             "COPY flags/backup.txt /root/.hacknet-backup-flag",
         )
         if any(line not in dockerfile for line in required_docker_lines):
