@@ -38,6 +38,9 @@ def web_business_flow() -> None:
     response = session.get(BASE + "/", headers=headers, timeout=10)
     check(response.status_code == 200 and "Meet someone" in response.text,
           "Nginx serves the Soulmate homepage")
+    dashboard_probe = session.get(BASE + "/dashboard.php", headers=headers, allow_redirects=False, timeout=10)
+    check(dashboard_probe.status_code in (302, 303) and dashboard_probe.headers.get("Location", "").startswith("/login"),
+          "dashboard requires an authenticated session")
 
     response = session.get(BASE + "/register.php", headers=headers, timeout=10)
     check(response.status_code == 200, "registration page is reachable")
