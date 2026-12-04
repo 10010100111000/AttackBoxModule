@@ -1,6 +1,6 @@
 # HackNet manual player-path verification
 
-This is a manual acceptance procedure for an isolated HackNet instance. It is deliberately separate from the build/smoke workflow: project CI must not execute the full attack chain.
+This is the independent player-path acceptance procedure for an isolated HackNet instance. The standard build/smoke workflow does not execute the full attack chain. A separate, non-gating acceptance workflow runs a real Kali AttackBox and the target on a private Docker bridge, with no published HTTP or SSH ports. The steps below can also be repeated manually.
 
 ## Test boundary
 
@@ -43,7 +43,7 @@ Expected behavior: the payload executes as the real Gunicorn process user `sandy
 ## 4. Backup: GPG and SQL snapshot analysis
 
 1. As Sandy, retrieve `/home/sandy/.gnupg/private-keys-v1.d/armored_key.asc` and the three encrypted files in `/var/www/HackNet/backups/` using SFTP.
-2. Run `gpg2john` against the armored private key and use Hashcat mode `17010` with the approved local wordlist to recover its passphrase.
+2. Run `gpg2john` against the armored private key and use John the Ripper Jumbo's native `gpg` format with the RockYou wordlist to recover its passphrase. The generated OpenPGP secret-key hash is not compatible with Hashcat mode 17010; do not treat a Hashcat parser error as a successful crack.
 3. Import the armored key into a temporary local GPG home and decrypt `backup01.sql.gpg`, `backup02.sql.gpg`, and `backup03.sql.gpg`.
 4. Compare the snapshots. The baseline has 41 original historical message rows; backup02 adds messages 47–53; backup03 adds message 54.
 5. In backup02, recover the Backup checkpoint marker from message 53 and the Linux root credential from message 50. Confirm neither is present in backup01. Confirm backup03 preserves the backup02 additions and adds the follow-up message.
@@ -53,13 +53,13 @@ Expected behavior: GPG decryption must use the recovered private-key passphrase.
 
 ## Optional network-only verifier
 
-The repository includes `tests/player_path.py`, which automates these player-side steps using HTTP, SSH, SFTP, GPG and Hashcat. From an AttackBox with `requests`, `paramiko`, `gpg`, `gpg2john`, `hashcat` and a local RockYou wordlist installed, run it against a disposable instance:
+The repository includes `tests/player_path.py` and the `tests/run_player_path.py` compatibility launcher. Together they automate the player-side HTTP, SSH, SFTP, GPG and John Jumbo sequence. From an AttackBox with `requests`, `paramiko`, `gpg`, `gpg2john`, `john` (Jumbo) and a local RockYou wordlist installed, run the launcher against a disposable instance:
 
 ```sh
-python3 labs/hacknet/tests/player_path.py --base-url http://<TARGET_IP> --ssh-host <TARGET_IP> --http-host hacknet.trytopwn.test --wordlist /usr/share/wordlists/rockyou.txt
+python3 labs/hacknet/tests/run_player_path.py --base-url http://<TARGET_IP> --ssh-host <TARGET_IP> --ssh-port 22 --http-host hacknet.trytopwn.test --wordlist /usr/share/wordlists/rockyou.txt
 ```
 
-The helper prints stage results but does not print the recovered Flag values. It intentionally modifies the target cache and Sandy's `authorized_keys`; never run it against a shared or production instance.
+The launcher accepts a reachable target address, while the isolated workflow uses the internal Docker hostname `hacknet-target`. It prints stage results but never prints recovered Flag values. It temporarily modifies the target cache and Sandy's `authorized_keys`; never run it against a shared or production instance.
 
 ## 5. Root: credential reuse
 
@@ -73,10 +73,10 @@ Record one result for each checkpoint:
 
 | Stage | Required evidence | Result |
 |---|---|---|
-| Web | HTTP SSTI output includes Mikey record and Web marker | Pending |
-| User | Mikey SSH login and User Flag | Pending |
-| Sandy | Cache pickle executes as Sandy; Sandy SSH and marker | Pending |
-| Backup | GPG key cracked; three SQL snapshots decrypted and diffed | Pending |
-| Root | Root SSH login and Root Flag | Pending |
+| Web | HTTP SSTI output includes Mikey record and Web marker | PASS |
+| User | Mikey SSH login and User Flag | PASS |
+| Sandy | Cache pickle executes as Sandy; Sandy SSH and marker | PASS |
+| Backup | GPG key cracked with John Jumbo; three SQL snapshots decrypted and diffed | PASS |
+| Root | Root SSH login and Root Flag | PASS |
 
-The lab is complete only when all five stages pass through the player-facing services on a clean target instance. Build/smoke CI passing is necessary but is not a substitute for this manual acceptance.
+**Verified:** [isolated private-network player-path run #47415431894](https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431894). All five stages passed through the player-facing HTTP, SSH and SFTP services on a clean target. The runner used an independent Kali AttackBox container; the target exposed no host-published ports. The temporary containers and private network were destroyed after the run.
