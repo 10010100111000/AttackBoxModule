@@ -38,6 +38,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
+      - name: Pull pinned CrushFTP 10.8.0 build 4 image and extract its application archive
+        run: |
+          set -euo pipefail
+          IMAGE="netlah/crushftp:10.8.0_4"
+          EXPECTED_DIGEST="sha256:d6eca9c6a3a9d09debde37590ce91b3b1f8bb7587368639cc847487515e67d03"
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{ index .Config.Labels "version" }}' | grep -Fx "10.8.0_4"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' | grep -F "$EXPECTED_DIGEST"
+          source_container="$(docker create "$IMAGE")"
+          cleanup_source() { docker rm -f "$source_container" >/dev/null 2>&1 || true; }
+          trap cleanup_source EXIT
+          docker cp "$source_container:/tmp/crushftp.zip" /tmp/CrushFTP10_10.8.0_4.zip
+          docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+          cleanup_source
+          trap - EXIT
+          grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+          test -s /tmp/CrushFTP10_10.8.0_4.zip
+          CRUSHFTP_SHA256="$(sha256sum /tmp/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
+          echo "CRUSHFTP_SHA256=$CRUSHFTP_SHA256" >> "$GITHUB_ENV"
+          echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
       - name: Generate isolated CI release and synchronize Challenge answers
         run: |
           set -euo pipefail
@@ -77,24 +97,26 @@ jobs:
           set -euo pipefail
           bash -n labs/soulmate/scripts/entrypoint.sh labs/soulmate/scripts/healthcheck.sh labs/soulmate/scripts/provision-crushftp.sh labs/soulmate/tests/core-runtime.sh
           python3 -m py_compile labs/soulmate/tests/acceptance.py scripts/generate_soulmate_release.py
-      - name: Build core-only target (no proprietary CrushFTP binary)
+      - name: Build complete target with the real CrushFTP 10.8.0 build 4 binary
         run: |
           docker buildx build --pull --progress=plain --load \
-            --build-arg CRUSHFTP_REQUIRED=0 \
+            --secret id=crushftp_archive,src=/tmp/CrushFTP10_10.8.0_4.zip \
+            --build-arg CRUSHFTP_SHA256="$CRUSHFTP_SHA256" \
+            --build-arg CRUSHFTP_REQUIRED=1 \
             --build-arg FLAG_RELEASE=0.0.0 \
             -f labs/soulmate/Dockerfile \
-            -t ttp-soulmate:core labs/soulmate
-          docker image inspect ttp-soulmate:core --format 'CORE_IMAGE_SIZE_BYTES={{.Size}}'
+            -t ttp-soulmate:full labs/soulmate
+          docker image inspect ttp-soulmate:full --format 'FULL_IMAGE_SIZE_BYTES={{.Size}}'
       - name: Start isolated target and wait for health
         run: |
           set -euo pipefail
           docker run -d --name soulmate \
-            --memory 512m --cpus 1 --pids-limit 128 \
+            --memory 1g --cpus 2 --pids-limit 192 \
             -p 127.0.0.1:18080:80 \
             -p 127.0.0.1:18022:22 \
-            ttp-soulmate:core
+            ttp-soulmate:full
           ready=0
-          for attempt in $(seq 1 300); do
+          for attempt in $(seq 1 480); do
             state="$(docker inspect -f '{{.State.Status}}' soulmate)"
             health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
             if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
@@ -110,6 +132,16 @@ jobs:
             docker logs soulmate
             exit 1
           fi
+      - name: Verify the real CrushFTP service and virtual-host route
+        run: |
+          set -euo pipefail
+          docker exec soulmate test -s /opt/crushftp/CrushFTP.jar
+          docker exec soulmate test -f /opt/crushftp/.ttp-ready
+          docker exec soulmate java -version
+          status="$(curl -sS -o /tmp/soulmate-crushftp.html -w '%{http_code}' --max-time 10 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1:18080/)"
+          case "$status" in 200|301|302|401|403) ;; *) echo "CrushFTP virtual host returned HTTP $status"; exit 1 ;; esac
+          test -s /tmp/soulmate-crushftp.html
+          echo "PASS: real CrushFTP 10.8.0 build 4 is running behind the FTP virtual host"
       - name: Verify PHP syntax in the built target
         run: |
           set -euo pipefail
@@ -146,10 +178,10 @@ jobs:
           subprocess.run(args,check=True)
           PY
       - name: Record runtime resources
-        run: docker stats --no-stream soulmate --format "Soulmate core memory={{.MemUsage}} pids={{.PIDs}}"
+        run: docker stats --no-stream soulmate --format "Soulmate full memory={{.MemUsage}} pids={{.PIDs}}"
       - name: Clean up
         if: always()
         run: |
           docker logs soulmate 2>/dev/null || true
           docker rm -f soulmate 2>/dev/null || true
-          docker image rm ttp-soulmate:core 2>/dev/null || true
+          docker image rm ttp-soulmate:full 2>/dev/null || true

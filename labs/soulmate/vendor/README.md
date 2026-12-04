@@ -1,39 +1,46 @@
-# CrushFTP vendor dependency (not committed)
+# CrushFTP 10.8.0 build 4 — Docker image source
 
-CrushFTP is proprietary software. The project deliberately does not store its JARs or ZIP archive in Git.
+The exact historical build is already available as a Docker image. No manual ZIP upload is needed.
 
-The selected research-compatible implementation target is **CrushFTP 10.8.0 build 4**. It is in the affected range for CVE-2025-31161 and CVE-2025-54309, but the exact version on the retired HTB machine was not independently identified. This is a deliberate reconstruction choice, not a claim that it is byte-for-byte identical.
+## Pinned source
 
-## Licensing boundary
+- Docker Hub tag: [netlah/crushftp:10.8.0_4](https://hub.docker.com/r/netlah/crushftp/tags)
+- Immutable manifest digest: `sha256:d6eca9c6a3a9d09debde37590ce91b3b1f8bb7587368639cc847487515e67d03`
+- Architecture: `linux/amd64`
+- Compressed image size reported by Docker Hub: approximately 148.71 MB
+- Version metadata inside the image: `/tmp/__version.txt`
+- Application archive inside the image: `/tmp/crushftp.zip`
+- Runtime base used by the source image: Alpine 3.19 + Eclipse Temurin JRE 17
 
-The vendor's download page offers a 30-day trial, says all CrushFTP versions before 10.8.5 are vulnerable, and notes that v10 support ended in March 2026. Its published license grants one license to install and use the software on one computer at a time and states that the software code may not be separately published, distributed, lent, leased, rented or sublicensed. The same clause preserves fair-use exceptions such as permitted library and classroom usage, but it does not expressly resolve a hosted multi-tenant CTF service. Obtain written vendor confirmation before treating that deployment model as covered. Therefore:
+The image is a third-party Dockerization, not an official CrushFTP-maintained image. Its source repository is [NetLah/docker-crushftp](https://github.com/NetLah/docker-crushftp). The CVE research repository [rufflabs/crushftp_cve-2025-31161](https://github.com/rufflabs/crushftp_cve-2025-31161) independently records the same tag, digest, build date and CrushFTP version.
 
-- Do not commit the vendor archive or its JARs to this repository.
-- Do not publish a GHCR image containing CrushFTP or redistribute such an image to learners without written permission from CrushFTP.
-- A core-only CI pass is not full Soulmate acceptance.
-- Before a persistent hosted deployment, obtain an appropriate CrushFTP license and confirm with the vendor that the intended single-host, multi-user training-service use is permitted.
+## Pull and extract without downloading a ZIP manually
 
-Official references:
-- Download and 30-day trial: https://www.crushftp.com/download.html
-- License agreement: https://www.crushftp.com/license.html
-- CrushFTP 10 Linux installation and admin creation: https://www.crushftp.com/crush10wiki/Wiki.jsp?page=Linux%20Install
-- CrushFTP 10 Admin API / CrushTunnel: https://www.crushftp.com/wiki/CrushFTP10/API
+```sh
+docker pull netlah/crushftp:10.8.0_4
 
-## Local engineering build
+source_container="$(docker create netlah/crushftp:10.8.0_4)"
+docker cp "$source_container:/tmp/crushftp.zip" /tmp/CrushFTP10_10.8.0_4.zip
+docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+docker rm "$source_container"
 
-Obtain an authorized CrushFTP 10.8.0 build 4 archive from a source you are legally entitled to use. Keep it outside Git and provide it as a BuildKit secret:
+grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+sha256sum /tmp/CrushFTP10_10.8.0_4.zip
+```
 
-    docker buildx build \
-      --secret id=crushftp_archive,src=/secure/path/CrushFTP10_10.8.0_4.zip \
-      --build-arg CRUSHFTP_SHA256="$(sha256sum /secure/path/CrushFTP10_10.8.0_4.zip | cut -d' ' -f1)" \
-      --build-arg CRUSHFTP_REQUIRED=1 \
-      -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
+The GitHub Actions workflow performs these steps automatically, checks the pinned image digest and version metadata, then passes the archive to the Soulmate Docker build as a BuildKit secret. The ZIP is not committed to Git and is not copied into an intermediate image layer.
 
-The Dockerfile verifies the supplied archive's SHA-256 and never reads a vendor binary from Git. A local engineering build is not authorization to publish the resulting image.
+## Soulmate integration
 
+The Soulmate image uses its own Ubuntu 22.04 + OpenJDK 17 runtime and extracts the real CrushFTP application into `/opt/crushftp`. It does not inherit the third-party container's startup script, users, exposed ports or configuration. CrushFTP runs under the dedicated unprivileged `crushftp` account, and only the intended HTTP virtual host is routed through Nginx.
 
-## Historical build verification (2026-12)
+The CI builds the complete image locally on an ephemeral runner. It does not publish a CrushFTP-containing image to GHCR. Do not enable public image publication until the operator has confirmed that the intended redistribution/hosted-training use is permitted by the applicable CrushFTP license.
 
-The vendor's official [CrushFTP v10 build history](https://www.crushftp.net/version10_build.html) lists **10.8.0 build 4** and describes that build's SMB3 library update. The same official history lists the 10.8.4 line's unauthenticated HTTP(S) login fix; the official [download page](https://www.crushftp.com/download.html) currently advertises CrushFTP 11 and links to an older-v10 download without exposing a selectable historical 10.8.0_4 archive. The selected 10.8.0_4 target is therefore a research-compatible vulnerable build, not a vendor-confirmed copy of the retired HTB instance.
+## Provenance and licensing
 
-A third-party security-research repository advertises a 10.8.0_4 archive, but it is not a vendor distribution channel and does not establish permission to redistribute CrushFTP. It is not treated as an approved build input. Obtain the historical archive from a source the operator is entitled to use and get written vendor confirmation for the intended hosted training use before full-image publication.
+The Docker Hub image is third-party and contains proprietary CrushFTP software. The MIT license on the Dockerization repository does not relicense the CrushFTP binary itself. The vendor describes CrushFTP as commercial software and publishes its own license terms.
+
+- [CrushFTP official download page](https://www.crushftp.com/download.html)
+- [CrushFTP license](https://www.crushftp.com/license.html)
+- [NetLah Docker source](https://github.com/NetLah/docker-crushftp)
+- [Rufflabs version and digest provenance](https://github.com/rufflabs/crushftp_cve-2025-31161)
