@@ -6,6 +6,8 @@ on:
       - "labs/artificial/**"
       - "challenges/artificial/**"
       - "challenges/artificial-web/**"
+      - "scripts/generate_artificial_release.py"
+      - "scripts/test_generate_artificial_release.py"
       - ".github/workflows/artificial-e2e.yml"
   workflow_dispatch:
 
@@ -39,7 +41,7 @@ jobs:
           names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
           assert set(flags) == set(names)
           assert len(set(flags.values())) == 6
-          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flags[name]) for name in names)
+          assert all(value.startswith("TTP{") and value.endswith("}") and len(value) == 21 and all(char in "abcdefghijklmnopqrstuvwxyz234567" for char in value[4:-1]) for value in flags.values())
           assert len(secrets["flask_session_key"].encode()) == 64
           assert len(secrets["backrest_jwt_secret"].encode()) == 64
           assert secrets["flask_session_key"].startswith(flags["web"])
