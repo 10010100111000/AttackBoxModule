@@ -1,6 +1,6 @@
 # HTB Soulmate — TryToPwn reconstruction
 
-**Status:** implementation in progress; the single-container reconstruction uses Ubuntu 22.04 with real PHP-FPM, OpenSSH and Erlang/OTP services. Full target acceptance is blocked on an authorized CrushFTP binary.
+**Status:** implementation in progress; the complete image now includes the pinned real CrushFTP 10.8.0 build 4 binary, and player-side CVE/VFS/PHP/SSH acceptance is wired into GitHub Actions. Do not merge or publish until the latest full workflow passes.
 
 - Source write-up: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html
 - Selected branch: \`lab/htb-soulmate\`
@@ -31,7 +31,7 @@ The PHP dating application is a functional reconstruction of the public behavior
 | Profile management | \`/profile.php\` | Updates name, biography, interests, phone and profile image |
 | Sign-out | \`/logout.php\` | Validates CSRF, destroys the session and returns to sign-in |
 
-The public landing page does not enumerate private member profiles. The separate player-side helper in `tests/acceptance.py` exercises registration, sign-in, dashboard/profile editing, valid and invalid profile-image uploads, logout and session enforcement. This helper is not part of the core CI gate; the current CI intentionally limits itself to build/startup, health, PHP syntax, Flag placement/permissions and listener boundaries. Persistence across a container restart is not claimed as verified by this workflow.
+The public landing page does not enumerate private member profiles. The full player-side workflow exercises registration, sign-in, dashboard/profile editing, valid and invalid profile-image uploads, logout, session enforcement, and persistence of the account/profile/image after a real container restart. The CrushFTP test separately creates an account through the actual CVE-2025-31161 endpoint, reads the Admin checkpoint through the VFS file-transfer API, uploads the fixed PHP checkpoint probe through VFS, and verifies that PHP-FPM executes it as `www-data`. The same workflow then follows the discovered Erlang credential through OpenSSH and the loopback Erlang Shell to the User and Root checkpoints.
 
 ## Intended learning path and Flags
 
@@ -71,7 +71,7 @@ docker buildx build --load -f labs/soulmate/Dockerfile \
   -t ttp-soulmate:local labs/soulmate
 ```
 
-The CI builds and tests the complete CrushFTP-containing image locally on an ephemeral runner. It does not publish that image to GHCR. Public image publication remains disabled until the operator confirms the applicable redistribution/hosted-training permissions.
+The CI builds the complete CrushFTP-containing image on an ephemeral runner and runs the player-side acceptance harness against that live container. It does not publish the image to GHCR. Public image publication remains disabled until the operator confirms the applicable redistribution/hosted-training permissions.
 
 ## Image and runtime constraints
 
