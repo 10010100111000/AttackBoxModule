@@ -13,7 +13,8 @@
       "about": "Specializes in creating and exploiting backdoors in systems. Always leaves a way back in after an attack.",
       "linux_user": "mikey",
       "id": 4,
-      "password": "mYd4rks1dEisH3re"
+      "password": "mYd4rks1dEisH3re",
+      "moderation_note": "TTP{y7rlhudjleadxyfk}"
     },
     {
       "email": "rootbreaker@exploitmail.net",
