@@ -67,7 +67,7 @@ jobs:
       - name: Verify the real tcpdump Root escalation boundary
         run: |
           docker cp labs/strutted/tests/tcpdump-root.sh strutted-ci:/tmp/tcpdump-root.sh
-          docker exec --user james strutted-ci bash /tmp/tcpdump-root.sh
+          docker exec --user james strutted-ci bash -x /tmp/tcpdump-root.sh
       - name: Verify restart recovery
         run: |
           docker restart strutted-ci
