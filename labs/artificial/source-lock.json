@@ -158,7 +158,7 @@
       "commit": "fcef77aa3577521c4843c171f6e212042cabeb46",
       "note": "This CI run verified the previous four-Flag design only; it is not acceptance evidence for the six-Flag revision."
     },
-    "workflow": ".github/workflows/artificial-e2e.yml",
+    "workflow": null,
     "flags": [
       "web",
       "database",
@@ -168,6 +168,6 @@
       "root"
     ],
     "attacker": "independent container running as UID 65534",
-    "note": "The earlier four-Flag CI run is superseded; only the new six-stage independent-player E2E is valid acceptance evidence."
+    "note": "The previous four-Flag CI run is superseded. Generic image build/startup/health checks do not prove the six-stage player path; the independent six-Flag E2E harness must be reconciled and pass before merge."
   }
 }
