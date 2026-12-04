@@ -43,8 +43,10 @@ jobs:
             labs/hacknet/HackNet/urls.py \
             labs/hacknet/SocialNetwork/views.py \
             labs/hacknet/SocialNetwork/migrations/0002_socialuser_moderation_note.py \
+            labs/hacknet/SocialNetwork/migrations/0003_socialarticle_counters.py \
             labs/hacknet/SocialNetwork/management/commands/seed_demo.py \
-            labs/hacknet/tests/smoke.py
+            labs/hacknet/tests/smoke.py \
+            labs/hacknet/tests/seed_integrity.py
           python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
           for script in labs/hacknet/scripts/entrypoint.sh labs/hacknet/scripts/setup-archives.sh labs/hacknet/scripts/healthcheck.sh; do bash -n "$script"; done
 
@@ -83,7 +85,8 @@ jobs:
           WEB_FLAG="$(cat labs/hacknet/flags/web.txt)"
           SANDY_FLAG="$(cat labs/hacknet/flags/sandy.txt)"
           BACKUP_FLAG="$(cat labs/hacknet/flags/backup.txt)"
-          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python -c 'import django,sys; django.setup(); from SocialNetwork.models import SocialUser, SocialArticle; user=SocialUser.objects.get(username="backdoor_bandit"); assert user.pk == 18 and not user.is_public and not user.is_hidden and user.two_fa and user.moderation_note == sys.argv[1]; assert SocialArticle.objects.get(pk=23).author.username == "deepdive"; special={10:9,14:7,15:19,23:1}; assert all(SocialArticle.objects.get(pk=n).likes.count() == special.get(n,7) for n in range(1,26)); assert all((SocialArticle.objects.get(pk=n).likes.filter(pk=18).exists() == (n == 23)) for n in range(1,26)); assert all(SocialArticle.objects.get(pk=n).author_id != 18 for n in range(1,26))' "$WEB_FLAG"
+          docker cp labs/hacknet/tests/seed_integrity.py hacknet-smoke-target:/tmp/hacknet-seed-integrity.py
+          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python /tmp/hacknet-seed-integrity.py "$WEB_FLAG"
           docker exec --user sandy hacknet-smoke-target sh -ec 'test "$(cat /home/sandy/.local/share/.cache/assessment.marker)" = "$1"' sh "$SANDY_FLAG"
           docker exec hacknet-smoke-target su -s /bin/bash sandy -c "gpg --batch --yes --pinentry-mode loopback --passphrase sweetheart --output /tmp/hacknet-backup02.sql --decrypt /var/www/HackNet/backups/backup02.sql.gpg >/dev/null 2>&1 && grep -Fq '$BACKUP_FLAG' /tmp/hacknet-backup02.sql && rm -f /tmp/hacknet-backup02.sql"
 
