@@ -94,6 +94,7 @@ class Command(BaseCommand):
         seed_ids = sorted(users_by_id)
         if len(seed_ids) != 25 or seed_ids != list(range(2, 27)):
             raise RuntimeError("HackNet seed accounts must occupy IDs 2 through 26")
+        author_ids = [user_id for user_id in seed_ids if user_id != 18]
         for username, expected_id in REFERENCE_USER_IDS.items():
             if users_by_name[username].pk != expected_id:
                 raise RuntimeError(
@@ -107,7 +108,7 @@ class Command(BaseCommand):
                 author = users_by_name["glitch"]
                 liked_ids = POST_10_LIKES
             elif number == 14:
-                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
                 liked_ids = POST_14_LIKES
             elif number == 15:
                 author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
@@ -117,10 +118,9 @@ class Command(BaseCommand):
                 liked_ids = POST_23_LIKES
             else:
                 author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
-                available_ids = [user_id for user_id in seed_ids if user_id != 18]
-                start = (number * 3) % len(available_ids)
+                start = (number * 3) % len(author_ids)
                 liked_ids = tuple(
-                    available_ids[(start + offset * 5) % len(available_ids)]
+                    author_ids[(start + offset * 5) % len(author_ids)]
                     for offset in range(7)
                 )
 
