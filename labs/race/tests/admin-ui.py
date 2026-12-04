@@ -3,7 +3,6 @@
 import os
 import re
 import sys
-import time
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("RACE_BASE_URL", "http://127.0.0.1:18081/racers").rstrip("/")
@@ -79,6 +78,27 @@ def save_page(page, expected_content):
     assert editor.input_value().strip() == expected_content, (
         "Saved content did not survive a fresh GET of the native Admin editor"
     )
+    refresh_admin_cache(page)
+
+
+def refresh_admin_cache(page):
+    """Use Grav's native maintenance tray to refresh rendered page output."""
+    control = page.locator("#admin-nav-quick-tray li:first-child a")
+    assert control.count() == 1, "native Grav maintenance tray control is missing"
+    with page.expect_response(
+        lambda response: "/cache.json/" in response.url,
+        timeout=15000,
+    ) as response_info:
+        control.click()
+    response = response_info.value
+    assert response.status == 200, (
+        f"native Grav maintenance action returned HTTP {response.status}: {response.url}"
+    )
+    result = response.json()
+    assert result.get("status") == "success", (
+        "native Grav maintenance action failed: " + repr(result)
+    )
+    print("PASS: native Grav maintenance cache refresh after page save")
 
 
 def delete_page_after_restart():
@@ -243,10 +263,6 @@ def main():
                 "Flex Pages list does not show the expected page route"
             )
 
-            # Grav 1.7 keys processed page content by Page::id(), which includes
-            # a seconds-resolution timestamp. Do not immediately reuse the same
-            # page-content cache key as the just-created page in this rapid CI flow.
-            time.sleep(1.1)
             public_status, public_html = fetch_public_page(
                 playwright, f"{BASE}/{SLUG}?__ttp_ci=edited"
             )
