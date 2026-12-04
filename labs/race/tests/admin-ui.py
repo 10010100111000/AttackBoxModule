@@ -218,7 +218,18 @@ def main():
             set_editor_value(page, EDITED)
             save_page(page, EDITED)
             print("DEBUG admin URL after edit save: " + page.url)
-            page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
+            pages_response = page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
+            print("DEBUG Pages list HTTP: " + str(pages_response.status if pages_response else "no response"))
+            dom_summary = page.locator("body").evaluate(
+                """body => Array.from(body.querySelectorAll('.pages-list, .page-item, [data-nav-id], a.page-edit'))
+                    .map(node => ({
+                        tag: node.tagName,
+                        className: typeof node.className === 'string' ? node.className : '',
+                        navId: node.getAttribute('data-nav-id'),
+                        text: (node.innerText || '').trim().slice(0, 80)
+                    }))"""
+            )
+            print("DEBUG Pages list DOM summary: " + repr(dom_summary))
             page_items = page.locator(".page-item").evaluate_all(
                 "(items) => items.map(item => ({route: item.getAttribute('data-nav-id'), text: item.innerText}))"
             )
