@@ -26,7 +26,7 @@ title: 获取模型服务的会话密钥 Flag
 kind: flag
 prompt: |
   通过模型平台取得服务端执行能力，提交应用会话签名密钥中对应的完整 Flag。
-answer: "TTP{dgsnngyfd7pngq2l}"
+answer: "TTP{6wpa7ep77c3236an}"
 match: trim
 ```
 
@@ -35,6 +35,6 @@ title: 获取应用数据库记录中的 Flag
 kind: flag
 prompt: |
   检查应用 SQLite 数据库中的模型审阅账户及其关联记录，提交其中对应的完整 Flag。
-answer: "TTP{sfebt42wusprtnfx}"
+answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
 ```
