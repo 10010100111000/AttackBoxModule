@@ -25,8 +25,9 @@ if ($m[1] === "553e7719d2674ae2bfb29eb0aaa806d0" || $expiryDelta <= 0 || $expiry
     exit(1);
 }
 file_put_contents("/tmp/race-ci-patrick-reset-token", $m[1]);
-$mailSearch = shell_exec("curl -fsS --get --data-urlencode 'query=to:patrick@race.vl' http://127.0.0.1:8025/api/v1/search");
-if (!is_string($mailSearch) || strpos($mailSearch, '"ID"') === false) {
+$mailSearchBody = @file_get_contents("http://127.0.0.1:8025/api/v1/search?query=to%3Apatrick%40race.vl");
+$mailSearch = $mailSearchBody !== false ? json_decode($mailSearchBody, true) : null;
+if (!is_array($mailSearch) || empty($mailSearch["messages"][0]["ID"])) {
     fwrite(STDERR, "Patrick reset email was not captured by the local SMTP service\\n");
     exit(1);
 }

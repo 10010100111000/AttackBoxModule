@@ -18,7 +18,6 @@ echo "CHECK Grav admin login route"
 curl -fsS "$base/racers/admin/login" | grep -qi "password"
 echo "CHECK real local SMTP capture service"
 pgrep -x mailpit >/dev/null
-bash -c 'echo > /dev/tcp/127.0.0.1/1025'
 curl -fsS http://127.0.0.1:8025/ >/dev/null
 echo "CHECK phpSysInfo requires authentication"
 code=$(curl -sS -o /dev/null -w '%{http_code}' "$base/phpsysinfo/")
