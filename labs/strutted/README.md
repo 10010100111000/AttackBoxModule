@@ -1,6 +1,6 @@
 # Strutted — single-container HTB reproduction
 
-**Status:** <badge> merged to main via PR #213 and published to GHCR. Main commit: `3a48bd43a351`.
+**Status:** Merged to main via PR #213 and published to GHCR. Main commit: `3a48bd43a351`.
 
 ## Reference and fidelity
 
