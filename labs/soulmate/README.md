@@ -47,35 +47,31 @@ The selected runtime is **Erlang/OTP 27.3.2** (ERTS 15.2.5), matching the source
 
 CVE-2025-54309 is not used as a required gate: the source research records a second CrushFTP authentication path, but its race behavior is not selected as the deterministic CI path. The primary CrushFTP gate is CVE-2025-31161.
 
-## Proprietary CrushFTP dependency
+## CrushFTP 10.8.0 build 4 source
 
-CrushFTP is proprietary software. No CrushFTP JAR or ZIP is stored in Git, and no image containing it may be published to GHCR or distributed to learners until the required licensing/redistribution permission is confirmed.
+The exact historical build is available in the Docker Hub image `netlah/crushftp:10.8.0_4`. No manual ZIP upload is required. The workflow pulls the pinned image digest, extracts `/tmp/crushftp.zip` from a stopped container, verifies `/tmp/__version.txt`, and passes the archive to BuildKit through a separate named context. The archive is bind-mounted only during extraction; it is not committed to Git or copied into an intermediate image layer.
 
-The reconstruction currently targets CrushFTP **10.8.0 build 4** as a research-compatible vulnerable build. It is below the vendor's 10.8.5 security threshold, but the exact build on the retired HTB machine has not been independently established. CrushFTP 10 support ended in March 2026. See [vendor dependency instructions](vendor/README.md).
+The Soulmate target uses its own Ubuntu 22.04 + OpenJDK 17 runtime and runs the extracted real CrushFTP application under the dedicated `crushftp` service account. It does not inherit the third-party image's startup script, users, exposed ports or configuration. See [vendor source and provenance](vendor/README.md).
 
-The Dockerfile accepts an authorized archive as a BuildKit secret named \`crushftp_archive\` and verifies its SHA-256. Without that archive it builds a **core-only engineering image**; that image is not a deployable Soulmate target and does not simulate CrushFTP.
+Full local build:
 
-## Build and checks
+```sh
+docker pull netlah/crushftp:10.8.0_4
+source_container="$(docker create netlah/crushftp:10.8.0_4)"
+docker cp "$source_container:/tmp/crushftp.zip" /tmp/CrushFTP10_10.8.0_4.zip
+docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+docker rm "$source_container"
+grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+mkdir -p /tmp/crushftp-build-context
+cp /tmp/CrushFTP10_10.8.0_4.zip /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+CRUSHFTP_SHA256="$(sha256sum /tmp/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
+docker buildx build --load -f labs/soulmate/Dockerfile \
+  --build-context crushftp=/tmp/crushftp-build-context \
+  --build-arg CRUSHFTP_SHA256="$CRUSHFTP_SHA256" \
+  -t ttp-soulmate:local labs/soulmate
+```
 
-Core-only engineering build:
-
-\`\`\`sh
-docker buildx build --load -f labs/soulmate/Dockerfile -t ttp-soulmate:core labs/soulmate
-\`\`\`
-
-Full target build, only with an authorized archive and permission to use it:
-
-\`\`\`sh
-docker buildx build --load \\
-  --secret id=crushftp_archive,src=/secure/path/CrushFTP10_10.8.0_4.zip \\
-  --build-arg CRUSHFTP_SHA256="$(sha256sum /secure/path/CrushFTP10_10.8.0_4.zip | cut -d' ' -f1)" \\
-  --build-arg CRUSHFTP_REQUIRED=1 \\
-  -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
-\`\`\`
-
-The core CI follows the Lab CI policy: it verifies reproducible startup, health, the five Flag values and their intended storage/permissions, service identities, PHP syntax, and that the real PHP-FPM service running as www-data can read the Web Flag from SQLite and the Credential Flag from the Erlang startup configuration. It also checks the expected listening ports, loopback-only Erlang services, and pinned OTP/ERTS versions. It does not automate the CrushFTP exploit or VFS upload attack chain. The player-side acceptance script is available for manual validation; CrushFTP authentication bypass and User Manager/VFS behavior still require the authorized vendor archive and hands-on verification. Do not interpret a core CI pass as full target acceptance.
-
-For a manual full-chain acceptance after reproducing CVE-2025-31161 and creating the real \`/webProd\` VFS mapping, upload \`labs/soulmate/tests/webshell-probe.php\` to \`/webProd/webshell-probe.php\`. Then run the acceptance script with \`WEB_SHELL_URL\`, \`EXPECTED_WEB_FLAG\`, \`EXPECTED_CREDENTIAL_FLAG\`, \`EXPECTED_USER_FLAG\` and \`EXPECTED_ROOT_FLAG\` set. The script verifies that the uploaded PHP executes as www-data, reads the Web Flag from SQLite and the Credential Flag from the real Erlang startup script, extracts the ben password from that script, authenticates to OpenSSH, forwards to loopback Erlang SSH and reads the Root Flag. This helper deliberately does not pretend to automate the CrushFTP CVE or VFS UI; those steps still require validation against the licensed service.
+The CI builds and tests the complete CrushFTP-containing image locally on an ephemeral runner. It does not publish that image to GHCR. Public image publication remains disabled until the operator confirms the applicable redistribution/hosted-training permissions.
 
 ## Image and runtime constraints
 
