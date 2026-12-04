@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "soulmate_in_progress",
-    "note": "Soulmate 已选为当前唯一新 Lab，分支 lab/htb-soulmate。按单机真实组件重建；先验证 CrushFTP 两条认证绕过路径及 Erlang SSH Root 路径，再实现完整 Challenge/Flag 与玩家侧 E2E。",
+    "note": "Soulmate is the current single active new Lab on lab/htb-soulmate. The PHP/SQLite, Nginx, OpenSSH and OTP 27.2.5 scaffold plus five Flag/six Challenge structure are in progress. The proprietary CrushFTP dependency is gated on an authorized archive and licensing review. Do not select another new Lab or claim completion until full target E2E, image measurements, docs and CI are complete. Worker deployment remains out of scope.",
     "items": [
       {
         "platform": "htb",
@@ -312,13 +312,14 @@
         "branch": "lab/htb-soulmate",
         "source_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html",
         "intended_stages": [
-          "VHost enumeration discovers ftp.soulmate.htb; reproduce the real CrushFTP authentication bypass (CVE-2025-31161 and/or CVE-2025-54309) and administrative access",
-          "Use genuine CrushFTP user/VFS administration to expose the real webProd directory and obtain a PHP web foothold",
-          "Recover the real ben account credential from the Erlang SSH service configuration and authenticate through OpenSSH for the User Flag",
-          "Reach the localhost-only Erlang SSH service and prove root-context command execution for the Root Flag"
+          "Real CrushFTP 10.8.0 build 4 WebInterface authentication bypass via CVE-2025-31161 creates a verifiable administrative account; retrieve the Admin Flag",
+          "Use the real CrushFTP User Manager and VFS to map Ben's /webProd to the PHP document root, upload a PHP file and prove www-data execution; retrieve the Web Flag",
+          "Read the real Erlang SSH service configuration and retrieve the Credential Flag",
+          "Reuse the discovered ben credential with real OpenSSH and retrieve the User Flag",
+          "Connect to the loopback Erlang SSH daemon, prove the root execution boundary and retrieve the Root Flag"
         ],
         "merge_status": "single_target_implementation_in_progress",
-        "note": "Selected from machine-research.json. Source writeup documents two CrushFTP admin bypass variants and a root Erlang SSH console path. Exact CrushFTP/Erlang versions, service configuration, and deterministic acceptance route must be independently pinned before implementation; do not treat secondary writeups' alternate CVE-2025-32433 path as interchangeable without source evidence."
+        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.2.5 source-build scaffold, five versioned Flag seeds and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. No full CrushFTP/VFS/Web-to-Root acceptance or GHCR publication is claimed until authorized binary use and redistribution terms are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance."
       }
     ],
     "selected_next_new_lab": null
