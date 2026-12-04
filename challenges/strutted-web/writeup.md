@@ -61,7 +61,7 @@ Apache 的 S2-067 公告说明，受影响版本在使用旧 FileUploadIntercept
 
 上传 Action 先在 ROOT/uploads/时间戳 下创建目录。文件名中的两个上级目录片段使最终目标落到 ROOT Web 应用目录下，而不是预期的 uploads 子目录。随后通过 HTTP 请求访问新写入的 JSP。页面返回当前 Java 进程身份，结果为 tomcat，证明请求已从文件上传问题推进到服务器端代码执行。
 
-本 Lab 的 CI 使用无害 JSP 探针执行了这条真实路径，验证 JSP 实际以 tomcat 身份运行。取得该身份后，检查应用运行时数据目录。Web Flag 存在 SQLite 数据库 /var/lib/strutted/data/url_mappings.db 的 APP_CONFIG 表，键名为 web_flag：
+本 Lab 的 CI 使用无害 JSP 探针执行了这条真实路径，验证 JSP 实际以 tomcat 身份运行，并由该 JSP 直接通过 JDBC 查询真实 SQLite 数据库，返回与 Manifest 一致的 Web Flag。取得该身份后，也可以检查应用运行时数据目录。Web Flag 存在 SQLite 数据库 /var/lib/strutted/data/url_mappings.db 的 APP_CONFIG 表，键名为 web_flag：
 
     sqlite3 /var/lib/strutted/data/url_mappings.db "SELECT CONFIG_VALUE FROM APP_CONFIG WHERE CONFIG_KEY = 'web_flag';"
 
