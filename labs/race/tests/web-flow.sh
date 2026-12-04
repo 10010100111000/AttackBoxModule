@@ -32,6 +32,11 @@ curl -fsS -c "$forgot_cookies" "$base/racers/forgot_password" -o /tmp/race-forgo
 grep -oE '<input[^>]*>' /tmp/race-forgot.html
 mapfile -t nonce < <(get_nonce /tmp/race-forgot.html)
 curl -sS -b "$forgot_cookies" -c "$forgot_cookies" -D /tmp/race-forgot.headers -o /tmp/race-forgot.response     --data-urlencode 'email=patrick@race.vl'     --data-urlencode 'task=login.forgot'     --data-urlencode "${nonce[0]}=${nonce[1]}"     "$base/racers/admin/forgot"
+echo "Forgot request response headers:"
+grep -E '^HTTP/|^Location:' /tmp/race-forgot.headers
+curl -fsS -b "$forgot_cookies" "$base/racers/login" -o /tmp/race-login-after-forgot.html
+echo "Forgot request user-facing message:"
+grep -ioE 'email[^<]{0,100}|instructions[^<]{0,100}|access denied[^<]{0,100}|failed[^<]{0,100}|not configured[^<]{0,100}' /tmp/race-login-after-forgot.html | head -n 8 || true
 echo "PASS real Grav Forgot Password controller accepted Patrick request"
 
 echo "CHECK second native Grav backup"
