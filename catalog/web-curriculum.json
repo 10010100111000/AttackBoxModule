@@ -2839,8 +2839,8 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499",
-      "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated segmented CI #47362681499 passed normal business, real Struts JSP execution as tomcat with a JDBC query of the SQLite Web Flag, exact Manifest comparison, james SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. Writeup mother and both generated Challenge writeups pass derivation checks. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789",
+      "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated segmented CI #47363738789 passed normal business, real Struts JSP execution as tomcat with a JDBC query of the SQLite Web Flag, exact Manifest comparison, james SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. Lab writeup mother and both generated Challenge writeups pass derivation checks. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Nginx 1.18, OpenJDK 17, Tomcat 9.0, Apache Struts 6.3.0.1, SQLite, OpenSSH 8.9p1, tcpdump 4.99.1",
         "initial_discovery": "正常图片托管服务；首页上传 JPEG/PNG/GIF 并生成短分享链接",
@@ -2861,8 +2861,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499",
-      "e2e_ci_commit": "be8b1a31ed41e4face42cf1561483e6ef32374e6",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789",
+      "e2e_ci_commit": "4c33c5ed9f94994726ed4504709a0981d6d6c40f",
       "e2e_ci_type": "dedicated_lab_segmented",
       "challenge_slugs": [
         "strutted-web",
@@ -2871,8 +2871,8 @@
       "staged_flag_e2e": {
         "status": "passed",
         "test_type": "targeted_stage_ci",
-        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499",
-        "tested_commit": "be8b1a31ed41e4face42cf1561483e6ef32374e6",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789",
+        "tested_commit": "4c33c5ed9f94994726ed4504709a0981d6d6c40f",
         "web": "Real Struts 6.3.0.1 legacy FileUploadInterceptor parameter/path override executes JSP as tomcat; that JSP queries the actual SQLite APP_CONFIG.web_flag value and returns the exact immutable manifest Web Flag; james cannot read the database.",
         "user": "Real OpenSSH password authentication as james succeeds and returns the exact User Flag from /home/james/user.txt.",
         "root": "sudo tcpdump post-rotation helper executes with effective UID 0 and verifies /root/root.txt is readable; immutable Root Flag value and location are separately checked against manifest.",
