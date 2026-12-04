@@ -20,7 +20,18 @@ The target OS family is Ubuntu 22.04, matching the source machine's reported dis
 
 Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is `ftp.soulmate.trytopwn.test`; the main site is `soulmate.trytopwn.test`. Add both names to the player's hosts file, pointing at the assigned target IP.
 
-The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It includes registration followed by sign-in, an authenticated dashboard, profile editing, SQLite persistence and image upload. It is not claimed to be the unavailable original source tree.
+The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It is not claimed to be the unavailable original source tree.
+
+| Business flow | Route | Expected behavior |
+|---|---|---|
+| Public landing page | `/` | Marketing page, contact address and registration/sign-in entry points |
+| Registration | `/register.php` | Validates input, creates a persistent account, then returns the user to sign-in |
+| Sign-in | `/login` | Authenticates the stored account and starts a session |
+| Account dashboard | `/dashboard.php` | Requires authentication and displays account details |
+| Profile management | `/profile.php` | Updates name, biography, interests, phone and profile image |
+| Sign-out | `/logout.php` | Validates CSRF, destroys the session and returns to sign-in |
+
+The public landing page does not enumerate private member profiles. The core acceptance test creates a new account, signs in, checks the dashboard and profile, uploads a valid image, rejects invalid image content, verifies logout/session enforcement, and checks that the account and image survive a container restart.
 
 ## Intended learning path and Flags
 
