@@ -23,7 +23,9 @@ nginx_pid=$!
 crushftp_pid=""
 if [ -f /opt/crushftp/CrushFTP.jar ]; then
     if [ ! -d /opt/crushftp/users/MainUsers/crushadmin ]; then
-        runuser -u crushftp -- bash -c 'cd /opt/crushftp && exec java -Xmx512m -jar CrushFTP.jar -a crushadmin "$1"' _ "$CRUSHFTP_ADMIN_PASSWORD"
+        crushftp_admin_password="$(head -c 48 /dev/urandom | base64 | tr -d '\n')"
+        runuser -u crushftp -- bash -c 'cd /opt/crushftp && exec java -Xmx512m -jar CrushFTP.jar -a crushadmin "$1"' _ "$crushftp_admin_password"
+        unset crushftp_admin_password
     fi
     echo "[soulmate] Starting the real CrushFTP service"
     runuser -u crushftp -- bash -c 'cd /opt/crushftp && exec java -Xmx512m -jar CrushFTP.jar -d' &

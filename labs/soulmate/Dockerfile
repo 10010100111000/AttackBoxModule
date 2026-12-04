@@ -23,8 +23,7 @@ RUN ./configure --prefix=/opt/erlang \
 
 FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive \
-    PATH="/opt/erlang/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-    CRUSHFTP_ADMIN_PASSWORD="SoulmateAdmin2026"
+    PATH="/opt/erlang/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl tini unzip procps iproute2 util-linux findutils sqlite3 \
