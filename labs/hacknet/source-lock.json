@@ -145,7 +145,9 @@
       "All three encrypted SQL backups are decrypted; the incremental diff reveals the backup checkpoint marker and original Linux root credential.",
       "The original Linux root credential authenticates over OpenSSH and returns the exact Root Flag."
     ],
-    "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
+    "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain.",
+    "manual_player_path": "labs/hacknet/tests/PLAYER_PATH_VERIFICATION.md",
+    "manual_player_path_status": "written_not_yet_executed_on_an_isolated_target"
   },
   "measured_runtime": {
     "image_bytes": 392628678,
