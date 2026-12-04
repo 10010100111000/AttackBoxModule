@@ -38,10 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':password' => password_hash($password, PASSWORD_BCRYPT),
                 ':name' => $name !== '' ? $name : $username,
             ]);
-            session_regenerate_id(true);
-            $_SESSION['user_id'] = (int) db()->lastInsertId();
-            flash('Your profile is ready. Add a little more about yourself.', 'success');
-            header('Location: /profile.php');
+            flash('Your account has been created. Sign in to continue.', 'success');
+            header('Location: /login?registered=1');
             exit;
         } catch (PDOException $exception) {
             if (str_contains(strtolower($exception->getMessage()), 'unique')) {

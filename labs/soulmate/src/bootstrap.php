@@ -59,7 +59,7 @@ function current_user(): ?array
         return null;
     }
     $statement = db()->prepare(
-        'SELECT id, username, is_admin, name, bio, interests, phone, profile_pic, created_at
+        'SELECT id, username, is_admin, name, bio, interests, phone, profile_pic, last_login, created_at
          FROM users WHERE id = :id LIMIT 1'
     );
     $statement->execute([':id' => (int) $id]);
@@ -71,7 +71,7 @@ function require_login(): array
 {
     $user = current_user();
     if ($user === null) {
-        header('Location: /login.php');
+        header('Location: /login');
         exit;
     }
     return $user;
@@ -99,10 +99,10 @@ function render_header(string $title): void
     echo '<header class="site-header"><a class="brand" href="/"><span class="brand-mark">S</span><span>Soulmate</span></a>';
     echo '<nav aria-label="Main navigation"><a href="/">Discover</a>';
     if ($user !== null) {
-        echo '<a href="/profile.php">My profile</a>';
+        echo '<a href="/dashboard.php">Dashboard</a><a href="/profile.php">My profile</a>';
         echo '<form class="nav-form" method="post" action="/logout.php"><input type="hidden" name="csrf_token" value="' . h(csrf_token()) . '"><button class="nav-link" type="submit">Sign out</button></form>';
     } else {
-        echo '<a href="/login.php">Sign in</a><a class="nav-cta" href="/register.php">Create account</a>';
+        echo '<a href="/login">Sign in</a><a class="nav-cta" href="/register.php">Create account</a>';
     }
     echo '</nav></header><main class="page-shell">';
     $notice = consume_flash();

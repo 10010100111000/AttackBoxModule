@@ -2,7 +2,15 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../src/bootstrap.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_valid()) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (current_user() === null) {
+        header('Location: /login');
+        exit;
+    }
+    http_response_code(405);
+    exit('Method not allowed');
+}
+if (!csrf_valid()) {
     http_response_code(405);
     exit('Method not allowed');
 }
@@ -13,5 +21,5 @@ if (ini_get('session.use_cookies')) {
     setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 }
 session_destroy();
-header('Location: /');
+header('Location: /login');
 exit;
