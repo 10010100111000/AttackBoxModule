@@ -78,7 +78,8 @@
     "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and published passwords are preserved. The application DB password is restored to the original readable settings.py value.",
     "The email domain for the two original hacknet.htb accounts is changed to hacknet.trytopwn.test; usernames, local-part clues and all 25 published account passwords are preserved. The application DB password is restored to the original readable settings.py value.",
     "Sandy's SSH password remains per-instance because the original writeup uses public-key access after the cache stage; the Mikey and Linux root passwords, application DB password, seeded account passwords and GPG passphrase match the published reference values.",
-    "Only the MariaDB service-root and Sandy SSH passwords are generated per instance. The application DB password, 25 seeded account passwords, Linux root password and GPG passphrase match the published original values."
+    "Only the MariaDB service-root and Sandy SSH passwords are generated per instance. The application DB password, 25 seeded account passwords, Linux root password and GPG passphrase match the published original values.",
+    "Three intermediate TryToPwn checkpoint markers are added without changing the original attack mechanisms: one in a private application record exposed by the template injection, one in Sandy's private home metadata, and one in the encrypted historical backup02 snapshot."
   ],
   "acceptance": {
     "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
