@@ -2902,7 +2902,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
-      "note": "HTB Artificial 六阶段单靶机复刻已通过独立玩家侧完整 E2E（CI #47383536316）。一台靶机、两份累计 Challenge：Web Challenge 覆盖 F1–F2，综合 Linux Challenge 覆盖全部六阶段。验证真实 TensorFlow HDF5 Lambda、SQLite 用户/模型记录、MD5→SSH、Backrest 备份/JWT、真实 Snapshot Restore/签名下载，以及 UID 0 的 Restic password-command。原题 User/Root 路径不变；Worker 部署不在本仓库验收范围。",
+      "note": "HTB Artificial 六阶段单靶机复刻已通过独立玩家侧完整 E2E（CI #47383536316）。一台靶机、两份累计 Challenge：Web Challenge 覆盖 F1–F2，综合 Linux Challenge 覆盖全部六阶段。验证真实 TensorFlow HDF5 Lambda、SQLite 用户/模型记录、MD5→SSH、Backrest 备份/JWT、真实 Snapshot Restore/签名下载，以及 UID 0 的 Restic password-command。原题 User/Root 路径不变；Worker 部署不在本仓库验收范围。 资源实测：靶机镜像 403,301,796 bytes，运行 229.1 MiB / 33 PIDs；独立攻击端镜像 325,672,859 bytes。",
       "variant_profile": {
         "technology": "Ubuntu 20.04, Python 3.8, Flask, TensorFlow CPU 2.13.1, Backrest 1.7.2, Restic 0.17.3",
         "initial_discovery": "AI model upload/prediction portal, public Dockerfile and requirements",
@@ -2949,6 +2949,15 @@
         "backrest_snapshot": "Real Backrest repository/plan/backup/snapshot/restore/signed-download flow retrieves audit_reference from the existing /root/scripts/config.json path.",
         "root": "Real Backrest Run Command invokes Restic 0.17.3 password-command; the callback confirms X-Uid: 0 and the exact /root/root.txt Flag.",
         "limitation": "The original Flask source is not fully public; routes and normal UI are reconstructed from public observations and writeups. This CI proves the reconstructed single-target player path, not production Worker deployment."
+      },
+      "runtime_footprint": {
+        "target_image_bytes": 403301796,
+        "target_runtime_memory": "229.1 MiB",
+        "target_runtime_pids": 33,
+        "independent_player_image_bytes": 325672859,
+        "measured_by": "dedicated GitHub Actions single-target player E2E",
+        "target_limits": "2 vCPU, 2 GiB RAM; isolated Docker network",
+        "note": "Image size includes the real TensorFlow CPU 2.13.1, Backrest 1.7.2 and Restic 0.17.3 runtime dependencies."
       }
     }
   ],
