@@ -314,7 +314,7 @@ def main() -> None:
     require(logged_out.status_code == 302 and logged_out.headers.get("Location") == "/", "GET logout did not return to the public home page")
     protected_after_logout = bob.get(BASE + "/explore", allow_redirects=False, timeout=15)
     require(protected_after_logout.status_code == 302 and protected_after_logout.headers.get("Location") == "/", "Logout did not clear the session")
-    print("PASS: public pages, auth redirects, registration, login/logout, profiles, empty and real image uploads, posts, search visibility, contacts, comments, messaging, likes/unlikes and the seeded post-10 foothold")
+    print("PASS: public pages, auth redirects, registration, login/logout, profiles, empty and real image uploads, posts, search visibility, contacts, comments, messaging, likes/unlikes and the seeded Post #23 Mikey foothold")
 
 
 if __name__ == "__main__":
