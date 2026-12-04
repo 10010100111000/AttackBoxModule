@@ -62,7 +62,7 @@ def create_manifest(version: str) -> dict:
         "notes": (
             "Version 0.2.0 preserves the original User and Root Flag values and adds "
             "three immutable learning-checkpoint Flags. Stage markers are delivered "
-            "through the real application record, GPG key metadata and encrypted SQL archive."
+            "through the real application record, Sandy's private home metadata and encrypted SQL archive."
         ),
     }
 
@@ -122,9 +122,9 @@ def main() -> None:
             "COPY flags/backup.txt /root/.hacknet-backup-flag",
         )
         if any(line not in dockerfile for line in required_docker_lines):
-            raise SystemExit("Dockerfile does not bake both intermediate Flag seeds into root-only paths")
+            raise SystemExit("Dockerfile does not bake the Sandy and backup checkpoint seeds into their intended locations")
         if "BACKUP_STAGE_FLAG" not in archive_script:
-            raise SystemExit("Archive setup does not consume both intermediate Flag seeds")
+            raise SystemExit("Archive setup does not consume the encrypted-backup checkpoint seed")
 
         for path, stages in CHALLENGES.items():
             body = path.read_text(encoding="utf-8")
