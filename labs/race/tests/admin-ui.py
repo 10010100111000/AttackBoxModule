@@ -71,7 +71,7 @@ def main():
                 print("DEBUG Admin login page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
                 raise AssertionError("Patrick did not obtain an authenticated Grav Admin session")
             page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
-            if page.locator("#admin-topbar").count() != 1:
+            if page.locator("#admin-sidebar").count() != 1:
                 print("DEBUG Admin URL: " + page.url, file=sys.stderr)
                 print("DEBUG Admin page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
                 raise AssertionError("Grav Admin Pages view did not load")
