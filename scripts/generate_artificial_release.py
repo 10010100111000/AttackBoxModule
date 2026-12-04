@@ -123,7 +123,7 @@ def main() -> None:
         manifest = {
             "lab": "artificial",
             "version": version,
-            "format": "TTP{16-lowercase-base32}",
+            "format": "TTP{16-lowercase-base32; 59 characters for 64-byte service signing keys}",
             "flags": flags,
             "secrets": secret_values,
             "locations": {
