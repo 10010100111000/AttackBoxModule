@@ -46,7 +46,7 @@ The endpoint only renders users associated with a particular post. Enumeration t
 
 The public source shows `explore` decorated with `cache_page(60)` and Django's `FileBasedCache` at `/var/tmp/django_cache`. The cache directory is owned by sandy:www-data with mode 0777, while individual cache files are created with restrictive permissions. The encrypted SQL backups are deliberately world-readable, matching the reference machine; Sandy's home and GPG keyring remain private. The intended boundary is the writable directory entry: mikey can replace a cache filename without being able to edit the existing file's contents. The next cached `/explore` lookup deserializes the replacement under the Gunicorn process identity, sandy.
 
-The cache directory cleanup job runs every five minutes. Cache TTL is 60 seconds. Django also stores a URL-scoped cache Header Registry entry in the same FileBasedCache directory. Priming `/explore` creates the real registry and page-cache records; the next request consults the registry before looking up the cached page. Manual verification must exercise that real registry-read path under the Gunicorn service identity, rather than merely proving that an arbitrary file can be written to the directory.
+The cache directory cleanup job runs every five minutes. Cache TTL is 60 seconds. Django stores both its URL-scoped cache Header Registry and page responses as `.djcache` files in the same FileBasedCache directory. The reference attack preserves each filename, renames the original file to a backup suffix, and writes a malicious pickle to the original `.djcache` path. On the next `/explore` request, FileBasedCache unpickles the first object while checking expiry; the pickle side effect can execute under Gunicorn's `sandy` identity before the malformed cache entry causes the request to fail. Manual verification must prove the SSH key is installed and Sandy SSH works; a 500 from that triggering request is not itself a failure.
 
 ### Root: GPG private key and historical SQL snapshots
 
@@ -104,6 +104,10 @@ Measured on the GitHub Actions runner:
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0, mysqlclient 2.2.4 and Pillow 10.4.0. The local jQuery asset is 3.7.1.
 
 Important boundary: this is engineering and ordinary-business smoke evidence only. The real SSTI → Mikey SSH → FileBasedCache/Pickle → Sandy SSH → GPG/SQL diff → Linux root player path has not yet been independently verified end to end. CI deliberately stops at engineering, normal-business, artifact and permission checks; it does not execute the full attack chain. The Lab remains in progress and must not be merged or described as complete until the player path is independently verified.
+
+## Manual player-path verification
+
+Follow [`tests/PLAYER_PATH_VERIFICATION.md`](tests/PLAYER_PATH_VERIFICATION.md) on a clean, isolated target. This is deliberately a manual acceptance procedure, not a CI job. It covers the five Flag checkpoints and records the player-facing evidence required before the Lab can be marked complete.
 
 ## Acceptance boundary
 
