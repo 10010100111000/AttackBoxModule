@@ -14,7 +14,7 @@ if [ -f "$MARKER" ]; then
     exit 0
 fi
 
-for attempt in $(seq 1 60); do
+for attempt in $(seq 1 90); do
     if curl -fsS --max-time 2 http://127.0.0.1:8080/ >/dev/null 2>&1; then
         break
     fi
