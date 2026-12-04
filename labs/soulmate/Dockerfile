@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Erlang/OTP 27.2.5 is deliberately retained for the isolated SSH training target.
+# Erlang/OTP 27.3.2 is deliberately retained for the isolated SSH training target.
 # CrushFTP is proprietary: supply an authorized archive as BuildKit secret
 # "crushftp_archive". It is never committed to this repository.
 FROM ubuntu:22.04 AS otp-build
@@ -10,9 +10,9 @@ RUN apt-get update \
       libssl-dev libncurses-dev zlib1g-dev libzstd-dev \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /tmp
-RUN curl -fsSL "https://github.com/erlang/otp/archive/refs/tags/OTP-27.2.5.tar.gz" -o otp.tar.gz \
+RUN curl -fsSL "https://codeload.github.com/erlang/otp/tar.gz/7b8942ef7b540bbd1393999e56d0e96b6ab3c276" -o otp.tar.gz \
  && tar -xzf otp.tar.gz \
- && mv otp-OTP-27.2.5 otp
+ && mv otp-7b8942ef7b540bbd1393999e56d0e96b6ab3c276 otp
 WORKDIR /tmp/otp
 RUN ./configure --prefix=/opt/erlang \
       --without-javac --without-wx --without-odbc \

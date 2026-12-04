@@ -43,6 +43,7 @@ test -d /home/ben/.ssh
 runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/start.escript
 test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:www-data:640"
 test "$(ps -eo user,args | grep '[s]tart.escript' | awk 'NR==1 {print $1}')" = "root"
+test "$(cat /opt/erlang/releases/27/OTP_VERSION)" = "27.3.2"
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 
 ss -lnt | grep -q '0.0.0.0:22'
