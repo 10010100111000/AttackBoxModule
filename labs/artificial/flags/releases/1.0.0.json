@@ -1,7 +1,7 @@
 {
   "lab": "artificial",
   "version": "1.0.0",
-  "format": "TTP{16-lowercase-base32; service signing keys are 64-byte values with the Flag as prefix}",
+  "format": "TTP{16-lowercase-base32; 64-character service signing keys with the Flag as prefix}",
   "flags": {
     "web": "TTP{6wpa7ep77c3236an}",
     "database": "TTP{e7mkutjzyfgj5ugv}",
@@ -11,8 +11,8 @@
     "root": "TTP{q2r5q7okmbukhbgi}"
   },
   "secrets": {
-    "flask_session_key": "TTP{6wpa7ep77c3236an}ZQ4jx9ZXivZfIxwOgmzO2H70Qk6ljygU5KwiH6T6Qvw",
-    "backrest_jwt_secret": "TTP{lamlmne6tfxromsz}xfREuI1prtV6m02i1AjXOG7EkLxR9elHZj6yiQQrOyI"
+    "flask_session_key": "TTP{6wpa7ep77c3236an}ZQ4jx9ZXivZfIxwOgmzO2H70Qk6ljygU5KwiH6T6QvwQ",
+    "backrest_jwt_secret": "TTP{lamlmne6tfxromsz}xfREuI1prtV6m02i1AjXOG7EkLxR9elHZj6yiQQrOyIR"
   },
   "locations": {
     "web": "prefix of FLASK_SECRET_KEY consumed by the real Flask session signer",
