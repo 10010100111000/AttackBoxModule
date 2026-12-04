@@ -1,6 +1,6 @@
 # HTB Strutted — 单机靶机选型与制作计划
 
-**状态：** 已选题，进入实现；开发分支 `lab/htb-strutted`。
+**状态：** 实现与分阶段 CI 验证已通过；正在完成题解母稿、catalog 和最终文档核对；开发分支 `lab/htb-strutted`。
 **来源：** [HTB Strutted](https://www.hackthebox.com/machines/strutted) · [0xdf — HTB Strutted](https://0xdf.gitlab.io/2025/01/28/htb-strutted.html)
 **目标：** 一台 Ubuntu 22.04 Linux Docker 靶机；Nginx 对外提供 HTTP，反向代理到真实 Apache Tomcat / Apache Struts 应用，另提供 OpenSSH。只对玩家暴露 TCP/22 和 TCP/80。
 
@@ -111,3 +111,22 @@ PR CI 负责：
 - 检查重启恢复并输出镜像体积、内存、PID 和依赖版本。
 
 完整玩家侧 tcpdump Root 利用链作为额外人工验证，不把它强行变成所有靶机的统一 CI 合并门禁。未执行的验证不得标记为 PASS。Worker 部署不属于本流程。
+
+
+## 9. 当前验证结果
+
+**CI #47358463330：PASS** — [GitHub Actions run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47358463330)
+
+- 三枚 Flag 的 Manifest、构建 seed 和 Challenge Quiz 答案一致。
+- 镜像构建、单容器启动、健康检查、HTTP/SSH 端口检查通过。
+- 普通图片上传、SQLite 分享映射、分享页面、直接图片 URL、无效图片拒绝、未知链接 404、项目 ZIP 下载通过。
+- Struts 6.3.0.1 真实 legacy FileUploadInterceptor 上传探针通过，JSP 实际以 tomcat 身份执行。
+- SQLite Web Flag 值与 Manifest 完全一致；james 无法读取 Web 数据库。
+- OpenSSH 密码登录 james 成功，实际返回 User Flag，并与 Manifest 一致。
+- Tomcat、james、root 三个权限边界和 Flag 文件权限检查通过；Tomcat 的 NoNewPrivs 为 1。
+- tcpdump post-rotation helper 由 james 通过 sudo 调用，实测 helper 的有效 UID 为 0，并确认 Root Flag 路径对该 helper 可读。
+- 容器重启与健康恢复通过。
+
+实测镜像 **192,967,651 bytes**，重启后内存 **182.9 MiB**，PID **49**。组件版本固定在 Dockerfile 和 source-lock 中。
+
+**验证边界：** 以上是分阶段、针对性验证，不是一次从公开 Web 入口开始、自动从 RCE 中提取凭据、再 SSH 并提权到 Root 的连续玩家 E2E。不能将其写成完整攻击链 E2E 已通过。
