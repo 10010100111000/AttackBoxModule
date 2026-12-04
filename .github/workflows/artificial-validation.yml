@@ -1,0 +1,94 @@
+name: Artificial six-stage authoring and Flag validation
+on:
+  pull_request:
+    paths:
+      - "labs/artificial/**"
+      - "challenges/artificial/**"
+      - "challenges/artificial-web/**"
+      - "scripts/generate_artificial_release.py"
+      - "scripts/test_generate_artificial_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "catalog/web-curriculum.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/artificial-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+      - name: Generate or reuse the immutable six-Flag release
+        run: python3 scripts/generate_artificial_release.py --version 1.0.0
+      - name: Test versioned Flag generator
+        run: python3 scripts/test_generate_artificial_release.py
+      - name: Verify generated Challenge writeups
+        run: |
+          set -euo pipefail
+          python3 scripts/sync_challenge_writeups.py --lab artificial
+          python3 scripts/sync_challenge_writeups.py --lab artificial --check
+      - name: Regenerate and verify Lab skill coverage documents
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_lab_skill_coverage.py
+          python3 scripts/generate_lab_skill_coverage.py --check
+      - name: Commit generated curriculum documents to the PR branch
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md \
+            labs/artificial/flags/releases/1.0.0.json \
+            labs/artificial/flags/database.txt labs/artificial/flags/user.txt \
+            labs/artificial/flags/backrest_jwt_secret.txt labs/artificial/flags/root.txt \
+            labs/artificial/config/root-scripts-config.json labs/artificial/config/supervisord.conf \
+            "challenges/artificial-web/Artificial Web.md" "challenges/artificial/Artificial.md" \
+            "challenges/artificial-web/writeup.md" "challenges/artificial/writeup.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: regenerate Lab skill coverage for Artificial"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
+      - name: Verify six Flags, real seeds and Challenge answer synchronization
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re
+          names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
+          manifest = json.loads(pathlib.Path("labs/artificial/flags/releases/1.0.0.json").read_text())
+          flags, secrets = manifest["flags"], manifest["secrets"]
+          pattern = r"TTP\{[a-z2-7]{16}\}"
+          assert manifest["lab"] == "artificial" and manifest["version"] == "1.0.0"
+          assert set(flags) == set(names) and len(set(flags.values())) == 6
+          assert all(re.fullmatch(pattern, flags[name]) for name in names)
+          assert set(secrets) == {"flask_session_key", "backrest_jwt_secret"}
+          assert len(secrets["flask_session_key"]) == 64 and len(secrets["backrest_jwt_secret"]) == 64
+          assert secrets["flask_session_key"].startswith(flags["web"])
+          assert secrets["backrest_jwt_secret"].startswith(flags["backrest_jwt"])
+          for name in ("database", "user", "root"):
+              assert pathlib.Path(f"labs/artificial/flags/{name}.txt").read_text().strip() == flags[name]
+          assert pathlib.Path("labs/artificial/flags/backrest_jwt_secret.txt").read_text() == secrets["backrest_jwt_secret"]
+          assert f'FLASK_SECRET_KEY="{secrets["flask_session_key"]}"' in pathlib.Path("labs/artificial/config/supervisord.conf").read_text()
+          root_config = json.loads(pathlib.Path("labs/artificial/config/root-scripts-config.json").read_text())
+          assert root_config["audit_reference"] == flags["backrest_snapshot"]
+          answers = lambda p: re.findall(r'(?m)^answer: "([^\"]+)"$', pathlib.Path(p).read_text())
+          assert answers("challenges/artificial-web/Artificial Web.md") == [flags["web"], flags["database"]]
+          assert answers("challenges/artificial/Artificial.md") == [flags[name] for name in names]
+          assert not pathlib.Path("labs/artificial/flags/web.txt").exists()
+          assert not pathlib.Path("labs/artificial/flags/backrest.txt").exists()
+          print("PASS: six-stage Manifest, signing keys, SQLite seed, root config and Challenge answers")
+          PY
+      - name: Python syntax validation
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_artificial_release.py scripts/test_generate_artificial_release.py labs/artificial/app/app.py labs/artificial/app/seed_db.py labs/artificial/tests/run_e2e.py labs/artificial/tests/run_six_stage_e2e.py
+          bash -n labs/artificial/scripts/entrypoint.sh
+          bash -n labs/artificial/scripts/root-cleanup.sh
