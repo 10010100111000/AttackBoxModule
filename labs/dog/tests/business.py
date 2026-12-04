@@ -200,19 +200,18 @@ parts = urlsplit(reset_link)
 reset_link = urljoin(BASE, parts.path + (("?" + parts.query) if parts.query else ""))
 reset_form_page = mail_client.get(reset_link, timeout=20)
 reset_form_page.raise_for_status()
+all_forms = soup(reset_form_page).find_all("form")
 password_form = next(
-    (form for form in soup(reset_form_page).find_all("form") if form.select_one('input[name^="pass"]')),
+    (form for form in all_forms if len(form.select('input[type="password"][name^="pass"]')) >= 2),
     None,
 )
 assert password_form is not None, (
-    "Native one-time password-reset form did not load: "
-    + reset_form_page.url + " | " + soup(reset_form_page).get_text(" ", strip=True)[:1200]
+    "Native one-time password-reset form did not load with two password fields: "
+    + reset_form_page.url + " | "
+    + str([[(field.get("name"), field.get("type")) for field in form.select("input[name]")] for form in all_forms])
+    + " | " + soup(reset_form_page).get_text(" ", strip=True)[:1200]
 )
-password_fields = [field.get("name") for field in password_form.select('input[type="password"][name]')]
-assert len(password_fields) >= 2, (
-    f"Expected Backdrop password confirmation fields, found {password_fields}; "
-    + str([(field.get("name"), field.get("type")) for field in password_form.select("input[name]")])
-)
+password_fields = [field.get("name") for field in password_form.select('input[type="password"][name^="pass"]')]
 new_password = "DogMailReset-2026!Verified"
 password_data = {name: new_password for name in password_fields}
 password_saved = submit(reset_form_page, password_form.get("id"), password_data, action="Save password & log in", client=mail_client)
