@@ -1,0 +1,104 @@
+# syntax=docker/dockerfile:1.7
+# Erlang/OTP 27.2.5 is deliberately retained for the isolated SSH training target.
+# CrushFTP is proprietary: supply an authorized archive as BuildKit secret
+# "crushftp_archive". It is never committed to this repository.
+FROM debian:bookworm-slim AS otp-build
+ARG OTP_VERSION=27.2.5
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl build-essential autoconf m4 \
+      libssl-dev libncurses-dev libz-dev libzstd-dev \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /tmp
+RUN curl -fsSL "https://github.com/erlang/otp/archive/refs/tags/OTP-27.2.5.tar.gz" -o otp.tar.gz \
+ && tar -xzf otp.tar.gz \
+ && mv otp-OTP-27.2.5 otp
+WORKDIR /tmp/otp
+RUN ./configure --prefix=/opt/erlang \
+      --without-javac --without-wx --without-odbc \
+      --without-debugger --without-observer --without-common_test \
+      --without-diameter --without-megaco --without-snmp \
+ && make -j2 \
+ && make install
+
+FROM debian:bookworm-slim AS runtime
+ENV DEBIAN_FRONTEND=noninteractive \
+    PATH="/opt/erlang/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    CRUSHFTP_ADMIN_PASSWORD="CrushAdmin!2026" \
+    CRUSHFTP_BEN_PASSWORD="BenFTPInitial!2026"
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl tini unzip procps iproute2 sqlite3 \
+      nginx openssh-server \
+      php8.2-fpm php8.2-sqlite3 php8.2-mbstring php8.2-xml \
+      openjdk-17-jre-headless \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+COPY --from=otp-build /opt/erlang /opt/erlang
+RUN useradd --system --home /opt/crushftp --shell /usr/sbin/nologin crushftp \
+ && useradd --create-home --uid 1000 --shell /bin/bash ben \
+ && usermod -a -G www-data crushftp \
+ && printf 'ben:HouseH0ldings998\n' | chpasswd \
+ && install -d -o root -g root -m 0755 /run/sshd \
+ && install -d -o root -g www-data -m 0775 /var/www/soulmate.htb \
+ && install -d -o root -g www-data -m 0775 /var/www/soulmate.htb/public \
+ && install -d -o www-data -g www-data -m 0750 /var/www/soulmate.htb/data \
+ && install -d -o www-data -g www-data -m 0775 /var/www/soulmate.htb/public/assets/images/profiles \
+ && install -d -o root -g root -m 0755 /usr/local/lib/erlang_login \
+ && install -d -o crushftp -g crushftp -m 0750 /opt/crushftp /opt/crushftp/flags \
+ && install -d -o root -g root -m 0755 /home/ben \
+ && chmod 0750 /home/ben
+COPY src/ /var/www/soulmate.htb/src/
+COPY public/ /var/www/soulmate.htb/public/
+COPY scripts/init-db.php /var/www/soulmate.htb/scripts/init-db.php
+COPY erlang/start.escript /usr/local/lib/erlang_login/start.escript
+COPY config/nginx.conf /etc/nginx/sites-available/default
+COPY config/sshd_config /etc/ssh/sshd_config
+COPY scripts/entrypoint.sh /usr/local/bin/soulmate-entrypoint
+COPY scripts/healthcheck.sh /usr/local/bin/soulmate-healthcheck
+COPY scripts/provision-crushftp.sh /usr/local/bin/soulmate-provision-crushftp
+COPY flags/admin.txt /tmp/soulmate-admin.txt
+COPY flags/web.txt /tmp/soulmate-web.txt
+COPY flags/credential.txt /tmp/soulmate-credential.txt
+COPY flags/user.txt /tmp/soulmate-user.txt
+COPY flags/root.txt /tmp/soulmate-root.txt
+ARG CRUSHFTP_REQUIRED=0
+ARG CRUSHFTP_SHA256=""
+RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=false \
+    set -eu; \
+    install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-admin.txt /opt/crushftp/flags/admin.txt; \
+    install -D -o www-data -g www-data -m 0640 /tmp/soulmate-web.txt /var/www/soulmate.htb/data/web.txt; \
+    install -D -o root -g root -m 0644 /tmp/soulmate-credential.txt /usr/local/lib/erlang_login/credential.flag; \
+    install -D -o root -g ben -m 0640 /tmp/soulmate-user.txt /home/ben/user.txt; \
+    install -D -o root -g root -m 0600 /tmp/soulmate-root.txt /root/root.txt; \
+    rm -f /tmp/soulmate-admin.txt /tmp/soulmate-web.txt /tmp/soulmate-credential.txt /tmp/soulmate-user.txt /tmp/soulmate-root.txt; \
+    if [ -s /tmp/CrushFTP.zip ]; then \
+      if [ -z "$CRUSHFTP_SHA256" ]; then echo "CRUSHFTP_SHA256 is required when supplying the proprietary archive" >&2; exit 1; fi; \
+      echo "$CRUSHFTP_SHA256  /tmp/CrushFTP.zip" | sha256sum -c -; \
+      unzip -q /tmp/CrushFTP.zip -d /opt/crushftp; \
+      jar_path="$(find /opt/crushftp -type f -name CrushFTP.jar -print -quit)"; \
+      if [ -z "$jar_path" ]; then echo "CrushFTP.jar not found in supplied archive" >&2; exit 1; fi; \
+      jar_dir="$(dirname "$jar_path")"; \
+      if [ "$jar_dir" != "/opt/crushftp" ]; then cp -a "$jar_dir"/. /opt/crushftp/; fi; \
+      chown -R crushftp:crushftp /opt/crushftp; \
+    elif [ "$CRUSHFTP_REQUIRED" = "1" ]; then \
+      echo "A licensed CrushFTP archive is required for the full target image" >&2; exit 1; \
+    else \
+      echo "NOTICE: building core-only image; CrushFTP is not installed and this is not a deployable Soulmate target"; \
+    fi; \
+    chown -R root:www-data /var/www/soulmate.htb/src /var/www/soulmate.htb/public; \
+    find /var/www/soulmate.htb/src /var/www/soulmate.htb/public -type f -exec chmod 0644 {} \;; \
+    find /var/www/soulmate.htb/public -type d -exec chmod 0775 {} \;; \
+    chown -R www-data:www-data /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles; \
+    chmod 0750 /var/www/soulmate.htb/data; \
+    chown root:root /usr/local/lib/erlang_login/start.escript; chmod 0755 /usr/local/lib/erlang_login/start.escript; \
+    chown root:root /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
+    chmod 0755 /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
+    chmod 0644 /etc/ssh/sshd_config; \
+    sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /etc/php/8.2/fpm/pool.d/www.conf; \
+    nginx -t; \
+    /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
+EXPOSE 22 80
+HEALTHCHECK --interval=20s --timeout=6s --start-period=45s --retries=5 CMD ["/usr/local/bin/soulmate-healthcheck"]
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/usr/bin/tini","--","/usr/local/bin/soulmate-entrypoint"]
