@@ -1,0 +1,21 @@
+{
+  "lab": "strutted",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{h4n7k2m5q6r3s4vw}",
+    "user": "TTP{m2q7r5c4d6p3t7ab}",
+    "root": "TTP{n4v6s2h5k7c3p6rd}"
+  },
+  "locations": {
+    "web": "SQLite /var/lib/strutted/data/url_mappings.db, table APP_CONFIG, key web_flag",
+    "user": "/home/james/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "tomcat:tomcat; database directory 0750 and database file 0640",
+    "user": "james:james 0600",
+    "root": "root:root 0600"
+  },
+  "notes": "The Web Flag is seeded into SQLite APP_CONFIG on first application initialization; the seed file is removed. User and Root Flags are static files. Runtime does not generate or rotate any Flag."
+}

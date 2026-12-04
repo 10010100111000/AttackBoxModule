@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **49 台 Lab**
+- **50 台 Lab**
 - **31 台统一 E2E 通过**
 - **14 台专用完整攻击链 CI 通过**
-- **3 台专用分段利用 E2E 通过**
+- **4 台专用分段利用 E2E 通过**
 - **1 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：45 台 `full_chain_ci`、4 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：45 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **47 / 47 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
+- **48 / 48 台 Web Lab** 已声明细分技能；0 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **62 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **133 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
+- **134 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 47 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、13 台专用完整攻击链、3 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
+当前 49 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、14 台专用完整攻击链、4 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -68,6 +68,7 @@
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Perfection | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639) | 单容器 Ubuntu 22.04；真实 Ruby/Sinatra ERB SSTI 通过换行过滤绕过取得 User Flag，读取邮件密码策略与 SQLite SHA-256 后用 Hashcat 掩码恢复凭据，真实 SSH 登录并通过 sudo 取得 Root Flag。普通页面、计算器、完整 HTTP→Hashcat→SSH→sudo 攻击链、重启与健康检查均通过。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs；GHCR `perfection-latest` 与 `perfection-sha-ecd70237353b` 已发布，digest `sha256:da58d2a274cf1bf32b05c0e9454a54e5cd9ce3340c500e7c6163d9066b28a0b3`。CI Susan 哈希使用合法短数字 fixture，差异记录在 source-lock.json。 |
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
+| Strutted | [分阶段 Flag CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789) | 单一 Ubuntu 22.04 Docker 目标，三枚固定 Flag、两道累积 Challenge。真实 Struts 6.3.0.1 旧 FileUploadInterceptor 上传路径执行 JSP，并读取 SQLite Web Flag；Tomcat 配置凭据复用到真实 OpenSSH james；sudo tcpdump 的 post-rotation helper 以 UID 0 运行并读取 Root Flag。正常图片托管业务、Flag/Quiz 一致性、权限边界、重启恢复通过。分阶段 CI 通过，不宣称一次连续 Web→SSH→Root 玩家 E2E。镜像 192,968,109 bytes，运行内存 168.3 MiB，50 PIDs。 |
 | Race | [Race Web + Linux release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) / [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) | 同一 Ubuntu 22.04 镜像提供两道 Challenge：Race Web（Web Security，www-data Web Flag）和 Race（Linux Privilege Escalation，max User Flag + FIFO/TOCTOU Root Flag）。Web/User/Root 1.1.0 已同步并通过完整 CI。最终镜像 123,289,994 bytes（117.6 MiB）。GHCR 未发布。 |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "strutted-web": [
+      "web-flag",
+      "user-flag"
+    ],
+    "strutted-linux": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
