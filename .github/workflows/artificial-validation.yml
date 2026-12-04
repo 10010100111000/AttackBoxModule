@@ -51,7 +51,8 @@ jobs:
             labs/artificial/flags/web.txt labs/artificial/flags/database.txt labs/artificial/flags/user.txt \
             labs/artificial/flags/backrest_jwt_secret.txt labs/artificial/flags/root.txt \
             labs/artificial/config/root-scripts-config.json \
-            "challenges/artificial-web/Artificial Web.md" "challenges/artificial/Artificial.md"
+            "challenges/artificial-web/Artificial Web.md" "challenges/artificial/Artificial.md" \
+            "challenges/artificial-web/writeup.md" "challenges/artificial/writeup.md"
           if ! git diff --cached --quiet; then
             git commit -m "docs: regenerate Lab skill coverage for Artificial"
             git push origin "HEAD:$BRANCH_NAME"
