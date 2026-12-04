@@ -1,5 +1,5 @@
 ---
-summary: 从 CrushFTP 虚拟主机与认证绕过开始，完成 VFS 文件写入、PHP WebShell、凭据复用、SSH 立足点和 Erlang Root 权限边界。
+summary: 从 CrushFTP 虚拟主机与认证绕过开始，完成 VFS 文件写入、PHP WebShell、凭据复用、SSH 立足点和 Erlang/OTP SSH CVE-2025-32433 Root。
 level: medium
 lab: soulmate
 ---
@@ -20,7 +20,7 @@ Soulmate 是一个 PHP 社区网站。主机还运行着 CrushFTP 文件传输�
 2. 再建立指向 PHP 文档根目录的 /webProd 可写 VFS 映射，上传 PHP WebShell，以 www-data 身份查询 SQLite 的 app_settings.web_flag 并提交 Web Flag。
 3. 审计 Erlang SSH 启动脚本，从 TTP_CREDENTIAL_FLAG 配置标记提交 Credential Flag。
 4. 使用发现的凭据通过 OpenSSH 登录 ben，提交 User Flag。
-5. 使用相同凭据连接 loopback Erlang SSH 服务，验证其 Shell 在 root-owned Erlang VM 中执行，并提交 Root Flag。
+5. 从 ben 的 OpenSSH 会话转发 loopback TCP/2222，确认 Erlang/OTP SSH 5.2.9 版本，并利用 CVE-2025-32433 的预认证消息处理缺陷取得 root 执行能力，提交 Root Flag。已认证的 Erlang Shell 是另一条可验证的替代路径。
 
 ~~~quiz
 title: CrushFTP Admin
@@ -66,8 +66,8 @@ hint: 比较本机多个 SSH 服务的监听地址、端口和行为。
 title: Erlang Root
 kind: flag
 prompt: |
-  调查 loopback Erlang SSH daemon 并取得 root 权限，提交 Root Flag。
+  转发 loopback Erlang SSH 服务并利用 CVE-2025-32433 取得 root 权限，提交 Root Flag。
 answer: "TTP{5nvwfhwqc2yebnnu}"
 match: trim
-hint: 注意 Erlang SSH Shell 的执行身份与 OTP SSH 版本。
+hint: 该服务使用 Erlang/OTP SSH 5.2.9；漏洞发生在认证前的 SSH 消息处理阶段。
 ~~~
