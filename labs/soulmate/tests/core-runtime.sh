@@ -15,6 +15,7 @@ test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
 
 test "$(stat -c '%U:%G:%a' /opt/crushftp/flags/admin.txt)" = "crushftp:crushftp:640"
 test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/data/web.txt)" = "www-data:www-data:640"
+test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/public)" = "root:webupload:2775"
 test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/credential.flag)" = "root:www-data:640"
 test "$(stat -c '%U:%G:%a' /home/ben/user.txt)" = "root:ben:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"

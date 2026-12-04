@@ -89,7 +89,7 @@ RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=fa
     chown -R root:root /var/www/soulmate.htb/src; \
     chown -R root:webupload /var/www/soulmate.htb/public; \
     find /var/www/soulmate.htb/src /var/www/soulmate.htb/public -type f -exec chmod 0644 {} \;; \
-    find /var/www/soulmate.htb/public -type d -exec chmod 0775 {} \;; \
+    find /var/www/soulmate.htb/public -type d -exec chmod 2775 {} \;; \
     chown -R www-data:www-data /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles; \
     chmod 0750 /var/www/soulmate.htb/data; \
     chown root:www-data /usr/local/lib/erlang_login/start.escript; chmod 0640 /usr/local/lib/erlang_login/start.escript; \
