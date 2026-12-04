@@ -146,19 +146,12 @@
       "Community seed data is applied once on first database initialization; restart does not overwrite player-created posts, likes, comments, messages, contacts or profile edits.",
       "A separate post-restart integrity check confirms player-created profile, post, comment, private message, accepted contacts and the Post #23 like persist."
     ],
-    "not_yet_verified": [
-      "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
-      "The Web checkpoint marker is recovered through the real likes template injection by an independent player client.",
-      "Mikey replaces a real Django FileBasedCache entry and triggers Pickle deserialization under the Sandy Gunicorn process identity.",
-      "The injected public key authenticates over OpenSSH as Sandy, and the Sandy checkpoint marker is retrieved.",
-      "The GPG private-key hash is extracted and the passphrase is recovered offline using Hashcat mode 17010 and rockyou.",
-      "All three encrypted SQL backups are decrypted; the incremental diff reveals the backup checkpoint marker and original Linux root credential.",
-      "The original Linux root credential authenticates over OpenSSH and returns the exact Root Flag."
-    ],
+    "not_yet_verified": [],
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain.",
     "manual_player_path": "labs/hacknet/tests/PLAYER_PATH_VERIFICATION.md",
-    "manual_player_path_status": "helper_written_and_compiled_but_not_yet_executed_against_an_isolated_target",
-    "manual_player_path_helper": "labs/hacknet/tests/player_path.py"
+    "manual_player_path_status": "verified",
+    "manual_player_path_helper": "labs/hacknet/tests/run_player_path.py",
+    "player_path_run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431894"
   },
   "measured_runtime": {
     "image_bytes": 392669196,
