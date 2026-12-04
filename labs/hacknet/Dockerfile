@@ -36,7 +36,7 @@ COPY scripts/healthcheck.sh /usr/local/bin/hacknet-healthcheck
 COPY scripts/setup-archives.sh /usr/local/bin/hacknet-setup-archives
 COPY flags/user.txt /home/mikey/user.txt
 COPY flags/root.txt /root/root.txt
-COPY flags/sandy.txt /home/sandy/.local/share/.cache/assessment.marker
+COPY flags/sandy.txt /root/.hacknet-sandy-flag
 COPY flags/backup.txt /root/.hacknet-backup-flag
 
 RUN set -eux; \
@@ -53,9 +53,11 @@ RUN set -eux; \
     ln -s /dev/null /home/mikey/.mysql_history; \
     ln -s /dev/null /home/mikey/.python_history; \
     chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
+    chmod 0600 /root/.hacknet-sandy-flag; \
     install -d -o sandy -g sandy -m 0700 /home/sandy/.local/share/.cache; \
+    install -o sandy -g sandy -m 0400 /root/.hacknet-sandy-flag /home/sandy/.local/share/.cache/assessment.marker; \
+    rm -f /root/.hacknet-sandy-flag; \
     chown -R sandy:sandy /home/sandy/.local; find /home/sandy/.local -type d -exec chmod 0700 {} +; \
-    chown sandy:sandy /home/sandy/.local/share/.cache/assessment.marker; chmod 0400 /home/sandy/.local/share/.cache/assessment.marker; \
     install -d -o mikey -g mikey -m 0700 /home/mikey/.ssh; \
     install -d -o sandy -g www-data -m 0755 /home/sandy/.ssh; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
