@@ -64,6 +64,6 @@ The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH She
 
 - One target container; no Docker socket, privileged mode, host PID namespace or container escape.
 - Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
-- CrushFTP, when present, runs as an unprivileged service account. The exploit-created admin account's VFS mapping exposes the intended web document root for upload; the CrushFTP process itself is not treated as a filesystem sandbox.
+- CrushFTP, when present, runs as an unprivileged service account in a dedicated webupload group. It can create files in the public document root but cannot traverse the private SQLite data directory or read the Erlang credential/startup files. PHP-FPM can read those files and can write profile images; the exploit-created admin account's VFS mapping exposes the public document root for upload.
 - Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to `127.0.0.1:2222`.
 - Image size and runtime RSS/PID metrics must be measured after the complete licensed build; no estimate is presented as a measurement.

@@ -35,14 +35,16 @@ RUN apt-get update \
 COPY --from=otp-build /opt/erlang /opt/erlang
 RUN useradd --system --home /opt/crushftp --shell /usr/sbin/nologin crushftp \
  && useradd --create-home --uid 1000 --shell /bin/bash ben \
- && usermod -a -G www-data crushftp \
+ && groupadd --system webupload \
+ && usermod -a -G webupload www-data \
+ && usermod -a -G webupload crushftp \
  && printf 'ben:HouseH0ldings998\n' | chpasswd \
  && install -d -o root -g root -m 0755 /run/sshd \
  && install -d -o root -g www-data -m 0775 /var/www/soulmate.htb \
- && install -d -o root -g www-data -m 0775 /var/www/soulmate.htb/public \
+ && install -d -o root -g webupload -m 0775 /var/www/soulmate.htb/public \
  && install -d -o www-data -g www-data -m 0750 /var/www/soulmate.htb/data \
  && install -d -o www-data -g www-data -m 0775 /var/www/soulmate.htb/public/assets/images/profiles \
- && install -d -o root -g root -m 0755 /usr/local/lib/erlang_login \
+ && install -d -o root -g www-data -m 0750 /usr/local/lib/erlang_login \
  && install -d -o crushftp -g crushftp -m 0750 /opt/crushftp /opt/crushftp/flags \
  && install -d -o ben -g ben -m 0750 /home/ben \
  && install -d -o ben -g ben -m 0700 /home/ben/.ssh
@@ -66,7 +68,7 @@ RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=fa
     set -eu; \
     install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-admin.txt /opt/crushftp/flags/admin.txt; \
     install -D -o www-data -g www-data -m 0640 /tmp/soulmate-web.txt /var/www/soulmate.htb/data/web.txt; \
-    install -D -o root -g root -m 0644 /tmp/soulmate-credential.txt /usr/local/lib/erlang_login/credential.flag; \
+    install -D -o root -g www-data -m 0640 /tmp/soulmate-credential.txt /usr/local/lib/erlang_login/credential.flag; \
     install -D -o root -g ben -m 0640 /tmp/soulmate-user.txt /home/ben/user.txt; \
     install -D -o root -g root -m 0600 /tmp/soulmate-root.txt /root/root.txt; \
     rm -f /tmp/soulmate-admin.txt /tmp/soulmate-web.txt /tmp/soulmate-credential.txt /tmp/soulmate-user.txt /tmp/soulmate-root.txt; \
@@ -84,12 +86,13 @@ RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=fa
     else \
       echo "NOTICE: building core-only image; CrushFTP is not installed and this is not a deployable Soulmate target"; \
     fi; \
-    chown -R root:www-data /var/www/soulmate.htb/src /var/www/soulmate.htb/public; \
+    chown -R root:root /var/www/soulmate.htb/src; \
+    chown -R root:webupload /var/www/soulmate.htb/public; \
     find /var/www/soulmate.htb/src /var/www/soulmate.htb/public -type f -exec chmod 0644 {} \;; \
     find /var/www/soulmate.htb/public -type d -exec chmod 0775 {} \;; \
     chown -R www-data:www-data /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles; \
     chmod 0750 /var/www/soulmate.htb/data; \
-    chown root:root /usr/local/lib/erlang_login/start.escript; chmod 0755 /usr/local/lib/erlang_login/start.escript; \
+    chown root:www-data /usr/local/lib/erlang_login/start.escript; chmod 0640 /usr/local/lib/erlang_login/start.escript; \
     chown root:root /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
     chmod 0755 /usr/local/bin/soulmate-entrypoint /usr/local/bin/soulmate-healthcheck /usr/local/bin/soulmate-provision-crushftp; \
     chmod 0644 /etc/ssh/sshd_config; \

@@ -15,20 +15,25 @@ test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
 
 test "$(stat -c '%U:%G:%a' /opt/crushftp/flags/admin.txt)" = "crushftp:crushftp:640"
 test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/data/web.txt)" = "www-data:www-data:640"
-test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/credential.flag)" = "root:root:644"
+test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/credential.flag)" = "root:www-data:640"
 test "$(stat -c '%U:%G:%a' /home/ben/user.txt)" = "root:ben:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
 
 runuser -u www-data -- test -r /var/www/soulmate.htb/data/web.txt
 runuser -u www-data -- test -r /usr/local/lib/erlang_login/credential.flag
+runuser -u www-data -- test -r /usr/local/lib/erlang_login/start.escript
 runuser -u www-data -- test ! -r /home/ben/user.txt
+runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/credential.flag
+runuser -u crushftp -- test ! -r /var/www/soulmate.htb/data/web.txt
+runuser -u crushftp -- test -w /var/www/soulmate.htb/public
 runuser -u ben -- test -r /home/ben/user.txt
 runuser -u ben -- test ! -r /root/root.txt
 runuser -u www-data -- test ! -r /root/root.txt
 runuser -u ben -- test ! -r /var/www/soulmate.htb/data/web.txt
 
 test -d /home/ben/.ssh
-test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:root:755"
+runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/start.escript
+test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:www-data:640"
 test "$(ps -eo user,args | grep '[s]tart.escript' | awk 'NR==1 {print $1}')" = "root"
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 
