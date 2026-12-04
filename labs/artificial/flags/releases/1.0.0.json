@@ -1,0 +1,37 @@
+{
+  "lab": "artificial",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32; service signing keys are 64-byte values with the Flag as prefix}",
+  "flags": {
+    "web": "TTP{6wpa7ep77c3236an}",
+    "database": "TTP{e7mkutjzyfgj5ugv}",
+    "user": "TTP{u3uetsczviatmbas}",
+    "backrest_jwt": "TTP{lamlmne6tfxromsz}",
+    "backrest_snapshot": "TTP{xiu4uog7m2tgwsp4}",
+    "root": "TTP{q2r5q7okmbukhbgi}"
+  },
+  "secrets": {
+    "flask_session_key": "TTP{6wpa7ep77c3236an}ZQ4jx9ZXivZfIxwOgmzO2H70Qk6ljygU5KwiH6T6Qvw",
+    "backrest_jwt_secret": "TTP{lamlmne6tfxromsz}xfREuI1prtV6m02i1AjXOG7EkLxR9elHZj6yiQQrOyI"
+  },
+  "locations": {
+    "web": "prefix of FLASK_SECRET_KEY consumed by the real Flask session signer",
+    "database": "username field of a valid model-review account in the existing SQLite user table, linked to a real model record",
+    "user": "/home/gael/user.txt",
+    "backrest_jwt": "prefix of the actual 64-byte /opt/backrest/jwt-secret included in /var/backups/backrest_backup.tar.gz",
+    "backrest_snapshot": "audit_reference in /root/scripts/config.json, retrieved through Backrest's real snapshot restore/download workflow",
+    "root": "/root/root.txt"
+  },
+  "teaching_extensions": [
+    "The Web Flag is the prefix of a 64-byte high-entropy Flask session signing key; the random suffix preserves key strength.",
+    "The Database Flag is a valid model-review username in the existing SQLite user table; that account owns a valid model record in the existing model table.",
+    "The Backrest JWT Flag is the prefix of the actual 64-byte JWT signing key consumed by Backrest 1.7.2; the random suffix preserves key strength.",
+    "The Snapshot Flag is an audit_reference value in the existing /root/scripts/config.json path; the player retrieves it through Backrest's real Plan, Backup, Snapshot, Restore and signed-download features.",
+    "These checkpoints are TryToPwn teaching additions, not original HTB Flag values or claims about original file contents."
+  ],
+  "notes": [
+    "The original HTB User and Root Flag paths remain unchanged.",
+    "The same release version reuses its Manifest and secrets. Only a new version rotates them.",
+    "No fake Flag API, new Flag database table, or independent restore-note file is introduced."
+  ]
+}
