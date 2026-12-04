@@ -54,6 +54,7 @@ RUN set -eux; \
     ln -s /dev/null /home/mikey/.python_history; \
     chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
     install -d -o sandy -g sandy -m 0700 /home/sandy/.local/share/.cache; \
+    chown -R sandy:sandy /home/sandy/.local; find /home/sandy/.local -type d -exec chmod 0700 {} +; \
     chown sandy:sandy /home/sandy/.local/share/.cache/assessment.marker; chmod 0400 /home/sandy/.local/share/.cache/assessment.marker; \
     install -d -o mikey -g mikey -m 0700 /home/mikey/.ssh; \
     install -d -o sandy -g www-data -m 0755 /home/sandy/.ssh; \
