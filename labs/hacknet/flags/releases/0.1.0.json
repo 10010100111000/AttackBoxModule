@@ -1,0 +1,18 @@
+{
+  "lab": "hacknet",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{m7x4q2k6v5n3p7ra}",
+    "root": "TTP{r5n2k7v4m6q3xapb}"
+  },
+  "locations": {
+    "user": "/home/mikey/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "root:mikey 0640",
+    "root": "root:root 0600"
+  },
+  "notes": "Static release values are baked into the image and remain unchanged across container restarts."
+}

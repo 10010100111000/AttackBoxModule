@@ -836,3 +836,58 @@ Round 18–22 的 VulnHub 候选和组合设计保留为历史资料，不删除
 本轮引用的主要 HTB Writeups：Bamboo、Conversor、Soulmate、Outbound、Artificial、Watcher、Eureka、Planning、Blurry、Monitored、Forgotten、Strutted、EvilCUPS、Surveillance、Skyfall、Ouija。公开 Writeup 只用于候选研究，仍需逐台核对原题镜像、组件版本、单机 Docker 适配和安全边界。
 
 研究边界保持：HTB 与 OffSec PG 为主要来源；VulnHub 为辅助；PG Play 若来源于 VulnHub 要标注原始来源；一台 Lab 一台目标主机；允许多服务、多应用、loopback 服务和多个 Challenge/Flag；不因知识点重复淘汰；不考虑容器/宿主机逃逸；不再主动研究通用开源漏洞应用。
+
+## Round 12 — 2026-12-04 — HTB HackNet 选型与复现研究
+
+本轮从既有候选库选定 HackNet。Perfection PR #194 已合并 main，完整攻击链 E2E 与 GHCR 发布均通过；HackNet 作为下一台单机 Lab 建立分支 `lab/htb-hacknet`。
+
+### 已核实的原题证据
+
+- 主参考：[0xdf — HTB HackNet](https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html)；官方机器页：[HTB HackNet](https://www.hackthebox.com/machines/hacknet)。
+- 原题为 Debian 12 Linux 主机，公开证据显示 Nginx 1.22.1、OpenSSH 9.2p1 Debian-2+deb12u7、Gunicorn 22.0.0。Django、Python 和 MySQL Server 的精确版本未在该 Writeup 中披露，不得猜测或冒称已锁定。
+- Django 项目使用 `django.db.backends.mysql`，数据库为 `hacknet`，通过 localhost:3306 连接；同目录的 `db.sqlite3` 为 0 字节文件，不是活跃数据库。复现不得将真实 SQL 行为替换为 SQLite。
+- `likes()` 从 `post.likes.all()` 构造用户列表，将 `user.username` 拼入 HTML 字符串，再调用 Django `engine.from_string()`。这是实际 Django Template SSTI/对象属性读取，不是 Jinja2，也不是直接 XSS 或模拟回显。
+- `explore` 使用 `cache_page(60)`；缓存后端为 Django `FileBasedCache`，位置 `/var/tmp/django_cache`，TTL 60 秒、MAX_ENTRIES 1000。目录权限为 0777，缓存文件为 0600，进程由 sandy 身份运行。mikey 可通过可写父目录替换缓存文件，下一次缓存读取触发真实 Pickle 反序列化，执行身份为 sandy。
+- GPG 证据：sandy 持有受口令保护的 RSA 1024 私钥与三个 GPG 加密 SQL 备份；离线恢复私钥口令后解密并比较历史备份，可找到数据库 root 密码；该密码复用于 Linux root。
+- Flag 边界只有两处：`/home/mikey/user.txt` 与 `/root/root.txt`。sandy 是中间执行身份，不新增第三枚 Flag。
+
+### 源码可用性与未确定项
+
+- 本轮未找到 HackNet 原始 Django 应用的完整公开源码仓库。0xdf 公开了漏洞函数、settings 配置和关键运行证据，但不是完整项目源码。
+- Django、Python 与 MySQL Server 精确版本未知。实现必须在 `source-lock.json` 区分“原题观察值”和“本项目为兼容性选择的固定版本”，不得将后者描述成原题版本。
+- 正常业务页面按公开页面/路由证据重建；不宣称像素级原版，也不把自编普通业务代码冒充上游源码。
+- MySQL 数据库必须是真实 MySQL-compatible 服务；若使用 MariaDB，明确记录其兼容性偏差，不能写成原题已确认 MariaDB。
+- 单容器中运行 Nginx、Gunicorn/Django、数据库、OpenSSH、cron 和 GPG。数据库只监听 loopback；玩家网络只开放原题的 HTTP/SSH 服务。镜像体积、内存、PID、启动时间必须由最终 CI 实测，当前没有虚构估值。
+
+### 实施边界与验收
+
+- 保留用户名写入 Django 模板源码、QuerySet 数据读取、真实 MySQL 数据、真实 FileBasedCache/Pickle、真实 GPG 私钥与加密 SQL 备份的机制。
+- 使用 TryToPwn 自有测试域名 `hacknet.trytopwn.test`，玩家需按题面说明配置 hosts；不在题面使用 HTB 的 `.htb` 域名。
+- 两个复用同一镜像的 Challenge：Web Security 题取得 mikey User Flag；Linux Privilege Escalation 题复用 User Flag 并取得 Root Flag。最终映射在业务实现和阶段 E2E 完成后定稿。
+- 独立非特权攻击端必须真实完成 HTTP SSTI、SSH mikey、缓存 Pickle 反序列化到 sandy、GPG 私钥离线口令恢复、SQL 备份差异分析和 root SSH/Flag 读取；不得使用 docker exec、目标文件挂载或直接读数据库/Flag。
+- 不涉及 Worker 部署、容器逃逸、第二目标容器或额外服务伪装。
+
+本轮来源：
+- https://0xdf.gitlab.io/2026/01/17/htb-hacknet.html
+- https://www.hackthebox.com/machines/hacknet
+- https://docs.djangoproject.com/en/5.2/topics/cache/
+- https://docs.djangoproject.com/en/5.2/ref/templates/api/
+
+
+## Round 12 implementation update — 2026-12-04 — HTB HackNet engineering verification
+
+HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新工作流 [#47214821923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923) 在 commit `7fecc4383ecb5af6907174db972cfb4701fcf9e7` 通过：
+
+- Flag Manifest 与两个 Challenge 答案同步、实际 User/Root Flag 内容与文件权限校验；
+- 单一 Debian 12 镜像构建，MariaDB 10.11.19 初始化，Django 4.2.16 migrations；
+- MariaDB service-root 与 Sandy SSH 密码按实例生成；应用 DB 密码、25 个账户密码、Mikey SSH 密码、Linux root 密码及 GPG passphrase 恢复为公开 Writeup 中的原始值。
+- Nginx 1.22.1、Gunicorn 22.0.0、OpenSSH 9.2p1 Debian-2+deb12u10 启动和 healthcheck；
+- 真实 Django admin 静态资源、jQuery 3.7.1 本地资源、Django 默认 404；
+- 注册、登录/登出、资料修改、空 multipart 图片字段、真实 ImageField/Pillow 图片上传、发帖、搜索可见性、联系人请求/接受、非联系人评论/私信限制、点赞/取消点赞、Explore；
+- 种子关系：25 个初始用户 ID 2–26，第一个玩家 ID 27；Post #10 与 Post #14 的点赞用户集合匹配公开 Writeup；Mikey 通过其他帖子的点赞枚举发现，不在 Post #10 的初始点赞列表；
+- 完整业务数据库克隆为临时归档库，创建 46 条基线消息、47–52 号凭据对话和 53 号后续消息；三份全 Schema SQL dump 使用真实 GPG 加密并在启动时自检解密；
+- Mikey 可读 Django source/settings 并使用原始 DB 密码连接本机 hacknet 数据库；sudo client 与 `.sudo_as_admin_successful` 存在但 Mikey 无权限；Mikey/Sandy 文件权限、缓存目录/文件权限、Sandy GPG key、原始 root 凭据只在 backup02 出现、容器重启与健康恢复。
+
+实测镜像 **392,610,759 bytes（约 374.4 MiB）**；首次运行 **206.3 MiB / 30 PIDs**，重启后 **180.9 MiB / 27 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
+
+**验收边界：** 当前 CI 只验证工程、正常业务、Flag/Challenge 同步、权限、缓存/备份/GPG key 关键路径和重启；按项目规则不在 CI 执行完整攻击链。SSTI→mikey SSH→FileBasedCache/Pickle→Sandy SSH→GPG/SQL diff→Linux root 的完整玩家侧路径仍待人工逐阶段验证，因此 HackNet 仍为 `implementation_in_progress`，不能合并或发布为完成状态。

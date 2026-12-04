@@ -38,11 +38,12 @@
 |---|---|---|---|---|
 | [Health](https://www.hackthebox.com/machines/health) | Medium / Linux | Webhook SSRF → 内部 Gogs → Gogs SQLi → 哈希/凭据 → SSH → 本机数据库文件读取 | SSRF 进入内部真实应用；适合研究同机内网服务 | writeup_verified |
 | [Facts](https://www.hackthebox.com/machines/facts) | Easy / Linux | Camaleon CMS → IDOR/路径遍历/权限问题 → S3 兼容存储 → SSH 私钥 → sudo Facter | CMS 与对象存储同机暴露，服务间存在凭据/文件关系 | writeup_verified |
-| [Previous](https://www.hackthebox.com/machines/previous) | Medium / Linux | Next.js 中间件授权绕过 → 下载路径遍历 → NextAuth 凭据 → SSH → Terraform Root | 现代 Web 框架；四阶段单机重建，专用 E2E 已通过，PR #189 待合并 | implemented_e2e_passed |
+| [Previous](https://www.hackthebox.com/machines/previous) | Medium / Linux | Next.js 中间件授权绕过 → 下载路径遍历 → NextAuth 凭据 → SSH → Terraform Root | 现代 Web 框架；四阶段单机重建，PR #189 已合并 main，专用完整链 E2E 通过 | existing_lab |
 | [Interpreter](https://www.hackthebox.com/machines/interpreter) | Medium / Linux | Mirth Connect 4.4.0 / CVE-2023-43208 → 配置/数据库凭据 → SSH → 本机 Flask/Python eval 提权 | Java 医疗集成应用、数据库和仅本机监听的 Flask 服务形成单机链 | writeup_verified |
 | [Down](https://www.hackthebox.com/machines/down) | Easy / Linux | URL 检查器 SSRF → curl 协议处理/本地文件读取 → 参数注入 → Web foothold → 密码库 → SSH → sudo | URL 解析与命令参数边界相连，适合完整 Web-to-Linux 路径 | writeup_verified |
 | [Cronos](https://www.hackthebox.com/machines/cronos) | Medium / Linux | DNS 枚举/Zone Transfer → 隐藏 VHost → SQLi → 命令注入 → Cron 提权 | 侦察本身就是题目的一部分；IP 首页不暴露真正入口 | writeup_verified |
-| [Nineveh](https://www.hackthebox.com/machines/nineveh) | Medium / Linux | Web 认证/目录发现 → phpLiteAdmin → LFI → Web Shell/SSH Key → 本机提权 | 多个 Web 入口和文件/数据库管理组件之间的组合 | discovered |
+| [Nineveh](https://www.hackthebox.com/machines/nineveh) | Medium / Linux | Web 认证/目录发现 → phpLiteAdmin → LFI → Web Shell/SSH Key → 本机提权 | 多个 Web 入口和文件/数据库管理组件之间的组合；已有开发分支，不重复立项 | implementation_in_progress |
+| [HackNet](https://www.hackthebox.com/machines/hacknet) | Medium / Linux | Django 用户名模板注入 → 账号数据泄露 → SSH → FileBasedCache/Pickle → sandy → GPG 私钥与 SQL 备份 → Root | 单机 Debian 12；工程/业务/权限/Flag/备份/重启 CI #47214821923 通过；完整玩家侧攻击链待人工逐阶段验证（CI 不跑全链） | implementation_in_progress |
 | [Delivery](https://www.hackthebox.com/machines/delivery) | Easy / Linux | Helpdesk 工单系统 → 邮件/协作系统信息关联 → 凭据恢复 → 数据库/SSH | 两个真实业务应用间的信息关联；适合隐藏第二应用的侦察题 | discovered |
 | [Horizontall](https://www.hackthebox.com/machines/horizontall) | Easy / Linux | 隐藏 VHost/Strapi → 框架漏洞 → 内部 Laravel 服务 → SSH/提权 | 同机多 Web 应用和本地服务组合 | writeup_verified |
 

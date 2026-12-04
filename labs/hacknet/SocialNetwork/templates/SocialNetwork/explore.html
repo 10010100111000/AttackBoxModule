@@ -1,0 +1,75 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}Explore · HackNet Social{% endblock %}
+{% block content %}
+<div class="page-grid">
+  <section class="main-column">
+    <div class="section-heading"><div><p class="eyebrow">Community feed</p><h1>Explore</h1></div><a class="button primary" href="/post">New post</a></div>
+    <form class="search-bar" method="get" action="/explore"><input name="keyword" value="{{ keyword }}" placeholder="Search posts"><button class="button secondary" type="submit">Search</button></form>
+    <div class="post-list">
+    {% for post in posts %}
+      <article class="post-card" data-post-id="{{ post.pk }}">
+        <div class="post-meta"><a href="/profile/{{ post.author.pk }}"><img class="avatar" src="{{ post.author.picture.url }}" alt=""></a><div><a class="author-link" href="/profile/{{ post.author.pk }}">{{ post.author.username }}</a><span>{{ post.date|date:"M j, Y · H:i" }} UTC</span></div></div>
+        <p class="post-text">{{ post.text|linebreaksbr }}</p>
+        <div class="post-actions"><button class="text-button like-button" data-post="{{ post.pk }}" type="button">{% if post.is_like %}♥ Liked{% else %}♡ Like{% endif %}</button><span class="muted like-count" data-count="{{ post.pk }}">{{ post.likes_number }} likes</span><button class="text-button likes-toggle" data-post="{{ post.pk }}" type="button">Who liked this?</button></div>
+        <div class="likes-panel" id="likes-{{ post.pk }}"></div>
+        <button class="text-button comments-toggle" type="button" data-post="{{ post.pk }}" data-count="{{ post.comments.count }}" aria-expanded="false">Show comments ({{ post.comments.count }})</button>
+        <div class="comments" id="comments-{{ post.pk }}" hidden>
+          {% for comment in post.comments.all %}<p><a href="/profile/{{ comment.author.pk }}">{{ comment.author.username }}</a> {{ comment.text }}</p>{% endfor %}
+          <form method="post" action="/comment/{{ post.pk }}" class="comment-form">{% csrf_token %}<input name="text" maxlength="2000" placeholder="Comment (contacts only)" required><button type="submit">Send</button></form>
+        </div>
+      </article>
+    {% empty %}<div class="empty-state">No posts match this search.</div>{% endfor %}
+    </div>
+    <div class="pagination">{% if page > 1 %}<a href="?page={{ page|add:'-1' }}&keyword={{ keyword|urlencode }}">Previous</a>{% endif %}{% if has_next %}<a href="?page={{ page|add:'1' }}&keyword={{ keyword|urlencode }}">Next</a>{% endif %}</div>
+  </section>
+  <aside class="side-column">
+    <section class="side-card"><p class="eyebrow">Live security news</p><h3>From The Hacker News</h3>{% for item in news %}<p class="news-item"><a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></p>{% empty %}<p class="muted">Live feed is temporarily unavailable.</p>{% endfor %}</section>
+    <section class="side-card"><p class="eyebrow">Your account</p><h3>Keep your profile current</h3><p class="muted">Add a short description and connect with researchers whose work you follow.</p><a href="/profile/edit" class="text-link">Edit profile →</a></section>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+$(function() {
+  $(".like-button").on("click", function() {
+    const button = $(this);
+    const id = button.data("post");
+    $.ajax({
+      url: "/like/" + id,
+      method: "POST",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      dataType: "json"
+    }).done(function(data) {
+      button.text(data.liked ? "♥ Liked" : "♡ Like");
+      $('[data-count="' + id + '"]').text(data.count + " likes");
+    });
+  });
+
+  $(".likes-toggle").on("click", function() {
+    const id = $(this).data("post");
+    const panel = $("#likes-" + id);
+    $.get("/likes/" + id, function(html) {
+      panel.html(html);
+    });
+  });
+
+  $(".comments-toggle").on("click", function() {
+    const button = $(this);
+    const id = button.data("post");
+    const panel = $("#comments-" + id);
+    const expanded = button.attr("aria-expanded") === "true";
+    panel.prop("hidden", expanded);
+    button.attr("aria-expanded", String(!expanded));
+    button.text((expanded ? "Show" : "Hide") + " comments (" + button.data("count") + ")");
+  });
+});
+
+function getCookie(name) {
+  const row = document.cookie.split("; ").find(function(item) { return item.startsWith(name + "="); });
+  return row ? decodeURIComponent(row.split("=").slice(1).join("=")) : "";
+}
+</script>
+{% endblock %}

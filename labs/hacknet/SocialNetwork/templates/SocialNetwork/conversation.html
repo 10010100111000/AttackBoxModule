@@ -1,0 +1,8 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}Messages · {{ contact.username }}{% endblock %}
+{% block content %}
+<section class="form-card conversation-card"><p class="eyebrow">Private conversation</p><h1>{{ contact.username }}</h1>
+  <div class="message-list">{% for item in conversation_messages %}<article class="message {% if item.sender.email == request.session.email %}mine{% endif %}"><strong>{{ item.sender.username }}</strong><p>{{ item.text|linebreaksbr }}</p><time>{{ item.date|date:"M j, Y · H:i" }} UTC</time></article>{% empty %}<p class="muted">No messages yet. Start the conversation.</p>{% endfor %}</div>
+  <form method="post">{% csrf_token %}<label>Message<textarea name="text" rows="3" maxlength="4000" required></textarea></label><button class="button primary" type="submit">Send message</button></form>
+</section>
+{% endblock %}

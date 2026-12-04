@@ -1,0 +1,21 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}{{ profile_user.username }} · HackNet Social{% endblock %}
+{% block content %}
+<section class="profile-head">
+  <img class="avatar large" src="{{ profile_user.picture.url }}" alt="">
+  <div class="profile-copy"><p class="eyebrow">Researcher profile</p><h1>{{ profile_user.username }}</h1><p>{{ profile_user.about|default:"No profile description yet." }}</p><span class="muted">{{ profile_user.email }}</span></div>
+  <div class="profile-actions">
+    {% if is_owner %}<a class="button secondary" href="/profile/edit">Edit profile</a><a class="button primary" href="/post">Write a post</a>
+    {% elif is_contact %}<a class="button secondary" href="/messages/{{ profile_user.pk }}">Message</a>
+    {% elif incoming_request %}<span class="pill">Request received</span>
+    {% elif not outgoing_request %}<form method="post" action="/contacts/request/{{ profile_user.pk }}">{% csrf_token %}<button class="button primary" type="submit">Request contact</button></form>
+    {% else %}<span class="pill">Request pending</span>{% endif %}
+  </div>
+</section>
+<section class="section-heading"><div><p class="eyebrow">Published notes</p><h2>Posts</h2></div><span class="muted">{{ articles|length }} posts</span></section>
+<div class="post-list">
+{% for post in articles %}
+  <article class="post-card" data-post-id="{{ post.pk }}"><div class="post-meta"><img class="avatar" src="{{ profile_user.picture.url }}" alt=""><div><strong>{{ profile_user.username }}</strong><span>{{ post.date|date:"M j, Y · H:i" }} UTC</span></div></div><p class="post-text">{{ post.text|linebreaksbr }}</p><div class="post-foot"><span>{{ post.likes_number }} likes</span><span>{{ post.comments.count }} comments</span></div></article>
+{% empty %}<div class="empty-state">No posts have been published yet.</div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "SocialNetwork/base.html" %}
+{% block title %}New post · HackNet Social{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">Share with the community</p><h1>Write a post</h1>
+  <form method="post">{% csrf_token %}
+    <label>What have you been working on?<textarea name="text" rows="7" maxlength="5000" required placeholder="Share a finding, a question or a useful research note..."></textarea></label>
+    <div class="actions"><button class="button primary" type="submit">Publish post</button><a class="button secondary" href="/explore">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

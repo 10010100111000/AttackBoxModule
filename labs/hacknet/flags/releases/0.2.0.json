@@ -1,0 +1,27 @@
+{
+  "lab": "hacknet",
+  "version": "0.2.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{y7rlhudjleadxyfk}",
+    "user": "TTP{m7x4q2k6v5n3p7ra}",
+    "sandy": "TTP{bd5arylrndjvuvj2}",
+    "backup": "TTP{aoj3hggcpgi4p5r6}",
+    "root": "TTP{r5n2k7v4m6q3xapb}"
+  },
+  "locations": {
+    "web": "SocialUser.moderation_note for backdoor_bandit, exposed by the likes template",
+    "user": "/home/mikey/user.txt",
+    "sandy": "/home/sandy/.local/share/.cache/assessment.marker",
+    "backup": "Message 53 in backup02.sql.gpg after decrypting the historical snapshot",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "Root-only seed metadata; the value is persisted in the application database",
+    "user": "root:mikey 0640",
+    "sandy": "sandy:sandy 0400; parent directories are private to Sandy",
+    "backup": "Encrypted in backup02.sql.gpg; the value is visible after decrypting the snapshot",
+    "root": "root:root 0600"
+  },
+  "notes": "Version 0.2.0 preserves the original User and Root Flag values and adds three immutable learning-checkpoint Flags. Stage markers are delivered through the real application record, Sandy's private home metadata and the encrypted SQL archive."
+}

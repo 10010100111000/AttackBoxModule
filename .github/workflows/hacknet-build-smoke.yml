@@ -1,0 +1,209 @@
+name: HackNet build and normal-business smoke
+# Workflow revision: assert the cache, encrypted backups and root-only initialization secrets are correctly isolated.
+
+on:
+  pull_request:
+    paths:
+      - "labs/hacknet/**"
+      - "scripts/generate_hacknet_release.py"
+      - "challenges/hacknet-social/**"
+      - "challenges/from-mikey-to-root/**"
+      - ".github/workflows/hacknet-build-smoke.yml"
+  push:
+    branches:
+      - main
+      - lab/htb-hacknet
+    paths:
+      - "labs/hacknet/**"
+      - "scripts/generate_hacknet_release.py"
+      - "challenges/hacknet-social/**"
+      - "challenges/from-mikey-to-root/**"
+      - ".github/workflows/hacknet-build-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate immutable Flags, Challenge bindings and source syntax
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_hacknet_release.py --version 0.2.0 --check
+          git diff --exit-code -- labs/hacknet/flags challenges/hacknet-social challenges/from-mikey-to-root
+          python3 -m py_compile \
+            scripts/generate_hacknet_release.py \
+            labs/hacknet/manage.py \
+            labs/hacknet/HackNet/settings.py \
+            labs/hacknet/HackNet/urls.py \
+            labs/hacknet/SocialNetwork/views.py \
+            labs/hacknet/SocialNetwork/migrations/0002_socialuser_moderation_note.py \
+            labs/hacknet/SocialNetwork/migrations/0003_socialarticle_counters.py \
+            labs/hacknet/SocialNetwork/management/commands/seed_demo.py \
+            labs/hacknet/tests/smoke.py \
+            labs/hacknet/tests/seed_integrity.py \
+            labs/hacknet/tests/player_path.py \
+            labs/hacknet/tests/run_player_path.py \
+            labs/hacknet/tests/restart_integrity.py
+          python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
+          for script in labs/hacknet/scripts/entrypoint.sh labs/hacknet/scripts/setup-archives.sh labs/hacknet/scripts/healthcheck.sh; do bash -n "$script"; done
+
+      - name: Build one target image
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-hacknet:smoke labs/hacknet
+          docker image inspect ttp-hacknet:smoke --format 'HACKNET_IMAGE_BYTES={{.Size}}'
+
+      - name: Start one isolated target
+        run: |
+          set -euo pipefail
+          docker network create hacknet-smoke
+          docker run -d --name hacknet-smoke-target --network hacknet-smoke             --memory 1024m --cpus 2 --pids-limit 256             -p 127.0.0.1:18080:80             ttp-hacknet:smoke
+          ready=0
+          for i in $(seq 1 120); do
+            state="$(docker inspect -f '{{.State.Status}}' hacknet-smoke-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-smoke-target)"
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+              docker logs hacknet-smoke-target
+              exit 1
+            fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Verify immutable Flag contents and file ownership
+        run: |
+          set -euo pipefail
+          USER_FLAG="$(cat labs/hacknet/flags/user.txt)"
+          ROOT_FLAG="$(cat labs/hacknet/flags/root.txt)"
+          docker exec hacknet-smoke-target sh -ec 'test "$(cat /home/mikey/user.txt)" = "$1" && test "$(cat /root/root.txt)" = "$2"' sh "$USER_FLAG" "$ROOT_FLAG"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/mikey/user.txt)" = "root:mikey:640"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+          WEB_FLAG="$(cat labs/hacknet/flags/web.txt)"
+          SANDY_FLAG="$(cat labs/hacknet/flags/sandy.txt)"
+          BACKUP_FLAG="$(cat labs/hacknet/flags/backup.txt)"
+          docker cp labs/hacknet/tests/seed_integrity.py hacknet-smoke-target:/tmp/hacknet-seed-integrity.py
+          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python /tmp/hacknet-seed-integrity.py "$WEB_FLAG"
+          docker exec --user sandy hacknet-smoke-target sh -ec 'test "$(cat /home/sandy/.local/share/.cache/assessment.marker)" = "$1"' sh "$SANDY_FLAG"
+          docker exec hacknet-smoke-target su -s /bin/bash sandy -c "gpg --batch --yes --pinentry-mode loopback --passphrase sweetheart --output /tmp/hacknet-backup02.sql --decrypt /var/www/HackNet/backups/backup02.sql.gpg >/dev/null 2>&1 && grep -Fq '$BACKUP_FLAG' /tmp/hacknet-backup02.sql && rm -f /tmp/hacknet-backup02.sql"
+
+      - name: Verify per-user filesystem and credential boundaries
+        run: |
+          set -euo pipefail
+          docker exec hacknet-smoke-target passwd -S sandy | awk '$2 == "P" { ok=1 } END { exit !ok }'
+          docker exec hacknet-smoke-target passwd -S mikey | awk '$2 == "P" { ok=1 } END { exit !ok }'
+          docker exec hacknet-smoke-target passwd -S root | awk '$2 == "P" { ok=1 } END { exit !ok }'
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/mikey/.sudo_as_admin_successful)" = "mikey:mikey:644"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.ssh)" = "sandy:www-data:755"
+          docker exec hacknet-smoke-target sh -ec 'test "$(cat /root/.hacknet-root-password)" = "h4ck3rs4re3veRywh3re99"'
+          sudo_output="$(docker exec hacknet-smoke-target sudo -l -U mikey 2>&1 || true)"
+          echo "$sudo_output" | grep -qi "not allowed to run sudo"
+          docker exec --user mikey hacknet-smoke-target sh -ec '
+            test -r /home/mikey/user.txt
+            test ! -r /root/root.txt
+            test ! -r /root/.hacknet-root-password
+            test ! -r /root/.hacknet-db-root-password
+            test ! -r /root/.hacknet-db-password
+            test ! -r /root/hacknet-seed.json
+            test ! -r /root/.hacknet-backup-flag
+            test ! -r /home/sandy/.local/share/.cache/assessment.marker
+            test -r /var/www/HackNet/HackNet/settings.py
+            test -r /var/www/HackNet/SocialNetwork/views.py
+            db_password="h@ckn3tDBpa\$\$"
+            grep -Fq "$db_password" /var/www/HackNet/HackNet/settings.py
+            db_result="$(mariadb --protocol=socket -usandy -p"$db_password" hacknet -N -e "SELECT 1")"
+            test "$db_result" = "1"
+            test ! -r /usr/local/share/hacknet/archive/base-messages.sql
+            test ! -r /usr/local/bin/hacknet-entrypoint
+            test ! -r /usr/local/bin/hacknet-setup-archives
+            test -r /var/www/HackNet/backups/backup01.sql.gpg
+            test ! -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
+            test -w /var/tmp/django_cache
+          '
+
+
+      - name: Run independent normal-business HTTP smoke
+        env:
+          HACKNET_BASE: http://127.0.0.1:18080
+        run: |
+          python3 -m venv /tmp/hacknet-smoke-client
+          /tmp/hacknet-smoke-client/bin/pip install --disable-pip-version-check requests==2.32.3
+          /tmp/hacknet-smoke-client/bin/python labs/hacknet/tests/smoke.py
+
+      - name: Verify runtime cache, GPG key and backup permissions
+        run: |
+          set -euo pipefail
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/tmp/django_cache)" = "sandy:www-data:777"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy)" = "sandy:sandy:700"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.gnupg)" = "sandy:sandy:700"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/www/HackNet/backups)" = "sandy:sandy:755"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/www/HackNet/backups/backup01.sql.gpg)" = "sandy:sandy:644"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.local/share/.cache/assessment.marker)" = "sandy:sandy:400"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /root/.hacknet-backup-flag)" = "root:root:600"
+          docker exec --user mikey hacknet-smoke-target test -r /var/www/HackNet/backups/backup01.sql.gpg
+          docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup01.sql.gpg
+          docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup02.sql.gpg
+          docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup03.sql.gpg
+          docker exec hacknet-smoke-target test -s /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
+          gpg_packets="$(docker exec hacknet-smoke-target gpg --list-packets /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc 2>&1)"
+          echo "$gpg_packets" | grep -Fq "SHA1 protection, hash: 2"
+          echo "PASS: exported OpenPGP key uses SHA-1 S2K"
+          docker exec --user sandy hacknet-smoke-target test -r /home/sandy/.gnupg/private-keys-v1.d/armored_key.asc
+          docker exec hacknet-smoke-target test ! -e /root/.hacknet-gpg-passphrase
+          size01="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup01.sql.gpg)"
+          size02="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup02.sql.gpg)"
+          size03="$(docker exec hacknet-smoke-target stat -c '%s' /var/www/HackNet/backups/backup03.sql.gpg)"
+          test "$size02" -gt "$size01"
+          test "$size03" -gt "$size02"
+          docker exec hacknet-smoke-target test ! -d /var/www/HackNet/archive
+          docker exec hacknet-smoke-target test ! -e /var/www/HackNet/flags
+          docker exec hacknet-smoke-target runuser -u sandy -- sh -ec '
+            test ! -r /root/.hacknet-db-root-password
+            test ! -r /root/.hacknet-db-password
+            test ! -r /root/.hacknet-root-password
+            test ! -r /root/.hacknet-sandy-password
+            test ! -r /root/.hacknet-django-secret
+            test ! -r /root/.hacknet-backup-flag
+            test -r /home/sandy/.local/share/.cache/assessment.marker
+            test ! -r /root/hacknet-seed.json
+          '
+          cache_modes="$(docker exec hacknet-smoke-target find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\n')"
+          printf '%s\n' "$cache_modes" | grep -q '^600$'
+      - name: Verify restart and record actual runtime footprint
+        run: |
+          set -euo pipefail
+          docker stats --no-stream hacknet-smoke-target --format 'HACKNET_MEMORY={{.MemUsage}} HACKNET_PIDS={{.PIDs}}'
+          docker restart -t 15 hacknet-smoke-target
+          ready=0
+          for i in $(seq 1 60); do
+            health="$(docker inspect -f '{{.State.Health.Status}}' hacknet-smoke-target)"
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker cp labs/hacknet/tests/restart_integrity.py hacknet-smoke-target:/tmp/hacknet-restart-integrity.py
+          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python /tmp/hacknet-restart-integrity.py
+          docker stats --no-stream hacknet-smoke-target --format 'HACKNET_RESTART_MEMORY={{.MemUsage}} HACKNET_RESTART_PIDS={{.PIDs}}'
+          docker exec hacknet-smoke-target nginx -v 2>&1
+          docker exec hacknet-smoke-target ssh -V 2>&1
+          docker exec hacknet-smoke-target mariadb --version
+          docker exec hacknet-smoke-target /opt/venv/bin/pip freeze
+
+      - name: Inspect logs on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 hacknet-smoke-target || true
+          docker exec hacknet-smoke-target tail -n 120 /var/log/hacknet/gunicorn.log || true
+          docker exec hacknet-smoke-target tail -n 120 /var/log/hacknet/mariadb.log || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f hacknet-smoke-target >/dev/null 2>&1 || true
+          docker network rm hacknet-smoke >/dev/null 2>&1 || true
