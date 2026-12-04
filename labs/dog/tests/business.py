@@ -187,12 +187,23 @@ message_response = mail_client.get(urljoin(BASE, f"mail/api/v1/message/{message_
 message_response.raise_for_status()
 message = message_response.json()
 reset_link = None
-for link in BeautifulSoup(message.get("HTML", ""), "html.parser").select("a[href]"):
-    if "/user/reset/" in link.get("href", ""):
-        reset_link = link["href"]
-        break
+# Backdrop's plain-text mail can wrap a long one-time URL across lines.
+# Reassemble the fixed-length URL-safe HMAC from the text body before using
+# Mailpit's HTML preview, which may auto-link only the first wrapped line.
+text_body = message.get("Text", "")
+prefix = re.search(r"https?://[^/\\s<>]+/user/reset/\\d+/\\d+/", text_body)
+if prefix:
+    tail = re.sub(r"\\s+", "", text_body[prefix.end():])
+    candidate = tail[:43]
+    if re.fullmatch(r"[A-Za-z0-9_-]{43}", candidate):
+        reset_link = prefix.group(0) + candidate
 if not reset_link:
-    match = re.search(r"""https?://[^\\s<>"']+/user/reset/[^\\s<>"']+""", message.get("Text", ""))
+    for link in BeautifulSoup(message.get("HTML", ""), "html.parser").select("a[href]"):
+        if "/user/reset/" in link.get("href", ""):
+            reset_link = link["href"].rstrip(".,)")
+            break
+if not reset_link:
+    match = re.search(r"""https?://[^\\s<>"']+/user/reset/[^\\s<>"']+""", text_body)
     if match:
         reset_link = match.group(0).rstrip(".,)")
 assert reset_link, "Real password-reset email did not contain Backdrop's one-time reset link"
