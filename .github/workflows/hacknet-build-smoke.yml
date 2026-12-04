@@ -34,7 +34,7 @@ jobs:
       - name: Validate immutable Flags, Challenge bindings and source syntax
         run: |
           set -euo pipefail
-          python3 scripts/generate_hacknet_release.py --version 0.1.0 --check
+          python3 scripts/generate_hacknet_release.py --version 0.2.0 --check
           git diff --exit-code -- labs/hacknet/flags challenges/hacknet-social challenges/from-mikey-to-root
           python3 -m py_compile \
             scripts/generate_hacknet_release.py \
@@ -42,6 +42,7 @@ jobs:
             labs/hacknet/HackNet/settings.py \
             labs/hacknet/HackNet/urls.py \
             labs/hacknet/SocialNetwork/views.py \
+            labs/hacknet/SocialNetwork/migrations/0002_socialuser_moderation_note.py \
             labs/hacknet/SocialNetwork/management/commands/seed_demo.py \
             labs/hacknet/tests/smoke.py
           python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
@@ -78,6 +79,12 @@ jobs:
           docker exec hacknet-smoke-target sh -ec 'test "$(cat /home/mikey/user.txt)" = "$1" && test "$(cat /root/root.txt)" = "$2"' sh "$USER_FLAG" "$ROOT_FLAG"
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/mikey/user.txt)" = "root:mikey:640"
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
+          WEB_FLAG="$(cat labs/hacknet/flags/web.txt)"
+          SANDY_FLAG="$(cat labs/hacknet/flags/sandy.txt)"
+          BACKUP_FLAG="$(cat labs/hacknet/flags/backup.txt)"
+          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python -c 'import django,sys; django.setup(); from SocialNetwork.models import SocialUser; assert SocialUser.objects.get(username="backdoor_bandit").moderation_note == sys.argv[1]' "$WEB_FLAG"
+          docker exec --user sandy hacknet-smoke-target sh -ec 'test "$(cat /home/sandy/.local/share/.cache/assessment.marker)" = "$1"' sh "$SANDY_FLAG"
+          docker exec --user sandy hacknet-smoke-target sh -ec 'gpg --batch --yes --pinentry-mode loopback --passphrase sweetheart --output /tmp/hacknet-backup02.sql --decrypt /var/www/HackNet/backups/backup02.sql.gpg >/dev/null 2>&1; grep -Fq "$1" /tmp/hacknet-backup02.sql; rm -f /tmp/hacknet-backup02.sql' sh "$BACKUP_FLAG"
 
       - name: Verify per-user filesystem and credential boundaries
         run: |
@@ -95,6 +102,8 @@ jobs:
             test ! -r /root/.hacknet-db-root-password
             test ! -r /root/.hacknet-db-password
             test ! -r /root/hacknet-seed.json
+            test ! -r /root/.hacknet-backup-flag
+            test ! -r /home/sandy/.local/share/.cache/assessment.marker
             test -r /var/www/HackNet/HackNet/settings.py
             test -r /var/www/HackNet/SocialNetwork/views.py
             db_password="h@ckn3tDBpa\$\$"
@@ -146,6 +155,8 @@ jobs:
             test ! -r /root/.hacknet-root-password
             test ! -r /root/.hacknet-sandy-password
             test ! -r /root/.hacknet-django-secret
+            test ! -r /root/.hacknet-backup-flag
+            test -r /home/sandy/.local/share/.cache/assessment.marker
             test ! -r /root/hacknet-seed.json
           '
           cache_modes="$(docker exec hacknet-smoke-target find /var/tmp/django_cache -maxdepth 1 -type f -name '*.djcache' -printf '%m\n')"
