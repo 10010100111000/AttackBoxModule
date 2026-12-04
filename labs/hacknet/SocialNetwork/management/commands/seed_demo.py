@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone as datetime_timezone
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
-from django.db import transaction
+from django.db import connection, transaction
 
 from SocialNetwork.models import ContactLink, SocialArticle, SocialComment, SocialUser
 
@@ -25,7 +25,7 @@ REFERENCE_USER_IDS = {
     "blackhat_wolf": 7,
     "bytebandit": 8,
     "glitch": 9,
-    "cyberghost": 10,
+    "cyberghost": 1,
     "phreaker": 11,
     "codebreaker": 12,
     "netninja": 13,
@@ -41,7 +41,7 @@ REFERENCE_USER_IDS = {
     "virus_viper": 23,
     "brute_force": 24,
     "shadowwalker": 25,
-    "datadive": 26,
+    "datadive": 10,
 }
 
 
@@ -92,9 +92,13 @@ class Command(BaseCommand):
             users_by_name[user.username] = user
 
         seed_ids = sorted(users_by_id)
-        if len(seed_ids) != 25 or seed_ids != list(range(2, 27)):
-            raise RuntimeError("HackNet seed accounts must occupy IDs 2 through 26")
+        if len(seed_ids) != 25 or seed_ids != list(range(1, 26)):
+            raise RuntimeError("HackNet seed accounts must preserve original IDs 1 through 25")
         author_ids = [user_id for user_id in seed_ids if user_id != 18]
+        # The reference machine's first player-created SocialUser is ID 27.
+        # Preserve the gap at 26 rather than shifting the original 25 accounts.
+        with connection.cursor() as cursor:
+            cursor.execute("ALTER TABLE SocialNetwork_socialuser AUTO_INCREMENT = 27")
         for username, expected_id in REFERENCE_USER_IDS.items():
             if users_by_name[username].pk != expected_id:
                 raise RuntimeError(
