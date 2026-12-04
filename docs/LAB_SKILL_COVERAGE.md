@@ -2,15 +2,15 @@
 
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
-**Snapshot:** 2026-12-04  
+**Snapshot:** 2026-12-05  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **50** Labs in the current catalog: **48 Web Labs** and **2 non-Web/service Labs**.
-- **48 / 48** Web Labs declare `validated_skills`; **0** Web Labs have no granular validated-skill mapping recorded.
+- **51** Labs in the current catalog: **49 Web Labs** and **2 non-Web/service Labs**.
+- **48 / 49** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **62 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **134** passing Lab-to-skill mappings across those 62 skills.
@@ -110,6 +110,7 @@
 | **cat** | xss, sqli, information_disclosure, service_pivot, cms_vulnerability | 在同一靶机内串联两个真实 Stored XSS 信任边界、SQLite 专属 stacked-query 文件写入、Linux 日志凭据横向移动，以及 loopback-only Gitea/SMTP 服务枢纽；可拆为 Web、Linux 和综合三道 Challenge。 | `xss.stored`<br>`xss.cross-user-action`<br>`sqli.stacked-query`<br>`sqli.file-operations`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-tunneling`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
 | **delivery** | business_logic, service_pivot, auth_session, information_disclosure | One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities. | `business_logic.type-trust`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`auth_session.weak-password-controls` | — | E2E 通过 |
 | **strutted** | file_upload, file_read, information_disclosure, service_pivot | One target covers Java Web file-upload path traversal, a distinct Web service-account Flag, SSH credential reuse, and a native Linux sudo/tcpdump root boundary. | `file_upload.path-override` | `information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | E2E 通过 |
+| **artificial** | deserialization, information_disclosure, service_pivot, command_injection | One integrated chain connects ML model deserialization, application database discovery, Linux credentials, backup administration and the root service boundary. Focused Web and integrated Linux Challenges reuse one target. | — | `deserialization.unsafe-parse` | 待验收 |
 
 ## Supplemental tags outside the 31 Academy topics
 
