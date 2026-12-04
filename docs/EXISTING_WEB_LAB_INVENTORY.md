@@ -93,6 +93,7 @@
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
+| Artificial | [PR #215](https://github.com/10010100111000/AttackBoxModule/pull/215) | pending | 六阶段复刻与六枚版本化 Flag 已提交；Web/User/Backrest/Snapshot/Root 的真实数据边界已设计。镜像与健康检查、Flag/Challenge 同步已进入 PR 验证；独立六阶段玩家 E2E 尚未通过，不可合并。 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
 
 
@@ -106,7 +107,7 @@
 
 ## 下一步
 
-**当前 catalog 共 48 台 Lab，47 台具备相应 E2E 通过证据（31 台统一、13 台专用完整链、3 台专用分段），其余 1 台待完成：underpass。**
+**当前 catalog 共 51 台 Lab，49 台具备相应 E2E 通过证据（31 台统一、14 台专用完整链、4 台专用分段），其余 2 台待完成：Artificial（六阶段玩家 E2E pending）与 Underpass（configured）。**
 
 ## Race 发布门槛
 
