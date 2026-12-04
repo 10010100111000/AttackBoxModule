@@ -48,7 +48,7 @@ The copy-link control includes an HTTP-compatible fallback. No third-party CDN i
 | james | SSH user | Can read User Flag and run the configured tcpdump sudo command |
 | root | System administrator | Can read Root Flag |
 
-The live Tomcat configuration intentionally retains a commented sample admin credential that is reused by the james SSH account, matching the documented credential-discovery stage. The sample configuration distributed from /download.action is not the live configuration.
+The live Tomcat configuration intentionally retains a commented sample admin credential that is reused by the james SSH account, matching the documented credential-discovery stage. The sample configuration distributed from /download.action is not the live configuration. The runtime normalizes the tcpdump executable to /usr/sbin/tcpdump so the sudo rule retains the original command path.
 
 ## Flags and Challenge mapping
 
