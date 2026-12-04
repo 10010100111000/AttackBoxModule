@@ -82,7 +82,7 @@
     "Three intermediate TryToPwn checkpoint markers are added without changing the original attack mechanisms: one in a private application record exposed by the template injection, one in Sandy's private home metadata, and one in the encrypted historical backup02 snapshot."
   ],
   "acceptance": {
-    "status": "engineering_smoke_passed_manual_player_path_verification_pending_no_full_chain_ci",
+    "status": "engineering_build_and_five_flag_artifacts_pending_full_player_path_verification",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
     "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923",
     "tested_commit": "7fecc4383ecb5af6907174db972cfb4701fcf9e7",
@@ -122,16 +122,21 @@
       "The original Linux root credential is fixed to the published value and the archive setup asserts it appears in backup02 message 50 but not in baseline backup01.",
       "The baseline, second and third full-schema SQL snapshots contain exactly 46, 52 and 53 historical messages respectively.",
       "Messages inbox displays each accepted contact's latest conversation and unread count; the independent smoke verifies both sender and recipient views.",
-      "Explore news panel consumes a real RSS feed and gracefully degrades when the external feed is unavailable; no placeholder headlines are displayed."
+      "Explore news panel consumes a real RSS feed and gracefully degrades when the external feed is unavailable; no placeholder headlines are displayed.",
+      "Release 0.2.0 preserves the original User and Root Flag values and adds Web, Sandy and backup checkpoint markers.",
+      "The Web checkpoint marker is persisted in Mikey's private SocialUser moderation_note field and omitted from ordinary profile rendering.",
+      "The Sandy checkpoint marker is delivered with sandy:sandy ownership and mode 0400 beneath Sandy's private home directory.",
+      "The backup checkpoint marker is inserted as message 53 in backup02; the baseline backup01 does not contain it.",
+      "The root-only build seed for the Sandy checkpoint is removed after the private Sandy-owned marker is installed."
     ],
     "not_yet_verified": [
-      "OpenSSH mikey login and exact User Flag",
-      "mikey replacement of a real Django FileBasedCache entry and Pickle execution as sandy",
-      "Sandy SSH public-key login after the cache deserialization stage",
-      "Historical SQL diff, original Linux root credential reuse and exact Root Flag retrieval",
-      "GPG private-key hash extraction, Hashcat mode 17010 with rockyou recovery, and decryption of all three SQL backups",
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
-      "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag."
+      "The Web checkpoint marker is recovered through the real likes template injection by an independent player client.",
+      "Mikey replaces a real Django FileBasedCache entry and triggers Pickle deserialization under the Sandy Gunicorn process identity.",
+      "The injected public key authenticates over OpenSSH as Sandy, and the Sandy checkpoint marker is retrieved.",
+      "The GPG private-key hash is extracted and the passphrase is recovered offline using Hashcat mode 17010 and rockyou.",
+      "All three encrypted SQL backups are decrypted; the incremental diff reveals the backup checkpoint marker and original Linux root credential.",
+      "The original Linux root credential authenticates over OpenSSH and returns the exact Root Flag."
     ],
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain."
   },
