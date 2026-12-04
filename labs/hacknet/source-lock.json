@@ -41,6 +41,8 @@
     "profile_image": "Django ImageField(upload_to='avatars/') with Pillow validation; profile uploads are stored under MEDIA_ROOT and served through the real Nginx /media/ alias. A shared SVG default avatar is copied into the media root.",
     "web_process": "Gunicorn runs as sandy with primary group www-data, three workers, and a Unix socket in /run/gunicorn; the socket is chmod 0770 after startup. Gunicorn uses umask 0022 so SSH authorized_keys created by the sandy process are not group-writable.",
     "seed_ids": "The 25 initial SocialUser rows use primary keys 2 through 26; known original IDs from the published likes queries are preserved, and the first player-created account is ID 27.",
+    "moderation_note": "A private SocialUser moderation_note field is a deliberate TryToPwn training adaptation. It is not rendered by normal profile pages; the real likes() QuerySet context exposes it through the existing template-injection behavior.",
+    "sandy_checkpoint": "A private Sandy-owned marker is stored at /home/sandy/.local/share/.cache/assessment.marker with mode 0400 under Sandy home mode 0700.",
     "django_admin": "django.contrib.admin and django.contrib.auth are installed so the real Django admin static assets are collected and served; no /admin/ URL is registered because the original reconnaissance evidence only establishes the static asset path.",
     "jquery": "Official jQuery 3.7.1 minified distribution from jquery/jquery tag 3.7.1, served as a local static asset and used by the Explore like/likes interactions.",
     "django_404": "DEBUG=False and hidden/missing profiles raise Http404 so the default Django production 404 page is returned, matching the reference reconnaissance.",
