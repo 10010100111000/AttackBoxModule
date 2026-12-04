@@ -70,20 +70,20 @@ These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the 
 
 ## Verification evidence
 
-**Final target-specific CI #47358463330** passed:
+**Final target-specific CI #47362681499** passed:
 - Immutable Flag manifest, image seeds and Challenge Quiz answers match.
 - Multi-stage image build and one-container startup; Nginx, Tomcat, SSH daemon and application routes healthy.
 - SSH port reachable; password authentication as `james` succeeds and returns the exact User Flag.
 - Real image upload, SQLite share-link persistence, share page and direct image retrieval.
 - Invalid image rejection, unknown share 404 and project ZIP download.
-- Harmless JSP uploaded through the real Struts 6.3.0.1 legacy interceptor; the JSP executed as `tomcat` (CVE-2024-53677 mechanism).
-- Web Flag seeded into SQLite `APP_CONFIG.web_flag`; exact database value matches the immutable release; `james` cannot read the database.
+- Harmless JSP uploaded through the real Struts 6.3.0.1 legacy interceptor; the JSP executed as `tomcat` and queried the actual SQLite `APP_CONFIG.web_flag` value (CVE-2024-53677 mechanism).
+- The JSP-returned Web Flag exactly matches the immutable release manifest; `james` cannot read the database.
 - User and Root Flag locations and permissions match the manifest; Tomcat cannot read the User Flag; james cannot read the Root Flag.
 - Tomcat has `NoNewPrivs=1`; james has the real sudo tcpdump command.
 - tcpdump post-rotation helper executed with effective UID 0 and verified that `/root/root.txt` is readable.
 - Container restart and health recovery.
 
-Measured image size: **192,967,651 bytes**. Memory after restart: **182.9 MiB**; PIDs: **49**.
+Measured image size: **192,967,886 bytes**. Memory after restart: **163.9 MiB**; PIDs: **49**.
 
 **Verification boundary:** each important stage has a dedicated passing CI check, but CI does not yet execute one uninterrupted player session that extracts the SSH credential through Web RCE and then continues through SSH to Root. The SSH test uses the known lab credential, and the tcpdump helper test verifies UID 0 and Root Flag readability. Do not describe these independent checks as a full-chain E2E run.
 
