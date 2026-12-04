@@ -25,7 +25,7 @@ INSERT INTO SocialNetwork_socialmessage (id,date,text,is_read,recipient_id,sende
 (23,'2024-12-28 17:20:00.000000','The user table looks correct after the migration.',1,6,17),
 (24,'2024-12-28 17:40:00.000000','Please verify the message relationships as well.',1,17,6),
 (25,'2024-12-28 18:00:00.000000','I have checked the foreign keys and indexes.',1,6,17),
-(26,'2024-12-28 18:20:00.000000','The report is ready for the team to review.',1,17,6),
+(26,'2024-12-29 00:46:23.445332','Cool. If anything goes wrong, ping me immediately.',1,18,22),
 (27,'2024-12-28 18:40:00.000000','Can you confirm the service account still has access?',1,6,17),
 (28,'2024-12-28 19:00:00.000000','It does. The application is connecting through localhost.',1,17,6),
 (29,'2024-12-28 19:20:00.000000','I will update the internal notes with the result.',1,6,17),
