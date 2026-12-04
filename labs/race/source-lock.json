@@ -1,6 +1,6 @@
 {
   "lab": "race",
-  "status": "full_chain_ci_passed; Race Web and Race Challenges validated with versioned Flags 1.1.0; image not published",
+  "status": "browser-driven Grav Admin create/edit acceptance added; native seven-day reset-token flow corrected; PR CI pending; main image publication follows merge",
   "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
   "components": [
     {
@@ -43,7 +43,7 @@
       "repository": "https://github.com/getgrav/grav-plugin-email",
       "ref": "4.0.4",
       "verified": true,
-      "notes": "Actual bundled plugin blueprints.yaml version read from the built official grav-admin-v1.7.43.zip image during CI (run 46483831129)."
+      "notes": "Actual bundled plugin version read from the built official grav-admin-v1.7.43.zip image during CI. Race sets a sender identity so the native Forgot Password controller creates and saves its reset token before delivery; no sendmail/SMTP transport is installed in the target, so outbound email is intentionally unavailable and the token is recovered from the native backup."
     },
     {
       "name": "phpsysinfo",
