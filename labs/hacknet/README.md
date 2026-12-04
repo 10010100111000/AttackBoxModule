@@ -28,9 +28,9 @@ The reconstructed social network provides:
 - account registration, sign-in and sign-out (the original weak password policy is preserved, including short passwords);
 - real Django admin static assets, the pinned jQuery 3.7.1 distribution and the `/static/icon.png` asset are served, matching the original application's static surface (the admin URL itself is not exposed);
 - registration creates hidden-by-default player profiles; users can independently control search visibility and hidden status; profile viewing, editing and real ImageField profile-image uploads (PNG/JPEG/WebP validated with Pillow);
-- post creation, 25 distinct community notes, Explore feed, keyword search and pagination;
+- post creation, all 26 original community posts, Explore feed, keyword search and pagination;
 - like/unlike actions, expandable comment threads and the likes fragment;
-- contact requests, acceptance, seeded accepted conversations, comments restricted to contacts, and private messages. The initial community includes 46 historical messages and 12 discussion comments.
+- contact requests, acceptance, seeded accepted conversations, comments restricted to contacts, and private messages. The initial community preserves 41 original historical messages, 11 original discussion comments, 187 original post likes and the published contact relationships.
 
 The normal business paths are checked through the independent HTTP client in the dedicated workflow, including inbox ordering and unread-message counts. A separate runtime permission check verifies that mikey can read the original Django source/settings and use the local application database, access the intended world-writable cache and own User Flag, but cannot read the root-only seed or Root Flag. The application is not considered complete merely because its routes return HTTP 200.
 
@@ -89,7 +89,7 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 - Django admin static assets and local jQuery 3.7.1 asset: PASS
 - Anonymous redirects, registration, login/logout, profile editing, empty multipart upload, real ImageField/Pillow upload and default Django 404: PASS
 - Posts, Explore pagination, search visibility, contact restrictions, comments, private messaging, likes/unlikes: PASS
-- Reference seed: 25 accounts IDs 1–25, AUTO_INCREMENT 27, first player ID 27, Post #10 and #14 reference likes sets, Post #15 19-account likes set, Post #23 DeepDive/Mikey foothold, with Mikey not authoring any seeded post: PASS
+- Reference seed: 25 original accounts, 26 original posts, 187 likes, 11 comments, 41 historical messages, original contact pairs and first player ID 27: PASS
 - Mikey/Sandy file boundaries, Mikey-readable Django source/settings and local database access, real FileBasedCache permissions, Sandy GPG key generation and SHA-1 S2K metadata, original root credential in backup02 only, full-schema SQL backups and GPG self-decryption: PASS
 - Container restart and health recovery: PASS
 
