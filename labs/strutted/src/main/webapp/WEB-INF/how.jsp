@@ -1,0 +1,6 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How it works — Strutted™</title><link rel="stylesheet" href="${pageContext.request.contextPath}/assets/style.css"></head><body>
+<header class="site-header"><a class="brand" href="/">Strutted<span>™</span></a><nav><a href="/">Home</a><a class="active" href="/how">How it works</a><a href="/about">About us</a><a href="/download.action">Download</a></nav></header>
+<main class="narrow"><section class="hero compact"><p class="eyebrow">A few simple steps</p><h1>How it works</h1><p>Strutted turns an image into a link you can share.</p></section>
+<section class="info-card"><ol class="steps"><li><strong>Choose your image</strong><span>Select a JPEG, PNG or GIF image from your device.</span></li><li><strong>Upload easily</strong><span>Our service checks the file and stores the image for sharing.</span></li><li><strong>Copy your link</strong><span>Use the unique link on your upload confirmation page.</span></li><li><strong>Share anywhere</strong><span>Anyone with the link can view the image in a browser.</span></li></ol><a class="primary-link" href="/">Upload an image</a></section></main>
+<footer>© 2024 Strutted™ · Image hosting made simple</footer></body></html>
