@@ -32,6 +32,18 @@ def set_editor_value(page, value):
     assert state["textarea"] == value, "CodeMirror did not synchronize the form textarea"
 
 
+def fetch_public_page(playwright, url):
+    """Fetch a public route in an isolated HTTP context so it cannot alter the Admin session."""
+    request = playwright.request.new_context(
+        extra_http_headers={"Cache-Control": "no-cache", "Pragma": "no-cache"}
+    )
+    try:
+        response = request.get(url, timeout=20000)
+        return response.status, response.text()
+    finally:
+        request.dispose()
+
+
 def save_page(page, expected_content):
     button = page.locator('button.button.success[name="task"][value="save"]')
     if button.count() != 1:
@@ -215,14 +227,13 @@ def main():
             assert item.count() == 1, "edited page disappeared from the native Pages list"
             print("DEBUG edited page list metadata: " + str(item.get_attribute("data-nav-id")))
 
-            response = page.goto(f"{BASE}/{SLUG}?__ttp_ci=edited", wait_until="domcontentloaded")
-            assert response and response.status == 200, "edited page did not render publicly"
-            body = page.locator("body").inner_text()
-            if EDITED not in body or CREATED in body:
-                print("DEBUG edited public response status: " + str(response.status), file=sys.stderr)
-                safe_headers = {key: value for key, value in response.headers.items() if key.lower() in {"cache-control", "age", "location", "content-type"}}
-                print("DEBUG edited public response headers: " + str(safe_headers), file=sys.stderr)
-                print("DEBUG edited public body: " + body[:3000], file=sys.stderr)
+            public_status, public_html = fetch_public_page(
+                playwright, f"{BASE}/{SLUG}?__ttp_ci=edited"
+            )
+            assert public_status == 200, f"edited page did not render publicly: HTTP {public_status}"
+            if EDITED not in public_html or CREATED in public_html:
+                print("DEBUG edited public response status: " + str(public_status), file=sys.stderr)
+                print("DEBUG edited public HTML: " + public_html[:3000], file=sys.stderr)
                 raise AssertionError("edited content did not replace original content")
             assert not errors, f"browser JavaScript errors: {errors}"
             print("PASS: native password reset, Patrick Admin login, page create/edit, CodeMirror save and public rendering")
