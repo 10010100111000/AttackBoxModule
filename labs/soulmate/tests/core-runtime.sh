@@ -20,6 +20,9 @@ test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/credential.flag)" = "root
 test "$(stat -c '%U:%G:%a' /home/ben/user.txt)" = "root:ben:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
 
+runuser -u crushftp -- test -r /opt/crushftp/flags/admin.txt
+runuser -u www-data -- test ! -r /opt/crushftp/flags/admin.txt
+runuser -u ben -- test ! -r /opt/crushftp/flags/admin.txt
 runuser -u www-data -- test -r /var/www/soulmate.htb/data/web.txt
 runuser -u www-data -- test -r /usr/local/lib/erlang_login/credential.flag
 runuser -u www-data -- test -r /usr/local/lib/erlang_login/start.escript
