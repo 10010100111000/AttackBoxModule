@@ -66,7 +66,7 @@ def main():
             password_field.fill(PASSWORD)
             page.locator('button[name="task"][value="login"]').click()
             page.wait_for_load_state("domcontentloaded")
-            if page.locator("#admin-topbar").count() != 1:
+            if page.locator("#admin-sidebar").count() != 1:
                 print("DEBUG Admin login URL: " + page.url, file=sys.stderr)
                 print("DEBUG Admin login page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
                 raise AssertionError("Patrick did not obtain an authenticated Grav Admin session")
@@ -77,7 +77,7 @@ def main():
                 raise AssertionError("Grav Admin Pages view did not load")
 
             # Create a page through Add -> Add Page in the actual Admin UI.
-            page.locator("#admin-topbar .dropdown-toggle").first.click()
+            page.locator(".button-group button.dropdown-toggle").first.click()
             page.locator('a[data-remodal-target="modal"]').filter(has_text="Add Page").click()
             modal = page.locator('[data-remodal-id="modal"]')
             modal.wait_for(state="visible", timeout=10000)
