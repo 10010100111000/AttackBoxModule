@@ -2,16 +2,14 @@ enabled: true
 from: noreply@race.vl
 to:
 mailer:
-  engine: sendmail
+  engine: smtp
   marketing_engine: ''
   smtp:
-    server: localhost
-    port: 25
+    server: 127.0.0.1
+    port: 1025
     encryption: none
     user:
     password:
-  sendmail:
-    bin: '/usr/sbin/sendmail -bs'
 content_type: text/html
 error_message: ''
 debug: false

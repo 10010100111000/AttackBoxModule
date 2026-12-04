@@ -25,5 +25,11 @@ if ($m[1] === "553e7719d2674ae2bfb29eb0aaa806d0" || $expiryDelta <= 0 || $expiry
     exit(1);
 }
 file_put_contents("/tmp/race-ci-patrick-reset-token", $m[1]);
+$mailSearch = shell_exec("curl -fsS --get --data-urlencode 'query=to:patrick@race.vl' http://127.0.0.1:8025/api/v1/search");
+if (!is_string($mailSearch) || strpos($mailSearch, '"ID"') === false) {
+    fwrite(STDERR, "Patrick reset email was not captured by the local SMTP service\\n");
+    exit(1);
+}
+echo "PASS: real Grav password-reset email captured by local SMTP service\\n";
 echo "PASS: " . count($files) . " native Grav backups; latest archive contains a fresh Patrick reset token\n";
 '

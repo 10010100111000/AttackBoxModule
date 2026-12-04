@@ -8,7 +8,7 @@
 - Ubuntu 22.04, Grav Admin distribution 1.7.43, PHP 8.1 and Apache.
 - phpSysInfo 3.3.4 with the real Process Tree plugin, HTTP Basic Auth and a command-scoped sudo rule for `ps` so it can read root-owned process arguments without running Apache as root.
 - Grav flat-file accounts: admin, backup and patrick.
-- Native Grav Email/Login plugin configuration. A sender identity is set so the real Forgot Password controller generates and persists its reset token before attempting delivery. The image intentionally has no sendmail/SMTP transport, so outbound email is not delivered; the token is recovered from the native Grav backup.
+- Native Grav Email 4.0.4 and Login 3.7.6 plugins. The real Forgot Password controller sends through Grav's SMTP transport to a pinned Mailpit v1.34.1 service bound to loopback (`127.0.0.1:1025`). Mailpit's SMTP listener and inbox/API (`127.0.0.1:8025`) are not exposed to the challenge network; messages are captured locally and are not relayed to external recipients. CI verifies that a real reset email is captured while the intended token recovery remains through the native Grav backup.
 - OpenSSH, cron and Supervisor.
 - The original offsite backup script using Ubuntu 22.04's native curl 7.81.0/SFTP client, and the MD5 secure-cron-runner from the reference. CI verified that this curl build leaves the `-u` credential visible in the real process arguments.
 - Dedicated Web Flag at `/var/lib/race/web.txt` (`root:www-data:0640`), plus Linux User/Root flags. The Web Flag is readable by the actual Twig RCE process (`www-data`) but not by `max`; seeds are copied from a separate build stage directly to their final protected paths.
@@ -43,6 +43,7 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Native Grav Admin login as backup.
 - Two native Grav backup actions around a real Patrick Forgot Password request.
 - Fresh Patrick seven-day reset token present in the second backup archive.
+- Real Grav password-reset email captured by the loopback-only Mailpit SMTP service.
 - Chromium-driven native reset form submission and Patrick login.
 - Grav Admin Add → Add Page, content creation, save, edit and re-save through the real browser UI.
 - Public page rendering and persistence after restarting the target container.
@@ -51,6 +52,10 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
 Previous [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed the Web/User/Root validation and full Grav backup/reset, SSH and FIFO/TOCTOU path. The current PR extends the disposable CI harness with Chromium: it submits the native reset form, logs in as Patrick, creates and edits a page through Grav Admin, verifies the public route, restarts the target, and verifies that the edited page remains available. The separate Twig RCE test still injects its exploit page directly into the disposable target filesystem because that test validates the intended execution context, not the normal CMS page-creation workflow. The updated browser-driven check is pending PR CI; no Worker deployment is involved.
+
+## Local email capture
+
+Mailpit v1.34.1 is included as a SHA-256-pinned static binary. Grav Email uses its native SMTP transport to submit password-reset messages to `127.0.0.1:1025`. Mailpit's SMTP listener and HTTP inbox/API bind only to loopback (`127.0.0.1:1025` and `127.0.0.1:8025`); no additional container ports or public inbox route are exposed. This gives the actual Login plugin a working SMTP transport for business acceptance while preserving the intended backup-based token recovery path. Messages are not delivered to external recipients; configure a real SMTP provider separately if external mail delivery is required.
 
 ## Build and local smoke
 

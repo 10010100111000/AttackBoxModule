@@ -43,7 +43,16 @@
       "repository": "https://github.com/getgrav/grav-plugin-email",
       "ref": "4.0.4",
       "verified": true,
-      "notes": "Actual bundled plugin version read from the built official grav-admin-v1.7.43.zip image during CI. Race sets a sender identity so the native Forgot Password controller creates and saves its reset token before delivery; no sendmail/SMTP transport is installed in the target, so outbound email is intentionally unavailable and the token is recovered from the native backup."
+      "notes": "Actual bundled plugin version read from the built official grav-admin-v1.7.43.zip image during CI. Uses Grav's native SMTP transport to a real Mailpit v1.34.1 loopback capture service; no external email relay or public inbox is provided."
+    },
+    {
+      "name": "mailpit",
+      "version": "v1.34.1",
+      "repository": "https://github.com/axllent/mailpit",
+      "ref": "v1.34.1",
+      "verified": true,
+      "sha256": "018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc",
+      "notes": "Pinned static SMTP capture service. SMTP and HTTP listeners bind to loopback only; reset messages are captured for real business-flow acceptance and are not relayed externally."
     },
     {
       "name": "phpsysinfo",
