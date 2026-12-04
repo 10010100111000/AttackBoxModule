@@ -21,7 +21,7 @@ lab: soulmate
 
 通过 OpenSSH 登录为 ben，读取并提交 User Flag。
 
-\`\`\`quiz
+~~~quiz
 title: User Flag
 kind: flag
 prompt: |
@@ -29,4 +29,4 @@ prompt: |
 answer: "TTP{bajia2thwfgp473x}"
 match: trim
 hint: 使用标准 SSH 服务验证凭据复用，并检查 ben 的主目录与权限。
-\`\`\`
+~~~

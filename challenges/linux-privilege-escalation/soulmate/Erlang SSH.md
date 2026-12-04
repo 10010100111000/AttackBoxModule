@@ -22,7 +22,7 @@ lab: soulmate
 
 沿着目标实际存在的 Erlang/SSH 权限边界取得 root 执行能力，并读取 Root Flag。
 
-\`\`\`quiz
+~~~quiz
 title: Root Flag
 kind: flag
 prompt: |
@@ -30,4 +30,4 @@ prompt: |
 answer: "TTP{5nvwfhwqc2yebnnu}"
 match: trim
 hint: 先确认服务进程由哪个系统账户启动，再验证登录后获得的 Shell 身份。
-\`\`\`
+~~~
