@@ -13,9 +13,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/soulmate"
 FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
+START_SCRIPT = LAB / "erlang/start.escript"
 NAMES = ("admin", "web", "credential", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+CREDENTIAL_MARKER_RE = re.compile(r"(?m)^%% TTP_CREDENTIAL_FLAG: (TTP\{[a-z2-7]{16}\})$")
 CHALLENGES = (
     (ROOT / "challenges/authentication/soulmate/CrushFTP Admin Access.md", ("admin",)),
     (ROOT / "challenges/file-security/soulmate/PHP Webshell Upload.md", ("web",)),
@@ -41,6 +43,16 @@ def sync_answers(path: pathlib.Path, expected: tuple[str, ...], flags: dict[str,
     for match, name in reversed(list(zip(matches, expected))):
         content = content[:match.start(1)] + flags[name] + content[match.end(1):]
     path.write_text(content, encoding="utf-8")
+
+
+def sync_credential_marker(flag: str) -> None:
+    content = START_SCRIPT.read_text(encoding="utf-8")
+    matches = list(CREDENTIAL_MARKER_RE.finditer(content))
+    if len(matches) != 1:
+        raise SystemExit(f"{START_SCRIPT.relative_to(ROOT)} must contain exactly one TTP_CREDENTIAL_FLAG marker")
+    match = matches[0]
+    content = content[:match.start(1)] + flag + content[match.end(1):]
+    START_SCRIPT.write_text(content, encoding="utf-8")
 
 
 def main() -> None:
@@ -73,8 +85,8 @@ def main() -> None:
             "flags": flags,
             "locations": {
                 "admin": "/opt/crushftp/flags/admin.txt",
-                "web": "/var/www/soulmate.htb/data/web.txt",
-                "credential": "/usr/local/lib/erlang_login/credential.flag",
+                "web": "sqlite:/var/www/soulmate.htb/data/soulmate.db#app_settings.web_flag",
+                "credential": "/usr/local/lib/erlang_login/start.escript#TTP_CREDENTIAL_FLAG",
                 "user": "/home/ben/user.txt",
                 "root": "/root/root.txt",
             },
@@ -91,6 +103,7 @@ def main() -> None:
 
     for name in NAMES:
         (FLAGS / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
+    sync_credential_marker(flags["credential"])
     for path, names in CHALLENGES:
         sync_answers(path, names, flags)
 

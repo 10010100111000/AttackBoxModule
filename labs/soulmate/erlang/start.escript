@@ -1,5 +1,6 @@
 #!/usr/bin/env escript
 %%! -sname ssh_runner -kernel inet_dist_use_interface {127,0,0,1}
+%% TTP_CREDENTIAL_FLAG: TTP{elxwzxrwwkvpafjq}
 
 main(_) ->
     application:ensure_all_started(ssh),
@@ -22,7 +23,7 @@ main(_) ->
         end},
         {auth_methods, "publickey,password"},
         %% Credential checkpoint: inspect this real Erlang SSH configuration.
-        %% The matching Flag is stored beside this script in credential.flag.
+        %% The Credential Flag is embedded in this service configuration.
         {user_passwords, [{"ben", "HouseH0ldings998"}]},
         {idle_time, infinity},
         {max_channels, 10},

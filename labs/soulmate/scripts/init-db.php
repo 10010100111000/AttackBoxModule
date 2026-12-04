@@ -30,6 +30,25 @@ $pdo->exec(
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )'
 );
+$pdo->exec(
+    'CREATE TABLE IF NOT EXISTS app_settings (
+        setting_key TEXT PRIMARY KEY,
+        setting_value TEXT NOT NULL
+    )'
+);
+
+$webFlag = getenv('SOULMATE_WEB_FLAG');
+if ($webFlag !== false && $webFlag !== '') {
+    $webFlag = trim($webFlag);
+    if (!preg_match('/^TTP\{[a-z2-7]{16}\}$/D', $webFlag)) {
+        throw new RuntimeException('SOULMATE_WEB_FLAG is not a valid release Flag');
+    }
+    $setting = $pdo->prepare(
+        'INSERT OR IGNORE INTO app_settings (setting_key, setting_value)
+         VALUES (:key, :value)'
+    );
+    $setting->execute([':key' => 'web_flag', ':value' => $webFlag]);
+}
 
 // The original public write-up records this non-cracked bcrypt admin entry.
 $adminHash = '$2y$12$u0AC6fpQu0MJt7uJ80tM.Oh4lEmCMgvBs3PwNNZIR7lor05ING3v2';

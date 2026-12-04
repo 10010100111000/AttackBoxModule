@@ -64,7 +64,10 @@ jobs:
               content = (root / filename).read_text()
               assert "lab: soulmate" in content
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
-          print("PASS: five CI Flags match five image seeds and six Challenge documents")
+          start_script = (root / "labs/soulmate/erlang/start.escript").read_text()
+          assert f"%% TTP_CREDENTIAL_FLAG: {flags['credential']}" in start_script
+          assert "app_settings.web_flag" in (root / "scripts/generate_soulmate_release.py").read_text()
+          print("PASS: five CI Flags match image seeds, Erlang config and six Challenge documents")
           PY
       - name: Lint shell and Python sources
         run: |

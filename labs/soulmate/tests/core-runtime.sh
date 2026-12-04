@@ -8,40 +8,42 @@ set -Eeuo pipefail
 : "$EXPECTED_ROOT_FLAG"
 
 test "$(cat /opt/crushftp/flags/admin.txt)" = "$EXPECTED_ADMIN_FLAG"
-test "$(cat /var/www/soulmate.htb/data/web.txt)" = "$EXPECTED_WEB_FLAG"
-test "$(cat /usr/local/lib/erlang_login/credential.flag)" = "$EXPECTED_CREDENTIAL_FLAG"
+web_flag="$(sqlite3 /var/www/soulmate.htb/data/soulmate.db "SELECT setting_value FROM app_settings WHERE setting_key = 'web_flag';")"
+test "$web_flag" = "$EXPECTED_WEB_FLAG"
+grep -Fqx "%% TTP_CREDENTIAL_FLAG: $EXPECTED_CREDENTIAL_FLAG" /usr/local/lib/erlang_login/start.escript
 test "$(cat /home/ben/user.txt)" = "$EXPECTED_USER_FLAG"
 test "$(cat /root/root.txt)" = "$EXPECTED_ROOT_FLAG"
 
+test ! -e /var/www/soulmate.htb/data/web.txt
+test ! -e /usr/local/lib/erlang_login/credential.flag
 test "$(stat -c '%U:%G:%a' /opt/crushftp/flags/admin.txt)" = "crushftp:crushftp:640"
-test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/data/web.txt)" = "www-data:www-data:640"
+test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/data/soulmate.db)" = "www-data:www-data:640"
 test "$(stat -c '%U:%G:%a' /var/www/soulmate.htb/public)" = "root:webupload:2775"
-test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/credential.flag)" = "root:www-data:640"
+test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:www-data:640"
 test "$(stat -c '%U:%G:%a' /home/ben/user.txt)" = "root:ben:640"
 test "$(stat -c '%U:%G:%a' /root/root.txt)" = "root:root:600"
 
 runuser -u crushftp -- test -r /opt/crushftp/flags/admin.txt
 runuser -u www-data -- test ! -r /opt/crushftp/flags/admin.txt
 runuser -u ben -- test ! -r /opt/crushftp/flags/admin.txt
-runuser -u www-data -- test -r /var/www/soulmate.htb/data/web.txt
-runuser -u www-data -- test -r /usr/local/lib/erlang_login/credential.flag
+runuser -u www-data -- test -r /var/www/soulmate.htb/data/soulmate.db
 runuser -u www-data -- test -r /usr/local/lib/erlang_login/start.escript
 runuser -u www-data -- test ! -r /home/ben/user.txt
-runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/credential.flag
-runuser -u crushftp -- test ! -r /var/www/soulmate.htb/data/web.txt
+runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/start.escript
+runuser -u crushftp -- test ! -r /var/www/soulmate.htb/data/soulmate.db
 runuser -u crushftp -- test ! -r /home/ben/user.txt
 runuser -u crushftp -- test ! -r /root/root.txt
 runuser -u crushftp -- test -w /var/www/soulmate.htb/public
 runuser -u www-data -- test -w /var/www/soulmate.htb/public/assets/images/profiles
 runuser -u crushftp -- test ! -w /var/www/soulmate.htb/public/assets/images/profiles
 runuser -u ben -- test -r /home/ben/user.txt
+runuser -u ben -- test ! -r /var/www/soulmate.htb/data/soulmate.db
+runuser -u ben -- test ! -r /usr/local/lib/erlang_login/start.escript
 runuser -u ben -- test ! -r /root/root.txt
 runuser -u www-data -- test ! -r /root/root.txt
-runuser -u ben -- test ! -r /var/www/soulmate.htb/data/web.txt
 
 test -d /home/ben/.ssh
 runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/start.escript
-test "$(stat -c '%U:%G:%a' /usr/local/lib/erlang_login/start.escript)" = "root:www-data:640"
 test "$(ps -eo user,args | grep '[s]tart.escript' | awk 'NR==1 {print $1}')" = "root"
 test "$(cat /opt/erlang/lib/erlang/releases/27/OTP_VERSION)" = "27.3.2"
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
@@ -55,6 +57,6 @@ if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
     exit 1
 fi
 
-dpkg-query -W -f='${binary:Package}=${Version}\n' nginx openssh-server php8.1-cli php8.1-fpm
+dpkg-query -W -f='\${binary:Package}=\${Version}\n' nginx openssh-server php8.1-cli php8.1-fpm
 php -r 'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 1) { exit(1); }'
 echo "PASS: core-only permission, Flag, listener and OTP runtime checks"

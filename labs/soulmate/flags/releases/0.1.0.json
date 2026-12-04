@@ -11,8 +11,8 @@
   },
   "locations": {
     "admin": "/opt/crushftp/flags/admin.txt",
-    "web": "/var/www/soulmate.htb/data/web.txt",
-    "credential": "/usr/local/lib/erlang_login/credential.flag",
+    "web": "sqlite:/var/www/soulmate.htb/data/soulmate.db#app_settings.web_flag",
+    "credential": "/usr/local/lib/erlang_login/start.escript#TTP_CREDENTIAL_FLAG",
     "user": "/home/ben/user.txt",
     "root": "/root/root.txt"
   },

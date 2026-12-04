@@ -57,21 +57,16 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/entrypoint.sh /usr/local/bin/soulmate-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/soulmate-healthcheck
 COPY scripts/provision-crushftp.sh /usr/local/bin/soulmate-provision-crushftp
-COPY flags/admin.txt /tmp/soulmate-admin.txt
-COPY flags/web.txt /tmp/soulmate-web.txt
-COPY flags/credential.txt /tmp/soulmate-credential.txt
-COPY flags/user.txt /tmp/soulmate-user.txt
-COPY flags/root.txt /tmp/soulmate-root.txt
 ARG CRUSHFTP_REQUIRED=0
 ARG CRUSHFTP_SHA256
-RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=false \
+RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
+    --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=false \
     set -eu; \
-    install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-admin.txt /opt/crushftp/flags/admin.txt; \
-    install -D -o www-data -g www-data -m 0640 /tmp/soulmate-web.txt /var/www/soulmate.htb/data/web.txt; \
-    install -D -o root -g www-data -m 0640 /tmp/soulmate-credential.txt /usr/local/lib/erlang_login/credential.flag; \
-    install -D -o root -g ben -m 0640 /tmp/soulmate-user.txt /home/ben/user.txt; \
-    install -D -o root -g root -m 0600 /tmp/soulmate-root.txt /root/root.txt; \
-    rm -f /tmp/soulmate-admin.txt /tmp/soulmate-web.txt /tmp/soulmate-credential.txt /tmp/soulmate-user.txt /tmp/soulmate-root.txt; \
+    install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-flags/admin.txt /opt/crushftp/flags/admin.txt; \
+    runuser -u www-data -- env SOULMATE_WEB_FLAG="$(cat /tmp/soulmate-flags/web.txt)" php /var/www/soulmate.htb/scripts/init-db.php; \
+    install -D -o root -g ben -m 0640 /tmp/soulmate-flags/user.txt /home/ben/user.txt; \
+    install -D -o root -g root -m 0600 /tmp/soulmate-flags/root.txt /root/root.txt; \
+    grep -Fqx "%% TTP_CREDENTIAL_FLAG: $(cat /tmp/soulmate-flags/credential.txt)" /usr/local/lib/erlang_login/start.escript; \
     if [ -s /tmp/CrushFTP.zip ]; then \
       if [ -z "$CRUSHFTP_SHA256" ]; then echo "CRUSHFTP_SHA256 is required when supplying the proprietary archive" >&2; exit 1; fi; \
       echo "$CRUSHFTP_SHA256  /tmp/CrushFTP.zip" | sha256sum -c -; \

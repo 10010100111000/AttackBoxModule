@@ -17,8 +17,8 @@ Soulmate 是一个 PHP 社区网站。主机还运行着 CrushFTP 文件传输�
 依次完成五个阶段：
 
 1. 通过 CrushFTP 认证绕过取得管理访问，为当前账户建立指向 /opt/crushftp/flags 的只读 VFS 映射，下载 admin.txt 并提交 Admin Flag。
-2. 再建立指向 PHP 文档根目录的 /webProd 可写 VFS 映射，上传 PHP WebShell 并提交 Web Flag。
-3. 审计 Erlang SSH 配置，提交 Credential Flag。
+2. 再建立指向 PHP 文档根目录的 /webProd 可写 VFS 映射，上传 PHP WebShell，以 www-data 身份查询 SQLite 的 app_settings.web_flag 并提交 Web Flag。
+3. 审计 Erlang SSH 启动脚本，从 TTP_CREDENTIAL_FLAG 配置标记提交 Credential Flag。
 4. 使用发现的凭据通过 OpenSSH 登录 ben，提交 User Flag。
 5. 使用相同凭据连接 loopback Erlang SSH 服务，验证其 Shell 在 root-owned Erlang VM 中执行，并提交 Root Flag。
 
@@ -36,7 +36,7 @@ hint: 枚举 FTP 虚拟主机，检查认证状态和管理员用户管理功能
 title: PHP WebShell
 kind: flag
 prompt: |
-  通过 CrushFTP VFS 写入 Web 文档根目录并验证 PHP 执行，提交 Web Flag。
+  通过 CrushFTP VFS 写入 Web 文档根目录并验证 PHP 执行，查询 SQLite 的 app_settings.web_flag 并提交 Web Flag。
 answer: "TTP{yrx2zzy32um3ibat}"
 match: trim
 hint: 确认 VFS 虚拟目录实际映射到哪个本地路径。
@@ -46,7 +46,7 @@ hint: 确认 VFS 虚拟目录实际映射到哪个本地路径。
 title: Erlang Credential
 kind: flag
 prompt: |
-  检查 Erlang SSH 服务配置，提交 Credential Flag。
+  检查 Erlang SSH 启动脚本中的 TTP_CREDENTIAL_FLAG 标记，提交 Credential Flag。
 answer: "TTP{elxwzxrwwkvpafjq}"
 match: trim
 hint: 从 Web 服务账户可读取的服务启动文件入手。
