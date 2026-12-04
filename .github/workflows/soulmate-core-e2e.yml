@@ -116,6 +116,22 @@ jobs:
           docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
           docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
           docker exec soulmate php -l /tmp/webshell-probe.php
+      - name: Verify PHP-FPM can read the Web and Credential checkpoints
+        run: |
+          set -euo pipefail
+          docker cp labs/soulmate/tests/webshell-probe.php soulmate:/var/www/soulmate.htb/public/ci-probe.php
+          curl -fsS --max-time 10 -H 'Host: soulmate.trytopwn.test' http://127.0.0.1:18080/ci-probe.php > /tmp/soulmate-probe.out
+          python3 - <<'PY'
+          import json, pathlib
+          flags = json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
+          lines = dict(line.split("=", 1) for line in pathlib.Path("/tmp/soulmate-probe.out").read_text().splitlines() if "=" in line)
+          assert lines.get("USER") == "www-data", lines.get("USER")
+          assert lines.get("EUID") == "33", lines.get("EUID")
+          assert lines.get("WEB_FLAG") == flags["web"]
+          assert lines.get("CREDENTIAL_FLAG") == flags["credential"]
+          print("PASS: PHP-FPM executes as www-data and reads the SQLite and Erlang configuration checkpoints")
+          PY
+          docker exec soulmate rm -f /var/www/soulmate.htb/public/ci-probe.php
       - name: Verify Flag contents, file permissions, service identities and listeners
         run: |
           set -euo pipefail
