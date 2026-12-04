@@ -71,7 +71,7 @@
     {
       "email": "brute_force@ciphermail.com",
       "username": "brute_force",
-      "about": "Specializes in password cracking. Loves the challenge of breaking into locked systems.",
+      "about": "Specializes in brute force attacks and password cracking. Loves the challenge of breaking into locked systems.",
       "id": 24,
       "password": "BrUt3F0rc3#"
     },
@@ -151,7 +151,7 @@
     {
       "email": "exploit_wizard@hushmail.com",
       "username": "exploit_wizard",
-      "about": "An expert in exploit development and vulnerability research. Loves crafting new ways to exploit systems.",
+      "about": "An expert in exploit development and vulnerability research. Loves crafting new ways to break into systems.",
       "id": 19,
       "password": "Expl01tW!zard"
     },
