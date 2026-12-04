@@ -45,7 +45,7 @@ Expected behavior: the payload executes as the real Gunicorn process user `sandy
 1. As Sandy, retrieve `/home/sandy/.gnupg/private-keys-v1.d/armored_key.asc` and the three encrypted files in `/var/www/HackNet/backups/` using SFTP.
 2. Run `gpg2john` against the armored private key and use Hashcat mode `17010` with the approved local wordlist to recover its passphrase.
 3. Import the armored key into a temporary local GPG home and decrypt `backup01.sql.gpg`, `backup02.sql.gpg`, and `backup03.sql.gpg`.
-4. Compare the snapshots. The baseline has 46 historical messages; backup02 adds messages 47–53; backup03 adds message 54.
+4. Compare the snapshots. The baseline has 41 original historical message rows; backup02 adds messages 47–53; backup03 adds message 54.
 5. In backup02, recover the Backup checkpoint marker from message 53 and the Linux root credential from message 50. Confirm neither is present in backup01. Confirm backup03 preserves the backup02 additions and adds the follow-up message.
 6. Submit the Backup checkpoint Flag.
 
