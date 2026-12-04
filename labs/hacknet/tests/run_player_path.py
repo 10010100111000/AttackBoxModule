@@ -16,7 +16,8 @@ import paramiko
 # an ephemeral key pair, so use its supported RSA generator on this AttackBox.
 paramiko.Ed25519Key.generate = staticmethod(lambda: paramiko.RSAKey.generate(2048))
 
-namespace = runpy.run_path("/opt/player_path.py", run_name="hacknet_player_path")
+helper_path = Path(__file__).resolve().with_name("player_path.py")
+namespace = runpy.run_path(str(helper_path), run_name="hacknet_player_path")
 
 
 def recover_gpg_passphrase(key_file: Path, workdir: Path, wordlist_arg: str) -> str:
@@ -107,15 +108,18 @@ def acceptance_print(*args, **kwargs):
 
 builtins.print = acceptance_print
 try:
-    sys.argv = [
-        "/opt/player_path.py",
-        "--base-url", "http://hacknet-target",
-        "--ssh-host", "hacknet-target",
-        "--ssh-port", "22",
-        "--http-host", "hacknet.trytopwn.test",
-        "--wordlist", "/usr/share/wordlists/rockyou.txt.gz",
-        "--workdir", "/tmp/hacknet-player-path",
-    ]
+    if len(sys.argv) == 1:
+        sys.argv = [
+            str(helper_path),
+            "--base-url", "http://hacknet-target",
+            "--ssh-host", "hacknet-target",
+            "--ssh-port", "22",
+            "--http-host", "hacknet.trytopwn.test",
+            "--wordlist", "/usr/share/wordlists/rockyou.txt.gz",
+            "--workdir", "/tmp/hacknet-player-path",
+        ]
+    else:
+        sys.argv[0] = str(helper_path)
     namespace["main"]()
 finally:
     builtins.print = original_print
