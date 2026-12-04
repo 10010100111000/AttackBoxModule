@@ -9,3 +9,5 @@ curl -fsS -u admin:admin http://127.0.0.1/phpsysinfo/ | grep -qi 'phpSysInfo'
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub >/dev/null
 bash -c 'echo > /dev/tcp/127.0.0.1/22'
 pgrep -x cron >/dev/null
+pgrep -x mailpit >/dev/null
+curl -fsS http://127.0.0.1:8025/ >/dev/null

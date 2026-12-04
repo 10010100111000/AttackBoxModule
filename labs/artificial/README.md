@@ -1,6 +1,6 @@
 # HTB Artificial
 
-**Current status:** six-stage reconstruction implemented. PR #217 authoring/writeup validation and generic target build/startup/health checks passed; dedicated independent-player six-stage E2E remains pending.
+**Current status:** six-stage reconstruction and independent-player E2E passed in CI #47383536316 on commit `12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4`.
 
 A standalone reconstruction of the original HTB Artificial Linux machine. The Lab preserves the original attack path: TensorFlow HDF5 Lambda deserialization, SQLite credential recovery, SSH, Backrest backup access, and Restic command execution. TryToPwn adds four explicitly documented teaching checkpoints inside existing data structures and security boundaries; it does not add fake Flag endpoints.
 

@@ -1,6 +1,6 @@
 # Race — Grav CMS / TOCTOU Lab
 
-**Status:** Race Web and integrated Linux attack chains both pass CI. Versioned Web/User/Root Flags 1.1.0 are synchronized and validated; GHCR image publication was intentionally skipped.  
+**Status:** Race Web and integrated Linux attack chains have previously passed CI. This change adds browser-driven Grav Admin page CRUD acceptance and corrects the native password-reset request; the updated PR CI is pending. The main-branch lab image workflow publishes changed images after merge.  
 **Reference:** https://0xdf.gitlab.io/2025/09/02/htb-race.html
 
 ## Reconstructed stack
@@ -8,7 +8,7 @@
 - Ubuntu 22.04, Grav Admin distribution 1.7.43, PHP 8.1 and Apache.
 - phpSysInfo 3.3.4 with the real Process Tree plugin, HTTP Basic Auth and a command-scoped sudo rule for `ps` so it can read root-owned process arguments without running Apache as root.
 - Grav flat-file accounts: admin, backup and patrick.
-- Native Grav Email/Login plugin configuration. The sender address is intentionally unset so the native Forgot Password controller persists the fresh token and then reports the email configuration error.
+- Native Grav Email 4.0.4 and Login 3.7.6 plugins. The real Forgot Password controller sends through Grav's SMTP transport to a pinned Mailpit v1.34.1 service bound to loopback (`127.0.0.1:1025`). Mailpit's SMTP listener and inbox/API (`127.0.0.1:8025`) are not exposed to the challenge network; messages are captured locally and are not relayed to external recipients. CI verifies that a real reset email is captured while the intended token recovery remains through the native Grav backup.
 - OpenSSH, cron and Supervisor.
 - The original offsite backup script using Ubuntu 22.04's native curl 7.81.0/SFTP client, and the MD5 secure-cron-runner from the reference. CI verified that this curl build leaves the `-u` credential visible in the real process arguments.
 - Dedicated Web Flag at `/var/lib/race/web.txt` (`root:www-data:0640`), plus Linux User/Root flags. The Web Flag is readable by the actual Twig RCE process (`www-data`) but not by `max`; seeds are copied from a separate build stage directly to their final protected paths.
@@ -20,7 +20,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 **AttackBox Challenges:** [`Race Web`](../../challenges/race-web/Race%20Web.md) (Web Security) · [`Race`](../../challenges/race/Race.md) (Linux Privilege Escalation)  
 **Web writeup:** [`Race Web 官方题解`](../../challenges/race-web/writeup.md)  
 **Full-chain writeup:** [`Race 官方题解`](../../challenges/race/writeup.md)  
-**Runtime image size:** 123,289,994 bytes (117.6 MiB, uncompressed Docker image size; CI harness excluded, Flag seeds copied directly to protected paths).
+**Runtime image size:** 137,037,981 bytes (130.7 MiB, uncompressed Docker image size after adding the pinned Mailpit SMTP capture service; CI harness excluded, Flag seeds copied directly to protected paths).
 
 ## Intended player path
 
@@ -28,7 +28,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 2. Read the cron-launched curl SFTP process arguments to recover the backup credential.
 3. Reuse that credential to sign into Grav Admin as the restricted backup account.
 4. Use Tools → Backup to export the flat-file account store.
-5. Submit a real Forgot Password request for Patrick, run another native backup and recover the fresh one-hour token from user/accounts/patrick.yaml.
+5. Submit a real Forgot Password request for Patrick, run another native backup and recover the fresh seven-day token from user/accounts/patrick.yaml.
 6. Reset Patrick's password and sign in with his page-editing permissions.
 7. Use the Grav 1.7.43 Twig sandbox bypass (CVE-2024-28116) to obtain a www-data foothold.
 8. Recover max's SSH password from the original backup script comments.
@@ -42,12 +42,21 @@ The PR CI validates the Ubuntu 22.04 runtime and has dedicated checks for:
 - Backup account password hash and native account ACLs.
 - Native Grav Admin login as backup.
 - Two native Grav backup actions around a real Patrick Forgot Password request.
-- Fresh Patrick reset token present in the second backup archive.
+- Fresh Patrick seven-day reset token present in the second backup archive.
+- Real Grav password-reset email captured by the loopback-only Mailpit SMTP service.
+- Chromium-driven native reset form submission and Patrick login.
+- Grav Admin Add → Add Page, content creation, save, edit and re-save through the real browser UI.
+- Grav Admin page deletion through the real browser UI, Pages-list removal and public HTTP 404.
+- Public page rendering and persistence after restarting the target container.
 - CVE-2024-28116 payload executing as www-data and reading the exact Web Flag through that real execution context.
 - SSH/cron service startup and exact filesystem ownership/modes.
 - FIFO-blocked MD5 check followed by replacement-script execution as root.
 
-Latest [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed all three Flag checks, built the Ubuntu 22.04 image, validated the dedicated Web Flag through real Twig RCE as www-data, and completed the integrated Grav backup/reset, SSH, FIFO/TOCTOU Root path. The CI harness exercises the backup and Forgot Password requests over HTTP, inspects the generated reset token, and serves a CI-injected Twig page through Grav; the Admin UI page-creation interaction itself is documented for the player but is not browser-automated by CI. The [Lab image CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501857422) also passed. Final runtime image size is 123,289,994 bytes (117.6 MiB). GHCR publication was skipped; no production image has been published.
+Previous [Race versioned release CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699) passed the Web/User/Root validation and full Grav backup/reset, SSH and FIFO/TOCTOU path. The current PR extends the disposable CI harness with Chromium: it submits the native reset form, logs in as Patrick, creates and edits a page through Grav Admin, verifies the public route, restarts the target, and verifies that the edited page remains available. The separate Twig RCE test still injects its exploit page directly into the disposable target filesystem because that test validates the intended execution context, not the normal CMS page-creation workflow. The updated browser-driven check is pending PR CI; no Worker deployment is involved.
+
+## Local email capture
+
+Mailpit v1.34.1 is included as a SHA-256-pinned static binary. Grav Email uses its native SMTP transport to submit password-reset messages to `127.0.0.1:1025`. Mailpit's SMTP listener and HTTP inbox/API bind only to loopback (`127.0.0.1:1025` and `127.0.0.1:8025`); no additional container ports or public inbox route are exposed. This gives the actual Login plugin a working SMTP transport for business acceptance while preserving the intended backup-based token recovery path. The captured inbox is stored in `/var/lib/mailpit/mailpit.db` and CI checks that the message remains available after a target container restart. Messages are not delivered to external recipients; configure a real SMTP provider separately if external mail delivery is required.
 
 ## Build and local smoke
 
