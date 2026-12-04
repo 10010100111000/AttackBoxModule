@@ -32,7 +32,7 @@ def new_flag() -> str:
 
 
 def new_secret(flag: str) -> str:
-    suffix = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(44))
+    suffix = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(43))
     return flag + suffix
 
 
