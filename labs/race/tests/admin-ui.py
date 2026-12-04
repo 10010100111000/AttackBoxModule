@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("RACE_BASE_URL", "http://127.0.0.1:18081/racers").rstrip("/")
 TOKEN = os.environ["RACE_RESET_TOKEN"]
-PASSWORD = "RaceAdminUi-2026!Test"
+PASSWORD = os.environ["RACE_UI_TEST_SECRET"]
 SLUG = "race-ci-admin-ui"
 CREATED = "Created through the real Grav Admin page editor."
 EDITED = "Edited and saved through the real Grav Admin page editor."
