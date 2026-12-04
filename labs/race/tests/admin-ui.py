@@ -242,6 +242,10 @@ def main():
                 "Flex Pages list does not show the expected page route"
             )
 
+            # Grav 1.7 keys processed page content by Page::id(), which includes
+            # a seconds-resolution timestamp. Do not immediately reuse the same
+            # page-content cache key as the just-created page in this rapid CI flow.
+            time.sleep(1.1)
             public_status, public_html = fetch_public_page(
                 playwright, f"{BASE}/{SLUG}?__ttp_ci=edited"
             )
