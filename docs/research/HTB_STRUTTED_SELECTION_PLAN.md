@@ -1,6 +1,6 @@
 # HTB Strutted — 单机靶机选型与制作计划
 
-**状态：** 实现与分阶段 CI 验证已通过；正在完成题解母稿、catalog 和最终文档核对；开发分支 `lab/htb-strutted`。
+**状态：** 已通过 PR #213 合并 main 并发布 GHCR；三阶段分段 CI、题解母稿、Challenge 派生题解和目录校验均通过。
 **来源：** [HTB Strutted](https://www.hackthebox.com/machines/strutted) · [0xdf — HTB Strutted](https://0xdf.gitlab.io/2025/01/28/htb-strutted.html)
 **目标：** 一台 Ubuntu 22.04 Linux Docker 靶机；Nginx 对外提供 HTTP，反向代理到真实 Apache Tomcat / Apache Struts 应用，另提供 OpenSSH。只对玩家暴露 TCP/22 和 TCP/80。
 
@@ -115,7 +115,7 @@ PR CI 负责：
 
 ## 9. 当前验证结果
 
-**CI #47363738789：PASS** — [GitHub Actions run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499)
+**CI #47365660283：PASS** — [GitHub Actions run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499)
 
 - 三枚 Flag 的 Manifest、构建 seed 和 Challenge Quiz 答案一致。
 - 镜像构建、单容器启动、健康检查、HTTP/SSH 端口检查通过。
@@ -130,3 +130,16 @@ PR CI 负责：
 实测镜像 **192,968,109 bytes**，重启后内存 **168.3 MiB**，PID **49**。组件版本固定在 Dockerfile 和 source-lock 中。
 
 **验证边界：** 以上是分阶段、针对性验证，不是一次从公开 Web 入口开始、自动从 RCE 中提取凭据、再 SSH 并提权到 Root 的连续玩家 E2E。不能将其写成完整攻击链 E2E 已通过。
+
+
+## 10. Main 合并与镜像发布
+
+- PR：[#213](https://github.com/10010100111000/AttackBoxModule/pull/213)，已合并。
+- Main commit：`3a48bd43a351e7fb0864c9ba557d3bd86cd0d603`。
+- PR 阶段完整靶机验收：[#47365660283](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)，通过。
+- GHCR 发布：[#47366366140](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140)，通过。
+- Latest tag：`ghcr.io/10010100111000/attackbox-labs:strutted-latest`。
+- Immutable tag：`ghcr.io/10010100111000/attackbox-labs:strutted-sha-3a48bd43a351`。
+- Digest：`sha256:a43e3c073ab3c51f544a16e183c97c0490c6687ba49eaf42a209841f090c0a60`。
+
+主分支发布工作流完成镜像构建和 GHCR 推送；该工作流中的独立启动/健康步骤为 skipped。PR 专项验收已独立通过容器启动、健康、业务、重启和三阶段检查，不将发布工作流的 skipped 说成健康检查通过。

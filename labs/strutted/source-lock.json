@@ -106,7 +106,7 @@
     "user_flag": "passed_ci_openssh_password_login_as_james_returns_exact_manifest_user_flag",
     "root_flag": "passed_ci_tcpdump_post_rotation_helper_executes_as_uid_0_and_can_read_root_flag"
   },
-  "validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789",
+  "validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283",
   "documentation_validation": {
     "mother": "labs/strutted/writeup.md",
     "challenge_mapping": "labs/strutted/writeup-challenges.json",
@@ -115,6 +115,15 @@
       "challenges/strutted-linux/writeup.md"
     ],
     "validation": "scripts/sync_challenge_writeups.py --lab strutted --check",
-    "ci": "passed_in_47363738789"
+    "ci": "passed_in_47365660283"
+  },
+  "publication": {
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140",
+    "tags": [
+      "ghcr.io/10010100111000/attackbox-labs:strutted-latest",
+      "ghcr.io/10010100111000/attackbox-labs:strutted-sha-3a48bd43a351"
+    ],
+    "digest": "sha256:a43e3c073ab3c51f544a16e183c97c0490c6687ba49eaf42a209841f090c0a60",
+    "main_commit": "3a48bd43a351e7fb0864c9ba557d3bd86cd0d603"
   }
 }

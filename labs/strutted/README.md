@@ -1,6 +1,6 @@
 # Strutted — single-container HTB reproduction
 
-**Status:** Three-Flag implementation and target-specific CI acceptance passed. Development branch: `lab/htb-strutted`. The Lab is ready for final documentation/catalog review before PR.
+**Status:** <badge> merged to main via PR #213 and published to GHCR. Main commit: `3a48bd43a351`.
 
 ## Reference and fidelity
 
@@ -70,7 +70,7 @@ These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the 
 
 ## Verification evidence
 
-**Final target-specific CI #47363738789** passed:
+**Final PR target-specific CI #47365660283** passed:
 - Immutable Flag manifest, image seeds and Challenge Quiz answers match.
 - Multi-stage image build and one-container startup; Nginx, Tomcat, SSH daemon and application routes healthy.
 - SSH port reachable; password authentication as `james` succeeds and returns the exact User Flag.
@@ -84,6 +84,15 @@ These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the 
 - Container restart and health recovery.
 
 Measured image size: **192,968,109 bytes**. Memory after restart: **168.3 MiB**; PIDs: **50**.
+
+## Published image
+
+- Latest: `ghcr.io/10010100111000/attackbox-labs:strutted-latest`
+- Immutable: `ghcr.io/10010100111000/attackbox-labs:strutted-sha-3a48bd43a351`
+- Digest: `sha256:a43e3c073ab3c51f544a16e183c97c0490c6687ba49eaf42a209841f090c0a60`
+- Publication CI: [#47366366140](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140)
+
+The main publication workflow successfully built and pushed both tags. Its separate startup/health step is skipped by that workflow; the PR acceptance CI above independently passed startup, health, restart, and all target-specific stage checks.
 
 **Verification boundary:** each important stage has a dedicated passing CI check, but CI does not yet execute one uninterrupted player session that extracts the SSH credential through Web RCE and then continues through SSH to Root. The SSH test uses the known lab credential, and the tcpdump helper test verifies UID 0 and Root Flag readability. Do not describe these independent checks as a full-chain E2E run.
 
