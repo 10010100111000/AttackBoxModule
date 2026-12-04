@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Seed original-style SQLite users and a valid model-metadata teaching record."""
+"""Seed original-style SQLite users and one valid model-review account."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 
@@ -37,11 +38,22 @@ def main() -> None:
                 db.session.add(User(username=username, email=email, password=password_hash))
         db.session.commit()
 
-        # This is a valid record in the original Model table, owned by the
-        # existing 0xdf account. The filename is the business-data checkpoint;
-        # the referenced HDF5 model is real and loadable.
-        owner = User.query.filter_by(username="0xdf").one()
-        filename = f"internal-review-{database_flag}.h5"
+        # A valid model-review account in the existing user table owns a real
+        # HDF5 model record in the existing model table. Its username carries
+        # the teaching checkpoint; no new table or endpoint is introduced.
+        review_username = "model-review-" + database_flag
+        review_email = "model-review-" + database_flag + "@artificial.htb"
+        review_hash = hashlib.md5(b"model-review-account").hexdigest()
+        reviewer = User.query.filter_by(username=review_username).first()
+        if reviewer is None:
+            reviewer = User(
+                username=review_username,
+                email=review_email,
+                password=review_hash,
+            )
+            db.session.add(reviewer)
+            db.session.commit()
+
         model_path = os.path.join(MODEL_DIR, "reference-forecast.h5")
         if not os.path.isfile(model_path):
             model = tf.keras.Sequential([
@@ -50,8 +62,12 @@ def main() -> None:
             ])
             model.save(model_path, include_optimizer=False)
 
-        if Model.query.filter_by(filename=filename).first() is None:
-            db.session.add(Model(filename=filename, path=model_path, user_id=owner.id))
+        if Model.query.filter_by(filename="internal-review.h5", user_id=reviewer.id).first() is None:
+            db.session.add(Model(
+                filename="internal-review.h5",
+                path=model_path,
+                user_id=reviewer.id,
+            ))
             db.session.commit()
 
 
