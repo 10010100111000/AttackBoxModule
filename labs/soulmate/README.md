@@ -1,61 +1,69 @@
-# HTB Soulmate — reconstruction plan
+# HTB Soulmate — TryToPwn reconstruction
 
-Status: implementation in progress  
-Source: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html  
-Branch: `lab/htb-soulmate`
+**Status:** implementation in progress; core PHP/SSH services scaffolded. Full target acceptance is blocked on an authorized CrushFTP binary.
 
-## Scope
+- Source write-up: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html
+- Selected branch: \`lab/htb-soulmate\`
+- Target: one Linux container, multiple real services, five immutable Flags and six Challenges.
 
-Reconstruct one Linux Docker target that preserves the source machine's real service boundaries and attack surfaces. The target is a PHP dating application behind Nginx, a real CrushFTP instance on the `ftp.soulmate.htb` virtual host, OpenSSH, and a root-owned Erlang SSH daemon bound only to loopback on TCP/2222.
+## Reconstructed service layout
 
-Do not replace CrushFTP or Erlang SSH with mock HTTP handlers, shell scripts that imitate their output, or a fake REPL. Do not expose TCP/2222 publicly. Do not add container/host escape mechanics.
+| Service | Listener | Purpose |
+|---|---:|---|
+| Nginx + PHP-FPM + SQLite | TCP/80 | Soulmate dating-site business flow |
+| CrushFTP | loopback TCP/8080, routed by Nginx | Vulnerable file-transfer WebInterface and VFS |
+| OpenSSH | TCP/22 | ben user foothold |
+| Erlang/OTP SSH daemon | loopback TCP/2222 | Erlang Shell running in the daemon's root process |
+| EPMD | loopback TCP/4369 | Erlang node discovery; not published |
 
-## Evidence-backed attack path
+Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is \`ftp.soulmate.trytopwn.test\`; the main site is \`soulmate.trytopwn.test\`. Add both names to the player's hosts file, pointing at the assigned target IP.
 
-1. **Recon / virtual host discovery** — TCP/22 OpenSSH and TCP/80 Nginx; `soulmate.htb` redirects to the canonical web host. Host-header discovery reveals `ftp.soulmate.htb`.
-2. **CrushFTP administrative access** — the source writeup demonstrates two distinct authentication-bypass paths: CVE-2025-31161 (crafted AWS-style Authorization/session handling) and CVE-2025-54309 (AS2 validation race). They are alternative techniques, not two required sequential stages. Pin a historically vulnerable CrushFTP release and prove the selected bypass against the actual running service.
-3. **Web foothold** — authenticated CrushFTP administration permits creating a VFS mount with upload access to the real web application directory (`/app/webProd`). Uploading a PHP webshell gives code execution as `www-data`. Preserve the genuine PHP application and profile/registration behavior.
-4. **User** — inspect the deployed Erlang SSH daemon configuration and discover the hard-coded `ben` credential. The same credential authenticates to the real OpenSSH service as `ben`.
-5. **Root** — the Erlang SSH daemon listens on `127.0.0.1:2222`, authenticates `ben`, and starts an Erlang Eshell in a process running as root. The REPL's standard library provides the root boundary; acceptance must prove root identity and read the root Flag through Erlang itself.
+The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It includes registration, login, profile editing, SQLite persistence and image upload. It is not claimed to be the unavailable original source tree.
 
-## Flag and Challenge plan
+## Intended learning path and Flags
 
-Use four immutable, versioned Flags, each placed after a meaningful independently verifiable checkpoint:
+1. **CrushFTP admin access** — reproduce the real CVE-2025-31161 authentication bypass and reach the management UI. Admin Flag: \`/opt/crushftp/flags/admin.txt\`.
+2. **VFS to PHP execution** — use the real CrushFTP User Manager/VFS to map Ben's \`/webProd\` directory to the actual PHP document root, upload a PHP file, and prove execution as \`www-data\`. Web Flag: \`/var/www/soulmate.htb/data/web.txt\`.
+3. **Erlang credential discovery** — inspect the real Erlang SSH startup script and configuration. Credential Flag: \`/usr/local/lib/erlang_login/credential.flag\`.
+4. **OpenSSH foothold** — authenticate as \`ben\` and read \`/home/ben/user.txt\`.
+5. **Erlang root boundary** — connect to loopback TCP/2222 and verify the Erlang Shell runs in the root-owned daemon process; read \`/root/root.txt\`.
 
-| Flag | Checkpoint | Intended retrieval context |
-|---|---|---|
-| `web_admin` | CrushFTP administrative access is obtained through the vulnerable authentication flow | Authenticated CrushFTP admin state / admin-only audit record |
-| `web_shell` | PHP upload path is achieved and the uploaded PHP executes as `www-data` | PHP application response from the real webshell execution |
-| `user` | `ben` authenticates through OpenSSH using the discovered credential | `/home/ben/user.txt` |
-| `root` | Root-owned Erlang SSH Eshell is reached and executes as UID 0 | `/root/root.txt`, readable through Erlang |
+The selected OTP runtime is **27.2.5** (ERTS 15.2.5), matching the version fingerprint in the public source research and within the affected range for CVE-2025-32433. The primary source-documented root path is the authenticated Erlang Shell. A separate pre-authentication CVE-2025-32433 exploit test is not yet claimed as passed and remains an explicit acceptance item.
 
-The first two are explicit TryToPwn teaching checkpoints; they do not replace or alter the original User/Root progression. Challenge records should accumulate naturally: vhost discovery, CrushFTP bypass, VFS/upload-to-PHP execution, credential reuse/SSH, and Erlang REPL privilege boundary. Final count and IDs must be reconciled with the canonical challenge taxonomy during implementation.
+CVE-2025-54309 is not used as a required gate: the source research records a second CrushFTP authentication path, but its race behavior is not selected as the deterministic CI path. The primary CrushFTP gate is CVE-2025-31161.
 
-## Runtime and isolation requirements
+## Proprietary CrushFTP dependency
 
-- One target container; no helper target containers and no Docker socket.
-- Nginx routes `soulmate.htb` to the PHP application and `ftp.soulmate.htb` to CrushFTP.
-- Publicly exposed target ports are 22 and 80 only. Erlang SSH/2222 is loopback-only.
-- Keep CrushFTP's persistent configuration/data and the web root in deterministic paths. The FTP virtual filesystem must permit the vulnerable admin-created mount to reach the intended web root, without granting arbitrary host filesystem access.
-- Run the Erlang SSH daemon as root because that is the actual privilege boundary being taught. Keep the script/config root-owned and non-writable by `www-data` and `ben`.
-- Use a minimal, pinned base/runtime and multi-stage build where practical; include health checks and restart-safe initialization.
-- Never claim a package is the exact original build unless its version and behavior are verified. The original writeup identifies Ubuntu 22.04 from service fingerprints, OpenSSH 8.9p1 Ubuntu 3ubuntu0.13, Nginx 1.18.0, and Erlang/OTP 27.2.5 (ERTS 15.2.5). Exact CrushFTP build remains to be established from independent evidence.
+CrushFTP is proprietary software. No CrushFTP JAR or ZIP is stored in Git, and no image containing it may be published to GHCR or distributed to learners until the required licensing/redistribution permission is confirmed.
 
-## Acceptance gates
+The reconstruction currently targets CrushFTP **10.8.0 build 4** as a research-compatible vulnerable build. This is a chosen implementation version within the affected range for CVE-2025-31161; the exact build on the retired HTB machine has not been independently established. See [vendor dependency instructions](vendor/README.md).
 
-1. Image builds reproducibly; container starts and restarts; health checks pass.
-2. Nginx serves the real dating application and routes the FTP virtual host to the real CrushFTP UI.
-3. Registration/login/profile flows work; persistence survives restart.
-4. The selected CrushFTP CVE is reproduced against the pinned real release, and a newly created admin account can log in and perform the expected VFS administration. A success-looking exploit response alone is insufficient.
-5. Through the real CrushFTP UI/API, create the intended VFS mount and upload a PHP file into the actual web root; request execution proves `www-data` identity.
-6. Read the Erlang daemon source/config as the web foothold; prove the credential authenticates to real OpenSSH as `ben`; retrieve the User Flag.
-7. From `ben`, connect to loopback TCP/2222 and prove the real Erlang Eshell runs as UID 0; retrieve the Root Flag through Erlang's file API.
-8. Every Flag matches the immutable release manifest and corresponding Challenge answer. Include per-stage tests plus one uninterrupted player-side Web → User → Root E2E.
-9. Verify only TCP/22 and TCP/80 are published; TCP/2222 remains loopback-only. No privileged container, host PID, SYS_ADMIN, or Docker socket.
+The Dockerfile accepts an authorized archive as a BuildKit secret named \`crushftp_archive\` and verifies its SHA-256. Without that archive it builds a **core-only engineering image**; that image is not a deployable Soulmate target and does not simulate CrushFTP.
 
-## Open implementation questions
+## Build and checks
 
-- Confirm the exact vulnerable CrushFTP release and distribution/licensing route. Do not bundle or redistribute a proprietary binary without a permitted source.
-- Compare CVE-2025-31161 and CVE-2025-54309 on the chosen release; choose one deterministic primary acceptance route and document the other as an optional alternate only if both are genuinely reproducible.
-- Determine the smallest real CrushFTP runtime/dependency footprint and measure the built image before optimizing.
-- Reconstruct the PHP app from available public evidence/assets; document unavoidable differences rather than inventing undocumented behavior.
+Core-only engineering build:
+
+\`\`\`sh
+docker buildx build --load -f labs/soulmate/Dockerfile -t ttp-soulmate:core labs/soulmate
+\`\`\`
+
+Full target build, only with an authorized archive and permission to use it:
+
+\`\`\`sh
+docker buildx build --load \\
+  --secret id=crushftp_archive,src=/secure/path/CrushFTP10_10.8.0_4.zip \\
+  --build-arg CRUSHFTP_SHA256="$(sha256sum /secure/path/CrushFTP10_10.8.0_4.zip | cut -d' ' -f1)" \\
+  --build-arg CRUSHFTP_REQUIRED=1 \\
+  -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
+\`\`\`
+
+The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH Shell and service isolation. It cannot validate the CrushFTP authentication bypass, VFS upload or uninterrupted Web-to-Root chain until the authorized binary is supplied. Do not interpret a core CI pass as full target acceptance.
+
+## Image and runtime constraints
+
+- One target container; no Docker socket, privileged mode, host PID namespace or container escape.
+- Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
+- CrushFTP, when present, runs as an unprivileged service account and can write only through its configured VFS to the web document root.
+- Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to \`127.0.0.1:2222\`.
+- Image size and runtime RSS/PID metrics must be measured after the complete licensed build; no estimate is presented as a measurement.
