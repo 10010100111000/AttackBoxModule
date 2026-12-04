@@ -2818,6 +2818,66 @@
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412",
       "e2e_ci_commit": "0a0ad92de43dbfcc472f38fa597174ca1b5a1b45",
       "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
+      "id": "strutted",
+      "path": "labs/strutted",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "file_upload",
+      "secondary_categories": [
+        "file_read",
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_upload.path-override"
+      ],
+      "implemented_skills": [
+        "file_upload.path-override",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47358463330",
+      "note": "HTB Strutted 的 TryToPwn 独立实现。真实 Apache Struts 6.3.0.1 legacy FileUploadInterceptor 通过 CVE-2024-53677 实际写入并执行 JSP（tomcat 身份）；Web Flag 存在真实 SQLite APP_CONFIG；Tomcat 配置凭据用于 OpenSSH james 登录；sudo tcpdump post-rotation helper 实际以 UID 0 执行并能读取 Root Flag 路径。三枚固定 Flag 与 manifest、Quiz 同步。CI #47358463330 对普通业务、Struts 执行、SQLite Web Flag 隔离、SSH 登录/User Flag、tcpdump root helper、重启均分阶段验证通过；未声称一条连续 Web RCE→凭据提取→SSH→Root 玩家 E2E。",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Nginx 1.18, OpenJDK 17, Tomcat 9.0, Apache Struts 6.3.0.1, SQLite, OpenSSH 8.9p1, tcpdump 4.99.1",
+        "initial_discovery": "正常图片托管服务；首页上传 JPEG/PNG/GIF 并生成短分享链接",
+        "key_constraint_or_mechanism": "CVE-2024-53677 legacy FileUploadInterceptor 参数绑定与文件名路径遍历；Tomcat 配置凭据复用；sudo tcpdump post-rotation helper",
+        "attack_path": "Image upload -> Struts JSP execution as tomcat -> SQLite Web Flag -> Tomcat config credential reuse -> SSH james/User Flag -> sudo tcpdump -z/-Z root helper -> Root Flag",
+        "incremental_learning_value": "One target covers Java Web file-upload path traversal, a distinct Web service-account Flag, SSH credential reuse, and a native Linux sudo/tcpdump root boundary.",
+        "confidence": "stage_specific_ci_passed_continuous_web_to_ssh_to_root_e2e_not_claimed"
+      },
+      "skill_mapping_stage": "real_struts_upload_path_override_and_independent_web_ssh_tcpdump_stage_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "configured",
+      "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
+      "e2e_ci_evidence": "",
+      "e2e_ci_commit": "",
+      "e2e_ci_type": "dedicated_lab_stage_ci",
+      "challenge_slugs": [
+        "strutted-web",
+        "strutted-linux"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "test_type": "targeted_stage_ci",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47358463330",
+        "tested_commit": "bb02867e754dfae9fb3c8b93c2f7c34754c90a79",
+        "web": "Real Struts 6.3.0.1 upload parameter/path override executed a JSP as tomcat; SQLite APP_CONFIG Web Flag matches immutable manifest and james cannot read the database.",
+        "user": "Real OpenSSH password authentication as james succeeded and returned the exact User Flag from /home/james/user.txt.",
+        "root": "sudo tcpdump post-rotation helper executed with effective UID 0 and verified /root/root.txt is readable; immutable Root Flag location and value are separately checked against manifest.",
+        "limitation": "No single uninterrupted external-client flow extracted the SSH credential through the Web foothold and then continued through SSH to Root. The tcpdump test verifies root helper identity/readability rather than returning the Root Flag through a complete player session."
+      }
     }
   ],
   "backlog": [
