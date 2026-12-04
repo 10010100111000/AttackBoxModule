@@ -20,7 +20,7 @@ The business CI runs entirely against an isolated disposable container. Its HTTP
 
 ## Local email testing
 
-Mailpit v1.34.1 is included as a pinned static binary (SHA-256 `018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc`). Backdrop's native PHP `mail()` sends to its real SMTP listener on loopback `127.0.0.1:1025`; the Mailpit web inbox and API are reverse-proxied under `/mail/`. SMTP and the Mailpit HTTP listener are not exposed as separate container ports. This provides a complete, inspectable password-recovery flow inside the isolated lab without delivering mail to the public Internet.
+Mailpit v1.34.1 is included as a pinned static binary (SHA-256 `018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc`); its MIT license is retained at `/usr/share/doc/mailpit/LICENSE`. Backdrop's native PHP `mail()` sends to its real SMTP listener on loopback `127.0.0.1:1025`; the Mailpit web inbox and API are reverse-proxied under `/mail/`. SMTP and the Mailpit HTTP listener are not exposed as separate container ports. This provides a complete, inspectable password-recovery flow inside the isolated lab without delivering mail to the public Internet.
 
 ## Local development
 
