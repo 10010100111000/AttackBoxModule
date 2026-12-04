@@ -1,4 +1,4 @@
-name: Soulmate core PHP, OpenSSH and Erlang acceptance
+name: Soulmate core startup and boundary checks
 
 on:
   push:
@@ -37,13 +37,8 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - uses: docker/setup-buildx-action@v3
-      - name: Install independent player dependencies
-        run: python -m pip install --disable-pip-version-check --no-cache-dir requests==2.32.3 paramiko==3.5.1
-      - name: Generate isolated CI release and synchronize all Challenge answers
+      - name: Generate isolated CI release and synchronize Challenge answers
         run: |
           set -euo pipefail
           python3 scripts/generate_soulmate_release.py --version 0.0.0
@@ -69,7 +64,7 @@ jobs:
               content = (root / filename).read_text()
               assert "lab: soulmate" in content
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
-          print("PASS: five CI Flags match five baked seeds and six Challenge documents")
+          print("PASS: five CI Flags match five image seeds and six Challenge documents")
           PY
       - name: Lint shell and Python sources
         run: |
@@ -83,7 +78,7 @@ jobs:
             -f labs/soulmate/Dockerfile \
             -t ttp-soulmate:core labs/soulmate
           docker image inspect ttp-soulmate:core --format 'CORE_IMAGE_SIZE_BYTES={{.Size}}'
-      - name: Start isolated target
+      - name: Start isolated target and wait for health
         run: |
           set -euo pipefail
           docker run -d --name soulmate \
@@ -108,13 +103,13 @@ jobs:
             docker logs soulmate
             exit 1
           fi
-      - name: Lint PHP inside the built target and the full-chain probe
+      - name: Verify PHP syntax in the built target
         run: |
           set -euo pipefail
           docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
           docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
           docker exec soulmate php -l /tmp/webshell-probe.php
-      - name: Verify baked Flag locations, permissions, process identity and private listeners
+      - name: Verify Flag contents, file permissions, service identities and listeners
         run: |
           set -euo pipefail
           docker cp labs/soulmate/tests/core-runtime.sh soulmate:/tmp/core-runtime.sh
@@ -127,40 +122,6 @@ jobs:
           args += ["soulmate","bash","/tmp/core-runtime.sh"]
           subprocess.run(args,check=True)
           PY
-      - name: Run independent PHP, OpenSSH and Erlang player acceptance
-        env:
-          TARGET_HOST: 127.0.0.1
-          BASE_URL: http://127.0.0.1:18080
-          SSH_PORT: "18022"
-          CI_TEST_USERNAME: ci_soulmate_${{ github.run_id }}
-          CI_TEST_PASSWORD: Soulmate-CI-${{ github.run_id }}-2026
-        run: |
-          set -euo pipefail
-          export EXPECTED_USER_FLAG="$(python3 -c 'import json;print(json.load(open("labs/soulmate/flags/releases/0.0.0.json"))["flags"]["user"])')"
-          export EXPECTED_ROOT_FLAG="$(python3 -c 'import json;print(json.load(open("labs/soulmate/flags/releases/0.0.0.json"))["flags"]["root"])')"
-          python3 labs/soulmate/tests/acceptance.py
-      - name: Verify SQLite and uploaded profile survive container restart
-        env:
-          CI_TEST_USERNAME: ci_soulmate_${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          docker restart soulmate >/dev/null
-          ready=0
-          for attempt in $(seq 1 90); do
-            if [ "$(docker inspect -f '{{.State.Health.Status}}' soulmate)" = healthy ]; then ready=1; break; fi
-            sleep 2
-          done
-          if [ "$ready" != 1 ]; then docker logs soulmate; exit 1; fi
-          docker exec -e CI_TEST_USERNAME="$CI_TEST_USERNAME" soulmate php -r '
-          $pdo = new PDO("sqlite:/var/www/soulmate.htb/data/soulmate.db");
-          $q = $pdo->prepare("SELECT name, profile_pic FROM users WHERE username = :username");
-          $q->execute([":username" => getenv("CI_TEST_USERNAME")]);
-          $row = $q->fetch(PDO::FETCH_ASSOC);
-          if (!$row || $row["name"] !== "CI Soulmate Updated" || !$row["profile_pic"]) { exit(1); }
-          $path = "/var/www/soulmate.htb/public/" . $row["profile_pic"];
-          if (!is_file($path) || filesize($path) < 20) { exit(1); }
-          echo "PASS: SQLite profile and uploaded image survive a container restart\n";
-          '
       - name: Record runtime resources
         run: docker stats --no-stream soulmate --format "Soulmate core memory={{.MemUsage}} pids={{.PIDs}}"
       - name: Clean up

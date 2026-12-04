@@ -71,7 +71,7 @@ docker buildx build --load \
   -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
 ```
 
-The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH Shell and service isolation. It cannot validate the CrushFTP authentication bypass or User Manager/VFS workflow until the authorized binary is supplied. Do not interpret a core CI pass as full target acceptance.
+The core CI follows the Lab CI policy: it verifies reproducible startup, health, the five baked Flag values and permissions, service identities, PHP syntax, the expected listening ports, loopback-only Erlang services, and the pinned OTP/ERTS versions. It does not automate the attack chain. The player-side acceptance script is available for manual validation; CrushFTP authentication bypass and User Manager/VFS behavior still require the authorized vendor archive and hands-on verification. Do not interpret a core CI pass as full target acceptance.
 
 For a manual full-chain acceptance after reproducing CVE-2025-31161 and creating the real `/webProd` VFS mapping, upload `labs/soulmate/tests/webshell-probe.php` to `/webProd/webshell-probe.php`. Then run the acceptance script with `WEB_SHELL_URL`, `EXPECTED_WEB_FLAG`, `EXPECTED_CREDENTIAL_FLAG`, `EXPECTED_USER_FLAG` and `EXPECTED_ROOT_FLAG` set. The script verifies that the uploaded PHP executes as www-data, reads the Web/Credential checkpoints, extracts the ben password from the real Erlang startup script, authenticates to OpenSSH, forwards to loopback Erlang SSH and reads the Root Flag. This helper deliberately does not pretend to automate the CrushFTP CVE or VFS UI; those steps still require validation against the licensed service.
 
