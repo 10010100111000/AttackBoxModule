@@ -51,6 +51,11 @@ jobs:
           exit 1
       - name: Verify exposed SSH port
         run: python3 -c "import socket; socket.create_connection(('127.0.0.1', 10022), 5).close()"
+      - name: Verify james SSH authentication and User Flag
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass
+          python3 labs/strutted/tests/ssh-login-smoke.py
       - name: Verify normal Web business
         run: python3 labs/strutted/tests/smoke.py --base-url http://127.0.0.1:18080
       - name: Verify the real vulnerable upload mechanism
