@@ -230,6 +230,23 @@ def main():
                     }))"""
             )
             print("DEBUG Pages list DOM summary: " + repr(dom_summary))
+            title_dom = page.get_by_text("Race CI Admin UI", exact=True).evaluate_all(
+                """nodes => nodes.map(node => {
+                    const chain = [];
+                    let current = node;
+                    for (let depth = 0; current && depth < 5; depth++, current = current.parentElement) {
+                        chain.push({
+                            tag: current.tagName,
+                            id: current.id || "",
+                            className: typeof current.className === "string" ? current.className : "",
+                            role: current.getAttribute("role") || "",
+                            text: (current.innerText || "").trim().slice(0, 100)
+                        });
+                    }
+                    return chain;
+                })"""
+            )
+            print("DEBUG Page title DOM ancestry: " + repr(title_dom))
             page_items = page.locator(".page-item").evaluate_all(
                 "(items) => items.map(item => ({route: item.getAttribute('data-nav-id'), text: item.innerText}))"
             )
