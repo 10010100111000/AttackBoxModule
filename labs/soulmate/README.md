@@ -18,7 +18,7 @@
 
 Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is `ftp.soulmate.trytopwn.test`; the main site is `soulmate.trytopwn.test`. Add both names to the player's hosts file, pointing at the assigned target IP.
 
-The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It includes registration, login, profile editing, SQLite persistence and image upload. It is not claimed to be the unavailable original source tree.
+The PHP dating application is a functional reconstruction of the public behavior described in the source write-up. It includes registration followed by sign-in, an authenticated dashboard, profile editing, SQLite persistence and image upload. It is not claimed to be the unavailable original source tree.
 
 ## Intended learning path and Flags
 
