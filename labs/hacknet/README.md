@@ -81,7 +81,7 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 ## Current verification — 2026-12-04
 
-**PASS** [GitHub Actions #47373142267](https://github.com/10010100111000/AttackBoxModule/actions/runs/47373142267) — commit `a939b48776504256276ec870530b5fd529f33dc7`
+**PASS** [GitHub Actions #47374168900](https://github.com/10010100111000/AttackBoxModule/actions/runs/47374168900) — commit `39b9297500b2cee1025045154b5b6a9a7c6602d9`
 
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
