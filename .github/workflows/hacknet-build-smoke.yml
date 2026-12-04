@@ -48,6 +48,7 @@ jobs:
             labs/hacknet/tests/smoke.py \
             labs/hacknet/tests/seed_integrity.py \
             labs/hacknet/tests/player_path.py \
+            labs/hacknet/tests/run_player_path.py \
             labs/hacknet/tests/restart_integrity.py
           python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
           for script in labs/hacknet/scripts/entrypoint.sh labs/hacknet/scripts/setup-archives.sh labs/hacknet/scripts/healthcheck.sh; do bash -n "$script"; done
