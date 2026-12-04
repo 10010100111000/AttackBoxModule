@@ -78,9 +78,9 @@ RUN set -eux; \
     chmod 0755 /usr/local/bin/artificial-entrypoint /usr/local/bin/artificial-healthcheck; \
     chmod 0644 /etc/ssh/sshd_config /etc/nginx/sites-available/default
 
-# Seed a valid model record in the existing SQLite model table. The Flag is
-# mounted from the build context for this one instruction and is not copied
-# into a standalone file in an image layer.
+# Seed a valid model-review account in the existing SQLite user table and link
+# it to a real model record in the existing model table. The Flag is mounted
+# only for this instruction and is not copied into an image layer.
 RUN --mount=type=bind,source=flags/database.txt,target=/run/secrets/database_flag,ro \
     runuser -u app -- python3.8 /home/app/app/seed_db.py --database-flag-file /run/secrets/database_flag
 
