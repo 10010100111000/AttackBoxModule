@@ -27,6 +27,8 @@ runuser -u www-data -- test ! -r /home/ben/user.txt
 runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/credential.flag
 runuser -u crushftp -- test ! -r /var/www/soulmate.htb/data/web.txt
 runuser -u crushftp -- test -w /var/www/soulmate.htb/public
+runuser -u www-data -- test -w /var/www/soulmate.htb/public/assets/images/profiles
+runuser -u crushftp -- test ! -w /var/www/soulmate.htb/public/assets/images/profiles
 runuser -u ben -- test -r /home/ben/user.txt
 runuser -u ben -- test ! -r /root/root.txt
 runuser -u www-data -- test ! -r /root/root.txt
