@@ -30,3 +30,10 @@ Obtain an authorized CrushFTP 10.8.0 build 4 archive from a source you are legal
       -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
 
 The Dockerfile verifies the supplied archive's SHA-256 and never reads a vendor binary from Git. A local engineering build is not authorization to publish the resulting image.
+
+
+## Historical build verification (2026-12)
+
+The vendor's official [CrushFTP v10 build history](https://www.crushftp.net/version10_build.html) lists **10.8.0 build 4** and describes that build's SMB3 library update. The same official history lists the 10.8.4 line's unauthenticated HTTP(S) login fix; the official [download page](https://www.crushftp.com/download.html) currently advertises CrushFTP 11 and links to an older-v10 download without exposing a selectable historical 10.8.0_4 archive. The selected 10.8.0_4 target is therefore a research-compatible vulnerable build, not a vendor-confirmed copy of the retired HTB instance.
+
+A third-party security-research repository advertises a 10.8.0_4 archive, but it is not a vendor distribution channel and does not establish permission to redistribute CrushFTP. It is not treated as an approved build input. Obtain the historical archive from a source the operator is entitled to use and get written vendor confirmation for the intended hosted training use before full-image publication.

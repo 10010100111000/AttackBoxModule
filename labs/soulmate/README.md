@@ -31,7 +31,7 @@ The PHP dating application is a functional reconstruction of the public behavior
 | Profile management | \`/profile.php\` | Updates name, biography, interests, phone and profile image |
 | Sign-out | \`/logout.php\` | Validates CSRF, destroys the session and returns to sign-in |
 
-The public landing page does not enumerate private member profiles. The core acceptance test creates a new account, signs in, checks the dashboard and profile, uploads a valid image, rejects invalid image content, verifies logout/session enforcement, and checks that the account and image survive a container restart.
+The public landing page does not enumerate private member profiles. The separate player-side helper in `tests/acceptance.py` exercises registration, sign-in, dashboard/profile editing, valid and invalid profile-image uploads, logout and session enforcement. This helper is not part of the core CI gate; the current CI intentionally limits itself to build/startup, health, PHP syntax, Flag placement/permissions and listener boundaries. Persistence across a container restart is not claimed as verified by this workflow.
 
 ## Intended learning path and Flags
 

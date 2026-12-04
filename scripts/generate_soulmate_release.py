@@ -111,6 +111,10 @@ def main() -> None:
 
     for name in ("admin", "user", "root"):
         (FLAGS / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
+    for obsolete in ("web", "credential"):
+        stale_seed = FLAGS / f"{obsolete}.txt"
+        if stale_seed.exists():
+            stale_seed.unlink()
     sync_credential_marker(flags["credential"])
     for path, names in CHALLENGES:
         sync_answers(path, names, flags)
