@@ -196,6 +196,7 @@ if not reset_link:
     if match:
         reset_link = match.group(0).rstrip(".,)")
 assert reset_link, "Real password-reset email did not contain Backdrop's one-time reset link"
+reset_link = reset_link.rstrip(".,)")
 parts = urlsplit(reset_link)
 reset_link = urljoin(BASE, parts.path + (("?" + parts.query) if parts.query else ""))
 reset_form_page = mail_client.get(reset_link, timeout=20)
