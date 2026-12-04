@@ -133,7 +133,8 @@
       "The root-only build seed for the Sandy checkpoint is removed after the private Sandy-owned marker is installed.",
       "Post #15 preserves the published 19-account likes set and excludes Mikey.",
       "Post #23 is authored by DeepDive (SocialUser ID 22), is initially liked only by Mikey (ID 18), and the player like adds the current account.",
-      "Mikey is not the author of any seeded post and is the only seeded liker on Post #23."
+      "Mikey is not the author of any seeded post and is the only seeded liker on Post #23.",
+      "CI verifies the exported OpenPGP secret-key packets use iterated-and-salted SHA-1 S2K (hash algorithm ID 2)."
     ],
     "not_yet_verified": [
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
