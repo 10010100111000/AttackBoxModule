@@ -30,19 +30,33 @@ RUN set -eu; \
 RUN sed -i '/^  RewriteCond.*well-known$/a\  RewriteCond %{REQUEST_URI} !^/\\.git/' /src/.htaccess
 RUN grep -Fq 'RewriteCond %{REQUEST_URI} !^/\.git/' /src/.htaccess
 
+FROM debian:12-slim AS mailpit
+ARG MAILPIT_VERSION=v1.34.1
+ARG MAILPIT_SHA256=018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+ && curl -fsSLo /tmp/mailpit.tar.gz "https://github.com/axllent/mailpit/releases/download/${MAILPIT_VERSION}/mailpit-linux-amd64.tar.gz" \
+ && echo "${MAILPIT_SHA256}  /tmp/mailpit.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/mailpit.tar.gz -C /usr/local/bin mailpit \
+ && curl -fsSLo /usr/share/doc-mailpit-license https://raw.githubusercontent.com/axllent/mailpit/${MAILPIT_VERSION}/LICENSE \
+ && rm -rf /tmp/mailpit.tar.gz /var/lib/apt/lists/*
+
 FROM debian:12-slim
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
  apache2 libapache2-mod-php php-cli php-mysql php-mbstring php-xml php-gd php-curl \
  mariadb-server mariadb-client openssh-server sudo curl ca-certificates openssl \
  && rm -rf /var/lib/apt/lists/* /var/www/html/* \
- && a2enmod rewrite \
+ && a2enmod rewrite proxy proxy_http \
  && useradd -m -d /home/johncusack -s /bin/bash johncusack \
- && mkdir -p /run/mysqld /run/sshd /var/www/html /opt/dog /etc/sudoers.d \
+ && useradd --system --no-create-home --shell /usr/sbin/nologin mailpit \
+ && mkdir -p /run/mysqld /run/sshd /var/www/html /opt/dog /etc/sudoers.d /var/lib/mailpit \
+ && chown mailpit:mailpit /var/lib/mailpit \
  && chown mysql:mysql /run/mysqld \
  && printf 'johncusack ALL=(root) NOPASSWD: /usr/local/bin/bee\n' > /etc/sudoers.d/dog-bee \
  && chmod 0440 /etc/sudoers.d/dog-bee \
  && printf 'PasswordAuthentication yes\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/99-dog.conf
+COPY --from=mailpit /usr/local/bin/mailpit /usr/local/bin/mailpit
+COPY --from=mailpit /usr/share/doc-mailpit-license /usr/share/doc/mailpit/LICENSE
 COPY --from=upstream /src/ /var/www/html/
 COPY --from=upstream /bee/ /opt/bee/
 RUN chmod 0755 /opt/bee/bee.php && ln -s /opt/bee/bee.php /usr/local/bin/bee && bee version
@@ -53,7 +67,9 @@ COPY flags/root.txt /root/root.txt
 COPY scripts/entrypoint.sh /usr/local/bin/dog-entrypoint
 COPY scripts/seed.php /opt/dog/seed.php
 COPY config/site.conf /etc/apache2/sites-available/000-default.conf
-RUN chmod 0755 /usr/local/bin/dog-entrypoint \
+RUN php_version="$(php -r 'echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;')" \
+ && printf '%s\n' 'sendmail_path = "/usr/local/bin/mailpit sendmail -S 127.0.0.1:1025"' > "/etc/php/${php_version}/apache2/conf.d/99-mailpit.ini" \
+ && chmod 0755 /usr/local/bin/dog-entrypoint \
  && chown root:www-data /opt/dog/web.txt && chmod 0640 /opt/dog/web.txt \
  && chown johncusack:johncusack /home/johncusack/user.txt \
  && chmod 0640 /home/johncusack/user.txt \
@@ -64,5 +80,5 @@ RUN chmod 0755 /usr/local/bin/dog-entrypoint \
  && apache2ctl configtest \
  && visudo -cf /etc/sudoers.d/dog-bee
 EXPOSE 22 80
-HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 CMD curl -fsS http://127.0.0.1/ | grep -q 'Dog Blog'
+HEALTHCHECK --interval=10s --timeout=5s --start-period=100s --retries=6 CMD curl -fsS http://127.0.0.1/ | grep -q 'Dog Blog' && curl -fsS http://127.0.0.1/mail/ >/dev/null
 ENTRYPOINT ["/usr/local/bin/dog-entrypoint"]

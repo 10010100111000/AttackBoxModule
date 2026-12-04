@@ -243,7 +243,7 @@ jobs:
             intense)
               args+=(-e INTENSE_WEB_FLAG="TTP{ci_intense_smoke_only}")
               ;;
-            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1) ;;
+            race) args=(--network bridge --add-host offsite-backup.race.vl:10.255.255.1 -p 127.0.0.1:18081:80) ;;
           esac
           if [ "$LAB_SLUG" = "race" ]; then
             docker image inspect --format="Race runtime image size: {{.Size}} bytes" "$IMAGE"
@@ -279,6 +279,43 @@ jobs:
             docker exec "$test_container" sh /tmp/race-ci-tests/smoke.sh
             docker exec "$test_container" bash /tmp/race-ci-tests/web-flow.sh
             docker exec "$test_container" sh /tmp/race-ci-tests/check-backups.sh
+            reset_token="$(docker exec "$test_container" cat /tmp/race-ci-patrick-reset-token)"
+            python3 -m venv /tmp/race-playwright
+            /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3
+            /tmp/race-playwright/bin/python -m playwright install chromium
+            ui_secret="RaceAdminUi-$(openssl rand -hex 8)!Test9"
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py
+            echo "CHECK Grav Admin-created page survives a container restart"
+            docker restart "$test_container" >/dev/null
+            ready_after_restart=0
+            for _ in $(seq 1 90); do
+              state=$(docker inspect -f '{{.State.Status}}' "$test_container")
+              health=$(docker inspect -f '{{.State.Health.Status}}' "$test_container")
+              if [ "$state" != running ] || [ "$health" = unhealthy ]; then
+                docker logs "$test_container"
+                exit 1
+              fi
+              if [ "$health" = healthy ]; then ready_after_restart=1; break; fi
+              sleep 1
+            done
+            test "$ready_after_restart" = 1
+            docker exec "$test_container" sh -ec 'curl -fsS "http://127.0.0.1:8025/api/v1/search?query=to%3Apatrick%40race.vl" | grep -q "\"ID\""'
+            echo "PASS: captured reset email persisted across container restart"
+            page_file="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Edited and saved through the real Grav Admin page editor." {} + | head -n1')"
+            test -n "$page_file"
+            docker exec "$test_container" test -s "$page_file"
+            page_folder="$(basename "$(dirname "$page_file")")"
+            case "$page_folder" in
+              race-ci-admin-ui|[0-9]*.race-ci-admin-ui) ;;
+              *) echo "Unexpected Grav page folder after restart: $page_folder"; exit 1 ;;
+            esac
+            docker exec "$test_container" grep -Fq 'Edited and saved through the real Grav Admin page editor.' "$page_file"
+            docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-admin-ui | grep -Fq "Edited and saved through the real Grav Admin page editor."'
+            echo "PASS: Admin UI-created and edited page persisted across container restart at $page_file"
+            RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py --delete
+            remaining_page="$(docker exec "$test_container" sh -ec 'find /var/www/html/racers/user/pages -type f -name default.md -exec grep -lF "Edited and saved through the real Grav Admin page editor." {} + | head -n1')"
+            test -z "$remaining_page"
+            echo "PASS: Admin-created page deleted through the real Grav Admin UI"
             expected_web_flag="$(cat labs/race/flags/web.txt)"
             expected_user_flag="$(cat labs/race/flags/user.txt)"
             expected_root_flag="$(cat labs/race/flags/root.txt)"

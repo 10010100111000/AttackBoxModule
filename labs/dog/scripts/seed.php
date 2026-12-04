@@ -44,7 +44,7 @@ dog_save_content('post', 'Indoor activities for active dogs', '<p>Try simple sce
 $faq = dog_save_content('page', 'Frequently Asked Questions',
     '<h2>Can I submit a story?</h2><p>Registered contributors can draft an article in the content editor. The editorial team reviews community submissions before publishing.</p>'
     . '<h2>How do I find a care topic?</h2><p>Use the site search to find articles about walking, adoption, and enrichment.</p>'
-    . '<h2>Can I change my account details?</h2><p>Sign in and use the native account profile form. You can also request a password reset from the login screen.</p>');
+    . '<h2>Can I change my account details?</h2><p>Sign in and use the native account profile form. You can also request a password reset from the login screen. Reset messages are captured in the local training inbox at <a href="/mail/">/mail/</a>.</p>');
 $guidelines = dog_save_content('page', 'Community Guidelines',
     '<p>Share practical experiences respectfully and avoid posting personal contact details in comments.</p>'
     . '<p>Medical concerns should be discussed with a qualified veterinarian. The blog is a community resource rather than a substitute for professional advice.</p>'
