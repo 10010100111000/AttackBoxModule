@@ -49,7 +49,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && useradd -m -d /home/johncusack -s /bin/bash johncusack \
  && useradd --system --no-create-home --shell /usr/sbin/nologin mailpit \
  && mkdir -p /run/mysqld /run/sshd /var/www/html /opt/dog /etc/sudoers.d /var/lib/mailpit \
- && chown mailpit:mailpit /var/lib/mailpit
+ && chown mailpit:mailpit /var/lib/mailpit \
  && chown mysql:mysql /run/mysqld \
  && printf 'johncusack ALL=(root) NOPASSWD: /usr/local/bin/bee\n' > /etc/sudoers.d/dog-bee \
  && chmod 0440 /etc/sudoers.d/dog-bee \
