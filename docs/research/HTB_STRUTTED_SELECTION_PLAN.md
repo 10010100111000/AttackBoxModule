@@ -105,8 +105,8 @@ PR CI 负责：
 - 验证 immutable manifest、Flag seeds 和 Challenge Quiz 答案一致；
 - 构建并启动单一目标容器；
 - 检查 Nginx/Tomcat/SSH 健康、公开端口和正常业务路径；
-- 使用真实 Struts 6.3.0.1 上传流程进行无害 JSP 执行探针；
-- 检查 SQLite Web Flag、User/Root Flag 的实际值和权限边界；
+- 使用真实 Struts 6.3.0.1 上传流程执行无害 JSP；JSP 通过 JDBC 查询 SQLite `APP_CONFIG.web_flag`，并与 Manifest 精确比较；
+- 检查 User/Root Flag 的实际值和权限边界；
 - 检查 Tomcat `no_new_privs` 与 james 的 sudo tcpdump 命令；
 - 检查重启恢复并输出镜像体积、内存、PID 和依赖版本。
 
@@ -115,7 +115,7 @@ PR CI 负责：
 
 ## 9. 当前验证结果
 
-**CI #47358463330：PASS** — [GitHub Actions run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47358463330)
+**CI #47362681499：PASS** — [GitHub Actions run](https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499)
 
 - 三枚 Flag 的 Manifest、构建 seed 和 Challenge Quiz 答案一致。
 - 镜像构建、单容器启动、健康检查、HTTP/SSH 端口检查通过。
@@ -127,6 +127,6 @@ PR CI 负责：
 - tcpdump post-rotation helper 由 james 通过 sudo 调用，实测 helper 的有效 UID 为 0，并确认 Root Flag 路径对该 helper 可读。
 - 容器重启与健康恢复通过。
 
-实测镜像 **192,967,651 bytes**，重启后内存 **182.9 MiB**，PID **49**。组件版本固定在 Dockerfile 和 source-lock 中。
+实测镜像 **192,967,886 bytes**，重启后内存 **163.9 MiB**，PID **49**。组件版本固定在 Dockerfile 和 source-lock 中。
 
 **验证边界：** 以上是分阶段、针对性验证，不是一次从公开 Web 入口开始、自动从 RCE 中提取凭据、再 SSH 并提权到 Root 的连续玩家 E2E。不能将其写成完整攻击链 E2E 已通过。
