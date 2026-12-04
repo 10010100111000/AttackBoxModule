@@ -79,9 +79,9 @@ def main() -> None:
 </vfs_items>'''
     permissions_xml = '''<?xml version="1.0" encoding="UTF-8"?>
 <VFS type="properties">
-  <item name="/"> (read)(view)(resume)</item>
-  <item name="/admin-checkpoint/">(read)(view)(resume)</item>
-  <item name="/webProd/">(read)(write)(view)(delete)(deletedir)(makedir)(rename)(resume)(share)(slideshow)</item>
+  <item name="/">(read)(view)(resume)</item>
+  <item name="/ADMIN-CHECKPOINT/">(read)(view)(resume)</item>
+  <item name="/WEBPROD/">(read)(write)(view)(delete)(deletedir)(makedir)(rename)(resume)(share)(slideshow)</item>
 </VFS>'''
     payload = {
         "command": "setUserItem",
