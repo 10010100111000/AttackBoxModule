@@ -1,6 +1,6 @@
 # HackNet — single-container Django Linux Lab
 
-**Status:** Engineering build, normal-business smoke, filesystem-boundary checks and restart verification pass. The complete player path still requires manual stage verification. Per project CI policy, CI does not execute the full attack chain; do not merge or mark this Lab complete until the player path has been independently verified.
+**Status:** Complete. Engineering build, original SQL seed integrity, normal-business HTTP smoke, filesystem boundaries, restart persistence and all five stages of the real player attack path have passed. The full path was verified with a separate Kali AttackBox over a private Docker bridge; the target had no host-published HTTP or SSH ports.
 
 ## Source and fidelity
 
@@ -81,7 +81,9 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 ## Current verification — 2026-12-05
 
-**PASS** [GitHub Actions #47396273624](https://github.com/10010100111000/AttackBoxModule/actions/runs/47396273624) — commit `c562a51bb713a9d762845d5a028d35174b2796a8`
+**Build and normal-business smoke PASS:** [GitHub Actions #47415431990](https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431990) — commit `632e03fc5c3149d4d3af0a800bda6fed5fc24acc`
+
+**Full player-path acceptance PASS:** [GitHub Actions #47415431894](https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431894) — same commit
 
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
@@ -97,21 +99,21 @@ Measured on the GitHub Actions runner:
 
 | Metric | First startup | After restart |
 |---|---:|---:|
-| Image | 392,669,196 bytes (about 374.4 MiB) | same |
-| Runtime memory | 209.9 MiB | 181.6 MiB |
-| PIDs | 30 | 25 |
+| Image | 392,669,204 bytes (about 374.4 MiB) | same |
+| Runtime memory | 210.5 MiB | 186.1 MiB |
+| PIDs | 30 | 28 |
 
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0, mysqlclient 2.2.4 and Pillow 10.4.0. The local jQuery asset is 3.7.1.
 
-Important boundary: this is engineering and ordinary-business smoke evidence only. The real SSTI → Mikey SSH → FileBasedCache/Pickle → Sandy SSH → GPG/SQL diff → Linux root player path has not yet been independently verified end to end. CI deliberately stops at engineering, normal-business, artifact and permission checks; it does not execute the full attack chain. The Lab remains in progress and must not be merged or described as complete until the player path is independently verified.
+Acceptance boundary: the standard build-smoke workflow still stops at engineering, normal-business, artifact, permission and restart checks; it does not execute the attack chain. A separate, non-gating acceptance workflow builds a fresh target and runs an independent Kali AttackBox on a private Docker bridge. It verified Web SSTI → Mikey SSH → real Django FileBasedCache/Pickle execution as Sandy → Sandy SSH → GPG private-key recovery with John Jumbo → three SQL snapshot decryption and diff → root SSH. The target's HTTP/SSH ports were not published to the runner host or the public Internet.
 
 ## Manual player-path verification
 
-Follow [`tests/PLAYER_PATH_VERIFICATION.md`](tests/PLAYER_PATH_VERIFICATION.md) on a clean, isolated target. The network-only helper [`tests/player_path.py`](tests/player_path.py) automates the player-side HTTP, SSH, SFTP, GPG and Hashcat sequence; run it only against a disposable instance with the required client tools installed. This is deliberately not a CI job. It records the player-facing evidence required before the Lab can be marked complete.
+See [`tests/PLAYER_PATH_VERIFICATION.md`](tests/PLAYER_PATH_VERIFICATION.md) for the five-stage acceptance procedure and [`tests/run_player_path.py`](tests/run_player_path.py) for the portable network-only launcher. The successful isolated run used an independent Kali AttackBox container and destroyed the target and private network after acceptance.
 
 ## Acceptance boundary
 
-Manual player-path verification (not automated in CI) must prove:
+The separately executed player-path acceptance proved:
 1. normal registration, authentication, profile editing, post publishing, search, contact request/acceptance, comments and messaging;
 2. real Django template injection through the likes UI, account-data recovery and recovery of the Web checkpoint marker;
 3. OpenSSH authentication as mikey and retrieval of the exact User Flag;
@@ -120,4 +122,4 @@ Manual player-path verification (not automated in CI) must prove:
 6. OpenSSH root authentication and retrieval of the exact Root Flag;
 7. versioned Flag/Challenge consistency, image build, startup health, restart recovery, image size, runtime memory and PIDs.
 
-Manual verification must use an independent unprivileged HTTP/SSH client. The current build-smoke workflow intentionally does not test the full vulnerability chain, in accordance with the project CI boundary. Manual player-path validation must not use `docker exec`, target filesystem mounts, direct target database reads, image-layer inspection for Flag retrieval, hardcoded answers in place of player operations, or test-only endpoints. Worker deployment is outside this Lab's scope.
+Player-path validation used an independent unprivileged Kali client and only the target's HTTP, SSH and SFTP services. It did not use `docker exec`, target filesystem mounts, direct target database reads, image-layer inspection for Flag retrieval, hardcoded answers in place of player operations, or test-only endpoints. Worker deployment remains outside this Lab's scope.
