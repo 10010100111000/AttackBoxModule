@@ -85,6 +85,8 @@ for label, expected in (
     assert link, f"Missing native main menu item: {label}"
     response = get(link["href"])
     assert expected in response.text, f"Native page does not load: {label}"
+    if label == "FAQ":
+        assert 'href="/mail/"' in response.text, "FAQ does not point users to the local password-reset inbox"
 
 assert "small community" in get("about").text
 search_page = get("search")
