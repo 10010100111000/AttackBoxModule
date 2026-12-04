@@ -320,8 +320,7 @@ def main():
             if "sysadm" not in user_output.split():
                 raise RuntimeError("gael did not receive the expected sysadm supplementary group")
             user_flag_output = run_ssh(gael_password, ["cat", "/home/gael/user.txt"])
-            user_flag_match = re.search(r"TTP\\{[a-z2-7]{16}\\}", user_flag_output)
-            if not user_flag_match or user_flag_match.group(0) != EXPECTED["user"]:
+            if user_flag_output.strip() != EXPECTED["user"]:
                 raise RuntimeError("the exact SSH User Flag was not retrieved")
             print("PASS F3: original MD5 credential recovered; real OpenSSH User Flag retrieved")
 
