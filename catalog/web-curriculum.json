@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-04",
-  "main_snapshot_commit": "746f35b46feeafa275bed0fc01c1d4b7028852a1",
+  "updated_on": "2026-12-05",
+  "main_snapshot_commit": "3dfaf6984732c56659d926d2b005fbb4b2ea5911",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2877,6 +2877,87 @@
         "user": "Real OpenSSH password authentication as james succeeds and returns the exact User Flag from /home/james/user.txt.",
         "root": "sudo tcpdump post-rotation helper executes with effective UID 0 and verifies /root/root.txt is readable; immutable Root Flag value and location are separately checked against manifest.",
         "limitation": "No single uninterrupted external-client flow extracts the SSH credential through the Web foothold and continues through SSH to Root. Stage checks independently validate JSP/SQLite Web Flag retrieval, SSH login/User Flag, and tcpdump root-helper identity/readability."
+      }
+    },
+    {
+      "id": "artificial",
+      "path": "labs/artificial",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "deserialization",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot",
+        "exposed_interface"
+      ],
+      "validated_skills": [
+        "deserialization.unsafe-parse",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "deserialization.unsafe-parse",
+        "information_disclosure.backup-files",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
+      "note": "HTB Artificial 六阶段单靶机复刻已通过独立玩家侧完整 E2E（CI #47383536316）。一台靶机、两份累计 Challenge：Web Challenge 覆盖 F1–F2，综合 Linux Challenge 覆盖全部六阶段。验证真实 TensorFlow HDF5 Lambda、SQLite 用户/模型记录、MD5→SSH、Backrest 备份/JWT、真实 Snapshot Restore/签名下载，以及 UID 0 的 Restic password-command。原题 User/Root 路径不变；Worker 部署不在本仓库验收范围。 资源实测：靶机镜像 403,301,796 bytes，运行 229.1 MiB / 33 PIDs；独立攻击端镜像 325,672,859 bytes。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, Python 3.8, Flask, TensorFlow CPU 2.13.1, Backrest 1.7.2, Restic 0.17.3",
+        "initial_discovery": "AI model upload/prediction portal, public Dockerfile and requirements",
+        "key_constraint_or_mechanism": "Legacy Keras HDF5 Lambda deserialization; SQLite weak-MD5 credential storage; sysadm-readable Backrest archive; loopback-only backup service and root-owned Restic execution",
+        "attack_path": "Recon -> HDF5 Lambda deserialization -> SQLite model metadata -> MD5 credential recovery -> SSH gael -> Backrest archive/JWT -> SSH tunnel -> snapshot restore -> Root",
+        "incremental_learning_value": "One integrated chain connects ML model deserialization, application database discovery, Linux credentials, backup administration and the root service boundary. Focused Web and integrated Linux Challenges reuse one target.",
+        "confidence": "six_stage_single_target_independent_player_e2e_passed"
+      },
+      "skill_mapping_stage": "real_hdf5_lambda_deserialization_backup_archive_credential_chain_and_root_uid0_full_chain_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "ci_smoke_workflow": ".github/workflows/lab-images.yml",
+      "challenge_slugs": [
+        "artificial-web",
+        "artificial"
+      ],
+      "challenge_paths": [
+        "challenges/artificial-web/Artificial Web.md",
+        "challenges/artificial/Artificial.md"
+      ],
+      "e2e_ci_workflow": ".github/workflows/artificial-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316",
+      "e2e_ci_commit": "12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "staged_flag_e2e": {
+        "status": "passed",
+        "test_type": "single_target_independent_player_e2e",
+        "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316",
+        "tested_commit": "12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4",
+        "attacker": "separate container, UID 65534",
+        "target": "one Artificial target container, isolated Docker network; HTTP/80 and SSH/22 only",
+        "web": "Real TensorFlow CPU 2.13.1 HDF5 Lambda deserialization as app retrieves the actual 64-byte Flask session-signing key and exact Web Flag prefix.",
+        "database": "The existing SQLite user table and linked valid model record return the model-review account Flag; no extra table or endpoint.",
+        "user": "Original MD5 credential recovered; real OpenSSH login as gael and exact /home/gael/user.txt Flag.",
+        "backrest_jwt": "The sysadm-readable real backup archive yields Backrest 1.7.2's actual 64-byte JWT signing key and Base64-wrapped bcrypt account credential.",
+        "backrest_snapshot": "Real Backrest repository/plan/backup/snapshot/restore/signed-download flow retrieves audit_reference from the existing /root/scripts/config.json path.",
+        "root": "Real Backrest Run Command invokes Restic 0.17.3 password-command; the callback confirms X-Uid: 0 and the exact /root/root.txt Flag.",
+        "limitation": "The original Flask source is not fully public; routes and normal UI are reconstructed from public observations and writeups. This CI proves the reconstructed single-target player path, not production Worker deployment."
+      },
+      "runtime_footprint": {
+        "target_image_bytes": 403301796,
+        "target_runtime_memory": "229.1 MiB",
+        "target_runtime_pids": 33,
+        "independent_player_image_bytes": 325672859,
+        "measured_by": "dedicated GitHub Actions single-target player E2E",
+        "target_limits": "2 vCPU, 2 GiB RAM; isolated Docker network",
+        "note": "Image size includes the real TensorFlow CPU 2.13.1, Backrest 1.7.2 and Restic 0.17.3 runtime dependencies."
       }
     }
   ],
