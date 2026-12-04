@@ -88,9 +88,9 @@
     "Three intermediate TryToPwn checkpoint markers are added without changing the original attack mechanisms: one in a private application record exposed by the template injection, one in Sandy's private home metadata, and one in the encrypted historical backup02 snapshot."
   ],
   "acceptance": {
-    "status": "engineering_build_and_five_flag_artifacts_pending_full_player_path_verification",
+    "status": "complete",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47396273624",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431990",
     "tested_commit": "c562a51bb713a9d762845d5a028d35174b2796a8",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
