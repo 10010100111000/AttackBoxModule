@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from datetime import datetime, timedelta, timezone as datetime_timezone
+from datetime import datetime, timezone as datetime_timezone
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
@@ -12,11 +12,8 @@ from SocialNetwork.models import ContactLink, SocialArticle, SocialComment, Soci
 
 
 SEED_FILE = Path("/root/hacknet-seed.json")
-POST_10_LIKES = (2, 6, 7, 9, 12, 16, 21, 24, 25)
-POST_14_LIKES = (2, 3, 13, 16, 20, 23, 24)
-POST_15_LIKES = (2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24, 25)
-POST_23_LIKES = (18,)
 REFERENCE_USER_IDS = {
+    "cyberghost": 1,
     "hexhunter": 2,
     "rootbreaker": 3,
     "zero_day": 4,
@@ -25,7 +22,7 @@ REFERENCE_USER_IDS = {
     "blackhat_wolf": 7,
     "bytebandit": 8,
     "glitch": 9,
-    "cyberghost": 1,
+    "datadive": 10,
     "phreaker": 11,
     "codebreaker": 12,
     "netninja": 13,
@@ -41,23 +38,44 @@ REFERENCE_USER_IDS = {
     "virus_viper": 23,
     "brute_force": 24,
     "shadowwalker": 25,
-    "datadive": 10,
 }
 
 
+def parse_datetime(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=datetime_timezone.utc)
+    return parsed
+
+
 class Command(BaseCommand):
-    help = "Seed the normal community accounts and posts for the target."
+    help = "Seed the original HackNet community records and the TryToPwn checkpoint marker."
 
     @transaction.atomic
     def handle(self, *args, **options):
         if not SEED_FILE.is_file():
             raise RuntimeError("Root-only HackNet seed file is missing")
         seed = json.loads(SEED_FILE.read_text(encoding="utf-8"))
-        if len(seed.get("post_texts", [])) != 25 or len(set(seed["post_texts"])) != 25:
-            raise RuntimeError("HackNet requires 25 unique community post texts")
+        posts = seed.get("posts", [])
+        comments = seed.get("comments", [])
+        if len(posts) != 26 or [item["id"] for item in posts] != list(range(1, 27)):
+            raise RuntimeError("HackNet must preserve the 26 original SocialArticle records")
+        if len({item["text"] for item in posts}) != 26:
+            raise RuntimeError("Original HackNet post text must remain unique")
+        if len(comments) != 11 or [item["id"] for item in comments] != list(range(1, 12)):
+            raise RuntimeError("HackNet must preserve the 11 original SocialComment records")
+        for item in posts:
+            if len(item["liked_by"]) != item["likes_number"]:
+                raise RuntimeError(f"Post {item['id']} like counter differs from the original relation set")
+        comment_counts = {}
+        for item in comments:
+            comment_counts[item["post_id"]] = comment_counts.get(item["post_id"], 0) + 1
+        for item in posts:
+            if comment_counts.get(item["id"], 0) != item["comments_number"]:
+                raise RuntimeError(f"Post {item['id']} comment counter differs from the original comment set")
+
         users_by_id = {}
         users_by_name = {}
-
         for item in seed["users"]:
             user, _ = SocialUser.objects.get_or_create(
                 email=item["email"],
@@ -94,11 +112,9 @@ class Command(BaseCommand):
         seed_ids = sorted(users_by_id)
         if len(seed_ids) != 25 or seed_ids != list(range(1, 26)):
             raise RuntimeError("HackNet seed accounts must preserve original IDs 1 through 25")
-        author_ids = [user_id for user_id in seed_ids if user_id != 18]
-        # The reference machine's first player-created SocialUser is ID 27.
-        # Reserve and remove ID 26 so MySQL advances AUTO_INCREMENT without
-        # shifting the original 25 account IDs or running DDL in atomic().
         if not SocialUser.objects.filter(pk=26).exists():
+            # The reference machine's first player-created account is ID 27.
+            # Reserve and remove ID 26 without shifting the original accounts.
             reserved = SocialUser.objects.create(
                 pk=26,
                 email="reserved-id-26@hacknet.trytopwn.test",
@@ -110,6 +126,7 @@ class Command(BaseCommand):
                 is_hidden=True,
             )
             reserved.delete()
+
         for username, expected_id in REFERENCE_USER_IDS.items():
             if users_by_name[username].pk != expected_id:
                 raise RuntimeError(
@@ -118,70 +135,38 @@ class Command(BaseCommand):
         if not users_by_name["backdoor_bandit"].moderation_note.startswith("TTP{"):
             raise RuntimeError("The Mikey internal note is missing its seeded assessment marker")
 
-        for number in range(1, 26):
-            if number == 10:
-                author = users_by_name["glitch"]
-                liked_ids = POST_10_LIKES
-            elif number == 14:
-                author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
-                liked_ids = POST_14_LIKES
-            elif number == 15:
-                author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
-                liked_ids = POST_15_LIKES
-            elif number == 23:
-                author = users_by_name["deepdive"]
-                liked_ids = POST_23_LIKES
-            else:
-                author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
-                start = (number * 3) % len(author_ids)
-                liked_ids = tuple(
-                    author_ids[(start + offset * 5) % len(author_ids)]
-                    for offset in range(7)
-                )
-
-            if len(set(liked_ids)) != len(liked_ids):
-                raise RuntimeError(f"Post {number} has duplicate seeded likes")
-            post_date = datetime(2025, 2, 10, 20, 9, tzinfo=datetime_timezone.utc) + timedelta(hours=number - 10)
+        for item in posts:
             article, _ = SocialArticle.objects.update_or_create(
-                pk=number,
+                pk=item["id"],
                 defaults={
-                    "author": author,
-                    "text": seed["post_texts"][number - 1],
-                    "date": post_date,
+                    "author": users_by_id[item["author_id"]],
+                    "text": item["text"],
+                    "date": parse_datetime(item["date"]),
+                    "likes_number": item["likes_number"],
+                    "comments_number": item["comments_number"],
+                    "is_like": item["is_like"],
                 },
             )
-            article.likes.set([users_by_id[user_id] for user_id in liked_ids])
+            article.likes.set([users_by_id[user_id] for user_id in item["liked_by"]])
+            if article.likes.count() != article.likes_number:
+                raise RuntimeError(f"Post {article.pk} like relation count changed during seeding")
 
         for first_id, second_id in ((18, 22), (21, 25)):
             ContactLink.objects.get_or_create(user=users_by_id[first_id], contact=users_by_id[second_id])
             ContactLink.objects.get_or_create(user=users_by_id[second_id], contact=users_by_id[first_id])
 
-        comment_seeds = [
-            (1, 2, 6, "The timing difference is worth keeping in the notes.", datetime(2025, 2, 10, 12, 14, tzinfo=datetime_timezone.utc)),
-            (2, 4, 13, "I saw the same behavior on the staging host.", datetime(2025, 2, 10, 13, 2, tzinfo=datetime_timezone.utc)),
-            (3, 5, 21, "Good catch. The default group is easy to overlook.", datetime(2025, 2, 10, 14, 25, tzinfo=datetime_timezone.utc)),
-            (4, 7, 2, "Keeping the original binary saved me yesterday.", datetime(2025, 2, 10, 15, 18, tzinfo=datetime_timezone.utc)),
-            (5, 9, 16, "I would check the response headers before changing the client.", datetime(2025, 2, 10, 17, 42, tzinfo=datetime_timezone.utc)),
-            (6, 10, 12, "I added the capture to the shared notes.", datetime(2025, 2, 10, 20, 22, tzinfo=datetime_timezone.utc)),
-            (7, 12, 3, "That parser edge case is worth a regression test.", datetime(2025, 2, 10, 21, 11, tzinfo=datetime_timezone.utc)),
-            (8, 14, 20, "The working-directory change explains the difference.", datetime(2025, 2, 11, 8, 34, tzinfo=datetime_timezone.utc)),
-            (9, 16, 24, "I will compare this against the previous release.", datetime(2025, 2, 11, 9, 8, tzinfo=datetime_timezone.utc)),
-            (10, 18, 7, "The trace is much easier to read after filtering the probes.", datetime(2025, 2, 11, 10, 16, tzinfo=datetime_timezone.utc)),
-            (11, 20, 9, "Thanks, I have added a note about the cache behavior.", datetime(2025, 2, 11, 11, 2, tzinfo=datetime_timezone.utc)),
-            (12, 22, 25, "I will keep the old logs until the review is finished.", datetime(2025, 2, 11, 12, 40, tzinfo=datetime_timezone.utc)),
-        ]
-        for comment_id, post_id, author_id, text, date in comment_seeds:
+        for item in comments:
             SocialComment.objects.update_or_create(
-                pk=comment_id,
+                pk=item["id"],
                 defaults={
-                    "post_id": post_id,
-                    "author": users_by_id[author_id],
-                    "text": text,
-                    "date": date,
+                    "post_id": item["post_id"],
+                    "author": users_by_id[item["author_id"]],
+                    "text": item["text"],
+                    "date": parse_datetime(item["date"]),
                 },
             )
 
         self.stdout.write(self.style.SUCCESS(
-            f"Seeded {len(users_by_id)} community accounts, 25 unique posts, "
-            f"{len(comment_seeds)} comments and two accepted conversations."
+            f"Seeded {len(users_by_id)} original accounts, {len(posts)} original posts, "
+            f"{len(comments)} original comments and two accepted contact pairs."
         ))
