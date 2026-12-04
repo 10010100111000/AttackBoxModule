@@ -21,7 +21,7 @@ Soulmate 的主站之外还运行着一个文件传输管理门户。它使用�
 
 利用目标版本中的真实认证绕过问题取得 CrushFTP 管理访问，检查用户管理与文件系统访问范围，并提交 Admin Flag。
 
-\`\`\`quiz
+~~~quiz
 title: CrushFTP Admin Flag
 kind: flag
 prompt: |
@@ -29,4 +29,4 @@ prompt: |
 answer: "TTP{hxafczydee5rsvgd}"
 match: trim
 hint: 关注 HTTP Authorization 头、会话 Cookie 与管理员用户创建流程。
-\`\`\`
+~~~

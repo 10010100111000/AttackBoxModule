@@ -21,7 +21,7 @@ lab: soulmate
 
 从实际 Erlang SSH 配置中发现凭据，并读取该阶段的 Credential Flag。
 
-\`\`\`quiz
+~~~quiz
 title: Credential Flag
 kind: flag
 prompt: |
@@ -29,4 +29,4 @@ prompt: |
 answer: "TTP{elxwzxrwwkvpafjq}"
 match: trim
 hint: 不要只检查 Web 应用目录；留意系统服务启动脚本、运行用户与 SSH 配置选项。
-\`\`\`
+~~~

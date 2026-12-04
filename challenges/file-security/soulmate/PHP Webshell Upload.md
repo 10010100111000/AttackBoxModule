@@ -21,7 +21,7 @@ CrushFTP 为不同用户提供独立的 Virtual File System。主站 PHP 应用�
 
 通过真实的 CrushFTP 文件管理能力将 PHP 文件写入 Web 文档根目录，并证明它由 PHP-FPM 以 www-data 身份执行。读取 Web Flag。
 
-\`\`\`quiz
+~~~quiz
 title: Web Flag
 kind: flag
 prompt: |
@@ -29,4 +29,4 @@ prompt: |
 answer: "TTP{yrx2zzy32um3ibat}"
 match: trim
 hint: 分清虚拟路径与服务器上的真实文件系统路径；上传成功后还要确认 PHP 解释器是否处理该文件。
-\`\`\`
+~~~
