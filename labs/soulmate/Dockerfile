@@ -90,6 +90,8 @@ RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
     sed -i 's|^listen = .*|listen = 127.0.0.1:9000|' /etc/php/8.1/fpm/pool.d/www.conf; \
     nginx -t; \
     test "$(cat /opt/erlang/lib/erlang/releases/27/OTP_VERSION)" = "27.3.2"; \
+    test -f /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app; \
+    grep -Fq '{vsn, "5.2.9"}' /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app; \
     /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=6s --start-period=420s --retries=5 CMD ["/usr/local/bin/soulmate-healthcheck"]
