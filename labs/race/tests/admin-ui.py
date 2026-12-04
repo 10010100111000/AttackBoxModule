@@ -53,20 +53,30 @@ def save_page(page, expected_content):
         raise AssertionError(
             "Native Grav Admin Save button missing; rendered buttons: " + repr(details)
         )
-    with page.expect_response(
-        lambda response: response.request.method == "POST"
-        and "/racers/admin/pages/" in response.url
-    ) as response_info:
-        button.click()
+    with page.expect_navigation(wait_until="domcontentloaded", timeout=20000) as navigation_info:
+        with page.expect_response(
+            lambda response: response.request.method == "POST"
+            and "/racers/admin/pages/" in response.url
+        ) as response_info:
+            button.click()
     response = response_info.value
+    navigation_response = navigation_info.value
     assert response.status in (200, 302, 303), (
         f"Native Grav Admin save returned HTTP {response.status}: {response.url}"
+    )
+    assert navigation_response and navigation_response.status == 200, (
+        "Native Grav Admin did not reload the page after saving"
     )
     page.locator("#messages .info.alert").filter(
         has_text=re.compile(r"(?:successfully saved|entry saved successfully)", re.IGNORECASE)
     ).wait_for(state="visible", timeout=15000)
-    assert page.locator('textarea[name="data[content]"]').input_value().strip() == expected_content, (
-        "Saved content was not reloaded into the native editor"
+    editor = page.locator('textarea[name="data[content]"]')
+    assert editor.input_value().strip() == expected_content, (
+        "Saved content was not returned by the server after the native Admin POST"
+    )
+    page.reload(wait_until="domcontentloaded")
+    assert editor.input_value().strip() == expected_content, (
+        "Saved content did not survive a fresh GET of the native Admin editor"
     )
 
 
@@ -219,13 +229,8 @@ def main():
             assert CREATED in public_html, "created content is missing from public page"
 
             page.goto(f"{BASE}/admin/pages/{SLUG}", wait_until="domcontentloaded")
-            for field_name in ("data[folder]", "data[route]", "data[name]", "data[ordering]", "data[order]", "data[header][title]"):
-                field = page.locator(f'#blueprints [name="{field_name}"]')
-                field_value = field.first.input_value() if field.count() else "<missing>"
-                print(f"DEBUG edit form {field_name}={field_value!r}")
             set_editor_value(page, EDITED)
             save_page(page, EDITED)
-            print("DEBUG admin URL after edit save: " + page.url)
             pages_response = page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
             assert pages_response and pages_response.status == 200, "native Flex Pages list did not load"
             page_link = page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
