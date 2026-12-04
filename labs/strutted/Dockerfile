@@ -17,7 +17,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends openjdk-17-jre-headless tomcat9 nginx openssh-server tcpdump sudo curl ca-certificates sqlite3 zip tini procps util-linux \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 RUN rm -rf /var/lib/tomcat9/webapps/* /var/lib/tomcat9/work/* \
- && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/strutted/data /var/lib/strutted/download /run/sshd
+ && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/tomcat9/temp /var/lib/strutted/data /var/lib/strutted/download /run/sshd
 COPY --from=build --chown=root:tomcat /out/ROOT.war /var/lib/tomcat9/webapps/ROOT.war
 COPY --from=build --chown=tomcat:tomcat /out/strutted.zip /var/lib/strutted/download/strutted.zip
 COPY config/nginx.conf /etc/nginx/sites-available/default
