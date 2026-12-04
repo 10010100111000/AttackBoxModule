@@ -33,10 +33,10 @@ match: trim
 ```
 
 ```quiz
-title: 获取模型记录中的 Flag
+title: 获取应用数据库记录中的 Flag
 kind: flag
 prompt: |
-  检查应用保存的模型业务记录，提交其中对应的完整 Flag。
+  检查应用 SQLite 数据库中的模型审阅账户及其关联记录，提交其中对应的完整 Flag。
 answer: "TTP{sfebt42wusprtnfx}"
 match: trim
 ```

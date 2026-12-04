@@ -9,7 +9,7 @@ A standalone reconstruction of the original HTB Artificial Linux machine. The La
 1. **Web foothold:** upload a legacy HDF5 Keras model and trigger the real TensorFlow CPU 2.13.1 Lambda deserialization path. The Web Flag is the prefix of the real Flask session-signing key supplied to the Gunicorn process.
 2. **SQLite model record:** inspect the existing `model` table and recover the teaching Flag from a valid model filename owned by the existing `0xdf` application account. No new table or endpoint is added.
 3. **SSH user:** recover the original gael MD5 credential and authenticate through OpenSSH to retrieve the original User Flag.
-4. **Backrest JWT secret:** use the sysadm-readable backup archive to recover the real 64-byte Backrest JWT signing key and crack the Base64-wrapped bcrypt account credential.
+4. **Backrest JWT secret:** use the sysadm-readable backup archive to recover the real 64-byte Backrest JWT signing key (the Flag is the key itself) and crack the Base64-wrapped bcrypt account credential.
 5. **Backrest snapshot:** authenticate through an SSH tunnel, create a real Backrest Plan and backup of `/root/scripts`, then use snapshot restore and the signed download flow to retrieve `audit_reference` from the existing `config.json` path.
 6. **Root:** use the real Backrest Run Command and Restic `--password-command` behavior to cross the root execution boundary and retrieve the original Root Flag.
 
@@ -23,13 +23,13 @@ The focused Web Challenge assesses stages 1–2. The integrated Linux Challenge 
 - Backrest 1.7.2 listens only on `127.0.0.1:9898`; Restic is pinned to 0.17.3.
 - Backrest runs as root. The backup archive is a regular TAR archive with the original `.tar.gz` filename and is readable by the `sysadm` group.
 - The database checkpoint is stored in the existing SQLite model metadata; the Flag is not kept as a standalone target file.
-- The Backrest JWT checkpoint is part of the real 64-byte signing key. The Flask and Backrest signing keys retain random suffixes after their Flag prefixes.
+- The Web and Backrest Flags are each the complete 64-byte signing keys consumed by the real services; they are not marker prefixes with extra suffixes.
 
 ## Fidelity boundaries
 
 - TensorFlow CPU 2.13.1, Backrest 1.7.2, and Restic 0.17.3 are pinned to versions supported by the original evidence.
 - The original Flask source is not fully published. Routes, tables and normal behavior are reconstructed from public observations and writeups.
-- The model filename, Flask session key prefix, Backrest JWT key prefix and root scripts `audit_reference` field are TryToPwn teaching extensions; they use existing application tables, real signing keys and an existing root scripts config path.
+- The Flask session key value, SQLite model-review account, Backrest JWT signing key and root scripts `audit_reference` field are TryToPwn teaching extensions; they use real application data, actual signing keys and an existing root scripts config path.
 - The original User and Root Flag paths remain unchanged.
 - No container escape, host compromise, nested container, fake TensorFlow execution, mock Backrest API, or test-only backdoor is used.
 

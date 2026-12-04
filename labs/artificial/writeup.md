@@ -24,7 +24,7 @@ TryToPwn 使用 Ubuntu 20.04 Linux Docker 目标，保留 TensorFlow CPU 2.13.1�
 
 应用允许注册用户上传旧版 Keras HDF5 模型，并在 Prediction 流程中调用 `tf.keras.models.load_model()`。目标保留 TensorFlow CPU 2.13.1。旧版 HDF5 模型中的 Lambda 层会在模型加载/执行过程中反序列化并评估序列化函数，因此攻击者控制的模型可以在 Flask 进程上下文中执行 Python 代码。
 
-通过正常上传和推理流程触发受影响的 Lambda 处理路径后，代码以 Linux 用户 `app`（UID 1001）运行。TryToPwn 将本阶段 Flag 放在 Flask 实际使用的 `FLASK_SECRET_KEY` 值前缀中。该值由 Supervisor 提供给 Gunicorn worker，用于签名真实的 Flask session cookie；它不是独立 Flag 文件。密钥总长 64 字节，Flag 后保留随机后缀，不降低签名密钥的熵。
+通过正常上传和推理流程触发受影响的 Lambda 处理路径后，代码以 Linux 用户 `app`（UID 1001）运行。TryToPwn 将本阶段 Flag 设计为 Flask 实际使用的完整 64 字节 session signing key，存放在 `/home/app/web.txt`，由应用启动时读取并用于签名真实的 Flask session cookie。它不是与密钥分离的标记值。
 
 独立玩家 E2E 通过真实 HDF5 Lambda 模型、公开上传接口和预测接口读取进程环境，取得准确 Flag，并验证执行身份为 `app`。该阶段考察的是不可信模型加载导致的服务端执行，以及服务进程配置秘密的暴露边界。
 <!-- TTP-WRITEUP:STAGE:END web -->
@@ -34,9 +34,9 @@ TryToPwn 使用 Ubuntu 20.04 Linux Docker 目标，保留 TensorFlow CPU 2.13.1�
 
 Web foothold 提供应用进程权限后，可以检查应用实际使用的 SQLite 数据库：`/home/app/app/instance/users.db`。数据库保留原题使用的 `user` 和 `model` 表；`model` 表包含模型文件名、存储路径和所有者 ID。
 
-TryToPwn 在现有 `model` 表中加入一条有效模型记录，归属于已有的 `0xdf` 应用账户。记录的文件名携带本阶段教学 Flag，模型路径指向一个真实、可加载的 HDF5 参考模型。没有新增 Flag 表、隐藏 API 或独立读取接口；玩家需要通过 SQLite 发现现有业务记录。该记录是 TryToPwn 教学扩展，不声称存在于原始 HTB 数据库。
+TryToPwn 在现有 `user` 表中加入一个有效的模型审阅账户，其 `username` 字段携带本阶段教学 Flag；该账户拥有一条指向真实、可加载 HDF5 参考模型的 `model` 记录。没有新增 Flag 表、隐藏 API 或独立读取接口；玩家需要通过 SQLite 发现现有业务记录。该账户与模型记录是 TryToPwn 教学扩展，不声称存在于原始 HTB 数据库。
 
-Flag 在 SQLite 的 `model.filename` 字段中，不以独立明文文件留在运行镜像中。构建时通过只读 BuildKit bind mount 将值写入数据库；运行期应用只能通过真实数据库记录访问它。E2E 从模型反序列化获得的进程执行能力读取 SQLite，并验证 Flag 来自现有 `model` 表。
+Flag 在 SQLite 的 `user.username` 字段中，不以独立明文文件留在运行镜像中。构建时通过只读 BuildKit bind mount 将值写入数据库；运行期应用只能通过真实数据库记录访问它。该账户拥有现有 `model` 表中的有效模型记录。E2E 从模型反序列化获得的进程执行能力读取 SQLite，并验证 Flag 来自现有 `user` 表。
 <!-- TTP-WRITEUP:STAGE:END database -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN user -->
@@ -54,7 +54,7 @@ SQLite 的 `user` 表保留原题观察到的账户记录和 MD5 密码摘要。
 
 `gael` 属于 `sysadm` 组，因此可以读取 `/var/backups/backrest_backup.tar.gz`。该文件名带有 `.tar.gz` 后缀，但内容是普通 TAR 归档。归档包含真实 Backrest 1.7.2 二进制、Restic 0.17.3 二进制、Backrest 配置和 `jwt-secret`。
 
-`jwt-secret` 是 Backrest 实际用于签发和验证 JWT 的 64 字节密钥。TryToPwn 将本阶段教学 Flag 放在真实密钥的前缀，后面保留随机后缀以维持密钥强度。玩家从归档提取 `backrest/jwt-secret` 后提交 Flag；这不是单独放入归档的说明文件。
+`jwt-secret` 是 Backrest 实际用于签发和验证 JWT 的 64 字节密钥。TryToPwn 将本阶段教学 Flag 设计为 Backrest 实际使用的完整 64 字节 JWT signing key。玩家从归档提取 `backrest/jwt-secret` 后提交该密钥；这不是单独放入归档的说明文件。
 
 同一配置中的 `passwordBcrypt` 是 Base64 包装的 bcrypt 摘要。解码并使用候选字典恢复密码后，才能通过 Backrest 1.7.2 的真实认证接口登录。原题 Backrest 账户和口令保持原有设计；JWT Flag 是 TryToPwn 对真实配置密钥的教学扩展。
 <!-- TTP-WRITEUP:STAGE:END backrest-jwt -->

@@ -79,15 +79,15 @@
     {
       "stage": "web",
       "identity": "app (uid 1001)",
-      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the actual Flask session-signing key from the Gunicorn process environment.",
-      "flag": "prefix of FLASK_SECRET_KEY (64-byte signing key)",
+      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the complete 64-byte Flask session-signing key from /home/app/web.txt, which the real Flask application loads as app.secret_key.",
+      "flag": "/home/app/web.txt (the actual Flask session-signing key)",
       "status": "pending_six_flag_e2e"
     },
     {
       "stage": "database",
       "identity": "app (uid 1001)",
-      "mechanism": "Read the existing SQLite model table and recover the Flag embedded in the filename of a valid model record owned by the existing 0xdf application account.",
-      "flag": "SQLite model.filename field",
+      "mechanism": "Read the existing SQLite user table and recover the Flag embedded in the username of a valid model-review account; that account owns a real model record in the existing model table.",
+      "flag": "SQLite user.username field (linked to a valid Model record)",
       "status": "pending_six_flag_e2e",
       "fidelity": "TryToPwn teaching record in existing Model table; no new table or endpoint"
     },
@@ -101,8 +101,8 @@
     {
       "stage": "backrest_jwt",
       "identity": "sysadm archive reader",
-      "mechanism": "Read the actual Backrest JWT signing key from the sysadm-readable backup archive and decode/crack the Base64-wrapped bcrypt account credential.",
-      "flag": "prefix of the 64-byte backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
+      "mechanism": "Read the complete actual Backrest JWT signing key from the sysadm-readable backup archive and decode/crack the Base64-wrapped bcrypt account credential.",
+      "flag": "the complete 64-byte backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
       "status": "pending_six_flag_e2e",
       "fidelity": "The secret is the actual key consumed by Backrest 1.7.2; the Flag is its prefix and the key retains a random suffix"
     },
@@ -133,7 +133,9 @@
     "Four TryToPwn teaching checkpoints are added within real data structures or security boundaries: the Flask session-signing key prefix, an existing SQLite Model row, the Backrest JWT signing-key prefix, and the audit_reference field in the existing /root/scripts/config.json path.",
     "The database model record is owned by the existing 0xdf app account and points to a valid HDF5 model; the database Flag is not kept as a separate plaintext runtime file.",
     "The Backrest snapshot Flag is retrieved through the real Plan, Backup, ListSnapshots, Restore and signed download workflow; the backup plan is scoped to /root/scripts and does not expose /root/root.txt.",
-    "The original User and Root paths remain unchanged."
+    "The original User and Root paths remain unchanged.",
+    "The Flask application reads /home/app/web.txt as its actual 64-byte session-signing key; this same key is the Web Flag.",
+    "The Backrest JWT Flag is the complete 64-byte key at /opt/backrest/jwt-secret, not a prefix marker."
   ],
   "binary_sources": {
     "backrest": "https://github.com/garethgeorge/backrest/releases/download/v1.7.2/backrest_Linux_x86_64.tar.gz",

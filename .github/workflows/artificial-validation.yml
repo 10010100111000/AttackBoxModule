@@ -24,6 +24,8 @@ jobs:
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
+      - name: Generate or reuse the immutable six-Flag release
+        run: python3 scripts/generate_artificial_release.py --version 1.0.0
       - name: Test versioned Flag generator
         run: python3 scripts/test_generate_artificial_release.py
       - name: Verify generated Challenge writeups
@@ -44,7 +46,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md \
+            labs/artificial/flags/releases/1.0.0.json \
+            labs/artificial/flags/web.txt labs/artificial/flags/database.txt labs/artificial/flags/user.txt \
+            labs/artificial/flags/backrest_jwt_secret.txt labs/artificial/flags/root.txt \
+            labs/artificial/config/root-scripts-config.json \
+            "challenges/artificial-web/Artificial Web.md" "challenges/artificial/Artificial.md"
           if ! git diff --cached --quiet; then
             git commit -m "docs: regenerate Lab skill coverage for Artificial"
             git push origin "HEAD:$BRANCH_NAME"
@@ -57,14 +64,14 @@ jobs:
           names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
           manifest = json.loads(pathlib.Path("labs/artificial/flags/releases/1.0.0.json").read_text())
           flags, secrets = manifest["flags"], manifest["secrets"]
-          pattern = r"TTP\{[a-z2-7]{16}\}"
+          pattern = r"TTP\{(?:[a-z2-7]{16}|[a-z2-7]{59})\}"
           assert manifest["lab"] == "artificial" and manifest["version"] == "1.0.0"
           assert set(flags) == set(names) and len(set(flags.values())) == 6
           assert all(re.fullmatch(pattern, flags[name]) for name in names)
           assert set(secrets) == {"flask_session_key", "backrest_jwt_secret"}
           assert len(secrets["flask_session_key"]) == 64 and len(secrets["backrest_jwt_secret"]) == 64
-          assert secrets["flask_session_key"].startswith(flags["web"])
-          assert secrets["backrest_jwt_secret"].startswith(flags["backrest_jwt"])
+          assert secrets["flask_session_key"] == flags["web"]
+          assert secrets["backrest_jwt_secret"] == flags["backrest_jwt"]
           for name in ("database", "user", "root"):
               assert pathlib.Path(f"labs/artificial/flags/{name}.txt").read_text().strip() == flags[name]
           assert pathlib.Path("labs/artificial/flags/backrest_jwt_secret.txt").read_text() == secrets["backrest_jwt_secret"]
