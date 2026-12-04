@@ -32,7 +32,7 @@ The reconstructed social network provides:
 - like/unlike actions, expandable comment threads and the likes fragment;
 - contact requests, acceptance, seeded accepted conversations, comments restricted to contacts, and private messages. The initial community preserves 41 original historical messages, 11 original discussion comments, 187 original post likes and the published contact relationships.
 
-The normal business paths are checked through the independent HTTP client in the dedicated workflow, including inbox ordering and unread-message counts. A separate runtime permission check verifies that mikey can read the original Django source/settings and use the local application database, access the intended world-writable cache and own User Flag, but cannot read the root-only seed or Root Flag. The application is not considered complete merely because its routes return HTTP 200.
+The normal business paths are checked through the independent HTTP client in the dedicated workflow, including inbox ordering and unread-message counts. A separate runtime permission check verifies that mikey can read the original Django source/settings and use the local application database, access the intended world-writable cache and own User Flag, but cannot read the root-only seed or Root Flag. The application is not considered complete merely because its routes return HTTP 200. Community seed data is applied once when the database is first initialized; container restarts do not reseed or overwrite player-created posts, likes, comments, messages, contacts or profile changes.
 
 ## Vulnerability and privilege boundaries
 
@@ -79,9 +79,9 @@ docker inspect --format '{{.State.Health.Status}}' hacknet
 
 Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then browse to `http://hacknet.trytopwn.test/`. Do not publish the database port or expose the target services directly to the public Internet.
 
-## Current verification — 2026-12-04
+## Current verification — 2026-12-05
 
-**PASS** [GitHub Actions #47377508337](https://github.com/10010100111000/AttackBoxModule/actions/runs/47377508337) — commit `9d5f815c199a1c305fc3425a492e1fc4e76debf5`
+**PASS** [GitHub Actions #47394851132](https://github.com/10010100111000/AttackBoxModule/actions/runs/47394851132) — commit `45bea48efa3a8ca429253d03e32adffc695b2d15`
 
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
@@ -91,15 +91,15 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 - Posts, Explore pagination, search visibility, contact restrictions, comments, private messaging, likes/unlikes: PASS
 - Reference seed: 25 original accounts, 26 original posts, 187 likes, 11 comments, 41 historical messages, original contact pairs and first player ID 27: PASS
 - Mikey/Sandy file boundaries, Mikey-readable Django source/settings and local database access, real FileBasedCache permissions, Sandy GPG key generation and SHA-1 S2K metadata, original root credential in backup02 only, full-schema SQL backups and GPG self-decryption: PASS
-- Container restart and health recovery: PASS
+- Container restart, health recovery and player-state persistence (profile edit, post, comment, private message, accepted contacts and Post #23 like): PASS
 
 Measured on the GitHub Actions runner:
 
 | Metric | First startup | After restart |
 |---|---:|---:|
-| Image | 392,628,678 bytes (about 374.4 MiB) | same |
-| Runtime memory | 203.5 MiB | 180.9 MiB |
-| PIDs | 29 | 27 |
+| Image | 392,662,656 bytes (about 374.4 MiB) | same |
+| Runtime memory | 209.8 MiB | 181.3 MiB |
+| PIDs | 31 | 26 |
 
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0, mysqlclient 2.2.4 and Pillow 10.4.0. The local jQuery asset is 3.7.1.
 

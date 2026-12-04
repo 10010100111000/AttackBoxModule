@@ -90,8 +90,8 @@
   "acceptance": {
     "status": "engineering_build_and_five_flag_artifacts_pending_full_player_path_verification",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47377508337",
-    "tested_commit": "9d5f815c199a1c305fc3425a492e1fc4e76debf5",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47394851132",
+    "tested_commit": "45bea48efa3a8ca429253d03e32adffc695b2d15",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -142,7 +142,9 @@
       "Accepted contact links preserve the original pairs Mikey/DeepDive and WhiteHat/Shadowwalker; active message 26 restores the published DeepDive-to-Mikey message.",
       "Original SocialUser IDs 1–25, SocialArticle IDs 1–26, 187 like relations, 11 comments and 41 historical messages are restored from the public SQL dump.",
       "Original posts #19 and #20 retain Mikey as author; Post #23 remains authored by DeepDive and initially liked only by Mikey.",
-      "Backup snapshots contain 41, 48 and 49 historical messages, with the root credential and backup marker first appearing in backup02."
+      "Backup snapshots contain 41, 48 and 49 historical messages, with the root credential and backup marker first appearing in backup02.",
+      "Community seed data is applied once on first database initialization; restart does not overwrite player-created posts, likes, comments, messages, contacts or profile edits.",
+      "A separate post-restart integrity check confirms player-created profile, post, comment, private message, accepted contacts and the Post #23 like persist."
     ],
     "not_yet_verified": [
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
@@ -155,16 +157,17 @@
     ],
     "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain.",
     "manual_player_path": "labs/hacknet/tests/PLAYER_PATH_VERIFICATION.md",
-    "manual_player_path_status": "written_not_yet_executed_on_an_isolated_target"
+    "manual_player_path_status": "helper_written_and_compiled_but_not_yet_executed_against_an_isolated_target",
+    "manual_player_path_helper": "labs/hacknet/tests/player_path.py"
   },
   "measured_runtime": {
-    "image_bytes": 392628678,
+    "image_bytes": 392662656,
     "image_mib": 374.4,
-    "memory_mib_first_start": 203.5,
-    "memory_mib_after_restart": 180.9,
-    "pids_first_start": 29,
-    "pids_after_restart": 27,
+    "memory_mib_first_start": 209.8,
+    "memory_mib_after_restart": 181.3,
+    "pids_first_start": 31,
+    "pids_after_restart": 26,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47373142267"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47394851132"
   }
 }
