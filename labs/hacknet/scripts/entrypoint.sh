@@ -92,7 +92,10 @@ FLUSH PRIVILEGES;
 SQL
 
 /opt/venv/bin/python manage.py migrate --noinput
-/opt/venv/bin/python manage.py seed_demo
+if [ ! -f /var/lib/mysql/.hacknet-community-seeded ]; then
+    /opt/venv/bin/python manage.py seed_demo
+    touch /var/lib/mysql/.hacknet-community-seeded
+fi
 
 if [ ! -f /var/lib/mysql/.hacknet-baseline-messages-seeded ]; then
     mariadb --protocol=socket -uroot "${DB_AUTH[@]}" hacknet < /usr/local/share/hacknet/archive/base-messages.sql
