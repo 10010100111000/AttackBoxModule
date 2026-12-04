@@ -187,7 +187,7 @@ message_response = mail_client.get(urljoin(BASE, f"mail/api/v1/message/{message_
 message_response.raise_for_status()
 message = message_response.json()
 reset_link = None
-for link in soup(message.get("HTML", "")).select("a[href]"):
+for link in BeautifulSoup(message.get("HTML", ""), "html.parser").select("a[href]"):
     if "/user/reset/" in link.get("href", ""):
         reset_link = link["href"]
         break
