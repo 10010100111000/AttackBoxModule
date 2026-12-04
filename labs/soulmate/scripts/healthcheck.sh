@@ -8,7 +8,7 @@ ss -lnt | grep -q '0.0.0.0:80'
 ss -lnt | grep -q '127.0.0.1:2222'
 ss -lnt | grep -q '0.0.0.0:4369'
 if ss -lnt | grep -Eq '0.0.0.0:2222'; then
-    echo 'Erlang SSH and EPMD must remain loopback-only' >&2
+    echo 'Erlang SSH must remain loopback-only; EPMD is internal and not Docker-published' >&2
     exit 1
 fi
 test "$(cat /opt/erlang/lib/erlang/releases/27/OTP_VERSION)" = "27.3.2"
