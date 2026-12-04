@@ -14,7 +14,7 @@ RUN mvn -B -DskipTests clean package \
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openjdk-17-jre-headless tomcat9 nginx openssh-server tcpdump sudo curl ca-certificates sqlite3 zip tini procps \
+ && apt-get install -y --no-install-recommends openjdk-17-jre-headless tomcat9 nginx openssh-server tcpdump sudo curl ca-certificates sqlite3 zip tini procps util-linux \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 RUN rm -rf /var/lib/tomcat9/webapps/* /var/lib/tomcat9/work/* \
  && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/strutted/data /var/lib/strutted/download /run/sshd
@@ -39,6 +39,8 @@ RUN set -eux; \
     chmod 0750 /home/james; \
     chown root:tomcat /etc/tomcat9/tomcat-users.xml; chmod 0640 /etc/tomcat9/tomcat-users.xml; \
     chown root:root /etc/sudoers.d/james-tcpdump; chmod 0440 /etc/sudoers.d/james-tcpdump; \
+    TCPDUMP_BIN="$(command -v tcpdump)"; \
+    if [ "$TCPDUMP_BIN" != "/usr/sbin/tcpdump" ]; then ln -sfn "$TCPDUMP_BIN" /usr/sbin/tcpdump; fi; \
     visudo -cf /etc/sudoers.d/james-tcpdump; \
     chmod 0755 /usr/local/bin/strutted-entrypoint /usr/local/bin/strutted-healthcheck /usr/share/tomcat9/bin/setenv.sh; \
     chown -R tomcat:tomcat /var/lib/tomcat9/webapps /var/lib/strutted; \
