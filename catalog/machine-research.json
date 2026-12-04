@@ -106,7 +106,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "strutted",
-    "note": "用户已明确将当前新靶机改为 HTB Strutted。Strutted 的单容器实现、三枚 Flag、正常业务、真实 Struts CVE、SSH 登录及 tcpdump root-helper 分阶段 CI #47358463330 均通过；当前只剩 Writeup 母稿、catalog 和 PR 前复核。Bamboo 因 PaperCut NG 再分发授权未确认而暂停；Artificial PR #115 保留但不再是当前活动靶机。单次只推进一台新 Lab；Worker 部署不属于本流程。",
+    "note": "用户已明确将当前新靶机改为 HTB Strutted。Strutted 单容器实现、三枚 Flag、正常业务、真实 Struts CVE、JSP 直接读取 SQLite Web Flag、SSH 登录、tcpdump root-helper 分阶段 CI #47362681499 均通过；完整题解母稿、两道派生 Challenge Writeup 与目录统计已同步。当前进行 PR 前最终复核；未声称一次连续 Web→SSH→Root 玩家 E2E。Bamboo 因 PaperCut NG 再分发授权未确认而暂停；Artificial PR #115 保留但不再是当前活动靶机。单次只推进一台新 Lab；Worker 部署不属于本流程。",
     "items": [
       {
         "platform": "htb",
@@ -124,7 +124,7 @@
           "Use sudo tcpdump post-rotation -z helper with -Z root to cross the local privilege boundary and retrieve Root Flag"
         ],
         "merge_status": "stage_ci_passed_writeup_catalog_pr_review_pending",
-        "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated CI #47358463330 passed normal business, actual Struts JSP execution as tomcat, SQLite Web Flag/permissions, real SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed. Finish writeup/catalog review before one PR."
+        "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated CI #47362681499 passed normal business, real Struts JSP execution as tomcat with a JDBC query of the SQLite Web Flag, exact Manifest comparison, james SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. Lab writeup mother, Challenge derivation and generated catalog reports are synchronized. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed. Finish final PR review; do not publish the image until merged and main CI passes."
       },
       {
         "platform": "htb",
