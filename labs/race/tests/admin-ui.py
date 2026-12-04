@@ -246,7 +246,9 @@ def main():
             assert public_status == 200, f"edited page did not render publicly: HTTP {public_status}"
             if EDITED not in public_html or CREATED in public_html:
                 print("DEBUG edited public response status: " + str(public_status), file=sys.stderr)
-                print("DEBUG edited public HTML: " + public_html[:3000], file=sys.stderr)
+                print("DEBUG public contains edited content: " + str(EDITED in public_html), file=sys.stderr)
+                print("DEBUG public contains created content: " + str(CREATED in public_html), file=sys.stderr)
+                print("DEBUG edited public HTML tail: " + public_html[-5000:], file=sys.stderr)
                 raise AssertionError("edited content did not replace original content")
             assert not errors, f"browser JavaScript errors: {errors}"
             print("PASS: native password reset, Patrick Admin login, page create/edit, CodeMirror save and public rendering")
