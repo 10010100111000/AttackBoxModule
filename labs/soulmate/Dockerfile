@@ -97,6 +97,6 @@ RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=fa
     nginx -t; \
     /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 EXPOSE 22 80
-HEALTHCHECK --interval=20s --timeout=6s --start-period=45s --retries=5 CMD ["/usr/local/bin/soulmate-healthcheck"]
+HEALTHCHECK --interval=20s --timeout=6s --start-period=240s --retries=5 CMD ["/usr/local/bin/soulmate-healthcheck"]
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/usr/bin/tini","--","/usr/local/bin/soulmate-entrypoint"]
