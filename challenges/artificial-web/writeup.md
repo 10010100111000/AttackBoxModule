@@ -23,14 +23,14 @@ TryToPwn 使用 Ubuntu 20.04 Linux Docker 目标，保留 TensorFlow CPU 2.13.1�
 
 应用允许注册用户上传旧版 Keras HDF5 模型，并在 Prediction 流程中调用 `tf.keras.models.load_model()`。目标保留 TensorFlow CPU 2.13.1。旧版 HDF5 模型中的 Lambda 层会在模型加载/执行过程中反序列化并评估序列化函数，因此攻击者控制的模型可以在 Flask 进程上下文中执行 Python 代码。
 
-通过正常上传和推理流程触发受影响的 Lambda 处理路径后，代码以 Linux 用户 `app`（UID 1001）运行。TryToPwn 将本阶段 Flag 放在 Flask 实际使用的 `FLASK_SECRET_KEY` 值前缀中。该值由 Supervisor 提供给 Gunicorn worker，用于签名真实的 Flask session cookie；它不是独立 Flag 文件。密钥总长 64 字节，Flag 后保留随机后缀，不降低签名密钥的熵。
+通过正常上传和推理流程触发受影响的 Lambda 处理路径后，代码以 Linux 用户 `app`（UID 1001）运行。TryToPwn 将本阶段 Flag 设计为 Flask 实际使用的 64 字节 session signing key 的前缀。完整密钥由 Supervisor 通过 `FLASK_SECRET_KEY` 环境变量传给 Gunicorn，Flask 使用它签名真实的 session cookie；随机后缀保留密钥强度。
 
-独立玩家 E2E 通过真实 HDF5 Lambda 模型、公开上传接口和预测接口读取进程环境，取得准确 Flag，并验证执行身份为 `app`。该阶段考察的是不可信模型加载导致的服务端执行，以及服务进程配置秘密的暴露边界。
+独立玩家 E2E 通过真实 HDF5 Lambda 模型、公开上传接口和预测接口读取实际进程环境中的完整密钥，验证 Flag 前缀、密钥长度和执行身份 `app`。该阶段考察的是不可信模型加载导致的服务端执行，以及服务进程配置秘密的暴露边界。
 
 ## SQLite model record — 应用业务数据发现
 
 Web foothold 提供应用进程权限后，可以检查应用实际使用的 SQLite 数据库：`/home/app/app/instance/users.db`。数据库保留原题使用的 `user` 和 `model` 表；`model` 表包含模型文件名、存储路径和所有者 ID。
 
-TryToPwn 在现有 `model` 表中加入一条有效模型记录，归属于已有的 `0xdf` 应用账户。记录的文件名携带本阶段教学 Flag，模型路径指向一个真实、可加载的 HDF5 参考模型。没有新增 Flag 表、隐藏 API 或独立读取接口；玩家需要通过 SQLite 发现现有业务记录。该记录是 TryToPwn 教学扩展，不声称存在于原始 HTB 数据库。
+TryToPwn 在现有 `user` 表中加入一个有效的模型审阅账户，其 `username` 字段携带本阶段教学 Flag；该账户拥有一条指向真实、可加载 HDF5 参考模型的 `model` 记录。没有新增 Flag 表、隐藏 API 或独立读取接口；玩家需要通过 SQLite 发现现有业务记录。该账户与模型记录是 TryToPwn 教学扩展，不声称存在于原始 HTB 数据库。
 
-Flag 在 SQLite 的 `model.filename` 字段中，不以独立明文文件留在运行镜像中。构建时通过只读 BuildKit bind mount 将值写入数据库；运行期应用只能通过真实数据库记录访问它。E2E 从模型反序列化获得的进程执行能力读取 SQLite，并验证 Flag 来自现有 `model` 表。
+Flag 在 SQLite 的 `user.username` 字段中，不以独立明文文件留在运行镜像中。构建时通过只读 BuildKit bind mount 将值写入数据库；运行期应用只能通过真实数据库记录访问它。该账户拥有现有 `model` 表中的有效模型记录。E2E 从模型反序列化获得的进程执行能力读取 SQLite，并验证 Flag 来自现有 `user` 表。
