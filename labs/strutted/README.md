@@ -1,6 +1,6 @@
 # Strutted — single-container HTB reproduction
 
-**Status:** Initial implementation and real CVE validation passed. Development branch: `lab/htb-strutted`. The additional three-Flag stage layout is being integrated and will be revalidated before PR.
+**Status:** Three-Flag implementation and target-specific CI acceptance passed. Development branch: `lab/htb-strutted`. The Lab is ready for final documentation/catalog review before PR.
 
 ## Reference and fidelity
 
@@ -70,22 +70,26 @@ These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the 
 
 ## Verification evidence
 
-**Baseline CI #47354413665** passed:
-- Image build and container startup.
-- Health checks for Nginx, Tomcat routes, SSH daemon and project bundle.
-- Real image upload, SQLite short-link persistence, share page and direct image retrieval.
-- Invalid image rejection and unknown share 404.
-- A targeted harmless JSP upload using the real Struts 6.3.0.1 legacy interceptor; the JSP executed as `tomcat`.
-- Flag file permissions, Tomcat/James/Root boundaries and sudo tcpdump availability.
+**Final target-specific CI #47358463330** passed:
+- Immutable Flag manifest, image seeds and Challenge Quiz answers match.
+- Multi-stage image build and one-container startup; Nginx, Tomcat, SSH daemon and application routes healthy.
+- SSH port reachable; password authentication as `james` succeeds and returns the exact User Flag.
+- Real image upload, SQLite share-link persistence, share page and direct image retrieval.
+- Invalid image rejection, unknown share 404 and project ZIP download.
+- Harmless JSP uploaded through the real Struts 6.3.0.1 legacy interceptor; the JSP executed as `tomcat` (CVE-2024-53677 mechanism).
+- Web Flag seeded into SQLite `APP_CONFIG.web_flag`; exact database value matches the immutable release; `james` cannot read the database.
+- User and Root Flag locations and permissions match the manifest; Tomcat cannot read the User Flag; james cannot read the Root Flag.
+- Tomcat has `NoNewPrivs=1`; james has the real sudo tcpdump command.
+- tcpdump post-rotation helper executed with effective UID 0 and verified that `/root/root.txt` is readable.
 - Container restart and health recovery.
 
-Measured baseline image size: **192,963,457 bytes**. Memory after restart: **157.3 MiB**; PIDs: **49**.
+Measured image size: **192,967,651 bytes**. Memory after restart: **182.9 MiB**; PIDs: **49**.
 
-**Not yet claimed as passed:** full credential-reuse SSH login from the web foothold, player-side tcpdump Root exploitation, and the new SQLite Web Flag stage. The current three-Flag extension has its own CI validation pending. Do not treat the CVE probe as proof of the full chain.
+**Verification boundary:** each important stage has a dedicated passing CI check, but CI does not yet execute one uninterrupted player session that extracts the SSH credential through Web RCE and then continues through SSH to Root. The SSH test uses the known lab credential, and the tcpdump helper test verifies UID 0 and Root Flag readability. Do not describe these independent checks as a full-chain E2E run.
 
 ## Reproduction constraints and differences
 
 - The custom Strutted application is independently implemented from public behavior and evidence; it is not claimed to be the original HTB source.
 - The app keeps the observed home, How, About, upload, share and downloadable project-bundle workflows. The original clipboard behavior is improved for non-secure HTTP contexts.
 - The Root stage depends on the normal Docker `NET_RAW` capability for packet capture; no privileged mode is required.
-- Full player-side Root exploitation is not yet verified. Worker deployment is outside this Lab's scope.
+- A single uninterrupted Web RCE → credential discovery → SSH → Root player session remains an optional additional E2E check; the Web, SSH and tcpdump helper stages have independent passing CI evidence. Worker deployment is outside this Lab's scope.
