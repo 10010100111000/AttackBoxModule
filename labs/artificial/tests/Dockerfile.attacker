@@ -17,5 +17,7 @@ RUN python3.8 -m pip install --no-cache-dir --upgrade "pip==24.3.1" \
 WORKDIR /tmp/attacker
 COPY --chown=65534:65534 run_e2e.py /tmp/attacker/run_e2e.py
 COPY --chown=65534:65534 run_six_stage_e2e.py /tmp/attacker/run_six_stage_e2e.py
+RUN python3.8 -m py_compile /tmp/attacker/run_e2e.py /tmp/attacker/run_six_stage_e2e.py
+
 USER 65534:65534
 ENTRYPOINT ["python3.8", "/tmp/attacker/run_six_stage_e2e.py"]
