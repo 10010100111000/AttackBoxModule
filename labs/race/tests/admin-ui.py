@@ -3,6 +3,7 @@
 import os
 import re
 import sys
+import time
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("RACE_BASE_URL", "http://127.0.0.1:18081/racers").rstrip("/")
