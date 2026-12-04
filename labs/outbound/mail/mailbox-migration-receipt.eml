@@ -1,0 +1,9 @@
+From: Mailroom <mailroom@outbound.test>
+To: Jacob <jacob@outbound.test>
+Subject: Mailbox migration audit receipt
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+The mailbox migration audit is complete.
+
+Migration receipt: __MAIL_FLAG__

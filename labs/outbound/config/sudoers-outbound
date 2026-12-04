@@ -1,0 +1,1 @@
+jacob ALL=(ALL:ALL) NOPASSWD: /usr/bin/below *, !/usr/bin/below --config*, !/usr/bin/below --debug*, !/usr/bin/below -d*

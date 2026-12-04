@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "outbound-web": [
+      "web-rce"
+    ],
+    "outbound-mail": [
+      "web-rce",
+      "jacob-mailbox"
+    ],
+    "outbound-user": [
+      "web-rce",
+      "jacob-mailbox",
+      "ssh-user"
+    ],
+    "outbound-root": [
+      "web-rce",
+      "jacob-mailbox",
+      "ssh-user",
+      "below-root"
+    ]
+  }
+}

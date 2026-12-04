@@ -1,0 +1,16 @@
+Port 22
+AddressFamily inet
+ListenAddress 0.0.0.0
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+PermitRootLogin no
+PasswordAuthentication yes
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM yes
+AllowUsers tyler jacob mel
+X11Forwarding no
+PrintMotd no
+UseDNS no
+Subsystem sftp /usr/lib/openssh/sftp-server
