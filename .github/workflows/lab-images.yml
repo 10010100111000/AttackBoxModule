@@ -283,7 +283,7 @@ jobs:
             python3 -m venv /tmp/race-playwright
             /tmp/race-playwright/bin/pip install --disable-pip-version-check playwright==1.65.3
             /tmp/race-playwright/bin/python -m playwright install --with-deps chromium
-            ui_secret="$(openssl rand -hex 16)"
+            ui_secret="RaceAdminUi-$(openssl rand -hex 8)!Test9"
             RACE_BASE_URL=http://127.0.0.1:18081/racers RACE_RESET_TOKEN="$reset_token" RACE_UI_TEST_SECRET="$ui_secret" /tmp/race-playwright/bin/python labs/race/tests/admin-ui.py
             echo "CHECK Grav Admin-created page survives a container restart"
             docker restart "$test_container" >/dev/null
