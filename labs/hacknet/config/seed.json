@@ -12,9 +12,11 @@
       "username": "backdoor_bandit",
       "about": "Specializes in creating and exploiting backdoors in systems. Always leaves a way back in after an attack.",
       "linux_user": "mikey",
-      "id": 4,
+      "id": 18,
       "password": "mYd4rks1dEisH3re",
-      "moderation_note": "TTP{y7rlhudjleadxyfk}"
+      "moderation_note": "TTP{y7rlhudjleadxyfk}",
+      "is_public": false,
+      "two_fa": true
     },
     {
       "email": "rootbreaker@exploitmail.net",
@@ -98,28 +100,31 @@
       "email": "packetpirate@exploitmail.net",
       "username": "packetpirate",
       "about": "A packet sniffer who loves capturing and analyzing network traffic. Always hunting for sensitive data in the ether.",
-      "id": 18,
+      "id": 14,
       "password": "P@ck3tP!rat3"
     },
     {
       "email": "deepdive@hacknet.trytopwn.test",
       "username": "deepdive",
       "about": "Specializes in deep web exploration and data extraction. Always looking for hidden gems in the darkest corners of the web.",
-      "id": 15,
-      "password": "D33pD!v3r"
+      "id": 22,
+      "password": "D33pD!v3r",
+      "is_public": false,
+      "two_fa": true
     },
     {
       "email": "bytebandit@exploitmail.net",
       "username": "bytebandit",
       "about": "A skilled penetration tester and ethical hacker. Enjoys dismantling security systems and exposing their weaknesses.",
-      "id": 5,
-      "password": "Byt3B@nd!t123"
+      "id": 8,
+      "password": "Byt3B@nd!t123",
+      "is_public": false
     },
     {
       "email": "cryptoraven@securemail.org",
       "username": "cryptoraven",
       "about": "Cryptography expert with a love for breaking and creating secure communication protocols. Always one step ahead in the encryption game.",
-      "id": 8,
+      "id": 5,
       "password": "CrYptoR@ven42"
     },
     {
@@ -133,42 +138,44 @@
       "email": "darkseeker@darkmail.net",
       "username": "darkseeker",
       "about": "A hacker who thrives in the dark web. Specializes in anonymity tools and hidden service exploitation.",
-      "id": 11,
+      "id": 15,
       "password": "D@rkSeek3r#"
     },
     {
       "email": "datadive@darkmail.net",
       "username": "datadive",
       "about": "A data miner and analyst with a focus on extracting and analyzing large datasets from breached databases.",
-      "id": 14,
+      "id": 26,
       "password": "D@taD1v3r"
     },
     {
       "email": "exploit_wizard@hushmail.com",
       "username": "exploit_wizard",
       "about": "An expert in exploit development and vulnerability research. Loves crafting new ways to exploit systems.",
-      "id": 17,
+      "id": 19,
       "password": "Expl01tW!zard"
     },
     {
       "email": "phreaker@securemail.org",
       "username": "phreaker",
       "about": "Old-school hacker with roots in phone phreaking. Now enjoys exploiting telecom systems and VoIP networks.",
-      "id": 19,
-      "password": "Phre@k3rH@ck"
+      "id": 11,
+      "password": "Phre@k3rH@ck",
+      "is_public": false
     },
     {
       "email": "trojanhorse@securemail.org",
       "username": "trojanhorse",
       "about": "Malware developer with a focus on creating and deploying Trojan horses. Enjoys watching systems crumble from within.",
-      "id": 22,
-      "password": "Tr0j@nH0rse!"
+      "id": 17,
+      "password": "Tr0j@nH0rse!",
+      "is_public": false
     },
     {
       "email": "zero_day@hushmail.com",
       "username": "zero_day",
       "about": "Focused on discovering zero-day vulnerabilities and creating proof-of-concept exploits. A dark web enthusiast.",
-      "id": 26,
+      "id": 4,
       "password": "Zer0D@yH@ck"
     },
     {
