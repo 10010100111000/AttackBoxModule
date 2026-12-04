@@ -1,0 +1,1 @@
+-- Per-instance Linux root credentials are inserted by scripts/setup-archives.sh at first boot.\n
