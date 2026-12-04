@@ -211,7 +211,8 @@ def main():
             body = page.locator("body").inner_text()
             if EDITED not in body or CREATED in body:
                 print("DEBUG edited public response status: " + str(response.status), file=sys.stderr)
-                print("DEBUG edited public response headers: " + str(response.headers), file=sys.stderr)
+                safe_headers = {key: value for key, value in response.headers.items() if key.lower() in {"cache-control", "age", "location", "content-type"}}
+                print("DEBUG edited public response headers: " + str(safe_headers), file=sys.stderr)
                 print("DEBUG edited public body: " + body[:3000], file=sys.stderr)
                 raise AssertionError("edited content did not replace original content")
             assert not errors, f"browser JavaScript errors: {errors}"
