@@ -135,6 +135,8 @@ jobs:
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.gnupg)" = "sandy:sandy:700"
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/www/HackNet/backups)" = "sandy:sandy:755"
           test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /var/www/HackNet/backups/backup01.sql.gpg)" = "sandy:sandy:644"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /home/sandy/.local/share/.cache/assessment.marker)" = "sandy:sandy:400"
+          test "$(docker exec hacknet-smoke-target stat -c '%U:%G:%a' /root/.hacknet-backup-flag)" = "root:root:600"
           docker exec --user mikey hacknet-smoke-target test -r /var/www/HackNet/backups/backup01.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup01.sql.gpg
           docker exec hacknet-smoke-target test -s /var/www/HackNet/backups/backup02.sql.gpg
