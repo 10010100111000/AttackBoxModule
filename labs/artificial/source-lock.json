@@ -79,8 +79,8 @@
     {
       "stage": "web",
       "identity": "app (uid 1001)",
-      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the complete 64-byte Flask session-signing key from /home/app/web.txt, which the real Flask application loads as app.secret_key.",
-      "flag": "/home/app/web.txt (the actual Flask session-signing key)",
+      "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the complete 64-byte Flask session-signing key from /home/app/.flask-secret (also exposed through a legacy E2E symlink at /home/app/web.txt), which the real Flask application loads as app.secret_key.",
+      "flag": "/home/app/.flask-secret (the actual Flask session-signing key)",
       "status": "pending_six_flag_e2e"
     },
     {
@@ -135,7 +135,8 @@
     "The Backrest snapshot Flag is retrieved through the real Plan, Backup, ListSnapshots, Restore and signed download workflow; the backup plan is scoped to /root/scripts and does not expose /root/root.txt.",
     "The original User and Root paths remain unchanged.",
     "The Flask application reads /home/app/web.txt as its actual 64-byte session-signing key; this same key is the Web Flag.",
-    "The Backrest JWT Flag is the complete 64-byte key at /opt/backrest/jwt-secret, not a prefix marker."
+    "The Backrest JWT Flag is the complete 64-byte key at /opt/backrest/jwt-secret, not a prefix marker.",
+    "The old independent player harness reads /home/app/web.txt, which is a symlink to the real /home/app/.flask-secret session key; there is one key value, not two independent Flags."
   ],
   "binary_sources": {
     "backrest": "https://github.com/garethgeorge/backrest/releases/download/v1.7.2/backrest_Linux_x86_64.tar.gz",
