@@ -36,6 +36,8 @@ COPY scripts/healthcheck.sh /usr/local/bin/hacknet-healthcheck
 COPY scripts/setup-archives.sh /usr/local/bin/hacknet-setup-archives
 COPY flags/user.txt /home/mikey/user.txt
 COPY flags/root.txt /root/root.txt
+COPY flags/sandy.txt /home/sandy/.local/share/.cache/assessment.marker
+COPY flags/backup.txt /root/.hacknet-backup-flag
 
 RUN set -eux; \
     getent group mysql >/dev/null 2>&1 || groupadd --system mysql; \
@@ -51,6 +53,8 @@ RUN set -eux; \
     ln -s /dev/null /home/mikey/.mysql_history; \
     ln -s /dev/null /home/mikey/.python_history; \
     chown sandy:sandy /home/sandy; chmod 0700 /home/sandy; \
+    install -d -o sandy -g sandy -m 0700 /home/sandy/.local/share/.cache; \
+    chown sandy:sandy /home/sandy/.local/share/.cache/assessment.marker; chmod 0400 /home/sandy/.local/share/.cache/assessment.marker; \
     install -d -o mikey -g mikey -m 0700 /home/mikey/.ssh; \
     install -d -o sandy -g www-data -m 0755 /home/sandy/.ssh; \
     chown root:mikey /home/mikey/user.txt; chmod 0640 /home/mikey/user.txt; \
@@ -68,7 +72,7 @@ RUN set -eux; \
     chmod 0755 /var/www/HackNet/backups; \
     install -d -o root -g root -m 0700 /usr/local/share/hacknet/archive; \
     chmod 0600 /usr/local/share/hacknet/archive/*.sql; \
-    chown root:root /root/hacknet-seed.json; chmod 0600 /root/hacknet-seed.json; \
+    chown root:root /root/hacknet-seed.json /root/.hacknet-backup-flag; chmod 0600 /root/hacknet-seed.json /root/.hacknet-backup-flag; \
     chmod 0777 /var/tmp/django_cache; \
     install -d -o mysql -g mysql -m 0755 /var/lib/mysql /run/mysqld; \
     install -d -o root -g root -m 0755 /run/sshd; \
