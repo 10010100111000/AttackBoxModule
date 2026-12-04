@@ -21,6 +21,6 @@ title: 取得 Strutted 主机普通用户的 Flag
 kind: flag
 prompt: |
   提交你从该主机普通用户权限范围内取得的完整 Flag。
-answer: "TTP{m2q7r5c4d6p3t9ab}"
+answer: "TTP{m2q7r5c4d6p3t7ab}"
 match: trim
 ~~~
