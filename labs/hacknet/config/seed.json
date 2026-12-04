@@ -187,31 +187,556 @@
       "password": "Sh@dowW@lk2024"
     }
   ],
-  "post_texts": [
-    "I spent the morning comparing two captures from the same service. The retransmission pattern was more interesting than the payload.",
-    "A small reminder from today's lab: write down the exact build number before changing anything. It saves a surprising amount of time.",
-    "Found a stale service account in a test environment. The permissions were more interesting than the password policy.",
-    "The fastest way to lose a weekend is to forget which copy of the binary you patched.",
-    "I keep a separate notebook for things that look normal but probably aren't.",
-    "A short note on handling a noisy alert without losing the useful context in the packet capture.",
-    "Anyone else seeing odd DNS cache behavior after switching between the office and lab networks?",
-    "Finally cleaned up the scripts I use to compare HTTP responses across releases.",
-    "The first result was misleading. Looking at the response headers made the difference obvious.",
-    "The fault-injection notes from yesterday are up. I added the timing observations and the test setup.",
-    "A quick check of the latest firmware showed the same old assumption about default credentials.",
-    "I have been documenting the edge cases around file uploads. The browser and server disagree more often than expected.",
-    "The packet trace was clean once I filtered out the health checks and background polling.",
-    "I revisited an old privilege-escalation note and found that the service had changed its working directory.",
-    "The new parser handles malformed input better, but it still needs a limit on nested objects.",
-    "Spent an hour tracing a redirect chain that turned out to be a stale hosts entry.",
-    "I prefer to reproduce an issue with the smallest possible request before reaching for a bigger tool.",
-    "The backup comparison was easier once I normalized the dump output and ignored the generated timestamps.",
-    "A quick note: timestamps from the application and the proxy are not always in the same timezone.",
-    "Found a useful way to spot unexpected writes in the application's cache directory.",
-    "I moved the test accounts into a separate group so they stop cluttering the shared directory.",
-    "The service is stable again. I left the old logs in place for anyone reviewing the change.",
-    "Working through a few image-validation edge cases. MIME type alone is not enough.",
-    "A reminder to check what the application actually stores, not just what the form displays.",
-    "Wrapped up the cleanup and left a short reproduction note for the next person."
+  "posts": [
+    {
+      "id": 1,
+      "text": "Just finished an in-depth analysis of a new encryption algorithm. Turns out, it’s more vulnerable than the developers thought. Found a flaw in the key generation process that could lead to predictable keys. Sharing the details in a private forum, but stay tuned for a full write-up on my blog. The importance of secure key management can’t be overstated!",
+      "date": "2024-08-08T19:17:22.000000Z",
+      "likes_number": 9,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 1,
+      "liked_by": [
+        4,
+        7,
+        10,
+        12,
+        13,
+        15,
+        17,
+        19,
+        24
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Exploring the dark web is like peeling an onion—layers upon layers of hidden services. Discovered a new marketplace that’s operating with military-grade encryption. Impressive setup, but nothing’s invulnerable. I’m working on a proof of concept to bypass their security measures. This will be an interesting challenge.",
+      "date": "2024-10-17T12:32:44.000000Z",
+      "likes_number": 8,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 1,
+      "liked_by": [
+        2,
+        3,
+        4,
+        7,
+        14,
+        20,
+        21,
+        23
+      ]
+    },
+    {
+      "id": 3,
+      "text": "Spent the last few days dissecting a piece of malware disguised as a popular video game mod. The obfuscation techniques were clever, but not clever enough. Managed to reverse-engineer the payload, and it turns out to be a keylogger. Sharing the malware's deobfuscated code for educational purposes. Be careful what you download!",
+      "date": "2024-11-24T09:08:23.000000Z",
+      "likes_number": 12,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 2,
+      "liked_by": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        10,
+        14,
+        16,
+        20,
+        21,
+        23,
+        24
+      ]
+    },
+    {
+      "id": 4,
+      "text": "Just discovered a zero-day in a popular CMS platform. This vulnerability allows remote code execution with minimal effort. Reporting it to the developers now, but this could have serious implications if it gets into the wrong hands. Always vet your plugins and themes—this one slipped through the cracks.",
+      "date": "2024-07-15T16:51:59.000000Z",
+      "likes_number": 9,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 4,
+      "liked_by": [
+        3,
+        6,
+        11,
+        12,
+        16,
+        17,
+        23,
+        24,
+        25
+      ]
+    },
+    {
+      "id": 5,
+      "text": "Zero-days are rare, but when you find one, it’s like striking gold. Working on a new exploit for a vulnerability I found in a widely used IoT device. This could impact thousands of devices worldwide. Documenting everything carefully—responsible disclosure is key.",
+      "date": "2024-11-05T02:31:26.000000Z",
+      "likes_number": 13,
+      "comments_number": 2,
+      "is_like": false,
+      "author_id": 4,
+      "liked_by": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        10,
+        11,
+        15,
+        16,
+        17,
+        19,
+        24,
+        25
+      ]
+    },
+    {
+      "id": 6,
+      "text": "Cryptography is a double-edged sword. I’ve been working on breaking a new encryption scheme that claims to be uncrackable. Spoiler: it’s not. Found a flaw in the implementation that could allow attackers to decrypt messages without the key. Going to present my findings at the next conference.",
+      "date": "2025-01-20T22:12:49.000000Z",
+      "likes_number": 8,
+      "comments_number": 1,
+      "is_like": false,
+      "author_id": 5,
+      "liked_by": [
+        2,
+        5,
+        6,
+        9,
+        12,
+        14,
+        20,
+        25
+      ]
+    },
+    {
+      "id": 7,
+      "text": "People are the weakest link in security. I conducted a social engineering experiment to see how easy it was to obtain sensitive information from employees at a local tech firm. Within hours, I had access to their internal network. The human element is always exploitable.",
+      "date": "2024-12-03T11:22:28.000000Z",
+      "likes_number": 4,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 6,
+      "liked_by": [
+        5,
+        13,
+        17,
+        25
+      ]
+    },
+    {
+      "id": 8,
+      "text": "Just completed a penetration test on a corporate network. Found several unpatched vulnerabilities that could have been exploited by anyone with basic knowledge. Wrote a detailed report for the client, but I’ll be sharing some of the more interesting findings here soon.",
+      "date": "2025-01-23T17:51:14.000000Z",
+      "likes_number": 1,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 8,
+      "liked_by": [
+        8
+      ]
+    },
+    {
+      "id": 9,
+      "text": "Glitches can be more than just bugs—they can be pathways to deeper vulnerabilities. I recently discovered a way to exploit a glitch in a video game to access hidden files on the server. The developers had no idea this was even possible. Documenting the process now.",
+      "date": "2024-11-13T13:11:46.000000Z",
+      "likes_number": 6,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 9,
+      "liked_by": [
+        4,
+        12,
+        17,
+        20,
+        21,
+        23
+      ]
+    },
+    {
+      "id": 10,
+      "text": "Fault injection attacks are fascinating. I’ve been experimenting with voltage glitching on embedded systems to see what I can break. So far, I’ve managed to bypass authentication on several devices. Writing up a tutorial for anyone interested in this technique.",
+      "date": "2025-02-10T20:09:15.000000Z",
+      "likes_number": 9,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 9,
+      "liked_by": [
+        2,
+        6,
+        7,
+        9,
+        12,
+        16,
+        21,
+        24,
+        25
+      ]
+    },
+    {
+      "id": 11,
+      "text": "Data breaches are a goldmine for information. I recently got my hands on a dataset from a breached social network and started analyzing the user behavior patterns. The insights are incredible—people are predictable in their online habits. I’ll be sharing some anonymized findings soon.",
+      "date": "2024-05-20T14:41:45.000000Z",
+      "likes_number": 12,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 10,
+      "liked_by": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        15,
+        16,
+        17,
+        21,
+        25
+      ]
+    },
+    {
+      "id": 12,
+      "text": "Software protections are getting tougher, but they’re not invincible. I’ve been working on cracking a new DRM system that’s being used in the latest video games. It’s been a challenge, but I’m making progress. Expect a detailed breakdown in the coming weeks.",
+      "date": "2024-09-18T04:10:13.000000Z",
+      "likes_number": 1,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 12,
+      "liked_by": [
+        12
+      ]
+    },
+    {
+      "id": 13,
+      "text": "Network security is all about layers. I’ve been testing a multi-layered defense strategy on a corporate network, and so far, it’s holding up well against simulated attacks. Writing up my findings to share with the community—defense in depth is key.",
+      "date": "2024-08-01T12:33:47.000000Z",
+      "likes_number": 7,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 13,
+      "liked_by": [
+        5,
+        8,
+        9,
+        13,
+        14,
+        21,
+        25
+      ]
+    },
+    {
+      "id": 14,
+      "text": "Intrusion detection systems are only as good as the rules they’re based on. I’ve been tweaking some custom IDS rules to catch more sophisticated attacks. Managed to detect a few previously unknown attack vectors. Sharing the rule set for anyone interested.",
+      "date": "2024-12-23T15:24:08.000000Z",
+      "likes_number": 7,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 13,
+      "liked_by": [
+        2,
+        3,
+        13,
+        16,
+        20,
+        23,
+        24
+      ]
+    },
+    {
+      "id": 15,
+      "text": "Captured some interesting packets from a poorly secured Wi-Fi network. Found a treasure trove of unencrypted data, including login credentials and private messages. It’s a reminder that encryption should be the default for all network communications.",
+      "date": "2024-12-08T17:14:54.000000Z",
+      "likes_number": 19,
+      "comments_number": 3,
+      "is_like": false,
+      "author_id": 14,
+      "liked_by": [
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        19,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    {
+      "id": 16,
+      "text": "Cloaking techniques are evolving. I’ve been working on a new method to hide malicious traffic from intrusion detection systems. Early tests are promising—this could be a game-changer for stealth operations. More to come as I refine the technique.",
+      "date": "2024-09-07T09:01:20.000000Z",
+      "likes_number": 10,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 16,
+      "liked_by": [
+        2,
+        3,
+        5,
+        8,
+        10,
+        15,
+        16,
+        20,
+        22,
+        25
+      ]
+    },
+    {
+      "id": 17,
+      "text": "Just finished writing a new Trojan that’s disguised as a legitimate software update. It’s designed to bypass antivirus detection and establish a persistent backdoor. Of course, it’s for research purposes only. Documenting the code and will share it with those interested.",
+      "date": "2024-11-12T14:55:51.000000Z",
+      "likes_number": 1,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 17,
+      "liked_by": [
+        17
+      ]
+    },
+    {
+      "id": 18,
+      "text": "Trojan horses are still one of the most effective methods for compromising systems. I’ve been studying some of the latest variants and identifying common traits. Writing up a guide on how to create more effective Trojans—stay tuned.",
+      "date": "2024-09-01T10:42:16.000000Z",
+      "likes_number": 1,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 17,
+      "liked_by": [
+        17
+      ]
+    },
+    {
+      "id": 19,
+      "text": "Found an old backdoor in a legacy system that the developers thought they had patched out years ago. Managed to exploit it and gain access to the entire network. It’s a reminder that old vulnerabilities never really go away—they just lie dormant, waiting to be rediscovered.",
+      "date": "2024-11-14T18:11:43.000000Z",
+      "likes_number": 0,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 18,
+      "liked_by": []
+    },
+    {
+      "id": 20,
+      "text": "Backdoors are an art form. I’ve been working on a new technique to implant a backdoor in a system without leaving any obvious traces. It’s still in the testing phase, but it’s looking promising. Going to refine it and share the details soon.",
+      "date": "2024-12-24T22:31:15.000000Z",
+      "likes_number": 0,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 18,
+      "liked_by": []
+    },
+    {
+      "id": 21,
+      "text": "Crafting exploits is a mix of creativity and technical skill. I’ve been working on a new exploit for a vulnerability in a popular web application. It’s taking longer than expected, but the results will be worth it. Writing up the details as I go.",
+      "date": "2024-09-14T12:59:44.000000Z",
+      "likes_number": 12,
+      "comments_number": 1,
+      "is_like": false,
+      "author_id": 19,
+      "liked_by": [
+        1,
+        6,
+        9,
+        11,
+        12,
+        13,
+        16,
+        17,
+        19,
+        23,
+        24,
+        25
+      ]
+    },
+    {
+      "id": 22,
+      "text": "Ethical hacking is about making the digital world a safer place. Just completed a penetration test for a nonprofit organization and identified several critical vulnerabilities. Working with their IT team to get everything patched up—always happy to help make a difference.",
+      "date": "2025-01-27T16:18:13.000000Z",
+      "likes_number": 14,
+      "comments_number": 2,
+      "is_like": false,
+      "author_id": 21,
+      "liked_by": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        10,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        24
+      ]
+    },
+    {
+      "id": 23,
+      "text": "Exploring the deep web is like diving into the unknown. Recently found a hidden forum that’s full of sensitive data leaks. Started analyzing the information—there’s some valuable intel in there. Going to dig deeper and see what else I can uncover.",
+      "date": "2025-01-06T10:45:45.000000Z",
+      "likes_number": 1,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 22,
+      "liked_by": [
+        18
+      ]
+    },
+    {
+      "id": 24,
+      "text": "Just finished developing a new virus that’s designed to spread rapidly across networks. It’s a hybrid of several different strains, combining the best features of each. Of course, it’s for research purposes only—time to see how it performs in the wild.",
+      "date": "2024-06-02T14:29:11.000000Z",
+      "likes_number": 8,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 23,
+      "liked_by": [
+        3,
+        4,
+        8,
+        10,
+        13,
+        19,
+        23,
+        24
+      ]
+    },
+    {
+      "id": 25,
+      "text": "Studying the evolution of viruses is fascinating. I’ve been tracking the development of a new strain that’s been causing havoc recently. It’s incredibly sophisticated, but I’ve identified a few weaknesses. Writing up a report on how to defend against it.",
+      "date": "2024-11-02T17:49:34.000000Z",
+      "likes_number": 9,
+      "comments_number": 0,
+      "is_like": false,
+      "author_id": 23,
+      "liked_by": [
+        1,
+        6,
+        9,
+        13,
+        19,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "id": 26,
+      "text": "Brute force attacks may be noisy, but they’re still effective. I’ve been refining my techniques to make them more efficient, reducing the time it takes to crack even the most complex passwords. Writing up a guide on how to optimize your brute force attacks.",
+      "date": "2024-08-30T14:19:57.000000Z",
+      "likes_number": 6,
+      "comments_number": 2,
+      "is_like": false,
+      "author_id": 24,
+      "liked_by": [
+        6,
+        11,
+        14,
+        16,
+        21,
+        23
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "id": 1,
+      "text": "Great work, whitehat! It's awesome to see ethical hacking being used for good, especially for organizations that might not have the resources to maintain top-tier security. Those vulnerabilities could have been devastating if left unchecked. Keep up the great work—you're making the internet a safer place for everyone!",
+      "date": "2025-01-28T20:45:22.000000Z",
+      "post_id": 22,
+      "author_id": 5
+    },
+    {
+      "id": 2,
+      "text": "Love seeing hackers use their skills for positive change! Nonprofits often overlook cybersecurity due to budget constraints, so your work here is invaluable. I’d be interested to know what kind of vulnerabilities you found—anything that stood out as particularly surprising?",
+      "date": "2025-01-30T12:32:53.000000Z",
+      "post_id": 22,
+      "author_id": 3
+    },
+    {
+      "id": 3,
+      "text": "Yikes! It's scary how many people still use unsecured networks without thinking twice. Capturing unencrypted data is like finding an open vault. This is a good reminder for everyone to always use a VPN when connecting to public Wi-Fi. Encryption should be non-negotiable in today’s world.",
+      "date": "2024-12-16T16:29:12.000000Z",
+      "post_id": 15,
+      "author_id": 19
+    },
+    {
+      "id": 4,
+      "text": "That’s a goldmine of data, but also a stark reminder of how vulnerable people are when they don’t take basic precautions. It’s amazing how many networks are still left wide open. Hopefully, posts like this will encourage more users to secure their communications.",
+      "date": "2024-12-31T12:13:56.000000Z",
+      "post_id": 15,
+      "author_id": 23
+    },
+    {
+      "id": 5,
+      "text": "Unencrypted data on a public network is a hacker’s dream and a user’s nightmare. It's shocking how many people still don't realize the risks of using insecure Wi-Fi. This should be a wake-up call for anyone who thinks they’re safe without encryption.",
+      "date": "2025-01-06T22:31:25.000000Z",
+      "post_id": 15,
+      "author_id": 8
+    },
+    {
+      "id": 6,
+      "text": "That’s a huge find! It’s incredible how often 'uncrackable' encryption schemes turn out to have vulnerabilities in their implementation. Can’t wait to hear more about this at the conference—this could have major implications for anyone relying on that scheme for security.",
+      "date": "2025-01-21T23:12:45.000000Z",
+      "post_id": 6,
+      "author_id": 9
+    },
+    {
+      "id": 7,
+      "text": "Finding a zero-day is like hitting the jackpot! It’s great to hear you’re taking the responsible disclosure route—those IoT devices are in so many homes, and an exploit like this could cause massive damage if it fell into the wrong hands. Looking forward to reading your documentation.",
+      "date": "2024-11-28T04:58:23.000000Z",
+      "post_id": 5,
+      "author_id": 14
+    },
+    {
+      "id": 8,
+      "text": "Zero-days in IoT devices are especially concerning given how widespread they are. Your work could be crucial in preventing a potential disaster. Kudos for emphasizing responsible disclosure—can’t wait to see how this unfolds.",
+      "date": "2024-12-23T18:34:55.000000Z",
+      "post_id": 5,
+      "author_id": 2
+    },
+    {
+      "id": 9,
+      "text": "Exploits that take time usually turn out to be the most sophisticated and effective. The mix of creativity and technical skill is what sets great work apart—looking forward to seeing the final result. Your write-up will definitely be a valuable read!",
+      "date": "2024-10-27T16:12:58.000000Z",
+      "post_id": 21,
+      "author_id": 13
+    },
+    {
+      "id": 10,
+      "text": "Brute force may be old-school, but it’s hard to argue with results. Efficiency improvements could make this technique even more formidable—can’t wait to see your guide on optimizing it. It's always fascinating to see how these methods evolve.",
+      "date": "2024-08-31T15:59:35.000000Z",
+      "post_id": 26,
+      "author_id": 20
+    },
+    {
+      "id": 11,
+      "text": "Reducing the time to crack complex passwords is no small feat. Even though brute force is noisy, it’s still one of the most reliable methods out there. Your guide will be a must-read for anyone looking to sharpen their skills in this area!",
+      "date": "2024-09-02T09:04:13.000000Z",
+      "post_id": 26,
+      "author_id": 7
+    }
   ]
 }
