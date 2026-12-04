@@ -158,13 +158,13 @@
     "player_path_workflow": ".github/workflows/hacknet-player-path.yml"
   },
   "measured_runtime": {
-    "image_bytes": 392669204,
+    "image_bytes": 392662656,
     "image_mib": 374.4,
-    "memory_mib_first_start": 210.5,
-    "memory_mib_after_restart": 186.1,
+    "memory_mib_first_start": 211,
+    "memory_mib_after_restart": 186,
     "pids_first_start": 30,
-    "pids_after_restart": 28,
+    "pids_after_restart": 26,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431990"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416214453"
   }
 }
