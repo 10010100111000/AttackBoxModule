@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Verify Lab writeup derivation
+        run: python3 scripts/sync_challenge_writeups.py --lab strutted --check
       - name: Verify immutable release and Quiz answers
         run: |
           python3 scripts/generate_strutted_release.py --version 1.0.0 --check
