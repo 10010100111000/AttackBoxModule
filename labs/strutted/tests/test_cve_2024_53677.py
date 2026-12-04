@@ -46,7 +46,7 @@ def main():
         result = response.read().decode("utf-8", "replace")
         assert response.status == 200
         assert result.strip() == f"TTP_STRUTS_PROBE:tomcat:{expected_web_flag}", (
-            "Uploaded JSP did not execute as tomcat and retrieve the SQLite Web Flag"
+            "Uploaded JSP did not execute as tomcat and retrieve the SQLite Web Flag: " + repr(result)
         )
     print("CVE-2024-53677 legacy Struts upload path: PASS (JSP executed as tomcat)")
 
