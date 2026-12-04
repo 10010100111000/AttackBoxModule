@@ -1,6 +1,15 @@
 name: Strutted Lab acceptance
 
 on:
+  push:
+    branches:
+      - lab/htb-strutted
+    paths:
+      - "labs/strutted/**"
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-linux/**"
+      - "scripts/generate_strutted_release.py"
+      - ".github/workflows/strutted-lab.yml"
   pull_request:
     paths:
       - "labs/strutted/**"
