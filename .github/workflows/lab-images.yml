@@ -299,6 +299,8 @@ jobs:
               sleep 1
             done
             test "$ready_after_restart" = 1
+            docker exec "$test_container" sh -ec 'curl -fsS "http://127.0.0.1:8025/api/v1/search?query=to%3Apatrick%40race.vl" | grep -q "\"ID\""'
+            echo "PASS: captured reset email persisted across container restart"
             docker exec "$test_container" test -s /var/www/html/racers/user/pages/race-ci-admin-ui/default.md
             docker exec "$test_container" grep -Fq 'Edited and saved through the real Grav Admin page editor.' /var/www/html/racers/user/pages/race-ci-admin-ui/default.md
             docker exec "$test_container" sh -ec 'curl -fsS http://127.0.0.1/racers/race-ci-admin-ui | grep -Fq "Edited and saved through the real Grav Admin page editor."'

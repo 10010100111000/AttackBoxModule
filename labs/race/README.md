@@ -20,7 +20,7 @@ No external database, MinIO, Redis, ImageMagick or browser is required by the re
 **AttackBox Challenges:** [`Race Web`](../../challenges/race-web/Race%20Web.md) (Web Security) · [`Race`](../../challenges/race/Race.md) (Linux Privilege Escalation)  
 **Web writeup:** [`Race Web 官方题解`](../../challenges/race-web/writeup.md)  
 **Full-chain writeup:** [`Race 官方题解`](../../challenges/race/writeup.md)  
-**Runtime image size:** 123,289,994 bytes (117.6 MiB, uncompressed Docker image size; CI harness excluded, Flag seeds copied directly to protected paths).
+**Runtime image size:** 137,037,981 bytes (130.7 MiB, uncompressed Docker image size after adding the pinned Mailpit SMTP capture service; CI harness excluded, Flag seeds copied directly to protected paths).
 
 ## Intended player path
 
@@ -56,7 +56,7 @@ Previous [Race versioned release CI](https://github.com/10010100111000/AttackBox
 
 ## Local email capture
 
-Mailpit v1.34.1 is included as a SHA-256-pinned static binary. Grav Email uses its native SMTP transport to submit password-reset messages to `127.0.0.1:1025`. Mailpit's SMTP listener and HTTP inbox/API bind only to loopback (`127.0.0.1:1025` and `127.0.0.1:8025`); no additional container ports or public inbox route are exposed. This gives the actual Login plugin a working SMTP transport for business acceptance while preserving the intended backup-based token recovery path. Messages are not delivered to external recipients; configure a real SMTP provider separately if external mail delivery is required.
+Mailpit v1.34.1 is included as a SHA-256-pinned static binary. Grav Email uses its native SMTP transport to submit password-reset messages to `127.0.0.1:1025`. Mailpit's SMTP listener and HTTP inbox/API bind only to loopback (`127.0.0.1:1025` and `127.0.0.1:8025`); no additional container ports or public inbox route are exposed. This gives the actual Login plugin a working SMTP transport for business acceptance while preserving the intended backup-based token recovery path. The captured inbox is stored in `/var/lib/mailpit/mailpit.db` and CI checks that the message remains available after a target container restart. Messages are not delivered to external recipients; configure a real SMTP provider separately if external mail delivery is required.
 
 ## Build and local smoke
 
