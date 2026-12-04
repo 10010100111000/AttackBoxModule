@@ -139,8 +139,8 @@ jobs:
           docker exec soulmate test -s /opt/crushftp/CrushFTP.jar
           docker exec soulmate test -f /opt/crushftp/.ttp-ready
           docker exec soulmate java -version
-          status="$(curl -sS -o /tmp/soulmate-crushftp.html -w '%{http_code}' --max-time 10 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1:18080/)"
-          case "$status" in 200|301|302|401|403) ;; *) echo "CrushFTP virtual host returned HTTP $status"; exit 1 ;; esac
+          status="$(curl -sS -L -o /tmp/soulmate-crushftp.html -w '%{http_code}' --max-time 20 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1:18080/)"
+          test "$status" = "200" || { echo "CrushFTP virtual host returned HTTP $status after redirects"; exit 1; }
           test -s /tmp/soulmate-crushftp.html
           echo "PASS: real CrushFTP 10.8.0 build 4 is running behind the FTP virtual host"
       - name: Verify PHP syntax in the built target
