@@ -14,6 +14,8 @@ from SocialNetwork.models import ContactLink, SocialArticle, SocialComment, Soci
 SEED_FILE = Path("/root/hacknet-seed.json")
 POST_10_LIKES = (2, 6, 7, 9, 12, 16, 21, 24, 25)
 POST_14_LIKES = (2, 3, 13, 16, 20, 23, 24)
+POST_15_LIKES = (2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24, 25)
+POST_23_LIKES = (18,)
 REFERENCE_USER_IDS = {
     "hexhunter": 2,
     "rootbreaker": 3,
@@ -21,15 +23,25 @@ REFERENCE_USER_IDS = {
     "cryptoraven": 5,
     "shadowcaster": 6,
     "blackhat_wolf": 7,
+    "bytebandit": 8,
     "glitch": 9,
+    "cyberghost": 10,
+    "phreaker": 11,
     "codebreaker": 12,
     "netninja": 13,
+    "packetpirate": 14,
+    "darkseeker": 15,
     "shadowmancer": 16,
+    "trojanhorse": 17,
+    "backdoor_bandit": 18,
+    "exploit_wizard": 19,
     "stealth_hawk": 20,
     "whitehat": 21,
+    "deepdive": 22,
     "virus_viper": 23,
     "brute_force": 24,
     "shadowwalker": 25,
+    "datadive": 26,
 }
 
 
@@ -86,8 +98,6 @@ class Command(BaseCommand):
                 raise RuntimeError(
                     f"Reference account ID mismatch for {username}: expected {expected_id}, got {users_by_name[username].pk}"
                 )
-        if users_by_name["backdoor_bandit"].pk != 4:
-            raise RuntimeError("The Mikey application account must retain the expected ID 4")
         if not users_by_name["backdoor_bandit"].moderation_note.startswith("TTP{"):
             raise RuntimeError("The Mikey internal note is missing its seeded assessment marker")
 
@@ -98,6 +108,12 @@ class Command(BaseCommand):
             elif number == 14:
                 author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
                 liked_ids = POST_14_LIKES
+            elif number == 15:
+                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                liked_ids = POST_15_LIKES
+            elif number == 23:
+                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                liked_ids = POST_23_LIKES
             else:
                 author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
                 start = (number * 3) % len(seed_ids)
