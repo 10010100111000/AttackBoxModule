@@ -18,6 +18,7 @@ trap cleanup EXIT
 cat > "$helper" <<'SH'
 #!/bin/sh
 id -u > /home/james/.ttp-tcpdump-helper-uid
+test -r /root/root.txt && echo readable >> /home/james/.ttp-tcpdump-helper-uid
 chmod 0644 /home/james/.ttp-tcpdump-helper-uid
 SH
 chmod 0755 "$helper"
@@ -34,5 +35,5 @@ if [ ! -f "$marker" ]; then
   cat "$capture_log" >&2
   exit 1
 fi
-test "$(cat "$marker")" = "0"
+test "$(cat "$marker")" = "$(printf "0\\nreadable")"
 echo "Strutted tcpdump post-rotation helper executed as root: PASS"
