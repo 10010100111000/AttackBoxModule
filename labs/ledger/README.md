@@ -3,8 +3,9 @@
 ## Source and implementation boundary
 
 - Upstream: [KushagraJain17/Invoice-Management-System](https://github.com/KushagraJain17/Invoice-Management-System), MIT, pinned to commit `0cf5d2dd7058d7a206e8aec4bb24919b133756c9`.
-- The real Flask/Jinja/SQLAlchemy application provides seller dashboards, customer/product/invoice CRUD, PDF generation and administrator seller management.
-- This Lab uses SQLite instead of the upstream MySQL service to keep one small container. SMTP-dependent OTP registration is replaced with local seller registration; the upstream seller model and login flow remain.
+- The real Flask/Jinja/SQLAlchemy application provides seller dashboards, customer/product/invoice CRUD, owner-scoped PDF generation and administrator seller management.
+- This Lab uses SQLite instead of the upstream MySQL service to keep one small container. SMTP-dependent OTP registration is replaced with local seller registration; the upstream seller model and login flow remain. Invoice email delivery is not configured, so the inactive Send Email action is removed from the UI rather than offering a broken control.
+- Invoice detail provides a real PDF download at `/invoice/<id>/pdf`, generated from the seller-owned invoice and line items with ReportLab. The endpoint verifies the invoice belongs to the authenticated seller. The SMTP-dependent email action is hidden because no mail transport is configured; email delivery is not claimed.
 - Three explicit TryToPwn training modifications are applied at build time. They are not upstream CVEs: invoice detail misses its seller ownership check; invoice creation accepts a foreign seller's product ID; the seller directory checks login but misses the administrator role check.
 - Flags are stored in ordinary customer, product and seller business records. There are no Flag-specific routes or readback helpers.
 
@@ -29,6 +30,7 @@
 | Invoice list | `/seller/invoices` | List seller invoices | E2E checks list and created invoices | PASS |
 | Create invoice | `POST /seller/invoices/create` | Persist invoice, items, tax and stock changes | E2E creates an invoice using own customer and product | PASS |
 | Invoice detail | `/invoice/<id>` | Render invoice and line items | E2E opens the newly created invoice | PASS |
+| Download PDF | `/invoice/<id>/pdf` | Generate a real owner-scoped PDF invoice | E2E checks PDF signature and invoice content | PASS |
 | Seller registration | `POST /register` | Create and sign in a seller without external SMTP | E2E registers a second seller | PASS |
 | Admin dashboard/edit | `/admin`, `/admin/sellers/<id>/edit` | Admin can manage sellers; seller is denied | E2E checks admin allow and seller deny | PASS |
 

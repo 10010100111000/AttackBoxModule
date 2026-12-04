@@ -35,6 +35,7 @@ customers = seller.request("/seller/customers")
 assert "Northwind Workshop" in customers and "Quarterly reconciliation" not in customers
 invoices = seller.request("/seller/invoices")
 assert "Invoice Management" in invoices
+assert "send_invoice_email" not in invoices and "Send Invoice via Email" not in invoices
 print("Normal tenant-scoped product/customer/invoice lists: PASS")
 
 # Stage 1: authenticated horizontal access to another seller's invoice.
@@ -60,7 +61,11 @@ seller.request("/seller/invoices/create", {
 own_invoice = seller.request("/invoice/3")
 assert "Website Maintenance" in own_invoice
 assert "Northwind Workshop" in own_invoice
-print("Normal invoice creation: PASS (own customer/product persisted and displayed)")
+with seller.opener.open(BASE + "/invoice/3/pdf", timeout=8) as response:
+    pdf = response.read()
+    assert response.headers.get_content_type() == "application/pdf"
+assert pdf.startswith(b"%PDF-")
+print("Normal invoice creation and owner-scoped PDF download: PASS")
 
 # Stage 2: tamper with the product reference in that same business workflow.
 seller.request("/seller/invoices/create", {

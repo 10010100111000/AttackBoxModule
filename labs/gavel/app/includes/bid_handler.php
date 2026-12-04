@@ -5,7 +5,7 @@ if(!isset($_SESSION['user'])){http_response_code(401);echo json_encode(['success
 $auctionId=(int)($_POST['auction_id'] ?? 0); $bidAmount=(int)($_POST['bid_amount'] ?? 0);
 $userId=(int)($_SESSION['user']['id'] ?? 0); $username=(string)($_SESSION['user']['username'] ?? '');
 $stmt=$pdo->prepare('SELECT * FROM auctions WHERE id=?'); $stmt->execute([$auctionId]); $auction=$stmt->fetch();
-if(!$auction || $auction['status']!=='active' || strtotime($auction['ends_at'])<time()){echo json_encode(['success'=>false,'message'=>'Auction has ended.']);exit;}
+if(!$auction || $auction['status']!=='active' || strtotime($auction['ends_at'])<=time()){echo json_encode(['success'=>false,'message'=>'Auction has ended.']);exit;}
 if($bidAmount<=0){echo json_encode(['success'=>false,'message'=>'Invalid bid.']);exit;}
 $stmt=$pdo->prepare('SELECT money FROM users WHERE id=?');$stmt->execute([$userId]);$user=$stmt->fetch();
 if(!$user || $user['money']<$bidAmount){echo json_encode(['success'=>false,'message'=>'Insufficient funds.']);exit;}

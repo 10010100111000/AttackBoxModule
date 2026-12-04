@@ -136,6 +136,16 @@ def register_and_upload():
         raise RuntimeError("Deleted document remains publicly accessible")
     print("PASS: real file listing, metadata, replacement and owner-scoped deletion", flush=True)
 
+    # The published limit is 24 MiB. Exercise one byte above the boundary
+    # through the real Nginx -> PHP-FPM upload path.
+    oversized = learner.post(
+        BASE + "/upload.php",
+        files={"document": ("oversized.pdf", b"X" * (24 * 1024 * 1024 + 1), "application/pdf")},
+        timeout=45,
+    )
+    if "Document too large. The limit is 24 MB." not in oversized.text:
+        raise RuntimeError("24 MiB + 1 byte upload was not rejected with the documented limit")
+    print("PASS: upload size boundary rejects 24 MiB + 1 byte", flush=True)
 
     unknown = requests.get(
         BASE + "/view.php",

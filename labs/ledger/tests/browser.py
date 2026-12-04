@@ -90,7 +90,8 @@ def main():
 
         open_page(seller, "/invoice/1", "Invoice 1")
         assert seller.get_by_text("Website Maintenance").is_visible()
-        print("Invoice detail: PASS")
+        assert seller.get_by_role("link", name="Download PDF").is_visible()
+        print("Invoice detail and PDF download action: PASS")
 
         admin_context = browser.new_context(viewport={"width": 1365, "height": 900})
         admin = admin_context.new_page()

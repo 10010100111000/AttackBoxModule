@@ -17,6 +17,7 @@ registration_headers="$(curl -sS -D - -o /dev/null -H "$host" -d 'username=erae2
 printf '%s' "$registration_headers" | grep -Fqi 'Location: /login.php?registered=1'
 registered_page="$(curl -fsS -H "$host" "$site/login.php?registered=1")"
 printf '%s' "$registered_page" | grep -Fq 'Your account has been created. Sign in to continue.'
+printf '%s' "$registered_page" | grep -Fq 'set your three security answers'
 echo 'PASS Era guest navigation, registration links and successful-registration confirmation'
 curl -fsS -H "$host" -c "$tmp/regular.cookies" -b "$tmp/regular.cookies" \
  -d 'username=erae2euser&password=TestPass123' "$site/login.php" >/dev/null

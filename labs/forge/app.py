@@ -1,7 +1,9 @@
 from flask import Flask, abort, render_template, request, send_from_directory, url_for
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, unquote
 import secrets
+import ftplib
+import ssl
 import urllib.request
 import requests
 
@@ -12,6 +14,7 @@ UPLOADS.mkdir(parents=True, exist_ok=True)
 DENYLIST = ["forge.test", "127.0.0.1", "10.10.10.10", "::1", "localhost", "0.0.0.0", "[0:0:0:0:0:0:0:0]"]
 ALLOWED_PUBLIC_SCHEMES = {"http", "https"}
 ALLOWED_ADMIN_SCHEMES = {"http", "https", "ftp", "ftps"}
+# FTPS uses explicit TLS via FTP_TLS; the FTP importer above protects the data channel with PROT P.
 
 def is_admin_request():
     return request.host.split(":")[0].lower() == "admin.forge.test"
@@ -64,6 +67,22 @@ def fetch_admin_url(url):
     parsed = urlparse(url)
     if parsed.scheme not in ALLOWED_ADMIN_SCHEMES:
         raise ValueError("Unsupported protocol.")
+    if parsed.scheme == "ftps":
+        if not parsed.hostname:
+            raise ValueError("FTPS URL must include a host.")
+        # Encrypt the control and data channels for the internal FTPS service.
+        context = ssl._create_unverified_context()
+        chunks = []
+        with ftplib.FTP_TLS(context=context, timeout=8) as client:
+            client.connect(parsed.hostname, parsed.port or 21)
+            client.login(unquote(parsed.username or "anonymous"),
+                         unquote(parsed.password or ""))
+            client.prot_p()
+            remote_path = unquote(parsed.path or "").lstrip("/")
+            if not remote_path:
+                raise ValueError("FTPS URL must include a file path.")
+            client.retrbinary("RETR " + remote_path, chunks.append)
+        return b"".join(chunks)
     with urllib.request.urlopen(url, timeout=8) as response:
         return response.read()
 

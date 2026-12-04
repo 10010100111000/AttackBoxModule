@@ -21,7 +21,7 @@ Recovered from public source excerpts and observed requests. The original Larave
 | Task detail | POST `/webhook`, action `Delete` | Delete the selected task and return to homepage | PASS in independent HTTP E2E (#47166979413) |
 | Internal Gogs | GET `/api/v1/users/search?q=...` | Real Gogs user search; only reachable from target loopback | PASS in target health and exploit E2E (#47166979413) |
 
-The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. Normal business behavior was tested from an independent HTTP client: Test delivers a real callback, Create persists a task, detail displays the saved row, Delete removes it, and direct loopback URLs are rejected.
+The form fields are `webhookUrl`, `monitoredUrl`, `frequency` and `onlyError`. Normal business behavior was tested from an independent HTTP client: Test delivers a real callback, Create persists a task, detail displays the saved row, Delete removes it, and direct loopback URLs are rejected. `onlyError` suppresses healthy notifications without changing the health result shown to the user, and invalid cron expressions are rejected before task persistence.
 
 The Gogs user-search API is a genuine internal application. For TryToPwn scoring, the existing `susanne` user's ordinary `description` field will hold the Web Flag. This is an explicitly documented training-data addition, not an original HTB Flag or a new endpoint; the SQL injection must retrieve it through the real Gogs user-search query.
 

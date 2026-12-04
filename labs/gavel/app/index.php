@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/db.php';
-$auctions = $pdo->query("SELECT id,item_name,item_description,current_price,ends_at FROM auctions WHERE status='active' ORDER BY id")->fetchAll();
+$auctions = $pdo->query("SELECT id,item_name,item_description,current_price,ends_at FROM auctions WHERE status='active' AND ends_at > UTC_TIMESTAMP() ORDER BY id")->fetchAll();
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gavel Auction</title><link rel="stylesheet" href="assets/site.css"></head><body>
 <header><h1>Gavel Auction</h1><nav><a href="index.php">Home</a> <a href="bidding.php">Bidding</a> <a href="about.php">How it works</a>
