@@ -6,7 +6,7 @@ The selected research-compatible implementation target is **CrushFTP 10.8.0 buil
 
 ## Licensing boundary
 
-The vendor's download page offers a 30-day trial. Its published license grants one license to install and use the software on one computer at a time and states that the software code may not be separately published, distributed, lent, leased, rented or sublicensed. Therefore:
+The vendor's download page offers a 30-day trial, says all CrushFTP versions before 10.8.5 are vulnerable, and notes that v10 support ended in March 2026. Its published license grants one license to install and use the software on one computer at a time and states that the software code may not be separately published, distributed, lent, leased, rented or sublicensed. The same clause preserves fair-use exceptions such as permitted library and classroom usage, but it does not expressly resolve a hosted multi-tenant CTF service. Obtain written vendor confirmation before treating that deployment model as covered. Therefore:
 
 - Do not commit the vendor archive or its JARs to this repository.
 - Do not publish a GHCR image containing CrushFTP or redistribute such an image to learners without written permission from CrushFTP.

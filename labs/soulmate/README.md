@@ -36,7 +36,7 @@ CVE-2025-54309 is not used as a required gate: the source research records a sec
 
 CrushFTP is proprietary software. No CrushFTP JAR or ZIP is stored in Git, and no image containing it may be published to GHCR or distributed to learners until the required licensing/redistribution permission is confirmed.
 
-The reconstruction currently targets CrushFTP **10.8.0 build 4** as a research-compatible vulnerable build. This is a chosen implementation version within the affected range for CVE-2025-31161; the exact build on the retired HTB machine has not been independently established. See [vendor dependency instructions](vendor/README.md).
+The reconstruction currently targets CrushFTP **10.8.0 build 4** as a research-compatible vulnerable build. It is below the vendor's 10.8.5 security threshold, but the exact build on the retired HTB machine has not been independently established. CrushFTP 10 support ended in March 2026. See [vendor dependency instructions](vendor/README.md).
 
 The Dockerfile accepts an authorized archive as a BuildKit secret named `crushftp_archive` and verifies its SHA-256. Without that archive it builds a **core-only engineering image**; that image is not a deployable Soulmate target and does not simulate CrushFTP.
 

@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl build-essential autoconf m4 \
-      libssl-dev libncurses-dev libz-dev libzstd-dev \
+      libssl-dev libncurses-dev zlib1g-dev libzstd-dev \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /tmp
 RUN curl -fsSL "https://github.com/erlang/otp/archive/refs/tags/OTP-27.2.5.tar.gz" -o otp.tar.gz \
@@ -27,7 +27,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     CRUSHFTP_ADMIN_PASSWORD="SoulmateAdmin2026"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl tini unzip procps iproute2 sqlite3 \
+      ca-certificates curl tini unzip procps iproute2 util-linux sqlite3 \
       nginx openssh-server \
       php8.2-cli php8.2-fpm php8.2-sqlite3 php8.2-mbstring php8.2-xml \
       openjdk-17-jre-headless libncurses6 libtinfo6 libssl3 libstdc++6 zlib1g libzstd1 \
