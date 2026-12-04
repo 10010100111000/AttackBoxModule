@@ -81,7 +81,7 @@ Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then brow
 
 ## Current verification — 2026-12-04
 
-**PASS** [GitHub Actions #47364406787](https://github.com/10010100111000/AttackBoxModule/actions/runs/47364406787) — commit `43727d975223bef69a552b361fa64a0b2981f760`
+**PASS** [GitHub Actions #47373142267](https://github.com/10010100111000/AttackBoxModule/actions/runs/47373142267) — commit `a939b48776504256276ec870530b5fd529f33dc7`
 
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
@@ -98,8 +98,8 @@ Measured on the GitHub Actions runner:
 | Metric | First startup | After restart |
 |---|---:|---:|
 | Image | 392,635,226 bytes (about 374.4 MiB) | same |
-| Runtime memory | 209.7 MiB | 185.7 MiB |
-| PIDs | 31 | 28 |
+| Runtime memory | 209.5 MiB | 181.5 MiB |
+| PIDs | 30 | 27 |
 
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0, mysqlclient 2.2.4 and Pillow 10.4.0. The local jQuery asset is 3.7.1.
 
