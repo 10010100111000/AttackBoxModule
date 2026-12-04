@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **45 台 Lab**
-- **30 台统一 E2E 通过**
-- **10 台专用完整攻击链 CI 通过**
-- **3 台专用分段利用 E2E 通过**
+- **52 台 Lab**
+- **32 台统一 E2E 通过**
+- **14 台专用完整攻击链 CI 通过**
+- **4 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：40 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：46 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **42 / 43 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
+- **49 / 50 台 Web Lab** 已声明细分技能；1 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **57 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **109 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 15 / 31 个主题。
+- **60 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **133 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -32,7 +32,7 @@
 
 ## 已通过 E2E（统一或 Lab 专用）
 
-当前 50 台 Lab 有相应 E2E 通过证据：31 台统一 E2E、15 台专用完整攻击链、4 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
+当前 50 台 Lab 有相应 E2E 通过证据：32 台统一 E2E、14 台专用完整攻击链、4 台专用分阶段 E2E。Ledger 的三个 Flag 阶段分别通过真实 HTTP 客户端验证，不宣称为一条连续利用链；Previous 的四阶段连续攻击链由独立非特权攻击端完整验证；Perfection 的 Ruby ERB SSTI、Hashcat、SSH 与 sudo Root 链也已通过独立客户端完整验收。
 
 | Lab | E2E 证据 |
 |---|---|
@@ -87,14 +87,15 @@
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
 | Imagery | [PR #201](https://github.com/10010100111000/AttackBoxModule/pull/201) / [三 Flag 完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016202) | E2E 通过 | 单容器 Flask/Chromium/ImageMagick/Charcol；存储型 XSS、管理员路径遍历、凭据恢复、crop 命令注入、mark 与 root cron 完整验证。镜像 341,700,394 bytes；运行 247.1 MiB / 131 PIDs。PR #201 已合并，GHCR 已发布 imagery-latest 与 imagery-sha-79cefe98485b（sha256:e88d31497403329e8839cac5e5f80a27404c2a387ac1ffb18d599dca8eb904e8）。Web Flag 为 TryToPwn 教学扩展；原始应用源码与 Charcol 二进制不可得，差异已披露。 |
 | Cat | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47202837446) | 单靶机 Debian Bullseye / PHP 7.4 / SQLite / Apache / OpenSSH / Postfix / Gitea 1.22.0 / Chromium；注册投稿、管理员 Stored XSS、SQLite stacked-query 文件写入、Rosa/Axel SSH、Apache 日志凭据、sendmail、Gitea CVE-2024-6886 至 root 完整通过。三枚 1.0.0 Flag 与三个 Challenge 答案一致；镜像 352,325,657 bytes，运行样本 238.9 MiB / 86 PIDs。私有 Employee Management dashboard 的重建边界见 SOURCE-LOCK。 |
-| Conversor | [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205) / [Root Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) / [GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) | E2E 通过 | Release 0.2.0 三阶段完整链已合并并发布。needrestart 3.7 / CVE-2024-48990 Root 需要目标容器私有 PID namespace 内的 per-target CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。镜像 269,313,560 bytes；运行样本 59.1 MiB / 68 PIDs。GHCR tag conversor-latest 与 conversor-sha-4ffbc8820950，digest sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a。 |
 
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
+| HackNet | [五阶段独立玩家攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959) | 单一 Debian 12 目标 + Kali AttackBox（独立非 root 玩家端）在私有 Docker bridge 完成五阶段：Django 模板注入恢复 Mikey SSH 凭据 -> FileBasedCache/Pickle 取得 Sandy -> GPG 私钥口令恢复 -> SQL 备份差异恢复 root 凭据 -> SSH Root。正常业务、权限、Flag/Challenge 和重启持久化另由 CI #47420798171 验收；原始 Django 项目源码及精确版本未公开，兼容性边界见 source-lock.json。 |
 
 ## 其余 main Lab
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
+| Conversor | [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205)、[Web/User E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385)、[GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) | pending | main 当前交付 Web/User 两阶段；needrestart 3.7 / CVE-2024-48990 的 Root 阶段仍未完成验收，不能计入完整攻击链通过。 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
 
 
@@ -109,7 +110,7 @@
 
 ## 下一步
 
-**当前 catalog 共 48 台 Lab，47 台具备相应 E2E 通过证据（31 台统一、13 台专用完整链、3 台专用分段），其余 1 台待完成：underpass。**
+**当前 catalog 共 52 台 Lab，50 台具备相应 E2E 通过证据（32 台统一、14 台专用完整链、4 台专用分段）；其余 2 台待完成：Conversor Root closeout、Underpass 完整发现链。**
 
 ## Race 发布门槛
 

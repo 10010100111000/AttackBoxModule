@@ -30,9 +30,9 @@
 
 HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811ddcda918b918a02c`）。主分支 HTTP ERB SSTI → Hashcat → SSH → sudo 完整攻击链 E2E #47166641613 通过，GHCR 发布 #47166641626 成功；目标镜像 68,073,528 bytes，运行内存 42.74 MiB、11 PIDs。
 
-下一台已选定 **HTB HackNet**，研究证据与单机复现边界见 [HackNet 选型与复现计划](research/HTB_HACKNET_SELECTION_PLAN.md)。分支 `lab/htb-hacknet` 从当前 main 创建。公开 Writeup 支持 Django 模板注入、SSH、FileBasedCache/Pickle、GPG 加密备份和 Root 凭据复用；完整原始应用源码及 Django/Python/MySQL 精确版本未公开，需明确记录重建和兼容性选择。只制作一个 Debian 12 目标容器，不处理 Worker。
+HTB HackNet 已完成并进入 main：单台 Debian 12 目标容器的五阶段独立玩家路径 [#47416236959](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959) 通过，使用独立 Kali AttackBox 在私有 Docker bridge 上完成 Django SSTI、Mikey SSH、FileBasedCache/Pickle、Sandy、GPG/SQL 备份差异和 Root。正常业务/权限/重启 CI [#47420798171](https://github.com/10010100111000/AttackBoxModule/actions/runs/47420798171) 也通过。镜像 392,610,759 bytes（约 374.4 MiB）；首次运行 206.3 MiB/30 PIDs，重启后 180.9 MiB/27 PIDs。原始 Django 项目源码及精确 Django/MySQL 版本未公开，兼容性边界见 source-lock.json。
 
-2026-12-04：工程/正常业务/权限边界/重启 CI [#47214821923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47214821923) 已通过，commit `7fecc4383ecb5af6907174db972cfb4701fcf9e7`。覆盖 Flag/Challenge 同步、单镜像构建、MariaDB/Django 启动、Nginx/Gunicorn/OpenSSH 健康、ImageField 上传、注册/登录/发帖/搜索/联系人/评论/私信/点赞/Explore、Mikey 可读 Django settings/数据库并连接本机 DB、Mikey/Sandy 文件权限、原题 root 凭据备份和重启恢复。镜像 392,610,759 bytes（约 374.4 MiB）；首次运行 206.3 MiB/30 PIDs，重启后 180.9 MiB/27 PIDs。**完整玩家侧攻击链尚待人工逐阶段验证；按项目规则不在 CI 执行完整攻击链，HackNet 仍不得合并或标记完成。**
+下一项收尾任务为 **HTB Conversor Root closeout**：现有 Web/User 两阶段已在 main，needrestart 3.7 / CVE-2024-48990 的 Root 阶段仍待完整验收。仍按单机、一次一台推进，不涉及 Worker。
 
 候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
