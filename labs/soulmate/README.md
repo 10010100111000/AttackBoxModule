@@ -1,6 +1,6 @@
 # HTB Soulmate — TryToPwn reconstruction
 
-**Status:** implementation in progress; the complete image now includes the pinned real CrushFTP 10.8.0 build 4 binary, and player-side CVE/VFS/PHP/SSH acceptance is wired into GitHub Actions. Do not merge or publish until the latest full workflow passes.
+**Status:** full player-side E2E, business-flow and restart-persistence acceptance passed in GitHub Actions [#47439017337](https://github.com/10010100111000/AttackBoxModule/actions/runs/47439017337). Ready for main-branch integration. GHCR publication remains disabled until CrushFTP redistribution/hosted-training rights are confirmed.
 
 - Source write-up: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html
 - Selected branch: \`lab/htb-soulmate\`
@@ -31,7 +31,7 @@ The PHP dating application is a functional reconstruction of the public behavior
 | Profile management | \`/profile.php\` | Updates name, biography, interests, phone and profile image |
 | Sign-out | \`/logout.php\` | Validates CSRF, destroys the session and returns to sign-in |
 
-The public landing page does not enumerate private member profiles. The full player-side workflow exercises registration, sign-in, dashboard/profile editing, valid and invalid profile-image uploads, logout, session enforcement, and persistence of the account/profile/image after a real container restart. The CrushFTP test separately creates an account through the actual CVE-2025-31161 endpoint, reads the Admin checkpoint through the VFS file-transfer API, uploads the fixed PHP checkpoint probe through VFS, and verifies that PHP-FPM executes it as `www-data`. The same workflow then follows the discovered Erlang credential through OpenSSH and the loopback Erlang Shell to the User and Root checkpoints.
+The public landing page does not enumerate private member profiles. The full player-side workflow exercises registration, sign-in, dashboard/profile editing, valid and invalid profile-image uploads, logout, session enforcement, and persistence of the account/profile/image after a real container restart. The CrushFTP test separately creates an account through the actual CVE-2025-31161 endpoint, reads the Admin checkpoint through the VFS file-transfer API, uploads the fixed PHP checkpoint probe through VFS, and verifies that PHP-FPM executes it as `www-data`. The workflow then uses the discovered credential for the OpenSSH foothold, forwards loopback TCP/2222, verifies CVE-2025-32433 pre-authentication root execution, and independently verifies the authenticated Erlang REPL alternative.
 
 ## Intended learning path and Flags
 
@@ -83,4 +83,12 @@ The CI builds the complete CrushFTP-containing image on an ephemeral runner and 
 - Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
 - CrushFTP, when present, runs as an unprivileged service account in a dedicated webupload group. It can create files in the public document root but cannot traverse the private SQLite data directory or read the Erlang startup configuration. PHP-FPM can read the SQLite database and startup configuration and can write profile images; the exploit-created admin account's VFS mapping exposes the public document root for upload.
 - Erlang SSH stays loopback-only at 127.0.0.1:2222. EPMD binds to all container interfaces on TCP/4369 as observed on the source host, but Docker does not publish that port. OpenSSH port forwarding is limited to 127.0.0.1:2222.
-- The previous core-only engineering baseline measured **215,751,113 bytes**, **68.41 MiB** RSS and **37 PIDs** under a 512 MiB limit. The full CrushFTP image will be measured separately by the updated CI; do not reuse the core-only figures as full-image metrics.
+- The full CrushFTP image measured **308,087,799 bytes** (about **293.8 MiB**). The complete target used **182.2 MiB** RSS and **95 PIDs** under a 1 GiB CI memory limit. These are full-image measurements from CI #47439017337.
+
+
+## References
+
+- [0xdf — HTB Soulmate](https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html) — authenticated Erlang REPL route and service investigation
+- [Erlang/OTP security advisory — CVE-2025-32433](https://github.com/erlang/otp/security/advisories/GHSA-37cp-fgq5-7wc2)
+- [CVE-2025-32433 technical write-up](https://www.0x00jeff.com/posts/erlang-otp-ssh-preauth-rce/)
+- [CVE-2025-32433 proof of concept](https://github.com/0xPThree/cve-2025-32433)
