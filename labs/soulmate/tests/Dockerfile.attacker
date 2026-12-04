@@ -1,5 +1,0 @@
-FROM python:3.12-slim
-WORKDIR /opt/soulmate-tests
-RUN pip install --no-cache-dir requests==2.32.3 paramiko==3.5.1
-COPY acceptance.py /opt/soulmate-tests/acceptance.py
-ENTRYPOINT ["python","/opt/soulmate-tests/acceptance.py"]
