@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-04",
+  "updated_on": "2026-12-05",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "soulmate_in_progress",
-    "note": "Soulmate is the current single active new Lab on lab/htb-soulmate. The PHP/SQLite, Nginx, OpenSSH and OTP 27.3.2 (ERTS 15.2.5) scaffold plus five Flag/six Challenge structure are in progress. The proprietary CrushFTP dependency is gated on an authorized archive and licensing review. Do not select another new Lab or claim completion until full target E2E, image measurements, docs and CI are complete. Worker deployment remains out of scope.",
+    "note": "Soulmate is the current single active new Lab on lab/htb-soulmate. Core CI run 47419871451 passed build, startup/health, PHP syntax, five Flag placement and permissions, service identity and listener-boundary checks. The core-only image measured 215,751,113 bytes and 68.41 MiB RSS / 37 PIDs under a 512 MiB limit. The proprietary CrushFTP dependency remains gated on an authorized 10.8.0 build 4 archive and licensing review. Do not select another new Lab or claim completion until the real CrushFTP exploit/VFS path, full player chain, full licensed image measurements, docs and CI are complete. Worker deployment remains out of scope.",
     "items": [
       {
         "platform": "htb",
@@ -319,7 +319,7 @@
           "Reproduce the source-documented loopback Erlang SSH Shell running as root; retrieve the Root Flag"
         ],
         "merge_status": "single_target_implementation_in_progress",
-        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.3.2 source-build scaffold, five versioned Flag seeds (Admin/Web/User/Root stored at their intended checkpoints; Web in SQLite and Credential in the Erlang startup configuration) and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. No full CrushFTP/VFS/Web-to-Root acceptance or GHCR publication is claimed until authorized binary use and redistribution terms are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance. The source fingerprint is ERTS 15.2.5, which corresponds to Erlang/OTP 27.3.2 (not OTP 27.2.5). The source build is pinned to upstream commit 7b8942ef7b540bbd1393999e56d0e96b6ab3c276 and checks the installed OTP_VERSION file. The source-documented Root primitive is authentication to loopback Erlang SSH as ben followed by an Eshell running as root; CVE-2025-32433 is not the attack path. The Web Flag is stored in the SQLite app_settings.web_flag row; the Credential Flag is embedded in the Erlang startup script's TTP_CREDENTIAL_FLAG comment; neither is baked as a standalone text file."
+        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.3.2 source-build scaffold, five versioned Flag seeds (Admin/Web/User/Root stored at their intended checkpoints; Web in SQLite and Credential in the Erlang startup configuration) and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. Core CI #47419871451 passed: reproducible core-only build, container health, PHP syntax, all five Flag placements/permissions, service identities and private listener boundaries. Measured core-only image: 215,751,113 bytes; runtime: 68.41 MiB RSS and 37 PIDs under a 512 MiB limit. No real CrushFTP CVE/VFS/Web-to-Root acceptance, full licensed image measurement or GHCR publication is claimed until the authorized vendor archive and hosted-use permission are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance. The source fingerprint is ERTS 15.2.5, which corresponds to Erlang/OTP 27.3.2 (not OTP 27.2.5). The source build is pinned to upstream commit 7b8942ef7b540bbd1393999e56d0e96b6ab3c276 and checks the installed OTP_VERSION file. The source-documented Root primitive is authentication to loopback Erlang SSH as ben followed by an Eshell running as root; CVE-2025-32433 is not the attack path. The Web Flag is stored in the SQLite app_settings.web_flag row; the Credential Flag is embedded in the Erlang startup script's TTP_CREDENTIAL_FLAG comment; neither is baked as a standalone text file."
       }
     ],
     "selected_next_new_lab": null
