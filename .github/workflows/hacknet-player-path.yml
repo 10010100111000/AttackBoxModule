@@ -67,7 +67,7 @@ jobs:
               test -s /usr/share/wordlists/rockyou.txt.gz
               # Paramiko 5 removed Ed25519Key.generate; provide the equivalent
               # supported RSA key generator for this verifier run.
-              python3 -c "import paramiko, runpy, sys; paramiko.Ed25519Key.generate = staticmethod(lambda: paramiko.RSAKey.generate(2048)); sys.argv = ['/opt/player_path.py', '--base-url', 'http://hacknet-target', '--ssh-host', 'hacknet-target', '--ssh-port', '22', '--http-host', 'hacknet.trytopwn.test', '--wordlist', '/usr/share/wordlists/rockyou.txt.gz', '--workdir', '/tmp/hacknet-player-path']; runpy.run_path('/opt/player_path.py', run_name='__main__')
+              python3 -c "import paramiko, runpy, sys; paramiko.Ed25519Key.generate = staticmethod(lambda: paramiko.RSAKey.generate(2048)); sys.argv = ['/opt/player_path.py', '--base-url', 'http://hacknet-target', '--ssh-host', 'hacknet-target', '--ssh-port', '22', '--http-host', 'hacknet.trytopwn.test', '--wordlist', '/usr/share/wordlists/rockyou.txt.gz', '--workdir', '/tmp/hacknet-player-path']; runpy.run_path('/opt/player_path.py', run_name='__main__')"
             '
 
       - name: Inspect target logs if player-path acceptance fails
