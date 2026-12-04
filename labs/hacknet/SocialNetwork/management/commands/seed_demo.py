@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone as datetime_timezone
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
-from django.db import connection, transaction
+from django.db import transaction
 
 from SocialNetwork.models import ContactLink, SocialArticle, SocialComment, SocialUser
 
@@ -96,9 +96,20 @@ class Command(BaseCommand):
             raise RuntimeError("HackNet seed accounts must preserve original IDs 1 through 25")
         author_ids = [user_id for user_id in seed_ids if user_id != 18]
         # The reference machine's first player-created SocialUser is ID 27.
-        # Preserve the gap at 26 rather than shifting the original 25 accounts.
-        with connection.cursor() as cursor:
-            cursor.execute("ALTER TABLE SocialNetwork_socialuser AUTO_INCREMENT = 27")
+        # Reserve and remove ID 26 so MySQL advances AUTO_INCREMENT without
+        # shifting the original 25 account IDs or running DDL in atomic().
+        if not SocialUser.objects.filter(pk=26).exists():
+            reserved = SocialUser.objects.create(
+                pk=26,
+                email="reserved-id-26@hacknet.trytopwn.test",
+                username="reserved-id-26",
+                password="reserved",
+                picture="avatar.svg",
+                about="",
+                is_public=False,
+                is_hidden=True,
+            )
+            reserved.delete()
         for username, expected_id in REFERENCE_USER_IDS.items():
             if users_by_name[username].pk != expected_id:
                 raise RuntimeError(
