@@ -1,0 +1,95 @@
+# Strutted — single-container HTB reproduction
+
+**Status:** Three-Flag implementation and target-specific CI acceptance passed. Development branch: `lab/htb-strutted`. The Lab is ready for final documentation/catalog review before PR.
+
+## Reference and fidelity
+
+- Original: [HTB Strutted](https://www.hackthebox.com/machines/strutted), Linux / Medium, released 2025-01-23.
+- Technical reference: [0xdf — HTB Strutted](https://0xdf.gitlab.io/2025/01/28/htb-strutted.html).
+- Security advisory: [Apache Struts S2-067 / CVE-2024-53677](https://cwiki.apache.org/confluence/display/WW/S2-067).
+- The original downloadable application bundle is described in public writeups. This Lab does not redistribute that bundle or copy its custom source. The image-hosting business is independently implemented for TryToPwn.
+- The vulnerable component is the real Apache Struts 6.3.0.1 release and its legacy `FileUploadInterceptor`. The upload action uses the actual Struts interceptor/parameter-binding path and file persistence; it is not a fake API or payload-string simulator.
+- The application uses real SQLite persistence for image-to-share-link mappings and Web Flag storage, real Tomcat/JSP execution, Ubuntu OpenSSH, Nginx and tcpdump.
+
+## Topology
+
+One Ubuntu 22.04 target container:
+- TCP/80: Nginx reverse proxy to loopback Tomcat 9.0 and Struts 6.3.0.1 WAR.
+- TCP/22: OpenSSH for james.
+- Local SQLite database for share-link metadata and the Web Flag.
+- Tomcat 8080 and SQLite are not published. Only HTTP and SSH are exposed.
+- No second target container, Docker socket, host access or container escape is part of the Lab.
+
+## Learning stages and Flags
+
+One Lab, two Challenge definitions, one immutable image release, three distinct Flags:
+
+1. **Web service account — Web Flag (additional TryToPwn stage):** exploit the genuine Struts file-upload parameter-binding flaw to execute as Tomcat; retrieve the Web Flag from the application's SQLite `APP_CONFIG` table. The database directory is accessible to Tomcat but not to james.
+2. **James — User Flag:** inspect the real Tomcat configuration exposed by the Web foothold, identify the credential reused by the `james` SSH account, log in over OpenSSH and retrieve the User Flag.
+3. **Root — Root Flag:** from james, audit sudo and the real tcpdump post-rotation helper boundary; the second Challenge reuses the User Flag and adds Root.
+
+The Web Challenge asks for Web + User Flags. The Linux Privilege Escalation Challenge reuses User + Root Flags. The additional Web Flag is a TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
+
+## Normal business acceptance
+
+| Visible operation | Route | Expected behavior | Verification |
+|---|---|---|---|
+| Home / uploader | `/` | Render upload form and format/size guidance | Passed baseline CI |
+| Image upload | `POST /upload.action` | Validate image content type and magic bytes; persist file and metadata | Passed baseline CI |
+| Share link | `/s/{id}` | Resolve an existing short ID from SQLite and render the image | Passed baseline CI |
+| Direct image | `/uploads/{timestamp}/{name}` | Serve uploaded image bytes | Passed baseline CI |
+| How it works | `/how` | Explain the ordinary upload/share flow | Passed baseline CI |
+| About us | `/about` | Present service information | Passed baseline CI |
+| Project bundle | `/download.action` | Return a real ZIP containing the Maven source/build context | Passed baseline CI |
+| Invalid upload / unknown share | Upload form / `/s/{id}` | Show useful errors; unknown share returns 404 | Passed baseline CI |
+
+The copy-link control includes an HTTP-compatible fallback. No third-party CDN is required for the site's primary pages.
+
+## Runtime identities and permissions
+
+| Identity | Purpose | Expected boundary |
+|---|---|---|
+| `tomcat` | Runs the real Struts application | Can read the Web Flag database and Tomcat configuration; cannot read James or Root Flags |
+| `james` | SSH user | Can read User Flag and run the configured tcpdump sudo command; cannot read the Web database or Root Flag |
+| `root` | System administrator | Can read Root Flag |
+
+The live Tomcat configuration intentionally retains the commented sample administrator credential reused by the james SSH account. The sample configuration distributed from `/download.action` is not the live configuration. The runtime normalizes tcpdump to `/usr/sbin/tcpdump` so the sudo rule retains the original command path. Tomcat is started with `no_new_privs` to keep Web RCE within the application-service privilege boundary.
+
+## Exact component versions from baseline CI
+
+| Component | Version |
+|---|---|
+| Apache Struts | 6.3.0.1 |
+| Apache Tomcat | 9.0.58-1ubuntu0.2 |
+| OpenJDK | 17.0.21.1+2-1~22.04.1 |
+| Nginx | 1.18.0-6ubuntu14.24 |
+| OpenSSH | 1:8.9p1-3ubuntu0.18 |
+| tcpdump | 4.99.1-3ubuntu0.2 |
+
+These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the intentionally vulnerable upstream dependency required for the isolated lab.
+
+## Verification evidence
+
+**Final target-specific CI #47363738789** passed:
+- Immutable Flag manifest, image seeds and Challenge Quiz answers match.
+- Multi-stage image build and one-container startup; Nginx, Tomcat, SSH daemon and application routes healthy.
+- SSH port reachable; password authentication as `james` succeeds and returns the exact User Flag.
+- Real image upload, SQLite share-link persistence, share page and direct image retrieval.
+- Invalid image rejection, unknown share 404 and project ZIP download.
+- Harmless JSP uploaded through the real Struts 6.3.0.1 legacy interceptor; the JSP executed as `tomcat` and queried the actual SQLite `APP_CONFIG.web_flag` value (CVE-2024-53677 mechanism).
+- The JSP-returned Web Flag exactly matches the immutable release manifest; `james` cannot read the database.
+- User and Root Flag locations and permissions match the manifest; Tomcat cannot read the User Flag; james cannot read the Root Flag.
+- Tomcat has `NoNewPrivs=1`; james has the real sudo tcpdump command.
+- tcpdump post-rotation helper executed with effective UID 0 and verified that `/root/root.txt` is readable.
+- Container restart and health recovery.
+
+Measured image size: **192,968,109 bytes**. Memory after restart: **168.3 MiB**; PIDs: **50**.
+
+**Verification boundary:** each important stage has a dedicated passing CI check, but CI does not yet execute one uninterrupted player session that extracts the SSH credential through Web RCE and then continues through SSH to Root. The SSH test uses the known lab credential, and the tcpdump helper test verifies UID 0 and Root Flag readability. Do not describe these independent checks as a full-chain E2E run.
+
+## Reproduction constraints and differences
+
+- The custom Strutted application is independently implemented from public behavior and evidence; it is not claimed to be the original HTB source.
+- The app keeps the observed home, How, About, upload, share and downloadable project-bundle workflows. The original clipboard behavior is improved for non-secure HTTP contexts.
+- The Root stage depends on the normal Docker `NET_RAW` capability for packet capture; no privileged mode is required.
+- A single uninterrupted Web RCE → credential discovery → SSH → Root player session remains an optional additional E2E check; the Web, SSH and tcpdump helper stages have independent passing CI evidence. Worker deployment is outside this Lab's scope.

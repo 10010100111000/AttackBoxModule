@@ -102,9 +102,27 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "artificial",
-    "note": "Conversor 已通过 PR #205 合并 main，三阶段 Web→User→Root 完整玩家侧 E2E #47198016385 与 GHCR 发布 #47198016122 成功。Imagery 已通过 PR #201 合并，主分支三 Flag E2E #47198016202 与 GHCR 发布 #47198016122 成功。当前优先完成已存在的 HTB Artificial PR #115：分支严重落后 main，先同步最新主分支并完成四阶段 E2E；在 Artificial 完成前不启动 Bamboo 或其他新 Lab。Worker 部署不属于本制作流程。",
+    "recommended_next": "strutted",
+    "note": "用户已明确将当前新靶机改为 HTB Strutted。Strutted 单容器实现、三枚 Flag、正常业务、真实 Struts CVE、JSP 直接读取 SQLite Web Flag、SSH 登录、tcpdump root-helper 分阶段 CI #47363738789 均通过；完整题解母稿、两道派生 Challenge Writeup 与目录统计已同步。准备进行一次集中 PR；未声称一次连续 Web→SSH→Root 玩家 E2E。Bamboo 因 PaperCut NG 再分发授权未确认而暂停；Artificial PR #115 保留但不再是当前活动靶机。单次只推进一台新 Lab；Worker 部署不属于本流程。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "strutted",
+        "name": "Strutted",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction_with_additional_web_flag",
+        "branch": "lab/htb-strutted",
+        "source_url": "https://0xdf.gitlab.io/2025/01/28/htb-strutted.html",
+        "intended_stages": [
+          "Real Apache Struts 6.3.0.1 CVE-2024-53677 legacy FileUploadInterceptor path traversal executes JSP as tomcat; retrieve Web Flag from SQLite APP_CONFIG",
+          "Read Tomcat configuration, reuse the credential for real OpenSSH james login and retrieve User Flag",
+          "Use sudo tcpdump post-rotation -z helper with -Z root to cross the local privilege boundary and retrieve Root Flag"
+        ],
+        "merge_status": "stage_ci_passed_writeup_catalog_pr_review_pending",
+        "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated CI #47363738789 passed normal business, real Struts JSP execution as tomcat with a JDBC query of the SQLite Web Flag, exact Manifest comparison, james SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. Lab writeup mother, both generated Challenge writeups and generated catalog reports are synchronized. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed. Ready for one consolidated PR; do not publish the image until merged and main CI passes."
+      },
       {
         "platform": "htb",
         "id": "perfection",
@@ -270,9 +288,9 @@
         "platform": "htb",
         "id": "artificial",
         "name": "Artificial",
-        "status": "implementation_in_progress",
+        "status": "deprioritized",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
           "Real HDF5 Lambda deserialization Web foothold",
@@ -280,17 +298,17 @@
           "Backrest archive disclosure checkpoint",
           "Real Backrest Run Command / Restic password-command Root"
         ],
-        "merge_status": "pr_115_open_needs_latest_main_sync_and_full_chain_e2e",
+        "merge_status": "pr_115_open_paused_user_selected_strutted",
         "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
-        "note": "PR #115 已有单容器四 Flag 实现草案；当前分支 381 commits behind main，未完成验收。先同步最新 main 并完成独立四阶段玩家侧 E2E；不与 Bamboo 并行。"
+        "note": "PR #115 保留在仓库，但用户已改选 Strutted 作为当前活动 Lab；Artificial 暂停，不与 Strutted 并行推进。若之后恢复，需先同步最新 main 并重新执行其四阶段验收。"
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "artificial",
-      "name": "Artificial",
-      "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
-      "stage": "existing_pr_115_needs_latest_main_sync_and_full_chain_acceptance"
+      "id": "strutted",
+      "name": "Strutted",
+      "source_url": "https://0xdf.gitlab.io/2025/01/28/htb-strutted.html",
+      "stage": "stage_ci_passed_writeup_catalog_pr_review_pending"
     }
   },
   "inventories": {

@@ -1,0 +1,102 @@
+name: Strutted Lab acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-strutted
+    paths:
+      - "labs/strutted/**"
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-linux/**"
+      - "scripts/generate_strutted_release.py"
+      - ".github/workflows/strutted-lab.yml"
+  pull_request:
+    paths:
+      - "labs/strutted/**"
+      - "challenges/strutted-web/**"
+      - "challenges/strutted-linux/**"
+      - "scripts/generate_strutted_release.py"
+      - ".github/workflows/strutted-lab.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify generated Lab skill coverage reports
+        run: python3 scripts/generate_lab_skill_coverage.py --check
+      - name: Verify Lab writeup derivation
+        run: python3 scripts/sync_challenge_writeups.py --lab strutted --check
+      - name: Verify immutable release and Quiz answers
+        run: |
+          python3 scripts/generate_strutted_release.py --version 1.0.0 --check
+          python3 scripts/sync_challenge_writeups.py --lab strutted --check
+          git diff --exit-code -- labs/strutted/flags challenges/strutted-web challenges/strutted-linux
+      - name: Build target image
+        run: docker build --pull -t strutted:ci ./labs/strutted
+      - name: Start one target container
+        run: |
+          docker run -d --name strutted-ci \
+            -p 127.0.0.1:18080:80 -p 127.0.0.1:10022:22 \
+            strutted:ci
+      - name: Wait for health
+        run: |
+          for attempt in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' strutted-ci)
+            echo "health=$status attempt=$attempt"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            if [ "$status" = "unhealthy" ]; then docker logs strutted-ci; exit 1; fi
+            sleep 5
+          done
+          docker logs strutted-ci
+          exit 1
+      - name: Verify exposed SSH port
+        run: python3 -c "import socket; socket.create_connection(('127.0.0.1', 10022), 5).close()"
+      - name: Verify james SSH authentication and User Flag
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends sshpass
+          python3 labs/strutted/tests/ssh-login-smoke.py
+      - name: Verify normal Web business
+        run: python3 labs/strutted/tests/smoke.py --base-url http://127.0.0.1:18080
+      - name: Verify the real vulnerable upload mechanism
+        run: python3 labs/strutted/tests/test_cve_2024_53677.py --base-url http://127.0.0.1:18080
+      - name: Remove temporary vulnerability probe
+        if: always()
+        run: docker exec strutted-ci rm -f /var/lib/tomcat9/webapps/ROOT/strutted-ci-probe.jsp || true
+      - name: Verify Flag locations, permissions and privilege boundaries
+        run: |
+          docker cp labs/strutted/tests/engineering.sh strutted-ci:/tmp/engineering.sh
+          docker exec strutted-ci bash /tmp/engineering.sh
+      - name: Verify container Flags against immutable release
+        run: python3 labs/strutted/tests/verify_release_in_container.py
+      - name: Verify tcpdump post-rotation helper identity
+        run: |
+          docker cp labs/strutted/tests/tcpdump-helper-smoke.sh strutted-ci:/tmp/tcpdump-helper-smoke.sh
+          docker exec --user james strutted-ci bash /tmp/tcpdump-helper-smoke.sh
+      - name: Verify restart recovery
+        run: |
+          docker restart strutted-ci
+          for attempt in $(seq 1 40); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' strutted-ci)
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            sleep 5
+          done
+          docker logs strutted-ci
+          exit 1
+      - name: Report image and runtime footprint
+        run: |
+          docker image inspect strutted:ci --format 'image_bytes={{.Size}}'
+          docker stats --no-stream strutted-ci
+          docker exec strutted-ci dpkg-query -W tomcat9 nginx openssh-server tcpdump openjdk-17-jre-headless
+          docker inspect -f 'health={{.State.Health.Status}} pids={{.State.Pid}}' strutted-ci
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs strutted-ci || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f strutted-ci || true

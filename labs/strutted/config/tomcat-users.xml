@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tomcat-users xmlns="http://tomcat.apache.org/xml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://tomcat.apache.org/xml tomcat-users.xsd" version="1.0">
+  <!-- Sample administrator account retained from the deployment template; it is not an active Manager account. -->
+  <!-- <user username="admin" password="IT14d6SSP81k" roles="manager-gui,admin-gui"/> -->
+</tomcat-users>
