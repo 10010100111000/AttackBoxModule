@@ -10,10 +10,10 @@
 ## Overall coverage
 
 - **51** Labs in the current catalog: **49 Web Labs** and **2 non-Web/service Labs**.
-- **48 / 49** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
+- **49 / 49** Web Labs declare `validated_skills`; **0** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **62 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **134** passing Lab-to-skill mappings across those 62 skills.
+- **137** passing Lab-to-skill mappings across those 62 skills.
 - **16 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 6 / 9 | `alert`、`code`、`forge`、`health`、`imagery`、`inject`、`intense`、`previous`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `conversor`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `boardlight`、`cat`、`code`、`conversor`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`health`、`imagery`、`nocturnal`、`perfection`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`cat`、`code`、`conversor`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`health`、`imagery`、`nocturnal`、`perfection`、`race` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`conversor`、`environment`、`nibbles`、`soccer`、`strutted`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -42,7 +42,7 @@
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 0 / 8 | — |
 | WebSockets (`websockets`) | 1 / 5 | `soccer` |
-| Insecure deserialization (`deserialization`) | 2 / 7 | `nodeblog` |
+| Insecure deserialization (`deserialization`) | 2 / 7 | `artificial`、`nodeblog` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 0 / 6 | — |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`perfection`、`race` |
@@ -110,7 +110,7 @@
 | **cat** | xss, sqli, information_disclosure, service_pivot, cms_vulnerability | 在同一靶机内串联两个真实 Stored XSS 信任边界、SQLite 专属 stacked-query 文件写入、Linux 日志凭据横向移动，以及 loopback-only Gitea/SMTP 服务枢纽；可拆为 Web、Linux 和综合三道 Challenge。 | `xss.stored`<br>`xss.cross-user-action`<br>`sqli.stacked-query`<br>`sqli.file-operations`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-tunneling`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
 | **delivery** | business_logic, service_pivot, auth_session, information_disclosure | One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities. | `business_logic.type-trust`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`auth_session.weak-password-controls` | — | E2E 通过 |
 | **strutted** | file_upload, file_read, information_disclosure, service_pivot | One target covers Java Web file-upload path traversal, a distinct Web service-account Flag, SSH credential reuse, and a native Linux sudo/tcpdump root boundary. | `file_upload.path-override` | `information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | E2E 通过 |
-| **artificial** | deserialization, information_disclosure, service_pivot, command_injection | One integrated chain connects ML model deserialization, application database discovery, Linux credentials, backup administration and the root service boundary. Focused Web and integrated Linux Challenges reuse one target. | — | `deserialization.unsafe-parse` | 待验收 |
+| **artificial** | deserialization, information_disclosure, service_pivot, exposed_interface | One integrated chain connects ML model deserialization, application database discovery, Linux credentials, backup administration and the root service boundary. Focused Web and integrated Linux Challenges reuse one target. | `deserialization.unsafe-parse`<br>`information_disclosure.backup-files`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
