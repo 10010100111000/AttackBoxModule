@@ -149,12 +149,13 @@
       "The full player path ran from an independent Kali AttackBox container to a fresh target on a private Docker bridge, with no host-published target ports."
     ],
     "not_yet_verified": [],
-    "ci_scope": "CI intentionally stops at immutable Flags, build/startup, normal business, per-user filesystem permissions, cache/backup/key artifacts, health, restart and measured footprint. It does not run the full player attack chain.",
+    "ci_scope": "The standard build-smoke workflow stops at engineering, normal-business, original seed integrity, filesystem boundaries, artifact checks, restart persistence and footprint. The separate non-gating player-path workflow runs an independent Kali AttackBox and fresh target on a private Docker bridge, with no published target ports.",
     "manual_player_path": "labs/hacknet/tests/PLAYER_PATH_VERIFICATION.md",
     "manual_player_path_status": "verified",
     "manual_player_path_helper": "labs/hacknet/tests/run_player_path.py",
     "player_path_run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47415431894",
-    "player_path_commit": "632e03fc5c3149d4d3af0a800bda6fed5fc24acc"
+    "player_path_commit": "632e03fc5c3149d4d3af0a800bda6fed5fc24acc",
+    "player_path_workflow": ".github/workflows/hacknet-player-path.yml"
   },
   "measured_runtime": {
     "image_bytes": 392669204,
