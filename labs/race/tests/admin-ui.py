@@ -91,7 +91,7 @@ def main():
                     el.dispatchEvent(new Event("change", {bubbles: true}));
                 }""")
             # Grav renders this select through Selectize; leave its native default page type selected.
-            modal.locator('button[type="submit"].success').click()
+            modal.locator('button.success').click()
             page.wait_for_url(re.compile(rf"/racers/admin/pages/{SLUG}(?:[/?#]|$)"), timeout=20000)
 
             # Save page content through the real editor.
