@@ -1,0 +1,62 @@
+name: Artificial six-stage authoring and Flag validation
+on:
+  pull_request:
+    paths:
+      - "labs/artificial/**"
+      - "challenges/artificial/**"
+      - "challenges/artificial-web/**"
+      - "scripts/generate_artificial_release.py"
+      - "scripts/test_generate_artificial_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - ".github/workflows/artificial-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test versioned Flag generator
+        run: python3 scripts/test_generate_artificial_release.py
+      - name: Verify generated Challenge writeups
+        run: |
+          set -euo pipefail
+          python3 scripts/sync_challenge_writeups.py --lab artificial
+          python3 scripts/sync_challenge_writeups.py --lab artificial --check
+      - name: Verify six Flags, real seeds and Challenge answer synchronization
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re
+          names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
+          manifest = json.loads(pathlib.Path("labs/artificial/flags/releases/1.0.0.json").read_text())
+          flags, secrets = manifest["flags"], manifest["secrets"]
+          pattern = r"TTP\\{[a-z2-7]{16}\\}"
+          assert manifest["lab"] == "artificial" and manifest["version"] == "1.0.0"
+          assert set(flags) == set(names) and len(set(flags.values())) == 6
+          assert all(re.fullmatch(pattern, flags[name]) for name in names)
+          assert set(secrets) == {"flask_session_key", "backrest_jwt_secret"}
+          assert len(secrets["flask_session_key"]) == 64 and len(secrets["backrest_jwt_secret"]) == 64
+          assert secrets["flask_session_key"].startswith(flags["web"])
+          assert secrets["backrest_jwt_secret"].startswith(flags["backrest_jwt"])
+          for name in ("database", "user", "root"):
+              assert pathlib.Path(f"labs/artificial/flags/{name}.txt").read_text().strip() == flags[name]
+          assert pathlib.Path("labs/artificial/flags/backrest_jwt_secret.txt").read_text() == secrets["backrest_jwt_secret"]
+          assert f'FLASK_SECRET_KEY="{secrets["flask_session_key"]}"' in pathlib.Path("labs/artificial/config/supervisord.conf").read_text()
+          root_config = json.loads(pathlib.Path("labs/artificial/config/root-scripts-config.json").read_text())
+          assert root_config["audit_reference"] == flags["backrest_snapshot"]
+          answers = lambda p: re.findall(r'(?m)^answer: "([^\"]+)"$', pathlib.Path(p).read_text())
+          assert answers("challenges/artificial-web/Artificial Web.md") == [flags["web"], flags["database"]]
+          assert answers("challenges/artificial/Artificial.md") == [flags[name] for name in names]
+          assert not pathlib.Path("labs/artificial/flags/web.txt").exists()
+          assert not pathlib.Path("labs/artificial/flags/backrest.txt").exists()
+          print("PASS: six-stage Manifest, signing keys, SQLite seed, root config and Challenge answers")
+          PY
+      - name: Python syntax validation
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_artificial_release.py scripts/test_generate_artificial_release.py labs/artificial/app/app.py labs/artificial/app/seed_db.py
+          bash -n labs/artificial/scripts/entrypoint.sh
+          bash -n labs/artificial/scripts/root-cleanup.sh

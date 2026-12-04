@@ -1,0 +1,8 @@
+{
+  "profile": "nightly-root-backup",
+  "retention": {
+    "daily": 7,
+    "weekly": 4
+  },
+  "audit_reference": "TTP{lv7gouaendruxify}"
+}
