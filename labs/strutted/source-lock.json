@@ -106,7 +106,7 @@
     "user_flag": "passed_ci_openssh_password_login_as_james_returns_exact_manifest_user_flag",
     "root_flag": "passed_ci_tcpdump_post_rotation_helper_executes_as_uid_0_and_can_read_root_flag"
   },
-  "validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499",
+  "validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47363738789",
   "documentation_validation": {
     "mother": "labs/strutted/writeup.md",
     "challenge_mapping": "labs/strutted/writeup-challenges.json",
@@ -115,6 +115,6 @@
       "challenges/strutted-linux/writeup.md"
     ],
     "validation": "scripts/sync_challenge_writeups.py --lab strutted --check",
-    "ci": "passed_in_47362681499"
+    "ci": "passed_in_47363738789"
   }
 }
