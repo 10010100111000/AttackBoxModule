@@ -25,14 +25,14 @@ FLAG = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 LOCATIONS = {
     "web": "SocialUser.moderation_note for backdoor_bandit, exposed by the likes template",
     "user": "/home/mikey/user.txt",
-    "sandy": "The additional public-key UID in Sandy's GPG keyring",
+    "sandy": "/home/sandy/.local/share/.cache/assessment.marker",
     "backup": "Message 53 in backup02.sql.gpg after decrypting the historical snapshot",
     "root": "/root/root.txt",
 }
 PERMISSIONS = {
     "web": "Root-only seed metadata; the value is persisted in the application database",
     "user": "root:mikey 0640",
-    "sandy": "Visible only after obtaining the Sandy execution identity",
+    "sandy": "sandy:sandy 0400; parent directories are private to Sandy",
     "backup": "Encrypted in backup02.sql.gpg; the value is visible after decrypting the snapshot",
     "root": "root:root 0600",
 }
@@ -118,12 +118,12 @@ def main() -> None:
         dockerfile = (LAB / "Dockerfile").read_text(encoding="utf-8")
         archive_script = (LAB / "scripts/setup-archives.sh").read_text(encoding="utf-8")
         required_docker_lines = (
-            "COPY flags/sandy.txt /root/.hacknet-sandy-flag",
+            "COPY flags/sandy.txt /home/sandy/.local/share/.cache/assessment.marker",
             "COPY flags/backup.txt /root/.hacknet-backup-flag",
         )
         if any(line not in dockerfile for line in required_docker_lines):
             raise SystemExit("Dockerfile does not bake both intermediate Flag seeds into root-only paths")
-        if "SANDY_STAGE_FLAG" not in archive_script or "BACKUP_STAGE_FLAG" not in archive_script:
+        if "BACKUP_STAGE_FLAG" not in archive_script:
             raise SystemExit("Archive setup does not consume both intermediate Flag seeds")
 
         for path, stages in CHALLENGES.items():
