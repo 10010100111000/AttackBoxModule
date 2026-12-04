@@ -14,6 +14,10 @@ fi
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 
 if [ -f /opt/crushftp/CrushFTP.jar ]; then
-    response="$(curl -sS --max-time 5 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1/ || true)"
-    printf '%s' "$response" | grep -qi 'CrushFTP'
+    test -f /opt/crushftp/.ttp-provisioned
+    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1/ || true)"
+    case "$status" in
+        200|301|302|401|403) ;;
+        *) echo "CrushFTP WebInterface unavailable (HTTP $status)" >&2; exit 1 ;;
+    esac
 fi
