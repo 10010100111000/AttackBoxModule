@@ -7,7 +7,7 @@ This is a manual acceptance procedure for an isolated HackNet instance. It is de
 - Use a normal, unprivileged AttackBox as the attacker.
 - Access only the published HTTP and SSH ports.
 - Do not use `docker exec`, target filesystem mounts, image-layer inspection, direct target database reads, or test-only routes to recover a Flag.
-- Use a disposable target instance. The cache-poisoning step intentionally causes the next `/explore` request to fail after the pickle side effect runs.
+- Use a disposable target instance. The cache-poisoning step changes the real Django cache Header Registry entry and installs a temporary SSH key for the Sandy stage.
 - Record the target image digest, target IP, time, client versions and each stage result.
 
 ## 1. Web: SSTI and the Web checkpoint
@@ -32,9 +32,9 @@ Expected behavior: the payload is evaluated by Django's real template engine bec
 
 1. As Mikey, inspect `/var/tmp/django_cache`. Confirm the directory is owned by `sandy:www-data` and mode `0777`, while existing `.djcache` files are owned by Sandy and not writable by Mikey.
 2. Request the normal authenticated `/explore` route to ensure Django has populated its cache files.
-3. Preserve the existing cache files by renaming them to names that no longer end in `.djcache`.
-4. Replace the active `.djcache` entries with a Python pickle whose reduce action launches a process as the Gunicorn service identity and appends the attacker's SSH public key to `/home/sandy/.ssh/authorized_keys`. The reference technique is documented in the public HackNet analysis linked from the lab README.
-5. Request `/explore` again. A 500 response is acceptable at this point: Django's FileBasedCache unpickles the first cache object while checking expiry, so the payload can execute before the cache read fails.
+3. Use the exact URL-scoped Header Registry filename for `/explore`. Preserve that one original registry file by renaming it to a backup suffix that no longer ends in `.djcache`.
+4. Write a valid Django FileBasedCache record to the original Header Registry path: a pickled expiry timestamp followed by a zlib-compressed pickle whose reduce action installs the attacker's SSH public key in `/home/sandy/.ssh/authorized_keys`. The payload must return `None` after the side effect so Django treats the registry as a cache miss.
+5. Request `/explore` again. The expected result is HTTP 200: Django reads the expiry, deserializes the compressed payload under Gunicorn's Sandy identity, then treats the returned `None` as a cache miss and continues rendering the normal page. A 500 response is a failed acceptance result.
 6. Authenticate over SSH as Sandy using the matching private key. Confirm `id` reports UID 1001.
 7. Read `/home/sandy/.local/share/.cache/assessment.marker` and submit the Sandy checkpoint Flag.
 
@@ -50,6 +50,20 @@ Expected behavior: the payload executes as the real Gunicorn process user `sandy
 6. Submit the Backup checkpoint Flag.
 
 Expected behavior: GPG decryption must use the recovered private-key passphrase. Do not read root-only files or use the active database to obtain the root credential or Backup Flag.
+
+## Optional network-only verifier
+
+The repository includes `tests/player_path.py`, which automates these player-side steps using HTTP, SSH, SFTP, GPG and Hashcat. From an AttackBox with `requests`, `paramiko`, `gpg`, `gpg2john`, `hashcat` and a local RockYou wordlist installed, run it against a disposable instance:
+
+```sh
+python3 labs/hacknet/tests/player_path.py \\
+  --base-url http://<TARGET_IP> \\
+  --ssh-host <TARGET_IP> \\
+  --http-host hacknet.trytopwn.test \\
+  --wordlist /usr/share/wordlists/rockyou.txt
+```
+
+The helper prints stage results but does not print the recovered Flag values. It intentionally modifies the target cache and Sandy's `authorized_keys`; never run it against a shared or production instance.
 
 ## 5. Root: credential reuse
 
