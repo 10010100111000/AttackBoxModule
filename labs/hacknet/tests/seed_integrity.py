@@ -60,6 +60,7 @@ require(
 
 articles = list(SocialArticle.objects.order_by("pk"))
 require([article.pk for article in articles] == list(range(1, 27)), "The original 26 SocialArticle rows are not present")
+require(sum(article.likes_number for article in articles) == 187, "The original 187 SocialArticle likes rows are not present")
 for article in articles:
     require(
         article.likes_number == article.likes.count(),
