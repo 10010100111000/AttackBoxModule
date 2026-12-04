@@ -88,7 +88,7 @@ def recover_gpg_passphrase(key_file: Path, workdir: Path, wordlist_arg: str) -> 
     raise RuntimeError(f"John Jumbo did not recover the GPG passphrase.\n{detail}")
 
 
-namespace["recover_gpg_passphrase"] = recover_gpg_passphrase
+namespace["main"].__globals__["recover_gpg_passphrase"] = recover_gpg_passphrase
 
 original_print = builtins.print
 
