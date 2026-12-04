@@ -25,17 +25,17 @@ Expected behavior: the payload is evaluated by Django's real template engine bec
 
 1. Use the recovered Mikey credential to authenticate to SSH as `mikey`.
 2. Confirm `id` reports UID 1000.
-3. Read `/home/mikey/user.txt) and submit the User Flag.
+3. Read `/home/mikey/user.txt` and submit the User Flag.
 4. Confirm Mikey cannot read `/root/root.txt`, `/root/hacknet-seed.json`, `/root/.hacknet-backup-flag`, or Sandy's home.
 
 ## 3. Sandy: FileBasedCache pickle deserialization
 
 1. As Mikey, inspect `/var/tmp/django_cache`. Confirm the directory is owned by `sandy:www-data` and mode `0777`, while existing `.djcache` files are owned by Sandy and not writable by Mikey.
-2. Request the normal authenticated `/explore) route to ensure Django has populated its cache files.
+2. Request the normal authenticated `/explore` route to ensure Django has populated its cache files.
 3. Preserve the existing cache files by renaming them to names that no longer end in `.djcache`.
-4. Replace the active `.djcache` entries with a Python pickle whose reduce action launches a process as the Gunicorn service identity and appends the attacker's SSH public key to `/home/sandy/.ssh/authorized_keys). The reference technique is documented in the public HackNet analysis linked from the lab README.
+4. Replace the active `.djcache` entries with a Python pickle whose reduce action launches a process as the Gunicorn service identity and appends the attacker's SSH public key to `/home/sandy/.ssh/authorized_keys`. The reference technique is documented in the public HackNet analysis linked from the lab README.
 5. Request `/explore` again. A 500 response is acceptable at this point: Django's FileBasedCache unpickles the first cache object while checking expiry, so the payload can execute before the cache read fails.
-6. Authenticate over SSH as Sandy using the matching private key. Confirm `id) reports UID 1001.
+6. Authenticate over SSH as Sandy using the matching private key. Confirm `id` reports UID 1001.
 7. Read `/home/sandy/.local/share/.cache/assessment.marker` and submit the Sandy checkpoint Flag.
 
 Expected behavior: the payload executes as the real Gunicorn process user `sandy`, not as root or as Mikey. The target's cache cleanup job runs every five minutes; the cache TTL is 60 seconds.
