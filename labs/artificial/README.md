@@ -35,8 +35,8 @@ The focused Web Challenge assesses stages 1–2. The integrated Linux Challenge 
 
 ## Validation
 
-The dedicated `.github/workflows/artificial-e2e.yml` builds one target and a separate attacker. The independent player verifies all six Flags through the real player-facing paths, including the Backrest Plan/Backup/Snapshot/Restore/download flow and the root-owned Restic password-command path. Final image size, runtime memory and PID count are recorded only after the new six-stage CI passes.
+The generic `.github/workflows/lab-images.yml` builds the target image and checks startup/health on PRs. The independent six-stage player E2E still requires final harness reconciliation; no full six-Flag acceptance is claimed yet.
 
 See [source-lock.json](source-lock.json) and [writeup.md](writeup.md) for source evidence and reconstruction details.
 
-The PR validation workflow generates or reuses the immutable six-Flag release, synchronizes Challenge answers and generated writeups, then runs a separate independent player-side six-stage E2E job. A successful build/health smoke alone is not considered full acceptance.
+The PR authoring workflow generates or reuses the immutable six-Flag release, synchronizes Challenge answers and generated writeups, and validates their consistency. A successful build/health smoke alone is not considered full acceptance.
