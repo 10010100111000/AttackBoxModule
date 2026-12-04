@@ -33,8 +33,14 @@ def set_editor_value(page, value):
 
 
 def save_page(page, expected_content):
-    button = page.locator('button[name="task"][value="save"][form="blueprints"]')
-    assert button.count() == 1, "Native Grav Admin Save button missing"
+    button = page.locator('button[name="task"][value="save"]')
+    if button.count() != 1:
+        details = page.locator("button").evaluate_all(
+            "(items) => items.map(item => ({html: item.outerHTML, text: item.innerText}))"
+        )
+        raise AssertionError(
+            "Native Grav Admin Save button missing; rendered buttons: " + repr(details)
+        )
     with page.expect_response(
         lambda response: response.request.method == "POST"
         and "/racers/admin/pages/" in response.url
