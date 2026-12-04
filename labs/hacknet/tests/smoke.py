@@ -206,6 +206,9 @@ def main() -> None:
     post14_likes = alice.get(BASE + "/likes/14", timeout=15)
     post14_users = ("hexhunter", "rootbreaker", "netninja", "shadowmancer", "stealth_hawk", "virus_viper", "brute_force")
     require(all(f'title="{name}"' in post14_likes.text for name in post14_users), "Post #14 does not match the reference likes set")
+    post15_likes = alice.get(BASE + "/likes/15", timeout=15)
+    post15_users = ("hexhunter", "rootbreaker", "zero_day", "shadowcaster", "blackhat_wolf", "bytebandit", "glitch", "phreaker", "codebreaker", "netninja", "packetpirate", "darkseeker", "trojanhorse", "exploit_wizard", "whitehat", "deepdive", "virus_viper", "brute_force", "shadowwalker")
+    require(all(f'title="{name}"' in post15_likes.text for name in post15_users) and 'title="backdoor_bandit"' not in post15_likes.text, "Post #15 does not match the published likes dataset")
     mikey_posts = []
     for post_number in range(1, 26):
         result = alice.get(BASE + f"/likes/{post_number}", timeout=15)
