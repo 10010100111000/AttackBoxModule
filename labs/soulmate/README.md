@@ -51,10 +51,10 @@ docker buildx build --load -f labs/soulmate/Dockerfile -t ttp-soulmate:core labs
 Full target build, only with an authorized archive and permission to use it:
 
 ```sh
-docker buildx build --load \\
-  --secret id=crushftp_archive,src=/secure/path/CrushFTP10_10.8.0_4.zip \\
-  --build-arg CRUSHFTP_SHA256="$(sha256sum /secure/path/CrushFTP10_10.8.0_4.zip | cut -d' ' -f1)" \\
-  --build-arg CRUSHFTP_REQUIRED=1 \\
+docker buildx build --load \
+  --secret id=crushftp_archive,src=/secure/path/CrushFTP10_10.8.0_4.zip \
+  --build-arg CRUSHFTP_SHA256="$(sha256sum /secure/path/CrushFTP10_10.8.0_4.zip | cut -d' ' -f1)" \
+  --build-arg CRUSHFTP_REQUIRED=1 \
   -t ttp-soulmate:local -f labs/soulmate/Dockerfile labs/soulmate
 ```
 
