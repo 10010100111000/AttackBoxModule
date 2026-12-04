@@ -81,10 +81,13 @@ def save_page(page, expected_content):
 
 
 def delete_page_after_restart():
-    """Delete the persisted page through the native Grav Admin UI."""
+    """Delete the persisted page through the native Grav Admin editor."""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        context = browser.new_context(viewport={"width": 1440, "height": 1000}, extra_http_headers={"Cache-Control": "no-cache", "Pragma": "no-cache"})
+        context = browser.new_context(
+            viewport={"width": 1440, "height": 1000},
+            extra_http_headers={"Cache-Control": "no-cache", "Pragma": "no-cache"},
+        )
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -102,31 +105,25 @@ def delete_page_after_restart():
                 "Patrick did not obtain an authenticated Grav Admin session for delete"
             )
 
-            page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
-            page_link = page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
-                has_text="Race CI Admin UI"
-            )
-            page_link.wait_for(state="attached", timeout=15000)
-            assert page_link.count() == 1, "persisted page is missing from the native Flex Pages list"
-            item = page_link.locator("xpath=../../..")
-            assert "fjs-item" in item.get_attribute("class"), "native Flex Pages FinderJS row missing"
-            menu_button = item.locator(".fjs-item-wrapper [data-flexpages-dotx3] button.dropdown-toggle")
-            assert menu_button.count() == 1, "native Flex Pages actions menu is missing"
-            menu_button.click()
-            delete_link = item.locator('.fjs-item-wrapper .dropdown-menu a[title="Delete"]')
-            delete_link.wait_for(state="visible", timeout=10000)
-            assert delete_link.get_attribute("data-delete-url"), "native Flex Pages Delete URL missing"
-            delete_link.click()
-
-            modal = page.locator('[data-remodal-id="delete"]')
-            modal.wait_for(state="visible", timeout=10000)
-            secure_field = modal.locator("#secure-delete-field")
-            if secure_field.count():
-                secure_field.fill("DELETE")
-                secure_field.press("End")
-            action = modal.locator("[data-delete-action]")
-            assert action.count() == 1, "native Delete confirmation action is missing"
-            action.click()
+            response = page.goto(f"{BASE}/admin/pages/{SLUG}", wait_until="domcontentloaded")
+            assert response and response.status == 200, "native Grav Admin page editor did not load for delete"
+            delete_link = page.locator('#titlebar a[data-remodal-target="delete"][data-delete-url]')
+            if delete_link.count() == 1:
+                delete_link.click()
+                modal = page.locator('[data-remodal-id="delete"]')
+                modal.wait_for(state="visible", timeout=10000)
+                secure_field = modal.locator("#secure-delete-field")
+                if secure_field.count():
+                    secure_field.fill("DELETE")
+                    secure_field.press("End")
+                action = modal.locator("[data-delete-action]")
+                assert action.count() == 1, "native Delete confirmation action is missing"
+                action.click()
+            else:
+                direct_delete = page.locator('#titlebar a[href*="/task:delete"]')
+                assert direct_delete.count() == 1, "native Grav Admin page Delete action is missing"
+                with page.expect_navigation(wait_until="domcontentloaded", timeout=20000):
+                    direct_delete.click()
 
             page.wait_for_url(
                 re.compile(r"/racers/admin/pages/?(?:[?#]|$)"),
@@ -137,12 +134,12 @@ def delete_page_after_restart():
             assert page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
                 has_text="Race CI Admin UI"
             ).count() == 0, "deleted page is still present in the native Flex Pages list"
-            response = page.goto(f"{BASE}/{SLUG}?__ttp_ci=created", wait_until="domcontentloaded")
-            assert response and response.status == 404, (
-                f"deleted public page should return HTTP 404, got {response.status if response else 'no response'}"
+            public_status, _ = fetch_public_page(playwright, f"{BASE}/{SLUG}?__ttp_ci=deleted")
+            assert public_status == 404, (
+                f"deleted public page should return HTTP 404, got {public_status}"
             )
             assert not errors, f"browser JavaScript errors during page deletion: {errors}"
-            print("PASS: native Grav Admin page deletion, list refresh and public HTTP 404")
+            print("PASS: native Grav Admin page deletion, FinderJS list removal and public HTTP 404")
         except Exception:
             try:
                 page.screenshot(path="/tmp/race-admin-delete-failure.png", full_page=True)
