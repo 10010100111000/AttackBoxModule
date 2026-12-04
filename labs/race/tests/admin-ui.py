@@ -51,19 +51,25 @@ def main():
             assert page.locator('input[name="token"]').input_value() == TOKEN
             page.locator('input[name="password"]').fill(PASSWORD)
             page.locator('button[name="task"][value="login.reset"]').click()
-            try:
-                page.wait_for_url(re.compile(r"/racers/login(?:[/?#]|$)"), wait_until="domcontentloaded", timeout=20000)
-            except Exception:
-                print("DEBUG reset URL: " + page.url, file=sys.stderr)
-                print("DEBUG reset page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
-                raise
+            page.wait_for_url(re.compile(r"/racers/login(?:[/?#]|$)"), wait_until="domcontentloaded", timeout=20000)
+            reset_feedback = page.locator("body").inner_text()
+            if "password has been reset" not in reset_feedback.lower() and "password reset" not in reset_feedback.lower():
+                raise AssertionError("native reset form did not confirm password change: " + reset_feedback[:1200])
 
             # Authenticate as Patrick, whose real account ACL permits page management.
-            page.goto(f"{BASE}/admin/login", wait_until="domcontentloaded")
-            page.locator('input[name="data[username]"]').fill("patrick")
-            page.locator('input[name="data[password]"]').fill(PASSWORD)
+            login_response = page.goto(f"{BASE}/admin/login", wait_until="domcontentloaded")
+            assert login_response and login_response.status == 200, "Grav Admin login page did not load"
+            username_field = page.locator('input[name="data[username]"]')
+            password_field = page.locator('input[name="data[password]"]')
+            assert username_field.count() == 1 and password_field.count() == 1, "native Admin login fields missing"
+            username_field.fill("patrick")
+            password_field.fill(PASSWORD)
             page.locator('button[name="task"][value="login"]').click()
-            page.locator("#admin-topbar").wait_for(state="visible", timeout=20000)
+            page.wait_for_load_state("domcontentloaded")
+            if page.locator("#admin-topbar").count() != 1:
+                print("DEBUG Admin login URL: " + page.url, file=sys.stderr)
+                print("DEBUG Admin login page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
+                raise AssertionError("Patrick did not obtain an authenticated Grav Admin session")
             page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
             if page.locator("#admin-topbar").count() != 1:
                 print("DEBUG Admin URL: " + page.url, file=sys.stderr)
