@@ -3,7 +3,6 @@
 # CrushFTP is proprietary: supply an authorized archive as BuildKit secret
 # "crushftp_archive". It is never committed to this repository.
 FROM debian:bookworm-slim AS otp-build
-ARG OTP_VERSION=27.2.5
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -32,7 +31,7 @@ RUN apt-get update \
       ca-certificates curl tini unzip procps iproute2 sqlite3 \
       nginx openssh-server \
       php8.2-fpm php8.2-sqlite3 php8.2-mbstring php8.2-xml \
-      openjdk-17-jre-headless \
+      openjdk-17-jre-headless libncurses6 libtinfo6 libssl3 libstdc++6 zlib1g libzstd1 \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 COPY --from=otp-build /opt/erlang /opt/erlang
 RUN useradd --system --home /opt/crushftp --shell /usr/sbin/nologin crushftp \
@@ -46,8 +45,7 @@ RUN useradd --system --home /opt/crushftp --shell /usr/sbin/nologin crushftp \
  && install -d -o www-data -g www-data -m 0775 /var/www/soulmate.htb/public/assets/images/profiles \
  && install -d -o root -g root -m 0755 /usr/local/lib/erlang_login \
  && install -d -o crushftp -g crushftp -m 0750 /opt/crushftp /opt/crushftp/flags \
- && install -d -o root -g root -m 0755 /home/ben \
- && chmod 0750 /home/ben
+ && install -d -o ben -g ben -m 0750 /home/ben
 COPY src/ /var/www/soulmate.htb/src/
 COPY public/ /var/www/soulmate.htb/public/
 COPY scripts/init-db.php /var/www/soulmate.htb/scripts/init-db.php
@@ -63,7 +61,7 @@ COPY flags/credential.txt /tmp/soulmate-credential.txt
 COPY flags/user.txt /tmp/soulmate-user.txt
 COPY flags/root.txt /tmp/soulmate-root.txt
 ARG CRUSHFTP_REQUIRED=0
-ARG CRUSHFTP_SHA256=""
+ARG CRUSHFTP_SHA256
 RUN --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=false \
     set -eu; \
     install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-admin.txt /opt/crushftp/flags/admin.txt; \
