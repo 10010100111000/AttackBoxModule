@@ -94,6 +94,7 @@
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028) | configured | **已合并 main 并发布** `ghcr.io/10010100111000/attackbox-labs:underpass-latest` 及 `underpass-sha-9a9a3bfb9a72`。原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；**User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 均由独立客户端实际读取并与三道 Challenge 答案匹配**。这是分阶段 E2E 已通过；SNMP 到凭据恢复的完整发现链未重跑，故全链状态保持 `configured`。Web 写表单未验收。 |
+| Artificial | [PR #217](https://github.com/10010100111000/AttackBoxModule/pull/217) / six-stage independent player E2E pending | pending | One Ubuntu target, two cumulative Challenges and six Flag stages: TensorFlow Lambda RCE, SQLite account record, SSH User, Backrest JWT, Backrest snapshot restore and Root. Four teaching checkpoints are documented separately from the original HTB User/Root Flags. Do not merge until the six-stage player E2E passes. |
 
 
 ## 状态定义
