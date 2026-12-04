@@ -67,10 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 90,
+        "candidate_recorded": 89,
         "not_reviewed": 214,
         "existing_lab": 34,
-        "implementation_in_progress": 1,
+        "implementation_in_progress": 2,
         "e2e_passed_pending_merge": 1
       }
     },
@@ -102,8 +102,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "HTB Strutted 已通过 PR #213 合并 main 并完成 GHCR 发布（#47366366140）。三阶段均有独立真实组件 CI 证据；未声称一次连续 Web→SSH→Root 玩家 E2E。当前没有自动启动下一台新 Lab，等待用户选择。Bamboo 因 PaperCut NG 再分发授权未确认而暂停；Artificial PR #115 保留但暂缓。单次只推进一台新 Lab；Worker 部署不属于本流程。",
+    "recommended_next": "soulmate_in_progress",
+    "note": "Soulmate 已选为当前唯一新 Lab，分支 lab/htb-soulmate。按单机真实组件重建；先验证 CrushFTP 两条认证绕过路径及 Erlang SSH Root 路径，再实现完整 Challenge/Flag 与玩家侧 E2E。",
     "items": [
       {
         "platform": "htb",
@@ -301,6 +301,24 @@
         "merge_status": "pr_115_open_paused_user_selected_strutted",
         "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
         "note": "PR #115 保留在仓库，但用户已改选 Strutted 作为当前活动 Lab；Artificial 暂停，不与 Strutted 并行推进。若之后恢复，需先同步最新 main 并重新执行其四阶段验收。"
+      },
+      {
+        "platform": "htb",
+        "id": "soulmate",
+        "name": "Soulmate",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/htb-soulmate",
+        "source_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html",
+        "intended_stages": [
+          "VHost enumeration discovers ftp.soulmate.htb; reproduce the real CrushFTP authentication bypass (CVE-2025-31161 and/or CVE-2025-54309) and administrative access",
+          "Use genuine CrushFTP user/VFS administration to expose the real webProd directory and obtain a PHP web foothold",
+          "Recover the real ben account credential from the Erlang SSH service configuration and authenticate through OpenSSH for the User Flag",
+          "Reach the localhost-only Erlang SSH service and prove root-context command execution for the Root Flag"
+        ],
+        "merge_status": "single_target_implementation_in_progress",
+        "note": "Selected from machine-research.json. Source writeup documents two CrushFTP admin bypass variants and a root Erlang SSH console path. Exact CrushFTP/Erlang versions, service configuration, and deterministic acceptance route must be independently pinned before implementation; do not treat secondary writeups' alternate CVE-2025-32433 path as interchangeable without source evidence."
       }
     ],
     "selected_next_new_lab": null
@@ -668,13 +686,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "06 Sep 2025",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "high",
+        "selection_note": "Selected as the next single-machine reconstruction. Preserve the real PHP dating site + CrushFTP virtual host + local Erlang SSH service; validate both CrushFTP authentication-bypass paths and choose a deterministic, source-faithful path. Root-stage acceptance must prove the actual Erlang SSH privilege boundary; no simulated services or container escape.",
         "tags": [
           "ubuntu",
           "ffuf",
