@@ -190,7 +190,7 @@ for link in soup(message.get("HTML", "")).select("a[href]"):
         reset_link = link["href"]
         break
 if not reset_link:
-    match = re.search(r"https?://[^\\s<>\\"']+/user/reset/[^\\s<>\\"']+", message.get("Text", ""))
+    match = re.search(r"""https?://[^\\s<>"']+/user/reset/[^\\s<>"']+""", message.get("Text", ""))
     if match:
         reset_link = match.group(0).rstrip(".,)")
 assert reset_link, "Real password-reset email did not contain Backdrop's one-time reset link"
