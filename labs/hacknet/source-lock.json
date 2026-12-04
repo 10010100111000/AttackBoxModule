@@ -30,7 +30,8 @@
     "mikey_account": "SocialUser ID 18, email mikey@hacknet.trytopwn.test, username backdoor_bandit, is_public=False, is_hidden=False and two_fa=True. The Linux username is mikey and the published account password is reused for SSH.",
     "post_23": "Post #23 is authored by deepdive (SocialUser ID 22) and is initially liked only by backdoor_bandit (SocialUser ID 18). The player likes this post to make the injected player account appear in the same likes QuerySet.",
     "post_15": "A public player-side writeup captures the seeded likes for Post #15. The reconstruction preserves the 19 visible seeded account IDs: 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24 and 25.",
-    "seed_ids": "The public SQL dump lists the 25 original SocialUser records at IDs 1 through 25. The published player workflow shows the first newly registered player at ID 27; the reconstruction preserves both observations by setting AUTO_INCREMENT to 27 after seeding."
+    "seed_ids": "The public SQL dump lists the 25 original SocialUser records at IDs 1 through 25. The published player workflow shows the first newly registered player at ID 27; the reconstruction preserves both observations by setting AUTO_INCREMENT to 27 after seeding.",
+    "contact_links": "The public SQL dump shows bidirectional accepted contact pairs 18↔22 (Mikey/DeepDive) and 21↔25 (WhiteHat/Shadowwalker)."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -53,7 +54,7 @@
     "post_dates": "Seeded Post #10 uses the original observed timestamp 2025-02-10 20:09 UTC. Other seed post timestamps are placed at one-hour intervals around it so the Explore feed remains deterministic.",
     "comment_ui": "Explore comment threads are collapsed by default and expanded on demand, matching the original click-to-expand interaction.",
     "player_visibility": "Newly registered SocialUser rows are created with is_hidden=True. The profile editor uses a hidden input plus checkbox to preserve the existing value when the exploit client's multipart request omits is_hidden, while allowing ordinary users to explicitly unhide.",
-    "community_seed": "25 distinct natural-language posts with deterministic historical dates, 12 seeded discussion comments, 46 historical messages and accepted contact links for the existing message participants. Post #10 remains at the observed 2025-02-10 20:09 UTC.",
+    "community_seed": "25 original SocialUser accounts with exact published credentials and profile flags, 25 deterministic reconstructed community posts, 12 discussion comments, 46 historical messages, and the two accepted bidirectional contact pairs from the public SQL reference: Mikey (18) ↔ DeepDive (22) and WhiteHat (21) ↔ Shadowwalker (25). The active message seed preserves the published message 26 between DeepDive and Mikey; the incremental archive then adds the later root-password conversation.",
     "password_policy": "Preserve the original weak registration policy. Registration requires non-empty email, username and password but does not impose a minimum password length; the account password is stored as recoverable text in the historical application model.",
     "sudo": "Debian sudo package is installed; the .sudo_as_admin_successful marker is present, but mikey is not in the sudo group and no sudoers rule grants access.",
     "application_permissions": "Django source and settings are root:www-data with directories 0755 and files 0644, readable by mikey as in the reference machine. Root-only seed metadata and archive source files remain outside the application tree and inaccessible to mikey.",
@@ -136,7 +137,8 @@
       "Post #23 is authored by DeepDive (SocialUser ID 22), is initially liked only by Mikey (ID 18), and the player like adds the current account.",
       "Mikey is not the author of any seeded post and is the only seeded liker on Post #23.",
       "CI verifies the exported OpenPGP secret-key packets use iterated-and-salted SHA-1 S2K (hash algorithm ID 2).",
-      "Original SocialUser IDs 1–25 are preserved; AUTO_INCREMENT 27 makes the first player-created account ID 27."
+      "Original SocialUser IDs 1–25 are preserved; AUTO_INCREMENT 27 makes the first player-created account ID 27.",
+      "Accepted contact links preserve the original pairs Mikey/DeepDive and WhiteHat/Shadowwalker; active message 26 restores the published DeepDive-to-Mikey message."
     ],
     "not_yet_verified": [
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
