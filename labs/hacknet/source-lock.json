@@ -28,7 +28,8 @@
     "database_password": "h@ckn3tDBpa$$, stored in HackNet/settings.py and readable by mikey. The local MySQL-compatible database can be queried as sandy, but the active database does not contain the root credential message.",
     "root_password": "h4ck3rs4re3veRywh3re99, disclosed in message 50 of backup02 and reused as the Linux root SSH password.",
     "mikey_account": "SocialUser ID 18, email mikey@hacknet.trytopwn.test, username backdoor_bandit, is_public=False, is_hidden=False and two_fa=True. The Linux username is mikey and the published account password is reused for SSH.",
-    "post_23": "The public player-side writeups show Post #23 is initially liked only by backdoor_bandit (SocialUser ID 18). The player likes this post to make the injected account appear in the same likes QuerySet."
+    "post_23": "The public player-side writeups show Post #23 is initially liked only by backdoor_bandit (SocialUser ID 18). The player likes this post to make the injected account appear in the same likes QuerySet.",
+    "post_15": "A public player-side writeup captures the seeded likes for Post #15. The reconstruction preserves the 19 visible seeded account IDs: 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24 and 25."
   },
   "reconstruction_choices": {
     "base": "debian:12-slim",
@@ -129,7 +130,8 @@
       "The Web checkpoint marker is persisted in Mikey's private SocialUser moderation_note field and omitted from ordinary profile rendering.",
       "The Sandy checkpoint marker is delivered with sandy:sandy ownership and mode 0400 beneath Sandy's private home directory.",
       "The backup checkpoint marker is inserted as message 53 in backup02; the baseline backup01 does not contain it.",
-      "The root-only build seed for the Sandy checkpoint is removed after the private Sandy-owned marker is installed."
+      "The root-only build seed for the Sandy checkpoint is removed after the private Sandy-owned marker is installed.",
+      "Post #15 preserves the published 19-account likes set and excludes Mikey."
     ],
     "not_yet_verified": [
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
