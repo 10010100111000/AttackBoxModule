@@ -48,7 +48,20 @@ def web_business_flow() -> None:
               "name": "CI Soulmate", "password": CI_PASSWORD},
         allow_redirects=False, timeout=10,
     )
-    check(response.status_code in (302, 303), "registration creates a persisted account")
+    check(response.status_code in (302, 303) and response.headers.get("Location", "").startswith("/login"),
+          "registration creates an account and returns the user to sign in")
+
+    response = session.get(BASE + "/login", headers=headers, timeout=10)
+    response = session.post(
+        BASE + "/login.php", headers=headers,
+        data={"csrf_token": token_from(response), "username": CI_USERNAME, "password": CI_PASSWORD},
+        allow_redirects=False, timeout=10,
+    )
+    check(response.status_code in (302, 303), "newly registered account can sign in")
+
+    response = session.get(BASE + "/dashboard.php", headers=headers, timeout=10)
+    check(response.status_code == 200 and "Welcome back" in response.text and "CI Soulmate" in response.text,
+          "authenticated dashboard shows the account summary")
 
     response = session.get(BASE + "/profile.php", headers=headers, timeout=10)
     check(response.status_code == 200 and "CI Soulmate" in response.text,
@@ -88,8 +101,8 @@ def web_business_flow() -> None:
           "invalid profile-image content is rejected")
 
     response = session.get(BASE + "/", headers=headers, timeout=10)
-    check("CI Soulmate Updated" in response.text and image_match.group(1) in response.text,
-          "updated member and profile image appear on the public homepage")
+    check("Meet someone" in response.text and "CI Soulmate Updated" not in response.text,
+          "public landing page does not expose private member profile details")
 
     profile = session.get(BASE + "/profile.php", headers=headers, timeout=10)
     response = session.post(
@@ -100,6 +113,8 @@ def web_business_flow() -> None:
     check(response.status_code in (302, 303), "logout invalidates the application session")
     response = session.get(BASE + "/profile.php", headers=headers, allow_redirects=False, timeout=10)
     check(response.status_code in (302, 303), "protected profile redirects after logout")
+    response = session.get(BASE + "/dashboard.php", headers=headers, allow_redirects=False, timeout=10)
+    check(response.status_code in (302, 303), "protected dashboard redirects after logout")
 
     response = session.get(BASE + "/login.php", headers=headers, timeout=10)
     response = session.post(

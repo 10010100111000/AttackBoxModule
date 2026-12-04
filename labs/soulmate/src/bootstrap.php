@@ -113,5 +113,5 @@ function render_header(string $title): void
 
 function render_footer(): void
 {
-    echo '</main><footer class="site-footer"><span>Good conversations start somewhere.</span><span>Soulmate community</span></footer></body></html>';
+    echo '</main><footer class="site-footer"><span>Good conversations start somewhere.</span><span><a href="mailto:hello@soulmate.trytopwn.test">hello@soulmate.trytopwn.test</a> · Soulmate community</span></footer></body></html>';
 }

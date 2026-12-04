@@ -64,7 +64,7 @@ render_header('Create account');
         <label>Password<input type="password" name="password" autocomplete="new-password" required minlength="12"></label>
         <p class="field-help">Use at least 12 characters.</p>
         <button class="button button-primary button-wide" type="submit">Create account</button>
-        <p class="form-footnote">Already a member? <a href="/login.php">Sign in</a>.</p>
+        <p class="form-footnote">Already a member? <a href="/login">Sign in</a>.</p>
     </form>
 </section>
 <?php render_footer(); ?>
