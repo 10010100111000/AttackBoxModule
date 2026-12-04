@@ -35,5 +35,6 @@ if [ ! -f "$marker" ]; then
   cat "$capture_log" >&2
   exit 1
 fi
-test "$(cat "$marker")" = "$(printf "0\\nreadable")"
+test "$(sed -n "1p" "$marker")" = "0"
+test "$(sed -n "2p" "$marker")" = "readable"
 echo "Strutted tcpdump post-rotation helper executed as root: PASS"
