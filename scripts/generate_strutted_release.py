@@ -12,14 +12,22 @@ LAB = ROOT / "labs/strutted"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
 CHALLENGES = {
-    "strutted-web": (ROOT / "challenges/strutted-web/Strutted Web.md", ["user"]),
+    "strutted-web": (ROOT / "challenges/strutted-web/Strutted Web.md", ["web", "user"]),
     "strutted-linux": (ROOT / "challenges/strutted-linux/Strutted Linux.md", ["user", "root"]),
 }
-NAMES = ("user", "root")
+NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"TTP\{[a-z2-7]{16}\}")
 VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-LOCATIONS = {"user": "/home/james/user.txt", "root": "/root/root.txt"}
-PERMISSIONS = {"user": "james:james 0600", "root": "root:root 0600"}
+LOCATIONS = {
+    "web": "SQLite /var/lib/strutted/data/url_mappings.db, table APP_CONFIG, key web_flag",
+    "user": "/home/james/user.txt",
+    "root": "/root/root.txt",
+}
+PERMISSIONS = {
+    "web": "tomcat:tomcat; database directory 0750 and database file 0640",
+    "user": "james:james 0600",
+    "root": "root:root 0600",
+}
 
 
 def new_flag():
@@ -61,22 +69,27 @@ def main():
             raise SystemExit(f"Missing immutable release manifest: {manifest_path}")
         RELEASES.mkdir(parents=True, exist_ok=True)
         values = {name: new_flag() for name in NAMES}
-        while len(set(values.values())) != 2:
+        while len(set(values.values())) != len(NAMES):
             values = {name: new_flag() for name in NAMES}
         manifest = {
             "lab": "strutted", "version": args.version,
             "format": "TTP{16-lowercase-base32}", "flags": values,
             "locations": LOCATIONS, "permissions": PERMISSIONS,
-            "notes": "Static flags are written during image build; runtime does not generate or rotate them."
+            "notes": (
+                "The Web Flag is seeded into SQLite APP_CONFIG on first application "
+                "initialization; the seed file is removed. User and Root Flags are "
+                "static files. Runtime does not generate or rotate any Flag."
+            )
         }
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     values = manifest.get("flags", {})
     if manifest.get("lab") != "strutted" or manifest.get("version") != args.version:
         raise SystemExit("Strutted manifest lab/version mismatch")
     if set(values) != set(NAMES) or any(not isinstance(values.get(n), str) or not FLAG_RE.fullmatch(values[n]) for n in NAMES):
         raise SystemExit("Strutted Flag format mismatch")
-    if len(set(values.values())) != 2 or manifest.get("locations") != LOCATIONS or manifest.get("permissions") != PERMISSIONS:
+    if len(set(values.values())) != len(NAMES) or manifest.get("locations") != LOCATIONS or manifest.get("permissions") != PERMISSIONS:
         raise SystemExit("Strutted manifest locations, permissions or distinct Flags mismatch")
 
     expected = {name: values[name] + "\n" for name in NAMES}

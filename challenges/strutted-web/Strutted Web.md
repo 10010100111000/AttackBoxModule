@@ -17,6 +17,15 @@ Strutted is a small image-hosting service used by a design team to exchange prod
 Map this hostname to the target IP in your AttackBox hosts file. The lab uses a private training domain and does not provide public DNS.
 
 ~~~quiz
+title: 取得 Strutted Web 服务账户的 Flag
+kind: flag
+prompt: |
+  在应用服务账户权限范围内取得并提交完整 Flag。
+answer: "TTP{h4n7k2m5q6r3s4vw}"
+match: trim
+~~~
+
+~~~quiz
 title: 取得 Strutted 主机普通用户的 Flag
 kind: flag
 prompt: |

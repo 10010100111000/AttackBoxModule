@@ -1,42 +1,47 @@
 # Strutted — single-container HTB reproduction
 
-Status: implementation in progress. The target is being built on lab/htb-strutted. The current commit contains the first application and runtime implementation; build, normal-business smoke, vulnerability validation and release acceptance are pending.
+**Status:** Initial implementation and real CVE validation passed. Development branch: `lab/htb-strutted`. The additional three-Flag stage layout is being integrated and will be revalidated before PR.
 
 ## Reference and fidelity
 
-- Original: HTB Strutted, Linux / Medium, released 2025-01-23.
-- Technical reference: 0xdf — HTB Strutted.
-- Security advisory: Apache Struts S2-067 / CVE-2024-53677.
+- Original: [HTB Strutted](https://www.hackthebox.com/machines/strutted), Linux / Medium, released 2025-01-23.
+- Technical reference: [0xdf — HTB Strutted](https://0xdf.gitlab.io/2025/01/28/htb-strutted.html).
+- Security advisory: [Apache Struts S2-067 / CVE-2024-53677](https://cwiki.apache.org/confluence/display/WW/S2-067).
 - The original downloadable application bundle is described in public writeups. This Lab does not redistribute that bundle or copy its custom source. The image-hosting business is independently implemented for TryToPwn.
-- The vulnerable component is the real Apache Struts 6.3.0.1 release and its legacy FileUploadInterceptor. The upload action uses the actual Struts interceptor/parameter-binding path and file persistence; it is not a fake API or payload-string simulator.
-- The application uses real SQLite persistence for image-to-share-link mappings, real Tomcat/JSP execution, Ubuntu OpenSSH, Nginx and tcpdump.
+- The vulnerable component is the real Apache Struts 6.3.0.1 release and its legacy `FileUploadInterceptor`. The upload action uses the actual Struts interceptor/parameter-binding path and file persistence; it is not a fake API or payload-string simulator.
+- The application uses real SQLite persistence for image-to-share-link mappings and Web Flag storage, real Tomcat/JSP execution, Ubuntu OpenSSH, Nginx and tcpdump.
 
 ## Topology
 
 One Ubuntu 22.04 target container:
 - TCP/80: Nginx reverse proxy to loopback Tomcat 9.0 and Struts 6.3.0.1 WAR.
 - TCP/22: OpenSSH for james.
-- Local SQLite database for share-link metadata.
+- Local SQLite database for share-link metadata and the Web Flag.
 - Tomcat 8080 and SQLite are not published. Only HTTP and SSH are exposed.
 - No second target container, Docker socket, host access or container escape is part of the Lab.
 
-## Expected learning stages
+## Learning stages and Flags
 
-1. Web Security: image upload and sharing workflow; genuine Struts file-upload parameter binding flaw; Tomcat execution context; configuration review and credential reuse; SSH login as james; User Flag.
-2. Linux Privilege Escalation: audit james sudo permissions and the real tcpdump post-rotation helper boundary; Root Flag. The second Challenge reuses the User Flag rather than creating another one.
+One Lab, two Challenge definitions, one immutable image release, three distinct Flags:
+
+1. **Web service account — Web Flag (additional TryToPwn stage):** exploit the genuine Struts file-upload parameter-binding flaw to execute as Tomcat; retrieve the Web Flag from the application's SQLite `APP_CONFIG` table. The database directory is accessible to Tomcat but not to james.
+2. **James — User Flag:** inspect the real Tomcat configuration exposed by the Web foothold, identify the credential reused by the `james` SSH account, log in over OpenSSH and retrieve the User Flag.
+3. **Root — Root Flag:** from james, audit sudo and the real tcpdump post-rotation helper boundary; the second Challenge reuses the User Flag and adds Root.
+
+The Web Challenge asks for Web + User Flags. The Linux Privilege Escalation Challenge reuses User + Root Flags. The additional Web Flag is a TryToPwn learning stage, not an assertion about the original HTB scoring objectives.
 
 ## Normal business acceptance
 
-| Visible operation | Route | Expected behavior | Current verification |
+| Visible operation | Route | Expected behavior | Verification |
 |---|---|---|---|
-| Home / uploader | / | Render upload form and format/size guidance | Pending |
-| Image upload | POST /upload.action | Validate image content type and magic bytes; persist file and metadata | Pending |
-| Share link | /s/{id} | Resolve an existing short ID from SQLite and render the image | Pending |
-| Direct image | /uploads/{timestamp}/{name} | Serve uploaded image bytes | Pending |
-| How it works | /how | Explain the ordinary upload/share flow | Pending |
-| About us | /about | Present service information | Pending |
-| Project bundle | /download.action | Return a real ZIP containing the Maven source/build context | Pending |
-| Invalid upload / unknown share | Upload form /s/{id} | Show useful errors; unknown share returns 404 | Pending |
+| Home / uploader | `/` | Render upload form and format/size guidance | Passed baseline CI |
+| Image upload | `POST /upload.action` | Validate image content type and magic bytes; persist file and metadata | Passed baseline CI |
+| Share link | `/s/{id}` | Resolve an existing short ID from SQLite and render the image | Passed baseline CI |
+| Direct image | `/uploads/{timestamp}/{name}` | Serve uploaded image bytes | Passed baseline CI |
+| How it works | `/how` | Explain the ordinary upload/share flow | Passed baseline CI |
+| About us | `/about` | Present service information | Passed baseline CI |
+| Project bundle | `/download.action` | Return a real ZIP containing the Maven source/build context | Passed baseline CI |
+| Invalid upload / unknown share | Upload form / `/s/{id}` | Show useful errors; unknown share returns 404 | Passed baseline CI |
 
 The copy-link control includes an HTTP-compatible fallback. No third-party CDN is required for the site's primary pages.
 
@@ -44,24 +49,43 @@ The copy-link control includes an HTTP-compatible fallback. No third-party CDN i
 
 | Identity | Purpose | Expected boundary |
 |---|---|---|
-| tomcat | Runs the real Struts application | Can read Tomcat configuration and write application upload/database data; cannot read James or root Flags |
-| james | SSH user | Can read User Flag and run the configured tcpdump sudo command |
-| root | System administrator | Can read Root Flag |
+| `tomcat` | Runs the real Struts application | Can read the Web Flag database and Tomcat configuration; cannot read James or Root Flags |
+| `james` | SSH user | Can read User Flag and run the configured tcpdump sudo command; cannot read the Web database or Root Flag |
+| `root` | System administrator | Can read Root Flag |
 
-The live Tomcat configuration intentionally retains a commented sample admin credential that is reused by the james SSH account, matching the documented credential-discovery stage. The sample configuration distributed from /download.action is not the live configuration. The runtime normalizes the tcpdump executable to /usr/sbin/tcpdump so the sudo rule retains the original command path.
+The live Tomcat configuration intentionally retains the commented sample administrator credential reused by the james SSH account. The sample configuration distributed from `/download.action` is not the live configuration. The runtime normalizes tcpdump to `/usr/sbin/tcpdump` so the sudo rule retains the original command path. Tomcat is started with `no_new_privs` to keep Web RCE within the application-service privilege boundary.
 
-## Flags and Challenge mapping
+## Exact component versions from baseline CI
 
-One image release is shared by two Challenge definitions:
-- strutted-web: Web Security, ending at the James User Flag.
-- strutted-linux: Linux Privilege Escalation, reusing the User Flag and adding the Root Flag.
+| Component | Version |
+|---|---|
+| Apache Struts | 6.3.0.1 |
+| Apache Tomcat | 9.0.58-1ubuntu0.2 |
+| OpenJDK | 17.0.21.1+2-1~22.04.1 |
+| Nginx | 1.18.0-6ubuntu14.24 |
+| OpenSSH | 1:8.9p1-3ubuntu0.18 |
+| tcpdump | 4.99.1-3ubuntu0.2 |
 
-The release generator synchronizes the immutable version manifest, image seed files and both Quiz answers. Flag values are fixed before merge; container startup does not generate or rotate them. The main image workflow only builds and publishes the already-validated contents.
+These package versions are pinned in the Dockerfile. Struts 6.3.0.1 remains the intentionally vulnerable upstream dependency required for the isolated lab.
 
-## Known differences and constraints
+## Verification evidence
 
-- The custom Strutted application is independently reimplemented from public behavior and evidence; it is not claimed to be the original HTB source.
+**Baseline CI #47354413665** passed:
+- Image build and container startup.
+- Health checks for Nginx, Tomcat routes, SSH daemon and project bundle.
+- Real image upload, SQLite short-link persistence, share page and direct image retrieval.
+- Invalid image rejection and unknown share 404.
+- A targeted harmless JSP upload using the real Struts 6.3.0.1 legacy interceptor; the JSP executed as `tomcat`.
+- Flag file permissions, Tomcat/James/Root boundaries and sudo tcpdump availability.
+- Container restart and health recovery.
+
+Measured baseline image size: **192,963,457 bytes**. Memory after restart: **157.3 MiB**; PIDs: **49**.
+
+**Not yet claimed as passed:** full credential-reuse SSH login from the web foothold, player-side tcpdump Root exploitation, and the new SQLite Web Flag stage. The current three-Flag extension has its own CI validation pending. Do not treat the CVE probe as proof of the full chain.
+
+## Reproduction constraints and differences
+
+- The custom Strutted application is independently implemented from public behavior and evidence; it is not claimed to be the original HTB source.
 - The app keeps the observed home, How, About, upload, share and downloadable project-bundle workflows. The original clipboard behavior is improved for non-secure HTTP contexts.
-- Exact Tomcat and Ubuntu package patch versions are recorded after the first successful image build. Struts 6.3.0.1 remains pinned because it is the vulnerable upstream component required by the Lab.
-- The Root stage depends on the container retaining the normal Docker NET_RAW capability for packet capture and not setting no-new-privileges; no privileged mode is required.
-- Full player-side exploitation has not yet been verified. Do not treat the code structure or installed version alone as proof that CVE-2024-53677 is exploitable in this application.
+- The Root stage depends on the normal Docker `NET_RAW` capability for packet capture; no privileged mode is required.
+- Full player-side Root exploitation is not yet verified. Worker deployment is outside this Lab's scope.

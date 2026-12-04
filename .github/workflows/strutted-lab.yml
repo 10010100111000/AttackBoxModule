@@ -49,6 +49,8 @@ jobs:
           done
           docker logs strutted-ci
           exit 1
+      - name: Verify exposed SSH port
+        run: python3 -c "import socket; socket.create_connection(('127.0.0.1', 10022), 5).close()"
       - name: Verify normal Web business
         run: python3 labs/strutted/tests/smoke.py --base-url http://127.0.0.1:18080
       - name: Verify the real vulnerable upload mechanism
@@ -60,6 +62,8 @@ jobs:
         run: |
           docker cp labs/strutted/tests/engineering.sh strutted-ci:/tmp/engineering.sh
           docker exec strutted-ci bash /tmp/engineering.sh
+      - name: Verify container Flags against immutable release
+        run: python3 labs/strutted/tests/verify_release_in_container.py
       - name: Verify restart recovery
         run: |
           docker restart strutted-ci
@@ -74,6 +78,7 @@ jobs:
         run: |
           docker image inspect strutted:ci --format 'image_bytes={{.Size}}'
           docker stats --no-stream strutted-ci
+          docker exec strutted-ci dpkg-query -W tomcat9 nginx openssh-server tcpdump openjdk-17-jre-headless
           docker inspect -f 'health={{.State.Health.Status}} pids={{.State.Pid}}' strutted-ci
       - name: Container logs on failure
         if: failure()

@@ -1,25 +1,37 @@
+# syntax=docker/dockerfile:1.7
 FROM maven:3.9.9-eclipse-temurin-17 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends zip && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 COPY pom.xml .
 COPY src ./src
 COPY download ./download
+COPY flags/web.txt ./flags/web.txt
 COPY README.md .
 RUN mvn -B -DskipTests clean package \
  && mkdir -p /out /bundle \
  && cp target/strutted-1.0.0.war /out/ROOT.war \
+ && cp flags/web.txt /out/web.flag \
  && cp -a pom.xml src download README.md /bundle/ \
  && (cd /bundle && zip -qr /out/strutted.zip .)
 
 FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 CATALINA_HOME=/usr/share/tomcat9 CATALINA_BASE=/var/lib/tomcat9
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openjdk-17-jre-headless tomcat9 nginx openssh-server tcpdump sudo curl ca-certificates sqlite3 zip tini procps util-linux \
+ && apt-get install -y --no-install-recommends \
+      openjdk-17-jre-headless=17.0.21.1+2-1~22.04.1 \
+      tomcat9=9.0.58-1ubuntu0.2 \
+      nginx=1.18.0-6ubuntu14.24 \
+      openssh-server=1:8.9p1-3ubuntu0.18 \
+      tcpdump=4.99.1-3ubuntu0.2 \
+      sudo curl ca-certificates sqlite3 zip tini procps util-linux \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 RUN rm -rf /var/lib/tomcat9/webapps/* /var/lib/tomcat9/work/* \
- && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/tomcat9/temp /var/lib/strutted/data /var/lib/strutted/download /run/sshd
+ && install -d -o tomcat -g tomcat -m 0750 /var/lib/tomcat9/webapps /var/lib/tomcat9/temp /var/lib/strutted/data /var/lib/strutted/download \
+ && install -d -o root -g tomcat -m 0770 /etc/strutted \
+ && install -d -o root -g root -m 0755 /run/sshd
 COPY --from=build --chown=root:tomcat /out/ROOT.war /var/lib/tomcat9/webapps/ROOT.war
 COPY --from=build --chown=tomcat:tomcat /out/strutted.zip /var/lib/strutted/download/strutted.zip
+COPY --from=build --chown=root:tomcat --chmod=0640 /out/web.flag /etc/strutted/web.flag
 COPY config/nginx.conf /etc/nginx/sites-available/default
 COPY config/server.xml /etc/tomcat9/server.xml
 COPY config/tomcat-users.xml /etc/tomcat9/tomcat-users.xml
