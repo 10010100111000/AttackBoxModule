@@ -99,7 +99,7 @@
       "Container restart and health recovery",
       "Encrypted SQL backup files are readable by mikey while Sandy's home and .gnupg private key remain inaccessible until the Sandy execution stage.",
       "Pillow-backed ImageField profile upload stored under MEDIA_ROOT and served by Nginx",
-      "Sandy account has a per-instance password and can accept the intended public-key login after the cache stage",
+      "Sandy has a per-instance password and a sandy-owned, non-group-writable .ssh directory; the filesystem is prepared for public-key access, but actual SSH authentication remains in not_yet_verified",
       "Encrypted backup directory is traversable/readable by mikey while Sandy home and .gnupg remain private",
       "CI reads the actual User/Root Flag files from the built container and checks their exact immutable Manifest values and ownership/mode.",
       "All three encrypted backups are full-schema SQL dumps; backup02 and backup03 are successively larger than backup01.",
