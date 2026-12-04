@@ -120,10 +120,12 @@ class Command(BaseCommand):
                 available_ids = [user_id for user_id in seed_ids if user_id != 18]
                 start = (number * 3) % len(available_ids)
                 liked_ids = tuple(
-                    available_ids[(start + offset * 4) % len(available_ids)]
+                    available_ids[(start + offset * 5) % len(available_ids)]
                     for offset in range(7)
                 )
 
+            if len(set(liked_ids)) != len(liked_ids):
+                raise RuntimeError(f"Post {number} has duplicate seeded likes")
             post_date = datetime(2025, 2, 10, 20, 9, tzinfo=datetime_timezone.utc) + timedelta(hours=number - 10)
             article, _ = SocialArticle.objects.update_or_create(
                 pk=number,
