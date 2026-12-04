@@ -316,10 +316,10 @@
           "Use the real CrushFTP User Manager and VFS to map Ben's /webProd to the PHP document root, upload a PHP file and prove www-data execution; retrieve the Web Flag",
           "Read the real Erlang SSH service configuration and retrieve the Credential Flag",
           "Reuse the discovered ben credential with real OpenSSH and retrieve the User Flag",
-          "Connect to the loopback Erlang SSH daemon, prove the root execution boundary and retrieve the Root Flag"
+          "Reproduce the exact source-documented Erlang/SSH or setuid privilege boundary, prove root execution and retrieve the Root Flag"
         ],
         "merge_status": "single_target_implementation_in_progress",
-        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.2.5 source-build scaffold, five versioned Flag seeds and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. No full CrushFTP/VFS/Web-to-Root acceptance or GHCR publication is claimed until authorized binary use and redistribution terms are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance."
+        "note": "Implementation branch lab/htb-soulmate contains the PHP/SQLite business application, Nginx virtual hosts, OpenSSH, OTP 27.2.5 source-build scaffold, five versioned Flag seeds and six Challenge documents. CrushFTP is proprietary and not bundled: the selected 10.8.0 build 4 must be supplied through an authorized BuildKit secret with SHA-256 verification. No full CrushFTP/VFS/Web-to-Root acceptance or GHCR publication is claimed until authorized binary use and redistribution terms are confirmed. CVE-2025-31161 is the deterministic primary path; CVE-2025-54309 is not a required gate. Core build/smoke workflow is separate from full target acceptance. The OTP 27.2.5 runtime is pinned from the source fingerprint, but no CVE-2025-32433 exploit claim is made; the exact Root primitive must be verified before the service scaffold is finalized."
       }
     ],
     "selected_next_new_lab": null
