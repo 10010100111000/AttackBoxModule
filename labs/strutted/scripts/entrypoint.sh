@@ -3,6 +3,7 @@ set -Eeuo pipefail
 umask 027
 install -d -o root -g root -m 0755 /run/sshd
 ssh-keygen -A
+sshd -t
 /usr/sbin/sshd -D -e &
 ssh_pid=$!
 cd /var/lib/tomcat9

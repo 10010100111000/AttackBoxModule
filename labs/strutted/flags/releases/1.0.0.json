@@ -1,0 +1,17 @@
+{
+  "lab": "strutted",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{m2q7r5c4d6p3t9ab}",
+    "root": "TTP{n4v6s2h5k7c3p9rd}"
+  },
+  "locations": {
+    "user": "/home/james/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "james:james 0600",
+    "root": "root:root 0600"
+  }
+}

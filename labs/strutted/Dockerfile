@@ -1,4 +1,5 @@
 FROM maven:3.9.9-eclipse-temurin-17 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends zip && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
 COPY pom.xml .
 COPY src ./src
@@ -41,7 +42,7 @@ RUN set -eux; \
     visudo -cf /etc/sudoers.d/james-tcpdump; \
     chmod 0755 /usr/local/bin/strutted-entrypoint /usr/local/bin/strutted-healthcheck /usr/share/tomcat9/bin/setenv.sh; \
     chown -R tomcat:tomcat /var/lib/tomcat9/webapps /var/lib/strutted; \
-    test -x /usr/sbin/tcpdump; test -f /usr/share/tomcat9/bin/catalina.sh; nginx -t; sshd -t
+    test -x /usr/sbin/tcpdump; test -f /usr/share/tomcat9/bin/catalina.sh; nginx -t
 EXPOSE 22 80
 HEALTHCHECK --interval=20s --timeout=6s --start-period=150s --retries=8 CMD ["/usr/local/bin/strutted-healthcheck"]
 STOPSIGNAL SIGTERM
