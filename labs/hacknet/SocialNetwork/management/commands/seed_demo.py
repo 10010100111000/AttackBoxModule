@@ -17,6 +17,8 @@ POST_14_LIKES = (2, 3, 13, 16, 20, 23, 24)
 REFERENCE_USER_IDS = {
     "hexhunter": 2,
     "rootbreaker": 3,
+    "zero_day": 4,
+    "cryptoraven": 5,
     "shadowcaster": 6,
     "blackhat_wolf": 7,
     "glitch": 9,
