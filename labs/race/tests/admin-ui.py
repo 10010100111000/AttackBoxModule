@@ -62,7 +62,7 @@ def delete_page_after_restart():
     """Delete the persisted page through the native Grav Admin UI."""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
-        context = browser.new_context(viewport={"width": 1440, "height": 1000})
+        context = browser.new_context(viewport={"width": 1440, "height": 1000}, extra_http_headers={"Cache-Control": "no-cache", "Pragma": "no-cache"})
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -107,7 +107,7 @@ def delete_page_after_restart():
             assert page.locator(f'.page-item[data-nav-id="/{SLUG}"]').count() == 0, (
                 "deleted page is still present in the native Pages list"
             )
-            response = page.goto(f"{BASE}/{SLUG}", wait_until="domcontentloaded")
+            response = page.goto(f"{BASE}/{SLUG}?__ttp_ci=created", wait_until="domcontentloaded")
             assert response and response.status == 404, (
                 f"deleted public page should return HTTP 404, got {response.status if response else 'no response'}"
             )
@@ -201,12 +201,19 @@ def main():
             page.goto(f"{BASE}/admin/pages/{SLUG}", wait_until="domcontentloaded")
             set_editor_value(page, EDITED)
             save_page(page, EDITED)
-            response = page.goto(f"{BASE}/{SLUG}", wait_until="domcontentloaded")
+            page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
+            item = page.locator(f'.page-item[data-nav-id="/{SLUG}"]')
+            assert item.count() == 1, "edited page disappeared from the native Pages list"
+            print("DEBUG edited page list metadata: " + str(item.get_attribute("data-nav-id")))
+
+            response = page.goto(f"{BASE}/{SLUG}?__ttp_ci=edited", wait_until="domcontentloaded")
             assert response and response.status == 200, "edited page did not render publicly"
             body = page.locator("body").inner_text()
-            assert EDITED in body and CREATED not in body, (
-                "edited content did not replace original content"
-            )
+            if EDITED not in body or CREATED in body:
+                print("DEBUG edited public response status: " + str(response.status), file=sys.stderr)
+                print("DEBUG edited public response headers: " + str(response.headers), file=sys.stderr)
+                print("DEBUG edited public body: " + body[:3000], file=sys.stderr)
+                raise AssertionError("edited content did not replace original content")
             assert not errors, f"browser JavaScript errors: {errors}"
             print("PASS: native password reset, Patrick Admin login, page create/edit, CodeMirror save and public rendering")
         except Exception:
