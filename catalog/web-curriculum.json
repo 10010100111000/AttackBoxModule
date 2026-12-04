@@ -2942,7 +2942,11 @@
       "e2e_ci_workflow": ".github/workflows/outbound-lab.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917",
       "e2e_ci_commit": "97cab7e941f31c1038952f308be32c66f247dd15",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:outbound-latest",
+      "immutable_image_tag": "ghcr.io/10010100111000/attackbox-labs:outbound-sha-16c37fad0a1e",
+      "image_digest": "sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda",
+      "publication_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242"
     }
   ],
   "backlog": [
