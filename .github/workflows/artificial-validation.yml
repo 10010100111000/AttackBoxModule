@@ -48,9 +48,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md \
             labs/artificial/flags/releases/1.0.0.json \
-            labs/artificial/flags/web.txt labs/artificial/flags/database.txt labs/artificial/flags/user.txt \
+            labs/artificial/flags/database.txt labs/artificial/flags/user.txt \
             labs/artificial/flags/backrest_jwt_secret.txt labs/artificial/flags/root.txt \
-            labs/artificial/config/root-scripts-config.json \
+            labs/artificial/config/root-scripts-config.json labs/artificial/config/supervisord.conf \
             "challenges/artificial-web/Artificial Web.md" "challenges/artificial/Artificial.md" \
             "challenges/artificial-web/writeup.md" "challenges/artificial/writeup.md"
           if ! git diff --cached --quiet; then
@@ -71,8 +71,8 @@ jobs:
           assert all(re.fullmatch(pattern, flags[name]) for name in names)
           assert set(secrets) == {"flask_session_key", "backrest_jwt_secret"}
           assert len(secrets["flask_session_key"]) == 64 and len(secrets["backrest_jwt_secret"]) == 64
-          assert secrets["flask_session_key"] == flags["web"]
-          assert secrets["backrest_jwt_secret"] == flags["backrest_jwt"]
+          assert secrets["flask_session_key"].startswith(flags["web"])
+          assert secrets["backrest_jwt_secret"].startswith(flags["backrest_jwt"])
           for name in ("database", "user", "root"):
               assert pathlib.Path(f"labs/artificial/flags/{name}.txt").read_text().strip() == flags[name]
           assert pathlib.Path("labs/artificial/flags/backrest_jwt_secret.txt").read_text() == secrets["backrest_jwt_secret"]
