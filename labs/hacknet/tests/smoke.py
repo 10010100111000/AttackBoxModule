@@ -105,8 +105,20 @@ def main() -> None:
     login(alice, "smoke-alice@trytopwn.test", "0xdf")
     login(bob, "smoke-bob@trytopwn.test", "0xdf2")
 
-    mikey_profile = alice.get(BASE + "/profile/4", timeout=15)
+    mikey_profile = alice.get(BASE + "/profile/18", timeout=15)
     require(mikey_profile.status_code == 200 and "moderation_note" not in mikey_profile.text, "The private moderation note leaked through the normal profile page")
+
+    post23_before = alice.get(BASE + "/likes/23", timeout=15)
+    require(post23_before.status_code == 200 and 'title="backdoor_bandit"' in post23_before.text and post23_before.text.count("likes-review-item") == 1, "The original post #23 Mikey-only likes relationship was not preserved")
+    post23_like = alice.post(
+        BASE + "/like/23",
+        data={"csrfmiddlewaretoken": alice.cookies.get("csrftoken")},
+        headers={"Referer": f"http://{HOST}/explore", "X-Requested-With": "XMLHttpRequest"},
+        timeout=15,
+    )
+    require(post23_like.status_code == 200 and post23_like.json().get("liked") is True, "Like action on the original Mikey post failed")
+    post23_after = alice.get(BASE + "/likes/23", timeout=15)
+    require('title="backdoor_bandit"' in post23_after.text and 'title="smoke-alice"' in post23_after.text, "The post #23 likes panel did not include Mikey and the current player")
 
     alice_profile = alice.get(BASE + "/profile", allow_redirects=True, timeout=15)
     alice_match = re.search(r"/profile/(\d+)", alice_profile.url)
