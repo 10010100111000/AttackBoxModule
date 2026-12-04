@@ -47,7 +47,8 @@ jobs:
             labs/hacknet/SocialNetwork/management/commands/seed_demo.py \
             labs/hacknet/tests/smoke.py \
             labs/hacknet/tests/seed_integrity.py \
-            labs/hacknet/tests/player_path.py
+            labs/hacknet/tests/player_path.py \
+            labs/hacknet/tests/restart_integrity.py
           python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
           for script in labs/hacknet/scripts/entrypoint.sh labs/hacknet/scripts/setup-archives.sh labs/hacknet/scripts/healthcheck.sh; do bash -n "$script"; done
 
@@ -185,6 +186,8 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          docker cp labs/hacknet/tests/restart_integrity.py hacknet-smoke-target:/tmp/hacknet-restart-integrity.py
+          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python /tmp/hacknet-restart-integrity.py
           docker stats --no-stream hacknet-smoke-target --format 'HACKNET_RESTART_MEMORY={{.MemUsage}} HACKNET_RESTART_PIDS={{.PIDs}}'
           docker exec hacknet-smoke-target nginx -v 2>&1
           docker exec hacknet-smoke-target ssh -V 2>&1
