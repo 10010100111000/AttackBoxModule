@@ -199,6 +199,10 @@ assert reset_link, "Real password-reset email did not contain Backdrop's one-tim
 reset_link = reset_link.rstrip(".,)")
 parts = urlsplit(reset_link)
 reset_link = urljoin(BASE, parts.path + (("?" + parts.query) if parts.query else ""))
+reset_parts = [part for part in parts.path.split("/") if part]
+if len(reset_parts) >= 5:
+    print("Reset link timestamp age: " + str(int(time.time()) - int(reset_parts[-2])))
+    print("Reset link hash length: " + str(len(reset_parts[-1])))
 reset_form_page = mail_client.get(reset_link, timeout=20)
 reset_form_page.raise_for_status()
 all_forms = soup(reset_form_page).find_all("form")
