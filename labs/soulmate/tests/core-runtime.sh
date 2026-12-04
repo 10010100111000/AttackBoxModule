@@ -51,4 +51,6 @@ if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
     exit 1
 fi
 
+dpkg-query -W -f='${binary:Package}=${Version}\n' nginx openssh-server php8.1-cli php8.1-fpm
+php -r 'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 1) { exit(1); }'
 echo "PASS: core-only permission, Flag, listener and OTP runtime checks"

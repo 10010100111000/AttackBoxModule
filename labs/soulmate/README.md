@@ -8,7 +8,7 @@
 
 ## Reconstructed service layout
 
-The target OS family is Ubuntu 22.04, matching the source machine's reported distribution. Erlang/OTP 27.2.5 is built from its upstream source tag; the CrushFTP release is pinned separately as a proprietary build dependency.
+The target OS family is Ubuntu 22.04, matching the source machine's reported distribution. The web application uses PHP 8.1; Erlang/OTP 27.2.5 is built from its upstream source tag. The source write-up fingerprints Nginx 1.18.0 and OpenSSH 8.9p1; the acceptance log records the exact Jammy package revisions used by each build rather than claiming an unverified byte-for-byte match. The CrushFTP release is pinned separately as a proprietary build dependency.
 
 | Service | Listener | Purpose |
 |---|---:|---|
