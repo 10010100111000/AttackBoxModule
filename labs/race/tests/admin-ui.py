@@ -51,14 +51,19 @@ def main():
             assert page.locator('input[name="token"]').input_value() == TOKEN
             page.locator('input[name="password"]').fill(PASSWORD)
             page.locator('button[name="task"][value="login.reset"]').click()
-            page.wait_for_url(re.compile(r"/racers/login(?:[/?#]|$)"), timeout=20000)
+            try:
+                page.wait_for_url(re.compile(r"/racers/login(?:[/?#]|$)"), wait_until="domcontentloaded", timeout=20000)
+            except Exception:
+                print("DEBUG reset URL: " + page.url, file=sys.stderr)
+                print("DEBUG reset page: " + page.locator("body").inner_text()[:2500], file=sys.stderr)
+                raise
 
             # Authenticate as Patrick, whose real account ACL permits page management.
             page.goto(f"{BASE}/admin/login", wait_until="domcontentloaded")
             page.locator('input[name="data[username]"]').fill("patrick")
             page.locator('input[name="data[password]"]').fill(PASSWORD)
             page.locator('button[name="task"][value="login"]').click()
-            page.wait_for_url(re.compile(r"/racers/admin(?:/|$)"), timeout=20000)
+            page.wait_for_url(re.compile(r"/racers/admin(?:/|$)"), wait_until="domcontentloaded", timeout=20000)
             page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
             assert page.locator("#admin-topbar").count() == 1, "Grav Admin Pages view did not load"
 
