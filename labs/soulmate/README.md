@@ -28,7 +28,7 @@ The PHP dating application is a functional reconstruction of the public behavior
 4. **OpenSSH foothold** — authenticate as \`ben\` and read \`/home/ben/user.txt\`.
 5. **Erlang root boundary** — connect to loopback TCP/2222 and verify the Erlang Shell runs in the root-owned daemon process; read \`/root/root.txt\`.
 
-The selected OTP runtime is **27.2.5** (ERTS 15.2.5), matching the version fingerprint in the public source research and within the affected range for CVE-2025-32433. The primary source-documented root path is the authenticated Erlang Shell. A separate pre-authentication CVE-2025-32433 exploit test is not yet claimed as passed and remains an explicit acceptance item.
+The selected OTP runtime is **27.2.5** (ERTS 15.2.5), matching the version fingerprint in the public source research. The exact original Root transition must be verified against the source write-up and runtime behavior before it is finalized. The current Erlang SSH process is an engineering scaffold, not yet proof that the source machine's Root path has been faithfully reproduced; no CVE-2025-32433 exploitation claim is made.
 
 CVE-2025-54309 is not used as a required gate: the source research records a second CrushFTP authentication path, but its race behavior is not selected as the deterministic CI path. The primary CrushFTP gate is CVE-2025-31161.
 
