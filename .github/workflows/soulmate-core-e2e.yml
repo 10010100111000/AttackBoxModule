@@ -71,10 +71,9 @@ jobs:
               assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
           print("PASS: five CI Flags match five baked seeds and six Challenge documents")
           PY
-      - name: Lint PHP, shell and Python sources
+      - name: Lint shell and Python sources
         run: |
           set -euo pipefail
-          find labs/soulmate/public labs/soulmate/src labs/soulmate/scripts -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           bash -n labs/soulmate/scripts/entrypoint.sh labs/soulmate/scripts/healthcheck.sh labs/soulmate/scripts/provision-crushftp.sh labs/soulmate/tests/core-runtime.sh
           python3 -m py_compile labs/soulmate/tests/acceptance.py scripts/generate_soulmate_release.py
       - name: Build core-only target (no proprietary CrushFTP binary)
@@ -109,6 +108,8 @@ jobs:
             docker logs soulmate
             exit 1
           fi
+      - name: Lint PHP inside the built target
+        run: docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
       - name: Verify baked Flag locations, permissions, process identity and private listeners
         run: |
           set -euo pipefail

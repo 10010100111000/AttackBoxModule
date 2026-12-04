@@ -23,12 +23,12 @@ The PHP dating application is a functional reconstruction of the public behavior
 ## Intended learning path and Flags
 
 1. **CrushFTP admin access** — reproduce the real CVE-2025-31161 authentication bypass and reach the management UI. Admin Flag: `/opt/crushftp/flags/admin.txt`.
-2. **VFS to PHP execution** — use the real CrushFTP User Manager/VFS to map Ben's `/webProd` directory to the actual PHP document root, upload a PHP file, and prove execution as `www-data`. Web Flag: `/var/www/soulmate.htb/data/web.txt`.
+2. **VFS to PHP execution** — use the real CrushFTP User Manager/VFS to add a `/webProd` virtual path for the exploit-created admin account, mapped to the actual PHP document root; upload a PHP file and prove execution as `www-data`. Web Flag: `/var/www/soulmate.htb/data/web.txt`.
 3. **Erlang credential discovery** — inspect the real Erlang SSH startup script and configuration. Credential Flag: `/usr/local/lib/erlang_login/credential.flag`.
 4. **OpenSSH foothold** — authenticate as `ben` and read `/home/ben/user.txt`.
 5. **Erlang root boundary** — connect to loopback TCP/2222 and verify the Erlang Shell runs in the root-owned daemon process; read `/root/root.txt`.
 
-The selected OTP runtime is **27.2.5** (ERTS 15.2.5), matching the version fingerprint in the public source research. The source write-up documents the Root transition: reuse the ben credential to SSH to loopback TCP/2222; the real Erlang SSH daemon starts an Erlang Shell inside its root-owned VM. Acceptance must prove os:cmd("id") returns UID 0 and file:read_file("/root/root.txt") returns the Root Flag. This is a service-configuration/privilege-boundary path, not a CVE-2025-32433 exploit; no such CVE exploitation claim is made.
+The selected OTP runtime is **27.2.5** (ERTS 15.2.5), matching the version fingerprint in the public source research. The source write-up documents the Root transition: reuse the ben credential to SSH to loopback TCP/2222; the real Erlang SSH daemon starts an Erlang Shell inside its root-owned VM. Acceptance must prove `os:cmd("id")` returns UID 0 and `file:read_file("/root/root.txt")` returns the Root Flag. This is a service-configuration/privilege-boundary path, not a CVE-2025-32433 exploit; no such CVE exploitation claim is made.
 
 CVE-2025-54309 is not used as a required gate: the source research records a second CrushFTP authentication path, but its race behavior is not selected as the deterministic CI path. The primary CrushFTP gate is CVE-2025-31161.
 
@@ -64,6 +64,6 @@ The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH She
 
 - One target container; no Docker socket, privileged mode, host PID namespace or container escape.
 - Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
-- CrushFTP, when present, runs as an unprivileged service account. The Ben VFS mapping exposes the intended web document root for upload; the CrushFTP process itself is not treated as a filesystem sandbox.
+- CrushFTP, when present, runs as an unprivileged service account. The exploit-created admin account's VFS mapping exposes the intended web document root for upload; the CrushFTP process itself is not treated as a filesystem sandbox.
 - Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to `127.0.0.1:2222`.
 - Image size and runtime RSS/PID metrics must be measured after the complete licensed build; no estimate is presented as a measurement.

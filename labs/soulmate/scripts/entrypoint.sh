@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-mkdir -p /run/sshd /run/php /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles
+mkdir -p /run/sshd /run/php /home/ben/.ssh /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles
+chown ben:ben /home/ben/.ssh
+chmod 0700 /home/ben/.ssh
 chmod 0750 /var/www/soulmate.htb/data
 chown -R www-data:www-data /var/www/soulmate.htb/data /var/www/soulmate.htb/public/assets/images/profiles
 
@@ -20,7 +22,7 @@ nginx_pid=$!
 
 crushftp_pid=""
 if [ -f /opt/crushftp/CrushFTP.jar ]; then
-    if [ ! -f /opt/crushftp/prefs.XML ]; then
+    if [ ! -d /opt/crushftp/users/MainUsers/crushadmin ]; then
         runuser -u crushftp -- bash -c 'cd /opt/crushftp && exec java -Xmx512m -jar CrushFTP.jar -a crushadmin "$1"' _ "$CRUSHFTP_ADMIN_PASSWORD"
     fi
     echo "[soulmate] Starting the real CrushFTP service"

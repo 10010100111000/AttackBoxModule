@@ -29,7 +29,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl tini unzip procps iproute2 sqlite3 \
       nginx openssh-server \
-      php8.2-fpm php8.2-sqlite3 php8.2-mbstring php8.2-xml \
+      php8.2-cli php8.2-fpm php8.2-sqlite3 php8.2-mbstring php8.2-xml \
       openjdk-17-jre-headless libncurses6 libtinfo6 libssl3 libstdc++6 zlib1g libzstd1 \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 COPY --from=otp-build /opt/erlang /opt/erlang
