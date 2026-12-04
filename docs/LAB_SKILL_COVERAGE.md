@@ -9,8 +9,8 @@
 
 ## Overall coverage
 
-- **49** Labs in the current catalog: **47 Web Labs** and **2 non-Web/service Labs**.
-- **47 / 47** Web Labs declare `validated_skills`; **0** Web Labs have no granular validated-skill mapping recorded.
+- **50** Labs in the current catalog: **48 Web Labs** and **2 non-Web/service Labs**.
+- **47 / 48** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **62 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **133** passing Lab-to-skill mappings across those 62 skills.
@@ -98,7 +98,7 @@
 | **shocker** | command_injection, exposed_interface | 与 CGI 之外的命令参数注入不同 | `command_injection.shellshock` | — | E2E 通过 |
 | **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **trick** | file_read, sqli, service_pivot | Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective | `sqli.auth-bypass`<br>`sqli.boolean-blind`<br>`sqli.file-operations`<br>`file_read.nested-traversal`<br>`file_read.lfi` | — | E2E 通过 |
-| **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
+| **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | E2E 已配置 |
 | **union** | sqli, command_injection | 同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界 | `sqli.union`<br>`sqli.file-operations`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **usage** | sqli, file_upload, auth_session | Password-recovery parameter as a genuine MySQL boolean/time blind-SQLi oracle, followed by a vulnerable Laravel-admin Image field accepting an executable image/PHP polyglot; Linux credential pivot is a separate downstream Challenge path. | `sqli.boolean-blind`<br>`sqli.time-blind`<br>`sqli.db-enumeration`<br>`file_upload.polyglot` | — | E2E 通过 |
 | **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
@@ -109,6 +109,7 @@
 | **imagery** | xss, file_read, command_injection, information_disclosure, service_pivot | One machine covers a genuine admin-browser XSS, filesystem path traversal, image-processing command injection, encrypted backup recovery and a custom root cron trust boundary. | `xss.stored`<br>`xss.cross-user-action`<br>`file_read.path-traversal`<br>`command_injection.basic-rce`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **cat** | xss, sqli, information_disclosure, service_pivot, cms_vulnerability | 在同一靶机内串联两个真实 Stored XSS 信任边界、SQLite 专属 stacked-query 文件写入、Linux 日志凭据横向移动，以及 loopback-only Gitea/SMTP 服务枢纽；可拆为 Web、Linux 和综合三道 Challenge。 | `xss.stored`<br>`xss.cross-user-action`<br>`sqli.stacked-query`<br>`sqli.file-operations`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-tunneling`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
 | **delivery** | business_logic, service_pivot, auth_session, information_disclosure | One multi-service Linux host combines Web business logic, SMTP delivery, collaboration identity, SSH access and local privilege boundary without simulated vulnerabilities. | `business_logic.type-trust`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`auth_session.weak-password-controls` | — | E2E 通过 |
+| **artificial** | deserialization, information_disclosure, service_pivot, command_injection | One integrated chain connects ML model deserialization, application database discovery, Linux credentials, backup administration and the root service boundary. Focused Web and integrated Linux Challenges reuse one target. | — | `deserialization.unsafe-parse` | 待验收 |
 
 ## Supplemental tags outside the 31 Academy topics
 
