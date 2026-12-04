@@ -121,7 +121,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n labs/soulmate/scripts/entrypoint.sh labs/soulmate/scripts/healthcheck.sh labs/soulmate/scripts/provision-crushftp.sh labs/soulmate/tests/core-runtime.sh
-          .venv/bin/python -m py_compile labs/soulmate/tests/acceptance.py labs/soulmate/tests/crushftp-player.py labs/soulmate/tests/business-persistence.py scripts/generate_soulmate_release.py
+          .venv/bin/python -m py_compile labs/soulmate/tests/acceptance.py labs/soulmate/tests/crushftp-player.py labs/soulmate/tests/business-persistence.py labs/soulmate/tests/erlang_cve_2025_32433.py scripts/generate_soulmate_release.py
       - name: Build complete target with the real CrushFTP 10.8.0 build 4 binary
         run: |
           docker buildx build --pull --progress=plain --load \
@@ -174,7 +174,7 @@ jobs:
           docker exec soulmate php -l /tmp/webshell-probe.php
       - name: Verify CVE-2025-31161, CrushFTP VFS download and PHP upload as a player
         run: .venv/bin/python labs/soulmate/tests/crushftp-player.py
-      - name: Run dating-site business flows and the complete Web-to-Root player chain
+      - name: Run dating-site flows, OpenSSH foothold, CVE-2025-32433 and Erlang REPL root checks
         run: .venv/bin/python labs/soulmate/tests/acceptance.py
       - name: Restart target and verify business-data persistence
         run: |
