@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "artificial-web": [
+      "web",
+      "database"
+    ],
+    "artificial": [
+      "web",
+      "database",
+      "user",
+      "backrest-jwt",
+      "backrest-snapshot",
+      "root"
+    ]
+  }
+}

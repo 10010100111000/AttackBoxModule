@@ -1,0 +1,140 @@
+name: Artificial six-stage independent player E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/artificial/**"
+      - "challenges/artificial/**"
+      - "challenges/artificial-web/**"
+      - "scripts/generate_artificial_release.py"
+      - "scripts/test_generate_artificial_release.py"
+      - ".github/workflows/artificial-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artificial-six-stage-player-e2e
+  cancel-in-progress: false
+
+jobs:
+  player-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+
+      - name: Load and mask the immutable six-Flag release
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, os
+          manifest = json.loads(pathlib.Path("labs/artificial/flags/releases/1.0.0.json").read_text())
+          flags = manifest["flags"]
+          secrets = manifest["secrets"]
+          names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
+          assert set(flags) == set(names)
+          assert len(set(flags.values())) == 6
+          assert all(value.startswith("TTP{") and value.endswith("}") and len(value) == 21 and all(char in "abcdefghijklmnopqrstuvwxyz234567" for char in value[4:-1]) for value in flags.values())
+          assert len(secrets["flask_session_key"].encode()) == 64
+          assert len(secrets["backrest_jwt_secret"].encode()) == 64
+          assert secrets["flask_session_key"].startswith(flags["web"])
+          assert secrets["backrest_jwt_secret"].startswith(flags["backrest_jwt"])
+          for name in names:
+              print("::add-mask::" + flags[name])
+          for name, value in secrets.items():
+              print("::add-mask::" + value)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name, value in flags.items():
+                  output.write(name + "=" + value + chr(10))
+              output.write("flask_secret_key=" + secrets["flask_session_key"] + chr(10))
+              output.write("backrest_jwt_secret=" + secrets["backrest_jwt_secret"] + chr(10))
+          print("PASS: immutable six-Flag release and both 64-byte service signing keys")
+          PY
+
+      - name: Build the real Artificial target
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain \
+            -t ttp-artificial:player-e2e \
+            -f labs/artificial/Dockerfile labs/artificial
+          docker image inspect ttp-artificial:player-e2e --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Build the independent player container
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain \
+            -t ttp-artificial-player:player-e2e \
+            -f labs/artificial/tests/Dockerfile.attacker labs/artificial/tests
+          docker image inspect ttp-artificial-player:player-e2e --format 'PLAYER_IMAGE_BYTES={{.Size}}'
+
+      - name: Run the six-stage attack path against one isolated target
+        env:
+          EXPECTED_WEB_FLAG: ${{ steps.release.outputs.web }}
+          EXPECTED_DATABASE_FLAG: ${{ steps.release.outputs.database }}
+          EXPECTED_USER_FLAG: ${{ steps.release.outputs.user }}
+          EXPECTED_BACKREST_JWT_FLAG: ${{ steps.release.outputs.backrest_jwt }}
+          EXPECTED_BACKREST_SNAPSHOT_FLAG: ${{ steps.release.outputs.backrest_snapshot }}
+          EXPECTED_ROOT_FLAG: ${{ steps.release.outputs.root }}
+          EXPECTED_FLASK_SECRET_KEY: ${{ steps.release.outputs.flask_secret_key }}
+          EXPECTED_BACKREST_JWT_SECRET: ${{ steps.release.outputs.backrest_jwt_secret }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          network=artificial-player-e2e
+          target=artificial-target
+          cleanup() {
+            docker logs --tail 200 "$target" 2>/dev/null || true
+            docker rm -f "$target" 2>/dev/null || true
+            docker network rm "$network" 2>/dev/null || true
+            docker image rm ttp-artificial:player-e2e ttp-artificial-player:player-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          docker network create --internal "$network"
+          docker run -d --name "$target" --network "$network" \
+            --network-alias artificial.htb --network-alias artificial-target \
+            --memory 2g --cpus 2 --pids-limit 256 \
+            ttp-artificial:player-e2e >/dev/null
+
+          ready=0
+          for _ in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' "$target")
+            health=$(docker inspect -f '{{.State.Health.Status}}' "$target")
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs "$target"
+              echo "Artificial target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm --name artificial-player --network "$network" \
+            --network-alias artificial-attacker \
+            --memory 2g --cpus 2 --pids-limit 256 \
+            -e TARGET=artificial.htb \
+            -e EXPECTED_WEB_FLAG -e EXPECTED_DATABASE_FLAG -e EXPECTED_USER_FLAG \
+            -e EXPECTED_BACKREST_JWT_FLAG -e EXPECTED_BACKREST_SNAPSHOT_FLAG -e EXPECTED_ROOT_FLAG \
+            -e EXPECTED_FLASK_SECRET_KEY -e EXPECTED_BACKREST_JWT_SECRET \
+            ttp-artificial-player:player-e2e
+
+          docker stats --no-stream "$target" --format "Artificial target memory={{.MemUsage}} pids={{.PIDs}}"
+          docker image inspect ttp-artificial:player-e2e --format 'FINAL_TARGET_IMAGE_BYTES={{.Size}}'
+          echo "PASS: independent UID 65534 player verified all six Flags on one isolated target"
+
+      - name: Record acceptance boundary
+        if: always()
+        run: |
+          {
+            echo "The player is a separate container running as UID 65534; the target exposes only HTTP and SSH on the internal test network."
+            echo "The E2E verifies TensorFlow HDF5 Lambda deserialization, Flask session key recovery, SQLite user/model records, MD5 credential recovery, SSH, the sysadm-readable Backrest archive, JWT signing-key recovery, Backrest Plan/Backup/Snapshot/Restore/signed download, and Restic Run Command as UID 0."
+            echo "No docker exec, host mount, Docker socket, public port, Worker deployment, or container escape is used."
+          } >> "$GITHUB_STEP_SUMMARY"

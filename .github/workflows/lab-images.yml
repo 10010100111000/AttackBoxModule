@@ -25,7 +25,7 @@ on:
 permissions:
   contents: read
 
-# 在教材仓库中只需调整镜像根目录。目录内每个 Dockerfile 对应一台靶机。
+# 只有 labs/<slug>/Dockerfile 是可发布靶机；嵌套 Dockerfile 可用于源码示例或攻击端，不作为独立 Lab。
 env:
   IMAGE_ROOT: labs
 
@@ -72,7 +72,7 @@ jobs:
           if publishing:
               if os.environ.get('GITHUB_REF') != 'refs/heads/main':
                   raise SystemExit('手动镜像发布必须从 main 分支触发；Flag 与 Challenge 应先通过 PR 验收并合入 main')
-              if not selected_path or not (selected_path / 'Dockerfile').is_file():
+              if not selected_path or selected_path.parent != root or not (selected_path / 'Dockerfile').is_file():
                   raise SystemExit('发布时必须指定包含 Dockerfile 的靶机目录')
               if len(version) > 32 or not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
                   raise SystemExit('版本号使用三段数字，例如 1.0.0，不含 v 前缀')
@@ -105,7 +105,7 @@ jobs:
                   if candidate.is_file():
                       candidate = candidate.parent
                   while candidate != root and root in candidate.parents:
-                      if (candidate / 'Dockerfile').is_file():
+                      if candidate.parent == root and (candidate / 'Dockerfile').is_file():
                           selected_dirs.add(candidate.resolve())
                           break
                       candidate = candidate.parent
