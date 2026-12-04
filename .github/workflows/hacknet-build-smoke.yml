@@ -83,7 +83,7 @@ jobs:
           WEB_FLAG="$(cat labs/hacknet/flags/web.txt)"
           SANDY_FLAG="$(cat labs/hacknet/flags/sandy.txt)"
           BACKUP_FLAG="$(cat labs/hacknet/flags/backup.txt)"
-          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python -c 'import django,sys; django.setup(); from SocialNetwork.models import SocialUser; user=SocialUser.objects.get(username="backdoor_bandit"); assert user.pk == 18 and not user.is_public and not user.is_hidden and user.two_fa and user.moderation_note == sys.argv[1]' "$WEB_FLAG"
+          docker exec --user mikey --workdir /var/www/HackNet -e DJANGO_SETTINGS_MODULE=HackNet.settings hacknet-smoke-target /opt/venv/bin/python -c 'import django,sys; django.setup(); from SocialNetwork.models import SocialUser, SocialArticle; user=SocialUser.objects.get(username="backdoor_bandit"); assert user.pk == 18 and not user.is_public and not user.is_hidden and user.two_fa and user.moderation_note == sys.argv[1]; assert SocialArticle.objects.get(pk=23).author.username == "deepdive"' "$WEB_FLAG"
           docker exec --user sandy hacknet-smoke-target sh -ec 'test "$(cat /home/sandy/.local/share/.cache/assessment.marker)" = "$1"' sh "$SANDY_FLAG"
           docker exec hacknet-smoke-target su -s /bin/bash sandy -c "gpg --batch --yes --pinentry-mode loopback --passphrase sweetheart --output /tmp/hacknet-backup02.sql --decrypt /var/www/HackNet/backups/backup02.sql.gpg >/dev/null 2>&1 && grep -Fq '$BACKUP_FLAG' /tmp/hacknet-backup02.sql && rm -f /tmp/hacknet-backup02.sql"
 
