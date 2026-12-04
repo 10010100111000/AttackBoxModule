@@ -90,8 +90,8 @@
   "acceptance": {
     "status": "engineering_build_and_five_flag_artifacts_pending_full_player_path_verification",
     "workflow": ".github/workflows/hacknet-build-smoke.yml",
-    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47394851132",
-    "tested_commit": "45bea48efa3a8ca429253d03e32adffc695b2d15",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47395286196",
+    "tested_commit": "f0351cfce7f3fcc933c7f5c4de96bcd354cce576",
     "checks": [
       "Immutable versioned Flag Manifest and all Challenge quiz.answer mappings",
       "Python syntax and source-lock JSON",
@@ -163,11 +163,11 @@
   "measured_runtime": {
     "image_bytes": 392662656,
     "image_mib": 374.4,
-    "memory_mib_first_start": 209.8,
-    "memory_mib_after_restart": 181.3,
-    "pids_first_start": 31,
+    "memory_mib_first_start": 210.9,
+    "memory_mib_after_restart": 185.9,
+    "pids_first_start": 29,
     "pids_after_restart": 26,
     "measurement": "GitHub Actions runner, one target container; engineering smoke only, not a production Worker benchmark",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47394851132"
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47395286196"
   }
 }
