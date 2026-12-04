@@ -11,7 +11,7 @@ if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
     echo 'Erlang SSH and EPMD must remain loopback-only' >&2
     exit 1
 fi
-test "$(cat /opt/erlang/releases/27/OTP_VERSION)" = "27.3.2"
+test "$(cat /opt/erlang/lib/erlang/releases/27/OTP_VERSION)" = "27.3.2"
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 
 if [ -f /opt/crushftp/CrushFTP.jar ]; then
