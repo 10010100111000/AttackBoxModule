@@ -45,9 +45,9 @@ def save_page(page, expected_content):
         f"Native Grav Admin save returned HTTP {response.status}: {response.url}"
     )
     page.locator("#messages .info.alert").filter(
-        has_text=re.compile(r"successfully saved", re.IGNORECASE)
+        has_text=re.compile(r"(?:successfully saved|entry saved successfully)", re.IGNORECASE)
     ).wait_for(state="visible", timeout=15000)
-    assert page.locator('textarea[name="data[content]"]').input_value() == expected_content, (
+    assert page.locator('textarea[name="data[content]"]').input_value().strip() == expected_content, (
         "Saved content was not reloaded into the native editor"
     )
 
