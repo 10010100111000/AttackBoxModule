@@ -11,7 +11,7 @@
 | Service | Listener | Purpose |
 |---|---:|---|
 | Nginx + PHP-FPM + SQLite | TCP/80 | Soulmate dating-site business flow |
-| CrushFTP | loopback TCP/8080, routed by Nginx | Vulnerable file-transfer WebInterface and VFS |
+| CrushFTP | internal TCP/8080, routed by Nginx and not Docker-published | Vulnerable file-transfer WebInterface and VFS |
 | OpenSSH | TCP/22 | ben user foothold |
 | Erlang/OTP SSH daemon | loopback TCP/2222 | Erlang Shell running in the daemon's root process |
 | EPMD | loopback TCP/4369 | Erlang node discovery; not published |
@@ -64,6 +64,6 @@ The core CI checks the real PHP business flow, OpenSSH User Flag, Erlang SSH She
 
 - One target container; no Docker socket, privileged mode, host PID namespace or container escape.
 - Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
-- CrushFTP, when present, runs as an unprivileged service account and can write only through its configured VFS to the web document root.
+- CrushFTP, when present, runs as an unprivileged service account. The Ben VFS mapping exposes the intended web document root for upload; the CrushFTP process itself is not treated as a filesystem sandbox.
 - Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to \`127.0.0.1:2222\`.
 - Image size and runtime RSS/PID metrics must be measured after the complete licensed build; no estimate is presented as a measurement.
