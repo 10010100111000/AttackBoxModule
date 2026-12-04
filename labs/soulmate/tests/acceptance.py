@@ -7,6 +7,7 @@ import secrets
 import time
 import paramiko
 import requests
+from erlang_cve_2025_32433 import verify as verify_erlang_cve
 
 TARGET = os.environ.get("TARGET_HOST", "soulmate")
 BASE = os.environ.get("BASE_URL", "http://" + TARGET)
@@ -241,11 +242,12 @@ def main() -> None:
     ben_password = resolve_ben_password()
     outer = openssh_user_flow(ben_password)
     try:
+        verify_erlang_cve(outer, BASE, EXPECTED_ROOT)
         erlang_root_flow(outer, ben_password)
     finally:
         outer.close()
     if WEB_SHELL_URL:
-        print("Soulmate Web-to-Root acceptance passed after the real CrushFTP VFS upload precondition.", flush=True)
+        print("Soulmate player chain passed: CrushFTP VFS, PHP, OpenSSH, CVE-2025-32433 and Erlang REPL.", flush=True)
     else:
         print(
             "Soulmate core acceptance passed: PHP business, OpenSSH User and Erlang Root. "
