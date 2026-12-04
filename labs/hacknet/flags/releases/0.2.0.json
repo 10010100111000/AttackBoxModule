@@ -23,5 +23,5 @@
     "backup": "Encrypted in backup02.sql.gpg; the value is visible after decrypting the snapshot",
     "root": "root:root 0600"
   },
-  "notes": "Version 0.2.0 preserves the original User and Root Flag values and adds three immutable learning-checkpoint Flags. Stage markers are delivered through the real application record, GPG key metadata and encrypted SQL archive."
+  "notes": "Version 0.2.0 preserves the original User and Root Flag values and adds three immutable learning-checkpoint Flags. Stage markers are delivered through the real application record, Sandy's private home metadata and the encrypted SQL archive."
 }
