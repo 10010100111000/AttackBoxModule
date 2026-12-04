@@ -8,7 +8,6 @@ ARCHIVE_SOURCE=/usr/local/share/hacknet/archive
 DB_ROOT_PASSWORD="$(cat /root/.hacknet-db-root-password)"
 LINUX_ROOT_PASSWORD="$(cat /root/.hacknet-root-password)"
 GPG_KEY_PASSPHRASE="$(cat /root/.hacknet-gpg-passphrase)"
-SANDY_STAGE_FLAG="$(cat /root/.hacknet-sandy-flag)"
 BACKUP_STAGE_FLAG="$(cat /root/.hacknet-backup-flag)"
 
 mariadb --protocol=socket -uroot -p"${DB_ROOT_PASSWORD}" -e \
