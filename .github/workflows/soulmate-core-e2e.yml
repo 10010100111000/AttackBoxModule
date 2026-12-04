@@ -1,4 +1,4 @@
-name: Soulmate core startup and boundary checks
+name: Soulmate full player-side E2E acceptance
 
 on:
   push:
@@ -28,15 +28,20 @@ permissions:
   contents: read
 
 concurrency:
-  group: soulmate-core-e2e
+  group: soulmate-player-e2e
   cancel-in-progress: false
 
 jobs:
-  core-acceptance:
+  player-acceptance:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
+      - name: Install player-side acceptance dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir -r labs/soulmate/tests/requirements.txt
       - uses: docker/setup-buildx-action@v3
       - name: Pull pinned CrushFTP 10.8.0 build 4 image and extract its application archive
         run: |
@@ -94,11 +99,29 @@ jobs:
           assert "app_settings.web_flag" in (root / "scripts/generate_soulmate_release.py").read_text()
           print("PASS: five CI Flags match image seeds, Erlang config and six Challenge documents")
           PY
+      - name: Export isolated player acceptance environment
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, secrets
+          flags = json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for name, value in flags.items():
+                  env.write(f"EXPECTED_{name.upper()}_FLAG={value}\\n")
+              env.write("BASE_URL=http://127.0.0.1:18080\\n")
+              env.write("TARGET_HOST=127.0.0.1\\n")
+              env.write("SSH_PORT=18022\\n")
+              env.write("WEB_SHELL_URL=/ci-probe.php\\n")
+              env.write("CI_TEST_USERNAME=soulmate_ci\\n")
+              env.write(f"CI_TEST_PASSWORD=CI-{secrets.token_urlsafe(24)}\\n")
+              env.write("CRUSHFTP_CI_USERNAME=soulmate_ftp_ci\\n")
+              env.write(f"CRUSHFTP_CI_PASSWORD=FTP-{secrets.token_urlsafe(24)}\\n")
+          PY
       - name: Lint shell and Python sources
         run: |
           set -euo pipefail
           bash -n labs/soulmate/scripts/entrypoint.sh labs/soulmate/scripts/healthcheck.sh labs/soulmate/scripts/provision-crushftp.sh labs/soulmate/tests/core-runtime.sh
-          python3 -m py_compile labs/soulmate/tests/acceptance.py scripts/generate_soulmate_release.py
+          .venv/bin/python -m py_compile labs/soulmate/tests/acceptance.py labs/soulmate/tests/crushftp-player.py labs/soulmate/tests/business-persistence.py scripts/generate_soulmate_release.py
       - name: Build complete target with the real CrushFTP 10.8.0 build 4 binary
         run: |
           docker buildx build --pull --progress=plain --load \
@@ -149,22 +172,28 @@ jobs:
           docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
           docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
           docker exec soulmate php -l /tmp/webshell-probe.php
-      - name: Verify PHP-FPM can read the Web and Credential checkpoints
+      - name: Verify CVE-2025-31161, CrushFTP VFS download and PHP upload as a player
+        run: .venv/bin/python labs/soulmate/tests/crushftp-player.py
+      - name: Run dating-site business flows and the complete Web-to-Root player chain
+        run: .venv/bin/python labs/soulmate/tests/acceptance.py
+      - name: Restart target and verify business-data persistence
         run: |
           set -euo pipefail
-          docker cp labs/soulmate/tests/webshell-probe.php soulmate:/var/www/soulmate.htb/public/ci-probe.php
-          curl -fsS --max-time 10 -H 'Host: soulmate.trytopwn.test' http://127.0.0.1:18080/ci-probe.php > /tmp/soulmate-probe.out
-          python3 - <<'PY'
-          import json, pathlib
-          flags = json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
-          lines = dict(line.split("=", 1) for line in pathlib.Path("/tmp/soulmate-probe.out").read_text().splitlines() if "=" in line)
-          assert lines.get("USER") == "www-data", lines.get("USER")
-          assert lines.get("EUID") == "33", lines.get("EUID")
-          assert lines.get("WEB_FLAG") == flags["web"]
-          assert lines.get("CREDENTIAL_FLAG") == flags["credential"]
-          print("PASS: PHP-FPM executes as www-data and reads the SQLite and Erlang configuration checkpoints")
-          PY
-          docker exec soulmate rm -f /var/www/soulmate.htb/public/ci-probe.php
+          docker restart soulmate
+          ready=0
+          for attempt in $(seq 1 120); do
+            state="$(docker inspect -f '{{.State.Status}}' soulmate)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+              docker logs soulmate
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          .venv/bin/python labs/soulmate/tests/business-persistence.py
       - name: Verify Flag contents, file permissions, service identities and listeners
         run: |
           set -euo pipefail
