@@ -16,7 +16,7 @@ The target OS family is Ubuntu 22.04, matching the source machine's reported dis
 | CrushFTP | internal TCP/8080, routed by Nginx and not Docker-published | Vulnerable file-transfer WebInterface and VFS |
 | OpenSSH | TCP/22 | ben user foothold |
 | Erlang/OTP SSH daemon | loopback TCP/2222 | Erlang Shell running in the daemon's root process |
-| EPMD | loopback TCP/4369 | Erlang node discovery; not published |
+| EPMD | TCP/4369, all container interfaces | Erlang node discovery; not Docker-published |
 
 Only TCP/22 and TCP/80 are exposed by the target. The FTP management host is \`ftp.soulmate.trytopwn.test\`; the main site is \`soulmate.trytopwn.test\`. Add both names to the player's hosts file, pointing at the assigned target IP.
 
@@ -82,5 +82,5 @@ The CI builds the complete CrushFTP-containing image on an ephemeral runner and 
 - One target container; no Docker socket, privileged mode, host PID namespace or container escape.
 - Multi-stage OTP build, pinned Erlang/OTP source version, health check and restart-safe data initialization.
 - CrushFTP, when present, runs as an unprivileged service account in a dedicated webupload group. It can create files in the public document root but cannot traverse the private SQLite data directory or read the Erlang startup configuration. PHP-FPM can read the SQLite database and startup configuration and can write profile images; the exploit-created admin account's VFS mapping exposes the public document root for upload.
-- Erlang SSH and EPMD stay loopback-only. OpenSSH port forwarding is limited to \`127.0.0.1:2222\`.
+- Erlang SSH stays loopback-only at 127.0.0.1:2222. EPMD binds to all container interfaces on TCP/4369 as observed on the source host, but Docker does not publish that port. OpenSSH port forwarding is limited to 127.0.0.1:2222.
 - The previous core-only engineering baseline measured **215,751,113 bytes**, **68.41 MiB** RSS and **37 PIDs** under a 512 MiB limit. The full CrushFTP image will be measured separately by the updated CI; do not reuse the core-only figures as full-image metrics.
