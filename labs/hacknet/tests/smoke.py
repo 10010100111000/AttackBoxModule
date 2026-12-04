@@ -202,7 +202,7 @@ def main() -> None:
         page_one.text + seed_feed.text + page_three.text,
         re.DOTALL,
     )
-    require(len(set(seeded_texts)) == 26, "The three Explore pages do not contain 25 unique seed posts plus the player post")
+    require(len(set(seeded_texts)) == 27, "The three Explore pages do not contain 26 original seed posts plus the player post")
     post14_likes = alice.get(BASE + "/likes/14", timeout=15)
     post14_users = ("hexhunter", "rootbreaker", "netninja", "shadowmancer", "stealth_hawk", "virus_viper", "brute_force")
     require(all(f'title="{name}"' in post14_likes.text for name in post14_users), "Post #14 does not match the reference likes set")
@@ -210,7 +210,7 @@ def main() -> None:
     post15_users = ("hexhunter", "rootbreaker", "zero_day", "shadowcaster", "blackhat_wolf", "bytebandit", "glitch", "phreaker", "codebreaker", "netninja", "packetpirate", "darkseeker", "trojanhorse", "exploit_wizard", "whitehat", "deepdive", "virus_viper", "brute_force", "shadowwalker")
     require(all(f'title="{name}"' in post15_likes.text for name in post15_users) and 'title="backdoor_bandit"' not in post15_likes.text, "Post #15 does not match the published likes dataset")
     mikey_posts = []
-    for post_number in range(1, 26):
+    for post_number in range(1, 27):
         result = alice.get(BASE + f"/likes/{post_number}", timeout=15)
         if 'title="backdoor_bandit"' in result.text:
             mikey_posts.append(post_number)
