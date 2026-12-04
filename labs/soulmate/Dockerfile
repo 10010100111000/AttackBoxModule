@@ -57,16 +57,18 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/entrypoint.sh /usr/local/bin/soulmate-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/soulmate-healthcheck
 COPY scripts/provision-crushftp.sh /usr/local/bin/soulmate-provision-crushftp
+ARG FLAG_RELEASE=0.1.0
 ARG CRUSHFTP_REQUIRED=0
 ARG CRUSHFTP_SHA256
 RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
     --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=false \
     set -eu; \
     install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-flags/admin.txt /opt/crushftp/flags/admin.txt; \
-    runuser -u www-data -- env SOULMATE_WEB_FLAG="$(cat /tmp/soulmate-flags/web.txt)" php /var/www/soulmate.htb/scripts/init-db.php; \
+    runuser -u www-data -- env FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); putenv("SOULMATE_WEB_FLAG=".$m["flags"]["web"]); require "/var/www/soulmate.htb/scripts/init-db.php";'; \
     install -D -o root -g ben -m 0640 /tmp/soulmate-flags/user.txt /home/ben/user.txt; \
     install -D -o root -g root -m 0600 /tmp/soulmate-flags/root.txt /root/root.txt; \
-    grep -Fqx "%% TTP_CREDENTIAL_FLAG: $(cat /tmp/soulmate-flags/credential.txt)" /usr/local/lib/erlang_login/start.escript; \
+    credential_flag="$(FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); echo $m["flags"]["credential"];')"; \
+    grep -Fqx "%% TTP_CREDENTIAL_FLAG: $credential_flag" /usr/local/lib/erlang_login/start.escript; \
     if [ -s /tmp/CrushFTP.zip ]; then \
       if [ -z "$CRUSHFTP_SHA256" ]; then echo "CRUSHFTP_SHA256 is required when supplying the proprietary archive" >&2; exit 1; fi; \
       echo "$CRUSHFTP_SHA256  /tmp/CrushFTP.zip" | sha256sum -c -; \

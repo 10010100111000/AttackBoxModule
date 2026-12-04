@@ -51,7 +51,10 @@ jobs:
           assert len(set(flags.values())) == 5
           for name, value in flags.items():
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
-              assert (root / f"labs/soulmate/flags/{name}.txt").read_text().strip() == value
+          for name in ("admin", "user", "root"):
+              assert (root / f"labs/soulmate/flags/{name}.txt").read_text().strip() == flags[name]
+          assert not (root / "labs/soulmate/flags/web.txt").exists()
+          assert not (root / "labs/soulmate/flags/credential.txt").exists()
           expected = {
               "challenges/authentication/soulmate/CrushFTP Admin Access.md": [flags["admin"]],
               "challenges/file-security/soulmate/PHP Webshell Upload.md": [flags["web"]],
@@ -78,6 +81,7 @@ jobs:
         run: |
           docker buildx build --pull --progress=plain --load \
             --build-arg CRUSHFTP_REQUIRED=0 \
+            --build-arg FLAG_RELEASE=0.0.0 \
             -f labs/soulmate/Dockerfile \
             -t ttp-soulmate:core labs/soulmate
           docker image inspect ttp-soulmate:core --format 'CORE_IMAGE_SIZE_BYTES={{.Size}}'

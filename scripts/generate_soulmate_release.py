@@ -98,10 +98,18 @@ def main() -> None:
                 "erlang_root_shell",
             ],
         }
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
-    for name in NAMES:
+    manifest["locations"] = {
+        "admin": "/opt/crushftp/flags/admin.txt",
+        "web": "sqlite:/var/www/soulmate.htb/data/soulmate.db#app_settings.web_flag",
+        "credential": "/usr/local/lib/erlang_login/start.escript#TTP_CREDENTIAL_FLAG",
+        "user": "/home/ben/user.txt",
+        "root": "/root/root.txt",
+    }
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+    for name in ("admin", "user", "root"):
         (FLAGS / f"{name}.txt").write_text(flags[name] + "\n", encoding="utf-8")
     sync_credential_marker(flags["credential"])
     for path, names in CHALLENGES:
