@@ -59,7 +59,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertRegex(values[name], r"^TTP\{[a-z2-7]{16}\}$")
         for name in SECRET_NAMES:
             self.assertEqual(len(secrets_map[name]), 64)
-            self.assertRegex(secrets_map[name], r"^[A-Za-z0-9]{64}$")
+            self.assertRegex(secrets_map[name], r"^TTP\{[a-z2-7]{16}\}[A-Za-z0-9]{43}$")
         self.assertTrue(secrets_map["flask_session_key"].startswith(values["web"]))
         self.assertTrue(secrets_map["backrest_jwt_secret"].startswith(values["backrest_jwt"]))
         for name in ("database", "user", "root"):

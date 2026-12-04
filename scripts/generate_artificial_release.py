@@ -21,7 +21,7 @@ ROOT_CONFIG = LAB / "config/root-scripts-config.json"
 
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
-SECRET_RE = re.compile(r"^[A-Za-z0-9]{64}$")
+SECRET_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}[A-Za-z0-9]{43}$")
 NAMES = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
 SECRET_NAMES = ("flask_session_key", "backrest_jwt_secret")
 
