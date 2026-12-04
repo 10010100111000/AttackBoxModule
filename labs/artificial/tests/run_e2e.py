@@ -6,6 +6,7 @@ import base64
 import bcrypt
 import hashlib
 import http.cookiejar
+import io
 import json
 import os
 import re
@@ -18,7 +19,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urljoin
 from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
 import tensorflow as tf
