@@ -7,7 +7,7 @@ level: medium
 lab: hacknet
 ---
 
-HackNet Social is a small community for people who publish research notes, follow other practitioners and exchange messages. Create an account and explore the site as an ordinary member. The team wants an assessment of whether profile data remains private when it is displayed in community activity.
+HackNet Social is a small community for people who publish research notes, follow other practitioners and exchange messages. Assess whether member records remain private when the application renders the people who liked a post. Recover the hidden Web assessment marker, then use the exposed account data to reach the initial Linux account.
 
 **Access:** `http://hacknet.trytopwn.test/`
 
@@ -17,13 +17,20 @@ Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` fi
 <TARGET_IP> hacknet.trytopwn.test
 ```
 
-Obtain the Flag belonging to the ordinary system account reached through your assessment.
-
 ~~~quiz
-title: Retrieve the ordinary account's Flag
+title: Recover the Web assessment marker
 kind: flag
 prompt: |
-  Submit the complete User Flag obtained from the target.
+  Submit the marker recovered from the private member record exposed by the likes view.
+answer: "TTP{y7rlhudjleadxyfk}"
+match: trim
+~~~
+
+~~~quiz
+title: Retrieve the initial Linux user's Flag
+kind: flag
+prompt: |
+  Use the discovered account details to access the initial Linux user and submit its User Flag.
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
 ~~~
