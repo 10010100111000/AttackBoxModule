@@ -1,6 +1,8 @@
 """Native HTTP business acceptance; not a vulnerability/Flag E2E."""
 import os
-from urllib.parse import urljoin
+import re
+import time
+from urllib.parse import urljoin, urlsplit
 import requests
 from bs4 import BeautifulSoup
 
@@ -16,7 +18,7 @@ def get(path):
 def soup(response):
     return BeautifulSoup(response.text, "html.parser")
 
-def submit(response, form_id, changes, action=None):
+def submit(response, form_id, changes, action=None, client=session):
     form = soup(response).find("form", id=form_id)
     assert form is not None, form_id
     data = {}
@@ -42,7 +44,7 @@ def submit(response, form_id, changes, action=None):
     if button:
         data[button["name"]] = button.get("value", button.get_text(strip=True))
     data.update(changes)
-    result = session.post(urljoin(response.url, form.get("action", response.url)), data=data, timeout=30)
+    result = client.post(urljoin(response.url, form.get("action", response.url)), data=data, timeout=30)
     result.raise_for_status()
     return result
 
@@ -151,3 +153,64 @@ if confirm:
 restricted = session.get(urljoin(BASE, "admin/content"), timeout=20)
 assert restricted.status_code in (401, 403) or "user/login" in restricted.url or soup(restricted).select_one('input[name="pass"]')
 print("Native navigation, search, authentication, create/edit persistence and logout: PASS")
+
+# Exercise Backdrop's actual password-reset mail through PHP mail() -> Mailpit SMTP.
+# The inbox is local to this isolated target; no external email is sent.
+mail_client = requests.Session()
+inbox = mail_client.get(urljoin(BASE, "mail/"), timeout=20)
+inbox.raise_for_status()
+assert "Mailpit" in inbox.text, "Local Mailpit inbox is not available"
+reset_page = mail_client.get(urljoin(BASE, "user/password"), timeout=20)
+reset_page.raise_for_status()
+reset_form = soup(reset_page).find("form")
+assert reset_form is not None and reset_form.select_one('input[name="name"]'), "Native password-reset request form missing"
+reset_request = submit(reset_page, reset_form.get("id"), {"name": "tiffany"}, client=mail_client)
+assert reset_request.status_code == 200, "Native password-reset request did not complete"
+
+messages = []
+for attempt in range(20):
+    response = mail_client.get(
+        urljoin(BASE, "mail/api/v1/search"),
+        params={"query": "to:tiffany@dog.test"},
+        timeout=20,
+    )
+    response.raise_for_status()
+    messages = response.json().get("messages", [])
+    if messages:
+        break
+    time.sleep(1)
+assert messages, "Backdrop password-reset email was not captured by the real SMTP service"
+message_id = messages[0]["ID"]
+message_response = mail_client.get(urljoin(BASE, f"mail/api/v1/message/{message_id}"), timeout=20)
+message_response.raise_for_status()
+message = message_response.json()
+reset_link = None
+for link in soup(message.get("HTML", "")).select("a[href]"):
+    if "/user/reset/" in link.get("href", ""):
+        reset_link = link["href"]
+        break
+if not reset_link:
+    match = re.search(r"https?://[^\\s<>\\"']+/user/reset/[^\\s<>\\"']+", message.get("Text", ""))
+    if match:
+        reset_link = match.group(0).rstrip(".,)")
+assert reset_link, "Real password-reset email did not contain Backdrop's one-time reset link"
+parts = urlsplit(reset_link)
+reset_link = urljoin(BASE, parts.path + (("?" + parts.query) if parts.query else ""))
+reset_form_page = mail_client.get(reset_link, timeout=20)
+reset_form_page.raise_for_status()
+password_form = soup(reset_form_page).find("form")
+assert password_form is not None, "Native one-time password-reset form did not load"
+password_fields = [field.get("name") for field in password_form.select('input[type="password"][name]')]
+assert len(password_fields) >= 2, f"Expected Backdrop password confirmation fields, found {password_fields}"
+new_password = "DogMailReset-2026!Verified"
+password_data = {name: new_password for name in password_fields}
+password_saved = submit(reset_form_page, password_form.get("id"), password_data, action="Save password & log in", client=mail_client)
+assert "Your account password has been updated" in password_saved.text, "Backdrop did not confirm password reset"
+
+# Prove the new password works in a fresh anonymous login session.
+mail_client.get(urljoin(BASE, "user/logout"), timeout=20)
+login_page = mail_client.get(urljoin(BASE, "user/login"), timeout=20)
+logged_in = submit(login_page, "user-login", {"name": "tiffany", "pass": new_password}, client=mail_client)
+assert "tiffany" in logged_in.text.lower() or "log out" in logged_in.text.lower(), "New password did not authenticate"
+assert "Community walk announcement" in mail_client.get(urljoin(BASE, "admin/content"), timeout=20).text
+print("PASS: native Backdrop password-reset email captured by Mailpit, one-time link used, and new password authenticated")
