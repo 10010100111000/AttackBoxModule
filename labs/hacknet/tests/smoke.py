@@ -171,7 +171,7 @@ def main() -> None:
         or re.search(r'href="https?://[^"]+" target="_blank"', first_explore.text) is not None,
         "Explore news panel did not render RSS entries or its unavailable state",
     )
-    seed_feed = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
+    seed_feed = alice.get(BASE + "/explore", params={"keyword": "Fault injection attacks"}, timeout=15)
     post10_card = re.search(r'<article[^>]*data-post-id="10".*?</article>', seed_feed.text, re.DOTALL)
     require(
         post10_card is not None
@@ -196,10 +196,11 @@ def main() -> None:
         "Post #10 does not match the original nine-user likes set",
     )
     page_one = alice.get(BASE + "/explore", params={"page": 1}, timeout=15)
+    page_two = alice.get(BASE + "/explore", params={"page": 2}, timeout=15)
     page_three = alice.get(BASE + "/explore", params={"page": 3}, timeout=15)
     seeded_texts = re.findall(
         r'<p class="post-text">(.*?)</p>',
-        page_one.text + seed_feed.text + page_three.text,
+        page_one.text + page_two.text + page_three.text,
         re.DOTALL,
     )
     require(len(set(seeded_texts)) == 27, "The three Explore pages do not contain 26 original seed posts plus the player post")
