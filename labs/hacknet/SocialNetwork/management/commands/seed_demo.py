@@ -111,13 +111,13 @@ class Command(BaseCommand):
                 author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
                 liked_ids = POST_14_LIKES
             elif number == 15:
-                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
                 liked_ids = POST_15_LIKES
             elif number == 23:
                 author = users_by_name["deepdive"]
                 liked_ids = POST_23_LIKES
             else:
-                author = users_by_id[seed_ids[(number * 3) % len(seed_ids)]]
+                author = users_by_id[author_ids[(number * 3) % len(author_ids)]]
                 start = (number * 3) % len(author_ids)
                 liked_ids = tuple(
                     author_ids[(start + offset * 5) % len(author_ids)]
