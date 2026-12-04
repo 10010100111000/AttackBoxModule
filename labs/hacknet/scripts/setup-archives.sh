@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'status=$?; printf "HackNet archive setup failed at line %s (exit %s)\\n" "$LINENO" "$status" >&2' ERR
 umask 077
 
 BASE=/var/www/HackNet
