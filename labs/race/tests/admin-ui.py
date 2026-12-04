@@ -93,32 +93,40 @@ def delete_page_after_restart():
             )
 
             page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
-            item = page.locator(f'.page-item[data-nav-id="/{SLUG}"]')
-            assert item.count() == 1, "persisted page is missing from the native Pages list"
-            delete_link = item.locator("a.page-delete")
-            assert delete_link.count() == 1, "native page Delete action is missing"
-            delete_url = delete_link.get_attribute("data-delete-url")
-            if delete_url:
-                delete_link.click()
-                modal = page.locator('[data-remodal-id="delete"]')
-                modal.wait_for(state="visible", timeout=10000)
-                secure_field = modal.locator("#secure-delete-field")
-                if secure_field.count():
-                    secure_field.fill("DELETE")
-                    secure_field.press("End")
-                action = modal.locator("[data-delete-action]")
-                assert action.count() == 1, "native Delete confirmation action is missing"
-                action.click()
-            else:
-                delete_link.click()
+            page_link = page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
+                has_text="Race CI Admin UI"
+            )
+            page_link.wait_for(state="attached", timeout=15000)
+            assert page_link.count() == 1, "persisted page is missing from the native Flex Pages list"
+            item = page_link.locator("xpath=../../..")
+            assert "fjs-item" in item.get_attribute("class"), "native Flex Pages FinderJS row missing"
+            menu_button = item.locator(".fjs-item-wrapper [data-flexpages-dotx3] button.dropdown-toggle")
+            assert menu_button.count() == 1, "native Flex Pages actions menu is missing"
+            menu_button.click()
+            delete_link = item.locator('.fjs-item-wrapper .dropdown-menu a[title="Delete"]')
+            delete_link.wait_for(state="visible", timeout=10000)
+            assert delete_link.get_attribute("data-delete-url"), "native Flex Pages Delete URL missing"
+            delete_link.click()
+
+            modal = page.locator('[data-remodal-id="delete"]')
+            modal.wait_for(state="visible", timeout=10000)
+            secure_field = modal.locator("#secure-delete-field")
+            if secure_field.count():
+                secure_field.fill("DELETE")
+                secure_field.press("End")
+            action = modal.locator("[data-delete-action]")
+            assert action.count() == 1, "native Delete confirmation action is missing"
+            action.click()
 
             page.wait_for_url(
                 re.compile(r"/racers/admin/pages/?(?:[?#]|$)"),
                 timeout=20000,
             )
-            assert page.locator(f'.page-item[data-nav-id="/{SLUG}"]').count() == 0, (
-                "deleted page is still present in the native Pages list"
-            )
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_selector("#pages-content-wrapper", state="attached", timeout=15000)
+            assert page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
+                has_text="Race CI Admin UI"
+            ).count() == 0, "deleted page is still present in the native Flex Pages list"
             response = page.goto(f"{BASE}/{SLUG}?__ttp_ci=created", wait_until="domcontentloaded")
             assert response and response.status == 404, (
                 f"deleted public page should return HTTP 404, got {response.status if response else 'no response'}"
@@ -204,11 +212,11 @@ def main():
 
             set_editor_value(page, CREATED)
             save_page(page, CREATED)
-            response = page.goto(f"{BASE}/{SLUG}", wait_until="domcontentloaded")
-            assert response and response.status == 200, "new page did not render publicly"
-            assert CREATED in page.locator("body").inner_text(), (
-                "created content is missing from public page"
+            public_status, public_html = fetch_public_page(
+                playwright, f"{BASE}/{SLUG}?__ttp_ci=created"
             )
+            assert public_status == 200, f"new page did not render publicly: HTTP {public_status}"
+            assert CREATED in public_html, "created content is missing from public page"
 
             page.goto(f"{BASE}/admin/pages/{SLUG}", wait_until="domcontentloaded")
             for field_name in ("data[folder]", "data[route]", "data[name]", "data[ordering]", "data[order]", "data[header][title]"):
@@ -219,41 +227,18 @@ def main():
             save_page(page, EDITED)
             print("DEBUG admin URL after edit save: " + page.url)
             pages_response = page.goto(f"{BASE}/admin/pages", wait_until="domcontentloaded")
-            print("DEBUG Pages list HTTP: " + str(pages_response.status if pages_response else "no response"))
-            dom_summary = page.locator("body").evaluate(
-                """body => Array.from(body.querySelectorAll('.pages-list, .page-item, [data-nav-id], a.page-edit'))
-                    .map(node => ({
-                        tag: node.tagName,
-                        className: typeof node.className === 'string' ? node.className : '',
-                        navId: node.getAttribute('data-nav-id'),
-                        text: (node.innerText || '').trim().slice(0, 80)
-                    }))"""
+            assert pages_response and pages_response.status == 200, "native Flex Pages list did not load"
+            page_link = page.locator("#pages-content-wrapper .fjs-item-wrapper a").filter(
+                has_text="Race CI Admin UI"
             )
-            print("DEBUG Pages list DOM summary: " + repr(dom_summary))
-            title_dom = page.get_by_text("Race CI Admin UI", exact=True).evaluate_all(
-                """nodes => nodes.map(node => {
-                    const chain = [];
-                    let current = node;
-                    for (let depth = 0; current && depth < 5; depth++, current = current.parentElement) {
-                        chain.push({
-                            tag: current.tagName,
-                            id: current.id || "",
-                            className: typeof current.className === "string" ? current.className : "",
-                            role: current.getAttribute("role") || "",
-                            text: (current.innerText || "").trim().slice(0, 100)
-                        });
-                    }
-                    return chain;
-                })"""
+            page_link.wait_for(state="attached", timeout=15000)
+            assert page_link.count() == 1, (
+                "edited page is missing from the native Flex Pages FinderJS list; "
+                + page.locator("body").inner_text()[:1200]
             )
-            print("DEBUG Page title DOM ancestry: " + repr(title_dom))
-            page_items = page.locator(".page-item").evaluate_all(
-                "(items) => items.map(item => ({route: item.getAttribute('data-nav-id'), text: item.innerText}))"
+            assert "/race-ci-admin-ui" in page_link.inner_text(), (
+                "Flex Pages list does not show the expected page route"
             )
-            print("DEBUG page list after edit save: " + repr(page_items))
-            item = page.locator(f'.page-item[data-nav-id="/{SLUG}"]')
-            assert item.count() == 1, "edited page disappeared from the native Pages list"
-            print("DEBUG edited page list metadata: " + str(item.get_attribute("data-nav-id")))
 
             public_status, public_html = fetch_public_page(
                 playwright, f"{BASE}/{SLUG}?__ttp_ci=edited"
