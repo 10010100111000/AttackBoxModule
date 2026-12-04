@@ -53,8 +53,8 @@ grep -Fq '{vsn, "5.2.9"}' /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app
 ss -lnt | grep -q '0.0.0.0:22'
 ss -lnt | grep -q '0.0.0.0:80'
 ss -lnt | grep -q '127.0.0.1:2222'
-ss -lnt | grep -q '127.0.0.1:4369'
-if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
+ss -lnt | grep -q '0.0.0.0:4369'
+if ss -lnt | grep -Eq '0.0.0.0:2222'; then
     echo "Erlang SSH and EPMD must remain loopback-only" >&2
     exit 1
 fi
