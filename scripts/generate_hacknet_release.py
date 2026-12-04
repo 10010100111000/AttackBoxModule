@@ -60,7 +60,7 @@ def create_manifest(version: str) -> dict:
         "locations": LOCATIONS,
         "permissions": PERMISSIONS,
         "notes": (
-            "Version 0.2.0 preserves the original User and Root Flag values and adds "
+            f"Version {version} preserves the original User and Root Flag values and adds "
             "three immutable learning-checkpoint Flags. Stage markers are delivered "
             "through the real application record, Sandy's private home metadata and encrypted SQL archive."
         ),
