@@ -206,13 +206,12 @@ def main() -> None:
     post14_likes = alice.get(BASE + "/likes/14", timeout=15)
     post14_users = ("hexhunter", "rootbreaker", "netninja", "shadowmancer", "stealth_hawk", "virus_viper", "brute_force")
     require(all(f'title="{name}"' in post14_likes.text for name in post14_users), "Post #14 does not match the reference likes set")
-    mikey_found = False
+    mikey_posts = []
     for post_number in range(1, 26):
         result = alice.get(BASE + f"/likes/{post_number}", timeout=15)
         if 'title="backdoor_bandit"' in result.text:
-            mikey_found = True
-            break
-    require(mikey_found, "The Mikey account is not discoverable across the seeded post likes")
+            mikey_posts.append(post_number)
+    require(mikey_posts == [23], "Mikey must be the sole seeded account discoverable through Post #23 likes")
 
     blocked_comment = post(alice, f"/comment/{post_id}", {"text": "This comment must be blocked before contact acceptance."})
     require(blocked_comment.status_code == 302, "Comment endpoint did not redirect a non-contact")
