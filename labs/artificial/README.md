@@ -35,7 +35,7 @@ The focused Web Challenge assesses stages 1–2. The integrated Linux Challenge 
 
 ## Validation
 
-The dedicated `.github/workflows/artificial-e2e.yml` builds the real target and a separate UID 65534 attacker, then exercises all six player paths over an isolated Docker network. The workflow is now wired to the six-stage harness; acceptance remains pending until GitHub Actions completes successfully.
+The dedicated `.github/workflows/artificial-e2e.yml` passed on commit `12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4` (CI #47383536316). A separate UID 65534 player completed all six stages against one isolated target, including the real Backrest snapshot restore/download and Restic password-command with a verified UID 0 callback. The target image is 403,301,796 bytes; runtime use was 229.1 MiB and 33 PIDs. The separate player image is 325,672,859 bytes. This repository-level acceptance does not include production Worker deployment.
 
 See [source-lock.json](source-lock.json) and [writeup.md](writeup.md) for source evidence and reconstruction details.
 

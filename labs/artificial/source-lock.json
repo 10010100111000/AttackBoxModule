@@ -7,7 +7,7 @@
     "https://erichogue.ca/2025/10/HTB/Artificial",
     "https://4xura.com/writeups-for-ctfs/htb-writeup-artificial/"
   ],
-  "status": "six-stage target and independent-player harness implemented; final CI acceptance pending",
+  "status": "six-stage single-target reconstruction and independent-player E2E passed",
   "components": [
     {
       "name": "OS",
@@ -81,14 +81,14 @@
       "identity": "app (uid 1001)",
       "mechanism": "Upload an HDF5 Keras model containing a Lambda function and trigger the prediction route; TensorFlow 2.13.1 deserializes/evaluates the function. The RCE reads the actual 64-byte Flask session-signing key from the Gunicorn worker's FLASK_SECRET_KEY environment variable; Flask consumes the same key as app.secret_key.",
       "flag": "prefix of the 64-byte FLASK_SECRET_KEY environment variable configured for the real Flask/Gunicorn process",
-      "status": "pending_six_flag_e2e"
+      "status": "passed"
     },
     {
       "stage": "database",
       "identity": "app (uid 1001)",
       "mechanism": "Read the existing SQLite user table and recover the Flag embedded in the username of a valid model-review account; that account owns a real model record in the existing model table.",
       "flag": "SQLite user.username field (linked to a valid Model record)",
-      "status": "pending_six_flag_e2e",
+      "status": "passed",
       "fidelity": "TryToPwn teaching account in the existing user table, linked to a valid model record; no new table or endpoint"
     },
     {
@@ -96,14 +96,14 @@
       "identity": "gael (uid 1000; supplementary group sysadm)",
       "mechanism": "Read the original user table, recover the original MD5 credential, then authenticate to the real OpenSSH service.",
       "flag": "/home/gael/user.txt",
-      "status": "pending_six_flag_e2e"
+      "status": "passed"
     },
     {
       "stage": "backrest_jwt",
       "identity": "sysadm archive reader",
       "mechanism": "Read the actual 64-byte Backrest JWT signing key from the sysadm-readable backup archive and decode/crack the Base64-wrapped bcrypt account credential.",
       "flag": "prefix of the actual 64-byte backrest/jwt-secret inside /var/backups/backrest_backup.tar.gz",
-      "status": "pending_six_flag_e2e",
+      "status": "passed",
       "fidelity": "The complete secret is the actual key consumed by Backrest 1.7.2; the submitted Flag is its prefix and the key retains a random suffix"
     },
     {
@@ -111,7 +111,7 @@
       "identity": "authenticated Backrest user via SSH tunnel",
       "mechanism": "Create a real repository and plan for /root/scripts, run a backup, list the snapshot, restore the selected path and download the restored archive through Backrest's signed download URL.",
       "flag": "audit_reference in /root/scripts/config.json",
-      "status": "pending_six_flag_e2e",
+      "status": "passed",
       "fidelity": "Teaching value in the existing root scripts config path; retrieved through real Backrest Plan/Backup/Snapshot/Restore/download functionality"
     },
     {
@@ -119,7 +119,7 @@
       "identity": "root-owned Backrest 1.7.2",
       "mechanism": "Use Backrest Run Command with Restic --password-command to execute in the real root-owned service context and retrieve the original root.txt.",
       "flag": "/root/root.txt",
-      "status": "pending_six_flag_e2e"
+      "status": "passed"
     }
   ],
   "fidelity_notes": [
@@ -150,14 +150,11 @@
     "source": "0xdf public writeup; only used as the original vulnerable lab credential"
   },
   "acceptance": {
-    "status": "pending_six_flag_e2e",
-    "previous_four_flag_acceptance": {
-      "status": "passed_superseded",
-      "run_id": 47206290607,
-      "commit": "fcef77aa3577521c4843c171f6e212042cabeb46",
-      "note": "This CI run verified the previous four-Flag design only; it is not acceptance evidence for the six-Flag revision."
-    },
+    "status": "passed",
     "workflow": ".github/workflows/artificial-e2e.yml",
+    "run_id": 47383536316,
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316",
+    "commit": "12ea28f21d3c8ae0a5468c0e2e8009d4baa584f4",
     "flags": [
       "web",
       "database",
@@ -167,6 +164,16 @@
       "root"
     ],
     "attacker": "independent container running as UID 65534",
-    "note": "The dedicated independent six-stage player workflow has been added and wired to the current harness. Do not merge until the workflow passes against the current PR head."
+    "target_image_bytes": 403301796,
+    "attacker_image_bytes": 325672859,
+    "target_runtime_memory": "229.1 MiB",
+    "target_runtime_pids": 33,
+    "previous_four_flag_acceptance": {
+      "status": "passed_superseded",
+      "run_id": 47206290607,
+      "commit": "fcef77aa3577521c4843c171f6e212042cabeb46",
+      "note": "This CI run verified the previous four-Flag design only; it is not acceptance evidence for the six-Flag revision."
+    },
+    "note": "The dedicated independent six-stage player E2E passed all six Flags on one isolated target. The final Restic password-command callback proved UID 0. Generic build/startup/health checks are supplemental, not the full-chain acceptance."
   }
 }
