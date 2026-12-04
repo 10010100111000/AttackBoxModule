@@ -90,9 +90,7 @@ def main():
                     el.dispatchEvent(new Event("input", {bubbles: true}));
                     el.dispatchEvent(new Event("change", {bubbles: true}));
                 }""")
-            page_file = modal.locator('select[name="data[name]"]')
-            if page_file.count() == 1:
-                page_file.select_option("default")
+            # Grav renders this select through Selectize; leave its native default page type selected.
             modal.locator('button[type="submit"].success').click()
             page.wait_for_url(re.compile(rf"/racers/admin/pages/{SLUG}(?:[/?#]|$)"), timeout=20000)
 
