@@ -56,11 +56,7 @@ Expected behavior: GPG decryption must use the recovered private-key passphrase.
 The repository includes `tests/player_path.py`, which automates these player-side steps using HTTP, SSH, SFTP, GPG and Hashcat. From an AttackBox with `requests`, `paramiko`, `gpg`, `gpg2john`, `hashcat` and a local RockYou wordlist installed, run it against a disposable instance:
 
 ```sh
-python3 labs/hacknet/tests/player_path.py \\
-  --base-url http://<TARGET_IP> \\
-  --ssh-host <TARGET_IP> \\
-  --http-host hacknet.trytopwn.test \\
-  --wordlist /usr/share/wordlists/rockyou.txt
+python3 labs/hacknet/tests/player_path.py --base-url http://<TARGET_IP> --ssh-host <TARGET_IP> --http-host hacknet.trytopwn.test --wordlist /usr/share/wordlists/rockyou.txt
 ```
 
 The helper prints stage results but does not print the recovered Flag values. It intentionally modifies the target cache and Sandy's `authorized_keys`; never run it against a shared or production instance.
