@@ -46,6 +46,8 @@ test -d /home/ben/.ssh
 runuser -u crushftp -- test ! -r /usr/local/lib/erlang_login/start.escript
 test "$(ps -eo user,args | grep '[s]tart.escript' | awk 'NR==1 {print $1}')" = "root"
 test "$(cat /opt/erlang/lib/erlang/releases/27/OTP_VERSION)" = "27.3.2"
+test -f /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app
+grep -Fq '{vsn, "5.2.9"}' /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s~n",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 
 ss -lnt | grep -q '0.0.0.0:22'
