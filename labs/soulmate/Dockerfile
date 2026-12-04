@@ -59,7 +59,7 @@ COPY scripts/provision-crushftp.sh /usr/local/bin/soulmate-provision-crushftp
 ARG FLAG_RELEASE=0.1.0
 ARG CRUSHFTP_SHA256
 RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
-    --mount=type=bind,from=crushftp,source=CrushFTP10_10.8.0_4.zip,target=/tmp/CrushFTP.zip,ro \
+    --mount=type=bind,from=crushftp,source=.,target=/tmp/crushftp-source,ro \
     set -eu; \
     install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-flags/admin.txt /opt/crushftp/flags/admin.txt; \
     runuser -u www-data -- env FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); putenv("SOULMATE_WEB_FLAG=".$m["flags"]["web"]); require "/var/www/soulmate.htb/scripts/init-db.php";'; \
@@ -67,10 +67,10 @@ RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
     install -D -o root -g root -m 0600 /tmp/soulmate-flags/root.txt /root/root.txt; \
     credential_flag="$(FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); echo $m["flags"]["credential"];')"; \
     grep -Fqx "%% TTP_CREDENTIAL_FLAG: $credential_flag" /usr/local/lib/erlang_login/start.escript; \
-    test -s /tmp/CrushFTP.zip; \
+    test -s /tmp/crushftp-source/CrushFTP10_10.8.0_4.zip; \
     if [ -z "$CRUSHFTP_SHA256" ]; then echo "CRUSHFTP_SHA256 is required for the pinned CrushFTP archive" >&2; exit 1; fi; \
-    echo "$CRUSHFTP_SHA256  /tmp/CrushFTP.zip" | sha256sum -c -; \
-    unzip -q /tmp/CrushFTP.zip -d /opt/crushftp; \
+    echo "$CRUSHFTP_SHA256  /tmp/crushftp-source/CrushFTP10_10.8.0_4.zip" | sha256sum -c -; \
+    unzip -q /tmp/crushftp-source/CrushFTP10_10.8.0_4.zip -d /opt/crushftp; \
     jar_path="$(find /opt/crushftp -type f -name CrushFTP.jar -print -quit)"; \
     if [ -z "$jar_path" ]; then echo "CrushFTP.jar not found in supplied archive" >&2; exit 1; fi; \
     jar_dir="$(dirname "$jar_path")"; \
