@@ -12,6 +12,8 @@ if ss -lnt | grep -Eq '0.0.0.0:(2222|4369)'; then
     exit 1
 fi
 test "$(cat /opt/erlang/lib/erlang/releases/27/OTP_VERSION)" = "27.3.2"
+test -f /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app
+grep -Fq '{vsn, "5.2.9"}' /opt/erlang/lib/erlang/lib/ssh-5.2.9/ebin/ssh.app
 /opt/erlang/bin/erl -noshell -eval 'io:format("~s",[erlang:system_info(system_version)]),halt().' | grep -q 'erts-15.2.5'
 
 if [ -f /opt/crushftp/CrushFTP.jar ]; then
