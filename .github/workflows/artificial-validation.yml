@@ -89,6 +89,6 @@ jobs:
       - name: Python syntax validation
         run: |
           set -euo pipefail
-          python3 -m py_compile scripts/generate_artificial_release.py scripts/test_generate_artificial_release.py labs/artificial/app/app.py labs/artificial/app/seed_db.py
+          python3 -m py_compile scripts/generate_artificial_release.py scripts/test_generate_artificial_release.py labs/artificial/app/app.py labs/artificial/app/seed_db.py labs/artificial/tests/run_e2e.py labs/artificial/tests/run_six_stage_e2e.py
           bash -n labs/artificial/scripts/entrypoint.sh
           bash -n labs/artificial/scripts/root-cleanup.sh
