@@ -135,6 +135,6 @@ jobs:
         run: |
           {
             echo "The player is a separate container running as UID 65534; the target exposes only HTTP and SSH on the internal test network."
-            echo "The E2E verifies TensorFlow HDF5 Lambda deserialization, Flask session key recovery, SQLite user/model records, MD5 credential recovery, SSH, the sysadm-readable Backrest archive, JWT signing-key recovery, Backrest Plan/Backup/Snapshot/Restore/signed download, and Restic Run Command as UID 0."
+            echo "The E2E verifies TensorFlow HDF5 Lambda deserialization, Flask session key recovery, SQLite user/model records, MD5 credential recovery, SSH, the sysadm-readable Backrest archive, JWT signing-key recovery, Backrest Plan/Backup/Snapshot/Restore/signed download, and Restic Run Command through the root-owned Backrest service."
             echo "No docker exec, host mount, Docker socket, public port, Worker deployment, or container escape is used."
           } >> "$GITHUB_STEP_SUMMARY"
