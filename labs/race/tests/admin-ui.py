@@ -33,7 +33,7 @@ def set_editor_value(page, value):
 
 
 def save_page(page, expected_content):
-    button = page.locator('button[name="task"][value="save"]')
+    button = page.locator('button.button.success[name="task"][value="save"]')
     if button.count() != 1:
         details = page.locator("button").evaluate_all(
             "(items) => items.map(item => ({html: item.outerHTML, text: item.innerText}))"
