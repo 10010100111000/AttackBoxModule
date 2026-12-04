@@ -28,7 +28,9 @@
     "review_incomplete": "公开来源资料不足，需补充证据后再评估。",
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
     "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
-    "e2e_passed_pending_merge": "完整玩家侧攻击链与 Challenge/Writeup 校验 CI 通过，等待 PR 合并到 main。"
+    "e2e_passed_pending_merge": "完整玩家侧攻击链与 Challenge/Writeup 校验 CI 通过，等待 PR 合并到 main。",
+    "paused_by_user_selection": "已有开发分支或 PR，但用户改选其他 Lab；保留现有工作，不作为当前活动队列。",
+    "deprioritized_license": "商业软件授权或再分发许可存在阻塞，取得书面许可前不制作可发布镜像。"
   },
   "sources": [
     {
@@ -67,11 +69,12 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 90,
+        "candidate_recorded": 88,
         "not_reviewed": 214,
         "existing_lab": 34,
-        "implementation_in_progress": 1,
-        "e2e_passed_pending_merge": 1
+        "implementation_in_progress": 2,
+        "e2e_passed_pending_merge": 1,
+        "deprioritized": 2
       }
     },
     "offsec_pg_linux": {
@@ -102,9 +105,27 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "artificial",
-    "note": "Conversor 已通过 PR #205 合并 main，三阶段 Web→User→Root 完整玩家侧 E2E #47198016385 与 GHCR 发布 #47198016122 成功。Imagery 已通过 PR #201 合并，主分支三 Flag E2E #47198016202 与 GHCR 发布 #47198016122 成功。当前优先完成已存在的 HTB Artificial PR #115：分支严重落后 main，先同步最新主分支并完成四阶段 E2E；在 Artificial 完成前不启动 Bamboo 或其他新 Lab。Worker 部署不属于本制作流程。",
+    "recommended_next": "strutted",
+    "note": "用户已明确将当前新靶机改为 HTB Strutted。Strutted 的单容器实现、三枚 Flag、正常业务、真实 Struts CVE、SSH 登录及 tcpdump root-helper 分阶段 CI #47358463330 均通过；当前只剩 Writeup 母稿、catalog 和 PR 前复核。Bamboo 因 PaperCut NG 再分发授权未确认而暂停；Artificial PR #115 保留但不再是当前活动靶机。单次只推进一台新 Lab；Worker 部署不属于本流程。",
     "items": [
+      {
+        "platform": "htb",
+        "id": "strutted",
+        "name": "Strutted",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "faithful_single_machine_reconstruction_with_additional_web_flag",
+        "branch": "lab/htb-strutted",
+        "source_url": "https://0xdf.gitlab.io/2025/01/28/htb-strutted.html",
+        "intended_stages": [
+          "Real Apache Struts 6.3.0.1 CVE-2024-53677 legacy FileUploadInterceptor path traversal executes JSP as tomcat; retrieve Web Flag from SQLite APP_CONFIG",
+          "Read Tomcat configuration, reuse the credential for real OpenSSH james login and retrieve User Flag",
+          "Use sudo tcpdump post-rotation -z helper with -Z root to cross the local privilege boundary and retrieve Root Flag"
+        ],
+        "merge_status": "stage_ci_passed_writeup_catalog_pr_review_pending",
+        "note": "Three fixed Flags, one Ubuntu 22.04 Docker target and two cumulative Challenges. Dedicated CI #47358463330 passed normal business, actual Struts JSP execution as tomcat, SQLite Web Flag/permissions, real SSH password login/User Flag, tcpdump post-rotation helper UID 0 and Root Flag readability, restart and footprint checks. A single uninterrupted Web RCE -> credential extraction -> SSH -> Root player E2E has not been claimed. Finish writeup/catalog review before one PR."
+      },
       {
         "platform": "htb",
         "id": "perfection",
@@ -270,9 +291,9 @@
         "platform": "htb",
         "id": "artificial",
         "name": "Artificial",
-        "status": "implementation_in_progress",
+        "status": "deprioritized",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
         "intended_stages": [
           "Real HDF5 Lambda deserialization Web foothold",
@@ -280,17 +301,17 @@
           "Backrest archive disclosure checkpoint",
           "Real Backrest Run Command / Restic password-command Root"
         ],
-        "merge_status": "pr_115_open_needs_latest_main_sync_and_full_chain_e2e",
+        "merge_status": "pr_115_open_paused_user_selected_strutted",
         "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
-        "note": "PR #115 已有单容器四 Flag 实现草案；当前分支 381 commits behind main，未完成验收。先同步最新 main 并完成独立四阶段玩家侧 E2E；不与 Bamboo 并行。"
+        "note": "PR #115 保留在仓库，但用户已改选 Strutted 作为当前活动 Lab；Artificial 暂停，不与 Strutted 并行推进。若之后恢复，需先同步最新 main 并重新执行其四阶段验收。"
       }
     ],
     "selected_next_new_lab": {
       "platform": "htb",
-      "id": "artificial",
-      "name": "Artificial",
-      "source_url": "https://0xdf.gitlab.io/2025/10/25/htb-artificial.html",
-      "stage": "existing_pr_115_needs_latest_main_sync_and_full_chain_acceptance"
+      "id": "strutted",
+      "name": "Strutted",
+      "source_url": "https://0xdf.gitlab.io/2025/01/28/htb-strutted.html",
+      "stage": "stage_ci_passed_writeup_catalog_pr_review_pending"
     }
   },
   "inventories": {
@@ -728,13 +749,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "07 Oct 2025",
-        "status": "candidate_recorded",
+        "status": "deprioritized",
         "existing_lab_id": null,
         "priority": "P1",
-        "queue_order": 2,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "代理入口与内部业务服务，能体现单机多服务发现",
+        "selection_note": "暂停制作：PaperCut NG EULA 对第三方服务及软件再分发存在限制；在取得 PaperCut 书面许可或明确的法律确认前，不将 PaperCut 二进制打包进公开 GHCR 镜像。",
         "tags": [
           "vulnlab",
           "ubuntu",
@@ -1131,13 +1152,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "21 Jun 2025",
-        "status": "implementation_in_progress",
+        "status": "deprioritized",
         "existing_lab_id": null,
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "PR #115 已有单容器四 Flag 实现草案，但未完成验收；分支 381 commits behind main，必须先同步最新 main、修复冲突，再执行真实四阶段玩家侧 E2E。当前作为唯一活动 Lab，未通过验收前不启动 Bamboo。",
+        "selection_note": "PR #115 仍保留，但用户已改选 HTB Strutted 作为当前活动 Lab；暂停 Artificial，避免并行制作。恢复前需同步最新 main 并重新验收。",
         "tags": [
           "ubuntu",
           "tensorflow",
@@ -2253,13 +2274,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Jan 2025",
-        "status": "candidate_recorded",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "当前用户明确选择。单容器 Ubuntu 22.04；真实 Struts 6.3.0.1 CVE-2024-53677、Tomcat 配置凭据复用、OpenSSH 和 tcpdump sudo 提权；三枚固定 Flag。分阶段 CI #47358463330 通过，完整连续 Web→SSH→Root E2E 未声称通过。",
         "tags": [
           "upload",
           "java",
