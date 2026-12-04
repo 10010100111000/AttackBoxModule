@@ -28,7 +28,7 @@ grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
 sha256sum /tmp/CrushFTP10_10.8.0_4.zip
 ```
 
-The GitHub Actions workflow performs these steps automatically, checks the pinned image digest and version metadata, then passes the archive to the Soulmate Docker build as a BuildKit secret. The ZIP is not committed to Git and is not copied into an intermediate image layer.
+The GitHub Actions workflow performs these steps automatically, checks the pinned image digest and version metadata, then passes the archive to the Soulmate Docker build through a separate BuildKit named context. The ZIP is not committed to Git and is bind-mounted only for the extraction step, so it is not copied into an intermediate image layer.
 
 ## Soulmate integration
 

@@ -57,6 +57,8 @@ jobs:
           test -s /tmp/CrushFTP10_10.8.0_4.zip
           CRUSHFTP_SHA256="$(sha256sum /tmp/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
           echo "CRUSHFTP_SHA256=$CRUSHFTP_SHA256" >> "$GITHUB_ENV"
+          mkdir -p /tmp/crushftp-build-context
+          cp /tmp/CrushFTP10_10.8.0_4.zip /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
           echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
       - name: Generate isolated CI release and synchronize Challenge answers
         run: |
@@ -100,9 +102,8 @@ jobs:
       - name: Build complete target with the real CrushFTP 10.8.0 build 4 binary
         run: |
           docker buildx build --pull --progress=plain --load \
-            --secret id=crushftp_archive,src=/tmp/CrushFTP10_10.8.0_4.zip \
+            --build-context crushftp=/tmp/crushftp-build-context \
             --build-arg CRUSHFTP_SHA256="$CRUSHFTP_SHA256" \
-            --build-arg CRUSHFTP_REQUIRED=1 \
             --build-arg FLAG_RELEASE=0.0.0 \
             -f labs/soulmate/Dockerfile \
             -t ttp-soulmate:full labs/soulmate

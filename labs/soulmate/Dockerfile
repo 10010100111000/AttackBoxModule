@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Erlang/OTP 27.3.2 is deliberately retained for the isolated SSH training target.
-# CrushFTP is proprietary: supply an authorized archive as BuildKit secret
-# "crushftp_archive". It is never committed to this repository.
+# The real CrushFTP 10.8.0 build 4 archive is supplied as a separate BuildKit
+# named context ("crushftp") extracted from the pinned Docker Hub image.
 FROM ubuntu:22.04 AS otp-build
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
@@ -57,10 +57,9 @@ COPY scripts/entrypoint.sh /usr/local/bin/soulmate-entrypoint
 COPY scripts/healthcheck.sh /usr/local/bin/soulmate-healthcheck
 COPY scripts/provision-crushftp.sh /usr/local/bin/soulmate-provision-crushftp
 ARG FLAG_RELEASE=0.1.0
-ARG CRUSHFTP_REQUIRED=0
 ARG CRUSHFTP_SHA256
 RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
-    --mount=type=secret,id=crushftp_archive,target=/tmp/CrushFTP.zip,required=false \
+    --mount=type=bind,from=crushftp,source=CrushFTP10_10.8.0_4.zip,target=/tmp/CrushFTP.zip,ro \
     set -eu; \
     install -D -o crushftp -g crushftp -m 0640 /tmp/soulmate-flags/admin.txt /opt/crushftp/flags/admin.txt; \
     runuser -u www-data -- env FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); putenv("SOULMATE_WEB_FLAG=".$m["flags"]["web"]); require "/var/www/soulmate.htb/scripts/init-db.php";'; \
@@ -68,20 +67,16 @@ RUN --mount=type=bind,source=flags,target=/tmp/soulmate-flags,readonly \
     install -D -o root -g root -m 0600 /tmp/soulmate-flags/root.txt /root/root.txt; \
     credential_flag="$(FLAG_RELEASE="$FLAG_RELEASE" php -r '$m=json_decode(file_get_contents("/tmp/soulmate-flags/releases/".getenv("FLAG_RELEASE").".json"),true,512,JSON_THROW_ON_ERROR); echo $m["flags"]["credential"];')"; \
     grep -Fqx "%% TTP_CREDENTIAL_FLAG: $credential_flag" /usr/local/lib/erlang_login/start.escript; \
-    if [ -s /tmp/CrushFTP.zip ]; then \
-      if [ -z "$CRUSHFTP_SHA256" ]; then echo "CRUSHFTP_SHA256 is required when supplying the proprietary archive" >&2; exit 1; fi; \
-      echo "$CRUSHFTP_SHA256  /tmp/CrushFTP.zip" | sha256sum -c -; \
-      unzip -q /tmp/CrushFTP.zip -d /opt/crushftp; \
-      jar_path="$(find /opt/crushftp -type f -name CrushFTP.jar -print -quit)"; \
-      if [ -z "$jar_path" ]; then echo "CrushFTP.jar not found in supplied archive" >&2; exit 1; fi; \
-      jar_dir="$(dirname "$jar_path")"; \
-      if [ "$jar_dir" != "/opt/crushftp" ]; then cp -a "$jar_dir"/. /opt/crushftp/; fi; \
-      chown -R crushftp:crushftp /opt/crushftp; \
-    elif [ "$CRUSHFTP_REQUIRED" = "1" ]; then \
-      echo "A licensed CrushFTP archive is required for the full target image" >&2; exit 1; \
-    else \
-      echo "NOTICE: building core-only image; CrushFTP is not installed and this is not a deployable Soulmate target"; \
-    fi; \
+    test -s /tmp/CrushFTP.zip; \
+    if [ -z "$CRUSHFTP_SHA256" ]; then echo "CRUSHFTP_SHA256 is required for the pinned CrushFTP archive" >&2; exit 1; fi; \
+    echo "$CRUSHFTP_SHA256  /tmp/CrushFTP.zip" | sha256sum -c -; \
+    unzip -q /tmp/CrushFTP.zip -d /opt/crushftp; \
+    jar_path="$(find /opt/crushftp -type f -name CrushFTP.jar -print -quit)"; \
+    if [ -z "$jar_path" ]; then echo "CrushFTP.jar not found in supplied archive" >&2; exit 1; fi; \
+    jar_dir="$(dirname "$jar_path")"; \
+    if [ "$jar_dir" != "/opt/crushftp" ]; then cp -a "$jar_dir"/. /opt/crushftp/; fi; \
+    chown -R crushftp:crushftp /opt/crushftp; \
+    printf "%s\n" "10.8.0_4" > /opt/crushftp/.ttp-version; \
     chown -R root:root /var/www/soulmate.htb/src; \
     chown -R root:webupload /var/www/soulmate.htb/public; \
     find /var/www/soulmate.htb/src /var/www/soulmate.htb/public -type f -exec chmod 0644 {} \;; \
