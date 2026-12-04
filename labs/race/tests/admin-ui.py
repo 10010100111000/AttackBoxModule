@@ -44,16 +44,17 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
 
             # Reset Patrick's password using the native Login plugin reset form.
-            reset_url = f"{BASE}/admin/reset/task:login.reset/token:{TOKEN}/user:patrick"
+            reset_url = f"{BASE}/reset_password/task:login.reset/token:{TOKEN}/user:patrick"
             response = page.goto(reset_url, wait_until="domcontentloaded")
             assert response and response.status == 200, "native password-reset form did not load"
             assert page.locator('input[name="username"]').input_value() == "patrick"
             assert page.locator('input[name="token"]').input_value() == TOKEN
             page.locator('input[name="password"]').fill(PASSWORD)
             page.locator('button[name="task"][value="login.reset"]').click()
-            page.wait_for_url(re.compile(r"/racers/admin/login(?:[/?#]|$)"), timeout=20000)
+            page.wait_for_url(re.compile(r"/racers/login(?:[/?#]|$)"), timeout=20000)
 
             # Authenticate as Patrick, whose real account ACL permits page management.
+            page.goto(f"{BASE}/admin/login", wait_until="domcontentloaded")
             page.locator('input[name="data[username]"]').fill("patrick")
             page.locator('input[name="data[password]"]').fill(PASSWORD)
             page.locator('button[name="task"][value="login"]').click()
