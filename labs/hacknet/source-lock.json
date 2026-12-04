@@ -28,7 +28,7 @@
     "database_password": "h@ckn3tDBpa$$, stored in HackNet/settings.py and readable by mikey. The local MySQL-compatible database can be queried as sandy, but the active database does not contain the root credential message.",
     "root_password": "h4ck3rs4re3veRywh3re99, disclosed in message 50 of backup02 and reused as the Linux root SSH password.",
     "mikey_account": "SocialUser ID 18, email mikey@hacknet.trytopwn.test, username backdoor_bandit, is_public=False, is_hidden=False and two_fa=True. The Linux username is mikey and the published account password is reused for SSH.",
-    "post_23": "The public player-side writeups show Post #23 is initially liked only by backdoor_bandit (SocialUser ID 18). The player likes this post to make the injected account appear in the same likes QuerySet.",
+    "post_23": "Post #23 is authored by deepdive (SocialUser ID 22) and is initially liked only by backdoor_bandit (SocialUser ID 18). The player likes this post to make the injected player account appear in the same likes QuerySet.",
     "post_15": "A public player-side writeup captures the seeded likes for Post #15. The reconstruction preserves the 19 visible seeded account IDs: 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24 and 25."
   },
   "reconstruction_choices": {
@@ -73,7 +73,7 @@
     "archive_difference": "backup01 contains the baseline 46-message application database; backup02 adds messages 47-53 including the exact original Linux root password in message 50 and the TryToPwn archive checkpoint marker in message 53; backup03 adds message 54.",
     "root_credential_reuse": "The exact original password h4ck3rs4re3veRywh3re99 is disclosed in message 50 of backup02 and reused for Linux root authentication. The active application database and backup01 do not contain this message.",
     "sandy_access": "Sandy's SSH password is generated per instance and never exposed to mikey. The intended transition is to install a player's public key into Sandy's authorized_keys through the real Django FileBasedCache pickle deserialization path.",
-    "web_foothold": "Post #10 is authored by Glitch and its nine-user likes set matches the public reference. Post #14 preserves its published subset. Mikey is account ID 18 and is the sole seeded liker on Post #23; the player likes Post #23 so the injected player account and Mikey are rendered together."
+    "web_foothold": "Post #10 is authored by Glitch and its nine-user likes set matches the public reference. Post #14 preserves its published subset; Post #15 preserves its published 19-account likes set. Post #23 is authored by DeepDive and is initially liked only by Mikey (account ID 18); the player likes it so the injected account and Mikey are rendered together."
   },
   "known_deviations": [
     "The original complete application source and exact Django/Python/MySQL server versions are not public. Normal business code is reconstructed; Django 4.2.16 and MariaDB 10.11 are explicit compatibility choices.",
@@ -123,7 +123,7 @@
       "The Linux root password is restored to the exact published value and inserted into backup02 message 50; backup01 and the active database do not contain the credential.",
       "Sandy's .ssh directory is sandy:www-data 0755, matching the original Gunicorn group and authorized_keys write path.",
       "The original Linux root credential is fixed to the published value and the archive setup asserts it appears in backup02 message 50 but not in baseline backup01.",
-      "The baseline, second and third full-schema SQL snapshots contain exactly 46, 52 and 53 historical messages respectively.",
+      "The baseline, second and third full-schema SQL snapshots contain exactly 46, 53 and 54 historical messages respectively.",
       "Messages inbox displays each accepted contact's latest conversation and unread count; the independent smoke verifies both sender and recipient views.",
       "Explore news panel consumes a real RSS feed and gracefully degrades when the external feed is unavailable; no placeholder headlines are displayed.",
       "Release 0.2.0 preserves the original User and Root Flag values and adds Web, Sandy and backup checkpoint markers.",
@@ -131,7 +131,8 @@
       "The Sandy checkpoint marker is delivered with sandy:sandy ownership and mode 0400 beneath Sandy's private home directory.",
       "The backup checkpoint marker is inserted as message 53 in backup02; the baseline backup01 does not contain it.",
       "The root-only build seed for the Sandy checkpoint is removed after the private Sandy-owned marker is installed.",
-      "Post #15 preserves the published 19-account likes set and excludes Mikey."
+      "Post #15 preserves the published 19-account likes set and excludes Mikey.",
+      "Post #23 is authored by DeepDive (SocialUser ID 22), is initially liked only by Mikey (ID 18), and the player like adds the current account."
     ],
     "not_yet_verified": [
       "The published Mikey credential recovered through the likes SSTI authenticates over OpenSSH and returns the exact User Flag.",
