@@ -102,9 +102,19 @@
     "validation_status": "passed_ci_real_jsp_execution_as_tomcat"
   },
   "stage_validation": {
-    "web_flag": "passed_ci_sqlite_value_matches_manifest_and_james_cannot_read_database",
-    "user_flag": "passed_ci_openssh_password_login_as_james_and_exact_user_flag_matches_manifest",
-    "root_flag": "passed_ci_tcpdump_post_rotation_helper_runs_as_uid_0_and_root_flag_is_readable"
+    "web_flag": "passed_ci_real_struts_6_3_0_1_fileupload_parameter_override_executes_jsp_as_tomcat_and_jsp_reads_sqlite_app_config_web_flag_matching_manifest",
+    "user_flag": "passed_ci_openssh_password_login_as_james_returns_exact_manifest_user_flag",
+    "root_flag": "passed_ci_tcpdump_post_rotation_helper_executes_as_uid_0_and_can_read_root_flag"
   },
-  "validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47358463330"
+  "validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47362681499",
+  "documentation_validation": {
+    "mother": "labs/strutted/writeup.md",
+    "challenge_mapping": "labs/strutted/writeup-challenges.json",
+    "derived_writeups": [
+      "challenges/strutted-web/writeup.md",
+      "challenges/strutted-linux/writeup.md"
+    ],
+    "validation": "scripts/sync_challenge_writeups.py --lab strutted --check",
+    "ci": "passed_in_47362681499"
+  }
 }
