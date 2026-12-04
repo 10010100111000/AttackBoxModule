@@ -11,8 +11,8 @@
     "root": "TTP{q2r5q7okmbukhbgi}"
   },
   "secrets": {
-    "flask_session_key": "TTP{6wpa7ep77c3236an}ZQ4jx9ZXivZfIxwOgmzO2H70Qk6ljygU5KwiH6T6QvwQ",
-    "backrest_jwt_secret": "TTP{lamlmne6tfxromsz}xfREuI1prtV6m02i1AjXOG7EkLxR9elHZj6yiQQrOyIR"
+    "flask_session_key": "TTP{6wpa7ep77c3236an}ZQ4jx9ZXivZfIxwOgmzO2H70Qk6ljygU5KwiH6T6Qvw",
+    "backrest_jwt_secret": "TTP{lamlmne6tfxromsz}xfREuI1prtV6m02i1AjXOG7EkLxR9elHZj6yiQQrOyI"
   },
   "locations": {
     "web": "prefix of FLASK_SECRET_KEY consumed by the real Flask session signer",
