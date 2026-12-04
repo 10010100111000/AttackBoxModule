@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **52** Labs in the current catalog: **50 Web Labs** and **2 non-Web/service Labs**.
-- **49 / 50** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
+- **53** Labs in the current catalog: **51 Web Labs** and **2 non-Web/service Labs**.
+- **50 / 51** Web Labs declare `validated_skills`; **1** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **60 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **133** passing Lab-to-skill mappings across those 60 skills.
+- **135** passing Lab-to-skill mappings across those 60 skills.
 - **16 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 5 / 9 | `alert`、`code`、`forge`、`imagery`、`inject`、`intense`、`previous`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`cat`、`code`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`imagery`、`nocturnal`、`perfection`、`race` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`cat`、`code`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`imagery`、`nocturnal`、`outbound`、`perfection`、`race` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`strutted`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -42,7 +42,7 @@
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
 | DOM-based vulnerabilities (`dom_vulnerabilities`) | 0 / 8 | — |
 | WebSockets (`websockets`) | 1 / 5 | `soccer` |
-| Insecure deserialization (`deserialization`) | 2 / 7 | `artificial`、`hacknet`、`nodeblog` |
+| Insecure deserialization (`deserialization`) | 2 / 7 | `artificial`、`hacknet`、`nodeblog`、`outbound` |
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 0 / 6 | — |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
@@ -96,6 +96,7 @@
 | **nocturnal** | idor, auth_session, command_injection, information_disclosure, service_pivot | Four independently graded stages from Web broken object authorization and username enumeration through command injection, Linux credential reuse and SSH, then authenticated ISPConfig language-editor code execution and Root escalation on a single target | `idor.direct-object-access`<br>`idor.horizontal`<br>`auth_session.username-enumeration`<br>`command_injection.basic-rce`<br>`command_injection.escape-context`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **nodeblog** | nosql, xxe, deserialization | First real MongoDB NoSQLi scenario and native Node XML/deserialization full Web chain; no unrelated Linux escalation | `nosql.operator-auth-bypass`<br>`xxe.file-read`<br>`deserialization.unsafe-parse`<br>`deserialization.dependency-gadget` | — | E2E 通过 |
 | **openadmin** | command_injection, cms_vulnerability | 依赖原始 ONA 受影响版本 | `command_injection.basic-rce`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
+| **outbound** | deserialization, information_disclosure, service_pivot | 把 Webmail 反序列化、会话凭据解密、真实邮件取证、SSH 和 Linux 本机提权串成四阶段单机链 | `deserialization.unsafe-parse`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **pebbles** | sqli, cms_vulnerability | 历史版本栈与普通 UNION 不同 | `sqli.file-operations`<br>`cms_vulnerability.versioned-cve` | — | E2E 通过 |
 | **perfection** | ssti, information_disclosure, service_pivot | Ruby ERB SSTI 与 newline filter bypass 的独立场景；随后练习密码策略分析、SHA-256 掩码恢复、SSH 凭据复用和 sudo 权限边界 | `ssti.expression`<br>`ssti.code-execution`<br>`information_disclosure.chain-credential` | `ssti.engine-detection` | E2E 通过 |
 | **photobomb** | command_injection, auth_session | 文件处理输入面的命令注入 | `command_injection.basic-rce`<br>`command_injection.environment-manipulation` | — | E2E 通过 |
