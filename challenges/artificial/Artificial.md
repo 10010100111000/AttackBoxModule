@@ -28,7 +28,7 @@ title: 获取模型服务的会话密钥 Flag
 kind: flag
 prompt: |
   通过模型平台取得服务端执行能力，提交应用会话签名密钥中对应的完整 Flag。
-answer: "TTP{dgsnngyfd7pngq2l}"
+answer: "TTP{6wpa7ep77c3236an}"
 match: trim
 ```
 
@@ -37,7 +37,7 @@ title: 获取应用数据库记录中的 Flag
 kind: flag
 prompt: |
   检查应用 SQLite 数据库中的模型审阅账户及其关联记录，提交其中对应的完整 Flag。
-answer: "TTP{sfebt42wusprtnfx}"
+answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
 ```
 
@@ -46,7 +46,7 @@ title: 获取系统用户的 Flag
 kind: flag
 prompt: |
   恢复系统账户凭据并建立 gael 的 SSH 用户级访问，提交该阶段的完整 Flag。
-answer: "TTP{hvm67hcu5n5bpbjq}"
+answer: "TTP{u3uetsczviatmbas}"
 match: trim
 ```
 
@@ -55,7 +55,7 @@ title: 获取备份服务认证密钥中的 Flag
 kind: flag
 prompt: |
   检查备份服务的配置归档，提交其中真实认证密钥对应的完整 Flag。
-answer: "TTP{pdeqgqnggvy3f6ru}"
+answer: "TTP{lamlmne6tfxromsz}"
 match: trim
 ```
 
@@ -64,7 +64,7 @@ title: 获取备份快照配置中的 Flag
 kind: flag
 prompt: |
   使用备份服务的正常计划、快照和恢复功能，取得配置记录中的完整 Flag。
-answer: "TTP{lv7gouaendruxify}"
+answer: "TTP{xiu4uog7m2tgwsp4}"
 match: trim
 ```
 
@@ -73,6 +73,6 @@ title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
   利用备份服务的执行边界取得系统管理员权限，提交最终阶段的完整 Flag。
-answer: "TTP{ognnzveuzpoiyuhk}"
+answer: "TTP{q2r5q7okmbukhbgi}"
 match: trim
 ```
