@@ -1,8 +1,8 @@
 name: HackNet isolated player-path acceptance
 
 on:
-  # One-off acceptance runner. This file-only push trigger keeps the attack chain
-  # out of the normal build/smoke workflow and runs only when this verifier is added.
+  # Separate non-gating acceptance runner. It runs only when this workflow or
+  # the player-path verifier/launcher changes, never as part of build-smoke CI.
   push:
     branches:
       - lab/htb-hacknet
