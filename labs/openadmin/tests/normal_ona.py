@@ -13,6 +13,8 @@ HOST = os.environ.get("TARGET_HOST", "openadmin-target")
 session = requests.Session()
 login_page = session.get(BASE + "/ona/login.php", timeout=10)
 assert login_page.status_code == 200 and "OpenNetAdmin Login" in login_page.text
+cookie_meta = lambda: [(cookie.name, cookie.domain, cookie.path) for cookie in session.cookies]
+print("ONA session cookie metadata before login:", cookie_meta(), flush=True)
 
 form = "onausername=>admin,onapassword=>admin,standalone=>standalone"
 response = session.post(
@@ -26,6 +28,8 @@ response = session.post(
     ],
     timeout=12,
 )
+print("ONA xajax response Set-Cookie present:", bool(response.headers.get("Set-Cookie")), flush=True)
+print("ONA session cookie metadata after login:", cookie_meta(), flush=True)
 assert response.status_code == 200 and "el('loggedin_user').innerHTML = 'admin';" in response.text, (
     "Native ONA xajax login did not establish the admin session",
     response.status_code,
@@ -37,6 +41,8 @@ user_match = re.search(r'<span id="loggedin_user">([^<]+)</span>', dashboard.tex
 assert user_match and user_match.group(1).strip() == "admin", (
     "Admin session was not established",
     user_match.group(1) if user_match else dashboard.text[:1200],
+    cookie_meta(),
+    response.text[:1200],
 )
 assert "logout.php" in dashboard.text
 
