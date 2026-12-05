@@ -147,6 +147,39 @@ function campus_repair_status_label(string $status): string
     ][$status] ?? $status;
 }
 
+function campus_scope_links(string $html): string
+{
+    return (string) preg_replace_callback(
+        '/\\b(href|action)="(\\/index\\.php(?:\\?[^"#]*)?)"/',
+        static function (array $match): string {
+            $attribute = $match[1];
+            $url = $match[2];
+            $parts = parse_url($url);
+            $query = [];
+            parse_str((string) ($parts['query'] ?? ''), $query);
+            if (isset($query['app']) || isset($query['sso_context'])) {
+                return $match[0];
+            }
+
+            if ($attribute === 'action') {
+                $targetApp = CAMPUS_APP_ID;
+            } elseif (($query['sso'] ?? '') === 'authorize') {
+                $targetApp = 'idp';
+            } else {
+                $page = (string) ($query['page'] ?? 'home');
+                $targetApp = $page === 'home' ? CAMPUS_APP_ID : campus_app_for_page($page);
+            }
+
+            $query[$targetApp === 'idp' ? 'sso_context' : 'app'] = $targetApp === 'idp' ? 'idp' : $targetApp;
+            $separator = str_contains($url, '?') ? '&' : '?';
+            return $match[1] . '="' . $url . $separator . http_build_query([
+                $targetApp === 'idp' ? 'sso_context' : 'app' => $targetApp
+            ]) . '"';
+        },
+        $html
+    );
+}
+
 function campus_redirect(string $page, array $query = []): never
 {
     $query = array_merge(['page' => $page], $query);

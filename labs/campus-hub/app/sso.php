@@ -25,6 +25,17 @@ function campus_sso_audit(string $clientId, ?int $userId, string $event, string 
 
 function campus_sso_register_idp_session(int $userId): string
 {
+    $previousHash = (string) ($_SESSION['campus_idp_session_hash'] ?? '');
+    if ($previousHash !== '') {
+        campus_db()->prepare(
+            'UPDATE sso_idp_sessions SET revoked_at = CURRENT_TIMESTAMP
+             WHERE session_hash = ? AND revoked_at IS NULL'
+        )->execute([$previousHash]);
+        campus_db()->prepare(
+            'UPDATE sso_service_sessions SET revoked_at = CURRENT_TIMESTAMP
+             WHERE idp_session_hash = ? AND revoked_at IS NULL'
+        )->execute([$previousHash]);
+    }
     $sessionHash = hash('sha256', session_id());
     campus_db()->prepare(
         'INSERT INTO sso_idp_sessions (session_hash, user_id, expires_at)
@@ -278,7 +289,12 @@ function campus_sso_logout_current(): never
                 'UPDATE sso_service_sessions SET revoked_at = CURRENT_TIMESTAMP
                  WHERE idp_session_hash = ? AND revoked_at IS NULL'
             )->execute([$idpHash]);
-            campus_sso_audit('idp', (int) ($_SESSION['campus_user_id'] ?? 0), 'global_logout', $idpHash);
+            campus_sso_audit(
+                'idp',
+                isset($_SESSION['campus_user_id']) ? (int) $_SESSION['campus_user_id'] : null,
+                'global_logout',
+                $idpHash
+            );
         }
         $target = '/index.php?page=login&sso_context=idp';
     } else {
@@ -288,7 +304,12 @@ function campus_sso_logout_current(): never
                 'UPDATE sso_service_sessions SET revoked_at = CURRENT_TIMESTAMP
                  WHERE session_hash = ? AND revoked_at IS NULL'
             )->execute([$serviceHash]);
-            campus_sso_audit(CAMPUS_APP_ID, (int) ($_SESSION['campus_user_id'] ?? 0), 'service_logout', $serviceHash);
+            campus_sso_audit(
+                CAMPUS_APP_ID,
+                isset($_SESSION['campus_user_id']) ? (int) $_SESSION['campus_user_id'] : null,
+                'service_logout',
+                $serviceHash
+            );
         }
         $target = '/index.php?page=home&sso_context=idp';
     }

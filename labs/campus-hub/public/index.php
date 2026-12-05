@@ -2,7 +2,15 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../app/bootstrap.php';
+require_once __DIR__ . '/../app/sso.php';
 require_once __DIR__ . '/../app/actions.php';
+
+if (($_GET['sso'] ?? '') === 'authorize') {
+    campus_sso_authorize();
+}
+if (($_GET['sso'] ?? '') === 'callback') {
+    campus_sso_callback();
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     campus_handle_post();
@@ -40,11 +48,16 @@ function campus_header(string $title, ?array $user): void
             echo '<a href="/index.php?page=support_lookup">服务台查询</a>';
         }
         echo '<a href="/index.php?page=account">个人中心</a>';
+        if (CAMPUS_APP_ID !== 'idp') {
+            echo '<a href="/index.php?page=home&sso_context=idp">应用中心</a>';
+        }
         echo '</nav><div class="userbox">';
         echo '<span>' . campus_h($user['display_name']) . '</span>';
         echo '<span class="role">' . campus_h(campus_role_label((string) $user['role'])) . '</span>';
         echo campus_form('logout');
-        echo '<button class="link-button" type="submit">退出</button>' . campus_end_form();
+        echo '<button class="link-button" type="submit">' .
+            (CAMPUS_APP_ID === 'idp' ? '统一退出' : '退出当前应用') .
+            '</button>' . campus_end_form();
         echo '</div>';
     } else {
         echo '<nav class="nav"><a href="/index.php?page=login">统一身份认证</a><a href="/index.php?page=register">新生注册</a></nav>';
@@ -743,6 +756,10 @@ function campus_admin_page(array $user): void
 $user = campus_current_user();
 $page = (string) ($_GET['page'] ?? 'home');
 
+if (!$user && CAMPUS_APP_ID !== 'idp') {
+    campus_sso_start();
+}
+
 if ($page === 'login' || $page === 'register' || $page === 'activate') {
     campus_header($page === 'login' ? '统一身份认证' : ($page === 'register' ? '新生注册' : '账号激活'), $user);
     if ($page === 'login') {
@@ -792,6 +809,7 @@ if ($page === 'repair_detail' && $user['role'] === 'student') {
     }
 }
 
+ob_start('campus_scope_links');
 campus_header('校园综合服务', $user);
 switch ($page) {
     case 'home':

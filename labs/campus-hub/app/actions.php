@@ -105,10 +105,14 @@ function campus_handle_post(): void
         }
         session_regenerate_id(true);
         $_SESSION['campus_user_id'] = (int) $user['id'];
+        campus_sso_register_idp_session((int) $user['id']);
         campus_flash(
-            (int) $user['active'] === 1 ? '登录成功，欢迎回来。' : '账号尚未完成激活，请先完成身份认证。',
+            (int) $user['active'] === 1 ? '登录成功，已连接 Campus IDP。' : '账号尚未完成激活，请先完成身份认证。',
             (int) $user['active'] === 1 ? 'success' : 'warning'
         );
+        if ((int) $user['active'] === 1) {
+            campus_sso_resume_pending();
+        }
         campus_redirect((int) $user['active'] === 1 ? 'home' : 'activate');
     }
 
@@ -166,14 +170,14 @@ function campus_handle_post(): void
         );
         $_SESSION['campus_user_id'] = (int) $user['id'];
         session_regenerate_id(true);
+        campus_sso_register_idp_session((int) $user['id']);
         campus_flash('统一身份认证已完成。', 'success');
+        campus_sso_resume_pending();
         campus_redirect('account');
     }
 
     if ($action === 'logout') {
-        $_SESSION = [];
-        session_destroy();
-        campus_redirect('login');
+        campus_sso_logout_current();
     }
 
     $user = campus_require_login();
