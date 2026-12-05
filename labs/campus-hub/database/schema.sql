@@ -211,3 +211,67 @@ CREATE TABLE IF NOT EXISTS course_role_assignments (
     FOREIGN KEY (course_id) REFERENCES courses(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+
+CREATE TABLE IF NOT EXISTS sso_clients (
+    client_id TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    redirect_uri TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sso_idp_sessions (
+    session_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT NOT NULL,
+    revoked_at TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS sso_authorization_codes (
+    code_hash TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    redirect_uri TEXT NOT NULL,
+    nonce_hash TEXT NOT NULL,
+    code_challenge TEXT NOT NULL,
+    idp_session_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT NOT NULL,
+    consumed_at TEXT,
+    FOREIGN KEY (client_id) REFERENCES sso_clients(client_id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (idp_session_hash) REFERENCES sso_idp_sessions(session_hash)
+);
+
+CREATE TABLE IF NOT EXISTS sso_service_sessions (
+    session_hash TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    idp_session_hash TEXT NOT NULL,
+    role_snapshot TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT NOT NULL,
+    revoked_at TEXT,
+    FOREIGN KEY (client_id) REFERENCES sso_clients(client_id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (idp_session_hash) REFERENCES sso_idp_sessions(session_hash)
+);
+
+CREATE TABLE IF NOT EXISTS sso_audit_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id TEXT NOT NULL DEFAULT '',
+    user_id INTEGER,
+    event_type TEXT NOT NULL,
+    reference TEXT NOT NULL DEFAULT '',
+    details TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sso_codes_expiry
+    ON sso_authorization_codes(expires_at, consumed_at);
+CREATE INDEX IF NOT EXISTS idx_sso_service_idp
+    ON sso_service_sessions(idp_session_hash, revoked_at);

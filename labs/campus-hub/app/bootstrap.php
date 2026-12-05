@@ -4,8 +4,46 @@ declare(strict_types=1);
 const CAMPUS_ROOT = __DIR__ . '/..';
 const CAMPUS_DB_PATH = '/var/lib/campus-hub/campus.sqlite';
 
+function campus_app_for_page(string $page): string
+{
+    return match ($page) {
+        'courses', 'course', 'exams', 'grades', 'teacher' => 'academic',
+        'card' => 'finance',
+        'repairs', 'repair_detail' => 'housing',
+        'support_lookup' => 'support',
+        'admin' => 'admin',
+        'login', 'register', 'activate', 'account' => 'idp',
+        default => 'idp',
+    };
+}
+
+function campus_resolve_app_id(): string
+{
+    if (($_GET['sso_context'] ?? $_POST['sso_context'] ?? '') === 'idp') {
+        return 'idp';
+    }
+    if (($_GET['sso'] ?? '') === 'authorize') {
+        return 'idp';
+    }
+
+    $requested = (string) ($_GET['app'] ?? $_POST['app'] ?? '');
+    $allowed = ['academic', 'finance', 'housing', 'support', 'admin'];
+    if ($requested !== '') {
+        return in_array($requested, $allowed, true) ? $requested : 'idp';
+    }
+
+    return campus_app_for_page((string) ($_GET['page'] ?? 'home'));
+}
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_name('CAMPUSHUBSESSID');
+    define('CAMPUS_APP_ID', campus_resolve_app_id());
+    $sessionName = CAMPUS_APP_ID === 'idp'
+        ? 'CAMPUSIDPSESSID'
+        : 'CAMPUSSP_' . strtoupper(CAMPUS_APP_ID);
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
+    session_name($sessionName);
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
@@ -112,6 +150,12 @@ function campus_repair_status_label(string $status): string
 function campus_redirect(string $page, array $query = []): never
 {
     $query = array_merge(['page' => $page], $query);
+    $targetApp = $page === 'home' ? CAMPUS_APP_ID : campus_app_for_page($page);
+    if ($targetApp === 'idp') {
+        $query['sso_context'] = 'idp';
+    } else {
+        $query['app'] = $targetApp;
+    }
     header('Location: /index.php?' . http_build_query($query), true, 303);
     exit;
 }
@@ -161,16 +205,44 @@ function campus_current_user(): ?array
     }
     $loaded = true;
 
-    $userId = (int) ($_SESSION['campus_user_id'] ?? 0);
-    if ($userId < 1) {
-        return null;
+    $pdo = campus_db();
+    if (CAMPUS_APP_ID === 'idp') {
+        $sessionHash = (string) ($_SESSION['campus_idp_session_hash'] ?? '');
+        if ($sessionHash === '') {
+            return null;
+        }
+        $statement = $pdo->prepare(
+            'SELECT u.* FROM users u
+             JOIN sso_idp_sessions s ON s.user_id = u.id
+             WHERE s.session_hash = ? AND s.revoked_at IS NULL
+               AND s.expires_at > CURRENT_TIMESTAMP'
+        );
+        $statement->execute([$sessionHash]);
+    } else {
+        $sessionHash = (string) ($_SESSION['campus_sp_session_hash'] ?? '');
+        if ($sessionHash === '') {
+            return null;
+        }
+        $statement = $pdo->prepare(
+            'SELECT u.* FROM users u
+             JOIN sso_service_sessions s ON s.user_id = u.id
+             JOIN sso_idp_sessions i ON i.session_hash = s.idp_session_hash
+             WHERE s.session_hash = ? AND s.client_id = ?
+               AND s.revoked_at IS NULL AND s.expires_at > CURRENT_TIMESTAMP
+               AND i.revoked_at IS NULL AND i.expires_at > CURRENT_TIMESTAMP
+               AND u.active = 1'
+        );
+        $statement->execute([$sessionHash, CAMPUS_APP_ID]);
     }
 
-    $statement = campus_db()->prepare('SELECT * FROM users WHERE id = ?');
-    $statement->execute([$userId]);
     $user = $statement->fetch() ?: null;
     if (!$user) {
         unset($_SESSION['campus_user_id']);
+        if (CAMPUS_APP_ID === 'idp') {
+            unset($_SESSION['campus_idp_session_hash']);
+        } else {
+            unset($_SESSION['campus_sp_session_hash']);
+        }
     }
     return $user;
 }
@@ -179,6 +251,9 @@ function campus_require_login(): array
 {
     $user = campus_current_user();
     if (!$user) {
+        if (CAMPUS_APP_ID !== 'idp') {
+            campus_sso_start();
+        }
         campus_redirect('login');
     }
     return $user;
@@ -215,7 +290,10 @@ function campus_flag(string $key): string
 
 function campus_form(string $action, string $extra = ''): string
 {
-    return '<form method="post" action="/index.php" ' . $extra . '>' .
+    $formTarget = CAMPUS_APP_ID === 'idp'
+        ? '/index.php?sso_context=idp'
+        : '/index.php?app=' . campus_h(CAMPUS_APP_ID);
+    return '<form method="post" action="' . $formTarget . '" ' . $extra . '>' .
         '<input type="hidden" name="action" value="' . campus_h($action) . '">' .
         campus_csrf_field();
 }

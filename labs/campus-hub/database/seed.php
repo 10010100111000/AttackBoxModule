@@ -6,6 +6,30 @@ require_once __DIR__ . '/../app/bootstrap.php';
 $pdo = campus_db();
 $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
 
+$publicOrigin = rtrim(
+    (string) (getenv('CAMPUS_SSO_PUBLIC_ORIGIN') ?: 'http://campus-hub.ttp.test:8000'),
+    '/'
+);
+$clients = [
+    ['academic', '教务系统'],
+    ['finance', '财务与校园生活'],
+    ['housing', '宿舍与后勤'],
+    ['support', '信息化服务台'],
+    ['admin', '系统管理中心'],
+];
+$upsertClient = $pdo->prepare(
+    'INSERT INTO sso_clients (client_id, display_name, redirect_uri, active)
+     VALUES (?, ?, ?, 1)
+     ON CONFLICT(client_id) DO UPDATE SET
+       display_name = excluded.display_name,
+       redirect_uri = excluded.redirect_uri,
+       active = 1'
+);
+foreach ($clients as [$clientId, $displayName]) {
+    $redirectUri = $publicOrigin . '/index.php?app=' . rawurlencode($clientId) . '&sso=callback';
+    $upsertClient->execute([$clientId, $displayName, $redirectUri]);
+}
+
 $manifest = json_decode(
     (string) file_get_contents(CAMPUS_ROOT . '/flags/releases/0.2.0.json'),
     true
