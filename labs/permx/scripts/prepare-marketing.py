@@ -20,7 +20,7 @@ TEXT_REPLACEMENTS = {
     "Your Site Name": "PermX",
     "123 Street, New York, USA": "PermX Online Campus",
     "+012 345 67890": "Online support",
-    "info@example.com": "admin@permx.htb",
+    "info@example.com": "admin@permx.test",
 }
 
 
@@ -108,7 +108,7 @@ def prepare_page(path: Path) -> None:
 
         if href.startswith("mailto:"):
             if "info@example.com" in href:
-                anchor["href"] = href.replace("info@example.com", "admin@permx.htb")
+                anchor["href"] = href.replace("info@example.com", "admin@permx.test")
             continue
 
         if not href or href == "#":
