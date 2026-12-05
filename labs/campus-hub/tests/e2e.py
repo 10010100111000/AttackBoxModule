@@ -59,12 +59,19 @@ class Client:
         values["csrf_token"] = self.csrf(page)
         return self.request("/index.php", values)
 
+    def session_id(self):
+        for cookie in self.jar:
+            if cookie.name == "CAMPUSHUBSESSID":
+                return cookie.value
+        return None
+
     def login(self, identity, password, expected_name):
         body = self.post("login", "login", {"identity": identity, "password": password})
         assert expected_name in body, (
             f"login did not establish the expected identity {expected_name!r}; "
             f"the response may be the login page after a failed login"
         )
+        assert self.session_id(), f"session cookie missing after login for {identity}"
 
 
 # Public home and seeded student / teacher / repair / admin sessions.
@@ -111,6 +118,9 @@ teacher.post("teacher", "assign_group", {
 })
 lisi = Client()
 lisi.login("lisi", "student2026", "李思")
+assert student.session_id() != lisi.session_id(), "independent clients unexpectedly share a PHP session ID"
+assert "张伟" in student.get("account"), "Zhang Wei's session identity changed after Li Si logged in"
+assert "李思" in lisi.get("account"), "Li Si's session identity was not retained"
 courses = lisi.get("courses")
 assert "Web 安全基础" in courses and FLAGS["group"] in courses
 print("Course/group ownership: cross-course group was persisted in the student's enrolment: PASS")
@@ -172,9 +182,15 @@ print("Repair asset ownership: ticket receipt exposed a different student's asse
 # Negative control: the ticket itself remains private to its creator.
 other_student = Client()
 other_student.login("lisi", "student2026", "李思")
+assert other_student.session_id() != student.session_id(), "the two students received the same PHP session ID"
+assert "李思" in other_student.get("account"), "the second client is not authenticated as Li Si"
 try:
-    other_student.get("repair_detail&id=" + ticket_match.group(1))
-    raise AssertionError("another student unexpectedly read the repair ticket")
+    unexpected = other_student.get("repair_detail&id=" + ticket_match.group(1))
+    raise AssertionError(
+        "another student unexpectedly read the repair ticket; "
+        f"response contained ticket owner={('张伟' in unexpected)}, "
+        f"other_student_session={other_student.session_id()}, student_session={student.session_id()}"
+    )
 except urllib.error.HTTPError as error:
     assert error.code == 404
 print("Repair ticket owner isolation negative control: PASS")
