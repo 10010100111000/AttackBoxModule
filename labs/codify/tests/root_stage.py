@@ -121,15 +121,8 @@ exit "$backup_status"
         print("PASS: the Bash glob comparison accepts wildcard input.", flush=True)
         print("PASS: joshua observes the real MySQL password in /proc process arguments.", flush=True)
 
-        stdin, stdout, stderr = client.exec_command(
-            "su - root -c 'cat /root/root.txt'", get_pty=True, timeout=20
-        )
-        stdin.write(ROOT_PASSWORD + "\n")
-        stdin.flush()
-        try:
-            stdin.channel.shutdown_write()
-        except Exception:
-            pass
+        root_command = "printf '%s\\n' '" + ROOT_PASSWORD + "' | su - root -c 'cat /root/root.txt'"
+        _stdin, stdout, stderr = client.exec_command(root_command, timeout=20)
         root_output = stdout.read().decode("utf-8", "replace")
         root_error = stderr.read().decode("utf-8", "replace")
         root_status = stdout.channel.recv_exit_status()
