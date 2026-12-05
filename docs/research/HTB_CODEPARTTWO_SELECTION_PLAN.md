@@ -18,7 +18,7 @@ HTB 官方 synopsis 确认：这是一个 Flask Web 应用，使用存在沙箱�
 - `/run_code` 没有检查 `session['user_id']`；页面编辑器需要登录，但漏洞 API 本身可直接未认证调用。题面可以引导玩家使用正常编辑器，不得把登录说成 CVE 利用的必要权限前提。
 - 正常业务路由为 `/`、`/register`、`/login`、`/logout`、`/dashboard`、`/save_code`、`/delete_code/<id>`、`/download` 和 `/run_code`。`CodeSnippet` 提供按当前用户列出的保存代码、加载和删除；没有独立更新接口。
 - 下载 ZIP 中的 SQLite schema 为空；目标运行时数据库有预置账户。公开样本确认 `marco` 的 MD5 为 `649c9d65a206a75f5abe509fe128bce5`，另有 `app` 账户。Marco 的公开恢复密码为 `sweetangelbabylove`，并复用于 Linux SSH。
-- `index.html` 登录态分支引用 `url_for('reviews')`，但 `app.py` 没有 `reviews` 路由或 Review 模型；`reviews.html` 是孤立模板。这不是可用业务功能。TryToPwn 重建时应删除失效导航与孤立模板，不自行增加评论系统，并在 README 记录这一处源应用缺陷。
+- `index.html` 登录态分支引用 `url_for('reviews')`，但 `app.py` 没有 `reviews` 路由或 Review 模型；`reviews.html` 是孤立模板。这不是可用业务功能。TryToPwn 重建时保留原有 Reviews 导航位置，但将其改为 `href="#"` 占位，避免触发缺失路由；孤立模板不打包，也不自行增加评论系统。
 - `marco` 可无密码 sudo 执行 `npbackup-cli`。公开 Writeup 记录了通过自定义 NPBackup 配置建立真实备份快照，再使用 `npbackup-cli --ls` / `--dump` 读取 Root 可访问的数据。原题的核心目标是读取 Root 保护的数据，不要求必须获得交互式 root shell。
 - 多份公开 Writeup 的运行输出记录 NPBackup 3.0.1，构建标识 `2025032101`，运行环境标识为 Python 3.8 legacy interpreter build。官方源码 tag `v3.0.1` 指向 commit `9bf5d82dac286e5c5940088bba336dd525071e90`，`__version__.py` 确认版本/构建号，源码许可证为 GPL-3.0-only。官方 release 提供 `npbackup-linux-x64-legacy-cli-public.tar.gz`（35,313,891 bytes）；最终采用的安装方式须验证 `npbackup-cli --version` 输出、CLI 与 Restic 的相对路径和许可通知。
 - NPBackup 3.0.1 的 `repos.default.backup_opts.paths` 决定该仓库的备份源；`--backup --force` 会绕过默认的 1440 分钟 minimum backup age，对配置中的路径执行真实备份，`--dump <full-path> --snapshot-id <id>` 从指定快照输出文件。官方 3.0.1 源码的 `pre_exec_commands` 由 `command_runner(..., shell=True)` 执行，属于真实的另一条 root 命令执行路径；TryToPwn 优先采用原题公开、无需额外造 shell 的 `/root` 备份快照 + `--dump` 路径。
@@ -64,7 +64,7 @@ CVE-2024-28397 是 js2py 的真实沙箱逃逸，不是 Flask 自身 CVE。NPBac
 
 原题 `Reviews` 链接和模板不构成已实现的业务闭环：没有 endpoint、数据模型或保存逻辑。重建时移除死链接/孤立模板，不增加虚构评论功能。
 
-重建应用已从浏览器/HTTP 客户端视角验收：导航、注册、重复用户名处理、登录/错误反馈、退出、Dashboard、保存/加载/删除代码、JavaScript 正常结果/异常结果、源码 ZIP 下载、SQLite 重启持久化、未认证写入拒绝、用户间代码所有权隔离，以及 false/0 等 falsey 输出。源码 ZIP 保留空的 `instance/users.db`，不泄露运行时预置的 Marco verifier。修复普通业务错误，但保留原题 `/run_code` 未认证漏洞边界。`Reviews` 死链接已移除；没有增加原题不存在的评论系统。业务黑盒测试在独立客户端通过。
+重建应用已从浏览器/HTTP 客户端视角验收：导航、注册、重复用户名处理、登录/错误反馈、退出、Dashboard、保存/加载/删除代码、JavaScript 正常结果/异常结果、源码 ZIP 下载、SQLite 重启持久化、未认证写入拒绝、用户间代码所有权隔离，以及 false/0 等 falsey 输出。源码 ZIP 保留空的 `instance/users.db`，不泄露运行时预置的 Marco verifier。修复普通业务错误，但保留原题 `/run_code` 未认证漏洞边界。`Reviews` 导航保留为 `href="#"` 占位；没有增加原题不存在的评论系统。业务黑盒测试在独立客户端通过。
 
 ## 5. 单容器适配与工程约束
 
