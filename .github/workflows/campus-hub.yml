@@ -2,7 +2,7 @@ name: CampusHub PHP Business Logic Lab
 
 on:
   push:
-    branches: [lab/campus-hub-release]
+    branches: [lab/campus-hub-release, lab/campus-hub-sso]
     paths:
       - 'labs/campus-hub/**'
       - 'challenges/campus-sso-activation/**'
@@ -55,7 +55,7 @@ jobs:
       - name: Record image size
         run: docker image inspect ttp-campus-hub:ci --format 'CAMPUS_HUB_IMAGE_BYTES={{.Size}}'
       - name: Start isolated CampusHub target
-        run: docker run -d --name campus-hub-ci --memory 384m --cpus 2 --pids-limit 128 -p 127.0.0.1:18000:8000 -v campus-hub-ci-data:/var/lib/campus-hub ttp-campus-hub:ci
+        run: docker run -d --name campus-hub-ci -e CAMPUS_SSO_PUBLIC_ORIGIN=http://127.0.0.1:18000 --memory 384m --cpus 2 --pids-limit 128 -p 127.0.0.1:18000:8000 -v campus-hub-ci-data:/var/lib/campus-hub ttp-campus-hub:ci
       - name: Wait for healthy application
         run: |
           for i in $(seq 1 60); do

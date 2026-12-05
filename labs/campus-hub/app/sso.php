@@ -228,7 +228,7 @@ function campus_sso_callback(): never
         }
 
         $lookup = $pdo->prepare(
-            'SELECT c.*, u.active FROM sso_authorization_codes c
+            'SELECT c.*, u.active, u.role FROM sso_authorization_codes c
              JOIN users u ON u.id = c.user_id
              JOIN sso_idp_sessions i ON i.session_hash = c.idp_session_hash
              WHERE c.code_hash = ? AND i.revoked_at IS NULL
@@ -255,7 +255,7 @@ function campus_sso_callback(): never
             CAMPUS_APP_ID,
             (int) $ticket['user_id'],
             (string) $ticket['idp_session_hash'],
-            (string) $ticket['active'],
+            (string) $ticket['role'],
         ]);
 
         $_SESSION['campus_user_id'] = (int) $ticket['user_id'];

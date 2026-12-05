@@ -25,10 +25,40 @@ FLAGS = {
 }
 
 
+class RedirectRecorder(urllib.request.HTTPRedirectHandler):
+    def __init__(self):
+        self.locations = []
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        self.locations.append(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def app_for_page(page):
+    name = page.split("&", 1)[0]
+    if name in ("login", "register", "activate", "account"):
+        return "idp"
+    if name in ("courses", "course", "exams", "grades", "teacher", "home"):
+        return "academic"
+    if name == "card":
+        return "finance"
+    if name in ("repairs", "repair_detail"):
+        return "housing"
+    if name == "support_lookup":
+        return "support"
+    if name == "admin":
+        return "admin"
+    raise AssertionError(f"no SP mapping for page {page!r}")
+
+
 class Client:
     def __init__(self):
         self.jar = http.cookiejar.CookieJar()
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+        self.redirect_recorder = RedirectRecorder()
+        self.opener = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(self.jar),
+            self.redirect_recorder,
+        )
 
     def request(self, path, data=None, headers=None):
         request_headers = {"Host": HOST}
@@ -45,8 +75,21 @@ class Client:
         with self.opener.open(req, timeout=20) as response:
             return response.read().decode("utf-8", "replace")
 
+    def app_path(self, app, page):
+        parts = page.split("&")
+        query = {"page": parts[0]}
+        if app == "idp":
+            query["sso_context"] = "idp"
+        else:
+            query["app"] = app
+        suffix = "&".join(parts[1:])
+        return "/index.php?" + urllib.parse.urlencode(query) + ("&" + suffix if suffix else "")
+
+    def get_app(self, app, page):
+        return self.request(self.app_path(app, page))
+
     def get(self, page):
-        return self.request("/index.php?page=" + urllib.parse.quote(page, safe="=&"))
+        return self.get_app(app_for_page(page), page)
 
     def csrf(self, page):
         body = self.get(page)
@@ -58,21 +101,44 @@ class Client:
         values = dict(data)
         values["action"] = action
         values["csrf_token"] = self.csrf(page)
-        return self.request("/index.php", values)
+        app = app_for_page(page)
+        path = "/index.php?sso_context=idp" if app == "idp" else f"/index.php?app={app}"
+        return self.request(path, values)
 
-    def session_id(self):
+    def cookie_value(self, name):
         for cookie in self.jar:
-            if cookie.name == "CAMPUSHUBSESSID":
+            if cookie.name == name:
                 return cookie.value
         return None
 
+    def session_id(self):
+        return self.cookie_value("CAMPUSIDPSESSID")
+
+    def last_callback_path(self):
+        callbacks = [url for url in self.redirect_recorder.locations if "sso=callback" in url]
+        if not callbacks:
+            return None
+        parsed = urllib.parse.urlsplit(callbacks[-1])
+        return parsed.path + "?" + parsed.query
+
     def login(self, identity, password, expected_name):
-        body = self.post("login", "login", {"identity": identity, "password": password})
+        body = self.get_app("academic", "home")
+        if 'name="identity"' in body:
+            match = re.search(r'name="csrf_token" value="([^"]+)"', body)
+            assert match, "IDP login page did not contain a CSRF token"
+            self.request("/index.php?sso_context=idp", {
+                "action": "login",
+                "csrf_token": match.group(1),
+                "identity": identity,
+                "password": password,
+            })
+            body = self.get_app("academic", "home")
         assert expected_name in body, (
-            f"login did not establish the expected identity {expected_name!r}; "
-            f"the response may be the login page after a failed login"
+            f"SSO login did not establish the expected identity {expected_name!r}; "
+            f"the response may be the IDP login page after a failed login"
         )
-        assert self.session_id(), f"session cookie missing after login for {identity}"
+        assert self.session_id(), f"IDP session cookie missing after login for {identity}"
+        assert self.cookie_value("CAMPUSSP_ACADEMIC"), f"Academic SP session missing for {identity}"
 
 
 # Public home and seeded student / teacher / repair / admin sessions.
@@ -81,6 +147,36 @@ assert "校园综合服务平台" in home.get("home")
 student = Client()
 student.login("zhangwei", "student2026", "张伟")
 assert "校园卡" in student.get("home")
+assert student.cookie_value("CAMPUSIDPSESSID")
+academic_cookie = student.cookie_value("CAMPUSSP_ACADEMIC")
+assert academic_cookie
+
+# First visit to another SP reuses the IDP session without asking for credentials.
+assert "校园卡服务" in student.get("card")
+finance_cookie = student.cookie_value("CAMPUSSP_FINANCE")
+assert finance_cookie and finance_cookie != academic_cookie
+assert student.cookie_value("CAMPUSIDPSESSID")
+assert "宿舍报修" in student.get("repairs")
+assert student.cookie_value("CAMPUSSP_HOUSING")
+print("Campus SSO: one IDP login created isolated Academic, Finance and Housing sessions: PASS")
+
+# A callback ticket is short-lived and one-time. Replaying the last callback must fail.
+callback_path = student.last_callback_path()
+assert callback_path, "SSO callback URL was not observed"
+try:
+    student.request(callback_path)
+    raise AssertionError("authorization callback replay unexpectedly succeeded")
+except urllib.error.HTTPError as error:
+    assert error.code == 400
+print("Campus SSO: authorization code callback replay was rejected: PASS")
+
+# Logging out of Finance ends only that SP session; the IDP and Academic sessions remain.
+student.post("card", "logout", {})
+assert student.cookie_value("CAMPUSIDPSESSID")
+assert student.get("courses") and student.cookie_value("CAMPUSSP_ACADEMIC")
+assert "校园卡服务" in student.get("card")
+assert student.cookie_value("CAMPUSSP_FINANCE")
+print("Campus SSO: SP-local logout preserved IDP and other SP sessions: PASS")
 repair_operator = Client()
 repair_operator.login("repair_liu", "repair2026", "刘师傅")
 assert "维修工单中心" in repair_operator.get("repairs")
@@ -286,5 +382,15 @@ promoted.login("zhangwei", "student2026", "张伟")
 admin_page = promoted.get("admin")
 assert FLAGS["role"] in admin_page and "系统管理中心" in admin_page
 print("Teacher role scope: course member role update granted global admin: PASS")
+
+# Global logout revokes the IDP session and every SP session linked to it.
+student.post("account", "logout", {})
+assert not student.cookie_value("CAMPUSIDPSESSID")
+try:
+    post_logout = student.get("courses")
+    assert 'name="identity"' in post_logout, "revoked SP session did not return to the IDP login flow"
+except urllib.error.HTTPError as error:
+    raise AssertionError(f"global logout returned unexpected HTTP {error.code}")
+print("Campus SSO: IDP global logout revoked all linked SP sessions: PASS")
 
 print("CAMPUSHUB_PLAYER_HTTP_E2E=PASS")
