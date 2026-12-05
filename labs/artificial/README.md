@@ -1,6 +1,6 @@
 # HTB Artificial
 
-**Current status:** six-stage reconstruction implemented. PR #217 authoring/writeup validation and generic target build/startup/health checks passed; dedicated independent-player six-stage E2E remains pending.
+**Current status:** six-stage reconstruction implemented. PR #217 authoring/writeup validation and the dedicated independent-player six-stage E2E passed. This follow-up makes authenticated navigation state-aware and extends normal business acceptance to login/logout, ordinary model inference and same-container restart persistence.
 
 A standalone reconstruction of the original HTB Artificial Linux machine. The Lab preserves the original attack path: TensorFlow HDF5 Lambda deserialization, SQLite credential recovery, SSH, Backrest backup access, and Restic command execution. TryToPwn adds four explicitly documented teaching checkpoints inside existing data structures and security boundaries; it does not add fake Flag endpoints.
 
@@ -14,6 +14,21 @@ A standalone reconstruction of the original HTB Artificial Linux machine. The La
 6. **Root:** use the real Backrest Run Command and Restic `--password-command` behavior to cross the root execution boundary and retrieve the original Root Flag.
 
 The focused Web Challenge assesses stages 1–2. The integrated Linux Challenge progressively assesses all six stages and reuses the same versioned Flag values.
+
+## Normal business functionality
+
+The portal is intentionally a small model-evaluation service, not a general account-management product. Its player-facing business scope is:
+
+| Workflow | Behavior | Acceptance |
+|---|---|---|
+| Registration | Create an account with username, email and password; reject duplicate accounts | Independent HTTP E2E |
+| Login / logout | Authenticate an existing account, expose the correct navigation state, and clear the session on logout | Independent HTTP E2E |
+| Model dashboard | Show only the signed-in user's uploaded models | Independent HTTP E2E |
+| Model upload | Store an HDF5 model and create its SQLite model record | Independent HTTP E2E |
+| Prediction | Load the stored model through the real TensorFlow inference path and render a result | Independent HTTP E2E |
+| Restart persistence | After restarting the same target container, retain the learner account, uploaded model records and model files | Post-restart HTTP acceptance |
+
+No billing, team administration, profile editor, password-reset workflow or model deletion module is added: those are not part of the reconstructed model-evaluation workflow. Navigation exposes Login/Register to anonymous visitors and Dashboard/Log out to authenticated users.
 
 ## Runtime
 
