@@ -27,6 +27,16 @@ jobs:
       - name: Build target image
         run: docker build --pull -t ttp-pollution:ci -f labs/pollution/Dockerfile labs/pollution
 
+      - name: Check PHP and Node syntax
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint bash ttp-pollution:ci -ec '
+            find /var/www/collect /var/www/developers /var/www/forum /opt/pollution -type f -name "*.php" -print0 |
+              xargs -0 -n1 php -l
+            node --check /root/pollution_api/index.js
+            node --check /root/pollution_api/db.js
+          '
+
       - name: Create isolated lab network
         run: docker network create --internal pollution-ci-net
 
@@ -38,6 +48,8 @@ jobs:
             --network-alias collect.htb \
             --network-alias forum.collect.htb \
             --network-alias developers.collect.htb \
+            --memory 1536m --cpus 1.5 --pids-limit 256 \\
+            --security-opt no-new-privileges \\
             ttp-pollution:ci
 
       - name: Wait for target health
