@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "campus-sso-activation": [
+      "sso-activation-flag"
+    ],
+    "campus-email-verification": [
+      "email-verification-flag"
+    ],
+    "cross-course-group": [
+      "course-group-flag"
+    ],
+    "exam-accommodation": [
+      "exam-override-flag"
+    ],
+    "grade-recalculation": [
+      "grade-recalculation-flag"
+    ],
+    "campus-card-webhook": [
+      "card-webhook-flag"
+    ],
+    "campus-card-double-spend": [
+      "card-double-spend-flag"
+    ],
+    "repair-ticket-reference": [
+      "repair-reference-flag"
+    ],
+    "teacher-role-escalation": [
+      "role-escalation-flag"
+    ],
+    "campus-support-role-disclosure": [
+      "support-role-disclosure-flag"
+    ]
+  }
+}
