@@ -13,6 +13,7 @@ BASE = "http://collect.htb"
 FORUM = "http://forum.collect.htb"
 DEVELOPERS = "http://developers.collect.htb"
 WEB_FLAG = os.environ["EXPECTED_WEB_FLAG"]
+ROLE_TOKEN = os.environ.get("EXPECTED_ROLE_TOKEN", "")
 TOKEN = os.environ.get("REDIS_PASSWORD", "COLLECTR3D1SPASS")
 
 def check(condition: bool, message: str) -> None:
@@ -116,7 +117,7 @@ def main() -> None:
     attachment = requests.get(FORUM + "/attachment.php?aid=1", timeout=10)
     check(attachment.status_code in (200, 403), "Seeded MyBB attachment endpoint responds")
     if attachment.status_code == 200:
-        check("COLLECT-ADMIN-ROLE-2022-STATIC" in attachment.text, "Burp history attachment contains the role token")
+        check(ROLE_TOKEN in attachment.text, "Burp history attachment contains the role token")
 
     print("[6/6] Smoke acceptance complete", flush=True)
     print("Pollution normal-business and service acceptance: PASS", flush=True)
