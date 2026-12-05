@@ -61,12 +61,13 @@ The Web Flag is a TryToPwn teaching checkpoint; the User and Root checkpoints re
 
 ## Published image
 
-The main-branch publisher built and pushed the target image:
+The main-branch publisher builds and pushes:
 
 - Latest: `ghcr.io/10010100111000/attackbox-labs:codeparttwo-latest`
-- Immutable: `ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-a28d7b2c0c6d`
-- Digest: `sha256:7833acda327ab85c97d49027b4aa5a3d4f1f3299ac5ae314c6e0c8acbf442502`
-- Publish CI: [GitHub Actions #47491128972](https://github.com/10010100111000/AttackBoxModule/actions/runs/47491128972)
+- Immutable SHA tag and digest: recorded in the `codeparttwo` entry of `catalog/web-curriculum.json`
+- Publisher workflow: [Build and publish lab images](https://github.com/10010100111000/AttackBoxModule/actions/workflows/lab-images.yml)
+
+The `latest` tag is mutable. Use the catalog's immutable tag and digest when pinning a deployment.
 
 ## Build and local smoke test
 
