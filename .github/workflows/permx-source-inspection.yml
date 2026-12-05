@@ -1,0 +1,72 @@
+name: PermX upstream package inspection
+
+on:
+  push:
+    branches:
+      - lab/htb-permx
+    paths:
+      - "labs/permx/source-lock.json"
+      - ".github/workflows/permx-source-inspection.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: permx-source-inspection
+  cancel-in-progress: true
+
+jobs:
+  inspect-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the official Chamilo 1.11.24 release package
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/chamilo/chamilo-lms/releases/download/v1.11.24/chamilo-lms-1.11.24.tar.gz" \
+            --output /tmp/chamilo-lms-1.11.24.tar.gz
+          stat --printf='ARCHIVE_SIZE_BYTES=%s\n' /tmp/chamilo-lms-1.11.24.tar.gz
+          sha256sum /tmp/chamilo-lms-1.11.24.tar.gz | tee /tmp/chamilo-release.sha256
+
+      - name: Verify release package identity and inspect runtime payload
+        run: |
+          set -euo pipefail
+          tar -tzf /tmp/chamilo-lms-1.11.24.tar.gz > /tmp/chamilo-files.txt
+          grep -E '/main/install/version.php$' /tmp/chamilo-files.txt
+          grep -E '/main/inc/lib/javascript/bigupload/inc/bigUpload.php$' /tmp/chamilo-files.txt
+          grep -E '/app/config/configuration.dist.php$' /tmp/chamilo-files.txt
+          root="$(head -n 1 /tmp/chamilo-files.txt | cut -d/ -f1)"
+          mkdir -p /tmp/chamilo-release
+          tar -xzf /tmp/chamilo-lms-1.11.24.tar.gz -C /tmp/chamilo-release
+          test -d "/tmp/chamilo-release/$root"
+          cd "/tmp/chamilo-release/$root"
+          grep -F "\$new_version = '1.11.24';" main/install/version.php
+          php_lock=absent
+          vendor_autoload=absent
+          if [ -f composer.lock ]; then php_lock=present; sha256sum composer.lock; fi
+          if [ -f vendor/autoload.php ]; then vendor_autoload=present; fi
+          echo "COMPOSER_LOCK=$php_lock"
+          echo "VENDOR_AUTOLOAD=$vendor_autoload"
+          for path in app main plugin vendor web documentation tests; do
+            if [ -e "$path" ]; then du -sh "$path"; fi
+          done
+          echo "ROOT_SIZE=$(du -sh . | cut -f1)"
+          echo "TOP_LEVEL_ENTRIES=$(find . -mindepth 1 -maxdepth 1 -printf '%f ' | sort)"
+          echo "BIGUPLOAD_SHA256=$(sha256sum main/inc/lib/javascript/bigupload/inc/bigUpload.php | cut -d' ' -f1)"
+          grep -nE 'function postUnsupported|post-unsupported|move_uploaded_file' main/inc/lib/javascript/bigupload/inc/bigUpload.php || true
+
+      - name: Publish inspection summary
+        if: always()
+        run: |
+          {
+            echo '## Chamilo 1.11.24 source package inspection'
+            echo
+            echo '```text'
+            cat /tmp/chamilo-release.sha256 2>/dev/null || true
+            echo
+            cat /tmp/chamilo-files.txt 2>/dev/null | grep -E '/(composer.lock|vendor/autoload.php|main/install/version.php|main/inc/lib/javascript/bigupload/inc/bigUpload.php|app/config/configuration.dist.php)$' || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
