@@ -54,7 +54,7 @@
 ## Acceptance gates
 
 1. Build one target image; start one target container; verify health, ports and restart behavior.
-2. Exercise normal registration, login, valid CIF upload, analysis results, history/records and monitoring-site navigation.
+2. Exercise normal registration, duplicate-user rejection, invalid/valid login, logout, missing-file/unsupported-extension handling, malformed-CIF feedback, valid CIF upload, analysis results, per-user isolation, deletion and monitoring-site navigation.
 3. Verify exact dependency versions and vulnerable source behavior for both CVEs.
 4. From an independent unprivileged player, complete the real CIF-to-`rosa` chain and retrieve the User Flag.
 5. From the resulting foothold, establish the local forward, exploit the internal aiohttp route, SSH as root and retrieve the Root Flag.
