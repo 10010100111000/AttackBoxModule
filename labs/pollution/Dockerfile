@@ -31,7 +31,7 @@ RUN set -eux; \
     useradd --uid 1000 --gid 1000 --create-home --home-dir /home/victor --shell /bin/bash victor; \
     install -d -o root -g root -m 0755 /run/sshd /run/php; \
     install -d -o victor -g victor -m 0700 /home/victor/.ssh; \
-    install -d -o root -g victor -m 0750 /home/victor/pollution_api /home/victor/pollution_api/logs; \
+    install -d -o root -g victor -m 0750 /home/victor/pollution_api /home/victor/pollution_api/logs /home/victor/pollution_api/logs/register /home/victor/pollution_api/logs/login /home/victor/pollution_api/logs/message; \
     install -d -o root -g root -m 0700 /var/lib/pollution/flags; \
     install -d -o www-data -g www-data -m 0775 /var/www/forum/uploads /var/www/forum/cache /var/www/forum/cache/themes; \
     install -d -o www-data -g www-data -m 0775 /var/www/forum/inc; \
@@ -73,7 +73,7 @@ RUN set -eux; \
     chmod 0750 /home/victor/pollution_api; \
     find /home/victor/pollution_api -type f -exec chmod 0640 {} \;; \
     chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \
-    printf '%s\\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/.htpasswd; \
+    printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/.htpasswd; \
     chown root:root /var/www/developers/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
     a2enmod proxy proxy_fcgi rewrite headers auth_basic authn_file; \
     a2dissite 000-default; \
