@@ -116,9 +116,9 @@ CREATE TABLE IF NOT EXISTS users (
 INSERT IGNORE INTO users (id, doctor_id, name, type, address, contact, password, username)
 VALUES (1, 0, 'Administrator', 1, '', '', 'SuperGucciRainbowCake', 'Enemigosss');
 CREATE TABLE IF NOT EXISTS department (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
-CREATE TABLE IF NOT EXISTS position (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
+CREATE TABLE IF NOT EXISTS position (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL, department_id INT NULL);
 CREATE TABLE IF NOT EXISTS employee (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, department_id INT);
-CREATE TABLE IF NOT EXISTS attendance (id INT PRIMARY KEY, employee_id INT, work_date DATE);
+CREATE TABLE IF NOT EXISTS attendance (id INT PRIMARY KEY, employee_id INT, work_date DATE, datetime_log DATETIME NULL, log_type TINYINT NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS allowances (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
 CREATE TABLE IF NOT EXISTS deductions (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
 CREATE TABLE IF NOT EXISTS payroll (id INT PRIMARY KEY, employee_id INT, period VARCHAR(20), status VARCHAR(16) NOT NULL DEFAULT 'pending');
@@ -127,10 +127,14 @@ CREATE TABLE IF NOT EXISTS employee_allowances (employee_id INT, allowance_id IN
 CREATE TABLE IF NOT EXISTS employee_deductions (employee_id INT, deduction_id INT);
 ALTER TABLE employee MODIFY id INT NOT NULL AUTO_INCREMENT;
 ALTER TABLE employee ADD COLUMN IF NOT EXISTS salary DECIMAL(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE position ADD COLUMN IF NOT EXISTS department_id INT NULL;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS datetime_log DATETIME NULL;
+ALTER TABLE attendance ADD COLUMN IF NOT EXISTS log_type TINYINT NOT NULL DEFAULT 1;
 ALTER TABLE payroll MODIFY id INT NOT NULL AUTO_INCREMENT;
 ALTER TABLE payroll_items MODIFY id INT NOT NULL AUTO_INCREMENT;
 INSERT IGNORE INTO department (id,name) VALUES (1,'Engineering'),(2,'Operations'),(3,'Finance');
-INSERT IGNORE INTO position (id,name) VALUES (1,'Analyst'),(2,'Administrator'),(3,'Manager');
+INSERT IGNORE INTO position (id,name,department_id) VALUES (1,'Analyst',1),(2,'Administrator',2),(3,'Manager',3);
+UPDATE position SET department_id = CASE id WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 3 THEN 3 ELSE department_id END WHERE department_id IS NULL;
 INSERT IGNORE INTO employee (id,name,department_id,salary) VALUES
 (1,'Avery Cole',1,62000),(2,'Jordan Blake',1,58000),(3,'Morgan Bell',2,54000),(4,'Riley Patel',3,68000),
 (5,'Casey Wells',2,51000),(6,'Taylor Ross',1,59000),(7,'Rowan Hill',3,63000),(8,'Quinn Rivera',2,52000),
@@ -146,11 +150,51 @@ INSERT IGNORE INTO payroll_items (id,payroll_id,amount) VALUES
 (1,1,3900.00),(2,2,4100.00),(3,3,3250.00),(4,4,5400.00),
 (5,5,3450.00),(6,6,4000.00),(7,7,4250.00),(8,8,3550.00),
 (9,9,3900.00),(10,10,4650.00),(11,11,3300.00),(12,12,3950.00);
-INSERT IGNORE INTO attendance (id,employee_id,work_date) VALUES
-(1,1,'2022-11-14'),(2,2,'2022-11-14'),(3,3,'2022-11-14'),
-(4,4,'2022-11-14'),(5,5,'2022-11-14'),(6,6,'2022-11-14'),
-(7,7,'2022-11-14'),(8,8,'2022-11-14'),(9,9,'2022-11-14'),
-(10,10,'2022-11-14'),(11,11,'2022-11-14'),(12,12,'2022-11-14');
+UPDATE attendance
+SET datetime_log = CASE log_type
+  WHEN 1 THEN DATE_ADD(TIMESTAMP(work_date, '08:00:00'), INTERVAL MOD(employee_id, 10) MINUTE)
+  WHEN 2 THEN TIMESTAMP(work_date, '12:00:00')
+  WHEN 3 THEN TIMESTAMP(work_date, '13:00:00')
+  ELSE DATE_ADD(TIMESTAMP(work_date, '17:00:00'), INTERVAL MOD(employee_id, 10) MINUTE)
+END
+WHERE datetime_log IS NULL;
+INSERT IGNORE INTO attendance (id,employee_id,work_date,datetime_log,log_type) VALUES
+(13,1,'2022-11-14','2022-11-14 12:03:00',2),
+(14,1,'2022-11-14','2022-11-14 13:03:00',3),
+(15,1,'2022-11-14','2022-11-14 17:03:00',4),
+(16,2,'2022-11-14','2022-11-14 12:06:00',2),
+(17,2,'2022-11-14','2022-11-14 13:06:00',3),
+(18,2,'2022-11-14','2022-11-14 17:06:00',4),
+(19,3,'2022-11-14','2022-11-14 12:09:00',2),
+(20,3,'2022-11-14','2022-11-14 13:09:00',3),
+(21,3,'2022-11-14','2022-11-14 17:09:00',4),
+(22,4,'2022-11-14','2022-11-14 12:12:00',2),
+(23,4,'2022-11-14','2022-11-14 13:12:00',3),
+(24,4,'2022-11-14','2022-11-14 17:12:00',4),
+(25,5,'2022-11-14','2022-11-14 12:15:00',2),
+(26,5,'2022-11-14','2022-11-14 13:15:00',3),
+(27,5,'2022-11-14','2022-11-14 17:15:00',4),
+(28,6,'2022-11-14','2022-11-14 12:18:00',2),
+(29,6,'2022-11-14','2022-11-14 13:18:00',3),
+(30,6,'2022-11-14','2022-11-14 17:18:00',4),
+(31,7,'2022-11-14','2022-11-14 12:01:00',2),
+(32,7,'2022-11-14','2022-11-14 13:01:00',3),
+(33,7,'2022-11-14','2022-11-14 17:01:00',4),
+(34,8,'2022-11-14','2022-11-14 12:04:00',2),
+(35,8,'2022-11-14','2022-11-14 13:04:00',3),
+(36,8,'2022-11-14','2022-11-14 17:04:00',4),
+(37,9,'2022-11-14','2022-11-14 12:07:00',2),
+(38,9,'2022-11-14','2022-11-14 13:07:00',3),
+(39,9,'2022-11-14','2022-11-14 17:07:00',4),
+(40,10,'2022-11-14','2022-11-14 12:10:00',2),
+(41,10,'2022-11-14','2022-11-14 13:10:00',3),
+(42,10,'2022-11-14','2022-11-14 17:10:00',4),
+(43,11,'2022-11-14','2022-11-14 12:13:00',2),
+(44,11,'2022-11-14','2022-11-14 13:13:00',3),
+(45,11,'2022-11-14','2022-11-14 17:13:00',4),
+(46,12,'2022-11-14','2022-11-14 12:16:00',2),
+(47,12,'2022-11-14','2022-11-14 13:16:00',3),
+(48,12,'2022-11-14','2022-11-14 17:16:00',4);
 CREATE USER IF NOT EXISTS 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
 ALTER USER 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
 GRANT SELECT, INSERT, UPDATE, DELETE ON payroll_db.* TO 'remo'@'127.0.0.1';
