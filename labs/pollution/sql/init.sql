@@ -1,13 +1,16 @@
 CREATE DATABASE IF NOT EXISTS webapp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS forum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS developers CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS pollution_api CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE USER IF NOT EXISTS 'webapp_user'@'localhost' IDENTIFIED BY 'Str0ngP4ssw0rdB*12@1';
 CREATE USER IF NOT EXISTS 'webapp_user'@'127.0.0.1' IDENTIFIED BY 'Str0ngP4ssw0rdB*12@1';
 GRANT ALL PRIVILEGES ON webapp.* TO 'webapp_user'@'localhost';
+GRANT ALL PRIVILEGES ON forum.* TO 'webapp_user'@'localhost';
 GRANT ALL PRIVILEGES ON developers.* TO 'webapp_user'@'localhost';
 GRANT ALL PRIVILEGES ON pollution_api.* TO 'webapp_user'@'localhost';
 GRANT ALL PRIVILEGES ON webapp.* TO 'webapp_user'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON forum.* TO 'webapp_user'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON developers.* TO 'webapp_user'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON pollution_api.* TO 'webapp_user'@'127.0.0.1';
 FLUSH PRIVILEGES;
@@ -50,9 +53,6 @@ CREATE TABLE IF NOT EXISTS integration_records (
   integration_token VARCHAR(120) NOT NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'active'
 ) ENGINE=InnoDB;
-INSERT INTO developer_users (username,password_hash,display_name)
-VALUES ('developer','$2y$10$kR1gL1g2m4vV7s4g7P4xUuV9Y1M1e8mYw8v6YqfVQ0nYy8p4q7g2K','Developer Account')
-ON DUPLICATE KEY UPDATE username=VALUES(username);
 INSERT INTO integration_records (service_name,environment,release_reference,integration_token,status)
 VALUES ('Pollution API','production','release-2022.12','__WEB_FLAG__','active');
 
