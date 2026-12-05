@@ -6,16 +6,21 @@
     <title>Register</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
-<body>
-    <div class="container">
-        <h1>Register</h1>
+<body class="auth-page">
+    <main class="container auth-card">
+        <p class="eyebrow">CodePartTwo workspace</p>
+        <h1>Create an Account</h1>
+        <p class="auth-intro">Create a personal account to save and manage your snippets.</p>
         <form method="POST">
-            <input type="text" name="username" placeholder="Username" required>
-            <input type="password" name="password" placeholder="Password" required>
+            <label for="username">Username</label>
+            <input id="username" type="text" name="username" placeholder="Choose a username" autocomplete="username" required>
+            <label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Choose a password" autocomplete="new-password" required>
             <button type="submit">Register</button>
         </form>
         {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
-        <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
-    </div>
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+        <p class="auth-back"><a href="{{ url_for('index') }}">Back to CodePartTwo</a></p>
+    </main>
 </body>
 </html>
