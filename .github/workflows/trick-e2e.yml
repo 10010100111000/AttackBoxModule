@@ -131,6 +131,39 @@ jobs:
             -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-trick-attacker:e2e
 
+      - name: Restart the same target and wait for health
+        run: |
+          set -euo pipefail
+          docker restart trick-target >/dev/null
+          ready=0
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect -f '{{.State.Status}}' trick-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' trick-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs trick-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          docker exec trick-target sh -ec '
+            test -s /home/michael/.ssh/id_rsa
+            test -s /var/lib/mysql/.ttp-db-pass
+            test "$(mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT COUNT(*) FROM payroll_db.employee")" = 12
+          '
+
+      - name: Re-run business and player-path acceptance after restart
+        env:
+          EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
+          EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network trick-e2e \
+            -e TARGET=trick-target \
+            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-trick-attacker:e2e
+
       - name: Clean up isolated test resources
         if: always()
         run: |
