@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "sso_activation": "TTP{m2k7q4v3x5p6r7ab}",
+    "email_verification": "TTP{b6r2n7w4p5x7c3qa}",
+    "course_group": "TTP{q5m7v2c6r4n7x3ab}",
+    "exam_override": "TTP{p3x7k2m6v4q5r7ab}",
+    "grade_recalculation": "TTP{d7q4m6x2p5v3k7ra}",
+    "card_webhook": "TTP{v2r6c7m3q5x4p6ab}",
+    "card_double_spend": "TTP{n4p7x2q6m5r3v7ca}",
+    "repair_reference": "TTP{a7k3v6m2q5x7r4bp}",
+    "role_escalation": "TTP{c4r7n2v5m6q3b7pk}",
+    "support_role_disclosure": "TTP{s4x7n2p6q5v3r7ab}"
+  }
+}
