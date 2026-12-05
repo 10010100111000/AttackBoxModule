@@ -45,7 +45,7 @@ RUN set -eux; \
     chmod 0755 /opt/editorial /opt/editorial/static /opt/editorial/templates; \
     git -C /home/dev/apps init -q; \
     git -C /home/dev/apps config user.name 'Editorial API Team'; \
-    git -C /home/dev/apps config user.email 'api@tiempoarriba.htb'; \
+    git -C /home/dev/apps config user.email 'api@tiempoarriba.test'; \
     printf '%s\n' '# Editorial API deployment notes' \
        'production_login = "prod"' \
        'production_password = "080217_Producti0n_2023!@"' \
