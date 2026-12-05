@@ -1,82 +1,120 @@
-# HTB Codify — single-container Linux Lab
+# HTB Codify — 单容器 Linux 靶机
 
-**Status: implementation in progress.** The target is being rebuilt and checked in one dedicated branch. Build and ordinary HTTP/SSH checks have not yet passed together; do not treat this as a completed or published Lab.
+**状态：完整 Web → User → Root 攻击链、普通业务与容器重启持久化均已通过 GitHub Actions。** 当前工作分支为 `lab/htb-codify`，尚未创建 PR；按要求等整体完成后再集中提交。
 
-## Source and fidelity
+## 来源与真实性
 
-- Official machine: [HTB Codify](https://www.hackthebox.com/machines/codify), Linux / Easy, released 2023-11-04.
-- Primary technical reference: [0xdf — HTB Codify](https://0xdf.gitlab.io/2024/04/06/htb-codify.html). It documents the original exposed pages, service headers, application identities, the inactive Contact application and SQLite database, the exact sudo backup-script behavior, and the intended process-argument disclosure path.
-- Official vulnerability reference: [vm2 GHSA-ch3r-j5x3-6q2m / CVE-2023-30547](https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m). vm2 versions through 3.9.16 are affected; 3.9.17 is patched.
-- The original Codify application source is not published as a complete upstream repository. The Express UI and ordinary business routes are reconstructed from public observations. The vulnerable runtime uses the real upstream vm2 3.9.16 package; the CVE handler is not reimplemented or simulated.
-- 0xdf documents four vm2 CVEs that work against 3.9.16. This Lab uses CVE-2023-30547 as its canonical acceptance path; the other CVEs are not separate Flag stages.
-- The original Contact Express application was not running on the target. Its source and SQLite database were present under `/var/www/contact`; this reconstruction preserves the inactive source/database artifact rather than exposing a new public service.
+- 官方靶机：[HTB Codify](https://www.hackthebox.com/machines/codify)，Linux / Easy，发布于 2023-11-04。
+- 主要技术参考：[0xdf — HTB Codify](https://0xdf.gitlab.io/2024/04/06/htb-codify.html)，用于核对原始页面、服务指纹、Contact SQLite 数据库、sudo 备份脚本和进程参数泄露路径。
+- 漏洞依据：[vm2 GHSA-ch3r-j5x3-6q2m / CVE-2023-30547](https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m)。vm2 3.9.16 是真实受影响版本，3.9.17 已修复。
+- 原始 Codify 编辑器的完整源码仓库没有找到，因此普通页面和 Express 包装层依据公开证据重建；**vm2 3.9.16 使用上游真实 npm 包，漏洞没有用模拟代码替代**。
+- 0xdf 记录了多个可影响 vm2 3.9.16 的 CVE。本 Lab 选 CVE-2023-30547 作为唯一 CI 主验证路径，不把多个 CVE 拼成额外 Flag 阶段。
+- 原始 `/var/www/contact` 应用没有对外运行，但源码和 SQLite 数据库存在于文件系统中。本 Lab 保留其“非运行状态”，不额外开放伪造的 Contact Web 服务。
 
-## One-target topology
+## 单容器结构
 
 ```
-One Debian 12-slim Docker target
-  TCP/80    Apache reverse proxy -> Express on TCP/3000
-  TCP/3000  Express / Node.js JavaScript editor
+Debian 12-slim Docker target
+  TCP/80    Apache reverse proxy -> Express :3000
+  TCP/3000  Node.js JavaScript Playground
   TCP/22    OpenSSH -> joshua
-  TCP/3306  Internal MariaDB (not published by Docker)
-  files     /var/www/contact/tickets.db and inactive Contact source
+  TCP/3306  MariaDB（仅容器内部，不发布到宿主机）
+  files     /var/www/contact/tickets.db 与未运行的 Contact 源码
 ```
 
-No privileged container, Docker socket, host namespace sharing, nested container, or container escape is part of this Lab. The vm2 escape reaches only the unprivileged `svc` process inside the target container. The database listener is internal to the target; Docker publishes only the intended player-facing ports.
+- 只使用一台 Linux Docker 靶机，不使用 Docker Compose。
+- 不启用 privileged，不挂载 Docker socket，不共享宿主机 namespace。
+- 不涉及容器逃逸；vm2 逃逸后的身份是容器内的低权限 `svc`。
+- Docker 只发布 22、80、3000 端口；3306 不发布。
+- 原题主机名 `codify.htb` 在 TryToPwn 中替换为 `codify.test`，题目会提示 hosts 映射。
 
-The original target exposed `codify.htb`. TryToPwn uses `codify.test` instead; the Challenge explains the required hosts mapping. The public and direct Express entry points remain ports 80 and 3000.
+## 攻击路径与 Flag
 
-## Player path and Flag boundaries
+1. **Web → User**
+   - 访问 JavaScript Playground。
+   - 利用真实 vm2 3.9.16 的 CVE-2023-30547 逃逸到 `svc`。
+   - 读取未运行的 Contact 应用源码和真实 SQLite 数据库。
+   - 提取 Joshua 的 bcrypt Hash，使用 Hashcat mode 3200 恢复密码。
+   - 通过 OpenSSH 登录 `joshua`，读取 User Flag。
 
-1. **Web foothold / User:** explore the real editor UI, execute untrusted JavaScript in vm2 3.9.16, escape the sandbox as `svc`, inspect the inactive Contact source/database, recover the bcrypt hash, crack it, authenticate to SSH as `joshua`, and retrieve the User Flag.
-2. **Linux privilege escalation / Root:** inspect the sudo-authorized `/opt/scripts/mysql-backup.sh`; its unquoted Bash pattern comparison accepts a glob, and the backup client exposes the root database password in its process arguments. Observe that argument as `joshua`, reuse the password for the local root account, and retrieve the Root Flag.
+2. **User → Root**
+   - 检查 sudo 授权的 `/opt/scripts/mysql-backup.sh`。
+   - 利用未引用的 Bash pattern comparison 接受通配符输入。
+   - 从真实 MySQL 兼容客户端的进程参数中观察数据库密码。
+   - 将该凭据复用于本机 root 账户，读取 Root Flag。
 
-There are two real Flag boundaries only: `joshua` User and system Root. The intermediate `svc` foothold does not receive an artificial Flag.
+只有两枚真实 Flag：`joshua` 的 User Flag 和系统 Root Flag。中间的 `svc` 不额外放置人为 Flag。
 
-## Ordinary application routes
+## 普通业务与路由
 
-| Page / action | Route | Intended normal behavior | Verification |
+| 页面 / 功能 | 路由 | 预期行为 | CI |
 |---|---|---|---|
-| Home | GET / | Explain the online JavaScript playground and navigate to About / Limitations / Editor | PENDING |
-| About | GET /about | Describe the service and identify the pinned vm2 release | PENDING |
-| Limitations | GET /limitations | Explain the supported Node.js module allowlist and blocked modules | PENDING |
-| Editor | GET /editor | Accept ordinary JavaScript and display execution output | PENDING |
-| Run code | POST /run (reconstructed route) | Execute submitted code through the real vm2 3.9.16 runtime and return output/errors | PENDING |
-| Static assets | /style.css and /editor.js | Serve local page styling and browser code | PENDING |
+| 首页 | GET / | Playground 介绍与导航 | PASS |
+| About | GET /about | 介绍运行环境与 vm2 版本 | PASS |
+| Limitations | GET /limitations | 展示允许和禁止的 Node.js 模块 | PASS |
+| Editor | GET /editor | 编辑并执行普通 JavaScript | PASS |
+| 执行接口 | POST /run | 使用真实 vm2 3.9.16 执行代码并返回结果 | PASS |
+| 静态资源 | /style.css、/editor.js | 加载编辑器样式和前端脚本 | PASS |
+| 直接编辑器入口 | TCP/3000 | 不经过 Apache 直接访问 Express | PASS |
 
-Normal code execution, allowed-module imports, blocked-module errors, invalid input, timeout handling, and all visible navigation must be checked before Challenge finalization.
+已验证正常执行、console 输出、允许模块、拒绝 `fs` / `child_process`、空输入、24,000 字符上限，以及 vm2 五秒执行超时。HTTP 80 和直接 Express 3000 均已验证。
 
-## Inactive Contact application and SQLite artifact
+## Contact SQLite 数据
 
-The original filesystem contained `/var/www/contact/index.js`, `package.json`, templates and `tickets.db`, but the application was not listening on its documented port 3001 and was not configured in Apache/PM2. The database contained `tickets` and `users`; the latter held the `joshua` bcrypt hash. The reconstruction preserves the inactive nature of this application and seeds the documented ticket records and hash into a real SQLite database. It does not expose a fake Contact endpoint.
+原始文件系统中存在 `/var/www/contact/index.js`、`package.json`、模板和 `tickets.db`，但原题没有将该应用配置为运行中的 3001 端口服务。数据库包含 `tickets` 和 `users` 表，其中保存 Joshua 的 bcrypt Hash。本 Lab 在镜像构建时生成真实 SQLite 数据库并保留原题的非运行状态。
 
-## Root backup utility
+## Root 备份任务与数据库
 
-The original `/opt/scripts/mysql-backup.sh` reads `/root/.creds`, prompts for a password, compares two unquoted Bash variables with `[[ $DB_PASS == $USER_PASS ]]`, then invokes `mysql` and `mysqldump` with the actual database password in their command-line arguments. The unquoted comparison is the glob-matching weakness; process argument visibility is the intended password-disclosure path. The script retains these behaviors. A real MariaDB 10.11 server-core service is used as the compatible local database implementation; the exact original MySQL server version was not established by the source evidence. Only the small dump client binary is copied into the final image; the full MariaDB client package is confined to a discarded build stage.
+原始 `/opt/scripts/mysql-backup.sh`：
+- 从 `/root/.creds` 读取数据库密码。
+- 使用未引用的 Bash pattern comparison 校验输入。
+- 启动 `mysql` / `mysqldump` 并把密码作为命令行参数传递。
 
-## Resource strategy
+MariaDB 10.11.19 是原题 MySQL 服务版本未知时采用的真实兼容实现，**不是对原始 MySQL 版本的断言**。为减小最终镜像，MariaDB 完整 client 仅存在于构建阶段；最终镜像只复制运行攻击链所需的 `mariadb`、`my_print_defaults` 和 `mariadb-dump`，再提供原题使用的 `mysql`、`mysqldump` 命令路径。
 
-The first Ubuntu image build measured **577,400,631 bytes**. The Debian 12-slim/server-core rebuild measured **360,219,299 bytes**, but startup failed because the core client package did not include `mariadb-admin`. The current revision replaces that dependency with the core `mariadb` client and copies only `mariadb-dump` from a multi-stage build. The goal remains approximately 200 MB; the revised image must be measured before making any claim.
+## 镜像与资源
 
-## Known deviations and open facts
+| 版本 | 镜像大小 | 说明 |
+|---|---:|---|
+| 最初 Ubuntu 22.04 | 577,400,631 bytes | 初版可构建，但镜像偏大 |
+| Debian 12 初版 | 360,219,299 bytes | MariaDB 初始化工具不完整，启动失败 |
+| 当前最终版 | **358,909,296 bytes（约 342.3 MiB）** | 精简 MariaDB 客户端后，完整攻击链通过 |
 
-- The complete original `/var/www/editor` source and original HTML assets were not located; ordinary pages and the Express wrapper are evidence-based reconstructions.
-- Original Node.js and Express patch versions were not established. The chosen Node runtime and Express version are reconstruction choices, not upstream facts.
-- The original scan identifies Apache 2.4.52 and OpenSSH 8.9p1 Ubuntu 3ubuntu0.4; current Debian security packages will differ.
-- The original MySQL server version was not established. MariaDB 10.11-compatible server-core is a documented substitute.
-- The first Ubuntu image was 577,400,631 bytes; the first Debian image was 360,219,299 bytes. Revised size, runtime memory, PID count, startup time, normal business, sandbox escape, SSH transition and Root path remain unverified.
+最新完整 E2E CI 的运行快照约为 **101.7 MiB 内存、84 PIDs**；内存随测试阶段略有波动。
 
-## Acceptance plan
+原先约 200 MB 是优化目标，**当前没有达到**。保留真实 MariaDB、Apache、OpenSSH、Node.js 和 SQLite 攻击路径后，镜像约 359 MB。没有为了压缩镜像而把真实服务替换成模拟程序。
 
-- Build the single target image and record its final byte size.
-- Start it without privileged mode; verify health, ports 22/80/3000, and no published database port.
-- Check the home, About, Limitations, Editor, static assets, ordinary JavaScript execution, allowed imports, blocked imports and invalid-input behavior.
-- Separately verify the real vm2 3.9.16 CVE-2023-30547 behavior, SQLite bcrypt recovery, SSH joshua and the original sudo/Bash/process-argument Root path.
-- Verify versioned Manifest, target seed files, and every Challenge `quiz.answer` match; verify same-container restart preserves data and Flags.
-- Record normal business checks separately from player-side exploitation. No Worker deployment is included.
+## 验收结果
 
-## Git state
+- Docker 镜像构建与健康检查：PASS
+- 首页、About、Limitations、Editor 和静态资源：PASS
+- Apache 80 与直接 Express 3000：PASS
+- JavaScript 正常执行、模块白名单和拒绝机制：PASS
+- 空输入、输入长度限制、vm2 超时：PASS
+- 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸：PASS
+- SQLite Hash 提取与 Hashcat mode 3200：PASS
+- SSH joshua 与 User Flag：PASS
+- sudo Bash Glob 与非特权进程参数观察：PASS
+- 凭据复用、su root 与 Root Flag：PASS
+- 同一容器重启后普通业务、SSH、两枚 Flag：PASS
+- Flag Manifest 与 Challenge `quiz.answer` 一致性检查：PASS
 
-- Working branch: `lab/htb-codify`
-- Base commit: `11ddc049b0803fa118a448d2f04d4fd25ab3e242`
-- This is one consolidated Lab effort. No PR will be opened until implementation, documentation, Flag synchronization and required CI are ready for review.
+CI 入口：
+- [Codify 完整玩家攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-e2e.yml)
+- [Codify 普通业务与重启 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-smoke.yml)
+- [Codify sudo → Root 独立验收](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-root-stage.yml)
+
+## 已知偏差
+
+- 原始完整 Editor 源码没有找到，普通 UI 与 Express 路由是证据驱动的重建。
+- 原始 Node.js / Express 补丁版本没有可靠证据；Node 18.20.8、Express 4.18.2 是重建选择。
+- 原题指纹为 Ubuntu 22.04、Apache 2.4.52、OpenSSH 8.9p1；为减小镜像，当前采用 Debian 12-slim，Apache / OpenSSH 系统包版本因此不同。
+- 原题 MySQL 精确版本未知，使用 MariaDB 10.11.19 兼容实现并明确披露。
+- 约 200 MB 的镜像目标尚未达成。
+
+## Git 状态
+
+- 工作分支：`lab/htb-codify`
+- 基础提交：`11ddc049b0803fa118a448d2f04d4fd25ab3e242`
+- 完整实现、Flag 同步、文档与 CI 已通过；尚未创建 PR，准备集中提交一个 PR。
+- 不涉及 Worker 部署。
