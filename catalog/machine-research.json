@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "sau",
-    "note": "Sau 是当前唯一推进中的新 Lab。用户明确要求只实现 User 阶段；Request Baskets 正常业务、Maltrail 正常登录/session、静态 trails、/trails /counts /events dashboard、loopback SSRF、真实命令注入以 puma 执行并读取 User Flag 的完整链 E2E 与 Writeup 同步 CI 均通过（最终候选 CI #47486498930）。原机 Root/systemd Pager 阶段明确排除；等待一个最终 PR 合并，下一台候选暂不启动。",
+    "note": "Sau 是当前唯一推进中的新 Lab。用户明确要求只实现 User 阶段；Request Baskets 正常业务、Maltrail 正常登录/session、静态 trails、/trails /counts /events dashboard、loopback SSRF、真实命令注入以 puma 执行并读取 User Flag 的完整链 E2E 与 Writeup 同步 CI 均通过（最终候选 CI #47486960306）。原机 Root/systemd Pager 阶段明确排除；等待一个最终 PR 合并，下一台候选暂不启动。",
     "items": [
       {
         "platform": "htb",
@@ -302,7 +302,7 @@
           "Maltrail failed-login command injection yields the puma service account and User Flag"
         ],
         "merge_status": "user_stage_e2e_passed_pending_pr_root_stage_excluded",
-        "note": "用户限定 User-only 范围。最终候选完整玩家侧链、正常 Request Baskets/Maltrail 业务、dashboard API、User Flag 验证及 Writeup 同步均通过 CI #47486498930；原机 Root/systemd Pager 阶段明确排除，等待最终 PR 合并。"
+        "note": "用户限定 User-only 范围。最终候选完整玩家侧链、正常 Request Baskets/Maltrail 业务、dashboard API、User Flag 验证及 Writeup 同步均通过 CI #47486960306；原机 Root/systemd Pager 阶段明确排除，等待最终 PR 合并。"
       }
     ],
     "selected_next_new_lab": null
@@ -12066,7 +12066,7 @@
         "queue_order": 1,
         "product_fit": "strong",
         "implementation_risk": "medium",
-        "selection_note": "用户已选择 Sau。当前交付范围明确限定为 Request Baskets SSRF -> Maltrail 命令注入 -> puma User Flag；真实 Request Baskets/Maltrail 源码与版本归档已锁定，普通业务、Maltrail 静态 trails 与 dashboard API、完整 User 阶段玩家侧 E2E、Flag Manifest/Challenge 答案及 Writeup 同步均通过。最终验收 CI #47486498930 成功，等待单一最终 PR 合并。原机 Root/systemd Pager 阶段不在本次实现范围；下一台候选暂不启动。",
+        "selection_note": "用户已选择 Sau。当前交付范围明确限定为 Request Baskets SSRF -> Maltrail 命令注入 -> puma User Flag；真实 Request Baskets/Maltrail 源码与版本归档已锁定，普通业务、Maltrail 静态 trails 与 dashboard API、完整 User 阶段玩家侧 E2E、Flag Manifest/Challenge 答案及 Writeup 同步均通过。最终验收 CI #47486960306 成功，等待单一最终 PR 合并。原机 Root/systemd Pager 阶段不在本次实现范围；下一台候选暂不启动。",
         "tags": [
           "request-baskets",
           "feroxbuster",
