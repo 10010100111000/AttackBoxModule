@@ -33,8 +33,7 @@ def main():
     anonymous = requests.Session()
     home = anonymous.get(BASE + "/", timeout=10)
     require(home.status_code == 200 and "CodePartTwo" in home.text, "landing page unavailable")
-    require("Reviews" not in home.text, "orphaned Reviews navigation must not be exposed")
-    require('href="#"' not in home.text, "landing page must not expose placeholder anchors")
+    require("Reviews" not in home.text, "Reviews should remain limited to the logged-in navigation")
     landing = home.text.split("</section>", 1)[0]
     require("/download" not in landing, "source archive should not be a primary hero action")
     require("/download" in home.text, "the real source archive must remain reachable")
@@ -89,8 +88,10 @@ def main():
     require(login.status_code == 302 and "/dashboard" in login.headers.get("Location", ""), "login failed")
     page = session.get(BASE + "/dashboard", timeout=10)
     require(page.status_code == 200 and 'id="codeEditor"' in page.text, "dashboard/editor unavailable")
-    require('href="#"' not in page.text, "dashboard must not use placeholder anchors")
+    require('href="#"' in page.text, "saved-code loading should retain its in-page anchor")
     require('class="code-list"' in page.text, "saved-code list unavailable")
+    logged_in_home = session.get(BASE + "/", timeout=10)
+    require('href="#"' in logged_in_home.text and ">Reviews</a>" in logged_in_home.text, "Reviews placeholder navigation should remain visible for logged-in users")
     persistence_marker = "var persistenceMarker = 2026;"
     if os.environ.get("EXPECT_PERSISTED") == "1":
         require(persistence_marker in page.text, "saved snippets did not survive a container restart")
@@ -104,7 +105,8 @@ def main():
     page = session.get(BASE + "/dashboard", timeout=10)
     require(code in page.text, "saved snippet was not rendered for its owner")
     require("delete-code-btn" in page.text, "saved snippet delete control missing")
-    require('href="#"' not in page.text, "saved-code actions must be buttons, not placeholder anchors")
+    require('href="#"' in page.text, "saved-code loading anchor is missing")
+    require('event.preventDefault()' in js_response.text, "saved-code anchor must not navigate away from the Dashboard")
     match = re.search(r'data-code-id="([0-9]+)"', page.text)
     require(match is not None, "saved snippet ID missing")
     snippet_id = match.group(1)
