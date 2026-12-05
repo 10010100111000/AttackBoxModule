@@ -3157,11 +3157,11 @@
         "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
         "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
         "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
-        "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Staff Roles",
-        "incremental_learning_value": "在一个简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属与角色作用域",
+        "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Support Console -> Staff Roles",
+        "incremental_learning_value": "在一个简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举与课程角色泄露",
         "confidence": "first_nine_scenarios_passed_in_0_1_0; tenth_support_role_scenario_added_in_0_2_0; new_ci_pending"
       },
-      "skill_mapping_stage": "business_logic_http_e2e_passed_nine_scenarios_plus_restart_persistence",
+      "skill_mapping_stage": "business_logic_http_e2e_passed_ten_scenarios_plus_restart_persistence",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
