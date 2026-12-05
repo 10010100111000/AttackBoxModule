@@ -2,7 +2,7 @@
 
 **版本：** 1.0  
 **日期：** 2026-12-06  
-**状态：** 设计基线已确定；尚未实现 SSO 服务端代码  
+**状态：** 设计基线已确定；SSO 0.1 服务端流程已实现并通过 CI，SSO 漏洞 Challenge 尚未实现  
 **目标：** 将当前单一登录会话演进为轻量 Campus Identity Provider（Campus IDP）+ 多个 Service Provider（SP）的单点登录教学环境。
 
 ## 1. 设计决定
@@ -19,17 +19,31 @@ CampusHub 将引入一个自建的轻量 SSO：
 
 ### 1.1 为什么不只使用现有的共享 PHP Session
 
-当前 0.2.0 所有页面都读取同一个 `CAMPUSHUBSESSID` 和 `campus_user_id`。这实现了“一个网站登录一次”，但没有真正表现出 IdP 与多个 RP/SP 的信任边界。
+当前 0.2.0 所有页面都读取同一个 `CAMPUSIDPSESSID` 和 `campus_user_id`。这实现了“一个网站登录一次”，但没有真正表现出 IdP 与多个 RP/SP 的信任边界。
 
 SSO 改造后：
 
-- `CAMPUSHUBSESSID` 只代表 Campus IDP 的中心登录会话；
-- 每个 SP 使用不同的本地会话 Cookie，例如 `CAMPUS_SP_ACADEMIC`、`CAMPUS_SP_FINANCE`；
+- `CAMPUSIDPSESSID` 代表 Campus IDP 的中心登录会话；
+- 每个 SP 使用不同的本地会话 Cookie，例如 `CAMPUSSP_ACADEMIC`、`CAMPUSSP_FINANCE`；
 - SP 必须根据自己的 `client_id` 验证本地会话，不能仅因浏览器带有 IDP Cookie 就认为已经登录；
 - IDP 与 SP 之间通过短时、单次使用的授权码交换身份；
 - 跨 SP 登录依赖有效的中心 IDP 会话，不再依赖所有模块直接读取同一个 PHP Session 用户 ID。
 
 这些 SP 是同一 PHP + SQLite + 单容器中的逻辑应用边界，不需要拆成多个 Docker 服务或引入外部身份平台。独立 Cookie 和独立服务端会话用于真实呈现不同应用的认证边界。
+
+### 2.1 当前实现状态（SSO 0.1）
+
+- IDP Cookie：`CAMPUSIDPSESSID`。
+- SP Cookie：`CAMPUSSP_ACADEMIC`、`CAMPUSSP_FINANCE`、`CAMPUSSP_HOUSING`、`CAMPUSSP_SUPPORT`、`CAMPUSSP_ADMIN`。
+- SP 客户端注册记录存放在 `sso_clients`；回调 URI 由 `CAMPUS_SSO_PUBLIC_ORIGIN` 和固定 SP 路径生成，启动时同步到注册表。
+- IDP 与 SP 会话在数据库中存储 SHA-256 Session ID 哈希；中心会话有效期 8 小时，SP 会话有效期 8 小时。
+- 授权码使用随机不透明值，数据库只保存哈希；有效期 60 秒；兑换时通过条件 UPDATE 原子标记 consumed。
+- PKCE 仅允许 S256；State 存储在发起登录的 SP PHP Session；Nonce 以哈希存入授权码记录并在回调验证。
+- Callback 兑换同时验证 client_id、完整 redirect_uri、code_challenge、nonce、授权码未消费状态和关联 IDP Session。
+- SP Local Logout 撤销单个 SP Session；IDP Global Logout 撤销 IDP Session 及所有关联 SP Session。
+- CI：<https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422>。
+
+**实现限制：** 所有逻辑 SP 仍运行在同一个 PHP 应用、同一个 SQLite 数据库和同一个 Docker 容器内。它们有独立 Cookie 和服务端会话，但不是独立网络 Origin。授权码兑换也在同一应用内部完成，不能将其描述成生产级 OAuth/OIDC Provider 与 Client 的安全边界。
 
 ## 2. 协议范围：教学用轻量授权码流程
 

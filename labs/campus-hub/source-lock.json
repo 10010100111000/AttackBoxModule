@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "lab": "campus-hub",
-  "status": "ci_verified_manual_review_pending",
+  "status": "sso_0_1_ci_verified_manual_review_pending",
   "application": {
     "name": "CampusHub",
-    "description": "简体中文高校统一身份认证与综合服务门户，用于业务逻辑漏洞教学重建",
+    "description": "简体中文高校综合服务门户，包含 Campus IDP 与多个逻辑 SP，用于业务逻辑和身份联合安全漏洞教学",
     "technology": {
       "runtime": "PHP 8.3",
       "web_server": "PHP built-in development server",
@@ -40,7 +40,8 @@
     "宿舍报修",
     "教师课程成员管理",
     "系统角色审计",
-    "信息化服务台账号与课程角色查询"
+    "信息化服务台账号与课程角色查询",
+    "Campus IDP 与多 SP SSO"
   ],
   "flags": {
     "version": "0.2.0",
@@ -119,11 +120,47 @@
     "healthcheck": "passed",
     "player_http_e2e": "passed",
     "ordinary_role_page_navigation": "passed",
+    "sso_idp_login": "passed",
+    "sso_cross_sp_session_isolation": "passed",
+    "sso_authorization_code_replay_rejected": "passed",
+    "sso_sp_local_logout": "passed",
+    "sso_idp_global_logout": "passed",
     "restart_persistence": "passed",
-    "image_size_bytes": 116536296,
-    "runtime_memory": "14.74 MiB / 384 MiB",
+    "image_size_bytes": 116880827,
+    "runtime_memory": "14.59 MiB / 384 MiB",
     "runtime_pids": 1,
-    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47560439314",
-    "github_actions_commit": "f63c06415a11386a6a1567da8ba598b4d4b7e994"
+    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422",
+    "github_actions_commit": "222fe6f69be4bf7a5f4e064d5c9a28493eba47cd"
+  },
+  "sso": {
+    "status": "implemented_ci_verified",
+    "protocol": "educational_authorization_code_flow_not_oauth_or_oidc_compliant",
+    "idp_cookie": "CAMPUSIDPSESSID",
+    "sp_cookie_pattern": "CAMPUSSP_{CLIENT_ID}",
+    "clients": [
+      "academic",
+      "finance",
+      "housing",
+      "support",
+      "admin"
+    ],
+    "authorization_code_ttl_seconds": 60,
+    "authorization_code_storage": "sha256_hash_only",
+    "authorization_code_single_use": true,
+    "redirect_uri_validation": "exact_registered_uri_match",
+    "state_binding": "originating_sp_php_session",
+    "nonce_validation": "sha256_hash_checked_on_callback",
+    "pkce_method": "S256",
+    "idp_session_ttl_hours": 8,
+    "sp_session_ttl_hours": 8,
+    "logout": {
+      "sp_local": "revoke_only_current_sp_session",
+      "idp_global": "revoke_idp_session_and_all_linked_sp_sessions"
+    },
+    "limitations": [
+      "logical SPs share one PHP application, SQLite database and Docker container",
+      "callback code exchange is local to the teaching application",
+      "not suitable as a production OAuth 2.0 or OpenID Connect provider"
+    ]
   }
 }

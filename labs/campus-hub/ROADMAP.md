@@ -1,6 +1,6 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 0.2.0 的十个业务场景、普通页面导航及重启持久化 CI 已通过；人工页面与安全复核仍待完成。商城交易研究已完成；Campus SSO 设计已完成，代码尚未开始。  
+**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 0.2 漏洞 Challenge 尚未实现。商城交易研究已完成，等待 SSO 漏洞阶段后再进入实现。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
 **完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。该矩阵是漏洞分类、当前覆盖状态、后续研究优先级、业务模块与验收标准的长期索引；本 ROADMAP 记录具体候选与研究进度。
@@ -8,6 +8,23 @@
 **本轮研究文档：** [校园商城与交易系统研究](COMMERCE_RESEARCH.md)。已核对 Paymenter、Sylius、Vendure、Craft Commerce 的真实公告/修复差异，并结合 OWASP 与 PortSwigger 案例确定第一轮业务模型、漏洞候选和并发验收方式。
 
 **身份架构研究：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。已确定 Campus IDP + Academic / Finance / Housing / Support 等逻辑 SP 的轻量授权码架构，以及首批 SSO 漏洞候选。
+
+### Campus SSO 0.1 实现状态（2026-12-06）
+
+- [x] Campus IDP 中心登录会话。
+- [x] Academic、Finance、Housing、Support、Admin 五个逻辑 SP。
+- [x] 每个 SP 独立 PHP Session Cookie 与数据库会话记录。
+- [x] 短时授权码（60 秒）、单次兑换、精确回调 URI 匹配。
+- [x] State、Nonce、PKCE S256。
+- [x] 首次访问 SP 自动跳转 IDP；已有 IDP 会话时跨 SP 免重复登录。
+- [x] SP Local Logout 仅撤销当前 SP 会话。
+- [x] IDP Global Logout 撤销中心会话及关联的所有 SP 会话。
+- [x] E2E：跨 SP 会话隔离、授权码重放拒绝、本地/全局登出。
+- [x] 原有十个业务场景及容器重启持久化回归通过。
+- CI：<https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422>
+- 结果：<badge>PASS</badge>；镜像 116,880,827 bytes，运行内存 14.59 MiB / 384 MiB，1 PID。
+
+**实现边界：** 这是同一 PHP + SQLite + 单容器中的逻辑 SP，不是独立域名的生产级身份平台；授权码流程用于教学，明确不宣称符合 OAuth 2.0 / OIDC。
 
 ## 1. 已确认的第一阶段边界
 

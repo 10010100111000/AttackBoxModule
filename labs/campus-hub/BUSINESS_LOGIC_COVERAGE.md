@@ -7,7 +7,7 @@
 
 **当前专项研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。研究候选仍标记为待实现，不计入已实现覆盖。
 
-**身份架构扩展：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。当前 0.2.0 仍是单一共享 PHP Session；多 SP SSO 尚未实现，SSO 候选不计入当前覆盖。
+**身份架构扩展：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。0.2.0 历史版本使用单一共享 PHP Session；开发分支的 SSO 0.1 已实现并通过 CI。SSO 漏洞 Challenge 仍未实现，不计入当前漏洞覆盖。
 
 ## 1. 项目定位
 
@@ -223,7 +223,7 @@ SQL Injection、XSS、SSRF、文件上传、路径遍历等技术漏洞不自动
 | Unsafe Account Linking | 校园邮箱、学号与外部身份绑定 | P2 待研究 | 使用稳定 subject 标识；邮箱必须验证后才能作为关联依据 |
 | Weak Reauthentication / Step-up | 财务退款、角色变更、敏感管理员操作 | P3 待研究 | 高风险动作要求新鲜认证、MFA 或独立交易授权 |
 
-SSO 的详细流程、数据模型、SP 页面映射、研究依据和验收标准见 [SSO_DESIGN.md](SSO_DESIGN.md)。当前 0.2.0 的共享 Session 不能算作多 SP SSO 覆盖；以上全部仍为待实现。
+SSO 的详细流程、数据模型、SP 页面映射、研究依据和验收标准见 [SSO_DESIGN.md](SSO_DESIGN.md)。SSO 0.1 安全基线已实现：五个逻辑 SP 使用独立 Cookie 和服务端会话，授权码采用短时单次兑换，State/Nonce/PKCE S256 已通过 CI。表中列出的故意缺陷仍全部待实现；安全实现不等于漏洞教学覆盖。
 
 ## 5. OWASP Business Logic Abuse 2025 对照
 

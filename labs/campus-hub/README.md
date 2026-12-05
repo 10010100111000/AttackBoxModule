@@ -1,6 +1,6 @@
 # CampusHub — 高校综合服务平台
 
-**状态：** 0.2.0 自动化验收通过；人工页面与安全复核待完成，尚未发布。  
+**状态：** 0.2.0 十个业务场景已通过 CI；开发分支的 Campus SSO 0.1 已实现并通过 CI，尚未合并发布。人工页面与安全复核仍待完成。  
 **类型：** PHP 单体 Web 应用 / 业务逻辑漏洞训练。  
 **玩家语言：** 简体中文。  
 **目标：** 用一个可正常操作的高校门户，承载账户、选课、成绩、校园卡、报修和教师管理等不同业务逻辑案例。
@@ -9,13 +9,13 @@
 
 **当前扩展研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。该文档记录真实漏洞来源、上游修复差异、业务流程设计、SQLite 并发约束和首批 E2E 计划；其中候选均未计入已实现 Challenge。
 
-**身份架构设计：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。规划 Campus IDP 与多个逻辑 SP，0.2.0 仍是共享 PHP Session，SSO 代码尚未实现。
+**身份架构与实现：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。`lab/campus-hub-sso` 已实现 Campus IDP、五个逻辑 SP、独立会话和授权码流程；SSO 漏洞 Challenge 尚未加入。
 
 ## 1. 设计范围
 
 CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务系统。它是一个轻量级教学应用，采用原生 PHP、服务端渲染 HTML、PDO SQLite 和少量 CSS，不使用前后端分离、Laravel、Vue、React、Redis、消息队列或外部支付服务。
 
-当前 0.2.0 所有角色使用同一个统一身份认证入口和共享 PHP Session；这还不是多 SP SSO。下一阶段将按 [SSO_DESIGN.md](SSO_DESIGN.md) 改造为 Campus IDP + 多个逻辑 SP。当前业务角色：
+0.2.0 历史版本使用共享 PHP Session；当前开发分支已改为 Campus IDP + 多个逻辑 SP。用户只在 IDP 输入一次账号密码，各 SP 使用独立 Cookie 和服务端会话。当前业务角色：
 - 学生：个人资料、选课、考试安排、成绩查询、校园卡、宿舍报修。
 - 教师：课程分组、考试特殊安排、成绩复核和课程成员管理。
 - 维修人员：查看维修工单、分配处理人、更新工单状态。
@@ -30,7 +30,7 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 - HTML + 少量 CSS，服务端渲染。
 - PDO SQLite；数据库路径 /var/lib/campus-hub/campus.sqlite。
 - 一个 Docker 镜像、一个容器、一个 HTTP 端口（8000）。
-- 不使用 Docker Compose，不依赖外部数据库、Redis、支付网关或邮件服务。
+- 不使用 Docker Compose，不依赖外部数据库、Redis、支付网关或邮件服务。\n- SSO 回调基址通过 `CAMPUS_SSO_PUBLIC_ORIGIN` 配置；必须与玩家实际访问的外部协议、主机名和端口一致。
 - database/seed.php 在容器启动时初始化数据库和演示数据。
 - flags/releases/0.2.0.json 是不可变 Flag 清单；Flag 写入正常业务记录，不提供专用 Flag API。
 
@@ -44,7 +44,7 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 
 ~~~sh
 docker build -t ttp-campus-hub:0.2.0 -f labs/campus-hub/Dockerfile labs/campus-hub
-docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/lib/campus-hub ttp-campus-hub:0.2.0
+docker run -d --name campus-hub -e CAMPUS_SSO_PUBLIC_ORIGIN=http://campus-hub.ttp.test:8000 -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/lib/campus-hub ttp-campus-hub:0.2.0
 ~~~
 
 请只将端口接入隔离的 Lab 网络，不要把故意包含业务逻辑缺陷的训练应用暴露到公网。
@@ -124,7 +124,7 @@ CI 需要验证：
 
 CI 证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/47549485825
 
-## 9. 下一阶段：Campus SSO
+## 9. Campus SSO 0.1（开发分支已实现）
 
 - Campus IDP：统一身份认证和中心登录会话。
 - Academic SP：选课、考试、成绩和教师工作台。
