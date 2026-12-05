@@ -26,7 +26,8 @@ def post(path, data):
 
 
 post("/login", {"email": "mira@markethub.test", "password": "market2026"})
-assert "Order #" in get("/orders")
+orders = get("/orders")
+assert "Your orders" in orders and 'href="/orders/1"' in orders and 'href="/orders/2"' in orders
 assert "$60,000.00" in get("/billing")
 assert "Gift card redemption MARKET-GIFT-25-2026" in get("/wallet")
 assert "Archive reference:" in get("/articles/studio-vault-collection")
