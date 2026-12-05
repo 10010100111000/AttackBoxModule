@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Network-only test: actual BIND AXFR -> mysqli SQLi -> OS command -> cron root."""
-import os,sys,time,shlex,socket
+import os,time,shlex,socket
 import requests
 import dns.query,dns.zone,dns.resolver,dns.reversename,dns.rdatatype
 
