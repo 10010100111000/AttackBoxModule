@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "article": "TTP{q7m2v5k4n6b3x2pd}",
+    "billing": "TTP{c4r7n2v5m6q3b7pk}",
+    "gift_card": "TTP{p6x3m2q7v4n5c6ra}"
+  }
+}

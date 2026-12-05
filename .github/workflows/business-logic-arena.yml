@@ -1,0 +1,85 @@
+name: Business Logic Arena — MarketHub acceptance
+on:
+  push:
+    branches: [lab/business-logic-arena]
+    paths:
+      - 'labs/business-logic-arena/**'
+      - 'challenges/marketplace-article-pricing/**'
+      - 'challenges/marketplace-fee-offer/**'
+      - 'challenges/marketplace-gift-card/**'
+      - '.github/workflows/business-logic-arena.yml'
+  pull_request:
+    paths:
+      - 'labs/business-logic-arena/**'
+      - 'challenges/marketplace-article-pricing/**'
+      - 'challenges/marketplace-fee-offer/**'
+      - 'challenges/marketplace-gift-card/**'
+      - '.github/workflows/business-logic-arena.yml'
+permissions:
+  contents: read
+jobs:
+  markethub:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Flag release
+        run: python3 labs/business-logic-arena/scripts/generate_marketplace_release.py --version 0.1.0 --check
+      - name: Verify generated Challenge writeups
+        run: python3 scripts/sync_challenge_writeups.py --lab business-logic-arena --check
+      - name: Build one Arena image
+        run: docker build --pull -t ttp-business-logic-arena:ci -f labs/business-logic-arena/Dockerfile labs/business-logic-arena
+      - name: Record image size
+        run: docker image inspect ttp-business-logic-arena:ci --format 'ARENA_IMAGE_BYTES={{.Size}}'
+      - name: Start isolated target
+        run: docker run -d --name business-logic-arena-ci --memory 768m --cpus 2 --pids-limit 256 -p 127.0.0.1:18000:8000 ttp-business-logic-arena:ci
+      - name: Wait for healthy application
+        run: |
+          for i in $(seq 1 90); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' business-logic-arena-ci)" = healthy && exit 0
+            test "$(docker inspect -f '{{.State.Status}}' business-logic-arena-ci)" = running || { docker logs business-logic-arena-ci; exit 1; }
+            sleep 2
+          done
+          docker logs business-logic-arena-ci
+          exit 1
+      - name: Check Host routing and ordinary pages
+        run: |
+          set -eu
+          curl -fsS -H 'Host: arena.ttp.test' http://127.0.0.1:18000/ | grep -q 'Business Logic Arena'
+          curl -fsS -H 'Host: market.ttp.test' http://127.0.0.1:18000/ | grep -q 'Independent creator marketplace'
+          curl -fsS -H 'Host: market.ttp.test' http://127.0.0.1:18000/articles | grep -q 'Studio Vault Collection'
+          curl -fsS -H 'Host: market.ttp.test' http://127.0.0.1:18000/healthz | grep -qx 'ok'
+      - name: Export masked release Flags to player-side tests
+        run: |
+          python3 - <<'PY'
+          import json, os
+          flags=json.load(open('labs/business-logic-arena/flags/releases/0.1.0.json'))['flags']
+          with open(os.environ['GITHUB_ENV'], 'a') as env:
+              for name, value in flags.items():
+                  print('::add-mask::'+value)
+                  env.write('FLAG_'+name.upper()+'='+value+'\n')
+          PY
+      - name: Run independent HTTP business-flow reproductions
+        env:
+          MARKETHUB_URL: http://127.0.0.1:18000
+        run: python3 labs/business-logic-arena/tests/e2e.py
+      - name: Restart same target and verify persistence
+        run: |
+          docker restart business-logic-arena-ci
+          for i in $(seq 1 60); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' business-logic-arena-ci)" = healthy && break
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' business-logic-arena-ci)" = healthy
+      - name: Verify persisted business state through HTTP
+        env:
+          MARKETHUB_URL: http://127.0.0.1:18000
+        run: python3 labs/business-logic-arena/tests/persistence.py
+      - name: Record target runtime resources
+        run: docker stats --no-stream --format 'ARENA_MEMORY={{.MemUsage}} ARENA_PIDS={{.PIDs}}' business-logic-arena-ci
+      - name: Inspect logs on failure
+        if: failure()
+        run: docker logs business-logic-arena-ci || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f business-logic-arena-ci >/dev/null 2>&1 || true

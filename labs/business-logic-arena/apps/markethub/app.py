@@ -432,7 +432,7 @@ def seed_database(app):
     FeeOffer = models["FeeOffer"]
     BillingMemo = models["BillingMemo"]
     GiftCard = models["GiftCard"]
-    base = Path(__file__).resolve().parent
+    base = Path(__file__).resolve().parents[2]
     flag_dir = base / "flags"
     flags = {
         "article": (flag_dir / "article.txt").read_text(encoding="utf-8").strip(),
