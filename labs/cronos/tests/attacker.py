@@ -29,11 +29,16 @@ home=requests.get(BASE+"/",timeout=12)
 demand(home.status_code==200 and "Apache" in home.text,"Default IP landing missing")
 laravel=requests.get(BASE+"/",headers={"Host":"cronos.test"},timeout=15)
 set_cookie=laravel.headers.get("Set-Cookie","")
+resource_links=("https://laravel.com/docs","https://laracasts.com","https://laravel-news.com","https://forge.laravel.com","https://github.com/laravel/laravel")
 demand(laravel.status_code==200 and "Cronos" in laravel.text
-       and all(x.lower() in laravel.text.lower() for x in ("Documentation","Laracasts","News","Forge","GitHub")),
+       and all(x.lower() in laravel.text.lower() for x in ("Documentation","Laracasts","News","Forge","GitHub"))
+       and all(x in laravel.text for x in resource_links),
        "Cronos public Laravel landing page or its original resource links are missing")
+demand("laravel_session=" in set_cookie,"Laravel public page did not issue its real session cookie")
 css=requests.get(BASE+"/cronos.css",headers={"Host":"cronos.test"},timeout=12)
 demand(css.status_code==200 and ".landing" in css.text,"Cronos landing page stylesheet is not served by the Laravel VHost")
+front_controller=requests.get(BASE+"/index.php",headers={"Host":"cronos.test"},timeout=15)
+demand(front_controller.status_code==200 and "Cronos" in front_controller.text,"Laravel index.php front controller is unavailable")
 www=requests.get(BASE+"/",headers={"Host":"www.cronos.test"},timeout=15)
 demand(www.status_code==200 and "Cronos" in www.text,"www.cronos.test does not serve the public Cronos page")
 
