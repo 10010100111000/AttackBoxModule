@@ -99,6 +99,7 @@ for attempt in $(seq 1 8); do
     exit 1
   ) &
   monitor_pid=$!
+  sudo -k
   printf '%s\n%s\n' 'JOSHUA_PASSWORD_VALUE' '*' | sudo -S -p '' /opt/scripts/mysql-backup.sh
   backup_status=$?
   wait "$monitor_pid"
