@@ -59,6 +59,15 @@ All three Challenges reuse the same single Docker target:
 
 The Web Flag is a TryToPwn teaching checkpoint; the User and Root checkpoints represent the original machine's Linux account and protected-data boundaries. Each Challenge has its own generated sibling `writeup.md`; the canonical stage source is `labs/codeparttwo/writeup.md`.
 
+## Published image
+
+The main-branch publisher built and pushed the target image:
+
+- Latest: `ghcr.io/10010100111000/attackbox-labs:codeparttwo-latest`
+- Immutable: `ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-a28d7b2c0c6d`
+- Digest: `sha256:7833acda327ab85c97d49027b4aa5a3d4f1f3299ac5ae314c6e0c8acbf442502`
+- Publish CI: [GitHub Actions #47491128972](https://github.com/10010100111000/AttackBoxModule/actions/runs/47491128972)
+
 ## Build and local smoke test
 
 ```sh
