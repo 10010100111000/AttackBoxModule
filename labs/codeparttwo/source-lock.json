@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "platform": "HTB",
+    "id": "codeparttwo",
+    "name": "CodePartTwo",
+    "os": "Ubuntu 20.04.6 LTS",
+    "difficulty": "Easy",
+    "official_url": "https://www.hackthebox.com/machines/codeparttwo"
+  },
+  "application": {
+    "provenance": "Public mirrors of the app.zip downloaded from the target; these are extracted target files, not an official upstream source repository.",
+    "reference_repository": "https://github.com/Ferid-d/HTB-WalkThroughs",
+    "reference_commit": "b6744e901d0bc2b722ec8c3ebf020b8e0b7ba4f7",
+    "files": {
+      "app/app.py": {
+        "blob_sha": "08758b72c0cafb4035b79c2982b97f2311539d74",
+        "independent_mirror": "https://github.com/oussamadjelloul/CodePartTwo-htb/blob/a2cf435d4ab00211a003ff6c4b12ab628ede442d/recon/app/app.py",
+        "note": "The second mirror has the same Git blob SHA."
+      },
+      "app/requirements.txt": {
+        "blob_sha": "899a9e91b584af5d0608a25515c08c40e429bd44",
+        "versions": {
+          "Flask": "3.0.3",
+          "Flask-SQLAlchemy": "3.1.1",
+          "js2py": "0.74"
+        }
+      },
+      "app/templates/index.html": {
+        "blob_sha": "5171a9c86bcbefb0f8960a20e7d3df01255623d6"
+      },
+      "app/templates/base.html": {
+        "blob_sha": "ab5e33f5120444a66ce6b865b417925995b26a9c",
+        "status": "unreferenced_template"
+      },
+      "app/templates/register.html": {
+        "blob_sha": "c47a987408d28f9a6a910a1be54c0facc148bf04"
+      },
+      "app/templates/login.html": {
+        "blob_sha": "3bb655a2aec167489df42a3022dfa8bba065f262"
+      },
+      "app/templates/dashboard.html": {
+        "blob_sha": "c718adc83c72e970784fad340b6e4f585438db78"
+      },
+      "app/templates/reviews.html": {
+        "blob_sha": "47618bc24ac5cf8141011dd0b23d2dd53f97fc3a",
+        "status": "orphaned_template_no_route_or_model"
+      },
+      "app/static/js/script.js": {
+        "blob_sha": "ae8535d9c905d61fb7f9e7e869fa639259ca1cae"
+      },
+      "app/static/css/styles.css": {
+        "blob_sha": "bb26986873f33b05aa0a28bce30d9ea5bfa098fc"
+      }
+    },
+    "routes": [
+      "GET /",
+      "GET,POST /register",
+      "GET,POST /login",
+      "GET /logout",
+      "GET /dashboard",
+      "POST /save_code",
+      "POST /delete_code/<int:code_id>",
+      "GET /download",
+      "POST /run_code"
+    ],
+    "security_boundaries": {
+      "run_code": "No session authentication check in the target app.py; keep this behavior so the original unauthenticated CVE path remains real.",
+      "save_code": "Requires an authenticated user session.",
+      "delete_code": "Requires an authenticated session and enforces CodeSnippet.user_id ownership.",
+      "dashboard": "Requires an authenticated session.",
+      "password_hash": "MD5 without salt, as in the target source."
+    },
+    "known_source_defects": [
+      {
+        "issue": "Logged-in homepage renders a Reviews link with url_for('reviews'), but app.py defines no reviews route and no Review model.",
+        "evidence": "reviews.html exists as an orphaned template; no route or persistence implementation exists in app.py.",
+        "reconstruction_decision": "Remove the dead Reviews link and orphaned template; do not invent a review system."
+      },
+      {
+        "issue": "Shared script.js assumes dashboard-only controls exist even on the homepage.",
+        "reconstruction_decision": "Guard dashboard-only event bindings so the public homepage does not emit JavaScript errors."
+      },
+      {
+        "issue": "The Run Code frontend tests result truthiness, so valid false/zero results are rendered as empty.",
+        "reconstruction_decision": "Render based on presence of the result property, preserving the actual js2py execution path."
+      }
+    ]
+  },
+  "runtime": {
+    "base_os": "Ubuntu 20.04.6 LTS",
+    "python": "3.8.10",
+    "gunicorn": "20.0.4",
+    "openssh_server": "1:8.2p1-4ubuntu0.13",
+    "js2py": "0.74",
+    "npbackup": {
+      "version": "3.0.1",
+      "tag": "v3.0.1",
+      "source_commit": "9bf5d82dac286e5c5940088bba336dd525071e90",
+      "build": "2025032101",
+      "runtime": "Python 3.8 legacy interpreter build",
+      "license": "GPL-3.0-only",
+      "pypi": "https://pypi.org/project/npbackup/3.0.1/",
+      "config_reproduction": {
+        "path": "/home/marco/npbackup.conf",
+        "original_owner": "root:marco",
+        "original_mode": "0664",
+        "default_backup_paths": [
+          "/home/app/app/"
+        ],
+        "minimum_backup_age_minutes": 1440,
+        "sudo_command": "/usr/local/bin/npbackup-cli",
+        "repo_uri_observation": "Encrypted in public target configuration; underlying original backend not confirmed.",
+        "reconstruction_deviation": "Use a real local Restic repository inside the target container to avoid an external backup service while retaining authentic NPBackup/Restic snapshot and dump operations."
+      }
+    },
+    "restic": {
+      "version": "0.17.3",
+      "source_tag": "v0.17.3",
+      "selection_basis": "Installed and verified by CI: Restic 0.17.3 compiled with go1.23.3 on linux/amd64; NPBackup 3.0.1 successfully initialized the local repository, created the baseline snapshot, and completed the independent Root Flag dump E2E."
+    }
+  },
+  "flags": {
+    "web": {
+      "identity": "app",
+      "path": "/home/app/app/instance/web.txt",
+      "purpose": "TryToPwn-only checkpoint for crossing the actual js2py execution boundary; not an original HTB Flag."
+    },
+    "user": {
+      "identity": "marco",
+      "path": "/home/marco/user.txt",
+      "purpose": "Original Linux user boundary reached through recovered SQLite credential and OpenSSH."
+    },
+    "root": {
+      "identity": "root",
+      "path": "/root/root.txt",
+      "purpose": "Root-only file read from a real NPBackup snapshot using --dump; no artificial root shell is required."
+    }
+  }
+}

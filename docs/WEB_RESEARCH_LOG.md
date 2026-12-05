@@ -891,3 +891,19 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 实测镜像 **392,610,759 bytes（约 374.4 MiB）**；首次运行 **206.3 MiB / 30 PIDs**，重启后 **180.9 MiB / 27 PIDs**。配置和版本选择继续以 `labs/hacknet/source-lock.json` 为准。
 
 **验收边界：** 当前 CI 只验证工程、正常业务、Flag/Challenge 同步、权限、缓存/备份/GPG key 关键路径和重启；按项目规则不在 CI 执行完整攻击链。SSTI→mikey SSH→FileBasedCache/Pickle→Sandy SSH→GPG/SQL diff→Linux root 的完整玩家侧路径仍待人工逐阶段验证，因此 HackNet 仍为 `implementation_in_progress`，不能合并或发布为完成状态。
+
+## Round 13 — 2026-12-05 — HTB CodePartTwo selection and implementation
+
+用户确认选择 HTB CodePartTwo（Linux / Easy）作为下一台独立 Lab；开发分支为 `lab/htb-codeparttwo`。本轮不是新增候选批量扩展，而是用户对单一目标的明确批准。详细来源、版本、原题业务边界与未决项记录于 [HTB_CODEPARTTWO_SELECTION_PLAN.md](research/HTB_CODEPARTTWO_SELECTION_PLAN.md)。
+
+### 已核实的技术方向
+
+- Web：真实 Flask 应用、SQLite、js2py 0.74；CVE-2024-28397 是实际 JavaScript/Python bridge 沙箱逃逸。
+- User：SQLite 中的 MD5 用户 verifier，恢复 Marco 凭据后使用真实 OpenSSH。
+- Root：sudo 允许执行真实 NPBackup 3.0.1；配置文件为 root:marco、0664，默认备份路径为 `/home/app/app/`，最小备份间隔为 1440 分钟。通过修改真实 `repos.default.backup_opts.paths` 并使用 `--backup --force` 创建 Root 快照，再用 `--dump /root/root.txt` 读取。
+- 三个 Flag 阶段：Web（TryToPwn 新增的 app 身份检查点，不冒称原题 Flag）、User（原题用户边界）、Root（原题 Root 文件边界）。Challenge 渐进复用前置 Flag。
+- 原题公开配置中的 `repo_uri` 为加密值，真实后端无法从公开材料确认。单容器复现采用真实本地 Restic repository，作为明确记录的存储后端适配，不模拟 NPBackup。
+
+### 当前状态
+
+已建立分支、研究计划、source lock、真实 Flask/SQLite 应用、多阶段 Focal Dockerfile、NPBackup/Restic 集成、三枚版本化 Flag、三份渐进式 Challenge 与独立业务/玩家 E2E。**实现完成；独立业务、重启持久化、权限边界、完整 Web→User→Root 玩家路径和题解同步均已通过**（完整 E2E：[CI #47489640731](https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731)）。PR #226 已创建，PR 专项的 Lab、Web curriculum 和其他受影响工作流正在执行；PR 合并前不发布 GHCR。镜像 96,164,930 bytes，运行样本 64.93 MiB / 6 PIDs。本轮不涉及 Worker 部署、容器逃逸或额外目标容器。

@@ -13342,7 +13342,8 @@
     "reason": "Candidate discovery is frozen, but production should proceed one source machine at a time. Complete and measure individual Labs before discussing any cross-machine merge.",
     "allowed_changes": "No new candidates. Existing candidate records may be selected one at a time for independent reconstruction. Do not combine different source machines during initial implementation.",
     "java_priority": "last",
-    "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation"
+    "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
+    "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
   "selected_next_new_lab": null
 }

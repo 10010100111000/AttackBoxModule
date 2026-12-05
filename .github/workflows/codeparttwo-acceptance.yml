@@ -1,0 +1,150 @@
+name: CodePartTwo acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-codeparttwo
+    paths:
+      - "labs/codeparttwo/**"
+      - "scripts/generate_codeparttwo_release.py"
+      - "scripts/verify_codeparttwo_challenges.py"
+      - "challenges/codeparttwo-*/**"
+      - ".github/workflows/codeparttwo-acceptance.yml"
+  pull_request:
+    paths:
+      - "labs/codeparttwo/**"
+      - "scripts/generate_codeparttwo_release.py"
+      - "scripts/verify_codeparttwo_challenges.py"
+      - "challenges/codeparttwo-*/**"
+      - ".github/workflows/codeparttwo-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable Flag and Challenge bindings
+        run: |
+          python3 scripts/generate_codeparttwo_release.py --version 0.1.0
+          git diff --exit-code -- labs/codeparttwo/flags challenges/codeparttwo-*/
+          python3 scripts/verify_codeparttwo_challenges.py
+          python3 scripts/sync_challenge_writeups.py --lab codeparttwo --check
+          python3 -m json.tool labs/codeparttwo/source-lock.json >/dev/null
+          python3 -m json.tool labs/codeparttwo/writeup-challenges.json >/dev/null
+          python3 -m py_compile labs/codeparttwo/app/app.py
+          python3 -m py_compile labs/codeparttwo/scripts/seed_db.py
+          python3 -m py_compile labs/codeparttwo/scripts/build_source_zip.py
+          python3 -m py_compile labs/codeparttwo/tests/test_business.py
+          python3 -m py_compile labs/codeparttwo/tests/run_e2e.py
+          bash -n labs/codeparttwo/scripts/entrypoint.sh
+
+      - name: Build target image
+        run: docker build --platform linux/amd64 -t ttp-codeparttwo:ci labs/codeparttwo
+
+      - name: Build independent attacker image
+        run: docker build --platform linux/amd64 -f labs/codeparttwo/tests/Dockerfile.attacker -t ttp-codeparttwo-attacker:ci labs/codeparttwo/tests
+
+      - name: Start isolated target network
+        run: |
+          docker network create --internal codeparttwo-e2e
+          docker run -d --name codeparttwo --network codeparttwo-e2e ttp-codeparttwo:ci
+
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Status}}' codeparttwo)"
+            health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' codeparttwo)"
+            if [ "$state" != "running" ]; then
+              docker logs codeparttwo || true
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$health" = "unhealthy" ]; then
+              docker logs codeparttwo || true
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs codeparttwo || true
+          echo "CodePartTwo target did not become healthy"
+          exit 1
+
+      - name: Record actual runtime component versions
+        run: |
+          docker exec codeparttwo cat /etc/os-release
+          docker exec codeparttwo python3 --version
+          docker exec codeparttwo npbackup-cli -V
+          docker exec codeparttwo dpkg-query -W -f='${Version}\n' openssh-server
+          docker exec codeparttwo bash -lc 'RESTIC_DIR="$(python3 -c "from npbackup.core.restic_source_binary import RESTIC_SOURCE_FILES_DIR; print(RESTIC_SOURCE_FILES_DIR)")"; "$RESTIC_DIR/restic_0.17.3_linux_amd64" version'
+
+      - name: Verify Flag storage and identity boundaries
+        run: |
+          docker exec -u app codeparttwo test -r /home/app/app/instance/web.txt
+          docker exec -u app codeparttwo test -r /home/app/app/instance/users.db
+          if docker exec -u app codeparttwo test -r /home/marco/user.txt; then exit 1; fi
+          docker exec -u marco codeparttwo test -r /home/marco/user.txt
+          if docker exec -u marco codeparttwo test -r /home/app/app/instance/web.txt; then exit 1; fi
+          if docker exec -u marco codeparttwo test -r /root/root.txt; then exit 1; fi
+          docker exec -u marco codeparttwo test -w /home/marco/npbackup.conf
+          docker exec -u marco codeparttwo sudo -n /usr/local/bin/npbackup-cli -V
+          docker exec codeparttwo test ! -e /opt/codeparttwo
+          docker exec codeparttwo test ! -e /opt/restic_0.17.3_linux_amd64
+
+      - name: Normal business and access-control acceptance
+        run: |
+          docker run --rm --network codeparttwo-e2e \
+            -e TARGET_URL=http://codeparttwo:8000 \
+            ttp-codeparttwo-attacker:ci python /tests/test_business.py
+
+      - name: Restart target and verify persisted application data
+        run: |
+          docker restart codeparttwo
+          for attempt in $(seq 1 60); do
+            health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' codeparttwo)"
+            [ "$health" = "healthy" ] && break
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' codeparttwo)" = "healthy"
+          docker run --rm --network codeparttwo-e2e \
+            -e TARGET_URL=http://codeparttwo:8000 \
+            -e EXPECT_PERSISTED=1 \
+            ttp-codeparttwo-attacker:ci python /tests/test_business.py
+
+      - name: Independent player-side Web to User to Root E2E
+        run: |
+          set -euo pipefail
+          WEB_FLAG="$(cat labs/codeparttwo/flags/web.txt)"
+          USER_FLAG="$(cat labs/codeparttwo/flags/user.txt)"
+          ROOT_FLAG="$(cat labs/codeparttwo/flags/root.txt)"
+          docker run --rm --network codeparttwo-e2e --name attacker \
+            -e TARGET_URL=http://codeparttwo:8000 \
+            -e SSH_HOST=codeparttwo \
+            -e SSH_PORT=22 \
+            -e CODEPARTTWO_WEB_FLAG="$WEB_FLAG" \
+            -e CODEPARTTWO_USER_FLAG="$USER_FLAG" \
+            -e CODEPARTTWO_ROOT_FLAG="$ROOT_FLAG" \
+            ttp-codeparttwo-attacker:ci python /tests/run_e2e.py
+
+      - name: Record measured image and runtime
+        if: always()
+        run: |
+          if docker image inspect ttp-codeparttwo:ci >/dev/null 2>&1; then
+            SIZE="$(docker image inspect --format '{{.Size}}' ttp-codeparttwo:ci)"
+            echo "Target image size: $SIZE bytes"
+            echo "Target image size: $SIZE bytes" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if docker inspect codeparttwo >/dev/null 2>&1; then
+            docker stats --no-stream --format 'Runtime: {{.MemUsage}} RAM, {{.PIDs}} PIDs' codeparttwo | tee -a "$GITHUB_STEP_SUMMARY" || true
+            docker logs codeparttwo || true
+            docker rm -f codeparttwo || true
+          fi
+          docker network rm codeparttwo-e2e >/dev/null 2>&1 || true

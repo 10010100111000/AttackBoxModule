@@ -66,7 +66,7 @@ def main() -> None:
     category_ids = {x["id"] for x in catalog["categories"]}
     need(set(topic_names) <= category_ids, "missing Academy topic from machine categories")
     machine_ids: set[str] = set()
-    supplemental_prefixes = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "http_protocol.")
+    supplemental_prefixes = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "http_protocol.", "sandbox_escape.")
     for machine in catalog["machines"]:
         for skill_id in machine.get("validated_skills", []) + machine.get("implemented_skills", []):
             need(skill_id in skill_ids or skill_id.startswith(supplemental_prefixes),

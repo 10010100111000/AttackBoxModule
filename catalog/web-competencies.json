@@ -1799,6 +1799,11 @@
       "id": "http_protocol",
       "name": "Legacy protocol umbrella",
       "relationship": "Legacy compatibility; new topics should use websockets/request_smuggling/cache categories"
+    },
+    {
+      "id": "sandbox_escape",
+      "name": "Sandbox Escape",
+      "relationship": "Cross-cutting runtime/interpreter isolation boundary; use only when the actual sandbox boundary is escaped, not as a generic RCE/result tag."
     }
   ]
 }

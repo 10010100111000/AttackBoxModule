@@ -3065,6 +3065,61 @@
       "published_commit": "14469635624854287f1005beb88cbc4205f86120",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014",
       "published_image_digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7"
+    },
+    {
+      "id": "codeparttwo",
+      "path": "labs/codeparttwo",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "exposed_interface",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sandbox_escape.js2py-interpreter-bridge",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential",
+        "service_pivot.npbackup-snapshot-read"
+      ],
+      "implemented_skills": [
+        "sandbox_escape.js2py-interpreter-bridge",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential",
+        "service_pivot.npbackup-snapshot-read"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731",
+      "note": "HTB CodePartTwo is a separate source machine from HTB Code. Three progressive Challenges share one target: a TryToPwn-only app/js2py Web checkpoint, the original Marco SSH/User boundary, and Root-protected data retrieved from a real NPBackup 3.0.1 / Restic 0.17.3 snapshot. Independent HTTP -> js2py -> SQLite -> SSH -> NPBackup --dump E2E passed; normal business and restart-persistence CI passed. The original NPBackup repository URI was encrypted and could not be confirmed; reconstruction uses a real local Restic repository inside the target container. No Worker deployment or public exposure.",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04.6, Python 3.8.10, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, js2py 0.74, SQLite, Gunicorn 20.0.4, OpenSSH 8.2p1, NPBackup 3.0.1, Restic 0.17.3",
+        "initial_discovery": "Flask JavaScript editor on TCP/8000, source ZIP download, and OpenSSH on TCP/22",
+        "key_constraint_or_mechanism": "Real js2py 0.74 interpreter sandbox escape; SQLite MD5 verifier disclosure and credential reuse; sudo NPBackup configuration controls the real backup source path and snapshot dump",
+        "attack_path": "HTTP source inspection -> unauthenticated js2py execution as app -> Web Flag -> SQLite Marco verifier -> offline MD5 recovery -> SSH marco/User Flag -> sudo NPBackup backup /root -> --dump /root/root.txt/Root Flag",
+        "incremental_learning_value": "Adds an explicit Web execution checkpoint before the original User and Root boundaries. Three progressively cumulative Challenges reuse one real application and one container; Root is retrieved through authentic backup semantics rather than a fake API or forced root shell.",
+        "confidence": "independent_real_http_js2py_sqlite_ssh_npbackup_root_flag_full_chain_e2e_passed"
+      },
+      "skill_mapping_stage": "full_independent_player_path_verified",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/codeparttwo-acceptance.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731",
+      "e2e_ci_commit": "e8f25af872df7aa0742df4005d3d91c971eba03b",
+      "ci_smoke_workflow": ".github/workflows/codeparttwo-acceptance.yml",
+      "challenge_slugs": [
+        "challenges/codeparttwo-web/Online Runtime.md",
+        "challenges/codeparttwo-user/Local Account.md",
+        "challenges/codeparttwo-root/Backup Custodian.md"
+      ],
+      "e2e_ci_type": "dedicated_lab_full_chain"
     }
   ],
   "backlog": [

@@ -61,6 +61,7 @@
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
 | `RFI` | Remote File Inclusion | Remote File Inclusion |
 | `Command Injection` | OS Command Injection | OS Command Injection、Shell Command Injection |
+| `Sandbox Escape` | Escape from an application/runtime sandbox into the host language or operating-system execution context; use only when the sandbox boundary itself is the tested weakness. Example: [NVD CVE-2024-28397](https://nvd.nist.gov/vuln/detail/CVE-2024-28397) | JavaScript sandbox escape、Python bridge sandbox escape |
 | `File Upload` | File Upload Vulnerabilities | File Upload Vulnerabilities、Unrestricted File Upload |
 | `Insecure Deserialization` | Insecure Deserialization | Deserialization、PHP Deserialization |
 | `HTTP Request Smuggling` | HTTP Request Smuggling | Request Smuggling、CL.TE、TE.CL |

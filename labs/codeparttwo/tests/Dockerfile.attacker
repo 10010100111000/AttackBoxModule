@@ -1,0 +1,11 @@
+FROM python:3.11-slim-bookworm
+
+COPY requirements-attacker.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+WORKDIR /tests
+COPY wordlist.txt /tests/wordlist.txt
+COPY test_business.py /tests/test_business.py
+COPY run_e2e.py /tests/run_e2e.py
+
+CMD ["python", "/tests/test_business.py"]
