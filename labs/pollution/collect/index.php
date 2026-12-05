@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/config.php';
 session_name('collect_session');
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 
 function h(string $value): string { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function redirect_to(string $path): never { header('Location: ' . $path, true, 303); exit; }
@@ -78,7 +78,7 @@ if (!empty($_SESSION['user_id'])) {
     $user = ['id' => (int)$_SESSION['user_id'], 'username' => (string)$_SESSION['username'], 'role' => (string)($_SESSION['role'] ?? 'user')];
 }
 $page = (string)($_GET['page'] ?? 'home');
-$allowedPages = ['home', 'about', 'services', 'contact', 'dashboard', 'admin'];
+$allowedPages = ['home', 'about', 'services', 'contact', 'dashboard', 'admin', 'account'];
 if (!in_array($page, $allowedPages, true)) $page = 'not-found';
 
 ?><!doctype html>
@@ -89,8 +89,8 @@ if (!in_array($page, $allowedPages, true)) $page = 'not-found';
 </head>
 <body>
 <header class="topbar"><a class="brand" href="/"><span class="brand-mark">C</span><span>collect<span class="brand-dot">.</span><small>API INTEGRATION PLATFORM</small></span></a>
-<nav><a href="/?page=about">About</a><a href="/?page=services">Services</a><a href="/?page=contact">Contact</a><?php if ($user): ?><a href="/?page=dashboard">Dashboard</a><?php endif; ?></nav>
-<div class="account"><?php if ($user): ?><span><?=h($user['username'])?></span><a class="button button-small" href="/logout">Sign out</a><?php else: ?><a href="#account">Sign in</a><?php endif; ?></div></header>
+<nav><a href="/?page=about">About</a><a href="/?page=services">Services</a><a href="/?page=contact">Contact</a><?php if ($user): ?><a href="/?page=dashboard">Dashboard</a><?php if ($user["role"] === "admin"): ?><a href="/?page=admin">Admin</a><?php endif; ?><?php endif; ?></nav>
+<div class="account"><?php if ($user): ?><span><?=h($user['username'])?></span><a class="button button-small" href="/logout">Sign out</a><?php else: ?><a href="/?page=account">Sign in</a><?php endif; ?></div></header>
 <main class="container">
 <?php if ($error !== ''): ?><div class="notice notice-error"><?=h($error)?></div><?php endif; ?>
 <?php if ($notice !== ''): ?><div class="notice"><?=h($notice)?></div><?php endif; ?>
