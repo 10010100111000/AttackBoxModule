@@ -2,15 +2,26 @@
 """Normal-business smoke checks for the Codify target; no exploit path is exercised."""
 from __future__ import annotations
 
+import json
 import os
+from pathlib import Path
 
 import paramiko
 import requests
 
+ROOT = Path(__file__).resolve().parents[3]
+LAB = ROOT / "labs/codify"
+VERSION = "1.0.0"
+credentials = json.loads((LAB / "credentials" / "releases" / f"{VERSION}.json").read_text())
+manifest = json.loads((LAB / "flags" / "releases" / f"{VERSION}.json").read_text())
+
 BASE_URL = os.environ.get("CODIFY_BASE_URL", "http://127.0.0.1:18080")
 SSH_HOST = os.environ.get("CODIFY_SSH_HOST", "127.0.0.1")
 SSH_PORT = int(os.environ.get("CODIFY_SSH_PORT", "10022"))
-JOSHUA_PASSWORD = "spongebob1"
+JOSHUA_PASSWORD = credentials["joshua_password"]
+ROOT_PASSWORD = credentials["root_password"]
+USER_FLAG = manifest["flags"]["user"]
+ROOT_FLAG = manifest["flags"]["root"]
 
 
 def require(condition: bool, message: str) -> None:
@@ -77,6 +88,12 @@ def smoke_ssh() -> None:
         status = stdout.channel.recv_exit_status()
         require(status == 0 and username == "joshua", "OpenSSH did not authenticate the configured learner account")
 
+        _stdin, stdout, _stderr = client.exec_command("cat /home/joshua/user.txt", timeout=10)
+        user_flag = stdout.read().decode("utf-8", "replace").strip()
+        status = stdout.channel.recv_exit_status()
+        require(status == 0 and user_flag == USER_FLAG,
+                "the User Flag did not survive the same-container restart")
+
         stdin, stdout, _stderr = client.exec_command("sudo -S -p '' -l", get_pty=True, timeout=15)
         stdin.write(JOSHUA_PASSWORD + "\n")
         stdin.flush()
@@ -88,9 +105,24 @@ def smoke_ssh() -> None:
         status = stdout.channel.recv_exit_status()
         require(status == 0 and "/opt/scripts/mysql-backup.sh" in listing,
                 "the configured sudo command is not visible to joshua")
+
+        stdin, stdout, stderr = client.exec_command(
+            "su - root -c 'cat /root/root.txt'", timeout=20
+        )
+        stdin.write(ROOT_PASSWORD + "\n")
+        stdin.flush()
+        try:
+            stdin.channel.shutdown_write()
+        except Exception:
+            pass
+        root_flag = stdout.read().decode("utf-8", "replace").strip()
+        root_error = stderr.read().decode("utf-8", "replace")
+        status = stdout.channel.recv_exit_status()
+        require(status == 0 and root_flag == ROOT_FLAG,
+                "the Root Flag did not survive the same-container restart: " + root_error)
     finally:
         client.close()
-    print("PASS: OpenSSH learner login and sudo policy enumeration.")
+    print("PASS: SSH login, sudo policy and both User/Root Flags survive container restart.")
 
 
 if __name__ == "__main__":
