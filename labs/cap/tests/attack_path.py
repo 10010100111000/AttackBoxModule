@@ -36,6 +36,25 @@ print("PASS: real FTP and OpenSSH services discovered", flush=True)
 with urllib.request.urlopen(BASE + "/", timeout=8) as response:
     home = response.read()
 assert b"Security Dashboard" in home and b"Nathan" in home
+for route in (b'href="/dashboard"', b'href="/capture"', b'href="/ip"', b'href="/netstat"'):
+    assert route in home, f"visible sidebar route missing: {route!r}"
+
+with urllib.request.urlopen(BASE + "/dashboard", timeout=8) as response:
+    dashboard_page = response.read()
+assert b"Security Dashboard" in dashboard_page and b"Network activity" in dashboard_page
+
+with urllib.request.urlopen(BASE + "/ip", timeout=8) as response:
+    ip_page = response.read()
+assert b"IP Config" in ip_page and b"lo" in ip_page and b"127.0.0.1" in ip_page
+
+with urllib.request.urlopen(BASE + "/netstat", timeout=8) as response:
+    netstat_page = response.read()
+assert b"Network Status" in netstat_page and b"LISTEN" in netstat_page
+
+with urllib.request.urlopen(BASE + "/static/style.css", timeout=8) as response:
+    stylesheet = response.read()
+assert b".sidebar" in stylesheet and b".card" in stylesheet
+print("PASS: all visible sidebar destinations, live system pages and stylesheet are reachable", flush=True)
 
 # A numeric object reference is exposed by the dashboard. The seed object
 # belongs to another user's session and is intentionally downloadable unauthenticated.
@@ -103,11 +122,19 @@ print("PASS: monitoring dashboard renders real counters and hides unrelated hist
 try:
     with urllib.request.urlopen(BASE + "/capture", timeout=12) as response:
         assert response.status == 200
+        report_page = response.read()
         match = re.search(r"/data/(\d+)", response.geturl())
         assert match is not None and int(match.group(1)) >= 1
         new_id = int(match.group(1))
+        assert b"Capture details" in report_page
+        assert f'href="/download/{new_id}"'.encode() in report_page
 except urllib.error.HTTPError as err:
     raise AssertionError(f"capture endpoint failed: {err.code}") from err
+
+with urllib.request.urlopen(BASE + f"/download/{new_id}", timeout=8) as response:
+    latest_pcap = response.read()
+assert latest_pcap[:4] in (b"\xd4\xc3\xb2\xa1", b"\xa1\xb2\xc3\xd4", b"\x0a\x0d\x0d\x0a")
+print("PASS: capture report and its visible PCAP download link return a real capture", flush=True)
 with urllib.request.urlopen(BASE + "/dashboard", timeout=8) as response:
     updated_dashboard = response.read().decode("utf-8", "replace")
 assert f'href="/data/{new_id}"' in updated_dashboard, "Latest real snapshot not listed on dashboard"
