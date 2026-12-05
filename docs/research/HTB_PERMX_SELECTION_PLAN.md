@@ -30,7 +30,7 @@ The machine is not present as a Lab in the current main tree and no active PermX
 Use distinct immutable TTP{...} Flags only where each stage has a meaningful, independently retrievable objective. The exact number and placement of Flags will be decided after source inspection and player-path reproduction; do not force a Flag into every intermediate action.
 
 ## Normal business requirements
-The original PermX Chamilo host exposes the LMS login page and administrator identity; the public `permx.htb` vhost is a separate static e-learning marketing template with Home/About/Courses/Contact/Team/Testimonials pages. 0xdf observed that the marketing Contact form does not actually submit form data and that several navigation links are shallow. Do not silently turn those broken original links into fabricated working services, but do not leave a visibly clickable broken route either: either preserve its observed static behavior or make unsupported nonessential controls visibly non-interactive. The Chamilo side must retain genuine LMS behavior (login, course catalogue/course pages and normal learner flows supported by the pinned release) and real database persistence; do not reduce it to an upload endpoint.
+The original PermX Chamilo host exposes the LMS login page and administrator identity; the public `permx.test` vhost is a separate static e-learning marketing template with Home/About/Courses/Contact/Team/Testimonials pages. 0xdf observed that the marketing Contact form does not actually submit form data and that several navigation links are shallow. Do not silently turn those broken original links into fabricated working services, but do not leave a visibly clickable broken route either: either preserve its observed static behavior or make unsupported nonessential controls visibly non-interactive. The Chamilo side must retain genuine LMS behavior (login, course catalogue/course pages and normal learner flows supported by the pinned release) and real database persistence; do not reduce it to an upload endpoint.
 
 ## Implementation constraints
 - One Linux Docker target image; no Docker Compose.
@@ -77,10 +77,10 @@ Routine PR CI follows the repository's current policy: build/start/health/ports/
 ## Verified original runtime and virtual-host layout
 
 - The primary walkthrough records Ubuntu 22.04.4 LTS, Apache 2.4.52 and OpenSSH 8.9p1. It does not establish the exact PHP minor or MariaDB version. PHP 7.4 is a proposed legacy-compatible runtime, not an observed fact about the original host.
-- `permx.htb` and `www.permx.htb` return the same static e-learning marketing pages. `lms.permx.htb` serves the Chamilo login page. The public marketing site includes `index.html`, `about.html`, `courses.html`, `contact.html`, `team.html`, `testimonial.html` and `404.html` plus CSS/JS/images.
+- `permx.test` and `www.permx.test` return the same static e-learning marketing pages. `lms.permx.test` serves the Chamilo login page. The public marketing site includes `index.html`, `about.html`, `courses.html`, `contact.html`, `team.html`, `testimonial.html` and `404.html` plus CSS/JS/images.
 - The static marketing site is from the HTML Codex eLEARNING template family. Its official free-template license is CC BY 4.0 and requires retaining the visible `Designed by HTML Codex` credit. Do not remove the attribution. The exact original PermX snapshot has not yet been recovered, so do not claim that a random public GitHub fork is byte-for-byte original.
 - The original marketing Contact form sends a GET without transmitting the form fields. The other pages are static. Preserve that observed behavior; do not invent a contact backend.
-- The LMS login page identifies administrator Davis Miller (`admin@permx.htb`). Chamilo itself must remain a real LMS with its normal login/course/learner workflows and persistent MariaDB data.
+- The LMS login page identifies administrator Davis Miller (`admin@permx.test`). Chamilo itself must remain a real LMS with its normal login/course/learner workflows and persistent MariaDB data.
 
 ## Exact Web and Root mechanisms
 
