@@ -18,10 +18,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = 'Your Login Name or Password is invalid';
 }
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cronos Admin - Login</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"></head>
-<body><main class="panel"><div class="brand">Cronos <span>Administration</span></div>
-<h1>Sign in</h1><p class="muted">Network Operations Administration</p>
-<?php if ($error): ?><p class="error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
-<form action="/index.php" method="post"><label>Username</label><input name="username" required autocomplete="username"><label>Password</label><input name="password" required type="password" autocomplete="current-password"><button type="submit">Login</button></form>
-<small>Authorized access only · Cronos Network Services</small></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+    <section class="login-panel" aria-labelledby="login-heading">
+        <header class="panel-heading" id="login-heading">Login</header>
+        <div class="login-content">
+            <?php if ($error): ?>
+                <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+            <form action="/index.php" method="post">
+                <label for="username">UserName :</label>
+                <input id="username" name="username" type="text" required autocomplete="username">
+                <label for="password">Password :</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password">
+                <input class="submit" type="submit" value="Submit">
+            </form>
+        </div>
+    </section>
+
+    <section class="ad-panel" aria-labelledby="advertisement-heading">
+        <header class="panel-heading" id="advertisement-heading">Advertisement</header>
+        <div class="ad-content">
+            <div class="ad-placeholder" aria-hidden="true">Sponsored</div>
+            <p>Advertisement content is not loaded in this offline lab.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>
