@@ -58,7 +58,7 @@ $stmt->execute();
 $tid = $db->insert_id;
 
 $stmt = $db->prepare("INSERT INTO mybb_posts (tid,replyto,fid,subject,uid,username,dateline,message,visible) VALUES (?,0,?,?,?,?,?,?,1)");
-$stmt->bind_param('isissis', $tid, $forumId, $subject, $uid, $username, $now, $message);
+$stmt->bind_param('iisisis', $tid, $forumId, $subject, $uid, $username, $now, $message);
 $stmt->execute();
 $pid = $db->insert_id;
 $db->query("UPDATE mybb_threads SET firstpost=" . (int)$pid . " WHERE tid=" . (int)$tid);
