@@ -186,6 +186,13 @@ def create_app():
         description = db.Column(db.String(180), nullable=False)
         created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
+    app.extensions["markethub_models"] = {
+        "User": User, "Article": Article, "CartItem": CartItem, "Order": Order,
+        "OrderItem": OrderItem, "Entitlement": Entitlement, "FeeOffer": FeeOffer,
+        "FeeCredit": FeeCredit, "BillingMemo": BillingMemo, "GiftCard": GiftCard,
+        "WalletTransaction": WalletTransaction,
+    }
+
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(User, int(user_id))
@@ -406,10 +413,18 @@ def create_app():
         return render_template("redeem.html", result=f"Gift card redeemed. {money(amount_cents)} was added to your wallet.",
                                success=True, code=code)
 
+    configure_sqlite(app)
     return app
 
 
 def seed_database(app):
+    models = app.extensions["markethub_models"]
+    User = models["User"]
+    Article = models["Article"]
+    WalletTransaction = models["WalletTransaction"]
+    FeeOffer = models["FeeOffer"]
+    BillingMemo = models["BillingMemo"]
+    GiftCard = models["GiftCard"]
     base = Path(__file__).resolve().parent
     flag_dir = base / "flags"
     flags = {
