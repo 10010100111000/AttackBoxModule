@@ -174,6 +174,19 @@ def main():
 
     _, payroll_list = payroll_page("/payroll.php")
     assert "Payroll ledger" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
+    _, attendance_page = payroll_page("/attendance.php")
+    assert "Attendance records" in attendance_page and "Time-in AM" in attendance_page and "Time-out PM" in attendance_page
+    assert "Avery Cole" in attendance_page, "Attendance page is not backed by employee records"
+    _, filtered_attendance = payroll_page("/attendance.php?q=Avery")
+    assert "Avery Cole" in filtered_attendance and "Jordan Blake" not in filtered_attendance
+    _, departments_page = payroll_page("/department.php")
+    assert "Department directory" in departments_page and "Engineering" in departments_page and "Operations" in departments_page
+    _, positions_page = payroll_page("/position.php")
+    assert "Position directory" in positions_page and "Analyst" in positions_page and "Manager" in positions_page
+    for active_path in ("/attendance.php", "/payroll.php", "/employees.php", "/department.php", "/position.php"):
+        assert f'href="{active_path}"' in dashboard, f"Main navigation is missing {active_path}"
+    assert dashboard.count('href="#"') == 3, "Secondary modules should remain selectively represented as non-routed links"
+    print("PASS: attendance, department and position exploration pages; selected secondary navigation placeholders")
     _, signed_out = payroll_page("/logout.php")
     assert "Sign in to your account" in signed_out, "Sign out did not return to login"
     _, session_after_logout = payroll_page("/dashboard.php")
