@@ -1,0 +1,100 @@
+name: HTB Pollution acceptance
+
+on:
+  push:
+    branches: [lab/htb-pollution]
+    paths:
+      - "labs/pollution/**"
+      - ".github/workflows/pollution-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pollution-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify fixed release manifest
+        run: python3 labs/pollution/scripts/generate_release.py --version 0.1.0 --check
+
+      - name: Build target image
+        run: docker build --pull -t ttp-pollution:ci -f labs/pollution/Dockerfile labs/pollution
+
+      - name: Create isolated lab network
+        run: docker network create --internal pollution-ci-net
+
+      - name: Start one target container
+        run: |
+          set -euo pipefail
+          docker run -d --name pollution-target --network pollution-ci-net \
+            --network-alias pollution-target \
+            --network-alias collect.htb \
+            --network-alias forum.collect.htb \
+            --network-alias developers.collect.htb \
+            ttp-pollution:ci
+
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' pollution-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then
+              echo "Pollution target health: PASS"
+              exit 0
+            fi
+            if [ "$state" = unhealthy ]; then
+              docker logs pollution-target
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs pollution-target
+          echo "Pollution target did not become healthy" >&2
+          exit 1
+
+      - name: Build independent attacker image
+        run: docker build -t ttp-pollution-attacker -f labs/pollution/tests/Dockerfile.attacker labs/pollution/tests
+
+      - name: Verify normal business and service boundaries
+        env:
+          WEB_FLAG: ${{ vars.POLLUTION_WEB_FLAG }}
+        run: |
+          set -euo pipefail
+          WEB_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["web"])')
+          docker run --rm --network pollution-ci-net \
+            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
+            ttp-pollution-attacker
+
+      - name: Verify fixed flag placement and protected file permissions
+        run: |
+          set -euo pipefail
+          docker exec pollution-target php -r '
+            $u = file_get_contents("/home/victor/user.txt");
+            $r = file_get_contents("/root/root.txt");
+            if (!$u || !$r) exit(1);
+            if (posix_geteuid() !== 0) exit(1);
+            echo "Flag seed files exist: PASS\n";
+          '
+          docker exec pollution-target test "$(stat -c '%a' /root/root.txt)" = "600"
+          docker exec pollution-target test "$(stat -c '%a' /home/victor/user.txt)" = "640"
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs pollution-target 2>&1 | tail -n 160 || true
+          docker stats --no-stream pollution-target || true
+          docker image inspect ttp-pollution:ci --format 'Pollution image bytes: {{.Size}}' || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f pollution-target >/dev/null 2>&1 || true
+          docker network rm pollution-ci-net >/dev/null 2>&1 || true
