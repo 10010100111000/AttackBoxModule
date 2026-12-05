@@ -18,11 +18,11 @@ One Debian 12-slim Docker target
   TCP/80    Apache reverse proxy -> Express on TCP/3000
   TCP/3000  Express / Node.js JavaScript editor
   TCP/22    OpenSSH -> joshua
-  loopback  MariaDB server-core for the original backup utility
+  TCP/3306  Internal MariaDB (not published by Docker)
   files     /var/www/contact/tickets.db and inactive Contact source
 ```
 
-No privileged container, Docker socket, host namespace sharing, nested container, or container escape is part of this Lab. The vm2 escape reaches only the unprivileged `svc` process inside the target container.
+No privileged container, Docker socket, host namespace sharing, nested container, or container escape is part of this Lab. The vm2 escape reaches only the unprivileged `svc` process inside the target container. The database listener is internal to the target; Docker publishes only the intended player-facing ports.
 
 The original target exposed `codify.htb`. TryToPwn uses `codify.test` instead; the Challenge explains the required hosts mapping. The public and direct Express entry points remain ports 80 and 3000.
 
@@ -52,11 +52,11 @@ The original filesystem contained `/var/www/contact/index.js`, `package.json`, t
 
 ## Root backup utility
 
-The original `/opt/scripts/mysql-backup.sh` reads `/root/.creds`, prompts for a password, compares two unquoted Bash variables with `[[ $DB_PASS == $USER_PASS ]]`, then invokes `mysql` and `mysqldump` with the actual database password in their command-line arguments. The unquoted comparison is the glob-matching weakness; process argument visibility is the intended password-disclosure path. The script retains these behaviors. A real MariaDB server-core service is used as the compatible local database implementation; the exact original MySQL server version was not established by the source evidence.
+The original `/opt/scripts/mysql-backup.sh` reads `/root/.creds`, prompts for a password, compares two unquoted Bash variables with `[[ $DB_PASS == $USER_PASS ]]`, then invokes `mysql` and `mysqldump` with the actual database password in their command-line arguments. The unquoted comparison is the glob-matching weakness; process argument visibility is the intended password-disclosure path. The script retains these behaviors. A real MariaDB 10.11 server-core service is used as the compatible local database implementation; the exact original MySQL server version was not established by the source evidence. Only the small dump client binary is copied into the final image; the full MariaDB client package is confined to a discarded build stage.
 
 ## Resource strategy
 
-The first Ubuntu image build measured **577,400,631 bytes**. It was far too large for this Lab. The current build switches to Debian 12-slim and installs the MariaDB server-core/client-core packages instead of the full server meta-package. The goal remains approximately 200 MB, but the revised image must be measured before making any claim.
+The first Ubuntu image build measured **577,400,631 bytes**. The Debian 12-slim/server-core rebuild measured **360,219,299 bytes**, but startup failed because the core client package did not include `mariadb-admin`. The current revision replaces that dependency with the core `mariadb` client and copies only `mariadb-dump` from a multi-stage build. The goal remains approximately 200 MB; the revised image must be measured before making any claim.
 
 ## Known deviations and open facts
 
@@ -64,7 +64,7 @@ The first Ubuntu image build measured **577,400,631 bytes**. It was far too larg
 - Original Node.js and Express patch versions were not established. The chosen Node runtime and Express version are reconstruction choices, not upstream facts.
 - The original scan identifies Apache 2.4.52 and OpenSSH 8.9p1 Ubuntu 3ubuntu0.4; current Debian security packages will differ.
 - The original MySQL server version was not established. MariaDB 10.11-compatible server-core is a documented substitute.
-- The first image was 577,400,631 bytes. Revised image size, runtime memory, PID count, startup time, normal business, sandbox escape, SSH transition and Root path remain unverified.
+- The first Ubuntu image was 577,400,631 bytes; the first Debian image was 360,219,299 bytes. Revised size, runtime memory, PID count, startup time, normal business, sandbox escape, SSH transition and Root path remain unverified.
 
 ## Acceptance plan
 

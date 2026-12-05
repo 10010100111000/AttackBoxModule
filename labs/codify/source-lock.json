@@ -42,9 +42,11 @@
   },
   "runtime": {
     "base": "Debian 12-slim",
-    "database": "MariaDB 10.11 server-core/client-core packages; original MySQL version unknown",
+    "database": "MariaDB 10.11 server-core/client-core; original MySQL version unknown",
     "services": ["Apache", "Node.js", "Express", "vm2", "OpenSSH", "SQLite", "MariaDB"],
-    "constraints": ["single Docker target", "no privileged mode", "no Docker socket", "no container escape"]
+    "constraints": ["single Docker target", "no privileged mode", "no Docker socket", "no container escape"],
+    "database_port": "3306 internal only; not published by Docker",
+    "mariadb_dump": "copied from a discarded mariadb-client build stage; symlinked as /usr/bin/mysqldump"
   },
   "flags": {
     "count": 2,
@@ -54,14 +56,15 @@
   "resource_strategy": {
     "target_image_bytes": 200000000,
     "previous_ubuntu_image_bytes": 577400631,
+    "first_debian_image_bytes": 360219299,
     "revised_base": "Debian 12-slim",
-    "optimization": "MariaDB server-core/client-core instead of full server/client meta-packages; remove package lists and caches",
+    "optimization": "MariaDB server-core/client-core; discard full mariadb-client build stage after copying only mariadb-dump",
     "revised_size": "pending CI measurement"
   },
   "verification": {
-    "first_build": "passed on Ubuntu image, 577400631 bytes",
-    "first_smoke": "failed because HTML requested /css/style.css and /js/editor.js while files were at /style.css and /editor.js",
-    "debian_rebuild": "pending",
+    "first_ubuntu_build": "passed, 577400631 bytes; startup later validated but static URL checks failed",
+    "first_debian_build": "passed, 360219299 bytes; runtime failed because mariadb-admin was absent from client-core",
+    "second_debian_build": "pending",
     "normal_business": "pending",
     "vm2_cve_2023_30547": "pending",
     "sqlite_hash_recovery": "pending",
@@ -75,6 +78,6 @@
     "Original Node.js and Express versions were not established.",
     "Original MySQL server version was not established; MariaDB 10.11 is a disclosed compatibility substitute.",
     "Original Contact templates are reconstructed from public evidence.",
-    "The previous Ubuntu image was 577400631 bytes and failed the resource target; revised size pending."
+    "First Ubuntu and Debian image builds measured 577400631 and 360219299 bytes respectively; the next optimized build is unmeasured."
   ]
 }

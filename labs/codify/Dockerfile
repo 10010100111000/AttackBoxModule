@@ -3,6 +3,12 @@ WORKDIR /build
 COPY app/package.json ./
 RUN npm install --omit=dev --no-audit --no-fund --package-lock=false
 
+FROM debian:12-slim AS mariadb-tools
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends mariadb-client \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
 FROM debian:12-slim
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC NODE_ENV=production
 
@@ -17,6 +23,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
 
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-deps /build/node_modules /var/www/editor/node_modules
+COPY --from=mariadb-tools /usr/bin/mariadb-dump /usr/bin/mariadb-dump
 COPY app/index.js /var/www/editor/index.js
 COPY app/views/ /var/www/editor/views/
 COPY app/public/ /var/www/editor/public/
@@ -42,6 +49,7 @@ RUN set -eux; \
     mkdir -p /run/sshd /run/mysqld /var/log/codify /var/backups/mysql /opt/codify; \
     chown mysql:mysql /run/mysqld; \
     ln -sf /dev/null /home/svc/.bash_history; \
+    ln -sf /usr/bin/mariadb-dump /usr/bin/mysqldump; \
     chown -R root:svc /var/www/editor /var/www/contact; \
     find /var/www/editor /var/www/contact -type d -exec chmod 0750 {} \;; \
     find /var/www/editor /var/www/contact -type f -exec chmod 0640 {} \;; \
@@ -71,8 +79,10 @@ RUN set -eux; \
     (cd /var/www/editor && node -e 'const e=require("express/package.json"); const v=require("vm2/package.json"); if(e.version!=="4.18.2" || v.version!=="3.9.16") process.exit(1); console.log("Express="+e.version+" vm2="+v.version);'); \
     sqlite3 /var/www/contact/tickets.db 'SELECT username FROM users WHERE id=3' | grep -Fx joshua; \
     sqlite3 /var/www/contact/tickets.db 'SELECT COUNT(*) FROM tickets' | grep -Fx 2; \
+    ldd /usr/bin/mariadb-dump | tee /tmp/mariadb-dump.ldd; \
+    if grep -q 'not found' /tmp/mariadb-dump.ldd; then exit 1; fi; \
     if ldd /usr/local/bin/node | grep -q 'not found'; then exit 1; fi; \
-    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+    rm -rf /tmp/mariadb-dump.ldd /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 WORKDIR /var/www/editor
 EXPOSE 22 80 3000

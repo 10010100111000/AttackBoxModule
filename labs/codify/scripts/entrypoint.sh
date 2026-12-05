@@ -25,7 +25,7 @@ fi
 /usr/sbin/mariadbd \
   --user=mysql \
   --console \
-  --bind-address=127.0.0.1 \
+  --bind-address=0.0.0.0 \
   --port=3306 \
   --socket=/run/mysqld/mysqld.sock \
   --pid-file=/run/mysqld/mysqld.pid \
@@ -35,12 +35,12 @@ DB_PID=$!
 DB_READY=0
 for _ in $(seq 1 60); do
   if [[ -f /var/lib/mysql/.codify-initialized ]]; then
-    if mariadb-admin --socket=/run/mysqld/mysqld.sock --user=root --password="$ROOT_PASSWORD" ping --silent >/dev/null 2>&1; then
+    if mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock --user=root --password="$ROOT_PASSWORD" --batch --skip-column-names -e 'SELECT 1' >/dev/null 2>&1; then
       DB_READY=1
       break
     fi
   else
-    if mariadb-admin --socket=/run/mysqld/mysqld.sock --user=root ping --silent >/dev/null 2>&1; then
+    if mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock --user=root --batch --skip-column-names -e 'SELECT 1' >/dev/null 2>&1; then
       DB_READY=1
       break
     fi
@@ -58,6 +58,9 @@ ALTER USER 'root'@'localhost' IDENTIFIED BY '${ROOT_PASSWORD}';
 CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY '${ROOT_PASSWORD}';
 ALTER USER 'root'@'127.0.0.1' IDENTIFIED BY '${ROOT_PASSWORD}';
 GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION;
+CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '${ROOT_PASSWORD}';
+ALTER USER 'root'@'%' IDENTIFIED BY '${ROOT_PASSWORD}';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
 CREATE DATABASE IF NOT EXISTS codify;
 CREATE TABLE IF NOT EXISTS codify.backup_inventory (
   id INT PRIMARY KEY,
@@ -72,7 +75,7 @@ SQL
   touch /var/lib/mysql/.codify-initialized
 fi
 
-mariadb-admin --socket=/run/mysqld/mysqld.sock --user=root --password="$ROOT_PASSWORD" ping --silent >/dev/null
+mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock --user=root --password="$ROOT_PASSWORD" --batch --skip-column-names -e 'SELECT 1' >/dev/null
 
 /usr/sbin/sshd -D -e &
 SSHD_PID=$!
