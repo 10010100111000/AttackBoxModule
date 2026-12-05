@@ -26,8 +26,8 @@ response = session.post(
     ],
     timeout=12,
 )
-assert response.status_code == 200 and "Success!" in response.text, (
-    "Native ONA login did not report success",
+assert response.status_code == 200 and "el('loggedin_user').innerHTML = 'admin';" in response.text, (
+    "Native ONA xajax login did not establish the admin session",
     response.status_code,
     response.text[:1200],
 )
