@@ -3121,10 +3121,10 @@
       ],
       "e2e_ci_type": "dedicated_lab_full_chain",
       "published_image": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-7ca5f2b46dd5",
-      "published_commit": "7ca5f2b46dd52d7aea88cd265442939ad33506c5",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491304333",
-      "published_image_digest": "sha256:08dcbea20c568fbd1246f285ce7a73d6d8629db5d9ad3355112edcc268e4e3b8"
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-f766177e0259",
+      "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
+      "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6"
     }
   ],
   "backlog": [
