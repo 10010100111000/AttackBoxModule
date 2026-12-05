@@ -26,7 +26,7 @@ for route in ("/dashboard", "/capture", "/ip", "/netstat"):
 read_page("/dashboard", ("Security Dashboard", "Network activity", "Recent captures", "New Snapshot"))
 read_page("/ip", ("IP Config", "<pre>", "lo", "127.0.0.1"))
 read_page("/netstat", ("Network Status", "<pre>", "LISTEN"))
-read_page("/data/0", ("Snapshot", "Download PCAP"))
+read_page("/data/0", ("Capture 0", "Download PCAP"))
 with urllib.request.urlopen("http://127.0.0.1/download/0", timeout=3) as response:
     assert response.status == 200
 read_page("/static/style.css", (".sidebar", ".card", "@media(max-width:750px)"))
