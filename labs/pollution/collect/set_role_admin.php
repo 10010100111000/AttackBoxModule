@@ -21,4 +21,5 @@ $stmt->bind_param('i', $_SESSION['user_id']);
 $stmt->execute();
 $_SESSION['role'] = 'admin';
 $db->query("INSERT INTO api_audit (actor,action) VALUES ('" . $db->real_escape_string((string)$_SESSION['username']) . "','role updated')");
-echo json_encode(['status' => 'role updated']);
+header('Location: /admin', true, 302);
+exit;
