@@ -36,10 +36,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    document.querySelectorAll(".code-link").forEach(link => {
-        link.addEventListener("click", event => {
-            event.preventDefault();
-            if (editor) editor.value = link.getAttribute("data-code") || "";
+    document.querySelectorAll(".code-link").forEach(button => {
+        button.addEventListener("click", () => {
+            if (!editor) return;
+            editor.value = button.getAttribute("data-code") || "";
+            editor.focus();
         });
     });
 
