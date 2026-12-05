@@ -4,9 +4,9 @@
 
 **Status: E2E passed; awaiting merge.** The Chemistry implementation is complete on `lab/htb-chemistry-single-machine`; it is awaiting a single consolidated PR. It uses one Linux target image and one target container. The disposable player and CI callback service are test-only and are never published.
 
-Latest full acceptance CI: [#47223441825](https://github.com/10010100111000/AttackBoxModule/actions/runs/47223441825) — **all checks passed**. The independent player completed the real CIF upload → pymatgen CVE-2024-23346 RCE → live SQLite credential recovery → SSH `rosa`/User Flag → SSH local forward → aiohttp CVE-2024-23334 traversal → Root SSH/Root Flag chain. Both Flags matched the immutable release manifest and Challenge answers.
+Latest full acceptance CI: [#47490810803](https://github.com/10010100111000/AttackBoxModule/actions/runs/47490810803) — **all checks passed**. The independent player completed the real CIF upload → pymatgen CVE-2024-23346 RCE → live SQLite credential recovery → SSH `rosa`/User Flag → SSH local forward → aiohttp CVE-2024-23334 traversal → Root SSH/Root Flag chain. Both Flags matched the immutable release manifest and Challenge answers.
 
-The same run also passed ordinary Flask business regression, `tini` PID 1 supervision, UID 1001/loopback firewall isolation, exact root-only Flag-source and destination ownership/modes, restart health and Flag permission persistence. The target image is 219,902,149 bytes (about 209.7 MiB); measured steady-state use is 107.4 MiB RAM / 12 PIDs with a 1.367 GiB CI memory limit. GHCR publication is intentionally deferred until merge to `main`.
+The same run also passed ordinary Flask business regression (registration, duplicate-user handling, invalid/valid login, missing-file and extension validation, malformed-CIF feedback, structure analysis, per-user isolation and deletion), `tini` PID 1 supervision, UID 1001/loopback firewall isolation, exact root-only Flag-source and destination ownership/modes, restart health, Flag permission persistence, and post-restart login plus persisted CIF-file/record analysis and deletion. The target image is 219,902,149 bytes (about 209.7 MiB); measured steady-state use is 107.4 MiB RAM / 12 PIDs with a 1.367 GiB CI memory limit. GHCR publication is intentionally deferred until merge to `main`.
 
 ## Upstream evidence
 
@@ -47,7 +47,7 @@ The structure view uses the real `pymatgen.io.cif.CifParser.parse_structures()` 
 4. A separate root-owned aiohttp 3.9.1 site listens only on `127.0.0.1:8080`. The original iptables OUTPUT owner rule rejects TCP/8080 for UID 1001 (`app`); the player reaches the site as `rosa` through an SSH local port forward.
 5. The monitor has only three server routes: `/`, `/list_services`, and `/assets/*`. The static route uses `follow_symlinks=True`, preserving CVE-2024-23334. The traversal exposes the root SSH private key, which grants a real root SSH session and the Root Flag.
 
-The Start/Stop controls and Check Attacks UI are not represented as additional HTTP APIs. The original monitoring application's only interactive server request is `/list_services`.
+The Start/Stop and Check Attacks controls are intentionally disabled secondary UI elements; no fake service-control or attack-event APIs are exposed. List Services is the only active monitor interaction and queries the live `/list_services` route. The CPU, memory and disk cards are reference status labels from the reconstructed page, not live telemetry.
 
 ## Pinned components and known differences
 
