@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Neo4j's Log4j hostName converter calls InetAddress.getLocalHost().
+# The platform smoke runner starts images with --network none, where Docker's
+# generated container hostname may not resolve. Add a loopback hosts entry
+# before Neo4j starts so the real database can initialize without DNS.
+container_hostname="$(hostname 2>/dev/null || true)"
+if [[ -n "$container_hostname" ]] && ! getent hosts "$container_hostname" >/dev/null 2>&1; then
+    printf '127.0.1.1 %s\n' "$container_hostname" >> /etc/hosts
+fi
+
 set -a
 source /etc/graphasm/app.env
 set +a
