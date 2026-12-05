@@ -71,23 +71,29 @@ def main() -> None:
         remote = r"""set +e
 monitor_file=$(mktemp /tmp/codify-proc.XXXXXX)
 (
-  needle="/usr/bin/my"
-  needle="${needle}sql "
-  pflag="-"
-  pflag="${pflag}p"
+  mysql_path="/usr/bin/my"
+  mysql_path="${mysql_path}sql"
+  dump_path="/usr/bin/mysqld"
+  dump_path="${dump_path}ump"
   for i in $(seq 1 20000); do
     for f in /proc/[0-9]*/cmdline; do
       [ -r "$f" ] || continue
       args=""
+      is_client=0
+      has_password=0
       while IFS= read -r -d '' arg || [ -n "$arg" ]; do
         args="${args}${arg} "
+        case "$arg" in
+          "$mysql_path"|"$dump_path") is_client=1 ;;
+        esac
+        case "$arg" in
+          -p?*) has_password=1 ;;
+        esac
       done < "$f"
-      case "$args" in
-        *"$needle"*"$pflag"*)
-          printf '%s\n' "$args" > "$monitor_file"
-          exit 0
-          ;;
-      esac
+      if [[ "$is_client" -eq 1 && "$has_password" -eq 1 ]]; then
+        printf '%s\\n' "$args" > "$monitor_file"
+        exit 0
+      fi
     done
     sleep 0.001
   done
@@ -116,7 +122,8 @@ exit "$backup_status"
                 "the unprivileged /proc monitor did not observe a MySQL client process: " + output[-3000:])
         observed_line = next(
             (line.strip() for line in output.splitlines()
-             if line.strip().startswith("/usr/bin/mysql ")),
+             if line.strip().startswith("/usr/bin/mysql ")
+             or line.strip().startswith("/usr/bin/mysqldump ")),
             ""
         )
         require(observed_line, "the MySQL process arguments were not captured: " + output[-3000:])
