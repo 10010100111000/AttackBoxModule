@@ -5,5 +5,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssh-client 
 WORKDIR /attacker
 COPY e2e.py /attacker/e2e.py
 COPY business.py /attacker/business.py
+COPY business_after_restart.py /attacker/business_after_restart.py
 COPY root_stage.py /attacker/root_stage.py
 CMD ["python", "/attacker/e2e.py"]
