@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "campus-hub",
-  "status": "implementation_pending_ci",
+  "status": "ci_passed_pending_manual_review",
   "application": {
     "name": "CampusHub",
     "description": "简体中文高校统一身份认证与综合服务门户，用于业务逻辑漏洞教学重建",
@@ -107,10 +107,15 @@
     "php_lint": "passed",
     "flag_check": "passed",
     "writeup_sync": "passed",
-    "docker_build": "passed_apache_variant",
-    "healthcheck": "failed_apache_vhost_config_then_switching_to_php_cli",
-    "player_http_e2e": "pending",
-    "restart_persistence": "pending",
-    "image_size_bytes": 508473195
+    "docker_build": "passed",
+    "healthcheck": "passed",
+    "player_http_e2e": "passed",
+    "restart_persistence": "passed",
+    "image_size_bytes": 116516353,
+    "image_size_mib": 111.1,
+    "runtime_memory": "14.47 MiB / 384 MiB",
+    "runtime_pids": 1,
+    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47546610215",
+    "github_actions_commit": "699ef25bda01407db0766965879288081a764a1c"
   }
 }
