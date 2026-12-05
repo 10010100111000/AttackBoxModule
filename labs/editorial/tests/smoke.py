@@ -51,6 +51,9 @@ assert 'id="preview-status"' in upload_html
 assert "function clearCoverPreview()" in upload_html
 assert "coverUrl.addEventListener('input',clearCoverPreview)" in upload_html
 assert "coverFile.addEventListener('change',clearCoverPreview)" in upload_html
+assert "const requestRevision=coverRevision" in upload_html
+assert "if(requestRevision!==coverRevision)return" in upload_html
+assert "coverImage.addEventListener('error'" in upload_html
 print("PASS: cover preview state is invalidated when the URL or selected file changes", flush=True)
 assert b"ideas" in get("/about")
 assert json.loads(get("/healthz"))["status"] == "ok"
