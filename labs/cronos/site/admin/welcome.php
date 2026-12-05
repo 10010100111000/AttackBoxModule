@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <option value="traceroute">traceroute</option>
         <option value="ping -c 1">ping</option>
     </select>
-    <input type="text" name="host" value="8.8.8.8" required>
+    <input type="text" name="host" value="8.8.8.8">
     <input type="submit" value="Execute!">
 </form>
 <br>
