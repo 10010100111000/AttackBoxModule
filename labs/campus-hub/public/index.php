@@ -39,7 +39,7 @@ function campus_header(string $title, ?array $user): void
         echo '<a href="/index.php?page=account">个人中心</a>';
         echo '</nav><div class="userbox">';
         echo '<span>' . campus_h($user['display_name']) . '</span>';
-        echo '<span class="role">' . campus_h($user['role']) . '</span>';
+        echo '<span class="role">' . campus_h(campus_role_label((string) $user['role'])) . '</span>';
         echo campus_form('logout');
         echo '<button class="link-button" type="submit">退出</button>' . campus_end_form();
         echo '</div>';
@@ -162,7 +162,8 @@ function campus_account_page(array $user): void
     echo '<div class="grid two">';
     echo '<section class="card"><h2>基本资料</h2><dl class="details">';
     foreach (['display_name' => '姓名', 'student_no' => '学号 / 工号', 'username' => '统一身份账号', 'role' => '账号角色', 'department' => '所属院系'] as $key => $label) {
-        echo '<dt>' . campus_h($label) . '</dt><dd>' . campus_h($user[$key]) . '</dd>';
+        $value = $key === 'role' ? campus_role_label((string) $user[$key]) : $user[$key];
+        echo '<dt>' . campus_h($label) . '</dt><dd>' . campus_h($value) . '</dd>';
     }
     echo '<dt>校园邮箱</dt><dd>' . campus_h($user['email']) . '</dd>';
     echo '<dt>邮箱认证</dt><dd>' . ((int) $user['email_verified'] === 1 ? '<span class="status ok">已认证</span>' : '<span class="status warn">待认证</span>') . '</dd>';
@@ -182,7 +183,7 @@ function campus_account_page(array $user): void
     } else {
         echo '<table><thead><tr><th>时间</th><th>事件</th><th>记录</th></tr></thead><tbody>';
         foreach ($rows as $row) {
-            echo '<tr><td>' . campus_h($row['created_at']) . '</td><td>' . campus_h($row['event_type']) . '</td><td>' . campus_h($row['note']) . '</td></tr>';
+            echo '<tr><td>' . campus_h($row['created_at']) . '</td><td>' . campus_h(campus_identity_event_label((string) $row['event_type'])) . '</td><td>' . campus_h($row['note']) . '</td></tr>';
         }
         echo '</tbody></table>';
     }
@@ -375,7 +376,7 @@ function campus_card_page(array $user): void
     }
     if ($order) {
         echo '<section class="card section"><h2>充值订单 ' . campus_h($order['order_no']) . '</h2>';
-        echo '<p>金额：<strong>' . campus_money((int) $order['amount_cents']) . '</strong>　状态：' . campus_h($order['status']) . '</p>';
+        echo '<p>金额：<strong>' . campus_money((int) $order['amount_cents']) . '</strong>　状态：' . campus_h(campus_order_status_label((string) $order['status'])) . '</p>';
         echo '<p class="muted small">网关流水号：' . campus_h($order['gateway_txn_id']) . '</p>';
         if ($order['status'] === 'pending') {
             echo campus_form('simulate_topup');
@@ -396,7 +397,7 @@ function campus_card_page(array $user): void
         echo '<table class="section-table"><thead><tr><th>支付单</th><th>金额</th><th>授权时余额</th><th>状态</th><th>操作</th></tr></thead><tbody>';
         foreach ($intentRows as $intent) {
             echo '<tr><td>#' . campus_h($intent['id']) . '</td><td>' . campus_money((int) $intent['amount_cents']) . '</td>';
-            echo '<td>' . campus_money((int) $intent['balance_snapshot_cents']) . '</td><td>' . campus_h($intent['status']) . '</td><td>';
+            echo '<td>' . campus_money((int) $intent['balance_snapshot_cents']) . '</td><td>' . campus_h(campus_payment_status_label((string) $intent['status'])) . '</td><td>';
             if ($intent['status'] === 'authorized') {
                 echo campus_form('settle_card_payment');
                 echo '<input type="hidden" name="intent_id" value="' . campus_h($intent['id']) . '"><button class="secondary" type="submit">确认结算</button>' . campus_end_form();
@@ -413,7 +414,7 @@ function campus_card_page(array $user): void
     $transactions->execute([(int) $user['id']]);
     echo '<section class="card section"><h2>校园卡交易记录</h2><table><thead><tr><th>时间</th><th>类型</th><th>金额</th><th>参考编号</th><th>说明</th></tr></thead><tbody>';
     foreach ($transactions->fetchAll() as $transaction) {
-        echo '<tr><td>' . campus_h($transaction['created_at']) . '</td><td>' . campus_h($transaction['transaction_type']) . '</td>';
+        echo '<tr><td>' . campus_h($transaction['created_at']) . '</td><td>' . campus_h(campus_transaction_type_label((string) $transaction['transaction_type'])) . '</td>';
         echo '<td>' . campus_money((int) $transaction['amount_cents']) . '</td><td>' . campus_h($transaction['reference']) . '</td>';
         echo '<td>' . campus_h($transaction['note']) . '</td></tr>';
     }
@@ -465,7 +466,7 @@ function campus_repairs_page(array $user): void
             echo '<tr><td>#' . campus_h($ticket['id']) . ' ' . campus_h($ticket['title']) . '</td>';
             echo '<td>' . campus_h($ticket['student_name']) . '</td>';
             echo '<td>' . campus_h($ticket['asset_tag'] . ' ' . $ticket['asset_name']) . '</td>';
-            echo '<td>' . campus_h($ticket['room']) . '</td><td>' . campus_h($ticket['status']) . '</td>';
+            echo '<td>' . campus_h($ticket['room']) . '</td><td>' . campus_h(campus_repair_status_label((string) $ticket['status'])) . '</td>';
             echo '<td><a href="/index.php?page=repair_detail&id=' . campus_h($ticket['id']) . '">查看</a>';
             if ($user['role'] === 'repair_staff' || $user['role'] === 'admin') {
                 echo campus_form('update_repair', 'class="inline-form"');
@@ -606,7 +607,7 @@ function campus_admin_page(array $user): void
     echo '<section class="card"><h2>用户与角色</h2><table><thead><tr><th>学号 / 工号</th><th>姓名</th><th>邮箱</th><th>角色</th><th>账号状态</th></tr></thead><tbody>';
     foreach ($users as $row) {
         echo '<tr><td>' . campus_h($row['student_no']) . '</td><td>' . campus_h($row['display_name']) . '</td>';
-        echo '<td>' . campus_h($row['email']) . '</td><td>' . campus_h($row['role']) . '</td>';
+        echo '<td>' . campus_h($row['email']) . '</td><td>' . campus_h(campus_role_label((string) $row['role'])) . '</td>';
         echo '<td>' . ((int) $row['active'] === 1 ? '正常' : '待激活') . ' / ' . ((int) $row['email_verified'] === 1 ? '邮箱已认证' : '邮箱待认证') . '</td></tr>';
     }
     echo '</tbody></table></section>';
@@ -622,7 +623,7 @@ function campus_admin_page(array $user): void
         echo '<table><thead><tr><th>目标用户</th><th>操作人</th><th>原角色</th><th>新角色</th><th>记录</th></tr></thead><tbody>';
         foreach ($logs as $log) {
             echo '<tr><td>' . campus_h($log['target_name']) . '</td><td>' . campus_h($log['actor_name']) . '</td>';
-            echo '<td>' . campus_h($log['old_role']) . '</td><td>' . campus_h($log['new_role']) . '</td><td>' . campus_h($log['note']) . '</td></tr>';
+            echo '<td>' . campus_h(campus_role_label((string) $log['old_role'])) . '</td><td>' . campus_h(campus_role_label((string) $log['new_role'])) . '</td><td>' . campus_h($log['note']) . '</td></tr>';
         }
         echo '</tbody></table>';
     }

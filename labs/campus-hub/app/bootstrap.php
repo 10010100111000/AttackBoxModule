@@ -48,6 +48,57 @@ function campus_money(int $cents): string
     return '¥' . number_format($cents / 100, 2);
 }
 
+function campus_role_label(string $role): string
+{
+    return [
+        'student' => '学生',
+        'teacher' => '教师',
+        'repair_staff' => '后勤维修',
+        'admin' => '系统管理员',
+    ][$role] ?? $role;
+}
+
+function campus_identity_event_label(string $event): string
+{
+    return [
+        'account_activated' => '统一身份认证完成',
+        'email_changed' => '联系邮箱变更',
+    ][$event] ?? $event;
+}
+
+function campus_order_status_label(string $status): string
+{
+    return [
+        'pending' => '待支付',
+        'paid' => '已支付',
+    ][$status] ?? $status;
+}
+
+function campus_payment_status_label(string $status): string
+{
+    return [
+        'authorized' => '待确认',
+        'paid' => '已结算',
+    ][$status] ?? $status;
+}
+
+function campus_transaction_type_label(string $type): string
+{
+    return [
+        'topup' => '校园卡充值',
+        'canteen_payment' => '食堂消费',
+    ][$type] ?? $type;
+}
+
+function campus_repair_status_label(string $status): string
+{
+    return [
+        'submitted' => '待受理',
+        'processing' => '处理中',
+        'completed' => '已完成',
+    ][$status] ?? $status;
+}
+
 function campus_redirect(string $page, array $query = []): never
 {
     $query = array_merge(['page' => $page], $query);
