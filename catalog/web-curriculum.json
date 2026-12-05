@@ -3061,10 +3061,10 @@
         "challenges/sau-user-foothold/Sau User Foothold.md"
       ],
       "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-14a2b7a68c67",
-      "published_commit": "14a2b7a68c67850baaea1c6a4320c8a791892c3c",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47487812472",
-      "published_image_digest": "sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301"
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-144696356248",
+      "published_commit": "14469635624854287f1005beb88cbc4205f86120",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47488248014",
+      "published_image_digest": "sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7"
     }
   ],
   "backlog": [

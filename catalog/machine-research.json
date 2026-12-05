@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Sau 已通过 PR #224 合并 main，并发布 GHCR 镜像 sau-latest / sau-sha-14a2b7a68c67（digest sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301）。用户限定的 User 阶段完整玩家链、正常业务、Flag/Challenge 绑定和 Writeup 同步均通过；原机 Root/systemd Pager 阶段明确排除。下一台候选不自动启动，等待用户选择。",
+    "note": "Sau 已通过 PR #224 合并 main，GHCR 最新镜像与不可变标签 sau-sha-144696356248 已发布（CI #47488248014，digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7）。用户限定的 User 阶段完整玩家链、正常业务、Flag/Challenge 绑定和 Writeup 同步均通过；原机 Root/systemd Pager 阶段明确排除。下一台候选不自动启动，等待用户选择。",
     "items": [
       {
         "platform": "htb",
@@ -302,7 +302,7 @@
           "Maltrail failed-login command injection yields the puma service account and User Flag"
         ],
         "merge_status": "merged_main_user_stage_only_ghcr_published",
-        "note": "PR #224 merged as 14a2b7a68c67850baaea1c6a4320c8a791892c3c. User-only full-chain E2E #47487340876 passed; GHCR published sau-latest and immutable sau-sha-14a2b7a68c67, digest sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301. Original Root/systemd Pager stage is explicitly excluded."
+        "note": "PR #224 merged as 14a2b7a68c67850baaea1c6a4320c8a791892c3c. User-only full-chain E2E #47487340876 passed. GHCR latest and immutable tag sau-sha-144696356248 published on main in CI #47488248014; digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7. Original Root/systemd Pager stage is explicitly excluded."
       }
     ],
     "selected_next_new_lab": null
