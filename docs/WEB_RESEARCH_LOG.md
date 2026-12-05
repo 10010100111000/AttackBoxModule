@@ -1005,3 +1005,52 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 - Discourse、WordPress + Nginx Cache 作为补充，只有在真实漏洞覆盖有明显增益时才加入。
 - 目标是最小真实项目集合，不追求项目数量或技术栈数量。
 - 本轮只做源码/版本研究与计划更新，没有开始 Lab 实现。
+
+
+## Round 17 — 2026-12-05 — 决定采用单一自研 SaaS 承载大量真实 Header 漏洞机制
+
+用户明确反馈：仅靠 Nextcloud 两个漏洞远远不够；若自研业务更高效，可以由助手编写代码。方向调整如下：
+
+### 决策
+
+- 不再以部署 Nextcloud、Concrete CMS、Discourse、WordPress、Weblate 等多套完整应用作为默认方案。
+- 改为一个**完整的模块化 SaaS（Modular Monolith）**，使用成熟开源 SaaS Starter 作为骨架，由我们实现业务模块和真实漏洞机制。
+- 这不是 bWAPP 式漏洞演示站：页面、路由、用户、租户、权限、邮件、文件、项目、API、Webhook、审计和管理后台均须构成正常业务流程。
+- 每个正式漏洞机制都必须追溯真实 HackerOne/CVE/安全公告/修复提交。若原产品不直接运行在最终靶机中，应明确标注为“真实漏洞机制复现”，不可冒称原产品源码复现或原产品 CVE。
+- 研究目标先建立至少 30 个真实报告驱动的候选场景；最终纳入数量以证据、可复现性和业务完整性为准，不为凑数虚构漏洞。
+
+### 开源骨架初筛
+
+1. **[nextjs/saas-starter](https://github.com/nextjs/saas-starter)**：MIT License。README 说明其包含 Next.js、TypeScript、Drizzle、shadcn/ui、用户/团队 CRUD、Owner/Member RBAC、JWT Cookie 登录、Activity Log。package.json 当前使用 PostgreSQL 与 postgres 驱动；需评估 SQLite 适配、稳定版本固定、移除不需要的 Stripe 等依赖后再决定 fork。
+2. **[boxyhq/saas-starter-kit](https://github.com/boxyhq/saas-starter-kit)**：Apache-2.0。包含 SAML SSO、Svix Webhook、Retraced Audit Log 等企业功能，但集成依赖较多，优先参考业务模式，不默认整套引入。
+3. **[ixartz/SaaS-Boilerplate](https://github.com/ixartz/SaaS-Boilerplate)**：MIT，包含多租户、角色权限、日志、测试等；当前 package 依赖 Clerk，且 Node >=24、PGlite 等需评估是否适合完全自托管的单容器。
+4. 目前暂定以 nextjs/saas-starter 为首选轻量骨架候选，尚未 fork、尚未创建业务代码；在锁定之前需完成版本/依赖/许可证审查。
+
+### SaaS 业务模块
+
+- Account & Identity：注册、登录、密码重置、邮箱验证、会话、邀请、SSO/OAuth。
+- Organizations & Members：组织/Workspace、多租户、成员、角色、权限。
+- Projects & Tasks：项目、任务、评论、附件、活动流。
+- Files & Sharing：文件上传/下载/预览、版本、分享链接、外部导入。
+- API & Integrations：REST API、API Token、Webhook、回调、集成。
+- Notifications & Mail：邀请、重置、项目通知、邮件模板、站内通知。
+- Admin & Audit：管理员后台、登录历史、审计日志、API 使用记录。
+- Gateway & Cache：真实反向代理、Host 路由、缓存、HTTP/1.1 与 HTTP/2 入口。
+
+### 覆盖方向
+
+候选至少覆盖 Host/Authority、Forwarded/X-Forwarded-*、客户端 IP 信任、Origin/CORS/Referer/Sec-Fetch、缓存键/Vary/Cache Deception、Method/Path Override、User-Agent/Referer/XFF/Host 日志与输出注入、CRLF、HTTP/1.1/HTTP/2 解析差异、Request Smuggling 等。具体场景逐一配对真实公开报告和修复证据。
+
+### 部署原则
+
+- 一个 Docker 镜像、一个 Docker 容器，不用 Docker Compose。
+- 默认一个 SaaS 应用 + 一个真实 Nginx Gateway/Proxy Cache + SQLite/本地文件存储。
+- 若 HTTP desync 场景需要其他真实代理/后端，可在同容器内加真实组件，但不增加整套业务应用，也不编写模拟协议解析器。
+- 不依赖外部托管数据库、身份、邮件或缓存服务完成玩家流程。
+
+### 下一阶段
+
+1. 继续收集与筛选真实报告，建立至少 30 个候选场景的证据矩阵。
+2. 对 nextjs/saas-starter 等骨架进行依赖与自托管适配审查。
+3. 完成 SaaS IA、数据模型、业务流程和 Header 漏洞映射。
+4. 再创建 Lab 代码；先实现完整正常业务，再逐项实现报告驱动的漏洞机制。
