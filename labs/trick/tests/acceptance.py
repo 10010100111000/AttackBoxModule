@@ -129,7 +129,7 @@ def main():
     _, filtered = payroll_page("/employees.php?q=Avery")
     assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
     if os.environ.get("BUSINESS_ONLY") == "1":
-        _, persisted_employee = payroll_page("/employees.php?q=TTP Restart Persistence")
+        _, persisted_employee = payroll_page("/employees.php?" + urlencode({"q": "TTP Restart Persistence"}))
         assert "TTP Restart Persistence" in persisted_employee, "Employee data did not survive container restart"
     else:
         _, persisted_employee = payroll_page("/employees.php", {
