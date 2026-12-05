@@ -36,6 +36,9 @@ function campus_header(string $title, ?array $user): void
         if ($user['role'] === 'admin') {
             echo '<a href="/index.php?page=admin">系统管理</a>';
         }
+        if ($user['role'] === 'support_staff') {
+            echo '<a href="/index.php?page=support_lookup">服务台查询</a>';
+        }
         echo '<a href="/index.php?page=account">个人中心</a>';
         echo '</nav><div class="userbox">';
         echo '<span>' . campus_h($user['display_name']) . '</span>';
@@ -94,6 +97,11 @@ function campus_home(array $user): void
         $cards = [
             ['维修工单', '查看待处理报修申请并更新处理状态。', 'repairs'],
             ['个人中心', '查看个人账号和联系方式。', 'account'],
+        ];
+    } elseif ($user['role'] === 'support_staff') {
+        $cards = [
+            ['服务台查询', '核对校园账号状态和课程成员信息。', 'support_lookup'],
+            ['个人中心', '查看服务台账号资料。', 'account'],
         ];
     } else {
         $cards = [
@@ -598,6 +606,88 @@ function campus_teacher_page(array $user): void
     echo '<button type="submit">保存成员角色</button>' . campus_end_form() . '</section>';
 }
 
+function campus_support_lookup_page(array $user): void
+{
+    $pdo = campus_db();
+    campus_page_title('信息化服务台', '课程成员查询', '根据学号、统一身份账号或校园邮箱查询账号状态及课程角色。');
+
+    $type = (string) ($_GET['type'] ?? 'username');
+    $identifier = trim((string) ($_GET['identifier'] ?? ''));
+    $columns = [
+        'username' => 'username',
+        'email' => 'email',
+        'student_no' => 'student_no',
+        'id' => 'id',
+    ];
+
+    echo '<section class="card narrow"><h2>账号查询</h2>';
+    echo '<form method="get" action="/index.php">';
+    echo '<input type="hidden" name="page" value="support_lookup">';
+    echo '<label>查询字段<select name="type">';
+    echo '<option value="username"' . ($type === 'username' ? ' selected' : '') . '>统一身份账号</option>';
+    echo '<option value="email"' . ($type === 'email' ? ' selected' : '') . '>校园邮箱</option>';
+    echo '<option value="student_no"' . ($type === 'student_no' ? ' selected' : '') . '>学号 / 工号</option>';
+    echo '<option value="id"' . ($type === 'id' ? ' selected' : '') . '>用户编号</option>';
+    echo '</select></label>';
+    echo '<label>查询内容<input name="identifier" value="' . campus_h($identifier) . '" required></label>';
+    echo '<button type="submit">查询账号</button></form>';
+
+    if ($identifier === '') {
+        echo '<p class="muted">请输入查询条件。</p></section>';
+        return;
+    }
+    if (!isset($columns[$type])) {
+        echo '<p class="muted">查询字段无效。</p></section>';
+        return;
+    }
+
+    $statement = $pdo->prepare(
+        'SELECT id, student_no, display_name, email, role, active
+         FROM users WHERE ' . $columns[$type] . ' = ? AND active = 1 LIMIT 1'
+    );
+    $statement->execute([$type === 'id' ? (int) $identifier : $identifier]);
+    $target = $statement->fetch();
+    if (!$target) {
+        echo '<p class="notice error">未找到该账号或账号尚未激活。</p></section>';
+        return;
+    }
+
+    echo '<p class="notice success">查询结果：账号存在且处于激活状态。</p>';
+    echo '<p class="muted small">为避免普通用户读取个人资料，基础查询仅返回账号状态。</p>';
+    echo '</section>';
+
+    $roleQuery = 'SELECT c.course_code, c.title, r.role, r.note
+                  FROM course_role_assignments r
+                  JOIN courses c ON c.id = r.course_id
+                  WHERE r.user_id = ?';
+    $params = [(int) $target['id']];
+    if ($user['role'] === 'teacher') {
+        $roleQuery .= ' AND c.teacher_id = ?';
+        $params[] = (int) $user['id'];
+    } elseif (!in_array($user['role'], ['admin', 'support_staff'], true)) {
+        // Ordinary learners receive no course-role rows, but the account lookup above remains reachable.
+        $roleQuery .= ' AND 1 = 0';
+    }
+    $roleQuery .= ' ORDER BY c.course_code';
+    $roles = $pdo->prepare($roleQuery);
+    $roles->execute($params);
+    $rows = $roles->fetchAll();
+
+    echo '<section class="card section"><h2>课程角色信息</h2>';
+    if (!$rows) {
+        echo '<p class="muted">当前查询身份没有可查看的课程角色信息。</p>';
+    } else {
+        echo '<table><thead><tr><th>课程</th><th>课程角色</th><th>备注</th></tr></thead><tbody>';
+        foreach ($rows as $row) {
+            echo '<tr><td>' . campus_h($row['course_code'] . ' ' . $row['title']) . '</td>';
+            echo '<td>' . campus_h(campus_course_role_label((string) $row['role'])) . '</td>';
+            echo '<td>' . campus_h($row['note']) . '</td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+    echo '</section>';
+}
+
 function campus_admin_page(array $user): void
 {
     campus_require_role(['admin']);
@@ -654,6 +744,23 @@ if ($page !== 'account' && $page !== 'home' && (int) $user['active'] !== 1) {
     campus_redirect('activate');
 }
 
+// These lookups run before the shared page header sends response headers.
+if ($page === 'support_lookup' && !empty($_GET['identifier'])) {
+    $lookupType = (string) ($_GET['type'] ?? 'username');
+    $lookupColumns = ['username' => 'username', 'email' => 'email', 'student_no' => 'student_no', 'id' => 'id'];
+    if (isset($lookupColumns[$lookupType])) {
+        $lookupCheck = campus_db()->prepare(
+            'SELECT 1 FROM users WHERE ' . $lookupColumns[$lookupType] . ' = ? AND active = 1 LIMIT 1'
+        );
+        $lookupCheck->execute([
+            $lookupType === 'id' ? (int) $_GET['identifier'] : (string) $_GET['identifier']
+        ]);
+        if (!$lookupCheck->fetchColumn()) {
+            http_response_code(404);
+        }
+    }
+}
+
 // Resolve student ownership before the shared page header sends response headers.
 if ($page === 'repair_detail' && $user['role'] === 'student') {
     $accessCheck = campus_db()->prepare(
@@ -703,6 +810,9 @@ switch ($page) {
     case 'teacher':
         campus_require_role(['teacher']);
         campus_teacher_page($user);
+        break;
+    case 'support_lookup':
+        campus_support_lookup_page($user);
         break;
     case 'admin':
         campus_admin_page($user);

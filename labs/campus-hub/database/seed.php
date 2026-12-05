@@ -7,7 +7,7 @@ $pdo = campus_db();
 $pdo->exec((string) file_get_contents(__DIR__ . '/schema.sql'));
 
 $manifest = json_decode(
-    (string) file_get_contents(CAMPUS_ROOT . '/flags/releases/0.1.0.json'),
+    (string) file_get_contents(CAMPUS_ROOT . '/flags/releases/0.2.0.json'),
     true
 );
 $flags = $manifest['flags'] ?? [];
@@ -18,6 +18,7 @@ $users = [
     [2001, '20200011', 'teacher_wang', '王老师', 'wang@campus.test', 'teacher', '信息工程学院', 'teacher2026'],
     [2002, '20200012', 'teacher_chen', '陈老师', 'chen@campus.test', 'teacher', '计算机学院', 'teacher2026'],
     [3001, '90001001', 'repair_liu', '刘师傅', 'liu@campus.test', 'repair_staff', '后勤保障处', 'repair2026'],
+    [4001, '90002001', 'support_zhou', '周老师', 'support@campus.test', 'support_staff', '信息化服务台', 'support2026'],
     [9001, '90000001', 'campus_admin', '系统管理员', 'admin@campus.test', 'admin', '信息化办公室', 'admin2026'],
 ];
 
@@ -115,5 +116,14 @@ $insertAsset = $pdo->prepare(
 foreach ($assets as $asset) {
     $insertAsset->execute($asset);
 }
+
+$insertCourseRole = $pdo->prepare(
+    'INSERT OR IGNORE INTO course_role_assignments (id, course_id, user_id, role, note)
+     VALUES (?, ?, ?, ?, ?)'
+);
+$insertCourseRole->execute([
+    5001, 101, 1002, 'assistant',
+    (string) ($flags['support_role_disclosure'] ?? ''),
+]);
 
 echo "CampusHub database initialised.\n";

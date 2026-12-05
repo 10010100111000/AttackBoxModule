@@ -27,6 +27,9 @@
     ],
     "teacher-role-escalation": [
       "role-escalation-flag"
+    ],
+    "campus-support-role-disclosure": [
+      "support-role-disclosure-flag"
     ]
   }
 }

@@ -13,6 +13,7 @@ FLAGS = [
     "TTP{n4p7x2q6m5r3v7ca}",
     "TTP{a7k3v6m2q5x7r4bp}",
     "TTP{c4r7n2v5m6q3b7pk}",
+    "TTP{s4x7n2p6q5v3r7ab}",
 ]
 
 
@@ -62,3 +63,9 @@ assert ticket_match, "repair ticket missing after restart"
 repair_detail = get_admin("/index.php?page=repair_detail&id=" + ticket_match.group(1))
 assert FLAGS[4] in repair_detail and "completed" in repair_detail
 print("CampusHub restart persistence: global role audit and processed repair ticket: PASS")
+
+# Course role assignments remain available through the intentionally exposed support lookup.
+teacher_get = login("teacher_wang", "teacher2026")
+support_roles = teacher_get("/index.php?page=support_lookup&type=username&identifier=lisi")
+assert FLAGS[6] in support_roles and "课程助教" in support_roles
+print("CampusHub restart persistence: course role disclosure record: PASS")

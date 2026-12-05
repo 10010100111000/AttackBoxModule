@@ -198,3 +198,16 @@ CREATE TABLE IF NOT EXISTS role_audit_logs (
     FOREIGN KEY (target_user_id) REFERENCES users(id),
     FOREIGN KEY (actor_id) REFERENCES users(id)
 );
+
+
+CREATE TABLE IF NOT EXISTS course_role_assignments (
+    id INTEGER PRIMARY KEY,
+    course_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    role TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(course_id, user_id, role),
+    FOREIGN KEY (course_id) REFERENCES courses(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

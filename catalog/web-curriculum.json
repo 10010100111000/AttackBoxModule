@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-05",
+  "updated_on": "2026-12-06",
   "main_snapshot_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -3145,18 +3145,21 @@
         "business_logic.price-or-balance",
         "idor.direct-object-access",
         "idor.tenant-boundary",
-        "race_conditions.multi-step-race"
+        "race_conditions.multi-step-race",
+        "information_disclosure.account-enumeration",
+        "information_disclosure.role-enumeration",
+        "business_logic.authorization-scope"
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47547037801",
-      "note": "原创 PHP 8.3 + SQLite 单体高校综合服务平台，简体中文。九个业务逻辑 Challenge、四类角色及正常选课/饭卡/报修工作流已通过独立玩家侧 HTTP E2E 与重启持久化测试；不是上游项目源码复现。等待人工复核后发布。",
+      "note": "CampusHub 0.2.0 新增信息化服务台权限缺失与课程角色泄露场景；0.1.0 的九个场景已通过 CI，新版十个场景等待重新验收。",
       "variant_profile": {
         "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
         "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
         "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
         "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Staff Roles",
         "incremental_learning_value": "在一个简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属与角色作用域",
-        "confidence": "nine_business_logic_challenges_http_e2e_and_restart_persistence_passed; manual_review_pending"
+        "confidence": "first_nine_scenarios_passed_in_0_1_0; tenth_support_role_scenario_added_in_0_2_0; new_ci_pending"
       },
       "skill_mapping_stage": "business_logic_http_e2e_passed_nine_scenarios_plus_restart_persistence",
       "manual_validation": {
@@ -3168,10 +3171,10 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "not_run",
       "e2e_ci_workflow": ".github/workflows/campus-hub.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47547037801",
-      "e2e_ci_commit": "15098193d6609aea7008fa9beac9548dddff94e9",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
       "challenge_slugs": [
         "challenges/campus-sso-activation/统一身份认证.md",
         "challenges/campus-email-verification/邮箱认证状态.md",
@@ -3181,7 +3184,15 @@
         "challenges/campus-card-webhook/饭卡充值回调.md",
         "challenges/campus-card-double-spend/饭卡余额结算.md",
         "challenges/repair-ticket-reference/宿舍报修.md",
-        "challenges/teacher-role-escalation/助教权限.md"
+        "challenges/teacher-role-escalation/助教权限.md",
+        "challenges/campus-support-role-disclosure/信息化服务台.md"
+      ],
+      "roles": [
+        "student",
+        "teacher",
+        "repair_staff",
+        "support_staff",
+        "admin"
       ]
     }
   ],

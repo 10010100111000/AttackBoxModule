@@ -55,6 +55,16 @@ function campus_role_label(string $role): string
         'teacher' => '教师',
         'repair_staff' => '后勤维修',
         'admin' => '系统管理员',
+        'support_staff' => '信息化服务台',
+    ][$role] ?? $role;
+}
+
+function campus_course_role_label(string $role): string
+{
+    return [
+        'assistant' => '课程助教',
+        'instructor' => '任课教师',
+        'staff' => '课程工作人员',
     ][$role] ?? $role;
 }
 
@@ -197,7 +207,7 @@ function campus_flag(string $key): string
 {
     static $manifest = null;
     if ($manifest === null) {
-        $path = CAMPUS_ROOT . '/flags/releases/0.1.0.json';
+        $path = CAMPUS_ROOT . '/flags/releases/0.2.0.json';
         $manifest = json_decode((string) file_get_contents($path), true);
     }
     return (string) ($manifest['flags'][$key] ?? '');

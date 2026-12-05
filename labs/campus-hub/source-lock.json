@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "campus-hub",
-  "status": "ci_passed_pending_manual_review",
+  "status": "implementation_pending_ci",
   "application": {
     "name": "CampusHub",
     "description": "简体中文高校统一身份认证与综合服务门户，用于业务逻辑漏洞教学重建",
@@ -28,7 +28,8 @@
     "student",
     "teacher",
     "repair_staff",
-    "admin"
+    "admin",
+    "support_staff"
   ],
   "modules": [
     "统一身份认证",
@@ -38,13 +39,14 @@
     "校园卡充值与消费",
     "宿舍报修",
     "教师课程成员管理",
-    "系统角色审计"
+    "系统角色审计",
+    "信息化服务台账号与课程角色查询"
   ],
   "flags": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "format": "TTP{16-lowercase-base32}",
-    "count": 9,
-    "manifest": "flags/releases/0.1.0.json"
+    "count": 10,
+    "manifest": "flags/releases/0.2.0.json"
   },
   "challenges": [
     {
@@ -100,22 +102,25 @@
       "flag": "role_escalation",
       "source": "Paymenter GHSA-3f8w-r9h8-xmh4",
       "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-support-role-disclosure",
+      "flag": "support_role_disclosure",
+      "source": "Open edX GHSA-95xv-3c54-c3pw / CVE-2026-97702",
+      "classification": "report_guided_adaptation"
     }
   ],
   "verification": {
     "workflow": "../../.github/workflows/campus-hub.yml",
-    "php_lint": "passed",
-    "flag_check": "passed",
-    "writeup_sync": "passed",
-    "docker_build": "passed",
-    "healthcheck": "passed",
-    "player_http_e2e": "passed",
-    "restart_persistence": "passed",
-    "image_size_bytes": 116518969,
-    "image_size_mib": 111.1,
-    "runtime_memory": "14.85 MiB / 384 MiB",
-    "runtime_pids": 1,
-    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47547037801",
-    "github_actions_commit": "15098193d6609aea7008fa9beac9548dddff94e9"
+    "php_lint": "pending",
+    "flag_check": "pending",
+    "writeup_sync": "pending",
+    "docker_build": "pending",
+    "healthcheck": "pending",
+    "player_http_e2e": "pending",
+    "restart_persistence": "pending",
+    "image_size_bytes": null,
+    "github_actions_run": null,
+    "github_actions_commit": null
   }
 }

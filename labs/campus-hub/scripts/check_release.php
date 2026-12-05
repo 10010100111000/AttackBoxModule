@@ -3,16 +3,16 @@ declare(strict_types=1);
 
 $labRoot = dirname(__DIR__);
 $repoRoot = dirname(__DIR__, 3);
-$manifestPath = $labRoot . '/flags/releases/0.1.0.json';
+$manifestPath = $labRoot . '/flags/releases/0.2.0.json';
 $manifest = json_decode((string) file_get_contents($manifestPath), true);
-if (!is_array($manifest) || ($manifest['version'] ?? '') !== '0.1.0') {
+if (!is_array($manifest) || ($manifest['version'] ?? '') !== '0.2.0') {
     fwrite(STDERR, "Invalid CampusHub release manifest.\n");
     exit(1);
 }
 
 $flags = $manifest['flags'] ?? [];
-if (count($flags) !== 9 || count(array_unique($flags)) !== 9) {
-    fwrite(STDERR, "CampusHub must contain nine unique Flags.\n");
+if (count($flags) !== 10 || count(array_unique($flags)) !== 10) {
+    fwrite(STDERR, "CampusHub must contain ten unique Flags.\n");
     exit(1);
 }
 foreach ($flags as $name => $value) {
@@ -32,6 +32,7 @@ $mapping = [
     'campus-card-double-spend' => ['card_double_spend', 'challenges/campus-card-double-spend/饭卡余额结算.md'],
     'repair-ticket-reference' => ['repair_reference', 'challenges/repair-ticket-reference/宿舍报修.md'],
     'teacher-role-escalation' => ['role_escalation', 'challenges/teacher-role-escalation/助教权限.md'],
+    'campus-support-role-disclosure' => ['support_role_disclosure', 'challenges/campus-support-role-disclosure/信息化服务台.md'],
 ];
 
 foreach ($mapping as $slug => [$key, $relative]) {
@@ -48,4 +49,4 @@ foreach ($mapping as $slug => [$key, $relative]) {
     }
 }
 
-echo "CampusHub release 0.1.0: nine Flags and nine Challenge answers verified.\n";
+echo "CampusHub release 0.2.0: ten Flags and ten Challenge answers verified.\n";

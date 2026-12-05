@@ -1,6 +1,6 @@
 # CampusHub — 高校综合服务平台
 
-**状态：** Docker / HTTP E2E 与重启持久化验收已通过；等待人工复核后发布。  
+**状态：** 0.2.0 开发中；新增信息化服务台 Challenge，等待新一轮 Docker / HTTP E2E 验收。  
 **类型：** PHP 单体 Web 应用 / 业务逻辑漏洞训练。  
 **玩家语言：** 简体中文。  
 **目标：** 用一个可正常操作的高校门户，承载账户、选课、成绩、校园卡、报修和教师管理等不同业务逻辑案例。
@@ -13,6 +13,7 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 - 学生：个人资料、选课、考试安排、成绩查询、校园卡、宿舍报修。
 - 教师：课程分组、考试特殊安排、成绩复核和课程成员管理。
 - 维修人员：查看维修工单、分配处理人、更新工单状态。
+- 信息化服务台：账号状态与课程成员查询。
 - 管理员：用户、角色和系统审计记录。
 
 应用把多个业务模块放在同一站点，不为了不同漏洞额外创建独立 Web 服务。
@@ -25,7 +26,7 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 - 一个 Docker 镜像、一个容器、一个 HTTP 端口（8000）。
 - 不使用 Docker Compose，不依赖外部数据库、Redis、支付网关或邮件服务。
 - database/seed.php 在容器启动时初始化数据库和演示数据。
-- flags/releases/0.1.0.json 是不可变 Flag 清单；Flag 写入正常业务记录，不提供专用 Flag API。
+- flags/releases/0.2.0.json 是不可变 Flag 清单；Flag 写入正常业务记录，不提供专用 Flag API。
 
 ## 3. 玩家入口
 
@@ -36,8 +37,8 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 本地 Docker 部署：
 
 ~~~sh
-docker build -t ttp-campus-hub:0.1.0 -f labs/campus-hub/Dockerfile labs/campus-hub
-docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/lib/campus-hub ttp-campus-hub:0.1.0
+docker build -t ttp-campus-hub:0.2.0 -f labs/campus-hub/Dockerfile labs/campus-hub
+docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/lib/campus-hub ttp-campus-hub:0.2.0
 ~~~
 
 请只将端口接入隔离的 Lab 网络，不要把故意包含业务逻辑缺陷的训练应用暴露到公网。
@@ -51,6 +52,7 @@ docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/l
 | 教师 | teacher_wang | teacher2026 |
 | 教师 | teacher_chen | teacher2026 |
 | 后勤维修 | repair_liu | repair2026 |
+| 信息化服务台 | support_zhou | support2026 |
 | 系统管理员 | campus_admin | admin2026 |
 
 演示账号用于正常业务探索。新生注册和账号激活也可以从统一身份认证页面开始。
@@ -70,6 +72,7 @@ docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/l
 | 饭卡余额结算 | 校园卡 / 食堂消费 | [Paymenter GHSA-66gw-p8pv-fm9v](https://github.com/Paymenter/Paymenter/security/advisories/GHSA-66gw-p8pv-fm9v) | 多笔支付复用同一余额快照，未在结算时重新验证当前余额 |
 | 宿舍报修 | 学生报修 / 工单详情 | [Paymenter GHSA-x93q-x9pc-w5hw](https://github.com/Paymenter/Paymenter/security/advisories/GHSA-x93q-x9pc-w5hw) | 报修单接受其他用户的设备编号；教学版的回执还展示关联设备档案 |
 | 助教权限 | 教师工作台 / 成员角色 | [Paymenter GHSA-3f8w-r9h8-xmh4](https://github.com/Paymenter/Paymenter/security/advisories/GHSA-3f8w-r9h8-xmh4) | 课程级成员角色操作未限制可分配的全局角色 |
+| 信息化服务台权限 | 账号与课程成员查询 | [Open edX GHSA-95xv-3c54-c3pw / CVE-2026-97702](https://github.com/openedx/openedx-platform/security/advisories/GHSA-95xv-3c54-c3pw) | 缺少全局服务台权限门禁，普通登录用户可枚举账号；教师可查看自己课程范围内的目标用户角色 |
 
 ### 来源说明
 
@@ -81,7 +84,8 @@ docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/l
 ## 6. 业务数据
 
 - 课程：Web 安全基础、数据结构与算法、数据库系统原理。
-- 角色：学生、教师、维修人员、管理员。
+- 角色：学生、教师、维修人员、信息化服务台工作人员、管理员。
+- 0.2.0 版本共包含 10 个独立 Flag；0.1.0 的九个 Flag 保持不变。
 - 校园卡：余额、充值订单、支付流水、消费记录。
 - 维修：设备档案、报修单、工单状态和维护记录。
 - 考试：测验、考试时间、个人特殊安排。
@@ -93,13 +97,13 @@ CI 需要验证：
 1. PHP 文件语法、Flag Manifest 和 Challenge 答案一致。
 2. Docker 镜像构建、容器健康检查和首页路由。
 3. 学生、教师、维修人员和管理员正常登录及普通业务页面。
-4. 九个业务逻辑场景分别通过玩家侧 HTTP 流程触发。
+4. 十个业务逻辑场景分别通过玩家侧 HTTP 流程触发。
 5. 负面控制：不相关用户不能读取其他账号的普通资料；正常支付和选课流程仍可工作。
 6. SQLite 数据在容器重启后持久化。
 
 CI 验收已通过，人工复核尚未完成；在人工复核前不创建发布 PR，也不合并到主分支。
 
-## 8. 最近一次 CI 验收
+## 8. 最近一次 CI 验收（0.1.0）
 
 - GitHub Actions：通过（2026-12-05，Run #47547037801）。
 - PHP 语法、9 个 Flag 与 9 个 Challenge 答案一致性：通过。
@@ -112,4 +116,4 @@ CI 验收已通过，人工复核尚未完成；在人工复核前不创建发�
 
 CI 证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/47547037801
 
-人工复核尚未完成；没有创建发布 PR，也没有合并到主分支。
+0.2.0 新增第十个服务台权限场景；当前尚未完成新一轮 CI，不创建发布 PR，也不合并到主分支。

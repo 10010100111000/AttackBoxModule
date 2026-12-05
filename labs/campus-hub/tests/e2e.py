@@ -21,6 +21,7 @@ FLAGS = {
     "double_spend": "TTP{n4p7x2q6m5r3v7ca}",
     "repair": "TTP{a7k3v6m2q5x7r4bp}",
     "role": "TTP{c4r7n2v5m6q3b7pk}",
+    "support": "TTP{s4x7n2p6q5v3r7ab}",
 }
 
 
@@ -124,6 +125,24 @@ print("Normal course selection: student enrolled in an open course: PASS")
 # 3. A teacher can attach a student in course 101 to a group owned by course 102.
 teacher = Client()
 teacher.login("teacher_wang", "teacher2026", "王老师")
+
+# 10. The support-only course-team lookup is reachable by any authenticated user.
+student_lookup = student.get("support_lookup&type=username&identifier=lisi")
+assert "账号存在且处于激活状态" in student_lookup
+assert FLAGS["support"] not in student_lookup
+try:
+    student.get("support_lookup&type=username&identifier=missing-user")
+    raise AssertionError("unknown account did not return the expected 404")
+except urllib.error.HTTPError as error:
+    assert error.code == 404
+
+teacher_lookup = teacher.get("support_lookup&type=username&identifier=lisi")
+assert FLAGS["support"] in teacher_lookup and "课程助教" in teacher_lookup
+support_staff = Client()
+support_staff.login("support_zhou", "support2026", "周老师")
+assert FLAGS["support"] in support_staff.get("support_lookup&type=username&identifier=lisi")
+print("Support console authorization: learner account oracle and instructor role disclosure: PASS")
+
 teacher.post("teacher", "assign_group", {
     "course_id": "101", "student_id": "1002", "group_id": "1002"
 })
