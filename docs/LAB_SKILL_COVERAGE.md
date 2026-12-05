@@ -9,12 +9,12 @@
 
 ## Overall coverage
 
-- **56** Labs in the current catalog: **54 Web Labs** and **2 non-Web/service Labs**.
-- **52 / 54** Web Labs declare `validated_skills`; **2** Web Labs have no granular validated-skill mapping recorded.
+- **57** Labs in the current catalog: **55 Web Labs** and **2 non-Web/service Labs**.
+- **52 / 55** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **61 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **61 / 225** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
 - **136** passing Lab-to-skill mappings across those 61 skills.
-- **16 / 31** Academy topics currently have at least one verified skill mapping.
+- **16 / 33** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -53,6 +53,8 @@
 | JWT attacks (`jwt`) | 0 / 6 | — |
 | Prototype pollution (`prototype_pollution`) | 0 / 7 | — |
 | Essential skills (`essential_skills`) | 0 / 6 | — |
+| Cypher injection (`graph_query_injection`) | 0 / 3 | — |
+| Service pivoting and credential reuse (`service_pivot`) | 0 / 2 | — |
 
 ## Lab-to-skill matrix
 
@@ -116,10 +118,11 @@
 | **soulmate** | auth_session, file_upload, information_disclosure, service_pivot | 真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。 | `auth_session.login-bypass`<br>`file_upload.put-method`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **sau** | ssrf, command_injection | A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage | `ssrf.basic`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **codeparttwo** | exposed_interface, information_disclosure, service_pivot | Adds an explicit Web execution checkpoint before the original User and Root boundaries. Three progressively cumulative Challenges reuse one real application and one container; Root is retrieved through authentic backup semantics rather than a fake API or forced root shell. | `sandbox_escape.js2py-interpreter-bridge`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.npbackup-snapshot-read` | — | E2E 通过 |
+| **cypher** | graph_query_injection, command_injection, service_pivot | A real Neo4j query injection chain that moves from a graph-backed Web application through a database service account into SSH and a Python reconnaissance tool's module-loading trust boundary. | — | `graph_query_injection.login_bypass`<br>`graph_query_injection.query_structure`<br>`graph_query_injection.procedure_chain`<br>`command_injection.basic-rce`<br>`auth_session.login-bypass`<br>`service_pivot.ssh-credential-reuse`<br>`service_pivot.service-account-pivot` | unverified |
 
 ## Supplemental tags outside the 31 Academy topics
 
-The following tags are cross-cutting catalog labels, not part of the 220 Academy skill denominator:
+The following tags are cross-cutting catalog labels, not part of the 225 Academy skill denominator:
 
 - `cms_vulnerability.*`
 - `exposed_interface.*`
