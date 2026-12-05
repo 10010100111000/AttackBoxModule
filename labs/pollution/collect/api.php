@@ -36,7 +36,7 @@ if (isset($document->user)) {
     $payload['username'] = (string)($document->user->username ?? '');
     $payload['password'] = (string)($document->user->password ?? '');
 }
-if (isset($document->message)) {
+if (isset($document->text)) {
     $payload['text'] = (string)$document->text;
 }
 $token = (string)($document->token ?? '');
