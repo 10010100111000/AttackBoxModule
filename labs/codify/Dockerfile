@@ -17,12 +17,13 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
       apache2 bash ca-certificates libatomic1 libgcc-s1 libstdc++6 \
-      mariadb-client-core mariadb-server-core openssh-server passwd sqlite3 sudo tini \
+      libmariadb3 libreadline8 libncursesw6 mariadb-server-core openssh-server passwd sqlite3 sudo tini \
  && rm -f /usr/sbin/policy-rc.d \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-deps /build/node_modules /var/www/editor/node_modules
+COPY --from=mariadb-tools /usr/bin/mariadb /usr/bin/mariadb
 COPY --from=mariadb-tools /usr/bin/mariadb-dump /usr/bin/mariadb-dump
 COPY app/index.js /var/www/editor/index.js
 COPY app/views/ /var/www/editor/views/
@@ -49,6 +50,7 @@ RUN set -eux; \
     mkdir -p /run/sshd /run/mysqld /var/log/codify /var/backups/mysql /opt/codify; \
     chown mysql:mysql /run/mysqld; \
     ln -sf /dev/null /home/svc/.bash_history; \
+    ln -sf /usr/bin/mariadb /usr/bin/mysql; \
     ln -sf /usr/bin/mariadb-dump /usr/bin/mysqldump; \
     chown -R root:svc /var/www/editor /var/www/contact; \
     find /var/www/editor /var/www/contact -type d -exec chmod 0750 {} \;; \
@@ -79,10 +81,11 @@ RUN set -eux; \
     (cd /var/www/editor && node -e 'const e=require("express/package.json"); const v=require("vm2/package.json"); if(e.version!=="4.18.2" || v.version!=="3.9.16") process.exit(1); console.log("Express="+e.version+" vm2="+v.version);'); \
     sqlite3 /var/www/contact/tickets.db 'SELECT username FROM users WHERE id=3' | grep -Fx joshua; \
     sqlite3 /var/www/contact/tickets.db 'SELECT COUNT(*) FROM tickets' | grep -Fx 2; \
+    ldd /usr/bin/mariadb | tee /tmp/mariadb-client.ldd; \
     ldd /usr/bin/mariadb-dump | tee /tmp/mariadb-dump.ldd; \
-    if grep -q 'not found' /tmp/mariadb-dump.ldd; then exit 1; fi; \
+    if grep -q 'not found' /tmp/mariadb-client.ldd /tmp/mariadb-dump.ldd; then exit 1; fi; \
     if ldd /usr/local/bin/node | grep -q 'not found'; then exit 1; fi; \
-    rm -f /tmp/mariadb-dump.ldd; \
+    rm -f /tmp/mariadb-client.ldd /tmp/mariadb-dump.ldd; \
     rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/* /usr/share/lintian/*; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
