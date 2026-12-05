@@ -120,6 +120,9 @@ jobs:
               if not dockerfile.is_file() or dockerfile.is_symlink():
                   continue
               relative = directory.relative_to(root).as_posix()
+              if relative == 'soulmate':
+                  print('Skipping Soulmate: the proprietary CrushFTP dependency requires its dedicated named-context acceptance workflow; GHCR publication remains license-gated.')
+                  continue
               slug = relative.replace('/', '-') if relative != '.' else root.name
               if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug) or len(slug) > 64:
                   raise SystemExit(f'{directory}: 靶机目录使用小写英文、数字和连字符，最多 64 字符')

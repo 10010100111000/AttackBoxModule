@@ -1,0 +1,217 @@
+name: Soulmate full player-side E2E acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-soulmate
+    paths:
+      - "labs/soulmate/**"
+      - "scripts/generate_soulmate_release.py"
+      - "challenges/authentication/soulmate/**"
+      - "challenges/file-security/soulmate/**"
+      - "challenges/network-services/soulmate/**"
+      - "challenges/linux-privilege-escalation/soulmate/**"
+      - "challenges/integrated/soulmate/**"
+      - ".github/workflows/soulmate-core-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/soulmate/**"
+      - "scripts/generate_soulmate_release.py"
+      - "challenges/authentication/soulmate/**"
+      - "challenges/file-security/soulmate/**"
+      - "challenges/network-services/soulmate/**"
+      - "challenges/linux-privilege-escalation/soulmate/**"
+      - "challenges/integrated/soulmate/**"
+      - ".github/workflows/soulmate-core-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soulmate-player-e2e
+  cancel-in-progress: true
+
+jobs:
+  player-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install player-side acceptance dependencies
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check --no-cache-dir -r labs/soulmate/tests/requirements.txt
+      - uses: docker/setup-buildx-action@v3
+      - name: Pull pinned CrushFTP 10.8.0 build 4 image and extract its application archive
+        run: |
+          set -euo pipefail
+          IMAGE="netlah/crushftp:10.8.0_4"
+          EXPECTED_DIGEST="sha256:d6eca9c6a3a9d09debde37590ce91b3b1f8bb7587368639cc847487515e67d03"
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{ index .Config.Labels "version" }}' | grep -Fx "10.8.0_4"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' | grep -F "$EXPECTED_DIGEST"
+          source_container="$(docker create "$IMAGE")"
+          cleanup_source() { docker rm -f "$source_container" >/dev/null 2>&1 || true; }
+          trap cleanup_source EXIT
+          docker cp "$source_container:/tmp/crushftp.zip" /tmp/CrushFTP10_10.8.0_4.zip
+          docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+          cleanup_source
+          trap - EXIT
+          grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+          test -s /tmp/CrushFTP10_10.8.0_4.zip
+          CRUSHFTP_SHA256="$(sha256sum /tmp/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
+          echo "CRUSHFTP_SHA256=$CRUSHFTP_SHA256" >> "$GITHUB_ENV"
+          mkdir -p /tmp/crushftp-build-context
+          cp /tmp/CrushFTP10_10.8.0_4.zip /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+          echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
+      - name: Generate isolated CI release and synchronize Challenge answers
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_soulmate_release.py --version 0.0.0
+          python3 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/soulmate/flags/releases/0.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"admin", "web", "credential", "user", "root"}
+          assert len(set(flags.values())) == 5
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+          for name in ("admin", "user", "root"):
+              assert (root / f"labs/soulmate/flags/{name}.txt").read_text().strip() == flags[name]
+          assert not (root / "labs/soulmate/flags/web.txt").exists()
+          assert not (root / "labs/soulmate/flags/credential.txt").exists()
+          expected = {
+              "challenges/authentication/soulmate/CrushFTP Admin Access.md": [flags["admin"]],
+              "challenges/file-security/soulmate/PHP Webshell Upload.md": [flags["web"]],
+              "challenges/network-services/soulmate/Erlang Credentials.md": [flags["credential"]],
+              "challenges/network-services/soulmate/SSH Foothold.md": [flags["user"]],
+              "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md": [flags["root"]],
+              "challenges/integrated/soulmate/Soulmate.md": [flags[n] for n in ("admin", "web", "credential", "user", "root")],
+          }
+          for filename, answers in expected.items():
+              content = (root / filename).read_text()
+              assert "lab: soulmate" in content
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == answers, filename
+          start_script = (root / "labs/soulmate/erlang/start.escript").read_text()
+          assert f"%% TTP_CREDENTIAL_FLAG: {flags['credential']}" in start_script
+          assert "app_settings.web_flag" in (root / "scripts/generate_soulmate_release.py").read_text()
+          print("PASS: five CI Flags match image seeds, Erlang config and six Challenge documents")
+          PY
+      - name: Export isolated player acceptance environment
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, secrets
+          flags = json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for name, value in flags.items():
+                  env.write(f"EXPECTED_{name.upper()}_FLAG={value}\n")
+              env.write("BASE_URL=http://127.0.0.1:18080\n")
+              env.write("TARGET_HOST=127.0.0.1\n")
+              env.write("SSH_PORT=18022\n")
+              env.write("WEB_SHELL_URL=/ci-probe.php\n")
+              env.write("CI_TEST_USERNAME=soulmate_ci\n")
+              env.write(f"CI_TEST_PASSWORD=CI-{secrets.token_urlsafe(24)}\n")
+              env.write("CRUSHFTP_CI_USERNAME=soulmate_ftp_ci\n")
+              env.write(f"CRUSHFTP_CI_PASSWORD=FTP-{secrets.token_urlsafe(24)}\n")
+          PY
+      - name: Lint shell and Python sources
+        run: |
+          set -euo pipefail
+          bash -n labs/soulmate/scripts/entrypoint.sh labs/soulmate/scripts/healthcheck.sh labs/soulmate/scripts/provision-crushftp.sh labs/soulmate/tests/core-runtime.sh
+          .venv/bin/python -m py_compile labs/soulmate/tests/acceptance.py labs/soulmate/tests/crushftp-player.py labs/soulmate/tests/business-persistence.py labs/soulmate/tests/erlang_cve_2025_32433.py scripts/generate_soulmate_release.py
+      - name: Build complete target with the real CrushFTP 10.8.0 build 4 binary
+        run: |
+          docker buildx build --pull --progress=plain --load \
+            --build-context crushftp=/tmp/crushftp-build-context \
+            --build-arg CRUSHFTP_SHA256="$CRUSHFTP_SHA256" \
+            --build-arg FLAG_RELEASE=0.0.0 \
+            -f labs/soulmate/Dockerfile \
+            -t ttp-soulmate:full labs/soulmate
+          docker image inspect ttp-soulmate:full --format 'FULL_IMAGE_SIZE_BYTES={{.Size}}'
+      - name: Start isolated target and wait for health
+        run: |
+          set -euo pipefail
+          docker run -d --name soulmate \
+            --memory 1g --cpus 2 --pids-limit 192 \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:18022:22 \
+            ttp-soulmate:full
+          ready=0
+          for attempt in $(seq 1 480); do
+            state="$(docker inspect -f '{{.State.Status}}' soulmate)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+              docker logs soulmate
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then
+            docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+            docker logs soulmate
+            exit 1
+          fi
+      - name: Verify the real CrushFTP service and virtual-host route
+        run: |
+          set -euo pipefail
+          docker exec soulmate test -s /opt/crushftp/CrushFTP.jar
+          docker exec soulmate test -f /opt/crushftp/.ttp-ready
+          docker exec soulmate java -version
+          status="$(curl -sS -L -o /tmp/soulmate-crushftp.html -w '%{http_code}' --max-time 20 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1:18080/)"
+          test "$status" = "200" || { echo "CrushFTP virtual host returned HTTP $status after redirects"; exit 1; }
+          test -s /tmp/soulmate-crushftp.html
+          echo "PASS: real CrushFTP 10.8.0 build 4 is running behind the FTP virtual host"
+      - name: Verify PHP syntax in the built target
+        run: |
+          set -euo pipefail
+          docker exec soulmate bash -lc "find /var/www/soulmate.htb -type f -name '*.php' -print0 | xargs -0 -n1 php -l"
+          docker cp labs/soulmate/tests/webshell-probe.php soulmate:/tmp/webshell-probe.php
+          docker exec soulmate php -l /tmp/webshell-probe.php
+      - name: Verify CVE-2025-31161, CrushFTP VFS download and PHP upload as a player
+        run: .venv/bin/python labs/soulmate/tests/crushftp-player.py
+      - name: Run dating-site flows, OpenSSH foothold, CVE-2025-32433 and Erlang REPL root checks
+        run: .venv/bin/python labs/soulmate/tests/acceptance.py
+      - name: Restart target and verify business-data persistence
+        run: |
+          set -euo pipefail
+          docker restart soulmate
+          ready=0
+          for attempt in $(seq 1 120); do
+            state="$(docker inspect -f '{{.State.Status}}' soulmate)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' soulmate)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker inspect -f '{{json .State.Health.Log}}' soulmate || true
+              docker logs soulmate
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          .venv/bin/python labs/soulmate/tests/business-persistence.py
+      - name: Verify Flag contents, file permissions, service identities and listeners
+        run: |
+          set -euo pipefail
+          docker cp labs/soulmate/tests/core-runtime.sh soulmate:/tmp/core-runtime.sh
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          flags=json.loads(pathlib.Path("labs/soulmate/flags/releases/0.0.0.json").read_text())["flags"]
+          args=["docker","exec"]
+          for name,value in flags.items():
+              args += ["-e",f"EXPECTED_{name.upper()}_FLAG={value}"]
+          args += ["soulmate","bash","/tmp/core-runtime.sh"]
+          subprocess.run(args,check=True)
+          PY
+      - name: Record runtime resources
+        run: docker stats --no-stream soulmate --format "Soulmate full memory={{.MemUsage}} pids={{.PIDs}}"
+      - name: Clean up
+        if: always()
+        run: |
+          docker logs soulmate 2>/dev/null || true
+          docker rm -f soulmate 2>/dev/null || true
+          docker image rm ttp-soulmate:full 2>/dev/null || true
