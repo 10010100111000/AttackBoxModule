@@ -20,12 +20,12 @@ The original dashboard exposes four useful sidebar destinations. Public director
 
 | Visible entry | Route | Behavior |
 |---|---|---|
-| Dashboard | \`/\`, \`/dashboard\` | Live capture count, latest PCAP packet summary, interface count and recent captures |
-| Security Snapshot | \`/capture\` | Runs a real five-second \`tcpdump\` capture, then redirects to its report |
-| IP Config | \`/ip\` | Displays actual \`ifconfig\` output |
-| Network Status | \`/netstat\` | Displays actual \`netstat -an\` output |
-| Capture report | \`/data/<id>\` | Shows packet summary and a working PCAP download link |
-| PCAP download | \`/download/<id>\` | Returns the corresponding PCAP file |
+| Dashboard | `/`, `/dashboard` | Live capture count, latest PCAP packet summary, interface count and recent captures |
+| Security Snapshot | `/capture` | Runs a real five-second `tcpdump` capture, then redirects to its report |
+| IP Config | `/ip` | Displays actual `ifconfig` output |
+| Network Status | `/netstat` | Displays actual `netstat -an` output |
+| Capture report | `/data/<id>` | Shows packet summary and a working PCAP download link |
+| PCAP download | `/download/<id>` | Returns the corresponding PCAP file |
 
 The top-right Nathan menu in the original site is a nonfunctional mockup. It remains a static label; no fake login, profile or account-management flow is added. The original left navigation links and the report/download paths are exercised by the independent black-box test. The recurring healthcheck checks only read-only pages and CSS; it does not trigger the state-changing five-second capture.
 
