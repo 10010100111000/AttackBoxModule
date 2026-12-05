@@ -85,7 +85,7 @@ MariaDB 10.11.19 是原题 MySQL 服务版本未知时采用的真实兼容实�
 | Debian 12 初版 | 360,219,299 bytes | MariaDB 初始化工具不完整，启动失败 |
 | 当前最终版 | **358,920,728 bytes（约 342.3 MiB）** | 精简 MariaDB 客户端后，完整攻击链与六页链接检查通过 |
 
-最新完整 E2E CI 的运行快照约为 **103.1 MiB 内存、84 PIDs**；内存随测试阶段略有波动。
+最新完整 E2E CI 的运行快照约为 **102.5 MiB 内存、83 PIDs**；内存随测试阶段略有波动。
 
 原先约 200 MB 是优化目标，**当前没有达到**。保留真实 MariaDB、Apache、OpenSSH、Node.js 和 SQLite 攻击路径后，镜像约 359 MB。没有为了压缩镜像而把真实服务替换成模拟程序。
 
@@ -111,9 +111,9 @@ CI 入口：
 - [Codify sudo → Root 独立验收](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-root-stage.yml)
 
 最新通过记录：
-- E2E：[#47550313865](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313865)
-- Smoke：[#47550313874](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313874)
-- Root：[#47550313870](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313870)
+- E2E：[#47550658918](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313865)
+- Smoke：[#47550658945](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313874)
+- Root：[#47550659069](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313870)
 
 ## 已知偏差
 
