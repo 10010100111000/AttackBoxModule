@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Chemistry</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <a class="brand" href="/">Chemistry</a>
+      <nav><a href="/dashboard">Dashboard</a><a href="/logout">Logout</a></nav>
+    </header>
+    <section class="panel">
+      <p class="eyebrow">CHEMISTRY CIF ANALYZER</p>
+      <div class="row">
+        <div><h1>Your Structures</h1><p>Upload a crystallographic information file to analyze its structure.</p></div>
+        <span class="pill">{{ current_user.username }}</span>
+      </div>
+      {% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+      <form method="post" action="/upload" enctype="multipart/form-data">
+        <label>Choose a CIF file
+          <input type="file" name="file" accept=".cif" required>
+        </label>
+        <button class="button primary" type="submit">Upload CIF</button>
+      </form>
+      <p class="sample">Need a sample? <a href="{{ url_for('static', filename='example.cif') }}" download>Download example.cif</a></p>
+    </section>
+    <section class="panel">
+      <h2>Saved Structures</h2>
+      {% if structures %}
+      <div class="table">
+        {% for item in structures %}
+        <div class="structure">
+          <div><strong>{{ item.filename }}</strong><small>Identifier: {{ item.identifier }}</small></div>
+          <div class="actions">
+            <a class="button" href="{{ url_for('show_structure', identifier=item.identifier) }}">View</a>
+            <form method="post" action="{{ url_for('delete_structure', identifier=item.identifier) }}">
+              <button class="button danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">No structures have been uploaded yet.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

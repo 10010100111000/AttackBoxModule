@@ -41,7 +41,7 @@
 | 参考此前讨论的机器排期 | [NEXT_WEB_LABS_PLAN.md](NEXT_WEB_LABS_PLAN.md) |
 | 选型方法与实现约束 | [WEB_MACHINE_SELECTION.md](WEB_MACHINE_SELECTION.md) |
 | HTTP 请求头真实漏洞事件与项目组合研究 | [HTTP_HEADER_SECURITY_LAB_PLAN.md](research/HTTP_HEADER_SECURITY_LAB_PLAN.md) |
-| 单机深入研究 | [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md)、[ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md)、[GAVEL_LAB_PLAN.md](GAVEL_LAB_PLAN.md) |
+| 单机深入研究 | [CHEMISTRY_LAB_PLAN.md](CHEMISTRY_LAB_PLAN.md)、[BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md)、[ENVIRONMENT_LAB_PLAN.md](ENVIRONMENT_LAB_PLAN.md)、[GAVEL_LAB_PLAN.md](GAVEL_LAB_PLAN.md) |
 | 历史分支研究与未完成原型 | [归档索引](archive/README.md)：保留旧版研究、ImpressCMS 源码审计与历史设计，不用作当前 Lab 验收状态 |
 
 ### 正式制作前的核对

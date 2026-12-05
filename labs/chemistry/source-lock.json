@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "platform": "Hack The Box",
+    "machine": "Chemistry",
+    "os": "Linux",
+    "difficulty": "Easy",
+    "release_date": "2024-10-19",
+    "retire_date": "2025-03-08",
+    "official_url": "https://www.hackthebox.com/machines/chemistry",
+    "primary_writeup": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
+    "secondary_writeup": "https://wangw115.github.io/2025/01/07/HTB-Chemistry/"
+  },
+  "observed_runtime": {
+    "python": "3.9.5 (observed in HTTP Server header)",
+    "flask": "Flask application observed; exact Flask package version not established",
+    "werkzeug": "3.0.3 (observed)",
+    "pymatgen": "2023.12.18 (implementation pin; vulnerable < 2024.2.20)",
+    "sqlite": "SQLAlchemy-backed SQLite at /home/app/instance/database.db",
+    "ssh": "OpenSSH 8.2p1 Ubuntu 4ubuntu0.11 observed; container uses distro OpenSSH package",
+    "aiohttp": "3.9.1 (observed)",
+    "monitor_bind": "127.0.0.1:8080 (observed)",
+    "monitor_user": "root",
+    "application_user": "app (UID 1001)",
+    "interactive_user": "rosa (UID 1000)"
+  },
+  "vulnerabilities": [
+    {
+      "id": "CVE-2024-23346",
+      "component": "pymatgen",
+      "affected": "< 2024.2.20",
+      "fixed": "2024.2.20",
+      "mechanism": "JonesFaithfulTransformation.from_transformation_str() evaluates attacker-controlled CIF transformation data; malicious CIF parsing can execute code.",
+      "source": "https://github.com/advisories/GHSA-vgv8-5cpj-qj2f"
+    },
+    {
+      "id": "CVE-2024-23334",
+      "component": "aiohttp",
+      "affected": ">= 1.0.5, < 3.9.2",
+      "fixed": "3.9.2",
+      "mechanism": "Static resource route with follow_symlinks=True permits traversal outside the configured static root.",
+      "source": "https://github.com/advisories/GHSA-5h86-8mv2-jq9f"
+    }
+  ],
+  "reconstruction": {
+    "application_source": "The full upstream source repository has not been located. A complete app.py listing is publicly reproduced at https://wangw115.github.io/2025/01/07/HTB-Chemistry/ and is the primary implementation reference. The Flask app follows its User/Structure model shape, route behavior and rendering calculations; this is a reconstruction from a public listing, not byte-for-byte source identity.",
+    "monitoring_service": "The 0xdf Beyond Root listing shows the original root-owned aiohttp/Jinja2 app: GET /, GET /list_services and static /assets/ configured with follow_symlinks=True. Start/Stop controls are client-side unavailable alerts; Check Attacks is a nonfunctional UI surface, not an extra API.",
+    "database": "The public app.py listing defines user(id, username, password) and structure(id, user_id, filename, identifier). The live SQLite DB is at /home/app/instance/database.db. Seeded user hashes match the public 15-row dataset; only app (UID 1001) and rosa (UID 1000) are Linux login accounts.",
+    "ssh": "Use actual OpenSSH for the intended rosa and root transitions.",
+    "network_boundary": "The original host has an OUTPUT owner rule rejecting TCP/8080 for UID 1001 (app), while the root-owned monitor listens on 127.0.0.1:8080. The container reproduces this with iptables when started with NET_ADMIN; the player reaches the monitor through an SSH local forward as rosa.",
+    "application_routes": [
+      "GET /",
+      "GET/POST /register",
+      "GET/POST /login",
+      "GET /logout",
+      "GET /dashboard",
+      "POST /upload",
+      "GET /structure/<identifier>",
+      "POST /delete_structure/<identifier>"
+    ],
+    "structure_view": "The original view calls CifParser(filepath).parse_structures(), then renders each structure's formula, lattice a/b/c and alpha/beta/gamma, volume, density and fractional atom-site coordinates. The original calculate_density helper hard-codes silicon atomic mass and two atoms; that behavior is preserved.",
+    "flag_storage": "Immutable versioned Flag sources are baked into /run/chemistry-secrets with directory mode 0700 and file mode 0600, readable only by root. Entry-point installation is idempotent: /home/rosa/user.txt is root:rosa 0640 and /root/root.txt is root:root 0600. Source files are not deleted at startup, so restarts retain the objectives and the app UID cannot read the source or destination Flags.",
+    "process_supervision": "The target image includes tini as PID 1 with process-group signal forwarding. It supervises the entrypoint, which starts the Flask app, root-owned aiohttp monitor and OpenSSH and exits if a required child stops."
+  },
+  "intended_path": [
+    "Register, upload a benign CIF and view parsed crystallographic output through the normal Flask app.",
+    "Upload a malicious CIF; viewing the stored structure reaches the real vulnerable pymatgen 2023.12.18 transformation parser and executes as app.",
+    "Recover the live SQLite user table and offline crack the rosa MD5 hash; authenticate with OpenSSH as rosa and retrieve the User Flag.",
+    "Enumerate the loopback-only root-owned aiohttp monitor and establish an SSH local forward as rosa; the app UID's direct connection is blocked by the owner-based OUTPUT rule.",
+    "Exploit the real aiohttp 3.9.1 static route configured with follow_symlinks=True to retrieve /root/.ssh/id_rsa, SSH as root and retrieve the Root Flag."
+  ],
+  "deviations": [
+    "The full upstream source repository has not been located, but a complete Flask app.py listing is reproduced in a public writeup; implementation follows that listing and documents template/monitor UI reconstruction.",
+    "The exact original Flask package version and pymatgen version are not established. Flask 3.0.3 and pymatgen 2023.12.18 are explicit reconstruction pins; Werkzeug 3.0.3, Python 3.9.5 and aiohttp 3.9.1 are supported by observed headers.",
+    "The target uses a Python 3.9.5 Debian container rather than the original Ubuntu 20.04.6 host. The OpenSSH package build and base OS differ; real protocol and account transitions are preserved.",
+    "The original monitor's Start/Stop and Check Attacks controls are not working APIs; the reconstruction does not add fake server routes for them.",
+    "The original owner-based iptables OUTPUT rule is reproduced with a narrowly scoped NET_ADMIN capability, not Docker privileged mode.",
+    "The original density helper's fixed silicon mass/two-atom calculation is preserved even when the uploaded CIF contains different species.",
+    "A dedicated /example.cif download alias is retained for the sample file in addition to its static resource path; the upstream public writeup confirms the sample download but does not establish the exact URL.",
+    "The dashboard sorts the current user's structures newest-first to keep the latest upload immediately accessible; the public app.py listing does not specify an explicit ordering.",
+    "The container adds tini as PID 1 for signal forwarding and child-process reaping; this is container lifecycle infrastructure, not an emulated target vulnerability or service."
+  ],
+  "validation": {
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47223441825",
+    "latest_commit": "d51871a816d7a5daa80e54b8314cac10d91771b4",
+    "passed": [
+      "versioned release manifest, baked User/Root Flag files and both Challenge answer mappings agree",
+      "derived Web and Linux Challenge writeups generated and --check validation passed",
+      "single target image build: 219,902,149 bytes",
+      "target container start and healthcheck",
+      "normal Flask registration auto-login",
+      "duplicate username and invalid login feedback",
+      "valid CIF download/upload and real pymatgen structure rendering",
+      "per-user structure authorization and deletion",
+      "app process UID 1001 and root monitor loopback-only bind",
+      "iptables owner rule prevents UID 1001 from reaching TCP/8080",
+      "root-only immutable Flag source directory permissions and app UID cannot read either source or target Flag",
+      "independent User-stage E2E: malicious CIF triggers the real pymatgen parser RCE, live SQLite user hash is recovered, and SSH rosa reads the exact User Flag",
+      "independent Root-stage E2E: SSH local forward reaches the loopback monitor, aiohttp 3.9.1 traversal discloses the actual Root SSH key, and SSH root reads the exact Root Flag",
+      "uninterrupted independent CIF-to-Root full-chain E2E and exact immutable Flag comparison",
+      "container restart health and both Flag destination files survive restart",
+      "tini is PID 1 with process-group signal forwarding; Flask runs as UID 1001",
+      "exact Flag ownership/modes verified: root-only immutable source directory/files, rosa-readable User Flag, root-only Root Flag; app UID cannot read any Flag",
+      "steady-state target footprint: 107.4 MiB memory, 12 PIDs, 1.367 GiB configured CI memory limit"
+    ],
+    "blocked": [],
+    "note": "Final acceptance CI #47223441825 passed every check on the completed implementation: normal business, tini PID 1, service identity and network isolation, exact root-only Flag source and destination permissions, independent full-chain CIF→RCE→SQLite→SSH→Root player E2E, exact immutable Flag/Challenge comparison, restart health and Flag permission persistence, and generated Challenge writeup checks. The image is 219,902,149 bytes (about 209.7 MiB); steady-state use is 107.4 MiB RAM / 12 PIDs. Immutable release manifest, Flag files, Challenge answers and generated Challenge writeups are committed to the development branch. GHCR publication is intentionally deferred until merge to main."
+  }
+}
