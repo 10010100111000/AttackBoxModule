@@ -1,6 +1,6 @@
 # WonderCMS 3.4.2 — reflected XSS with an in-container administrator review bot
 
-**Status: real player-to-Flag path implemented; awaiting the dedicated single-target E2E CI.** This is an independent training reconstruction, not an official HTB/OffSec image.
+**Status: dedicated single-target black-box E2E passed** ([run 47546109031](https://github.com/10010100111000/AttackBoxModule/actions/runs/47546109031)). The test verified all public pages, contact-form validation, the target-local Chromium review bot and the exact per-instance Flag callback. This is an independent training reconstruction, not an official HTB/OffSec image.
 
 ## Training objective
 
@@ -73,7 +73,7 @@ The disposable CI client must:
 4. Receive the private per-instance Flag at its own listener after the target-local admin bot visits the URL. The CI client must never receive the admin password or read target files.
 5. Verify Flag rotation by building a new versioned target image, then recreating the target sequentially with the new image and answer.
 
-The Headless Shell is part of the **target image**, not the CI-only tester. ChromeDriver and the full Chromium browser are deliberately omitted from the target image; the bot uses Pyppeteer over the Chrome DevTools Protocol. Separate CI-only attacker/browser test images may be built locally on the GitHub runner to test the target. They are never pushed to a registry or delivered. The Headless Shell still materially increases the target image size; CI reports the measured target image size and memory snapshot.
+The Headless Shell is part of the **target image**, not the CI-only tester. ChromeDriver and the full Chromium browser are deliberately omitted from the target image; the bot uses Pyppeteer over the Chrome DevTools Protocol. Separate CI-only attacker/browser test images may be built locally on the GitHub runner to test the target. They are never pushed to a registry or delivered. The measured target image is 316,408,833 bytes (about 301.8 MiB). The main size cost is the real Chromium Headless Shell required for the target-local administrator browser. The full Chromium browser and ChromeDriver are deliberately omitted, and the CI-only attacker image is not included in this measurement.
 
 ## CI and delivery boundary
 
@@ -88,4 +88,4 @@ Run the CI end-to-end attacker-path test before marking the Lab complete. Actual
 
 ## Contact form validation
 
-The contact form now preserves the visitor's entered values when server-side validation fails, with all values HTML-escaped before they are placed back into the form. Age uses a numeric control with the same 1–120 range enforced by the backend. After a successful queue operation the form is cleared, while the receipt remains available through the separate submission workflow. The black-box test checks both validation feedback and the successful submission handoff.
+The contact form now preserves the visitor's entered values when server-side validation fails, with all values HTML-escaped before they are placed back into the form. Age uses a numeric control with the same 1–120 range enforced by the backend. After a successful queue operation the form is cleared. Queue-full and queue-write failures are rendered as inline form feedback rather than HTTP 503 error pages. The black-box test checks validation feedback and the successful submission handoff.
