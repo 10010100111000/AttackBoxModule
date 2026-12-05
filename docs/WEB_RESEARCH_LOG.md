@@ -1095,3 +1095,18 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 6. 对每个场景验证正常业务、真实请求/响应、Flag、重置和容器构建。
 
 研究计划已改为 HeaderLab 自研教学应用路线；原先对 Nextcloud、Concrete CMS、Discourse、WordPress、Weblate、RubyGems 的研究保留为漏洞来源材料，不再作为最终运行时项目。
+
+
+## Round 19 — 2026-12-05 — 将 HeaderLab 技术栈进一步简化为 Node 原生模块
+
+在确定教学应用应“简单、直接”后，进一步去掉 Express/EJS/ORM 等非必要层，避免框架把请求头处理过程藏起来，也避免依赖安装和前端构建链。
+
+第一版改为：
+- Node.js 26 LTS。
+- Node 原生 `node:http`：直接处理 HTTP 请求、头部、路由与响应。
+- Node 原生 `node:sqlite`：单文件数据库，不引入外部数据库和 ORM；API 在 Node 26 为 Release Candidate，需固定 Node 26 小版本并在 CI 验证基础 API。
+- 原生服务端 HTML 模板函数 + 本地 CSS。
+- Nginx 作为真实反向代理和缓存入口。
+- 一个 Docker 镜像、一个 Docker 容器，不使用 Compose；应用依赖尽量为零。
+
+这样 HeaderLab 的漏洞代码可以直接展示“请求头 → 业务判断 → 响应/数据库/日志”的完整数据流，适合教学。
