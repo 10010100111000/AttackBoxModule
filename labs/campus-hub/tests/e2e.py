@@ -89,6 +89,30 @@ system_admin.login("campus_admin", "admin2026", "系统管理员")
 assert "校园系统管理中心" in system_admin.get("admin")
 print("Student, repair staff and administrator SSO dashboards: PASS")
 
+def page_smoke(client, page, expected):
+    body = client.get(page)
+    assert expected in body, f"page {page!r} did not render expected content"
+    assert "页面不存在" not in body, f"page {page!r} rendered the 404 fallback"
+    assert "Fatal error" not in body and "Warning:" not in body, f"page {page!r} exposed a PHP error"
+
+
+for page, expected in [
+    ("account", "个人资料与身份认证"),
+    ("courses", "选课中心"),
+    ("course&id=101", "Web 安全基础"),
+    ("exams", "考试安排"),
+    ("grades", "成绩查询"),
+    ("card", "校园卡服务"),
+    ("repairs", "宿舍报修"),
+]:
+    page_smoke(student, page, expected)
+page_smoke(repair_operator, "account", "个人资料与身份认证")
+page_smoke(repair_operator, "repairs", "维修工单中心")
+page_smoke(system_admin, "account", "个人资料与身份认证")
+page_smoke(system_admin, "admin", "校园系统管理中心")
+page_smoke(system_admin, "repairs", "工单列表")
+print("Student, repair and administrator ordinary page navigation: PASS")
+
 # 1. Registration response leaks the activation key; the account can be activated without mailbox proof.
 new_student = Client()
 register_token = new_student.csrf("register")
@@ -125,6 +149,11 @@ print("Normal course selection: student enrolled in an open course: PASS")
 # 3. A teacher can attach a student in course 101 to a group owned by course 102.
 teacher = Client()
 teacher.login("teacher_wang", "teacher2026", "王老师")
+page_smoke(teacher, "home", "教师工作台")
+page_smoke(teacher, "teacher", "学生分组管理")
+page_smoke(teacher, "grades", "成绩查询")
+page_smoke(teacher, "account", "个人资料与身份认证")
+print("Teacher ordinary page navigation: PASS")
 
 # 10. The support-only course-team lookup is reachable by any authenticated user.
 student_lookup = student.get("support_lookup&type=username&identifier=lisi")
@@ -140,6 +169,10 @@ teacher_lookup = teacher.get("support_lookup&type=username&identifier=lisi")
 assert FLAGS["support"] in teacher_lookup and "课程助教" in teacher_lookup
 support_staff = Client()
 support_staff.login("support_zhou", "support2026", "周老师")
+page_smoke(support_staff, "home", "服务台查询")
+page_smoke(support_staff, "support_lookup", "课程成员查询")
+page_smoke(support_staff, "account", "个人资料与身份认证")
+print("Support staff ordinary page navigation: PASS")
 assert FLAGS["support"] in support_staff.get("support_lookup&type=username&identifier=lisi")
 print("Support console authorization: learner account oracle and instructor role disclosure: PASS")
 
