@@ -75,7 +75,7 @@
       {
         "issue": "Logged-in homepage renders a Reviews link with url_for('reviews'), but app.py defines no reviews route and no Review model.",
         "evidence": "reviews.html exists as an orphaned template; no route or persistence implementation exists in app.py.",
-        "reconstruction_decision": "Remove the dead Reviews link and orphaned template; do not invent a review system."
+        "reconstruction_decision": "Retain the logged-in Reviews navigation as an intentional href=\"#\" placeholder to preserve the original UI without triggering a missing-route error; omit the orphan template and do not invent a review system."
       },
       {
         "issue": "Shared script.js assumes dashboard-only controls exist even on the homepage.",
