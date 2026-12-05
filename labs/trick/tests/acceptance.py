@@ -127,6 +127,16 @@ def main():
     assert "Employee directory" in employees and "Avery Cole" in employees and "Jordan Blake" in employees
     _, filtered = payroll_page("/employees.php?q=Avery")
     assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
+    if os.environ.get("BUSINESS_ONLY") == "1":
+        _, persisted_employee = payroll_page("/employees.php?q=TTP Restart Persistence")
+        assert "TTP Restart Persistence" in persisted_employee, "Employee data did not survive container restart"
+    else:
+        _, persisted_employee = payroll_page("/employees.php", {
+            "action": "save", "id": "0", "name": "TTP Restart Persistence",
+            "department_id": "1", "salary": "50000.00"
+        })
+        assert "TTP Restart Persistence" in persisted_employee, "Could not create restart persistence fixture"
+
     print("== Employee and payroll management workflows ==")
     _, created_employee = payroll_page("/employees.php", {
         "action": "save", "id": "0", "name": "TTP Acceptance Employee",
