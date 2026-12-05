@@ -47,7 +47,7 @@
             <ul id="codeList" class="code-list">
                 {% for code in codes %}
                     <li class="code-item">
-                        <button type="button" class="code-link" data-code="{{ code.code }}">Code {{ code.id }}</button>
+                        <a href="#" class="code-link" data-code="{{ code.code }}">Code {{ code.id }}</a>
                         <button type="button" class="delete-code-btn" data-code-id="{{ code.id }}">Delete</button>
                     </li>
                 {% else %}
