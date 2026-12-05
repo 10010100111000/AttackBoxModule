@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "business-logic-arena",
-  "current_status": "first_application_verified_additional_sites_pending",
+  "current_status": "two_applications_implemented_acceptance_pending",
   "architecture": {
     "target_count": 1,
     "image_count": 1,
@@ -12,7 +12,8 @@
     "database": "One SQLite database per Web application",
     "current_hosts": [
       "arena.ttp.test",
-      "market.ttp.test"
+      "market.ttp.test",
+      "dine.ttp.test"
     ]
   },
   "applications": [
@@ -20,15 +21,7 @@
       "name": "MarketHub",
       "hostname": "market.ttp.test",
       "implementation": "Original TryToPwn Flask application reconstructed from public business-logic disclosures",
-      "runtime": {
-        "python": "3.12",
-        "flask": "3.0.3",
-        "flask_login": "0.6.3",
-        "flask_sqlalchemy": "3.1.1",
-        "flask_wtf": "1.2.2",
-        "gunicorn": "23.0.0",
-        "database": "SQLite"
-      },
+      "database": "SQLite",
       "references": [
         {
           "report": "HackerOne #771694",
@@ -49,36 +42,56 @@
           "mechanism": "Concurrent redemption of one gift card creates multiple wallet credits."
         }
       ]
+    },
+    {
+      "name": "Market Street Kitchen",
+      "hostname": "dine.ttp.test",
+      "implementation": "Original TryToPwn Flask restaurant-ordering application reconstructed from public business-logic disclosures",
+      "database": "SQLite",
+      "references": [
+        {
+          "report": "HackerOne #403783",
+          "program": "Zomato",
+          "url": "https://hackerone.com/reports/403783",
+          "mechanism": "Fractional quantities reduce food order totals while fulfilment may proceed."
+        },
+        {
+          "report": "HackerOne #361960",
+          "program": "Upserve",
+          "url": "https://hackerone.com/reports/361960",
+          "mechanism": "Server does not enforce menu side/modifier count."
+        },
+        {
+          "report": "HackerOne #592803",
+          "program": "Automattic / WooCommerce",
+          "url": "https://hackerone.com/reports/592803",
+          "mechanism": "Cash-on-delivery orders earn loyalty points when moved to processing before settlement."
+        }
+      ]
     }
   ],
   "flags": {
     "version": "0.1.0",
     "format": "TTP{16-lowercase-base32}",
-    "seed_files": [
-      "flags/article.txt",
-      "flags/billing.txt",
-      "flags/gift-card.txt"
-    ],
+    "count": 6,
     "challenges": [
       "marketplace-article-pricing",
       "marketplace-fee-offer",
-      "marketplace-gift-card"
+      "marketplace-gift-card",
+      "restaurant-fractional-quantity",
+      "restaurant-modifier-limit",
+      "restaurant-cod-rewards"
     ]
   },
   "verification": {
     "workflow": "../../.github/workflows/business-logic-arena.yml",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47495215052",
-    "tested_commit": "ef13acdeccb758db2d2969493082ba2253a6f899",
-    "release_manifest": "passed",
-    "challenge_writeup_sync": "passed",
-    "docker_build": "passed",
-    "image_size_bytes": 170791268,
-    "startup_health_host_routing": "passed",
-    "normal_business_http": "passed",
-    "player_http_e2e": "passed",
-    "concurrent_gift_card_redemption": "7_of_7_requests_created_wallet_credits",
-    "container_restart": "passed",
-    "persistence_http": "passed",
-    "browser_smoke": "not_run"
+    "marketplace_workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47495215052",
+    "restaurant": "pending_new_workflow_run",
+    "release_manifest": "updated_to_six_flags_pending_ci",
+    "challenge_writeup_sync": "pending_ci",
+    "docker_build": "pending_ci",
+    "player_http_e2e": "pending_ci",
+    "container_restart": "pending_ci",
+    "persistence_http": "pending_ci"
   }
 }

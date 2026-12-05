@@ -1,11 +1,13 @@
 # Business Logic Arena — MarketHub
 
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
-## Application and starting point
+## Applications and starting point
 
-MarketHub is the first application in the Business Logic Arena collection. It is an original creator marketplace with a public publication catalogue, buyer accounts, a persistent shopping cart, wallet-funded checkout, order receipts, merchant billing and gift-card redemption. The target uses Flask sessions and SQLite-backed business records. The learner enters through the normal public site and uses the seeded merchant/buyer account displayed on the sign-in page.
+Business Logic Arena is one Web-only Lab with multiple independent Host-routed applications in a single Linux Docker target. At this stage it contains MarketHub (creator marketplace) and Market Street Kitchen (restaurant ordering). Each application has its own Flask app, SQLite database, account sessions and ordinary business workflows.
 
-The three stages below are based on distinct public disclosures. The training application reconstructs their business rules and outcomes; it does not copy private source code from Semrush, Stripe or Reverb. In particular, the fee-offer case is a replay/idempotency defect that works sequentially, while gift-card redemption is a separate check/use race that requires overlapping requests.
+MarketHub covers article purchases, wallet-funded checkout, merchant billing, fee credits and gift-card redemption. Market Street Kitchen covers restaurant menus, item customisation, order fulfilment, local payment settlement and loyalty rewards. Learners enter through normal HTML pages and forms, not a Flag endpoint or an exploit-only interface.
+
+The scenarios below are reconstructed from distinct public HackerOne disclosures. They do not copy proprietary source code from Semrush, Stripe, Reverb, Zomato or Upserve. The training implementations preserve the disclosed business rule and impact while using original applications and local test data.
 <!-- TTP-WRITEUP:COMMON:END -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN article-flag -->
@@ -57,3 +59,45 @@ This is a time-of-check to time-of-use (TOCTOU) race. The correct design makes t
 
 Reference: [Reverb HackerOne report #759247](https://hackerone.com/reports/759247).
 <!-- TTP-WRITEUP:STAGE:END gift-card-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN restaurant-loyalty-flag -->
+## Loyalty rewards — points credited before cash-on-delivery settlement
+
+Market Street Kitchen awards loyalty points for orders that enter the processing state. The Rewards page shows the current balance and a ledger of points earned and redeemed. At checkout, customers can choose a local test-card payment or cash on delivery. A cash-on-delivery order is marked as processing while its payment status remains pending.
+
+The Automattic/WooCommerce report #592803 describes a points-and-rewards plugin that treated Processing as evidence that an order had been paid. Cash on Delivery also moved new orders to Processing, so the plugin credited reward points before the customer had paid. Those points were immediately available to spend on later orders.
+
+Place a Market Street Kitchen order using cash on delivery. The order history shows processing while payment remains pending, but the Rewards ledger already contains points for that order. The ledger entry includes the third restaurant Flag. Use the available points as a discount on a subsequent card-paid order to confirm that the premature reward credit is spendable.
+
+A correct design must base reward issuance on a verified settlement event, not on a generic order status that can also represent unpaid payment methods. The reward ledger should record the settlement reference and enforce one reward grant per eligible order. Pending, failed, cancelled and refunded orders must have explicit reward reversal or hold rules.
+
+Reference: [Automattic HackerOne report #592803](https://hackerone.com/reports/592803).
+<!-- TTP-WRITEUP:STAGE:END restaurant-loyalty-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN restaurant-modifier-flag -->
+## Menu customisation — server-side modifier limits
+
+The Chef's Sharing Platter allows a customer to choose one side. The item page uses client-side JavaScript to enforce that limit: selecting another side unchecks the previous choice and displays a message. The cart and kitchen workflow then persist the chosen modifier names as part of the order.
+
+The Upserve report #361960 describes a closely matching issue. Its ordering application restricted the number of sides/modifiers in the browser, but the server did not validate the number submitted in the order. The researcher was able to submit three sides for a dish configured to allow only one, and the order was accepted.
+
+In Market Street Kitchen, add the Chef's Sharing Platter and submit three distinct side IDs in the normal form request. The server persists all three selections, creates the order line and includes all selected sides in the kitchen ticket. The kitchen ticket note contains the second restaurant Flag.
+
+The root cause is not merely that a browser checkbox can be manipulated. The server trusts the submitted modifier list without checking that every modifier belongs to the selected menu item, that IDs are unique, and that the count does not exceed the item's configured maximum. A correct implementation validates all three conditions before computing the price or creating the order.
+
+Reference: [Upserve HackerOne report #361960](https://hackerone.com/reports/361960).
+<!-- TTP-WRITEUP:STAGE:END restaurant-modifier-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN restaurant-fractional-flag -->
+## Restaurant quantities — fractional units in a food order
+
+Market Street Kitchen lists Royal Chicken Biryani at $99.00. The menu page presents a quantity field with a minimum of one and a whole-number step, matching the restaurant's intended unit-based ordering rule. The server, however, stores the submitted quantity as a decimal string and uses that value directly when calculating the order total.
+
+The Zomato report #403783 describes a similar failure in an online food-ordering flow. The researcher changed a dish quantity to a fraction; the application recalculated the order at a fraction of the expected price and still allowed fulfilment. The report explains that a 0.1 quantity could reduce a ₹99 item to ₹9.90, and a larger fractional quantity was successfully delivered.
+
+In Market Street Kitchen, add Royal Chicken Biryani and submit a quantity of 0.1. The server calculates a $9.90 order, marks the card payment as locally settled, and creates an ordinary order and delivery handoff record. The handoff note contains the first restaurant Flag. This is not a front-end display-only issue: the persisted order quantity and charged amount both reflect the fractional value.
+
+A correct implementation must validate quantity as a positive integer within the permitted per-item range on the server, and must repeat that validation at checkout rather than trusting the cart's stored values. If the business sells weighted goods, it should explicitly model weight units and pricing precision instead of accepting arbitrary fractional quantities in a unit-count field.
+
+Reference: [Zomato HackerOne report #403783](https://hackerone.com/reports/403783).
+<!-- TTP-WRITEUP:STAGE:END restaurant-fractional-flag -->

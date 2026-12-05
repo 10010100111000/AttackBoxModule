@@ -1,77 +1,91 @@
 # Business Logic Arena
 
-**Overall Lab status: in progress.** This is one Web-only Linux Docker target designed to host multiple independent business applications. MarketHub is the first implemented application. The Arena is intentionally larger than MarketHub and will gain additional sites as their normal business workflows and report-backed scenarios are completed.
+**Overall Lab status: in progress.** This is one Web-only Linux Docker target designed to host multiple independent business applications. Two applications are currently implemented: MarketHub and Market Street Kitchen. The Arena will continue to expand as more report-backed sites and business workflows are completed.
 
 ## Application inventory
 
-| Hostname | Application | Current scope | Status |
+| Hostname | Application | Business scope | Status |
 |---|---|---|---|
 | arena.ttp.test | Arena landing page | Collection entry point and navigation | Implemented |
-| market.ttp.test | MarketHub | Creator articles, accounts, cart, wallet checkout, orders, merchant billing, fee credits and gift cards | First application implemented; three player paths verified in CI |
+| market.ttp.test | MarketHub | Creator articles, buyer cart, wallet checkout, orders, merchant billing, fee credits and gift cards | Implemented; 3 Challenges |
+| dine.ttp.test | Market Street Kitchen | Restaurant menu, customisation, checkout, order fulfilment and loyalty rewards | Implemented; 3 Challenges |
 
-Planned next sites include restaurant ordering, payment and wallet workflows, SaaS subscriptions, booking/mobility, team/approval and digital marketplace services. They are not shown as available until their ordinary workflows are implemented and tested.
+Planned next sites include payment services, SaaS subscriptions, booking/mobility, team/approval and digital marketplace services. They will appear here only after their normal business workflows are implemented and tested.
 
-All hostnames resolve to the same target IP. Add arena.ttp.test and market.ttp.test to the learner's hosts file. The public service listens on TCP/8000:
+All hostnames resolve to the same target IP. Add arena.ttp.test, market.ttp.test and dine.ttp.test to the learner's hosts file. The public service listens on TCP/8000:
 - http://arena.ttp.test:8000/
 - http://market.ttp.test:8000/
+- http://dine.ttp.test:8000/
 
-## MarketHub source and fidelity
+## Research and source fidelity
 
-MarketHub is an original Flask/SQLite training application reconstructed from disclosed HackerOne business outcomes. It does not copy proprietary Stripe, Semrush or Reverb source code, contact those services, or claim to reproduce their private implementation.
+MarketHub and Market Street Kitchen are original TryToPwn training applications reconstructed from public HackerOne disclosures. They do not copy proprietary source code from Semrush, Stripe, Reverb, Zomato or Upserve, do not contact those services, and do not claim to reproduce their private implementations. The applications use real database-backed business records and normal HTML forms. Each Challenge changes an actual order, entitlement, wallet, kitchen ticket or loyalty ledger record.
 
-- [Semrush HackerOne #771694](https://hackerone.com/reports/771694): negative article quantities affect server-side order arithmetic.
-- [Stripe HackerOne #1849626](https://hackerone.com/reports/1849626): repeated acceptance of a one-time fee offer creates repeated fee credits; concurrency is not required.
-- [Reverb HackerOne #759247](https://hackerone.com/reports/759247): concurrent redemption of one gift card credits the wallet more than once.
-- [HackerOne's Stripe analysis](https://www.hackerone.com/blog/how-business-logic-vulnerability-led-unlimited-discount-redemption).
+### MarketHub
 
-The application uses real SQLAlchemy records and normal HTML forms. The public catalogue, registration/login/logout, shopping cart, quantity editing/removal, wallet-funded checkout, order history/receipts, merchant billing, fee-credit ledger and gift-card redemption are database-backed. Full article content is available only after an entitlement exists or the article is free.
+- [Semrush #771694](https://hackerone.com/reports/771694): negative article quantities affect server-side order arithmetic.
+- [Stripe #1849626](https://hackerone.com/reports/1849626): replaying a one-time fee offer creates repeated fee credits; concurrency is not required.
+- [Reverb #759247](https://hackerone.com/reports/759247): concurrent redemption of one gift card credits the wallet more than once.
+
+### Market Street Kitchen
+
+- [Zomato #403783](https://hackerone.com/reports/403783): fractional item quantities reduce the order amount while fulfilment can still proceed.
+- [Upserve #361960](https://hackerone.com/reports/361960): client-side modifier limits are not enforced by the server.
+- [Automattic #592803](https://hackerone.com/reports/592803): cash-on-delivery orders earn loyalty points before payment settlement.
 
 ## Demo accounts and initial state
 
+MarketHub:
 - Merchant/buyer: mira@markethub.test / market2026.
-- Secondary buyer for negative authorization checks: noah@market.test / noah-market-2026.
-- Mira's wallet begins with $20.00.
-- One $25.00 gift card is shown on the Wallet page.
-- One $20,000 fee offer is shown on the Billing page.
-- Runtime database: /var/lib/business-logic-arena/markethub.sqlite3.
+- Secondary buyer: noah@market.test / noah-market-2026.
+- Wallet starts with $20.00; one $25 gift card and one $20,000 fee offer are present.
 
-## MarketHub Challenge plan
+Market Street Kitchen:
+- Customer: sam@marketkitchen.test / kitchen2026.
+- Secondary customer: lee@marketkitchen.test / lee-kitchen-2026.
+- Menu includes Royal Chicken Biryani ($99), Chef's Sharing Platter ($25), Grilled Chicken Bowl ($30) and Seasonal Vegetable Bowl ($18).
 
-| Challenge | Report | Root cause | Business consequence |
+Runtime databases:
+- /var/lib/business-logic-arena/markethub.sqlite3
+- /var/lib/business-logic-arena/restaurant.sqlite3
+
+## Challenge inventory
+
+| Application | Challenge | Report | Root cause |
 |---|---|---|---|
-| Article Pricing | Semrush #771694 | Negative line-item quantity is accepted in server-side order arithmetic | An underpaid order creates a real article entitlement |
-| Fee Offer | Stripe #1849626 | One-time offer acceptance has no idempotency or accepted-state guard | Replays create multiple persisted fee-credit rows |
-| Gift Card Redemption | Reverb #759247 | Check/use is not atomic for a single-use gift card | Concurrent requests create multiple wallet-credit rows |
+| MarketHub | Article Pricing | Semrush #771694 | Negative quantity accepted in order arithmetic |
+| MarketHub | Fee Offer | Stripe #1849626 | Missing one-time operation idempotency |
+| MarketHub | Gift Card Redemption | Reverb #759247 | Non-atomic single-use redemption |
+| Market Street Kitchen | Restaurant Quantity | Zomato #403783 | Fractional quantity accepted for unit-based order |
+| Market Street Kitchen | Restaurant Modifiers | Upserve #361960 | Server does not enforce modifier count |
+| Market Street Kitchen | Restaurant Loyalty | Automattic #592803 | Rewards issued on processing before payment settlement |
 
-These are three distinct learning objectives, not the limit of the Arena or MarketHub's eventual size. Further MarketHub scenarios will be added only when a distinct disclosure and root cause justify them.
+These six are the first two applications, not the size limit of the Arena. More sites and distinct business logic mechanisms will be added after report verification and implementation.
 
-## Normal business route verification
+## Normal business workflows
 
-| Page / action | Route | Expected behaviour | Current evidence |
-|---|---|---|---|
-| Arena entry | GET / on arena.ttp.test | Explain the collection and link to available sites | CI Host-routing smoke passed |
-| MarketHub home | GET / on market.ttp.test | Show featured publications and navigation | CI Host-routing and player HTTP test passed |
-| Catalogue | GET /articles | List seeded publications and prices | CI player HTTP test passed |
-| Article detail | GET /articles/<slug> | Show preview or entitled full content | CI verified locked buyer and entitled merchant states |
-| Registration | GET/POST /register | Create a buyer account and session | Implemented; not yet separately asserted in current E2E |
-| Login/logout | GET/POST /login, POST /logout | Establish and end an account session | CI merchant and secondary-buyer login passed |
-| Cart | GET /cart, POST /cart/add, /cart/update, /cart/remove | Persist selected publications and quantities | CI normal and manipulated quantity paths passed |
-| Checkout | POST /checkout | Check wallet balance, create order/line items/entitlements and debit wallet | CI normal rejection and successful underpaid order passed |
-| Order history/receipt | GET /orders, GET /orders/<id> | Show persisted orders and line items | Player E2E created two orders; restart assertion is being corrected |
-| Merchant billing | GET /billing | Show offer state and credit ledger | CI passed |
-| Fee-offer acceptance | POST /billing/offers/<id>/accept | Apply support credit to the merchant ledger | CI verified sequential replay and duplicate rows |
-| Wallet | GET /wallet | Show balance, gift cards and transactions | CI passed |
-| Gift-card redemption | GET/POST /wallet/redeem | Validate and redeem a gift card | CI verified seven overlapping redemptions and later sequential rejection |
+MarketHub:
+- Public home and catalogue, account registration/login/logout.
+- Article detail and purchase entitlement.
+- Cart add/update/remove, wallet-funded checkout, order history and receipt.
+- Merchant billing, one-time fee offer and fee-credit ledger.
+- Wallet, gift-card display, redemption and transaction history.
+
+Market Street Kitchen:
+- Public restaurant home and menu catalogue.
+- Menu item details, quantity and side customisation.
+- Cart add/update/remove, local test-card and cash-on-delivery checkout.
+- Order history, order receipt, fulfilment/kitchen notes.
+- Rewards balance, activity ledger and points redemption.
 
 ## Runtime and deployment boundary
 
 - Python 3.12, Flask 3.0.3, Flask-Login 0.6.3, Flask-SQLAlchemy 3.1.1, Flask-WTF 1.2.2, Gunicorn 23.0.0.
 - One image, one container, one public TCP port (8000), multiple Host-routed WSGI applications.
-- One SQLite database per application; MarketHub uses WAL and a 30-second busy timeout.
+- One SQLite database per application; both use WAL and a 30-second busy timeout.
 - Non-root runtime user; no privileged container settings, host PID namespace, Docker socket or host filesystem mounts.
 - Health: GET /healthz.
-
-The dedicated CI run #47495215052 built a 170,791,268-byte image, started both Host-routed sites and passed all three independent player-side HTTP exploit paths, normal cart/checkout checks, buyer/merchant authorization checks, the seven-request gift-card race, container restart, and HTTP persistence checks for orders, entitlements, fee credits and wallet ledger. The earlier persistence assertion mismatch was corrected and the subsequent run passed.
+- Payment methods are local deterministic training settlement only; no external payment provider is contacted.
 
 ## Build and run
 

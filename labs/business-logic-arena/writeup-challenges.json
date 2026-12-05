@@ -1,8 +1,23 @@
 {
   "schema_version": 1,
   "challenges": {
-    "marketplace-article-pricing": ["article-flag"],
-    "marketplace-fee-offer": ["billing-flag"],
-    "marketplace-gift-card": ["gift-card-flag"]
+    "marketplace-article-pricing": [
+      "article-flag"
+    ],
+    "marketplace-fee-offer": [
+      "billing-flag"
+    ],
+    "marketplace-gift-card": [
+      "gift-card-flag"
+    ],
+    "restaurant-fractional-quantity": [
+      "restaurant-fractional-flag"
+    ],
+    "restaurant-modifier-limit": [
+      "restaurant-modifier-flag"
+    ],
+    "restaurant-cod-rewards": [
+      "restaurant-loyalty-flag"
+    ]
   }
 }

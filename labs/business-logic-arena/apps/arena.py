@@ -11,6 +11,8 @@ h1{font-size:38px;line-height:1.1;margin:10px 0}h2{font-size:20px;margin:0 0 6px
 <p>A collection of independent business applications. Explore the ordinary workflows, understand the rules they are meant to enforce, and test whether the application follows those rules.</p></section>
 <section class="site"><span class="tag">Available</span><h2><a href="http://market.ttp.test:8000/">MarketHub — Creator Marketplace</a></h2>
 <p>Articles, shopping cart, wallet checkout, merchant billing, fee offers and gift cards.</p></section>
+<section class="site"><span class="tag">Available</span><h2><a href="http://dine.ttp.test:8000/">Market Street Kitchen — Restaurant Ordering</a></h2>
+<p>Restaurant menu, item customisation, orders, local payment settlement and loyalty rewards.</p></section>
 </main></body></html>"""
 
 

@@ -1,4 +1,4 @@
-name: Business Logic Arena — MarketHub acceptance
+name: Business Logic Arena — Web application acceptance
 on:
   push:
     branches: [lab/business-logic-arena]
@@ -7,6 +7,9 @@ on:
       - 'challenges/marketplace-article-pricing/**'
       - 'challenges/marketplace-fee-offer/**'
       - 'challenges/marketplace-gift-card/**'
+      - 'challenges/restaurant-fractional-quantity/**'
+      - 'challenges/restaurant-modifier-limit/**'
+      - 'challenges/restaurant-cod-rewards/**'
       - '.github/workflows/business-logic-arena.yml'
   pull_request:
     paths:
@@ -14,6 +17,9 @@ on:
       - 'challenges/marketplace-article-pricing/**'
       - 'challenges/marketplace-fee-offer/**'
       - 'challenges/marketplace-gift-card/**'
+      - 'challenges/restaurant-fractional-quantity/**'
+      - 'challenges/restaurant-modifier-limit/**'
+      - 'challenges/restaurant-cod-rewards/**'
       - '.github/workflows/business-logic-arena.yml'
 permissions:
   contents: read
@@ -24,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify immutable Flag release
-        run: python3 labs/business-logic-arena/scripts/generate_marketplace_release.py --version 0.1.0 --check
+        run: python3 labs/business-logic-arena/scripts/generate_arena_release.py --version 0.1.0 --check
       - name: Verify generated Challenge writeups
         run: python3 scripts/sync_challenge_writeups.py --lab business-logic-arena --check
       - name: Build one Arena image
@@ -49,6 +55,8 @@ jobs:
           curl -fsS -H 'Host: market.ttp.test' http://127.0.0.1:18000/ | grep -q 'Independent creator marketplace'
           curl -fsS -H 'Host: market.ttp.test' http://127.0.0.1:18000/articles | grep -q 'Studio Vault Collection'
           curl -fsS -H 'Host: market.ttp.test' http://127.0.0.1:18000/healthz | grep -qx 'ok'
+          curl -fsS -H 'Host: dine.ttp.test' http://127.0.0.1:18000/ | grep -q 'Fresh from our kitchen'
+          curl -fsS -H 'Host: dine.ttp.test' http://127.0.0.1:18000/menu | grep -q 'Royal Chicken Biryani'
       - name: Export masked release Flags to player-side tests
         run: |
           python3 - <<'PY'
@@ -63,6 +71,10 @@ jobs:
         env:
           MARKETHUB_URL: http://127.0.0.1:18000
         run: python3 labs/business-logic-arena/tests/e2e.py
+      - name: Run independent restaurant business-flow reproductions
+        env:
+          RESTAURANT_URL: http://127.0.0.1:18000
+        run: python3 labs/business-logic-arena/tests/restaurant_e2e.py
       - name: Restart same target and verify persistence
         run: |
           docker restart business-logic-arena-ci
@@ -75,6 +87,10 @@ jobs:
         env:
           MARKETHUB_URL: http://127.0.0.1:18000
         run: python3 labs/business-logic-arena/tests/persistence.py
+      - name: Verify restaurant business state after restart
+        env:
+          RESTAURANT_URL: http://127.0.0.1:18000
+        run: python3 labs/business-logic-arena/tests/restaurant_persistence.py
       - name: Record target runtime resources
         run: docker stats --no-stream --format 'ARENA_MEMORY={{.MemUsage}} ARENA_PIDS={{.PIDs}}' business-logic-arena-ci
       - name: Inspect logs on failure

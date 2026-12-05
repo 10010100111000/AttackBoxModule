@@ -4,6 +4,9 @@
   "flags": {
     "article": "TTP{q7m2v5k4n6b3x2pd}",
     "billing": "TTP{c4r7n2v5m6q3b7pk}",
-    "gift_card": "TTP{p6x3m2q7v4n5c6ra}"
+    "gift_card": "TTP{p6x3m2q7v4n5c6ra}",
+    "restaurant_fractional": "TTP{r5d8m2k7v4p6x3qa}",
+    "restaurant_modifiers": "TTP{m3v7q2r5d8k4p6xa}",
+    "restaurant_loyalty": "TTP{b6n2x4q7m5r3d8pa}"
   }
 }
