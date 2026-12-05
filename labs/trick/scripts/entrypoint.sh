@@ -28,7 +28,8 @@ cat > /var/bind/reverse.zone <<EOF
 @ IN NS trick.test.
 $oct4 IN PTR trick.test.
 EOF
-cat >> /etc/bind/named.conf <<EOF
+if ! grep -Fq "zone \"$oct3.$oct2.$oct1.in-addr.arpa\"" /etc/bind/named.conf; then
+  cat >> /etc/bind/named.conf <<EOF
 
 zone "$oct3.$oct2.$oct1.in-addr.arpa" {
     type master;
@@ -36,6 +37,7 @@ zone "$oct3.$oct2.$oct1.in-addr.arpa" {
     allow-transfer { any; };
 };
 EOF
+fi
 chown named:named /var/bind/reverse.zone
 printf '%s\n' "$target_ip" > /run/trick-target-ip
 chmod 0644 /run/trick-target-ip
@@ -43,19 +45,19 @@ named-checkconf /etc/bind/named.conf
 named-checkzone trick.test /var/bind/trick.test.zone
 named-checkzone "$oct3.$oct2.$oct1.in-addr.arpa" /var/bind/reverse.zone
 
-# Per-boot database and SSH credentials are not baked into the image.
-db_pass="$(openssl rand -hex 16)"
-ssh_pass="$(openssl rand -hex 20)"
-printf 'michael:%s\n' "$ssh_pass" | chpasswd
-unset ssh_pass
-
+# Preserve the per-instance SSH key across docker restart.
 mkdir -p /home/michael/.ssh /run/mysqld /run/named /run/php-fpm /run/sshd /run/openrc /var/log /var/empty
 chown -R michael:michael /home/michael
 chmod 0700 /home/michael/.ssh
 ssh-keygen -A
-ssh-keygen -q -t rsa -b 2048 -N '' -f /home/michael/.ssh/id_rsa
-ssh-keygen -y -f /home/michael/.ssh/id_rsa > /home/michael/.ssh/authorized_keys
+if [[ ! -s /home/michael/.ssh/id_rsa ]]; then
+  ssh-keygen -q -t rsa -b 2048 -N '' -f /home/michael/.ssh/id_rsa
+fi
+if [[ ! -s /home/michael/.ssh/authorized_keys ]]; then
+  ssh-keygen -y -f /home/michael/.ssh/id_rsa > /home/michael/.ssh/authorized_keys
+fi
 chown -R michael:michael /home/michael/.ssh
+chmod 0700 /home/michael/.ssh
 chmod 0600 /home/michael/.ssh/id_rsa /home/michael/.ssh/authorized_keys
 
 chown mysql:mysql /run/mysqld /var/lib/mysql
@@ -79,13 +81,20 @@ for attempt in $(seq 1 75); do
 done
 mariadb-admin --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot ping --silent >/dev/null
 
+# Keep the DB password stable across restarts of this container.
+db_pass_file=/var/lib/mysql/.ttp-db-pass
+if [[ ! -s "$db_pass_file" ]]; then
+  openssl rand -hex 24 > "$db_pass_file"
+  chmod 0600 "$db_pass_file"
+fi
+db_pass="$(cat "$db_pass_file")"
 database_flag="$(cat /opt/trick/flags/database.txt)"
 mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot <<SQL
-CREATE DATABASE payroll_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS payroll_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE payroll_db;
-CREATE TABLE challenge_flags (flag_name VARCHAR(32) PRIMARY KEY, flag_value VARCHAR(64) NOT NULL);
-INSERT INTO challenge_flags (flag_name, flag_value) VALUES ('payroll', '$database_flag');
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS challenge_flags (flag_name VARCHAR(32) PRIMARY KEY, flag_value VARCHAR(64) NOT NULL);
+INSERT IGNORE INTO challenge_flags (flag_name, flag_value) VALUES ('payroll', '$database_flag');
+CREATE TABLE IF NOT EXISTS users (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   doctor_id INT NOT NULL DEFAULT 0,
   name VARCHAR(128) NOT NULL,
@@ -95,59 +104,62 @@ CREATE TABLE users (
   password VARCHAR(255) NOT NULL,
   username VARCHAR(64) NOT NULL
 );
-INSERT INTO users (doctor_id, name, type, address, contact, password, username)
-VALUES (0, 'Administrator', 1, '', '', 'SuperGucciRainbowCake', 'Enemigosss');
-CREATE TABLE department (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
-CREATE TABLE position (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
-CREATE TABLE employee (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, department_id INT);
-CREATE TABLE attendance (id INT PRIMARY KEY, employee_id INT, work_date DATE);
-CREATE TABLE allowances (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
-CREATE TABLE deductions (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
-CREATE TABLE payroll (id INT PRIMARY KEY, employee_id INT, period VARCHAR(20), status VARCHAR(16) NOT NULL DEFAULT 'pending');
-CREATE TABLE payroll_items (id INT PRIMARY KEY, payroll_id INT, amount DECIMAL(10,2));
-INSERT INTO department (id,name) VALUES (1,'Engineering'),(2,'Operations'),(3,'Finance');
-INSERT INTO position (id,name) VALUES (1,'Analyst'),(2,'Administrator'),(3,'Manager');
-INSERT INTO employee (id,name,department_id) VALUES
+INSERT IGNORE INTO users (id, doctor_id, name, type, address, contact, password, username)
+VALUES (1, 0, 'Administrator', 1, '', '', 'SuperGucciRainbowCake', 'Enemigosss');
+CREATE TABLE IF NOT EXISTS department (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
+CREATE TABLE IF NOT EXISTS position (id INT PRIMARY KEY, name VARCHAR(80) NOT NULL);
+CREATE TABLE IF NOT EXISTS employee (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, department_id INT);
+CREATE TABLE IF NOT EXISTS attendance (id INT PRIMARY KEY, employee_id INT, work_date DATE);
+CREATE TABLE IF NOT EXISTS allowances (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
+CREATE TABLE IF NOT EXISTS deductions (id INT PRIMARY KEY, name VARCHAR(80), amount DECIMAL(10,2));
+CREATE TABLE IF NOT EXISTS payroll (id INT PRIMARY KEY, employee_id INT, period VARCHAR(20), status VARCHAR(16) NOT NULL DEFAULT 'pending');
+CREATE TABLE IF NOT EXISTS payroll_items (id INT PRIMARY KEY, payroll_id INT, amount DECIMAL(10,2));
+CREATE TABLE IF NOT EXISTS employee_allowances (employee_id INT, allowance_id INT);
+CREATE TABLE IF NOT EXISTS employee_deductions (employee_id INT, deduction_id INT);
+INSERT IGNORE INTO department (id,name) VALUES (1,'Engineering'),(2,'Operations'),(3,'Finance');
+INSERT IGNORE INTO position (id,name) VALUES (1,'Analyst'),(2,'Administrator'),(3,'Manager');
+INSERT IGNORE INTO employee (id,name,department_id) VALUES
 (1,'Avery Cole',1),(2,'Jordan Blake',1),(3,'Morgan Bell',2),(4,'Riley Patel',3),
 (5,'Casey Wells',2),(6,'Taylor Ross',1),(7,'Rowan Hill',3),(8,'Quinn Rivera',2),
 (9,'Harper Stone',1),(10,'Drew Bennett',3),(11,'Alexis Gray',2),(12,'Jamie Ford',1);
-INSERT INTO payroll (id,employee_id,period,status) VALUES
+INSERT IGNORE INTO payroll (id,employee_id,period,status) VALUES
 (1,1,'2022-11','approved'),(2,2,'2022-11','approved'),
 (3,3,'2022-11','pending'),(4,4,'2022-11','approved'),
 (5,5,'2022-11','pending'),(6,6,'2022-11','approved'),
 (7,7,'2022-11','pending'),(8,8,'2022-11','approved'),
 (9,9,'2022-11','approved'),(10,10,'2022-11','approved'),
 (11,11,'2022-11','approved'),(12,12,'2022-11','approved');
-INSERT INTO payroll_items (id,payroll_id,amount) VALUES
+INSERT IGNORE INTO payroll_items (id,payroll_id,amount) VALUES
 (1,1,3900.00),(2,2,4100.00),(3,3,3250.00),(4,4,5400.00),
 (5,5,3450.00),(6,6,4000.00),(7,7,4250.00),(8,8,3550.00),
 (9,9,3900.00),(10,10,4650.00),(11,11,3300.00),(12,12,3950.00);
-INSERT INTO attendance (id,employee_id,work_date) VALUES
+INSERT IGNORE INTO attendance (id,employee_id,work_date) VALUES
 (1,1,'2022-11-14'),(2,2,'2022-11-14'),(3,3,'2022-11-14'),
 (4,4,'2022-11-14'),(5,5,'2022-11-14'),(6,6,'2022-11-14'),
 (7,7,'2022-11-14'),(8,8,'2022-11-14'),(9,9,'2022-11-14'),
 (10,10,'2022-11-14'),(11,11,'2022-11-14'),(12,12,'2022-11-14');
-CREATE TABLE employee_allowances (employee_id INT, allowance_id INT);
-CREATE TABLE employee_deductions (employee_id INT, deduction_id INT);
-CREATE USER 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
+CREATE USER IF NOT EXISTS 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
+ALTER USER 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
 GRANT SELECT ON payroll_db.* TO 'remo'@'127.0.0.1';
 GRANT FILE ON *.* TO 'remo'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
 unset database_flag
 
+unset database_flag
+
 cat > /var/www/payroll/db_connect.php <<EOF
 <?php
 mysqli_report(MYSQLI_REPORT_OFF);
-\$conn = new mysqli('127.0.0.1', 'remo', '$db_pass', 'payroll_db');
-if (\$conn->connect_errno) {
+\\$conn = new mysqli('127.0.0.1', 'remo', '$db_pass', 'payroll_db');
+if (\\$conn->connect_errno) {
     http_response_code(503);
     exit('Service unavailable');
 }
 EOF
 chown root:root /var/www/payroll/db_connect.php
 chmod 0644 /var/www/payroll/db_connect.php
-unset db_pass
+
 
 # OpenSSH logs authentication failures to the local syslog socket.
 touch /var/log/messages
