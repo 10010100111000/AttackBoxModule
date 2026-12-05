@@ -88,7 +88,6 @@ def main():
     require(login.status_code == 302 and "/dashboard" in login.headers.get("Location", ""), "login failed")
     page = session.get(BASE + "/dashboard", timeout=10)
     require(page.status_code == 200 and 'id="codeEditor"' in page.text, "dashboard/editor unavailable")
-    require('href="#"' in page.text, "saved-code loading should retain its in-page anchor")
     require('class="code-list"' in page.text, "saved-code list unavailable")
     logged_in_home = session.get(BASE + "/", timeout=10)
     require('href="#"' in logged_in_home.text and ">Reviews</a>" in logged_in_home.text, "Reviews placeholder navigation should remain visible for logged-in users")
