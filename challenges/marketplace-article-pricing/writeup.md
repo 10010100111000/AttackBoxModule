@@ -2,11 +2,13 @@
 
 # Article Pricing — 官方题解
 
-## Application and starting point
+## Applications and starting point
 
-MarketHub is the first application in the Business Logic Arena collection. It is an original creator marketplace with a public publication catalogue, buyer accounts, a persistent shopping cart, wallet-funded checkout, order receipts, merchant billing and gift-card redemption. The target uses Flask sessions and SQLite-backed business records. The learner enters through the normal public site and uses the seeded merchant/buyer account displayed on the sign-in page.
+Business Logic Arena is one Web-only Lab with multiple independent Host-routed applications in a single Linux Docker target. At this stage it contains MarketHub (creator marketplace) and Market Street Kitchen (restaurant ordering). Each application has its own Flask app, SQLite database, account sessions and ordinary business workflows.
 
-The three stages below are based on distinct public disclosures. The training application reconstructs their business rules and outcomes; it does not copy private source code from Semrush, Stripe or Reverb. In particular, the fee-offer case is a replay/idempotency defect that works sequentially, while gift-card redemption is a separate check/use race that requires overlapping requests.
+MarketHub covers article purchases, wallet-funded checkout, merchant billing, fee credits and gift-card redemption. Market Street Kitchen covers restaurant menus, item customisation, order fulfilment, local payment settlement and loyalty rewards. Learners enter through normal HTML pages and forms, not a Flag endpoint or an exploit-only interface.
+
+The scenarios below are reconstructed from distinct public HackerOne disclosures. They do not copy proprietary source code from Semrush, Stripe, Reverb, Zomato or Upserve. The training implementations preserve the disclosed business rule and impact while using original applications and local test data.
 
 ## Article pricing — invalid quantities in a bulk order
 

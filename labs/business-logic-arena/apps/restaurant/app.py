@@ -313,8 +313,9 @@ def create_app():
             payment_method = "card"
         payment_status = "paid" if payment_method == "card" else "pending"
         restaurant = Restaurant.query.filter_by(slug="market-street-kitchen").first_or_404()
+        order_status = "processing" if payment_method == "cash_on_delivery" else "completed"
         order = Order(user_id=current_user.id, restaurant_id=restaurant.id, total_cents=due,
-                      status="processing", payment_method=payment_method, payment_status=payment_status)
+                      status=order_status, payment_method=payment_method, payment_status=payment_status)
         db.session.add(order)
         db.session.flush()
         if points_used:

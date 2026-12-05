@@ -16,7 +16,7 @@ Market Street Kitchen lists Royal Chicken Biryani at $99.00. The menu page prese
 
 The Zomato report #403783 describes a similar failure in an online food-ordering flow. The researcher changed a dish quantity to a fraction; the application recalculated the order at a fraction of the expected price and still allowed fulfilment. The report explains that a 0.1 quantity could reduce a ₹99 item to ₹9.90, and a larger fractional quantity was successfully delivered.
 
-In Market Street Kitchen, add Royal Chicken Biryani and submit a quantity of 0.1. The server calculates a $9.90 order, marks the card payment as locally settled, and creates an ordinary order and delivery handoff record. The handoff note contains the first restaurant Flag. This is not a front-end display-only issue: the persisted order quantity and charged amount both reflect the fractional value.
+In Market Street Kitchen, add Royal Chicken Biryani and submit a quantity of 0.1. The server calculates a $9.90 order, marks the local card payment as settled and the order as completed, then creates an ordinary delivery handoff record. The handoff note contains the first restaurant Flag. This is not a front-end display-only issue: the persisted order quantity and charged amount both reflect the fractional value.
 
 A correct implementation must validate quantity as a positive integer within the permitted per-item range on the server, and must repeat that validation at checkout rather than trusting the cart's stored values. If the business sells weighted goods, it should explicitly model weight units and pricing precision instead of accepting arbitrary fractional quantities in a unit-count field.
 

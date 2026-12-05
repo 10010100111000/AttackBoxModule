@@ -57,7 +57,7 @@ receipt = client.post("/checkout", {"csrf_token": token, "payment_method": "card
 match = re.search(r'<h1>Order #(\d+)</h1>', receipt)
 assert match
 detail = client.get(f"/orders/{match.group(1)}")
-assert "0.1" in detail and FLAGS["fractional"] in detail
+assert "0.1" in detail and "completed" in detail and FLAGS["fractional"] in detail
 print("Fractional item quantity changed the real order total and delivery record: PASS")
 
 item_page = client.get("/menu/chefs-platter")
@@ -73,7 +73,7 @@ receipt = client.post("/checkout", {"csrf_token": token, "payment_method": "card
 match = re.search(r'<h1>Order #(\d+)</h1>', receipt)
 assert match
 detail = client.get(f"/orders/{match.group(1)}")
-assert "Fries" in detail and "Cucumber Salad" in detail and FLAGS["modifiers"] in detail
+assert "completed" in detail and "Fries" in detail and "Cucumber Salad" in detail and FLAGS["modifiers"] in detail
 print("Server accepted extra sides beyond the menu selection limit: PASS")
 
 token = client.csrf("/menu/grilled-chicken-bowl")
