@@ -11,7 +11,6 @@ const ALLOWED_MODULES = new Set([
   'url', 'crypto', 'util', 'events', 'assert', 'stream', 'path', 'os', 'zlib'
 ]);
 
-app.disable('x-powered-by', false);
 app.use(express.json({ limit: '32kb', strict: true }));
 app.use(express.static(path.join(__dirname, 'public'), {
   fallthrough: true,
