@@ -3,6 +3,7 @@ from __future__ import annotations
 import http.cookiejar
 import urllib.parse
 import urllib.request
+import secrets
 
 BASE = "http://127.0.0.1/install/index.php"
 cookies = http.cookiejar.CookieJar()
@@ -50,13 +51,15 @@ def main():
         "cookiepath": "/",
         "contactemail": "support@collect.htb",
     }, "board configuration")
-    post({
-        "action": "adminuser",
+    admin_password = secrets.token_urlsafe(24)
+    admin_fields = {
         "adminuser": "forumadmin",
-        "adminpass": "Forum-Setup-Only-2022",
-        "adminpass2": "Forum-Setup-Only-2022",
+        "adminpass": admin_password,
+        "adminpass2": admin_password,
         "adminemail": "forumadmin@collect.htb",
-    }, "administrator and final setup")
+    }
+    post({"action": "adminuser", **admin_fields}, "administrator form")
+    post({"action": "final", **admin_fields}, "final setup")
     print("[mybb-install] finished", flush=True)
 
 if __name__ == "__main__":
