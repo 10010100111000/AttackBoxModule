@@ -5,6 +5,8 @@
 **Supersedes:** ADR-001 as the overall Arena architecture.  
 **Scope:** HackerOne public disclosures first; public GitHub security advisories and other source-level disclosures may supplement them when they provide better reproducible evidence.
 
+> **University research update:** Higher-education platforms are now covered in [UNIVERSITY_SYSTEMS_PROJECT_SELECTION.md](UNIVERSITY_SYSTEMS_PROJECT_SELECTION.md). Nextcloud has been explicitly removed from the candidate list at the user's request. Use the university research document for Moodle, Open edX, OpenEduCat, Frappe Education, DSpace and Koha.
+
 ## 1. Correct project direction
 
 The Arena is not a shopping-site collection. Start from the vulnerability's underlying business rule and state transition, then select the upstream project whose real workflow owns that rule.
@@ -15,9 +17,11 @@ The first project families to investigate are:
 
 1. **Commerce, checkout and payment:** Solidus.
 2. **Identity, login, account lifecycle, team membership and delegated permissions:** Weblate.
-3. **Collaboration workflow, approvals and appointment booking:** Nextcloud (one Nextcloud platform with its Calendar and Approval apps).
+3. **University LMS / MOOC:** Moodle and Open edX.
+4. **University ERP / SIS:** OpenEduCat Community Edition and Frappe Education + ERPNext.
+5. **University libraries / research repositories:** Koha and DSpace.
 
-These are separate business domains, not three differently branded storefronts.
+These are separate business domains, not three differently branded storefronts. Nextcloud is not a current candidate.
 
 ## 2. Root-cause taxonomy
 
@@ -89,18 +93,16 @@ Maintainer release references:
 
 Do not automatically turn every old Weblate report into a Challenge. Several reports have low or no severity and may describe historical behaviour that is no longer meaningful. Accept only those whose original steps, affected source and current business impact can be established.
 
-## 5. Candidate C — Nextcloud (Approval, booking and collaboration workflows)
+## 5. University platforms — see dedicated research
 
-**Upstream:** https://github.com/nextcloud/server  
-**Project type:** Open-source collaboration platform with independently maintained official apps.  
-**Application strategy:** Use one Nextcloud instance and its real Calendar and Approval apps. These are different workflows inside one platform, not two hand-written replacement websites.
+Nextcloud was removed from the candidate list at the user's request. Do not reintroduce it as the Arena's workflow/booking platform.
 
-| Report | App | Disclosed behaviour | Root cause / version evidence |
-|---|---|---|---|
-| [H1 #3943436](https://hackerone.com/reports/3943436) | Calendar | Public appointment booking accepts a caller-supplied time outside the organizer's availability, including past times | Booking logic checks whether any valid slot exists inside a broad requested window, then persists the raw attacker-supplied start/end. Fixed in Calendar 6.5.5 and 6.6.1. The report identifies the controller, service, availability generator and calendar writer code paths. |
-| [H1 #3610332](https://hackerone.com/reports/3610332) / [CVE-2026-82982](https://www.cve.org/CVERecord?id=CVE-2026-82982) | Approval | Removing the ETag parameter bypasses the freshness check, allowing approval of a file version that changed after review | The check runs only when a non-empty ETag is supplied. CVE records Approval 1.0.0 through 3.0.0 as affected. A fixed version must be confirmed from the vendor source before choosing the lab tag. |
-
-**Assessment:** Nextcloud adds business logic that cannot sensibly be represented by a shopping cart: approval integrity, reviewer/requester separation, appointment availability, booking limits and calendar state.
+The university project study is maintained separately in [UNIVERSITY_SYSTEMS_PROJECT_SELECTION.md](UNIVERSITY_SYSTEMS_PROJECT_SELECTION.md). Current shortlist:
+- Moodle — strongest first university Lab, with Chinese university usage evidence and many official business-workflow disclosures.
+- Open edX — account activation, staff-role and grade-passback workflows; more complex deployment.
+- OpenEduCat Community Edition — dedicated higher-education ERP candidate; adoption figures are vendor-reported and vulnerability research remains to be done.
+- Frappe Education + ERPNext — secondary education ERP candidate; public issue #406 remains unverified.
+- DSpace and Koha — institutional repository and library workflows.
 
 ## 6. Optional candidate — AVideo (Media monetization and payment callbacks)
 
