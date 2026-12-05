@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "lab": "business-logic-arena",
+  "current_status": "first_application_in_progress",
+  "architecture": {
+    "target_count": 1,
+    "image_count": 1,
+    "public_ports": [8000],
+    "dispatch": "Host-based WSGI dispatcher",
+    "database": "One SQLite database per Web application",
+    "current_hosts": ["arena.ttp.test", "market.ttp.test"]
+  },
+  "applications": [
+    {
+      "name": "MarketHub",
+      "hostname": "market.ttp.test",
+      "implementation": "Original TryToPwn Flask application reconstructed from public business-logic disclosures",
+      "runtime": {
+        "python": "3.12",
+        "flask": "3.0.3",
+        "flask_login": "0.6.3",
+        "flask_sqlalchemy": "3.1.1",
+        "flask_wtf": "1.2.2",
+        "gunicorn": "23.0.0",
+        "database": "SQLite"
+      },
+      "references": [
+        {"report": "HackerOne #771694", "program": "Semrush", "url": "https://hackerone.com/reports/771694", "mechanism": "Negative article quantities reduce the server-calculated order total."},
+        {"report": "HackerOne #1849626", "program": "Stripe", "url": "https://hackerone.com/reports/1849626", "mechanism": "Repeated one-time fee-offer acceptance creates multiple credits; concurrency is not required."},
+        {"report": "HackerOne #759247", "program": "Reverb.com", "url": "https://hackerone.com/reports/759247", "mechanism": "Concurrent redemption of one gift card creates multiple wallet credits."}
+      ]
+    }
+  ],
+  "flags": {"version": "0.1.0", "format": "TTP{16-lowercase-base32}"},
+  "verification": {
+    "normal_business": "Not yet validated",
+    "player_http_e2e": "Not yet validated",
+    "docker_build": "Not yet validated",
+    "browser_smoke": "Not yet validated"
+  }
+}
