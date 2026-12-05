@@ -18,8 +18,8 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
       apache2 apache2-utils mariadb-server redis-server openssh-server \
-      libfcgi-bin curl ca-certificates unzip python3 python3-requests \
-      procps cron netcat-openbsd iproute2 libcurl4-openssl-dev libonig-dev libxml2-dev; \
+      libfcgi-bin curl ca-certificates python3 python3-requests \
+      procps cron netcat-openbsd iproute2 libatomic1 libstdc++6 libcurl4-openssl-dev libonig-dev libxml2-dev; \
     docker-php-ext-install mysqli pdo_mysql xml curl mbstring; \
     pecl install redis-5.3.7; \
     docker-php-ext-enable redis; \
