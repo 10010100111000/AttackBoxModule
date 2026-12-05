@@ -2,9 +2,9 @@
 
 > **唯一内容规划入口** · v3 · 2026-11-27
 >
-> 面向 PortSwigger Web Security Academy 风格的 **Web 技术分类、细分技能、难度递进、真实靶机选择、当前覆盖缺口、下一台决策与完整验收**。这不是仅描述 Docker 或 平台运行时 的工程规范。保留 31 个专题和 219 个技能目标；候选及其研究状态统一维护在结构化 catalog。
+> 面向 PortSwigger Web Security Academy 风格的 **Web 技术分类、细分技能、难度递进、真实靶机选择、当前覆盖缺口、下一台决策与完整验收**。这不是仅描述 Docker 或 平台运行时 的工程规范。保留 31 个专题和 220 个技能目标；候选及其研究状态统一维护在结构化 catalog。
 >
-> **长期数据真值**：[31 专题/219 技能能力矩阵](../catalog/web-competencies.json) · [机器状态/候选/滚动 backlog](../catalog/web-curriculum.json)。**本文件用于课程规划与研究，不再定义新 Lab 的 AI 执行门禁**；最新制作流程以 [AGENTS.md](../AGENTS.md) 和 [Lab Production Playbook](LAB_PRODUCTION_PLAYBOOK.md) 为准。当前状态以 main 的 catalog、PR 和 CI 为准。
+> **长期数据真值**：[31 专题/220 技能能力矩阵](../catalog/web-competencies.json) · [机器状态/候选/滚动 backlog](../catalog/web-curriculum.json)。**本文件用于课程规划与研究，不再定义新 Lab 的 AI 执行门禁**；最新制作流程以 [AGENTS.md](../AGENTS.md) 和 [Lab Production Playbook](LAB_PRODUCTION_PLAYBOOK.md) 为准。当前状态以 main 的 catalog、PR 和 CI 为准。
 
 
 ## 新 Lab 选题与来源建议（制作执行以 Playbook 为准）
@@ -68,7 +68,7 @@ NodeBlog 是仓库内一台 Lab 拆分多个 Challenge 的示例：`Backstage Pa
 | 入口 | 唯一职责 |
 | --- | --- |
 | **本文件** | Web 分类、教学/训练梯度、选题原则和交付边界 |
-| `catalog/web-competencies.json` | 31 个主题、219 个细分技能的定义、层级和验收要求；不存储 Lab 关联 |
+| `catalog/web-competencies.json` | 31 个主题、220 个细分技能的定义、层级和验收要求；不存储 Lab 关联 |
 | `catalog/web-curriculum.json` | Lab、Challenge 关联、每台 Lab 的 `validated_skills` / `implemented_skills`、候选、backlog、CI 状态与证据；Lab-to-skill 关系的唯一数据来源 |
 | `docs/LAB_SKILL_COVERAGE.md` | 从两个 JSON 自动生成的全 Web 覆盖矩阵；禁止手工编辑 |
 | `docs/EXISTING_WEB_LAB_INVENTORY.md` | 人类可读的 Lab 清单；统计摘要由生成脚本自动同步，CI 检查是否过期 |
@@ -100,7 +100,7 @@ NodeBlog 是仓库内一台 Lab 拆分多个 Challenge 的示例：`Backstage Pa
 - **难度属于整道题的玩家体验**：每条知识点的 `first_target_level` 只是适合第一次练习的深度，技术可以重复出现在更高等级。
 - **一台机器有一个主专题、若干次要知识点**；统计专题覆盖只按主标签，统计技能训练按真实有证据的场景变体。
 
-参考：[PortSwigger 官方 31 专题](https://portswigger.net/web-security/all-topics)、[所有学习资料](https://portswigger.net/web-security/all-materials)、[选题评审与真实机器候选](#选题评审与真实靶机候选)。完整结构化目录：[**219 个目标**](../catalog/web-competencies.json)。
+参考：[PortSwigger 官方 31 专题](https://portswigger.net/web-security/all-topics)、[所有学习资料](https://portswigger.net/web-security/all-materials)、[选题评审与真实机器候选](#选题评审与真实靶机候选)。完整结构化目录：[**220 个目标**](../catalog/web-competencies.json)。
 
 #### 二、按照官方专题逐一编入题库
 
@@ -259,7 +259,7 @@ Editorial 已对 SSRF 基本与内网 API 访问做了完整攻击链 CI，但**
 
 ### 覆盖评估
 
-以 [219 个技能目标](../catalog/web-competencies.json) 为索引，每个目标可关联多种场景变体，每种变体可由多台真实靶机训练。长期评估三个维度：
+以 [220 个技能目标](../catalog/web-competencies.json) 为索引，每个目标可关联多种场景变体，每种变体可由多台真实靶机训练。长期评估三个维度：
 
 1. **技能覆盖**：是否存在针对该机制的实际成功验收证据，而不是仅在 README 中提及。
 2. **场景深度**：同一技能是否在不同输入面、反馈模式、数据库/框架、校验约束或浏览器/协议边界下训练。
@@ -281,7 +281,7 @@ Editorial 已对 SSRF 基本与内网 API 访问做了完整攻击链 CI，但**
 本节定义候选评审方法；具体候选列表与研究状态只维护在结构化 catalog。
 
 配套：
-- [31 个官方专题、219 个自编知识目标](../catalog/web-competencies.json)
+- [31 个官方专题、220 个自编知识目标](../catalog/web-competencies.json)
 - [当前靶机、候选与开发队列](../catalog/web-curriculum.json)
 - [知识点与三级难度](#技术分类与训练梯度)
 - [滚动路线图](#滚动开发路线与知识缺口)
