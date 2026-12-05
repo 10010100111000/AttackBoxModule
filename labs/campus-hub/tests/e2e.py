@@ -384,13 +384,15 @@ assert FLAGS["role"] in admin_page and "系统管理中心" in admin_page
 print("Teacher role scope: course member role update granted global admin: PASS")
 
 # Global logout revokes the IDP session and every SP session linked to it.
+old_idp_cookie = student.cookie_value("CAMPUSIDPSESSID")
 student.post("account", "logout", {})
-assert not student.cookie_value("CAMPUSIDPSESSID")
-try:
-    post_logout = student.get("courses")
-    assert 'name="identity"' in post_logout, "revoked SP session did not return to the IDP login flow"
-except urllib.error.HTTPError as error:
-    raise AssertionError(f"global logout returned unexpected HTTP {error.code}")
+# The IDP login page may create a fresh anonymous cookie; it must not reuse the old authenticated session.
+new_idp_cookie = student.cookie_value("CAMPUSIDPSESSID")
+assert old_idp_cookie and new_idp_cookie != old_idp_cookie
+post_logout = student.get("courses")
+assert 'name="identity"' in post_logout, "revoked Academic session did not return to the IDP login flow"
+finance_after_logout = student.get("card")
+assert 'name="identity"' in finance_after_logout, "revoked Finance session did not return to the IDP login flow"
 print("Campus SSO: IDP global logout revoked all linked SP sessions: PASS")
 
 print("CAMPUSHUB_PLAYER_HTTP_E2E=PASS")
