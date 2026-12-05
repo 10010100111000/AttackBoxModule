@@ -82,7 +82,7 @@ RUN set -eux; \
     ldd /usr/bin/mariadb-dump | tee /tmp/mariadb-dump.ldd; \
     if grep -q 'not found' /tmp/mariadb-dump.ldd; then exit 1; fi; \
     if ldd /usr/local/bin/node | grep -q 'not found'; then exit 1; fi; \
-    rm -f /tmp/mariadb-dump.ldd /usr/bin/sqlite3; \
+    rm -f /tmp/mariadb-dump.ldd; \
     rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/* /usr/share/lintian/*; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
