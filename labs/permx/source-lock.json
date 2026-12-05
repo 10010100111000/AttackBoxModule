@@ -53,7 +53,7 @@
     "patch_commit": "3b487a55076fb06f96809b790a35dcdd42f8ec49",
     "patch_commit_message": "Security: BigUpload: Remove unused method to upload file",
     "patch_summary": "Removes postUnsupported(), the direct move_uploaded_file() method, its MAIN_DIRECTORY target and the post-unsupported action branch (65 lines removed from the vulnerable file).",
-    "directory_prerequisite": "/main/inc/lib/javascript/bigupload/files must exist and be writable by the Apache PHP identity; it is absent from the pristine v1.11.24 Git tree but is present and empty on the original PermX host.",
+    "directory_prerequisite": "/main/inc/lib/javascript/bigupload/files must exist and be writable by the Apache PHP identity; it is absent from the pristine v1.11.24 Git tree. The original host's successful unauthenticated upload proves the directory existed and was writable at exploit time; its pre-upload contents and creation mechanism are not documented.",
     "source_advisory": "https://www.starlabs.sg/advisories/23/23-4220/",
     "vendor_advisory": "https://support.chamilo.org/projects/chamilo-18/wiki/security_issues#Issue-130-2023-09-04-Critical-impact-High-risk-Unauthenticated-users-may-gain-XSS-and-unauthenticated-RCE-CVE-2023-4220"
   },
@@ -190,7 +190,12 @@
       "Retain HTML Codex credit/backlink",
       "Keep LICENSE.txt and READ-ME.txt attribution"
     ],
-    "original_behavior": "The Contact form has no name attributes or method/action and therefore submits a GET to contact.html without its field values. Join Now links to index.html. Preserve these observed static behaviors; do not invent a contact-mail backend.",
-    "exact_source_snapshot": "The identified HTML Codex eLEARNING template mirror is pinned to a commit. Verify the selected pages against the original PermX page inventory before copying; do not call the mirror byte-for-byte original unless that comparison passes."
+    "original_behavior": "The mirror's Join Now and course-card links use empty or placeholder targets; in the reconstruction they are mapped to the local courses.html page. The Contact form has no named fields or method/action and does not submit contact data; the reconstruction keeps the page but disables its submit controls explicitly rather than inventing a backend.",
+    "exact_source_snapshot": "The identified HTML Codex eLEARNING template mirror is pinned to a commit. Verify the selected pages against the original PermX page inventory before copying; do not call the mirror byte-for-byte original unless that comparison passes.",
+    "player_facing_hosts": [
+      "permx.test",
+      "www.permx.test",
+      "lms.permx.test"
+    ]
   }
 }
