@@ -90,7 +90,7 @@ def main():
     require(page.status_code == 200 and 'id="codeEditor"' in page.text, "dashboard/editor unavailable")
     require('class="code-list"' in page.text, "saved-code list unavailable")
     logged_in_home = session.get(BASE + "/", timeout=10)
-    require('href="#"' in logged_in_home.text and ">Reviews</a>" in logged_in_home.text, "Reviews placeholder navigation should remain visible for logged-in users")
+    require('href="#" class="cta-button cta-secondary" title="Reviews are not available yet">Reviews</a>' in logged_in_home.text, "Reviews should remain a deliberate hash placeholder, not a broken route")
     persistence_marker = "var persistenceMarker = 2026;"
     if os.environ.get("EXPECT_PERSISTED") == "1":
         require(persistence_marker in page.text, "saved snippets did not survive a container restart")
@@ -104,7 +104,7 @@ def main():
     page = session.get(BASE + "/dashboard", timeout=10)
     require(code in page.text, "saved snippet was not rendered for its owner")
     require("delete-code-btn" in page.text, "saved snippet delete control missing")
-    require('href="#"' in page.text, "saved-code loading anchor is missing")
+    require('href="#" class="code-link" data-code=' in page.text, "saved-code loading anchor is missing")
     require('event.preventDefault()' in js_response.text, "saved-code anchor must not navigate away from the Dashboard")
     match = re.search(r'data-code-id="([0-9]+)"', page.text)
     require(match is not None, "saved snippet ID missing")
