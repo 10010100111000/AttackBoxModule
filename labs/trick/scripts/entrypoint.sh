@@ -151,8 +151,8 @@ unset database_flag
 cat > /var/www/payroll/db_connect.php <<EOF
 <?php
 mysqli_report(MYSQLI_REPORT_OFF);
-\\$conn = new mysqli('127.0.0.1', 'remo', '$db_pass', 'payroll_db');
-if (\\$conn->connect_errno) {
+\$conn = new mysqli('127.0.0.1', 'remo', '$db_pass', 'payroll_db');
+if (\$conn->connect_errno) {
     http_response_code(503);
     exit('Service unavailable');
 }
