@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "codify-web": [
+      "user-flag"
+    ],
+    "codify-root": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
