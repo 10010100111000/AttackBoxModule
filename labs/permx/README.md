@@ -22,8 +22,8 @@ Source and package research are complete enough to begin the container implement
 ## Intended target
 
 - One Ubuntu 22.04-based Linux Docker image; no Docker Compose.
-- Public static marketing site on `permx.htb` and `www.permx.htb`.
-- Real Chamilo LMS on `lms.permx.htb`, backed by MariaDB.
+- Public static marketing site on `permx.test` and `www.permx.test`.
+- Real Chamilo LMS on `lms.permx.test`, backed by MariaDB.
 - Apache/PHP 7.4, OpenSSH, sudo, ACL and cron in the same container.
 - Original path: Web upload as `www-data` → config credential reuse → SSH `mtz` → sudo ACL/symlink helper → root.
 
@@ -35,7 +35,7 @@ The root path uses the original `/opt/acl.sh` helper and its lexical `/home/mtz/
 
 ## Normal business behavior
 
-The marketing site is the HTML Codex eLEARNING template. The source mirror and pinned commit are recorded in `source-lock.json`; retain `LICENSE.txt`, `READ-ME.txt` and the visible HTML Codex credit/backlink under CC BY 4.0. Preserve all original pages and navigation. The Contact form is static and does not submit field values; do not invent a contact backend.
+The marketing site is the HTML Codex eLEARNING template. The source mirror and pinned commit are recorded in `source-lock.json`; retain `LICENSE.txt`, `READ-ME.txt` and the visible HTML Codex credit/backlink under CC BY 4.0. Preserve all original pages and navigation. The Contact form has no named fields or method/action. Keep it visibly unavailable rather than inventing a contact backend. Join Now and course-card links are mapped to the local courses page.
 
 Chamilo must remain the genuine upstream LMS, not a custom upload-only page. Keep its normal login, course catalogue, course pages, learner tools and MariaDB persistence. Exercise visible navigation and normal learner/admin workflows; do not leave clickable controls that lead to obvious 404/503 responses.
 
