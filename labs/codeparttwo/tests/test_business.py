@@ -44,6 +44,8 @@ def main():
     js_response = anonymous.get(BASE + "/static/js/script.js", timeout=10)
     require(css_response.status_code == 200 and "body" in css_response.text, "local stylesheet unavailable")
     require(js_response.status_code == 200 and ".code-link" in js_response.text, "saved-code load handler unavailable")
+    require('editor.value = button.getAttribute("data-code")' in js_response.text, "saved-code load action is not wired")
+    require("editor.focus()" in js_response.text, "loading a saved snippet should return focus to the editor")
     for selector in (".landing", ".about-section", ".open-source-section", ".feature-grid", ".dashboard-card", ".auth-card", ".empty-state"):
         require(selector in css_response.text, f"missing page layout style: {selector}")
 
@@ -110,12 +112,14 @@ def main():
         timeout=10,
     )
     require(other_login.status_code == 302, "second account login failed")
+    empty_page = other.get(BASE + "/dashboard", timeout=10)
+    require("empty-state" in empty_page.text, "empty saved-code state is missing")
     other_save = other.post(BASE + "/save_code", json={"code": "99;"}, timeout=10)
     require(other_save.status_code == 200, "second account could not save its own snippet")
     owner_page = session.get(BASE + "/dashboard", timeout=10)
     require("99;" not in owner_page.text, "one account can see another account's saved code")
     other_page = other.get(BASE + "/dashboard", timeout=10)
-    require("empty-state" in other_page.text, "empty saved-code state is missing")
+    require("empty-state" not in other_page.text, "saved snippet list still shows the empty state")
     require("delete-code-btn" in other_page.text, "second account delete control missing")
     require('class="code-link"' in other_page.text, "saved-code load control missing")
     other_match = re.search(r'data-code-id="([0-9]+)"', other_page.text)
