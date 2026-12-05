@@ -13,8 +13,8 @@ LAB = ROOT / "labs/openadmin"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
 NAMES = ("user", "root")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
     ROOT / "challenges/startpoint/openadmin/OpenAdmin.md": ("user", "root"),
     ROOT / "challenges/command-injection/openadmin/ona-xajax-rce.md": ("user",),
@@ -52,7 +52,7 @@ def load_or_create(version: str, check: bool) -> dict[str, str]:
         "format": "TTP{16-lowercase-base32}",
         "flags": flags,
     }
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return flags
 
 
@@ -85,7 +85,7 @@ def main() -> None:
     flags = load_or_create(version, args.check)
     for name in NAMES:
         seed = FLAGS / f"{name}.txt"
-        expected = flags[name] + "\\n"
+        expected = flags[name] + "\n"
         if args.check:
             if not seed.is_file() or seed.read_text(encoding="utf-8") != expected:
                 raise SystemExit(f"Flag seed mismatch: {seed}")
