@@ -20,7 +20,7 @@ home = read_page(
     ("Security Dashboard", "Network activity", "Nathan", "Dashboard",
      "Security Snapshot", "IP Config", "Network Status")
 )
-for route in ("/", "/capture", "/ip", "/netstat"):
+for route in ("/", "/dashboard", "/capture", "/ip", "/netstat"):
     assert 'href="' + route + '"' in home, ("missing visible navigation link", route)
 
 read_page("/dashboard", ("Security Dashboard", "Network activity", "Recent captures", "New Snapshot"))
