@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "lab": "campus-hub",
+  "status": "implementation_pending_ci",
+  "application": {
+    "name": "CampusHub",
+    "description": "简体中文高校统一身份认证与综合服务门户，用于业务逻辑漏洞教学重建",
+    "technology": {
+      "runtime": "PHP 8.3",
+      "web_server": "Apache",
+      "rendering": "HTML + server-side PHP",
+      "database": "SQLite via PDO",
+      "frontend_framework": null,
+      "external_services": []
+    },
+    "deployment": {
+      "images": 1,
+      "containers": 1,
+      "ports": [
+        80
+      ],
+      "compose": false,
+      "database_path": "/var/lib/campus-hub/campus.sqlite",
+      "healthcheck": "GET /index.php"
+    }
+  },
+  "roles": [
+    "student",
+    "teacher",
+    "repair_staff",
+    "admin"
+  ],
+  "modules": [
+    "统一身份认证",
+    "选课与教学分组",
+    "考试安排",
+    "成绩查询与复核",
+    "校园卡充值与消费",
+    "宿舍报修",
+    "教师课程成员管理",
+    "系统角色审计"
+  ],
+  "flags": {
+    "version": "0.1.0",
+    "format": "TTP{16-lowercase-base32}",
+    "count": 9,
+    "manifest": "flags/releases/0.1.0.json"
+  },
+  "challenges": [
+    {
+      "slug": "campus-sso-activation",
+      "flag": "sso_activation",
+      "source": "Open edX GHSA-m6rg-rp98-4crw / CVE-2026-34736",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-email-verification",
+      "flag": "email_verification",
+      "source": "Paymenter GHSA-rv89-wch8-c574",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "cross-course-group",
+      "flag": "course_group",
+      "source": "Moodle MSA-26-0038",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "exam-accommodation",
+      "flag": "exam_override",
+      "source": "Moodle MSA-26-0061",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "grade-recalculation",
+      "flag": "grade_recalculation",
+      "source": "Moodle MSA-26-0037",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-card-webhook",
+      "flag": "card_webhook",
+      "source": "AVideo GHSA-95jh-7r58-xmxw / CVE-2026-33731",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-card-double-spend",
+      "flag": "card_double_spend",
+      "source": "Paymenter GHSA-66gw-p8pv-fm9v",
+      "classification": "deterministic_report_guided_adaptation"
+    },
+    {
+      "slug": "repair-ticket-reference",
+      "flag": "repair_reference",
+      "source": "Paymenter GHSA-x93q-x9pc-w5hw",
+      "classification": "report_guided_adaptation_with_more_visible_training_impact"
+    },
+    {
+      "slug": "teacher-role-escalation",
+      "flag": "role_escalation",
+      "source": "Paymenter GHSA-3f8w-r9h8-xmh4",
+      "classification": "report_guided_adaptation"
+    }
+  ],
+  "verification": {
+    "workflow": "../../.github/workflows/campus-hub.yml",
+    "php_lint": "pending",
+    "flag_check": "pending",
+    "writeup_sync": "pending",
+    "docker_build": "pending",
+    "healthcheck": "pending",
+    "player_http_e2e": "pending",
+    "restart_persistence": "pending",
+    "image_size_bytes": null
+  }
+}

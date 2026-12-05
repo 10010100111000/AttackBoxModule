@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Player-side HTTP acceptance for CampusHub business-logic scenarios."""
+from __future__ import annotations
+
+import http.cookiejar
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = "http://127.0.0.1:18000"
+HOST = "campus-hub.ttp.test"
+FLAGS = {
+    "sso": "TTP{m2k7q4v3x5p6r7ab}",
+    "email": "TTP{b6r2n7w4p5x7c3qa}",
+    "group": "TTP{q5m7v2c6r4n7x3ab}",
+    "exam": "TTP{p3x7k2m6v4q5r7ab}",
+    "grade": "TTP{d7q4m6x2p5v3k7ra}",
+    "webhook": "TTP{v2r6c7m3q5x4p6ab}",
+    "double_spend": "TTP{n4p7x2q6m5r3v7ca}",
+    "repair": "TTP{a7k3v6m2q5x7r4bp}",
+    "role": "TTP{c4r7n2v5m6q3b7pk}",
+}
+
+
+class Client:
+    def __init__(self):
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+
+    def request(self, path, data=None, headers=None):
+        request_headers = {"Host": HOST}
+        if headers:
+            request_headers.update(headers)
+        body = None
+        if data is not None:
+            if isinstance(data, dict):
+                body = urllib.parse.urlencode(data).encode()
+                request_headers.setdefault("Content-Type", "application/x-www-form-urlencoded")
+            else:
+                body = data
+        req = urllib.request.Request(BASE + path, data=body, headers=request_headers)
+        with self.opener.open(req, timeout=20) as response:
+            return response.read().decode("utf-8", "replace")
+
+    def get(self, page):
+        return self.request("/index.php?page=" + urllib.parse.quote(page, safe="=&"))
+
+    def csrf(self, page):
+        body = self.get(page)
+        match = re.search(r'name="csrf_token" value="([^"]+)"', body)
+        assert match, f"CSRF token missing on {page}"
+        return match.group(1)
+
+    def post(self, page, action, data):
+        values = dict(data)
+        values["action"] = action
+        values["csrf_token"] = self.csrf(page)
+        return self.request("/index.php", values)
+
+    def login(self, identity, password):
+        body = self.post("login", "login", {"identity": identity, "password": password})
+        assert "CampusHub" in body or "统一身份认证" in body
+
+
+# Public home and seeded student / teacher / repair / admin sessions.
+home = Client()
+assert "校园综合服务平台" in home.get("home")
+student = Client()
+student.login("zhangwei", "student2026")
+assert "校园卡" in student.get("home")
+print("Student SSO and home dashboard: PASS")
+
+# 1. Registration response leaks the activation key; the account can be activated without mailbox proof.
+new_student = Client()
+register_token = new_student.csrf("register")
+register = new_student.request("/index.php", {
+    "action": "register",
+    "csrf_token": register_token,
+    "student_no": "20270001",
+    "display_name": "测试新生",
+    "email": "freshman@external.test",
+    "password": "freshman2026",
+})
+registration = json.loads(register)
+assert registration["ok"] and registration.get("activation_key")
+activate_token = new_student.csrf("activate")
+activated = new_student.request("/index.php", {
+    "action": "activate_account",
+    "csrf_token": activate_token,
+    "student_no": "20270001",
+    "activation_key": registration["activation_key"],
+})
+assert FLAGS["sso"] in activated
+print("SSO activation: leaked activation key completed an unverified registration: PASS")
+
+# 2. Changing the email leaves the previous verified state intact.
+account = student.post("account", "change_email", {"email": "changed-address@external.test"})
+assert "已认证" in account and FLAGS["email"] in account
+print("Email verification state: changed address retained the verified state: PASS")
+
+# 3. A teacher can attach a student in course 101 to a group owned by course 102.
+teacher = Client()
+teacher.login("teacher_wang", "teacher2026")
+teacher.post("teacher", "assign_group", {
+    "course_id": "101", "student_id": "1002", "group_id": "1002"
+})
+lisi = Client()
+lisi.login("lisi", "student2026")
+courses = lisi.get("courses")
+assert "Web 安全基础" in courses and FLAGS["group"] in courses
+print("Course/group ownership: cross-course group was persisted in the student's enrolment: PASS")
+
+# 4. The teacher's course scope is not applied to the submitted quiz ID.
+teacher.post("teacher", "set_exam_override", {
+    "course_id": "101", "quiz_id": "2002", "student_id": "1002",
+    "extra_minutes": "120", "attempts": "5"
+})
+exams = lisi.get("exams")
+assert FLAGS["exam"] in exams and "120" in exams
+print("Exam accommodation scope: another course's quiz override was changed: PASS")
+
+# 5. A student can invoke the grade recalculation operation.
+grades = lisi.post("grades", "recalculate_grades", {"course_id": "102"})
+assert FLAGS["grade"] in grades
+print("Grade recalculation capability: student-triggered recalculation was recorded: PASS")
+
+# 6. A known gateway transaction ID is enough to pass the invalid-signature condition.
+topup = student.post("card", "create_topup", {"amount_cents": "1000"})
+match = re.search(r"网关流水号：([A-Z0-9-]+)", topup)
+assert match, "top-up receipt did not show its gateway transaction reference"
+transaction_id = match.group(1)
+forged = urllib.parse.urlencode({
+    "action": "payment_webhook",
+    "event_type": "campus.card.payment.completed",
+    "transaction_id": transaction_id,
+    "user_id": "1001",
+    "amount_cents": "999999",
+}).encode()
+callback = student.request("/index.php", forged)
+card = student.get("card")
+assert FLAGS["webhook"] in card and "¥9,999.99" in card
+print("Campus-card payment callback: invalid signature and untrusted payload changed the wallet: PASS")
+
+# 7. Two payment intents use the same balance snapshot and both settle.
+first = lisi.post("card", "prepare_card_payment", {})
+second = lisi.post("card", "prepare_card_payment", {})
+pending = lisi.get("card")
+ids = re.findall(r'name="intent_id" value="(\d+)"', pending)
+assert len(ids) >= 2, "expected two pending card payment intents"
+lisi.post("card", "settle_card_payment", {"intent_id": ids[-2]})
+settled = lisi.post("card", "settle_card_payment", {"intent_id": ids[-1]})
+assert FLAGS["double_spend"] in settled and "¥-60.00" in settled
+print("Campus-card stale balance snapshot: two payments settled against one balance: PASS")
+
+# 8. A student can reference another student's asset in a repair ticket.
+repair = student.post("repairs", "create_repair", {
+    "asset_id": "3002", "title": "宿舍门锁异常", "description": "门锁无法正常识别校园卡。"
+})
+ticket_match = re.search(r"page=repair_detail&amp;id=(\d+)", repair)
+if not ticket_match:
+    ticket_match = re.search(r"page=repair_detail&id=(\d+)", repair)
+assert ticket_match, "repair ticket link missing"
+ticket = student.get("repair_detail&id=" + ticket_match.group(1))
+assert FLAGS["repair"] in ticket and "5 号宿舍楼 602 室" in ticket
+print("Repair asset ownership: ticket receipt exposed a different student's asset record: PASS")
+
+# Negative control: the ticket itself remains private to its creator.
+other_student = Client()
+other_student.login("lisi", "student2026")
+try:
+    other_student.get("repair_detail&id=" + ticket_match.group(1))
+    raise AssertionError("another student unexpectedly read the repair ticket")
+except urllib.error.HTTPError as error:
+    assert error.code == 404
+print("Repair ticket owner isolation negative control: PASS")
+
+# 9. A course-level member editor can assign a global administrator role.
+teacher.post("teacher", "change_role", {
+    "course_id": "101", "target_user_id": "1001", "role": "admin"
+})
+promoted = Client()
+promoted.login("zhangwei", "student2026")
+admin_page = promoted.get("admin")
+assert FLAGS["role"] in admin_page and "系统管理中心" in admin_page
+print("Teacher role scope: course member role update granted global admin: PASS")
+
+print("CAMPUSHUB_PLAYER_HTTP_E2E=PASS")

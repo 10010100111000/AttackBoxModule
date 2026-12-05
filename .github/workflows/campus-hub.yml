@@ -1,0 +1,93 @@
+name: CampusHub PHP Business Logic Lab
+
+on:
+  push:
+    branches: [lab/campus-portal-php]
+    paths:
+      - 'labs/campus-hub/**'
+      - 'challenges/campus-sso-activation/**'
+      - 'challenges/campus-email-verification/**'
+      - 'challenges/cross-course-group/**'
+      - 'challenges/exam-accommodation/**'
+      - 'challenges/grade-recalculation/**'
+      - 'challenges/campus-card-webhook/**'
+      - 'challenges/campus-card-double-spend/**'
+      - 'challenges/repair-ticket-reference/**'
+      - 'challenges/teacher-role-escalation/**'
+      - '.github/workflows/campus-hub.yml'
+      - 'scripts/sync_challenge_writeups.py'
+  pull_request:
+    paths:
+      - 'labs/campus-hub/**'
+      - 'challenges/campus-sso-activation/**'
+      - 'challenges/campus-email-verification/**'
+      - 'challenges/cross-course-group/**'
+      - 'challenges/exam-accommodation/**'
+      - 'challenges/grade-recalculation/**'
+      - 'challenges/campus-card-webhook/**'
+      - 'challenges/campus-card-double-spend/**'
+      - 'challenges/repair-ticket-reference/**'
+      - 'challenges/teacher-role-escalation/**'
+      - '.github/workflows/campus-hub.yml'
+      - 'scripts/sync_challenge_writeups.py'
+
+permissions:
+  contents: read
+
+jobs:
+  campus-hub:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax checks
+        run: |
+          set -eu
+          find labs/campus-hub -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Verify immutable Flag release and Challenge answers
+        run: php labs/campus-hub/scripts/check_release.php
+      - name: Verify generated Chinese writeups
+        run: python3 scripts/sync_challenge_writeups.py --lab campus-hub --check
+      - name: Build one PHP Apache target image
+        run: docker build --pull -t ttp-campus-hub:ci -f labs/campus-hub/Dockerfile labs/campus-hub
+      - name: Record image size
+        run: docker image inspect ttp-campus-hub:ci --format 'CAMPUS_HUB_IMAGE_BYTES={{.Size}}'
+      - name: Start isolated CampusHub target
+        run: |
+          docker run -d --name campus-hub-ci --memory 512m --cpus 2 --pids-limit 128 -p 127.0.0.1:18000:80 -v campus-hub-ci-data:/var/lib/campus-hub ttp-campus-hub:ci
+      - name: Wait for healthy application
+        run: |
+          for i in $(seq 1 60); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' campus-hub-ci)" = healthy && exit 0
+            test "$(docker inspect -f '{{.State.Status}}' campus-hub-ci)" = running || { docker logs campus-hub-ci; exit 1; }
+            sleep 2
+          done
+          docker logs campus-hub-ci
+          exit 1
+      - name: Check normal student and login pages
+        run: |
+          set -eu
+          curl -fsS -H 'Host: campus-hub.ttp.test' 'http://127.0.0.1:18000/index.php?page=login' | grep -q 'CampusHub'
+          curl -fsS -H 'Host: campus-hub.ttp.test' 'http://127.0.0.1:18000/index.php?page=register' | grep -q '新生账号注册'
+      - name: Run independent player-side business logic scenarios
+        run: python3 labs/campus-hub/tests/e2e.py
+      - name: Restart same target
+        run: |
+          docker restart campus-hub-ci
+          for i in $(seq 1 45); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' campus-hub-ci)" = healthy && break
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' campus-hub-ci)" = healthy
+      - name: Verify persistent academic and financial records
+        run: python3 labs/campus-hub/tests/persistence.py
+      - name: Record runtime resources
+        run: docker stats --no-stream --format 'CAMPUS_HUB_MEMORY={{.MemUsage}} CAMPUS_HUB_PIDS={{.PIDs}}' campus-hub-ci
+      - name: Show logs on failure
+        if: failure()
+        run: docker logs campus-hub-ci || true
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f campus-hub-ci >/dev/null 2>&1 || true
+          docker volume rm campus-hub-ci-data >/dev/null 2>&1 || true
