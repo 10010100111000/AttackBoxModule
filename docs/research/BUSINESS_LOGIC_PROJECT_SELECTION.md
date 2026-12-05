@@ -5,6 +5,8 @@
 **Supersedes:** ADR-001 as the overall Arena architecture.  
 **Scope:** HackerOne public disclosures first; public GitHub security advisories and other source-level disclosures may supplement them when they provide better reproducible evidence.
 
+> **Lightweight / Chinese UI update (2026-12-05):** The current priority is now smaller upstream applications with Simplified Chinese learner interfaces. See [LIGHTWEIGHT_CHINESE_BUSINESS_APPS.md](LIGHTWEIGHT_CHINESE_BUSINESS_APPS.md) for Easy!Appointments, FreeScout and Paymenter localization findings. The larger Solidus / Weblate shortlist below is retained as background research, not the immediate implementation priority.
+
 > **University research update:** Higher-education platforms are now covered in [UNIVERSITY_SYSTEMS_PROJECT_SELECTION.md](UNIVERSITY_SYSTEMS_PROJECT_SELECTION.md). Nextcloud has been explicitly removed from the candidate list at the user's request. Use the university research document for Moodle, Open edX, OpenEduCat, Frappe Education, DSpace and Koha.
 
 ## 1. Correct project direction
