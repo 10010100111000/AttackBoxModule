@@ -120,9 +120,6 @@ jobs:
               if not dockerfile.is_file() or dockerfile.is_symlink():
                   continue
               relative = directory.relative_to(root).as_posix()
-              if relative == 'soulmate':
-                  print('Skipping Soulmate: the proprietary CrushFTP dependency requires its dedicated named-context acceptance workflow; GHCR publication remains license-gated.')
-                  continue
               slug = relative.replace('/', '-') if relative != '.' else root.name
               if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug) or len(slug) > 64:
                   raise SystemExit(f'{directory}: 靶机目录使用小写英文、数字和连字符，最多 64 字符')
@@ -209,10 +206,37 @@ jobs:
           except (OSError, ValueError):
               raise SystemExit('GHCR 版本检查失败，请检查网络或凭据，停止发布')
           PY
+      - name: Prepare pinned CrushFTP 10.8.0 build 4 BuildKit context
+        if: matrix.slug == 'soulmate'
+        run: |
+          set -euo pipefail
+          IMAGE="netlah/crushftp:10.8.0_4"
+          EXPECTED_DIGEST="sha256:d6eca9c6a3a9d09debde37590ce91b3b1f8bb7587368639cc847487515e67d03"
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{ index .Config.Labels "version" }}' | grep -Fx "10.8.0_4"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' | grep -F "$EXPECTED_DIGEST"
+          source_container="$(docker create "$IMAGE")"
+          cleanup_source() { docker rm -f "$source_container" >/dev/null 2>&1 || true; }
+          trap cleanup_source EXIT
+          mkdir -p /tmp/crushftp-build-context
+          docker cp "$source_container:/tmp/crushftp.zip" /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+          docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+          grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+          test -s /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+          CRUSHFTP_SHA256="$(sha256sum /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
+          echo "CRUSHFTP_SHA256=$CRUSHFTP_SHA256" >> "$GITHUB_ENV"
+          echo "Pinned CrushFTP archive SHA-256: $CRUSHFTP_SHA256"
+          cleanup_source
+          trap - EXIT
       - name: Build
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
+          build-contexts: |
+            ${{ matrix.slug == 'soulmate' && 'crushftp=/tmp/crushftp-build-context' || '' }}
+          build-args: |
+            ${{ matrix.slug == 'soulmate' && format('CRUSHFTP_SHA256={0}', env.CRUSHFTP_SHA256) || '' }}
+            ${{ matrix.slug == 'soulmate' && 'FLAG_RELEASE=0.1.0' || '' }}
           load: true
           push: false
           platforms: linux/amd64

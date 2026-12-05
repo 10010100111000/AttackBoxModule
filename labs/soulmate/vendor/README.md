@@ -34,7 +34,7 @@ The GitHub Actions workflow performs these steps automatically, checks the pinne
 
 The Soulmate image uses its own Ubuntu 22.04 + OpenJDK 17 runtime and extracts the real CrushFTP application into `/opt/crushftp`. It does not inherit the third-party container's startup script, users, exposed ports or configuration. CrushFTP runs under the dedicated unprivileged `crushftp` account, and only the intended HTTP virtual host is routed through Nginx.
 
-The CI builds the complete image locally on an ephemeral runner. It does not publish a CrushFTP-containing image to GHCR. Do not enable public image publication until the operator has confirmed that the intended redistribution/hosted-training use is permitted by the applicable CrushFTP license.
+The operator has explicitly authorized public GHCR publication of the completed Soulmate image. The release workflow pulls the pinned third-party source image, verifies its immutable digest and CrushFTP build version, extracts the application archive into a temporary BuildKit named context, verifies the archive SHA-256 during the target build, and publishes the final Soulmate image. The source ZIP is not committed to Git or retained as a standalone build artifact.
 
 ## Provenance and licensing
 
