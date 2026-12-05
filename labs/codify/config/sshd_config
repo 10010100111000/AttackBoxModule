@@ -12,4 +12,3 @@ PrintMotd no
 UseDNS no
 AllowUsers joshua
 AuthorizedKeysFile .ssh/authorized_keys
-Subsystem sftp /usr/lib/openssh/sftp-server
