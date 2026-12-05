@@ -25,13 +25,41 @@ def preview(url):
         assert res.status == 200
         return res.read().decode("utf-8").strip()
 
-assert b"Editorial Tiempo Arriba" in get("/")
-assert b'name="bookurl"' in get("/upload")
+home_html = get("/").decode()
+assert "Editorial Tiempo Arriba" in home_html
+assert 'role="search"' in home_html and 'name="q"' in home_html
+assert 'action="/newsletter"' in home_html and "News from the editorial" in home_html
+with urllib.request.urlopen(BASE + "/?q=poetry", timeout=8) as response:
+    assert response.status == 200 and b"Search is not available" in response.read()
+newsletter_req = urllib.request.Request(
+    BASE + "/newsletter",
+    data=urllib.parse.urlencode({"email": "reader@example.org"}).encode(),
+    method="POST",
+)
+with urllib.request.urlopen(newsletter_req, timeout=8) as response:
+    assert response.status == 200 and b"Newsletter delivery is not connected" in response.read()
+about_html = get("/about")
+assert b"ideas" in about_html
+assert b"submissions@editorial.test" in about_html
+assert b"mailto:submissions@editorial.test" in about_html
+for path in ("/", "/about", "/upload", "/submission-status", "/static/site.css", "/static/cover-placeholder.svg"):
+    assert get(path), path
+upload_html = get("/upload").decode()
+assert 'name="bookurl"' in upload_html
+assert 'accept="image/jpeg,image/png"' in upload_html
+assert 'id="preview-status"' in upload_html
+assert "function clearCoverPreview()" in upload_html
+assert "coverUrl.addEventListener('input',clearCoverPreview)" in upload_html
+assert "coverFile.addEventListener('change',clearCoverPreview)" in upload_html
+assert "const requestRevision=coverRevision" in upload_html
+assert "if(requestRevision!==coverRevision)return" in upload_html
+assert "coverImage.addEventListener('error'" in upload_html
+print("PASS: cover preview state is invalidated when the URL or selected file changes", flush=True)
 assert b"ideas" in get("/about")
 assert json.loads(get("/healthz"))["status"] == "ok"
 with socket.create_connection((HOST, 22), timeout=5) as connection:
     assert connection.recv(32).startswith(b"SSH-2.0-")
-print("PASS: publisher site, submission form, health, and native SSH banner", flush=True)
+print("PASS: original page inventory, search/newsletter responses, contact route and static assets", flush=True)
 
 # Normal business test, separate from the intentionally vulnerable cover-preview path.
 submission_form = urllib.parse.urlencode({
@@ -47,19 +75,18 @@ with urllib.request.urlopen(BASE + "/upload", data=submission_form, timeout=8) a
     receipt_url = response.geturl()
     assert b"The Quiet Lantern" in response.read()
 assert b"The Quiet Lantern" in get(urllib.parse.urlsplit(receipt_url).path + "?" + urllib.parse.urlsplit(receipt_url).query)
-bad_form = urllib.parse.urlencode({"bookname": "", "description": "x", "email": "bad"}).encode()
+bad_form = urllib.parse.urlencode({"bookname": "Draft Title", "description": "x", "email": "bad"}).encode()
 try:
     urllib.request.urlopen(BASE + "/upload", data=bad_form, timeout=8)
 except urllib.error.HTTPError as err:
     assert err.code == 422, err.code
+    assert b'value="Draft Title"' in err.read(), "Validation error should preserve the entered title"
 else:
     raise AssertionError("Invalid editorial submissions must be rejected")
-try:
-    get("/submission-status?receipt=" + "f" * 32)
-except urllib.error.HTTPError as err:
-    assert err.code == 404, err.code
-else:
-    raise AssertionError("Unknown receipts must not show other submissions")
+unknown_receipt = get("/submission-status?receipt=" + "f" * 32)
+assert b"No submission was found" in unknown_receipt
+malformed_receipt = get("/submission-status?receipt=not-a-receipt")
+assert b"That receipt ID is not valid" in malformed_receipt
 print("PASS: stored manuscript submission, private receipt lookup and input validation", flush=True)
 
 # Direct file uploads must work even when the author skips the preview button.
@@ -94,6 +121,32 @@ with urllib.request.urlopen(upload_req, timeout=8) as result:
     assert image_link, "Submitted file was not stored or linked to receipt"
     assert get(image_link.group(1).decode()).startswith(b"\x89PNG\r\n\x1a\n")
 print("PASS: direct cover file upload and saved receipt cover", flush=True)
+
+
+# File-based preview accepts actual image bytes and rejects arbitrary files.
+def multipart_cover_preview(filename, payload, content_type):
+    preview_boundary = b"----editorial-cover-preview-check"
+    body = (
+        b"--" + preview_boundary + b"\r\n" +
+        ('Content-Disposition: form-data; name="bookfile"; filename="' + filename + '"\r\n').encode() +
+        ("Content-Type: " + content_type + "\r\n\r\n").encode() +
+        payload + b"\r\n--" + preview_boundary + b"--\r\n"
+    )
+    req = urllib.request.Request(
+        BASE + "/upload-cover", data=body,
+        headers={"Content-Type": "multipart/form-data; boundary=" + preview_boundary.decode()},
+    )
+    with urllib.request.urlopen(req, timeout=8) as response:
+        return response.read().decode().strip()
+
+good_preview = multipart_cover_preview("preview.png", one_pixel_png, "image/png")
+assert re.fullmatch(r"/static/uploads/[0-9a-f]{32}", good_preview), good_preview
+assert get(good_preview).startswith(b"\x89PNG\r\n\x1a\n")
+bad_preview = multipart_cover_preview("notes.txt", b"not an image", "text/plain")
+assert bad_preview == "/static/cover-placeholder.svg", bad_preview
+print("PASS: normal file preview accepts JPEG/PNG and rejects non-image uploads", flush=True)
+
+
 
 
 

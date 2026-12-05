@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from flask import Flask, request, render_template, Response, abort, redirect, url_for
+from flask import Flask, request, render_template, Response, redirect, url_for
 
 app = Flask(__name__, template_folder="/opt/editorial/templates", static_folder="/opt/editorial/static")
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
@@ -16,7 +16,20 @@ FALLBACK = "/static/cover-placeholder.svg"
 
 @app.get("/")
 def home():
-    return render_template("home.html")
+    query = request.args.get("q", "").strip()
+    search_notice = "Search is not available in this preview." if query else None
+    return render_template("home.html", search_notice=search_notice, newsletter_notice=None)
+
+
+@app.post("/newsletter")
+def newsletter():
+    # The original site displayed a newsletter form but did not actually
+    # process subscriptions. Keep the visible interaction safe and explicit.
+    return render_template(
+        "home.html",
+        search_notice=None,
+        newsletter_notice="Newsletter delivery is not connected in this training copy."
+    )
 
 @app.get("/about")
 def about():
@@ -75,10 +88,12 @@ def upload():
         # Only previously issued opaque preview IDs can be referenced.
         match = re.fullmatch(r"/static/uploads/([0-9a-f]{32})", cover_path)
         if not match or not (UPLOADS / match.group(1)).is_file():
+            values = request.form.to_dict()
+            values["cover_path"] = ""
             return render_template(
                 "upload.html",
                 error="Please preview your cover again before submitting.",
-                values=request.form
+                values=values
             ), 422
 
     else:
@@ -121,21 +136,27 @@ def upload():
 def submission_status():
     receipt = request.args.get("receipt", "").strip()
     if not receipt:
-        return render_template("submission_status.html", submission=None)
+        return render_template("submission_status.html", submission=None, receipt="", error=None)
     if not re.fullmatch(r"[0-9a-f]{32}", receipt):
-        abort(404)
+        return render_template(
+            "submission_status.html", submission=None, receipt=receipt,
+            error="That receipt ID is not valid. Please check it and try again."
+        )
     connection = open_submission_db()
     try:
         item = connection.execute(
             "SELECT receipt, bookname, email, state, received_at, cover_path "
             "FROM submissions WHERE receipt = ?", (receipt,)
         ).fetchone()
-        if item is None:
-            abort(404)
-        submission = dict(item)
+        submission = dict(item) if item is not None else None
     finally:
         connection.close()
-    return render_template("submission_status.html", submission=submission)
+    if submission is None:
+        return render_template(
+            "submission_status.html", submission=None, receipt=receipt,
+            error="No submission was found with that receipt ID. Check the ID and try again."
+        )
+    return render_template("submission_status.html", submission=submission, receipt=receipt, error=None)
 
 
 @app.post("/upload-cover")
@@ -156,6 +177,9 @@ def upload_cover():
                 pass
     elif file and file.filename:
         content = file.read(256 * 1024 + 1)
+        is_image = content.startswith(b"\xff\xd8\xff") or content.startswith(b"\x89PNG\r\n\x1a\n")
+        if not is_image:
+            content = None
     if not content or len(content) > 256 * 1024:
         return Response(FALLBACK, mimetype="text/plain")
     name = uuid.uuid4().hex

@@ -1,13 +1,122 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Publish with us · Editorial Tiempo Arriba</title><link rel="stylesheet" href="/static/site.css"></head>
-<body><header class="bar"><div class="wrap nav"><a class="brand" href="/">Editorial Tiempo Arriba</a><nav><a href="/">Home</a><a class="current" href="/upload">Publish with us</a><a href="/about">About</a><a href="/submission-status">Check submission</a></nav></div></header>
-<main class="wrap form-page"><div class="intro"><p class="eyebrow">Submissions</p><h1>Editorial Tiempo Arriba</h1><p>Our editorial team will be happy to publish your book. Please provide some information to meet you.</p></div>
-{% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
-<form class="submission" action="/upload" method="post" enctype="multipart/form-data"><fieldset><legend>Book information</legend><label for="bookurl">Cover URL related to your book or select a file</label><div class="inline"><input id="bookurl" name="bookurl" type="url" placeholder="https://example.com/your-book-cover.jpg"><input id="bookfile" name="bookfile" type="file" accept="image/*"></div><input type="hidden" id="cover_path" name="cover_path"><button class="outline" id="preview" type="button">Preview cover</button><div class="preview"><img id="cover" src="/static/cover-placeholder.svg" alt="Book cover preview"><p>A preview of your cover will appear here.</p></div>
-<label for="bookname">Book name</label><input id="bookname" name="bookname" required placeholder="Title of your manuscript">
-<label for="description">Tell us about your book</label><textarea id="description" name="description" rows="4" required></textarea>
-<label for="why">Why did you choose this publisher?</label><textarea id="why" name="why" rows="3"></textarea></fieldset>
-<fieldset><legend>Contact information</legend><label for="email">Contact email</label><input id="email" name="email" type="email" required><label for="phone">Contact phone</label><input id="phone" name="phone" type="tel"></fieldset><button type="submit" class="action full">Send book info</button></form>
-<p class="subtle">We'll read your book. Let us read and explore your ideas and soon you will have news.</p></main>
-<footer class="wrap foot">© 2024 Editorial Tiempo Arriba <span>Contact: submissions@tiempoarriba.htb</span></footer>
-<script>document.getElementById('preview').addEventListener('click',async()=>{const fd=new FormData();fd.append('bookurl',document.getElementById('bookurl').value);const f=document.getElementById('bookfile').files[0];if(f)fd.append('bookfile',f);const b=document.getElementById('preview');b.disabled=true;try{const r=await fetch('/upload-cover',{method:'POST',body:fd});const path=(await r.text()).trim();const previewPath=/^\/static\/uploads\/[a-f0-9]{32}$/.test(path)?path:'';document.getElementById('cover_path').value=previewPath;document.getElementById('cover').src=previewPath||'/static/cover-placeholder.svg';}finally{b.disabled=false;}});</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Publish with us · Editorial Tiempo Arriba</title>
+  <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap nav">
+    <a class="brand" href="/">Editorial Tiempo Arriba</a>
+    <nav aria-label="Main navigation">
+      <a class="current" href="/upload">Publish with us</a>
+      <a href="/about">About</a>
+    </nav>
+    <form class="site-search" role="search" action="/" method="get">
+      <label class="visually-hidden" for="site-search">Search</label>
+      <input id="site-search" name="q" type="search" placeholder="Search">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<main class="wrap form-page">
+  <div class="intro">
+    <p class="eyebrow">Submissions</p>
+    <h1>Editorial Tiempo Arriba</h1>
+    <p>Our editorial team will be happy to publish your book. Please provide some information to meet you.</p>
+  </div>
+  {% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+  <form class="submission" action="/upload" method="post" enctype="multipart/form-data">
+    <fieldset>
+      <legend>Book information</legend>
+      <label for="bookurl">Cover URL related to your book or select a file</label>
+      <div class="inline">
+        <input id="bookurl" name="bookurl" type="url" value="{{ values.get('bookurl','') }}" placeholder="https://example.com/your-book-cover.jpg">
+        <input id="bookfile" name="bookfile" type="file" accept="image/jpeg,image/png">
+      </div>
+      <input type="hidden" id="cover_path" name="cover_path" value="{{ values.get('cover_path','') }}">
+      <button class="outline" id="preview" type="button">Preview cover</button>
+      <div class="preview">
+        <img id="cover" src="/static/cover-placeholder.svg" alt="Book cover preview">
+        <p>A preview of your cover will appear here.</p>
+      </div>
+      <p id="preview-status" class="subtle" role="status" aria-live="polite"></p>
+      <label for="bookname">Book name</label>
+      <input id="bookname" name="bookname" value="{{ values.get('bookname','') }}" required placeholder="Title of your manuscript">
+      <label for="description">Tell us about your book</label>
+      <textarea id="description" name="description" rows="4" required>{{ values.get('description','') }}</textarea>
+      <label for="why">Why did you choose this publisher?</label>
+      <textarea id="why" name="why" rows="3">{{ values.get('why','') }}</textarea>
+    </fieldset>
+    <fieldset>
+      <legend>Contact information</legend>
+      <label for="email">Contact email</label>
+      <input id="email" name="email" type="email" value="{{ values.get('email','') }}" required>
+      <label for="phone">Contact phone</label>
+      <input id="phone" name="phone" type="tel" value="{{ values.get('phone','') }}">
+    </fieldset>
+    <button type="submit" class="action full">Send book info</button>
+  </form>
+  <p class="subtle">We'll read your book. Let us read and explore your ideas and soon you will have news.</p>
+</main>
+<footer class="wrap foot">
+  <span>© 2024 Editorial Tiempo Arriba · <a href="mailto:submissions@editorial.test">submissions@editorial.test</a></span>
+  <a href="/submission-status">Check a submission</a>
+</footer>
+<script>
+const coverUrl=document.getElementById('bookurl');
+const coverFile=document.getElementById('bookfile');
+const coverPath=document.getElementById('cover_path');
+const coverImage=document.getElementById('cover');
+const previewStatus=document.getElementById('preview-status');
+let coverRevision=0;
+
+function clearCoverPreview(){
+  coverRevision+=1;
+  coverPath.value='';
+  coverImage.src='/static/cover-placeholder.svg';
+  previewStatus.textContent='Cover details changed. Preview the current cover before submitting.';
+}
+
+coverUrl.addEventListener('input',clearCoverPreview);
+coverFile.addEventListener('change',clearCoverPreview);
+
+coverImage.addEventListener('error',()=>{
+  if(coverImage.getAttribute('src')==='/static/cover-placeholder.svg')return;
+  coverPath.value='';
+  coverImage.src='/static/cover-placeholder.svg';
+  previewStatus.textContent='The fetched response is not a displayable image. You can still submit a JPEG or PNG cover directly.';
+});
+
+document.getElementById('preview').addEventListener('click',async()=>{
+  const requestRevision=coverRevision;
+  const fd=new FormData();
+  fd.append('bookurl',coverUrl.value);
+  const file=coverFile.files[0];
+  if(file)fd.append('bookfile',file);
+  const button=document.getElementById('preview');
+  button.disabled=true;
+  previewStatus.textContent='Loading cover preview…';
+  try{
+    const response=await fetch('/upload-cover',{method:'POST',body:fd});
+    if(!response.ok)throw new Error('The preview service returned an error.');
+    const path=(await response.text()).trim();
+    if(requestRevision!==coverRevision)return;
+    const previewPath=/^\/static\/uploads\/[a-f0-9]{32}$/.test(path)?path:'';
+    coverPath.value=previewPath;
+    coverImage.src=previewPath||'/static/cover-placeholder.svg';
+    previewStatus.textContent=previewPath?'Cover preview ready.':'No preview is available. You can still submit a JPEG or PNG cover directly.';
+  }catch(error){
+    if(requestRevision!==coverRevision)return;
+    coverPath.value='';
+    coverImage.src='/static/cover-placeholder.svg';
+    previewStatus.textContent='The preview service is unavailable. You can still submit a JPEG or PNG cover directly.';
+  }finally{
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+</html>

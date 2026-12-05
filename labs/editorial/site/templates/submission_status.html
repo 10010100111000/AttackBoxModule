@@ -1,6 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Submission status · Editorial Tiempo Arriba</title><link rel="stylesheet" href="/static/site.css"></head>
-<body><header class="bar"><div class="wrap nav"><a class="brand" href="/">Editorial Tiempo Arriba</a><nav><a href="/">Home</a><a href="/upload">Publish with us</a><a href="/about">About</a><a class="current" href="/submission-status">Check submission</a></nav></div></header>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Submission status · Editorial Tiempo Arriba</title>
+  <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap nav">
+    <a class="brand" href="/">Editorial Tiempo Arriba</a>
+    <nav aria-label="Main navigation">
+      <a href="/upload">Publish with us</a>
+      <a href="/about">About</a>
+    </nav>
+    <form class="site-search" role="search" action="/" method="get">
+      <label class="visually-hidden" for="site-search">Search</label>
+      <input id="site-search" name="q" type="search" placeholder="Search">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
 <main class="wrap form-page">
 {% if submission %}
   <p class="eyebrow">Editorial submissions</p>
@@ -18,13 +38,18 @@
 {% else %}
   <p class="eyebrow">Editorial submissions</p>
   <h1>Check a submission</h1>
+  {% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
   <p>Enter the private receipt shown after you submitted your manuscript. We do not publish other authors' submissions.</p>
   <form class="submission" action="/submission-status" method="get">
     <label for="receipt">Receipt ID</label>
-    <input id="receipt" name="receipt" required maxlength="32" minlength="32" pattern="[0-9a-f]{32}" placeholder="32-character receipt ID">
+    <input id="receipt" name="receipt" value="{{ receipt or '' }}" required maxlength="32" minlength="32" pattern="[0-9a-f]{32}" placeholder="32-character receipt ID">
     <button type="submit" class="action">Look up submission</button>
   </form>
 {% endif %}
 </main>
-<footer class="wrap foot">© 2024 Editorial Tiempo Arriba</footer>
-</body></html>
+<footer class="wrap foot">
+  <span>© 2024 Editorial Tiempo Arriba</span>
+  <a href="/upload">Publish with us</a>
+</footer>
+</body>
+</html>
