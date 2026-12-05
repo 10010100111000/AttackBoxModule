@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 
 import paramiko
 import requests
@@ -31,7 +30,7 @@ def smoke_http() -> None:
         require(response.status_code == 200, f"{route} returned {response.status_code}")
         require(marker.lower() in response.text.lower(), f"{route} is missing expected visible content")
 
-    for asset in ("/css/style.css", "/js/editor.js"):
+    for asset in ("/style.css", "/editor.js"):
         response = requests.get(BASE_URL + asset, timeout=10)
         require(response.status_code == 200 and len(response.content) > 100, f"static asset failed: {asset}")
 
@@ -73,12 +72,12 @@ def smoke_ssh() -> None:
         look_for_keys=False,
     )
     try:
-        stdin, stdout, stderr = client.exec_command("id -un", timeout=10)
+        _stdin, stdout, _stderr = client.exec_command("id -un", timeout=10)
         username = stdout.read().decode("utf-8", "replace").strip()
         status = stdout.channel.recv_exit_status()
         require(status == 0 and username == "joshua", "OpenSSH did not authenticate the configured learner account")
 
-        stdin, stdout, stderr = client.exec_command("sudo -S -p '' -l", get_pty=True, timeout=15)
+        stdin, stdout, _stderr = client.exec_command("sudo -S -p '' -l", get_pty=True, timeout=15)
         stdin.write(JOSHUA_PASSWORD + "\n")
         stdin.flush()
         try:

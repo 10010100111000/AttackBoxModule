@@ -1,273 +1,80 @@
 {
   "schema_version": 1,
   "lab": "codify",
-  "status": "source_verified_implementation_in_progress",
+  "status": "implementation_in_progress",
   "selected_on": "2026-12-05",
-  "candidate_review": {
-    "decision": "feasible",
-    "preliminary_score": 90,
-    "score_breakdown": {
-      "source_evidence": 25,
-      "learning_increment": 19,
-      "reconnaissance_quality": 18,
-      "reproducibility": 14,
-      "linux_docker_portability": 11,
-      "resource_footprint": 3
-    },
-    "rationale": "The official HTB synopsis, the primary 0xdf technical walkthrough, and the upstream vm2 security advisory establish the real application, vulnerable component/version, SQLite credential path, SSH foothold, and Bash/sudo root path. The original full editor source is unavailable, so only the ordinary Express UI is reconstructed; the vulnerable vm2 package and Linux privilege boundary remain real. Image size is not measured yet and receives a conservative preliminary score."
-  },
   "references": {
-    "htb_machine": "https://www.hackthebox.com/machines/codify",
     "primary_writeup": "https://0xdf.gitlab.io/2024/04/06/htb-codify.html",
-    "vm2_cve_2023_30547_advisory": "https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m",
-    "vm2_cve_record": "https://www.cve.org/CVERecord?id=CVE-2023-30547",
+    "vm2_advisory": "https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m",
     "vm2_vulnerable_tag": "https://github.com/patriksimek/vm2/tree/3.9.16",
-    "vm2_fixed_tag": "https://github.com/patriksimek/vm2/tree/3.9.17",
-    "vm2_30547_poc_analysis": "https://gist.github.com/leesh3288/381b230b04936dd4d74aaf90cc8bb244"
-  },
-  "upstream": {
-    "platform": "Hack The Box",
-    "machine": "Codify",
-    "machine_url": "https://www.hackthebox.com/machines/codify",
-    "release_date": "2023-11-04",
-    "difficulty": "Easy",
-    "os": "Ubuntu 22.04 (inferred from service fingerprints; original exact point release is not asserted)",
-    "observed_services": {
-      "ssh": "OpenSSH 8.9p1 Ubuntu 3ubuntu0.4",
-      "apache": "Apache httpd 2.4.52 (Ubuntu)",
-      "application": "Node.js Express framework",
-      "ports": [
-        "22/tcp",
-        "80/tcp",
-        "3000/tcp"
-      ]
-    },
-    "hostnames": {
-      "original": "codify.htb",
-      "trytopwn": "codify.test"
-    }
+    "vm2_fixed_tag": "https://github.com/patriksimek/vm2/tree/3.9.17"
   },
   "application": {
-    "name": "Codify JavaScript Playground",
-    "original_source_status": "complete original editor source repository not located; ordinary pages and Express wrapper will be reconstructed from public evidence",
-    "framework": {
-      "name": "Express",
-      "original_version": "not established",
-      "reconstruction_version": "4.18.2"
-    },
-    "runtime": {
-      "name": "Node.js",
-      "original_version": "not established",
-      "reconstruction_version": "18.20.8",
-      "note": "Compatibility choice only; not a claim about the original host."
-    },
-    "sandbox": {
-      "package": "vm2",
-      "version": "3.9.16",
-      "package_repository": "https://github.com/patriksimek/vm2",
-      "license": "MIT",
-      "vulnerable_release": "3.9.16",
-      "fixed_release": "3.9.17"
-    },
-    "confirmed_pages": [
-      {
-        "method": "GET",
-        "path": "/",
-        "purpose": "Public JavaScript playground landing page"
-      },
-      {
-        "method": "GET",
-        "path": "/about",
-        "purpose": "About page with vm2 version reference"
-      },
-      {
-        "method": "GET",
-        "path": "/limitations",
-        "purpose": "Supported and blocked Node.js module list"
-      },
-      {
-        "method": "GET",
-        "path": "/editor",
-        "purpose": "JavaScript editor and result panel"
-      }
-    ],
-    "reconstructed_route": {
-      "method": "POST",
-      "path": "/run",
-      "purpose": "Submit JavaScript source to the real vm2 3.9.16 runtime; route name is a reconstruction choice pending implementation."
-    },
-    "allowed_node_modules_observed": [
-      "url",
-      "crypto",
-      "util",
-      "events",
-      "assert",
-      "stream",
-      "path",
-      "os",
-      "zlib"
-    ],
-    "blocked_modules_observed": [
-      "child_process",
-      "fs"
-    ]
+    "framework": "Express",
+    "framework_version": "4.18.2 reconstruction choice",
+    "runtime": "Node.js 18.20.8 reconstruction choice",
+    "sandbox": "vm2 3.9.16 upstream package",
+    "canonical_vulnerability": "CVE-2023-30547",
+    "confirmed_pages": ["/", "/about", "/limitations", "/editor"],
+    "reconstructed_execution_route": "POST /run",
+    "original_editor_source": "not located; ordinary UI and Express wrapper reconstructed from public observations"
   },
-  "vulnerability": {
-    "canonical": {
-      "id": "CVE-2023-30547",
-      "advisory": "GHSA-ch3r-j5x3-6q2m",
-      "package": "vm2",
-      "affected_versions": "<= 3.9.16",
-      "fixed_version": "3.9.17",
-      "weakness": "Exception sanitization / unsanitized host exception escaping handleException()",
-      "impact": "JavaScript sandbox escape to arbitrary code execution in the host Node.js process",
-      "planned_execution_identity": "svc"
-    },
-    "additional_known_3_9_16_paths": [
-      {
-        "id": "CVE-2023-32314",
-        "affected": "< 3.9.18",
-        "status": "documented by primary writeup; not selected as canonical CI path"
-      },
-      {
-        "id": "CVE-2023-37466",
-        "affected": "<= 3.9.19",
-        "status": "documented by primary writeup; not selected as canonical CI path"
-      },
-      {
-        "id": "CVE-2023-37903",
-        "affected": "<= 3.9.19",
-        "status": "documented by primary writeup; not selected as canonical CI path"
-      }
-    ],
-    "selection_note": "0xdf verifies that four distinct vm2 CVEs can be used against the original 3.9.16 package. This Lab uses CVE-2023-30547 for a single deterministic acceptance path; it does not claim that the original machine only had this one exploitable CVE.",
-    "directory_prerequisite": "No special target-side directory prerequisite is required for the vm2 escape."
+  "upstream": {
+    "machine": "HTB Codify",
+    "release_date": "2023-11-04",
+    "difficulty": "Easy",
+    "original_os": "Ubuntu 22.04 inferred from service fingerprints",
+    "observed_ports": [22, 80, 3000],
+    "trytopwn_hostname": "codify.test"
   },
   "filesystem_artifacts": {
-    "web_root": "/var/www/editor",
-    "inactive_contact_application": {
-      "path": "/var/www/contact",
-      "original_status": "Source and SQLite database present; application not running and not configured in Apache/PM2",
-      "original_port": 3001,
-      "technologies": [
-        "Express",
-        "sqlite3",
-        "bcryptjs",
-        "express-session"
-      ],
-      "database": "/var/www/contact/tickets.db",
-      "tables": {
-        "tickets": [
-          "id INTEGER PRIMARY KEY AUTOINCREMENT",
-          "name TEXT",
-          "topic TEXT",
-          "description TEXT",
-          "status TEXT"
-        ],
-        "users": [
-          "id INTEGER PRIMARY KEY AUTOINCREMENT",
-          "username TEXT UNIQUE",
-          "password TEXT"
-        ]
-      },
-      "original_ticket_rows": [
-        {
-          "id": 1,
-          "name": "Tom Hanks",
-          "topic": "Need networking modules",
-          "status": "open"
-        },
-        {
-          "id": 2,
-          "name": "Joe Williams",
-          "topic": "Local setup?",
-          "status": "open"
-        }
-      ],
-      "original_user": {
-        "id": 3,
-        "username": "joshua",
-        "bcrypt_hash": "$2a$12$SOn8Pf6z8fO/nVsNbAAequ/P6vLRJJl7gCUEiYBU2iLHn4G/p/Zw2",
-        "recovered_password": "spongebob1",
-        "hashcat_mode": 3200
-      }
-    }
+    "inactive_contact_application": "/var/www/contact",
+    "sqlite_database": "/var/www/contact/tickets.db",
+    "user_table": "users",
+    "ticket_table": "tickets",
+    "joshua_bcrypt_hash": "$2a$12$SOn8Pf6z8fO/nVsNbAAequ/P6vLRJJl7gCUEiYBU2iLHn4G/p/Zw2",
+    "hashcat_mode": 3200
   },
   "attack_path": {
-    "web": "Explore the public Codify playground; submit JavaScript to the actual vm2 3.9.16 package; CVE-2023-30547 escapes the sandbox and executes as svc.",
-    "user": "Use the svc foothold to inspect /var/www/contact/index.js and the real SQLite tickets.db; recover the bcrypt hash for joshua, crack it with Hashcat mode 3200, authenticate over OpenSSH, and retrieve /home/joshua/user.txt.",
-    "root": "As joshua, run the sudo-authorized /opt/scripts/mysql-backup.sh. The unquoted [[ $DB_PASS == $USER_PASS ]] comparison treats user input as a Bash glob pattern. The intended path enters the backup flow and exposes the real database password in mysql/mysqldump process arguments, observable to an unprivileged process monitor; reuse that password with su for root."
-  },
-  "credentials": {
-    "joshua": {
-      "username": "joshua",
-      "password": "spongebob1",
-      "evidence": "Primary writeup identifies the bcrypt hash in the inactive Contact SQLite database and successfully cracks it with Hashcat mode 3200."
-    },
-    "root": {
-      "password": "kljh12k3jhaskjh12kjh3",
-      "evidence": "Primary writeup captures this value from the root-owned MySQL client process command line after the glob comparison is bypassed."
-    }
+    "web": "real vm2 3.9.16 sandbox escape via CVE-2023-30547 to svc",
+    "user": "SQLite bcrypt hash recovery, Hashcat, OpenSSH joshua",
+    "root": "sudo backup utility, Bash glob comparison and process argument disclosure, credential reuse to root"
   },
   "runtime": {
-    "intended_container": "One Ubuntu 22.04 Linux Docker target.",
-    "services": [
-      "Apache",
-      "Node.js 18 (reconstruction choice)",
-      "Express",
-      "vm2 3.9.16",
-      "OpenSSH",
-      "SQLite",
-      "MariaDB-compatible MySQL service"
-    ],
-    "constraints": [
-      "No Docker Compose",
-      "No privileged container",
-      "No Docker socket",
-      "No host namespace sharing",
-      "No container escape"
-    ],
-    "mysql_compatibility_note": "Original database server version was not established. A real MariaDB service is planned to support the original mysql/mysqldump backup utility; this compatibility substitution will be disclosed."
+    "base": "Debian 12-slim",
+    "database": "MariaDB 10.11 server-core/client-core packages; original MySQL version unknown",
+    "services": ["Apache", "Node.js", "Express", "vm2", "OpenSSH", "SQLite", "MariaDB"],
+    "constraints": ["single Docker target", "no privileged mode", "no Docker socket", "no container escape"]
   },
   "flags": {
     "count": 2,
-    "stages": [
-      "user",
-      "root"
-    ],
-    "locations": {
-      "user": "/home/joshua/user.txt",
-      "root": "/root/root.txt"
-    },
-    "status": "release manifest and Challenge answers to be added after initial implementation plan"
+    "stages": ["user", "root"],
+    "status": "versioned 1.0.0 Manifest, target seeds and Challenge answers committed; generator check pending"
   },
   "resource_strategy": {
     "target_image_bytes": 200000000,
-    "target_note": "Aspirational budget, not a measured result or a hard requirement. Measure the complete image including MariaDB before deciding whether further reductions are acceptable.",
-    "planned_optimizations": [
-      "Multi-stage Node dependency installation",
-      "No npm, compilers, build-essential or development packages in final image",
-      "Ubuntu apt --no-install-recommends",
-      "Remove apt indexes and package caches",
-      "Do not include the inactive Contact application's node_modules or run its port 3001 service"
-    ]
+    "previous_ubuntu_image_bytes": 577400631,
+    "revised_base": "Debian 12-slim",
+    "optimization": "MariaDB server-core/client-core instead of full server/client meta-packages; remove package lists and caches",
+    "revised_size": "pending CI measurement"
   },
   "verification": {
-    "build": "not_run",
-    "normal_business": "not_run",
-    "vm2_cve_2023_30547_player_path": "not_run",
-    "sqlite_hash_recovery": "not_run",
-    "ssh_user": "not_run",
-    "sudo_bash_glob_and_process_argument_disclosure": "not_run",
-    "root": "not_run",
-    "restart_persistence": "not_run",
-    "image_size": "not_measured"
+    "first_build": "passed on Ubuntu image, 577400631 bytes",
+    "first_smoke": "failed because HTML requested /css/style.css and /js/editor.js while files were at /style.css and /editor.js",
+    "debian_rebuild": "pending",
+    "normal_business": "pending",
+    "vm2_cve_2023_30547": "pending",
+    "sqlite_hash_recovery": "pending",
+    "ssh_user": "pending",
+    "sudo_bash_glob_and_process_argument_disclosure": "pending",
+    "root": "pending",
+    "restart_persistence": "pending"
   },
   "known_gaps": [
-    "Original editor source, complete templates and package-lock were not located; ordinary Express UI is a documented reconstruction.",
-    "Original Node.js and Express versions are not established; reconstruction pins are choices, not upstream facts.",
-    "Original MySQL server version is not established; a real MariaDB-compatible service is planned.",
-    "The inactive Contact application source is reconstructed from the primary writeup excerpt; its templates are not all independently verified.",
-    "Final Docker image size and runtime footprint remain unmeasured."
+    "Original editor source and complete HTML templates were not located.",
+    "Original Node.js and Express versions were not established.",
+    "Original MySQL server version was not established; MariaDB 10.11 is a disclosed compatibility substitute.",
+    "Original Contact templates are reconstructed from public evidence.",
+    "The previous Ubuntu image was 577400631 bytes and failed the resource target; revised size pending."
   ]
 }

@@ -1,17 +1,17 @@
-FROM node:18.20.8-bullseye-slim AS node-deps
+FROM node:18.20.8-bookworm-slim AS node-deps
 WORKDIR /build
 COPY app/package.json ./
 RUN npm install --omit=dev --no-audit --no-fund --package-lock=false
 
-FROM ubuntu:22.04
+FROM debian:12-slim
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC NODE_ENV=production
 
 RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-      apache2 ca-certificates curl jq libatomic1 libgcc-s1 libstdc++6 \
-      mariadb-client mariadb-server openssh-server passwd sqlite3 sudo tini \
+      apache2 bash ca-certificates curl jq libatomic1 libgcc-s1 libstdc++6 \
+      mariadb-client-core mariadb-server-core openssh-server passwd sqlite3 sudo tini \
  && rm -f /usr/sbin/policy-rc.d \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
@@ -33,6 +33,8 @@ COPY flags/root.txt /root/root.txt
 COPY credentials/releases/1.0.0.json /opt/codify/credentials.json
 
 RUN set -eux; \
+    groupadd --system mysql; \
+    useradd --system --gid mysql --home-dir /nonexistent --shell /usr/sbin/nologin mysql; \
     groupadd --system sys-adm; \
     useradd --uid 1000 --create-home --shell /bin/bash svc; \
     useradd --uid 1001 --create-home --shell /bin/bash joshua; \
