@@ -17,7 +17,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
       apache2 bash ca-certificates libatomic1 libgcc-s1 libstdc++6 \
-      libmariadb3 libreadline8 libncursesw6 mariadb-server-core openssh-server passwd sqlite3 sudo tini \
+      libmariadb3 libreadline8 libncurses6 libncursesw6 mariadb-server-core openssh-server passwd sqlite3 sudo tini \
  && rm -f /usr/sbin/policy-rc.d \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
