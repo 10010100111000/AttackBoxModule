@@ -1,6 +1,7 @@
 name: PermX upstream package inspection
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - lab/htb-permx
@@ -29,6 +30,7 @@ jobs:
             "https://github.com/chamilo/chamilo-lms/releases/download/v1.11.24/chamilo-lms-1.11.24.tar.gz" \
             --output /tmp/chamilo-lms-1.11.24.tar.gz
           stat --printf='ARCHIVE_SIZE_BYTES=%s\n' /tmp/chamilo-lms-1.11.24.tar.gz
+          echo "231ce57fd5704ba9b8d977651715ad38970e4d754079bb7222575911221354ad  /tmp/chamilo-lms-1.11.24.tar.gz" | sha256sum --check --strict
           sha256sum /tmp/chamilo-lms-1.11.24.tar.gz | tee /tmp/chamilo-release.sha256
 
       - name: Verify release package identity and inspect runtime payload
