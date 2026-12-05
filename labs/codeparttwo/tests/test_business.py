@@ -34,11 +34,18 @@ def main():
     home = anonymous.get(BASE + "/", timeout=10)
     require(home.status_code == 200 and "CodePartTwo" in home.text, "landing page unavailable")
     require("Reviews" not in home.text, "orphaned Reviews navigation must not be exposed")
+    require('href="#"' not in home.text, "landing page must not expose placeholder anchors")
+    landing = home.text.split("</section>", 1)[0]
+    require("/download" not in landing, "source archive should not be a primary hero action")
+    require("/download" in home.text, "the real source archive must remain reachable")
+    require("collaborating with a team" not in home.text.lower(), "landing copy must not promise unsupported collaboration")
     require("googleapis.com" not in home.text, "landing page must not depend on remote font CDN")
     css_response = anonymous.get(BASE + "/static/css/styles.css", timeout=10)
     js_response = anonymous.get(BASE + "/static/js/script.js", timeout=10)
     require(css_response.status_code == 200 and "body" in css_response.text, "local stylesheet unavailable")
     require(js_response.status_code == 200 and ".code-link" in js_response.text, "saved-code load handler unavailable")
+    for selector in (".landing", ".about-section", ".open-source-section", ".feature-grid", ".dashboard-card", ".auth-card", ".empty-state"):
+        require(selector in css_response.text, f"missing page layout style: {selector}")
 
     download = anonymous.get(BASE + "/download", timeout=10)
     require(download.status_code == 200, "source download failed")
@@ -74,6 +81,8 @@ def main():
     require(login.status_code == 302 and "/dashboard" in login.headers.get("Location", ""), "login failed")
     page = session.get(BASE + "/dashboard", timeout=10)
     require(page.status_code == 200 and 'id="codeEditor"' in page.text, "dashboard/editor unavailable")
+    require('href="#"' not in page.text, "dashboard must not use placeholder anchors")
+    require('class="code-list"' in page.text, "saved-code list unavailable")
     persistence_marker = "var persistenceMarker = 2026;"
     if os.environ.get("EXPECT_PERSISTED") == "1":
         require(persistence_marker in page.text, "saved snippets did not survive a container restart")
@@ -87,6 +96,7 @@ def main():
     page = session.get(BASE + "/dashboard", timeout=10)
     require(code in page.text, "saved snippet was not rendered for its owner")
     require("delete-code-btn" in page.text, "saved snippet delete control missing")
+    require('href="#"' not in page.text, "saved-code actions must be buttons, not placeholder anchors")
     match = re.search(r'data-code-id="([0-9]+)"', page.text)
     require(match is not None, "saved snippet ID missing")
     snippet_id = match.group(1)
@@ -105,7 +115,9 @@ def main():
     owner_page = session.get(BASE + "/dashboard", timeout=10)
     require("99;" not in owner_page.text, "one account can see another account's saved code")
     other_page = other.get(BASE + "/dashboard", timeout=10)
+    require("empty-state" in other_page.text, "empty saved-code state is missing")
     require("delete-code-btn" in other_page.text, "second account delete control missing")
+    require('class="code-link"' in other_page.text, "saved-code load control missing")
     other_match = re.search(r'data-code-id="([0-9]+)"', other_page.text)
     require(other_match is not None, "second account snippet ID missing")
     other_id = other_match.group(1)
