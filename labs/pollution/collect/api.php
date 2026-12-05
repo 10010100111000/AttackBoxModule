@@ -37,7 +37,16 @@ if (isset($document->user)) {
     $payload['password'] = (string)($document->user->password ?? '');
 }
 if (isset($document->message)) {
-    $payload['message'] = (string)$document->message;
+    $payload['text'] = (string)$document->text;
+}
+$token = (string)($document->token ?? '');
+if ($token !== '') {
+    $forwardHeaders = ['Content-Type: application/json', 'x-access-token: ' . $token];
+} else {
+    $forwardHeaders = ['Content-Type: application/json'];
+}
+if (isset($document->message)) {
+    $payload['text'] = (string)$document->message;
 }
 if (!in_array($method, ['GET', 'POST'], true) || !str_starts_with($uri, '/') || str_contains($uri, '://')) {
     http_response_code(400);
@@ -51,7 +60,7 @@ curl_setopt_array($handle, [
     CURLOPT_CUSTOMREQUEST => $method,
     CURLOPT_CONNECTTIMEOUT => 3,
     CURLOPT_TIMEOUT => 8,
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+    CURLOPT_HTTPHEADER => $forwardHeaders,
 ]);
 if ($method === 'POST') curl_setopt($handle, CURLOPT_POSTFIELDS, json_encode($payload));
 $result = curl_exec($handle);
