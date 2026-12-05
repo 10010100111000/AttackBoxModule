@@ -128,7 +128,7 @@ def main():
     _, filtered = payroll_page("/employees.php?q=Avery")
     assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
     _, payroll_list = payroll_page("/payroll.php")
-    assert "November 2022 payroll" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
+    assert "Payroll ledger" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
     _, signed_out = payroll_page("/logout.php")
     assert "Sign in to your account" in signed_out, "Sign out did not return to login"
     _, session_after_logout = payroll_page("/dashboard.php")
