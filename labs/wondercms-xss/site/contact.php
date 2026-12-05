@@ -59,13 +59,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dest = $queue . '/' . $id . '.json';
             $json = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
             if (file_put_contents($tmp, $json, LOCK_EX) === false) {
-                $status = 503;
+                $status = 200;
                 $message = 'Your message could not be queued. Please try again.';
             } else {
                 chmod($tmp, 0660);
                 if (!rename($tmp, $dest)) {
                     @unlink($tmp);
-                    $status = 503;
+                    $status = 200;
                     $message = 'Your message could not be queued. Please try again.';
                 } else {
                     $message = 'Thank you. Your website has been submitted to our editorial team for review.';
