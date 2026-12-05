@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "Sau 已通过 PR #224 合并 main，GHCR 最新镜像与不可变标签 sau-sha-144696356248 已发布（CI #47488248014，digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7）。用户限定的 User 阶段完整玩家链、正常业务、Flag/Challenge 绑定和 Writeup 同步均通过；原机 Root/systemd Pager 阶段明确排除。下一台候选不自动启动，等待用户选择。",
+    "recommended_next": "permx",
+    "note": "PermX selected and approved; independent single-machine reconstruction is in progress on lab/htb-permx. Do not start another new Lab until PermX is completed and integrated.",
     "items": [
       {
         "platform": "htb",
@@ -303,6 +303,23 @@
         ],
         "merge_status": "merged_main_user_stage_only_ghcr_published",
         "note": "PR #224 merged as 14a2b7a68c67850baaea1c6a4320c8a791892c3c. User-only full-chain E2E #47487340876 passed. GHCR latest and immutable tag sau-sha-144696356248 published on main in CI #47488248014; digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7. Original Root/systemd Pager stage is explicitly excluded."
+      },
+      {
+        "platform": "htb",
+        "id": "permx",
+        "name": "PermX",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/htb-permx",
+        "source_url": "https://0xdf.gitlab.io/2024/11/02/htb-permx.html",
+        "intended_stages": [
+          "Discover the LMS virtual host and reproduce the real Chamilo 1.11.24 CVE-2023-4220 unauthenticated bigUpload file-upload execution path",
+          "Read the genuine Chamilo configuration to identify the DB credential and verify its reuse for the local mtz account over OpenSSH",
+          "Reproduce the original sudo /opt/acl.sh path validation and Bash test -f symlink-following behavior to cross the ACL boundary and obtain the Root Flag"
+        ],
+        "merge_status": "implementation_in_progress",
+        "note": "User approved on 2026-12-05. Source-backed Chamilo 1.11.24 evidence and CVE-2023-4220 conditions confirmed from 0xdf and STAR Labs. Exact source commit, dependencies, LMS business flows, image size and Docker ACL behavior still require reproduction; no completion or CI pass is claimed."
       }
     ],
     "selected_next_new_lab": null
@@ -2558,13 +2575,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "06 Jul 2024",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Approved by user on 2026-12-05 after Cypher was identified as already in progress. Dedicated branch lab/htb-permx created from main. Primary 0xdf evidence identifies Chamilo 1.11.24; STAR Labs confirms CVE-2023-4220 affects through 1.11.24 and 1.11.26 fixes it. Independent reconstruction selected; exact upstream source pin, PHP/MariaDB footprint, normal LMS business and Docker ACL behavior remain to be verified.",
         "tags": [
           "ubuntu",
           "ffuf",
