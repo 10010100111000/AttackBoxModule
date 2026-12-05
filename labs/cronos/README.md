@@ -6,9 +6,21 @@
 - https://0xdf.gitlab.io/2020/04/14/htb-cronos.html
 - https://davidhamann.de/2020/02/02/htb-writeup-cronos/
 
-## Public website
+## Web surface and page inventory
 
-The public `cronos.test` and `www.cronos.test` hosts now serve the original-style minimal Cronos landing page through the real Laravel application: a centered Cronos wordmark and working links to Laravel Documentation, Laracasts, Laravel News, Forge and GitHub. The IP address still serves the Apache default page, and `admin.cronos.test` remains a separate PHP login portal. The page is intentionally sparse, matching the original public site rather than inventing unrelated marketing features.
+Cronos is intentionally a sparse website; the correct reconstruction is not to invent a generic About/Blog/Contact site. The public 0xdf walkthrough records that the IP address and ns1.cronos.test show the Apache default page, while cronos.test and www.cronos.test show the same minimal Cronos wordmark with five external Laravel-resource links. Its directory enumeration found only /css, /js and index.php, not additional business pages. See the [original walkthrough](https://0xdf.gitlab.io/2020/04/14/htb-cronos.html).
+
+| Host / route | Expected page or behavior |
+|---|---|
+| Target IP / ns1.cronos.test | Apache default page |
+| cronos.test / www.cronos.test | Minimal Cronos wordmark and Laravel Documentation, Laracasts, News, Forge and GitHub links |
+| admin.cronos.test/ | PHP login form and Advertisement panel, discovered through DNS |
+| admin.cronos.test/welcome.php | Authenticated Net Tool v0.1 with real ping/traceroute controls |
+| admin.cronos.test/logout.php | Ends the PHP session and returns to the login page |
+
+The original admin login included a third-party Carbon advertisement slot. Its creative is dynamic and is not redistributed; the reconstruction preserves the visible Advertisement panel and uses a clearly labeled offline placeholder rather than loading a remote ad or presenting a dead link. The Net Tool retains the original simple form, default host, Execute! control and Sign Out link. The SQL learning Flag is presented as a normal service notice.
+
+Because the original public site is deliberately minimal and its known enumeration did not reveal further business pages, no unrelated marketing pages or artificial rabbit holes are added. The hidden admin VHost, login, Net Tool and normal logout flow already provide the intended exploration path.
 
 ## Target services
 - **BIND9**, authoritative DNS on both TCP/UDP 53. Dynamic `cronos.test` forward zone and matching reverse /24 PTR zone assembled from the **actual Docker address**, AXFR allowed.
@@ -47,7 +59,8 @@ docker run --rm -p 8080:80 -p 2222:22 -p 5353:53/tcp -p 5353:53/udp ttp-cronos:d
 Using host port 5353 is useful for **local** testing, but the production target exposes standard port 53 inside its dedicated sandbox network. Verify zone transfer on TCP port 53 and regular DNS on UDP port 53. No Worker configuration is supplied or validated.
 
 ## Acceptance
-`.github/workflows/cronos-e2e.yml` builds one target image and a temporary non-root network-only client, verifies real DNS AXFR + PTR, default/Laravel/admin Apache VHosts, wrong-password login failure, live MariaDB SQLi, system ping and command execution as www-data, and root-only cron behavior via modified genuine Artisan. The root test takes at most one cron minute after modification plus scheduling tolerance. Production delivery includes only the target image, never the attacker image.
+
+The Cronos workflow builds one target image and a temporary non-root network-only client. It verifies real DNS AXFR + PTR, default/Laravel/admin Apache VHosts, the admin login form and Advertisement panel, stylesheet delivery, wrong-password feedback, the session gate, Net Tool ping/traceroute controls, logout/session invalidation, live MariaDB SQLi, command execution as www-data, and root-only cron behavior via modified genuine Artisan. The root test takes at most one cron minute after modification plus scheduling tolerance. Production delivery includes only the target image, never the attacker image.
 
 Current four-stage E2E: [run 46963748238](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238) (**Success** at commit cdd23178), including genuine BIND TCP AXFR/PTR, native MySQL/PHP login bypass, normal ping host-field command injection, www-data permission check, writable real Artisan executed by root cron and exact Root Flag. Generic image build/smoke: [run 46963748233](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748233) (**Success**). **Measured:** image 145,685,786 bytes (138.94 MiB), 146.3 MiB runtime memory, 32 PIDs, Laravel Framework 13.45.0. These CI observations do not verify Worker deployment.
 
