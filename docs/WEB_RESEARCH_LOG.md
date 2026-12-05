@@ -1054,3 +1054,44 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 2. 对 nextjs/saas-starter 等骨架进行依赖与自托管适配审查。
 3. 完成 SaaS IA、数据模型、业务流程和 Header 漏洞映射。
 4. 再创建 Lab 代码；先实现完整正常业务，再逐项实现报告驱动的漏洞机制。
+
+
+## Round 18 — 2026-12-05 — 确定自研轻量教学型 HeaderLab
+
+用户最终明确选择“手搓”，并要求实现简单、直接、用于教学的漏洞场景。由此撤销上一轮“完整商业 SaaS + 30+ 候选”的过度设计，确定：
+
+### 项目定位
+
+- 自研一个轻量教学型企业管理应用，暂定名 **HeaderLab**。
+- 不做商业 SaaS，不做 bWAPP 式漏洞分类菜单，也不继续拼接 Nextcloud / RuoYi / Concrete CMS 等完整产品。
+- 业务只保留学习所需的真实流程：登录/密码重置、团队/角色、项目/任务、文件分享、API/Webhook、通知、登录和操作审计。
+- 漏洞由我们直接编写，保持简单、清楚、可观察；每个正式场景仍尽量对应真实公开报告/CVE/修复提交。替代实现明确标注为“真实漏洞机制复现”，不冒称原产品 CVE。
+
+### 第一版技术栈方向
+
+- Node.js 26 LTS。
+- Express 5。
+- EJS 服务端模板，避免独立 React/Vue 前端和复杂构建链。
+- better-sqlite3 + SQLite。
+- Nginx 作为真实反向代理、缓存和协议入口。
+- Bootstrap/Tabler 风格本地 UI。
+- 一个 Docker 镜像、一个 Docker 容器，不使用 Docker Compose。
+- Node 26 已进入 LTS；Express 5 支持 Node 18+；better-sqlite3 当前版本提供 Node 26 预构建。参考 Node.js Release Schedule、Express Version Support、better-sqlite3 Releases。
+
+### 教学场景规模
+
+- 第一批目标 20–30 个简单、直接的基础场景。
+- 后续扩展到 30+；协议层 Request Smuggling/HTTP/2 解析差异放到进阶阶段。
+- 候选方向包括 Host/Authority、Forwarded/X-Forwarded-*、XFF/IP 限流、Origin/CORS/Referer、缓存/Vary、Method/Path Override、User-Agent/Referer/Host 日志 XSS、CRLF/响应头注入。
+- 每个正式场景必须有真实公开事件或可信研究依据；没有可靠依据的只作为补充练习，不计入正式漏洞覆盖。
+
+### 已更新的执行顺序
+
+1. 从现有研究材料筛选 20–30 个简单、明确的真实机制场景。
+2. 搭建 HeaderLab 正常业务和基础 UI。
+3. 使用真实 Nginx 入口。
+4. 按 Host → Forwarded/IP → Origin/CORS → Cache → Method/Path → Audit 的顺序植入。
+5. 最后再处理真实 HTTP/2 / Request Smuggling 组件。
+6. 对每个场景验证正常业务、真实请求/响应、Flag、重置和容器构建。
+
+研究计划已改为 HeaderLab 自研教学应用路线；原先对 Nextcloud、Concrete CMS、Discourse、WordPress、Weblate、RubyGems 的研究保留为漏洞来源材料，不再作为最终运行时项目。
