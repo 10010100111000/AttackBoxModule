@@ -36,7 +36,7 @@ HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811d
 
 **HTB Outbound** 已通过 PR #220 合并 main。必需玩家侧四阶段攻击链与 Writeup 同步 CI [#47420711917](https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917) 通过；Roundcube CVE-2025-49113、Jacob Session 解密、邮箱/SSH 凭据、User 与 below CVE-2025-27591 Root 均实际验证。主分支 GHCR 发布 [#47426870242](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242) 成功，已发布 `outbound-latest` 与 `outbound-sha-16c37fad0a1e`，digest `sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda`。镜像 440,599,247 bytes，启动 6 秒，运行 127.8 MiB / 42 PIDs。
 
-当前已完成 Outbound 的合并与发布；没有自动启动下一台新 Lab，下一项制作任务等待用户选择。候选研究继续保留；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
+**HTB CodePartTwo** 已由用户于 2026-12-05 明确选定为独立 Linux Lab，当前制作分支为 `lab/htb-codeparttwo`。它与现有 HTB Code 是两台不同原题，不合并。真实 js2py 0.74 沙箱逃逸、SQLite/MD5 凭据恢复、SSH 与 NPBackup 3.0.1/Restic 0.17.3 Root 文件读取均已实现；Web、User、Root 三个独立 Flag 及三个渐进式 Challenge 已完成。独立业务、重启持久化、完整玩家 E2E 和题解同步均通过；PR #226 已创建，Lab 镜像构建、CodePartTwo 业务/E2E、Web curriculum、题解一致性及所有受影响的 PR 工作流均已通过，等待合并。PR 合并前不发布 GHCR 镜像、不启动其他新 Lab。候选研究继续冻结；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
 
 ## 合并的准入条件
 
