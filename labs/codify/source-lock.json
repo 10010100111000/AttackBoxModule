@@ -20,9 +20,19 @@
     "runtime": "Node.js 18.20.8 reconstruction choice",
     "sandbox": "upstream vm2 3.9.16 package",
     "canonical_vulnerability": "CVE-2023-30547",
-    "confirmed_pages": ["/", "/about", "/limitations", "/editor"],
+    "original_pages": [
+      "/",
+      "/about",
+      "/limitations",
+      "/editor"
+    ],
+    "supplementary_pages": {
+      "/examples": "TryToPwn-added example library: strings, os and crypto",
+      "/support": "TryToPwn-added help centre and ticketing migration note"
+    },
     "reconstructed_execution_route": "POST /run",
-    "original_editor_source": "not located; ordinary UI and Express wrapper reconstructed from public observations"
+    "original_editor_source": "not located; ordinary UI and Express wrapper reconstructed from public observations",
+    "internal_link_check": "All internal anchors from all six pages are requested by CI and must return HTTP 200"
   },
   "upstream": {
     "machine": "HTB Codify",
@@ -32,9 +42,20 @@
     "observed_services": {
       "ssh": "OpenSSH 8.9p1 Ubuntu 3ubuntu0.4",
       "apache": "Apache httpd 2.4.52 (Ubuntu)",
-      "ports": [22, 80, 3000]
+      "ports": [
+        22,
+        80,
+        3000
+      ]
     },
-    "trytopwn_hostname": "codify.test"
+    "trytopwn_hostname": "codify.test",
+    "original_web_pages": [
+      "/",
+      "/about",
+      "/limitations",
+      "/editor"
+    ],
+    "original_directory_enumeration": "0xdf reports no other interesting web paths"
   },
   "vulnerability": {
     "id": "CVE-2023-30547",
@@ -49,7 +70,10 @@
   "filesystem_artifacts": {
     "inactive_contact_application": "/var/www/contact",
     "sqlite_database": "/var/www/contact/tickets.db",
-    "tables": ["tickets", "users"],
+    "tables": [
+      "tickets",
+      "users"
+    ],
     "joshua_bcrypt_hash": "$2a$12$SOn8Pf6z8fO/nVsNbAAequ/P6vLRJJl7gCUEiYBU2iLHn4G/p/Zw2",
     "hashcat_mode": 3200
   },
@@ -61,19 +85,46 @@
   "runtime": {
     "base": "Debian 12-slim",
     "database": "MariaDB 10.11.19 server-core; original MySQL version unknown",
-    "client_binaries_from_build_stage": ["mariadb", "my_print_defaults", "mariadb-dump"],
+    "client_binaries_from_build_stage": [
+      "mariadb",
+      "my_print_defaults",
+      "mariadb-dump"
+    ],
     "compatibility_symlinks": {
       "/usr/bin/mysql": "/usr/bin/mariadb",
       "/usr/bin/mysqldump": "/usr/bin/mariadb-dump"
     },
-    "services": ["Apache", "Node.js", "Express", "vm2", "OpenSSH", "SQLite", "MariaDB"],
-    "published_ports": [22, 80, 3000],
-    "internal_only_ports": [3306],
-    "constraints": ["single Docker target", "no privileged mode", "no Docker socket", "no host namespace sharing", "no container escape"]
+    "services": [
+      "Apache",
+      "Node.js",
+      "Express",
+      "vm2",
+      "OpenSSH",
+      "SQLite",
+      "MariaDB"
+    ],
+    "published_ports": [
+      22,
+      80,
+      3000
+    ],
+    "internal_only_ports": [
+      3306
+    ],
+    "constraints": [
+      "single Docker target",
+      "no privileged mode",
+      "no Docker socket",
+      "no host namespace sharing",
+      "no container escape"
+    ]
   },
   "flags": {
     "count": 2,
-    "stages": ["user", "root"],
+    "stages": [
+      "user",
+      "root"
+    ],
     "locations": {
       "user": "/home/joshua/user.txt",
       "root": "/root/root.txt"
@@ -85,17 +136,20 @@
     "target_met": false,
     "first_ubuntu_image_bytes": 577400631,
     "first_debian_image_bytes": 360219299,
-    "final_image_bytes": 358916278,
+    "final_image_bytes": 358920728,
     "final_image_mib": 342.3,
-    "runtime_memory_snapshot": "102.5 MiB",
+    "runtime_memory_snapshot": "103.1 MiB",
     "runtime_pids_snapshot": 84,
     "optimization": "Debian 12-slim, no curl/jq, remove docs/man/locales, final image excludes mariadb-client-core and copies only mariadb, my_print_defaults and mariadb-dump from a build stage"
   },
   "verification": {
     "flag_generator_and_challenge_bindings": "passed",
     "docker_build_and_health": "passed",
-    "normal_business_pages_and_assets": "passed",
-    "direct_express_port_3000": "passed",
+    "original_four_pages": "passed",
+    "supplementary_examples_and_support_pages": "passed",
+    "all_internal_anchor_targets_http_200": "passed",
+    "direct_express_port_3000_all_six_pages": "passed",
+    "normal_business_and_assets": "passed",
     "editor_module_allowlist_and_blocked_modules": "passed",
     "editor_timeout_and_input_limits": "passed",
     "vm2_cve_2023_30547_player_path": "passed",
@@ -104,14 +158,16 @@
     "sudo_bash_glob_and_process_argument_disclosure": "passed",
     "root_flag": "passed",
     "restart_persistence_for_both_flags": "passed",
-    "e2e_run_id": 47549116485,
-    "smoke_run_id": 47549116456
+    "e2e_run_id": 47550313865,
+    "smoke_run_id": 47550313874,
+    "root_run_id": 47550313870
   },
   "known_gaps": [
     "Original editor source and complete HTML templates were not located; ordinary UI is reconstructed from public evidence.",
     "Original Node.js and Express versions were not established; reconstruction versions are explicitly labeled.",
     "The original machine used Ubuntu 22.04; Debian 12-slim is used here, so Apache and OpenSSH package versions differ.",
     "Original MySQL server version was not established; MariaDB 10.11.19 is a disclosed compatibility substitute.",
-    "The aspirational 200 MB image target is not met; the measured final image is 358909296 bytes."
+    "The aspirational 200 MB image target is not met; the measured final image is 358920728 bytes.",
+    "Examples and Support are TryToPwn-added pages, not pages observed on the original target."
   ]
 }

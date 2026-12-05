@@ -1,6 +1,6 @@
 # HTB Codify — 单容器 Linux 靶机
 
-**状态：完整 Web → User → Root 攻击链、普通业务与容器重启持久化均已通过 GitHub Actions。** 当前工作分支为 `lab/htb-codify`，尚未创建 PR；按要求等整体完成后再集中提交。
+**状态：完整 Web → User → Root 攻击链、普通业务、六个页面、内部链接和容器重启持久化均已通过 GitHub Actions。** 当前工作分支为 `lab/htb-codify`，尚未创建 PR；按要求等整体完成后再集中提交。
 
 ## 来源与真实性
 
@@ -9,6 +9,7 @@
 - 漏洞依据：[vm2 GHSA-ch3r-j5x3-6q2m / CVE-2023-30547](https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m)。vm2 3.9.16 是真实受影响版本，3.9.17 已修复。
 - 原始 Codify 编辑器的完整源码仓库没有找到，因此普通页面和 Express 包装层依据公开证据重建；**vm2 3.9.16 使用上游真实 npm 包，漏洞没有用模拟代码替代**。
 - 0xdf 记录了多个可影响 vm2 3.9.16 的 CVE。本 Lab 选 CVE-2023-30547 作为唯一 CI 主验证路径，不把多个 CVE 拼成额外 Flag 阶段。
+- 公开技术记录中原站有 Home、About、Limitations、Editor 四个页面，目录枚举没有发现其他有价值的公开页面。TryToPwn 额外加入 Examples 和 Support 两个轻量浏览入口作为兔子洞；它们是本项目的补充内容，不冒充原题页面。
 - 原始 `/var/www/contact` 应用没有对外运行，但源码和 SQLite 数据库存在于文件系统中。本 Lab 保留其“非运行状态”，不额外开放伪造的 Contact Web 服务。
 
 ## 单容器结构
@@ -45,19 +46,23 @@ Debian 12-slim Docker target
 
 只有两枚真实 Flag：`joshua` 的 User Flag 和系统 Root Flag。中间的 `svc` 不额外放置人为 Flag。
 
-## 普通业务与路由
+## 普通业务、页面与兔子洞
 
-| 页面 / 功能 | 路由 | 预期行为 | CI |
+| 页面 / 功能 | 路由 | 来源与用途 | CI |
 |---|---|---|---|
-| 首页 | GET / | Playground 介绍与导航 | PASS |
-| About | GET /about | 介绍运行环境与 vm2 版本 | PASS |
-| Limitations | GET /limitations | 展示允许和禁止的 Node.js 模块 | PASS |
-| Editor | GET /editor | 编辑并执行普通 JavaScript | PASS |
+| 首页 | GET / | 原题页面；Playground 介绍与导航 | PASS |
+| About | GET /about | 原题页面；介绍运行环境与 vm2 版本 | PASS |
+| Limitations | GET /limitations | 原题页面；展示允许和禁止的 Node.js 模块 | PASS |
+| Editor | GET /editor | 原题页面；编辑并执行普通 JavaScript | PASS |
 | 执行接口 | POST /run | 使用真实 vm2 3.9.16 执行代码并返回结果 | PASS |
+| Examples | GET /examples | TryToPwn 补充页面；字符串、运行环境和 crypto 示例 | PASS |
+| Support | GET /support | TryToPwn 补充页面；使用说明、执行限制和工单迁移信息 | PASS |
 | 静态资源 | /style.css、/editor.js | 加载编辑器样式和前端脚本 | PASS |
 | 直接编辑器入口 | TCP/3000 | 不经过 Apache 直接访问 Express | PASS |
 
-已验证正常执行、console 输出、允许模块、拒绝 `fs` / `child_process`、空输入、24,000 字符上限，以及 vm2 五秒执行超时。HTTP 80 和直接 Express 3000 均已验证。
+六个页面在 Apache 80 和 Express 3000 均可访问。CI 会解析页面中的所有站内链接并逐个请求，检查链接目标正常返回 HTTP 200；不会让可点击的站内入口落到 404 / 503。
+
+已验证正常执行、console 输出、允许模块、拒绝 `fs` / `child_process`、空输入、24,000 字符上限，以及 vm2 五秒执行超时。
 
 ## Contact SQLite 数据
 
@@ -78,18 +83,19 @@ MariaDB 10.11.19 是原题 MySQL 服务版本未知时采用的真实兼容实�
 |---|---:|---|
 | 最初 Ubuntu 22.04 | 577,400,631 bytes | 初版可构建，但镜像偏大 |
 | Debian 12 初版 | 360,219,299 bytes | MariaDB 初始化工具不完整，启动失败 |
-| 当前最终版 | **358,916,278 bytes（约 342.3 MiB）** | 精简 MariaDB 客户端后，完整攻击链通过 |
+| 当前最终版 | **358,920,728 bytes（约 342.3 MiB）** | 精简 MariaDB 客户端后，完整攻击链与六页链接检查通过 |
 
-最新完整 E2E CI 的运行快照约为 **101.7 MiB 内存、84 PIDs**；内存随测试阶段略有波动。
+最新完整 E2E CI 的运行快照约为 **103.1 MiB 内存、84 PIDs**；内存随测试阶段略有波动。
 
 原先约 200 MB 是优化目标，**当前没有达到**。保留真实 MariaDB、Apache、OpenSSH、Node.js 和 SQLite 攻击路径后，镜像约 359 MB。没有为了压缩镜像而把真实服务替换成模拟程序。
 
 ## 验收结果
 
 - Docker 镜像构建与健康检查：PASS
-- 首页、About、Limitations、Editor 和静态资源：PASS
-- Apache 80 与直接 Express 3000：PASS
-- JavaScript 正常执行、模块白名单和拒绝机制：PASS
+- 原题四个页面与 TryToPwn 两个补充页面：PASS
+- 六个页面的全部站内链接：PASS，均返回 HTTP 200
+- Apache 80 与直接 Express 3000 的六个页面：PASS
+- 静态资源、JavaScript 正常执行、模块白名单和拒绝机制：PASS
 - 空输入、输入长度限制、vm2 超时：PASS
 - 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸：PASS
 - SQLite Hash 提取与 Hashcat mode 3200：PASS
@@ -104,6 +110,11 @@ CI 入口：
 - [Codify 普通业务与重启 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-smoke.yml)
 - [Codify sudo → Root 独立验收](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-root-stage.yml)
 
+最新通过记录：
+- E2E：[#47550313865](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313865)
+- Smoke：[#47550313874](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313874)
+- Root：[#47550313870](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313870)
+
 ## 已知偏差
 
 - 原始完整 Editor 源码没有找到，普通 UI 与 Express 路由是证据驱动的重建。
@@ -111,10 +122,11 @@ CI 入口：
 - 原题指纹为 Ubuntu 22.04、Apache 2.4.52、OpenSSH 8.9p1；为减小镜像，当前采用 Debian 12-slim，Apache / OpenSSH 系统包版本因此不同。
 - 原题 MySQL 精确版本未知，使用 MariaDB 10.11.19 兼容实现并明确披露。
 - 约 200 MB 的镜像目标尚未达成。
+- Examples / Support 是 TryToPwn 为补足浏览体验添加的页面，不是原题页面的还原。
 
 ## Git 状态
 
 - 工作分支：`lab/htb-codify`
 - 基础提交：`11ddc049b0803fa118a448d2f04d4fd25ab3e242`
-- 完整实现、Flag 同步、文档与 CI 已通过；尚未创建 PR，准备集中提交一个 PR。
+- 完整实现、Flag 同步、文档与最新 CI 已通过；尚未创建 PR，准备集中提交一个 PR。
 - 不涉及 Worker 部署。
