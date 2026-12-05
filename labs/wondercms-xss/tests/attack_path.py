@@ -44,10 +44,22 @@ server = ThreadingHTTPServer(("0.0.0.0", CALLBACK_PORT), Handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 
-with urllib.request.urlopen(TARGET + "/", timeout=8) as response:
-    assert b"Northbound Press" in response.read()
-with urllib.request.urlopen(TARGET + "/contact.php", timeout=8) as response:
-    assert b"Website" in response.read()
+public_pages = {
+    "/": (b"Northbound Press", b"About", b"Submission guidelines", b"Contact"),
+    "/about": (b"About Northbound Press", b"Submission guidelines"),
+    "/submissions": (b"Submission guidelines", b"What to include", b"Contact the editorial team"),
+    "/contact": (b"Contact the editorial team", b"/contact.php"),
+    "/contact.php": (b"Tell us about your website", b"Submission guidelines", b"Website", b"Send to editorial"),
+}
+for path, expected_content in public_pages.items():
+    with urllib.request.urlopen(TARGET + path, timeout=8) as response:
+        page = response.read()
+        assert response.status == 200, (path, response.status)
+        for expected in expected_content:
+            assert expected in page, (path, expected)
+        if path == "/":
+            assert b"How to" not in page, "the default WonderCMS menu label must match the seeded page title"
+print("PASS: Home, About, Submission Guidelines and Contact routes render with working navigation", flush=True)
 
 for path in ("/review-proof.php", "/data/database.js"):
     try:
@@ -57,6 +69,26 @@ for path in ("/review-proof.php", "/data/database.js"):
     else:
         raise AssertionError("Anonymous visitor accessed protected resource: " + path)
 print("PASS: ordinary visitor can browse and submit; admin-only Flag and CMS database remain private", flush=True)
+
+# Invalid input returns a useful error and keeps the visitor's other entries.
+invalid_form = urllib.parse.urlencode({
+    "name": "Draft Writer",
+    "email": "not-an-email",
+    "age": "30",
+    "country": "test",
+    "website": "https://example.test/book",
+}).encode()
+invalid_request = urllib.request.Request(TARGET + "/contact.php", data=invalid_form, method="POST")
+try:
+    urllib.request.urlopen(invalid_request, timeout=8)
+except urllib.error.HTTPError as err:
+    invalid_page = err.read().decode("utf-8", "replace")
+    assert err.code == 400
+    assert 'value="Draft Writer"' in invalid_page
+    assert 'value="https://example.test/book"' in invalid_page
+else:
+    raise AssertionError("Invalid contact form submission was accepted")
+print("PASS: validation errors preserve the visitor's non-sensitive form entries", flush=True)
 
 # The XSS vector is the original WonderCMS 3.4.2 loginURL form-action context.
 # The attacker supplies a URL in the contact form. The target-local bot extracts
@@ -83,6 +115,7 @@ request = urllib.request.Request(TARGET + "/contact.php", data=form, method="POS
 with urllib.request.urlopen(request, timeout=8) as response:
     page = response.read().decode("utf-8", "replace")
     assert "submitted" in page.lower(), page[:300]
+    assert 'value="learner@example.test"' not in page, "successful submissions should clear the contact form"
 print("PASS: crafted reflected-XSS URL accepted through the ordinary contact form", flush=True)
 
 print("Waiting for target-local browser callback", flush=True)

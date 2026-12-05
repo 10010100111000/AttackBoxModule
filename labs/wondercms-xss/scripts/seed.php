@@ -40,10 +40,64 @@ if (!is_object($db) || !isset($db->config, $db->pages)) {
 $db->config->password = password_hash($admin, PASSWORD_DEFAULT);
 $db->config->siteTitle = 'Northbound Press';
 $db->config->lastModulesSync = time();
+$db->config->menuItems = (object)[
+    '0' => (object)['name' => 'Home', 'slug' => 'home', 'visibility' => 'show', 'subpages' => new stdClass()],
+    '1' => (object)['name' => 'About', 'slug' => 'about', 'visibility' => 'show', 'subpages' => new stdClass()],
+    '2' => (object)['name' => 'Submission guidelines', 'slug' => 'submissions', 'visibility' => 'show', 'subpages' => new stdClass()],
+    '3' => (object)['name' => 'Contact', 'slug' => 'contact', 'visibility' => 'show', 'subpages' => new stdClass()],
+];
+
 $db->pages->home->title = 'Northbound Press';
-$db->pages->home->content = '<h1>Stories worth discovering.</h1><p>Independent publishing and thoughtful editorial work.</p><p>Read about our submissions and how we work with new writers.</p><p><a href="/contact.php">Contact the editorial team</a></p>';
-$db->pages->{'how-to'}->title = 'Submissions';
-$db->pages->{'how-to'}->content = '<h2>Work with us</h2><p>Northbound Press accepts proposals and articles from new writers. Please contact the editorial office to arrange a review.</p><p><a href="/contact.php">Send us your website</a></p>';
+$db->pages->home->description = 'Independent publishing, thoughtful writing and new voices.';
+$db->pages->home->content = '<h1>Stories worth discovering.</h1>
+<p>Northbound Press is an independent publisher working with new writers and thoughtful ideas.</p>
+<p>We are interested in original work, fresh perspectives and people who care about the stories they tell.</p>
+<p><a href="/about">Meet Northbound Press</a> · <a href="/submissions">Read our submission guidelines</a> · <a href="/contact">Contact the editorial team</a></p>';
+
+$db->pages->about = (object)[
+    'title' => 'About Northbound Press',
+    'keywords' => 'Northbound Press, independent publishing, editorial team',
+    'description' => 'Learn about Northbound Press and our editorial approach.',
+    'content' => '<h1>About Northbound Press</h1>
+<p>Northbound Press is an independent publishing house built around curious people, thoughtful writing and distinctive voices.</p>
+<p>Our small editorial team works with writers at different stages, helping good ideas find the right readers.</p>
+<p>We value clear communication, original work and a careful review process.</p>
+<p><a href="/submissions">How to submit your work</a> · <a href="/contact">Get in touch</a></p>',
+    'subpages' => new stdClass(),
+];
+
+$db->pages->submissions = (object)[
+    'title' => 'Submission Guidelines',
+    'keywords' => 'submission guidelines, writers, manuscripts',
+    'description' => 'Information for writers who want to work with Northbound Press.',
+    'content' => '<h1>Submission guidelines</h1>
+<p>We welcome proposals from new and established writers. Before contacting us, please prepare a short description of your project and a link to your work or portfolio.</p>
+<h2>What to include</h2>
+<ul><li>A short introduction and your preferred contact details.</li><li>A brief description of the project.</li><li>A website or portfolio link where our editorial team can learn more.</li></ul>
+<h2>What happens next?</h2>
+<p>Our editorial team reviews submissions and follows up when there is a potential fit. Please allow time for a response.</p>
+<p><a href="/contact">Contact the editorial team</a> to send your details.</p>',
+    'subpages' => new stdClass(),
+];
+
+$db->pages->contact = (object)[
+    'title' => 'Contact',
+    'keywords' => 'contact, Northbound Press, editorial',
+    'description' => 'Contact the Northbound Press editorial team.',
+    'content' => '<h1>Contact the editorial team</h1>
+<p>Have a question about our publishing work or submission process? We would be glad to hear from you.</p>
+<p>Use the contact form to introduce yourself and share a link to your website.</p>
+<p><a href="/contact.php" class="button">Open the contact form</a></p>',
+    'subpages' => new stdClass(),
+];
+
+unset($db->pages->{'how-to'});
+if (isset($db->blocks->subside)) {
+    $db->blocks->subside->content = '<p><strong>Northbound Press</strong> · Independent publishing and thoughtful writing.</p><p><a href="/about">About</a> · <a href="/submissions">Submission guidelines</a> · <a href="/contact">Contact</a></p>';
+}
+if (isset($db->blocks->footer)) {
+    $db->blocks->footer->content = '&copy; ' . date('Y') . ' Northbound Press · <a href="/about">About</a> · <a href="/contact">Contact</a>';
+}
 if (file_put_contents($path, json_encode($db, JSON_FORCE_OBJECT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX) === false) {
     fwrite(STDERR, "WonderCMS: cannot write native database\n");
     exit(1);

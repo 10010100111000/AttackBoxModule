@@ -10,12 +10,21 @@ declare(strict_types=1);
 
 $message = '';
 $status = 200;
+$isError = false;
+$values = ['name' => '', 'email' => '', 'age' => '', 'country' => '', 'website' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim((string)($_POST['name'] ?? ''));
-    $email = trim((string)($_POST['email'] ?? ''));
-    $age = trim((string)($_POST['age'] ?? ''));
-    $country = trim((string)($_POST['country'] ?? ''));
-    $website = trim((string)($_POST['website'] ?? ''));
+    $values = [
+        'name' => trim((string)($_POST['name'] ?? '')),
+        'email' => trim((string)($_POST['email'] ?? '')),
+        'age' => trim((string)($_POST['age'] ?? '')),
+        'country' => trim((string)($_POST['country'] ?? '')),
+        'website' => trim((string)($_POST['website'] ?? '')),
+    ];
+    $name = $values['name'];
+    $email = $values['email'];
+    $age = $values['age'];
+    $country = $values['country'];
+    $website = $values['website'];
 
     $parts = $website !== '' ? parse_url($website) : false;
     $validUrl = is_array($parts)
@@ -29,12 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || $country === '' || strlen($country) > 80
         || !$validUrl || strlen($website) > 4096) {
         $status = 400;
+        $isError = true;
         $message = 'Please check the information you entered and try again.';
     } else {
         $queue = '/run/wcms/reports';
         $pending = glob($queue . '/*.json') ?: [];
         if (count($pending) >= 20) {
-            $status = 429;
+            $status = 200;
+            $isError = true;
             $message = 'Our editorial team is busy. Please try again later.';
         } else {
             $id = bin2hex(random_bytes(16));
@@ -51,16 +62,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dest = $queue . '/' . $id . '.json';
             $json = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
             if (file_put_contents($tmp, $json, LOCK_EX) === false) {
-                $status = 503;
+                $status = 200;
+                $isError = true;
                 $message = 'Your message could not be queued. Please try again.';
             } else {
                 chmod($tmp, 0660);
                 if (!rename($tmp, $dest)) {
                     @unlink($tmp);
-                    $status = 503;
+                    $status = 200;
+                    $isError = true;
                     $message = 'Your message could not be queued. Please try again.';
                 } else {
                     $message = 'Thank you. Your website has been submitted to our editorial team for review.';
+                    $values = array_fill_keys(array_keys($values), '');
                 }
             }
         }
@@ -76,8 +90,11 @@ http_response_code($status);
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#27343a;background:#f6f8f8}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:64px auto;padding:0 24px}
-nav{background:#263238;padding:18px max(calc((100% - 760px)/2),24px);color:#fff}
+nav{background:#263238;padding:18px max(calc((100% - 760px)/2),24px);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px}
 nav a{color:#fff;text-decoration:none;font-weight:650}
+nav .links{display:flex;align-items:center;gap:20px}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){nav{align-items:flex-start;flex-direction:column}nav .links{flex-wrap:wrap;gap:12px 18px}}
 h1{font-size:34px;letter-spacing:-.035em;margin:8px 0 10px}.muted{color:#718087}
 form{background:#fff;border:1px solid #e1e7e9;border-radius:8px;padding:26px;margin-top:26px}
 label{display:block;font-size:13px;font-weight:650;margin:16px 0 6px}
@@ -88,20 +105,27 @@ button{margin-top:22px;border:0;border-radius:4px;background:#2c7897;color:#fff;
 </style>
 </head>
 <body>
-<nav><a href="/">Northbound Press</a></nav>
+<nav>
+<a class="brand" href="/">Northbound Press</a>
+<div class="links">
+<a href="/about">About</a>
+<a href="/submissions">Submission guidelines</a>
+<a href="/contact">Contact</a>
+</div>
+</nav>
 <main class="wrap">
 <p class="muted">EDITORIAL / CONTACT</p>
 <h1>Tell us about your website.</h1>
 <p class="muted">We welcome new writers, independent publishers and interesting projects. Send the editorial team your details and a link to your website.</p>
 <?php if ($message !== ''): ?>
-<div class="notice<?= $status >= 400 ? ' error' : '' ?>"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
+<div class="notice<?= $isError ? ' error' : '' ?>"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
 <?php endif; ?>
 <form method="post" action="/contact.php">
-<label for="name">Name</label><input id="name" name="name" maxlength="100" required>
-<label for="email">Email</label><input id="email" name="email" type="email" required>
-<label for="age">Age</label><input id="age" name="age" inputmode="numeric" required>
-<label for="country">Country</label><input id="country" name="country" maxlength="80" required>
-<label for="website">Website</label><input id="website" name="website" type="url" placeholder="https://your-website.example/" required>
+<label for="name">Name</label><input id="name" name="name" maxlength="100" value="<?= htmlspecialchars($values['name'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="email">Email</label><input id="email" name="email" type="email" maxlength="254" value="<?= htmlspecialchars($values['email'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="age">Age</label><input id="age" name="age" type="number" inputmode="numeric" min="1" max="120" value="<?= htmlspecialchars($values['age'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="country">Country</label><input id="country" name="country" maxlength="80" value="<?= htmlspecialchars($values['country'], ENT_QUOTES, 'UTF-8') ?>" required>
+<label for="website">Website</label><input id="website" name="website" type="url" maxlength="4096" placeholder="https://your-website.example/" value="<?= htmlspecialchars($values['website'], ENT_QUOTES, 'UTF-8') ?>" required>
 <button type="submit">Send to editorial</button>
 </form>
 </main>
