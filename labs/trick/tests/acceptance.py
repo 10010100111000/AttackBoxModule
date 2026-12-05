@@ -150,7 +150,7 @@ def main():
     assert payroll_id.isdigit(), "Payroll create did not return a persisted record"
     _, edited_payroll = payroll_page("/payroll.php", {
         "action": "save", "id": payroll_id, "employee_id": employee_id,
-        "period": "2022-12", "status": "approved", "amount": "4567.89"
+        "period": "2022-12", "status": "approved", "amount": "4,567,.89"
     })
     assert "Approved" in edited_payroll and "4567.89" in edited_payroll
     _, blocked_delete = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
