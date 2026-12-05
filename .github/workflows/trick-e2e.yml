@@ -147,7 +147,8 @@ jobs:
           docker exec trick-target sh -ec '
             test -s /home/michael/.ssh/id_rsa
             test -s /var/lib/mysql/.ttp-db-pass
-            test "$(mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT COUNT(*) FROM payroll_db.employee")" = 12
+            test "$(mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT COUNT(*) FROM payroll_db.employee")" = 13
+            test "$(mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT COUNT(*) FROM payroll_db.employee WHERE name='TTP Restart Persistence'")" = 1
           '
 
       - name: Re-run business and player-path acceptance after restart
