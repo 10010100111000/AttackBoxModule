@@ -25,7 +25,25 @@ def preview(url):
         assert res.status == 200
         return res.read().decode("utf-8").strip()
 
-assert b"Editorial Tiempo Arriba" in get("/")
+home_html = get("/").decode()
+assert "Editorial Tiempo Arriba" in home_html
+assert 'role="search"' in home_html and 'name="q"' in home_html
+assert 'action="/newsletter"' in home_html and "News from the editorial" in home_html
+with urllib.request.urlopen(BASE + "/?q=poetry", timeout=8) as response:
+    assert response.status == 200 and b"Search is not available" in response.read()
+newsletter_req = urllib.request.Request(
+    BASE + "/newsletter",
+    data=urllib.parse.urlencode({"email": "reader@example.org"}).encode(),
+    method="POST",
+)
+with urllib.request.urlopen(newsletter_req, timeout=8) as response:
+    assert response.status == 200 and b"Newsletter delivery is not connected" in response.read()
+about_html = get("/about")
+assert b"ideas" in about_html
+assert b"submissions@editorial.test" in about_html
+assert b"mailto:submissions@editorial.test" in about_html
+for path in ("/", "/about", "/upload", "/submission-status", "/static/site.css", "/static/cover-placeholder.svg"):
+    assert get(path), path
 upload_html = get("/upload").decode()
 assert 'name="bookurl"' in upload_html
 assert 'accept="image/jpeg,image/png"' in upload_html
@@ -38,7 +56,7 @@ assert b"ideas" in get("/about")
 assert json.loads(get("/healthz"))["status"] == "ok"
 with socket.create_connection((HOST, 22), timeout=5) as connection:
     assert connection.recv(32).startswith(b"SSH-2.0-")
-print("PASS: publisher site, submission form, health, and native SSH banner", flush=True)
+print("PASS: original page inventory, search/newsletter responses, contact route and static assets", flush=True)
 
 # Normal business test, separate from the intentionally vulnerable cover-preview path.
 submission_form = urllib.parse.urlencode({
@@ -54,19 +72,18 @@ with urllib.request.urlopen(BASE + "/upload", data=submission_form, timeout=8) a
     receipt_url = response.geturl()
     assert b"The Quiet Lantern" in response.read()
 assert b"The Quiet Lantern" in get(urllib.parse.urlsplit(receipt_url).path + "?" + urllib.parse.urlsplit(receipt_url).query)
-bad_form = urllib.parse.urlencode({"bookname": "", "description": "x", "email": "bad"}).encode()
+bad_form = urllib.parse.urlencode({"bookname": "Draft Title", "description": "x", "email": "bad"}).encode()
 try:
     urllib.request.urlopen(BASE + "/upload", data=bad_form, timeout=8)
 except urllib.error.HTTPError as err:
     assert err.code == 422, err.code
+    assert b'value="Draft Title"' in err.read(), "Validation error should preserve the entered title"
 else:
     raise AssertionError("Invalid editorial submissions must be rejected")
-try:
-    get("/submission-status?receipt=" + "f" * 32)
-except urllib.error.HTTPError as err:
-    assert err.code == 404, err.code
-else:
-    raise AssertionError("Unknown receipts must not show other submissions")
+unknown_receipt = get("/submission-status?receipt=" + "f" * 32)
+assert b"We couldn't find a submission" in unknown_receipt
+malformed_receipt = get("/submission-status?receipt=not-a-receipt")
+assert b"That receipt ID is not valid" in malformed_receipt
 print("PASS: stored manuscript submission, private receipt lookup and input validation", flush=True)
 
 # Direct file uploads must work even when the author skips the preview button.
