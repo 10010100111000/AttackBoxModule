@@ -24,7 +24,7 @@ RUN sed -ri 's#http://(archive|security)\.ubuntu\.com/ubuntu#https://archive.ubu
       apache2 mysql-server \
       php7.2 php7.2-cli php7.2-fpm libapache2-mod-php7.2 php7.2-mysql php7.2-gmp \
       php7.2-xml php7.2-mbstring php7.2-gd php7.2-curl php7.2-zip \
-      openssh-server sudo nano curl ca-certificates iproute2 net-tools \
+      openssh-server sudo nano curl ca-certificates iproute2 net-tools procps util-linux \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=ona-source /opt/ona /opt/ona
 COPY config/ona.conf /etc/apache2/conf-available/ona.conf

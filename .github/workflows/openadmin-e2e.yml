@@ -1,77 +1,88 @@
-name: OpenAdmin single-instance ONA xajax and nano E2E
+name: OpenAdmin baked-Flag single-instance ONA xajax and nano E2E
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/openadmin/**"
+      - "challenges/startpoint/openadmin/**"
+      - "challenges/command-injection/openadmin/**"
+      - "challenges/linux-privilege-escalation/openadmin/**"
+      - "scripts/generate_openadmin_release.py"
+      - ".github/workflows/openadmin-e2e.yml"
+      - ".github/workflows/openadmin-release.yml"
   pull_request:
     paths:
       - "labs/openadmin/**"
       - "challenges/startpoint/openadmin/**"
       - "challenges/command-injection/openadmin/**"
       - "challenges/linux-privilege-escalation/openadmin/**"
+      - "scripts/generate_openadmin_release.py"
       - ".github/workflows/openadmin-e2e.yml"
+      - ".github/workflows/openadmin-release.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: openadmin-baked-flag-e2e
+  cancel-in-progress: false
+
 jobs:
   openadmin-full-chain:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check integrated and focused Challenge answers
-        run: |
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-          user = Path("labs/openadmin/flags/user.txt").read_text().strip()
-          root = Path("labs/openadmin/flags/root.txt").read_text().strip()
-          expected = {
-              "challenges/startpoint/openadmin/OpenAdmin.md": [user, root],
-              "challenges/command-injection/openadmin/ona-xajax-rce.md": [user],
-              "challenges/linux-privilege-escalation/openadmin/nano-sudo.md": [root],
-          }
-          for filename, expected_answers in expected.items():
-              content = Path(filename).read_text()
-              answers = re.findall(r'(?m)^answer: "([^"]+)"$', content)
-              if answers != expected_answers:
-                  raise SystemExit(f"Challenge answer mismatch: {filename}")
-              if not re.search(r"(?m)^lab: openadmin$", content):
-                  raise SystemExit(f"Challenge does not reuse the OpenAdmin Lab: {filename}")
-          print("PASS: integrated and focused Challenges share one Lab and match default Flag seeds")
-          PY
-
-      - name: Build authentic OpenNetAdmin target
-        run: docker build --pull --progress=plain -t ttp-openadmin:ci -f labs/openadmin/Dockerfile labs/openadmin
-
-      - name: Build independent attacker tools
-        run: docker build --pull --progress=plain -t ttp-openadmin-attacker:ci -f labs/openadmin/tests/Dockerfile.attacker labs/openadmin/tests
-
-      - name: Generate one instance's User and Root Flags
+      - name: Validate latest immutable Flag release and Challenge answers
         id: flags
         shell: bash
         run: |
-          python3 - <<'PY'
-          import base64, secrets, os
-          def make_flag():
-              token = base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()
-              return "TTP{" + token + "}"
-          user, root = make_flag(), make_flag()
-          while user == root:
-              root = make_flag()
+          set -euo pipefail
+          VERSION="$(python3 - <<'PY'
+          import json, pathlib, re
+          candidates = []
+          for path in pathlib.Path("labs/openadmin/flags/releases").glob("*.json"):
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", path.stem)
+              if not match:
+                  continue
+              manifest = json.loads(path.read_text())
+              if manifest.get("version") == path.stem:
+                  candidates.append((tuple(int(part) for part in match.groups()), path.stem))
+          if not candidates:
+              raise SystemExit("No committed OpenAdmin release manifest found")
+          print(max(candidates)[1])
+          PY
+          )"
+          python3 scripts/generate_openadmin_release.py --version "$VERSION" --check
+          python3 -m py_compile scripts/generate_openadmin_release.py labs/openadmin/tests/normal_ona.py labs/openadmin/tests/attack_path.py
+
+          python3 - "$VERSION" <<'PY'
+          import json, os, pathlib, sys
+          version = sys.argv[1]
+          manifest = json.loads(pathlib.Path(f"labs/openadmin/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              for name, value in (("user", user), ("root", root)):
-                  print("::add-mask::" + value)
-                  output.write(name + "=" + value + "\n")
-          print("Generated one instance's distinct 80-bit User and Root Flags; values are masked.")
+              output.write(f"version={version}\n")
+              for name in ("user", "root"):
+                  print("::add-mask::" + flags[name])
+                  output.write(f"{name}={flags[name]}\n")
+          print(f"PASS: OpenAdmin {version} manifest, baked seeds and all three Challenge answers agree")
           PY
 
-      - name: Run full ONA to nano Root path on one clean instance
+      - name: Build authentic OpenNetAdmin target and independent attacker
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-openadmin:ci -f labs/openadmin/Dockerfile labs/openadmin
+          docker build --pull --progress=plain -t ttp-openadmin-attacker:ci -f labs/openadmin/tests/Dockerfile.attacker labs/openadmin/tests
+          docker image inspect ttp-openadmin:ci --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Start one target with only image-baked Flags
         env:
           USER_FLAG: ${{ steps.flags.outputs.user }}
           ROOT_FLAG: ${{ steps.flags.outputs.root }}
-        shell: bash
         run: |
           set -euo pipefail
           network=openadmin-e2e
@@ -84,12 +95,14 @@ jobs:
           trap cleanup EXIT
           docker network create --internal "$network"
 
-          docker run -d --name "$target" --network "$network" \
+          docker run -d --name "$target" --network "$network" --network-alias openadmin-target \
             --memory 768m --pids-limit 512 --cpus 2 \
-            -e OPENADMIN_REQUIRE_PRIVATE_FLAGS=1 \
-            -e OPENADMIN_STATIC_USER_FLAG="$USER_FLAG" \
-            -e OPENADMIN_STATIC_ROOT_FLAG="$ROOT_FLAG" \
             ttp-openadmin:ci >/dev/null
+
+          if docker inspect -f '{{json .Config.Env}}' "$target" | grep -q 'OPENADMIN_STATIC_'; then
+            echo "ERROR: target received runtime Flag environment variables" >&2
+            exit 1
+          fi
 
           ready=0
           for attempt in $(seq 1 90); do
@@ -110,12 +123,20 @@ jobs:
 
           docker run --rm --network "$network" \
             -v "$PWD/labs/openadmin/tests:/tests:ro" \
+            -e TARGET_URL=http://openadmin-target \
+            -e TARGET_HOST=openadmin-target \
+            ttp-openadmin-attacker:ci python3 /tests/normal_ona.py
+
+          docker run --rm --network "$network" \
+            -v "$PWD/labs/openadmin/tests:/tests:ro" \
+            -e TARGET_URL=http://openadmin-target \
+            -e TARGET_HOST=openadmin-target \
             -e EXPECTED_USER_FLAG="$USER_FLAG" \
             -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
             ttp-openadmin-attacker:ci python3 /tests/attack_path.py
 
           docker stats --no-stream "$target" --format "OpenAdmin memory={{.MemUsage}} pids={{.PIDs}}"
-          echo "PASS: one fresh instance completed ONA xajax RCE -> Jimmy -> SSH tunnel -> Joanna -> sudo nano UID 0 -> exact User/Root Flags"
+          echo "PASS: one baked-Flag target completed ONA xajax -> www-data -> Jimmy -> SSH tunnel -> Joanna -> sudo nano UID 0"
 
       - name: Record target image size
         if: always()
