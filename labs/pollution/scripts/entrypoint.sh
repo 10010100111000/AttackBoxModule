@@ -52,6 +52,12 @@ for attempt in $(seq 1 30); do
 done
 REDISCLI_AUTH='COLLECTR3D1SPASS' redis-cli -h 127.0.0.1 ping | grep -qx PONG
 
+for attempt in $(seq 1 60); do
+    if curl -fsS http://127.0.0.1:3000/health | grep -qx ok; then break; fi
+    sleep 1
+done
+curl -fsS http://127.0.0.1:3000/health | grep -qx ok
+
 /usr/local/sbin/php-fpm --nodaemonize &
 fpm_pid=$!
 /usr/sbin/sshd -D -e &
