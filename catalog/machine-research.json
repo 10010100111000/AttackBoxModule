@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Chemistry 已通过 PR #210 合并 main（commit d3f119e2fb47），主分支扩展完整验收 CI #47560877460 与 GHCR 发布 CI #47560877455 均成功。镜像已发布为 chemistry-latest 和 chemistry-sha-d3f119e2fb47。下一台靶机选择仍按用户确认执行。Worker 部署不属于本制作流程。",
+    "note": "Chemistry 已合并 main（PR #210），主分支最新完整验收 CI #47561630205 与 GHCR 发布 CI #47561630154 均成功。镜像 ghcr.io/10010100111000/attackbox-labs:chemistry-sha-0a69a5d4017f 已发布，digest sha256:4bf25e77ca68b84b8ba70dd1d4441c4ae0a2ce7f4098318aa13a9dae37014c8f。下一台靶机选择仍按用户确认执行。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -318,7 +318,7 @@
         ],
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
-        "note": "PR #210 已合并 main（commit d3f119e2fb47）并发布 GHCR。主分支扩展完整验收 CI #47560877460 通过：正常 CIF Analyzer/Monitor 业务、完整 CIF-to-Root 攻击链、精确 Flag、重启及数据持久性。镜像 219,911,375 bytes（约 209.7 MiB），稳态 107.3 MiB / 12 PIDs。已发布 ghcr.io/10010100111000/attackbox-labs:chemistry-latest 与 ghcr.io/10010100111000/attackbox-labs:chemistry-sha-d3f119e2fb47，digest sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179。"
+        "note": "PR #210 已合并 main 并发布 GHCR。主分支最新完整验收 CI #47561630205 通过：正常 CIF Analyzer 与 Monitor UI、真实 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root、Flag/Challenge 一致性、重启与业务数据持久化。镜像 219,909,294 bytes（约 209.7 MiB），稳态 107.3 MiB / 12 PIDs。 已发布 ghcr.io/10010100111000/attackbox-labs:chemistry-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:chemistry-sha-0a69a5d4017f，digest sha256:4bf25e77ca68b84b8ba70dd1d4441c4ae0a2ce7f4098318aa13a9dae37014c8f。"
       }
     ],
     "selected_next_new_lab": null
@@ -2096,7 +2096,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #210 已合并 main（commit d3f119e2fb47）并发布 GHCR。主分支扩展完整验收 CI #47560877460 通过：正常 CIF Analyzer 与 Monitor UI、真实 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root、Flag/Challenge 一致性、重启与业务数据持久化。镜像 219,911,375 bytes（约 209.7 MiB），稳态 107.3 MiB / 12 PIDs。GHCR digest sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179。",
+        "selection_note": "PR #210 已合并 main（commit d3f119e2fb47）并发布 GHCR。主分支最新完整验收 CI #47561630205 通过：正常 CIF Analyzer 与 Monitor UI、真实 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root、Flag/Challenge 一致性、重启与业务数据持久化。镜像 219,909,294 bytes（约 209.7 MiB），稳态 107.3 MiB / 12 PIDs。 GHCR ghcr.io/10010100111000/attackbox-labs:chemistry-sha-0a69a5d4017f，digest sha256:4bf25e77ca68b84b8ba70dd1d4441c4ae0a2ce7f4098318aa13a9dae37014c8f。",
         "tags": [
           "cif",
           "flask",
