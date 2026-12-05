@@ -79,7 +79,59 @@
       "web": "262M",
       "documentation": "3.6M"
     },
-    "vulnerable_handler_sha256": "f2b0cc740041dc1ba97a8382214d2a9bd2941928af518edadd56a06a8c81144d"
+    "vulnerable_handler_sha256": "f2b0cc740041dc1ba97a8382214d2a9bd2941928af518edadd56a06a8c81144d",
+    "package_inventory": {
+      "extracted_size": "1.3G",
+      "directory_sizes": {
+        "app": "263M",
+        "main": "131M",
+        "plugin": "35M",
+        "vendor": "480M",
+        "web": "262M",
+        "documentation": "3.6M"
+      },
+      "composer_packages": 201,
+      "composer_dev_packages": 37,
+      "composer_platform_requirements": {
+        "php": "^7.2",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-intl": "*",
+        "ext-json": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-xml": "*",
+        "ext-zip": "*",
+        "ext-zlib": "*"
+      },
+      "php74_composer_install": "passed",
+      "composer_install_no_dev": "No install/update/remove operations; vendor remains 480M, meaning release vendor payload is already production-only despite 37 dev lock entries.",
+      "duplicate_assets": {
+        "path_a": "app/Resources/public/assets",
+        "path_b": "web/assets",
+        "identical": true,
+        "combined_size": "about 257M each",
+        "optimization": "Keep web/assets as the served asset tree and replace app/Resources/public/assets with a relative symlink to it after all source/build steps. This preserves both paths while storing only one copy."
+      },
+      "git_directory": "112M",
+      "largest_runtime_components": [
+        "web/assets/MathJax (187M)",
+        "vendor/mpdf/mpdf (94M)",
+        "vendor/alchemy (93M)",
+        "vendor/emojione (32M)",
+        "main/img/icons (29M)",
+        "main/lang (16M)",
+        "plugin/h5p (15M)"
+      ],
+      "removable_or_reviewable": [
+        ".git history (112M; remove from runtime)",
+        "duplicate app/Resources/public/assets tree (about 257M; symlink to web/assets)",
+        "MathJax unpacked sources and unused font formats (requires browser formula-render regression)",
+        "vendor test fixtures and plugin/h5p/cache-h5p (requires LMS smoke/regression)"
+      ]
+    }
   },
   "attack_path": {
     "web": "Discover lms.permx.htb and the Chamilo 1.11.24 instance; reproduce the original unauthenticated BigUpload endpoint only when the actual files directory exists.",
