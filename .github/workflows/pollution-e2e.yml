@@ -48,8 +48,8 @@ jobs:
             --network-alias collect.htb \
             --network-alias forum.collect.htb \
             --network-alias developers.collect.htb \
-            --memory 1536m --cpus 1.5 --pids-limit 256 \\
-            --security-opt no-new-privileges \\
+            --memory 1536m --cpus 1.5 --pids-limit 256 \
+            --security-opt no-new-privileges \
             ttp-pollution:ci
 
       - name: Wait for target health
