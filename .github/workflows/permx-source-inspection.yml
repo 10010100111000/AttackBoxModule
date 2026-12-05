@@ -53,6 +53,22 @@ jobs:
           for path in app main plugin vendor web documentation tests; do
             if [ -e "$path" ]; then du -sh "$path"; fi
           done
+          echo '## Directory breakdown (largest nested directories)' 
+          du -h --max-depth=2 app main plugin vendor web 2>/dev/null | sort -h | tail -n 50
+          echo '## Composer package inventory'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          lock = json.loads(Path('composer.lock').read_text())
+          print('packages=', len(lock.get('packages', [])))
+          print('packages-dev=', len(lock.get('packages-dev', [])))
+          print('platform=', lock.get('platform', {}))
+          print('platform-dev=', lock.get('platform-dev', {}))
+          for package in lock.get('packages-dev', []):
+              print('DEV', package['name'], package['version'])
+          PY
+          echo '## Largest files'
+          find app main plugin vendor web -type f -printf '%s %p\\n' 2>/dev/null | sort -nr | head -n 40
           echo "ROOT_SIZE=$(du -sh . | cut -f1)"
           echo "TOP_LEVEL_ENTRIES=$(find . -mindepth 1 -maxdepth 1 -printf '%f ' | sort)"
           echo "BIGUPLOAD_SHA256=$(sha256sum main/inc/lib/javascript/bigupload/inc/bigUpload.php | cut -d' ' -f1)"
