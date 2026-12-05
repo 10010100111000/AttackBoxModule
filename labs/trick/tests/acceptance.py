@@ -166,7 +166,7 @@ def main():
     _, blocked_delete = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
     assert "has payroll history and cannot be deleted" in blocked_delete
     _, deleted_payroll = payroll_page("/payroll.php", {"action": "delete", "id": payroll_id})
-    assert "TTP Acceptance Updated" not in deleted_payroll
+    assert "No payroll entries found for this period." in deleted_payroll
     _, deleted_employee = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
     assert "TTP Acceptance Updated" not in deleted_employee
     print("PASS: employee create/update/delete and payroll create/update/delete")
