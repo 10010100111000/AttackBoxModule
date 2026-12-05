@@ -169,9 +169,9 @@
           "Authenticated PHP network tool uses actual OS ping/traceroute and OS command injection",
           "True www-data shell and root cron job running a writable Laravel artisan"
         ],
-        "merge_status": "merged_main_full_chain_e2e_passed",
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2020/04/14/htb-cronos.html",
-        "note": "PR #134 已合并 main；四个版本化 Flag、五个复用 Challenge 和单容器真实攻击链 E2E 通过（CI #46963748238）。"
+        "note": "PR #134 已合并 main；四个版本化 Flag、五个复用 Challenge 和单容器真实攻击链 E2E 通过（CI #46963748238）。 PR #134 merged main; GHCR image publication workflow #46964851996 succeeded."
       },
       {
         "platform": "htb",

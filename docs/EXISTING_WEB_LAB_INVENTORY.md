@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：2026-12-06。main 已合并 PR #226（CodePartTwo）、#232（Codify）和 #233（Bashed），以及此前 #210（Chemistry）、#224（Sau User-only）等。机器、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -31,7 +31,6 @@
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
 ## 已通过 E2E（统一或 Lab 专用）
-## 已通过 E2E（统一或 Lab 专用）
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
 | Base | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46022242878) |
@@ -45,13 +44,13 @@
 | Code | [PR #175 merged](https://github.com/10010100111000/AttackBoxModule/pull/175)、[main E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517)、[main GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357) | passed | 已在 main 单靶机独立 HTTP→User Flag→SQLite 凭据→SSH martin→真实 sudo Backy→Root Flag 全链验收；两枚 Flag 匹配 0.1.0 发布 Manifest。镜像 `code-latest` 及不可变 `code-sha-f76d222c7359` 已发布，digest `sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf`；无 Worker 变更。 |
 | CodePartTwo | [三阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731) | 三个渐进式 Challenge 共用一台 Ubuntu 20.04 单容器：js2py 0.74 Web 沙箱逃逸（TryToPwn 教学 Web Flag）→ SQLite MD5/Marco SSH User Flag → sudo NPBackup 3.0.1 / Restic 0.17.3 快照读取 Root Flag。正常业务、SQLite 重启持久化、Flag/Challenge 同步均通过；镜像 96,164,930 bytes，运行 64.93 MiB / 6 PIDs。PR #226 已合并，GHCR 镜像已发布；不发布公网端口或 Worker 变更。 |
 | Conversor | [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205) / [Root Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) / [GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) | E2E 通过 | Release 0.2.0 三阶段完整链已合并并发布。needrestart 3.7 / CVE-2024-48990 Root 需要目标容器私有 PID namespace 内的 per-target CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。镜像 269,313,560 bytes；运行样本 59.1 MiB / 68 PIDs。GHCR tag conversor-latest 与 conversor-sha-4ffbc8820950，digest sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a。 |
-| Cronos | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238) | 一台 Ubuntu 24.04 目标、真实 BIND9 DNS AXFR、Apache 多 VHost、PHP mysqli/MariaDB 注入、真实 ping 命令执行、Laravel 13.45.0 Artisan 与 root Cron 提权；四枚版本化 Flag、五道 Challenge 均通过独立加严 E2E。镜像 145,685,786 bytes，内存 146.3 MiB，32 PIDs。PR #134 未合并或发布。 |
+| Cronos | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46963748238) | 一台 Ubuntu 24.04 目标、真实 BIND9 DNS AXFR、Apache 多 VHost、PHP mysqli/MariaDB 注入、真实 ping 命令执行、Laravel 13.45.0 Artisan 与 root Cron 提权；四枚版本化 Flag、五道 Challenge 均通过独立加严 E2E。镜像 145,685,786 bytes，内存 146.3 MiB，32 PIDs。PR #134 已合并 main；GHCR 发布工作流 [#46964851996](https://github.com/10010100111000/AttackBoxModule/actions/runs/46964851996) 成功。 |
 | Cursed Stale Policy | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46173478010) |
-| Delivery | [单目标三阶段完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412)、[最终 PR-head E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375) | 单一 Debian 10/Buster 容器，真实 osTicket / Postfix / Mattermost / MariaDB / OpenSSH。工单别名邮件验证 -> Internal Web Flag（TryToPwn 教学扩展）-> SSH maildeliverer User Flag -> bcrypt 离线恢复与真实 su Root Flag；错误工单邮箱和无效验证 Token 均被拒绝，容器重启后工单线程、验证账户和 SSH 账户持久。镜像 849,055,778 bytes，运行内存 198.4 MiB，67 PIDs。原始 HTB 目标为 User/Root；osTicket 精确补丁版本未确认；ticket-alias adapter 属于已披露的集成重建。PR #203 待合并。 |
+| Delivery | [单目标三阶段完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203717412)、[最终 PR-head E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47203155375) | 单一 Debian 10/Buster 容器，真实 osTicket / Postfix / Mattermost / MariaDB / OpenSSH。工单别名邮件验证 -> Internal Web Flag（TryToPwn 教学扩展）-> SSH maildeliverer User Flag -> bcrypt 离线恢复与真实 su Root Flag；错误工单邮箱和无效验证 Token 均被拒绝，容器重启后工单线程、验证账户和 SSH 账户持久。镜像 849,055,778 bytes，运行内存 198.4 MiB，67 PIDs。原始 HTB 目标为 User/Root；osTicket 精确补丁版本未确认；ticket-alias adapter 属于已披露的集成重建。PR #203 已合并 main；GHCR 发布工作流 [#47211538225](https://github.com/10010100111000/AttackBoxModule/actions/runs/47211538225) 成功。 |
 | Devvortex | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46017292203) |
 | Django Debug Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46239409374) | 单靶机完整 E2E 通过：PostgreSQL duplicate-key -> Django 1.11.4 DEBUG XSS -> 编辑部 Chromium 会话 -> 受保护 Flag -> 独立非 root 攻击端回调。镜像 180482005 bytes，运行内存 155.1 MiB，71 PIDs。Worker 部署不在本次验收范围。 |
 | Dog | [分阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461)、[业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/46993215824) | **已由 PR #164 合并 main（`0b14be9f8ea8`）并自动发布**，[CI #46995623198](https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198) 验证 `ghcr.io/10010100111000/attackbox-labs:dog-latest` 与不可变标签 `dog-sha-0b14be9f8ea8`。真实 Backdrop CMS 1.27.1 多篇博客、搜索、账户登录、文章新建/编辑、FAQ 社区导航均通过正常业务 CI。独立非特权客户端从 HTTP Git 历史恢复 CMS 凭据，再通过原生模块安装取得 Web Flag，OpenSSH 得到 User Flag，真实 sudo Bee 取得 Root Flag；3 枚固定版本 Flag 同步到 3 个 Challenge。属于真实网络分阶段验证，非一次无缝连续会话。目标镜像 163441667 字节，运行内存 178.2 MiB、25 PIDs。 |
-| Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 尚未合并，GHCR 未发布。 |
+| Down | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46957566005) | 0.3.0 单靶机四枚独立版本化 Flag、五道 Challenge 完整 E2E 通过：curl file:// 本地文件读 → netcat www-data 执行 → PSWM 1.5 密文恢复和 aleks SSH → sudo Root。权限检查通过；目标镜像 92,433,014 bytes、14.66 MiB 内存、9 PIDs。PR #129 已合并 main；GHCR 发布工作流 [#46960213740](https://github.com/10010100111000/AttackBoxModule/actions/runs/46960213740) 成功。 |
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
@@ -103,7 +102,7 @@
 
 (../catalog/web-curriculum.json)。
 
-> 当前快照：PR #217 更新后的 main 候选快照，2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main，2026-12-06。以下记录是可读摘要；实时状态以 `catalog/web-curriculum.json` 和对应 GitHub Actions 为准。
 
 
 ## 状态定义
@@ -116,7 +115,7 @@
 
 ## 下一步
 
-**当前 catalog 共 55 台 Lab，53 台具备相应 E2E 通过证据（30 台统一、20 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 58 台 Lab（56 台 Web Lab、2 台网络/服务 Lab）。56 台通过各自声明范围的 E2E：30 台统一 E2E、23 台专用完整攻击链、3 台专用分阶段；另有 2 台待完成：UnderPass（完整发现链）与 Strutted（连续攻击链）。旧字段中 53 台为 `full_chain_ci`、5 台为 `partial`。Sau 的验收范围明确只包含 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
