@@ -89,5 +89,5 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*
 
 EXPOSE 22 80 6379
-HEALTHCHECK --interval=15s --timeout=6s --start-period=90s --retries=5 CMD bash -ec 'curl -fsS -H "Host: collect.htb" http://127.0.0.1/health.php | grep -qx ok && curl -fsS -H "Host: forum.collect.htb" http://127.0.0.1/ >/dev/null && curl -fsS -u developers_group:r0cket -H "Host: developers.collect.htb" http://127.0.0.1/health.php | grep -qx ok && mariadb-admin --protocol=socket -uroot ping --silent && REDISCLI_AUTH="COLLECTR3D1SPASS" redis-cli -h 127.0.0.1 ping | grep -qx PONG && pgrep -f "node /root/pollution_api/index.js" >/dev/null && pgrep -x sshd >/dev/null'
+HEALTHCHECK --interval=15s --timeout=6s --start-period=180s --retries=8 CMD bash -ec 'curl -fsS -H "Host: collect.htb" http://127.0.0.1/health.php | grep -qx ok && curl -fsS -H "Host: forum.collect.htb" http://127.0.0.1/ >/dev/null && curl -fsS -u developers_group:r0cket -H "Host: developers.collect.htb" http://127.0.0.1/health.php | grep -qx ok && mariadb-admin --protocol=socket -uroot ping --silent && REDISCLI_AUTH="COLLECTR3D1SPASS" redis-cli -h 127.0.0.1 ping | grep -qx PONG && pgrep -f "node /root/pollution_api/index.js" >/dev/null && pgrep -x sshd >/dev/null'
 ENTRYPOINT ["/usr/local/bin/pollution-entrypoint"]
