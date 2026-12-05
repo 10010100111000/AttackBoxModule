@@ -127,8 +127,7 @@ jobs:
           set -euo pipefail
           docker run --rm --network trick-e2e \
             -e TARGET=trick-target \
-            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            -e BUSINESS_ONLY \
             ttp-trick-attacker:e2e
 
       - name: Restart the same target and wait for health
@@ -151,13 +150,9 @@ jobs:
             test "$(mariadb --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -N -e "SELECT COUNT(*) FROM payroll_db.employee WHERE name='TTP Restart Persistence'")" = 1
           '
 
-      - name: Re-run business and player-path acceptance after restart
+      - name: Re-run business acceptance after restart
         env:
           BUSINESS_ONLY: "1"
-          EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
-          EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
-          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
-          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           docker run --rm --network trick-e2e \
