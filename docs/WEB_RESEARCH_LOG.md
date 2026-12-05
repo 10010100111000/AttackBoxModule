@@ -1110,3 +1110,16 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 - 一个 Docker 镜像、一个 Docker 容器，不使用 Compose；应用依赖尽量为零。
 
 这样 HeaderLab 的漏洞代码可以直接展示“请求头 → 业务判断 → 响应/数据库/日志”的完整数据流，适合教学。
+
+
+## Round 20 — 2026-12-05 — HeaderLab 采用原生 HTTP + 单一 SQLite 驱动
+
+进一步避免使用 Node 内置 SQLite 的 Release Candidate API。最终第一版技术栈收敛为：
+- Node.js 26 LTS。
+- Node 原生 `node:http`：不引入 Express/NestJS，直接展示请求头处理和路由逻辑。
+- `better-sqlite3`：唯一运行时数据库依赖，使用固定支持 Node 26 的版本；不引入 ORM 或独立数据库服务。
+- 原生 HTML 模板函数 + 本地 CSS，不使用独立前端构建链。
+- Nginx 作为真实代理和缓存入口。
+- 单镜像、单容器、无 Compose。
+
+该方案比 Express/EJS + ORM 更直接，同时避免在教学靶机里依赖 Node 内置 SQLite 的 Release Candidate API。
