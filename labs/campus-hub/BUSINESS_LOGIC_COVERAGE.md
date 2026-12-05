@@ -7,6 +7,8 @@
 
 **当前专项研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。研究候选仍标记为待实现，不计入已实现覆盖。
 
+**身份架构扩展：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。当前 0.2.0 仍是单一共享 PHP Session；多 SP SSO 尚未实现，SSO 候选不计入当前覆盖。
+
 ## 1. 项目定位
 
 CampusHub 是一套以高校综合服务平台为业务背景的 **Business Logic Vulnerability Training Lab**。它不是十个漏洞页面的集合，也不是完整高校教务产品的模拟器。
@@ -208,6 +210,21 @@ SQL Injection、XSS、SSRF、文件上传、路径遍历等技术漏洞不自动
 | 高成本业务接口滥用 | 批量成绩导出、证明生成、批量通知 | P3 可选 | 资源配额、队列和用户级限制；不得通过无界 DoS 作为教学结果 |
 | Malicious Logic Loop | 批量计算、递归审批、自动奖励处理 | P3 / 非核心 | 只允许有界、可恢复、不会拖垮 CI 的演示，不把破坏可用性当作 Flag 目标 |
 
+### 4.10 单点登录、身份断言与跨应用会话
+
+| 漏洞机制 | CampusHub 业务场景 | 当前覆盖 | 后续设计重点 |
+|---|---|---|---|
+| Login CSRF / State Binding Failure | 学生从教务、财务或后勤应用跳转 Campus IDP | P1 待研究 | state 必须绑定发起登录的浏览器会话，防止受害者被登录到攻击者账号 |
+| Authorization Code Replay | Campus IDP 授权码回调 | P1 待研究 | 授权码短时有效、绑定 client 和 redirect URI、单次原子消费 |
+| Audience / Client Mix-up | Academic、Finance、Housing 等不同 SP | P1 待研究 | SP 只接受签发给自己的身份票据；验证 issuer、client_id / audience |
+| Incomplete Single Logout | Campus IDP 全局登出与各 SP 本地会话 | P1 待研究 | 区分 SP local logout 和 IDP global logout；确保其他 SP 会话被通知/撤销 |
+| Redirect URI Prefix Match / Open Redirect | 旧版校园应用回调 | P2 待研究 | 精确匹配预注册 URI，防止授权码被转发到非受信任地址 |
+| Stale Role / Claim Trust | 教师/助教/管理员跨应用角色映射 | P2 待研究 | 角色快照、权限刷新、会话撤销和中心账号状态同步 |
+| Unsafe Account Linking | 校园邮箱、学号与外部身份绑定 | P2 待研究 | 使用稳定 subject 标识；邮箱必须验证后才能作为关联依据 |
+| Weak Reauthentication / Step-up | 财务退款、角色变更、敏感管理员操作 | P3 待研究 | 高风险动作要求新鲜认证、MFA 或独立交易授权 |
+
+SSO 的详细流程、数据模型、SP 页面映射、研究依据和验收标准见 [SSO_DESIGN.md](SSO_DESIGN.md)。当前 0.2.0 的共享 Session 不能算作多 SP SSO 覆盖；以上全部仍为待实现。
+
 ## 5. OWASP Business Logic Abuse 2025 对照
 
 OWASP Top 10 for Business Logic Abuse 当前是 Incubator Project。下表将其用作研究索引，而不是把它当作唯一的业务逻辑分类。
@@ -334,6 +351,12 @@ CampusHub 应逐步形成以下业务模块，但继续维持一个应用、一�
 版本号只是规划参考。每轮先研究、再实现、再完整验收；同一批工作完成后统一整理提交，不为每个小改动创建独立 PR。
 
 ## 11. 参考资料
+
+### 身份联合与单点登录
+- [RFC 9700 — OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html)
+- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
+- [OpenID Connect RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0-final.html)
+- [OWASP OAuth 2.0 Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html)
 
 ### 业务逻辑与状态机
 - [OWASP Top 10 for Business Logic Abuse – 2025](https://owasp.org/projects/top-10-for-business-logic-abuse?tab=top10)
