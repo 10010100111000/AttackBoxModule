@@ -128,6 +128,8 @@ jobs:
           docker run --rm --network trick-e2e \
             -e TARGET=trick-target \
             -e BUSINESS_ONLY \
+            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-trick-attacker:e2e
 
       - name: Restart the same target and wait for health
