@@ -220,11 +220,26 @@
 
 #### 本轮选型判断
 
-1. **Concrete CMS 8.5.4**：当前第一优先级。一个完整 CMS 业务可以覆盖 Host 密码重置、权限提升、SSRF、远程文件导入 RCE、IDOR、路径穿越、CSRF/XSS 等多条真实披露；需先验证实际版本交集与单容器资源。
-2. **WordPress 5.2.1 + Nginx Proxy Cache**：当前第二优先级。源码同时提供 Origin CORS 与 X-HTTP-Method-Override 的真实处理逻辑，可以在一个完整 CMS 上研究两个缓存攻击面。
+1. **Nextcloud 25.0.4**：当前第一优先级 SaaS 主应用候选。已确认同一版本同时落在 CVE-2023-49792（X-Forwarded-For / 可信代理 / 登录限速）和 CVE-2023-32319（Authorization: Basic / WebDAV / 登录限速）的受影响范围内；有完整 Files、Sharing、WebDAV、Groupware 等业务，官方 Docker 镜像支持 SQLite，适合单容器验证。Host CVE-2016-9459 是 9.0.52 之前的历史版本问题，不能混算进 25.0.4。
+2. **Concrete CMS 8.5.4**：当前第一优先级的并列候选。一个完整 CMS 业务可以覆盖 Host 密码重置配置风险、权限提升、SSRF、远程文件导入 RCE、IDOR、路径穿越、CSRF/XSS 等多条真实披露；需验证版本交集与单容器资源。
 3. **Discourse**：论坛业务真实完整，XFH→XSS 有明确修复提交；需要核对 #260697 的同版本响应行为和缓存配置。
-4. **Weblate / RubyGems.org**：分别补充 XFF 身份/限速与标准 Forwarded 代理信任问题；评估依赖和单容器运行成本后再决定是否加入。
-5. **Nextcloud / GoAccess**：作为 Host 日志注入和 User-Agent 日志处理的额外候选，不为追求覆盖数量而强制纳入。
+4. **WordPress 5.2.1 + Nginx Proxy Cache**：源码同时提供 Origin CORS 与 X-HTTP-Method-Override 的真实处理逻辑，可作为缓存攻击机制的开源替代复现；必须标明与 WordPress.com / GitLab / Mozilla 原始资产的区别。
+5. **Weblate / RubyGems.org**：分别补充 XFF 身份/限速与标准 Forwarded 代理信任问题；评估依赖和单容器运行成本后再决定是否加入。
+6. **GoAccess**：作为 User-Agent 日志二次处理的可选补充，不作为主要 Flag 链。
+
+### F. Nextcloud Server — 新增高优先级候选
+
+- 官方源码：[nextcloud/server](https://github.com/nextcloud/server)；官方产品定位是自托管内容协作平台，包含 Files、Talk、Groupware、Office、Deck 等真实业务模块。
+- **初步最佳版本交集：Nextcloud 25.0.4**。源码与公告核对后，这个单一历史版本同时落在两条真实 HTTP 请求头漏洞的受影响范围内：
+  | 报告 / CVE | 请求头与业务 | 版本与源码依据 |
+  |---|---|---|
+  | [HackerOne #2230915 / CVE-2023-49792](https://hackerone.com/reports/2230915) | `X-Forwarded-For` 在可信代理场景下被错误解析，攻击者可改变应用看到的客户端 IP，绕过登录暴力破解保护 | 受影响范围包含 25.0.0 至 25.0.13.3，25.0.13.4 修复。25.0.4 的 `lib/private/AppFramework/Http/Request.php::getRemoteAddress()` 从 XFF 链头部选择首个有效 IP；修复 PR [#41526](https://github.com/nextcloud/server/pull/41526) 反向遍历头和 IP 列表，并跳过可信代理 |
+  | [HackerOne #1879549 / CVE-2023-32319](https://hackerone.com/reports/1879549) | WebDAV 使用 `Authorization: Basic` 进行认证时，用户名登录分支缺少失败尝试登记，导致该入口的密码尝试没有按预期限速 | 25.0.4 仍受影响；25.0.5 修复。25.0.4 的 `lib/private/User/Session.php::logClientIn()` 在非邮箱用户名登录失败后提前返回，未调用 `registerAttempt()`；PR [#37227](https://github.com/nextcloud/server/pull/37227) 将该分支改为统一处理失败登录 |
+- **版本交集结论：** 25.0.4 同时早于 CVE-2023-32319 的 25.0.5 修复版，也早于 CVE-2023-49792 的 25.0.13.4 修复版。因此一个 Nextcloud 25.0.4 实例有望承载两个互相独立、均有公开报告的 Header / Authentication Challenge；需在隔离环境做最终人工复现。
+- 另有历史 Host 头案例：[HackerOne #146278 / CVE-2016-9459](https://hackerone.com/reports/146278)：恶意 Host 值进入日志，管理员下载日志时因响应 MIME 类型处理不当，可能在特定浏览器中以 HTML 打开并执行注入内容。该漏洞影响 Nextcloud Server 9.0.52 之前版本，修复提交 [94975af6](https://github.com/nextcloud/server/commit/94975af6db1551c2d23136c2ea22866a5b416070) 将日志下载响应设置为 `application/octet-stream`。**它与 25.0.4 不属于同一受影响版本，不能把它标成 25.0.4 的原生漏洞**；可以作为同产品历史案例另行评估，或寻找同根因的其他现代开源项目。
+- 边界澄清：[HackerOne #429747](https://hackerone.com/reports/429747) 的资产是 `help.nextcloud.com`，报告描述该站点的 X-Forwarded-Host 缓存投毒；它不是 `nextcloud/server` 源码漏洞，不能计为 Nextcloud Server 核心漏洞。若需要该场景，应按实际站点技术栈（可能是独立论坛/代理配置）单独确认。
+- 单容器可行性：Nextcloud 官方 Docker 镜像默认支持 SQLite；官方产品本身具备完整文件、分享、账户、群组、WebDAV、日历/联系人等业务。可以把官方 Nextcloud 代码和 SQLite 放在单容器中；如需真实代理场景，可在同一容器内增加 Nginx 作为入口进程并代理到 Nextcloud Apache/PHP 服务，仍保持一个镜像、一个容器，不使用 Compose。
+- 研究判断：**Nextcloud 25.0.4 现在是最值得优先验证的 SaaS 主应用候选**。它不是覆盖全部 Header 类别的单一解；Origin/CORS、XFH cache、HTTP desync 等仍需进一步寻找真实应用/代理案例，不应为了“全覆盖”直接在 Nextcloud 中虚构漏洞。
 
 ## 8. 单容器中的项目组合策略
 
@@ -256,7 +271,7 @@
 
 ### 第二阶段：确定可复现项目与版本
 
-- 优先深挖 Concrete CMS 8.5.4；并行核对 WordPress 5.2.1 + Nginx Cache、Discourse 历史版本。Weblate、RubyGems.org、Nextcloud 和 GoAccess 作为补充候选，不设固定项目数量。
+- 优先并行深挖 Nextcloud 25.0.4 与 Concrete CMS 8.5.4：前者目前有两个 Header 相关 CVE 的同版本交集，后者有较多真实业务漏洞组合。随后核对 Discourse 历史版本及 WordPress 5.2.1 + Nginx Cache。Weblate、RubyGems.org、GoAccess 作为补充候选，不设固定项目数量。
 - 逐一定位受影响版本、修复提交、依赖和部署配置。
 - 评估每个项目可以复现的漏洞数量，决定一个项目内的 Challenge/Flag 拆分。
 - 对无源码事件寻找业务相近的开源替代项目。
