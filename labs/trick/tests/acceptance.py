@@ -137,9 +137,9 @@ def main():
     assert employee_id.isdigit(), "Employee create did not return a persisted record"
     _, edited_employee = payroll_page("/employees.php", {
         "action": "save", "id": employee_id, "name": "TTP Acceptance Updated",
-        "department_id": "2", "salary": "62,345.67"
+        "department_id": "2", "salary": "62345.67"
     })
-    assert "TTP Acceptance Updated" in edited_employee and "62345.67" in edited_employee
+    assert "TTP Acceptance Updated" in edited_employee and "$62,345.67" in edited_employee
 
     _, created_payroll = payroll_page("/payroll.php", {
         "action": "save", "id": "0", "employee_id": employee_id,
