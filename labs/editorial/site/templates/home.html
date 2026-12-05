@@ -1,6 +1,68 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editorial Tiempo Arriba</title><link rel="stylesheet" href="/static/site.css"></head>
-<body><header class="bar"><div class="wrap nav"><a class="brand" href="/">Editorial Tiempo Arriba</a><nav><a class="current" href="/">Home</a><a href="/upload">Publish with us</a><a href="/about">About</a><a href="/submission-status">Check submission</a></nav></div></header>
-<main><section class="hero wrap"><div><p class="eyebrow">Independent publishing house</p><h1>Books that deserve to be heard.</h1><p class="lead">Editorial Tiempo Arriba works with emerging voices. We help writers share compelling stories, from the first draft to the final cover.</p><a class="action" href="/upload">Submit your manuscript</a></div><div class="book-art" aria-hidden="true"><div class="book book-a"><span>TIEMPO<br>ARRIBA</span></div><div class="book book-b"><span>NEW<br>VOICES</span></div><div class="book book-c"><span>STORIES</span></div></div></section>
-<section class="rule"><div class="wrap features"><div><span class="number">01</span><h2>Our stories</h2><p>Discover new authors, thoughtful editions and books made with care.</p></div><div><span class="number">02</span><h2>For authors</h2><p>We welcome original fiction, essays and new approaches to literature.</p></div><div><span class="number">03</span><h2>Our editorial</h2><p>Work with a small, dedicated team through every publishing stage.</p></div></div></section></main>
-<footer class="wrap foot">© 2024 Editorial Tiempo Arriba <span>Contact: submissions@tiempoarriba.htb</span></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Editorial Tiempo Arriba</title>
+  <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap nav">
+    <a class="brand" href="/">Editorial Tiempo Arriba</a>
+    <nav aria-label="Main navigation">
+      <a href="/upload">Publish with us</a>
+      <a href="/about">About</a>
+    </nav>
+    <form class="site-search" role="search" action="/" method="get">
+      <label class="visually-hidden" for="site-search">Search</label>
+      <input id="site-search" name="q" type="search" placeholder="Search">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</header>
+<main>
+  {% if search_notice %}<p class="wrap notice" role="status">{{ search_notice }}</p>{% endif %}
+  {% if newsletter_notice %}<p class="wrap notice" role="status">{{ newsletter_notice }}</p>{% endif %}
+  <section class="hero wrap">
+    <div>
+      <p class="eyebrow">Editorial Tiempo Arriba</p>
+      <h1>Stories worth sharing.</h1>
+      <p class="lead">We are a small publishing house for new voices, thoughtful writing and stories that deserve to be read.</p>
+      <a class="action" href="/upload">Publish with us</a>
+    </div>
+    <div class="book-art" aria-label="A selection of books from Editorial Tiempo Arriba">
+      <div class="book book-a"><span>TIEMPO<br>ARRIBA</span></div>
+      <div class="book book-b"><span>NEW<br>VOICES</span></div>
+      <div class="book book-c"><span>STORIES</span></div>
+    </div>
+  </section>
+  <section class="rule">
+    <div class="wrap features">
+      <div><span class="number">01</span><h2>Our stories</h2><p>We are interested in novels, essays and ideas from independent writers.</p></div>
+      <div><span class="number">02</span><h2>For authors</h2><p>Share a manuscript with our editorial team through the submission form.</p></div>
+      <div><span class="number">03</span><h2>Our editorial</h2><p>Learn more about the people and ideas behind Tiempo Arriba.</p><a href="/about">About the editorial</a></div>
+    </div>
+  </section>
+  <section class="wrap newsletter">
+    <div>
+      <p class="eyebrow">Stay in touch</p>
+      <h2>News from the editorial</h2>
+      <p>Receive occasional updates about books and new voices.</p>
+    </div>
+    <form action="/newsletter" method="post" class="newsletter-form">
+      <label for="newsletter-email">Email address</label>
+      <div class="inline">
+        <input id="newsletter-email" name="email" type="email" required placeholder="you@example.com">
+        <button type="submit" class="action">Subscribe</button>
+      </div>
+      <p class="subtle">Newsletter delivery is not connected in this training copy.</p>
+    </form>
+  </section>
+</main>
+<footer class="wrap foot">
+  <span>© 2024 Editorial Tiempo Arriba · <a href="mailto:submissions@editorial.test">submissions@editorial.test</a></span>
+  <a href="/submission-status">Check a submission</a>
+</footer>
+</body>
+</html>
