@@ -2,6 +2,10 @@
 
 ## Status
 
+> **PAUSED — 2026-12-05**. Implementation is intentionally on hold because the official Chamilo 1.11.24 release expands to about 1.3 GB and the current learning objectives do not justify the runtime/image footprint. Do not continue Docker implementation, image builds, Challenge finalization, or PR preparation until the user explicitly resumes this Lab. Preserve all research, source locks, scripts, manifests, and Challenge drafts as-is.
+
+Source/package research is complete enough to resume later. The Lab has not been built; no Docker, normal-business, ACL, attack-chain or CI pass is claimed.
+
 Source and package research are complete enough to begin the container implementation. The official Chamilo release package, version, vulnerable handler, Composer lock and vendor payload have been verified. The Lab has not yet been built; no Docker, normal-business, ACL, attack-chain or CI pass is claimed.
 
 ## Reference
