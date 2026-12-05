@@ -103,6 +103,7 @@ jobs:
       - name: Verify normal pages and SSH access after restart
         env:
           CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_DIRECT_URL: http://127.0.0.1:13000
           CODIFY_SSH_PORT: "10022"
         run: python3 labs/codify/tests/smoke.py
 
