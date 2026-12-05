@@ -59,15 +59,16 @@ COPY sql/init.sql /opt/pollution/init.sql
 COPY flags/ /opt/pollution/flags/
 
 RUN set -eux; \
-    curl -fsSL https://github.com/mybb/mybb/releases/download/mybb_1832/mybb_1832.zip -o /tmp/mybb.zip; \
-    echo '681ead02fdc2bdfbd526d7d94360e28c2595275f622211ee26bdc0aa9bf3f9bd  /tmp/mybb.zip' | sha256sum -c -; \
-    mkdir -p /tmp/mybb; unzip -q /tmp/mybb.zip -d /tmp/mybb; \
-    cp -a /tmp/mybb/Upload/. /var/www/forum/; \
-    rm -rf /tmp/mybb /tmp/mybb.zip; \
+    curl -fsSL https://codeload.github.com/mybb/mybb/tar.gz/c3c474a5b70f9fb4bb368b5b58c623b1c9e2fc16 -o /tmp/mybb.tar.gz; \
+    mkdir -p /tmp/mybb-src; tar -xzf /tmp/mybb.tar.gz -C /tmp/mybb-src --strip-components=1; \
+    cp -a /tmp/mybb-src/. /var/www/forum/; \
+    rm -rf /tmp/mybb-src /tmp/mybb.tar.gz; \
     mv /var/www/forum/inc/config.default.php /var/www/forum/inc/config.php; \
     chown -R root:root /var/www/collect /var/www/developers /var/www/forum; \
-    chown -R www-data:www-data /var/www/forum/uploads /var/www/forum/cache /var/www/forum/cache/themes /var/www/forum/inc; \
+    chown -R www-data:www-data /var/www/forum/uploads /var/www/forum/cache /var/www/forum/cache/themes /var/www/forum/install; \
+    chown root:www-data /var/www/forum/inc /var/www/forum/inc/config.php; \
     chmod 0775 /var/www/forum/inc /var/www/forum/cache /var/www/forum/cache/themes /var/www/forum/uploads; \
+    chmod 0664 /var/www/forum/inc/config.php; \
     chmod 0755 /usr/local/bin/pollution-entrypoint; \
     chmod 0640 /opt/pollution/flags/web.txt /opt/pollution/flags/user.txt /opt/pollution/flags/root.txt; \
     chown root:root /opt/pollution/flags/*; \
