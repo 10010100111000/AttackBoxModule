@@ -26,7 +26,7 @@
 
 The original `/run_code` endpoint does not enforce a session check. This is intentionally preserved because it is part of the original attack surface. Dashboard, save and delete operations retain their session/ownership checks.
 
-The extracted target source contains an unused `reviews.html` and a logged-in Reviews link, but no `reviews` route or Review model. The broken link and orphan template are omitted; no artificial review system is added. The original front-end also treated valid false/zero JavaScript results as empty and bound dashboard handlers on the public page; those ordinary UI defects are corrected without changing the vulnerable execution path. The landing page describes only the single-user snippet workflows that actually exist; the source archive remains available as a secondary action rather than the first hero button.
+The extracted target source contains an unused `reviews.html` and a logged-in Reviews link, but no `reviews` route or Review model. The navigation entry is retained as `href="#"` to preserve the original page structure without sending users to a broken route; the orphan template is omitted and no artificial review system is added. The original front-end also treated valid false/zero JavaScript results as empty and bound dashboard handlers on the public page; those ordinary UI defects are corrected without changing the vulnerable execution path. The landing page describes only the single-user snippet workflows that actually exist; the source archive remains available as a secondary action rather than the first hero button.
 
 ## Browser-facing pages
 
@@ -35,7 +35,7 @@ The extracted target source contains an unused `reviews.html` and a logged-in Re
 - Login and registration pages have explicit form labels, working cross-navigation and error feedback.
 - The Dashboard has an editor, run/save actions, output area, saved-snippet load/delete buttons and an explicit empty state.
 - Saved-snippet loading is an action button, not a placeholder `href="#"`; the UI contains no dead placeholder anchors.
-- The public Reviews link from the extracted source is omitted because its route and data model do not exist.
+- The public Reviews navigation from the extracted source is retained for logged-in users as an intentional `href="#"` placeholder because its route and data model do not exist.
 
 ## Three independent Flag checkpoints
 
