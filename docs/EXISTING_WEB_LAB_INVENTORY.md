@@ -85,6 +85,7 @@
 | Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921) | 单靶机三枚 Flag 完整 E2E 通过：Archive Exposure（真实 PHP 配置读取）、Broken Query（MariaDB UNION 读取 internal_notes）、File to Execution（FILE + PHP LFI，以 www-data 执行）。镜像 123275607 bytes，运行内存 92.89 MiB，23 PIDs。Info-ZIP 与原 HTB p7zip 7z 的差异已披露。只交付靶机镜像。 |
 |---|---|
 | Soulmate | [PR #221](https://github.com/10010100111000/AttackBoxModule/pull/221)、[PR #223](https://github.com/10010100111000/AttackBoxModule/pull/223)、[完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569) | 五枚 Flag；真实 CrushFTP CVE-2025-31161/VFS/PHP、OpenSSH、Erlang SSH CVE-2025-32433 与 Erlang REPL 备用路径均通过；正常业务流程和重启持久化通过。已发布 `ghcr.io/10010100111000/attackbox-labs:soulmate-latest` 与 `ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3`，digest `sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136`。 |
+| Sau | [PR #224](https://github.com/10010100111000/AttackBoxModule/pull/224)、[User-only E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47486960306) | User 阶段完整链通过：Request Baskets 1.2.1 正常业务、loopback-only Maltrail SSRF、真实失败登录命令注入及 puma User Flag。镜像 193,099,402 bytes，运行样本 33.86 MiB / 15 PIDs。**本 PR 按用户要求只交付 User 阶段；原机 systemd/Pager Root 阶段未实现。** |
 
 ## 其余 main Lab
 
@@ -111,7 +112,7 @@
 
 ## 下一步
 
-**当前 catalog 共 53 台 Lab，51 台具备相应 E2E 通过证据（30 台统一、18 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。**
+**当前 catalog 共 55 台 Lab，53 台具备相应 E2E 通过证据（30 台统一、20 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
