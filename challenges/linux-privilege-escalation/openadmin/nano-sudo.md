@@ -19,7 +19,7 @@ title: Restricted Editor
 kind: flag
 prompt: |
   检查 sudo 授权的 nano 编辑器是否提供超出文件编辑范围的功能，取得 root 权限并提交 Flag。
-answer: "TTP{openadmin_root_default}"
+answer: "TTP{5yrchfoclauxso4m}"
 match: trim
 hint: 了解 nano 的交互式快捷键和命令执行能力。
 ~~~

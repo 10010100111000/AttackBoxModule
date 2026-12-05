@@ -19,7 +19,7 @@ title: Network Diagnostics
 kind: flag
 prompt: |
   调查 OpenNetAdmin 的 AJAX 网络诊断功能，验证参数处理是否会影响服务器端命令，并沿凭据复用路径取得 User Flag。
-answer: "TTP{openadmin_user_default}"
+answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
 hint: 从版本信息与 xajax 请求流程开始检查，留意诊断功能调用的系统工具。
 ~~~
