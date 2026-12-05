@@ -1,14 +1,18 @@
-#!/bin/sh
+#!/bin/bash
 set -eu
-case "${1:-}" in
+
+case "\${1:-}" in
   log_register)
-    date -u '+%d-%m-%Y-%H:%M:%S' > /home/victor/pollution_api/logs/register/last-registration.txt
+    date="$(date '+%d-%m-%Y-%H:%M:%S')"
+    echo "New registered user! $date" > "/home/victor/pollution_api/logs/register/log-$date.log"
     ;;
   log_login)
-    date -u '+%d-%m-%Y-%H:%M:%S' > /home/victor/pollution_api/logs/login/last-login.txt
+    date="$(date '+%d-%m-%Y-%H:%M:%S')"
+    echo "User logged in! $date" > "/home/victor/pollution_api/logs/login/log-$date.log"
     ;;
   log_message)
-    date -u '+%d-%m-%Y-%H:%M:%S' > /home/victor/pollution_api/logs/message/last-message.txt
+    date="$(date '+%d-%m-%Y-%H:%M:%S')"
+    echo "New message sent! $date" > "/home/victor/pollution_api/logs/message/log-$date.log"
     ;;
   *)
     echo "unknown log action" >&2
