@@ -977,3 +977,31 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 - 第三优先级：Discourse 历史版本，确认 #260697 与 #394016 的版本交集。
 - Weblate、RubyGems、Nextcloud、GoAccess 作为补充候选。
 - 不设应用数量目标；优先选覆盖率高且业务真实的最小项目集合。本轮仍只做研究，不启动 Lab 实现。
+
+
+## Round 16 — 2026-12-05 — 开源 SaaS 主应用重新筛选：Nextcloud 25.0.4 版本交集
+
+用户明确认为从零手写 SaaS 不划算，要求优先寻找真实开源业务项目并允许必要修改。本轮将策略调整为：先选成熟开源业务应用，保留真实业务和漏洞代码；只有缺少的场景才寻找其他真实开源项目或做有证据的最小适配，不从零写 SaaS。
+
+研究计划已更新：[HTTP_HEADER_SECURITY_LAB_PLAN.md](research/HTTP_HEADER_SECURITY_LAB_PLAN.md)。
+
+### Nextcloud 25.0.4：新增第一优先级 SaaS 候选
+
+项目：[nextcloud/server](https://github.com/nextcloud/server)。官方产品包含 Files、Talk、Groupware、Office、Deck 等协作业务；官方 Docker 镜像默认支持 SQLite，单容器部署可行。
+
+已核实同一版本 25.0.4 同时落在两个真实 Header/认证漏洞的受影响范围：
+
+1. [H1 #2230915 / CVE-2023-49792](https://hackerone.com/reports/2230915)：可信反向代理场景下，`X-Forwarded-For` 链解析顺序不正确，攻击者可影响 Nextcloud 识别的客户端 IP，绕过登录暴力破解保护。CVE 受影响范围包含 Nextcloud 25.0.0 至 25.0.13.3；修复 PR [#41526](https://github.com/nextcloud/server/pull/41526) 反向遍历 forwarded header 与 IP 列表，并跳过可信代理。已检查 25.0.4 的 `lib/private/AppFramework/Http/Request.php::getRemoteAddress()`，确认旧实现从左侧读取首个有效 IP。
+2. [H1 #1879549 / CVE-2023-32319](https://hackerone.com/reports/1879549)：WebDAV `Authorization: Basic` 认证在用户名登录分支没有登记失败尝试，允许针对该入口进行无预期限速的密码尝试。该问题在 Nextcloud 25.0.5 修复，故 25.0.4 仍受影响。已检查 25.0.4 的 `lib/private/User/Session.php::logClientIn()`：用户名（非邮箱）登录失败时提前返回，没有调用 `registerAttempt()`；修复 PR [#37227](https://github.com/nextcloud/server/pull/37227) 增加统一 `handleLoginFailed()`。
+3. **版本交集确认：** 25.0.4 同时早于两个修复版本，因此可以在一个 Nextcloud 25.0.4 实例中研究两个独立真实漏洞。仍需隔离环境人工复现完整业务路径。
+4. 历史 Host 案例：[H1 #146278 / CVE-2016-9459](https://hackerone.com/reports/146278) 是 Host 值进入日志后，日志下载响应的 MIME 类型处理不当导致特定浏览器 HTML 注入；影响 Nextcloud 9.0.52 之前版本，修复提交 [94975af6](https://github.com/nextcloud/server/commit/94975af6db1551c2d23136c2ea22866a5b416070) 将日志下载 Content-Type 设为 `application/octet-stream`。**它不是 Nextcloud 25.0.4 的原生漏洞，不能混算。**
+5. [H1 #429747](https://hackerone.com/reports/429747) 的资产是 `help.nextcloud.com`，不是 `nextcloud/server` 源码。该报告的 X-Forwarded-Host cache poisoning 不能算成 Nextcloud Server 核心漏洞。
+6. 单容器依据：Nextcloud 官方 Docker 镜像默认支持 SQLite。若复现 XFF 可信代理问题，可在同一个镜像/容器中将真实 Nginx 作为入口进程，代理到 Nextcloud 服务；仍遵守单镜像、单容器、不用 Compose。
+
+### 策略与候选排序调整
+
+- 不再把从零手写 SaaS 作为默认方案。
+- 优先评估 Nextcloud 25.0.4（两个 Header CVE 同版本交集）和 Concrete CMS 8.5.4（较多真实业务漏洞组合）。
+- Discourse、WordPress + Nginx Cache 作为补充，只有在真实漏洞覆盖有明显增益时才加入。
+- 目标是最小真实项目集合，不追求项目数量或技术栈数量。
+- 本轮只做源码/版本研究与计划更新，没有开始 Lab 实现。
