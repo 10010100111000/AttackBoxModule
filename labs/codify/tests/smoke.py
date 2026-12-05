@@ -16,6 +16,7 @@ credentials = json.loads((LAB / "credentials" / "releases" / f"{VERSION}.json").
 manifest = json.loads((LAB / "flags" / "releases" / f"{VERSION}.json").read_text())
 
 BASE_URL = os.environ.get("CODIFY_BASE_URL", "http://127.0.0.1:18080")
+DIRECT_URL = os.environ.get("CODIFY_DIRECT_URL", "http://127.0.0.1:13000")
 SSH_HOST = os.environ.get("CODIFY_SSH_HOST", "127.0.0.1")
 SSH_PORT = int(os.environ.get("CODIFY_SSH_PORT", "10022"))
 JOSHUA_PASSWORD = credentials["joshua_password"]
@@ -41,6 +42,10 @@ def smoke_http() -> None:
         require(response.status_code == 200, f"{route} returned {response.status_code}")
         require(marker.lower() in response.text.lower(), f"{route} is missing expected visible content")
 
+    direct_editor = requests.get(DIRECT_URL + "/editor", timeout=10)
+    require(direct_editor.status_code == 200 and 'id="code"' in direct_editor.text,
+            "the direct Express editor on TCP/3000 is not reachable")
+
     for asset in ("/style.css", "/editor.js"):
         response = requests.get(BASE_URL + asset, timeout=10)
         require(response.status_code == 200 and len(response.content) > 100, f"static asset failed: {asset}")
@@ -65,7 +70,23 @@ def smoke_http() -> None:
 
     invalid = requests.post(BASE_URL + "/run", json={"code": ""}, timeout=10)
     require(invalid.status_code == 400, "empty editor input was not rejected")
-    print("PASS: public pages, static assets, normal editor execution and module allowlist.")
+
+    timeout_response = requests.post(
+        BASE_URL + "/run", json={"code": "while (true) {}"}, timeout=10
+    )
+    require(timeout_response.status_code == 200, "editor timeout test returned an unexpected HTTP status")
+    timeout_data = timeout_response.json()
+    require(
+        timeout_data.get("ok") is False and "timed out" in timeout_data.get("error", "").lower(),
+        "the five-second vm2 execution timeout was not enforced"
+    )
+
+    oversized = requests.post(
+        BASE_URL + "/run", json={"code": "x" * 24001}, timeout=10
+    )
+    require(oversized.status_code == 413, "oversized editor input was not rejected")
+
+    print("PASS: public pages, direct Express port, static assets, editor execution, allowlist, timeout and input limits.")
 
 
 def smoke_ssh() -> None:
