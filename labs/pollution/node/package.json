@@ -1,0 +1,15 @@
+{
+  "name": "collect-pollution-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal Collect account and message API",
+  "main": "index.js",
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "express": "4.18.2",
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.4",
+    "mysql2": "2.3.3",
+    "sequelize": "6.28.0"
+  }
+}
