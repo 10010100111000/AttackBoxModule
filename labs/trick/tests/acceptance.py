@@ -130,7 +130,7 @@ def main():
     print("== Employee and payroll management workflows ==")
     _, created_employee = payroll_page("/employees.php", {
         "action": "save", "id": "0", "name": "TTP Acceptance Employee",
-        "department_id": "1", "salary": "61234.50"
+        "department_id": "1", "salary": "61,234.50"
     })
     assert "TTP Acceptance Employee" in created_employee and "61234.50" in created_employee
     employee_id = created_employee.split("TTP Acceptance Employee</td>", 1)[0].rsplit("<td>", 1)[-1].split("<", 1)[0]
