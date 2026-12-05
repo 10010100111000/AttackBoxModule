@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Graph ASM</title>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="login-body">
+  <header class="site-header">
+    <a class="site-brand" href="/index"><span class="site-mark">G</span><span>GRAPH<span>ASM</span></span></a>
+    <nav><a href="/index">Home</a><a href="/about">About</a></nav>
+    <div class="header-actions"><a class="text-link" href="/about">Need help?</a></div>
+  </header>
+  <main class="login-layout">
+    <section class="login-aside"><span class="eyebrow"><i></i> GRAPH ASM WORKSPACE</span><h1>Your attack surface,<br><em>in one connected view.</em></h1><p>Sign in to review discovered assets, explore graph relationships and inspect the latest workspace activity.</p><div class="login-aside-foot"><span>Graph intelligence</span><span>Asset discovery</span><span>Exposure visibility</span></div></section>
+    <section class="login-card"><div class="login-card-mark">G</div><h2>Welcome back</h2><p>Sign in to continue to your workspace.</p>
+      <form id="login-form">
+        <label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required placeholder="Enter your username">
+        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+        <div id="login-error" class="login-error" role="alert" aria-live="polite"></div>
+        <button id="login-submit" class="primary-button login-submit" type="submit">Sign in <span>→</span></button>
+      </form>
+      <div class="login-card-foot"><span>New to Graph ASM?</span><a href="/demo">Try the free demo</a></div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>© Graph ASM · Attack Surface Intelligence</span><span>Secure workspace access</span></footer>
+  <script src="/assets/login.js"></script>
+</body>
+</html>

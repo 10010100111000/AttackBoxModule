@@ -130,6 +130,15 @@
       ]
     },
     {
+      "id": "graph_query_injection",
+      "title": "Graph database query injection",
+      "topics": [
+        "cypher-injection",
+        "cypher-authentication-bypass",
+        "cypher-query-manipulation"
+      ]
+    },
+    {
       "id": "deserialization",
       "title": "不安全反序列化",
       "topics": [
@@ -189,7 +198,9 @@
       "topics": [
         "ftp-discovery",
         "ssh-tunneling",
-        "db-service"
+        "db-service",
+        "ssh-credential-reuse",
+        "service-account-pivot"
       ]
     },
     {
@@ -3125,6 +3136,52 @@
       "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
       "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6"
+    },
+    {
+      "id": "cypher",
+      "path": "labs/cypher",
+      "track": "web",
+      "provisional_difficulty": "medium",
+      "primary_category": "graph_query_injection",
+      "secondary_categories": [
+        "command_injection",
+        "service_pivot"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "graph_query_injection.login_bypass",
+        "graph_query_injection.query_structure",
+        "graph_query_injection.procedure_chain",
+        "command_injection.basic-rce",
+        "auth_session.login-bypass",
+        "service_pivot.ssh-credential-reuse",
+        "service_pivot.service-account-pivot"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47492181986",
+      "note": "Routine CI is smoke-only by project policy: image build/start, health (including real custom Neo4j procedure registration), Flag seeds and permissions, HTTP/SSH listeners, normal business pages/login/session, Dashboard graph/Flag rendering, query-preset UI, and restart smoke. A one-off development player-path validation (not part of routine CI) passed the full Cypher -> neo4j procedure -> graphasm SSH -> BBOT root chain in workflow 47492181986. Final routine smoke CI #30 passed. Image 922123330 bytes; JDK 21 direct compilation and jlink Java runtime. Skills are implemented but not marked validated pending manual review.",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04, Python 3.9.25 FastAPI, Neo4j Community 5.26.0, Java custom procedure, OpenSSH, BBOT 2.1.0.4939rc0 on Python 3.12",
+        "initial_discovery": "Graph ASM public landing page and normal login form",
+        "key_constraint_or_mechanism": "Cypher query concatenation in authentication, custom APOC Java shell command construction, Bash History credential reuse, sudo BBOT custom module loading",
+        "attack_path": "Graph ASM login Cypher injection -> visible Dashboard Web Flag -> custom Java procedure command injection as neo4j -> Bash History -> SSH graphasm User Flag -> sudo BBOT module loading -> Root Flag",
+        "incremental_learning_value": "A real Neo4j query injection chain that moves from a graph-backed Web application through a database service account into SSH and a Python reconnaissance tool's module-loading trust boundary.",
+        "confidence": "Full browser and SSH player-side E2E, including a second complete run after container restart, passed in workflow 47492181986. Manual review remains not reviewed."
+      },
+      "skill_mapping_stage": "one_off_full_chain_validation_passed_routine_smoke_ci_only_pending_manual_review",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "unverified",
+      "e2e_ci_workflow": ".github/workflows/cypher-e2e.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null
     }
   ],
   "backlog": [

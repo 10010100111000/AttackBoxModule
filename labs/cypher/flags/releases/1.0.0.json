@@ -1,0 +1,25 @@
+{
+  "lab": "cypher",
+  "version": "1.0.0",
+  "format": "TTP{short-l33t-phrase}",
+  "flags": {
+    "web": "TTP{l0g1n_byp4ss_w0rk5}",
+    "user": "TTP{h1st0ry_h4s_s3cr3ts}",
+    "root": "TTP{b0t5_c4n_b3_r00t}"
+  },
+  "locations": {
+    "web": "Authenticated Graph ASM Dashboard > Workspace overview > Workspace reference",
+    "user": "/home/graphasm/user.txt",
+    "root": "/root/root.txt"
+  },
+  "stages": [
+    "web_dashboard_after_cypher_login_injection",
+    "graphasm_user_after_neo4j_command_execution_and_credential_reuse",
+    "root_after_sudo_bbot_module_loading"
+  ],
+  "notes": [
+    "The Web Flag is rendered directly in the authenticated dashboard HTML. Players do not need to discover or call an API.",
+    "The neo4j shell is an intermediate foothold and does not receive a separate Flag.",
+    "All three values are memorable L33t phrases and remain fixed for this release."
+  ]
+}

@@ -129,3 +129,10 @@ Race 使用同一套 Lab 镜像，拆分为两个不同学习目标：
 |---|---|
 | `Password Cracking` | 真实离线密码哈希恢复是该 Challenge 的独立考核环节。 |
 | `Credential Reuse` | 已发现的凭据或口令在另一身份/服务边界被复用，且该行为参与实际攻击链。 |
+
+
+## Additional canonical tag: Cypher Injection
+
+**Cypher Injection** is injection into the Neo4j Cypher query language when untrusted input is concatenated into a Cypher statement. Use this tag for graph-query manipulation and authentication bypass caused by unsafe Cypher construction; do not collapse it into SQLi or generic NoSQLi.
+
+Reference: [Neo4j Cypher injection security guidance](https://neo4j.com/docs/cypher-manual/current/security/injection/).
