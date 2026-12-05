@@ -157,8 +157,7 @@ jobs:
           set -euo pipefail
           docker run --rm --network trick-e2e \
             -e TARGET=trick-target \
-            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            -e BUSINESS_ONLY \
             ttp-trick-attacker:e2e
 
       - name: Clean up isolated test resources
