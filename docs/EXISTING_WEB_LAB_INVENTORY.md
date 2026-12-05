@@ -30,8 +30,6 @@
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
-> **题目数量口径**：`challenges/` 当前有 157 个非 Writeup、非分类索引的 Challenge Markdown 定义文件，跨所有主分类。这个总数不等于 Web Security 专项题目数，也不等于独立知识点数；56 台 Web Lab 同样不能直接当作 56 道 Web 题。当前还没有按 Challenge frontmatter 的 `category` 自动生成 Web-only 题目统计，后续应先补齐这项统计，再制定 Web 题目扩充目标。
-
 ## 已通过 E2E（统一或 Lab 专用）
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
