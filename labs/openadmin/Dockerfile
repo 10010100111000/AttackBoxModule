@@ -77,8 +77,8 @@ RUN set -eux; \
     rm -f /etc/php/7.2/fpm/pool.d/www.conf; \
     php -r 'if (hash("sha512", "Revealed") !== "00e302ccdcf1c60b8ad50ea50cf72b939705f49f40f0dc658801b4680b7d758eebdc2e9f9ba8ba3ef8a8bb9a796d34ba2e856838ee9bdde852b8ec3b3a0523b1") exit(1);'; \
     timeout 90s service mysql start; \
-    printf '\n\n\n\nn1nj4W4rri0R!\ndefault\nopenadmin.test\n' | timeout 120s php /opt/ona/install/installcli.php >/tmp/ona-install.log 2>&1; \
-    test -s /opt/ona/www/local/config/database_settings.inc.php; \
+    printf '\n\n\n\n\n\nn1nj4W4rri0R!\ndefault\nopenadmin.test\n' | timeout 120s php /opt/ona/install/installcli.php >/tmp/ona-install.log 2>&1; \
+    if ! test -s /opt/ona/www/local/config/database_settings.inc.php; then cat /tmp/ona-install.log; exit 1; fi; \
     php -r 'include "/opt/ona/www/local/config/database_settings.inc.php"; $db=$ona_contexts["DEFAULT"]["databases"][0]; if (($db["db_login"] ?? "") !== "ona_sys" || ($db["db_passwd"] ?? "") !== "n1nj4W4rri0R!") exit(1);'; \
     test -s /tmp/ona-install.log; \
     service mysql stop; \
