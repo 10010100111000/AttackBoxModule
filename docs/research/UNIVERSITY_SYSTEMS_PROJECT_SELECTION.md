@@ -27,6 +27,7 @@ A project should be selected because its real workflow owns the business rule de
 ### Evidence of university use in China
 
 - Shanghai University lists Moodle as one of its campus online teaching systems alongside Blackboard and its own course community: https://its.shu.edu.cn/sytplb/jcfw/wljx.htm
+- Moodle 5.2 has an official Simplified Chinese language pack with 96% of strings translated at the time of this research: https://download.moodle.org/langpack/5.2/
 - Xi'an Jiaotong-Liverpool University documents a Moodle-based university teaching platform. Its 2024 deployment had nearly 2,200 courses, supported more than 32,000 students and 2,100 teachers, and integrated with the university's email, academic affairs, student-information and library systems: https://www.xjtlu.edu.cn/zh/study/departments/college-of-industry-entrepreneurs/digital-transformation-research-centre/cases/digital-teaching-infrastructure
 - A Chinese higher-education survey of 86 institutions also lists Moodle and Canvas among open-source private-cloud SPOC platform choices. This is historical survey evidence, not a current national market-share estimate: https://www.cernet.edu.cn/xxh/media/yjfz/yjbg/202002/t20200225_1713626.shtml
 
@@ -102,7 +103,7 @@ Open edX is more complex than Moodle and typically uses multiple services. It is
 
 The public Community Edition repository contains separate modules for admission, assignment, attendance, classroom, core student/faculty records, examinations, facilities, fees, library, parent and timetable workflows. Verify the exact Community-vs-Enterprise boundary against the pinned repository tag: some advertised LMS, quiz, advanced parent-portal and OMR features are Enterprise add-ons and must not be assumed to be in the public Community Edition.
 
-The vendor claims 1,000+ institutions and 3M+ students and lists named university customers. These are vendor-reported deployment figures, not independently audited adoption statistics: https://www.openeducat.org/clients/
+The vendor claims 1,000+ institutions and 3M+ students and lists named university customers. These are vendor-reported deployment figures, not independently audited adoption statistics: https://www.openeducat.org/clients/ The vendor also advertises Mandarin support for its China offering; the completeness of the Community Edition translations still needs to be checked against the actual source package: https://www.openeducat.org/zh/education-software-china/
 
 ### Business logic coverage
 
@@ -160,7 +161,7 @@ These are not ERP or LMS products, but they are real university business systems
 **Upstream:** https://github.com/DSpace/DSpace  
 **License:** BSD-3-Clause  
 **GitHub snapshot:** about 1.1k stars / 1.5k forks.  
-**Adoption evidence:** DSpace's README says it powers institutional repositories for more than 2,000 organisations and institutions worldwide.
+**Adoption evidence:** DSpace's official registry lists 3,503 registered sites, including university repositories such as Cambridge and Haliç University. The registry is self-reported, so treat it as a count of registered instances rather than an audited deployment total: https://dspace.org/registry/
 
 Potential workflows:
 - researcher identity and submitter permissions;
