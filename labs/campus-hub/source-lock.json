@@ -111,11 +111,11 @@
     "healthcheck": "passed",
     "player_http_e2e": "passed",
     "restart_persistence": "passed",
-    "image_size_bytes": 116516353,
+    "image_size_bytes": 116518969,
     "image_size_mib": 111.1,
-    "runtime_memory": "14.47 MiB / 384 MiB",
+    "runtime_memory": "14.85 MiB / 384 MiB",
     "runtime_pids": 1,
-    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47546610215",
-    "github_actions_commit": "699ef25bda01407db0766965879288081a764a1c"
+    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47547037801",
+    "github_actions_commit": "15098193d6609aea7008fa9beac9548dddff94e9"
   }
 }
