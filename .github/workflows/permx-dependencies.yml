@@ -6,6 +6,7 @@ on:
       - lab/htb-permx
     paths:
       - "labs/permx/resolve-dependencies.sh"
+      - "labs/permx/patches/**"
       - ".github/workflows/permx-dependencies.yml"
 
 permissions:
