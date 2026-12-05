@@ -1,0 +1,210 @@
+# HTTP Header Security Lab 研究计划
+
+> 归档位置：AttackBoxModule。创建日期：2026-12-05。
+
+> 状态：已确认研究方向，进入真实漏洞事件与源码核验阶段  
+> 目标：将公开披露的真实 HTTP 请求头、代理信任、缓存与协议解析漏洞，复现为可供学员探索的 Web 靶场合集。  
+> 约束：一个 Docker 容器；多个独立 Web 项目可通过不同端口提供服务；不使用 Docker Compose。
+
+## 1. 项目目标与原则
+
+本项目不是 bWAPP、Mutillidae 一类专门为教学而制造漏洞的靶场，也不以漏洞类型清单为目标。每个 Challenge 应有真实世界的漏洞事件、报告、修复记录或可验证的公开源码作为依据。
+
+核心原则：
+
+1. **真实事件优先**：优先从 HackerOne 公开报告、其他 Bug Bounty 披露、CVE、安全公告、厂商修复记录和公开研究中寻找案例。
+2. **真实业务优先**：优先采用漏洞报告对应的真实开源业务应用及受影响版本。保留正常用户流程、后台功能、数据关系和页面交互，不制作只有一个漏洞入口的空壳网站。
+3. **不拘泥于原产品**：如果原产品没有公开源码、无法取得可运行版本，或其部署依赖无法在单容器内合理复现，可以选用业务形态相近的开源应用，重建相同的漏洞根因和利用条件。必须记录原始事件与替代实现之间的对应关系，不能把替代复现描述成原产品的源码复现。
+4. **一个项目允许多个漏洞**：同一个 Web 项目可以承载多个真实漏洞、多个 Challenge 和多个 Flag；不限制每个项目只能有一道题。
+5. **Flag 数量由利用路径决定**：可以一个漏洞一个 Flag，也可以一个漏洞链或多个独立漏洞设置多个 Flag。数量由实际学习目标决定，不预设固定数量。
+6. **不为覆盖率制造漏洞**：如果某个项目没有足够的真实漏洞，不人为补充虚构漏洞；改为增加其他真实项目，或明确记录某个方向暂时没有合适案例。
+7. **保留可发现性**：优先采用学员能通过正常浏览、业务操作、页面功能和合理枚举发现的入口。不要把难以发现的隐藏 API 作为唯一利用入口；API 只有在真实业务中可见、可推断或有合理发现路径时才采用。
+8. **保持业务完整性**：按原应用的真实功能检查页面、登录、表单、列表、后台和数据流。展示出来的关键功能不能出现明显的 404、503、无效按钮或断裂流程。可按真实产品结构隐藏与靶场无关的功能，但不能把整个应用简化成几个漏洞演示页面。
+9. **使用平台统一 Flag 格式**：所有 Flag 遵循 TryToPwn 现有统一格式，不另创格式。Flag 可以位于真实业务中的用户资料、登录后页面、内容记录、数据库字段、邮件、缓存或其他合理位置，不限定为文件系统中的文本文件。
+10. **记录证据与版本**：每个漏洞都记录原始报告、受影响版本/提交、漏洞根因、复现步骤、修复提交或缓解方式，以及本靶机的复现验证结果。
+
+## 2. 明确范围与排除项
+
+### 纳入
+
+- Host / Authority 信任与虚拟主机路由问题。
+- Forwarded、X-Forwarded-*、X-Real-IP、Client-IP 等代理转发头信任问题。
+- Host、Proto、Port、Origin 等请求头参与 URL、重定向、回调、邮件链接和缓存键生成的问题。
+- Web Cache Poisoning、Cache Deception、缓存键遗漏、Vary 不完整、缓存重定向污染。
+- Origin / CORS 校验、Origin 反射、凭据跨域、缓存 CORS 响应污染，以及有真实案例支持的 WebSocket Origin 校验问题。
+- 请求头进入 HTML、JavaScript、CSS、日志、邮件或响应头时造成的 XSS、DOM XSS、CRLF / Response Splitting 等问题。
+- 请求头参与身份、IP 白名单、速率限制、审计日志、访问控制或业务决策时产生的绕过。
+- HTTP/1.1、HTTP/2、代理与后端解析差异导致的 Request Smuggling / Desynchronization 等协议层问题，前提是有可靠公开事件和可复现的真实实现。
+
+### 排除或限制
+
+- 不制作 Nginx 自身 CVE 靶场。Nginx 可以作为真实反向代理、缓存或路由组件；其代理配置、缓存键、头部透传和信任边界问题可以纳入。
+- 不为覆盖漏洞类别而加入模拟程序、伪接口或虚构的业务逻辑。
+- 不以专门教学靶场作为主体项目。
+- 不要求所有项目使用相同框架或数据库。能共享运行时、数据库或公共依赖时可以共享，但不得为了节省空间破坏原项目真实性。
+- 不强制加入 Linux 立足点、Root 提权或与 Web 漏洞无关的系统攻击链；本合集以 Web / HTTP 请求头安全为主要学习目标。
+
+## 3. 漏洞方向覆盖矩阵
+
+研究时按以下方向持续建立案例库。每个方向必须寻找真实报告或修复依据；不是要求每种头部都必须人为做出一个漏洞。
+
+| 方向 | 重点研究对象 | 典型安全影响 |
+|---|---|---|
+| Host / Authority | `Host`、HTTP/2 `:authority`、重复 Host、非法 Host、默认虚拟主机、绝对 URI | Host 注入、虚拟主机混淆、开放重定向、密码重置链接劫持 |
+| Forwarded Host / Scheme / Port | `Forwarded`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`X-Forwarded-Port`、`X-Forwarded-Server` | 外部 URL 污染、重定向、缓存污染、回调地址和邮件链接污染 |
+| Client IP 信任 | `X-Forwarded-For`、`X-Real-IP`、`Client-IP`、`Forwarded: for=` | IP 白名单绕过、速率限制绕过、审计日志伪造、来源 IP 混淆 |
+| Cache / Representation | `Host`、`Origin`、`X-Forwarded-Host`、`X-Forwarded-Port`、`Accept`、`Accept-Language`、`Accept-Encoding` 与 `Vary` | Web Cache Poisoning、Cache Deception、缓存重定向、缓存 XSS、缓存 CORS 故障 |
+| Origin / CORS / WebSocket | `Origin`、`Sec-WebSocket-Origin` 及跨域响应头 | Origin 校验绕过、凭据跨域读取、CSWSH、缓存 CORS 污染 |
+| URL / Path / Method Override | `X-Original-URL`、`X-Rewrite-URL`、`X-HTTP-Method-Override` 等 | 代理与应用路径不一致、认证/授权绕过、方法限制绕过 |
+| Browser / Referrer Headers | `User-Agent`、`Referer`、`Sec-Fetch-*`、语言和内容协商头 | 反射/存储 XSS、Referer 校验绕过、敏感 URL 泄露、基于客户端头的错误信任 |
+| Header Output Injection | 请求头进入 `Location`、`Set-Cookie`、`Content-Disposition`、邮件头、日志和 HTML | CRLF、Response Splitting、XSS、邮件链接或日志污染 |
+| HTTP Parsing / Desync | 重复头、空白与换行差异、`Content-Length`、`Transfer-Encoding`、HTTP/2 降级和 hop-by-hop 头 | Request Smuggling、前后端请求边界不同、缓存投毒 |
+
+## 4. 单容器部署约束
+
+- 最终交付为**一个 Docker 镜像、一个 Docker 容器**，不使用 Docker Compose。
+- 可以在同一个容器中运行多个真实 Web 项目，各项目使用不同的内部监听端口。
+- 可以使用一个真实反向代理承载 Host 路由、代理头处理和缓存相关案例；也可以让部分项目直接通过独立端口访问。
+- 优先复用兼容的数据库、运行时和公共依赖；项目之间存在真实版本冲突时，允许隔离其依赖，不强行统一技术栈。
+- 每个项目应有清楚的启动、健康检查、端口和数据初始化方式。镜像构建应尽量精简，优先多阶段构建。
+- 具体进程管理方式、项目组合和端口分配在完成版本与依赖核验后决定，不提前为了架构整齐牺牲复现准确性。
+
+## 5. Flag 与 Challenge 设计
+
+1. 一个 Web 项目可创建多个 Challenge；同一项目中的独立漏洞可以独立成题，也可以按真实利用链组合。
+2. 多个 Flag 可以分布在不同利用阶段，例如：重定向/缓存行为验证、账户或业务数据访问、敏感记录获取、后续业务权限影响。是否拆分由学习目标决定。
+3. Flag 必须使用 TryToPwn 统一格式，并与 Challenge 的答案配置保持一致。
+4. Flag 的位置应符合真实业务逻辑，可以位于登录后前端、用户资料、内容数据、数据库记录、邮件内容、缓存对象或其他真实业务数据中，不要求必须是文件。
+5. Flag 不应直接出现在公开页面、镜像文档或不经过漏洞路径即可访问的位置。
+6. 同一镜像可关联多个 Challenge；Challenge 的 Flag 与阶段分别配置，不能因为复用镜像而把不同题目的答案混在一起。
+7. 真实漏洞链如果存在多个可独立验证的中间成果，可以设置中间 Flag；不要求只有最终利用结果才能获得 Flag。
+
+## 6. 真实事件与源码核验流程
+
+每个候选案例都必须完成以下核验：
+
+1. **事件来源**：记录 HackerOne 报告编号/URL、CVE、安全公告、公开研究或其他原始披露来源。
+2. **事件状态**：记录披露日期、严重性、报告是否已解决，以及报告是否属于重复、Informative 或未确认事项。
+3. **业务资产**：确认真实产品、业务用途、关键用户流程和漏洞发生的功能位置。
+4. **源码与版本**：定位官方源码、受影响版本或提交，必要时比较修复前后的差异。
+5. **根因**：明确哪个请求头在什么信任边界被谁读取，进入了什么业务逻辑、缓存逻辑或响应生成流程。
+6. **复现条件**：确认依赖的代理、缓存、CDN、部署配置、浏览器行为和前后端组合；不要把部署配置漏洞误称为应用核心漏洞。
+7. **替代实现**：若原项目不可用，选择业务相近的开源应用，并逐项记录原漏洞机制、替代代码位置、保留的利用条件及差异。
+8. **人工验证**：在隔离环境中验证完整利用路径，记录请求、响应、关键状态变化和修复对照。
+9. **靶机验收**：检查正常业务是否可用、利用入口是否可发现、页面交互是否完整、Flag 是否可通过真实路径取得。
+10. **发布记录**：保存项目版本、源码来源、构建方式、Flag 初始化和 CI 结果，方便未来重建。
+
+报告中仅有标题或漏洞标签、没有可验证技术细节的案例，先列为待调查线索，不直接进入正式制作。
+
+## 7. 当前候选项目与真实事件
+
+下列项目是第一批研究候选，不代表已经完成复现或已经决定全部纳入最终镜像。
+
+### A. Concrete CMS
+
+- 官方源码：[concretecms/concretecms](https://github.com/concretecms/concretecms)
+- [HackerOne #226659 — Password Reset link hijacking via Host Header Poisoning](https://hackerone.com/reports/226659)，报告披露于 2017-06-06，严重性 High。
+- [HackerOne #59666 — Unsafe usage of Host HTTP header in Concrete5 5.7.3.1](https://hackerone.com/reports/59666)，报告披露于 2018-01-11。
+- [Concrete CMS 公开披露报告索引](https://github.com/ajaysenr/HackerOne-Disclosed-Reports/blob/main/by-program/concretecms.md)，索引包含多种其他真实漏洞，可继续筛选 XSS、SSRF、访问控制、文件处理等业务案例。
+- 已定位到历史版本 8.1.0 的密码找回控制器与邮件模板源码。下一步需对照报告确认精确受影响版本、Host 到重置 URL 的完整数据流及修复方式。
+- 适合研究：忘记密码、邮件链接生成、用户身份与验证 Token、CMS 内容与后台业务。
+
+### B. RubyGems.org
+
+- 官方源码：[rubygems/rubygems.org](https://github.com/rubygems/rubygems.org)
+- [HackerOne #2627221 — Host Header Attack](https://hackerone.com/reports/2627221)，报告披露于 2025-02-08，严重性 Medium。报告描述通过 `Forwarded: host=evil.com` 影响重定向。
+- [真实修复提交 e50cfbe](https://github.com/rubygems/rubygems.org/commit/e50cfbe2d08007b1bdee00ce51105284ab4624ce)，提交说明明确指出移除 `Forwarded` 与 `X-Forwarded-Host`，防止恶意重定向及其被缓存。
+- 适合研究：代理头信任、Host/Forwarded、重定向、缓存和反向代理配置。
+- 下一步需固定修复前版本，确认历史部署配置及可复现的完整请求/响应。
+
+### C. Discourse
+
+- 官方源码：[discourse/discourse](https://github.com/discourse/discourse)
+- [HackerOne #394016 — Web Cache Deception Attack (XSS)](https://hackerone.com/reports/394016)，报告披露于 2018-11-18，严重性 High。
+- 报告描述 `X-Forwarded-Host` 进入字体资源 URL，造成 XSS，并结合缓存影响其他访问者；报告指出的源码位置为 [`_special_font_face.html.erb`](https://github.com/discourse/discourse/blob/master/app/views/common/_special_font_face.html.erb)。
+- 适合研究：反向代理头、CSS/font URL 生成、缓存污染和 XSS。
+- 下一步需定位报告对应的历史代码版本和修复提交，确认当前文件路径及具体修复差异。
+
+### D. Weblate
+
+- 官方源码：[WeblateOrg/weblate](https://github.com/WeblateOrg/weblate)
+- [HackerOne #4059744 — Anonymous API Rate Limit Bypass via X-Forwarded-For](https://hackerone.com/reports/4059744)，报告披露于 2026-11-15，严重性 Medium。报告指出 DRF 默认客户端身份识别使用可被请求头影响的身份值，而 Weblate 已有代理中间件负责规范化 `REMOTE_ADDR`。
+- [HackerOne #296632 — Audit log validation](https://hackerone.com/reports/296632)，报告披露于 2018-08-28，涉及 Weblate Docker 部署中使用 `X-Forwarded-For` 伪造登录审计日志中的 IP。
+- 已定位到 `weblate/api/throttling.py`：历史版本与当前实现的 `RateOverrideThrottle` 客户端身份识别逻辑存在差异；当前实现显式使用 `REMOTE_ADDR`。
+- 适合研究：代理 IP 信任、速率限制身份、审计日志与用户/团队/项目业务。
+- 同一 Weblate 项目可根据真实利用路径拆分多个 Challenge 和 Flag。
+
+### E. 其他真实事件：作为后续扩展或替代实现依据
+
+| 项目 / 事件 | 报告 | 可研究方向 | 当前限制 |
+|---|---|---|---|
+| CKAN / catalog.data.gov | [HackerOne #303730](https://hackerone.com/reports/303730) | X-Forwarded-Host、CloudFront 缓存、DOM XSS | 需区分 CKAN 核心与 catalog.data.gov 自定义部署代码 |
+| WordPress.com | [HackerOne #591302](https://hackerone.com/reports/591302) | Origin 反射、Access-Control-Allow-Origin、缓存键缺失 | 报告依赖 WordPress.com 缓存部署，不能直接认定普通 WordPress 核心受影响 |
+| Slack 文件服务 | [HackerOne #727330](https://hackerone.com/reports/727330) | X-Forwarded-Host、Host 校验绕过、后端 SSRF | 原产品源码不可直接复用；寻找开源文件/媒体业务替代实现 |
+| Basecamp 2 | [HackerOne #919175](https://hackerone.com/reports/919175) | Request Smuggling、X-Forwarded-Host、缓存投毒 | 原产品源码不可直接复用；寻找真实开源前后端/代理组合 |
+| HackerOne 自身 | [HackerOne #409370](https://hackerone.com/reports/409370) | X-Forwarded-Port / X-Forwarded-Host、缓存重定向污染 | 需寻找可复现的开源应用与缓存部署组合 |
+| UPchieve | [HackerOne #1404986](https://hackerone.com/reports/1404986) | Origin 前缀校验错误、凭据 CORS | 需进一步核验源码与完整浏览器利用条件 |
+| Shopify | [HackerOne #977851](https://hackerone.com/reports/977851) | X-Forwarded-Host、缓存投毒、链接污染 | 原产品源码与部署细节需进一步确认 |
+
+以上扩展事件可单独制作，也可与 Concrete CMS、RubyGems、Discourse、Weblate 组合。是否纳入由源码、业务完整性和复现条件决定。
+
+## 8. 单容器中的项目组合策略
+
+最终可以把多个真实 Web 项目组合在一个 Docker 容器中：
+
+- 每个应用保留自身的业务页面、认证和数据模型。
+- 每个应用通过不同端口提供服务；需要研究反向代理行为时，再由统一代理转发到相应端口。
+- 对真实案例依赖的缓存、CDN 行为，在本地使用可控的代理/缓存配置复现，并明确记录与原生产环境的差异。
+- 多个项目可以共享兼容的数据库服务或公共运行时，但不能为了共享而改写项目核心业务。
+- 如果某个项目的版本、依赖或服务无法在同一容器内可靠运行，先评估精简、隔离依赖或替换项目；不得直接退回 Docker Compose。
+
+## 9. CI 与验收原则
+
+本研究计划不另行定义或覆盖 AttackBoxModule 全仓库的 CI 合并门禁。具体 Lab 实施时，按当前仓库 `AGENTS.md`、`docs/LAB_PRODUCTION_PLAYBOOK.md` 及该 Lab 的测试要求执行；如规范存在冲突，先核对最新 `main`，并遵循 `AGENTS.md` 中的优先级说明。
+
+- 对每个候选分别记录源码/配置核验、容器工程检查、正常业务测试和真实漏洞利用验证，不能把其中一种描述成另一种。
+- 对每个 Flag/Challenge 记录实际执行过的验证和证据；未执行的真实利用路径必须明确标注未验证，不得写成 PASS。
+- Flag Manifest、靶机初始化数据和 Challenge `quiz.answer` 的一致性，按仓库现行 Flag/PR 流程处理；同一版本重建和重启必须保持答案稳定。
+- 工程检查可以通过容器命令、数据库查询或文件检查验证初始化、Flag 写入、权限和服务状态，但不能冒充玩家侧真实利用。
+- 不得为通过 CI 删除正常业务、增加测试后门或伪造成功响应。
+
+## 10. 执行顺序
+
+### 第一阶段：完善真实报告库
+
+- 扩展检索 HackerOne 与其他公开披露，按上述覆盖矩阵收集请求头漏洞。
+- 对每条报告标注原始业务、请求头、根因、影响、严重性、披露状态和源码可得性。
+- 去除重复报告、无可复现细节或仅为误报/Informative 的候选，必要时保留为背景资料。
+
+### 第二阶段：确定可复现项目与版本
+
+- 优先深挖 Concrete CMS、RubyGems.org、Discourse、Weblate。
+- 逐一定位受影响版本、修复提交、依赖和部署配置。
+- 评估每个项目可以复现的漏洞数量，决定一个项目内的 Challenge/Flag 拆分。
+- 对无源码事件寻找业务相近的开源替代项目。
+
+### 第三阶段：实现一个容器内的真实业务合集
+
+- 先完成项目与端口规划，再确定运行时、数据库、代理和缓存组合。
+- 真实应用优先，业务完整性优先；不要为减少依赖而删除漏洞利用所需的真实功能。
+- 统一 Flag 初始化、健康检查、启动脚本和镜像构建。
+
+### 第四阶段：逐项目验证与交付
+
+- 对照原始报告复现漏洞，记录原始请求/响应和利用结果。
+- 检查正常业务功能、用户可发现性和页面完整性。
+- 验证 Flag 与 Challenge 答案一致。
+- 输出每个项目的报告索引、源码版本、修复依据、复现说明、端口和 Flag 数量。
+- 完成研究和验证后再集中整理交付，不为每一个小调查拆分大量无必要的 PR。
+
+## 11. 完成标准
+
+本研究计划只有在以下条件满足时才算完成：
+
+- 有一份覆盖主要 HTTP 请求头攻击面的真实披露案例库。
+- 每个正式制作的漏洞都能追溯到真实报告、公开安全事件或可靠修复记录。
+- 每个项目都有明确的官方源码/版本依据，或明确记录的开源替代实现。
+- 一个项目可覆盖多个真实漏洞、多个 Challenge 和多个 Flag。
+- 最终所有 Web 项目运行在一个 Docker 容器内，不使用 Docker Compose。
+- 业务功能真实、完整、可供学员探索；不存在为了展示漏洞而制造的假业务。
+- 每条利用路径经过隔离环境验证，Flag 与平台配置一致。
