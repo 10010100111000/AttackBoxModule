@@ -47,7 +47,7 @@ The structure view uses the real `pymatgen.io.cif.CifParser.parse_structures()` 
 4. A separate root-owned aiohttp 3.9.1 site listens only on `127.0.0.1:8080`. The original iptables OUTPUT owner rule rejects TCP/8080 for UID 1001 (`app`); the player reaches the site as `rosa` through an SSH local port forward.
 5. The monitor has only three server routes: `/`, `/list_services`, and `/assets/*`. The static route uses `follow_symlinks=True`, preserving CVE-2024-23334. The traversal exposes the root SSH private key, which grants a real root SSH session and the Root Flag.
 
-The Start/Stop and Check Attacks controls are intentionally disabled secondary UI elements; no fake service-control or attack-event APIs are exposed. List Services is the only active monitor interaction and queries the live `/list_services` route. The CPU, memory and disk cards are reference status labels from the reconstructed page, not live telemetry.
+The Start/Stop and Check Attacks controls show explicit unavailable alerts, matching the original monitor's nonfunctional UI behavior; no fake service-control or attack-event APIs are exposed. List Services is the only active monitor interaction and queries the live `/list_services` route. The CPU, memory and disk cards are reference status labels from the reconstructed page, not live telemetry.
 
 ## Pinned components and known differences
 
