@@ -193,6 +193,13 @@ def create_app():
         "WalletTransaction": WalletTransaction,
     }
 
+    app.extensions["markethub_models"] = {
+        "User": User, "Article": Article, "CartItem": CartItem, "Order": Order,
+        "OrderItem": OrderItem, "Entitlement": Entitlement, "FeeOffer": FeeOffer,
+        "FeeCredit": FeeCredit, "BillingMemo": BillingMemo, "GiftCard": GiftCard,
+        "WalletTransaction": WalletTransaction,
+    }
+
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(User, int(user_id))
