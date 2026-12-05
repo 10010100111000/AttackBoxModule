@@ -125,10 +125,12 @@ sequenceDiagram
 | 优先级 | Challenge 候选 | 根因 | 真实影响 | 教学要点 |
 |---|---|---|---|---|
 | P1 | Login CSRF / State Binding Failure | SP 未将 `state` 与发起登录的浏览器会话绑定，或回调忽略 state | 受害者浏览器被绑定到攻击者控制的身份，后续业务数据落到错误账户 | OAuth CSRF、state、PKCE、浏览器会话绑定 |
-| P1 | Authorization Code Replay | 授权码兑换后未原子标记为已使用，或只在页面层阻止重放 | 已使用的授权码再次创建 SP 会话；登出后仍可借旧码恢复访问 | 短时票据、单次使用、重放检测、原子状态迁移 |
-| P1 | Audience / Client Mix-up | SP 未验证授权码的 client_id / audience，或使用其他 SP 的回调上下文 | 给教务系统签发的身份票据被用于登录财务或管理应用 | Audience、client_id、issuer、信任边界 |
-| P1 | Incomplete Single Logout | IDP 结束中心会话，但没有撤销或通知已登录的 SP | 用户看到“已退出”，但其他应用仍保留可用会话 | IDP Session、RP Session、Front/Back-Channel Logout、会话撤销 |
-| P2 | Redirect URI Prefix Match / Open Redirect | IDP 使用 startsWith、子串或通配符匹配回调地址 | 授权码被发送到非登记回调，造成票据泄露 | 精确回调匹配、开放重定向、授权码泄露 |
+| P1 | Concurrent Authorization Code Redemption | 授权码使用 find-then-delete，消费不是原子操作 | 两个并发请求使用同一 code，各自建立 SP 会话/签发凭据 | 原子消费、TOCTOU、并发回归测试 |
+| P1 | Cross-SP Authorization Code Misbinding | SP 未验证授权码的 client_id / redirect_uri / audience | 给教务系统签发的身份票据被用于登录财务或管理应用 | Client Binding、Audience、回调上下文 |
+| P1 | Incomplete Global Logout | IDP 结束中心会话，但某个 SP 没有撤销本地会话 | 用户看到“已退出”，但其他应用仍保留可用会话 | IDP Session、RP Session、Front/Back-Channel Logout、会话撤销 |
+| P2 | Login CSRF / State Binding Failure | SP 未将 state 与发起登录的浏览器会话绑定 | 受害者浏览器被登录到攻击者控制的账号 | OAuth CSRF、state、PKCE、浏览器会话绑定 |
+| P2 | Post-Logout Redirect Open Redirect | IDP 对 post_logout_redirect_uri 使用前缀/通配符匹配，或忽略禁用客户端 | 用户退出后被重定向到非信任站点 | 登出回调 allowlist、Client 状态、URI 精确匹配 |
+| P2 | Session Fixation / Session ID Reuse | 登录前后不轮换 Session ID，或登出后错误复用会话标识 | 同一浏览器切换用户时继承旧身份会话 | Session Rotation、Cookie 生命周期、注销清理 |
 | P2 | Stale Role / Claim Trust | SP 长期信任登录时复制的角色快照，中心身份变更没有传播 | 用户被降权/禁用后，旧 SP 会话仍保留旧权限 | 身份与授权分离、角色映射、会话撤销和权限刷新 |
 | P2 | Unsafe Account Linking | 通过未经验证的邮箱自动合并本地账号和中心账号 | 攻击者抢占账号关联或把身份绑定到错误账户 | `sub` 稳定标识、邮箱验证、账号绑定确认 |
 | P3 | Weak Reauthentication / Step-up | 高风险财务或管理员操作只检查普通 SSO 登录，没有要求新鲜认证 | 旧会话可直接执行敏感操作 | `auth_time`、MFA、Step-up Authentication、交易授权 |
@@ -141,7 +143,7 @@ sequenceDiagram
 - 新增 Audience Mix-up：身份断言跨应用使用；不是普通页面 IDOR。
 - 新增 SLO：中心会话与各 SP 本地会话状态不一致；不是普通退出按钮缺陷。
 
-## 6. 数据模型建议
+**真实来源和改编规则：** 见 [SSO_VULNERABILITY_RESEARCH.md](SSO_VULNERABILITY_RESEARCH.md)。该文档区分真实 CVE/补丁证据、标准要求和 CampusHub 的教学改编。\n\n## 6. 数据模型建议
 
 在 SQLite 中新增下列表；每个新 Challenge 只增加必要字段，避免先造一个庞大的 IAM 平台。
 
@@ -180,13 +182,15 @@ SSO 教学场景可以保留一个“旧版 SP”未正确接收全局登出通�
 
 ### SSO 0.2：教学漏洞切片
 
-建议首批按以下顺序加入：
-1. Login CSRF / state binding；
-2. Authorization Code Replay；
-3. Audience / Client Mix-up；
-4. Incomplete Single Logout。
+详细真实来源、上游补丁、业务改编和验收要求见 [SSO_VULNERABILITY_RESEARCH.md](SSO_VULNERABILITY_RESEARCH.md)。
 
-Redirect URI 前缀匹配、旧角色声明和不安全账号绑定放在第二批。
+建议首批按以下顺序加入：
+1. Login CSRF / State 未绑定浏览器会话（FastAPI SSO CVE-2025-14546）；
+2. 并发授权码重复兑换（Better Auth CVE-2026-53518）；
+3. Cross-SP Authorization Code Misbinding（RFC 9700 / OWASP WSTG 教学重建，不冒称经典多 Authorization Server Mix-up）；
+4. Incomplete Global Logout（SP 本地会话未随 IDP 全局登出撤销）。
+
+第二批：Post-Logout Redirect URI Open Redirect、Session Fixation / Session ID Reuse、Stale Role Claims、Unsafe Account Linking 和 Step-up Authentication。
 
 每个漏洞必须有独立的正常登录流程、攻击流程、负向授权测试、真实业务副作用、固定 Flag 和玩家侧 HTTP E2E。
 

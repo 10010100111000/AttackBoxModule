@@ -161,6 +161,40 @@
       "logical SPs share one PHP application, SQLite database and Docker container",
       "callback code exchange is local to the teaching application",
       "not suitable as a production OAuth 2.0 or OpenID Connect provider"
+    ],
+    "vulnerability_research": "SSO_VULNERABILITY_RESEARCH.md",
+    "challenge_status": "research_complete_not_implemented",
+    "researched_candidates": [
+      {
+        "slug": "sso-login-csrf",
+        "source": "FastAPI SSO CVE-2025-14546 / GHSA-hp6r-r9vc-q8wx",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-code-redemption-race",
+        "source": "Better Auth CVE-2026-53518 / GHSA-7w99-5wm4-3g79",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-cross-sp-code-misbinding",
+        "source": "RFC 9700 / OWASP WSTG",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-incomplete-global-logout",
+        "source": "OIDC RP-Initiated Logout / IBM SLO guidance",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-post-logout-open-redirect",
+        "source": "Keycloak CVE-2026-133536 / mod_auth_openidc CVE-2021-32786",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-session-fixation",
+        "source": "Keycloak CVE-2025-12390 / CVE-2026-107124",
+        "status": "researched_not_implemented"
+      }
     ]
   }
 }

@@ -215,15 +215,15 @@ SQL Injection、XSS、SSRF、文件上传、路径遍历等技术漏洞不自动
 | 漏洞机制 | CampusHub 业务场景 | 当前覆盖 | 后续设计重点 |
 |---|---|---|---|
 | Login CSRF / State Binding Failure | 学生从教务、财务或后勤应用跳转 Campus IDP | P1 待研究 | state 必须绑定发起登录的浏览器会话，防止受害者被登录到攻击者账号 |
-| Authorization Code Replay | Campus IDP 授权码回调 | P1 待研究 | 授权码短时有效、绑定 client 和 redirect URI、单次原子消费 |
-| Audience / Client Mix-up | Academic、Finance、Housing 等不同 SP | P1 待研究 | SP 只接受签发给自己的身份票据；验证 issuer、client_id / audience |
+| Concurrent Authorization Code Redemption | Campus IDP 授权码回调 | P1 待研究；Better Auth CVE-2026-53518 | 授权码消费必须原子化；并发重复兑换最多一个成功 |
+| Cross-SP Authorization Code Misbinding | Academic、Finance、Housing 等不同 SP | P1 待研究 | SP 只接受签发给自己的身份票据；验证 client_id、redirect_uri 和受众。单 IDP 场景不冒称经典多-AS Mix-up |
 | Incomplete Single Logout | Campus IDP 全局登出与各 SP 本地会话 | P1 待研究 | 区分 SP local logout 和 IDP global logout；确保其他 SP 会话被通知/撤销 |
-| Redirect URI Prefix Match / Open Redirect | 旧版校园应用回调 | P2 待研究 | 精确匹配预注册 URI，防止授权码被转发到非受信任地址 |
+| Redirect URI / Post-Logout Redirect Open Redirect | 登录回调与全局登出返回地址 | P2 待研究；Keycloak CVE-2026-133536、mod_auth_openidc CVE-2021-32786 | 登录和登出回调都必须完整 URI 精确匹配；客户端禁用后不应继续使用其宽松跳转配置 |
 | Stale Role / Claim Trust | 教师/助教/管理员跨应用角色映射 | P2 待研究 | 角色快照、权限刷新、会话撤销和中心账号状态同步 |
 | Unsafe Account Linking | 校园邮箱、学号与外部身份绑定 | P2 待研究 | 使用稳定 subject 标识；邮箱必须验证后才能作为关联依据 |
 | Weak Reauthentication / Step-up | 财务退款、角色变更、敏感管理员操作 | P3 待研究 | 高风险动作要求新鲜认证、MFA 或独立交易授权 |
 
-SSO 的详细流程、数据模型、SP 页面映射、研究依据和验收标准见 [SSO_DESIGN.md](SSO_DESIGN.md)。SSO 0.1 安全基线已实现：五个逻辑 SP 使用独立 Cookie 和服务端会话，授权码采用短时单次兑换，State/Nonce/PKCE S256 已通过 CI。表中列出的故意缺陷仍全部待实现；安全实现不等于漏洞教学覆盖。
+SSO 的详细流程、数据模型、SP 页面映射和安全验收标准见 [SSO_DESIGN.md](SSO_DESIGN.md)；真实漏洞来源、补丁和教学改编见 [SSO_VULNERABILITY_RESEARCH.md](SSO_VULNERABILITY_RESEARCH.md)。SSO 0.1 安全基线已实现：五个逻辑 SP 使用独立 Cookie 和服务端会话，授权码采用短时单次兑换，State/Nonce/PKCE S256 已通过 CI。表中列出的故意缺陷仍全部待实现；安全实现不等于漏洞教学覆盖。
 
 ## 5. OWASP Business Logic Abuse 2025 对照
 
