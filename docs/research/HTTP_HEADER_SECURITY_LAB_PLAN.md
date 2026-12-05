@@ -2,48 +2,49 @@
 
 > 归档位置：AttackBoxModule。创建日期：2026-12-05。
 
-> 状态：调整为单一自研 SaaS 承载真实漏洞机制；先建立 30+ 候选案例库，再进入业务骨架与实现  
-> 目标：以一个完整、可正常使用的企业 SaaS 为主体，覆盖尽可能多的真实 HTTP 请求头、代理信任、缓存与协议解析漏洞机制。  
-> 约束：一个 Docker 容器；多个独立 Web 项目可通过不同端口提供服务；不使用 Docker Compose。
+> 状态：确定采用自研轻量教学应用；以真实漏洞事件为依据，直接实现清晰、可发现、可复现的 Header 漏洞场景  
+> 目标：制作一个轻量、正常业务可用的教学型企业管理应用，集中覆盖大量 HTTP 请求头、代理信任、缓存与协议解析漏洞。  
+> 约束：一个 Docker 镜像、一个 Docker 容器；不使用 Docker Compose；优先单应用、单数据库、真实 Nginx Gateway。
 
 ## 1. 项目目标与原则
 
-本项目不是 bWAPP、Mutillidae 一类专门为教学而制造漏洞的靶场，也不以漏洞类型清单为目标。每个 Challenge 应有真实世界的漏洞事件、报告、修复记录或可验证的公开源码作为依据。
+本项目是**自研的教学型 Web 应用**，不是商业 SaaS，也不是 bWAPP 式漏洞菜单。目标是在一个轻量、正常可用的企业管理业务中，提供大量清晰、直接、容易观察请求/响应差异的 HTTP Header 漏洞场景。
 
 核心原则：
 
-1. **真实事件优先**：优先从 HackerOne 公开报告、其他 Bug Bounty 披露、CVE、安全公告、厂商修复记录和公开研究中寻找案例。
-2. **单一真实 SaaS 为主体**：采用成熟开源 SaaS Starter / 框架作为骨架，由我们实现完整业务模块；不再以拼接多个完整 Web 项目作为默认方案。保留真实用户流程、后台、数据关系和页面交互，不制作只有漏洞入口的空壳网站。
-3. **真实事件驱动的机制复现**：优先研究真实报告的原产品、源码、受影响版本和修复提交；但不要求最终靶机必须运行原产品。若原产品太重、闭源或难以组合，可以在自研 SaaS 的真实业务流程中实现相同根因、信任边界和利用条件。必须标注“原产品源码复现”或“真实漏洞机制复现”，不能把后者冒称原产品 CVE。
-4. **一个项目允许多个漏洞**：同一个 Web 项目可以承载多个真实漏洞、多个 Challenge 和多个 Flag；不限制每个项目只能有一道题。
-5. **Flag 数量由利用路径决定**：可以一个漏洞一个 Flag，也可以一个漏洞链或多个独立漏洞设置多个 Flag。数量由实际学习目标决定，不预设固定数量。
-6. **允许自研代码，但不允许凭空造漏洞**：可以自己编写业务代码和漏洞实现；每个漏洞机制必须由真实披露、CVE、安全公告、修复提交或可信研究支撑，逐项记录原始根因、复现条件和与原产品的差异。没有真实依据的练习不计入本 Lab 的正式覆盖。
-7. **保留可发现性**：优先采用学员能通过正常浏览、业务操作、页面功能和合理枚举发现的入口。不要把难以发现的隐藏 API 作为唯一利用入口；API 只有在真实业务中可见、可推断或有合理发现路径时才采用。
-8. **保持业务完整性**：按原应用的真实功能检查页面、登录、表单、列表、后台和数据流。展示出来的关键功能不能出现明显的 404、503、无效按钮或断裂流程。可按真实产品结构隐藏与靶场无关的功能，但不能把整个应用简化成几个漏洞演示页面。
-9. **使用平台统一 Flag 格式**：所有 Flag 遵循 TryToPwn 现有统一格式，不另创格式。Flag 可以位于真实业务中的用户资料、登录后页面、内容记录、数据库字段、邮件、缓存或其他合理位置，不限定为文件系统中的文本文件。
-10. **记录证据与版本**：每个漏洞都记录原始报告、受影响版本/提交、漏洞根因、复现步骤、修复提交或缓解方式，以及本靶机的复现验证结果。
-11. **一个业务应用，多个真实攻击面**：优先把漏洞融入同一 SaaS 的认证、租户、项目、文件、API、Webhook、缓存和审计业务。仅在 HTTP 解析器、代理或缓存行为确实需要不同真实组件时，才在同一容器中增加独立基础设施进程；不为某个漏洞再引入一套完整业务产品。
+1. **教学优先、业务真实**：不追求复杂商业功能。只实现用户、团队/部门、项目/任务、文件分享、API、通知和审计等必要业务，让漏洞自然发生在真实流程中。
+2. **可以手写漏洞实现**：不再为了复刻原产品而引入多个大型项目。我们可以直接编写简单、清晰、可控的易受攻击代码。
+3. **真实案例作为依据**：正式场景尽量映射 HackerOne 报告、CVE、安全公告、厂商修复提交或可信研究；允许做教学型机制复现，但必须标注“机制复现”，不能冒称原产品源码复现或原产品 CVE。
+4. **漏洞直接、明确**：每个场景应让学员能通过正常业务操作、浏览、Burp/HTTP 客户端观察和验证；不设计无意义的隐藏参数、复杂前置条件或纯猜谜式 Flag。
+5. **不为漏洞牺牲正常功能**：登录、密码重置、邀请、项目、文件、API、审计等页面和操作必须真实可用。漏洞是这些业务中的实现缺陷，不是单独摆放的演示按钮。
+6. **一个应用覆盖多个漏洞**：统一用户、角色、数据库、UI 和路由。每个业务模块可承载多个独立 Challenge 和 Flag。
+7. **协议层使用真实组件**：HTTP/2、请求走私、代理解析差异不能靠伪造接口模拟；需要真实 Nginx/Apache/其他代理与后端组合，并作为进阶专题。
+8. **漏洞与修复可对照**：每个场景保留易受攻击实现、对应的安全修复说明和关键请求/响应证据；教学版本默认运行易受攻击配置，不暴露到真实生产环境。
+9. **Flag 简单稳定**：遵循 TryToPwn 现有 Flag 格式；每个场景按学习目标设置一个或多个 Flag。重启、重建后 Flag 稳定。
+10. **先覆盖，再打磨**：先完成 20–30 个简单、真实机制驱动的基础场景，再扩展复杂缓存和协议专题；不先做庞大商业功能。
+11. **单容器优先**：一个 Docker 镜像、一个容器，不使用 Docker Compose。默认一个 Node 应用、一个 SQLite 数据库和一个 Nginx 入口。
 
 ## 2. 明确范围与排除项
 
 ### 纳入
 
-- Host / Authority 信任与虚拟主机路由问题。
-- Forwarded、X-Forwarded-*、X-Real-IP、Client-IP 等代理转发头信任问题。
-- Host、Proto、Port、Origin 等请求头参与 URL、重定向、回调、邮件链接和缓存键生成的问题。
-- Web Cache Poisoning、Cache Deception、缓存键遗漏、Vary 不完整、缓存重定向污染。
-- Origin / CORS 校验、Origin 反射、凭据跨域、缓存 CORS 响应污染，以及有真实案例支持的 WebSocket Origin 校验问题。
-- 请求头进入 HTML、JavaScript、CSS、日志、邮件或响应头时造成的 XSS、DOM XSS、CRLF / Response Splitting 等问题。
-- 请求头参与身份、IP 白名单、速率限制、审计日志、访问控制或业务决策时产生的绕过。
-- HTTP/1.1、HTTP/2、代理与后端解析差异导致的 Request Smuggling / Desynchronization 等协议层问题，前提是有可靠公开事件和可复现的真实实现。
+- Host / Authority：密码重置、邀请邮件、绝对 URL、虚拟主机和租户路由。
+- Forwarded / X-Forwarded-*：Host、Proto、Port、For、Prefix，以及代理链和可信代理边界。
+- IP 身份：X-Forwarded-For、X-Real-IP、Proxy-Client-IP、Client-IP 与限流、白名单、审计记录。
+- Origin / CORS / Referer / Sec-Fetch：跨域信任、凭据、来源校验和 CSRF。
+- Cache：缓存键遗漏、Vary 不完整、Host/Origin/Method 相关缓存污染、Cache Deception。
+- Method / Path Override：X-HTTP-Method-Override、X-Original-URL、X-Rewrite-URL、X-Forwarded-Prefix。
+- Header Sinks：User-Agent、Referer、Host、XFF 等进入日志、HTML、邮件或响应头产生的 XSS、日志污染和响应头注入。
+- Protocol：重复头、HTTP/1.1 与 HTTP/2 转换、Content-Length / Transfer-Encoding、Request Smuggling。此类列为进阶场景，必须依赖真实协议组件。
 
 ### 排除或限制
 
-- 不制作 Nginx 自身 CVE 靶场。Nginx 可以作为真实反向代理、缓存或路由组件；其代理配置、缓存键、头部透传和信任边界问题可以纳入。
-- 不为覆盖漏洞类别而加入模拟程序、伪接口或虚构的业务逻辑。
-- 不以专门教学靶场作为主体项目。
-- 不要求所有项目使用相同框架或数据库。能共享运行时、数据库或公共依赖时可以共享，但不得为了节省空间破坏原项目真实性。
-- 不强制加入 Linux 立足点、Root 提权或与 Web 漏洞无关的系统攻击链；本合集以 Web / HTTP 请求头安全为主要学习目标。
+- 不制作 Nginx 自身 CVE；Nginx 仅作为真实代理、缓存和协议入口。
+- 不制作 bWAPP 式“漏洞分类目录页”或只有一个按钮的假业务。
+- 不要求完整复刻某个商业 SaaS；不实现支付、计费、复杂 SSO、多微服务等与学习目标无关的功能。
+- 不把仅有理论可能、缺乏公开依据或无法稳定复现的 Header 变体计为正式漏洞。
+- 不将机制复现冒称为原始产品的 CVE。
+- 不把 HTTP Request Smuggling 简化成普通 Express 路由漏洞；需要真实代理和后端解析差异。
 
 ## 3. 漏洞方向覆盖矩阵
 
@@ -61,62 +62,72 @@
 | Header Output Injection | 请求头进入 `Location`、`Set-Cookie`、`Content-Disposition`、邮件头、日志和 HTML | CRLF、Response Splitting、XSS、邮件链接或日志污染 |
 | HTTP Parsing / Desync | 重复头、空白与换行差异、`Content-Length`、`Transfer-Encoding`、HTTP/2 降级和 hop-by-hop 头 | Request Smuggling、前后端请求边界不同、缓存投毒 |
 
-## 3.1 主体 SaaS 业务与漏洞承载设计
+## 3.1 自研教学应用设计
 
 ### 产品定位
 
-暂定为一个虚构的企业协作 SaaS，面向多个组织/Workspace，具有真实的用户、团队、项目、文件、集成和管理流程。它是正常可用的产品，不向学员展示“漏洞分类演示页”。
+暂定名称：**HeaderLab**。这是一个虚构企业内部协作/运维管理平台，具有可正常使用的用户和管理员流程。界面以中文为主，方便学员理解业务；漏洞利用请求和响应保留原始 HTTP 语义。
 
-### 开源骨架候选
+### 技术栈（第一版锁定方向）
 
-- **首选骨架候选：[nextjs/saas-starter](https://github.com/nextjs/saas-starter)**，MIT License。当前上游包含 Next.js、TypeScript、Drizzle、shadcn/ui、用户/团队 CRUD、Owner/Member RBAC、JWT Cookie 登录和 Activity Log。它适合作为轻量骨架，不是最终成品；需审查上游版本、依赖和数据库适配后再 fork/复制。
-- 数据层需要评估把上游 PostgreSQL schema 改为 SQLite/本地持久化，以满足单容器约束；如果改造成本或兼容性不合适，再比较其他开源骨架。
-- **备选参考：[boxyhq/saas-starter-kit](https://github.com/boxyhq/saas-starter-kit)**，Apache-2.0，包含 SAML SSO、Webhook orchestration、Audit Logs 等企业 SaaS 能力，但外部服务与依赖较多；优先借鉴其业务流程，不默认整套引入。
-- 不使用依赖外部托管 Clerk、Stripe、Supabase 等服务才能完成玩家流程的实现。必要时可保留真实业务结构并换成自托管组件或本地实现。
+- **Node.js 26 LTS**：使用受支持的 LTS 运行时，不采用 Alpha 版本。
+- **Express 5**：轻量、直接，便于展示请求头如何进入业务逻辑、路由、响应和日志。
+- **EJS 服务端模板**：不拆 React/Vue 前后端，不需要独立前端构建链。
+- **better-sqlite3 + SQLite**：一个本地数据库文件，初始化简单，适合单容器。
+- **Nginx**：真实反向代理、Host/Forwarded 头透传、缓存和协议入口；不制作 Nginx 自身 CVE。
+- **Bootstrap / Tabler 风格的本地静态 UI**：以现成样式为主，避免把时间花在复杂前端工程。
+- 所有依赖固定版本和 lockfile；最终版本以构建验证时的稳定版本为准。
 
-### 必须完整实现的业务模块
+Node 26 在 2026-10 已进入 LTS；Express 5 支持 Node 18 及以上。better-sqlite3 当前版本提供 Node 26 预构建支持。参考：[Node.js Releases](https://nodejs.org/en/about/previous-releases)、[Express Version Support](https://expressjs.com/en/support/)、[better-sqlite3 Releases](https://github.com/WiseLibs/better-sqlite3/releases)。
 
-| 模块 | 玩家可见的正常业务 | 可自然承载的请求头攻击面 |
+### 业务模块（控制在教学所需范围）
+
+| 模块 | 正常功能 | 主要 Header 攻击面 |
 |---|---|---|
-| Account & Identity | 注册、登录、登出、密码重置、邮箱验证、设备/会话管理、邀请接受、SSO/OAuth 登录 | Host、Forwarded、X-Forwarded-Host/Proto/Port、Origin、Referer、Authorization、Cookie |
-| Organizations & Members | 多组织、Workspace、成员邀请、角色、权限、成员管理、租户切换 | Host 路由、代理身份、X-Forwarded-For、X-Remote-User / X-Auth-Request-*（仅有真实代理认证需求时） |
-| Projects & Tasks | 项目、任务、评论、附件、状态、活动流、成员协作 | Origin/CSRF、Method Override、路径重写、缓存隔离、审计 Header |
-| Files & Sharing | 上传、下载、预览、版本、公开/私有分享链接、外部资源导入 | Host/Forwarded URL、缓存键、Range、Content-Disposition、SSRF 相关输入 |
-| API & Integrations | REST API、API Token、Webhook 创建/投递/重试、第三方回调、集成配置 | Authorization、Origin、XFF 限流、Forwarded、Method Override、回调 URL 和 Host |
-| Notifications & Mail | 邀请邮件、重置邮件、项目通知、邮件模板、站内通知 | Host/Proto/Port 生成绝对链接、CRLF/邮件头注入（仅在有真实案例支持时） |
-| Admin & Audit | 管理员控制台、登录历史、操作审计、API 使用记录、异常事件 | User-Agent、Referer、XFF、Host 等进入日志、后台 HTML、导出文件和分析流程 |
-| Gateway & Cache | 真实反向代理、虚拟主机、缓存、静态资源、HTTP/1.1 与 HTTP/2 入口 | Host/Authority、Forwarded、X-Forwarded-*、Origin、Vary、Accept*、Method Override、HTTP desync |
+| 账户与登录 | 登录、登出、密码重置、会话、登录保护 | Host、X-Forwarded-Host/Proto、XFF、Origin、Referer、Cookie、Authorization |
+| 团队与权限 | 部门、成员、角色、管理员、成员邀请 | Host、Forwarded、代理身份头、XFF、Method/Path Override |
+| 项目与任务 | 项目列表、任务、评论、附件 | Origin、Referer、Method Override、缓存 |
+| 文件与分享 | 上传、下载、预览、公开分享链接 | Host、Forwarded、Range、Content-Disposition、Cache |
+| API 与 Webhook | API Token、API 查询、Webhook 配置与回调 | Origin、Authorization、XFF 限流、Forwarded、Method Override |
+| 通知与邮件 | 邀请邮件、重置邮件、站内通知 | Host、X-Forwarded-Proto/Port、CRLF（仅纳入有依据的场景） |
+| 审计与管理 | 登录历史、操作日志、管理员查看、日志导出 | User-Agent、Referer、Host、XFF、X-Request-ID |
 
-### 研究目标：30+ 候选场景，不把数量冒充已验证结果
+不做多租户 SaaS 的复杂计费、第三方托管登录、微服务、独立消息队列等功能。先保证上述页面和业务操作完整。
 
-先建立至少 30 个**真实报告驱动的候选场景**，目标覆盖下列方向；只有找到可靠事件证据并完成机制核验的项目才进入正式实现。一个场景可拆成独立 Challenge 或阶段 Flag，不能只按 Header 名称凑数。
+### 目标场景规模
 
-1. Host / Authority：密码重置链接、邀请链接、SSO 回调、绝对 URL、虚拟主机路由、重复 Host / absolute-form / HTTP/2 :authority 差异。
-2. Forwarded / Proxy identity：Forwarded、X-Forwarded-Host、X-Forwarded-Proto、X-Forwarded-Port、X-Forwarded-For、X-Real-IP、Client-IP、代理链顺序、可信代理边界、X-Forwarded-Prefix / URI。
-3. Proxy-auth identity：X-Remote-User、X-Forwarded-User、X-Auth-Request-User、X-Forwarded-Client-Cert 等仅在真实反向代理认证/身份映射业务存在时研究。
-4. Origin / Browser security：Origin 反射、CORS credentials、Origin allowlist 解析、缺少 Vary: Origin、Referer CSRF 检查、Sec-Fetch-Site 信任、WebSocket Origin。
-5. Cache / Content negotiation：Host/XFH/XFP/Origin 缓存投毒、Accept/Accept-Language/Accept-Encoding/User-Agent 变体遗漏、Vary 错误、Cache Deception、重定向缓存、方法覆盖污染。
-6. Method / Path override：X-HTTP-Method-Override、X-Original-URL、X-Rewrite-URL、X-Forwarded-Uri 与认证/路由顺序差异。
-7. Header sinks：User-Agent、Referer、XFF、Host、X-Request-ID 等进入审计日志、HTML、邮件、Location、Set-Cookie、Content-Disposition 时的 XSS、CRLF、Response Splitting、日志污染。
-8. HTTP parsing / desync：重复头、大小写/空白归一化、Content-Length / Transfer-Encoding、hop-by-hop 头、HTTP/2 到 HTTP/1.1 降级、请求走私和缓存投毒。
+第一阶段目标为 **20–30 个清晰的基础场景**，第二阶段再扩展至 30+。数量是实现目标，不代表已确认漏洞数。正式场景必须在证据表中标注来源和复现状态。
 
-### 实现原则
+初步拆分：
 
-- 用模块化单体（Modular Monolith），不是微服务。所有业务共享一套用户、组织、权限、数据库和 UI。
-- 业务页面、菜单、导航、表单和状态变化都应服务真实流程；不允许给每个 Header 单独做一个 /test-header 页面。
-- 漏洞可以发生在真实业务中同一条数据流的不同环节，例如：邀请表单 → 邮件链接 → 登录 → 组织成员权限 → 审计记录；或文件分享 → 预览 → 缓存 → 管理员活动记录。
-- 真实原始报告只提供根因/条件，不要求复制原产品 UI；但必须保留其利用所需的信任边界、数据流、角色、缓存和代理语义。
-- Nginx 作为真实 Gateway/Proxy Cache 候选，不制作 Nginx 自身 CVE。若某个 Request Smuggling/HTTP/2 案例依赖其他真实代理或后端版本，可以在同一个容器内运行该真实组件；不得自己模拟协议解析器。
-- 第一阶段不锁定 Next.js、PHP 或其他最终技术栈；先完成案例映射与 Starter 依赖审查，再固定版本。避免为了迎合某个框架而扭曲漏洞机制。
+1. Host / URL 生成：重置链接 Host 投毒、邀请链接 Host 投毒、X-Forwarded-Host 污染绝对 URL、X-Forwarded-Proto HTTPS 判断错误、X-Forwarded-Port 重定向/缓存污染。
+2. 代理 IP 信任：XFF 限流绕过、XFF 审计 IP 伪造、X-Real-IP 优先级错误、Proxy-Client-IP 信任、代理链解析错误。
+3. Origin / Referer：任意 Origin 反射、凭据 CORS 错误、Origin allowlist 匹配错误、缺少 Vary: Origin、Referer CSRF 校验绕过。
+4. Cache：Host/XFH 缓存键遗漏、Origin 缓存污染、XFP/Port 缓存污染、Method Override 导致 HEAD 空响应污染、Cache Deception、Accept-Language 变体遗漏。
+5. Method / Path：X-HTTP-Method-Override 绕过方法限制、X-Original-URL 认证路径不一致、X-Rewrite-URL 路由混淆、X-Forwarded-Prefix 路径生成错误。
+6. Header Sink：User-Agent 管理日志 Stored XSS、Referer 审计记录 Stored XSS、Host 日志 HTML 注入、XFF 日志伪造、X-Request-ID 输出注入。
+7. 进阶协议：重复请求头解析差异、HTTP/2 :authority 与 Host 不一致、CL/TE 请求走私、代理与后端 Content-Length 解释差异。需要独立的真实代理/后端组合和单独验收。
+
+以上每一项均为候选。若找不到真实报告/可信研究或无法稳定复现，应降级为补充练习，不冒充真实事件。
+
+### 教学体验要求
+
+- 每个漏洞都落在正常业务路径中，不提供“点击这里触发漏洞”的专用按钮。
+- 学员可以从页面、表单、正常功能、前端资源或 API 文档合理发现入口。
+- 关键页面必须有真实列表、详情、创建/编辑/删除和正常状态变化；不允许关键按钮点击后 404/503。
+- 每个场景都提供可重置的数据和稳定 Flag，不能依赖外网、真实邮件服务或第三方 API。
+- 教学文档说明漏洞原理、请求头作用、预期观察点和修复方向；不直接把利用答案暴露在应用首页。
 
 ## 4. 单容器部署约束
 
-- 最终交付为**一个 Docker 镜像、一个 Docker 容器**，不使用 Docker Compose。
-- 默认一个 SaaS 应用进程 + 一个真实入口 Gateway（优先评估 Nginx）+ 一份持久化数据库/文件数据；不是多套完整 Web 应用。
-- 数据优先评估 SQLite 和容器卷持久化；若真实协议/缓存案例需要额外代理或后端进程，可在同一容器内运行，但必须有实际漏洞复现必要性。
-- 不使用外部托管身份、数据库、邮件、缓存服务作为玩家流程的必需依赖。邮件可以使用容器内 SMTP 接收器/邮件预览流程，但必须是真正可收发和可检查的邮件路径。
-- 镜像采用多阶段构建，运行时只保留必要依赖；明确启动、健康检查、端口和数据初始化。
-- 对 Nginx 缓存、HTTP/2 与后端协议解析差异，必须使用真实组件与可复现配置，不以自写 mock 代替。
+- 一个 Docker 镜像、一个 Docker 容器，不使用 Docker Compose。
+- Node/Express 应用监听容器内部端口（例如 3000），Nginx 监听对外端口（例如 80）并代理到应用。
+- SQLite 数据库、上传文件和 Flag 初始化数据存放在明确的数据目录；使用 Docker volume 保留需要持久化的数据。
+- 默认只对外暴露 Gateway 端口；不把后端调试端口或绕过代理的端口暴露给学员。
+- Nginx、Node 应用由容器入口脚本统一启动和停止；确保子进程退出时容器状态正确。
+- 使用多阶段构建；运行镜像仅保留 Node 运行时、Nginx、应用产物和必要静态资源。
+- HTTP/2 / Request Smuggling 等进阶场景只有在确实需要时才加入真实后端组件，不为它们提前堆叠复杂服务。
+- Healthcheck 检查 Nginx、Express 关键路由和数据库读写；Flag 初始化在重启/重建时保持稳定。
 
 ## 5. Flag 与 Challenge 设计
 
@@ -146,6 +157,9 @@
 报告中仅有标题或漏洞标签、没有可验证技术细节的案例，先列为待调查线索，不直接进入正式制作。
 
 ## 7. 当前候选项目与真实事件
+
+> 本节中的 Concrete CMS、Nextcloud、Discourse、WordPress、Weblate、RubyGems 等项目仅作为真实漏洞事件与源码研究来源，不代表最终靶机需要部署这些完整项目。最终运行主体为 HeaderLab 自研教学应用。
+
 
 下列项目是第一批研究候选，不代表已经完成复现或已经决定全部纳入最终镜像。
 
@@ -289,15 +303,18 @@
 - 单容器可行性：Nextcloud 官方 Docker 镜像默认支持 SQLite；官方产品本身具备完整文件、分享、账户、群组、WebDAV、日历/联系人等业务。可以把官方 Nextcloud 代码和 SQLite 放在单容器中；如需真实代理场景，可在同一容器内增加 Nginx 作为入口进程并代理到 Nextcloud Apache/PHP 服务，仍保持一个镜像、一个容器，不使用 Compose。
 - 研究判断：**Nextcloud 25.0.4 现在是最值得优先验证的 SaaS 主应用候选**。它不是覆盖全部 Header 类别的单一解；Origin/CORS、XFH cache、HTTP desync 等仍需进一步寻找真实应用/代理案例，不应为了“全覆盖”直接在 Nextcloud 中虚构漏洞。
 
-## 8. 单容器中的项目组合策略
+## 8. 最终运行结构
 
-最终可以把多个真实 Web 项目组合在一个 Docker 容器中：
+本项目不再部署 Nextcloud、Concrete CMS、Discourse、WordPress、Weblate 等多套完整产品。它们保留为真实漏洞事件、源码和修复机制的研究来源。
 
-- 每个应用保留自身的业务页面、认证和数据模型。
-- 每个应用通过不同端口提供服务；需要研究反向代理行为时，再由统一代理转发到相应端口。
-- 对真实案例依赖的缓存、CDN 行为，在本地使用可控的代理/缓存配置复现，并明确记录与原生产环境的差异。
-- 多个项目可以共享兼容的数据库服务或公共运行时，但不能为了共享而改写项目核心业务。
-- 如果某个项目的版本、依赖或服务无法在同一容器内可靠运行，先评估精简、隔离依赖或替换项目；不得直接退回 Docker Compose。
+最终运行结构：
+
+- 一个 HeaderLab 教学型应用（Express + EJS）。
+- 一个 SQLite 数据库文件。
+- 一个真实 Nginx Gateway，承载代理头、Host 路由、缓存和协议入口。
+- 需要进阶协议复现时，可在同一容器内增加真实的后端 HTTP 组件；必须记录其版本和配置。
+- 一个 Docker 镜像、一个 Docker 容器，不使用 Compose。
+- 不把不同漏洞写成几十个独立微服务；它们共享真实业务页面、用户、角色、日志和数据。
 
 ## 9. CI 与验收原则
 
@@ -311,36 +328,45 @@
 
 ## 10. 执行顺序
 
-### 第一阶段：完善真实报告库
+### 第一阶段：建立教学场景清单
 
-- 扩展检索 HackerOne 与其他公开披露，按上述覆盖矩阵收集请求头漏洞。
-- 对每条报告标注原始业务、请求头、根因、影响、严重性、披露状态和源码可得性。
-- 去除重复报告、无可复现细节或仅为误报/Informative 的候选，必要时保留为背景资料。
+- 从已研究的 HackerOne、CVE 和开源修复记录中筛选 20–30 个简单、明确的请求头漏洞机制。
+- 为每个场景记录真实来源、漏洞根因、业务入口、需要的角色、请求/响应观察点、Flag 位置和修复方法。
+- 区分“原产品源码复现”“真实机制复现”和“进阶协议专题”。
 
-### 第二阶段：确定可复现项目与版本
+### 第二阶段：搭建 HeaderLab 正常业务
 
-- Nextcloud 25.0.4、Concrete CMS 8.5.4、Discourse、WordPress 5.2.1 等项目继续作为真实漏洞事件和业务机制的研究来源，不再默认将它们全部部署为最终运行时应用。
-- 先建立 30+ 真实报告驱动的 Header 场景候选库，按模块映射到单一 SaaS 的业务流程；审查 nextjs/saas-starter 等开源骨架，确认许可证、依赖、SQLite 适配和自托管能力。
-- 锁定骨架后先完成完整正常业务，再按已核验的报告逐批实现漏洞机制；代理/缓存/协议问题由真实 Gateway 组件承载。
-- 逐一定位受影响版本、修复提交、依赖和部署配置。
-- 评估每个项目可以复现的漏洞数量，决定一个项目内的 Challenge/Flag 拆分。
-- 对无源码事件寻找业务相近的开源替代项目。
+- 初始化 Express + EJS + SQLite 项目。
+- 完成登录、用户/角色、团队、项目/任务、文件分享、API/Webhook、通知和审计页面。
+- 使用真实 Nginx 作为入口，配置基础代理和健康检查。
+- 先确认正常流程完整，再植入漏洞。
 
-### 第三阶段：实现一个容器内的真实业务合集
+### 第三阶段：逐批植入漏洞
 
-- 先完成项目与端口规划，再确定运行时、数据库、代理和缓存组合。
-- 真实应用优先，业务完整性优先；不要为减少依赖而删除漏洞利用所需的真实功能。
-- 统一 Flag 初始化、健康检查、启动脚本和镜像构建。
+- 按 Host / Forwarded / IP / Origin / Cache / Method-Path / Audit 顺序实现。
+- 每批场景单独保留易受攻击代码、复现说明和修复对照。
+- 直接、清晰地实现漏洞根因，但保持正常业务上下文；不要为每个场景创建单独假页面。
+- 复杂的 HTTP/2 / Request Smuggling 放到最后，使用真实组件。
 
-### 第四阶段：逐项目验证与交付
+### 第四阶段：验证和交付
 
-- 对照原始报告复现漏洞，记录原始请求/响应和利用结果。
-- 检查正常业务功能、用户可发现性和页面完整性。
-- 验证 Flag 与 Challenge 答案一致。
-- 输出每个项目的报告索引、源码版本、修复依据、复现说明、端口和 Flag 数量。
-- 完成研究和验证后再集中整理交付，不为每一个小调查拆分大量无必要的 PR。
+- 验证正常业务流程、页面导航和关键表单。
+- 对每个场景记录实际请求/响应、利用结果、Flag 和复位方式。
+- 验证镜像构建、容器启动、Healthcheck、端口、SQLite 持久化和 Flag 稳定性。
+- 完成一批后集中整理提交和文档，不为每个小场景拆分大量 PR。
 
 ## 11. 完成标准
+
+- 有一份 20–30 个基础场景、并可扩展至 30+ 的请求头漏洞清单。
+- 每个正式场景都记录真实报告/安全研究依据，或明确标注为机制复现。
+- HeaderLab 的用户、团队、项目、文件、API、通知和审计业务可正常使用。
+- 漏洞入口来自正常业务流程，不是独立漏洞演示按钮或空壳接口。
+- 所有场景可以在隔离环境中稳定复现，Flag 与平台配置一致。
+- Nginx / HTTP 协议相关场景使用真实组件，不使用伪造解析器。
+- 最终一个 Docker 镜像、一个 Docker 容器，不使用 Docker Compose。
+- 镜像精简、健康检查有效、关键页面没有明显 404/503、重启后数据和 Flag 按设计保留。
+
+
 
 本研究计划只有在以下条件满足时才算完成：
 
