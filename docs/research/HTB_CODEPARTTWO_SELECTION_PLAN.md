@@ -1,6 +1,6 @@
 # HTB CodePartTwo — 选型与复现研究
 
-**状态：** 实现完成；独立业务 CI、三阶段 Flag 全链路 E2E 和 Challenge 题解同步均已通过，待合并 PR。  
+**状态：** 已合并 PR #226；独立业务 CI、三阶段 Flag 全链路 E2E、Challenge 题解同步、主分支镜像发布均已通过。  
 **原题：** [HTB CodePartTwo](https://www.hackthebox.com/machines/codeparttwo)（Linux / Easy，2025-08-16 发布；官方页面现标记为 Retired Machine）。  
 **主参考：** [0x00Jeff](https://0x00jeff.github.io/posts/HackTheBox-codeparttwo-writeup-linux-easy/)、[thepentesting.ninja](https://blog.thepentesting.ninja/htb-codepartwo/)、[HackIndex](https://hackindex.io/index.php/writeups/codeparttwo)。
 
