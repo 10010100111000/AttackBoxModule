@@ -12,8 +12,19 @@ fi
 
 /usr/sbin/mariadbd --user=mysql --bind-address=127.0.0.1 --console &
 db_pid=$!
+apache_pid=""
+fpm_pid=""
+ssh_pid=""
+redis_pid=""
+node_pid=""
+
 cleanup() {
-    kill "${apache_pid:-0}" "${fpm_pid:-0}" "${ssh_pid:-0}" "${node_pid:-0}" "$db_pid" 2>/dev/null || true
+    for pid in "$apache_pid" "$fpm_pid" "$ssh_pid" "$redis_pid" "$node_pid" "$db_pid"; do
+        if [ -n "$pid" ]; then
+            kill "$pid" 2>/dev/null || true
+        fi
+    done
+    wait 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
@@ -33,7 +44,8 @@ php /opt/pollution/seed_databases.php
 install -o root -g victor -m 0640 /opt/pollution/flags/user.txt /home/victor/user.txt
 install -o root -g root -m 0600 /opt/pollution/flags/root.txt /root/root.txt
 
-/usr/bin/redis-server /etc/redis/redis.conf --daemonize yes
+/usr/bin/redis-server /etc/redis/redis.conf --daemonize no &
+redis_pid=$!
 for attempt in $(seq 1 30); do
     if REDISCLI_AUTH='COLLECTR3D1SPASS' redis-cli -h 127.0.0.1 ping 2>/dev/null | grep -qx PONG; then break; fi
     sleep 1
@@ -61,6 +73,7 @@ if [ ! -f /var/lib/pollution/mybb-installed ]; then
     rm -rf /var/www/forum/install
     chown root:www-data /var/www/forum/inc/config.php /var/www/forum/inc/settings.php
     chmod 0640 /var/www/forum/inc/config.php /var/www/forum/inc/settings.php
+    chmod 0755 /var/www/forum/inc
     chown -R www-data:www-data /var/www/forum/uploads /var/www/forum/cache
 fi
 php /opt/pollution/seed_forum.php
@@ -70,6 +83,8 @@ cd /home/victor/pollution_api
 node_pid=$!
 
 echo "Pollution target services started"
-wait -n "$apache_pid" "$fpm_pid" "$ssh_pid" "$node_pid" "$db_pid"
+set +e
+wait -n "$apache_pid" "$fpm_pid" "$ssh_pid" "$redis_pid" "$node_pid" "$db_pid"
 status=$?
+set -e
 exit "$status"
