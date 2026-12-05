@@ -79,8 +79,8 @@ RUN set -eux; \
     ln -sf /usr/local/bin/node /usr/bin/node; \
     printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/public/.htpasswd; \
     chown root:root /var/www/developers/public/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
-    rm -f /usr/local/etc/php-fpm.d/docker.conf /usr/local/etc/php-fpm.d/zz-docker.conf; \\
-    php-fpm -tt; \\
+    rm -f /usr/local/etc/php-fpm.d/docker.conf /usr/local/etc/php-fpm.d/zz-docker.conf; \
+    php-fpm -tt; \
     a2enmod proxy proxy_fcgi rewrite headers auth_basic authn_file; \
     a2dissite 000-default; \
     a2ensite pollution.conf; \
