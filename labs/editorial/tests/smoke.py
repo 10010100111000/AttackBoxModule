@@ -81,7 +81,7 @@ except urllib.error.HTTPError as err:
 else:
     raise AssertionError("Invalid editorial submissions must be rejected")
 unknown_receipt = get("/submission-status?receipt=" + "f" * 32)
-assert b"We couldn't find a submission" in unknown_receipt
+assert b"No submission was found" in unknown_receipt
 malformed_receipt = get("/submission-status?receipt=not-a-receipt")
 assert b"That receipt ID is not valid" in malformed_receipt
 print("PASS: stored manuscript submission, private receipt lookup and input validation", flush=True)
