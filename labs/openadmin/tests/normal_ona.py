@@ -14,7 +14,7 @@ session = requests.Session()
 login_page = session.get(BASE + "/ona/login.php", timeout=10)
 assert login_page.status_code == 200 and "OpenNetAdmin Login" in login_page.text
 
-form = "onausername=>admin;onapassword=>admin;standalone=>standalone"
+form = "onausername=>admin,onapassword=>admin,standalone=>standalone"
 response = session.post(
     BASE + "/ona/login.php",
     data=[
