@@ -80,7 +80,13 @@ assert "校园综合服务平台" in home.get("home")
 student = Client()
 student.login("zhangwei", "student2026", "张伟")
 assert "校园卡" in student.get("home")
-print("Student SSO and home dashboard: PASS")
+repair_operator = Client()
+repair_operator.login("repair_liu", "repair2026", "刘师傅")
+assert "维修工单中心" in repair_operator.get("repairs")
+system_admin = Client()
+system_admin.login("campus_admin", "admin2026", "系统管理员")
+assert "校园系统管理中心" in system_admin.get("admin")
+print("Student, repair staff and administrator SSO dashboards: PASS")
 
 # 1. Registration response leaks the activation key; the account can be activated without mailbox proof.
 new_student = Client()
@@ -109,6 +115,11 @@ print("SSO activation: leaked activation key completed an unverified registratio
 account = student.post("account", "change_email", {"email": "changed-address@external.test"})
 assert "已认证" in account and FLAGS["email"] in account
 print("Email verification state: changed address retained the verified state: PASS")
+
+# Normal course selection remains available to an active, verified student.
+student.post("courses", "enroll_course", {"course_id": "103"})
+assert "数据库系统原理" in student.get("courses")
+print("Normal course selection: student enrolled in an open course: PASS")
 
 # 3. A teacher can attach a student in course 101 to a group owned by course 102.
 teacher = Client()
@@ -139,7 +150,15 @@ grades = lisi.post("grades", "recalculate_grades", {"course_id": "102"})
 assert FLAGS["grade"] in grades
 print("Grade recalculation capability: student-triggered recalculation was recorded: PASS")
 
-# 6. A known gateway transaction ID is enough to pass the invalid-signature condition.
+# 6. A normal gateway-approved top-up works before testing a forged callback.
+normal_order_page = student.post("card", "create_topup", {"amount_cents": "1000"})
+normal_order = re.search(r"充值订单 ([A-Z0-9-]+)", normal_order_page)
+assert normal_order, "normal top-up order number missing"
+student.post("card", "simulate_topup", {"order_no": normal_order.group(1)})
+assert "¥60.00" in student.get("card")
+print("Normal campus-card top-up: approved gateway payment credited the wallet: PASS")
+
+# A known gateway transaction ID is enough to pass the invalid-signature condition.
 topup = student.post("card", "create_topup", {"amount_cents": "1000"})
 match = re.search(r"网关流水号：([A-Z0-9-]+)", topup)
 assert match, "top-up receipt did not show its gateway transaction reference"
@@ -178,6 +197,17 @@ assert ticket_match, "repair ticket link missing"
 ticket = student.get("repair_detail&id=" + ticket_match.group(1))
 assert FLAGS["repair"] in ticket and "5 号宿舍楼 602 室" in ticket
 print("Repair asset ownership: ticket receipt exposed a different student's asset record: PASS")
+
+# The repair role can view and process a ticket without becoming its owner.
+ticket_id = ticket_match.group(1)
+repair_operator = Client()
+repair_operator.login("repair_liu", "repair2026", "刘师傅")
+work_orders = repair_operator.get("repairs")
+assert "宿舍门锁异常" in work_orders
+repair_operator.post("repairs", "update_repair", {"ticket_id": ticket_id, "status": "completed"})
+processed_ticket = repair_operator.get("repair_detail&id=" + ticket_id)
+assert "completed" in processed_ticket and FLAGS["repair"] in processed_ticket
+print("Repair staff workflow: assigned technician completed the repair ticket: PASS")
 
 # Negative control: the ticket itself remains private to its creator.
 other_student = Client()
