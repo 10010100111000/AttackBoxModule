@@ -68,7 +68,7 @@ jobs:
       - name: Static validation
         run: |
           set -euo pipefail
-          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py labs/chemistry/tests/root_stage.py scripts/generate_chemistry_release.py
+          python3 -m py_compile labs/chemistry/app.py labs/chemistry/monitor.py labs/chemistry/tests/e2e.py labs/chemistry/tests/business.py labs/chemistry/tests/business_after_restart.py labs/chemistry/tests/root_stage.py scripts/generate_chemistry_release.py
           bash -n labs/chemistry/scripts/entrypoint.sh
           python3 -m json.tool labs/chemistry/source-lock.json >/dev/null
           python3 scripts/sync_challenge_writeups.py --lab chemistry
@@ -151,6 +151,10 @@ jobs:
           docker exec chemistry-target sh -c 'test -s /home/rosa/user.txt && test -s /root/root.txt && test "$(stat -c "%U:%G %a" /home/rosa/user.txt)" = "root:rosa 640" && test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
           docker stats --no-stream chemistry-target
           docker image inspect ttp-chemistry:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Verify normal business data after same-container restart
+        run: |
+          docker run --rm --name chemistry-business-after-restart --network chemistry-acceptance --memory 256m --cpus 1 --pids-limit 128 ttp-chemistry-player:ci python /attacker/business_after_restart.py
 
       - name: Show target logs on failure
         if: failure()
