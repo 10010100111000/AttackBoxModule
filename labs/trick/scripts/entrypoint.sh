@@ -146,8 +146,6 @@ FLUSH PRIVILEGES;
 SQL
 unset database_flag
 
-unset database_flag
-
 cat > /var/www/payroll/db_connect.php <<EOF
 <?php
 mysqli_report(MYSQLI_REPORT_OFF);
@@ -159,7 +157,7 @@ if (\$conn->connect_errno) {
 EOF
 chown root:root /var/www/payroll/db_connect.php
 chmod 0644 /var/www/payroll/db_connect.php
-
+unset db_pass
 
 # OpenSSH logs authentication failures to the local syslog socket.
 touch /var/log/messages
