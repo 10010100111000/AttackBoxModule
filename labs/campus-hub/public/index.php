@@ -344,11 +344,31 @@ function campus_grades_page(array $user): void
         }
         echo '</select></label><button class="secondary" type="submit">提交复核申请</button>' . campus_end_form() . '</section>';
     }
-    $logs = $pdo->query(
-        'SELECT l.*, c.title AS course_title, u.display_name AS actor_name
-         FROM grade_recalc_logs l JOIN courses c ON c.id = l.course_id
-         JOIN users u ON u.id = l.actor_id ORDER BY l.id DESC'
-    )->fetchAll();
+    if ($user['role'] === 'admin') {
+        $logs = $pdo->query(
+            'SELECT l.*, c.title AS course_title, u.display_name AS actor_name
+             FROM grade_recalc_logs l JOIN courses c ON c.id = l.course_id
+             JOIN users u ON u.id = l.actor_id ORDER BY l.id DESC'
+        )->fetchAll();
+    } elseif ($user['role'] === 'teacher') {
+        $logStatement = $pdo->prepare(
+            'SELECT l.*, c.title AS course_title, u.display_name AS actor_name
+             FROM grade_recalc_logs l JOIN courses c ON c.id = l.course_id
+             JOIN users u ON u.id = l.actor_id
+             WHERE c.teacher_id = ? ORDER BY l.id DESC'
+        );
+        $logStatement->execute([(int) $user['id']]);
+        $logs = $logStatement->fetchAll();
+    } else {
+        $logStatement = $pdo->prepare(
+            'SELECT l.*, c.title AS course_title, u.display_name AS actor_name
+             FROM grade_recalc_logs l JOIN courses c ON c.id = l.course_id
+             JOIN users u ON u.id = l.actor_id
+             WHERE l.actor_id = ? ORDER BY l.id DESC'
+        );
+        $logStatement->execute([(int) $user['id']]);
+        $logs = $logStatement->fetchAll();
+    }
     echo '<section class="card section"><h2>成绩处理记录</h2>';
     if (!$logs) {
         echo '<p class="muted">暂无重新计算记录。</p>';
