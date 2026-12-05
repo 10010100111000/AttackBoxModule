@@ -1,0 +1,55 @@
+name: PermX dependency lock
+
+on:
+  push:
+    branches:
+      - lab/htb-permx
+    paths:
+      - "labs/permx/resolve-dependencies.sh"
+      - ".github/workflows/permx-dependencies.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: permx-dependencies
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: lab/htb-permx
+          fetch-depth: 0
+
+      - name: Install the legacy PHP runtime and required extensions
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, mysqli, mysqlnd, pdo_mysql, soap, xml, zip
+          tools: composer:2.7.9
+          coverage: none
+
+      - name: Configure Composer GitHub access
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: composer config --global github-oauth.github.com "$GITHUB_TOKEN"
+
+      - name: Resolve and pin Chamilo dependencies
+        run: bash labs/permx/resolve-dependencies.sh
+
+      - name: Commit the generated lock file
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- labs/permx/composer.lock; then
+            echo "Dependency lock is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add labs/permx/composer.lock
+          git commit -m "deps(permx): pin Chamilo 1.11.24 dependencies"
+          git push origin HEAD:lab/htb-permx
