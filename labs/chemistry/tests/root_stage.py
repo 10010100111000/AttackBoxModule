@@ -57,8 +57,8 @@ def main():
         for marker in ("System Status", "List Services", "Start Service", "Stop Service", "Check Attacks", "/assets/monitor.css", "/assets/monitor.js"):
             assert marker in monitor.text, "Monitor page is missing visible UI element: " + marker
         assert 'onclick="loadServices()"' in monitor.text, "List Services button is not wired to its action"
-        assert 'disabled title="Service start/stop' in monitor.text, "Unimplemented Start/Stop controls must be disabled"
-        assert 'disabled title="Attack-event management' in monitor.text, "Unimplemented Check Attacks control must be disabled"
+        assert "onclick=\"alert('Service control is not available.')\"" in monitor.text, "Start/Stop controls must show a normal unavailable message"
+        assert "onclick=\"alert('Attack checks are not available.')\"" in monitor.text, "Check Attacks must show a normal unavailable message"
 
         monitor_base = monitor_url.rstrip("/")
         css = requests.get(monitor_base + "/assets/monitor.css", timeout=8)
@@ -68,7 +68,8 @@ def main():
         services = requests.get(monitor_base + "/list_services", timeout=10)
         assert services.status_code == 200, "List Services action returned HTTP " + str(services.status_code)
         service_data = services.json()
-        assert isinstance(service_data.get("services"), list), "List Services did not return a service list"
+        assert isinstance(service_data.get("services"), list) and service_data["services"], "List Services did not return a populated service list"
+        print("PASS: monitor HTML, CSS/JS, unavailable controls and live List Services interaction")
 
         private_key = None
         for depth in (3, 4, 5):
