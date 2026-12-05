@@ -10,13 +10,3 @@ async function loadServices() {
     output.textContent = "Unable to retrieve service state.";
   }
 }
-
-function serviceAction() {
-  window.alert("This feature is not available.");
-}
-
-function checkAttacks() {
-  const output = document.getElementById("attack-status");
-  output.hidden = false;
-  output.textContent = "Attack monitoring is not available.";
-}
