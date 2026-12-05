@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations — Codify</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<header class="site-header"><a class="brand" href="/">codify<span>.</span></a>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/about">About us</a><a class="active" href="/limitations">Limitations</a><a class="nav-button" href="/editor">Try it now</a></nav></header>
+<main class="content-page">
+<p class="eyebrow">Runtime guide</p><h1>Know the boundaries.</h1>
+<p class="lead narrow">The playground runs submitted JavaScript in a vm2 sandbox. Only a small set of built-in Node.js modules is available through the editor's require function.</p>
+<section class="content-panel"><h2>Supported modules</h2>
+<div class="module-list"><code>url</code><code>crypto</code><code>util</code><code>events</code><code>assert</code><code>stream</code><code>path</code><code>os</code><code>zlib</code></div>
+<p class="subtle">Modules outside this list are not available through the normal editor interface.</p></section>
+<section class="content-panel"><h2>Restricted modules</h2>
+<div class="module-list restricted"><code>child_process</code><code>fs</code></div>
+<p>Direct process creation and filesystem access are not part of the supported playground API.</p></section>
+<section class="content-panel muted-panel"><h2>Need another module?</h2><p>Contact <a href="mailto:support@codify.test">support@codify.test</a> and tell us what you are trying to build.</p></section>
+</main><footer><span>Codify JavaScript Playground</span><span>Learn by trying.</span></footer>
+</body></html>

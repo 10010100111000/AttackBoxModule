@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor — Codify</title><link rel="stylesheet" href="/css/style.css"><script src="/js/editor.js" defer></script></head>
+<body>
+<header class="site-header"><a class="brand" href="/">codify<span>.</span></a>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/about">About us</a><a href="/limitations">Limitations</a><a class="nav-button active-button" href="/editor">Editor</a></nav></header>
+<main class="editor-page">
+<div class="editor-heading"><div><p class="eyebrow">JavaScript playground</p><h1>Try your code.</h1></div><a class="text-link" href="/limitations">View supported modules</a></div>
+<section class="editor-layout">
+<div class="editor-card"><div class="panel-heading"><span>Code editor</span><span class="language-pill">JavaScript</span></div>
+<textarea id="code" spellcheck="false" aria-label="JavaScript code">const os = require('os');
+console.log("Hello from Codify");
+console.log("Platform:", os.platform());
+6 * 7;</textarea>
+<div class="editor-toolbar"><span id="run-status">Ready to run</span><button id="run-button" class="button primary" type="button">Run code</button></div></div>
+<div class="output-card"><div class="panel-heading"><span>Output</span><button id="clear-button" class="clear-button" type="button">Clear</button></div>
+<pre id="output" class="output-area" aria-live="polite">Your output will appear here.</pre><div class="output-note">Execution is limited to short-running JavaScript programs.</div></div>
+</section></main><footer><span>Codify JavaScript Playground</span><span>Learn by trying.</span></footer>
+</body></html>
