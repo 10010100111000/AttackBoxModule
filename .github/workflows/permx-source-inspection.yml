@@ -37,7 +37,7 @@ jobs:
           tar -tzf /tmp/chamilo-lms-1.11.24.tar.gz > /tmp/chamilo-files.txt
           grep -E '/main/install/version.php$' /tmp/chamilo-files.txt
           grep -E '/main/inc/lib/javascript/bigupload/inc/bigUpload.php$' /tmp/chamilo-files.txt
-          grep -E '/app/config/configuration.dist.php$' /tmp/chamilo-files.txt
+          grep -E '/app/config/parameters.yml.dist$' /tmp/chamilo-files.txt
           root="$(head -n 1 /tmp/chamilo-files.txt | cut -d/ -f1)"
           mkdir -p /tmp/chamilo-release
           tar -xzf /tmp/chamilo-lms-1.11.24.tar.gz -C /tmp/chamilo-release
@@ -67,6 +67,6 @@ jobs:
             echo '```text'
             cat /tmp/chamilo-release.sha256 2>/dev/null || true
             echo
-            cat /tmp/chamilo-files.txt 2>/dev/null | grep -E '/(composer.lock|vendor/autoload.php|main/install/version.php|main/inc/lib/javascript/bigupload/inc/bigUpload.php|app/config/configuration.dist.php)$' || true
+            cat /tmp/chamilo-files.txt 2>/dev/null | grep -E '/(composer.lock|vendor/autoload.php|main/install/version.php|main/inc/lib/javascript/bigupload/inc/bigUpload.php|app/config/parameters.yml.dist)$' || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
