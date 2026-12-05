@@ -125,12 +125,16 @@ CREATE TABLE IF NOT EXISTS payroll (id INT PRIMARY KEY, employee_id INT, period 
 CREATE TABLE IF NOT EXISTS payroll_items (id INT PRIMARY KEY, payroll_id INT, amount DECIMAL(10,2));
 CREATE TABLE IF NOT EXISTS employee_allowances (employee_id INT, allowance_id INT);
 CREATE TABLE IF NOT EXISTS employee_deductions (employee_id INT, deduction_id INT);
+ALTER TABLE employee MODIFY id INT NOT NULL AUTO_INCREMENT;
+ALTER TABLE employee ADD COLUMN IF NOT EXISTS salary DECIMAL(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE payroll MODIFY id INT NOT NULL AUTO_INCREMENT;
+ALTER TABLE payroll_items MODIFY id INT NOT NULL AUTO_INCREMENT;
 INSERT IGNORE INTO department (id,name) VALUES (1,'Engineering'),(2,'Operations'),(3,'Finance');
 INSERT IGNORE INTO position (id,name) VALUES (1,'Analyst'),(2,'Administrator'),(3,'Manager');
-INSERT IGNORE INTO employee (id,name,department_id) VALUES
-(1,'Avery Cole',1),(2,'Jordan Blake',1),(3,'Morgan Bell',2),(4,'Riley Patel',3),
-(5,'Casey Wells',2),(6,'Taylor Ross',1),(7,'Rowan Hill',3),(8,'Quinn Rivera',2),
-(9,'Harper Stone',1),(10,'Drew Bennett',3),(11,'Alexis Gray',2),(12,'Jamie Ford',1);
+INSERT IGNORE INTO employee (id,name,department_id,salary) VALUES
+(1,'Avery Cole',1,62000),(2,'Jordan Blake',1,58000),(3,'Morgan Bell',2,54000),(4,'Riley Patel',3,68000),
+(5,'Casey Wells',2,51000),(6,'Taylor Ross',1,59000),(7,'Rowan Hill',3,63000),(8,'Quinn Rivera',2,52000),
+(9,'Harper Stone',1,61000),(10,'Drew Bennett',3,66000),(11,'Alexis Gray',2,55000),(12,'Jamie Ford',1,57000);
 INSERT IGNORE INTO payroll (id,employee_id,period,status) VALUES
 (1,1,'2022-11','approved'),(2,2,'2022-11','approved'),
 (3,3,'2022-11','pending'),(4,4,'2022-11','approved'),
@@ -149,7 +153,7 @@ INSERT IGNORE INTO attendance (id,employee_id,work_date) VALUES
 (10,10,'2022-11-14'),(11,11,'2022-11-14'),(12,12,'2022-11-14');
 CREATE USER IF NOT EXISTS 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
 ALTER USER 'remo'@'127.0.0.1' IDENTIFIED BY '$db_pass';
-GRANT SELECT ON payroll_db.* TO 'remo'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON payroll_db.* TO 'remo'@'127.0.0.1';
 GRANT FILE ON *.* TO 'remo'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
