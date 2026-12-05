@@ -9,6 +9,22 @@
 - The vulnerable upstream index.php is unmodified WonderCMS 3.4.2 pinned to commit 65ad81405af2d27f75190805ed6c1d954d6fc72b.
 - The public contact form is a separate challenge application component. It stores website submissions in an instance-local queue; it does not itself implement an XSS handler.
 
+## Public Web surface and exploration
+
+The target uses the real upstream WonderCMS 3.4.2 Sky theme and its native menu/page system. The startup seed now creates a small, coherent publishing-house site rather than leaving the generic upstream “Home / How to” starter copy:
+
+| Page | Purpose |
+|---|---|
+| Home | Northbound Press introduction and links into the site |
+| About | Publisher background and editorial approach |
+| Submission Guidelines | What writers should prepare and how submissions are reviewed |
+| Contact | Editorial contact information and a link to the real contact form |
+| Contact form (/contact.php) | Name, email, age, country and website submission; the website is queued for the target-local admin review bot |
+
+The old “How to” menu label is replaced with “Submission guidelines” so the navigation label, page title and content agree. The contact form has matching navigation back to the CMS pages. The black-box test visits every public page and checks that the visible navigation routes return HTTP 200. The hidden admin login and review-proof endpoint are not exposed as public navigation links.
+
+These are deliberately modest, business-relevant pages: no unrelated blog, shop, fake catalogue or placeholder navigation is added. The upstream WonderCMS 3.4.2 index.php and Sky theme remain intact; only the native database seed supplies the site's page content and menu items.
+
 ## Correct runtime architecture
 
 The platform starts **one target image/container**. This image runs two unprivileged service processes:
