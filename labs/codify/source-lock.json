@@ -85,9 +85,9 @@
     "target_met": false,
     "first_ubuntu_image_bytes": 577400631,
     "first_debian_image_bytes": 360219299,
-    "final_image_bytes": 358909296,
+    "final_image_bytes": 358916278,
     "final_image_mib": 342.3,
-    "runtime_memory_snapshot": "101.7 MiB",
+    "runtime_memory_snapshot": "102.5 MiB",
     "runtime_pids_snapshot": 84,
     "optimization": "Debian 12-slim, no curl/jq, remove docs/man/locales, final image excludes mariadb-client-core and copies only mariadb, my_print_defaults and mariadb-dump from a build stage"
   },
@@ -104,8 +104,8 @@
     "sudo_bash_glob_and_process_argument_disclosure": "passed",
     "root_flag": "passed",
     "restart_persistence_for_both_flags": "passed",
-    "e2e_run_id": 47548741307,
-    "smoke_run_id": 47548741314
+    "e2e_run_id": 47549116485,
+    "smoke_run_id": 47549116456
   },
   "known_gaps": [
     "Original editor source and complete HTML templates were not located; ordinary UI is reconstructed from public evidence.",
