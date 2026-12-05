@@ -41,7 +41,7 @@ Debian 12-slim Docker target
 2. **User → Root**
    - 检查 sudo 授权的 `/opt/scripts/mysql-backup.sh`。
    - 利用未引用的 Bash pattern comparison 接受通配符输入。
-   - 从真实 MySQL 兼容客户端的进程参数中观察数据库密码。
+   - 利用真实 MySQL 兼容客户端把 DB_PASS 作为 `-p` 命令行参数传递；玩家可通过进程监控工具观察该参数。
    - 将该凭据复用于本机 root 账户，读取 Root Flag。
 
 只有两枚真实 Flag：`joshua` 的 User Flag 和系统 Root Flag。中间的 `svc` 不额外放置人为 Flag。
@@ -83,9 +83,9 @@ MariaDB 10.11.19 是原题 MySQL 服务版本未知时采用的真实兼容实�
 |---|---:|---|
 | 最初 Ubuntu 22.04 | 577,400,631 bytes | 初版可构建，但镜像偏大 |
 | Debian 12 初版 | 360,219,299 bytes | MariaDB 初始化工具不完整，启动失败 |
-| 当前最终版 | **358,920,728 bytes（约 342.3 MiB）** | 精简 MariaDB 客户端后，完整攻击链与六页链接检查通过 |
+| 当前最终版 | **358,927,710 bytes（约 342.3 MiB）** | 精简 MariaDB 客户端后，完整攻击链与六页链接检查通过 |
 
-最新完整 E2E CI 的运行快照约为 **102.5 MiB 内存、83 PIDs**；内存随测试阶段略有波动。
+最新完整 E2E CI 的运行快照约为 **103 MiB 内存、83 PIDs**；内存随测试阶段略有波动。
 
 原先约 200 MB 是优化目标，**当前没有达到**。保留真实 MariaDB、Apache、OpenSSH、Node.js 和 SQLite 攻击路径后，镜像约 359 MB。没有为了压缩镜像而把真实服务替换成模拟程序。
 
@@ -100,7 +100,7 @@ MariaDB 10.11.19 是原题 MySQL 服务版本未知时采用的真实兼容实�
 - 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸：PASS
 - SQLite Hash 提取与 Hashcat mode 3200：PASS
 - SSH joshua 与 User Flag：PASS
-- sudo Bash Glob 与非特权进程参数观察：PASS
+- sudo Bash Glob、真实备份执行、DB_PASS 的 `-p` 参数构造与 Root 凭据复用：PASS
 - 凭据复用、su root 与 Root Flag：PASS
 - 同一容器重启后普通业务、SSH、两枚 Flag：PASS
 - Flag Manifest 与 Challenge `quiz.answer` 一致性检查：PASS

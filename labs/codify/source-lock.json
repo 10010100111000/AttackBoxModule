@@ -136,9 +136,9 @@
     "target_met": false,
     "first_ubuntu_image_bytes": 577400631,
     "first_debian_image_bytes": 360219299,
-    "final_image_bytes": 358920728,
+    "final_image_bytes": 358927710,
     "final_image_mib": 342.3,
-    "runtime_memory_snapshot": "102.5 MiB",
+    "runtime_memory_snapshot": "103 MiB",
     "runtime_pids_snapshot": 83,
     "optimization": "Debian 12-slim, no curl/jq, remove docs/man/locales, final image excludes mariadb-client-core and copies only mariadb, my_print_defaults and mariadb-dump from a build stage"
   },
@@ -155,12 +155,16 @@
     "vm2_cve_2023_30547_player_path": "passed",
     "sqlite_hashcat_mode_3200": "passed",
     "ssh_user_flag": "passed",
-    "sudo_bash_glob_and_process_argument_disclosure": "passed",
     "root_flag": "passed",
     "restart_persistence_for_both_flags": "passed",
-    "e2e_run_id": 47550658918,
-    "smoke_run_id": 47550658945,
-    "root_run_id": 47550659069
+    "e2e_run_id": 47552076055,
+    "smoke_run_id": 47552076021,
+    "root_run_id": 47552076072,
+    "sudo_bash_glob": "passed",
+    "backup_client_cli_password_argument_source": "passed",
+    "real_backup_execution": "passed",
+    "root_credential_reuse": "passed",
+    "process_list_observation": "not dynamically asserted by CI; the exact attached -p argument in the real backup script is checked, and the backup is executed"
   },
   "known_gaps": [
     "Original editor source and complete HTML templates were not located; ordinary UI is reconstructed from public evidence.",
@@ -168,6 +172,7 @@
     "The original machine used Ubuntu 22.04; Debian 12-slim is used here, so Apache and OpenSSH package versions differ.",
     "Original MySQL server version was not established; MariaDB 10.11.19 is a disclosed compatibility substitute.",
     "The aspirational 200 MB image target is not met; the measured final image is 358920728 bytes.",
-    "Examples and Support are TryToPwn-added pages, not pages observed on the original target."
+    "Examples and Support are TryToPwn-added pages, not pages observed on the original target.",
+    "CI does not assert the short-lived process argv observation because capture is timing-sensitive; it verifies the exact -p DB_PASS invocation in the original script and executes the real backup."
   ]
 }
