@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-05",
-  "main_snapshot_commit": "c57939049814708940f62811ddcda918b918a02c",
+  "main_snapshot_commit": "96f083ff04baa3c4150962c6c60fc360da845040",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2975,7 +2975,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47481558452",
-      "note": "Soulmate 的真实 CrushFTP CVE/VFS/PHP 上传、SQLite Web Flag、Erlang 凭据、OpenSSH User、CVE-2025-32433 Root、Erlang REPL 备用路径，以及注册/登录/资料编辑/图片上传/退出和容器重启持久化均在 PR-head 完整玩家侧 CI #47481558452 通过。镜像 308,087,799 bytes，运行样本 182.2 MiB RSS / 95 PIDs。GHCR 发布因 CrushFTP 商业许可仍受控。",
+      "note": "Soulmate 已由 PR #221 合并 main。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE/VFS/PHP 上传、SQLite/Erlang 配置检查点、OpenSSH User、CVE-2025-32433 Root 与 Erlang REPL 替代路径；正常 dating-site 业务和重启持久化也通过。GHCR 发布因 CrushFTP 许可仍受控。",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Nginx, PHP 8.1, SQLite, CrushFTP 10.8.0 build 4, OpenSSH, Erlang/OTP 27.3.2 SSH 5.2.9",
         "initial_discovery": "ftp.soulmate.trytopwn.test 的 CrushFTP WebInterface 与 soulmate.trytopwn.test 的 PHP dating site",
@@ -2995,8 +2995,8 @@
         "failure_reason": null
       },
       "e2e_ci_status": "passed",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47481558452",
-      "e2e_ci_commit": "9820c09789b01efb369305888d3a77faa019c70e",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587",
+      "e2e_ci_commit": "b6305003476e813fcdeddb820b1e4326ce085cb6",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "e2e_ci_workflow": ".github/workflows/soulmate-core-e2e.yml",
       "ci_smoke_workflow": ".github/workflows/soulmate-core-e2e.yml",

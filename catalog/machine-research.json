@@ -69,8 +69,8 @@
       "by_status": {
         "candidate_recorded": 86,
         "not_reviewed": 213,
-        "existing_lab": 40,
-        "e2e_passed_pending_merge": 1
+        "existing_lab": 41,
+        "e2e_passed_pending_merge": 0
       }
     },
     "offsec_pg_linux": {
@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_soulmate_merge",
-    "note": "Soulmate is ready for integration after full player-side E2E, normal business-flow and restart-persistence acceptance passed in CI #47439017337. A single integration PR is pending review/merge. Do not start another new Lab until this integration is complete. CrushFTP redistribution/hosted-training rights still gate GHCR publication. Worker deployment remains out of scope.",
+    "recommended_next": "await_user_selection",
+    "note": "Soulmate（PR #221）已合并 main；PR-head 完整玩家侧攻击链、正常业务流程与重启持久化 CI #47482320587 通过。GHCR 发布因 CrushFTP 重新分发/托管训练授权尚未确认而保持关闭。当前没有自动启动的下一台新 Lab，等待用户选择；候选研究保持冻结。",
     "items": [
       {
         "platform": "htb",
@@ -268,7 +268,7 @@
         "platform": "htb",
         "id": "soulmate",
         "name": "Soulmate",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "branch": "lab/htb-soulmate-integration",
@@ -280,8 +280,8 @@
           "Reuse the credential with real OpenSSH and retrieve the User Flag",
           "Forward loopback TCP/2222 through ben SSH and exploit Erlang/OTP SSH 5.2.9 CVE-2025-32433 for unauthenticated root execution and Root Flag; also verify the authenticated Erlang REPL alternative"
         ],
-        "merge_status": "e2e_passed_pending_merge",
-        "note": "Full player-side workflow #47439017337 passed on the same application and challenge code: real CrushFTP CVE/VFS Admin Flag read and PHP upload; PHP execution and SQLite/config checkpoints; OpenSSH User Flag; CVE-2025-32433 unauthenticated Root execution; authenticated Erlang REPL alternative; native dating-site registration/login/profile/upload/logout flows; and account/profile/image persistence after container restart. Full image 308,087,799 bytes; runtime 182.2 MiB RSS / 95 PIDs under a 1 GiB CI limit. CrushFTP binary source is pinned to netlah/crushftp:10.8.0_4 and verified by image digest plus archive SHA-256. GHCR publication remains gated on confirming CrushFTP redistribution and hosted-training rights. Worker deployment remains out of scope."
+        "merge_status": "merged_main_full_chain_e2e_passed_license_gated",
+        "note": "PR #221 已合并 main（commit 96f083ff04baa3c4150962c6c60fc360da845040）。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE-2025-31161/VFS Admin Flag 与 PHP 上传、PHP-FPM/SQLite Web Flag、Erlang Credential、OpenSSH User、CVE-2025-32433 未认证 Root、已认证 Erlang REPL 替代路径、正常注册/登录/资料/图片上传/退出，以及容器重启后的账号/资料/图片持久化。镜像 308,087,799 bytes；运行样本 182.2 MiB RSS / 95 PIDs。通用镜像工作流已排除 Soulmate；GHCR 未发布，等待 CrushFTP 重新分发及托管训练授权确认。Worker 部署不在本仓库验收范围。"
       }
     ],
     "selected_next_new_lab": null
@@ -12017,13 +12017,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "06 Sep 2025",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "soulmate",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "单机完整玩家侧 E2E 与业务功能/重启持久性验收已通过，等待合并 main。保留真实 PHP dating site、CrushFTP VFS、OpenSSH、Erlang/OTP SSH。初始访问为 CVE-2025-31161；Root 主路径为 OTP 27.3.2 / SSH 5.2.9 的 CVE-2025-32433，认证 Erlang REPL 为独立替代路径。无模拟服务、无容器逃逸。",
+        "selection_note": "Soulmate 已通过 PR #221 合并 main。完整玩家侧 E2E、正常业务流程与重启持久化验收均通过；保留真实 CrushFTP VFS、PHP、OpenSSH 和 Erlang/OTP SSH。初始访问为 CVE-2025-31161，Root 主路径为 CVE-2025-32433。GHCR 发布继续受 CrushFTP 重新分发与托管训练授权约束。",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -12042,7 +12042,7 @@
           "password-reuse"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html",
-        "merge_status": "e2e_passed_pending_merge",
+        "merge_status": "merged_main_full_chain_e2e_passed_license_gated",
         "intended_stages": [
           "Real CrushFTP 10.8.0 build 4 WebInterface CVE-2025-31161 authentication bypass creates an administrative account; create VFS mapping to /opt/crushftp/flags and retrieve Admin Flag",
           "Use the real CrushFTP VFS file-transfer interface to map /webProd to the PHP document root and upload a PHP probe/webshell; prove PHP-FPM executes as www-data and read the SQLite Web Flag",
@@ -12050,7 +12050,7 @@
           "Reuse the credential with real OpenSSH and retrieve the User Flag",
           "Forward loopback TCP/2222 through ben SSH and exploit Erlang/OTP SSH 5.2.9 CVE-2025-32433 for unauthenticated root execution and Root Flag; also verify the authenticated Erlang REPL alternative"
         ],
-        "note": "Full player-side workflow #47439017337 passed on the same application and challenge code: real CrushFTP CVE/VFS Admin Flag read and PHP upload; PHP execution and SQLite/config checkpoints; OpenSSH User Flag; CVE-2025-32433 unauthenticated Root execution; authenticated Erlang REPL alternative; native dating-site registration/login/profile/upload/logout flows; and account/profile/image persistence after container restart. Full image 308,087,799 bytes; runtime 182.2 MiB RSS / 95 PIDs under a 1 GiB CI limit. CrushFTP binary source is pinned to netlah/crushftp:10.8.0_4 and verified by image digest plus archive SHA-256. GHCR publication remains gated on confirming CrushFTP redistribution and hosted-training rights. Worker deployment remains out of scope.",
+        "note": "PR #221 已合并 main（commit 96f083ff04baa3c4150962c6c60fc360da845040）。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE-2025-31161/VFS Admin Flag 与 PHP 上传、PHP-FPM/SQLite Web Flag、Erlang Credential、OpenSSH User、CVE-2025-32433 未认证 Root、已认证 Erlang REPL 替代路径、正常注册/登录/资料/图片上传/退出，以及容器重启后的账号/资料/图片持久化。镜像 308,087,799 bytes；运行样本 182.2 MiB RSS / 95 PIDs。通用镜像工作流已排除 Soulmate；GHCR 未发布，等待 CrushFTP 重新分发及托管训练授权确认。Worker 部署不在本仓库验收范围。",
         "branch": "lab/htb-soulmate-integration",
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html"
