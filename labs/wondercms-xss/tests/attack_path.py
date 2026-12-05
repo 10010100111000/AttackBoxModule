@@ -44,10 +44,20 @@ server = ThreadingHTTPServer(("0.0.0.0", CALLBACK_PORT), Handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 
-with urllib.request.urlopen(TARGET + "/", timeout=8) as response:
-    assert b"Northbound Press" in response.read()
-with urllib.request.urlopen(TARGET + "/contact.php", timeout=8) as response:
-    assert b"Website" in response.read()
+public_pages = {
+    "/": (b"Northbound Press", b"About", b"Submission guidelines", b"Contact"),
+    "/about": (b"About Northbound Press", b"Submission guidelines"),
+    "/submissions": (b"Submission guidelines", b"What to include", b"Contact the editorial team"),
+    "/contact": (b"Contact the editorial team", b"/contact.php"),
+    "/contact.php": (b"Tell us about your website", b"Submission guidelines", b"Website", b"Send to editorial"),
+}
+for path, expected_content in public_pages.items():
+    with urllib.request.urlopen(TARGET + path, timeout=8) as response:
+        page = response.read()
+        assert response.status == 200, (path, response.status)
+        for expected in expected_content:
+            assert expected in page, (path, expected)
+print("PASS: Home, About, Submission Guidelines and Contact routes render with working navigation", flush=True)
 
 for path in ("/review-proof.php", "/data/database.js"):
     try:
