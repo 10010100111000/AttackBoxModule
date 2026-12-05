@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "lab": "permx",
+  "status": "source_pin_verified_package_inspection_pending",
+  "upstream": {
+    "platform": "Hack The Box",
+    "machine": "PermX",
+    "machine_url": "https://www.hackthebox.com/machines/permx",
+    "primary_walkthrough": "https://0xdf.gitlab.io/2024/11/02/htb-permx.html",
+    "os": "Ubuntu 22.04.4 LTS (inferred from OpenSSH/Apache versions in Nmap output)",
+    "observed_services": {
+      "ssh": "OpenSSH 8.9p1 Ubuntu 3ubuntu0.10",
+      "web": "Apache httpd 2.4.52 (Ubuntu)",
+      "ports": [
+        "22/tcp",
+        "80/tcp"
+      ]
+    },
+    "vhosts": [
+      "permx.htb",
+      "www.permx.htb",
+      "lms.permx.htb"
+    ]
+  },
+  "application": {
+    "name": "Chamilo LMS",
+    "version": "1.11.24",
+    "upstream_repository": "https://github.com/chamilo/chamilo-lms",
+    "tag": "v1.11.24",
+    "annotated_tag_object": "e33ffabb917186ce0ba8f40676f044acea5260cc",
+    "source_commit": "5add3c5cf3691da1590d7488ebdf934a2b32b9dc",
+    "version_file": "main/install/version.php",
+    "version_file_blob": "53f9c4ca31646368808603ede1ac149ec5446173",
+    "license": "GPL-3.0",
+    "license_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+    "composer_json_blob": "30bdca120f9e079b98913d4c8a7736e125daee01",
+    "php_constraint": "^7.2",
+    "composer_lock_in_git_tag": false,
+    "original_installed_machine_had_composer_lock": true,
+    "php_runtime_choice": {
+      "version": "7.4",
+      "evidence": "Current Chamilo 1.11 contributor guidance uses /usr/bin/php7.4 for Chamilo 1.11; original PermX Nmap output does not establish the exact PHP patch version.",
+      "source": "https://github.com/chamilo/chamilo-lms/blob/master/CONTRIBUTING.md"
+    }
+  },
+  "vulnerability": {
+    "id": "CVE-2023-4220",
+    "cwe": "CWE-434",
+    "component": "main/inc/lib/javascript/bigupload/inc/bigUpload.php",
+    "vulnerable_blob": "70315b4a92444bc2d29e2f62a5f0fb2165d32de7",
+    "affected_versions": "Chamilo <= 1.11.24",
+    "fix_release": "1.11.26",
+    "patch_commit": "3b487a55076fb06f96809b790a35dcdd42f8ec49",
+    "patch_commit_message": "Security: BigUpload: Remove unused method to upload file",
+    "patch_summary": "Removes postUnsupported(), the direct move_uploaded_file() method, its MAIN_DIRECTORY target and the post-unsupported action branch (65 lines removed from the vulnerable file).",
+    "directory_prerequisite": "/main/inc/lib/javascript/bigupload/files must exist and be writable by the Apache PHP identity; it is absent from the pristine v1.11.24 Git tree but is present and empty on the original PermX host.",
+    "source_advisory": "https://www.starlabs.sg/advisories/23/23-4220/",
+    "vendor_advisory": "https://support.chamilo.org/projects/chamilo-18/wiki/security_issues#Issue-130-2023-09-04-Critical-impact-High-risk-Unauthenticated-users-may-gain-XSS-and-unauthenticated-RCE-CVE-2023-4220"
+  },
+  "official_release_asset": {
+    "release_tag": "v1.11.24",
+    "release_id": 119520883,
+    "filename": "chamilo-lms-1.11.24.tar.gz",
+    "browser_download_url": "https://github.com/chamilo/chamilo-lms/releases/download/v1.11.24/chamilo-lms-1.11.24.tar.gz",
+    "size_bytes": 429732979,
+    "published_at": "2023-08-31T21:41:00Z",
+    "sha256": null,
+    "inspection_status": "pending",
+    "note": "GitHub release metadata does not publish a digest. Calculate and pin SHA-256 in the dedicated GitHub Actions source-inspection run before using this asset in the Dockerfile."
+  },
+  "attack_path": {
+    "web": "Discover lms.permx.htb and the Chamilo 1.11.24 instance; reproduce the original unauthenticated BigUpload endpoint only when the actual files directory exists.",
+    "user": "Read the real app/config/configuration.php DB credential from the Web foothold; use the same generated release password for MariaDB user chamilo and local user mtz; SSH is the intended user-stage boundary.",
+    "root": "Preserve the exact /opt/acl.sh argument/path checks and [ -f ] symlink-following behavior; mtz has NOPASSWD access to this script and the real setfacl binary; root.txt remains under /root with traversal blocked to mtz."
+  },
+  "runtime": {
+    "intended_container": "One Ubuntu 22.04 Docker image and one container.",
+    "services": [
+      "Apache 2.4",
+      "PHP 7.4",
+      "MariaDB",
+      "OpenSSH",
+      "cron",
+      "supervisord"
+    ],
+    "constraints": [
+      "No Docker Compose",
+      "No privileged container",
+      "No Docker socket",
+      "No host namespace sharing",
+      "No container escape"
+    ],
+    "image_optimization": "Inspect official release archive contents and prune only development documentation/tests or clearly unused bundled samples after business regression tests. Preserve the complete core LMS workflow and required runtime assets."
+  }
+}
