@@ -47,7 +47,7 @@ COPY config/redis.conf /etc/redis/redis.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/www.conf /usr/local/etc/php-fpm.d/www.conf
 COPY config/victor.conf /usr/local/etc/php-fpm.d/victor.conf
-COPY collect/ /var/www/collect/
+COPY collect/ /var/www/collect/public/
 COPY developers/ /var/www/developers/
 COPY scripts/entrypoint.sh /usr/local/bin/pollution-entrypoint
 COPY scripts/install_mybb.py /opt/pollution/install_mybb.py
@@ -73,7 +73,7 @@ RUN set -eux; \
     chmod 0750 /home/victor/pollution_api; \
     find /home/victor/pollution_api -type f -exec chmod 0640 {} \;; \
     chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \
-    printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/.htpasswd; \
+    printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/public/.htpasswd; \
     chown root:root /var/www/developers/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
     a2enmod proxy proxy_fcgi rewrite headers auth_basic authn_file; \
     a2dissite 000-default; \
