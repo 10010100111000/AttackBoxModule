@@ -1,6 +1,6 @@
 # HTB Artificial
 
-**Current status:** six-stage reconstruction implemented. PR #217 authoring/writeup validation and the dedicated independent-player six-stage E2E passed. This follow-up makes authenticated navigation state-aware and extends normal business acceptance to login/logout, ordinary model inference and same-container restart persistence.
+**Current status:** six-stage reconstruction implemented. PR #217 authoring/writeup validation and the dedicated independent-player six-stage E2E passed. PR #225 also passes normal business acceptance for registration, login/logout, ordinary model inference and same-container restart persistence.
 
 A standalone reconstruction of the original HTB Artificial Linux machine. The Lab preserves the original attack path: TensorFlow HDF5 Lambda deserialization, SQLite credential recovery, SSH, Backrest backup access, and Restic command execution. TryToPwn adds four explicitly documented teaching checkpoints inside existing data structures and security boundaries; it does not add fake Flag endpoints.
 
@@ -54,4 +54,4 @@ The dedicated `.github/workflows/artificial-e2e.yml` passed on commit `12ea28f21
 
 See [source-lock.json](source-lock.json) and [writeup.md](writeup.md) for source evidence and reconstruction details.
 
-The PR authoring workflow generates or reuses the immutable six-Flag release, synchronizes Challenge answers and generated writeups, and validates their consistency. A successful build/health smoke alone is not considered full acceptance.
+The PR authoring workflow generates or reuses the immutable six-Flag release, synchronizes Challenge answers and generated writeups, and validates their consistency. A successful build/health smoke alone is not considered full acceptance. PR #225's extended independent-player workflow (#47489971685) additionally verifies duplicate-registration rejection, invalid/valid web login, logout/session invalidation, authenticated navigation, benign HDF5 model prediction, and a same-container restart followed by successful login, persisted model listing, prediction and logout.
