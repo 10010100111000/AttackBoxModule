@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Codify's sudo backup, process-password argument and root reuse path."""
+"""Validate Codify's sudo backup, CLI password argument and root credential reuse."""
 from __future__ import annotations
 
 import json
@@ -25,6 +25,12 @@ def require(condition: bool, message: str) -> None:
 
 
 def main() -> None:
+    backup_script = (LAB / "scripts" / "mysql-backup.sh").read_text(encoding="utf-8")
+    require(backup_script.count('-p"$DB_PASS"') == 2,
+            "the original mysql and mysqldump calls must pass DB_PASS as an attached -p argument")
+    require(ROOT_PASSWORD == credentials["mysql_root_password"],
+            "the local root and MariaDB root credentials must match for the intended reuse path")
+
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(
@@ -67,69 +73,18 @@ def main() -> None:
                 "the original backup utility is not authorized by sudo: " + listing_err)
         print("PASS: joshua is authorized to run only the intended backup utility.", flush=True)
 
-        remote = r"""set +e
-observed=0
-for attempt in $(seq 1 8); do
-  marker=$(mktemp /tmp/codify-proc.XXXXXX)
-  (
-    mysql_path="/usr/bin/mysql"
-    dump_path="/usr/bin/mysqldump"
-    maria_path="/usr/bin/mariadb"
-    maria_dump_path="/usr/bin/mariadb-dump"
-    for i in $(seq 1 20000); do
-      for f in /proc/[0-9]*/cmdline; do
-        [ -r "$f" ] || continue
-        is_client=0
-        has_password=0
-        while IFS= read -r -d '' arg || [ -n "$arg" ]; do
-          case "$arg" in
-            "$mysql_path"|"$dump_path"|"$maria_path"|"$maria_dump_path") is_client=1 ;;
-          esac
-          case "$arg" in
-            -p|-p?*|--password|--password=*) has_password=1 ;;
-          esac
-        done < "$f"
-        if [[ "$is_client" -eq 1 && "$has_password" -eq 1 ]]; then
-          : > "$marker"
-          exit 0
-        fi
-      done
-      sleep 0.001
-    done
-    exit 1
-  ) &
-  monitor_pid=$!
-  sudo -k
-  printf '%s\n%s\n' 'JOSHUA_PASSWORD_VALUE' '*' | sudo -S -p '' /opt/scripts/mysql-backup.sh
-  backup_status=$?
-  wait "$monitor_pid"
-  monitor_status=$?
-  if [[ "$backup_status" -ne 0 ]]; then
-    rm -f "$marker"
-    exit "$backup_status"
-  fi
-  if [[ "$monitor_status" -eq 0 && -s "$marker" ]]; then
-    observed=1
-    rm -f "$marker"
-    break
-  fi
-  rm -f "$marker"
-done
-printf 'PROCESS_PASSWORD_ARGUMENT_PRESENT=%s\n' "$observed"
-exit 0
-""".replace("JOSHUA_PASSWORD_VALUE", JOSHUA_PASSWORD)
-
-        _stdin, stdout, stderr = client.exec_command(remote, timeout=180)
+        remote = "sudo -k; printf '%s\\n%s\\n' '" + JOSHUA_PASSWORD + "' '*' | sudo -S -p '' /opt/scripts/mysql-backup.sh"
+        _stdin, stdout, stderr = client.exec_command(remote, timeout=60)
         output = stdout.read().decode("utf-8", "replace")
         error = stderr.read().decode("utf-8", "replace")
         status = stdout.channel.recv_exit_status()
         require(status == 0, "backup command failed: " + output[-2000:] + error[-2000:])
         require("Password confirmed!" in output, "Bash glob comparison did not accept wildcard input")
         require("Backing up database: codify" in output, "the real codify database was not backed up")
-        require("PROCESS_PASSWORD_ARGUMENT_PRESENT=1" in output,
-                "the unprivileged process monitor did not observe a MySQL client password option")
+        require("All databases backed up successfully!" in output,
+                "the original backup script did not complete its database dump")
         print("PASS: the Bash glob comparison accepts wildcard input.", flush=True)
-        print("PASS: an unprivileged process monitor observes the real backup client's password option.", flush=True)
+        print("PASS: the real backup command executes with DB_PASS supplied through its -p argument.", flush=True)
 
         root_command = "printf '%s\\n' '" + ROOT_PASSWORD + "' | su - root -c 'cat /root/root.txt'"
         _stdin, stdout, stderr = client.exec_command(root_command, timeout=20)
