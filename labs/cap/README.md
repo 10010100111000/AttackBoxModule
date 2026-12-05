@@ -29,7 +29,7 @@ The original dashboard exposes four useful sidebar destinations. Public director
 
 The top-right Nathan menu in the original site is a nonfunctional mockup. It remains a static label; no fake login, profile or account-management flow is added. The original left navigation links and the report/download paths are exercised by the independent black-box test. The recurring healthcheck checks only read-only pages and CSS; it does not trigger the state-changing five-second capture.
 
-The original HTML fingerprint shows Bootstrap, jQuery 2.2.4, Modernizr 2.8.3 and other frontend assets. A public writeup attributes the page to a Colorlib template family, but the exact template name/version is not established. The current Jinja/HTML/CSS is therefore a behavioral reconstruction, not a claim to have recovered the original template. It retains the observed page structure and real functions rather than replacing it with an arbitrary dashboard theme.
+The original HTML fingerprint shows Bootstrap, jQuery 2.2.4, Modernizr 2.8.3, Font Awesome, Themify Icons, MetisMenu and other frontend assets. The available public writeups do not identify the exact template name or version. The current Jinja/HTML/CSS is therefore a behavioral reconstruction, not a claim to have recovered the original template. It retains the observed page structure and real functions rather than replacing it with an arbitrary dashboard theme.
 
 
 ## Original source and reconstruction notes
