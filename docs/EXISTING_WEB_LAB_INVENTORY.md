@@ -2,26 +2,26 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 当前已合并 PR #219（HackNet）、PR #220（Outbound）、PR #221（Soulmate）、PR #223（Soulmate GHCR 发布）与 PR #224（Sau User-only），2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #210（Chemistry）、PR #219（HackNet）、PR #220（Outbound）、PR #221（Soulmate）、PR #223（Soulmate GHCR 发布）、PR #224（Sau User-only）与 PR #230（Cap Web 复查），2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **56 台 Lab**
+- **57 台 Lab**
 - **30 台统一 E2E 通过**
-- **21 台专用完整攻击链 CI 通过**
+- **22 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：51 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：52 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **52 / 54 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **52 / 55 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **61 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **136 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
@@ -30,6 +30,7 @@
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
 
+## 已通过 E2E（统一或 Lab 专用）
 ## 已通过 E2E（统一或 Lab 专用）
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
 | Artificial | [六阶段独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) | 单一 Ubuntu 20.04 目标 + 独立 UID 65534 攻击端，六阶段连续验证：真实 TensorFlow HDF5 Lambda -> SQLite 用户/模型记录 -> MD5/SSH User -> Backrest JWT -> Snapshot Restore/签名下载 -> Restic password-command UID 0 / Root。两份累积 Challenge 共用一台靶机；原题 User/Root 路径保留。镜像 403,301,796 bytes，运行内存 229.1 MiB，33 PIDs；攻击端镜像 325,672,859 bytes。原 Flask 源码部分不可得，路由/UI 按公开观察重建；Worker 部署不在本仓库验收范围。 |
@@ -40,6 +41,7 @@
 | Bountyhunter | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46288465048) | 单靶机、三个复用 Challenge、两枚版本化 Flag。真实 PHP/libxml XXE + php://filter -> development SSH/User Flag -> sudo Skytrain Python eval/Root Flag。Flag 由 CI 生成并烘焙进镜像，Manifest 与三个 Challenge 答案同步；entrypoint 不接受运行时 Flag 注入。镜像 30,141,287 bytes，运行内存 9.238 MiB，31 PIDs。只交付靶机镜像。 |
 | Cap | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029) |
 | Cat | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47202837446)、[main 最新复验](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870173) | 单靶机 Debian Bullseye / PHP 7.4 / SQLite / Apache / OpenSSH / Postfix / Gitea 1.22.0 / Chromium；注册投稿、管理员 Stored XSS、SQLite stacked-query 文件写入、Rosa/Axel SSH、Apache 日志凭据、sendmail、Gitea CVE-2024-6886 至 root 完整通过。三枚 1.0.0 Flag 与三个 Challenge 答案一致；镜像 352,325,657 bytes，运行样本 238.9 MiB / 86 PIDs。私有 Employee Management dashboard 的重建边界见 SOURCE-LOCK。 |
+| Chemistry | [扩展完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550318128) | 单一 Linux 目标容器；Home/Login/Register/Dashboard/Structure 正常业务、CIF 上传/解析/删除、内部 Monitor 的 CSS/JS 与 List Services 均通过。真实 pymatgen CVE-2024-23346 → SQLite 凭据 → SSH User → SSH 隧道 → aiohttp CVE-2024-23334 → SSH Root 完整链通过；两枚版本化 Flag、重启与持久化通过。镜像 219,910,309 bytes（约 209.7 MiB），稳态 107.6 MiB / 12 PIDs。GHCR 在 main 合并后发布。 |
 | Code | [PR #175 merged](https://github.com/10010100111000/AttackBoxModule/pull/175)、[main E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600517)、[main GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47005600357) | passed | 已在 main 单靶机独立 HTTP→User Flag→SQLite 凭据→SSH martin→真实 sudo Backy→Root Flag 全链验收；两枚 Flag 匹配 0.1.0 发布 Manifest。镜像 `code-latest` 及不可变 `code-sha-f76d222c7359` 已发布，digest `sha256:dd05161392cbf80b2e36729293930cbf6e73140e39879d2976e0dd134dca58cf`；无 Worker 变更。 |
 | CodePartTwo | [三阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731) | 三个渐进式 Challenge 共用一台 Ubuntu 20.04 单容器：js2py 0.74 Web 沙箱逃逸（TryToPwn 教学 Web Flag）→ SQLite MD5/Marco SSH User Flag → sudo NPBackup 3.0.1 / Restic 0.17.3 快照读取 Root Flag。正常业务、SQLite 重启持久化、Flag/Challenge 同步均通过；镜像 96,164,930 bytes，运行 64.93 MiB / 6 PIDs。PR #226 已合并，GHCR 镜像已发布；不发布公网端口或 Worker 变更。 |
 | Conversor | [PR #205](https://github.com/10010100111000/AttackBoxModule/pull/205) / [Root Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016385) / [GHCR](https://github.com/10010100111000/AttackBoxModule/actions/runs/47198016122) | E2E 通过 | Release 0.2.0 三阶段完整链已合并并发布。needrestart 3.7 / CVE-2024-48990 Root 需要目标容器私有 PID namespace 内的 per-target CAP_SYS_PTRACE；不使用 privileged、host PID、SYS_ADMIN 或 Docker Socket。镜像 269,313,560 bytes；运行样本 59.1 MiB / 68 PIDs。GHCR tag conversor-latest 与 conversor-sha-4ffbc8820950，digest sha256:5aac287fefd9973b9234f49e9dcfc6010dd0129f4da9e4e32496b0849d3a357a。 |

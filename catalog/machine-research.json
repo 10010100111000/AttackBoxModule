@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-05",
+  "updated_on": "2026-12-06",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Sau 已通过 PR #224 合并 main，GHCR 最新镜像与不可变标签 sau-sha-144696356248 已发布（CI #47488248014，digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7）。用户限定的 User 阶段完整玩家链、正常业务、Flag/Challenge 绑定和 Writeup 同步均通过；原机 Root/systemd Pager 阶段明确排除。下一台候选不自动启动，等待用户选择。",
+    "note": "Chemistry 的 PR #210 已完成扩展后的独立完整验收 CI #47550318128，当前等待与最新 main 同步后合并；合并后由 main 工作流发布 GHCR。下一台靶机选择仍按用户确认执行。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -303,6 +303,22 @@
         ],
         "merge_status": "merged_main_user_stage_only_ghcr_published",
         "note": "PR #224 merged as 14a2b7a68c67850baaea1c6a4320c8a791892c3c. User-only full-chain E2E #47487340876 passed. GHCR latest and immutable tag sau-sha-144696356248 published on main in CI #47488248014; digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7. Original Root/systemd Pager stage is explicitly excluded."
+      },
+      {
+        "platform": "htb",
+        "id": "chemistry",
+        "name": "Chemistry",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "queue_order": null,
+        "scope": "faithful_single_machine_reconstruction",
+        "intended_stages": [
+          "CIF upload and real pymatgen CVE-2024-23346 code execution as app; recover the live SQLite account hash and obtain rosa SSH access/User Flag",
+          "Discover loopback-only aiohttp 3.9.1 monitoring service; reach it through a player-controlled tunnel and exploit CVE-2024-23334 static path traversal to recover root SSH key and Root Flag"
+        ],
+        "merge_status": "pr_210_open_full_chain_e2e_passed",
+        "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
+        "note": "One Linux target container; two immutable Flags; two progressive Challenges. The extended independent player E2E #47550318128 verifies normal CIF Analyzer business and Monitor interactions, the complete CIF-to-Root chain, exact Flags, and restart persistence. Target image 219,910,309 bytes (~209.7 MiB), steady-state 107.6 MiB / 12 PIDs. GHCR after merge."
       }
     ],
     "selected_next_new_lab": null

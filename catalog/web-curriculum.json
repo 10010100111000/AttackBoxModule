@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-05",
+  "updated_on": "2026-12-06",
   "main_snapshot_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -729,6 +729,50 @@
       "e2e_ci_workflow": ".github/workflows/cap-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46066988029",
       "e2e_ci_commit": "cc3d5f8bf2ebbf7507243ee615a96a4413446e26"
+    },
+    {
+      "id": "chemistry",
+      "path": "labs/chemistry",
+      "track": "web",
+      "provisional_difficulty": "easy",
+      "primary_category": "command_injection",
+      "secondary_categories": [
+        "file_read",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": null,
+      "note": "Chemistry 单目标单容器实现已通过扩展后的独立完整验收 CI #47550318128：正常 CIF Analyzer 业务与 Monitor 交互、完整 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root 链、Flag/Challenge 一致性、重启健康及业务数据持久性。目标镜像 219,910,309 bytes（约 209.7 MiB），稳态 107.6 MiB / 12 PIDs。等待合并后由 main 发布 GHCR。",
+      "variant_profile": {
+        "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
+        "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
+        "key_constraint_or_mechanism": "CIF transformation string reaches pymatgen's vulnerable eval() path; root-owned internal aiohttp static route uses follow_symlinks=True",
+        "attack_path": "CIF upload -> pymatgen CVE-2024-23346 arbitrary Python code execution as app -> SQLite credential recovery -> SSH rosa/User Flag -> SSH local tunnel to loopback monitor -> aiohttp CVE-2024-23334 path traversal -> root SSH private key -> Root Flag",
+        "incremental_learning_value": "One machine links a real scientific file parser vulnerability, credential recovery, SSH pivoting, local port forwarding and a separate internal static-file traversal boundary.",
+        "confidence": "Public HTB writeups and upstream advisories informed the reconstruction. Runtime/source differences are pinned in source-lock.json; the complete independent player chain and normal business passed dedicated Lab CI."
+      },
+      "skill_mapping_stage": "not_started",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47550318128",
+      "e2e_ci_commit": "c2c93d90776b52185bc92d9aa23df8666fc5418e",
+      "challenge_slugs": [
+        "chemistry-web",
+        "chemistry-linux"
+      ]
     },
     {
       "id": "code",
