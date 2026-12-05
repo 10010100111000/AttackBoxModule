@@ -75,8 +75,8 @@ RUN set -eux; \
     chown -R root:victor /home/victor/pollution_api; \
     chmod 0750 /home/victor/pollution_api; \
     find /home/victor/pollution_api -type f -exec chmod 0640 {} \;; \
-    chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \\
-    ln -sf /usr/local/bin/node /usr/bin/node; \\
+    chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \
+    ln -sf /usr/local/bin/node /usr/bin/node; \
     printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/public/.htpasswd; \
     chown root:root /var/www/developers/public/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
     a2enmod proxy proxy_fcgi rewrite headers auth_basic authn_file; \
