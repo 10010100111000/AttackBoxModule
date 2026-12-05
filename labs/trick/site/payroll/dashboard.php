@@ -17,7 +17,7 @@ $summary = $summaryResult instanceof mysqli_result
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Payroll Overview</title><link rel="stylesheet" href="/assets/payroll.css"></head>
 <body><main class="dashboard">
-<header class="panel-nav"><strong>Payroll Management System</strong><nav class="menu" aria-label="Payroll navigation"><a class="current" href="/dashboard.php">Overview</a><a href="/employees.php">Employees</a><a href="/payroll.php">Payroll records</a><a href="/logout.php">Sign out</a></nav></header>
+<header class="panel-nav"><strong>Payroll Management System</strong><nav class="menu" aria-label="Payroll navigation"><a class="current" href="/dashboard.php">Overview</a><a href="/attendance.php">Attendance</a><a href="/payroll.php">Payroll List</a><a href="/employees.php">Employee List</a><a href="/department.php">Department List</a><a href="/position.php">Position List</a><a href="#">Allowance List</a><a href="#">Deduction List</a><a href="#">Users</a><a href="/logout.php">Sign out</a></nav></header>
 <section class="panel wide"><p class="kicker">ADMINISTRATION</p><h1>Payroll overview</h1><p class="muted">Manage employee records and payroll entries for your organization.</p>
 <div class="stats"><article><span>Employees</span><strong><?= (int)$summary['employees'] ?></strong></article><article><span>Pending reviews</span><strong><?= (int)$summary['pending'] ?></strong></article><article><span>Approved records</span><strong><?= (int)$summary['approved'] ?></strong></article><article><span>Payroll total</span><strong>$<?= number_format((float)$summary['total'], 2) ?></strong></article></div>
 </section>
