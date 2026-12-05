@@ -16,7 +16,20 @@ FALLBACK = "/static/cover-placeholder.svg"
 
 @app.get("/")
 def home():
-    return render_template("home.html")
+    query = request.args.get("q", "").strip()
+    search_notice = "Search is not available in this preview." if query else None
+    return render_template("home.html", search_notice=search_notice, newsletter_notice=None)
+
+
+@app.post("/newsletter")
+def newsletter():
+    # The original site displayed a newsletter form but did not actually
+    # process subscriptions. Keep the visible interaction safe and explicit.
+    return render_template(
+        "home.html",
+        search_notice=None,
+        newsletter_notice="Newsletter delivery is not connected in this training copy."
+    )
 
 @app.get("/about")
 def about():
@@ -121,21 +134,27 @@ def upload():
 def submission_status():
     receipt = request.args.get("receipt", "").strip()
     if not receipt:
-        return render_template("submission_status.html", submission=None)
+        return render_template("submission_status.html", submission=None, receipt="", error=None)
     if not re.fullmatch(r"[0-9a-f]{32}", receipt):
-        abort(404)
+        return render_template(
+            "submission_status.html", submission=None, receipt=receipt,
+            error="That receipt ID is not valid. Please check it and try again."
+        )
     connection = open_submission_db()
     try:
         item = connection.execute(
             "SELECT receipt, bookname, email, state, received_at, cover_path "
             "FROM submissions WHERE receipt = ?", (receipt,)
         ).fetchone()
-        if item is None:
-            abort(404)
-        submission = dict(item)
+        submission = dict(item) if item is not None else None
     finally:
         connection.close()
-    return render_template("submission_status.html", submission=submission)
+    if submission is None:
+        return render_template(
+            "submission_status.html", submission=None, receipt=receipt,
+            error="We couldn't find a submission with that receipt ID. Check the ID and try again."
+        )
+    return render_template("submission_status.html", submission=submission, receipt=receipt, error=None)
 
 
 @app.post("/upload-cover")
