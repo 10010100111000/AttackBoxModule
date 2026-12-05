@@ -72,13 +72,13 @@
 
 - **Node.js 26 LTS**：使用受支持的 LTS 运行时，不采用 Alpha 版本。
 - **Node.js 原生 `node:http`**：直接处理请求行、请求头、路由和响应，减少框架中间层，便于学员看懂漏洞根因。
-- **Node.js 原生 `node:sqlite`**：不额外部署数据库或引入 ORM；一个本地数据库文件，初始化简单，适合单容器。Node 26 中该 API 为 Release Candidate，第一版只使用基础 Database/Statement API，并通过 CI 固定版本验证。
+- **better-sqlite3 + SQLite**：只保留一个成熟的数据库驱动，不额外部署数据库或引入 ORM；一个本地数据库文件，初始化简单，适合单容器。固定支持 Node 26 的版本。
 - **原生 HTML 模板函数**：服务端直接渲染页面，不拆 React/Vue 前后端，不引入 EJS 等模板依赖。
 - **Nginx**：真实反向代理、Host/Forwarded 头透传、缓存和协议入口；不制作 Nginx 自身 CVE。
 - **Bootstrap / Tabler 风格的本地静态 UI**：以现成样式为主，避免把时间花在复杂前端工程。
 - 所有依赖固定版本和 lockfile；最终版本以构建验证时的稳定版本为准。
 
-Node 26 在 2026-10 已进入 LTS；Node 官方提供 `node:http` 与 `node:sqlite`，无需额外 Web 框架、模板引擎、ORM 或数据库驱动。`node:sqlite` 在 Node 26 为 Release Candidate，必须在目标镜像和 CI 中固定 Node 26 小版本并验证。参考：[Node.js Releases](https://nodejs.org/en/about/previous-releases)、[Node.js SQLite API](https://nodejs.org/api/sqlite.html)。
+Node 26 在 2026-10 已进入 LTS；Node 官方提供 `node:http`，不需要 Express 等 Web 框架。数据库只使用 `better-sqlite3` 一个依赖；该项目的 12.10.0 发布记录明确加入 Node 26 预构建支持，当前版本线继续维护。参考：[Node.js Releases](https://nodejs.org/en/about/previous-releases)、[better-sqlite3 Releases](https://github.com/WiseLibs/better-sqlite3/releases)。
 
 ### 业务模块（控制在教学所需范围）
 
