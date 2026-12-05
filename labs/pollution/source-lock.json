@@ -1,42 +1,55 @@
 {
   "schema_version": 1,
   "machine": "HTB Pollution",
-  "status": "research_and_implementation_started",
+  "status": "implementation_underway",
   "source_url": "https://www.hackthebox.com/machines/Pollution",
   "primary_writeup": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
   "original_observations": {
-    "os": "Debian 11 Bullseye, inferred from OpenSSH 8.4p1 Debian 5+deb11u1 and Apache 2.4.54",
+    "os": "Debian 11 Bullseye, inferred from observed OpenSSH and Apache package versions",
     "kernel": "5.10.149-2-amd64 observed in the walkthrough",
     "external_services": [
       {"port": 22, "service": "OpenSSH", "version": "8.4p1 Debian 5+deb11u1"},
       {"port": 80, "service": "Apache", "version": "2.4.54 Debian"},
-      {"port": 6379, "service": "Redis", "version": "not established by reviewed source"}
+      {"port": 6379, "service": "Redis", "version": "not established; AUTH required"}
     ],
     "virtual_hosts": ["collect.htb", "forum.collect.htb", "developers.collect.htb"],
-    "web_components": ["company website", "MyBB employee forum", "PHP developers portal"],
-    "redis": "Authenticated Redis stores PHP session data",
-    "php": "PHP 8.1 FPM; separate www-data and victor pools; victor listens on 127.0.0.1:9000",
+    "web_components": ["Collect company site", "MyBB employee forum", "PHP developers portal"],
+    "redis": "Externally reachable TCP/6379; authenticated; PHP session handler stores sessions in Redis",
+    "php": "PHP 8.1 FPM; www-data pool uses a Unix socket; victor pool listens on 127.0.0.1:9000",
     "internal_api": "Node.js/Express API listening on 127.0.0.1:3000 and running as root inside the target",
-    "prototype_pollution": "Untrusted JSON is merged into a message object using Lodash merge before a child-process execution context is affected; exact dependency version must be pinned from package-lock evidence"
+    "api_routes": ["/documentation", "/auth/register", "/auth/login", "/client", "/admin/messages", "/admin/messages/send"],
+    "prototype_pollution": "Admin message handler merges untrusted JSON into a normal object and then invokes child_process.exec; original package-lock version was not recovered"
+  },
+  "reconstruction_pins": {
+    "base_image": "php:8.1.13-fpm-bullseye",
+    "debian_snapshot": "2022-12-03",
+    "mybb": {
+      "version": "1.8.32",
+      "tag": "mybb_1832",
+      "commit": "c3c474a5b70f9fb4bb368b5b58c623b1c9e2fc16"
+    },
+    "node": "16.20.2",
+    "lodash": "4.17.4",
+    "redis_php_extension": "5.3.7"
   },
   "reconstruction_boundaries": [
-    "The complete original website source has not been recovered from the reviewed public sources.",
-    "Rebuild the normal business surfaces from public observations and label reconstructed additions honestly.",
-    "Do not claim a precise Redis version without package/build evidence.",
-    "Do not claim a precise Lodash version until the original lockfile or equivalent primary evidence is obtained.",
-    "Use real PHP XML parsing, Redis session storage, PHP filter behavior, FastCGI protocol and Node.js object merge behavior; no fake endpoints or payload-triggered canned responses.",
-    "Container root is not host root; keep all privileged services isolated inside one target container."
+    "The complete original Collect and developers website source has not been recovered from the reviewed public sources.",
+    "MyBB 1.8.32 is an upstream pinned reconstruction choice; the original installed MyBB patch release is not claimed as independently verified.",
+    "The original Node package-lock version was not recovered. Lodash 4.17.4 is a deliberate affected-version pin for the reconstruction, not an asserted original version.",
+    "The main Collect and developer login business surfaces are reconstructed; routes, protocol behavior and trust boundaries are based on public observations.",
+    "Use real PHP XML parsing, Redis session storage, PHP filter behavior, FastCGI protocol and Node.js object merge behavior; no fake endpoints or canned command output.",
+    "Container root is not host root; all privileged behavior remains inside one isolated target container."
   ],
   "references": [
     "https://www.hackthebox.com/machines/Pollution",
-    "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html"
+    "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
+    "https://github.com/mybb/mybb/tree/mybb_1832"
   ],
   "verification": {
-    "status": "not_started",
-    "build": null,
-    "health": null,
-    "business_smoke": null,
-    "flag_consistency": null,
-    "player_path_e2e": null
+    "build": "pending",
+    "health": "pending",
+    "business_smoke": "pending",
+    "flag_consistency": "pending",
+    "player_path_e2e": "pending"
   }
 }
