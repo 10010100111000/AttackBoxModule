@@ -14,12 +14,30 @@
 
 The reconstructed Flask Web app already used genuine `ifconfig`, `netstat`, `tcpdump` and downloadable PCAP files, but its dashboard claimed “Security Events: 1”, “Failed Login Attempts: 0” and “Active Sessions: 1” through constants with no backing data. The dashboard now reports actual live-capture counts, packets in the latest PCAP and network-interface count, and lists up to eight real recent captures with working View and Download links. It shows a meaningful empty state before a new capture is recorded. The historical build-time `0.pcap` belongs to another capture session and is deliberately not listed as part of the current user's recent monitoring history. The **original unauthenticated `/data/<id>` and `/download/<id>` IDOR routes and real FTP credential PCAP remain unchanged**, preserving the intended discovery and exploitation path. The existing network-only E2E checks the empty state, live capture, dynamic listing, lack of direct seeded-ID disclosure, and the original User/Root stages.
 
+## Public Web surface and provenance
+
+The original dashboard exposes four useful sidebar destinations. Public directory enumeration did not reveal additional business pages, so the reconstruction keeps these real monitoring pages rather than inventing unrelated About, Blog or account pages.
+
+| Visible entry | Route | Behavior |
+|---|---|---|
+| Dashboard | \`/\`, \`/dashboard\` | Live capture count, latest PCAP packet summary, interface count and recent captures |
+| Security Snapshot | \`/capture\` | Runs a real five-second \`tcpdump\` capture, then redirects to its report |
+| IP Config | \`/ip\` | Displays actual \`ifconfig\` output |
+| Network Status | \`/netstat\` | Displays actual \`netstat -an\` output |
+| Capture report | \`/data/<id>\` | Shows packet summary and a working PCAP download link |
+| PCAP download | \`/download/<id>\` | Returns the corresponding PCAP file |
+
+The top-right Nathan menu in the original site is a nonfunctional mockup. It remains a static label; no fake login, profile or account-management flow is added. The original left navigation links and the report/download paths are exercised by the independent black-box test. The recurring healthcheck checks only read-only pages and CSS; it does not trigger the state-changing five-second capture.
+
+The original HTML fingerprint shows Bootstrap, jQuery 2.2.4, Modernizr 2.8.3 and other frontend assets. A public writeup attributes the page to a Colorlib template family, but the exact template name/version is not established. The current Jinja/HTML/CSS is therefore a behavioral reconstruction, not a claim to have recovered the original template. It retains the observed page structure and real functions rather than replacing it with an arbitrary dashboard theme.
+
+
 ## Original source and reconstruction notes
 
 - Original writeup and observed route behavior: https://0xdf.gitlab.io/2021/10/02/htb-cap.html ; https://ch3sh.github.io/hackthebox/HTB-Cap/ ; IppSec video: https://www.youtube.com/watch?v=O_z6o2xuvlw
 - Official retired machine: https://www.hackthebox.com/machines/cap
 - Original Flask `app.py` is not publicly released. This lab independently reconstructs the observed routes and behavior; it does not claim to contain HTB's original application source. The seed PCAP is captured from a real vsftpd login session during the build, and live `/capture` requests invoke real tcpdump.
-- Runtime uses Alpine + Python 3.8, vsftpd, OpenSSH, tcpdump and Gunicorn. The original machine used Ubuntu 20.04, vsftpd 3.0.3 and OpenSSH 8.2. The web behavior and Python capability path are preserved; package fingerprints may differ.
+- Runtime uses Alpine + Python 3.8, vsftpd, OpenSSH, tcpdump and Flask/Werkzeug. The original machine used Ubuntu 20.04, vsftpd 3.0.3, OpenSSH 8.2 and Gunicorn. This reconstruction runs the Flask development server directly; the HTTP-server fingerprint differs, while the observed Web routes and Python capability path are preserved.
 
 ## Build
 
