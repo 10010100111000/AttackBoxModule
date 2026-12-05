@@ -57,6 +57,8 @@ for path, expected_content in public_pages.items():
         assert response.status == 200, (path, response.status)
         for expected in expected_content:
             assert expected in page, (path, expected)
+        if path == "/":
+            assert b"How to" not in page, "the default WonderCMS menu label must match the seeded page title"
 print("PASS: Home, About, Submission Guidelines and Contact routes render with working navigation", flush=True)
 
 for path in ("/review-proof.php", "/data/database.js"):
