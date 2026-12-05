@@ -2,137 +2,124 @@
 
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
 const _ = require('lodash');
 const { exec } = require('child_process');
 const { Sequelize, DataTypes } = require('sequelize');
 
-const JWT_SECRET = 'collect-internal-api-jwt-secret-2022';
+const SECRET = 'JWT_COLLECT_124_SECRET_KEY';
 const sequelize = new Sequelize('pollution_api', 'webapp_user', 'Str0ngP4ssw0rdB*12@1', {
   host: '127.0.0.1',
   dialect: 'mysql',
-  logging: false,
-  pool: { max: 5, min: 0, idle: 10000 }
+  logging: false
 });
 
 const User = sequelize.define('User', {
   id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true },
   username: { type: DataTypes.STRING(64), unique: true, allowNull: false },
-  password_hash: { type: DataTypes.STRING(255), allowNull: false },
+  password: { type: DataTypes.STRING(255), allowNull: false },
   role: { type: DataTypes.STRING(16), allowNull: false, defaultValue: 'user' }
-}, { tableName: 'users', timestamps: false });
+}, { tableName: 'users' });
 
 const Message = sequelize.define('Message', {
   id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true },
-  user_id: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
-  message_text: { type: DataTypes.TEXT, allowNull: false }
-}, { tableName: 'messages', timestamps: false });
+  text: { type: DataTypes.TEXT, allowNull: false },
+  user_sent: { type: DataTypes.STRING(64), allowNull: false }
+}, { tableName: 'messages' });
 
 const app = express();
 app.use(express.json({ limit: '64kb' }));
 
-function issueToken(user) {
-  return jwt.sign({ id: user.id, username: user.username, role: user.role }, JWT_SECRET, { expiresIn: '8h' });
+function signToken(user) {
+  return jwt.sign({ user: user.username, is_auth: true, role: user.role }, SECRET, { expiresIn: 3600 });
 }
-function requireToken(req, res, next) {
-  const header = String(req.headers.authorization || '');
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!token) return res.status(401).json({ error: 'bearer token required' });
-  try {
-    req.identity = jwt.verify(token, JWT_SECRET);
-    return next();
-  } catch (_) {
-    return res.status(401).json({ error: 'invalid or expired token' });
+function decodeToken(token) {
+  try { return jwt.verify(token, SECRET); } catch (_) { return false; }
+}
+async function requireIdentity(req, res, next) {
+  const decoded = decodeToken(String(req.headers['x-access-token'] || ''));
+  if (!decoded) return res.status(401).json({ Status: 'Error', Message: 'Invalid token' });
+  const user = await User.findOne({ where: { username: decoded.user, role: decoded.role } });
+  if (!user || user.username !== decoded.user) return res.status(401).json({ Status: 'Error', Message: 'User not found' });
+  req.identity = decoded;
+  return next();
+}
+async function requireAdmin(req, res, next) {
+  const decoded = decodeToken(String(req.headers['x-access-token'] || ''));
+  if (!decoded) return res.status(401).json({ Status: 'Error', Message: 'Invalid token' });
+  const user = await User.findOne({ where: { username: decoded.user, role: decoded.role } });
+  if (!user || user.role !== 'admin' || decoded.role !== 'admin') {
+    return res.status(403).json({ Status: 'Error', Message: 'Administrator access required' });
   }
-}
-function requireAdmin(req, res, next) {
-  if (!req.identity || req.identity.role !== 'admin') return res.status(403).json({ error: 'administrator role required' });
+  req.identity = decoded;
   return next();
 }
 
+app.get('/', (_req, res) => {
+  res.json({ Status: 'Ok', Message: 'Read documentation from api in /documentation' });
+});
 app.get('/health', (_req, res) => res.type('text').send('ok'));
-app.get('/documentation', (_req, res) => res.json({
-  service: 'Collect Internal API',
-  version: '1.4.2',
-  endpoints: [
-    'POST /auth/register',
-    'POST /auth/login',
-    'GET /client',
-    'GET /admin/messages',
-    'POST /admin/messages/send'
-  ]
-}));
+app.get('/documentation', (_req, res) => {
+  res.json([
+    { Route: '/', Method: 'GET', Parameters: 'None' },
+    { Route: '/auth/register', Method: 'POST', Parameters: 'username, password' },
+    { Route: '/auth/login', Method: 'POST', Parameters: 'username, password' },
+    { Route: '/client', Method: 'POST', Parameters: 'x-access-token' },
+    { Route: '/admin/messages', Method: 'POST', Parameters: 'id (optional)' },
+    { Route: '/admin/messages/send', Method: 'POST', Parameters: 'text' }
+  ]);
+});
 
 app.post('/auth/register', async (req, res) => {
-  try {
-    const username = String(req.body.username || '').trim();
-    const password = String(req.body.password || '');
-    if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username) || password.length < 10) {
-      return res.status(400).json({ error: 'invalid registration details' });
-    }
-    const password_hash = await bcrypt.hash(password, 10);
-    const user = await User.create({ username, password_hash, role: 'user' });
-    return res.status(201).json({ id: user.id, username: user.username, role: user.role });
-  } catch (error) {
-    return res.status(409).json({ error: 'account could not be registered' });
-  }
+  const username = String(req.body.username || '').trim();
+  const password = String(req.body.password || '');
+  if (!username || !password) return res.status(400).json({ Status: 'Error', Message: 'Missing parameters' });
+  const existing = await User.findOne({ where: { username } });
+  if (existing) return res.status(409).json({ Status: 'This user already exists' });
+  await User.create({ username, password, role: 'user' });
+  exec('/home/victor/pollution_api/log.sh log_register');
+  return res.json({ Status: 'Ok' });
 });
 
 app.post('/auth/login', async (req, res) => {
   const username = String(req.body.username || '');
   const password = String(req.body.password || '');
-  const user = await User.findOne({ where: { username } });
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-    return res.status(401).json({ error: 'credentials rejected' });
+  const user = await User.findOne({ where: { username, password } });
+  if (!user) return res.status(401).json({ Status: 'Error', Message: 'Invalid credentials' });
+  exec('/home/victor/pollution_api/log.sh log_login');
+  const token = signToken(user);
+  return res.json({ Status: 'Ok', Header: { 'x-access-token': token } });
+});
+
+app.post('/client', requireIdentity, (_req, res) => {
+  res.json({ Status: 'Ok', Message: 'This route is under development' });
+});
+
+app.use('/admin', requireAdmin);
+app.get('/admin', (_req, res) => {
+  res.json({ Status: 'Ok', Message: 'Read documentation from api in /documentation' });
+});
+app.post('/admin/messages', async (req, res) => {
+  let result;
+  if (req.body.id) {
+    result = await Message.findAll({ where: { id: req.body.id }, raw: true });
+  } else {
+    result = await Message.findAll({ raw: true });
   }
-  return res.json({ token: issueToken(user), user: { id: user.id, username: user.username, role: user.role } });
+  return res.json(result.map((row) => ({ ID: row.id, Message: JSON.parse(row.text) })));
 });
-
-app.get('/client', requireToken, (req, res) => {
-  res.json({ id: req.identity.id, username: req.identity.username, role: req.identity.role });
-});
-
-app.get('/admin/messages', requireToken, requireAdmin, async (_req, res) => {
-  const messages = await Message.findAll({ order: [['id', 'DESC']], limit: 50 });
-  res.json(messages);
-});
-
-app.post('/admin/messages/send', requireToken, requireAdmin, async (req, res) => {
-  const message = {
-    user_id: Number(req.identity.id),
-    message_text: String(req.body.message_text || 'Integration review request')
-  };
-
-  // Intentional vulnerable merge from the original application pattern.
-  // The later child-process call consumes default options without a
-  // null-prototype options object, preserving the server-side gadget.
+app.post('/admin/messages/send', async (req, res) => {
+  if (!req.body.text) return res.json({ Status: 'Error', Message: 'Parameter text not found' });
+  const message = { user_sent: req.identity.user, title: 'Message for admins' };
   _.merge(message, req.body);
-
-  exec('/home/victor/pollution_api/log.sh log_message', (error, stdout, stderr) => {
-    if (error) {
-      console.error('[message-log] child process returned an error');
-    }
-    if (stdout) console.log(stdout.trim());
-    if (stderr) console.error(stderr.trim());
-  });
-
-  try {
-    const saved = await Message.create({
-      user_id: Number(message.user_id || req.identity.id),
-      message_text: String(message.message_text || 'Integration review request')
-    });
-    return res.status(201).json({ status: 'message accepted', id: saved.id });
-  } catch (error) {
-    return res.status(500).json({ error: 'message could not be stored' });
-  }
+  exec('/home/victor/pollution_api/log.sh log_message');
+  await Message.create({ text: JSON.stringify(message), user_sent: req.identity.user });
+  return res.json({ Status: 'Ok' });
 });
 
 async function start() {
   await sequelize.authenticate();
   await sequelize.sync();
-  app.listen(3000, '127.0.0.1', () => {
-    console.log('Collect internal API listening on 127.0.0.1:3000');
-  });
+  app.listen(3000, '127.0.0.1', () => console.log('Listen on http://localhost:3000'));
 }
 start().catch((error) => {
   console.error('Collect API startup failed:', error.message);
