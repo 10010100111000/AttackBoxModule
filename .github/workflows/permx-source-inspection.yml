@@ -57,6 +57,16 @@ jobs:
           done
           echo '## Directory breakdown (largest nested directories)' 
           du -h --max-depth=3 app/Resources/public web/assets vendor/mpdf vendor/alchemy vendor/emojione main/lang main/img/icons plugin/h5p 2>/dev/null | sort -h | tail -n 80
+          echo '## Potential duplicate public asset trees'
+          if diff -qr app/Resources/public/assets web/assets > /tmp/assets-diff.txt; then
+            echo 'ASSET_TREES_IDENTICAL=true'
+          else
+            echo 'ASSET_TREES_IDENTICAL=false'
+            sed -n '1,40p' /tmp/assets-diff.txt
+          fi
+          echo '## MathJax font breakdown'
+          du -h --max-depth=2 web/assets/MathJax/fonts 2>/dev/null | sort -h | tail -n 40
+          echo "GIT_DIR_SIZE=$(du -sh .git | cut -f1)"
           echo '## Composer package inventory'
           python3 - <<'PY'
           import json
@@ -70,7 +80,8 @@ jobs:
               print('DEV', package['name'], package['version'])
           PY
           echo '## Largest files'
-          find app main plugin vendor web -type f -printf '%s %p\n' 2>/dev/null | sort -nr | head -n 40
+          find app main plugin vendor web -type f -printf '%s %p\n' 2>/dev/null | sort -nr > /tmp/permx-largest-files.txt
+          sed -n '1,40p' /tmp/permx-largest-files.txt
           echo "ROOT_SIZE=$(du -sh . | cut -f1)"
           echo "TOP_LEVEL_ENTRIES=$(find . -mindepth 1 -maxdepth 1 -printf '%f ' | sort)"
           echo "BIGUPLOAD_SHA256=$(sha256sum main/inc/lib/javascript/bigupload/inc/bigUpload.php | cut -d' ' -f1)"
