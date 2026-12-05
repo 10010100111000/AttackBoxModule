@@ -107,6 +107,13 @@ def capture():
         remote_ip = re.sub(r"[^0-9a-fA-F:.]", "", str(request.remote_addr or "127.0.0.1"))
         command = "timeout 5 tcpdump -w " + outfile + " -i any host " + remote_ip
         os.system(command)
+        # The target entrypoint uses umask 077 for private instance Flags.
+        # tcpdump creates the capture as temporary UID 0, so hand ownership
+        # back to the web user before dropping privileges; otherwise the
+        # report works but send_file() fails with HTTP 500 on the new PCAP.
+        if os.path.isfile(outfile):
+            os.chown(outfile, APP_UID, APP_UID)
+            os.chmod(outfile, 0o600)
     finally:
         os.setuid(APP_UID)
     return redirect(url_for("data", capture_id=pcap_id))
