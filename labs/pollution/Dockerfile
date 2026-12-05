@@ -52,6 +52,7 @@ COPY developers/ /var/www/developers/
 COPY scripts/entrypoint.sh /usr/local/bin/pollution-entrypoint
 COPY scripts/install_mybb.py /opt/pollution/install_mybb.py
 COPY scripts/seed_forum.php /opt/pollution/seed_forum.php
+COPY scripts/seed_databases.php /opt/pollution/seed_databases.php
 COPY sql/init.sql /opt/pollution/init.sql
 COPY flags/ /opt/pollution/flags/
 
