@@ -1,6 +1,6 @@
 # HTB Codify — 单容器 Linux 靶机
 
-**状态：完整 Web → User → Root 攻击链、普通业务、六个页面、内部链接和容器重启持久化均已通过 GitHub Actions。** 当前工作分支为 `lab/htb-codify`，已提交 PR [#232](https://github.com/10010100111000/AttackBoxModule/pull/232)，正在完成全仓库课程目录与 Writeup 集成检查。
+**状态：完整 Web → User → Root 攻击链、普通业务、六个页面、内部链接和容器重启持久化均已通过 GitHub Actions。** 当前工作分支为 `lab/htb-codify`，已通过 PR [#232](https://github.com/10010100111000/AttackBoxModule/pull/232) 合并 main（c9e37cf8eae1b83e8b97974ffa0b427bcb236884），GHCR 镜像已发布。
 
 ## 来源与真实性
 
@@ -111,9 +111,11 @@ CI 入口：
 - [Codify sudo → Root 独立验收](https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-root-stage.yml)
 
 最新通过记录：
-- E2E：[#47564001503](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001503)
-- Smoke：[#47564001568](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001568)
-- Root：[#47564001484](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001484)
+- E2E：[#47564442575](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575)
+- Smoke：[#47564442523](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523)
+- Root：[#47564442553](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553)
+- 课程目录：[#47564809585](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809585)
+- Writeup 同步：[#47564809633](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809633)
 
 ## 验收边界与已知偏差
 

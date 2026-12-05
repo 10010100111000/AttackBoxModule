@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "codify",
-  "status": "validated_pending_pr",
+  "status": "merged_main_ghcr_published",
   "selected_on": "2026-12-05",
   "references": {
     "htb_machine": "https://www.hackthebox.com/machines/codify",
@@ -157,16 +157,19 @@
     "ssh_user_flag": "passed",
     "root_flag": "passed",
     "restart_persistence_for_both_flags": "passed",
-    "e2e_run_id": 47564001503,
-    "smoke_run_id": 47564001568,
-    "root_run_id": 47564001484,
+    "e2e_run_id": 47564442575,
+    "smoke_run_id": 47564442523,
+    "root_run_id": 47564442553,
     "sudo_bash_glob": "passed",
     "backup_client_cli_password_argument_source": "passed",
     "real_backup_execution": "passed",
     "root_credential_reuse": "passed",
     "process_list_observation": "not dynamically asserted by CI; the exact attached -p argument in the real backup script is checked, and the backup is executed",
     "web_curriculum_consistency": "passed",
-    "writeup_consistency": "passed"
+    "writeup_consistency": "passed",
+    "web_curriculum_run_id": 47564809585,
+    "writeup_consistency_run_id": 47564809633,
+    "image_publish_run_id": 47564809692
   },
   "known_gaps": [
     "Original editor source and complete HTML templates were not located; ordinary UI is reconstructed from public evidence.",
@@ -179,5 +182,11 @@
     "Root-stage CI validates the real backup script's attached -p DB_PASS argument and executes the backup; it does not race to assert the short-lived process-list observation, which remains the learner's intended technique."
   ],
   "rebased_onto_main_commit": "801c3394d0497b81f586ea51d038683022154a0b",
-  "pr_head_commit": "ac87379670d7e40446d3e79f8d0463663df2e217"
+  "pr_head_commit": "ac87379670d7e40446d3e79f8d0463663df2e217",
+  "main_merge_commit": "c9e37cf8eae1b83e8b97974ffa0b427bcb236884",
+  "pr_number": 232,
+  "published_image": "ghcr.io/10010100111000/attackbox-labs:codify-latest",
+  "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1",
+  "published_image_digest": "sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59",
+  "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692"
 }

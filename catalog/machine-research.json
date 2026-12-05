@@ -101,16 +101,16 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "codify",
-    "note": "HTB Codify is the user-selected next Lab. Implementation is complete, PR #232 is rebased onto current main, and player E2E/Smoke/Root plus curriculum and Writeup integration checks pass. Awaiting merge; GHCR publication has not occurred.",
+    "recommended_next": "await_user_selection",
+    "note": "HTB Codify is complete and merged into main via PR #232 (c9e37cf8eae1b83e8b97974ffa0b427bcb236884). GHCR latest and immutable tags were published in https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692; digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59. Await explicit user selection for the next Lab.",
     "items": [
       {
         "platform": "htb",
         "id": "codify",
         "name": "Codify",
-        "status": "implementation_in_progress",
+        "status": "completed",
         "priority": "P1",
-        "queue_order": 1,
+        "queue_order": null,
         "branch": "lab/htb-codify",
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://0xdf.gitlab.io/2024/04/06/htb-codify.html",
@@ -119,8 +119,8 @@
           "SQLite bcrypt hash discovery, Hashcat recovery, OpenSSH joshua and User Flag",
           "Sudo backup script Bash glob bypass, MySQL client -p argument disclosure, credential reuse and Root Flag"
         ],
-        "merge_status": "not_merged",
-        "note": "Selected by the user and implemented on lab/htb-codify. PR #232 is open and rebased onto main at ac87379670d7e40446d3e79f8d0463663df2e217. Player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001503, normal-business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001568, sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001484, curriculum consistency and writeup consistency all pass. Awaiting merge; GHCR has not been published."
+        "merge_status": "merged_main_ghcr_published",
+        "note": "PR #232 merged into main as c9e37cf8eae1b83e8b97974ffa0b427bcb236884. PR-head E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575, Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523, Root https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553, curriculum https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809585, Writeup https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809633 all passed. GHCR published ghcr.io/10010100111000/attackbox-labs:codify-latest and immutable tag ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1; digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59. Image size 358,927,710 bytes."
       },
       {
         "platform": "htb",
@@ -13380,12 +13380,5 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": {
-    "platform": "htb",
-    "id": "codify",
-    "name": "Codify",
-    "branch": "lab/htb-codify",
-    "status": "pr_open",
-    "selected_on": "2026-12-05"
-  }
+  "selected_next_new_lab": null
 }

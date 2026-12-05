@@ -3,6 +3,7 @@ name: Codify normal-business smoke
 on:
   push:
     branches:
+      - main
       - lab/htb-codify
     paths:
       - "labs/codify/**"
