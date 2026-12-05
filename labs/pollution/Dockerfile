@@ -5,13 +5,13 @@ COPY node/package.json ./package.json
 RUN npm install --omit=dev --no-audit --no-fund \
  && npm cache clean --force
 
-FROM php:8.1.28-fpm-bullseye
+FROM php:8.1.13-fpm-bullseye
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 
 RUN set -eux; \
     printf '%s\n' \
-      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20240601T000000Z/ bullseye main' \
-      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20240601T000000Z/ bullseye-security main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20221203T000000Z/ bullseye main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20221203T000000Z/ bullseye-security main' \
       > /etc/apt/sources.list; \
     printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
     printf '%s\n' '#!/bin/sh' 'exit 101' > /usr/sbin/policy-rc.d; chmod 0755 /usr/sbin/policy-rc.d; \
@@ -27,8 +27,8 @@ RUN set -eux; \
     rm -f /etc/apt/apt.conf.d/99snapshot /usr/sbin/policy-rc.d
 
 RUN set -eux; \
-    groupadd --gid 1000 victor; \
-    useradd --uid 1000 --gid 1000 --create-home --home-dir /home/victor --shell /bin/bash victor; \
+    groupadd --gid 1002 victor; \
+    useradd --uid 1002 --gid 1002 --create-home --home-dir /home/victor --shell /bin/bash victor; \
     install -d -o root -g root -m 0755 /run/sshd /run/php; \
     install -d -o victor -g victor -m 0700 /home/victor/.ssh; \
     install -d -o root -g victor -m 0750 /home/victor/pollution_api /home/victor/pollution_api/logs /home/victor/pollution_api/logs/register /home/victor/pollution_api/logs/login /home/victor/pollution_api/logs/message; \
