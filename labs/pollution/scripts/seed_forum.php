@@ -53,12 +53,12 @@ $forumId = 2;
 
 $stmt = $db->prepare("INSERT INTO mybb_threads (fid,subject,uid,username,dateline,firstpost,lastpost,lastposter,lastposteruid,visible,attachmentcount) VALUES (?,?,?,?,?,?,?,?,?,1,1)");
 $zero = 0;
-$stmt->bind_param('isssisssi', $forumId, $subject, $uid, $username, $now, $zero, $now, $username, $uid);
+$stmt->bind_param('isisiiisi', $forumId, $subject, $uid, $username, $now, $zero, $now, $username, $uid);
 $stmt->execute();
 $tid = $db->insert_id;
 
 $stmt = $db->prepare("INSERT INTO mybb_posts (tid,replyto,fid,subject,uid,username,dateline,message,visible) VALUES (?,0,?,?,?,?,?,?,1)");
-$stmt->bind_param('iississs', $tid, $forumId, $subject, $uid, $username, $now, $message);
+$stmt->bind_param('isissis', $tid, $forumId, $subject, $uid, $username, $now, $message);
 $stmt->execute();
 $pid = $db->insert_id;
 $db->query("UPDATE mybb_threads SET firstpost=" . (int)$pid . " WHERE tid=" . (int)$tid);
@@ -75,7 +75,7 @@ $aid = $db->insert_id;
 $db->query("UPDATE mybb_posts SET message=REPLACE(message,'[attachment=1]','[attachment=" . (int)$aid . "]') WHERE pid=" . (int)$pid);
 $db->query("UPDATE mybb_threads SET attachmentcount=1 WHERE tid=" . (int)$tid);
 $stmt = $db->prepare("UPDATE mybb_forums SET threads=threads+1,posts=posts+1,lastpost=?,lastposter=?,lastposteruid=?,lastposttid=?,lastpostsubject=? WHERE fid=?");
-$stmt->bind_param('is iisi', $now, $username, $uid, $tid, $subject, $forumId);
+$stmt->bind_param('isiisi', $now, $username, $uid, $tid, $subject, $forumId);
 $stmt->execute();
 $db->query("UPDATE mybb_users SET threadnum=threadnum+1,postnum=postnum+1,lastpost=" . (int)$now . " WHERE uid=1");
 
