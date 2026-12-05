@@ -79,7 +79,7 @@ fi
 php /opt/pollution/seed_forum.php
 
 cd /home/victor/pollution_api
-/usr/local/bin/node /root/pollution_api/index.js &
+/usr/bin/node /root/pollution_api/index.js &
 node_pid=$!
 
 echo "Pollution target services started"
