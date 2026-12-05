@@ -121,9 +121,9 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
-        user = User.query.filter_by(username=username).first()
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        user = User.query.filter_by(username=username).first() if username and password else None
         if user and user.password == hashlib.md5(password.encode()).hexdigest():
             login_user(user)
             return redirect(url_for("dashboard"))
@@ -154,10 +154,12 @@ def dashboard():
 @login_required
 def upload_file():
     if "file" not in request.files:
-        return redirect(request.url)
+        flash("Please choose a CIF file.")
+        return redirect(url_for("dashboard"))
     uploaded = request.files["file"]
     if uploaded.filename == "":
-        return redirect(request.url)
+        flash("Please choose a CIF file.")
+        return redirect(url_for("dashboard"))
     if uploaded and allowed_file(uploaded.filename):
         filename = secure_filename(uploaded.filename)
         identifier = str(uuid.uuid4())
@@ -181,8 +183,14 @@ def show_structure(identifier):
         app.config["UPLOAD_FOLDER"],
         structure_entry.identifier + "_" + structure_entry.filename,
     )
-    parser = CifParser(filepath)
-    parsed_structures = parser.parse_structures()
+    try:
+        parsed_structures = CifParser(filepath).parse_structures()
+    except Exception:
+        flash("Unable to parse this CIF file.")
+        return redirect(url_for("dashboard"))
+    if not parsed_structures:
+        flash("Unable to parse this CIF file.")
+        return redirect(url_for("dashboard"))
 
     structure_data = []
     for structure in parsed_structures:
