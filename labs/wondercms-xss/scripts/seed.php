@@ -95,6 +95,9 @@ unset($db->pages->{'how-to'});
 if (isset($db->blocks->subside)) {
     $db->blocks->subside->content = '<p><strong>Northbound Press</strong> · Independent publishing and thoughtful writing.</p><p><a href="/about">About</a> · <a href="/submissions">Submission guidelines</a> · <a href="/contact">Contact</a></p>';
 }
+if (isset($db->blocks->footer)) {
+    $db->blocks->footer->content = '&copy; ' . date('Y') . ' Northbound Press · <a href="/about">About</a> · <a href="/contact">Contact</a>';
+}
 if (file_put_contents($path, json_encode($db, JSON_FORCE_OBJECT | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX) === false) {
     fwrite(STDERR, "WonderCMS: cannot write native database\n");
     exit(1);
