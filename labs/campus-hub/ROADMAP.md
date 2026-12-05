@@ -1,11 +1,13 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 0.2.0 的十个业务场景、普通页面导航及重启持久化 CI 已通过；人工页面与安全复核仍待完成。商城与交易系统第一轮研究已完成，尚未开始实现。  
+**状态：** 0.2.0 的十个业务场景、普通页面导航及重启持久化 CI 已通过；人工页面与安全复核仍待完成。商城交易研究已完成；Campus SSO 设计已完成，代码尚未开始。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
 **完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。该矩阵是漏洞分类、当前覆盖状态、后续研究优先级、业务模块与验收标准的长期索引；本 ROADMAP 记录具体候选与研究进度。
 
 **本轮研究文档：** [校园商城与交易系统研究](COMMERCE_RESEARCH.md)。已核对 Paymenter、Sylius、Vendure、Craft Commerce 的真实公告/修复差异，并结合 OWASP 与 PortSwigger 案例确定第一轮业务模型、漏洞候选和并发验收方式。
+
+**身份架构研究：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。已确定 Campus IDP + Academic / Finance / Housing / Support 等逻辑 SP 的轻量授权码架构，以及首批 SSO 漏洞候选。
 
 ## 1. 已确认的第一阶段边界
 
