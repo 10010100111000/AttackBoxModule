@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 $message = '';
 $status = 200;
+$isError = false;
 $values = ['name' => '', 'email' => '', 'age' => '', 'country' => '', 'website' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $values = [
@@ -37,12 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || $country === '' || strlen($country) > 80
         || !$validUrl || strlen($website) > 4096) {
         $status = 400;
+        $isError = true;
         $message = 'Please check the information you entered and try again.';
     } else {
         $queue = '/run/wcms/reports';
         $pending = glob($queue . '/*.json') ?: [];
         if (count($pending) >= 20) {
-            $status = 429;
+            $status = 200;
+            $isError = true;
             $message = 'Our editorial team is busy. Please try again later.';
         } else {
             $id = bin2hex(random_bytes(16));
@@ -60,12 +63,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $json = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
             if (file_put_contents($tmp, $json, LOCK_EX) === false) {
                 $status = 200;
+                $isError = true;
                 $message = 'Your message could not be queued. Please try again.';
             } else {
                 chmod($tmp, 0660);
                 if (!rename($tmp, $dest)) {
                     @unlink($tmp);
                     $status = 200;
+                    $isError = true;
                     $message = 'Your message could not be queued. Please try again.';
                 } else {
                     $message = 'Thank you. Your website has been submitted to our editorial team for review.';
@@ -113,7 +118,7 @@ button{margin-top:22px;border:0;border-radius:4px;background:#2c7897;color:#fff;
 <h1>Tell us about your website.</h1>
 <p class="muted">We welcome new writers, independent publishers and interesting projects. Send the editorial team your details and a link to your website.</p>
 <?php if ($message !== ''): ?>
-<div class="notice<?= $status >= 400 ? ' error' : '' ?>"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
+<div class="notice<?= $isError ? ' error' : '' ?>"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></div>
 <?php endif; ?>
 <form method="post" action="/contact.php">
 <label for="name">Name</label><input id="name" name="name" maxlength="100" value="<?= htmlspecialchars($values['name'], ENT_QUOTES, 'UTF-8') ?>" required>
