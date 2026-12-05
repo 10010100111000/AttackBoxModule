@@ -20,13 +20,22 @@
 | Dashboard | `GET /dashboard` | Require login and list only the current user's saved snippets |
 | Run JavaScript | `POST /run_code` | Evaluate submitted JavaScript through real js2py 0.74 |
 | Save snippet | `POST /save_code` | Persist a snippet for the logged-in user |
-| Load snippet | Dashboard link | Load the selected saved snippet into the editor |
+| Load snippet | Dashboard button | Load the selected saved snippet into the editor |
 | Delete snippet | `POST /delete_code/<id>` | Delete only a snippet owned by the current user |
 | Source download | `GET /download` | Download the reconstructed source ZIP |
 
 The original `/run_code` endpoint does not enforce a session check. This is intentionally preserved because it is part of the original attack surface. Dashboard, save and delete operations retain their session/ownership checks.
 
 The extracted target source contains an unused `reviews.html` and a logged-in Reviews link, but no `reviews` route or Review model. The broken link and orphan template are omitted; no artificial review system is added. The original front-end also treated valid false/zero JavaScript results as empty and bound dashboard handlers on the public page; those ordinary UI defects are corrected without changing the vulnerable execution path. The landing page describes only the single-user snippet workflows that actually exist; the source archive remains available as a secondary action rather than the first hero button.
+
+## Browser-facing pages
+
+- The landing page explains only the implemented single-user snippet workflow; Login/Register remain the primary actions.
+- The source archive is still available through the real `/download` route, but it is a secondary action below the main landing content rather than the first hero button.
+- Login and registration pages have explicit form labels, working cross-navigation and error feedback.
+- The Dashboard has an editor, run/save actions, output area, saved-snippet load/delete buttons and an explicit empty state.
+- Saved-snippet loading is an action button, not a placeholder `href="#"`; the UI contains no dead placeholder anchors.
+- The public Reviews link from the extracted source is omitted because its route and data model do not exist.
 
 ## Three independent Flag checkpoints
 
