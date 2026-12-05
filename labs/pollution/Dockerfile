@@ -35,12 +35,14 @@ RUN set -eux; \
     install -d -o root -g root -m 0700 /var/lib/pollution/flags; \
     install -d -o www-data -g www-data -m 0775 /var/www/forum/uploads /var/www/forum/cache /var/www/forum/cache/themes; \
     install -d -o www-data -g www-data -m 0775 /var/www/forum/inc; \
-    install -d -o root -g root -m 0755 /var/www/collect /var/www/developers /var/www/developers/public; \
+    install -d -o root -g root -m 0755 /var/www/collect/public /var/www/developers /var/www/developers/public; \
+    chmod 0700 /home/victor; \
     ln -s /home/victor/pollution_api /root/pollution_api; \
     ssh-keygen -A
 
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-deps /opt/pollution_api/node_modules /home/victor/pollution_api/node_modules
+COPY --from=node-deps /opt/pollution_api/package-lock.json /home/victor/pollution_api/package-lock.json
 COPY node/ /home/victor/pollution_api/
 COPY config/apache-vhosts.conf /etc/apache2/sites-available/pollution.conf
 COPY config/redis.conf /etc/redis/redis.conf
@@ -74,7 +76,7 @@ RUN set -eux; \
     find /home/victor/pollution_api -type f -exec chmod 0640 {} \;; \
     chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \
     printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/public/.htpasswd; \
-    chown root:root /var/www/developers/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
+    chown root:root /var/www/developers/public/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
     a2enmod proxy proxy_fcgi rewrite headers auth_basic authn_file; \
     a2dissite 000-default; \
     a2ensite pollution.conf; \
