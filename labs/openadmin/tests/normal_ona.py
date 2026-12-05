@@ -30,9 +30,10 @@ dashboard = session.get(BASE + "/ona/", timeout=12)
 assert dashboard.status_code == 200 and "0wn Your Network" in dashboard.text, dashboard.text[:800]
 assert "logout.php" in dashboard.text
 
-session.get(BASE + "/ona/logout.php", timeout=8)
+logout_response = session.get(BASE + "/ona/logout.php", timeout=8)
+assert logout_response.status_code == 200 and "logged out" in logout_response.text.lower()
 after_logout = session.get(BASE + "/ona/", timeout=8)
-assert after_logout.status_code == 200 and "login.php" in after_logout.text
+assert after_logout.status_code == 200 and "0wn Your Network" not in after_logout.text
 
 try:
     sock = socket.create_connection((HOST, 9001), timeout=2)
