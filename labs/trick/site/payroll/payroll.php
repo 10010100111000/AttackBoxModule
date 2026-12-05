@@ -103,7 +103,7 @@ $total = array_sum(array_map(static fn($row) => (float)$row['total'], $rows));
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payroll records</title><link rel="stylesheet" href="/assets/payroll.css"></head>
 <body><main class="dashboard">
-<header class="panel-nav"><strong>Payroll Management System</strong><nav class="menu" aria-label="Payroll navigation"><a href="/dashboard.php">Overview</a><a href="/employees.php">Employees</a><a class="current" href="/payroll.php">Payroll records</a><a href="/logout.php">Sign out</a></nav></header>
+<header class="panel-nav"><strong>Payroll Management System</strong><nav class="menu" aria-label="Payroll navigation"><a href="/dashboard.php">Overview</a><a href="/attendance.php">Attendance</a><a class="current" href="/payroll.php">Payroll List</a><a href="/employees.php">Employee List</a><a href="/department.php">Department List</a><a href="/position.php">Position List</a><a href="#">Allowance List</a><a href="#">Deduction List</a><a href="#">Users</a><a href="/logout.php">Sign out</a></nav></header>
 <?php if ($error): ?><p class="notice error" role="alert"><?= $h($error) ?></p><?php elseif ($notice): ?><p class="notice" role="status"><?= $h($notice) ?></p><?php endif; ?>
 <section class="panel wide"><p class="kicker">PAYROLL ADMINISTRATION</p><h1><?= $form['id'] ? 'Edit payroll record' : 'Payroll records' ?></h1><p class="muted">Create and maintain employee payroll entries, amounts and approval status.</p>
 <form action="/payroll.php" method="post" class="record-form"><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int)$form['id'] ?>">
