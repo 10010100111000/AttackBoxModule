@@ -906,4 +906,4 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 
 ### 当前状态
 
-已建立分支、研究计划、source lock、真实 Flask/SQLite 应用、多阶段 Focal Dockerfile、NPBackup/Restic 集成、三枚版本化 Flag、三份渐进式 Challenge 与独立业务/玩家 E2E。**实现完成；独立业务、重启持久化、权限边界、完整 Web→User→Root 玩家路径和题解同步均已通过**（完整 E2E：[CI #47489640731](https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731)）。PR #226 已创建，PR 专项的 Lab、Web curriculum 和其他受影响工作流正在执行；PR 合并前不发布 GHCR。镜像 96,164,930 bytes，运行样本 64.93 MiB / 6 PIDs。本轮不涉及 Worker 部署、容器逃逸或额外目标容器。
+已建立分支、研究计划、source lock、真实 Flask/SQLite 应用、多阶段 Focal Dockerfile、NPBackup/Restic 集成、三枚版本化 Flag、三份渐进式 Challenge 与独立业务/玩家 E2E。**实现完成；独立业务、重启持久化、权限边界、完整 Web→User→Root 玩家路径和题解同步均已通过**（完整 E2E：[CI #47489640731](https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731)）。PR #226 已创建，Lab 镜像构建、CodePartTwo 业务/E2E、Web curriculum、题解一致性及其他受影响工作流均已通过；等待合并。PR 合并前不发布 GHCR。镜像 96,164,930 bytes，运行样本 64.93 MiB / 6 PIDs。本轮不涉及 Worker 部署、容器逃逸或额外目标容器。
