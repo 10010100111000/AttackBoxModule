@@ -85,8 +85,11 @@ http_response_code($status);
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#27343a;background:#f6f8f8}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:64px auto;padding:0 24px}
-nav{background:#263238;padding:18px max(calc((100% - 760px)/2),24px);color:#fff}
+nav{background:#263238;padding:18px max(calc((100% - 760px)/2),24px);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px}
 nav a{color:#fff;text-decoration:none;font-weight:650}
+nav .links{display:flex;align-items:center;gap:20px}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){nav{align-items:flex-start;flex-direction:column}nav .links{flex-wrap:wrap;gap:12px 18px}}
 h1{font-size:34px;letter-spacing:-.035em;margin:8px 0 10px}.muted{color:#718087}
 form{background:#fff;border:1px solid #e1e7e9;border-radius:8px;padding:26px;margin-top:26px}
 label{display:block;font-size:13px;font-weight:650;margin:16px 0 6px}
@@ -97,7 +100,14 @@ button{margin-top:22px;border:0;border-radius:4px;background:#2c7897;color:#fff;
 </style>
 </head>
 <body>
-<nav><a href="/">Northbound Press</a></nav>
+<nav>
+<a class="brand" href="/">Northbound Press</a>
+<div class="links">
+<a href="/about">About</a>
+<a href="/submissions">Submission guidelines</a>
+<a href="/contact">Contact</a>
+</div>
+</nav>
 <main class="wrap">
 <p class="muted">EDITORIAL / CONTACT</p>
 <h1>Tell us about your website.</h1>
