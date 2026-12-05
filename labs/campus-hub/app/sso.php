@@ -58,11 +58,16 @@ function campus_sso_start(): never
     $nonce = campus_sso_b64url(random_bytes(32));
     $verifier = campus_sso_b64url(random_bytes(32));
     $challenge = campus_sso_b64url(hash('sha256', $verifier, true));
+    $returnPage = (string) ($_GET['page'] ?? 'home');
+    $returnParams = $_GET;
+    unset($returnParams['app'], $returnParams['page'], $returnParams['sso'], $returnParams['sso_context']);
     $_SESSION['campus_sso_pending'] = [
         'client_id' => $clientId,
         'state' => $state,
         'nonce' => $nonce,
         'code_verifier' => $verifier,
+        'return_page' => $returnPage,
+        'return_params' => $returnParams,
         'created_at' => time(),
     ];
 
@@ -272,7 +277,11 @@ function campus_sso_callback(): never
         throw $error;
     }
 
-    campus_redirect('home');
+    $returnPage = (string) ($pending['return_page'] ?? 'home');
+    $returnParams = is_array($pending['return_params'] ?? null)
+        ? $pending['return_params']
+        : [];
+    campus_redirect($returnPage, $returnParams);
 }
 
 function campus_sso_logout_current(): never
