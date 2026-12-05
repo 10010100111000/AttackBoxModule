@@ -3150,16 +3150,16 @@
         "information_disclosure.role-enumeration",
         "business_logic.authorization-scope"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47547037801",
-      "note": "CampusHub 0.2.0 新增信息化服务台权限缺失与课程角色泄露场景；0.1.0 的九个场景已通过 CI，新版十个场景等待重新验收。",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47559772067",
+      "note": "CampusHub 0.2.0 的十个业务逻辑场景、普通角色页面导航、Flag/Challenge 一致性、Docker 启动健康与重启持久化均通过 CI；人工页面与安全复核仍待完成。",
       "variant_profile": {
         "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
         "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
         "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
         "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Support Console -> Staff Roles",
         "incremental_learning_value": "在一个简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举与课程角色泄露",
-        "confidence": "first_nine_scenarios_passed_in_0_1_0; tenth_support_role_scenario_added_in_0_2_0; new_ci_pending"
+        "confidence": "ten_scenarios_and_role_page_navigation_passed_in_0_2_0_http_e2e_and_restart_persistence; manual_review_pending"
       },
       "skill_mapping_stage": "business_logic_http_e2e_passed_ten_scenarios_plus_restart_persistence",
       "manual_validation": {
