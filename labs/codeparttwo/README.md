@@ -1,6 +1,6 @@
 # HTB CodePartTwo — TryToPwn Lab
 
-**Status:** implementation in progress; not released.
+**Status:** merged to `main`; GHCR image published.
 
 ## Original target and source fidelity
 
@@ -26,7 +26,7 @@
 
 The original `/run_code` endpoint does not enforce a session check. This is intentionally preserved because it is part of the original attack surface. Dashboard, save and delete operations retain their session/ownership checks.
 
-The extracted target source contains an unused `reviews.html` and a logged-in Reviews link, but no `reviews` route or Review model. The broken link and orphan template are omitted; no artificial review system is added. The original front-end also treated valid false/zero JavaScript results as empty and bound dashboard handlers on the public page; those ordinary UI defects are corrected without changing the vulnerable execution path.
+The extracted target source contains an unused `reviews.html` and a logged-in Reviews link, but no `reviews` route or Review model. The broken link and orphan template are omitted; no artificial review system is added. The original front-end also treated valid false/zero JavaScript results as empty and bound dashboard handlers on the public page; those ordinary UI defects are corrected without changing the vulnerable execution path. The landing page describes only the single-user snippet workflows that actually exist; the source archive remains available as a secondary action rather than the first hero button.
 
 ## Three independent Flag checkpoints
 
@@ -43,7 +43,7 @@ The three stages have separate immutable Flag values in `flags/releases/`. Chall
 - NPBackup 3.0.1 source tag: https://github.com/netinvent/npbackup/tree/v3.0.1
 - Source commit: `9bf5d82dac286e5c5940088bba336dd525071e90`
 - License: GPL-3.0-only. Notices and corresponding-source references must accompany image distribution.
-- Restic candidate: 0.17.3. Verify the installed binary version during build and CI.
+- Restic: 0.17.3, installed and verified by the acceptance CI.
 - The `marco` user can modify the real NPBackup config through its original-style `root:marco 0664` ownership/mode. The sudo rule permits the real `npbackup-cli` binary. The Root stage changes the backup source to `/root`, forces a real snapshot, then reads `/root/root.txt` using NPBackup `--dump`.
 - The original `repo_uri` is encrypted in the publicly observed config and its backend cannot be independently confirmed. To keep the one-container Lab self-contained, this reconstruction uses a genuine local Restic repository. This is a documented storage-backend adaptation, not a simulated NPBackup service; the vulnerable config path, sudo execution and real snapshot/dump behavior remain intact.
 
