@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/generate_codify_release.py --version 1.0.0 --check
-          python3 -m py_compile scripts/generate_codify_release.py labs/codify/tests/attack_chain.py
+          python3 -m py_compile scripts/generate_codify_release.py labs/codify/tests/attack_chain.py labs/codify/tests/user_stage.py labs/codify/tests/root_stage.py
           bash -n labs/codify/scripts/entrypoint.sh
           bash -n labs/codify/scripts/healthcheck.sh
           bash -n labs/codify/scripts/mysql-backup.sh
@@ -76,11 +76,16 @@ jobs:
           docker logs codify-e2e
           exit 1
 
-      - name: Run the real player-side Web to Root path
+      - name: Verify the real Web-to-User path
         env:
           CODIFY_BASE_URL: http://127.0.0.1:18080
           CODIFY_SSH_PORT: "10022"
-        run: python3 labs/codify/tests/attack_chain.py
+        run: python3 labs/codify/tests/user_stage.py
+
+      - name: Verify sudo-to-Root privilege escalation
+        env:
+          CODIFY_SSH_PORT: "10022"
+        run: python3 labs/codify/tests/root_stage.py
 
       - name: Restart the same target and verify persistence
         run: |
