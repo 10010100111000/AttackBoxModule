@@ -104,6 +104,10 @@ def main():
     # not just a fake admin dashboard reachable after a vulnerable login.
     from http.cookiejar import CookieJar
     from urllib.request import HTTPCookieProcessor, build_opener
+    anonymous = build_opener(HTTPCookieProcessor(CookieJar()))
+    denied = Request(BASE + "/dashboard.php", headers={"Host": "preprod-payroll.trick.test"})
+    with anonymous.open(denied, timeout=8) as reply:
+        assert "Sign in to your account" in reply.read().decode("utf-8", errors="replace"), "Unauthenticated dashboard was not redirected"
     browser = build_opener(HTTPCookieProcessor(CookieJar()))
     def payroll_page(path, form=None):
         headers = {"Host": "preprod-payroll.trick.test"}
@@ -113,21 +117,97 @@ def main():
         req = Request(BASE + path, data=payload, headers=headers)
         with browser.open(req, timeout=8) as reply:
             return reply.geturl(), reply.read().decode("utf-8", errors="replace")
+    _, invalid_login = payroll_page("/ajax.php?action=login", {"username": "not-a-user", "password": "not-a-password"})
+    assert invalid_login.strip() == "3", "Invalid credentials were not rejected"
     _, valid_login = payroll_page("/ajax.php?action=login", {"username": "Enemigosss", "password": "SuperGucciRainbowCake"})
     assert valid_login.strip() == "1", "Ordinary payroll login failed"
     _, dashboard = payroll_page("/dashboard.php")
-    assert "Payroll overview" in dashboard and "12" in dashboard and "Pending reviews" in dashboard
+    expected_employee_count = "13" if os.environ.get("BUSINESS_ONLY") == "1" else "12"
+    assert "Payroll overview" in dashboard and expected_employee_count in dashboard and "Pending reviews" in dashboard
     _, employees = payroll_page("/employees.php")
     assert "Employee directory" in employees and "Avery Cole" in employees and "Jordan Blake" in employees
     _, filtered = payroll_page("/employees.php?q=Avery")
     assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
+    if os.environ.get("BUSINESS_ONLY") == "1":
+        _, persisted_employee = payroll_page("/employees.php?" + urlencode({"q": "TTP Restart Persistence"}))
+        assert "TTP Restart Persistence" in persisted_employee, "Employee data did not survive container restart"
+    else:
+        _, persisted_employee = payroll_page("/employees.php", {
+            "action": "save", "id": "0", "name": "TTP Restart Persistence",
+            "department_id": "1", "salary": "50000.00"
+        })
+        assert "TTP Restart Persistence" in persisted_employee, "Could not create restart persistence fixture"
+
+    print("== Employee and payroll management workflows ==")
+    _, created_employee = payroll_page("/employees.php", {
+        "action": "save", "id": "0", "name": "TTP Acceptance Employee",
+        "department_id": "1", "salary": "61234.50"
+    })
+    assert "TTP Acceptance Employee" in created_employee and "$61,234.50" in created_employee
+    employee_id = created_employee.split("<td>TTP Acceptance Employee</td>", 1)[0].rsplit("<td>", 1)[-1].split("<", 1)[0]
+    assert employee_id.isdigit(), "Employee create did not return a persisted record"
+    _, edited_employee = payroll_page("/employees.php", {
+        "action": "save", "id": employee_id, "name": "TTP Acceptance Updated",
+        "department_id": "2", "salary": "62345.67"
+    })
+    assert "TTP Acceptance Updated" in edited_employee and "$62,345.67" in edited_employee
+
+    _, created_payroll = payroll_page("/payroll.php", {
+        "action": "save", "id": "0", "employee_id": employee_id,
+        "period": "2022-12", "status": "pending", "amount": "4321.25"
+    })
+    assert "TTP Acceptance Updated" in created_payroll and "$4,321.25" in created_payroll
+    payroll_id = created_payroll.split("payroll.php?edit=", 1)[1].split('"', 1)[0]
+    assert payroll_id.isdigit(), "Payroll create did not return a persisted record"
+    _, edited_payroll = payroll_page("/payroll.php", {
+        "action": "save", "id": payroll_id, "employee_id": employee_id,
+        "period": "2022-12", "status": "approved", "amount": "4567.89"
+    })
+    assert "Approved" in edited_payroll and "$4,567.89" in edited_payroll
+    _, blocked_delete = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
+    assert "has payroll history and cannot be deleted" in blocked_delete
+    _, deleted_payroll = payroll_page("/payroll.php", {"action": "delete", "id": payroll_id})
+    assert "No payroll entries found for this period." in deleted_payroll
+    _, deleted_employee = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
+    assert "TTP Acceptance Updated" not in deleted_employee
+    print("PASS: employee create/update/delete and payroll create/update/delete")
+
     _, payroll_list = payroll_page("/payroll.php")
-    assert "November 2022 payroll" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
+    assert "Payroll ledger" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
+    _, attendance_page = payroll_page("/attendance.php")
+    assert "Attendance records" in attendance_page and "Time-in AM" in attendance_page and "Time-out PM" in attendance_page
+    assert "Avery Cole" in attendance_page, "Attendance page is not backed by employee records"
+    _, filtered_attendance = payroll_page("/attendance.php?q=Avery")
+    assert "Avery Cole" in filtered_attendance and "Jordan Blake" not in filtered_attendance
+    _, departments_page = payroll_page("/department.php")
+    assert "Department directory" in departments_page and "Engineering" in departments_page and "Operations" in departments_page
+    _, positions_page = payroll_page("/position.php")
+    assert "Position directory" in positions_page and "Analyst" in positions_page and "Manager" in positions_page
+    for active_path in ("/attendance.php", "/payroll.php", "/employees.php", "/department.php", "/position.php"):
+        assert f'href="{active_path}"' in dashboard, f"Main navigation is missing {active_path}"
+    assert dashboard.count('href="#"') == 3, "Secondary modules should remain selectively represented as non-routed links"
+    print("PASS: attendance, department and position exploration pages; selected secondary navigation placeholders")
     _, signed_out = payroll_page("/logout.php")
     assert "Sign in to your account" in signed_out, "Sign out did not return to login"
     _, session_after_logout = payroll_page("/dashboard.php")
     assert "Sign in to your account" in session_after_logout, "Payroll session survived sign out"
-    print("PASS: real employee, payroll, search, statistics and logout workflows")
+    print("== Marketing brochure navigation ==")
+    for path, marker in (
+        ("/index.php?page=home.html", "Technology that moves your business forward"),
+        ("/index.php?page=about.html", "Built around the way people work"),
+        ("/index.php?page=services.html", "Services for modern teams"),
+        ("/index.php?page=contact.html", "Let's talk about your next project"),
+    ):
+        page = http("preprod-marketing.trick.test", path)
+        assert marker in page, f"Marketing page failed: {path}"
+        for link in ("page=home.html", "page=about.html", "page=services.html", "page=contact.html"):
+            assert link in page, f"Marketing navigation missing {link} on {path}"
+    print("PASS: all four Marketing pages and navigation")
+    print("PASS: access control, invalid/valid login, employee, payroll, search, statistics and logout")
+
+    if os.environ.get("BUSINESS_ONLY") == "1":
+        print("PASS: post-restart business acceptance")
+        return
 
 
 
