@@ -5,7 +5,11 @@ const COLLECT_DB_HOST = '127.0.0.1';
 const COLLECT_DB_NAME = 'webapp';
 const COLLECT_DB_USER = 'webapp_user';
 const COLLECT_DB_PASS = 'Str0ngP4ssw0rdB*12@1';
-const COLLECT_ADMIN_TOKEN = 'COLLECT-ADMIN-ROLE-2022-STATIC';
+const COLLECT_ADMIN_TOKEN = 'ddac62a28254561001277727cb397baf';
+
+ini_set('session.save_handler', 'redis');
+ini_set('session.save_path', 'tcp://127.0.0.1:6379/?auth=COLLECTR3D1SPASS');
+session_name('PHPSESSID');
 
 function collect_db(): mysqli {
     static $db = null;
