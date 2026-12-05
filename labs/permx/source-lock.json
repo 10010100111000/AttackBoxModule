@@ -64,9 +64,22 @@
     "browser_download_url": "https://github.com/chamilo/chamilo-lms/releases/download/v1.11.24/chamilo-lms-1.11.24.tar.gz",
     "size_bytes": 429732979,
     "published_at": "2023-08-31T21:41:00Z",
-    "sha256": null,
-    "inspection_status": "pending",
-    "note": "GitHub release metadata does not publish a digest. Calculate and pin SHA-256 in the dedicated GitHub Actions source-inspection run before using this asset in the Dockerfile."
+    "sha256": "231ce57fd5704ba9b8d977651715ad38970e4d754079bb7222575911221354ad",
+    "inspection_status": "downloaded_sha256_verified_version_verified",
+    "note": "Official tar.gz downloaded in GitHub Actions run 47496213116. Archive SHA-256, exact 1.11.24 version, vulnerable handler presence, composer.lock, and vendor/autoload.php were verified. The package expands to about 1.3G; vendor is 480M. Next inspect package/dev dependencies and nested asset duplication before designing the final multi-stage image.",
+    "composer_lock_in_release_asset": true,
+    "composer_lock_sha256": "55caa1827c78bf16c76d69f30d36b41d4e7f1c040c47e71557ea704f4d605824",
+    "vendor_autoload_in_release_asset": true,
+    "extracted_size": "1.3G",
+    "directory_sizes": {
+      "app": "263M",
+      "main": "131M",
+      "plugin": "35M",
+      "vendor": "480M",
+      "web": "262M",
+      "documentation": "3.6M"
+    },
+    "vulnerable_handler_sha256": "f2b0cc740041dc1ba97a8382214d2a9bd2941928af518edadd56a06a8c81144d"
   },
   "attack_path": {
     "web": "Discover lms.permx.htb and the Chamilo 1.11.24 instance; reproduce the original unauthenticated BigUpload endpoint only when the actual files directory exists.",
