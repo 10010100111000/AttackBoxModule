@@ -73,3 +73,15 @@ The latest User-stage acceptance workflow passed on 2026-12-05:
 The independent callback receiver confirmed the injected command ran as `puma` and read the exact immutable User Flag. The test compares the Flag hash and execution identity; it does not print the Flag value.
 
 **Status:** the scoped User stage is E2E accepted. This is deliberately a partial reconstruction of HTB Sau, not a full reproduction of the original machine, because the Root stage is out of scope.
+
+
+## Published image
+
+The merged main build published:
+
+- Mutable tag: `ghcr.io/10010100111000/attackbox-labs:sau-latest`
+- Immutable tag: `ghcr.io/10010100111000/attackbox-labs:sau-sha-14a2b7a68c67`
+- Manifest digest: `sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301`
+- Main publication workflow: [CI #47487812472](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487812472)
+
+The image is published for the User-only scope described above; no Root-stage behavior is included.

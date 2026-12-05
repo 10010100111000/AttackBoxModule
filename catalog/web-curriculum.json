@@ -3032,15 +3032,15 @@
         "command_injection.basic-rce"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47486960306",
-      "note": "HTB Sau 的本次产品范围明确限定为 User 阶段；在该范围内，完整玩家链 E2E 已通过。CI 验证 Request Baskets 1.2.1 正常 Basket 创建/配置/转发/请求历史/删除、Maltrail loopback TCP/80 外部不可直达、真实 Maltrail UI/静态资源、正常登录/session、离线静态 trails、认证后的 /trails /counts /events dashboard 路径、失败登录 username 命令注入、puma 执行身份及精确 User Flag 哈希。最新完整验收 CI #47486336627 通过。原机 Root/systemd Pager 阶段明确未实现，不应将本 Lab 描述为原机完整复刻。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47487340876",
+      "note": "HTB Sau 的本次产品范围明确限定为 User 阶段；在该范围内，完整玩家链 E2E 已通过。CI 验证 Request Baskets 1.2.1 正常 Basket 创建/配置/转发/请求历史/删除、Maltrail loopback TCP/80 外部不可直达、真实 Maltrail UI/静态资源、正常登录/session、离线静态 trails、认证后的 /trails /counts /events dashboard 路径、失败登录 username 命令注入、puma 执行身份及精确 User Flag 哈希。最新完整验收 CI #47487340876 通过。原机 Root/systemd Pager 阶段明确未实现，不应将本 Lab 描述为原机完整复刻。",
       "variant_profile": {
         "technology": "Ubuntu 20.04, OpenSSH, Request Baskets 1.2.1, historical Maltrail 0.53 source archive (the upstream internal UI version constant remains 0.52)",
         "initial_discovery": "Public Request Baskets request-collection UI/API on TCP/55555; internal Maltrail HTTP application is loopback-only on TCP/80",
         "key_constraint_or_mechanism": "Request Baskets forwards attacker-controlled requests from the server side to 127.0.0.1; Maltrail interpolates the failed-login username into a shell logger command executed with shell=True",
         "attack_path": "Request Baskets -> SSRF to loopback Maltrail -> failed-login command injection -> puma user -> User Flag",
         "incremental_learning_value": "A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage",
-        "confidence": "Dedicated User-only full-chain E2E passed on the final PR-head candidate, including normal dashboard workflows and immutable User Flag verification; the original Root stage is intentionally excluded."
+        "confidence": "Dedicated User-only full-chain E2E passed on the final merged PR candidate, including normal dashboard workflows and immutable User Flag verification; the original Root stage is intentionally excluded. Main GHCR image published."
       },
       "skill_mapping_stage": "full_user_stage_chain_e2e_passed; original_root_stage_excluded",
       "manual_validation": {
@@ -3054,12 +3054,17 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/sau-user-stage.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47486960306",
-      "e2e_ci_commit": "f638e19d8d3008380033767ecd10c2e11d8e3129",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47487340876",
+      "e2e_ci_commit": "e1af115d892c0fcda551c297c4a2acd928eb66f9",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/sau-user-foothold/Sau User Foothold.md"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:sau-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:sau-sha-14a2b7a68c67",
+      "published_commit": "14a2b7a68c67850baaea1c6a4320c8a791892c3c",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47487812472",
+      "published_image_digest": "sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301"
     }
   ],
   "backlog": [

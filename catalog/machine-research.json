@@ -69,8 +69,8 @@
       "by_status": {
         "candidate_recorded": 86,
         "not_reviewed": 212,
-        "existing_lab": 41,
-        "e2e_passed_pending_merge": 1
+        "existing_lab": 42,
+        "e2e_passed_pending_merge": 0
       }
     },
     "offsec_pg_linux": {
@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "sau",
-    "note": "Sau 是当前唯一推进中的新 Lab。用户明确要求只实现 User 阶段；Request Baskets 正常业务、Maltrail 正常登录/session、静态 trails、/trails /counts /events dashboard、loopback SSRF、真实命令注入以 puma 执行并读取 User Flag 的完整链 E2E 与 Writeup 同步 CI 均通过（最终候选 CI #47486960306）。原机 Root/systemd Pager 阶段明确排除；等待一个最终 PR 合并，下一台候选暂不启动。",
+    "recommended_next": "await_user_selection",
+    "note": "Sau 已通过 PR #224 合并 main，并发布 GHCR 镜像 sau-latest / sau-sha-14a2b7a68c67（digest sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301）。用户限定的 User 阶段完整玩家链、正常业务、Flag/Challenge 绑定和 Writeup 同步均通过；原机 Root/systemd Pager 阶段明确排除。下一台候选不自动启动，等待用户选择。",
     "items": [
       {
         "platform": "htb",
@@ -291,7 +291,7 @@
         "platform": "htb",
         "id": "sau",
         "name": "Sau",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "queue_order": 1,
         "scope": "user_stage_only_partial_reconstruction",
@@ -301,8 +301,8 @@
           "Request Baskets SSRF reaches the loopback-only Maltrail web application",
           "Maltrail failed-login command injection yields the puma service account and User Flag"
         ],
-        "merge_status": "user_stage_e2e_passed_pending_pr_root_stage_excluded",
-        "note": "用户限定 User-only 范围。最终候选完整玩家侧链、正常 Request Baskets/Maltrail 业务、dashboard API、User Flag 验证及 Writeup 同步均通过 CI #47486960306；原机 Root/systemd Pager 阶段明确排除，等待最终 PR 合并。"
+        "merge_status": "merged_main_user_stage_only_ghcr_published",
+        "note": "PR #224 merged as 14a2b7a68c67850baaea1c6a4320c8a791892c3c. User-only full-chain E2E #47487340876 passed; GHCR published sau-latest and immutable sau-sha-14a2b7a68c67, digest sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301. Original Root/systemd Pager stage is explicitly excluded."
       }
     ],
     "selected_next_new_lab": null
@@ -12060,13 +12060,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "08 Jul 2023",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
-        "priority": "P1",
-        "queue_order": 1,
+        "status": "existing_lab",
+        "existing_lab_id": "sau",
+        "priority": null,
+        "queue_order": null,
         "product_fit": "strong",
         "implementation_risk": "medium",
-        "selection_note": "用户已选择 Sau。当前交付范围明确限定为 Request Baskets SSRF -> Maltrail 命令注入 -> puma User Flag；真实 Request Baskets/Maltrail 源码与版本归档已锁定，普通业务、Maltrail 静态 trails 与 dashboard API、完整 User 阶段玩家侧 E2E、Flag Manifest/Challenge 答案及 Writeup 同步均通过。最终验收 CI #47486960306 成功，等待单一最终 PR 合并。原机 Root/systemd Pager 阶段不在本次实现范围；下一台候选暂不启动。",
+        "selection_note": "Sau 已通过 PR #224 合并 main（commit 14a2b7a68c67850baaea1c6a4320c8a791892c3c），并发布 GHCR 镜像 sau-latest / sau-sha-14a2b7a68c67（digest sha256:0f69f342928542e38ff39a3026a0d3f3e376dee085b2ee0d7798e32793ba3301）。本次范围仅含 Request Baskets SSRF -> Maltrail 命令注入 -> puma User Flag；完整 User 阶段 E2E #47487340876 通过。原机 Root/systemd Pager 阶段明确未实现。下一台候选等待用户选择。",
         "tags": [
           "request-baskets",
           "feroxbuster",
@@ -13344,11 +13344,5 @@
     "java_priority": "last",
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation"
   },
-  "selected_next_new_lab": {
-    "platform": "htb",
-    "id": "sau",
-    "name": "Sau",
-    "source_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html",
-    "stage": "user_stage_only_e2e_passed_root_stage_excluded_pending_merge"
-  }
+  "selected_next_new_lab": null
 }
