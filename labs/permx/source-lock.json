@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "permx",
-  "status": "source_pin_verified_package_inspection_pending",
+  "status": "official_release_package_verified_footprint_inspected_runtime_implementation_not_started",
   "upstream": {
     "platform": "Hack The Box",
     "machine": "PermX",
@@ -39,7 +39,7 @@
     "original_installed_machine_had_composer_lock": true,
     "php_runtime_choice": {
       "version": "7.4",
-      "evidence": "Chamilo v1.11.24 composer.json allows PHP ^7.2; PHP 7.4 is within the declared compatibility range. The original PermX Nmap output does not establish the exact PHP patch version, so 7.4 is a conservative compatibility choice pending a successful install/runtime test, not an observed original-host fact.",
+      "evidence": "Chamilo v1.11.24 composer.json allows PHP ^7.2. Composer install --no-dev using the official release lock completed on PHP 7.4.33 with Composer 2.8.12 and no package changes. This confirms dependency/platform compatibility, not the original host's exact PHP version or full application startup.",
       "source": "https://github.com/chamilo/chamilo-lms/blob/v1.11.24/composer.json"
     }
   },
@@ -66,7 +66,7 @@
     "published_at": "2023-08-31T21:41:00Z",
     "sha256": "231ce57fd5704ba9b8d977651715ad38970e4d754079bb7222575911221354ad",
     "inspection_status": "downloaded_sha256_verified_version_verified",
-    "note": "Official tar.gz downloaded in GitHub Actions run 47496213116. Archive SHA-256, exact 1.11.24 version, vulnerable handler presence, composer.lock, and vendor/autoload.php were verified. The package expands to about 1.3G; vendor is 480M. Next inspect package/dev dependencies and nested asset duplication before designing the final multi-stage image.",
+    "note": "Official tar.gz downloaded and SHA-256 verified in GitHub Actions run 47496213116. Exact Chamilo 1.11.24 version, vulnerable handler, composer.lock and vendor/autoload.php are present. The package expands to about 1.3G. A separate successful PHP 7.4.33 / Composer 2.8.12 composer install --no-dev check (run 47498033880) made no package changes; vendor remains 480M. Duplicate app/web asset trees are identical; remove the duplicate via a relative symlink after install. Remove .git history and vendor test fixtures only after image assembly checks.",
     "composer_lock_in_release_asset": true,
     "composer_lock_sha256": "55caa1827c78bf16c76d69f30d36b41d4e7f1c040c47e71557ea704f4d605824",
     "vendor_autoload_in_release_asset": true,
@@ -106,14 +106,14 @@
         "ext-zip": "*",
         "ext-zlib": "*"
       },
-      "php74_composer_install": "passed",
-      "composer_install_no_dev": "No install/update/remove operations; vendor remains 480M, meaning release vendor payload is already production-only despite 37 dev lock entries.",
+      "php74_composer_install": "passed on PHP 7.4.33 / Composer 2.8.12 using the official package composer.lock",
+      "composer_install_no_dev": "passed; no install/update/remove operations; vendor remains 480M. The release vendor payload is already production-only despite 37 dev entries in composer.lock.",
       "duplicate_assets": {
         "path_a": "app/Resources/public/assets",
         "path_b": "web/assets",
         "identical": true,
         "combined_size": "about 257M each",
-        "optimization": "Keep web/assets as the served asset tree and replace app/Resources/public/assets with a relative symlink to it after all source/build steps. This preserves both paths while storing only one copy."
+        "optimization": "After all Composer/install/build steps, remove app/Resources/public/assets and create a relative symlink ../../../web/assets. Both trees were byte-for-byte identical."
       },
       "git_directory": "112M",
       "largest_runtime_components": [
@@ -130,6 +130,13 @@
         "duplicate app/Resources/public/assets tree (about 257M; symlink to web/assets)",
         "MathJax unpacked sources and unused font formats (requires browser formula-render regression)",
         "vendor test fixtures and plugin/h5p/cache-h5p (requires LMS smoke/regression)"
+      ],
+      "vendor_test_dirs_size": "54M",
+      "safe_pruning": [
+        "Remove bundled .git history (112M) from the runtime image.",
+        "Remove vendor package test directories/files (about 54M) after verifying the production autoloader and required package assets.",
+        "Replace the duplicate app/Resources/public/assets tree with a relative symlink to web/assets (about 257M saved).",
+        "Do not remove MathJax, mPDF fonts, ExifTool metadata, EmojiOne assets, language files, main icons or H5P until feature-specific regression proves a subset unused."
       ]
     }
   },
@@ -155,7 +162,7 @@
       "No host namespace sharing",
       "No container escape"
     ],
-    "image_optimization": "Inspect official release archive contents and prune only development documentation/tests or clearly unused bundled samples after business regression tests. Preserve the complete core LMS workflow and required runtime assets."
+    "image_optimization": "Use the official release archive with pinned SHA-256, then remove .git history, vendor test fixtures, and the byte-identical duplicate app/Resources/public/assets tree (replace with relative symlink to web/assets). Keep core MathJax, mPDF fonts, ExifTool metadata, EmojiOne, language, icon and H5P assets until browser/LMS regression proves a subset unused."
   },
   "marketing_site": {
     "name": "HTML Codex eLEARNING HTML Template",
@@ -183,6 +190,7 @@
       "Retain HTML Codex credit/backlink",
       "Keep LICENSE.txt and READ-ME.txt attribution"
     ],
-    "original_behavior": "The Contact form has no name attributes or method/action and therefore submits a GET to contact.html without its field values. Join Now links to index.html. Preserve these observed static behaviors; do not invent a contact-mail backend."
+    "original_behavior": "The Contact form has no name attributes or method/action and therefore submits a GET to contact.html without its field values. Join Now links to index.html. Preserve these observed static behaviors; do not invent a contact-mail backend.",
+    "exact_source_snapshot": "The identified HTML Codex eLEARNING template mirror is pinned to a commit. Verify the selected pages against the original PermX page inventory before copying; do not call the mirror byte-for-byte original unless that comparison passes."
   }
 }
