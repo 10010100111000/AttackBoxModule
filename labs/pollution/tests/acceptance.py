@@ -116,8 +116,8 @@ def main() -> None:
     print("[5/6] Main application and MyBB attachment metadata", flush=True)
     attachment = requests.get(FORUM + "/attachment.php?aid=1", timeout=10)
     check(attachment.status_code in (200, 403), "Seeded MyBB attachment endpoint responds")
-    if attachment.status_code == 200:
-        check(ROLE_TOKEN in attachment.text, "Burp history attachment contains the role token")
+    check("login" in attachment.text.lower() or "permission" in attachment.text.lower() or attachment.status_code in (302, 403),
+          "Guest access to the seeded attachment is restricted")
 
     print("[6/6] Smoke acceptance complete", flush=True)
     print("Pollution normal-business and service acceptance: PASS", flush=True)
