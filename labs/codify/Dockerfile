@@ -24,6 +24,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-deps /build/node_modules /var/www/editor/node_modules
 COPY --from=mariadb-tools /usr/bin/mariadb /usr/bin/mariadb
+COPY --from=mariadb-tools /usr/bin/my_print_defaults /usr/bin/my_print_defaults
 COPY --from=mariadb-tools /usr/bin/mariadb-dump /usr/bin/mariadb-dump
 COPY app/index.js /var/www/editor/index.js
 COPY app/views/ /var/www/editor/views/
@@ -82,10 +83,11 @@ RUN set -eux; \
     sqlite3 /var/www/contact/tickets.db 'SELECT username FROM users WHERE id=3' | grep -Fx joshua; \
     sqlite3 /var/www/contact/tickets.db 'SELECT COUNT(*) FROM tickets' | grep -Fx 2; \
     ldd /usr/bin/mariadb | tee /tmp/mariadb-client.ldd; \
+    ldd /usr/bin/my_print_defaults | tee /tmp/mariadb-defaults.ldd; \
     ldd /usr/bin/mariadb-dump | tee /tmp/mariadb-dump.ldd; \
-    if grep -q 'not found' /tmp/mariadb-client.ldd /tmp/mariadb-dump.ldd; then exit 1; fi; \
+    if grep -q 'not found' /tmp/mariadb-client.ldd /tmp/mariadb-defaults.ldd /tmp/mariadb-dump.ldd; then exit 1; fi; \
     if ldd /usr/local/bin/node | grep -q 'not found'; then exit 1; fi; \
-    rm -f /tmp/mariadb-client.ldd /tmp/mariadb-dump.ldd; \
+    rm -f /tmp/mariadb-client.ldd /tmp/mariadb-defaults.ldd /tmp/mariadb-dump.ldd; \
     rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/* /usr/share/lintian/*; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
