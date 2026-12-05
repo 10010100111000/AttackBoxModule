@@ -130,7 +130,11 @@ Root CI 检查原始脚本确实将 `DB_PASS` 作为附带 `-p` 参数传给 `my
 
 ## Git 状态
 
-- 工作分支：`lab/htb-codify`
-- 基础提交：`11ddc049b0803fa118a448d2f04d4fd25ab3e242`
-- 完整实现、Flag 同步、文档与最新 CI 已通过；PR [#232](https://github.com/10010100111000/AttackBoxModule/pull/232) 已创建，尚未合并。
+- 来源分支：`lab/htb-codify`
+- PR：[ #232 ](https://github.com/10010100111000/AttackBoxModule/pull/232) 已合并
+- main 合并提交：`c9e37cf8eae1b83e8b97974ffa0b427bcb236884`
+- GHCR 最新标签：`ghcr.io/10010100111000/attackbox-labs:codify-latest`
+- GHCR 不可变标签：`ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1`
+- Digest：`sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59`
+- 完整攻击链、普通业务、重启持久性、课程目录、Writeup 和 GHCR 发布均通过。
 - 不涉及 Worker 部署。
