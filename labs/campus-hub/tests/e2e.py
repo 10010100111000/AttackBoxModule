@@ -59,16 +59,19 @@ class Client:
         values["csrf_token"] = self.csrf(page)
         return self.request("/index.php", values)
 
-    def login(self, identity, password):
+    def login(self, identity, password, expected_name):
         body = self.post("login", "login", {"identity": identity, "password": password})
-        assert "CampusHub" in body or "统一身份认证" in body
+        assert expected_name in body, (
+            f"login did not establish the expected identity {expected_name!r}; "
+            f"the response may be the login page after a failed login"
+        )
 
 
 # Public home and seeded student / teacher / repair / admin sessions.
 home = Client()
 assert "校园综合服务平台" in home.get("home")
 student = Client()
-student.login("zhangwei", "student2026")
+student.login("zhangwei", "student2026", "张伟")
 assert "校园卡" in student.get("home")
 print("Student SSO and home dashboard: PASS")
 
@@ -102,12 +105,12 @@ print("Email verification state: changed address retained the verified state: PA
 
 # 3. A teacher can attach a student in course 101 to a group owned by course 102.
 teacher = Client()
-teacher.login("teacher_wang", "teacher2026")
+teacher.login("teacher_wang", "teacher2026", "王老师")
 teacher.post("teacher", "assign_group", {
     "course_id": "101", "student_id": "1002", "group_id": "1002"
 })
 lisi = Client()
-lisi.login("lisi", "student2026")
+lisi.login("lisi", "student2026", "李思")
 courses = lisi.get("courses")
 assert "Web 安全基础" in courses and FLAGS["group"] in courses
 print("Course/group ownership: cross-course group was persisted in the student's enrolment: PASS")
@@ -168,7 +171,7 @@ print("Repair asset ownership: ticket receipt exposed a different student's asse
 
 # Negative control: the ticket itself remains private to its creator.
 other_student = Client()
-other_student.login("lisi", "student2026")
+other_student.login("lisi", "student2026", "李思")
 try:
     other_student.get("repair_detail&id=" + ticket_match.group(1))
     raise AssertionError("another student unexpectedly read the repair ticket")
@@ -181,7 +184,7 @@ teacher.post("teacher", "change_role", {
     "course_id": "101", "target_user_id": "1001", "role": "admin"
 })
 promoted = Client()
-promoted.login("zhangwei", "student2026")
+promoted.login("zhangwei", "student2026", "张伟")
 admin_page = promoted.get("admin")
 assert FLAGS["role"] in admin_page and "系统管理中心" in admin_page
 print("Teacher role scope: course member role update granted global admin: PASS")
