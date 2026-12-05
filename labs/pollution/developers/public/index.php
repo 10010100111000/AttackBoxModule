@@ -6,8 +6,13 @@ if (empty($_SESSION['auth'])) {
     exit;
 }
 
+if (!isset($_GET['page']) || $_GET['page'] === '') {
+    header('Location: /?page=home', true, 302);
+    exit;
+}
+
 require __DIR__ . '/header.php';
-$page = (string)($_GET['page'] ?? 'home');
+$page = (string)$_GET['page'];
 /*
  * Intentional original-style include boundary:
  * the page name is concatenated with a PHP suffix and passed to include().
