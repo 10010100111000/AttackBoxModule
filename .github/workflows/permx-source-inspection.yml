@@ -56,7 +56,7 @@ jobs:
             if [ -e "$path" ]; then du -sh "$path"; fi
           done
           echo '## Directory breakdown (largest nested directories)' 
-          du -h --max-depth=2 app main plugin vendor web 2>/dev/null | sort -h | tail -n 50
+          du -h --max-depth=3 app/Resources/public web/assets vendor/mpdf vendor/alchemy vendor/emojione main/lang main/img/icons plugin/h5p 2>/dev/null | sort -h | tail -n 80
           echo '## Composer package inventory'
           python3 - <<'PY'
           import json
@@ -70,11 +70,27 @@ jobs:
               print('DEV', package['name'], package['version'])
           PY
           echo '## Largest files'
-          find app main plugin vendor web -type f -printf '%s %p\\n' 2>/dev/null | sort -nr | head -n 40
+          find app main plugin vendor web -type f -printf '%s %p\n' 2>/dev/null | sort -nr | head -n 40
           echo "ROOT_SIZE=$(du -sh . | cut -f1)"
           echo "TOP_LEVEL_ENTRIES=$(find . -mindepth 1 -maxdepth 1 -printf '%f ' | sort)"
           echo "BIGUPLOAD_SHA256=$(sha256sum main/inc/lib/javascript/bigupload/inc/bigUpload.php | cut -d' ' -f1)"
           grep -nE 'function postUnsupported|post-unsupported|move_uploaded_file' main/inc/lib/javascript/bigupload/inc/bigUpload.php || true
+
+      - name: Test deterministic production-only Composer install
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: curl, dom, fileinfo, gd, intl, mbstring, xml, zip
+          tools: composer:2.8.12
+
+      - name: Prune development-only Composer dependencies
+        run: |
+          set -euo pipefail
+          cd /tmp/chamilo-release/chamilo-lms-1.11.24
+          echo "VENDOR_BEFORE=$(du -sh vendor | cut -f1)"
+          composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
+          echo "VENDOR_AFTER=$(du -sh vendor | cut -f1)"
+          echo "ROOT_AFTER_COMPOSER=$(du -sh . | cut -f1)"
 
       - name: Publish inspection summary
         if: always()
