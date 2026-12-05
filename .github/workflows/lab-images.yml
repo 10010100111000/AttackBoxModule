@@ -426,7 +426,7 @@ jobs:
             docker stats --no-stream --format="Environment runtime memory: {{.MemUsage}}" "$test_container"
           fi
       - name: Publish built image
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'push' && matrix.slug != 'race') || github.event_name == 'workflow_dispatch'
         env:
           IMAGE: ${{ matrix.image }}
           SHA_IMAGE: ${{ matrix.sha_image }}
