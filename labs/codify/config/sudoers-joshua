@@ -1,0 +1,1 @@
+joshua ALL=(root) /opt/scripts/mysql-backup.sh

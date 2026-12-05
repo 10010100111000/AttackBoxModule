@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codify — JavaScript Playground</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">codify<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/about">About us</a><a href="/limitations">Limitations</a><a href="/examples">Examples</a><a href="/support">Support</a><a class="nav-button" href="/editor">Try it now</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A JavaScript playground</p>
+        <h1>Write code.<br><span>See what happens.</span></h1>
+        <p class="lead">A small place to experiment with JavaScript, test ideas and learn by running real code in your browser.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/editor">Open the editor</a>
+          <a class="button secondary" href="/about">How it works</a>
+        </div>
+      </div>
+      <div class="code-card" aria-label="Example JavaScript">
+        <div class="window-bar"><i></i><i></i><i></i><span>example.js</span></div>
+        <pre><code><span class="code-muted">1</span>  const greeting = "Hello, Codify!";
+<span class="code-muted">2</span>
+<span class="code-muted">3</span>  console.log(greeting);
+<span class="code-muted">4</span>  console.log(6 * 7);
+<span class="code-muted">5</span>
+<span class="code-muted">6</span>  <span class="code-comment">// Give it a try.</span></code></pre>
+        <div class="code-output"><span>Output</span><strong>Hello, Codify!</strong><strong>42</strong></div>
+      </div>
+    </section>
+    <section class="feature-grid">
+      <article><span class="feature-number">01</span><h2>Simple editor</h2><p>Start with a small snippet and run it without setting up a local project.</p></article>
+      <article><span class="feature-number">02</span><h2>Useful modules</h2><p>Experiment with a selected set of Node.js modules for everyday JavaScript tasks.</p></article>
+      <article><span class="feature-number">03</span><h2>Fast feedback</h2><p>See console output, returned values and runtime errors beside your code.</p></article>
+    </section>
+  </main>
+  <footer><span>Codify JavaScript Playground</span><span><a href="/examples">Examples</a> · <a href="/support">Support</a></span></footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examples — Codify</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="site-header"><a class="brand" href="/">codify<span>.</span></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/about">About us</a><a href="/limitations">Limitations</a><a href="/examples">Examples</a><a href="/support">Support</a><a class="nav-button" href="/editor">Try it now</a></nav></header>
+<main class="content-page">
+<p class="eyebrow">Example library</p><h1>Start with a small idea.</h1>
+<p class="lead narrow">A few short snippets to help you explore the playground. They use the same JavaScript runtime and supported modules as the editor.</p>
+<section class="content-panel">
+<h2>01 · Work with strings</h2>
+<p>Combine values and inspect the result in the output panel.</p>
+<pre class="example-code"><code>const first = "Hello";
+const second = "Codify";
+console.log(first + ", " + second + "!");
+[first, second].join(" / ");</code></pre>
+<p><a href="/editor">Open the editor</a> and try changing the values.</p>
+</section>
+<section class="content-panel">
+<h2>02 · Inspect the runtime</h2>
+<p>The <code>os</code> module is included in the normal module allowlist.</p>
+<pre class="example-code"><code>const os = require("os");
+console.log("Platform:", os.platform());
+console.log("Architecture:", os.arch());
+os.hostname();</code></pre>
+<p>Review the <a href="/limitations">module limitations</a> before importing other modules.</p>
+</section>
+<section class="content-panel">
+<h2>03 · Create a digest</h2>
+<p>Use the built-in <code>crypto</code> module to create a SHA-256 digest.</p>
+<pre class="example-code"><code>const crypto = require("crypto");
+const digest = crypto
+  .createHash("sha256")
+  .update("codify-playground")
+  .digest("hex");
+console.log(digest);</code></pre>
+<p>Need help understanding the runtime? Visit <a href="/support">Support</a> or read <a href="/about">About Codify</a>.</p>
+</section>
+</main>
+<footer><span>Codify JavaScript Playground</span><span><a href="/support">Support</a> · <a href="/editor">Open editor</a></span></footer>
+</body></html>

@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #210（Chemistry）、PR #219（HackNet）、PR #220（Outbound）、PR #221（Soulmate）、PR #223（Soulmate GHCR 发布）、PR #224（Sau User-only）与 PR #230（Cap Web 复查），2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **57 台 Lab**
+- **58 台 Lab**
 - **30 台统一 E2E 通过**
-- **22 台专用完整攻击链 CI 通过**
+- **23 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：52 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：53 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **52 / 55 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **53 / 56 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **61 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **136 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
+- **137 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -89,6 +89,7 @@
 |---|---|
 | Soulmate | [PR #221](https://github.com/10010100111000/AttackBoxModule/pull/221)、[PR #223](https://github.com/10010100111000/AttackBoxModule/pull/223)、[完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569) | 五枚 Flag；真实 CrushFTP CVE-2025-31161/VFS/PHP、OpenSSH、Erlang SSH CVE-2025-32433 与 Erlang REPL 备用路径均通过；正常业务流程和重启持久化通过。已发布 `ghcr.io/10010100111000/attackbox-labs:soulmate-latest` 与 `ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3`，digest `sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136`。 |
 | Sau | [PR #224 merged](https://github.com/10010100111000/AttackBoxModule/pull/224)、[User-only E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487340876)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487812472) | User 阶段完整链通过：Request Baskets 1.2.1 正常业务、loopback-only Maltrail SSRF、真实失败登录命令注入及 puma User Flag。已发布 `ghcr.io/10010100111000/attackbox-labs:sau-latest` 与不可变标签 `sau-sha-144696356248`，digest `sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7`。镜像 193,099,402 bytes，运行样本约 33.7 MiB / 14 PIDs。**本 PR 按用户要求只交付 User 阶段；原机 systemd/Pager Root 阶段未实现。** |
+| Codify | [PR #232](https://github.com/10010100111000/AttackBoxModule/pull/232)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551401)、[普通业务 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551266)、[Root 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551193) | PR #232 open | 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸、Contact SQLite bcrypt/Hashcat、SSH User、sudo Bash glob 与备份客户端 -p 凭据复用；单容器，双 Flag。原题四个页面与 Examples/Support 两个补充页面均通过链接与重启检查。镜像 358,927,710 bytes（约 342.3 MiB）；原题 Ubuntu 22.04 与精确 MySQL 版本差异已披露，尚未合并或发布 GHCR。 |
 
 ## 其余 main Lab
 

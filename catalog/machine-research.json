@@ -101,9 +101,27 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "Chemistry 已合并 main（PR #210），主分支最新完整验收 CI #47561630205 与 GHCR 发布 CI #47561630154 均成功。镜像 ghcr.io/10010100111000/attackbox-labs:chemistry-sha-0a69a5d4017f 已发布，digest sha256:4bf25e77ca68b84b8ba70dd1d4441c4ae0a2ce7f4098318aa13a9dae37014c8f。下一台靶机选择仍按用户确认执行。Worker 部署不属于本制作流程。",
+    "recommended_next": "codify",
+    "note": "HTB Codify is the user-selected next Lab. Its implementation and PR-head dedicated E2E/Smoke/Root acceptance are complete; PR #232 is open. Rebase onto latest main and complete repository-wide integration checks before merge. GHCR publication has not occurred.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "codify",
+        "name": "Codify",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "branch": "lab/htb-codify",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://0xdf.gitlab.io/2024/04/06/htb-codify.html",
+        "intended_stages": [
+          "Real vm2 3.9.16 CVE-2023-30547 sandbox escape to the svc process",
+          "SQLite bcrypt hash discovery, Hashcat recovery, OpenSSH joshua and User Flag",
+          "Sudo backup script Bash glob bypass, MySQL client -p argument disclosure, credential reuse and Root Flag"
+        ],
+        "merge_status": "not_merged",
+        "note": "Selected by the user and implemented on lab/htb-codify. PR #232 is open; PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551401, normal-business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551266, and sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551193 all pass. Awaiting rebase onto current main and repository-wide integration checks; GHCR has not been published."
+      },
       {
         "platform": "htb",
         "id": "perfection",
@@ -13362,5 +13380,12 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null
+  "selected_next_new_lab": {
+    "platform": "htb",
+    "id": "codify",
+    "name": "Codify",
+    "branch": "lab/htb-codify",
+    "status": "pr_open",
+    "selected_on": "2026-12-05"
+  }
 }

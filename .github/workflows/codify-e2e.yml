@@ -1,0 +1,119 @@
+name: Codify player-path E2E
+
+on:
+  push:
+    branches:
+      - lab/htb-codify
+    paths:
+      - "labs/codify/**"
+      - "challenges/codify-web/**"
+      - "challenges/codify-root/**"
+      - "scripts/generate_codify_release.py"
+      - ".github/workflows/codify-e2e.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/codify/**"
+      - "challenges/codify-web/**"
+      - "challenges/codify-root/**"
+      - "scripts/generate_codify_release.py"
+      - ".github/workflows/codify-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codify-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  player-path:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install independent attacker-side tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends hashcat pocl-opencl-icd ocl-icd-libopencl1
+          python -m pip install --disable-pip-version-check requests paramiko
+          hashcat --version
+          hashcat -I
+
+      - name: Verify versioned Flags and test scripts
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_codify_release.py --version 1.0.0 --check
+          python3 -m py_compile scripts/generate_codify_release.py labs/codify/tests/attack_chain.py labs/codify/tests/user_stage.py labs/codify/tests/root_stage.py
+          bash -n labs/codify/scripts/entrypoint.sh
+          bash -n labs/codify/scripts/healthcheck.sh
+          bash -n labs/codify/scripts/mysql-backup.sh
+
+      - name: Build the single target image
+        run: docker build --pull -f labs/codify/Dockerfile -t codify:e2e labs/codify
+
+      - name: Start only the original player-facing ports
+        run: |
+          set -euo pipefail
+          docker run -d --name codify-e2e \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:13000:3000 \
+            -p 127.0.0.1:10022:22 \
+            codify:e2e
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' codify-e2e 2>/dev/null || true)"
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then docker logs codify-e2e; exit 1; fi
+            sleep 2
+          done
+          docker logs codify-e2e
+          exit 1
+
+      - name: Verify the real Web-to-User path
+        env:
+          CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_SSH_PORT: "10022"
+        run: python3 labs/codify/tests/user_stage.py
+
+      - name: Verify sudo-to-Root privilege escalation
+        env:
+          CODIFY_SSH_PORT: "10022"
+        run: python3 labs/codify/tests/root_stage.py
+
+      - name: Restart the same target and verify persistence
+        run: |
+          set -euo pipefail
+          docker restart codify-e2e
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' codify-e2e 2>/dev/null || true)"
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then docker logs codify-e2e; exit 1; fi
+            sleep 2
+          done
+          docker logs codify-e2e
+          exit 1
+
+      - name: Verify normal pages and SSH access after restart
+        env:
+          CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_DIRECT_URL: http://127.0.0.1:13000
+          CODIFY_SSH_PORT: "10022"
+        run: python3 labs/codify/tests/smoke.py
+
+      - name: Report image and runtime footprint
+        if: always()
+        run: |
+          docker image inspect codify:e2e --format='IMAGE_SIZE_BYTES={{.Size}}' || true
+          docker stats --no-stream --format='RUNTIME={{.MemUsage}} PIDS={{.PIDs}}' codify-e2e || true
+          docker logs codify-e2e || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f codify-e2e || true

@@ -2,7 +2,7 @@ name: Web curriculum consistency
 
 on:
   push:
-    branches: [main]
+    branches: [main, lab/htb-codify]
     paths:
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
