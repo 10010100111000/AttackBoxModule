@@ -107,6 +107,14 @@ def capture():
         remote_ip = re.sub(r"[^0-9a-fA-F:.]", "", str(request.remote_addr or "127.0.0.1"))
         command = "timeout 5 tcpdump -w " + outfile + " -i any host " + remote_ip
         os.system(command)
+        # The target entrypoint uses umask 077 for private instance Flags.
+        # tcpdump creates the capture as temporary UID 0, so make the finished
+        # PCAP readable after the process drops back to nathan. The original
+        # /download/<id> route is intentionally unauthenticated, so 0644 is
+        # consistent with the public download behavior and avoids send_file()
+        # failing with HTTP 500 on fresh captures.
+        if os.path.isfile(outfile):
+            os.chmod(outfile, 0o644)
     finally:
         os.setuid(APP_UID)
     return redirect(url_for("data", capture_id=pcap_id))
