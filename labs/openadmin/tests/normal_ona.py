@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Network-only smoke for the genuine OpenNetAdmin standalone user workflow."""
 import os
+import re
 import socket
 import time
 
@@ -28,12 +29,24 @@ response = session.post(
 assert response.status_code == 200
 dashboard = session.get(BASE + "/ona/", timeout=12)
 assert dashboard.status_code == 200 and "0wn Your Network" in dashboard.text, dashboard.text[:800]
+assert re.search(r'<span id="loggedin_user">admin</span>', dashboard.text), "Admin session was not established"
 assert "logout.php" in dashboard.text
 
-logout_response = session.get(BASE + "/ona/logout.php", timeout=8)
-assert logout_response.status_code == 200 and "logged out" in logout_response.text.lower()
+# Upstream ONA logout logs the event and returns a JavaScript redirect; it does
+# not render a "logged out" banner or redirect to the login form directly.
+logout_response = session.get(BASE + "/ona/logout.php", timeout=8, allow_redirects=False)
+assert logout_response.status_code == 200 and "window.location" in logout_response.text, (
+    logout_response.status_code, logout_response.text[:500]
+)
+
+# ONA defaults to its read-only guest session after logout.
 after_logout = session.get(BASE + "/ona/", timeout=8)
-assert after_logout.status_code == 200 and "0wn Your Network" not in after_logout.text
+assert after_logout.status_code == 200 and "0wn Your Network" in after_logout.text
+user_match = re.search(r'<span id="loggedin_user">([^<]+)</span>', after_logout.text)
+assert user_match and user_match.group(1).strip() == "guest", (
+    "ONA did not drop the administrator session to guest after logout",
+    user_match.group(1) if user_match else after_logout.text[:800],
+)
 
 try:
     sock = socket.create_connection((HOST, 9001), timeout=2)
@@ -43,4 +56,4 @@ else:
     sock.close()
     raise AssertionError("Internal PHP-FPM listener must bind to target loopback only")
 
-print("PASS: native ONA login, desktop landing, logout and loopback-only PHP-FPM boundary")
+print("PASS: native ONA admin login, desktop landing, logout-to-guest and loopback-only PHP-FPM boundary")
