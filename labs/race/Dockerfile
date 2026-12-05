@@ -16,6 +16,16 @@ RUN curl -fsSLo grav-admin.zip "https://github.com/getgrav/grav/releases/downloa
  && unzip -q phpsysinfo.zip -d /tmp/phpsysinfo \
  && test -d "/tmp/phpsysinfo/phpsysinfo-${PHPSYSINFO_VERSION}"
 
+FROM debian:12-slim AS mailpit
+ARG MAILPIT_VERSION=v1.34.1
+ARG MAILPIT_SHA256=018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+ && curl -fsSLo /tmp/mailpit.tar.gz "https://github.com/axllent/mailpit/releases/download/${MAILPIT_VERSION}/mailpit-linux-amd64.tar.gz" \
+ && echo "${MAILPIT_SHA256}  /tmp/mailpit.tar.gz" | sha256sum -c - \
+ && tar -xzf /tmp/mailpit.tar.gz -C /usr/local/bin mailpit \
+ && curl -fsSLo /usr/share/doc-mailpit-license https://raw.githubusercontent.com/axllent/mailpit/${MAILPIT_VERSION}/LICENSE \
+ && rm -rf /tmp/mailpit.tar.gz /var/lib/apt/lists/*
+
 FROM scratch AS flag-seeds
 COPY flags/web.txt /web.txt
 COPY flags/user.txt /user.txt
@@ -31,8 +41,10 @@ RUN apt-get update \
       php8.1-curl php8.1-gd php8.1-mbstring php8.1-xml php8.1-zip \
       procps sudo supervisor \
  && a2enmod rewrite headers php8.1 \
+ && useradd --system --no-create-home --shell /usr/sbin/nologin mailpit \
  && mkdir -p /run/sshd /var/run/sshd /var/log/race /var/www/html/racers/backup \
-      /usr/local/share/race-scripts /root/conf /var/lib/race \
+      /usr/local/share/race-scripts /root/conf /var/lib/race /var/lib/mailpit \
+ && chown mailpit:mailpit /var/lib/mailpit \
  && chown root:www-data /var/lib/race \
  && chmod 0750 /var/lib/race \
  && rm -rf /var/lib/apt/lists/*
@@ -42,6 +54,8 @@ COPY site-root/index.php /var/www/html/index.php
 COPY site-data/user/accounts/ /var/www/html/racers/user/accounts/
 COPY site-data/user/config/ /var/www/html/racers/user/config/
 COPY --from=grav-fetch /tmp/phpsysinfo/phpsysinfo-3.3.4/ /var/www/html/sysinfo/
+COPY --from=mailpit /usr/local/bin/mailpit /usr/local/bin/mailpit
+COPY --from=mailpit /usr/share/doc-mailpit-license /usr/share/doc/mailpit/LICENSE
 
 COPY config/apache-racers.conf /etc/apache2/sites-available/racers.conf
 COPY config/php.ini /etc/php/8.1/apache2/conf.d/99-race.ini
@@ -94,6 +108,8 @@ RUN set -eux; \
     test -f /var/www/html/racers/user/accounts/patrick.yaml; \
     test -f /var/www/html/racers/user/config/plugins/email.yaml; \
     test -f /var/www/html/racers/user/config/plugins/login.yaml; \
+    test -x /usr/local/bin/mailpit; \
+    test -d /var/lib/mailpit; \
     php8.1 -r '$y=file_get_contents("/var/www/html/racers/user/accounts/backup.yaml"); preg_match("/^hashed_password:\\s*[\\x27\\x22]?([^\\x27\\x22\\s]+)/m", $y, $m); if (!isset($m[1]) || !password_verify("Wedobackupswithsecur3password5.Noonecanhackus!", $m[1])) { fwrite(STDERR, "backup Grav password hash mismatch\n"); exit(1); }'; \
     test "$(id -nG max)" = 'max racers'; \
     test "$(md5sum /usr/local/share/race-scripts/offsite-backup.sh | cut -d' ' -f1)" = "d15804b944b40ca8540d37ed6bd80906"
