@@ -22,6 +22,7 @@
 8. **保持业务完整性**：按原应用的真实功能检查页面、登录、表单、列表、后台和数据流。展示出来的关键功能不能出现明显的 404、503、无效按钮或断裂流程。可按真实产品结构隐藏与靶场无关的功能，但不能把整个应用简化成几个漏洞演示页面。
 9. **使用平台统一 Flag 格式**：所有 Flag 遵循 TryToPwn 现有统一格式，不另创格式。Flag 可以位于真实业务中的用户资料、登录后页面、内容记录、数据库字段、邮件、缓存或其他合理位置，不限定为文件系统中的文本文件。
 10. **记录证据与版本**：每个漏洞都记录原始报告、受影响版本/提交、漏洞根因、复现步骤、修复提交或缓解方式，以及本靶机的复现验证结果。
+11. **不设项目数量指标**：优先用最少数量的真实应用覆盖最多已验证场景。一个完整应用如果已经覆盖足够多的请求头漏洞，就可以作为主体甚至独立构成整个 Lab；只有在存在真实覆盖缺口或不同业务/协议边界确有必要时才增加项目。不得为了凑齐 12 个模块、15 个项目或某种技术栈而增加空壳服务。
 
 ## 2. 明确范围与排除项
 
@@ -103,11 +104,34 @@
 ### A. Concrete CMS
 
 - 官方源码：[concretecms/concretecms](https://github.com/concretecms/concretecms)
-- [HackerOne #226659 — Password Reset link hijacking via Host Header Poisoning](https://hackerone.com/reports/226659)，报告披露于 2017-06-06，严重性 High。
-- [HackerOne #59666 — Unsafe usage of Host HTTP header in Concrete5 5.7.3.1](https://hackerone.com/reports/59666)，报告披露于 2018-01-11。
-- [Concrete CMS 公开披露报告索引](https://github.com/ajaysenr/HackerOne-Disclosed-Reports/blob/main/by-program/concretecms.md)，索引包含多种其他真实漏洞，可继续筛选 XSS、SSRF、访问控制、文件处理等业务案例。
-- 已定位到历史版本 8.1.0 的密码找回控制器与邮件模板源码。下一步需对照报告确认精确受影响版本、Host 到重置 URL 的完整数据流及修复方式。
-- 适合研究：忘记密码、邮件链接生成、用户身份与验证 Token、CMS 内容与后台业务。
+- **当前最强主体候选：8.5.4**（暂定研究版本，尚未锁定最终镜像）。原因是该版本既能保留 Host Header 密码重置 URL 的配置依赖路径，又落在多个 2021 年真实漏洞的受影响范围内；8.5.4 也出现在若干报告的实际测试环境中。
+- [HackerOne #226659 — Password Reset link hijacking via Host Header Poisoning](https://hackerone.com/reports/226659)，披露于 2017-06-06，High。报告没有明确给出可复用的精确产品版本，不能声称它原本就是在 8.5.4 上发现；但 8.5.4 源码中仍存在相同的 Host 信任数据流。
+- Host 数据流已从源码追到：
+  - `concrete/authentication/concrete/controller.php` 的 `forgot_password()` 生成重置链接；
+  - `concrete/src/View/AbstractView.php` 的 `url()` 调用 `URL::to()`；
+  - `concrete/src/Url/Resolver/CanonicalUrlResolver.php` 在没有配置 Canonical URL 时回退到当前 Request 的 `getHost()`。8.5.4 源码注释明确警告这个 fallback 有风险，并建议设置 canonical URL。
+  - 因此这是**依赖部署配置的 Host Header 风险**，不是 Nginx CVE，也不应冒称 Concrete CMS 存在一个对应的 Host Header CVE。复现前需明确 Canonical URL 为空的条件。
+- 相关 Host 报告状态必须准确区分：
+  - [#59666](https://hackerone.com/reports/59666)：Concrete5 5.7.3.1 的 Host 使用问题，Resolution 为 Informative。
+  - [#301592](https://hackerone.com/reports/301592)：明确标记为 Duplicate，并指出可通过正确 Web Server 配置或强制 Canonical URL 缓解。
+  - 两者作为背景佐证，不作为独立确认漏洞或独立 Flag 计算。
+- 同一产品还有一组真实披露，可为一个应用增加多个 Challenge/Flag：
+  | 报告 / CVE | 真实问题 | 目前源码核验 |
+  |---|---|---|
+  | [#1362747 / CVE-2021-22966](https://hackerone.com/reports/1362747) | Editor → Admin 权限提升 | 8.5.4 的 Group bulk-update 缺少目标节点权限检查；8.5.7 增加 `canAddTreeSubNode()` |
+  | [#869612 / CVE-2021-22967](https://hackerone.com/reports/869612) | Conversations 附件 IDOR | 官方修复版本线索明确；对应完整业务与权限路径待继续验证 |
+  | [#1350444 / CVE-2021-22968](https://hackerone.com/reports/1350444) | 远程文件导入 RCE | 8.5.4 下载到临时目录前未验证文件扩展名；8.5.7 增加扩展名检查 |
+  | [#1369312 / CVE-2021-22969](https://hackerone.com/reports/1369312) | DNS Rebinding 绕过 SSRF 防护并访问云元数据 | 8.5.4 校验解析结果但下载时未固定 IP；8.5.7 使用 `CURLOPT_RESOLVE` 固定验证过的地址 |
+  | [#1364797 / CVE-2021-22970](https://hackerone.com/reports/1364797) | 远程文件导入可访问私有网络地址 | 8.5.4 允许私有网络范围；8.5.7 限制为公网地址 |
+  | [#1102067 / CVE-2021-40097](https://hackerone.com/reports/1102067) | Block template 文件名路径穿越导致 RCE | 报告环境为 Concrete CMS 8.5.4 / PHP 7.2.24；8.5.7 在 `Block::updateBlockInformation()` 限制模板文件名字符 |
+  | [#921288 / CVE-2021-40102](https://hackerone.com/reports/921288) | PHAR wrapper 触发反序列化并造成任意文件删除 | 8.5.4 的 Local Storage 路径校验调用 `is_dir()`；8.5.7 明确拒绝 `phar:` |
+  | [#1102018 / CVE-2021-40108](https://hackerone.com/reports/1102018) | Calendar event CSRF → Stored XSS | 8.5.4 的 `addEvent()` 缺少 Action/CSRF 验证；8.5.7 增加 `validateAction()` |
+  | [#1065577 / CVE-2021-40101](https://hackerone.com/reports/1065577) | 管理员修改其他用户密码时缺少当前密码验证 | 公开修复记录存在；具体页面流程与版本差异待核验 |
+  | [#1102014 / CVE-2021-22951](https://hackerone.com/reports/1102014) | 通过 `view_inline` 访问受密码保护文件 | 官方安全修复记录存在；待验证玩家侧可达路径 |
+  | [#1102020 / CVE-2021-40107](https://hackerone.com/reports/1102020) | File Manager / comment 的 `view_inline` Stored XSS | 官方安全修复记录存在；待验证与其他文件流程的版本交集 |
+- 上述 CVE 的修复分布在 Concrete CMS 8.5.6/8.5.7；8.5.4 是强候选交集，不代表所有漏洞已在当前研究阶段逐条复现。最终纳入前必须逐个核实受影响范围、前置权限、初始化条件和 Flag 是否有真实业务落点。
+- 可能形成的真实组合路线：Host Header 密码重置 → 接管具有编辑权限的账户 → Group 权限提升 → Admin → 远程文件导入 RCE。SSRF、Conversation 附件 IDOR、Block template 路径穿越和 Calendar Stored XSS 可作为独立或并行 Challenge，不强行串成同一条攻击链。
+- 版本与部署约束：8.5.4 是历史 PHP 应用，需要固定兼容的 PHP / MariaDB / Apache 版本；Mailpit 或兼容 SMTP 服务用于真实邮件重置流程。可在一个容器内运行，不使用 Compose。资源、依赖与业务初始化成本尚待实测。
 
 ### B. RubyGems.org
 
@@ -148,6 +172,60 @@
 
 以上扩展事件可单独制作，也可与 Concrete CMS、RubyGems、Discourse、Weblate 组合。是否纳入由源码、业务完整性和复现条件决定。
 
+### Round 15：新增源码核验与候选判断（2026-12-05）
+
+#### B. Discourse：XFH 与缓存类漏洞可形成一个真实论坛项目
+
+- 官方源码：[discourse/discourse](https://github.com/discourse/discourse)
+- [HackerOne #394016](https://hackerone.com/reports/394016)：`X-Forwarded-Host` 进入特殊字体资源 URL，结合不安全输出与缓存导致 XSS。
+- 已定位修复提交：[71b65be6](https://github.com/discourse/discourse/commit/71b65be6f6e0a289dffce3f7d02df819d9482cc3)。修复将资源 URL 的主机来源从请求上下文切换为站点配置的 `Discourse.base_url_no_prefix`；这是源码级修复证据。
+- [HackerOne #260697](https://hackerone.com/reports/260697)：Cloudflare 缓存了含用户 CSRF Token 的 Discourse 页面/错误页（如 `/u/x.css`、`/u/my/preferences.css`），报告描述可导致账号接管。问题依赖 Cloudflare 的静态扩展名缓存规则和应用未发送 no-cache 响应头；不是 Discourse 在所有部署中都可直接利用。
+- #394016 与 #260697 可共享一个论坛业务和缓存入口作为研究候选，但两份报告的版本交集尚未锁定。先核实 #394016 修复提交之前的 Discourse 版本是否仍保留 #260697 的响应行为，再决定能否放在同一实例。
+- [#228377](https://hackerone.com/reports/228377)（远程图片抓取 SSRF）、[#242765](https://hackerone.com/reports/242765)（邀请能力导致账户接管）、[#333507](https://hackerone.com/reports/333507)（帖子编辑记录 Stored XSS）可继续调查；这些报告年代不同，暂不声称与 2018 年 XFH 漏洞存在同版本交集。
+- Cloudflare/CloudFront 依赖可以用真实 Nginx Proxy Cache 复现相同缓存信任错误，但交付文档必须标注为本地代理配置复现，不冒称原 CDN 行为完全一致。
+
+#### C. WordPress：一个真实 CMS 可覆盖 Origin 与 Method Override 两种缓存场景
+
+- 官方源码：[WordPress/wordpress-develop](https://github.com/WordPress/wordpress-develop)
+- [Automattic / WordPress.com HackerOne #591302](https://hackerone.com/reports/591302)：WP-JSON 响应回显请求 `Origin` 到 `Access-Control-Allow-Origin`，而 WordPress.com 边缘缓存没有按 Origin 区分响应，导致其他来源读取 API 时发生 CORS 故障。报告明确指出这是 WordPress.com 的 CDN 缓存配置问题，不是普通 WordPress 安装自动存在的 CVE。
+- 在 WordPress 5.2.1 源码 `src/wp-includes/rest-api.php` 中，`rest_send_cors_headers()` 会回显经过 URL 处理的 Origin、设置 `Access-Control-Allow-Credentials: true`，并发送 `Vary: Origin`。因此本地复现必须明确配置 Nginx 缓存忽略/不正确处理 `Vary` 或不按 Origin 区分缓存，不能只运行 WordPress 就宣称漏洞成立。
+- 同一版本 `src/wp-includes/rest-api/class-wp-rest-server.php` 支持 `HTTP_X_HTTP_METHOD_OVERRIDE`；REST 路由也有 HEAD 处理路径，可返回空响应。
+- [Mozilla Add-ons #2860983](https://hackerone.com/reports/2860983) 与 [GitLab #1160407](https://hackerone.com/reports/1160407) 是真实的 `X-HTTP-Method-Override: HEAD` + 缓存键未区分请求行为导致静态资源空响应缓存的案例。原始资产/边缘基础设施并非 WordPress；但 WordPress 5.2.1 提供真实的 Method Override 源码路径，可以作为**同机制的开源替代实现**：让 Nginx 缓存 GET/HEAD 响应而缓存键不区分该请求头，验证 GET 被 HEAD 覆盖后污染缓存。
+- WordPress 因此是一个有吸引力的完整 CMS 候选：正常文章/页面/媒体/账户业务，加真实 WP-JSON CORS 行为与真实 REST Method Override 行为；两个缓存场景共用一个 Nginx Proxy Cache。需在隔离环境实测缓存行为与 Flag 落点后再决定纳入。
+
+#### D. Nextcloud：Host 日志注入与 SSRF 的额外候选
+
+- 官方源码：[nextcloud/server](https://github.com/nextcloud/server)
+- [HackerOne #146278 / CVE-2016-9459](https://hackerone.com/reports/146278)：Host Header 被写入 Nextcloud 日志，管理员下载日志后在浏览器中打开可触发 HTML 注入。报告描述的是管理日志下载流程，不应简化成普通访客直接 XSS。
+- [HackerOne #736867 / CVE-2020-8138](https://hackerone.com/reports/736867)：Nextcloud SSRF 过滤绕过，利用 IPv6 中嵌入 IPv4 的地址形式。
+- [HackerOne #1702864](https://hackerone.com/reports/1702864)：另一个 Nextcloud SSRF 过滤绕过，涉及非标准数字 IP 表示。
+- #429747 的资产是 `help.nextcloud.com` 社区论坛，实际服务属于 Discourse，不得误记为 Nextcloud Server 核心漏洞。
+- CVE-2016-9459 与 2020/2022 年 SSRF 报告的版本差异明显；目前作为多版本候选，不假设一个版本同时存在所有漏洞。
+
+#### E. Weblate / RubyGems / GoAccess 的进一步结论
+
+- **Weblate**：
+  - [HackerOne #4059744](https://hackerone.com/reports/4059744)：匿名 API Rate Limit 可通过改变 `X-Forwarded-For` 获得不同 throttle identity。报告定位到 DRF `SimpleRateThrottle.get_ident()` 的继承行为；当前 `weblate/api/throttling.py` 显式使用 `REMOTE_ADDR`，与受影响行为不同。
+  - [HackerOne #296632](https://hackerone.com/reports/296632)：旧 Weblate Docker 镜像的审计日志 IP 可通过 XFF 伪造；报告另提到畸形 User-Agent 被接受，但明确说这本身不导致 XSS。不要将其包装成 User-Agent XSS。
+- **RubyGems.org**：
+  - [HackerOne #2627221](https://hackerone.com/reports/2627221)：标准 `Forwarded: host=` 导致重定向问题。
+  - 已定位修复提交：[e50cfbe](https://github.com/rubygems/rubygems.org/commit/e50cfbe2d08007b1bdee00ce51105284ab4624ce)，修改部署 Nginx 配置清除 `Forwarded` 与 `X-Forwarded-Host`。这是代理配置漏洞，不是 RubyGems Rails 业务代码的独立 CVE。
+  - #180196、#170333 等旧 Host 报告必须按各自 Resolution 判断，不能与 #2627221 简单累计为多个独立漏洞。
+- **GoAccess**：
+  - [CVE-2026-54715](https://nvd.nist.gov/vuln/detail/CVE-2026-54715)：GoAccess 1.10.2 的 User-Agent 日志解析存在越界写，修复版本 1.11。该案例体现 HTTP User-Agent 经 Web Server 日志进入后端分析器的二次处理风险；主要影响是分析器崩溃/DoS，不适合作为主要 Flag 夺取路径，可作为可选的日志处理扩展。
+- **待核验/不计入确认覆盖**：
+  - [HackerOne #476526](https://hackerone.com/reports/476526) 提到 Wordfence `lib/IPTraf.php` 中 User-Agent / Referer XSS，但当前可访问的 Wordfence 源码镜像中 `IPTraf.php` 使用 `wp_kses($v['UA'], array())`，需要找到报告对应的准确插件版本和修复前代码，未完成前不计入已确认场景。
+  - [HackerOne #362702](https://hackerone.com/reports/362702) 的 `express-useragent` XSS 报告 Resolution 为 Informative，PoC 依赖本地保存 HTML 后打开，不能当作服务端真实 XSS。
+  - [HackerOne #130951](https://hackerone.com/reports/130951) 的 Referer XSS 报告为 Informative，不计入确认漏洞。
+
+#### 本轮选型判断
+
+1. **Concrete CMS 8.5.4**：当前第一优先级。一个完整 CMS 业务可以覆盖 Host 密码重置、权限提升、SSRF、远程文件导入 RCE、IDOR、路径穿越、CSRF/XSS 等多条真实披露；需先验证实际版本交集与单容器资源。
+2. **WordPress 5.2.1 + Nginx Proxy Cache**：当前第二优先级。源码同时提供 Origin CORS 与 X-HTTP-Method-Override 的真实处理逻辑，可以在一个完整 CMS 上研究两个缓存攻击面。
+3. **Discourse**：论坛业务真实完整，XFH→XSS 有明确修复提交；需要核对 #260697 的同版本响应行为和缓存配置。
+4. **Weblate / RubyGems.org**：分别补充 XFF 身份/限速与标准 Forwarded 代理信任问题；评估依赖和单容器运行成本后再决定是否加入。
+5. **Nextcloud / GoAccess**：作为 Host 日志注入和 User-Agent 日志处理的额外候选，不为追求覆盖数量而强制纳入。
+
 ## 8. 单容器中的项目组合策略
 
 最终可以把多个真实 Web 项目组合在一个 Docker 容器中：
@@ -178,7 +256,7 @@
 
 ### 第二阶段：确定可复现项目与版本
 
-- 优先深挖 Concrete CMS、RubyGems.org、Discourse、Weblate。
+- 优先深挖 Concrete CMS 8.5.4；并行核对 WordPress 5.2.1 + Nginx Cache、Discourse 历史版本。Weblate、RubyGems.org、Nextcloud 和 GoAccess 作为补充候选，不设固定项目数量。
 - 逐一定位受影响版本、修复提交、依赖和部署配置。
 - 评估每个项目可以复现的漏洞数量，决定一个项目内的 Challenge/Flag 拆分。
 - 对无源码事件寻找业务相近的开源替代项目。
