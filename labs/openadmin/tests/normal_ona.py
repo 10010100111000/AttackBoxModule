@@ -35,7 +35,10 @@ assert response.status_code == 200 and "el('loggedin_user').innerHTML = 'admin';
     response.status_code,
     response.text[:1200],
 )
-dashboard = session.get(BASE + "/ona/", timeout=12)
+prepared_dashboard = session.prepare_request(requests.Request("GET", BASE + "/ona/"))
+cookie_header = prepared_dashboard.headers.get("Cookie", "")
+print("ONA cookies sent to dashboard:", [part.split("=", 1)[0] for part in cookie_header.split(";") if "=" in part], flush=True)
+dashboard = session.send(prepared_dashboard, timeout=12)
 assert dashboard.status_code == 200 and "0wn Your Network" in dashboard.text, dashboard.text[:800]
 user_match = re.search(r'<span id="loggedin_user">([^<]+)</span>', dashboard.text)
 assert user_match and user_match.group(1).strip() == "admin", (
