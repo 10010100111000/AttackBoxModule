@@ -3192,7 +3192,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575",
-      "note": "HTB Codify 已通过 PR #232 合并 main（c9e37cf8eae1b83e8b97974ffa0b427bcb236884），GHCR 镜像已发布。PR-head 完整玩家 E2E、普通业务/重启 Smoke、sudo-to-Root、课程目录与 Writeup 一致性均通过。真实 vm2 3.9.16/CVE-2023-30547、SQLite bcrypt/Hashcat、SSH joshua、Bash 备份脚本和 Root 凭据复用均已验证。已发布 ghcr.io/10010100111000/attackbox-labs:codify-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1，digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59。镜像约 358.9 MB；原题 Ubuntu 22.04/原始 MySQL 精确版本及完整 Editor 源码不可得，差异已披露。",
+      "note": "HTB Codify 已通过 PR #232 合并 main（c9e37cf8eae1b83e8b97974ffa0b427bcb236884），GHCR 镜像已发布。PR-head 完整玩家 E2E、普通业务/重启 Smoke、sudo-to-Root、课程目录与 Writeup 一致性均通过。真实 vm2 3.9.16/CVE-2023-30547、SQLite bcrypt/Hashcat、SSH joshua、Bash 备份脚本和 Root 凭据复用均已验证。已发布 ghcr.io/10010100111000/attackbox-labs:codify-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:codify-sha-7fc5bc6dc9a1，digest sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1。镜像约 358.9 MB；原题 Ubuntu 22.04/原始 MySQL 精确版本及完整 Editor 源码不可得，差异已披露。",
       "variant_profile": {
         "technology": "Debian 12-slim, Apache, Node.js 18.20.8, Express 4.18.2, real vm2 3.9.16, SQLite, MariaDB 10.11.19 compatibility server, OpenSSH",
         "initial_discovery": "Public JavaScript Playground home/about/limitations/editor pages on TCP/80 and direct Express TCP/3000, with OpenSSH on TCP/22",
@@ -3221,9 +3221,9 @@
         "challenges/codify-root/备份任务.md"
       ],
       "published_image": "ghcr.io/10010100111000/attackbox-labs:codify-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1",
-      "image_digest": "sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codify-sha-7fc5bc6dc9a1",
+      "image_digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181",
       "image_size_bytes": 358927710
     }
   ],
