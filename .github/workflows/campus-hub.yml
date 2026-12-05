@@ -48,13 +48,12 @@ jobs:
         run: php labs/campus-hub/scripts/check_release.php
       - name: Verify generated Chinese writeups
         run: python3 scripts/sync_challenge_writeups.py --lab campus-hub --check
-      - name: Build one PHP Apache target image
+      - name: Build one lightweight PHP CLI target image
         run: docker build --pull -t ttp-campus-hub:ci -f labs/campus-hub/Dockerfile labs/campus-hub
       - name: Record image size
         run: docker image inspect ttp-campus-hub:ci --format 'CAMPUS_HUB_IMAGE_BYTES={{.Size}}'
       - name: Start isolated CampusHub target
-        run: |
-          docker run -d --name campus-hub-ci --memory 512m --cpus 2 --pids-limit 128 -p 127.0.0.1:18000:80 -v campus-hub-ci-data:/var/lib/campus-hub ttp-campus-hub:ci
+        run: docker run -d --name campus-hub-ci --memory 384m --cpus 2 --pids-limit 128 -p 127.0.0.1:18000:8000 -v campus-hub-ci-data:/var/lib/campus-hub ttp-campus-hub:ci
       - name: Wait for healthy application
         run: |
           for i in $(seq 1 60); do

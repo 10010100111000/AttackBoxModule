@@ -7,7 +7,7 @@
     "description": "简体中文高校统一身份认证与综合服务门户，用于业务逻辑漏洞教学重建",
     "technology": {
       "runtime": "PHP 8.3",
-      "web_server": "Apache",
+      "web_server": "PHP built-in development server",
       "rendering": "HTML + server-side PHP",
       "database": "SQLite via PDO",
       "frontend_framework": null,
@@ -17,11 +17,11 @@
       "images": 1,
       "containers": 1,
       "ports": [
-        80
+        8000
       ],
       "compose": false,
       "database_path": "/var/lib/campus-hub/campus.sqlite",
-      "healthcheck": "GET /index.php"
+      "healthcheck": "GET /index.php?page=login"
     }
   },
   "roles": [
@@ -104,13 +104,13 @@
   ],
   "verification": {
     "workflow": "../../.github/workflows/campus-hub.yml",
-    "php_lint": "pending",
-    "flag_check": "pending",
-    "writeup_sync": "pending",
-    "docker_build": "pending",
-    "healthcheck": "pending",
+    "php_lint": "passed",
+    "flag_check": "passed",
+    "writeup_sync": "passed",
+    "docker_build": "passed_apache_variant",
+    "healthcheck": "failed_apache_vhost_config_then_switching_to_php_cli",
     "player_http_e2e": "pending",
     "restart_persistence": "pending",
-    "image_size_bytes": null
+    "image_size_bytes": 508473195
   }
 }

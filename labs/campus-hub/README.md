@@ -1,6 +1,6 @@
 # CampusHub — 高校综合服务平台
 
-**状态：** 第一版实现中，尚未通过完整 Docker / HTTP E2E 验收。  
+**状态：** 第一版实现中，等待完整 Docker / HTTP E2E 验收。  
 **类型：** PHP 单体 Web 应用 / 业务逻辑漏洞训练。  
 **玩家语言：** 简体中文。  
 **目标：** 用一个可正常操作的高校门户，承载账户、选课、成绩、校园卡、报修和教师管理等不同业务逻辑案例。
@@ -19,10 +19,10 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 
 ## 2. 技术与部署
 
-- PHP 8.3 + Apache。
+- PHP 8.3 CLI 内置 Web Server。
 - HTML + 少量 CSS，服务端渲染。
 - PDO SQLite；数据库路径 /var/lib/campus-hub/campus.sqlite。
-- 一个 Docker 镜像、一个容器、一个 HTTP 端口（80）。
+- 一个 Docker 镜像、一个容器、一个 HTTP 端口（8000）。
 - 不使用 Docker Compose，不依赖外部数据库、Redis、支付网关或邮件服务。
 - database/seed.php 在容器启动时初始化数据库和演示数据。
 - flags/releases/0.1.0.json 是不可变 Flag 清单；Flag 写入正常业务记录，不提供专用 Flag API。
@@ -33,11 +33,11 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 
 - http://campus-hub.ttp.test:8000/
 
-若使用本地 Docker：
+本地 Docker 部署：
 
 ~~~sh
 docker build -t ttp-campus-hub:0.1.0 -f labs/campus-hub/Dockerfile labs/campus-hub
-docker run -d --name campus-hub -p 127.0.0.1:8000:80 -v campus-hub-data:/var/lib/campus-hub ttp-campus-hub:0.1.0
+docker run -d --name campus-hub -p 127.0.0.1:8000:8000 -v campus-hub-data:/var/lib/campus-hub ttp-campus-hub:0.1.0
 ~~~
 
 请只将端口接入隔离的 Lab 网络，不要把故意包含业务逻辑缺陷的训练应用暴露到公网。
