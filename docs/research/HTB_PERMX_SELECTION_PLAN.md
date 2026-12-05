@@ -7,7 +7,7 @@
 - Upstream reference: https://www.hackthebox.com/machines/permx
 - Primary walkthrough: https://0xdf.gitlab.io/2024/11/02/htb-permx.html
 - Additional source: https://starlabs.sg/advisories/23/23-4220/
-- Status: selected for independent reconstruction; source and runtime verification in progress
+- Status: selected for independent reconstruction; primary source path and CVE mechanism verified; exact source commit, package footprint and container reproduction remain in progress
 
 ## Why this target
 PermX offers a compact, authentic web-to-user-to-root path with a real LMS business application and a distinct Linux permissions lesson. It does not depend on password brute force, container escape, browser automation, or a multi-host topology.
@@ -20,7 +20,7 @@ The machine is not present as a Lab in the current main tree and no active PermX
 3. Use the actual application configuration and credential relationship to pivot from the Web service identity to the intended local user over OpenSSH.
 4. Reproduce the real setfacl / symlink abuse in the privileged ACL helper to cross the local privilege boundary.
 
-The exact upstream release, source commit, dependency lock, runtime requirements, configuration, and ACL helper semantics must be verified before implementation. Do not infer the exact Chamilo release from a broad 1.11.x banner or assume every community writeup is accurate.
+0xdf's primary walkthrough provides stronger version evidence than the generic README banner: the exposed Chamilo changelog indicates 1.11.24, and the captured `app/config/configuration.php` header explicitly identifies Chamilo 1.11.24. STAR Labs confirms 1.11.24 is affected and that 1.11.26 was the complete fix release. The exact upstream release tag/source commit and dependency lock still must be pinned from the official repository before building. The vulnerable upload directory must exist and be writable; it is not present by default in a fresh install, so reproduce the original deployed directory state without inventing another vulnerability. The primary walkthrough documents the exact `/opt/acl.sh` script, its path-prefix and `-f` checks, and the fact that Bash `test -f` follows symlinks. Preserve this exact mechanism and also reproduce the documented failed shortcuts (e.g. direct root.txt access blocked by `/root` traversal permissions).
 
 ## Proposed TryToPwn learning checkpoints
 - Web: unauthenticated upload vulnerability and the actual PHP execution boundary.
@@ -30,12 +30,12 @@ The exact upstream release, source commit, dependency lock, runtime requirements
 Use distinct immutable TTP{...} Flags only where each stage has a meaningful, independently retrievable objective. The exact number and placement of Flags will be decided after source inspection and player-path reproduction; do not force a Flag into every intermediate action.
 
 ## Normal business requirements
-Chamilo is a real Learning Management System. Preserve a coherent subset of genuine learner-facing and administrator workflows rather than creating a single upload-only shell. Inspect the original version's landing/login/course catalogue/course pages and any administrator flows exposed by the chosen release. Only keep UI controls that have a working, credible business action; disable unsupported nonessential links instead of leaving obvious 404/503 pages. Do not invent unrelated modules.
+The original PermX Chamilo host exposes the LMS login page and administrator identity; the public `permx.htb` vhost is a separate static e-learning marketing template with Home/About/Courses/Contact/Team/Testimonials pages. 0xdf observed that the marketing Contact form does not actually submit form data and that several navigation links are shallow. Do not silently turn those broken original links into fabricated working services, but do not leave a visibly clickable broken route either: either preserve its observed static behavior or make unsupported nonessential controls visibly non-interactive. The Chamilo side must retain genuine LMS behavior (login, course catalogue/course pages and normal learner flows supported by the pinned release) and real database persistence; do not reduce it to an upload endpoint.
 
 ## Implementation constraints
 - One Linux Docker target image; no Docker Compose.
 - No privileged container, Docker socket, host namespace sharing, or container escape.
-- Use real upstream Chamilo source and a pinned affected version; no fake upload handler or payload-string matching.
+- Use real upstream Chamilo 1.11.24 source (or prove an exact upstream-equivalent commit) and pinned dependencies; no fake upload handler or payload-string matching.
 - Keep the original vulnerable endpoint and its genuine validation/permission behavior.
 - Run all services inside one target container only if the authentic service topology requires them.
 - Measure image size, startup time, steady-state memory and PID count.
@@ -52,10 +52,10 @@ Chamilo is a real Learning Management System. Preserve a coherent subset of genu
 Routine PR CI follows the repository's current policy: build/start/health/ports/Flag initialization and normal business paths. Any player-side exploit validation is recorded separately and must not be mislabeled as smoke CI.
 
 ## Risks / open questions
-- Chamilo is a substantial LMS; source reuse and a trimmed-but-authentic deployment must be measured before committing to the image footprint.
+- Chamilo 1.11.24 is a substantial legacy LMS with a large PHP dependency set; source reuse, PHP compatibility, MariaDB footprint and a trimmed-but-authentic deployment must be measured before committing to the image footprint.
 - Confirm the upstream source/license and exact vulnerable release; CVE-2023-4220 affects Chamilo releases through 1.11.24 according to the advisory, but the precise target pin must come from the original machine evidence.
 - Verify the sudo ACL helper exactly, including ownership, symlink handling, environment, and the required filesystem semantics in Docker.
-- Confirm the original machine's credential reuse path and SSH account setup without relying on hardcoded fake credentials.
+- The original database credential is stored in `app/config/configuration.php` and is reused by local user `mtz`; do not publish the original plaintext password in the image or docs. Generate a release-specific password and synchronize the real DB configuration and OS account password from one immutable manifest.
 - Do not claim the complete upstream machine is reproduced until each stage has been exercised against the built target.
 
 ## References
