@@ -76,7 +76,11 @@ if [ ! -f /var/lib/pollution/mybb-installed ]; then
     chmod 0755 /var/www/forum/inc
     chown -R www-data:www-data /var/www/forum/uploads /var/www/forum/cache
 fi
-php /opt/pollution/seed_forum.php
+php -d display_errors=1 /opt/pollution/seed_forum.php || {
+    echo "[pollution] MyBB seed failed; available forum tables:" >&2
+    mariadb --protocol=socket -uroot -e "SHOW TABLES FROM forum" >&2 || true
+    exit 1
+}
 
 cd /home/victor/pollution_api
 /usr/bin/node /root/pollution_api/index.js &
