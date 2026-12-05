@@ -3876,10 +3876,11 @@
       "platform": "HTB",
       "url": "https://www.hackthebox.com/machines/codify",
       "skills": [],
-      "signature": "real vm2 JS application sandbox escape (NOT Docker escape) -> SQLite -> Bash",
-      "source_status": "official_synopsis_verified",
-      "review_status": "research_required",
-      "supplemental_objective": "真实 vm2 应用 JavaScript 沙箱逃逸，独立于 OS 命令注入、XSS 或 Docker 容器逃逸的课程目标"
+      "signature": "Express JavaScript playground -> real vm2 3.9.16 sandbox escape (CVE-2023-30547) -> SQLite bcrypt recovery -> SSH joshua -> sudo Bash glob/process-argument disclosure -> root",
+      "source_status": "primary_writeup_and_upstream_advisory_verified",
+      "review_status": "in_progress",
+      "supplemental_objective": "A distinct JavaScript runtime sandbox boundary: real vm2 exception-sanitization escape to the host Node process, followed by SQLite bcrypt credential recovery and a Bash glob/process-argument disclosure privilege-escalation path. This is not SSTI, generic command injection, or Docker/container escape.",
+      "review_note": "Selected by the user on 2026-12-05. Development branch lab/htb-codify created from main 11ddc049b0803fa118a448d2f04d4fd25ab3e242. The official HTB synopsis, 0xdf primary walkthrough and vm2 GHSA-ch3r-j5x3-6q2m establish the real application and chain. CVE-2023-30547 is the canonical acceptance path; 0xdf documents three additional viable vm2 CVEs on 3.9.16. The original editor source is not published as a complete repository; UI reconstruction, Docker build, real exploitation and image measurement remain pending."
     },
     {
       "id": "shared",
@@ -3968,8 +3969,10 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成 HTTP E2E 与基础桌面页面 smoke，之后继续处理 main 中已有的 HTB Conversor。",
-    "next_candidates": [],
+    "preferred_start": "HTB Codify selected by the user on 2026-12-05; implement as one small single-container Node.js/vm2 Lab, with real SQLite, SSH and Bash stages. Image target ~200MB is aspirational and must be measured.",
+    "next_candidates": [
+      "codify"
+    ],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
     "performance": "每台完成后实测镜像字节数、启动内存、PIDs、启动耗时和服务版本。多个独立 Lab 有实测数据后再讨论合并收益。",
@@ -4000,11 +4003,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Perfection 已合并 main 并完成完整攻击链 E2E/GHCR 发布。下一台 HTB HackNet 已建立 lab/htb-hacknet 分支；build/normal-business smoke CI #47182103015 通过，镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。真实 SSTI、SSH、Pickle、GPG/SQL diff 和 Root 阶段 E2E 尚未通过，仍在制作，不得合并。",
+    "preferred_start": "HTB Codify is the user-selected next Lab. Branch lab/htb-codify is in progress; source evidence is verified, while implementation, player-path E2E and image measurement remain pending.",
     "next_candidates": [
-      "hacknet"
+      "codify"
     ],
-    "next_review": "2026-12-04：HTB HackNet 单容器工程与普通业务 smoke CI #47182103015 PASS；真实攻击链 E2E 仍 pending。",
+    "next_review": "2026-12-05: user approved Codify. Canonical Web path uses real vm2 3.9.16 / CVE-2023-30547; the full User and Root path is documented by the primary 0xdf writeup. Development branch lab/htb-codify.",
     "selection_reason": "HackNet 提供与已完成机器不同的 Python/Django 攻击链：用户名字段进入 Django Template.from_string 的 SSTI/数据泄露、真实 FileBasedCache pickle 反序列化与目录权限组合、GPG 私钥口令恢复和历史 SQL 备份差异；完整单机链不依赖容器逃逸，且可在一个 Debian 12 Docker 目标内重建。",
     "research_phase": "single_machine_first",
     "production_queue_status": "single_machine_at_a_time",
