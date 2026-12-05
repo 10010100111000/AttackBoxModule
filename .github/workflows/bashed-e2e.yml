@@ -52,7 +52,7 @@ jobs:
           python3 scripts/generate_bashed_release.py --version "$RELEASE_VERSION"
           after=$(sha256sum "$manifest" | cut -d' ' -f1)
           test "$before" = "$after"
-          python3 -m py_compile scripts/generate_bashed_release.py labs/bashed/tests/attack_path.py
+          python3 -m py_compile scripts/generate_bashed_release.py labs/bashed/tests/attack_path.py labs/bashed/tests/test_web_surface.py
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           echo "Bashed versioned Flag generation and same-version idempotency: PASS"
 

@@ -25,9 +25,10 @@ def cmd(command):
 
 
 home = urllib.request.urlopen(BASE + "/", timeout=8).read().decode()
-assert "Bashed" in home
+assert "Arrexel's Development Site" in home
 assert "/dev/phpbash.php" not in home
-print("PASS: ordinary landing page does not disclose the developer shell", flush=True)
+assert "/single.html" in home
+print("PASS: ordinary landing page provides the PHPBash article clue without linking the shell directly", flush=True)
 
 page = urllib.request.urlopen(BASE + "/dev/phpbash.php", timeout=8).read().decode()
 assert "sendCommand" in page, "Original Arrexel/phpbash interface missing"
