@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Soulmate 已合并 main（PR #221），并完成 GHCR 发布（PR #223；CI #47484330268）。完整玩家侧攻击链、正常业务流程和重启持久化验收通过（CI #47482320587）。镜像 ghcr.io/10010100111000/attackbox-labs:soulmate-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b 已推送，digest sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049。当前没有自动启动的下一台新 Lab，等待用户选择；候选研究保持冻结。",
+    "note": "Soulmate 已合并 main（PR #221），并完成 GHCR 发布（PR #223；最新 CI #47485113569）。完整玩家侧攻击链、正常业务流程和重启持久化验收通过（CI #47482320587）。镜像 ghcr.io/10010100111000/attackbox-labs:soulmate-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3 已推送，digest sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136。当前没有自动启动的下一台新 Lab，等待用户选择；候选研究保持冻结。",
     "items": [
       {
         "platform": "htb",
@@ -281,11 +281,11 @@
           "Forward loopback TCP/2222 through ben SSH and exploit Erlang/OTP SSH 5.2.9 CVE-2025-32433 for unauthenticated root execution and Root Flag; also verify the authenticated Erlang REPL alternative"
         ],
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
-        "note": "PR #221 已合并 main（commit 96f083ff04baa3c4150962c6c60fc360da845040）；PR #223 已合并并启用 GHCR 构建发布（commit 50665f6bb34bf0517a0b3ec89f0dc7999ffd0880）。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE-2025-31161/VFS Admin Flag 与 PHP 上传、PHP-FPM/SQLite Web Flag、Erlang Credential、OpenSSH User、CVE-2025-32433 未认证 Root、已认证 Erlang REPL 替代路径、正常注册/登录/资料/图片上传/退出，以及容器重启后的账号/资料/图片持久化。GHCR 发布 #47484330268 成功：ghcr.io/10010100111000/attackbox-labs:soulmate-latest、ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b；digest sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049。镜像约 293.8 MiB。Worker 部署不在本仓库验收范围。",
+        "note": "PR #221 已合并 main（commit 96f083ff04baa3c4150962c6c60fc360da845040）；PR #223 已合并并启用 GHCR 构建发布（commit 50665f6bb34bf0517a0b3ec89f0dc7999ffd0880）。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE-2025-31161/VFS Admin Flag 与 PHP 上传、PHP-FPM/SQLite Web Flag、Erlang Credential、OpenSSH User、CVE-2025-32433 未认证 Root、已认证 Erlang REPL 替代路径、正常注册/登录/资料/图片上传/退出，以及容器重启后的账号/资料/图片持久化。GHCR 最新发布 #47485113569 成功：ghcr.io/10010100111000/attackbox-labs:soulmate-latest、ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3；digest sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136。镜像约 293.8 MiB。Worker 部署不在本仓库验收范围。",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
-        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b",
-        "image_digest": "sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049",
-        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47484330268"
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3",
+        "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
       }
     ],
     "selected_next_new_lab": null
@@ -12054,15 +12054,15 @@
           "Reuse the credential with real OpenSSH and retrieve the User Flag",
           "Forward loopback TCP/2222 through ben SSH and exploit Erlang/OTP SSH 5.2.9 CVE-2025-32433 for unauthenticated root execution and Root Flag; also verify the authenticated Erlang REPL alternative"
         ],
-        "note": "PR #221 已合并 main（commit 96f083ff04baa3c4150962c6c60fc360da845040）；PR #223 已合并并启用 GHCR 构建发布（commit 50665f6bb34bf0517a0b3ec89f0dc7999ffd0880）。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE-2025-31161/VFS Admin Flag 与 PHP 上传、PHP-FPM/SQLite Web Flag、Erlang Credential、OpenSSH User、CVE-2025-32433 未认证 Root、已认证 Erlang REPL 替代路径、正常注册/登录/资料/图片上传/退出，以及容器重启后的账号/资料/图片持久化。GHCR 发布 #47484330268 成功：ghcr.io/10010100111000/attackbox-labs:soulmate-latest、ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b；digest sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049。镜像约 293.8 MiB。Worker 部署不在本仓库验收范围。",
+        "note": "PR #221 已合并 main（commit 96f083ff04baa3c4150962c6c60fc360da845040）；PR #223 已合并并启用 GHCR 构建发布（commit 50665f6bb34bf0517a0b3ec89f0dc7999ffd0880）。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE-2025-31161/VFS Admin Flag 与 PHP 上传、PHP-FPM/SQLite Web Flag、Erlang Credential、OpenSSH User、CVE-2025-32433 未认证 Root、已认证 Erlang REPL 替代路径、正常注册/登录/资料/图片上传/退出，以及容器重启后的账号/资料/图片持久化。GHCR 最新发布 #47485113569 成功：ghcr.io/10010100111000/attackbox-labs:soulmate-latest、ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3；digest sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136。镜像约 293.8 MiB。Worker 部署不在本仓库验收范围。",
         "branch": "lab/htb-soulmate-integration",
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
-        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b",
-        "published_commit": "50665f6bb34bf0517a0b3ec89f0dc7999ffd0880",
-        "image_digest": "sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049",
-        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47484330268"
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3",
+        "published_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
+        "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
       }
     ],
     "offsec_pg_linux": [
