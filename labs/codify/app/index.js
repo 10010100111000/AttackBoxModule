@@ -43,6 +43,8 @@ app.get('/', (_req, res) => res.sendFile(page('home')));
 app.get('/about', (_req, res) => res.sendFile(page('about')));
 app.get('/limitations', (_req, res) => res.sendFile(page('limitations')));
 app.get('/editor', (_req, res) => res.sendFile(page('editor')));
+app.get('/examples', (_req, res) => res.sendFile(page('examples')));
+app.get('/support', (_req, res) => res.sendFile(page('support')));
 
 app.post('/run', (req, res) => {
   const code = req.body && req.body.code;

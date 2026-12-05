@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import paramiko
 import requests
@@ -30,21 +32,49 @@ def require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
+class AnchorParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.hrefs = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.hrefs.append(href)
+
+
 def smoke_http() -> None:
     pages = {
         "/": "JavaScript Playground",
         "/about": "vm2 3.9.16",
         "/limitations": "child_process",
         "/editor": 'id="code"',
+        "/examples": "Example library",
+        "/support": "Help centre",
     }
+
+    internal_links = set()
     for route, marker in pages.items():
         response = requests.get(BASE_URL + route, timeout=10)
         require(response.status_code == 200, f"{route} returned {response.status_code}")
         require(marker.lower() in response.text.lower(), f"{route} is missing expected visible content")
+        parser = AnchorParser()
+        parser.feed(response.text)
+        for href in parser.hrefs:
+            parsed = urlsplit(href)
+            if href.startswith("/") and not href.startswith("//"):
+                internal_links.add(parsed.path or "/")
 
-    direct_editor = requests.get(DIRECT_URL + "/editor", timeout=10)
-    require(direct_editor.status_code == 200 and 'id="code"' in direct_editor.text,
-            "the direct Express editor on TCP/3000 is not reachable")
+    for route in sorted(internal_links):
+        linked = requests.get(BASE_URL + route, timeout=10, allow_redirects=False)
+        require(linked.status_code == 200,
+                f"clickable internal link {route} returned HTTP {linked.status_code}")
+
+    for route in pages:
+        direct = requests.get(DIRECT_URL + route, timeout=10)
+        require(direct.status_code == 200,
+                f"direct Express route {route} returned HTTP {direct.status_code}")
 
     for asset in ("/style.css", "/editor.js"):
         response = requests.get(BASE_URL + asset, timeout=10)
@@ -86,7 +116,7 @@ def smoke_http() -> None:
     )
     require(oversized.status_code == 413, "oversized editor input was not rejected")
 
-    print("PASS: public pages, direct Express port, static assets, editor execution, allowlist, timeout and input limits.")
+    print("PASS: six pages, every internal link, direct Express routes, assets, editor execution, allowlist, timeout and input limits.")
 
 
 def smoke_ssh() -> None:
