@@ -1,6 +1,6 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 第二阶段研究清单；信息化服务台场景已进入 0.2.0 实现，其他候选尚未实现。  
+**状态：** 0.2.0 的信息化服务台场景已实现并通过十场景 HTTP E2E、普通页面导航及重启持久化 CI；其他候选尚未实现。人工页面与安全复核仍待完成。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
 ## 1. 已确认的第一阶段边界
@@ -18,7 +18,7 @@
 
 | 优先级 | 高校业务模块 | 公开来源 | 拟研究的业务不变量 | 研究状态 |
 |---|---|---|---|---|
-| 已实现 | 信息化服务台 / 账号与课程角色查询 | [Open edX GHSA-95xv-3c54-c3pw](https://github.com/openedx/edx-platform/security/advisories/GHSA-95xv-3c54-c3pw) | 服务台接口除了登录，还必须检查全局 support 权限；不能让普通学生枚举账号，也不能让普通教师读取任意目标用户的课程角色 | CampusHub 0.2.0 已实现，等待 CI 验收 |
+| 已实现 | 信息化服务台 / 账号与课程角色查询 | [Open edX GHSA-95xv-3c54-c3pw](https://github.com/openedx/edx-platform/security/advisories/GHSA-95xv-3c54-c3pw) | 服务台接口除了登录，还必须检查全局 support 权限；不能让普通学生枚举账号，也不能让普通教师读取任意目标用户的课程角色 | CampusHub 0.2.0 已实现，CI 验收通过；人工复核待完成 |
 | P1 | 校园餐券 / 学期套餐续费 | [Paymenter GHSA-3w38-hv8f-f6m3](https://github.com/Paymenter/Paymenter/security/advisories/GHSA-3w38-hv8f-f6m3) | “首期优惠”只能作用于首次账单；续费必须重新按优惠适用范围计算，不能沿用首期折扣 | 已确认公告标题和修复版本变更；实现前需继续核对原始公告细节 |
 | P1 | 财务中心 / 学生饭卡余额调整 | [Paymenter GHSA-jcmx-8h5f-9qwh](https://github.com/Paymenter/Paymenter/security/advisories/GHSA-jcmx-8h5f-9qwh) | 受限财务人员的业务权限不能被误认为拥有任意客户余额修改权限；必须检查目标账户范围和操作能力 | 已确认公告标题；实现前需核对原始授权条件 |
 | P1 | 学费账单 / 发票管理 | [Paymenter GHSA-h4x8-v7vh-37h6](https://github.com/Paymenter/Paymenter/security/advisories/GHSA-h4x8-v7vh-37h6) | 管理界面中的修改操作仍必须验证账单或服务的实际所有者，不能只检查调用者是否能进入管理页面 | 已确认公告标题；该公告在 GitHub 页面显示为维护者发布，需核对原始细节和审核状态 |
