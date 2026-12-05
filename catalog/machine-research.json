@@ -320,7 +320,7 @@
           "Use the real sudo BBOT module_dirs/module-loading behavior as graphasm to execute a custom module as root and retrieve the Root Flag."
         ],
         "merge_status": "pr_open",
-        "note": "常规 CI 按项目策略仅执行 smoke：Flag manifest/seed/Challenge 同步、镜像构建启动、health（包含真实 Neo4j 自定义 procedure 注册检查）、Flag 文件与权限、HTTP/SSH 监听、公开页面、正常登录/登出、Dashboard 图与 Web Flag、查询预设 UI，以及重启后的 smoke。完整攻击链不在常规 CI 中执行。开发期间曾一次性执行完整玩家侧验证并通过（workflow 47492181986）：Cypher 登录注入、七个查询预设、Java procedure 以 neo4j 执行命令、Bash History 凭据复用、SSH User Flag、sudo BBOT Root Flag。最终常规 CI #30 通过；镜像约 879 MiB，Java 21 jlink runtime。手工复核仍待完成。"
+        "note": "常规 CI 按项目策略仅执行 smoke：Flag manifest/seed/Challenge 同步、镜像构建启动、health（包含真实 Neo4j 自定义 procedure 注册检查）、Flag 文件与权限、HTTP/SSH 监听、公开页面、正常登录/登出、Dashboard 图与 Web Flag、查询预设 UI，以及重启后的 smoke。完整攻击链不在常规 CI 中执行。开发期间曾一次性执行完整玩家侧验证并通过（workflow 47492181986）：Cypher 登录注入、七个查询预设、Java procedure 以 neo4j 执行命令、Bash History 凭据复用、SSH User Flag、sudo BBOT Root Flag。同步 main 后的常规 CI #32 已通过；PR #228 的 smoke CI #33 也已通过。镜像 922123330 bytes；手工复核仍待完成。"
       }
     ],
     "selected_next_new_lab": null

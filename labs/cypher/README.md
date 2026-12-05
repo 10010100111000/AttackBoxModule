@@ -6,7 +6,7 @@
 - OS: Linux; the reference host is Ubuntu 24.04.2 LTS.
 - Difficulty: Medium
 - Lab slug: `cypher`
-- Status: implementation complete; routine smoke CI and restart checks passed; one-off development chain validation recorded; pending consolidated PR and manual review
+- Status: implementation complete; routine smoke CI and restart checks passed; one-off development chain validation recorded; PR #228 open; manual review pending
 
 ## Source and version evidence
 
@@ -92,7 +92,7 @@ A visible control is not accepted merely because it renders. Exercise every impo
 
 ## Verification record
 
-Routine CI is intentionally limited to engineering and business smoke checks: immutable Flag manifest/seed/Challenge synchronization, image build and startup, health, required Flag-file presence and permissions, published HTTP/SSH listeners, custom Neo4j procedure registration, public pages, normal login/logout, Dashboard graph rendering, visible Web Flag, query-preset UI presence, and a second smoke pass after container restart. It does not exploit the vulnerabilities or run the full attack chain. During development, a one-off player-side validation exercised the complete path once (workflow run `47492181986`): Cypher login injection, all seven Neo4j query presets, real custom Java procedure command execution as `neo4j`, Bash History credential discovery, SSH User Flag retrieval and sudo BBOT custom-module Root Flag retrieval. That one-off run also passed after restarting the container. The final image measured `922127212` bytes (about 879 MiB); the linked Java runtime is about 98 MiB. The development runner runtime sample was `725.4 MiB / 2 GiB` with 82 PIDs. Container inspection may verify initialization and permissions, but must not be described as player-side exploitation.
+Routine CI is intentionally limited to engineering and business smoke checks: immutable Flag manifest/seed/Challenge synchronization, image build and startup, health, required Flag-file presence and permissions, published HTTP/SSH listeners, custom Neo4j procedure registration, public pages, normal login/logout, Dashboard graph rendering, visible Web Flag, query-preset UI presence, and a second smoke pass after container restart. It does not exploit the vulnerabilities or run the full attack chain. During development, a one-off player-side validation exercised the complete path once (workflow run `47492181986`): Cypher login injection, all seven Neo4j query presets, real custom Java procedure command execution as `neo4j`, Bash History credential discovery, SSH User Flag retrieval and sudo BBOT custom-module Root Flag retrieval. That one-off run also passed after restarting the container. The final image measured `922123330` bytes (about 879 MiB); the linked Java runtime is about 98 MiB. Routine smoke CI #32 passed on the synced branch, including restart persistence; PR smoke CI #33 also passed. The routine runner runtime sample was `724 MiB / 2 GiB` with 82 PIDs. Container inspection may verify initialization and permissions, but must not be described as player-side exploitation.
 
 ## References
 

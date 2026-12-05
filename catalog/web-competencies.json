@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-12-02",
+  "snapshot": "2026-12-05",
   "source_index": "https://portswigger.net/web-security/all-topics",
   "source_learning_materials": "https://portswigger.net/web-security/all-materials",
   "attribution": "基于 PortSwigger Web Security Academy 的 31 个公开专题，自行撰写分层目标，不复制官方题目解答或声称官方认证",
   "topic_counts": {
-    "server": 16,
+    "server": 14,
     "client": 6,
     "advanced": 11
   },
@@ -1628,59 +1628,6 @@
           "first_target_level": "advanced"
         }
       ]
-    },
-    {
-      "id": "graph_query_injection",
-      "name": "Cypher injection",
-      "academy_group": "server",
-      "source_url": "https://neo4j.com/docs/cypher-manual/current/security/injection/",
-      "acceptance_rule": "A real Neo4j Cypher statement is assembled from untrusted input and the player demonstrates query-structure manipulation or authentication bypass against the live graph database.",
-      "scenario_examples": {
-        "beginner": "Cypher login query injection to alter the WHERE predicate and returned authentication value",
-        "intermediate": "Cypher query structure manipulation using clauses, comments and return-shape control",
-        "advanced": "Cypher injection chained into a registered database procedure and OS command execution"
-      },
-      "skills": [
-        {
-          "id": "graph_query_injection.login_bypass",
-          "title": "Cypher login query authentication bypass",
-          "first_target_level": "intermediate"
-        },
-        {
-          "id": "graph_query_injection.query_structure",
-          "title": "Cypher query structure manipulation",
-          "first_target_level": "intermediate"
-        },
-        {
-          "id": "graph_query_injection.procedure_chain",
-          "title": "Cypher injection and procedure chaining",
-          "first_target_level": "advanced"
-        }
-      ]
-    },
-    {
-      "id": "service_pivot",
-      "name": "Service pivoting and credential reuse",
-      "academy_group": "server",
-      "source_url": "https://www.openssh.com/manual.html",
-      "acceptance_rule": "A credential or trust relationship discovered in one service is reused to establish a real authenticated session to a different local or remote account; verify the resulting identity with the target operating system.",
-      "scenario_examples": {
-        "beginner": "Reuse an application or service credential to authenticate over SSH",
-        "intermediate": "Pivot from a database/service identity to a local shell account using credential reuse",
-        "advanced": "Chain service-specific execution into a separate host identity while preserving evidence of the identity transition"
-      },
-      "skills": [
-        {
-          "id": "service_pivot.ssh-credential-reuse",
-          "title": "SSH credential reuse across service boundaries",
-          "first_target_level": "intermediate"
-        },
-        {
-          "id": "service_pivot.service-account-pivot",
-          "title": "Pivot from a database service identity to a local shell account",
-          "first_target_level": "intermediate"
-        }
-      ]
     }
   ],
   "legacy_associations": {
@@ -1857,6 +1804,11 @@
       "id": "sandbox_escape",
       "name": "Sandbox Escape",
       "relationship": "Cross-cutting runtime/interpreter isolation boundary; use only when the actual sandbox boundary is escaped, not as a generic RCE/result tag."
+    },
+    {
+      "id": "graph_query_injection",
+      "name": "Cypher / graph query injection",
+      "relationship": "Graph database query-language injection; supplemental tag outside the 31 official PortSwigger Academy topics."
     }
   ]
 }

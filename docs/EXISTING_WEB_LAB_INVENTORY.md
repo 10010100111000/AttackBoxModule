@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 当前已合并 PR #219（HackNet）、PR #220（Outbound）、PR #221（Soulmate）、PR #223（Soulmate GHCR 发布）与 PR #224（Sau User-only），2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 当前已合并 PR #219（HackNet）、PR #220（Outbound）、PR #221（Soulmate）、PR #223（Soulmate GHCR 发布）、PR #224（Sau User-only）与 PR #226（CodePartTwo），2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -20,11 +20,11 @@
 
 ### Full Web skill coverage
 
-- **33 个 Academy 主题、225 个细分技能**，以 Lab 为单位统计。
+- **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
 - **52 / 55 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **61 / 225 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **136 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 33 个主题。
+- **61 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **136 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -96,6 +96,7 @@
 
 
 
+| Cypher | [PR #228](https://github.com/10010100111000/AttackBoxModule/pull/228)、[常规 Smoke CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47496271790) | pending | Graph ASM / Neo4j 5.26.0；常规 CI 仅验证构建、Flag、端口、正常业务和重启。开发期间完整利用链单独验证通过，但不计为常规 E2E；手工复核待完成。 |
 | Strutted | [PR #213](https://github.com/10010100111000/AttackBoxModule/pull/213)、[分阶段 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47365660283)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47366366140) | configured | Web、SSH 与 tcpdump Root 阶段分别通过独立 CI；尚无一次连续 Web RCE → SSH → Root 玩家 E2E，因此保留 configured / partial。 |
 
 (../catalog/web-curriculum.json)。
