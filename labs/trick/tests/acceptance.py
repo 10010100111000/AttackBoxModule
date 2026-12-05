@@ -143,9 +143,9 @@ def main():
 
     _, created_payroll = payroll_page("/payroll.php", {
         "action": "save", "id": "0", "employee_id": employee_id,
-        "period": "2022-12", "status": "pending", "amount": "4,321.25"
+        "period": "2022-12", "status": "pending", "amount": "4321.25"
     })
-    assert "TTP Acceptance Updated" in created_payroll and "4321.25" in created_payroll
+    assert "TTP Acceptance Updated" in created_payroll and "$4,321.25" in created_payroll
     payroll_id = created_payroll.split("payroll.php?edit=", 1)[1].split('"', 1)[0]
     assert payroll_id.isdigit(), "Payroll create did not return a persisted record"
     _, edited_payroll = payroll_page("/payroll.php", {
