@@ -54,6 +54,21 @@ def main():
                 pass
             time.sleep(0.5)
         assert monitor is not None and monitor.status_code == 200, "SSH local forward did not reach the loopback monitor"
+        for marker in ("System Status", "List Services", "Start Service", "Stop Service", "Check Attacks", "/assets/monitor.css", "/assets/monitor.js"):
+            assert marker in monitor.text, "Monitor page is missing visible UI element: " + marker
+        assert 'onclick="loadServices()"' in monitor.text, "List Services button is not wired to its action"
+        assert 'disabled title="Service start/stop' in monitor.text, "Unimplemented Start/Stop controls must be disabled"
+        assert 'disabled title="Attack-event management' in monitor.text, "Unimplemented Check Attacks control must be disabled"
+
+        monitor_base = monitor_url.rstrip("/")
+        css = requests.get(monitor_base + "/assets/monitor.css", timeout=8)
+        js = requests.get(monitor_base + "/assets/monitor.js", timeout=8)
+        assert css.status_code == 200 and "@media(max-width:700px)" in css.text, "Monitor CSS/mobile layout failed"
+        assert js.status_code == 200 and 'fetch("/list_services")' in js.text, "Monitor JavaScript asset failed"
+        services = requests.get(monitor_base + "/list_services", timeout=10)
+        assert services.status_code == 200, "List Services action returned HTTP " + str(services.status_code)
+        service_data = services.json()
+        assert isinstance(service_data.get("services"), list), "List Services did not return a service list"
 
         private_key = None
         for depth in (3, 4, 5):
