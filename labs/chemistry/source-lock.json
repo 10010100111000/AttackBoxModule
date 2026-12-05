@@ -81,12 +81,11 @@
     "The container adds tini as PID 1 for signal forwarding and child-process reaping; this is container lifecycle infrastructure, not an emulated target vulnerability or service."
   ],
   "validation": {
-    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47223441825",
-    "latest_commit": "d51871a816d7a5daa80e54b8314cac10d91771b4",
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877460",
+    "latest_commit": "d3f119e2fb47dc8402f7991d34b57147241973dd",
     "passed": [
       "versioned release manifest, baked User/Root Flag files and both Challenge answer mappings agree",
       "derived Web and Linux Challenge writeups generated and --check validation passed",
-      "single target image build: 219,902,149 bytes",
       "target container start and healthcheck",
       "normal Flask registration auto-login",
       "duplicate username and invalid login feedback",
@@ -101,9 +100,15 @@
       "container restart health and both Flag destination files survive restart",
       "tini is PID 1 with process-group signal forwarding; Flask runs as UID 1001",
       "exact Flag ownership/modes verified: root-only immutable source directory/files, rosa-readable User Flag, root-only Root Flag; app UID cannot read any Flag",
-      "steady-state target footprint: 107.4 MiB memory, 12 PIDs, 1.367 GiB configured CI memory limit"
+      "steady-state target footprint: 107.4 MiB memory, 12 PIDs, 1.367 GiB configured CI memory limit",
+      "expanded normal Web UI: Home/Login/Register navigation, sample CIF download, Dashboard upload/View/Delete, Structure navigation, Monitor HTML/CSS/JS and live List Services action",
+      "main target image build and GHCR publication: 219,911,375 bytes"
     ],
     "blocked": [],
-    "note": "Final acceptance CI #47223441825 passed every check on the completed implementation: normal business, tini PID 1, service identity and network isolation, exact root-only Flag source and destination permissions, independent full-chain CIF→RCE→SQLite→SSH→Root player E2E, exact immutable Flag/Challenge comparison, restart health and Flag permission persistence, and generated Challenge writeup checks. The image is 219,902,149 bytes (about 209.7 MiB); steady-state use is 107.4 MiB RAM / 12 PIDs. Immutable release manifest, Flag files, Challenge answers and generated Challenge writeups are committed to the development branch. GHCR publication is intentionally deferred until merge to main."
+    "note": "Main-branch acceptance CI #47560877460 passed every check: normal CIF Analyzer business and all visible pages/actions, Monitor HTML/CSS/JS and List Services, service identity/network isolation, exact root-only Flag permissions, independent full-chain CIF→RCE→SQLite→SSH→Root player E2E, exact immutable Flag/Challenge comparison, restart health and business-data persistence. The target image is 219,911,375 bytes (about 209.7 MiB); steady-state use is 107.3 MiB RAM / 12 PIDs. GHCR publication CI #47560877455 succeeded: ghcr.io/10010100111000/attackbox-labs:chemistry-latest, immutable tag ghcr.io/10010100111000/attackbox-labs:chemistry-sha-d3f119e2fb47, digest sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179.",
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:chemistry-latest",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:chemistry-sha-d3f119e2fb47",
+    "image_digest": "sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179",
+    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877455"
   }
 }

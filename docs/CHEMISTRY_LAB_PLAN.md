@@ -1,6 +1,6 @@
 # Chemistry Lab Plan
 
-> Status: complete; full-chain E2E and restart/Flag-security gates passed on `lab/htb-chemistry-single-machine`; awaiting one consolidated PR.
+> Status: merged and published. PR #210 is merged into main; main full-chain E2E #47560877460 and GHCR publication #47560877455 passed.
 > Source: [HTB Chemistry — 0xdf](https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html).
 
 ## Product scope
@@ -65,7 +65,7 @@
 
 Final CI [#47223441825](https://github.com/10010100111000/AttackBoxModule/actions/runs/47223441825) passed every acceptance gate on the final implementation:
 
-- One target image builds successfully; image size is 219,902,149 bytes (about 209.4 MiB).
+- One target image builds and publishes successfully; image size is 219,911,375 bytes (about 209.7 MiB), steady-state memory 107.3 MiB / 12 PIDs.
 - The target container starts under `tini` PID 1, passes its health check and restarts successfully; both Flag destination files survive restart with exact ownership and modes.
 - Normal Flask business passes: registration auto-login, duplicate username handling, invalid login feedback, example CIF download, extension validation, upload, real structure parsing/rendering, per-user access isolation and deletion.
 - Service boundary checks pass: Flask runs as UID 1001, the Root monitor binds only to loopback, and the OUTPUT owner rule prevents UID 1001 from reaching TCP/8080.
@@ -81,3 +81,13 @@ The generated immutable release manifest, Flag files, Challenge answers and deri
 - [pymatgen GHSA-vgv8-5cpj-qj2f](https://github.com/advisories/GHSA-vgv8-5cpj-qj2f)
 - [aiohttp GHSA-5h86-8mv2-jq9f](https://github.com/advisories/GHSA-5h86-8mv2-jq9f)
 - [NVD CVE-2024-23334](https://nvd.nist.gov/vuln/detail/CVE-2024-23334)
+
+
+## Main release
+
+- Main merge: PR #210, commit `d3f119e2fb47dc8402f7991d34b57147241973dd`.
+- Main full-chain acceptance: [CI #47560877460](https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877460).
+- GHCR publication: [CI #47560877455](https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877455).
+- Latest image: `ghcr.io/10010100111000/attackbox-labs:chemistry-latest`.
+- Immutable tag: `ghcr.io/10010100111000/attackbox-labs:chemistry-sha-d3f119e2fb47`.
+- Digest: `sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179`.

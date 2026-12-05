@@ -745,7 +745,7 @@
       "implemented_skills": [],
       "lab_ci_status": "full_chain_ci",
       "evidence": null,
-      "note": "Chemistry 单目标单容器实现已通过扩展后的独立完整验收 CI #47550318128：正常 CIF Analyzer 业务与 Monitor 交互、完整 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root 链、Flag/Challenge 一致性、重启健康及业务数据持久性。目标镜像 219,910,309 bytes（约 209.7 MiB），稳态 107.6 MiB / 12 PIDs。等待合并后由 main 发布 GHCR。",
+      "note": "Chemistry 已通过 PR #210 合并 main。主分支扩展完整验收 CI #47560877460 通过：正常 CIF Analyzer 业务与 Monitor 交互、完整 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root 链、Flag/Challenge 一致性、重启健康及业务数据持久性。目标镜像 219,911,375 bytes（约 209.7 MiB），稳态 107.3 MiB / 12 PIDs。GHCR 已发布 chemistry-latest 与不可变标签 chemistry-sha-d3f119e2fb47，digest sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179。",
       "variant_profile": {
         "technology": "Python Flask, pymatgen, SQLite, OpenSSH, aiohttp 3.9.1",
         "initial_discovery": "Public CIF Analyzer with normal registration/login and crystallographic file upload/analysis",
@@ -767,8 +767,8 @@
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/chemistry-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47550318128",
-      "e2e_ci_commit": "c2c93d90776b52185bc92d9aa23df8666fc5418e",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877460",
+      "e2e_ci_commit": "d3f119e2fb47dc8402f7991d34b57147241973dd",
       "challenge_slugs": [
         "chemistry-web",
         "chemistry-linux"
