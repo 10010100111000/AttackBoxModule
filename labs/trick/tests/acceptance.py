@@ -147,6 +147,10 @@ def main():
     print("PASS: all four Marketing pages and navigation")
     print("PASS: access control, invalid/valid login, employee, payroll, search, statistics and logout")
 
+    if os.environ.get("BUSINESS_ONLY") == "1":
+        print("PASS: post-restart business acceptance")
+        return
+
 
 
     print("== Real SQL injection and database FILE boundary ==")
