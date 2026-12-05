@@ -1,0 +1,7 @@
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/sau
+COPY receiver.py acceptance.sh /opt/sau/
+RUN chmod 0755 /opt/sau/acceptance.sh
+CMD ["sh"]

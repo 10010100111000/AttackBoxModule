@@ -1,0 +1,99 @@
+name: Sau User-stage acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-sau
+    paths:
+      - .github/workflows/sau-user-stage.yml
+      - labs/sau/**
+      - challenges/sau-user-foothold/**
+      - scripts/generate_sau_release.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  user-stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out Sau branch
+        uses: actions/checkout@v4
+
+      - name: Validate immutable User Flag release
+        run: python3 labs/sau/scripts/generate_sau_release.py --version 0.1.0 --check
+
+      - name: Validate generated Challenge writeup
+        run: python3 scripts/sync_challenge_writeups.py --lab sau --check
+
+      - name: Build Sau target image
+        run: docker build --pull -t sau:ci -f labs/sau/Dockerfile labs/sau
+
+      - name: Build isolated acceptance client
+        run: docker build -t sau-attacker:ci -f labs/sau/tests/Dockerfile.attacker labs/sau/tests
+
+      - name: Start isolated target and callback receiver
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create sau-ci
+          docker run -d --name sau-receiver --network sau-ci --network-alias sau-receiver sau-attacker:ci python3 /opt/sau/receiver.py
+          docker run -d --name sau-target --network sau-ci --network-alias sau-target sau:ci
+
+      - name: Wait for target health
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for _ in $(seq 1 45); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' sau-target 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then
+              ready=true
+              break
+            fi
+            state="$(docker inspect --format='{{.State.Status}}' sau-target 2>/dev/null || true)"
+            if [ "$state" = "exited" ]; then
+              docker logs sau-target
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$ready" != "true" ]; then
+            docker logs sau-target
+            exit 1
+          fi
+
+      - name: Verify normal application workflows and real SSRF-to-command-injection User path
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${EXPECTED_USER_FLAG:-}" ]; then
+            EXPECTED_USER_FLAG="$(cat labs/sau/flags/user.txt)"
+          fi
+          docker run --rm --network sau-ci \
+            -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
+            sau-attacker:ci sh /opt/sau/acceptance.sh
+
+      - name: Record target image and runtime measurements
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker image inspect sau:ci --format='image_bytes={{.Size}}'
+          docker stats --no-stream --format='memory={{.MemUsage}} pids={{.PIDs}}' sau-target
+          docker exec sau-target sh -lc 'test ! -e /root/root.txt && test -s /home/puma/user.txt'
+
+      - name: Show target health diagnostics on failure
+        if: failure()
+        run: |
+          docker inspect --format='{{json .State.Health}}' sau-target || true
+          docker exec sau-target sh -x /usr/local/bin/sau-healthcheck || true
+          docker logs sau-target || true
+          docker logs sau-receiver || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f sau-target sau-receiver >/dev/null 2>&1 || true
+          docker network rm sau-ci >/dev/null 2>&1 || true

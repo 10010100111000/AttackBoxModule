@@ -3013,6 +3013,53 @@
       "published_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
       "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
+    },
+    {
+      "id": "sau",
+      "path": "labs/sau",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "ssrf",
+      "secondary_categories": [
+        "command_injection"
+      ],
+      "validated_skills": [
+        "ssrf.basic",
+        "command_injection.basic-rce"
+      ],
+      "implemented_skills": [
+        "ssrf.basic",
+        "command_injection.basic-rce"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47486498930",
+      "note": "HTB Sau 的本次产品范围明确限定为 User 阶段；在该范围内，完整玩家链 E2E 已通过。CI 验证 Request Baskets 1.2.1 正常 Basket 创建/配置/转发/请求历史/删除、Maltrail loopback TCP/80 外部不可直达、真实 Maltrail UI/静态资源、正常登录/session、离线静态 trails、认证后的 /trails /counts /events dashboard 路径、失败登录 username 命令注入、puma 执行身份及精确 User Flag 哈希。最新完整验收 CI #47486336627 通过。原机 Root/systemd Pager 阶段明确未实现，不应将本 Lab 描述为原机完整复刻。",
+      "variant_profile": {
+        "technology": "Ubuntu 20.04, OpenSSH, Request Baskets 1.2.1, historical Maltrail 0.53 source archive (the upstream internal UI version constant remains 0.52)",
+        "initial_discovery": "Public Request Baskets request-collection UI/API on TCP/55555; internal Maltrail HTTP application is loopback-only on TCP/80",
+        "key_constraint_or_mechanism": "Request Baskets forwards attacker-controlled requests from the server side to 127.0.0.1; Maltrail interpolates the failed-login username into a shell logger command executed with shell=True",
+        "attack_path": "Request Baskets -> SSRF to loopback Maltrail -> failed-login command injection -> puma user -> User Flag",
+        "incremental_learning_value": "A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage",
+        "confidence": "Dedicated User-only full-chain E2E passed on the final PR-head candidate, including normal dashboard workflows and immutable User Flag verification; the original Root stage is intentionally excluded."
+      },
+      "skill_mapping_stage": "full_user_stage_chain_e2e_passed; original_root_stage_excluded",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/sau-user-stage.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47486498930",
+      "e2e_ci_commit": "6befa2b7b7a32ded89dcf0e6a2129bf5c802d844",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/sau-user-foothold/Sau User Foothold.md"
+      ]
     }
   ],
   "backlog": [
