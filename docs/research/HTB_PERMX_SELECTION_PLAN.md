@@ -63,3 +63,40 @@ Routine PR CI follows the repository's current policy: build/start/health/ports/
 - 0xdf walkthrough: https://0xdf.gitlab.io/2024/11/02/htb-permx.html
 - StarLabs advisory: https://starlabs.sg/advisories/23/23-4220/
 - Additional walkthrough: https://www.brunorochamoura.com/posts/permx/
+
+## Verified upstream source and release evidence (2026-12-05)
+
+- Official repository: `chamilo/chamilo-lms`, annotated tag `v1.11.24`, peeled commit `5add3c5cf3691da1590d7488ebdf934a2b32b9dc`.
+- Official tag's vulnerable file: `main/inc/lib/javascript/bigupload/inc/bigUpload.php`, blob `70315b4a92444bc2d29e2f62a5f0fb2165d32de7`.
+- `BigUploadResponse::MAIN_DIRECTORY` is `../files/`. `postUnsupported()` reads `$_FILES['bigUploadFile']['name']` and calls `move_uploaded_file($tempName, $this->getMainDirectory().$name)`; this method does not perform an extension/content validation before moving the upload.
+- The upstream tag's `composer.json` is blob `30bdca120f9e079b98913d4c8a7736e125daee01`, declares GPL-3.0 and `php: ^7.2`, and requires a substantial legacy dependency set.
+- The official `v1.11.24` Git tag does not contain `composer.lock`. Chamilo's README tells Git-based installations to run `composer update`; the original PermX host had a generated `composer.lock` and a populated `vendor/` directory. Therefore, our reconstruction must generate a dependency lock once under a pinned Composer/PHP runtime, commit it, and use `composer install` for later builds. Never run floating `composer update` on every image build.
+- The official GitHub release assets are large (429,732,979-byte tar.gz and 496,096,666-byte ZIP). Prefer a pinned source checkout plus a locked Composer install if that produces a smaller, reproducible image; measure rather than assume.
+- STAR Labs confirms CVE-2023-4220 affects Chamilo through 1.11.24 and the fixed release is 1.11.26. Do not upgrade the vulnerable application beyond 1.11.24.
+
+## Verified original runtime and virtual-host layout
+
+- The primary walkthrough records Ubuntu 22.04.4 LTS, Apache 2.4.52 and OpenSSH 8.9p1. It does not establish the exact PHP minor or MariaDB version. PHP 7.4 is a proposed legacy-compatible runtime, not an observed fact about the original host.
+- `permx.htb` and `www.permx.htb` return the same static e-learning marketing pages. `lms.permx.htb` serves the Chamilo login page. The public marketing site includes `index.html`, `about.html`, `courses.html`, `contact.html`, `team.html`, `testimonial.html` and `404.html` plus CSS/JS/images.
+- The static marketing site is from the HTML Codex eLEARNING template family. Its official free-template license is CC BY 4.0 and requires retaining the visible `Designed by HTML Codex` credit. Do not remove the attribution. The exact original PermX snapshot has not yet been recovered, so do not claim that a random public GitHub fork is byte-for-byte original.
+- The original marketing Contact form sends a GET without transmitting the form fields. The other pages are static. Preserve that observed behavior; do not invent a contact backend.
+- The LMS login page identifies administrator Davis Miller (`admin@permx.htb`). Chamilo itself must remain a real LMS with its normal login/course/learner workflows and persistent MariaDB data.
+
+## Exact Web and Root mechanisms
+
+- The unauthenticated upload endpoint is `/main/inc/lib/javascript/bigupload/inc/bigUpload.php?action=post-unsupported`. The uploaded file is served from `/main/inc/lib/javascript/bigupload/files/` and executes as `www-data` under the original Apache/PHP configuration.
+- Important deployment precondition: the `files/` destination directory is not created by a fresh default install, but it was present and empty on the original machine. Create that directory as part of the reconstructed machine's deployed state and make it writable by the Web service identity. Keep the upstream vulnerable PHP endpoint unchanged. Do not substitute a custom upload endpoint or add CVE-2023-3368 as an unrequested prerequisite.
+- The Chamilo `app/config/configuration.php` contains the DB host/name/user/password. The original `chamilo` DB credential is reused by local account `mtz`; the walkthrough demonstrates that it works with OpenSSH. Use a release-specific password shared between the real DB account and `mtz`, seeded from one immutable credential manifest. Never copy the original public walkthrough password into the image.
+- Original `/opt/acl.sh` checks exactly three arguments, applies a lexical `/home/mtz/*` prefix / `..` check, uses Bash `[ ! -f "$target" ]`, then calls `/usr/bin/sudo /usr/bin/setfacl -m u:"$user":"$perm" "$target"`. The `-f` test follows symlinks, so an in-home symlink passes the file test while the ACL operation affects its target. Preserve this exact helper and sudo rule rather than replacing it with a generic sudoers misconfiguration.
+- The original `mtz` account is UID/GID 1000, home `/home/mtz` mode 0750. The User Flag is `root:mtz` mode 0640. `/root` is not traversable by `mtz`; giving an ACL to `/root/root.txt` alone does not make the path accessible. Root is reached by abusing the helper against an appropriate root-owned file such as `/etc/passwd`.
+- The walkthrough notes a cleanup job that runs every three minutes but does not reveal its script or exact reset behavior. Do not invent an approximation and claim it is original. Record this as a known deviation unless the exact job is recovered.
+
+## Challenge and Flag policy for this Lab
+
+- Preserve the original two meaningful checkpoints first: User (`mtz`) and Root. A focused Web Challenge may end at the User Flag; an integrated Linux Privilege Escalation Challenge may reuse the same User Flag and continue to Root.
+- Do not automatically add a Web Flag at the `www-data` foothold. Add one only if the actual normal Chamilo workflow contains a distinct, useful, player-visible checkpoint that does not require API discovery or an artificial Flag-only endpoint.
+- The `mtz` password is discovered through the real Chamilo configuration file and reused over SSH. Do not hardcode the original walkthrough's password.
+
+## Current implementation boundary
+
+`labs/permx/source-lock.json` and `labs/permx/README.md` now record the pinned source, observed target layout, real vulnerability conditions, licensing and acceptance gates. No Dockerfile, runtime image, CI pass or player-side reproduction has been claimed yet.
