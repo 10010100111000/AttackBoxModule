@@ -2,52 +2,65 @@
 
 ## Status
 
-Source research and the initial attack-path design are recorded. The Lab has not yet been built, and no Docker, CI or attack-chain pass is claimed.
+Source and package research are complete enough to begin the container implementation. The official Chamilo release package, version, vulnerable handler, Composer lock and vendor payload have been verified. The Lab has not yet been built; no Docker, normal-business, ACL, attack-chain or CI pass is claimed.
 
 ## Reference
 
 - HTB: https://www.hackthebox.com/machines/permx
 - Primary walkthrough: https://0xdf.gitlab.io/2024/11/02/htb-permx.html
-- Secondary walkthrough: https://blog.bravosec.net/posts/HackTheBox-Writeup-PermX/
-- Source/version lock: [`source-lock.json`](source-lock.json)
+- Vulnerability advisory: https://www.starlabs.sg/advisories/23/23-4220/
+- Source/version and footprint lock: [`source-lock.json`](source-lock.json)
+
+## Pinned application package
+
+- Chamilo LMS official release `v1.11.24`.
+- Official release archive SHA-256: `231ce57fd5704ba9b8d977651715ad38970e4d754079bb7222575911221354ad`.
+- The official release archive includes `composer.lock` and `vendor/autoload.php`; use this archive rather than generating a fresh dependency lock from the Git tag.
+- The package's `composer install --no-dev` was checked on PHP 7.4.33 / Composer 2.8.12. It completed with no package changes. This validates dependency/platform compatibility, not full application startup.
+- The upstream Git tag itself has no `composer.lock`; do not run an unpinned `composer update` during each image build.
 
 ## Intended target
 
-- One Linux Docker image; no Docker Compose.
-- Two virtual hosts for the static `permx.htb` / `www.permx.htb` marketing site and the real Chamilo LMS at `lms.permx.htb`.
-- Chamilo LMS 1.11.24 from the official upstream tag.
-- Original Web → `www-data` → `mtz` SSH → root ACL/symlink path.
-- Real MariaDB, Apache/PHP, OpenSSH, sudo, ACL and cron services as required by the target.
+- One Ubuntu 22.04-based Linux Docker image; no Docker Compose.
+- Public static marketing site on `permx.htb` and `www.permx.htb`.
+- Real Chamilo LMS on `lms.permx.htb`, backed by MariaDB.
+- Apache/PHP 7.4, OpenSSH, sudo, ACL and cron in the same container.
+- Original path: Web upload as `www-data` → config credential reuse → SSH `mtz` → sudo ACL/symlink helper → root.
 
-## Source and vulnerability facts
+## Real vulnerability conditions
 
-The selected Chamilo source is pinned to tag `v1.11.24`. The vulnerable upstream `BigUploadResponse::postUnsupported()` method takes the uploaded filename and moves the upload into the relative `../files/` directory without validating the extension in that method. The original machine had the destination directory present and writable; a fresh default install does not create it. The reproduction must recreate this observed deployment state, not invent a new upload implementation.
+The upstream Chamilo 1.11.24 `BigUploadResponse::postUnsupported()` method reads the uploaded filename and calls `move_uploaded_file()` into the relative `../files/` directory without extension/content validation in that method. The original target had `/main/inc/lib/javascript/bigupload/files/` present and writable. A fresh default install does not create it, so recreate this observed deployed directory state while leaving the upstream endpoint unchanged.
 
-The root helper is the original `/opt/acl.sh` path-check + `test -f` + `setfacl` design. Bash `test -f` follows symbolic links, while the helper's `/home/mtz/` check is only lexical. Keep the exact helper semantics.
+The root path uses the original `/opt/acl.sh` helper and its lexical `/home/mtz/` prefix check, `..` rejection, Bash `test -f` check and `setfacl` call. `test -f` follows symbolic links; preserve the exact behavior and verify it on the Docker filesystem.
 
-## Business behavior
+## Normal business behavior
 
-The marketing vhost is a static HTML Codex eLEARNING template family, not a second LMS. Preserve its observed pages and navigation. The original contact form does not submit form data; do not silently replace it with a working backend. Chamilo remains a genuine LMS with its normal login, course and learner workflows backed by MariaDB.
+The marketing site is the HTML Codex eLEARNING template. The source mirror and pinned commit are recorded in `source-lock.json`; retain `LICENSE.txt`, `READ-ME.txt` and the visible HTML Codex credit/backlink under CC BY 4.0. Preserve all original pages and navigation. The Contact form is static and does not submit field values; do not invent a contact backend.
 
-## Challenge / Flag plan
+Chamilo must remain the genuine upstream LMS, not a custom upload-only page. Keep its normal login, course catalogue, course pages, learner tools and MariaDB persistence. Exercise visible navigation and normal learner/admin workflows; do not leave clickable controls that lead to obvious 404/503 responses.
 
-Start with the original two meaningful Flags: `mtz` User and root. A focused Web Challenge may end at the User Flag, while a Linux Privilege Escalation Challenge continues from the same User Flag to Root. Do not add a synthetic Web Flag unless a distinct player-visible checkpoint is justified by the actual app workflow.
+## Challenge and Flag plan
 
-## Known deviations / open gates
+Start with the original two meaningful checkpoints: `mtz` User and Root. A focused Web Challenge may stop at the User Flag; a Linux Privilege Escalation Challenge may reuse that same User Flag and continue to Root. Do not add a synthetic Web Flag solely to increase the count.
 
-- The original exact PHP minor and MariaDB version have not yet been verified. PHP 7.4 is the proposed legacy compatibility runtime, not a claim about the original host.
-- The upstream v1.11.24 tag has no `composer.lock`; generate and commit a deterministic lock once the chosen PHP/Composer build is verified.
-- The original walkthrough mentions a three-minute cleanup job but does not document its exact script or reset behavior. Do not invent it.
-- The exact original static-site snapshot has not yet been recovered. HTML Codex's eLEARNING template is identified; retain its required attribution and license if reusing it.
-- Measure image size and steady-state resources before optimizing. Remove only development/documentation artifacts that are not part of normal learner/admin workflows.
+## Image-size strategy
+
+The official archive expands to about 1.3 GB. CI confirmed that `app/Resources/public/assets` and `web/assets` are byte-for-byte identical; after all install/build steps, the former can become a relative symlink to the latter, saving about 257 MB while preserving both paths. Remove the bundled `.git` history and vendor test fixtures (about 54 MB). Keep runtime assets such as MathJax, mPDF fonts, ExifTool metadata, language files, icons and H5P until regression tests prove a specific subset is unused.
+
+## Known gaps
+
+- The original exact PHP minor and MariaDB version are not established. PHP 7.4.33 is a tested compatibility choice, not a claim about the original host.
+- The walkthrough mentions a cleanup job every three minutes but does not document its script or reset behavior. Do not invent it.
+- Full Chamilo installer bootstrap, course seeding, Apache vhosts, container startup, ACL semantics, SSH path, business flows and final image size remain to be implemented and tested.
 
 ## Acceptance
 
-1. Verify the official source tag and the pinned vulnerable file blob.
-2. Build Chamilo from source with a committed dependency lock and run the original installer/bootstrap logic.
-3. Verify normal static-site navigation and genuine LMS login/course/learner workflows.
-4. Verify unauthenticated bigUpload behavior against the real Chamilo endpoint and the observed writable destination directory.
-5. Verify config credential discovery and SSH as `mtz`.
-6. Verify the exact sudo ACL helper and symlink-following behavior on the Docker filesystem; read Root Flag only after the actual root boundary is crossed.
-7. Add immutable Flag manifest, Challenge answers, startup/health/port/business smoke CI and per-Challenge writeups.
-8. Consolidate into one PR only after the Lab is complete and verified.
+1. Build from the official release archive and verify its SHA-256 and Chamilo version.
+2. Apply only safe, measured image reductions and verify both asset paths still work.
+3. Initialize Chamilo through its real installer/bootstrap logic and seed normal LMS data through native Chamilo APIs.
+4. Exercise marketing pages and normal Chamilo login/course/learner/admin flows.
+5. Verify the unauthenticated bigUpload endpoint and original writable destination directory.
+6. Verify config credential discovery and SSH as `mtz`.
+7. Verify the exact sudo ACL helper, symlink-following behavior and root boundary.
+8. Add immutable User/Root Flags, Challenge answers, Lab smoke CI and per-Challenge writeups.
+9. Consolidate into one PR only after the Lab is complete and verified.
