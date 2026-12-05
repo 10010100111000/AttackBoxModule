@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph ASM | Workspace</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+</head>
+<body class="dashboard-body">
+  <aside class="sidebar">
+    <a class="brand" href="/index"><span class="brand-mark">G</span><span>GRAPH<span class="brand-light">ASM</span></span></a>
+    <div class="workspace-switch"><span class="workspace-dot"></span><span>Primary workspace</span><span class="chevron">⌄</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-item active" href="/demo"><span class="nav-icon">◈</span> Overview</a>
+    <a class="nav-item" href="#assets"><span class="nav-icon">⌘</span> Assets <span class="nav-count">{{ asset_count }}</span></a>
+    <a class="nav-item" href="#relationships"><span class="nav-icon">⌁</span> Relationships</a>
+    <a class="nav-item" href="#query-workspace"><span class="nav-icon">▤</span> Query workspace</a>
+    <div class="sidebar-bottom">
+      <div class="plan-card"><span class="plan-eyebrow">CURRENT PLAN</span><strong>Community workspace</strong><span class="plan-meter"><i></i></span><small>{{ asset_count }} of 50 assets monitored</small></div>
+      <div class="profile-row"><span class="avatar">GA</span><span><strong>{{ display_name }}</strong><small>Workspace analyst</small></span><button id="logout-button" title="Sign out">↗</button></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><div class="breadcrumb">Workspace <span>/</span> Overview</div><h1>Attack surface overview</h1></div>
+      <div class="topbar-actions"><span class="live-status"><i></i> Monitoring active</span><span class="icon-button" aria-hidden="true">♧</span><span class="avatar small-avatar">GA</span></div>
+    </header>
+
+    <section class="welcome-row">
+      <div><p class="eyebrow">WORKSPACE SUMMARY</p><h2>Good to see you, Analyst.</h2><p class="muted">Here is the latest view of your external attack surface.</p></div>
+      <button class="outline-button" id="refresh-button">↻ Refresh workspace</button>
+    </section>
+
+    <section class="metric-grid" id="assets">
+      <article class="metric-card"><div class="metric-top"><span>Graph assets</span><span class="metric-icon blue">◈</span></div><strong>{{ asset_count }}</strong><small><b>{{ relationship_count }}</b> mapped relationships</small></article>
+      <article class="metric-card"><div class="metric-top"><span>DNS names</span><span class="metric-icon violet">⌘</span></div><strong>{{ dns_count }}</strong><small>Domain records</small></article>
+      <article class="metric-card"><div class="metric-top"><span>IP addresses</span><span class="metric-icon green">◎</span></div><strong>{{ ip_count }}</strong><small>Linked address records</small></article>
+      <article class="metric-card"><div class="metric-top"><span>Services</span><span class="metric-icon amber">↗</span></div><strong>{{ service_count }}</strong><small>Observed network services</small></article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel graph-panel" id="relationships">
+        <div class="panel-heading"><div><h3>Asset relationship map</h3><p>Connections loaded from the Neo4j workspace graph</p></div><span class="subtle-button">Current workspace</span></div>
+        <div class="graph-legend"><span><i class="legend-dot domain"></i> Domain</span><span><i class="legend-dot ip"></i> IP address</span><span><i class="legend-dot service"></i> Service</span><span><i class="legend-dot record"></i> DNS record</span></div>
+        <div class="graph-stage">
+          <svg viewBox="0 0 680 320" role="img" aria-label="Asset relationship graph">
+            <g class="edges">
+              {% for edge in edges %}
+              <path d="M{{ edge.x1 }} {{ edge.y1 }} L{{ edge.x2 }} {{ edge.y2 }}" data-relationship="{{ edge.relationship }}"></path>
+              {% endfor %}
+            </g>
+            <g class="nodes">
+              {% for node in nodes %}
+              <g class="graph-node node-{{ node.kind }}" data-node-id="{{ node.id }}">
+                <circle cx="{{ node.x }}" cy="{{ node.y }}" r="{{ 21 if node.kind in ['domain', 'ip'] else 14 }}"></circle>
+                <text x="{{ node.x }}" y="{{ node.y + (39 if node.kind in ['domain', 'ip'] else 27) }}" text-anchor="middle">{{ node.label }}</text>
+                <title>{{ node.label }}</title>
+              </g>
+              {% endfor %}
+            </g>
+          </svg>
+        </div>
+        <div class="graph-footer"><span><i class="pulse-dot"></i> Graph synchronized</span><span>{{ asset_count }} nodes · {{ relationship_count }} relationships</span></div>
+      </article>
+
+      <article class="panel workspace-panel">
+        <div class="panel-heading"><div><h3>Workspace overview</h3><p>Current engagement details</p></div><span class="status-pill">Active</span></div>
+        <div class="workspace-detail"><span class="detail-icon">⌖</span><span><small>Workspace owner</small><strong>Graph ASM Operations</strong></span></div>
+        <div class="workspace-detail"><span class="detail-icon">◷</span><span><small>Graph database</small><strong>Neo4j Community</strong></span></div>
+        <div class="workspace-detail"><span class="detail-icon">◇</span><span><small>Workspace reference</small><strong class="reference-value">{{ web_flag }}</strong></span></div>
+        <div class="workspace-note">This reference is associated with the active workspace.</div>
+      </article>
+    </section>
+
+    <section class="panel query-panel" id="query-workspace">
+      <div class="panel-heading"><div><h3>Graph query workspace</h3><p>Explore your asset graph with Cypher</p></div><span class="query-badge">Neo4j connected</span></div>
+      <div class="query-toolbar">
+        <label for="query-preset">Query preset</label>
+        <select id="query-preset">
+          <option value="all">Select All</option>
+          <option value="dns">DNS Names</option>
+          <option value="ip">IP Addresses</option>
+          <option value="http">HTTP Statuses</option>
+          <option value="txt">TXT Records</option>
+          <option value="mx">MX Records</option>
+          <option value="ns">NS Records</option>
+        </select>
+        <button class="run-button" id="run-query">▶ Run query</button>
+      </div>
+      <textarea id="cypher-query" spellcheck="false" aria-label="Cypher query editor">MATCH (n) RETURN n</textarea>
+      <div class="query-result-heading"><strong>Query results</strong><span id="query-status">Ready</span></div>
+      <div class="results-wrap"><table class="results-table"><thead id="results-head"><tr><th>Result</th></tr></thead><tbody id="results-body"><tr><td class="empty-results">Choose a query and run it to inspect graph records.</td></tr></tbody></table></div>
+    </section>
+
+    <footer class="dashboard-footer"><span>Graph ASM · Attack Surface Intelligence</span><span>Engine status: operational</span></footer>
+  </main>
+  <script src="/assets/dashboard.js"></script>
+</body>
+</html>

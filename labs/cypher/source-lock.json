@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "lab": "cypher",
+  "reference": {
+    "platform": "Hack The Box",
+    "name": "Cypher",
+    "difficulty": "Medium",
+    "os": "Linux",
+    "machine_url": "https://www.hackthebox.com/machines/cypher",
+    "primary_walkthrough": "https://0xdf.gitlab.io/2025/07/26/htb-cypher.html",
+    "secondary_walkthrough": "https://benheater.com/hackthebox-cypher/",
+    "video_walkthrough": "https://www.youtube.com/watch?v=L7Amlj9DKm8"
+  },
+  "reconstruction": {
+    "application": "Graph ASM",
+    "upstream_source_repository": null,
+    "source_status": "No complete upstream Graph ASM application source repository has been identified. Reconstruct normal business behavior from public observations and document differences.",
+    "observed_components": [
+      "FastAPI application",
+      "Neo4j graph database",
+      "nginx frontend",
+      "custom APOC Java extension",
+      "OpenSSH",
+      "BBOT"
+    ],
+    "must_use_real_components": true,
+    "prohibited_substitutions": [
+      "SQLite or in-memory replacement for Neo4j",
+      "payload string matching or simulated Cypher injection",
+      "fake Java procedure output",
+      "test-only authentication or command execution backdoors",
+      "host Docker socket or container escape"
+    ]
+  },
+  "version_evidence": {
+    "nginx": "Ubuntu 24.04 package line 1.24.0 (build-time package version to be recorded by CI)",
+    "openssh": "Ubuntu 24.04 package line 9.6p1 (build-time package version to be recorded by CI)",
+    "neo4j": "5.26.0 Community",
+    "python": "Python 3.9.25 for Graph ASM FastAPI; Ubuntu 24.04 system Python 3.12 for BBOT 2.1.0.4939rc0",
+    "fastapi": "0.115.12",
+    "neo4j_python_driver": "5.28.1",
+    "java": "Java 21; custom extension compiled with javac --release 21 against Neo4j Community 5.26.0 libraries; linked runtime built with jlink (about 98 MiB)",
+    "bbot": "2.1.0.4939rc0"
+  },
+  "known_vulnerability_mechanisms": [
+    {
+      "stage": "login",
+      "component": "FastAPI login handler / Neo4j",
+      "mechanism": "Username is interpolated into a Cypher statement instead of being passed as a parameter; authentication decision is based on the returned SHA1 value.",
+      "validation": "Pending implementation and player-side test."
+    },
+    {
+      "stage": "neo4j",
+      "component": "custom APOC extension",
+      "mechanism": "custom.getUrlStatusCode concatenates a supplied URL into a shell command executed through /bin/sh -c.",
+      "validation": "Pending Java source reconstruction, JAR build, Neo4j procedure registration and player-side test."
+    },
+    {
+      "stage": "root",
+      "component": "BBOT",
+      "mechanism": "The graphasm account may run /usr/local/bin/bbot through sudo; the final privilege boundary must be reproduced using a pinned BBOT version and its real module/config loading behavior.",
+      "validation": "Pending exact version and player-side root Flag test."
+    }
+  ],
+  "status": "implementation_in_progress",
+  "flag_policy": {
+    "format": "TTP{...}",
+    "inner_content": "Short, memorable L33t/Leetspeak sentence. No fixed length or random Base32 requirement; prefer lowercase words, simple digit substitutions and underscores.",
+    "immutable_per_release": true,
+    "source_of_truth": "labs/cypher/flags/releases/<version>.json",
+    "synchronization": "Every Challenge quiz.answer must exactly match the release Manifest; integrated Challenges may reuse the same checkpoint values.",
+    "constraints": [
+      "Use exactly three meaningful checkpoints for this Lab: Web, User and Root.",
+      "The Web Flag is plainly visible in a normal authenticated Dashboard card/field. Players must not discover or manually call an API, inspect network responses or reverse-engineer frontend source.",
+      "The backend may use internal APIs for normal UI behavior; those endpoints are not a player-facing discovery objective.",
+      "The User Flag is obtained as graphasm after the neo4j service foothold and credential-reuse pivot.",
+      "The Root Flag is obtained through the real sudo BBOT module-loading behavior.",
+      "The neo4j shell is an intermediate foothold and does not receive its own Flag.",
+      "The original HTB graph has no interesting data; do not invent a Database Flag solely to inflate the count.",
+      "The same release version reuses its Manifest; rebuilding and restarting do not rotate values.",
+      "CI may inspect initialization as engineering validation but must not claim that this proves player-side retrieval.",
+      "Never print complete Flag values in CI logs."
+    ]
+  },
+  "planned_flag_checkpoints": [
+    {
+      "id": "web",
+      "objective": "Use Cypher injection through the normal login form, enter the authenticated Graph ASM dashboard and read the Workspace reference directly on the page.",
+      "proposed_location": "Server-rendered Workspace reference field in the authenticated Dashboard; no API discovery or manual network inspection.",
+      "status": "implemented_ci_pending"
+    },
+    {
+      "id": "user",
+      "objective": "Use the real custom APOC procedure command injection as neo4j, discover the credential in Bash History, pivot to graphasm and read the User Flag.",
+      "proposed_location": "/home/graphasm/user.txt, owned and readable by graphasm.",
+      "status": "implemented_ci_pending"
+    },
+    {
+      "id": "root",
+      "objective": "Use the real sudo BBOT configuration/module-loading behavior to execute a custom module as root and read the Root Flag.",
+      "proposed_location": "/root/root.txt, readable only as root.",
+      "status": "implemented_ci_pending"
+    }
+  ],
+  "research_notes": [
+    {
+      "source": "https://0xdf.gitlab.io/2025/07/26/htb-cypher.html",
+      "finding": "The original Neo4j graph has no interesting data to exfiltrate. Therefore a separate database Flag would be an artificial addition and is not included in the selected three-Flag plan.",
+      "application": "Preserve the real graph query workflow; place the TryToPwn Web Flag in authenticated dashboard data instead."
+    }
+  ],
+  "implementation": {
+    "container": "Single Ubuntu 24.04 Docker target; Graph ASM runs under Python 3.9.25, BBOT 2.1.0.4939rc0 uses Ubuntu Python 3.12.3, Neo4j runs as UID/GID 110:111, Java 21 uses a jlink runtime; no privileged mode, Docker socket, host namespaces or container escape.",
+    "services": [
+      "nginx",
+      "FastAPI",
+      "Neo4j Community 5.26.0",
+      "OpenSSH",
+      "BBOT 2.1.0.4939rc0"
+    ],
+    "public_player_path": "Landing page -> login form -> authenticated Dashboard -> graph query editor -> neo4j shell foothold -> graphasm SSH -> sudo BBOT",
+    "api_policy": "API routes are internal implementation details used by the UI. Query execution requires an authenticated session. No API enumeration or manual API invocation is required from the player.",
+    "verification_status": "routine_smoke_ci_and_restart_smoke_passed; one_off_full_player_chain_validation_passed_during_development_but_is_not_part_of_routine_ci",
+    "image_size_bytes": 922123330,
+    "runtime_sample": {
+      "memory": "724MiB / 2GiB",
+      "pids": 82,
+      "neo4j_uid": 110,
+      "neo4j_gid": 111,
+      "java_runtime_size": "98M"
+    },
+    "routine_ci_scope": [
+      "immutable Flag manifest, target seed and Challenge answer synchronization",
+      "Docker image build and target startup/health",
+      "required Flag-file presence and permission checks",
+      "published HTTP and SSH listener checks",
+      "public pages, normal login/logout and authenticated Dashboard rendering",
+      "Neo4j-backed graph summary and query preset UI presence",
+      "restart the same container and repeat smoke checks",
+      "custom Neo4j procedure registration via health endpoint"
+    ],
+    "routine_ci_exclusions": [
+      "Cypher injection exploitation",
+      "custom Java procedure command injection",
+      "Bash History credential extraction and SSH password pivot",
+      "sudo BBOT module-loading privilege escalation"
+    ],
+    "one_off_player_chain_validation": {
+      "status": "passed_during_development_not_part_of_routine_ci",
+      "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47492181986",
+      "commit": "e96539bd7449a912aa4855c5a85a5eed13c87491",
+      "note": "A one-off full browser and SSH player-path validation was run during development. Routine CI intentionally does not repeat exploit-chain steps."
+    },
+    "java_extension_build": "Compile Java source directly against /opt/neo4j/lib/* with JDK 21 javac; package the class files with jar. The final Docker build does not depend on Maven Central."
+  }
+}

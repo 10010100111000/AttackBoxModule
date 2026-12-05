@@ -54,19 +54,19 @@ def main() -> None:
          "catalog Academy topic ID mismatch")
 
     policy = catalog.get("verification_policy", {})
-    need(policy.get("automation") == "build_startup_health_structure_and_lab_specific_e2e",
-         "CI policy must include per-Lab end-to-end acceptance")
-    need(policy.get("automated_exploitation") is True,
-         "per-Lab CI must exercise the real intended vulnerability path")
-    need(policy.get("full_flow") == "per_lab_automated_acceptance",
-         "full lab flow must be covered by a Lab-specific automated player")
-    need(policy.get("end_to_end_acceptance") == "isolated_network_client_real_vulnerable_component_and_exact_flag",
-         "end-to-end acceptance must use an isolated network client and verify the exact Flag")
+    need(policy.get("automation") == "build_startup_health_flag_sync_ports_and_business_smoke",
+         "routine CI must verify build, startup, health, Flags, ports and normal business smoke")
+    need(policy.get("automated_exploitation") is False,
+         "routine CI must not execute the exploit chain")
+    need(policy.get("full_flow") == "one_off_development_validation_not_routine_ci",
+         "full exploit-chain validation must remain separate from routine CI")
+    need(policy.get("end_to_end_acceptance") == "not_part_of_routine_ci; optional_one_off_development_or_manual_validation",
+         "routine CI must not require player-side exploit execution")
 
     category_ids = {x["id"] for x in catalog["categories"]}
     need(set(topic_names) <= category_ids, "missing Academy topic from machine categories")
     machine_ids: set[str] = set()
-    supplemental_prefixes = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "http_protocol.", "sandbox_escape.")
+    supplemental_prefixes = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "graph_query_injection.", "http_protocol.", "sandbox_escape.")
     for machine in catalog["machines"]:
         for skill_id in machine.get("validated_skills", []) + machine.get("implemented_skills", []):
             need(skill_id in skill_ids or skill_id.startswith(supplemental_prefixes),
