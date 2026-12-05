@@ -16,7 +16,7 @@ RUN printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d \
  && chmod 0755 /usr/sbin/policy-rc.d \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
-      apache2 bash ca-certificates curl jq libatomic1 libgcc-s1 libstdc++6 \
+      apache2 bash ca-certificates libatomic1 libgcc-s1 libstdc++6 \
       mariadb-client-core mariadb-server-core openssh-server passwd sqlite3 sudo tini \
  && rm -f /usr/sbin/policy-rc.d \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
@@ -82,7 +82,9 @@ RUN set -eux; \
     ldd /usr/bin/mariadb-dump | tee /tmp/mariadb-dump.ldd; \
     if grep -q 'not found' /tmp/mariadb-dump.ldd; then exit 1; fi; \
     if ldd /usr/local/bin/node | grep -q 'not found'; then exit 1; fi; \
-    rm -rf /tmp/mariadb-dump.ldd /var/lib/apt/lists/* /var/cache/apt/archives/*
+    rm -f /tmp/mariadb-dump.ldd /usr/bin/sqlite3; \
+    rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/locale/* /usr/share/lintian/*; \
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 WORKDIR /var/www/editor
 EXPOSE 22 80 3000

@@ -2,12 +2,25 @@
 set -euo pipefail
 
 CREDENTIALS=/opt/codify/credentials.json
-ROOT_PASSWORD="$(jq -r '.root_password' "$CREDENTIALS")"
-JOSHUA_PASSWORD="$(jq -r '.joshua_password' "$CREDENTIALS")"
+ROOT_PASSWORD="$(node -e 'const c=require("/opt/codify/credentials.json"); process.stdout.write(c.root_password)')"
+JOSHUA_PASSWORD="$(node -e 'const c=require("/opt/codify/credentials.json"); process.stdout.write(c.joshua_password)')"
 if [[ -z "$ROOT_PASSWORD" || -z "$JOSHUA_PASSWORD" ]]; then
   echo "[codify] credential manifest is invalid" >&2
   exit 1
 fi
+
+http_ready() {
+  node -e '
+    const http = require("http");
+    const port = Number(process.argv[1]);
+    const req = http.get({ host: "127.0.0.1", port, path: "/" }, (res) => {
+      res.resume();
+      process.exit(res.statusCode === 200 ? 0 : 1);
+    });
+    req.setTimeout(1500, () => req.destroy(new Error("HTTP readiness timeout")));
+    req.on("error", () => process.exit(1));
+  ' "$1"
+}
 
 printf 'root:%s\n' "$ROOT_PASSWORD" | chpasswd
 printf 'joshua:%s\n' "$JOSHUA_PASSWORD" | chpasswd
@@ -85,7 +98,7 @@ NODE_PID=$!
 
 NODE_READY=0
 for _ in $(seq 1 45); do
-  if curl -fsS http://127.0.0.1:3000/ >/dev/null; then
+  if http_ready 3000; then
     NODE_READY=1
     break
   fi
@@ -101,7 +114,7 @@ APACHE_PID=$!
 
 APACHE_READY=0
 for _ in $(seq 1 30); do
-  if curl -fsS http://127.0.0.1/ >/dev/null; then
+  if http_ready 80; then
     APACHE_READY=1
     break
   fi
