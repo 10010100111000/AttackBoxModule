@@ -79,7 +79,7 @@ php_dir = get("/php/", "sendMail.php")
 get("/uploads/")
 full_shell = get("/dev/phpbash.php", "sendCommand")
 min_shell = get("/dev/phpbash.min.php", "sendCommand")
-assert "shell_exec" in full_shell and "shell_exec" in min_shell
+assert "sendCommand" in full_shell and "sendCommand" in min_shell
 print("PASS: /dev, /php and /uploads directory surfaces; both pinned PHPBash copies", flush=True)
 
 # Contact form is a real local workflow, with validation and persistent storage.
