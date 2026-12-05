@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "lab": "codify",
+  "status": "validated_pending_pr",
+  "selected_on": "2026-12-05",
+  "references": {
+    "htb_machine": "https://www.hackthebox.com/machines/codify",
+    "primary_writeup": "https://0xdf.gitlab.io/2024/04/06/htb-codify.html",
+    "vm2_advisory": "https://github.com/patriksimek/vm2/security/advisories/GHSA-ch3r-j5x3-6q2m",
+    "vm2_vulnerable_tag": "https://github.com/patriksimek/vm2/tree/3.9.16",
+    "vm2_fixed_tag": "https://github.com/patriksimek/vm2/tree/3.9.17",
+    "e2e_workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-e2e.yml",
+    "smoke_workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-smoke.yml",
+    "root_workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/codify-root-stage.yml"
+  },
+  "application": {
+    "name": "Codify JavaScript Playground",
+    "framework": "Express",
+    "framework_version": "4.18.2 reconstruction choice",
+    "runtime": "Node.js 18.20.8 reconstruction choice",
+    "sandbox": "upstream vm2 3.9.16 package",
+    "canonical_vulnerability": "CVE-2023-30547",
+    "original_pages": [
+      "/",
+      "/about",
+      "/limitations",
+      "/editor"
+    ],
+    "supplementary_pages": {
+      "/examples": "TryToPwn-added example library: strings, os and crypto",
+      "/support": "TryToPwn-added help centre and ticketing migration note"
+    },
+    "reconstructed_execution_route": "POST /run",
+    "original_editor_source": "not located; ordinary UI and Express wrapper reconstructed from public observations",
+    "internal_link_check": "All internal anchors from all six pages are requested by CI and must return HTTP 200"
+  },
+  "upstream": {
+    "machine": "HTB Codify",
+    "release_date": "2023-11-04",
+    "difficulty": "Easy",
+    "original_os": "Ubuntu 22.04 inferred from service fingerprints",
+    "observed_services": {
+      "ssh": "OpenSSH 8.9p1 Ubuntu 3ubuntu0.4",
+      "apache": "Apache httpd 2.4.52 (Ubuntu)",
+      "ports": [
+        22,
+        80,
+        3000
+      ]
+    },
+    "trytopwn_hostname": "codify.test",
+    "original_web_pages": [
+      "/",
+      "/about",
+      "/limitations",
+      "/editor"
+    ],
+    "original_directory_enumeration": "0xdf reports no other interesting web paths"
+  },
+  "vulnerability": {
+    "id": "CVE-2023-30547",
+    "advisory": "GHSA-ch3r-j5x3-6q2m",
+    "package": "vm2",
+    "affected_versions": "<= 3.9.16",
+    "fixed_version": "3.9.17",
+    "weakness": "Exception sanitization / unsanitized host exception escaping handleException()",
+    "impact": "JavaScript sandbox escape to arbitrary code execution in the host Node.js process",
+    "execution_identity": "svc"
+  },
+  "filesystem_artifacts": {
+    "inactive_contact_application": "/var/www/contact",
+    "sqlite_database": "/var/www/contact/tickets.db",
+    "tables": [
+      "tickets",
+      "users"
+    ],
+    "joshua_bcrypt_hash": "$2a$12$SOn8Pf6z8fO/nVsNbAAequ/P6vLRJJl7gCUEiYBU2iLHn4G/p/Zw2",
+    "hashcat_mode": 3200
+  },
+  "attack_path": {
+    "web": "real vm2 3.9.16 sandbox escape via CVE-2023-30547 to svc",
+    "user": "read the real inactive Contact SQLite database, recover Joshua bcrypt hash, Hashcat mode 3200, OpenSSH joshua",
+    "root": "sudo backup utility, Bash glob comparison, unprivileged /proc process argument disclosure, credential reuse through su"
+  },
+  "runtime": {
+    "base": "Debian 12-slim",
+    "database": "MariaDB 10.11.19 server-core; original MySQL version unknown",
+    "client_binaries_from_build_stage": [
+      "mariadb",
+      "my_print_defaults",
+      "mariadb-dump"
+    ],
+    "compatibility_symlinks": {
+      "/usr/bin/mysql": "/usr/bin/mariadb",
+      "/usr/bin/mysqldump": "/usr/bin/mariadb-dump"
+    },
+    "services": [
+      "Apache",
+      "Node.js",
+      "Express",
+      "vm2",
+      "OpenSSH",
+      "SQLite",
+      "MariaDB"
+    ],
+    "published_ports": [
+      22,
+      80,
+      3000
+    ],
+    "internal_only_ports": [
+      3306
+    ],
+    "constraints": [
+      "single Docker target",
+      "no privileged mode",
+      "no Docker socket",
+      "no host namespace sharing",
+      "no container escape"
+    ]
+  },
+  "flags": {
+    "count": 2,
+    "stages": [
+      "user",
+      "root"
+    ],
+    "locations": {
+      "user": "/home/joshua/user.txt",
+      "root": "/root/root.txt"
+    },
+    "status": "versioned 1.0.0 manifest, target seed files and Challenge quiz.answer bindings pass generator consistency check"
+  },
+  "resource_strategy": {
+    "aspirational_target_image_bytes": 200000000,
+    "target_met": false,
+    "first_ubuntu_image_bytes": 577400631,
+    "first_debian_image_bytes": 360219299,
+    "final_image_bytes": 358927710,
+    "final_image_mib": 342.3,
+    "runtime_memory_snapshot": "103 MiB",
+    "runtime_pids_snapshot": 83,
+    "optimization": "Debian 12-slim, no curl/jq, remove docs/man/locales, final image excludes mariadb-client-core and copies only mariadb, my_print_defaults and mariadb-dump from a build stage"
+  },
+  "verification": {
+    "flag_generator_and_challenge_bindings": "passed",
+    "docker_build_and_health": "passed",
+    "original_four_pages": "passed",
+    "supplementary_examples_and_support_pages": "passed",
+    "all_internal_anchor_targets_http_200": "passed",
+    "direct_express_port_3000_all_six_pages": "passed",
+    "normal_business_and_assets": "passed",
+    "editor_module_allowlist_and_blocked_modules": "passed",
+    "editor_timeout_and_input_limits": "passed",
+    "vm2_cve_2023_30547_player_path": "passed",
+    "sqlite_hashcat_mode_3200": "passed",
+    "ssh_user_flag": "passed",
+    "root_flag": "passed",
+    "restart_persistence_for_both_flags": "passed",
+    "e2e_run_id": 47552076055,
+    "smoke_run_id": 47552076021,
+    "root_run_id": 47552076072,
+    "sudo_bash_glob": "passed",
+    "backup_client_cli_password_argument_source": "passed",
+    "real_backup_execution": "passed",
+    "root_credential_reuse": "passed",
+    "process_list_observation": "not dynamically asserted by CI; the exact attached -p argument in the real backup script is checked, and the backup is executed"
+  },
+  "known_gaps": [
+    "Original editor source and complete HTML templates were not located; ordinary UI is reconstructed from public evidence.",
+    "Original Node.js and Express versions were not established; reconstruction versions are explicitly labeled.",
+    "The original machine used Ubuntu 22.04; Debian 12-slim is used here, so Apache and OpenSSH package versions differ.",
+    "Original MySQL server version was not established; MariaDB 10.11.19 is a disclosed compatibility substitute.",
+    "The aspirational 200 MB image target is not met; the measured final image is 358920728 bytes.",
+    "Examples and Support are TryToPwn-added pages, not pages observed on the original target.",
+    "CI does not assert the short-lived process argv observation because capture is timing-sensitive; it verifies the exact -p DB_PASS invocation in the original script and executes the real backup."
+  ]
+}

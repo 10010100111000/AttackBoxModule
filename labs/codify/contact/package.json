@@ -1,0 +1,13 @@
+{
+  "name": "codify-contact-migration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Inactive Contact/ticket application artifact reconstructed from public source excerpts",
+  "main": "index.js",
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "express": "4.18.2",
+    "express-session": "1.17.3",
+    "sqlite3": "5.1.6"
+  }
+}

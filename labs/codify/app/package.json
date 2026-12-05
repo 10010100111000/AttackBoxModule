@@ -1,0 +1,16 @@
+{
+  "name": "codify-playground",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Evidence-based reconstruction of the HTB Codify JavaScript playground",
+  "main": "index.js",
+  "engines": { "node": "18.x" },
+  "dependencies": {
+    "express": "4.18.2",
+    "vm2": "3.9.16"
+  },
+  "overrides": {
+    "acorn": "8.12.1",
+    "acorn-walk": "8.3.4"
+  }
+}

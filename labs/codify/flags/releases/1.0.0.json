@@ -1,0 +1,17 @@
+{
+  "lab": "codify",
+  "version": "1.0.0",
+  "format": "TTP{16 lowercase base32 characters}",
+  "flags": {
+    "user": "TTP{m5q7n4c2r6t3v5ka}",
+    "root": "TTP{r3k6m2v5q7c4n2ta}"
+  },
+  "locations": {
+    "user": "/home/joshua/user.txt",
+    "root": "/root/root.txt"
+  },
+  "stages": [
+    "vm2_3_9_16_sandbox_escape_sqlite_bcrypt_ssh_joshua",
+    "sudo_bash_glob_process_argument_disclosure_su_root"
+  ]
+}
