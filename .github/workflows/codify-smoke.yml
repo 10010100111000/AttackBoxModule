@@ -1,0 +1,111 @@
+name: Codify normal-business smoke
+
+on:
+  push:
+    branches:
+      - lab/htb-codify
+    paths:
+      - "labs/codify/**"
+      - "challenges/codify-web/**"
+      - "challenges/codify-root/**"
+      - "scripts/generate_codify_release.py"
+      - ".github/workflows/codify-e2e.yml"
+      - ".github/workflows/codify-smoke.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/codify/**"
+      - "challenges/codify-web/**"
+      - "challenges/codify-root/**"
+      - "scripts/generate_codify_release.py"
+      - ".github/workflows/codify-e2e.yml"
+      - ".github/workflows/codify-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codify-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install HTTP and SSH smoke-test clients
+        run: python -m pip install --disable-pip-version-check requests paramiko
+
+      - name: Validate immutable Flags and target scripts
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_codify_release.py --version 1.0.0 --check
+          python3 -m py_compile scripts/generate_codify_release.py labs/codify/tests/smoke.py
+          bash -n labs/codify/scripts/entrypoint.sh
+          bash -n labs/codify/scripts/healthcheck.sh
+          bash -n labs/codify/scripts/mysql-backup.sh
+
+      - name: Build target image
+        run: docker build --pull -f labs/codify/Dockerfile -t codify:smoke labs/codify
+
+      - name: Start target
+        run: |
+          set -euo pipefail
+          docker run -d --name codify-target \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:13000:3000 \
+            -p 127.0.0.1:10022:22 \
+            codify:smoke
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' codify-target 2>/dev/null || true)"
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then docker logs codify-target; exit 1; fi
+            sleep 2
+          done
+          docker logs codify-target
+          exit 1
+
+      - name: Verify normal Web and SSH behavior
+        env:
+          CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_SSH_HOST: 127.0.0.1
+          CODIFY_SSH_PORT: "10022"
+        run: python3 labs/codify/tests/smoke.py
+
+      - name: Restart and repeat smoke checks
+        run: |
+          set -euo pipefail
+          docker restart codify-target
+          for attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' codify-target 2>/dev/null || true)"
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then docker logs codify-target; exit 1; fi
+            sleep 2
+          done
+          docker logs codify-target
+          exit 1
+
+      - name: Verify after restart
+        env:
+          CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_SSH_HOST: 127.0.0.1
+          CODIFY_SSH_PORT: "10022"
+        run: python3 labs/codify/tests/smoke.py
+
+      - name: Report footprint
+        if: always()
+        run: |
+          docker image inspect codify:smoke --format='IMAGE_SIZE_BYTES={{.Size}}' || true
+          docker stats --no-stream --format='RUNTIME={{.MemUsage}} PIDS={{.PIDs}}' codify-target || true
+          docker logs codify-target || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f codify-target || true

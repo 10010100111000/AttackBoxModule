@@ -66,7 +66,7 @@ RUN set -eux; \
     bash -n /opt/scripts/mysql-backup.sh; \
     node --version | grep -F 'v18.20.8'; \
     node --check /var/www/editor/index.js; \
-    node -e 'const e=require("express/package.json"); const v=require("vm2/package.json"); if(e.version!=="4.18.2" || v.version!=="3.9.16") process.exit(1); console.log("Express="+e.version+" vm2="+v.version);'; \
+    (cd /var/www/editor && node -e 'const e=require("express/package.json"); const v=require("vm2/package.json"); if(e.version!=="4.18.2" || v.version!=="3.9.16") process.exit(1); console.log("Express="+e.version+" vm2="+v.version);'); \
     sqlite3 /var/www/contact/tickets.db 'SELECT username FROM users WHERE id=3' | grep -Fx joshua; \
     sqlite3 /var/www/contact/tickets.db 'SELECT COUNT(*) FROM tickets' | grep -Fx 2; \
     if ldd /usr/local/bin/node | grep -q 'not found'; then exit 1; fi; \
