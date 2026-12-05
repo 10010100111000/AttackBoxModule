@@ -153,11 +153,17 @@ jobs:
       - name: Re-run business acceptance after restart
         env:
           BUSINESS_ONLY: "1"
+          EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
+          EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
+          EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
+          EXPECTED_ROOT_FLAG: ${{ steps.flags.outputs.root }}
         run: |
           set -euo pipefail
           docker run --rm --network trick-e2e \
             -e TARGET=trick-target \
             -e BUSINESS_ONLY \
+            -e EXPECTED_DATABASE_FLAG -e EXPECTED_FILE_FLAG \
+            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-trick-attacker:e2e
 
       - name: Clean up isolated test resources
