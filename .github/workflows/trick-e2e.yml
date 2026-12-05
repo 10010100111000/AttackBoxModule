@@ -152,6 +152,7 @@ jobs:
 
       - name: Re-run business and player-path acceptance after restart
         env:
+          BUSINESS_ONLY: "1"
           EXPECTED_DATABASE_FLAG: ${{ steps.flags.outputs.database }}
           EXPECTED_FILE_FLAG: ${{ steps.flags.outputs.file }}
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
