@@ -75,6 +75,7 @@ jobs:
       - name: Verify normal Web and SSH behavior
         env:
           CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_DIRECT_URL: http://127.0.0.1:13000
           CODIFY_SSH_HOST: 127.0.0.1
           CODIFY_SSH_PORT: "10022"
         run: python3 labs/codify/tests/smoke.py
@@ -95,6 +96,7 @@ jobs:
       - name: Verify after restart
         env:
           CODIFY_BASE_URL: http://127.0.0.1:18080
+          CODIFY_DIRECT_URL: http://127.0.0.1:13000
           CODIFY_SSH_HOST: 127.0.0.1
           CODIFY_SSH_PORT: "10022"
         run: python3 labs/codify/tests/smoke.py
