@@ -1,7 +1,7 @@
 # Next Web Lab Build Plan — researched candidates and earlier plan
 
-**Research snapshot:** 2026-12-04; use the candidate technical notes as an input for building future Labs.  
-**Current completion/CI status:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md). HTB Perfection PR #194 已合并 main，完整 HTTP → Hashcat → SSH → sudo E2E 通过（[CI #47167560639](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639)），GHCR 发布通过（[CI #47167560565](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560565)）。Previous、Cronos、Era、Dog 等状态以 catalog 为准；Conversor 的 Web/User 已交付，Root 仍延期。  
+**Historical research snapshot:** 2026-12-04. 本文保留当时的候选研究和实施记录，不是当前开发队列。当前下一台选择以 [`catalog/machine-research.json`](../catalog/machine-research.json) 为准；截至 2026-12-06，队列等待用户选择下一台原题，Browsed 已按用户要求排除。  
+**Current completion/CI status:** [`catalog/web-curriculum.json`](../catalog/web-curriculum.json) and [`EXISTING_WEB_LAB_INVENTORY.md`](EXISTING_WEB_LAB_INVENTORY.md). HTB Perfection PR #194 已合并 main，完整 HTTP → Hashcat → SSH → sudo E2E 通过（[CI #47167560639](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639)），GHCR 发布通过（[CI #47167560565](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560565)）。Previous、Cronos、Era、Dog 等状态以 catalog 为准；Conversor 已通过 Web → User → Root 三阶段完整 E2E，并由 PR #205 合并和发布。  
 **How to use:** Candidate descriptions, implementation notes and source references remain useful and may be updated. The historic 32-Lab count and dated 'next Lab' order are not binding; verify them against main before implementation.
 
 ## Challenge category policy
@@ -17,7 +17,7 @@ TryToPwn 第一阶段采用六个可扩展主分类：Web Security、Linux Funda
 - No Worker deployment or platform grading work is part of this build plan.
 - A Lab represents one original upstream machine. Multiple Challenges may describe genuinely distinct learning objectives found within that same machine; this does not authorize combining separate machines.
 
-## Researched candidate queue (recheck current status before implementation)
+## Historical candidate research notes (not the active queue)
 
 This table preserves useful selection research. Choose future Labs from it or the larger research catalog, but recheck current lab/PR status and technical feasibility before implementation; its old order is not an automatic command to rebuild a completed machine.
 
@@ -141,7 +141,7 @@ References: [HTB Environment](https://www.hackthebox.com/machines/environment), 
 
 ## Archived Browsed proposal (deferred)
 
-**Next candidate: Browsed (HTB, Linux, Medium).** Detailed research and build design are recorded in [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md). It reuses one target image for a focused Web Challenge and an integrated Linux Privilege Escalation Challenge. The source-supported path is Manifest V3 extension upload → real headless Chrome logs → internal Gitea/Flask discovery → browser-context localhost fetch → Bash arithmetic injection as larry → SSH → CPython 3.12 pycache poisoning through sudo.
+**Historical Browsed proposal (HTB, Linux, Medium; excluded by user).** Detailed historical research and build design are recorded in [BROWSED_LAB_PLAN.md](BROWSED_LAB_PLAN.md). This is retained for reference only and must not be treated as an approved next Lab. It reuses one target image for a focused Web Challenge and an integrated Linux Privilege Escalation Challenge. The source-supported path is Manifest V3 extension upload → real headless Chrome logs → internal Gitea/Flask discovery → browser-context localhost fetch → Bash arithmetic injection as larry → SSH → CPython 3.12 pycache poisoning through sudo.
 
 The plan is approved for research/design only. Do not create its implementation branch until Environment PR #105 is merged and its main-branch image publication is confirmed.
 
