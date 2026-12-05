@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+mkdir -p /run/sshd /run/php /run/mysqld /var/lib/mysql /var/lib/redis
+chown mysql:mysql /run/mysqld
+chmod 0755 /run/sshd
+ssh-keygen -A >/dev/null 2>&1
+
+if [ ! -d /var/lib/mysql/mysql ]; then
+    mariadb-install-db --user=mysql --datadir=/var/lib/mysql --skip-test-db >/dev/null
+fi
+
+/usr/sbin/mariadbd --user=mysql --bind-address=127.0.0.1 --console &
+db_pid=$!
+cleanup() {
+    kill ${apache_pid:-0} ${fpm_pid:-0} ${ssh_pid:-0} ${node_pid:-0} ${redis_pid:-0} "$db_pid" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+
+for attempt in $(seq 1 90); do
+    if mariadb-admin --protocol=socket -uroot ping --silent >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+mariadb-admin --protocol=socket -uroot ping --silent >/dev/null
+
+if ! mariadb --protocol=socket -uroot -Nse "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='webapp'" | grep -qx webapp; then
+    web_flag="$(tr -d '\r\n' < /opt/pollution/flags/web.txt)"
+    [[ "$web_flag" =~ ^TTP\{[a-z2-7]{16}\}$ ]] || { echo "Invalid Web Flag seed" >&2; exit 1; }
+    sed "s/__WEB_FLAG__/$web_flag/g" /opt/pollution/init.sql | mariadb --default-character-set=utf8mb4 --protocol=socket -uroot
+fi
+
+install -o root -g victor -m 0640 /opt/pollution/flags/user.txt /home/victor/user.txt
+install -o root -g root -m 0600 /opt/pollution/flags/root.txt /root/root.txt
+
+/usr/bin/redis-server /etc/redis/redis.conf --daemonize yes
+for attempt in $(seq 1 30); do
+    if REDISCLI_AUTH='COLLECTR3D1SPASS' redis-cli -h 127.0.0.1 ping 2>/dev/null | grep -qx PONG; then break; fi
+    sleep 1
+done
+REDISCLI_AUTH='COLLECTR3D1SPASS' redis-cli -h 127.0.0.1 ping | grep -qx PONG
+
+/usr/local/sbin/php-fpm --nodaemonize &
+fpm_pid=$!
+/usr/sbin/sshd -D -e &
+ssh_pid=$!
+/usr/sbin/apache2ctl -D FOREGROUND &
+apache_pid=$!
+
+for attempt in $(seq 1 60); do
+    if curl -fsS -H 'Host: collect.htb' http://127.0.0.1/health.php >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+
+if [ ! -s /var/www/forum/inc/config.php ] || ! grep -q "\['database'\]\['type'\]" /var/www/forum/inc/config.php; then
+    python3 /opt/pollution/install_mybb.py
+fi
+php /opt/pollution/seed_forum.php
+
+cd /home/victor/pollution_api
+/usr/local/bin/node /home/victor/pollution_api/index.js &
+node_pid=$!
+
+echo "Pollution target services started"
+wait -n "$apache_pid" "$fpm_pid" "$ssh_pid" "$node_pid" "$db_pid"
+status=$?
+exit "$status"
