@@ -98,9 +98,10 @@ def prepare_page(path: Path) -> None:
             node.replace_with(str(node).replace("Your Site Name", "PermX"))
 
     if path.name == "contact.html":
-        for node in soup.find_all(string=True):
-            if isinstance(node, NavigableString) and "The contact form is currently inactive." in str(node):
-                node.replace_with("The contact form is inactive in this training environment. Please use the listed contact details.")
+        for paragraph in soup.find_all("p"):
+            if "The contact form is currently inactive." in paragraph.get_text(" ", strip=True):
+                paragraph.clear()
+                paragraph.append("The contact form is inactive in this training environment. Please use the listed contact details.")
             elif isinstance(node, NavigableString) and "123 Street, New York, USA" in str(node):
                 node.replace_with(str(node).replace("123 Street, New York, USA", "PermX Online Campus"))
             elif isinstance(node, NavigableString) and "info@example.com" in str(node):
@@ -121,7 +122,11 @@ def prepare_page(path: Path) -> None:
             if button:
                 button["type"] = "button"
                 button["disabled"] = "disabled"
-                button.string = "Contact form unavailable"
+                if button.name == "input":
+                    button["value"] = "Contact form unavailable"
+                else:
+                    button.clear()
+                    button.append("Contact form unavailable")
 
     path.write_text(str(soup), encoding="utf-8")
 
@@ -141,7 +146,7 @@ def main() -> None:
             href = anchor["href"].strip()
             if not href or href.startswith(("#", "http://", "https://", "mailto:", "tel:", "javascript:")):
                 continue
-            target = (SITE / href.split("#", 1)[0]).resolve()
+            target = (SITE / href.split("?", 1)[0].split("#", 1)[0]).resolve()
             if not target.exists():
                 raise SystemExit(f"{path.name}: broken local link {href}")
     print(f"Prepared {len(pages)} PermX marketing pages; local links verified.")
