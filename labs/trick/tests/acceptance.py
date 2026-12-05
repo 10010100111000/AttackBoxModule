@@ -122,7 +122,8 @@ def main():
     _, valid_login = payroll_page("/ajax.php?action=login", {"username": "Enemigosss", "password": "SuperGucciRainbowCake"})
     assert valid_login.strip() == "1", "Ordinary payroll login failed"
     _, dashboard = payroll_page("/dashboard.php")
-    assert "Payroll overview" in dashboard and "12" in dashboard and "Pending reviews" in dashboard
+    expected_employee_count = "13" if os.environ.get("BUSINESS_ONLY") == "1" else "12"
+    assert "Payroll overview" in dashboard and expected_employee_count in dashboard and "Pending reviews" in dashboard
     _, employees = payroll_page("/employees.php")
     assert "Employee directory" in employees and "Avery Cole" in employees and "Jordan Blake" in employees
     _, filtered = payroll_page("/employees.php?q=Avery")
