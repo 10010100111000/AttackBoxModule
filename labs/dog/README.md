@@ -14,9 +14,13 @@ The current site is an independent pet-blog content seed inside the genuine CMS.
 
 ## Ordinary business surface
 
-The installed CMS provides an actual homepage with eight stored posts, article detail pages, an About page, native search with real index and empty results, native login and password-reset forms (the recovery form is present, but outbound email delivery is not configured, so a complete reset cannot be completed), authenticated CMS management, create/edit article persistence and logout. It is **not** an attack-only Web mockup. The native password-recovery route currently has no configured SMTP transport; do not present password recovery as operational until a real mail service or an explicit local delivery mechanism is added. Any native feature beyond the tested surfaces may need additional validation.
+The installed CMS provides an actual homepage with eight stored posts, article detail pages, an About page, native search with real index and empty results, native login and password-reset forms with a real local SMTP capture service (Mailpit v1.34.1, SHA-256 pinned), authenticated CMS management, create/edit article persistence and logout. It is **not** an attack-only Web mockup. PHP mail() delivers through the real Mailpit SMTP listener bound to loopback only. The captured inbox is available at `/mail/` through the same-origin Apache reverse proxy; reset links can be opened there and completed using Backdrop's native one-time reset form. Messages are intentionally not relayed to external recipients. Any native feature beyond the tested surfaces may need additional validation.
 
-The business CI runs entirely against an isolated disposable container. Its HTTP client checks real assets, content creation, editing, search, invalid and valid login, protected admin pages, logout and article persistence across a container restart. It does **not** claim full-chain attack E2E, Flag availability or all CMS administrative features.
+The business CI runs entirely against an isolated disposable container. Its HTTP client checks real assets, content creation, editing, search, invalid and valid login, protected admin pages, logout and article persistence across a container restart. It also requests a native password reset, reads the actual email from Mailpit's HTTP API, follows Backdrop's one-time reset link, changes the password and authenticates with the new password. It does **not** claim full-chain attack E2E, Flag availability or all CMS administrative features.
+
+## Local email testing
+
+Mailpit v1.34.1 is included as a pinned static binary (SHA-256 `018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc`); its MIT license is retained at `/usr/share/doc/mailpit/LICENSE`. Backdrop's native PHP `mail()` sends to its real SMTP listener on loopback `127.0.0.1:1025`; the Mailpit web inbox and API are reverse-proxied under `/mail/`. SMTP and the Mailpit HTTP listener are not exposed as separate container ports. This provides a complete, inspectable password-recovery flow inside the isolated lab without delivering mail to the public Internet.
 
 ## Local development
 

@@ -1,6 +1,6 @@
 {
   "lab": "race",
-  "status": "full_chain_ci_passed; Race Web and Race Challenges validated with versioned Flags 1.1.0; image not published",
+  "status": "browser-driven Grav Admin create/edit/delete acceptance and loopback SMTP capture added; PR CI pending; main image publication follows merge",
   "reference": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
   "components": [
     {
@@ -43,7 +43,16 @@
       "repository": "https://github.com/getgrav/grav-plugin-email",
       "ref": "4.0.4",
       "verified": true,
-      "notes": "Actual bundled plugin blueprints.yaml version read from the built official grav-admin-v1.7.43.zip image during CI (run 46483831129)."
+      "notes": "Actual bundled plugin version read from the built official grav-admin-v1.7.43.zip image during CI. Uses Grav's native SMTP transport to a real Mailpit v1.34.1 loopback capture service; no external email relay or public inbox is provided."
+    },
+    {
+      "name": "mailpit",
+      "version": "v1.34.1",
+      "repository": "https://github.com/axllent/mailpit",
+      "ref": "v1.34.1",
+      "verified": true,
+      "sha256": "018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc",
+      "notes": "Pinned static SMTP capture service. SMTP and HTTP listeners bind to loopback only; reset messages are captured for real business-flow acceptance and are not relayed externally."
     },
     {
       "name": "phpsysinfo",
@@ -173,6 +182,7 @@
     "Latest three-Flag release validation is GitHub Actions run 46500666505. It generated and consistency-checked all three Flags; image build and Web/full-chain E2E are still in progress. GHCR publishing is disabled by default.",
     "Versioned release CI run 46501844699 passed: generated Web/User/Root Flags 1.1.0, verified the manifest, all three image seeds, Race Web answer and Race User/Root answers, built the target image, verified the Web Flag through Twig RCE as www-data, and passed the integrated Linux path to Root. GHCR publish step was skipped.",
     "Final Ubuntu 22.04 runtime image size after adding the Web Flag and its restricted directory: 123289994 bytes (117.6 MiB), measured in Lab image CI run 46501857422.",
-    "CI coverage boundary: web-flow.sh performs the backup login, native backup request and Forgot Password request over HTTP; check-backups.sh inspects the generated token in the native archive. rce.sh installs a Twig test page into the actual Grav page tree from the disposable CI harness, then fetches it through Grav and confirms www-data execution plus Web Flag read. The Admin UI's manual page-creation interaction is not browser-automated by CI."
+    "CI coverage boundary: web-flow.sh performs the backup login, native backup request and Forgot Password request over HTTP; check-backups.sh verifies the fresh token in the native archive and confirms the corresponding reset email was captured by loopback-only Mailpit. admin-ui.py uses Chromium and the real Grav Admin UI for native password reset, page create/edit/delete, public route checks and deletion response; lab-images.yml verifies the saved page survives a container restart before deleting it through the UI. rce.sh installs a separate Twig test page only in the disposable CI harness.",
+    "Current runtime image size after adding the pinned Mailpit v1.34.1 SMTP capture service: 137037981 bytes (130.7 MiB), measured by Docker Image Inspect in PR CI run 47396439972. This is an uncompressed image size; compressed registry transfer size has not been measured."
   ]
 }
