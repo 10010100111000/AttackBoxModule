@@ -1,0 +1,26 @@
+{
+  "lab": "soulmate",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "admin": "TTP{hxafczydee5rsvgd}",
+    "web": "TTP{yrx2zzy32um3ibat}",
+    "credential": "TTP{elxwzxrwwkvpafjq}",
+    "user": "TTP{bajia2thwfgp473x}",
+    "root": "TTP{5nvwfhwqc2yebnnu}"
+  },
+  "locations": {
+    "admin": "/opt/crushftp/flags/admin.txt",
+    "web": "sqlite:/var/www/soulmate.htb/data/soulmate.db#app_settings.web_flag",
+    "credential": "/usr/local/lib/erlang_login/start.escript#TTP_CREDENTIAL_FLAG",
+    "user": "/home/ben/user.txt",
+    "root": "/root/root.txt"
+  },
+  "stages": [
+    "crushftp_admin_access",
+    "php_webshell_execution",
+    "erlang_credential_discovery",
+    "openssh_user_access",
+    "erlang_root_shell"
+  ]
+}
