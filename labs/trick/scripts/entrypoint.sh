@@ -45,8 +45,17 @@ named-checkconf /etc/bind/named.conf
 named-checkzone trick.test /var/bind/trick.test.zone
 named-checkzone "$oct3.$oct2.$oct1.in-addr.arpa" /var/bind/reverse.zone
 
-# Preserve the per-instance SSH key across docker restart.
-mkdir -p /home/michael/.ssh /run/mysqld /run/named /run/php-fpm /run/sshd /run/openrc /var/log /var/empty
+# Preserve the per-instance account credential and SSH key across docker restart.
+mkdir -p /home/michael/.ssh /run/mysqld /run/named /run/php-fpm /run/sshd /run/openrc /var/log /var/empty /var/lib/ttp
+chmod 0700 /var/lib/ttp
+chown root:root /var/lib/ttp
+if [[ ! -s /var/lib/ttp/michael-password ]]; then
+  openssl rand -hex 20 > /var/lib/ttp/michael-password
+  chmod 0600 /var/lib/ttp/michael-password
+fi
+ssh_pass="$(cat /var/lib/ttp/michael-password)"
+printf 'michael:%s\n' "$ssh_pass" | chpasswd
+unset ssh_pass
 chown -R michael:michael /home/michael
 chmod 0700 /home/michael/.ssh
 ssh-keygen -A
