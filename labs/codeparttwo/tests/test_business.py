@@ -49,7 +49,7 @@ def main():
     js_response = anonymous.get(BASE + "/static/js/script.js", timeout=10)
     require(css_response.status_code == 200 and "body" in css_response.text, "local stylesheet unavailable")
     require(js_response.status_code == 200 and ".code-link" in js_response.text, "saved-code load handler unavailable")
-    require('editor.value = button.getAttribute("data-code")' in js_response.text, "saved-code load action is not wired")
+    require('editor.value = link.getAttribute("data-code")' in js_response.text, "saved-code load action is not wired")
     require("editor.focus()" in js_response.text, "loading a saved snippet should return focus to the editor")
     for selector in (".landing", ".about-section", ".open-source-section", ".feature-grid", ".dashboard-card", ".auth-card", ".empty-state"):
         require(selector in css_response.text, f"missing page layout style: {selector}")
