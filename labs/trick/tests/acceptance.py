@@ -127,6 +127,40 @@ def main():
     assert "Employee directory" in employees and "Avery Cole" in employees and "Jordan Blake" in employees
     _, filtered = payroll_page("/employees.php?q=Avery")
     assert "Avery Cole" in filtered and "Jordan Blake" not in filtered, "Employee search is not connected to real data"
+    print("== Employee and payroll management workflows ==")
+    _, created_employee = payroll_page("/employees.php", {
+        "action": "save", "id": "0", "name": "TTP Acceptance Employee",
+        "department_id": "1", "salary": "61234.50"
+    })
+    assert "TTP Acceptance Employee" in created_employee and "61234.50" in created_employee
+    employee_id = created_employee.split("TTP Acceptance Employee</td>", 1)[0].rsplit("<td>", 1)[-1]
+    assert employee_id.isdigit(), "Employee create did not return a persisted record"
+    _, edited_employee = payroll_page("/employees.php", {
+        "action": "save", "id": employee_id, "name": "TTP Acceptance Updated",
+        "department_id": "2", "salary": "62345.67"
+    })
+    assert "TTP Acceptance Updated" in edited_employee and "62345.67" in edited_employee
+
+    _, created_payroll = payroll_page("/payroll.php", {
+        "action": "save", "id": "0", "employee_id": employee_id,
+        "period": "2022-12", "status": "pending", "amount": "4321.25"
+    })
+    assert "TTP Acceptance Updated" in created_payroll and "4321.25" in created_payroll
+    payroll_id = created_payroll.split("payroll.php?edit=", 1)[1].split('"', 1)[0]
+    assert payroll_id.isdigit(), "Payroll create did not return a persisted record"
+    _, edited_payroll = payroll_page("/payroll.php", {
+        "action": "save", "id": payroll_id, "employee_id": employee_id,
+        "period": "2022-12", "status": "approved", "amount": "4567.89"
+    })
+    assert "Approved" in edited_payroll and "4567.89" in edited_payroll
+    _, blocked_delete = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
+    assert "has payroll history and cannot be deleted" in blocked_delete
+    _, deleted_payroll = payroll_page("/payroll.php", {"action": "delete", "id": payroll_id})
+    assert "TTP Acceptance Updated" not in deleted_payroll
+    _, deleted_employee = payroll_page("/employees.php", {"action": "delete", "id": employee_id})
+    assert "TTP Acceptance Updated" not in deleted_employee
+    print("PASS: employee create/update/delete and payroll create/update/delete")
+
     _, payroll_list = payroll_page("/payroll.php")
     assert "Payroll ledger" in payroll_list and "Pending" in payroll_list and "$" in payroll_list
     _, signed_out = payroll_page("/logout.php")
