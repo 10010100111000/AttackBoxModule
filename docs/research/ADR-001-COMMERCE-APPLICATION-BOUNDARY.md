@@ -1,3 +1,5 @@
+> **Superseded by the multi-project research decision (2026-12-05).** The decision below was based on treating MarketHub and Restaurant as one Commerce application. The user clarified that the overall Business Logic Arena must cover multiple business domains and use different upstream open-source projects where necessary. Do not use this ADR as the overall Arena architecture. Its narrower observation remains valid: restaurant-ordering vulnerabilities can be hosted inside a Commerce application rather than creating a second restaurant storefront.
+
 # ADR-001: Commerce application boundary
 
 **Status:** Accepted for the Business Logic Arena design  
