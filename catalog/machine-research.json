@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Chemistry 的 PR #210 已完成扩展后的独立完整验收 CI #47550318128，当前等待与最新 main 同步后合并；合并后由 main 工作流发布 GHCR。下一台靶机选择仍按用户确认执行。Worker 部署不属于本制作流程。",
+    "note": "Chemistry 已通过 PR #210 合并 main（commit d3f119e2fb47），扩展完整验收 CI #47560602629 通过；GHCR 发布工作流 #47560877455 正在执行。下一台靶机选择仍按用户确认执行。Worker 部署不属于本制作流程。",
     "items": [
       {
         "platform": "htb",
@@ -308,7 +308,7 @@
         "platform": "htb",
         "id": "chemistry",
         "name": "Chemistry",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "queue_order": null,
         "scope": "faithful_single_machine_reconstruction",
@@ -316,9 +316,9 @@
           "CIF upload and real pymatgen CVE-2024-23346 code execution as app; recover the live SQLite account hash and obtain rosa SSH access/User Flag",
           "Discover loopback-only aiohttp 3.9.1 monitoring service; reach it through a player-controlled tunnel and exploit CVE-2024-23334 static path traversal to recover root SSH key and Root Flag"
         ],
-        "merge_status": "pr_210_open_full_chain_e2e_passed",
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_pending",
         "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
-        "note": "One Linux target container; two immutable Flags; two progressive Challenges. The extended independent player E2E #47550318128 verifies normal CIF Analyzer business and Monitor interactions, the complete CIF-to-Root chain, exact Flags, and restart persistence. Target image 219,910,309 bytes (~209.7 MiB), steady-state 107.6 MiB / 12 PIDs. GHCR after merge."
+        "note": "PR #210 已合并 main（commit d3f119e2fb47）。扩展完整验收 CI #47560602629 通过：正常 CIF Analyzer/Monitor 业务、完整 CIF-to-Root 攻击链、精确 Flag、重启及数据持久性。目标镜像 219,912,532 bytes（约 209.7 MiB），稳态 107.4 MiB / 12 PIDs。GHCR 发布由 main CI #47560877455 执行中。"
       }
     ],
     "selected_next_new_lab": null
@@ -2090,13 +2090,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "19 Oct 2024",
-        "status": "candidate_recorded",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "existing_lab",
+        "existing_lab_id": "chemistry",
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "PR #210 已合并 main（commit d3f119e2fb47）。扩展完整验收 CI #47560602629 通过：正常 CIF Analyzer 与 Monitor UI、真实 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root、Flag/Challenge 一致性、重启与业务数据持久化。main GHCR 发布正在由 CI #47560877455 执行。",
         "tags": [
           "cif",
           "flask",
@@ -2111,7 +2111,8 @@
           "burp-repeater",
           "directory-traversal"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
+        "merge_status": "merged_main_full_chain_e2e_passed_ghcr_pending"
       },
       {
         "id": "unrested",
