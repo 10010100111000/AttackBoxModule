@@ -68,9 +68,9 @@
       },
       "by_status": {
         "candidate_recorded": 86,
-        "not_reviewed": 213,
+        "not_reviewed": 212,
         "existing_lab": 41,
-        "e2e_passed_pending_merge": 0
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,8 +101,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "Soulmate 已合并 main（PR #221），并完成 GHCR 发布（PR #223；最新 CI #47485113569）。完整玩家侧攻击链、正常业务流程和重启持久化验收通过（CI #47482320587）。镜像 ghcr.io/10010100111000/attackbox-labs:soulmate-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3 已推送，digest sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136。当前没有自动启动的下一台新 Lab，等待用户选择；候选研究保持冻结。",
+    "recommended_next": "sau",
+    "note": "Sau 是当前唯一推进中的新 Lab。用户明确要求只实现 User 阶段；Request Baskets 正常业务、Maltrail 正常登录/session、静态 trails、/trails /counts /events dashboard、loopback SSRF、真实命令注入以 puma 执行并读取 User Flag 的完整链 E2E 与 Writeup 同步 CI 均通过（最终候选 CI #47486960306）。原机 Root/systemd Pager 阶段明确排除；等待一个最终 PR 合并，下一台候选暂不启动。",
     "items": [
       {
         "platform": "htb",
@@ -286,6 +286,23 @@
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3",
         "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
+      },
+      {
+        "platform": "htb",
+        "id": "sau",
+        "name": "Sau",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "queue_order": 1,
+        "scope": "user_stage_only_partial_reconstruction",
+        "branch": "lab/htb-sau",
+        "source_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html",
+        "intended_stages": [
+          "Request Baskets SSRF reaches the loopback-only Maltrail web application",
+          "Maltrail failed-login command injection yields the puma service account and User Flag"
+        ],
+        "merge_status": "user_stage_e2e_passed_pending_pr_root_stage_excluded",
+        "note": "用户限定 User-only 范围。最终候选完整玩家侧链、正常 Request Baskets/Maltrail 业务、dashboard API、User Flag 验证及 Writeup 同步均通过 CI #47486960306；原机 Root/systemd Pager 阶段明确排除，等待最终 PR 合并。"
       }
     ],
     "selected_next_new_lab": null
@@ -3576,34 +3593,6 @@
           "phar"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2024/01/13/htb-zipping.html"
-      },
-      {
-        "id": "sau",
-        "name": "Sau",
-        "platform": "htb",
-        "os": "Linux",
-        "difficulty": "Easy",
-        "release_date": "08 Jul 2023",
-        "status": "not_reviewed",
-        "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
-        "tags": [
-          "request-baskets",
-          "feroxbuster",
-          "cve-2023-27163",
-          "ssrf",
-          "maltrail",
-          "command-injection",
-          "systemctl",
-          "less",
-          "pager-exploit",
-          "oscp-like-v3"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html"
       },
       {
         "id": "cybermonday",
@@ -12063,6 +12052,31 @@
         "published_commit": "be515a39d8f3ec13a874d97551a63852044ff3d6",
         "image_digest": "sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569"
+      },
+      {
+        "id": "sau",
+        "name": "Sau",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Easy",
+        "release_date": "08 Jul 2023",
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "strong",
+        "implementation_risk": "medium",
+        "selection_note": "用户已选择 Sau。当前交付范围明确限定为 Request Baskets SSRF -> Maltrail 命令注入 -> puma User Flag；真实 Request Baskets/Maltrail 源码与版本归档已锁定，普通业务、Maltrail 静态 trails 与 dashboard API、完整 User 阶段玩家侧 E2E、Flag Manifest/Challenge 答案及 Writeup 同步均通过。最终验收 CI #47486960306 成功，等待单一最终 PR 合并。原机 Root/systemd Pager 阶段不在本次实现范围；下一台候选暂不启动。",
+        "tags": [
+          "request-baskets",
+          "feroxbuster",
+          "cve-2023-27163",
+          "ssrf",
+          "maltrail",
+          "command-injection",
+          "oscp-like-v3"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html"
       }
     ],
     "offsec_pg_linux": [
@@ -13330,5 +13344,11 @@
     "java_priority": "last",
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation"
   },
-  "selected_next_new_lab": null
+  "selected_next_new_lab": {
+    "platform": "htb",
+    "id": "sau",
+    "name": "Sau",
+    "source_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html",
+    "stage": "user_stage_only_e2e_passed_root_stage_excluded_pending_merge"
+  }
 }
