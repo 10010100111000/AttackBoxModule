@@ -26,17 +26,23 @@
 7. 记录镜像大小、内存、PIDs、启动时间、组件版本、服务列表和技能覆盖。
 8. 通过验收后，才选择下一台。
 
-## 当前制作顺序
+## 当前制作顺序与下一台选择
 
-HTB Perfection 已通过 PR #194 合并 main（commit `c57939049814708940f62811ddcda918b918a02c`）。主分支 HTTP ERB SSTI → Hashcat → SSH → sudo 完整攻击链 E2E #47166641613 通过，GHCR 发布 #47166641626 成功；目标镜像 68,073,528 bytes，运行内存 42.74 MiB、11 PIDs。
+截至 2026-12-06，当前制作队列以 `catalog/machine-research.json` 为准：
 
-**HTB Artificial** 已通过 PR #217 合并 main。六阶段独立玩家 E2E [#47383536316](https://github.com/10010100111000/AttackBoxModule/actions/runs/47383536316) 通过，覆盖 HDF5 Lambda 反序列化、SQLite 凭据、SSH、Backrest JWT/快照恢复与 Restic Root。镜像 403,301,796 bytes，运行内存 229.1 MiB / 33 PIDs。
+- `production_queue.status`：`single_machine_at_a_time`
+- `recommended_next`：`await_user_selection`
+- `selected_next_new_lab`：`null`
 
-**HTB HackNet** 已完成单容器重建。独立 Kali AttackBox 五阶段玩家路径 [#47416236959](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959) 通过：Django 模板注入、Mikey SSH、FileBasedCache pickle、Sandy、GPG 历史 SQL 快照与 Root 凭据复用。母稿与两个累计 Challenge Writeup 已生成，文档同步 CI [#47427739249](https://github.com/10010100111000/AttackBoxModule/actions/runs/47427739249) 通过；主分支正常业务 smoke [#47427739166](https://github.com/10010100111000/AttackBoxModule/actions/runs/47427739166) 通过。GHCR 发布工作流 [#47427662482](https://github.com/10010100111000/AttackBoxModule/actions/runs/47427662482) 成功。五阶段 Flag 通过真实 HTTP、SSH 与 SFTP 路径取得；不涉及 Worker。
+HTB Codify 已由 PR #232 合并 main，完整玩家侧 E2E、普通业务/重启 Smoke、Root 验收、课程目录与 Writeup 一致性均通过，GHCR 镜像已发布。最近完成并合入的独立 Lab 还包括 CodePartTwo（PR #226）、Soulmate（PR #221/#223）、Outbound（PR #220）和 Sau（PR #224，按既定范围只交付 User 阶段）。
 
-**HTB Outbound** 已通过 PR #220 合并 main。必需玩家侧四阶段攻击链与 Writeup 同步 CI [#47420711917](https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917) 通过；Roundcube CVE-2025-49113、Jacob Session 解密、邮箱/SSH 凭据、User 与 below CVE-2025-27591 Root 均实际验证。主分支 GHCR 发布 [#47426870242](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242) 成功，已发布 `outbound-latest` 与 `outbound-sha-16c37fad0a1e`，digest `sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda`。镜像 440,599,247 bytes，启动 6 秒，运行 127.8 MiB / 42 PIDs。
+此前文档列出的 Perfection、Artificial、HackNet、Outbound、CodePartTwo 等顺序是历史推进记录，不是当前待制作队列。不要把已合并的机器继续列为候选，也不要在用户尚未选择下一台原题时自行开启新的独立 Lab。
 
-**HTB CodePartTwo** 已由用户于 2026-12-05 明确选定为独立 Linux Lab，当前制作分支为 `lab/htb-codeparttwo`。它与现有 HTB Code 是两台不同原题，不合并。真实 js2py 0.74 沙箱逃逸、SQLite/MD5 凭据恢复、SSH 与 NPBackup 3.0.1/Restic 0.17.3 Root 文件读取均已实现；Web、User、Root 三个独立 Flag 及三个渐进式 Challenge 已完成。独立业务、重启持久化、完整玩家 E2E 和题解同步均通过；PR #226 已创建，Lab 镜像构建、CodePartTwo 业务/E2E、Web curriculum、题解一致性及所有受影响的 PR 工作流均已通过，等待合并。PR 合并前不发布 GHCR 镜像、不启动其他新 Lab。候选研究继续冻结；去重和状态以 [结构化靶机清单](../catalog/web-curriculum.json)、[机器研究目录](../catalog/machine-research.json) 及当前 PR 为准。Java 方向仍排最后。
+### 当前 Web 题库优先事项
+
+用户已指出 Web 题目数量和知识覆盖仍然不足。下一步应先按 Challenge 文件的 YAML frontmatter 统计真实的 `Web Security` 题目数，并关联 `lab`、Tag、Flag 阶段和 `skill_id`；再识别哪些知识点没有独立题目、哪些只有综合链中的一段、哪些缺少基础难度练习。
+
+优先复用已有 Lab，增加真正不同的 Web 目标和训练场景；只有当现有 Lab 无法真实承载目标应用、漏洞机制或服务关系时，才新增独立靶机。不得通过换题面、重复 Flag 或复制漏洞来虚增题目数量。业务逻辑、API、CSRF、JWT、GraphQL、DOM、Race Conditions 等缺口应进入明确的 Web Challenge 规划，而不是只用更多 Linux 提权链填充题库。
 
 ## 合并的准入条件
 
