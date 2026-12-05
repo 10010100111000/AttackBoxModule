@@ -921,3 +921,59 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 - 单 Docker 镜像、单 Docker 容器；允许容器内运行多个 Web 项目并通过不同端口暴露；不使用 Docker Compose。
 - 保留真实 Nginx 代理与缓存配置攻击面，不制作 Nginx 自身 CVE 靶场。
 - 本轮只保存研究计划，不启动具体 Lab 实现；候选版本、源码差异和漏洞利用仍需逐项核验。
+
+
+## Round 15 — 2026-12-05 — Concrete CMS 源码交叉审计与请求头候选扩展
+
+本轮对真实 H1 报告、受影响历史版本和官方修复代码做了交叉检查。研究计划已扩展：[HTTP_HEADER_SECURITY_LAB_PLAN.md](research/HTTP_HEADER_SECURITY_LAB_PLAN.md)。
+
+### 1. Concrete CMS：8.5.4 成为第一优先级候选
+
+已确认 Host Header 密码重置的源码路径：
+- `forgot_password()` 位于 `concrete/authentication/concrete/controller.php`；
+- `View::url()` 经 `URL::to()` 生成绝对 URL；
+- `concrete/src/Url/Resolver/CanonicalUrlResolver.php` 在没有 Canonical URL 时回退到当前 Request 的 `getHost()`；
+- 8.5.4 源码注释明确警告 fallback 有风险，建议设置 canonical URL。
+- 因此 H1 #226659 可按相同根因在 8.5.4 上做配置依赖型复现；报告本身未给出可确认的 8.5.4 版本，最终需人工复现并记录配置前提。
+- H1 #59666 为 Informative，#301592 为 Duplicate，不当作独立漏洞累计。
+
+8.5.4 与 8.5.7 的源码对比确认了多个真实安全修复：
+- Group bulk update：8.5.7 增加 `canAddTreeSubNode()` 权限检查，对应 CVE-2021-22966 / H1 #1362747。
+- Conversation attachment：CVE-2021-22967 / H1 #869612，权限路径待继续定位。
+- Remote file import：8.5.7 在下载写入临时目录前检查扩展名（CVE-2021-22968 / H1 #1350444）；拒绝非公网 IP（CVE-2021-22970 / H1 #1364797）；DNS 验证后通过 `CURLOPT_RESOLVE` 固定 IP（CVE-2021-22969 / H1 #1369312）。
+- Block template：8.5.7 的 `Block::updateBlockInformation()` 限制模板文件名字符，对应 CVE-2021-40097 / H1 #1102067。
+- Local Storage：8.5.7 的 `LocalConfiguration::validateRequest()` 明确拒绝 `phar:` scheme，对应 CVE-2021-40102 / H1 #921288。
+- Calendar event：8.5.7 的 `Dialog\\Event\\Edit::addEvent()` 增加 `validateAction()`，对应 CVE-2021-40108 / H1 #1102018。
+- 其他可继续研究的同产品 CVE：CVE-2021-40101 (#1065577)、CVE-2021-22951 (#1102014)、CVE-2021-40107 (#1102020)。
+
+**版本判断：** 8.5.4 是当前最有价值的候选交集：多个报告直接使用 8.5.4，且多个 8.5.6/8.5.7 安全修复所覆盖的旧版本范围包含它。还不能把整张 CVE 表视为已复现；每条路径仍需逐项确认前置权限、初始化和真实利用。
+
+### 2. Discourse：XFH XSS 有精确修复提交
+
+- H1 #394016：`X-Forwarded-Host` 影响特殊字体资源 URL，并与缓存组合形成 XSS。
+- 已找到源码修复提交 [71b65be6](https://github.com/discourse/discourse/commit/71b65be6f6e0a289dffce3f7d02df819d9482cc3)，将主机来源改为站点配置的 `Discourse.base_url_no_prefix`。
+- H1 #260697 是 Cloudflare 静态缓存导致 CSRF Token 泄露/账号接管的配置依赖事件；与 #394016 是否能在同一 Discourse 版本复现尚未确认。
+- #228377 远程图片 SSRF、#242765 邀请 Token 账号接管、#333507 Stored XSS 继续作为候选，不能在没有版本交集证据前组合。
+
+### 3. WordPress：一个版本可同时研究 Origin 和 Method Override
+
+- H1 #591302：WordPress.com WP-JSON 的 Origin 回显响应被边缘缓存错误共享，导致跨来源 CORS 失败。原问题属于 WordPress.com CDN 缓存行为，不是普通 WordPress 核心 CVE。
+- WordPress 5.2.1 的 `rest_send_cors_headers()` 确实回显 Origin、设置 `Access-Control-Allow-Credentials: true` 和 `Vary: Origin`。本地复现必须用真实代理缓存错误处理 Vary，明确标注这是边缘缓存配置复现。
+- 同一版本的 `WP_REST_Server` 支持 `HTTP_X_HTTP_METHOD_OVERRIDE`；REST 路由支持 HEAD 处理并可返回空响应。可用 Nginx 缓存键未区分 override header / method 的配置，重建 Mozilla Add-ons #2860983 与 GitLab #1160407 的同类缓存污染机制。它是基于真实 WordPress 源码的替代实现，不是原始 Mozilla/GitLab 资产复现。
+
+### 4. 其他真实候选与排除判断
+
+- RubyGems.org H1 #2627221：`Forwarded: host=` 重定向问题；修复提交 [e50cfbe](https://github.com/rubygems/rubygems.org/commit/e50cfbe2d08007b1bdee00ce51105284ab4624ce) 在部署 Nginx 配置中清除 `Forwarded` 与 `X-Forwarded-Host`。这是代理配置漏洞。
+- Weblate H1 #4059744：DRF 默认 throttle identity 使用可受 XFF 影响的客户端识别；当前源码显式用 `REMOTE_ADDR`。H1 #296632 是旧 Docker 部署中的审计 IP 伪造，报告没有证明 UA XSS。
+- Nextcloud H1 #146278 / CVE-2016-9459：Host 写入应用日志，管理员下载日志后打开可触发 HTML 注入；另外 #736867 / CVE-2020-8138 与 #1702864 是 SSRF IP 过滤绕过。不同年代版本暂不组合。
+- GoAccess CVE-2026-54715：User-Agent 日志解析越界写，1.10.2 受影响、1.11 修复。属于请求头进入日志分析器的二次处理风险，主要是 DoS，不作为主要 Flag 链。
+- Wordfence H1 #476526 提及 User-Agent / Referer XSS，但目前可访问的 IPTraf.php 镜像使用 `wp_kses($v['UA'], array())`；精确受影响插件版本未找到，暂不计入确认漏洞。
+- express-useragent H1 #362702 的 Resolution 为 Informative；#130951 Referer XSS 也为 Informative，均不计入确认漏洞。
+
+### 5. 本轮选型结论
+
+- 第一优先级：Concrete CMS 8.5.4，先验证 Host ATO → Editor/Admin 权限 → 远程文件导入/SSRF/RCE 等真实链路，并决定同一镜像中的独立 Challenge/Flag。
+- 第二优先级：WordPress 5.2.1 + Nginx Proxy Cache，验证 Origin/Vary 与 X-HTTP-Method-Override/HEAD 两种真实缓存处理差异。
+- 第三优先级：Discourse 历史版本，确认 #260697 与 #394016 的版本交集。
+- Weblate、RubyGems、Nextcloud、GoAccess 作为补充候选。
+- 不设应用数量目标；优先选覆盖率高且业务真实的最小项目集合。本轮仍只做研究，不启动 Lab 实现。
