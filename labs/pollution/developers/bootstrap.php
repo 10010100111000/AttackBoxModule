@@ -4,7 +4,7 @@ declare(strict_types=1);
 ini_set('session.use_strict_mode', '0');
 ini_set('session.gc_maxlifetime', '14400');
 ini_set('session.save_handler', 'redis');
-ini_set('session.save_path', 'tcp://127.0.0.1:6379?auth=COLLECTR3D1SPASS&database=0&prefix=PHPREDIS_SESSION:');
+ini_set('session.save_path', 'tcp://127.0.0.1:6379/?auth=COLLECTR3D1SPASS');
 session_name('PHPSESSID');
 session_set_cookie_params([
     'lifetime' => 0,
