@@ -64,8 +64,22 @@ jobs:
             echo 'ASSET_TREES_IDENTICAL=false'
             sed -n '1,40p' /tmp/assets-diff.txt
           fi
-          echo '## MathJax font breakdown'
-          du -h --max-depth=2 web/assets/MathJax/fonts 2>/dev/null | sort -h | tail -n 40
+          echo '## MathJax TeX font formats'
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('web/assets/MathJax/fonts/HTML-CSS/TeX')
+          totals = {}
+          counts = {}
+          for path in root.rglob('*'):
+              if path.is_file():
+                  ext = path.suffix.lower() or '<no extension>'
+                  totals[ext] = totals.get(ext, 0) + path.stat().st_size
+                  counts[ext] = counts.get(ext, 0) + 1
+          for ext, size in sorted(totals.items(), key=lambda item: item[1], reverse=True):
+              print(f'{ext}: {size} bytes across {counts[ext]} files')
+          PY
+          du -h --max-depth=3 web/assets/MathJax/fonts/HTML-CSS/TeX 2>/dev/null | sort -h | tail -n 50
+          echo "VENDOR_TEST_DIRS_SIZE=$(find vendor -type d -name tests -prune -print0 | xargs -0 -r du -ch | tail -n 1 | cut -f1)"
           echo "GIT_DIR_SIZE=$(du -sh .git | cut -f1)"
           echo '## Composer package inventory'
           python3 - <<'PY'
