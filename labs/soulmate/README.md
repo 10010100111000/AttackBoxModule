@@ -1,6 +1,6 @@
 # HTB Soulmate — TryToPwn reconstruction
 
-**Status:** merged into main in PR #221. Full player-side E2E, business-flow and restart-persistence acceptance passed in [PR-head CI #47482320587](https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587). GHCR publication is enabled; the release workflow extracts the pinned real CrushFTP 10.8.0 build 4 archive as a BuildKit named context and publishes the completed target image.
+**Status:** merged into main in PR #221; GHCR publication enabled in PR #223. Full player-side E2E, business-flow and restart-persistence acceptance passed in [CI #47482320587](https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587). Published images: [soulmate-latest](ghcr.io/10010100111000/attackbox-labs:soulmate-latest) and [immutable commit tag](ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b); digest `sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049` (publication CI [#47484330268](https://github.com/10010100111000/AttackBoxModule/actions/runs/47484330268)).
 
 - Source write-up: https://0xdf.gitlab.io/2026/02/14/htb-soulmate.html
 - Selected branch: \`lab/htb-soulmate\`

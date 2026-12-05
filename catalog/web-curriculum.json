@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-05",
-  "main_snapshot_commit": "96f083ff04baa3c4150962c6c60fc360da845040",
+  "main_snapshot_commit": "50665f6bb34bf0517a0b3ec89f0dc7999ffd0880",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2975,7 +2975,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47481558452",
-      "note": "Soulmate 已由 PR #221 合并 main。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE/VFS/PHP 上传、SQLite/Erlang 配置检查点、OpenSSH User、CVE-2025-32433 Root 与 Erlang REPL 替代路径；正常 dating-site 业务和重启持久化也通过。GHCR 发布因 CrushFTP 许可仍受控。",
+      "note": "Soulmate 已由 PR #221 合并 main，并由 PR #223 启用 GHCR 发布。PR-head 完整玩家侧 E2E #47482320587 通过：真实 CrushFTP CVE/VFS/PHP 上传、SQLite/Erlang 配置检查点、OpenSSH User、CVE-2025-32433 Root 与 Erlang REPL 替代路径；正常 dating-site 业务和重启持久化也通过。GHCR #47484330268 发布 ghcr.io/10010100111000/attackbox-labs:soulmate-latest 与 ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b，digest sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Nginx, PHP 8.1, SQLite, CrushFTP 10.8.0 build 4, OpenSSH, Erlang/OTP 27.3.2 SSH 5.2.9",
         "initial_discovery": "ftp.soulmate.trytopwn.test 的 CrushFTP WebInterface 与 soulmate.trytopwn.test 的 PHP dating site",
@@ -3007,7 +3007,12 @@
         "challenges/network-services/soulmate/SSH Foothold.md",
         "challenges/linux-privilege-escalation/soulmate/Erlang SSH.md",
         "challenges/integrated/soulmate/Soulmate.md"
-      ]
+      ],
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:soulmate-latest",
+      "immutable_image_tag": "ghcr.io/10010100111000/attackbox-labs:soulmate-sha-50665f6bb34b",
+      "published_commit": "50665f6bb34bf0517a0b3ec89f0dc7999ffd0880",
+      "image_digest": "sha256:04c4869c2663973a9f338381c500e234c5e1186746f271701dc7c24aaf943049",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47484330268"
     }
   ],
   "backlog": [
