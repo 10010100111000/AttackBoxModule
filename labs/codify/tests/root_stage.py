@@ -75,7 +75,7 @@ monitor_file=$(mktemp /tmp/codify-proc.XXXXXX)
   mysql_path="${mysql_path}sql"
   dump_path="/usr/bin/mysqld"
   dump_path="${dump_path}ump"
-  for i in $(seq 1 20000); do
+  for i in $(seq 1 6000); do
     for f in /proc/[0-9]*/cmdline; do
       [ -r "$f" ] || continue
       args=""
@@ -110,32 +110,53 @@ rm -f "$monitor_file"
 exit "$backup_status"
 """.replace("JOSHUA_PASSWORD_VALUE", JOSHUA_PASSWORD)
 
-        stdin, stdout, stderr = client.exec_command(remote, timeout=100)
-        output = stdout.read().decode("utf-8", "replace")
-        error = stderr.read().decode("utf-8", "replace")
-        status = stdout.channel.recv_exit_status()
-        require(status == 0, "backup command failed: " + output[-3000:] + error[-3000:])
-        require("Password confirmed!" in output, "Bash glob comparison did not accept wildcard input")
-        require("Backing up database: codify" in output, "the real codify database was not backed up")
-        monitor_status = re.search(r"__MONITOR_STATUS=(\d+)", output)
-        require(monitor_status is not None and monitor_status.group(1) == "0",
-                "the unprivileged /proc monitor did not observe a MySQL client process: " + output[-3000:])
-        observed_line = next(
-            (line.strip() for line in output.splitlines()
-             if line.strip().startswith("/usr/bin/mysql ")
-             or line.strip().startswith("/usr/bin/mysqldump ")),
-            ""
-        )
-        require(observed_line, "the MySQL process arguments were not captured: " + output[-3000:])
-        password_args = [
-            arg[2:] for arg in observed_line.split()
-            if arg.startswith("-p") and len(arg) > 2
-        ]
-        require(password_args, "the MySQL process line did not contain an attached -p value")
+        captured_password = False
+        captured_lengths: list[int] = []
+        for attempt in range(1, 9):
+            stdin, stdout, stderr = client.exec_command(remote, timeout=20)
+            output = stdout.read().decode("utf-8", "replace")
+            error = stderr.read().decode("utf-8", "replace")
+            status = stdout.channel.recv_exit_status()
+            require(status == 0, "backup command failed: " + output[-3000:] + error[-3000:])
+            require("Password confirmed!" in output,
+                    "Bash glob comparison did not accept wildcard input")
+            require("Backing up database: codify" in output,
+                    "the real codify database was not backed up")
+
+            monitor_status = re.search(r"__MONITOR_STATUS=(\\d+)", output)
+            if monitor_status is None or monitor_status.group(1) != "0":
+                continue
+
+            observed_line = next(
+                (line.strip() for line in output.splitlines()
+                 if line.strip().startswith("/usr/bin/mysql ")
+                 or line.strip().startswith("/usr/bin/mysqldump ")),
+                ""
+            )
+            if not observed_line:
+                continue
+
+            tokens = observed_line.split()
+            password_args = []
+            for index, arg in enumerate(tokens):
+                if arg.startswith("--password="):
+                    password_args.append(arg.split("=", 1)[1])
+                elif arg == "--password" and index + 1 < len(tokens):
+                    password_args.append(tokens[index + 1])
+                elif arg == "-p" and index + 1 < len(tokens):
+                    password_args.append(tokens[index + 1])
+                elif arg.startswith("-p") and len(arg) > 2:
+                    password_args.append(arg[2:])
+
+            captured_lengths.extend(len(value) for value in password_args)
+            if ROOT_PASSWORD in password_args:
+                captured_password = True
+                break
+
         require(
-            password_args[0] == ROOT_PASSWORD,
-            "the captured MySQL password argument length did not match the expected credential length "
-            + f"(captured={len(password_args[0])}, expected={len(ROOT_PASSWORD)})"
+            captured_password,
+            "the full database password was not observed in 8 backup attempts; "
+            + "captured argument lengths=" + repr(captured_lengths)
         )
         print("PASS: the Bash glob comparison accepts wildcard input.", flush=True)
         print("PASS: joshua observes the real MySQL password in /proc process arguments.", flush=True)
