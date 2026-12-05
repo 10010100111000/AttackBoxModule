@@ -10,8 +10,8 @@ ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 
 RUN set -eux; \
     printf '%s\n' \
-      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20221203T000000Z/ bullseye main' \
-      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20221203T000000Z/ bullseye-security main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20240601T000000Z/ bullseye main' \
+      'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20240601T000000Z/ bullseye-security main' \
       > /etc/apt/sources.list; \
     printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot; \
     printf '%s\n' '#!/bin/sh' 'exit 101' > /usr/sbin/policy-rc.d; chmod 0755 /usr/sbin/policy-rc.d; \
@@ -75,7 +75,8 @@ RUN set -eux; \
     chown -R root:victor /home/victor/pollution_api; \
     chmod 0750 /home/victor/pollution_api; \
     find /home/victor/pollution_api -type f -exec chmod 0640 {} \;; \
-    chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \
+    chmod 0755 /home/victor/pollution_api/index.js /home/victor/pollution_api/log.sh; \\
+    ln -sf /usr/local/bin/node /usr/bin/node; \\
     printf '%s\n' 'developers_group:$apr1$MzKA5yXY$DwEz.jxW9USWo8.goD7jY1' > /var/www/developers/public/.htpasswd; \
     chown root:root /var/www/developers/public/.htpasswd; chmod 0644 /var/www/developers/.htpasswd; \
     a2enmod proxy proxy_fcgi rewrite headers auth_basic authn_file; \
