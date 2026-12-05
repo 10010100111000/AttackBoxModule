@@ -187,12 +187,12 @@ assert "李思" in other_student.get("account"), "the second client is not authe
 try:
     unexpected = other_student.get("repair_detail&id=" + ticket_match.group(1))
     raise AssertionError(
-        "another student unexpectedly read the repair ticket; "
-        f"response contained ticket owner={('张伟' in unexpected)}, "
-        f"other_student_session={other_student.session_id()}, student_session={student.session_id()}"
+        "another student unexpectedly received a successful response for the repair ticket; "
+        f"response contained ticket owner={('张伟' in unexpected)}"
     )
 except urllib.error.HTTPError as error:
     assert error.code == 404
+    assert "工单不存在" in error.read().decode("utf-8", "replace")
 print("Repair ticket owner isolation negative control: PASS")
 
 # 9. A course-level member editor can assign a global administrator role.

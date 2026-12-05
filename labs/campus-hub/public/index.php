@@ -653,6 +653,17 @@ if ($page !== 'account' && $page !== 'home' && (int) $user['active'] !== 1) {
     campus_redirect('activate');
 }
 
+// Resolve student ownership before the shared page header sends response headers.
+if ($page === 'repair_detail' && $user['role'] === 'student') {
+    $accessCheck = campus_db()->prepare(
+        'SELECT 1 FROM repair_tickets WHERE id = ? AND student_id = ?'
+    );
+    $accessCheck->execute([(int) ($_GET['id'] ?? 0), (int) $user['id']]);
+    if (!$accessCheck->fetchColumn()) {
+        http_response_code(404);
+    }
+}
+
 campus_header('校园综合服务', $user);
 switch ($page) {
     case 'home':
