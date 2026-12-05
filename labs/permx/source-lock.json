@@ -39,8 +39,8 @@
     "original_installed_machine_had_composer_lock": true,
     "php_runtime_choice": {
       "version": "7.4",
-      "evidence": "Current Chamilo 1.11 contributor guidance uses /usr/bin/php7.4 for Chamilo 1.11; original PermX Nmap output does not establish the exact PHP patch version.",
-      "source": "https://github.com/chamilo/chamilo-lms/blob/master/CONTRIBUTING.md"
+      "evidence": "Chamilo v1.11.24 composer.json allows PHP ^7.2; PHP 7.4 is within the declared compatibility range. The original PermX Nmap output does not establish the exact PHP patch version, so 7.4 is a conservative compatibility choice pending a successful install/runtime test, not an observed original-host fact.",
+      "source": "https://github.com/chamilo/chamilo-lms/blob/v1.11.24/composer.json"
     }
   },
   "vulnerability": {
@@ -104,5 +104,33 @@
       "No container escape"
     ],
     "image_optimization": "Inspect official release archive contents and prune only development documentation/tests or clearly unused bundled samples after business regression tests. Preserve the complete core LMS workflow and required runtime assets."
+  },
+  "marketing_site": {
+    "name": "HTML Codex eLEARNING HTML Template",
+    "upstream_page": "https://htmlcodex.com/elearning-html-template/",
+    "license": "CC BY 4.0",
+    "template_mirror_repository": "https://github.com/fatkhurrhn/fatkhurrhn.github.io",
+    "template_mirror_commit": "acad5fcc7a1dfebe4b2d85781256f10d1ee772a5",
+    "template_subdirectory": "assets/live-preview/elearning",
+    "files": [
+      "index.html",
+      "about.html",
+      "courses.html",
+      "team.html",
+      "testimonial.html",
+      "contact.html",
+      "404.html",
+      "css",
+      "js",
+      "img",
+      "lib",
+      "LICENSE.txt",
+      "READ-ME.txt"
+    ],
+    "license_requirements": [
+      "Retain HTML Codex credit/backlink",
+      "Keep LICENSE.txt and READ-ME.txt attribution"
+    ],
+    "original_behavior": "The Contact form has no name attributes or method/action and therefore submits a GET to contact.html without its field values. Join Now links to index.html. Preserve these observed static behaviors; do not invent a contact-mail backend."
   }
 }
