@@ -14,6 +14,21 @@
 
 The reconstructed Flask Web app already used genuine `ifconfig`, `netstat`, `tcpdump` and downloadable PCAP files, but its dashboard claimed “Security Events: 1”, “Failed Login Attempts: 0” and “Active Sessions: 1” through constants with no backing data. The dashboard now reports actual live-capture counts, packets in the latest PCAP and network-interface count, and lists up to eight real recent captures with working View and Download links. It shows a meaningful empty state before a new capture is recorded. The historical build-time `0.pcap` belongs to another capture session and is deliberately not listed as part of the current user's recent monitoring history. The **original unauthenticated `/data/<id>` and `/download/<id>` IDOR routes and real FTP credential PCAP remain unchanged**, preserving the intended discovery and exploitation path. The existing network-only E2E checks the empty state, live capture, dynamic listing, lack of direct seeded-ID disclosure, and the original User/Root stages.
 
+## Web surface and exploration
+
+The public application is intentionally a compact monitoring dashboard. The source-backed navigation is Dashboard, Security Snapshot, IP Config and Network Status; the top-right Nathan menu is a visual mockup with no account-management actions, matching public observations. There is no evidence for separate About, Blog or account pages, so this reconstruction does not invent unrelated sections.
+
+| Entry | Expected behavior |
+|---|---|
+| Dashboard | Live counts from local capture files, latest PCAP packet count, interface count and recent capture links |
+| Security Snapshot | Runs a real five-second tcpdump capture and redirects to its capture report |
+| IP Config | Displays actual interface configuration from the system |
+| Network Status | Displays actual connection state from netstat |
+| Capture report | Shows a real summary for the selected PCAP |
+| Download PCAP | Serves the selected PCAP file |
+
+The recurring healthcheck verifies the dashboard, visible navigation, IP Config, Network Status, capture report, PCAP download route and shared stylesheet without starting a new capture. The independent E2E verifies that the Security Snapshot action creates a live capture and updates the dashboard. A small responsive layout keeps the sidebar navigation usable on narrow screens.
+
 ## Original source and reconstruction notes
 
 - Original writeup and observed route behavior: https://0xdf.gitlab.io/2021/10/02/htb-cap.html ; https://ch3sh.github.io/hackthebox/HTB-Cap/ ; IppSec video: https://www.youtube.com/watch?v=O_z6o2xuvlw
