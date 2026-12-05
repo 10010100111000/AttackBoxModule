@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "machine": "HTB Pollution",
+  "status": "research_and_implementation_started",
+  "source_url": "https://www.hackthebox.com/machines/Pollution",
+  "primary_writeup": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
+  "original_observations": {
+    "os": "Debian 11 Bullseye, inferred from OpenSSH 8.4p1 Debian 5+deb11u1 and Apache 2.4.54",
+    "kernel": "5.10.149-2-amd64 observed in the walkthrough",
+    "external_services": [
+      {"port": 22, "service": "OpenSSH", "version": "8.4p1 Debian 5+deb11u1"},
+      {"port": 80, "service": "Apache", "version": "2.4.54 Debian"},
+      {"port": 6379, "service": "Redis", "version": "not established by reviewed source"}
+    ],
+    "virtual_hosts": ["collect.htb", "forum.collect.htb", "developers.collect.htb"],
+    "web_components": ["company website", "MyBB employee forum", "PHP developers portal"],
+    "redis": "Authenticated Redis stores PHP session data",
+    "php": "PHP 8.1 FPM; separate www-data and victor pools; victor listens on 127.0.0.1:9000",
+    "internal_api": "Node.js/Express API listening on 127.0.0.1:3000 and running as root inside the target",
+    "prototype_pollution": "Untrusted JSON is merged into a message object using Lodash merge before a child-process execution context is affected; exact dependency version must be pinned from package-lock evidence"
+  },
+  "reconstruction_boundaries": [
+    "The complete original website source has not been recovered from the reviewed public sources.",
+    "Rebuild the normal business surfaces from public observations and label reconstructed additions honestly.",
+    "Do not claim a precise Redis version without package/build evidence.",
+    "Do not claim a precise Lodash version until the original lockfile or equivalent primary evidence is obtained.",
+    "Use real PHP XML parsing, Redis session storage, PHP filter behavior, FastCGI protocol and Node.js object merge behavior; no fake endpoints or payload-triggered canned responses.",
+    "Container root is not host root; keep all privileged services isolated inside one target container."
+  ],
+  "references": [
+    "https://www.hackthebox.com/machines/Pollution",
+    "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html"
+  ],
+  "verification": {
+    "status": "not_started",
+    "build": null,
+    "health": null,
+    "business_smoke": null,
+    "flag_consistency": null,
+    "player_path_e2e": null
+  }
+}
