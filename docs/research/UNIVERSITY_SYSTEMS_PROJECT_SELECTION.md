@@ -142,9 +142,14 @@ Frappe publishes education-sector customer stories, including schools, academies
 
 ### Security lead — unverified
 
-GitHub issue [#406](https://github.com/frappe/education/issues/406) alleges broad missing permission checks in whitelisted API functions, including fee collection, student enrolment, attendance and assessment results. Treat this as an **unverified external report**, not a maintainer-confirmed vulnerability or published security advisory. The repository's public security page did not show a published advisory during this research pass.
+GitHub issue [#406](https://github.com/frappe/education/issues/406) is an open external report alleging broad permission gaps in whitelisted API functions. It is **not** a maintainer-confirmed vulnerability or published security advisory: the issue has no assignee or linked fix, and the repository's public Security tab showed zero published advisories during this research pass.
 
-It may be worth auditing because the alleged operations are high-value academic business actions, but no Challenge should be created from the issue text alone. Reproduce against a pinned public commit and confirm the code path, role preconditions and database effects first.
+I independently inspected the current public develop source at commit [05d545cbfa5972e4103d46cd69ad8b23061184e1](https://github.com/frappe/education/commit/05d545cbfa5972e4103d46cd69ad8b23061184e1):
+- In education/education/api.py, collect_fees is whitelisted and directly calls frappe.db.set_value for paid_amount and outstanding_amount without an explicit permission check in that function. This is a strong fee-ledger integrity lead because db.set_value bypasses normal document permission checks.
+- enroll_student is whitelisted and passes ignore_permissions=True to get_mapped_doc. This is a strong admissions/enrolment lead that needs a real role-level runtime test.
+- The issue also alleges cross-student attendance and assessment-result changes. The current Student Attendance and Assessment Result DocTypes list Academics User for create/write while Student is read-only, and the API functions call document save/submit paths. Therefore the claim that any authenticated student can perform those operations is **not established by the API source alone**; the effective Frappe permission path must be tested.
+
+This is now a **high-priority source-audit lead**, not a confirmed Challenge. The next step is to choose a stable release (not assume develop is the affected release), reproduce the fee and enrolment flows with a low-privilege Student account, inspect the actual database rows, and compare against a patched commit or a minimal permission fix. Do not turn all eight claims in issue #406 into eight Challenges without validating each one.
 
 ## 6. University library and research systems
 
