@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-mkdir -p /run/sshd /run/php /run/mysqld /var/lib/mysql /var/lib/redis
+mkdir -p /run/sshd /run/php /run/mysqld /var/lib/mysql
 chown mysql:mysql /run/mysqld
 chmod 0755 /run/sshd
 ssh-keygen -A >/dev/null 2>&1
@@ -13,7 +13,7 @@ fi
 /usr/sbin/mariadbd --user=mysql --bind-address=127.0.0.1 --console &
 db_pid=$!
 cleanup() {
-    kill ${apache_pid:-0} ${fpm_pid:-0} ${ssh_pid:-0} ${node_pid:-0} ${redis_pid:-0} "$db_pid" 2>/dev/null || true
+    kill "${apache_pid:-0}" "${fpm_pid:-0}" "${ssh_pid:-0}" "${node_pid:-0}" "$db_pid" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
 
@@ -29,6 +29,7 @@ if ! mariadb --protocol=socket -uroot -Nse "SELECT SCHEMA_NAME FROM information_
     sed "s/__WEB_FLAG__/$web_flag/g" /opt/pollution/init.sql | mariadb --default-character-set=utf8mb4 --protocol=socket -uroot
 fi
 
+php /opt/pollution/seed_databases.php
 install -o root -g victor -m 0640 /opt/pollution/flags/user.txt /home/victor/user.txt
 install -o root -g root -m 0600 /opt/pollution/flags/root.txt /root/root.txt
 
@@ -51,8 +52,16 @@ for attempt in $(seq 1 60); do
     sleep 1
 done
 
-if [ ! -s /var/www/forum/inc/config.php ] || ! grep -q "\['database'\]\['type'\]" /var/www/forum/inc/config.php; then
+if [ ! -f /var/lib/pollution/mybb-installed ]; then
+    mariadb --protocol=socket -uroot -e "DROP DATABASE IF EXISTS forum; CREATE DATABASE forum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
     python3 /opt/pollution/install_mybb.py
+    test -s /var/www/forum/inc/config.php
+    test -s /var/www/forum/inc/settings.php
+    touch /var/lib/pollution/mybb-installed
+    rm -rf /var/www/forum/install
+    chown root:www-data /var/www/forum/inc/config.php /var/www/forum/inc/settings.php
+    chmod 0640 /var/www/forum/inc/config.php /var/www/forum/inc/settings.php
+    chown -R www-data:www-data /var/www/forum/uploads /var/www/forum/cache
 fi
 php /opt/pollution/seed_forum.php
 
