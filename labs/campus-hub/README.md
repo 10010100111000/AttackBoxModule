@@ -9,11 +9,13 @@
 
 **当前扩展研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。该文档记录真实漏洞来源、上游修复差异、业务流程设计、SQLite 并发约束和首批 E2E 计划；其中候选均未计入已实现 Challenge。
 
+**身份架构设计：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。规划 Campus IDP 与多个逻辑 SP，0.2.0 仍是共享 PHP Session，SSO 代码尚未实现。
+
 ## 1. 设计范围
 
 CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务系统。它是一个轻量级教学应用，采用原生 PHP、服务端渲染 HTML、PDO SQLite 和少量 CSS，不使用前后端分离、Laravel、Vue、React、Redis、消息队列或外部支付服务。
 
-所有角色使用同一个统一身份认证入口：
+当前 0.2.0 所有角色使用同一个统一身份认证入口和共享 PHP Session；这还不是多 SP SSO。下一阶段将按 [SSO_DESIGN.md](SSO_DESIGN.md) 改造为 Campus IDP + 多个逻辑 SP。当前业务角色：
 - 学生：个人资料、选课、考试安排、成绩查询、校园卡、宿舍报修。
 - 教师：课程分组、考试特殊安排、成绩复核和课程成员管理。
 - 维修人员：查看维修工单、分配处理人、更新工单状态。
@@ -121,3 +123,14 @@ CI 需要验证：
 - 额外修复：成绩处理日志按管理员、授课教师和提交操作的学生分别限制可见范围；支付回调按交易流水执行幂等，避免通过更换事件标签重复入账。
 
 CI 证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/47549485825
+
+## 9. 下一阶段：Campus SSO
+
+- Campus IDP：统一身份认证和中心登录会话。
+- Academic SP：选课、考试、成绩和教师工作台。
+- Finance SP：校园卡、商城、订单和支付记录。
+- Housing SP：宿舍设备、报修和维修工单。
+- Support/Admin SP：服务台与系统管理。
+- 每个 SP 有独立 Cookie 和本地会话；IDP 通过短时授权码实现跨应用免重复登录。
+- 首批教学漏洞：Login CSRF、授权码重放、Audience/Client Mix-up、单点登出不完整。
+- SSO 代码尚未实现；以上均不计入当前已实现 Challenge。
