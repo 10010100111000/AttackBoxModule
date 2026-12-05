@@ -26,10 +26,18 @@ response = session.post(
     ],
     timeout=12,
 )
-assert response.status_code == 200
+assert response.status_code == 200 and "Success!" in response.text, (
+    "Native ONA login did not report success",
+    response.status_code,
+    response.text[:1200],
+)
 dashboard = session.get(BASE + "/ona/", timeout=12)
 assert dashboard.status_code == 200 and "0wn Your Network" in dashboard.text, dashboard.text[:800]
-assert re.search(r'<span id="loggedin_user">admin</span>', dashboard.text), "Admin session was not established"
+user_match = re.search(r'<span id="loggedin_user">([^<]+)</span>', dashboard.text)
+assert user_match and user_match.group(1).strip() == "admin", (
+    "Admin session was not established",
+    user_match.group(1) if user_match else dashboard.text[:1200],
+)
 assert "logout.php" in dashboard.text
 
 # Upstream ONA logout logs the event and returns a JavaScript redirect; it does
