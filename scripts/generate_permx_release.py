@@ -16,8 +16,8 @@ DEFAULT_FLAGS = {
     "user": "TTP{ch4m1l0_c0nf1g_g1v35_ssh}",
     "root": "TTP{4cl_5ymb0l1c_l1nk_r00t}",
 }
-FLAG_RE = re.compile(r"^TTP\\{[a-z0-9_]{8,48}\\}$")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP[{][a-z0-9_]{8,48}[}]$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
 CHALLENGES = (
     (ROOT / "challenges/permx-web/PermX Web.md", ("user",)),
     (ROOT / "challenges/permx-root/PermX Root.md", ("user", "root")),
@@ -73,7 +73,7 @@ def main() -> None:
 
     for name, value in values.items():
         seed_path = FLAGS_DIR / f"{name}.txt"
-        expected = value + "\\n"
+        expected = value + "\n"
         if args.check:
             if not seed_path.is_file() or seed_path.read_text(encoding="utf-8") != expected:
                 raise SystemExit(f"target seed is out of sync: {seed_path.relative_to(ROOT)}")
