@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from flask import Flask, request, render_template, Response, abort, redirect, url_for
+from flask import Flask, request, render_template, Response, redirect, url_for
 
 app = Flask(__name__, template_folder="/opt/editorial/templates", static_folder="/opt/editorial/static")
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
@@ -88,10 +88,12 @@ def upload():
         # Only previously issued opaque preview IDs can be referenced.
         match = re.fullmatch(r"/static/uploads/([0-9a-f]{32})", cover_path)
         if not match or not (UPLOADS / match.group(1)).is_file():
+            values = request.form.to_dict()
+            values["cover_path"] = ""
             return render_template(
                 "upload.html",
                 error="Please preview your cover again before submitting.",
-                values=request.form
+                values=values
             ), 422
 
     else:
