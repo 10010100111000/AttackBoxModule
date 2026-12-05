@@ -3191,15 +3191,15 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551401",
-      "note": "HTB Codify 单容器靶机已完成并提交 PR #232。PR-head 独立玩家 E2E、普通业务/重启 Smoke、sudo-to-Root 验收全部通过；真实 vm2 3.9.16/CVE-2023-30547、SQLite bcrypt/Hashcat、SSH joshua、原始 Bash 备份脚本与 Root 凭据复用均已验证。保留原题四个页面并增加 Examples/Support 两个标注为 TryToPwn 补充的浏览入口。最终镜像约 358.9 MB；原题 Ubuntu 22.04/原始 MySQL 精确版本及完整 Editor 源码不可得，相关重建差异已披露。PR 尚未合并、GHCR 尚未发布。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001503",
+      "note": "HTB Codify 单容器靶机已完成并提交 PR #232。基于最新 main 的 PR-head 独立玩家 E2E、普通业务/重启 Smoke、sudo-to-Root 验收、课程目录一致性与 Writeup 同步全部通过。真实 vm2 3.9.16/CVE-2023-30547、SQLite bcrypt/Hashcat、SSH joshua、Bash 备份脚本和 Root 凭据复用均已验证。最终镜像约 358.9 MB；原题 Ubuntu 22.04/原始 MySQL 精确版本及完整 Editor 源码不可得，差异已披露。PR 尚未合并、GHCR 尚未发布。",
       "variant_profile": {
         "technology": "Debian 12-slim, Apache, Node.js 18.20.8, Express 4.18.2, real vm2 3.9.16, SQLite, MariaDB 10.11.19 compatibility server, OpenSSH",
         "initial_discovery": "Public JavaScript Playground home/about/limitations/editor pages on TCP/80 and direct Express TCP/3000, with OpenSSH on TCP/22",
         "key_constraint_or_mechanism": "Real vm2 exception-sanitization sandbox escape; inactive Contact SQLite database exposes a bcrypt hash; sudo backup script uses an unquoted Bash pattern comparison and passes the database password as a mysql client -p argument",
         "attack_path": "HTTP playground -> vm2 CVE-2023-30547 escape as svc -> SQLite bcrypt hash -> Hashcat -> SSH joshua/User Flag -> sudo mysql-backup.sh -> observe mysql process arguments -> credential reuse -> Root Flag",
         "incremental_learning_value": "A JavaScript runtime sandbox boundary distinct from SSTI, generic command injection and container escape, followed by offline bcrypt recovery, SSH credential pivot and a Bash glob / process-argument trust-boundary escalation.",
-        "confidence": "PR #232 head passed dedicated player-path E2E, ordinary business/restart smoke and independent root-stage acceptance. CI verifies the real backup script's attached -p credential argument and executes the backup; process-list observation remains the learner's intended manual technique and is not asserted as a race-sensitive CI condition."
+        "confidence": "Rebased PR #232 head ac87379670d7e40446d3e79f8d0463663df2e217 passed player E2E 47564001503, ordinary business/restart Smoke 47564001568, Root acceptance 47564001484, Web curriculum consistency and Writeup consistency."
       },
       "skill_mapping_stage": "full_chain_ci_passed; vm2 runtime sandbox escape, SQLite-to-SSH credential pivot, and sudo backup credential-reuse path",
       "manual_validation": {
@@ -3213,8 +3213,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/codify-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551401",
-      "e2e_ci_commit": "812cf045b97fb25c9cb8756b193f41bf2d8d531c",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001503",
+      "e2e_ci_commit": "ac87379670d7e40446d3e79f8d0463663df2e217",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/codify-web/在线代码实验.md",
@@ -3977,7 +3977,7 @@
       "source_status": "primary_writeup_and_upstream_advisory_verified",
       "review_status": "lab_ci_verified",
       "supplemental_objective": "A distinct JavaScript runtime sandbox boundary: real vm2 exception-sanitization escape to the host Node process, followed by SQLite bcrypt credential recovery and a Bash glob/process-argument disclosure privilege-escalation path. This is not SSTI, generic command injection, or Docker/container escape.",
-      "review_note": "Selected by the user on 2026-12-05. Implemented on lab/htb-codify and submitted as PR #232. PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551401, ordinary business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551266, and sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551193 all passed. Canonical sandbox escape is real vm2 3.9.16 / CVE-2023-30547. Original Editor source was not located; ordinary UI is evidence-driven reconstruction. Final image is 358,927,710 bytes; Ubuntu 22.04 and exact original MySQL version are not claimed."
+      "review_note": "Selected by the user on 2026-12-05. Implemented on lab/htb-codify and submitted as PR #232. Rebased onto current main (head ac87379670d7e40446d3e79f8d0463663df2e217). PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001503, ordinary business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001568, sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001484, Web curriculum consistency and Writeup consistency all passed."
     },
     {
       "id": "shared",

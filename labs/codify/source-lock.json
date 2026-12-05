@@ -138,8 +138,8 @@
     "first_debian_image_bytes": 360219299,
     "final_image_bytes": 358927710,
     "final_image_mib": 342.3,
-    "runtime_memory_snapshot": "103 MiB",
-    "runtime_pids_snapshot": 83,
+    "runtime_memory_snapshot": "103.2 MiB",
+    "runtime_pids_snapshot": 84,
     "optimization": "Debian 12-slim, no curl/jq, remove docs/man/locales, final image excludes mariadb-client-core and copies only mariadb, my_print_defaults and mariadb-dump from a build stage"
   },
   "verification": {
@@ -157,14 +157,16 @@
     "ssh_user_flag": "passed",
     "root_flag": "passed",
     "restart_persistence_for_both_flags": "passed",
-    "e2e_run_id": 47552551401,
-    "smoke_run_id": 47552551266,
-    "root_run_id": 47552551193,
+    "e2e_run_id": 47564001503,
+    "smoke_run_id": 47564001568,
+    "root_run_id": 47564001484,
     "sudo_bash_glob": "passed",
     "backup_client_cli_password_argument_source": "passed",
     "real_backup_execution": "passed",
     "root_credential_reuse": "passed",
-    "process_list_observation": "not dynamically asserted by CI; the exact attached -p argument in the real backup script is checked, and the backup is executed"
+    "process_list_observation": "not dynamically asserted by CI; the exact attached -p argument in the real backup script is checked, and the backup is executed",
+    "web_curriculum_consistency": "passed",
+    "writeup_consistency": "passed"
   },
   "known_gaps": [
     "Original editor source and complete HTML templates were not located; ordinary UI is reconstructed from public evidence.",
@@ -175,5 +177,7 @@
     "Examples and Support are TryToPwn-added pages, not pages observed on the original target.",
     "CI does not assert the short-lived process argv observation because capture is timing-sensitive; it verifies the exact -p DB_PASS invocation in the original script and executes the real backup.",
     "Root-stage CI validates the real backup script's attached -p DB_PASS argument and executes the backup; it does not race to assert the short-lived process-list observation, which remains the learner's intended technique."
-  ]
+  ],
+  "rebased_onto_main_commit": "801c3394d0497b81f586ea51d038683022154a0b",
+  "pr_head_commit": "ac87379670d7e40446d3e79f8d0463663df2e217"
 }

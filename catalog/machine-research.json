@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "codify",
-    "note": "HTB Codify is the user-selected next Lab. Its implementation and PR-head dedicated E2E/Smoke/Root acceptance are complete; PR #232 is open. Rebase onto latest main and complete repository-wide integration checks before merge. GHCR publication has not occurred.",
+    "note": "HTB Codify is the user-selected next Lab. Implementation is complete, PR #232 is rebased onto current main, and player E2E/Smoke/Root plus curriculum and Writeup integration checks pass. Awaiting merge; GHCR publication has not occurred.",
     "items": [
       {
         "platform": "htb",
@@ -120,7 +120,7 @@
           "Sudo backup script Bash glob bypass, MySQL client -p argument disclosure, credential reuse and Root Flag"
         ],
         "merge_status": "not_merged",
-        "note": "Selected by the user and implemented on lab/htb-codify. PR #232 is open; PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551401, normal-business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551266, and sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47552551193 all pass. Awaiting rebase onto current main and repository-wide integration checks; GHCR has not been published."
+        "note": "Selected by the user and implemented on lab/htb-codify. PR #232 is open and rebased onto main at ac87379670d7e40446d3e79f8d0463663df2e217. Player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001503, normal-business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001568, sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47564001484, curriculum consistency and writeup consistency all pass. Awaiting merge; GHCR has not been published."
       },
       {
         "platform": "htb",
