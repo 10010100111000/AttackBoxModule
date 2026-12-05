@@ -104,6 +104,10 @@ def main():
     # not just a fake admin dashboard reachable after a vulnerable login.
     from http.cookiejar import CookieJar
     from urllib.request import HTTPCookieProcessor, build_opener
+    anonymous = build_opener(HTTPCookieProcessor(CookieJar()))
+    denied = Request(BASE + "/dashboard.php", headers={"Host": "preprod-payroll.trick.test"})
+    with anonymous.open(denied, timeout=8) as reply:
+        assert "Sign in to your account" in reply.read().decode("utf-8", errors="replace"), "Unauthenticated dashboard was not redirected"
     browser = build_opener(HTTPCookieProcessor(CookieJar()))
     def payroll_page(path, form=None):
         headers = {"Host": "preprod-payroll.trick.test"}
@@ -113,6 +117,8 @@ def main():
         req = Request(BASE + path, data=payload, headers=headers)
         with browser.open(req, timeout=8) as reply:
             return reply.geturl(), reply.read().decode("utf-8", errors="replace")
+    _, invalid_login = payroll_page("/ajax.php?action=login", {"username": "not-a-user", "password": "not-a-password"})
+    assert invalid_login.strip() == "3", "Invalid credentials were not rejected"
     _, valid_login = payroll_page("/ajax.php?action=login", {"username": "Enemigosss", "password": "SuperGucciRainbowCake"})
     assert valid_login.strip() == "1", "Ordinary payroll login failed"
     _, dashboard = payroll_page("/dashboard.php")
@@ -127,7 +133,19 @@ def main():
     assert "Sign in to your account" in signed_out, "Sign out did not return to login"
     _, session_after_logout = payroll_page("/dashboard.php")
     assert "Sign in to your account" in session_after_logout, "Payroll session survived sign out"
-    print("PASS: real employee, payroll, search, statistics and logout workflows")
+    print("== Marketing brochure navigation ==")
+    for path, marker in (
+        ("/index.php?page=home.html", "Technology that moves your business forward"),
+        ("/index.php?page=about.html", "Built around the way people work"),
+        ("/index.php?page=services.html", "Services for modern teams"),
+        ("/index.php?page=contact.html", "Let's talk about your next project"),
+    ):
+        page = http("preprod-marketing.trick.test", path)
+        assert marker in page, f"Marketing page failed: {path}"
+        for link in ("page=home.html", "page=about.html", "page=services.html", "page=contact.html"):
+            assert link in page, f"Marketing navigation missing {link} on {path}"
+    print("PASS: all four Marketing pages and navigation")
+    print("PASS: access control, invalid/valid login, employee, payroll, search, statistics and logout")
 
 
 
