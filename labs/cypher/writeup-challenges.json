@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "cypher-web": [
+      "web"
+    ],
+    "cypher-user": [
+      "web",
+      "user"
+    ],
+    "cypher-root": [
+      "web",
+      "user",
+      "root"
+    ],
+    "cypher-complete": [
+      "web",
+      "user",
+      "root"
+    ]
+  }
+}

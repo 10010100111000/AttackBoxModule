@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-12-02",
+  "snapshot": "2026-12-05",
   "source_index": "https://portswigger.net/web-security/all-topics",
   "source_learning_materials": "https://portswigger.net/web-security/all-materials",
   "attribution": "基于 PortSwigger Web Security Academy 的 31 个公开专题，自行撰写分层目标，不复制官方题目解答或声称官方认证",
@@ -1804,6 +1804,11 @@
       "id": "sandbox_escape",
       "name": "Sandbox Escape",
       "relationship": "Cross-cutting runtime/interpreter isolation boundary; use only when the actual sandbox boundary is escaped, not as a generic RCE/result tag."
+    },
+    {
+      "id": "graph_query_injection",
+      "name": "Cypher / graph query injection",
+      "relationship": "Graph database query-language injection; supplemental tag outside the 31 official PortSwigger Academy topics."
     }
   ]
 }

@@ -14,7 +14,7 @@ REPORT = ROOT / "docs/LAB_SKILL_COVERAGE.md"
 BEGIN = "<!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->"
 END = "<!-- END GENERATED WEB COVERAGE SUMMARY -->"
 BT = chr(96)
-SUPPLEMENTAL_PREFIXES = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "http_protocol.", "sandbox_escape.")
+SUPPLEMENTAL_PREFIXES = ("cms_vulnerability.", "exposed_interface.", "service_pivot.", "graph_query_injection.", "http_protocol.", "sandbox_escape.")
 
 
 def load_json(path: str) -> dict:

@@ -28,7 +28,8 @@
     "review_incomplete": "公开来源资料不足，需补充证据后再评估。",
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
     "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
-    "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。"
+    "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。",
+    "smoke_ci_passed_pending_merge": "常规 CI 通过镜像构建启动、Flag 同步、健康检查、端口监听、正常业务 smoke 与重启检查；完整攻击链不在常规 CI 中执行，等待 PR 合并。"
   },
   "sources": [
     {
@@ -303,6 +304,23 @@
         ],
         "merge_status": "merged_main_user_stage_only_ghcr_published",
         "note": "PR #224 merged as 14a2b7a68c67850baaea1c6a4320c8a791892c3c. User-only full-chain E2E #47487340876 passed. GHCR latest and immutable tag sau-sha-144696356248 published on main in CI #47488248014; digest sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7. Original Root/systemd Pager stage is explicitly excluded."
+      },
+      {
+        "platform": "htb",
+        "id": "cypher",
+        "name": "Cypher",
+        "status": "smoke_ci_passed_pending_merge",
+        "priority": "P1",
+        "scope": "faithful_single_machine_reconstruction",
+        "branch": "lab/htb-cypher",
+        "source_url": "https://0xdf.gitlab.io/2025/07/26/htb-cypher.html",
+        "intended_stages": [
+          "Cypher injection through the normal login form reaches the authenticated Dashboard; read the Web Flag directly from the visible Workspace reference card, with no API discovery.",
+          "Use the Dashboard query editor and the real custom APOC Java procedure command injection to execute as neo4j; inspect Bash History, reuse the credential over OpenSSH as graphasm, and retrieve the User Flag.",
+          "Use the real sudo BBOT module_dirs/module-loading behavior as graphasm to execute a custom module as root and retrieve the Root Flag."
+        ],
+        "merge_status": "pr_open",
+        "note": "常规 CI 按项目策略仅执行 smoke：Flag manifest/seed/Challenge 同步、镜像构建启动、health（包含真实 Neo4j 自定义 procedure 注册检查）、Flag 文件与权限、HTTP/SSH 监听、公开页面、正常登录/登出、Dashboard 图与 Web Flag、查询预设 UI，以及重启后的 smoke。完整攻击链不在常规 CI 中执行。开发期间曾一次性执行完整玩家侧验证并通过（workflow 47492181986）：Cypher 登录注入、七个查询预设、Java procedure 以 neo4j 执行命令、Bash History 凭据复用、SSH User Flag、sudo BBOT Root Flag。同步 main 后的常规 CI #32 已通过；PR #228 的 smoke CI #33 也已通过。镜像 922123330 bytes；手工复核仍待完成。"
       }
     ],
     "selected_next_new_lab": null
