@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **53 台 Lab**
+- **54 台 Lab**
 - **30 台统一 E2E 通过**
-- **18 台专用完整攻击链 CI 通过**
+- **19 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：48 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：49 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **49 / 51 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
+- **50 / 52 台 Web Lab** 已声明细分技能；2 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **60 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **129 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
+- **61 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **133 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -84,6 +84,7 @@
 | Wondercms Xss | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46241549046) | 单靶机完整 E2E 通过：真实 WonderCMS 3.4.2 contact form -> CVE-2023-41425 属性上下文 XSS -> 管理员 Chromium -> 受保护 Flag。正式交付仅靶机镜像；CI 辅助镜像不发布。 |
 | Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921) | 单靶机三枚 Flag 完整 E2E 通过：Archive Exposure（真实 PHP 配置读取）、Broken Query（MariaDB UNION 读取 internal_notes）、File to Execution（FILE + PHP LFI，以 www-data 执行）。镜像 123275607 bytes，运行内存 92.89 MiB，23 PIDs。Info-ZIP 与原 HTB p7zip 7z 的差异已披露。只交付靶机镜像。 |
 |---|---|
+| Soulmate | [PR #221](https://github.com/10010100111000/AttackBoxModule/pull/221)、[PR-head 完整玩家侧 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47481558452) | 五枚 Flag；真实 CrushFTP CVE-2025-31161/VFS/PHP、OpenSSH、Erlang SSH CVE-2025-32433 与 Erlang REPL 备用路径均通过；正常业务流程和重启持久化通过。GHCR 因 CrushFTP 授权仍受控。 |
 
 ## 其余 main Lab
 
