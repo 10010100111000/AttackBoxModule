@@ -81,8 +81,8 @@
     "The container adds tini as PID 1 for signal forwarding and child-process reaping; this is container lifecycle infrastructure, not an emulated target vulnerability or service."
   ],
   "validation": {
-    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877460",
-    "latest_commit": "d3f119e2fb47dc8402f7991d34b57147241973dd",
+    "latest_ci": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47561293966",
+    "latest_commit": "35fa1c1b712db1bb70c6b01a6506935e22ed9ec7",
     "passed": [
       "versioned release manifest, baked User/Root Flag files and both Challenge answer mappings agree",
       "derived Web and Linux Challenge writeups generated and --check validation passed",
@@ -102,13 +102,14 @@
       "exact Flag ownership/modes verified: root-only immutable source directory/files, rosa-readable User Flag, root-only Root Flag; app UID cannot read any Flag",
       "steady-state target footprint: 107.4 MiB memory, 12 PIDs, 1.367 GiB configured CI memory limit",
       "expanded normal Web UI: Home/Login/Register navigation, sample CIF download, Dashboard upload/View/Delete, Structure navigation, Monitor HTML/CSS/JS and live List Services action",
-      "main target image build and GHCR publication: 219,911,375 bytes"
+      "main target image build and GHCR publication: 219,909,844 bytes"
     ],
     "blocked": [],
-    "note": "Main-branch acceptance CI #47560877460 passed every check: normal CIF Analyzer business and all visible pages/actions, Monitor HTML/CSS/JS and List Services, service identity/network isolation, exact root-only Flag permissions, independent full-chain CIF→RCE→SQLite→SSH→Root player E2E, exact immutable Flag/Challenge comparison, restart health and business-data persistence. The target image is 219,911,375 bytes (about 209.7 MiB); steady-state use is 107.3 MiB RAM / 12 PIDs. GHCR publication CI #47560877455 succeeded: ghcr.io/10010100111000/attackbox-labs:chemistry-latest, immutable tag ghcr.io/10010100111000/attackbox-labs:chemistry-sha-d3f119e2fb47, digest sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179.",
-    "published_image": "ghcr.io/10010100111000/attackbox-labs:chemistry-latest",
-    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:chemistry-sha-d3f119e2fb47",
-    "image_digest": "sha256:0966feb0863e18a2fd61e9bac181fc78ece87e0c61c502f02caef0cd3a708179",
-    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47560877455"
+    "note": "Latest main-branch acceptance CI #47561293966 passed every check: normal CIF Analyzer business and all visible pages/actions, Monitor HTML/CSS/JS and List Services, service identity/network isolation, exact root-only Flag permissions, independent full-chain CIF→RCE→SQLite→SSH→Root player E2E, exact immutable Flag/Challenge comparison, restart health and business-data persistence. The target image is 219,909,844 bytes (about 209.7 MiB); steady-state use is 107.4 MiB RAM / 12 PIDs. GHCR publication CI #47561294107 succeeded; immutable image ghcr.io/10010100111000/attackbox-labs:chemistry-sha-35fa1c1b712d, digest sha256:6df0ef0db91f76e6c62f956a0ef044d95967a8f2829c1ecb36934258c2bec915. The mutable chemistry-latest alias is advanced by subsequent main builds.",
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:chemistry-sha-35fa1c1b712d",
+    "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:chemistry-sha-35fa1c1b712d",
+    "image_digest": "sha256:6df0ef0db91f76e6c62f956a0ef044d95967a8f2829c1ecb36934258c2bec915",
+    "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47561294107",
+    "latest_alias": "ghcr.io/10010100111000/attackbox-labs:chemistry-latest"
   }
 }
