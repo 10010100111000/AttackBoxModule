@@ -71,7 +71,7 @@ These are three distinct learning objectives, not the limit of the Arena or Mark
 - Non-root runtime user; no privileged container settings, host PID namespace, Docker socket or host filesystem mounts.
 - Health: GET /healthz.
 
-The first CI run built a 170,791,268-byte image, started both Host-routed sites and passed all three independent player-side HTTP exploit paths, normal cart/checkout checks, buyer/merchant authorization checks, and the seven-request gift-card race. The container restart and health check also passed. The final persistence assertion initially expected the phrase "Order #" on the order-list page, while the page correctly renders order numbers as linked #1/#2 entries. The assertion has been corrected to check the actual rendered list; a fresh run is still required before calling restart persistence passed.
+The dedicated CI run #47495215052 built a 170,791,268-byte image, started both Host-routed sites and passed all three independent player-side HTTP exploit paths, normal cart/checkout checks, buyer/merchant authorization checks, the seven-request gift-card race, container restart, and HTTP persistence checks for orders, entitlements, fee credits and wallet ledger. The earlier persistence assertion mismatch was corrected and the subsequent run passed.
 
 ## Build and run
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "business-logic-arena",
-  "current_status": "first_application_implemented_additional_sites_pending",
+  "current_status": "first_application_verified_additional_sites_pending",
   "architecture": {
     "target_count": 1,
     "image_count": 1,
@@ -66,13 +66,19 @@
     ]
   },
   "verification": {
-    "release_manifest": "passed_in_workflow_47494972866",
-    "challenge_writeup_sync": "passed_in_workflow_47494972866",
-    "docker_build": "passed_in_workflow_47494972866",
-    "startup_health_host_routing": "passed_in_workflow_47494972866",
-    "player_http_e2e": "passed_in_workflow_47494972866",
-    "container_restart": "passed_in_workflow_47494972866",
-    "persistence_assertion": "fixed_after_initial_test_failure_not_yet_rerun",
-    "workflow": "../../.github/workflows/business-logic-arena.yml"
+    "workflow": "../../.github/workflows/business-logic-arena.yml",
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47495215052",
+    "tested_commit": "ef13acdeccb758db2d2969493082ba2253a6f899",
+    "release_manifest": "passed",
+    "challenge_writeup_sync": "passed",
+    "docker_build": "passed",
+    "image_size_bytes": 170791268,
+    "startup_health_host_routing": "passed",
+    "normal_business_http": "passed",
+    "player_http_e2e": "passed",
+    "concurrent_gift_card_redemption": "7_of_7_requests_created_wallet_credits",
+    "container_restart": "passed",
+    "persistence_http": "passed",
+    "browser_smoke": "not_run"
   }
 }
