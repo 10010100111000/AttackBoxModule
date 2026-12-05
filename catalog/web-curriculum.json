@@ -3125,6 +3125,64 @@
       "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
       "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6"
+    },
+    {
+      "id": "campus-hub",
+      "path": "labs/campus-hub",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "auth_session",
+        "idor",
+        "race_conditions"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "auth_session.login-bypass",
+        "business_logic.workflow-bypass",
+        "business_logic.state-transition",
+        "business_logic.price-or-balance",
+        "idor.direct-object-access",
+        "idor.tenant-boundary",
+        "race_conditions.multi-step-race"
+      ],
+      "lab_ci_status": "unverified",
+      "evidence": null,
+      "note": "原创 PHP + SQLite 单体高校综合服务平台，简体中文。包含学生统一身份认证、选课、考试、成绩、饭卡、报修，以及教师和管理员工作台。九个 Challenge 均为公开漏洞逻辑的教学重建，不宣称是原始上游源码复现。CI 尚未运行。",
+      "variant_profile": {
+        "technology": "PHP 8.3 Apache, PDO SQLite, server-rendered HTML",
+        "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
+        "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
+        "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Staff Roles",
+        "incremental_learning_value": "在一个简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属与角色作用域",
+        "confidence": "implementation_added_pending_independent_http_and_restart_acceptance"
+      },
+      "skill_mapping_stage": "implemented_not_yet_ci_verified",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "not_run",
+      "e2e_ci_workflow": ".github/workflows/campus-hub.yml",
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
+      "challenge_slugs": [
+        "challenges/campus-sso-activation/统一身份认证.md",
+        "challenges/campus-email-verification/邮箱认证状态.md",
+        "challenges/cross-course-group/跨课程分组.md",
+        "challenges/exam-accommodation/考试安排.md",
+        "challenges/grade-recalculation/成绩重新计算.md",
+        "challenges/campus-card-webhook/饭卡充值回调.md",
+        "challenges/campus-card-double-spend/饭卡余额结算.md",
+        "challenges/repair-ticket-reference/宿舍报修.md",
+        "challenges/teacher-role-escalation/助教权限.md"
+      ]
     }
   ],
   "backlog": [
