@@ -68,9 +68,9 @@
       },
       "by_status": {
         "candidate_recorded": 86,
-        "not_reviewed": 213,
+        "not_reviewed": 212,
         "existing_lab": 41,
-        "e2e_passed_pending_merge": 0
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
