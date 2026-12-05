@@ -11,7 +11,7 @@
         <p class="eyebrow">CodePartTwo workspace</p>
         <h1>Create an Account</h1>
         <p class="auth-intro">Create a personal account to save and manage your snippets.</p>
-        <form method="POST">
+        <form action="{{ url_for('register') }}" method="POST">
             <label for="username">Username</label>
             <input id="username" type="text" name="username" placeholder="Choose a username" autocomplete="username" required>
             <label for="password">Password</label>
