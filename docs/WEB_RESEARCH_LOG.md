@@ -907,3 +907,17 @@ HackNet 的单容器 Debian 12 实现已通过工程与正常业务 CI。最新�
 ### 当前状态
 
 已建立分支、研究计划、source lock、真实 Flask/SQLite 应用、多阶段 Focal Dockerfile、NPBackup/Restic 集成、三枚版本化 Flag、三份渐进式 Challenge 与独立业务/玩家 E2E。**实现完成；独立业务、重启持久化、权限边界、完整 Web→User→Root 玩家路径和题解同步均已通过**（完整 E2E：[CI #47489640731](https://github.com/10010100111000/AttackBoxModule/actions/runs/47489640731)）。PR #226 已合并；Lab 镜像构建、CodePartTwo 业务/E2E、Web curriculum、题解一致性及其他受影响工作流均已通过，GHCR 镜像已发布。镜像 96,164,930 bytes，运行样本 64.93 MiB / 6 PIDs。本轮不涉及 Worker 部署、容器逃逸或额外目标容器。
+
+
+## Round 14 — 2026-12-05 — HTTP Header Security Lab 真实漏洞研究计划
+
+用户确认开展 HTTP Request Header Security 综合靶机研究。研究计划与候选证据已保存至 [HTTP_HEADER_SECURITY_LAB_PLAN.md](research/HTTP_HEADER_SECURITY_LAB_PLAN.md)。
+
+本轮确定的方向：
+- 不使用 bWAPP、Mutillidae 等专门教学靶场作为主体；以真实 Bug Bounty 披露、CVE、安全公告、公开源码和修复提交为选题依据。
+- 优先研究 Concrete CMS、RubyGems.org、Discourse、Weblate；扩展线索包括 CKAN/catalog.data.gov、WordPress.com、Slack 文件服务、Basecamp 2、HackerOne 缓存案例及 UPchieve CORS 案例。
+- 一个真实应用可承载多个独立漏洞、多个 Challenge 和多个 Flag；Flag 数量按真实业务利用阶段决定。
+- 原始产品闭源或无法合理部署时，允许选择业务形态相近的开源应用还原真实漏洞机制；必须记录原始事件与替代实现的差异，不冒称原产品源码复现。
+- 单 Docker 镜像、单 Docker 容器；允许容器内运行多个 Web 项目并通过不同端口暴露；不使用 Docker Compose。
+- 保留真实 Nginx 代理与缓存配置攻击面，不制作 Nginx 自身 CVE 靶场。
+- 本轮只保存研究计划，不启动具体 Lab 实现；候选版本、源码差异和漏洞利用仍需逐项核验。
