@@ -6,43 +6,64 @@
     <title>Welcome to CodePartTwo</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
-<body>
-    <!-- Landing Section -->
-    <div class="landing">
-        <div class="overlay"></div>
-        <div class="landing-content">
-            <h1>Welcome to CodePartTwo</h1>
-            <p>Empowering developers to create, code, and run their projects with ease.</p>
-            <p><strong>CodePartTwo is open-source</strong>, built by developers for developers. Join us in shaping the future of collaborative coding.</p>
-            <br>
-            {% if 'user_id' in session %}
-                <a href="{{ url_for('dashboard') }}" class="cta-button">Go to Dashboard</a>
-            {% else %}
-                <a href="{{ url_for('login') }}" class="cta-button">Login</a>
-                <a href="{{ url_for('register') }}" class="cta-button">Register</a>
-            {% endif %}
-            <br><br><a href="{{ url_for('download') }}" class="cta-button">Download App</a>
-        </div>
-    </div>
+<body class="home-page">
+    <main>
+        <section class="landing">
+            <div class="overlay" aria-hidden="true"></div>
+            <div class="landing-content">
+                <p class="eyebrow">A lightweight JavaScript workspace</p>
+                <h1>Welcome to CodePartTwo</h1>
+                <p>Write, run, and keep track of JavaScript snippets from your browser.</p>
+                <p>Create a personal workspace and pick up your saved snippets whenever you return.</p>
+                <div class="hero-actions">
+                    {% if 'user_id' in session %}
+                        <a href="{{ url_for('dashboard') }}" class="cta-button">Go to Dashboard</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="cta-button">Login</a>
+                        <a href="{{ url_for('register') }}" class="cta-button cta-secondary">Create an Account</a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
 
-    <!-- About Section -->
-    <section class="about-section">
-        <div class="container">
-            <h2>About CodePartTwo</h2>
-            <p>At CodePartTwo, we provide a platform designed to help developers quickly write, save, and run their JavaScript code. Whether you're working on personal projects or collaborating with a team, CodePartTwo offers the tools you need to bring your ideas to life.</p>
-            <p>Our mission is to make coding accessible and efficient, giving you the power to focus on what matters most—building great software.</p>
-        </div>
-    </section>
+        <section class="about-section">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">Your workspace</p>
+                    <h2>About CodePartTwo</h2>
+                    <p>CodePartTwo gives each developer a simple place to write JavaScript, run a snippet, and save useful pieces of code for later.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <h3>Write and run</h3>
+                        <p>Try JavaScript snippets in the browser and inspect the returned result.</p>
+                    </article>
+                    <article class="feature-card">
+                        <h3>Keep your snippets</h3>
+                        <p>Save code to your account, load it back into the editor, or remove it when you no longer need it.</p>
+                    </article>
+                    <article class="feature-card">
+                        <h3>Personal workspace</h3>
+                        <p>Your saved snippets stay associated with your account rather than being shared with other users.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
 
-    <!-- Open-Source Section -->
-    <section class="open-source-section">
-        <div class="container">
-            <h2>Why Open Source?</h2>
-            <p>We believe in the power of community-driven development. By being open-source, CodePartTwo allows developers worldwide to contribute, learn, and grow together. Explore our repository, submit your ideas, and make a difference!</p>
-        </div>
-    </section>
-
+        <section class="open-source-section">
+            <div class="container archive-panel">
+                <div>
+                    <p class="eyebrow">Application package</p>
+                    <h2>Take a closer look</h2>
+                    <p>The CodePartTwo application archive is available for local inspection.</p>
+                </div>
+                <a href="{{ url_for('download') }}" class="source-link">Download App</a>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="container">CodePartTwo · JavaScript workspace</div>
+    </footer>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
-
