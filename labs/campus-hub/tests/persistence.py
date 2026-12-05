@@ -55,9 +55,9 @@ get_admin = login("zhangwei", "student2026")
 assert FLAGS[5] in get_admin("/index.php?page=admin")
 repair_list = get_admin("/index.php?page=repairs")
 import re
-ticket_match = re.search(r"page=repair_detail&amp;id=(\\d+)", repair_list)
+ticket_match = re.search(r"page=repair_detail&amp;id=(\d+)", repair_list)
 if not ticket_match:
-    ticket_match = re.search(r"page=repair_detail&id=(\\d+)", repair_list)
+    ticket_match = re.search(r"page=repair_detail&id=(\d+)", repair_list)
 assert ticket_match, "repair ticket missing after restart"
 repair_detail = get_admin("/index.php?page=repair_detail&id=" + ticket_match.group(1))
 assert FLAGS[4] in repair_detail and "completed" in repair_detail
