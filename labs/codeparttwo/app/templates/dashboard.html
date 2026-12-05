@@ -6,47 +6,56 @@
     <title>CodePartTwo Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
-<body>
-    <div class="container">
-        <!-- Header -->
+<body class="dashboard-page">
+    <main class="container dashboard-card">
         <header class="header">
-            <h1>Dashboard</h1>
-            <p>Create, save, run, and manage your JavaScript code with CodePartTwo.</p><br>
-            <a href="{{ url_for('logout') }}" class="cta-button">Logout</a>
+            <div>
+                <p class="eyebrow">Your workspace</p>
+                <h1>Dashboard</h1>
+                <p>Create, run, save, and manage your JavaScript snippets.</p>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
         </header>
 
-        <!-- Code Editor Section -->
-        <section class="editor-section">
-            <h2>Code Editor</h2>
+        <section class="editor-section" aria-labelledby="editor-heading">
+            <div class="section-heading compact">
+                <h2 id="editor-heading">Code Editor</h2>
+                <p>Write a snippet and run it to see the result.</p>
+            </div>
             <div class="editor-container">
-                <textarea id="codeEditor" placeholder="var x = 16;&#10;x;"></textarea>
+                <label class="sr-only" for="codeEditor">JavaScript code</label>
+                <textarea id="codeEditor" spellcheck="false" placeholder="var x = 16;&#10;x;" aria-label="JavaScript code editor"></textarea>
             </div>
             <div class="button-group">
-                <button id="saveButton" class="primary-btn">Save Code</button>
-                <button id="runButton" class="secondary-btn">Run Code</button>
+                <button type="button" id="runButton" class="secondary-btn">Run Code</button>
+                <button type="button" id="saveButton" class="primary-btn">Save Code</button>
             </div>
         </section>
 
-        <!-- Output Section -->
-        <section class="output-section">
-            <h2>Output</h2>
-            <div id="outputContainer" class="output-box"></div>
+        <section class="output-section" aria-labelledby="output-heading">
+            <div class="section-heading compact">
+                <h2 id="output-heading">Output</h2>
+            </div>
+            <div id="outputContainer" class="output-box" role="status" aria-live="polite"></div>
         </section>
 
-        <!-- Saved Codes Section -->
-        <section class="saved-codes-section">
-            <h2>Saved Codes</h2>
+        <section class="saved-codes-section" aria-labelledby="saved-heading">
+            <div class="section-heading compact">
+                <h2 id="saved-heading">Saved Codes</h2>
+                <p>Select a saved snippet to load it into the editor.</p>
+            </div>
             <ul id="codeList" class="code-list">
                 {% for code in codes %}
                     <li class="code-item">
-                        <a href="#" class="code-link" data-code="{{ code.code }}">Code {{ code.id }}</a>
-                        <button class="delete-code-btn" data-code-id="{{ code.id }}">Delete</button>
+                        <button type="button" class="code-link" data-code="{{ code.code }}">Code {{ code.id }}</button>
+                        <button type="button" class="delete-code-btn" data-code-id="{{ code.id }}">Delete</button>
                     </li>
+                {% else %}
+                    <li class="empty-state">You haven't saved any snippets yet.</li>
                 {% endfor %}
             </ul>
         </section>
-    </div>
-
+    </main>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
