@@ -1,0 +1,17 @@
+{
+  "lab": "permx",
+  "version": "1.0.0",
+  "format": "TTP{short-l33t-phrase}",
+  "flags": {
+    "user": "TTP{ch4m1l0_c0nf1g_g1v35_ssh}",
+    "root": "TTP{4cl_5ymb0l1c_l1nk_r00t}"
+  },
+  "locations": {
+    "user": "/home/mtz/user.txt",
+    "root": "/root/root.txt"
+  },
+  "stages": [
+    "web_upload_and_config_credential_reuse_to_mtz",
+    "sudo_acl_helper_symlink_path_to_root"
+  ]
+}
