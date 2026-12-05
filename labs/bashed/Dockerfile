@@ -47,7 +47,7 @@ RUN set -eux; \
     chown root:root /scripts/test.txt; \
     chmod 0644 /scripts/test.txt; \
     chmod 0644 /etc/cron.d/root-scripts; \
-    printf '%s\\n' 'www-data ALL=(scriptmanager) NOPASSWD: ALL' > /etc/sudoers.d/www-data-scriptmanager; \
+    printf '%s\n' 'www-data ALL=(scriptmanager) NOPASSWD: ALL' > /etc/sudoers.d/www-data-scriptmanager; \
     chmod 0440 /etc/sudoers.d/www-data-scriptmanager; \
     chown arrexel:arrexel /home/arrexel/user.txt; \
     chmod 0644 /home/arrexel/user.txt; \
