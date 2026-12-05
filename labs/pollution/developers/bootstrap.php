@@ -11,10 +11,12 @@ session_set_cookie_params([
     'path' => '/',
     'domain' => '',
     'secure' => false,
-    'httponly' => true,
+    'httponly' => false,
     'samesite' => 'Lax',
 ]);
-if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
 function developer_db(): mysqli {
     static $db = null;
