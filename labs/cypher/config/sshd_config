@@ -1,0 +1,21 @@
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+Protocol 2
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM yes
+AllowUsers graphasm
+PermitEmptyPasswords no
+X11Forwarding no
+AllowTcpForwarding yes
+GatewayPorts no
+PermitTunnel no
+PrintMotd no
+PrintLastLog no
+UseDNS no
+Subsystem sftp /usr/lib/openssh/sftp-server

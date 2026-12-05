@@ -1,0 +1,10 @@
+.git
+.github
+tests
+README.md
+source-lock.json
+writeup.md
+writeup-challenges.json
+flags/releases
+__pycache__
+*.pyc
