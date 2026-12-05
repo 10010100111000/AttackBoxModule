@@ -8,7 +8,7 @@
 
 Build a large, browser-first collection of realistic business-logic training sites, not a single three-vulnerability storefront.
 
-The target product is one Web-only Lab / one Linux Docker image containing multiple independent-looking Web applications, each with its own business identity, navigation, normal workflows, roles and persistent business records. Learners enter through several hostnames that resolve to the same target IP. There is no SSH foothold, Linux privilege escalation or Root objective in this Lab.
+The target product is one Web-only Lab / one Linux Docker image containing multiple independent-looking Web applications, each with its own business identity, navigation, normal workflows, roles and persistent business records. **MarketHub is retained as the first planned application, not discarded or replaced by the larger collection.** Its original three HackerOne-derived scenarios remain in scope and can be expanded with additional evidence-backed business workflows. Learners enter through several hostnames that resolve to the same target IP. There is no SSH foothold, Linux privilege escalation or Root objective in this Lab.
 
 Initial planning target: **6–8 Web applications and approximately 20–30 independently assessed business-logic scenarios**, subject to source verification and implementation feasibility. This is a planning target, not a promise that all candidates below will be implemented.
 
@@ -22,7 +22,7 @@ Initial planning target: **6–8 Web applications and approximately 20–30 inde
 | Rewards & Gift Cards | Loyalty points, gift cards, reward claims, credits | Rewards before settlement, duplicate redemption, daily-use limits, concurrent credit transfer |
 | Booking & Mobility | Reservations, ticketing, trips, cancellations, ratings | Quantity/price mismatch, invalid payment type, cancellation/state consistency, trip ownership |
 | Team & Approval | Invitations, memberships, review and approval workflows | Duplicate invitations, invitation acceptance, approval-state tampering, stale-file approval |
-| Creator / Digital Marketplace | Templates, paid content, seller and buyer workflows | Paid content entitlement, seller order/settlement rules, plan-bound content access |
+| MarketHub — Creator Marketplace | Article catalogue, buyer cart, wallet checkout, merchant billing, fee offers, gift cards and premium publications | Semrush-style negative-quantity pricing, Stripe-style one-time fee-offer replay, Reverb-style gift-card redemption race; later add coupon reuse, refund/cancellation consistency, seller settlement and membership entitlements where supported by real disclosures |
 | Account Lifecycle | Signup, verification, contact changes, password recovery | Missing OTP step, verification state mismatch, one-time token reuse |
 
 The exact hostnames and routing contract will be fixed after the site inventory is approved. A likely pattern is one hostname per application (for example, \`shop.ttp.test\`, \`wallet.ttp.test\`, \`booking.ttp.test\`), all pointing to the same Lab IP and HTTP listener.
@@ -36,6 +36,18 @@ The public disclosure index used for discovery currently lists **358 reports** u
 - HackerOne's explanation of business-logic weaknesses: https://www.hackerone.com/blog/how-business-logic-vulnerability-led-unlimited-discount-redemption
 
 A report only becomes a Lab candidate after reviewing the original HackerOne disclosure, confirming the expected business rule and actual result, identifying the root cause, checking whether a useful PoC or sufficiently detailed official summary exists, and deciding whether it can be reproduced safely in a self-contained local application.
+
+### MarketHub — retained first application and initial scenarios
+
+MarketHub remains a planned first Web application within the Arena. It is not the whole Arena, but neither is it cancelled. Keep its existing business identity and the following three initial scenarios as a coherent starting set:
+
+| MarketHub Challenge | Public report | Root cause / learning objective | Planned business outcome |
+|---|---|---|---|
+| Article Pricing | [#771694 Semrush](https://hackerone.com/reports/771694) | Negative quantities accepted in server-side order arithmetic | A real article order is underpaid and the purchased article entitlement exposes its content |
+| Fee Offer | [#1849626 Stripe](https://hackerone.com/reports/1849626) | A one-time offer can be replayed; idempotency is missing, and concurrency is not required | Replayed acceptances create duplicate fee-credit ledger entries and expose an ordinary reconciliation record |
+| Gift Card Redemption | [#759247 Reverb](https://hackerone.com/reports/759247) | Check/use race in single-use gift-card redemption | Concurrent requests create multiple wallet-credit ledger entries which can be spent through normal checkout |
+
+These three are a first implementation slice, not a limit on MarketHub's eventual size. Candidate additions such as coupon redemption, refund/cancellation state consistency, seller commissions/settlements, purchase entitlements and account-level rewards must each be backed by a distinct report or a clearly labelled original scenario. Do not add variants that merely repeat the same root cause under different names.
 
 ### Initial high-value candidates
 
