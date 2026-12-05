@@ -115,7 +115,7 @@ CI 入口：
 - Smoke：[#47550658945](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313874)
 - Root：[#47550659069](https://github.com/10010100111000/AttackBoxModule/actions/runs/47550313870)
 
-## 已知偏差
+## 验收边界与已知偏差\n\nRoot CI 检查原始脚本确实将 `DB_PASS` 作为附带 `-p` 参数传给 `mysql` / `mysqldump`，并实际执行备份和 Root 凭据复用。CI 不以短暂进程 argv 的竞态捕获作为通过条件；玩家侧的进程监控观察仍是预期解题步骤。
 
 - 原始完整 Editor 源码没有找到，普通 UI 与 Express 路由是证据驱动的重建。
 - 原始 Node.js / Express 补丁版本没有可靠证据；Node 18.20.8、Express 4.18.2 是重建选择。
