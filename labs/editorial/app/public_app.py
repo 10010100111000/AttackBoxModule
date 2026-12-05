@@ -154,7 +154,7 @@ def submission_status():
     if submission is None:
         return render_template(
             "submission_status.html", submission=None, receipt=receipt,
-            error="We couldn't find a submission with that receipt ID. Check the ID and try again."
+            error="No submission was found with that receipt ID. Check the ID and try again."
         )
     return render_template("submission_status.html", submission=submission, receipt=receipt, error=None)
 
