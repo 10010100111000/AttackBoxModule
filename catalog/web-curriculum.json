@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-06",
-  "main_snapshot_commit": "dc0f18f81350f5fd2432d7a76fdedef448f345fd",
+  "main_snapshot_commit": "7bdddb87f87360e3f891027ceecd9ab3ae5790b9",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1087,7 +1087,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46993663461",
-      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest. PR #236 branch business CI #47574027184 now verifies Backdrop's native password-reset flow end to end: local Mailpit captures the real reset email, the one-time URL is followed, the password is changed and a fresh session authenticates. The separate staged security CI #47574027091 also passes. This PR branch evidence does not publish a new image; the existing main GHCR release remains the deployed tag until merge.",
+      "note": "Native Backdrop 1.27.1 real pet-blog with full CRUD/search/session and Git/CMS/SSH/Bee stages. CI 46993663461: independent UID 65534 network client recovered CMS credential via public Git objects, installed native CMS module for Web Flag, read SSH User Flag, escalated with native Bee sudo to Root Flag. Three immutable 0.1.0 answers matched. Stage-based E2E; no uninterrupted full-chain human replay. Business CI 46993215824 passed. Merged via PR #164 as 0b14be9f8ea8a316358492658fab7146843f2def; main GHCR publish CI #46995623198 succeeded. Original main release CI #46995623198 published immutable dog-sha-0b14be9f8ea8 with digest sha256:2b27526645671b390edbea536a230cd7dc07b700ac6ad85a0f6acbab339f366f. The dog-latest tag is mutable and may change with subsequent main builds; inspect the latest publication run for its current digest. PR #236 branch business CI #47574027184 now verifies Backdrop's native password-reset flow end to end: local Mailpit captures the real reset email, the one-time URL is followed, the password is changed and a fresh session authenticates. The separate staged security CI #47574027091 also passes. PR #236 is merged. The main-branch build published the Mailpit-enabled image as dog-latest and dog-sha-f0cb0bc81c15, digest sha256:34ca6634895beed34c2e9866f8d1848269237627eb90e8d2bf81b3595fecd569 (publish CI #47575374564).",
       "variant_profile": {
         "incremental_learning_value": "Real Backdrop CMS pet blog with native content, search and account management; historical HTTP Git configuration disclosure, native CMS administrator module installation, Linux SSH user and sudo Bee privilege boundary validated.",
         "technology": "Debian 12, Apache 2.4, PHP 8.2, Backdrop CMS 1.27.1, MariaDB 10.11, OpenSSH, Bee 1.x-1.1.0",
@@ -1109,9 +1109,9 @@
       "ci_smoke_workflow": ".github/workflows/dog-business.yml",
       "e2e_ci_type": "dedicated_lab_segmented",
       "published_image": "ghcr.io/10010100111000/attackbox-labs:dog-latest",
-      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-0b14be9f8ea8",
-      "published_commit": "0b14be9f8ea8a316358492658fab7146843f2def",
-      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46995623198"
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:dog-sha-f0cb0bc81c15",
+      "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
     },
     {
       "id": "down",
@@ -2102,7 +2102,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://0xdf.gitlab.io/2025/09/02/htb-race.html",
-      "note": "One Ubuntu 22.04 image backs two independently assessed Challenges. Race Web (Web Security) is mapped to backup-file disclosure, credential-chain disclosure, password-reset token exposure and Twig sandbox escape/code execution; its dedicated E2E validates the web foothold and www-data Web Flag. Race (Linux Privilege Escalation) continues through SSH max and FIFO/TOCTOU Root Flag. The filesystem TOCTOU stage is Linux local privilege escalation, not a Web request-race or Business Logic skill. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI; GHCR publishing was skipped. PR #236 branch CI #47574027090 additionally verifies the normal Grav Admin browser workflow with real Mailpit-backed password reset: administrator login, page create/edit/save, public rendering, deletion and FinderJS removal. The reset email and edited page both persist across a restart of the same target. This run also replays the existing Web/User/Root chain. Target image measured 137,038,438 bytes; GHCR publication remains skipped.",
+      "note": "One Ubuntu 22.04 image backs two independently assessed Challenges. Race Web (Web Security) is mapped to backup-file disclosure, credential-chain disclosure, password-reset token exposure and Twig sandbox escape/code execution; its dedicated E2E validates the web foothold and www-data Web Flag. Race (Linux Privilege Escalation) continues through SSH max and FIFO/TOCTOU Root Flag. The filesystem TOCTOU stage is Linux local privilege escalation, not a Web request-race or Business Logic skill. Versioned Web/User/Root Flags 1.1.0 and both Challenge answer sets passed release CI; GHCR publishing was skipped. PR #236 branch CI #47574027090 additionally verifies the normal Grav Admin browser workflow with real Mailpit-backed password reset: administrator login, page create/edit/save, public rendering, deletion and FinderJS removal. The reset email and edited page both persist across a restart of the same target. This run also replays the existing Web/User/Root chain. Target image measured 137,038,438 bytes. IMPORTANT: the PR #236 merge push auto-published Race before the explicit release gate was added: race-latest and race-sha-f0cb0bc81c15 point to digest sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3 (CI #47575374564). This was unintended; main guard commit 7bdddb87f87360e3f891027ceecd9ab3ae5790b9 now skips automatic Race publication on push. The existing GHCR tags remain present pending manual cleanup if the release is to be withdrawn.",
       "variant_profile": {
         "technology": "Grav CMS 1.7.43 flat-file PHP application, Apache/PHP, phpSysInfo, OpenSSH, cron",
         "initial_discovery": "phpSysInfo Basic Auth and process list reveal the backup job credential",
@@ -2135,7 +2135,11 @@
         "race": "Linux Privilege Escalation"
       },
       "web_challenge_status": "passed_versioned_release_1.1.0",
-      "web_challenge_flag_version": "1.1.0"
+      "web_challenge_flag_version": "1.1.0",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:race-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:race-sha-f0cb0bc81c15",
+      "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
     },
     {
       "id": "shocker",
@@ -2291,7 +2295,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072",
-      "note": "Historical real daloRADIUS 2.2 beta, SNMP, MariaDB (nine RADIUS records), SSH and Mosh. Independent non-root network client confirmed both active objectives: SSH authenticated as svcMosh and read /home/svcMosh/user.txt; genuine sudo mosh-server with interactive UDP mosh-client at UID 0 read /root/root.txt, exact matches to immutable manifest and three Challenge answers. Staged Flag CI https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072; merged main PR #146 at 9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c; GHCR https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028. Discovery/credential recovery from initial SNMP and complete native Web CRUD remain untested. Full-chain E2E remains configured, while staged_flag_e2e.status is passed. PR #236 branch target checks #47574027186 also verify the native daloRADIUS subscriber create/edit/delete forms over HTTP with disposable data. This does not validate the complete SNMP-to-credential discovery chain or the remaining daloRADIUS workflows; full-chain status therefore remains configured.",
+      "note": "Historical real daloRADIUS 2.2 beta, SNMP, MariaDB (nine RADIUS records), SSH and Mosh. Independent non-root network client confirmed both active objectives: SSH authenticated as svcMosh and read /home/svcMosh/user.txt; genuine sudo mosh-server with interactive UDP mosh-client at UID 0 read /root/root.txt, exact matches to immutable manifest and three Challenge answers. Staged Flag CI https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072; merged main PR #146 at 9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c; GHCR https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028. Discovery/credential recovery from initial SNMP and complete native Web CRUD remain untested. Full-chain E2E remains configured, while staged_flag_e2e.status is passed. PR #236 branch target checks #47574027186 also verify the native daloRADIUS subscriber create/edit/delete forms over HTTP with disposable data. This does not validate the complete SNMP-to-credential discovery chain or the remaining daloRADIUS workflows; full-chain status therefore remains configured. PR #236 merge build republished the updated README-backed Lab image as underpass-latest and underpass-sha-f0cb0bc81c15, digest sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97 (CI #47575374564). The staged-vs-full-chain confidence boundary is unchanged.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Apache/PHP daloRADIUS 2.2 beta, MariaDB, net-snmp, OpenSSH, sudo, Mosh",
         "initial_discovery": "UDP 161 SNMP system MIB points to authentic daloRADIUS operator UI",
@@ -2329,7 +2333,11 @@
         "limitation": "SNMP recon, default operator credential discovery and offline hash recovery not replayed; full-chain E2E not asserted",
         "published_main_commit": "9a9a3bfb9a724eda6efcf67bcbb0859a1d2d971c",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46988857028"
-      }
+      },
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:underpass-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:underpass-sha-f0cb0bc81c15",
+      "published_commit": "f0cb0bc81c15670f2423f2fc5224748efdddd1b0",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564"
     },
     {
       "id": "union",
