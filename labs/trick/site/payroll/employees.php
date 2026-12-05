@@ -70,7 +70,7 @@ if ($q !== '') {
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Employees | Payroll</title><link rel="stylesheet" href="/assets/payroll.css"></head>
 <body><main class="dashboard">
-<header class="panel-nav"><strong>Payroll Management System</strong><nav class="menu" aria-label="Payroll navigation"><a href="/dashboard.php">Overview</a><a class="current" href="/employees.php">Employees</a><a href="/payroll.php">Payroll records</a><a href="/logout.php">Sign out</a></nav></header>
+<header class="panel-nav"><strong>Payroll Management System</strong><nav class="menu" aria-label="Payroll navigation"><a href="/dashboard.php">Overview</a><a href="/attendance.php">Attendance</a><a href="/payroll.php">Payroll List</a><a class="current" href="/employees.php">Employee List</a><a href="/department.php">Department List</a><a href="/position.php">Position List</a><a href="#">Allowance List</a><a href="#">Deduction List</a><a href="#">Users</a><a href="/logout.php">Sign out</a></nav></header>
 <?php if ($error): ?><p class="notice error" role="alert"><?= $h($error) ?></p><?php elseif ($notice): ?><p class="notice" role="status"><?= $h($notice) ?></p><?php endif; ?>
 <section class="panel wide"><p class="kicker">HUMAN RESOURCES</p><h1><?= $form['id'] ? 'Edit employee' : 'Employee directory' ?></h1><p class="muted">Create and maintain employee records, departments and monthly salary details.</p>
 <form action="/employees.php" method="post" class="record-form">
