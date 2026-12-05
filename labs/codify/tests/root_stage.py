@@ -114,10 +114,22 @@ exit "$backup_status"
         monitor_status = re.search(r"__MONITOR_STATUS=(\d+)", output)
         require(monitor_status is not None and monitor_status.group(1) == "0",
                 "the unprivileged /proc monitor did not observe a MySQL client process: " + output[-3000:])
-        observed = re.search(r"/usr/bin/mysql\s+.*?-p([^\s]+)", output)
-        require(observed is not None, "the MySQL process arguments did not expose a password: " + output[-3000:])
-        require(observed.group(1) == ROOT_PASSWORD,
-                "the captured MySQL process argument did not match the database credential")
+        observed_line = next(
+            (line.strip() for line in output.splitlines()
+             if line.strip().startswith("/usr/bin/mysql ")),
+            ""
+        )
+        require(observed_line, "the MySQL process arguments were not captured: " + output[-3000:])
+        password_args = [
+            arg[2:] for arg in observed_line.split()
+            if arg.startswith("-p") and len(arg) > 2
+        ]
+        require(password_args, "the MySQL process line did not contain an attached -p value")
+        require(
+            password_args[0] == ROOT_PASSWORD,
+            "the captured MySQL password argument length did not match the expected credential length "
+            + f"(captured={len(password_args[0])}, expected={len(ROOT_PASSWORD)})"
+        )
         print("PASS: the Bash glob comparison accepts wildcard input.", flush=True)
         print("PASS: joshua observes the real MySQL password in /proc process arguments.", flush=True)
 
