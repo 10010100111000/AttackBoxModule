@@ -39,7 +39,14 @@ def main():
     anonymous = requests.Session()
     home = anonymous.get(TARGET, timeout=10)
     require(home.status_code == 200 and "Chemistry CIF Analyzer" in home.text, "Landing page failed")
-    require(anonymous.get(TARGET + "/static/styles.css", timeout=10).status_code == 200, "Public CSS failed")
+    for href in ('href="/login"', 'href="/register"'):
+        require(href in home.text, "Landing page navigation is missing " + href)
+    login_page = anonymous.get(TARGET + "/login", timeout=10)
+    register_page = anonymous.get(TARGET + "/register", timeout=10)
+    require(login_page.status_code == 200 and 'name="password"' in login_page.text, "Login page failed")
+    require(register_page.status_code == 200 and "Create an account" in register_page.text, "Registration page failed")
+    css = anonymous.get(TARGET + "/static/styles.css", timeout=10)
+    require(css.status_code == 200 and "@media(max-width:600px)" in css.text, "Public responsive CSS failed")
     require(
         anonymous.get(TARGET + "/dashboard", allow_redirects=False, timeout=10).status_code == 302,
         "Dashboard must require login",
@@ -52,6 +59,13 @@ def main():
         "Example CIF download failed",
     )
     require(sample.text.startswith("data_Example"), "Example CIF content is not the expected structure")
+    static_sample = anonymous.get(TARGET + "/static/example.cif", timeout=10)
+    require(
+        static_sample.status_code == 200
+        and static_sample.text.startswith("data_Example")
+        and static_sample.content == sample.content,
+        "The visible dashboard example.cif link does not return the same sample file",
+    )
 
     registered = anonymous.post(
         TARGET + "/register",
@@ -63,6 +77,8 @@ def main():
         registered.status_code == 200 and "Your Structures" in registered.text,
         "Registration did not create and log in the new account",
     )
+    for marker in ('href="/dashboard"', 'href="/logout"', 'href="/static/example.cif"', 'action="/upload"'):
+        require(marker in registered.text, "Dashboard is missing visible control " + marker)
 
     duplicate = anonymous.post(
         TARGET + "/register",
@@ -137,6 +153,11 @@ def main():
     require(analysis.status_code == 200, "Structure analysis page failed")
     for expected in ("Reduced formula", "H1 O1", "Lattice Parameters", "Density", "Atomic sites"):
         require(expected in analysis.text, "Structure analysis omitted " + expected)
+    require(
+        'href="/dashboard"' in analysis.text and 'href="/logout"' in analysis.text
+        and "Back to Dashboard" in analysis.text,
+        "Structure view is missing its Dashboard/Logout navigation",
+    )
 
     other = requests.Session()
     other_user = "isolation-" + uuid.uuid4().hex[:10]
@@ -151,6 +172,10 @@ def main():
 
     disposable = upload(anonymous, "delete-me.cif", sample.content)
     disposable_id = structure_id(disposable.text, "delete-me.cif")
+    require(
+        f'action="/delete_structure/{disposable_id}"' in disposable.text,
+        "Dashboard is missing the visible Delete action for the uploaded structure",
+    )
     deleted = anonymous.post(
         TARGET + "/delete_structure/" + disposable_id,
         allow_redirects=True,
