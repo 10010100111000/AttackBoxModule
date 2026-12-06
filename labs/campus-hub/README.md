@@ -7,6 +7,8 @@
 
 **长期设计基准：** [数字校园业务规划](DIGITAL_CAMPUS_PLAN.md)、[多技术栈与开源项目引用策略](IMPLEMENTATION_POLICY.md)、[业务逻辑漏洞完整覆盖矩阵](BUSINESS_LOGIC_COVERAGE.md)。
 
+**迎新专项研究：** [中国高校迎新系统业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。已对照多所高校 2025/2026 级官方指南，确认账号标识、初始密码、激活流程和网上预报到业务存在差异。
+
 **当前扩展研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。该文档记录真实漏洞来源、上游修复差异、业务流程设计、SQLite 并发约束和首批 E2E 计划；其中候选均未计入已实现 Challenge。
 
 **身份架构与实现：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。`lab/campus-hub-sso` 已实现 Campus IDP、五个逻辑 SP、独立会话和授权码流程；[SSO 漏洞专项研究](SSO_VULNERABILITY_RESEARCH.md) 已核对真实漏洞来源，故意漏洞 Challenge 尚未加入。当前 SSO 0.1 仍是同一 PHP 应用内的逻辑 SP，跨语言/独立 Origin SSO 是后续阶段。
