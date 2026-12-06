@@ -95,8 +95,7 @@ jobs:
             if (posix_geteuid() !== 0) exit(1);
             echo "Flag seed files exist: PASS\n";
           '
-          docker exec pollution-target test "$(stat -c '%a' /root/root.txt)" = "600"
-          docker exec pollution-target test "$(stat -c '%a' /home/victor/user.txt)" = "640"
+          docker exec pollution-target sh -ec 'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
 
       - name: Capture diagnostics
         if: always()
