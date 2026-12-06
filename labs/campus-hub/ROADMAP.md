@@ -1,9 +1,9 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 0.2 漏洞 Challenge 尚未实现。商城交易研究已完成，等待 SSO 漏洞阶段后再进入实现。  
+**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。长期应用允许 PHP、Python、Node.js 多技术栈。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
-**完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。该矩阵是漏洞分类、当前覆盖状态、后续研究优先级、业务模块与验收标准的长期索引；本 ROADMAP 记录具体候选与研究进度。
+**完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。\n\n**应用架构基线：** [数字校园业务规划](DIGITAL_CAMPUS_PLAN.md) 与 [多技术栈与开源项目引用策略](IMPLEMENTATION_POLICY.md)。
 
 **本轮研究文档：** [校园商城与交易系统研究](COMMERCE_RESEARCH.md)。已核对 Paymenter、Sylius、Vendure、Craft Commerce 的真实公告/修复差异，并结合 OWASP 与 PortSwigger 案例确定第一轮业务模型、漏洞候选和并发验收方式。
 
@@ -24,7 +24,7 @@
 - CI：<https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422>
 - 结果：<badge>PASS</badge>；镜像 116,880,827 bytes，运行内存 14.59 MiB / 384 MiB，1 PID。
 
-**实现边界：** 这是同一 PHP + SQLite + 单容器中的逻辑 SP，不是独立域名的生产级身份平台；授权码流程用于教学，明确不宣称符合 OAuth 2.0 / OIDC。
+**实现边界：** 这是同一 PHP + SQLite + 单容器中的逻辑 SP，不是独立进程/Origin 的跨技术栈 SSO；授权码流程用于教学，明确不宣称符合 OAuth 2.0 / OIDC。
 
 ## 1. 已确认的第一阶段边界
 
@@ -107,8 +107,13 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 
 ## 5. 继续遵守的技术约束
 
-- 不引入大型前端框架或 PHP 全栈框架。
-- 不拆成多个独立靶场服务；继续使用一个 PHP 应用、一个 SQLite 数据库和一个 Docker 镜像。
+- 当前 CampusHub PHP 应用保留现有 PHP 8.3 + SQLite + 单镜像实现，不为多技术栈而重写。
+- 新增独立业务应用可选择 PHP、Python 或 Node.js；一个业务应用一个清晰的 Docker 部署单元。
+- 一个 Lab 在确有跨应用/跨栈教学价值时可以包含多个互联容器；不默认引入 Kubernetes、Service Mesh 或大型基础设施。
+- 小型开源项目可作为源码/流程参考；大型图书馆、教务和门户项目优先抽取业务模型、角色与权限体系，由 TTP 轻量实现。
+- 代码复用前检查 LICENSE；无明确许可的项目只作业务参考，不复制源码。
+- 基础设施漏洞必须依赖真实运行时、框架、Web Server、依赖或容器配置，不以旧版本号或伪接口冒充漏洞。
+- 跨语言 SSO 应在独立进程和不同 Origin 中使用成熟 OIDC Provider/Client 库；当前 SSO 0.1 只算单应用逻辑 SP 基线。
 - 页面以简体中文为主，业务操作可正常使用。
 - 真实漏洞逻辑优先；如果原漏洞依赖特定框架机制，必须说明这是报告驱动的教学改编，不能宣称为原始代码复现。
 - 保持每个阶段可独立放 Flag；多个漏洞可以在同一个业务模块中形成连续路径。
