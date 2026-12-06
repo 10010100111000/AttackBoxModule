@@ -1,0 +1,105 @@
+name: Pollution manual player-path validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pollution-player-path-manual
+  cancel-in-progress: false
+
+jobs:
+  player-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify fixed release manifest
+        run: python3 labs/pollution/scripts/generate_release.py --version 0.1.0 --check
+
+      - name: Build target image
+        run: docker build --pull -t ttp-pollution:manual -f labs/pollution/Dockerfile labs/pollution
+
+      - name: Check PHP, Node and Python syntax
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint bash ttp-pollution:manual -ec '
+            find /var/www/collect /var/www/developers /var/www/forum /opt/pollution -type f -name "*.php" -print0 |
+              xargs -0 -n1 php -l
+            node --check /root/pollution_api/index.js
+            node --check /root/pollution_api/db.js
+          '
+          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
+
+      - name: Create isolated lab network
+        run: docker network create --internal pollution-manual-net
+
+      - name: Start one target container
+        run: |
+          set -euo pipefail
+          docker run -d --name pollution-target --network pollution-manual-net \
+            --network-alias pollution-target \
+            --network-alias collect.htb \
+            --network-alias forum.collect.htb \
+            --network-alias developers.collect.htb \
+            --memory 1536m --cpus 1.5 --pids-limit 256 \
+            --security-opt no-new-privileges \
+            ttp-pollution:manual
+
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' pollution-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then
+              echo "Pollution target health: PASS"
+              exit 0
+            fi
+            if [ "$state" = unhealthy ]; then
+              docker logs pollution-target
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs pollution-target
+          echo "Pollution target did not become healthy" >&2
+          exit 1
+
+      - name: Build independent player-path client
+        run: docker build -t ttp-pollution-player -f labs/pollution/tests/Dockerfile.attacker labs/pollution/tests
+
+      - name: Run complete player path from Collect to root
+        run: |
+          set -euo pipefail
+          WEB_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["web"])')
+          USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["user"])')
+          ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["root"])')
+          docker run --rm --network pollution-manual-net --network-alias pollution-attacker \
+            -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            -e DB_PASSWORD='Str0ngP4ssw0rdB*12@1' \
+            -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
+            ttp-pollution-player
+
+      - name: Verify fixed flag placement and protected file permissions
+        run: |
+          set -euo pipefail
+          docker exec pollution-target test "$(stat -c '%a' /root/root.txt)" = "600"
+          docker exec pollution-target test "$(stat -c '%a' /home/victor/user.txt)" = "640"
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs pollution-target 2>&1 | tail -n 160 || true
+          docker stats --no-stream pollution-target || true
+          docker image inspect ttp-pollution:manual --format 'Pollution image bytes: {{.Size}}' || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f pollution-target >/dev/null 2>&1 || true
+          docker network rm pollution-manual-net >/dev/null 2>&1 || true
