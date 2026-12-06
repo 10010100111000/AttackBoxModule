@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UHC September Qualifiers | Registration</title><link rel="stylesheet" href="/style.css"></head>
 <body>
 <div class="container"><h1 class="page-title">Join the UHC - September Qualifiers</h1></div>
 <section class="dark-section">
