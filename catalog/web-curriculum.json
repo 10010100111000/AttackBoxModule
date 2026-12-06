@@ -3399,8 +3399,8 @@
         "business_logic.authorization-scope"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680196980",
-      "note": "Campus Orientation 0.3.0: predictable default-credential Challenge passed dedicated HTTP acceptance. CI #47680196980 passed Flag manifest and static phone-binding checks, 4 OTP/SMS unit tests including browser-session inbox isolation (same session can see OTPs it initiated for different account records; other sessions cannot), existing activation HTTP checks, desktop Chromium, and restart persistence. The second phone-verification identity-binding Challenge is implemented as a report-driven adaptation: the OTP is verified for the current student's session and proposed new phone, but the final handler omits the verified_account_id vs selected student account comparison. Password recovery is present. The complete cross-account phone-change -> recovery -> target private Flag chain still lacks automated player-side E2E evidence; keep full-lab status partial. Cross-Origin OIDC and manual review remain pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681177568",
+      "note": "Campus Orientation 0.3.0: predictable default-credential Challenge passed dedicated HTTP acceptance. CI #47681177568 passed Flag manifest and static phone-binding checks, 4 OTP/SMS unit tests including browser-session inbox isolation (same browser session can see OTPs it initiated for different account records; other sessions cannot), activation HTTP, ordinary business HTTP, desktop Chromium and restart persistence. Image 230,782,554 bytes; runtime 16.95 MiB / 384 MiB, 11 PIDs. The second phone-verification identity-binding Challenge is implemented as a report-driven adaptation: OTP is verified for the current student's session and proposed new phone, but the final handler omits the verified_account_id vs selected target account comparison. Password recovery is present. The complete cross-account phone-change -> recovery -> target private Flag chain still lacks automated player-side E2E evidence; keep full-lab status partial. Cross-Origin OIDC and manual review remain pending.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
         "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
@@ -3409,7 +3409,7 @@
         "incremental_learning_value": "Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs",
         "confidence": "first_challenge_http_ci_passed; second_challenge_static_and_session_inbox_ci_passed; full_second_chain_pending; manual_review_and_oidc_pending"
       },
-      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP CI; auth_session.password-reset and business_logic.authorization-scope implemented; SMS inbox session isolation tested; full second chain pending",
+      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP CI; auth_session.password-reset and business_logic.authorization-scope implemented; SMS inbox browser-session isolation tested; full second chain pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -3421,8 +3421,8 @@
       },
       "e2e_ci_status": "partial",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680196980",
-      "e2e_ci_commit": "ce1a722f036413d42b088a6e7998b58f5861ed94",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681177568",
+      "e2e_ci_commit": "ec8fe82f7f89e01c914359434907c75bc2356a1d",
       "challenge_slugs": [
         "challenges/campus-orientation-default-credentials/新生初始凭据.md",
         "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
