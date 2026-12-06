@@ -12,7 +12,7 @@ MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.trytopwn
 TICKET_NUMBER = os.environ["DELIVERY_TICKET_NUMBER"]
 TICKET_EMAIL = os.environ["DELIVERY_TICKET_EMAIL"]
 MATTERMOST_USERNAME = os.environ["DELIVERY_MATTERMOST_USERNAME"]
-MATTERMOST_PASSWORD = "E2E-Player-Password-2026!"
+MATTERMOST_PASSWORD = os.environ.get("DELIVERY_MATTERMOST_PASSWORD", "E2E-Player-Password-2026!")
 WEB_FLAG = os.environ["DELIVERY_WEB_FLAG"]
 ARTIFACTS = Path("artifacts")
 ARTIFACTS.mkdir(exist_ok=True)
@@ -30,6 +30,8 @@ def check_stylesheets(page, base, minimum=1):
     require(len(links) >= minimum, "Page does not reference its expected stylesheets")
     checked = 0
     for url in links:
+        if not url.startswith(base):
+            continue
         response = page.request.get(url, timeout=20000)
         if response.status == 200 and "text/css" in response.headers.get("content-type", "").lower():
             checked += 1
@@ -92,7 +94,8 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-ticket-thread-desktop.png"), full_page=True)
 
         # A ticket number must not be enough to disclose a thread.
-        wrong_page = context.new_page()
+        wrong_context = browser.new_context(viewport={"width": 1440, "height": 1000})
+        wrong_page = wrong_context.new_page()
         wrong_page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
         wrong_form = wrong_page.locator("form#clientLogin")
         wrong_form.locator('input[name="lemail"]').fill("not-the-ticket-owner@example.net")
@@ -104,6 +107,7 @@ with sync_playwright() as playwright:
                 wrong_page.locator('a[href*="do_verify_email"]').count() == 0,
                 "osTicket exposed the ticket thread to the wrong contact email")
         wrong_page.close()
+        wrong_context.close()
 
         # Sign in through Mattermost's genuine web login and inspect the
         # actual Delivery/Internal channel, not only its REST API.
