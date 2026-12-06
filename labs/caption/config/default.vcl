@@ -1,4 +1,6 @@
-vcl 4.1;
+vcl 4.0;
+
+import std;
 
 backend default {
     .host = "127.0.0.1";
@@ -6,9 +8,14 @@ backend default {
 }
 
 sub vcl_recv {
-    # Keep the authenticated Cookie for the backend, but deliberately use the
-    # normal URL+Host cache key. X-Forwarded-Host is not part of that key.
-    if (req.method == "GET" && req.url == "/firewalls") {
+    unset req.http.proxy;
+
+    if (req.method == "XCGFULLBAN") {
+        ban("req.http.host ~ .*");
+        return (synth(200, "Full cache cleared"));
+    }
+
+    if (req.url ~ "^/firewalls" && req.url ~ "(\\?|\\&)ip=10\\.10\\..*") {
         return (hash);
     }
 
@@ -16,11 +23,10 @@ sub vcl_recv {
 }
 
 sub vcl_backend_response {
-    if (bereq.url == "/firewalls" && beresp.status == 200) {
+    if (bereq.url ~ "^/firewalls" &&
+        bereq.url ~ "(\\?|\\&)ip=10\\.10\\..*" &&
+        beresp.status == 200) {
         set beresp.ttl = 120s;
-        set beresp.grace = 0s;
-        unset beresp.http.Set-Cookie;
-        unset beresp.http.Vary;
         set beresp.http.Cache-Control = "public, max-age=120";
         return (deliver);
     }
@@ -31,9 +37,14 @@ sub vcl_backend_response {
 }
 
 sub vcl_deliver {
-    if (obj.hits > 0) {
+    if (obj.hits == 1) {
         set resp.http.X-Cache = "HIT";
-    } else {
+        std.log("client_ip: " + regsub(req.url, ".*ip=([^&]+)&?.*", "\\1"));
+    }
+
+    if (obj.hits == 0) {
         set resp.http.X-Cache = "MISS";
+    } else {
+        unset resp.http.X-Cache;
     }
 }
