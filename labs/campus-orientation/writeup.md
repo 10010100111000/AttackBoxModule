@@ -87,4 +87,4 @@ OTP 验证状态保存在当前 Session 中，并且记录了验证账号和手�
 
 最终处理器必须确认 verified_account_id 与 target.account_id 完全一致。不能依赖客户端隐藏字段，也不能仅凭“当前 Session 已经验证过手机”就授权修改任意学生记录。
 
-本题是对 SMS Alert CVE-2026-15014 根因的报告驱动教学重建，不是原插件源码复现。
+本题参考 [SMS Alert CVE-2026-15014 / GHSA-6h5p-ffrw-w4fc](https://github.com/advisories/GHSA-6h5p-ffrw-w4fc)，但不是原插件源码复现。原漏洞无需登录，根因是 Session 中的手机号验证布尔状态没有绑定到实际验证的手机号；TTP 版本要求先完成第一道题，保留 OTP 对账号、手机号、用途和 Session 的绑定，仅在最终手机号变更时遗漏已验证账号与目标账号的比较。因此这是一道同类身份绑定缺陷的教学改编，而非声称复现原 CVE。
