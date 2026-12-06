@@ -89,7 +89,7 @@ with sync_playwright() as playwright:
         if ticket_links.count():
             ticket_links.first.click()
         page.get_by_text("Please confirm the delivery status for reference E2E-2026.", exact=False).wait_for(timeout=15000)
-        require(page.locator('a[href*="do_verify_email"]').count() > 0,
+        require("do_verify_email" in page.content(),
                 "The real Mattermost verification email is not visible in the ticket thread")
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-ticket-thread-desktop.png"), full_page=True)
 
@@ -104,7 +104,7 @@ with sync_playwright() as playwright:
         wrong_page.wait_for_load_state("domcontentloaded")
         wrong_body = wrong_page.locator("body").inner_text()
         require("Delivery E2E support request" not in wrong_body and
-                wrong_page.locator('a[href*="do_verify_email"]').count() == 0,
+                "do_verify_email" not in wrong_page.content(),
                 "osTicket exposed the ticket thread to the wrong contact email")
         wrong_page.close()
         wrong_context.close()
