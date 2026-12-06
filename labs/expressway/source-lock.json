@@ -112,7 +112,8 @@
     "The TFTP Cisco configuration is a static, readable artifact and is not a separate exploitation gate or Flag stage.",
     "Squid is installed but not started; its historical access log is retained to preserve the host-discovery clue.",
     "The IPsec tunnel itself is optional for the original attack path; IKE Aggressive Mode hash capture and credential reuse are the intended initial access.",
-    "Debian 13 Trixie splits legacy ipsec.conf support from the new charon-systemd stack. The image explicitly installs strongswan-charon alongside strongswan-starter so the legacy ipsec.conf responder is actually present."
+    "Debian 13 Trixie splits legacy ipsec.conf support from the new charon-systemd stack. The image explicitly installs strongswan-charon alongside strongswan-starter so the legacy ipsec.conf responder is actually present.",
+    "The strongSwan responder requires CAP_NET_ADMIN to manage XFRM policies in its own isolated network namespace. This is a narrowly scoped container capability, not privileged mode or host networking; the platform runtime must preserve this requirement."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
@@ -122,8 +123,8 @@
   ],
   "verification": {
     "image_build": "pending",
-    "target_health": "pending",
-    "ike_aggressive_handshake": "pending_after_charon_package_fix",
+    "target_health": "pending_with_NET_ADMIN",
+    "ike_aggressive_handshake": "pending_with_NET_ADMIN",
     "ike_psk_offline_recovery": "pending",
     "ssh_credential_reuse": "pending",
     "user_flag_read": "pending",
@@ -137,5 +138,11 @@
     "push_pull_request": "smoke_only",
     "manual_player_path_workflow": ".github/workflows/expressway-player-path.yml",
     "release_gate": "manual_player_path_must_pass_before_release"
+  },
+  "runtime_requirements": {
+    "container_capabilities": [
+      "NET_ADMIN"
+    ],
+    "reason": "strongSwan kernel-netlink must install IPsec policy/state in the target's isolated network namespace; no privileged mode, host networking or host mounts are required."
   }
 }
