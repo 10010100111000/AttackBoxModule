@@ -119,6 +119,8 @@ def get_role_token() -> str:
     logged_in = forum.post(FORUM + "/member.php", data=login_fields, timeout=15, allow_redirects=True)
     check(logged_in.status_code == 200, "MyBB member login completes")
 
+    direct_upload = forum.get(FORUM + "/uploads/proxy_history.txt", timeout=15)
+    check(direct_upload.status_code in (403, 404), "Burp history cannot be fetched directly from the uploads directory")
     board = forum.get(FORUM + "/forumdisplay.php?fid=2", timeout=15)
     check("I had problems with the Pollution API" in board.text, "Employee forum contains the API investigation thread")
     thread_ids = re.findall(r"showthread\.php\?tid=(\d+)", board.text)
