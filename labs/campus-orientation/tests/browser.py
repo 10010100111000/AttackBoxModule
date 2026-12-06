@@ -111,7 +111,10 @@ with sync_playwright() as p:
         mobile.goto(BASE+route,wait_until="networkidle")
         assert mobile.get_by_role("heading",name=heading).is_visible(), route
         assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), route
-    mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-mobile-phone-change.png"),full_page=True)
+        if route=="/portal/phone-change":
+            mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-mobile-phone-change.png"),full_page=True)
+        if route=="/portal/green-channel":
+            mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-mobile-green-channel.png"),full_page=True)
     mobile_context.close()
 
     mobile_staff=[
