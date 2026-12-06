@@ -145,7 +145,7 @@ def main():
             alice_id = profile_id(alice)
             require(alice_id >= 29, "Alice's browser account unexpectedly overlaps the seeded or smoke accounts")
             expect(alice.get_by_role("heading", name=ALICE_USERNAME)).to_be_visible()
-            expect(alice.locator("nav").get_by_role("link", name="Sign out")).to_be_visible()
+            expect(alice.locator("nav").get_by_role("button", name="Sign out")).to_be_visible()
             alice.screenshot(path=str(ARTIFACTS / "hacknet-profile-hidden-default-desktop.png"), full_page=True)
 
             # Profile editing, visibility controls and a real ImageField upload.
