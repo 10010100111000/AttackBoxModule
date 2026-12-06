@@ -5,8 +5,8 @@ ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../../.." && pwd)"
 LAB="$ROOT/labs/pollution"
 NETWORK="ttp-pollution-manual-$$"
 TARGET="ttp-pollution-target-$$"
-TARGET_IMAGE="ttp-pollution:manual"
-PLAYER_IMAGE="ttp-pollution-player:manual"
+TARGET_IMAGE="ttp-pollution:manual-$"
+PLAYER_IMAGE="ttp-pollution-player:manual-$"
 
 cleanup() {
     docker rm -f "$TARGET" >/dev/null 2>&1 || true
