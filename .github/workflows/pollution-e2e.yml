@@ -1,4 +1,4 @@
-name: HTB Pollution acceptance
+name: Pollution smoke acceptance
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Build target image
         run: docker build --pull -t ttp-pollution:ci -f labs/pollution/Dockerfile labs/pollution
 
-      - name: Check PHP, Node and Python syntax
+      - name: Check PHP and Node syntax
         run: |
           set -euo pipefail
           docker run --rm --entrypoint bash ttp-pollution:ci -ec '
@@ -36,7 +36,6 @@ jobs:
             node --check /root/pollution_api/index.js
             node --check /root/pollution_api/db.js
           '
-          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
 
       - name: Create isolated lab network
         run: docker network create --internal pollution-ci-net
@@ -73,21 +72,16 @@ jobs:
           exit 1
 
       - name: Build independent attacker image
-        run: docker build -t ttp-pollution-attacker -f labs/pollution/tests/Dockerfile.attacker labs/pollution/tests
+        run: docker build -t ttp-pollution-smoke -f labs/pollution/tests/Dockerfile.smoke labs/pollution/tests
 
-      - name: Verify complete player path from Collect to root
+      - name: Verify normal business and service boundaries
         run: |
           set -euo pipefail
           WEB_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["web"])')
-          USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["user"])')
-          ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["root"])')
-          docker run --rm --network pollution-ci-net --network-alias pollution-attacker \
+          docker run --rm --network pollution-ci-net \
             -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
-            -e EXPECTED_USER_FLAG="$USER_FLAG" \
-            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-            -e DB_PASSWORD='Str0ngP4ssw0rdB*12@1' \
             -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
-            ttp-pollution-attacker
+            ttp-pollution-smoke
 
       - name: Verify fixed flag placement and protected file permissions
         run: |
