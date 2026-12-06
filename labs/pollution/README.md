@@ -44,7 +44,7 @@ Container root is not host root. The Node API runs as root only inside this isol
 ## Business behavior requirements
 
 - Collect site: public home, about, services, contact, registration, login, dashboard and sign-out.
-- Employee forum: real MyBB install, registration/login, forum index, thread list, thread view and authenticated attachment download.
+- Employee forum: real MyBB install, registration/login, forum index, thread list, thread view and authenticated attachment download. The Burp history file is denied at its direct static URL and must be retrieved through MyBB's permission-checked attachment handler.
 - Admin flow: token-protected role update and XML-based API management proxy. Invalid tokens and malformed XML must fail normally.
 - Developers portal: Apache Basic Auth, separate application login, dashboard, project/docs/status/account pages and sign-out.
 - Internal API: documentation, registration, login, client route, admin message listing and message submission.
