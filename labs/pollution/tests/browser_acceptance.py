@@ -96,13 +96,6 @@ with sync_playwright() as p:
     with page.expect_response(lambda response: "attachment.php?aid=" in response.url) as info: attachment.click()
     response=info.value; body=response.body()
     ok(response.status==200 and b"<items" in body,"MyBB authenticated attachment returns the real Burp XML")
-    direct=page.request.get(FORUM+"/uploads/proxy_history.txt"); ok(direct.status in (403,404),"MyBB blocks direct attachment URL")
-    attachment=page.locator('a[href*="attachment.php?aid="]').first; ok(attachment.count()==1,"MyBB attachment handler link")
-    with page.expect_response(lambda response: "attachment.php?aid=" in response.url) as response_info: attachment.click()
-    response=response_info.value; body=response.body()
-    ok(response.status==200 and b"<items" in body,"MyBB authenticated attachment returns the real Burp XML")
-    shot(page,"forum-thread.png")
-
     print("[3/3] Developer portal",flush=True)
     guest=p.request.new_context()
     ok(guest.get(DEV+"/health.php").status==401,"Developer Basic Auth required"); guest.dispose()
