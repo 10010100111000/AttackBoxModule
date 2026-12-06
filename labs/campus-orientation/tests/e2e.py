@@ -191,7 +191,7 @@ def main():
     except urllib.error.HTTPError as error:
         assert error.code==403
 
-    print("PASS: activation, identity-tampering rejection, role boundaries, and session-scoped anonymous SMS inbox")
+    print("PASS: Challenge 1 foothold, cross-account phone change, password recovery, target private Flag, SMS session isolation, and staff role/data boundaries")
 
 if __name__=="__main__":
     main()
