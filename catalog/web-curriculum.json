@@ -1873,7 +1873,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300",
-      "note": "真实 OpenNetAdmin 18.1.1 原生 xajax 命令注入 → www-data → ONA MySQL 凭据复用 → Jimmy SSH → 52846 loopback 内部 PHP 应用 → Joanna RSA 私钥 → sudo nano UID 0。单实例独立非 root 攻击端完整取得与固定 Manifest 0.1.0、镜像种子和三个 Challenge 答案一致的 User/Root Flag。修复上游 ONA MySQL Session Handler 在 PHP 7.2 下把缺失会话返回 false 的兼容问题，保留真实 MySQL-backed session 和原生 admin/login/logout；不使用模拟认证。真实内部 PHP 原始源码不可得，行为重建已明确披露。完整 E2E #47614719300 通过；PR #235 合并到 main。GHCR 发布 openadmin-latest 与 openadmin-sha-84967dd5275a，digest sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2。目标镜像 132,124,211 bytes，运行内存 214.5 MiB / 768 MiB，44 PIDs。",
+      "note": "真实 OpenNetAdmin 18.1.1 原生 xajax 命令注入 → www-data → ONA MySQL 凭据复用 → Jimmy SSH → 52846 loopback 内部 PHP 应用 → Joanna RSA 私钥 → sudo nano UID 0。单实例独立非 root 攻击端完整取得与固定 Manifest 0.1.0、镜像种子和三个 Challenge 答案一致的 User/Root Flag。修复上游 ONA MySQL Session Handler 在 PHP 7.2 下把缺失会话返回 false 的兼容问题，保留真实 MySQL-backed session 和原生 admin/login/logout；不使用模拟认证。真实内部 PHP 原始源码不可得，行为重建已明确披露。完整 E2E #47614719300 通过；PR #235 合并到 main。GHCR 发布 openadmin-latest 与 openadmin-sha-84967dd5275a，digest sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2。目标镜像 132,145,492 bytes，运行内存 214.5 MiB / 768 MiB，44 PIDs。",
       "variant_profile": {
         "technology": "Ubuntu 18.04, Apache, PHP 7.2, MySQL, OpenNetAdmin 18.1.1, xajax, OpenSSH, loopback PHP-FPM, nano",
         "initial_discovery": "OpenNetAdmin 18.1.1 standalone interface and unauthenticated xajax window_submit endpoint",
