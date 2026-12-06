@@ -96,21 +96,29 @@ def get_role_token() -> str:
     check(page.status_code == 200, "MyBB registration page is available")
     parser = Inputs()
     parser.feed(page.text)
+    if "agree" in parser.values:
+        agreement_fields = dict(parser.values)
+        agreement_fields.update({"action": "register", "step": "agreement"})
+        page = forum.post(FORUM + "/member.php", data=agreement_fields, timeout=15, allow_redirects=True)
+        check(page.status_code == 200 and "regsubmit" in page.text, "MyBB terms agreement opens the registration form")
+        parser = Inputs()
+        parser.feed(page.text)
     username = "forum_" + secrets.token_hex(4)
     password = "Forum-CI-" + secrets.token_urlsafe(10)
     email = username + "@example.test"
     fields = dict(parser.values)
     fields.update({
         "action": "do_register",
+        "step": "registration",
         "username": username,
         "password": password,
         "password2": password,
         "email": email,
         "email2": email,
-        "acceptterms": "1",
+        "regsubmit": fields.get("regsubmit", "Submit Registration"),
     })
     registered = forum.post(FORUM + "/member.php", data=fields, timeout=20, allow_redirects=True)
-    check(registered.status_code == 200, "MyBB registration request completes")
+    check(registered.status_code == 200 and "successfully registered" in registered.text.lower(), "MyBB registration request creates a member")
     login_page = forum.get(FORUM + "/member.php?action=login", timeout=15)
     login_parser = Inputs()
     login_parser.feed(login_page.text)
