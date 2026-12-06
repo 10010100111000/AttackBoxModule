@@ -65,6 +65,13 @@ jobs:
       - name: Syntax-check generator and independent player
         run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py
 
+      - name: Install desktop Chromium for browser acceptance
+        run: |
+          python3 -m venv .venv-browser
+          . .venv-browser/bin/activate
+          python -m pip install --disable-pip-version-check playwright==1.52.0
+          python -m playwright install --with-deps chromium
+
       - name: Build one BountyHunter target image with baked Flags
         run: |
           docker build --pull --progress=plain -t ttp-bountyhunter:e2e -f labs/bountyhunter/Dockerfile labs/bountyhunter
@@ -75,7 +82,8 @@ jobs:
           set -euo pipefail
           docker network create --internal bountyhunter-e2e
           docker run -d --name bountyhunter-target --network bountyhunter-e2e \
-            --network-alias bountyhunter-target --memory 192m --cpus 1 --pids-limit 128 \
+            --network-alias bountyhunter-target -p 127.0.0.1:18080:80 \
+            --memory 192m --cpus 1 --pids-limit 128 \
             ttp-bountyhunter:e2e >/dev/null
           ready=0
           for attempt in $(seq 1 60); do
@@ -89,6 +97,24 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+
+      - name: Run real desktop Chromium page and form acceptance
+        run: |
+          set -euo pipefail
+          . .venv-browser/bin/activate
+          TARGET_URL=http://127.0.0.1:18080 python labs/bountyhunter/tests/browser_acceptance.py
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bountyhunter-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Verify baked Flag permissions
+        run: |
           docker exec bountyhunter-target sh -ec '
             test "$(stat -c "%U:%a" /home/development/user.txt)" = "development:640"
             test "$(stat -c "%U:%a" /root/root.txt)" = "root:600"
