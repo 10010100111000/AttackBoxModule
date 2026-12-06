@@ -1,6 +1,6 @@
 # TTP Academy — 新生迎新与网上预报到
 
-**状态：** 0.3.0 两道认证 Challenge 已实现。第一题完整 HTTP 验收通过；第二题路由与身份绑定静态约束通过 CI，但跨账号手机号变更→密码找回→目标通知的完整玩家链尚未自动化验收。跨技术栈 OIDC 尚未交付。  
+**状态：** 0.3.0 两道认证 Challenge 已实现。第一题完整 HTTP 验收通过；第二题的业务路由、OTP Session 隔离和身份绑定静态约束已纳入 CI。跨账号完整玩家链仍待独立 E2E 验收。跨技术栈 OIDC 尚未交付。  
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
@@ -21,7 +21,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.3.0 CI：** [Run #47640460083](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640460083) 全部通过：Flag Manifest / 静态身份绑定约束、OTP 单元测试、第一题 HTTP 验收、普通业务 HTTP、桌面 Chromium 和重启持久化。镜像 230,781,346 bytes；运行样本 16.79 MiB / 384 MiB、11 PIDs。第二题完整跨账号 E2E 尚未通过自动化验证。
+**0.3.0 基线 CI：** [Run #47640866672](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640866672) 通过。后续改进包括新手机号验证表单、按账号与 Session 隔离的短信收件箱，以及更严格的第二题静态约束；这些改动等待新一轮 CI。镜像基线 230,781,346 bytes；运行样本 16.79 MiB / 384 MiB、11 PIDs。
 
 ## 2. 测试账号
 
@@ -42,7 +42,7 @@
 
 ## 3. SMS 传输
 
-默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。登录新生账号后，/lab/sms-inbox 只显示该账号登记手机号的消息；不能查询其他学生的验证码。它不是目标应用的身份服务，也不代表真实运营商。
+默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。登录新生账号后，/lab/sms-inbox 只显示当前账号、当前 Session 发起的测试短信；不能查询其他学生或其他会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
 
 如需真实短信，可配置 SMS_TRANSPORT=twilio、TWILIO_ACCOUNT_SID、TWILIO_AUTH_TOKEN 和 TWILIO_FROM。不得把凭据提交到仓库。短信验证码不通过激活 HTTP 响应返回。
 

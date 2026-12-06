@@ -23,6 +23,11 @@ db.exec([
 "CREATE TABLE IF NOT EXISTS audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_id INTEGER REFERENCES accounts(id), actor_role TEXT NOT NULL, action TEXT NOT NULL, target_account_id INTEGER REFERENCES accounts(id), details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);"
 ].join('\n'));
 
+const smsColumns=new Set(db.prepare('PRAGMA table_info(sms_messages)').all().map(column=>column.name));
+if(!smsColumns.has('account_id'))db.exec('ALTER TABLE sms_messages ADD COLUMN account_id INTEGER REFERENCES accounts(id)');
+if(!smsColumns.has('session_hash'))db.exec('ALTER TABLE sms_messages ADD COLUMN session_hash TEXT');
+if(!smsColumns.has('purpose'))db.exec('ALTER TABLE sms_messages ADD COLUMN purpose TEXT');
+
 export function hashPassword(password){
   const salt=randomBytes(16).toString('hex');
   return 'scrypt$'+salt+'$'+scryptSync(password,salt,64).toString('hex');

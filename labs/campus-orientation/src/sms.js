@@ -4,7 +4,7 @@ import { db } from './db.js';
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const normalize=value=>String(value||'').replace(/[^\d+]/g,'');
 
-async function deliver(phone,body){
+async function deliver(phone,body,accountId,sessionHash,purpose){
   if(process.env.SMS_TRANSPORT==='twilio'){
     const sid=process.env.TWILIO_ACCOUNT_SID||'',token=process.env.TWILIO_AUTH_TOKEN||'',from=process.env.TWILIO_FROM||'';
     if(!sid||!token||!from)throw new Error('Twilio SMS configuration is incomplete');
@@ -16,7 +16,7 @@ async function deliver(phone,body){
     return;
   }
   if(process.env.SMS_TRANSPORT!=='lab-inbox')throw new Error('Unsupported SMS_TRANSPORT');
-  db.prepare('INSERT INTO sms_messages(phone,body,created_at,delivered) VALUES(?,?,?,1)').run(phone,body,Date.now());
+  db.prepare('INSERT INTO sms_messages(phone,body,created_at,delivered,account_id,session_hash,purpose) VALUES(?,?,?,1,?,?,?)').run(phone,body,Date.now(),accountId,sessionHash,purpose);
 }
 export async function sendOtp(phone,purpose,accountId,sessionHash){
   phone=normalize(phone);
@@ -27,7 +27,7 @@ export async function sendOtp(phone,purpose,accountId,sessionHash){
   const code=String(randomInt(0,1000000)).padStart(6,'0');
   db.prepare('INSERT INTO otp_challenges(account_id,session_hash,phone,purpose,code_hash,attempts,expires_at,created_at) VALUES(?,?,?,?,?,0,?,?)')
     .run(accountId,sessionHash,phone,purpose,hash(code),now+5*60*1000,now);
-  await deliver(phone,'【TTP学院】您的迎新验证码为 '+code+'，5 分钟内有效，请勿向他人透露。');
+  await deliver(phone,'【TTP学院】您的迎新验证码为 '+code+'，5 分钟内有效，请勿向他人透露。',accountId,sessionHash,purpose);
   return {phone,expiresIn:300};
 }
 export function verifyOtp(phone,purpose,code,accountId,sessionHash){
@@ -43,7 +43,7 @@ export function verifyOtp(phone,purpose,code,accountId,sessionHash){
     .run(Date.now(),row.id,accountId,sessionHash,phone,purpose,Date.now());
   return Number(result.changes)===1?{id:Number(row.id),phone}:null;
 }
-export function getTestInbox(phone){
-  return db.prepare('SELECT id,phone,body,created_at FROM sms_messages WHERE phone=? ORDER BY id DESC LIMIT 30').all(normalize(phone));
+export function getTestInboxForSession(accountId,sessionHash){
+  return db.prepare('SELECT id,phone,body,created_at FROM sms_messages WHERE account_id=? AND session_hash=? ORDER BY id DESC LIMIT 30').all(accountId,sessionHash);
 }
 export {normalize};

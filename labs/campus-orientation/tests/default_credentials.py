@@ -9,7 +9,7 @@ from pathlib import Path
 
 BASE="http://127.0.0.1:18080"
 ROOT=Path(__file__).resolve().parents[3]
-MANIFEST=json.loads((ROOT/"labs/campus-orientation/flags/releases/0.2.0.json").read_text())
+MANIFEST=json.loads((ROOT/"labs/campus-orientation/flags/releases/0.3.0.json").read_text())
 EXPECTED_FLAG=MANIFEST["flags"]["default_credentials"]
 
 def browser():
