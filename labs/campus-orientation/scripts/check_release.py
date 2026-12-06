@@ -64,5 +64,7 @@ assert "sendOtp(phone,'orientation-password-reset',student.id,req.session.tokenH
 assert "verifyOtp(phone,'orientation-password-reset',code,student.id,req.session.tokenHash)" in reset_complete
 assert "getTestInboxForSession(req.session.tokenHash)" in app
 assert "clearMobileVerified(req)" in phone_handler
+assert "DELETE FROM sessions WHERE account_id=?" in reset_complete
+assert "UPDATE otp_challenges SET consumed_at=? WHERE account_id=? AND consumed_at IS NULL" in reset_complete
 
 print("Campus Orientation 0.3.0: both Flag mappings, seeded identities, phone-change state and recovery routes verified.")

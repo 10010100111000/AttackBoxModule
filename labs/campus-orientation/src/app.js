@@ -123,10 +123,20 @@ app.post('/forgot-password/complete',requireCsrf,(req,res)=>{
     return page(req,res,'密码重置失败',alert('信息不匹配、验证码无效，或新密码不符合要求。','error')+'<a href="/forgot-password">返回重试</a>',400);
   const challenge=verifyOtp(phone,'orientation-password-reset',code,student.id,req.session.tokenHash);
   if(!challenge)return page(req,res,'密码重置失败',alert('信息不匹配、验证码无效、已过期或已使用。','error')+'<a href="/forgot-password">返回重试</a>',400);
-  db.prepare('UPDATE accounts SET password_hash=?,must_change_password=0 WHERE id=?').run(hashPassword(password),student.id);
-  db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'password_reset','通过绑定手机号完成密码重置')").run(student.id);
-  audit(req,'password_reset_completed',student.id);
-  page(req,res,'密码重置完成',alert('密码已更新，请使用新密码登录。','success')+'<a href="/">返回首页</a>');
+  const now=Date.now();
+  db.exec('BEGIN IMMEDIATE');
+  try{
+    db.prepare('UPDATE accounts SET password_hash=?,must_change_password=0 WHERE id=?').run(hashPassword(password),student.id);
+    db.prepare('DELETE FROM sessions WHERE account_id=?').run(student.id);
+    db.prepare('UPDATE otp_challenges SET consumed_at=? WHERE account_id=? AND consumed_at IS NULL').run(now,student.id);
+    db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'password_reset','通过绑定手机号完成密码重置；已撤销既有会话和待处理验证码')").run(student.id);
+    audit(req,'password_reset_completed',student.id);
+    db.exec('COMMIT');
+  }catch(error){
+    db.exec('ROLLBACK');
+    throw error;
+  }
+  page(req,res,'密码重置完成',alert('密码已更新，其他已登录会话已退出。请使用新密码登录。','success')+'<a href="/">返回首页</a>');
 });
 app.get('/activate',requireStudent,(req,res)=>{
   if(req.user.status==='active')return res.redirect(303,req.user.must_change_password?'/change-password':'/portal');

@@ -16,7 +16,7 @@
 - 新生名单公示：/admission-roster
 - 个人通知：/portal/messages
 - 手机号变更：/portal/phone-change
-- 密码找回：/forgot-password
+- 密码找回：/forgot-password（成功后撤销该账号的既有 Session 与待处理 OTP）
 - 实验短信收件箱（登录后仅查看本人号码）：/lab/sms-inbox
 
 容器端口：8080。只应接入隔离的 Lab 网络。
