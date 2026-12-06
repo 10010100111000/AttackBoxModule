@@ -6,6 +6,7 @@ on:
     branches: [lab/htb-pollution]
     paths:
       - "labs/pollution/tests/full_chain.py"
+      - "labs/pollution/node/index.js"
       - ".github/workflows/pollution-player-path.yml"
 
 permissions:
