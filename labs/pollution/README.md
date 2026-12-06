@@ -1,6 +1,6 @@
 # HTB Pollution — TryToPwn reconstruction
 
-**Status:** implementation underway on `lab/htb-pollution`; not released. The first CI attempt exposed a base-image / Debian snapshot mismatch and then a Dockerfile line-continuation error. A passing image build and player-path E2E are still required.
+**Status:** implementation underway on `lab/htb-pollution`; not released. The target image now builds, starts, passes its health check and completes the MyBB first-boot installation and forum seed. The full player path is still awaiting manual verification.
 
 ## Source and fidelity
 
@@ -61,6 +61,12 @@ The fixed release manifest is `flags/releases/0.1.0.json`. It contains separate 
 
 Do not change a Flag value after the image release has been published. The release checker validates the fixed manifest and the image seed files.
 
+## CI policy and manual player-path validation
+
+The push/PR CI is deliberately smoke-only, matching the platform's Lab policy. It checks image build, PHP/Node syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
+
+The separate `.github/workflows/pollution-player-path.yml` workflow is `workflow_dispatch` only. It is reserved for an explicit manual validation of the complete player path: forum attachment, role token, XXE, Redis session, PHP filter chain, FastCGI-to-victor, User Flag and Node.js prototype pollution to Root Flag. This manual workflow must pass before release; its result must not be confused with the normal CI smoke result.
+
 ## Verification gates
 
 1. Pin and document all source/runtime dependencies; distinguish source-confirmed versions from reconstruction choices.
@@ -68,6 +74,6 @@ Do not change a Flag value after the image release has been published. The relea
 3. Wait for MariaDB, Redis, both PHP-FPM pools, Apache, SSH, MyBB installation and the Node API.
 4. Verify all ordinary business flows and access-control behavior.
 5. Verify Redis is reachable with AUTH, while TCP/9000 and TCP/3000 remain unreachable from another container.
-6. Add independent player-path E2E for XXE, PHP filter chain, FastCGI-to-victor and Node prototype pollution. A Docker build or startup smoke test is not a full-chain pass.
-7. Add Challenge documents, synchronized writeups and competency-catalog updates only after the implemented chain is verified.
+6. Keep push/PR CI limited to smoke checks. Run the separate manual player-path workflow for XXE, PHP filter chain, FastCGI-to-victor and Node prototype pollution; a passing smoke CI is not a full-chain pass.
+7. Add Challenge documents, synchronized writeups and competency-catalog updates only after the manual player-path validation passes.
 8. Do not create a PR or publish a GHCR image until the full acceptance gates pass.
