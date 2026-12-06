@@ -7,14 +7,14 @@ ARG VARNISH_VERSION=6.6.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     autoconf automake build-essential ca-certificates curl libedit-dev \
-    libjemalloc-dev libncurses-dev libnghttp2-dev libpcre2-dev libssl-dev libtool \
+    libjemalloc-dev libncurses-dev libnghttp2-dev libpcre2-dev libtool \
     libunwind-dev pkg-config python3-docutils zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /tmp/build /opt/varnish-stage \
     && curl -fsSL "https://www.haproxy.org/download/2.0/src/haproxy-${HAPROXY_VERSION}.tar.gz" -o /tmp/build/haproxy.tar.gz \
     && tar -xzf /tmp/build/haproxy.tar.gz -C /tmp/build \
-    && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" -j"$(nproc)" TARGET=linux-glibc USE_PCRE2=1 USE_ZLIB=1 USE_OPENSSL=1 \
+    && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" -j"$(nproc)" TARGET=linux-glibc USE_PCRE2=1 USE_ZLIB=1 USE_OPENSSL=0 \
     && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" install PREFIX=/usr/local \
     && curl -fsSL "https://varnish-cache.org/_downloads/varnish-${VARNISH_VERSION}.tgz" -o /tmp/build/varnish.tgz \
     && tar -xzf /tmp/build/varnish.tgz -C /tmp/build \
