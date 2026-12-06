@@ -3379,6 +3379,87 @@
         "challenges/pollution-user/开发平台值班.md": "Linux Privilege Escalation",
         "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
       }
+    },
+    {
+      "id": "caption",
+      "path": "labs/caption",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "http_protocol",
+      "secondary_categories": [
+        "xss",
+        "ssrf",
+        "file_read",
+        "command_injection",
+        "service_pivot",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "cache_poisoning.unkeyed-headers",
+        "cache_poisoning.cross-user-poison",
+        "xss.blind",
+        "request_smuggling.request-tunneling",
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal",
+        "command_injection.escape-context",
+        "service_pivot.ssh-tunneling",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "cache_poisoning.unkeyed-headers",
+        "cache_poisoning.cross-user-poison",
+        "xss.blind",
+        "request_smuggling.request-tunneling",
+        "ssrf.internal-service-chain",
+        "file_read.path-traversal",
+        "command_injection.escape-context",
+        "service_pivot.ssh-tunneling",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47694247574",
+      "note": "HTB Caption hard Linux reconstruction. Dedicated independent network-only E2E #47700382224 passed the complete four-Flag path: GitBucket private-history credential recovery -> shared Varnish X-Forwarded-Host cache poisoning -> real administrator Chromium XSS/session capture -> HAProxy H2C tunnel -> Copyparty 1.8.1 CVE-2023-37474 private-key traversal -> real SSH Margo -> loopback Thrift tunnel -> root-owned command injection -> SUID Bash Root. All Web/Proxy/User/Root answers match immutable release 0.1.0; two independent instances have distinct SSH keys, JWT secrets and administrator passwords; credentials persist across restart; no docker exec or target filesystem access used to retrieve Flags. One Docker target; only SSH/Portal/GitBucket are player-facing. Original Portal source was not published; GitBucket/Varnish/HAProxy exact original patch versions and admin-browser trigger are documented reconstruction boundaries. Web and Proxy are TTP-added checkpoints; User and Root preserve Linux account boundaries. Not yet merged or GHCR-published.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, HAProxy 2.0.3, Varnish 6.6.2, GitBucket 4.40.0, Flask 3.0.1, Copyparty 1.8.1, Apache Thrift Go 0.17.0, OpenSSH",
+        "initial_discovery": "Public Caption Networks portal and GitBucket exposed on separate player-facing ports; default GitBucket credentials lead to private repository history",
+        "key_constraint_or_mechanism": "Unkeyed X-Forwarded-Host is reflected into a shared cached page; HAProxy forwards h2c upgrades; SSRF reaches loopback Copyparty; Thrift interpolates log fields into a root shell command",
+        "attack_path": "GitBucket history -> Margo portal credential -> Varnish cache poison/admin browser XSS -> administrator JWT -> H2C protected-route tunnel -> SSRF/Copyparty traversal -> Margo SSH -> SSH local forward -> Thrift command injection -> root SUID Bash",
+        "incremental_learning_value": "A single connected hard machine teaches cross-user cache poisoning and browser-side XSS, HTTP/2 cleartext request tunneling, SSRF to an internal file service, encoded path traversal, SSH pivoting, and a real Thrift command-injection privilege boundary.",
+        "confidence": "dedicated_independent_network_full_chain_four_flag_ci_passed;original_portal_source_unpublished;component_version_and_admin_trigger_reconstruction_boundaries_documented"
+      },
+      "skill_mapping_stage": "full_independent_player_path_verified_all_four_versioned_flags",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/caption-lab.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47700382224",
+      "e2e_ci_commit": "262811e5eead0b5dcc7dec38570fe04b7ca42326",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/caption-lab.yml",
+      "challenge_slugs": [
+        "challenges/caption-cache-poisoning/Firewall Review.md",
+        "challenges/caption-h2c-tunnel/H2C Tunnel.md",
+        "challenges/caption-file-traversal/Internal File Service.md",
+        "challenges/caption-thrift-command-injection/Log Processing Service.md"
+      ],
+      "challenge_categories": {
+        "challenges/caption-cache-poisoning/Firewall Review.md": "Web Security",
+        "challenges/caption-h2c-tunnel/H2C Tunnel.md": "Web Security",
+        "challenges/caption-file-traversal/Internal File Service.md": "Web Security",
+        "challenges/caption-thrift-command-injection/Log Processing Service.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/caption/flags/releases/0.1.0.json",
+      "image_size_bytes": 2245553287,
+      "runtime_memory_mib": 376.3,
+      "runtime_pids": 335
     }
   ],
   "backlog": [

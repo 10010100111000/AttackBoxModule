@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Router inventory{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4"><div class="section-kicker">OPERATIONS / CONNECTIVITY</div><h1 class="page-title mb-1">Router inventory</h1><p class="text-muted mb-4">Core and edge devices under Caption management.</p>
+<div class="panel-card"><form method="get" class="filter-bar mb-3"><input class="form-control form-control-sm search-input" type="search" name="q" value="{{ search }}" placeholder="Search hostname, site or model"><button class="btn btn-sm btn-outline-secondary" type="submit">Search inventory</button></form>
+<div class="table-responsive"><table class="table caption-table align-middle mb-0"><thead><tr><th>Hostname</th><th>Location</th><th>Platform</th><th>Uptime</th><th>Status</th><th>Last check-in</th></tr></thead><tbody>
+{% for router in routers %}<tr><td><strong>{{ router.hostname }}</strong></td><td>{{ router.site }}</td><td>{{ router.model }}</td><td>{{ router.uptime }}</td><td><span class="state-pill {% if router.status == 'Online' %}state-online{% else %}state-maintenance{% endif %}">{{ router.status }}</span></td><td>{{ router.last_checkin[:16].replace('T', ' ') }}</td></tr>{% else %}<tr><td colspan="6" class="text-muted py-4">No devices match this search.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+{% endblock %}
