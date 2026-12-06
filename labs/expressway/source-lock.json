@@ -30,7 +30,7 @@
     "ike": {
       "version": "IKEv1",
       "mode": "Aggressive Mode",
-      "identity": "ike@expressway.trytopwn.test",
+      "identity": "ike@expressway.trytopwn.test (normalized for TryToPwn; upstream machine-specific DNS name intentionally omitted)",
       "authentication": "pre-shared key",
       "proposal": "3DES / SHA1 / MODP1024",
       "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication; the original scan reported XAUTH and DPD vendor IDs.",
@@ -168,5 +168,12 @@
       "NET_ADMIN"
     ],
     "reason": "strongSwan kernel-netlink must install IPsec policy/state in the target's isolated network namespace; no privileged mode, host networking or host mounts are required."
+  },
+  "domain_normalization": {
+    "namespace": "trytopwn.test",
+    "target_fqdn": "expressway.trytopwn.test",
+    "ike_identity": "ike@expressway.trytopwn.test",
+    "sudo_host_alias": "offramp.expressway.trytopwn.test",
+    "policy": "All player-facing hostnames and service identities are normalized to the TryToPwn namespace. The upstream machine-specific DNS names are intentionally not carried into the reconstruction."
   }
 }
