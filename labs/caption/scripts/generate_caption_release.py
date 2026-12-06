@@ -100,7 +100,7 @@ def main() -> int:
         if not challenge_path.is_file():
             raise SystemExit("Missing Challenge: " + str(challenge_path))
         flag = flags[key]
-        if not re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag):
+        if not re.fullmatch(r"TTP[{][a-z2-7]{16}[}]", flag):
             raise SystemExit("Invalid Flag format for " + key + ": expected TTP{16 lowercase base32 characters}")
         flag_path = LAB / "flags" / (key + ".txt")
         if args.check:
