@@ -9,6 +9,8 @@
 
 **迎新业务研究：** [ORIENTATION_SYSTEM_RESEARCH.md](ORIENTATION_SYSTEM_RESEARCH.md)。已核对中国高校官方迎新指南；迎新账号和初始密码并无统一标准，默认密码猜测/密码喷洒是有现实依据的认证教学候选，尚未实现。
 
+**开源项目评估结论：** 不直接移植旧 JSP 迎新系统；自建 Node.js + Express + SQLite 小型应用更快。开源项目只参考业务流程、角色和数据模型。第一版先实现正常网上预报到和工作人员审核，再研究默认凭据/密码喷洒 Challenge。
+
 **本轮研究文档：** [校园商城与交易系统研究](COMMERCE_RESEARCH.md)。已核对 Paymenter、Sylius、Vendure、Craft Commerce 的真实公告/修复差异，并结合 OWASP 与 PortSwigger 案例确定第一轮业务模型、漏洞候选和并发验收方式。
 
 **身份架构研究：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。已确定 Campus IDP + Academic / Finance / Housing / Support 等逻辑 SP 的轻量授权码架构，以及首批 SSO 漏洞候选。
