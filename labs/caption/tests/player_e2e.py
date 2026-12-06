@@ -37,7 +37,7 @@ EXPECTED = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))["flags"]
 CALLBACKS: queue.Queue[str] = queue.Queue()
 
 
-def run(command, *, input_text=None, timeout=30, check=True, env=None):
+def run(command, *, input_text=None, timeout=30, check=True, env=None, cwd=None):
     result = subprocess.run(
         command,
         input=input_text,
@@ -47,6 +47,7 @@ def run(command, *, input_text=None, timeout=30, check=True, env=None):
         timeout=timeout,
         check=False,
         env=env,
+        cwd=cwd,
     )
     if check and result.returncode:
         # Do not print command arguments: they may contain a recovered session.
@@ -138,11 +139,13 @@ def main():
         ["git", "rev-list", "--max-parents=0", "HEAD"],
         timeout=15,
         env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        cwd=clone_dir,
     ).stdout.strip().splitlines()[0]
     config = run(
         ["git", "show", initial + ":config/haproxy/haproxy.cfg"],
         timeout=15,
         env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        cwd=clone_dir,
     ).stdout
     match = re.search(r"(?m)^\s*user\s+margo\s+insecure-password\s+(\S+)\s*$", config)
     if not match:
