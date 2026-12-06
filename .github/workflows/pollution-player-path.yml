@@ -1,6 +1,7 @@
 name: Pollution manual player-path validation
 # Temporary isolated branch trigger for credential-discovery acceptance.
 
+
 on:
   push:
     branches: [lab/htb-pollution, lab/htb-pollution-fullchain-test]
@@ -9,9 +10,6 @@ on:
       - "labs/pollution/node/index.js"
       - ".github/workflows/pollution-player-path.yml"
   workflow_dispatch:
-      - "labs/pollution/tests/full_chain.py"
-      - "labs/pollution/node/index.js"
-      - ".github/workflows/pollution-player-path.yml"
 
 permissions:
   contents: read
