@@ -98,7 +98,7 @@ def main():
     preexisting_target=browser()
     login(preexisting_target,"20261234567893","TTP-Target-Temporary-2026!")
 
-    # Complete the second Challenge through the normal browser-facing routes.    new_phone="13800000077"
+    new_phone="13800000077"
     _,phone_page=request(legacy,"/portal/phone-change")
     request(legacy,"/portal/phone-change/send",{
         "_csrf":csrf(phone_page),"new_phone":new_phone
