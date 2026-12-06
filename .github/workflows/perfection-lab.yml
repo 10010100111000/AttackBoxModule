@@ -9,7 +9,7 @@ on:
       - 'scripts/generate_perfection_release.py'
       - '.github/workflows/perfection-lab.yml'
   push:
-    branches: [main, lab/htb-perfection]
+    branches: [main, lab/htb-perfection, audit/main-frontend-review]
     paths:
       - 'labs/perfection/**'
       - 'challenges/perfection-web/**'
@@ -39,7 +39,7 @@ jobs:
           bash -n labs/perfection/scripts/entrypoint.sh
           bash -n labs/perfection/scripts/healthcheck.sh
           bash -n labs/perfection/scripts/seed_database.sh
-          python3 -m py_compile scripts/generate_perfection_release.py labs/perfection/tests/test_attack_chain.py
+          python3 -m py_compile scripts/generate_perfection_release.py labs/perfection/tests/test_attack_chain.py labs/perfection/tests/browser_acceptance.py
           python3 -m json.tool labs/perfection/source-lock.json >/dev/null
           python3 -m json.tool labs/perfection/flags/releases/1.0.0.json >/dev/null
           python3 -m json.tool labs/perfection/writeup-challenges.json >/dev/null
@@ -62,7 +62,9 @@ jobs:
           timeout 60 hashcat -I
       - name: Build one target image
         run: timeout 600 docker build --pull --progress=plain -t perfection:ci labs/perfection
-      - name: Start one isolated target container
+      - name: Build temporary desktop Chromium browser
+        run: timeout 600 docker build --pull --progress=plain -t perfection-browser:ci -f labs/perfection/tests/Dockerfile.browser labs/perfection/tests
+\n      - name: Start one isolated target container
         run: |
           docker network create perfection-ci
           docker run -d --name perfection-ci --network perfection-ci \
@@ -74,6 +76,30 @@ jobs:
             sleep 2
           done
           test "$(docker inspect -f '{{.State.Health.Status}}' perfection-ci)" = healthy
+      - name: Run desktop Chromium frontend acceptance
+        run: |
+          set -euo pipefail
+          docker run --name perfection-browser --network perfection-ci \
+            --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
+            -e TARGET_URL=http://perfection-ci:80 \
+            perfection-browser:ci
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts/perfection/browser
+          docker cp perfection-browser:/home/pwuser/perfection/artifacts/. artifacts/perfection/browser/ 2>/dev/null || true
+          docker logs --tail 100 perfection-browser 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perfection-desktop-browser-evidence
+          path: artifacts/perfection/browser/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Verify the real HTTP to Hashcat to SSH to Root chain
         env:
           PERFECTION_BASE: http://127.0.0.1:18080
@@ -111,5 +137,6 @@ jobs:
       - name: Clean up
         if: always()
         run: |
-          docker rm -f perfection-ci || true
+          docker rm -f perfection-browser perfection-ci || true
           docker network rm perfection-ci || true
+          docker image rm perfection-browser:ci || true
