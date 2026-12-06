@@ -439,6 +439,6 @@ OTP 爆破、限流绕过与手机号身份绑定必须分成不同根因，不�
 
 ---
 
-**实现状态（2026-12-07）：** Campus Orientation 0.1.0 基础业务与 0.2.0 第一题“新生初始凭据”均已通过 CI。0.3.0 第二题“手机验证身份绑定”的业务路由、OTP Session 绑定、密码找回和目标账号通知均已实现。最新 CI [Run #47685908776](https://github.com/10010100111000/AttackBoxModule/actions/runs/47685908776) 通过：Flag Manifest、扩展的 OTP 账号/Session 绑定静态约束、4 项 OTP / 短信单元测试（包括同一 Session 跨账号短信可见、不同 Session 隔离）、第一题独立 HTTP、普通业务 HTTP、桌面与 390px 移动 Chromium 和重启持久化。镜像 230,782,540 bytes，运行样本 17.28 MiB / 384 MiB、11 PIDs。
+**实现状态（2026-12-07）：** Campus Orientation 0.1.0 基础业务与 0.2.0 第一题“新生初始凭据”均已通过 CI。0.3.0 第二题“手机验证身份绑定”的业务路由、OTP Session 绑定、密码找回和目标账号通知均已实现。最新 CI [Run #47695613037](https://github.com/10010100111000/AttackBoxModule/actions/runs/47695613037) 通过：Flag Manifest、OTP 账号/Session 静态约束、4 项 OTP / 短信单元测试、第一题独立 HTTP 和私有通知 Flag、普通业务 HTTP、工作人员角色边界、辅导员学院名单隔离、财务/现场报到名单访问拒绝、桌面 Chromium、学生与工作人员扩展 390px 移动页面和重启持久化。此前镜像 230,790,002 bytes，运行样本 17.16 MiB / 384 MiB、11 PIDs。
 
 **尚未完成：** 第二题“手机号变更 → 密码找回 → 目标学生个人通知 Flag”的完整跨账号玩家链尚无自动化 E2E 证据；当前仍标记为 partial。人工页面/安全复核、完整第二题玩家侧 E2E 和跨技术栈 OIDC 尚未完成。不得将静态约束与普通业务 CI 通过等同于第二题完整攻击链已验收，更不得将两道 Challenge 通过等同于整台 Lab 完成。
