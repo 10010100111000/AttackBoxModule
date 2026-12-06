@@ -33,6 +33,7 @@ COPY services/logservice/ ./
 RUN thrift --gen go log_service.thrift \
     && test -d gen-go/log_service \
     && go mod tidy \
+    && mkdir -p /out \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/logservice .
 
 FROM ubuntu:22.04 AS gitbucket-seed
