@@ -87,7 +87,7 @@ def main():
         "_csrf":csrf(reset_page),"student_no":"20261234567893","phone":"13800000004"
     })
     _,anonymous_inbox=request(anonymous_recovery,"/lab/sms-inbox")
-    anonymous_codes=re.findall(r"验证码为\\s*(\\d{6})",anonymous_inbox)
+    anonymous_codes=[part for part in anonymous_inbox.split() if part.isdigit() and len(part)==6]
     assert anonymous_codes, "anonymous recovery session must receive its own OTP"
     _,attacker_inbox=request(legacy,"/lab/sms-inbox")
     assert anonymous_codes[0] not in attacker_inbox, "a different browser session must not read anonymous recovery OTP"
