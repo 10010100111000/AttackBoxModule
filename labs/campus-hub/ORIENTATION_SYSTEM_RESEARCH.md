@@ -439,4 +439,4 @@ OTP 爆破、限流绕过与手机号身份绑定必须分成不同根因，不�
 
 ---
 
-**实现状态：** Campus Orientation 0.1.0 基础业务已通过 CI；0.2.0 已增加第一道可预测默认凭据 Challenge（历史导入账号仍保留账号后六位初始密码），并加入公开虚构新生名单、个人通知 Flag、版本化 Flag Manifest 和受限的个人短信收件箱。0.2.0 CI 正在验收中；短信验证状态绑定 Challenge、人工页面/安全复核和跨技术栈 OIDC 尚未完成。不得将基础业务 CI 通过等同于全部认证 Challenge 已实现。
+**实现状态（2026-12-06）：** Campus Orientation 0.1.0 基础业务 CI 已通过；0.2.0 第一题“新生初始凭据”已通过独立 HTTP Challenge、Flag Manifest、OTP、桌面 Chromium 和重启持久化 CI（[Run #47634209206](https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206)）。镜像 230,763,882 bytes，运行样本 16.94 MiB / 384 MiB、11 PIDs。短信验证状态绑定 Challenge、人工页面/安全复核和跨技术栈 OIDC 尚未完成。不得将第一道 Challenge 通过等同于整台 Lab 完成。
