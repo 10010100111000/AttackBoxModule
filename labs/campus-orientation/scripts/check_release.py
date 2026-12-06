@@ -45,4 +45,24 @@ assert "orientation-password-reset" in app
 assert "getTestInboxForSession(req.session.tokenHash)" in app
 assert "WHERE session_hash=?" in sms
 
+
+phone_send_start=app.index("app.post('/portal/phone-change/send'")
+phone_verify_start=app.index("app.post('/portal/phone-change/verify'")
+phone_complete_start=app.index("app.post('/portal/phone-change/complete'")
+reset_send_start=app.index("app.post('/forgot-password/send'")
+reset_complete_start=app.index("app.post('/forgot-password/complete'")
+staff_start=app.index("app.get('/staff'")
+phone_send=app[phone_send_start:phone_verify_start]
+phone_verify=app[phone_verify_start:phone_complete_start]
+reset_send=app[reset_send_start:reset_complete_start]
+reset_complete=app[reset_complete_start:staff_start]
+assert "orientation-phone-change" in phone_send
+assert "req.user.id,req.session.tokenHash" in phone_send
+assert "verifyOtp(phone,'orientation-phone-change',code,req.user.id,req.session.tokenHash)" in phone_verify
+assert "setMobileVerified(req,req.user.id,phone,challenge.id)" in phone_verify
+assert "sendOtp(phone,'orientation-password-reset',student.id,req.session.tokenHash)" in reset_send
+assert "verifyOtp(phone,'orientation-password-reset',code,student.id,req.session.tokenHash)" in reset_complete
+assert "getTestInboxForSession(req.session.tokenHash)" in app
+assert "clearMobileVerified(req)" in phone_handler
+
 print("Campus Orientation 0.3.0: both Flag mappings, seeded identities, phone-change state and recovery routes verified.")
