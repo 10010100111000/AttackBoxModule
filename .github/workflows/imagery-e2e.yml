@@ -110,9 +110,6 @@ jobs:
       - name: Run desktop Chromium frontend acceptance
         run: |
           set -euo pipefail
-          ADMIN_PASSWORD="$(openssl rand -hex 24)"
-          echo "::add-mask::$ADMIN_PASSWORD"
-          echo "IMAGERY_ADMIN_PASSWORD=$ADMIN_PASSWORD" >> "$GITHUB_ENV"
           docker run --name imagery-browser --network imagery-acceptance \
             --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
             -e TARGET_URL=http://imagery-target:8000 \
