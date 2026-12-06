@@ -40,7 +40,8 @@ jobs:
             labs/caption/app/init_db.py \
             labs/caption/bot/admin_browser.py \
             labs/caption/scripts/seed_gitbucket.py \
-            labs/caption/scripts/generate_caption_release.py
+            labs/caption/scripts/generate_caption_release.py \
+            labs/caption/tests/player_e2e.py
           bash -n labs/caption/scripts/entrypoint.sh
           bash -n labs/caption/scripts/healthcheck.sh
           bash -n labs/caption/scripts/smoke-test.sh
@@ -76,6 +77,7 @@ jobs:
           docker run -d --name caption-ci \
             --memory=1536m --cpus=2 --pids-limit=512 \
             --add-host=caption.ttp:127.0.0.1 \
+          --add-host=host.docker.internal:host-gateway \
             -p 127.0.0.1:12222:22 \
             -p 127.0.0.1:18080:80 \
             -p 127.0.0.1:18088:8080 \
@@ -103,6 +105,23 @@ jobs:
 
       - name: Verify normal business, GitBucket history, cache and proxy boundaries
         run: docker exec caption-ci /opt/caption/scripts/smoke-test.sh
+
+      - name: Prepare independent AttackBox client
+        run: |
+          set -euo pipefail
+          echo "127.0.0.1 caption.ttp" | sudo tee -a /etc/hosts >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y thrift-compiler
+          python3 -m venv /tmp/caption-attacker-venv
+          /tmp/caption-attacker-venv/bin/pip install --no-cache-dir requests h2 thrift==0.17.0
+          git clone https://github.com/BishopFox/h2csmuggler.git /tmp/h2csmuggler
+          git -C /tmp/h2csmuggler checkout 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
+          thrift --version
+
+      - name: Verify the complete independent player path and all four Flags
+        env:
+          H2C_SMUGGLER: /tmp/h2csmuggler/h2csmuggler.py
+        run: /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
 
       - name: Verify player-facing port boundary
         run: |
