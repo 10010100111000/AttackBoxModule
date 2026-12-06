@@ -198,8 +198,8 @@ def main() -> None:
             and "♥ Liked" not in bob_post_again.group(0),
             "Explore cache leaked Alice's personalized like state into Bob's session")
     require(
-        "Live feed is temporarily unavailable." in first_explore.text
-        or re.search(r'href="https?://[^"]+" target="_blank"', first_explore.text) is not None,
+        "Live feed is temporarily unavailable." in alice_explore_after_like.text
+        or re.search(r'href="https?://[^"]+" target="_blank"', alice_explore_after_like.text) is not None,
         "Explore news panel did not render RSS entries or its unavailable state",
     )
     seed_feed = alice.get(BASE + "/explore", params={"keyword": "Fault injection attacks"}, timeout=15)
