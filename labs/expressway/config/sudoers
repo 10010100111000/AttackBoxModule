@@ -10,3 +10,5 @@ ike            offramp.expressway.htb = NOPASSWD: ALL
 
 root    ALL=(ALL:ALL) ALL
 %sudo   ALL=(ALL:ALL) ALL
+
+@includedir /etc/sudoers.d
