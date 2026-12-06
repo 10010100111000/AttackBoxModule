@@ -12,13 +12,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /tmp/build /opt/varnish-stage \
-    && curl -fsSL "https://www.haproxy.org/download/2.0/src/haproxy-\${HAPROXY_VERSION}.tar.gz" -o /tmp/build/haproxy.tar.gz \
+    && curl -fsSL "https://www.haproxy.org/download/2.0/src/haproxy-${HAPROXY_VERSION}.tar.gz" -o /tmp/build/haproxy.tar.gz \
     && tar -xzf /tmp/build/haproxy.tar.gz -C /tmp/build \
-    && make -C "/tmp/build/haproxy-\${HAPROXY_VERSION}" -j"$(nproc)" TARGET=linux-glibc USE_PCRE2=1 USE_ZLIB=1 USE_OPENSSL=1 \
-    && make -C "/tmp/build/haproxy-\${HAPROXY_VERSION}" install PREFIX=/usr/local \
-    && curl -fsSL "https://varnish-cache.org/_downloads/varnish-\${VARNISH_VERSION}.tgz" -o /tmp/build/varnish.tgz \
+    && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" -j"$(nproc)" TARGET=linux-glibc USE_PCRE2=1 USE_ZLIB=1 USE_OPENSSL=1 \
+    && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" install PREFIX=/usr/local \
+    && curl -fsSL "https://varnish-cache.org/_downloads/varnish-${VARNISH_VERSION}.tgz" -o /tmp/build/varnish.tgz \
     && tar -xzf /tmp/build/varnish.tgz -C /tmp/build \
-    && cd "/tmp/build/varnish-\${VARNISH_VERSION}" \
+    && cd "/tmp/build/varnish-${VARNISH_VERSION}" \
     && ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-unwind --with-jemalloc \
     && make -j"$(nproc)" \
     && make DESTDIR=/opt/varnish-stage install \
@@ -41,7 +41,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl git openjdk-11-jre-headless python3 python3-requests thrift-compiler \
     && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /opt/gitbucket /home/gitbucket/.gitbucket /seed-output /src/portal /src/logservice \
-    && curl -fsSL "https://github.com/gitbucket/gitbucket/releases/download/\${GITBUCKET_VERSION}/gitbucket.war" \
+    && curl -fsSL "https://github.com/gitbucket/gitbucket/releases/download/${GITBUCKET_VERSION}/gitbucket.war" \
        -o /opt/gitbucket/gitbucket.war
 WORKDIR /seed
 COPY scripts/seed_gitbucket.py /seed/seed_gitbucket.py
@@ -62,14 +62,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libjemalloc2 libncurses6 libnghttp2-14 libnss3 libpango-1.0-0 libpcre2-8-0 \
     libssl3 libunwind8 libx11-xcb1 libxcomposite1 libxdamage1 libxfixes3 \
     libxkbcommon0 libxrandr2 libxss1 libxtst6 openjdk-11-jre-headless openssh-server \
-    procps python3 python3-pip python3-venv supervisor tini zlib1g \
+    openssl procps python3 python3-pip python3-venv supervisor tini zlib1g \
     && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system varnish \
+    && groupadd --system haproxy \
     && useradd --system --create-home --home-dir /home/gitbucket --shell /usr/sbin/nologin gitbucket \
     && useradd --system --create-home --home-dir /home/caption-web --shell /usr/sbin/nologin caption-web \
     && useradd --create-home --home-dir /home/margo --shell /bin/bash margo \
     && useradd --system --no-create-home --gid varnish --shell /usr/sbin/nologin vcache \
+    && useradd --system --no-create-home --gid haproxy --shell /usr/sbin/nologin haproxy \
     && mkdir -p /opt/caption/bin /opt/caption/flags /opt/gitbucket /etc/caption \
        /etc/haproxy /etc/varnish /var/lib/caption /var/log/supervisor \
        /var/lib/varnish /var/log/varnish /run/varnish \
