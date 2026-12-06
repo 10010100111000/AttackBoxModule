@@ -28,29 +28,29 @@ func (l *LogServiceHandler) ReadLogFile(ctx context.Context, filePath string) (s
 
 	outputFile, err := os.Create("output.log")
 	if err != nil {
-		log.Println("Error creating output file:", err)
-	} else {
-		outputFile.Close()
+		return "", fmt.Errorf("error creating output file: %v", err)
 	}
+	defer outputFile.Close()
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
 		ip := ipRegex.FindString(line)
-		userAgent := userAgentRegex.FindStringSubmatch(line)
-		if ip == "" || len(userAgent) < 2 {
-			continue
+		userAgentMatch := userAgentRegex.FindStringSubmatch(line)
+		var userAgent string
+		if len(userAgentMatch) > 1 {
+			userAgent = userAgentMatch[1]
 		}
 
 		timestamp := time.Now().Format(time.RFC3339)
+		// Intentionally vulnerable: a parsed log field is placed in shell source.
 		logs := fmt.Sprintf(
 			"echo 'IP Address: %s, User-Agent: %s, Timestamp: %s' >> output.log",
 			ip,
-			userAgent[1],
+			userAgent,
 			timestamp,
 		)
-		command := exec.Command("/bin/sh", "-c", logs)
-		if err := command.Run(); err != nil {
+		if err := exec.Command("/bin/sh", "-c", logs).Run(); err != nil {
 			return "", fmt.Errorf("log processing failed: %v", err)
 		}
 	}
