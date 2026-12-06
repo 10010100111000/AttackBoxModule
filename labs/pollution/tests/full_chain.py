@@ -118,7 +118,7 @@ def get_role_token() -> str:
         "regsubmit": fields.get("regsubmit", "Submit Registration"),
     })
     registered = forum.post(FORUM + "/member.php", data=fields, timeout=20, allow_redirects=True)
-    check(registered.status_code == 200 and "successfully registered" in registered.text.lower(), "MyBB registration request creates a member")
+    check(registered.status_code == 200 and bool(forum.cookies.get("mybbuser")), "MyBB registration creates and authenticates a member")
     login_page = forum.get(FORUM + "/member.php?action=login", timeout=15)
     login_parser = Inputs()
     login_parser.feed(login_page.text)
