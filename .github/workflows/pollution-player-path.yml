@@ -1,6 +1,8 @@
 name: Pollution manual player-path validation
 
 on:
+  push:
+    branches: [lab/htb-pollution-fullchain-test]
   workflow_dispatch:
   push:
     branches: [lab/htb-pollution]
