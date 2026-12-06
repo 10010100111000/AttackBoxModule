@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "machine": "HTB Expressway",
+  "status": "implementation_underway",
+  "source_url": "https://www.hackthebox.com/machines/expressway",
+  "primary_writeup": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+  "original_observations": {
+    "os": "Debian 14-family host inferred from Linux 6.16.7+deb14-amd64 and OpenSSH 10.0p2 Debian-8; exact point release is not asserted",
+    "external_services": [
+      {
+        "port": 22,
+        "protocol": "tcp",
+        "service": "OpenSSH",
+        "version": "10.0p2 Debian-8"
+      },
+      {
+        "port": 500,
+        "protocol": "udp",
+        "service": "IKEv1/IPsec",
+        "version": "not established"
+      },
+      {
+        "port": 4500,
+        "protocol": "udp",
+        "service": "IPsec NAT-T",
+        "version": "not established"
+      },
+      {
+        "port": 69,
+        "protocol": "udp",
+        "service": "TFTP",
+        "version": "not established"
+      }
+    ],
+    "ike": {
+      "version": "IKEv1",
+      "mode": "Aggressive Mode",
+      "identity": "ike@expressway.htb",
+      "authentication": "pre-shared key",
+      "proposal": "3DES / SHA1 / MODP1024",
+      "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication"
+    },
+    "user_access": {
+      "account": "ike",
+      "initial_access": "SSH",
+      "credential_relationship": "The recovered IKE PSK is reused as the Linux account password",
+      "user_flag": "/home/ike/user.txt"
+    },
+    "tftp": {
+      "service": "TFTP",
+      "file": "ciscortr.cfg",
+      "purpose": "Readable Cisco IOS router configuration; secondary enumeration path"
+    },
+    "squid": {
+      "service": "Squid",
+      "runtime_state": "installed but not listening",
+      "evidence": "Historical access log contains the offramp.expressway.htb hostname clue"
+    },
+    "sudo_binaries": [
+      {
+        "path": "/usr/bin/sudo",
+        "version": "1.9.13p3",
+        "cve": "CVE-2025-32462"
+      },
+      {
+        "path": "/usr/local/bin/sudo",
+        "version": "1.9.17",
+        "cves": [
+          "CVE-2025-32462",
+          "CVE-2025-32463"
+        ]
+      }
+    ],
+    "sudoers_host_policy": {
+      "host_aliases": [
+        "expressway.htb",
+        "offramp.expressway.htb"
+      ],
+      "intended_policy": "ike is permitted passwordless root on offramp.expressway.htb but explicitly excluded on expressway.htb"
+    },
+    "root_paths": [
+      {
+        "cve": "CVE-2025-32462",
+        "mechanism": "The sudo -h host option can select an unintended host-specific sudoers rule"
+      },
+      {
+        "cve": "CVE-2025-32463",
+        "mechanism": "The sudo -R chroot option causes NSS configuration from an attacker-controlled directory to be loaded before policy evaluation completes"
+      }
+    ]
+  },
+  "reconstruction_pins": {
+    "base_image": "debian:trixie-slim",
+    "sudo_1_9_13p3": {
+      "upstream": "https://github.com/sudo-project/sudo",
+      "tag": "v1.9.13p3",
+      "commit": "4e0de8d55325d103b9ab0e9f88aeb320ce64d6d6"
+    },
+    "sudo_1_9_17": {
+      "upstream": "https://github.com/sudo-project/sudo",
+      "tag": "v1.9.17",
+      "commit": "84e7ca6752a2d3a32452adee177d1f57421dd814"
+    },
+    "strongswan": "Debian Trixie package; exact dpkg version recorded by CI",
+    "tftpd_hpa": "Debian Trixie package; exact dpkg version recorded by CI",
+    "openssh_server": "Debian Trixie package; version recorded by CI"
+  },
+  "reconstruction_boundaries": [
+    "The reviewed public evidence establishes IKEv1 Aggressive Mode behavior but does not independently establish the original IKE daemon implementation; the reconstruction uses real strongSwan.",
+    "The base container uses Debian 13 Trixie for reproducible packages. The original Debian 14-family kernel is not reproduced because neither sudo vulnerability depends on that kernel.",
+    "Both sudo versions are upstream source builds pinned to immutable commits; they must not be silently replaced by distribution-patched versions.",
+    "The TFTP Cisco configuration is a static, readable artifact and is not a separate exploitation gate or Flag stage.",
+    "Squid is installed but not started; its historical access log is retained to preserve the host-discovery clue.",
+    "The IPsec tunnel itself is optional for the original attack path; IKE Aggressive Mode hash capture and credential reuse are the intended initial access."
+  ],
+  "references": [
+    "https://www.hackthebox.com/machines/expressway",
+    "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+    "https://github.com/sudo-project/sudo/releases/tag/v1.9.17",
+    "https://github.com/sudo-project/sudo/releases/tag/v1.9.13p3"
+  ],
+  "verification": {
+    "image_build": "pending",
+    "target_health": "pending",
+    "ike_aggressive_handshake": "pending",
+    "ike_psk_offline_recovery": "pending",
+    "ssh_credential_reuse": "pending",
+    "user_flag_read": "pending",
+    "tftp_file_transfer": "pending",
+    "sudo_host_option_cve_2025_32462": "pending",
+    "sudo_chroot_nss_cve_2025_32463": "pending",
+    "root_flag_read": "pending",
+    "manual_player_path": "pending"
+  },
+  "ci_policy": {
+    "push_pull_request": "smoke_only",
+    "manual_player_path_workflow": ".github/workflows/expressway-player-path.yml",
+    "release_gate": "manual_player_path_must_pass_before_release"
+  }
+}
