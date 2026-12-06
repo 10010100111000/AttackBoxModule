@@ -154,8 +154,28 @@ def main():
             profile_avatar = alice.locator(".profile-head img.avatar")
             expect(profile_avatar).to_be_visible()
             profile_avatar.wait_for(state="visible")
-            require(profile_avatar.evaluate("(node) => node.complete && node.naturalWidth > 0"),
-                    "Uploaded profile image did not render")
+            avatar_src = profile_avatar.get_attribute("src") or ""
+            avatar_url = avatar_src if avatar_src.startswith("http") else BASE + avatar_src
+            avatar_response = alice.request.get(avatar_url, timeout=15000)
+            avatar_content_type = avatar_response.headers.get("content-type", "")
+            avatar_debug = (
+                f"page_url={alice.url}\\n"
+                f"avatar_src={avatar_src}\\n"
+                f"avatar_status={avatar_response.status}\\n"
+                f"avatar_content_type={avatar_content_type}\\n"
+                f"avatar_bytes={len(avatar_response.body())}\\n"
+            )
+            (ARTIFACTS / "hacknet-avatar-upload-debug.txt").write_text(avatar_debug, encoding="utf-8")
+            alice.wait_for_load_state("networkidle", timeout=15000)
+            require("/media/avatars/" in avatar_src,
+                    "Uploaded avatar was not persisted to the ImageField: " + avatar_debug)
+            require(avatar_response.status == 200 and avatar_content_type.startswith("image/"),
+                    "Uploaded avatar media URL did not return an image: " + avatar_debug)
+            avatar_state = profile_avatar.evaluate(
+                "(node) => ({complete: node.complete, naturalWidth: node.naturalWidth, naturalHeight: node.naturalHeight})"
+            )
+            require(avatar_state["complete"] and avatar_state["naturalWidth"] > 0,
+                    "Uploaded profile image did not render: " + avatar_debug + repr(avatar_state))
             alice.screenshot(path=str(ARTIFACTS / "hacknet-profile-edit-result-desktop.png"), full_page=True)
 
             # Publish a post and exercise the real Explore, search, like and comment UI.
