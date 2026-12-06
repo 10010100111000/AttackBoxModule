@@ -311,8 +311,7 @@ def get_victor_ssh(key_path: str, session_id: str) -> None:
         + "< /tmp/pollution-fcgi.php"
     )
     output = run_www_command(session_id, remote_command)
-    check("Content-type:" in output or "Status:" in output,
-          f"FastCGI request returned an HTTP response: {output[:1200]!r}")
+    check("FCGI-EXECUTED-UID:1002" in output, f"FastCGI auto-prepend executed as victor: {output[:1600]!r}")
 
     result = subprocess.run(
         ssh_args(key_path) + ["victor@pollution-target", "id"],
