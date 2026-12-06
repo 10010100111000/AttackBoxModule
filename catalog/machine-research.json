@@ -109,7 +109,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "expressway",
-    "note": "HTB Pollution already has an active implementation on lab/htb-pollution and is not the next selection. HTB Expressway is selected as the next independent Lab because it adds IKEv1 Aggressive Mode/PSK cracking, TFTP configuration discovery and genuine sudo CVE privilege boundaries. Continue one source machine at a time.",
+    "note": "Expressway is the selected current Lab and has passed its independent player-path E2E, service smoke and writeup consistency checks on lab/htb-expressway; it is pending PR/merge. No subsequent Lab has been selected. Wait for the user to choose the next machine after this merge.",
     "items": [
       {
         "platform": "htb",
@@ -382,7 +382,7 @@
         "platform": "htb",
         "id": "expressway",
         "name": "Expressway",
-        "status": "in_progress",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "branch": "lab/htb-expressway",
         "scope": "faithful_single_machine_reconstruction",
@@ -392,7 +392,8 @@
           "Use the real TFTP service to retrieve the Cisco router configuration as a secondary service-enumeration path",
           "Use the genuine sudo 1.9.13p3 host-selection flaw (CVE-2025-32462) and sudo 1.9.17 chroot/NSS flaw (CVE-2025-32463) as alternative root paths, sharing the same Root Flag"
         ],
-        "note": "Implementation started on lab/htb-expressway. Initial Docker target, pinned sudo source versions, service configuration, immutable two-Flag manifest and independent validation workflows are committed; service and player-path CI are running."
+        "note": "Full independent player-path E2E passed: IKEv1 Aggressive Mode capture, Hashcat recovery, SSH reuse, User Flag, TFTP, both sudo binaries via CVE-2025-32462, and sudo 1.9.17 via CVE-2025-32463; both root paths verify the same Root Flag. Service smoke passed with the shared /etc/sudoers path asserted for both builds. Lab writeup consistency passed. Two focused Challenges and a versioned two-Flag manifest are synchronized. Awaiting PR and merge; no GHCR image published.",
+        "merge_status": "pending_pr"
       }
     ],
     "selected_next_new_lab": null
@@ -594,13 +595,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "20 Sep 2025",
-        "status": "in_progress",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": "Selected after excluding HTB Pollution, which already has an active implementation branch. Adds a distinct Network Services path: UDP/500 IKEv1 Aggressive Mode PSK hash disclosure and offline recovery, password reuse to SSH, TFTP/Cisco configuration discovery, and two genuine sudo privilege-boundary CVEs. Keep as one faithful source machine; do not add a Web app. Initial implementation files, pinned source/runtime definitions, fixed two-Flag manifest and isolated smoke/player-path workflows have been committed to the development branch.",
+        "selection_note": "Expressway is implemented on lab/htb-expressway. The independent player-path workflow passed the real IKEv1 PSK capture/crack, SSH credential reuse, User Flag, TFTP, both sudo 1.9.13p3/1.9.17 CVE-2025-32462 paths, and the sudo 1.9.17 CVE-2025-32463 path. Service smoke and Lab writeup consistency also passed. Two focused Challenges and a single Lab writeup master are present. Awaiting PR and main merge; no Worker deployment.",
         "tags": [
           "udp",
           "ike",
