@@ -55,9 +55,9 @@ TTP 改编：
 - 处理器检查 OTP 状态和手机号，但故意遗漏 verified_account_id 与目标学生 account_id 的比较；
 - 因此可以把当前学生的验证结果用于修改另一名学生的恢复手机号，再通过正常密码找回流程影响目标账号。
 
-**已实现路径：** [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md)。这道题刻意保留 OTP 的随机性、过期、单次消费和限流；漏洞在于验证结果被用于错误的目标身份，而不是验证码被破解。CI #47695613037 通过了路由静态约束、短信收件箱 Session 隔离单元测试、第一题私有 Flag HTTP 验收、普通业务、学生/财务/辅导员/现场报到角色边界、辅导员学院名单隔离、财务/现场报到名单拒绝、桌面页面，以及学生和四类工作人员的 390px 移动页面验收；完整跨账号变更与恢复链仍待独立玩家侧 E2E。
+**已实现路径：** [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md)。这道题刻意保留 OTP 的随机性、过期、单次消费和限流；漏洞在于验证结果被用于错误的目标身份，而不是验证码被破解。CI #47696288378 通过了路由静态约束、短信收件箱 Session 隔离单元测试、第一题私有 Flag HTTP 验收、普通业务、学生/财务/辅导员/现场报到角色边界、辅导员学院名单隔离、财务/现场报到名单拒绝、桌面页面，以及学生和四类工作人员的 390px 移动页面验收；完整跨账号变更与恢复链仍待独立玩家侧 E2E。
 
-**漏洞边界：** 这是受 CVE-2026-15014 启发的 TTP 自行设计改编，不是原插件源码复现，也不声称复现其 unauthenticated、phone-unbound boolean 根因。TTP 版本需要先完成第一道题取得学生 Session；OTP 仍绑定发起账号、手机号、用途和 Session，故意缺陷改为最终手机号变更处理器没有比较 `verified_account_id` 与 `target.account_id`。当前 TTP OTP Challenge 仍绑定发起账号、手机号、用途和 Session；故意遗漏的是最终手机号变更处理器对 verified_account_id 与 target.account_id 的比较。OTP 自身仍保持随机、短时、单次和限流。0.3.0 CI #47695613037 已验证 Flag 映射、漏洞代码约束、OTP 单元测试、第一题 HTTP、普通业务、工作人员角色边界、辅导员学院名单隔离、桌面与 390px 移动 Chromium 和重启持久化；第二题完整跨账号变更与密码找回链尚未有自动化玩家侧 E2E 证据。
+**漏洞边界：** 这是受 CVE-2026-15014 启发的 TTP 自行设计改编，不是原插件源码复现，也不声称复现其 unauthenticated、phone-unbound boolean 根因。TTP 版本需要先完成第一道题取得学生 Session；OTP 仍绑定发起账号、手机号、用途和 Session，故意缺陷改为最终手机号变更处理器没有比较 `verified_account_id` 与 `target.account_id`。当前 TTP OTP Challenge 仍绑定发起账号、手机号、用途和 Session；故意遗漏的是最终手机号变更处理器对 verified_account_id 与 target.account_id 的比较。OTP 自身仍保持随机、短时、单次和限流。0.3.0 CI #47696288378 已验证 Flag 映射、漏洞代码约束、OTP 单元测试、第一题 HTTP、普通业务、工作人员角色边界、辅导员学院名单隔离、桌面与 390px 移动 Chromium 和重启持久化；第二题完整跨账号变更与密码找回链尚未有自动化玩家侧 E2E 证据。
 
 ### 3.3 后续候选
 
