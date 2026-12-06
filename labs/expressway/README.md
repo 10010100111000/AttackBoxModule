@@ -24,7 +24,7 @@
 | TFTP | UDP/69 | Real `tftpd-hpa` serving the Cisco configuration file |
 | Squid | Not listening | Real package installed but disabled; historical access log retained as a discovery artifact |
 
-The target does not need to establish an IPsec tunnel for the original foothold: the IKE Aggressive Mode exchange is sufficient to recover the PSK hash, and the same credential authenticates to SSH. The strongSwan responder is a documented reconstruction choice; the public evidence reviewed here establishes the IKE protocol behavior and XAUTH/DPD vendor IDs, not the exact original IKE daemon implementation. The Cisco file is a compact reconstruction of the public `ciscortr.cfg` excerpt; the upstream writeup redacts the enable, local-user, console and VTY passwords, so those values remain masked rather than guessed.
+The target does not need to establish an IPsec tunnel for the original foothold: the IKE Aggressive Mode exchange is sufficient to recover the PSK hash, and the same credential authenticates to SSH. The strongSwan responder is a documented reconstruction choice. strongSwan disables IKEv1 Aggressive Mode with PSK by default, so this isolated Lab explicitly enables its documented unsafe compatibility option; never reuse this setting on a production VPN.  the public evidence reviewed here establishes the IKE protocol behavior and XAUTH/DPD vendor IDs, not the exact original IKE daemon implementation. The Cisco file is a compact reconstruction of the public `ciscortr.cfg` excerpt; the upstream writeup redacts the enable, local-user, console and VTY passwords, so those values remain masked rather than guessed.
 
 ## Intended learning path
 
