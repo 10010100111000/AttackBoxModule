@@ -15,8 +15,12 @@ AUTH_PASSWORD = os.environ.get("OOUCH_AUTH_ADMIN_PASSWORD", "qtc-authorization-p
 
 
 def csrf_value(html, field):
-    match = re.search(r'name="' + re.escape(field) + r'" value="([^"]+)"', html)
-    return match.group(1) if match else ""
+    for tag in re.findall(r"<input\\b[^>]*>", html, re.I):
+        name = re.search(r'\\bname=["\\']' + re.escape(field) + r'["\\']', tag, re.I)
+        value = re.search(r'\\bvalue=["\\']([^"\\']+)["\\']', tag, re.I)
+        if name and value:
+            return value.group(1)
+    return ""
 
 
 def login_consumer():
