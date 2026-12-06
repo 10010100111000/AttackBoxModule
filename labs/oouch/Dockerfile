@@ -72,6 +72,6 @@ RUN set -eux; \
     nginx -t
 
 EXPOSE 21 22 5000 8000 21100
-HEALTHCHECK --interval=20s --timeout=6s --start-period=120s --retries=8 CMD ["/usr/local/bin/oouch-healthcheck"]
+HEALTHCHECK --interval=15s --timeout=6s --start-period=45s --retries=5 CMD ["/usr/local/bin/oouch-healthcheck"]
 STOPSIGNAL SIGTERM
 ENTRYPOINT ["/usr/local/bin/oouch-entrypoint"]
