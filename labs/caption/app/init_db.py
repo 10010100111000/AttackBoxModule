@@ -70,11 +70,18 @@ def main():
                 (now, "admin", "change.approved", "fw-nyc-01", "Approved scheduled maintenance window."),
             ],
         )
+
+    # The Web checkpoint is a TTP teaching addition in the real admin audit UI.
+    web_flag = read_flag("web")
+    conn.execute(
+        "DELETE FROM audit_events WHERE action = 'audit.checkpoint' AND object_name = 'network-review'"
+    )
     conn.execute(
         "INSERT INTO audit_events VALUES (NULL, ?, ?, ?, ?, ?)",
-        (now, "admin", "audit.checkpoint", "network-review", "Review checkpoint: " + read_flag("web")),
+        (now, "admin", "audit.checkpoint", "network-review", "Review checkpoint: " + web_flag),
     )
     conn.commit()
+
     proxy_flag = read_flag("proxy")
     log_files = {
         "connection-audit.log": (
