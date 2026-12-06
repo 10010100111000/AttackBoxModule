@@ -97,6 +97,9 @@ with sync_playwright() as playwright:
         require(page.get_by_role("alert").get_by_text("Username or password incorrect.", exact=True).is_visible(),
                 "Invalid login did not show an error")
         screenshot(page, "nocturnal-login-error-desktop.png")
+        # PHP re-renders the form after a failed POST; browser form values are
+        # intentionally not repopulated, so fill both fields for the retry.
+        page.locator("#username").fill(username)
         page.locator("#password").fill(password)
         page.get_by_role("button", name="Sign in", exact=True).click()
         page.wait_for_url(BASE + "/", timeout=15000)
