@@ -53,8 +53,9 @@ with sync_playwright() as p:
     page.get_by_role("link",name="Return to dashboard").click()
     signout=page.get_by_role("link",name="Sign out",exact=True)
     ok(signout.get_attribute("href")=="/logout","Collect sign-out route is wired")
-    signout.click(); page.wait_for_load_state("domcontentloaded")
-    ok(page.get_by_role("link",name="Sign in",exact=True).is_visible(),"Collect logout clears session")
+    signout.click()
+    page.goto(COLLECT+"/",wait_until="domcontentloaded")
+    ok(page.get_by_role("link",name="Sign in",exact=True).is_visible(),"Collect logout clears session after reload")
 
     print("[2/3] MyBB",flush=True)
     go(page,FORUM+"/","MyBB home"); ok("Collect Employee Forum" in page.locator("body").inner_text(),"MyBB branding")
