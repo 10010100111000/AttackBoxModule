@@ -36,7 +36,9 @@
       "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication; the original scan reported XAUTH and DPD vendor IDs.",
       "vendor_ids": [
         "XAUTH",
-        "Dead Peer Detection v1.0"
+        "Dead Peer Detection v1.0",
+        "IKE fragmentation",
+        "NAT-T (RFC 3947)"
       ],
       "observed_proposal": "3DES / SHA1 / MODP1024"
     },
@@ -132,7 +134,7 @@
     "The strongSwan responder requires CAP_NET_ADMIN to manage XFRM policies in its own isolated network namespace. This is a narrowly scoped container capability, not privileged mode or host networking; the platform runtime must preserve this requirement.",
     "The original UDP scan confirmed UDP/500 and later investigation identified TFTP on UDP/69. UDP/4500 is enabled by the strongSwan NAT-T-capable reconstruction but was not confirmed by the original scan.",
     "The Cisco configuration is a compact reconstruction of the publicly shown ciscortr.cfg excerpt. The public writeup redacts enable, local-user, console and VTY secrets; the Lab leaves these masked instead of inventing values.",
-    "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The strongSwan implementation may advertise additional NAT-T/fragmentation capabilities that are not asserted as original machine observations.",
+    "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The source's full strongSwan negotiation also observes IKE fragmentation and NAT-T vendor IDs; the original UDP scan did not confirm UDP/4500 as an open port.",
     "The strongSwan secrets entry binds the responder identity ike@expressway.htb to any initiator identity (%any). The remote wildcard is required because the IKEv1 Aggressive Mode initiator identity is not available for PSK lookup until it is decrypted; the responder identity remains fixed.",
     "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs.",
     "The sudoers file preserves the source machine's SERVERS and PROD Host_Alias definitions, the explicit !PROD exclusion, and the redundant explicit offramp rule. The negative PROD match is essential: it excludes the current production host while leaving offramp authorized."
