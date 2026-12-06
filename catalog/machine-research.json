@@ -29,7 +29,7 @@
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
     "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
     "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。",
-    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on main, and GHCR latest plus immutable commit image tags published."
+    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on the PR head (same Lab source tree as the merged commit), and GHCR latest plus immutable commit image tags published."
   },
   "sources": [
     {
@@ -70,8 +70,8 @@
       "by_status": {
         "candidate_recorded": 85,
         "not_reviewed": 212,
-        "existing_lab": 43,
-        "e2e_passed_pending_merge": 0
+        "existing_lab": 44,
+        "e2e_passed_pending_merge": -1
       }
     },
     "offsec_pg_linux": {
@@ -102,8 +102,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "expressway",
-    "note": "Expressway is the selected current Lab and has passed independent player-path E2E, service smoke, Challenge/Manifest consistency and Lab writeup consistency on lab/htb-expressway-final; it is pending PR/merge. No subsequent Lab has been selected. Wait for the user to choose the next machine after this merge.",
+    "recommended_next": "await_user_selection",
+    "note": "HTB Expressway 已通过 PR #245 合并到 main，玩家侧完整攻击链 E2E 通过，GHCR latest 与不可变镜像标签已发布。当前没有下一台 Lab 被选定；等待用户选择下一台靶机。",
     "items": [
       {
         "platform": "htb",
@@ -366,7 +366,7 @@
         "platform": "htb",
         "id": "expressway",
         "name": "Expressway",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "branch": "lab/htb-expressway-final",
         "scope": "faithful_single_machine_reconstruction",
@@ -376,13 +376,19 @@
           "Retrieve the real Cisco router configuration over TFTP as a secondary service-enumeration path",
           "Use the real sudo 1.9.13p3 and 1.9.17 CVE-2025-32462 host-option paths, plus the sudo 1.9.17 CVE-2025-32463 chroot/NSS path, as alternative routes to the same Root Flag"
         ],
-        "merge_status": "pending_pr",
+        "merge_status": "merged_main_ghcr_published",
         "verification": {
           "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
           "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
           "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
         },
-        "note": "Full independent player-path E2E passed: IKEv1 Aggressive Mode capture, Hashcat recovery, SSH reuse, User Flag, TFTP, both sudo binaries via CVE-2025-32462, and sudo 1.9.17 via CVE-2025-32463; both root paths verify the same Root Flag. Service smoke verified the shared /etc/sudoers policy for both builds and Challenge answers against the fixed manifest. Lab writeup consistency passed. Two focused Challenges and a versioned two-Flag manifest are synchronized. Awaiting PR and merge; no GHCR image published."
+        "note": "PR #245 已合并 main。PR-head 完整玩家侧 E2E、服务 Smoke、Challenge/Manifest 一致性与 Lab Writeup 一致性均通过；GHCR latest 和不可变 commit 镜像已发布。User/Root 两枚 Flag、两道 Challenge，共用一台 Lab 镜像。Worker 部署不在本次任务范围。",
+        "pr_number": 245,
+        "merge_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-47023e4871c2",
+        "image_digest": "sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
       }
     ],
     "selected_next_new_lab": null
@@ -584,13 +590,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "20 Sep 2025",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "expressway",
         "priority": "P1",
         "queue_order": 15,
-        "product_fit": "faithful_single_machine_reconstruction",
+        "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Expressway is implemented on lab/htb-expressway-final. The independent player-path workflow passed real IKEv1 Aggressive Mode capture and offline PSK recovery, SSH credential reuse, User Flag, TFTP retrieval, both sudo 1.9.13p3/1.9.17 CVE-2025-32462 paths, and the sudo 1.9.17 CVE-2025-32463 path. Service smoke, Challenge/Manifest consistency and Lab writeup consistency passed. Two focused Challenges and a single Lab writeup master are present. Awaiting PR and main merge; no Worker deployment.",
+        "selection_note": "PR #245 已合并 main（commit 47023e4871c2f9b4bb713b260dbc11b70b565ae4）。PR-head 独立玩家侧 E2E、服务 Smoke、Challenge/Manifest 与 Writeup 一致性均通过。GHCR 已发布 expressway-latest 和不可变 sha-47023e4871c2 标签，digest sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc。单机 Docker Lab、两道 Challenge、两枚固定 Flag。Worker 部署未执行。",
         "tags": [
           "udp",
           "ike",
@@ -614,7 +620,8 @@
           "setuid"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
-        "branch": "lab/htb-expressway-final"
+        "branch": "lab/htb-expressway-final",
+        "note": "PR #245 已合并 main。玩家侧完整攻击链 E2E #47681706866、服务 Smoke #47681706883、Writeup 一致性 #47681706922 均通过。GHCR 发布 #47682781557 成功。"
       },
       {
         "id": "barrier",
