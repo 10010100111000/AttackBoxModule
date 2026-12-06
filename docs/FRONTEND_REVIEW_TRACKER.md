@@ -20,15 +20,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 42 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery and HackNet completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 8 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
+| Reviewed | 43 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet and Health completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 7 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 10 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution Lab. |
-| **Not fully complete** | **18** | Partial + Not reviewed. |
+| **Not fully complete** | **17** | Partial + Not reviewed. |
 | **Total in main** | **60** | Includes the newly merged HTB Pollution Lab. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution was added to `main` on Dec 6 and is included in the 60-Lab catalog; its frontend review has not yet started.
 
-## Reviewed — 42
+## Reviewed — 43
 
 | Lab | Existing main evidence |
 |---|---|
@@ -56,6 +56,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Gavel | PR #156, #171, #211 — auction pages, bids, expiry and history |
 | GoodGames | PR #158, #177, #188 — signup, contact, article links and comments |
 | HackNet | Audit branch CI #105 — desktop Chromium verifies registration/login, profile privacy/editing, avatar upload, Explore, post creation, likes/comments, search, contact requests, private messaging/unread state and logout. Normal-business smoke, per-session Explore cache isolation, restart persistence and the independent five-Flag Kali player path pass. [Browser CI #47641323107](https://github.com/10010100111000/AttackBoxModule/actions/runs/47641323107); [player path #47640765334](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334) |
+| Health | Audit branch CI #47684062468 — desktop Chromium verifies homepage, local CSS, real Test callback, task Create/detail/Delete, loopback rejection and cron validation. Normal business and the full redirect SSRF → Gogs SQLi → SSH User → root scheduler → SSH Root chain pass; all three player-retrieved Flags match the release. [CI #47684062468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47684062468) |
 | Headless | PR #153 — support inquiry and ticket receipt |
 | Inject | PR #165, #180 — image gallery, search and navigation |
 | Intense | PR #151 — SQLite-backed community board and forms |
@@ -83,7 +84,6 @@ This tracker separates completed work from partial evidence rather than counting
 
 
 
-| Health | PR #211 verifies scheduler notification/cron behavior, not the complete visible application. |
 | Imagery | PR #201 implements a functional SPA and target-local reviewer; full player-facing navigation/normal-flow review remains to be recorded. |
 | Nocturnal | PR #211 covers upload-size rejection only; the complete visible web workflow remains to be reviewed. |
 | Perfection | PR #194 reconstructs Home/About and vulnerable routes; no complete page/navigation review is recorded. |
