@@ -16,13 +16,13 @@ const sessionHash='unit-test-session-hash';
 
 test('SMS OTP is single-use and bound to its account and session',async()=>{
   const phone='13800000088';
-  await sendOtp(phone,'unit-test',accountId,sessionHash);
+  await sendOtp(phone,'unit-test-single-use',accountId,sessionHash);
   const message=db.prepare('SELECT body FROM sms_messages WHERE phone=? ORDER BY id DESC LIMIT 1').get(phone);
   const match=message.body.match(/(\d{6})/);
   assert.ok(match,'test delivery should contain a six-digit OTP');
-  assert.equal(verifyOtp(phone,'unit-test',match[1],accountId+100,sessionHash),null);
-  assert.equal(verifyOtp(phone,'unit-test',match[1],accountId,sessionHash)?.phone,phone);
-  assert.equal(verifyOtp(phone,'unit-test',match[1],accountId,sessionHash),null);
+  assert.equal(verifyOtp(phone,'unit-test-single-use',match[1],accountId+100,sessionHash),null);
+  assert.equal(verifyOtp(phone,'unit-test-single-use',match[1],accountId,sessionHash)?.phone,phone);
+  assert.equal(verifyOtp(phone,'unit-test-single-use',match[1],accountId,sessionHash),null);
 });
 
 test('test SMS inbox is isolated by browser session',async()=>{
@@ -41,7 +41,7 @@ test('test SMS inbox is isolated by browser session',async()=>{
 
 test('wrong OTP attempts are counted and capped',async()=>{
   const phone='13800000087';
-  await sendOtp(phone,'unit-test',accountId,sessionHash);
+  await sendOtp(phone,'unit-test-single-use',accountId,sessionHash);
   for(let i=0;i<5;i++)assert.equal(verifyOtp(phone,'unit-test','999999',accountId,sessionHash),null);
   const row=db.prepare('SELECT attempts FROM otp_challenges WHERE phone=? ORDER BY id DESC LIMIT 1').get(phone);
   assert.equal(row.attempts,5);
@@ -49,8 +49,14 @@ test('wrong OTP attempts are counted and capped',async()=>{
 
 test('resend cooldown is enforced per phone and purpose',async()=>{
   const phone='13800000086';
-  await sendOtp(phone,'unit-test',accountId,sessionHash);
-  await assert.rejects(()=>sendOtp(phone,'unit-test',accountId,sessionHash),/频繁/);
+  await sendOtp(phone,'unit-test-single-use',accountId,sessionHash);
+  await assert.rejects(()=>sendOtp(phone,'unit-test-single-use',accountId,sessionHash),/频繁/);
+});
+
+
+test('OTP resend cooldown is also enforced per account and purpose across phone numbers',async()=>{
+  await sendOtp('13800000081','unit-test-account-cooldown',accountId,sessionHash);
+  await assert.rejects(()=>sendOtp('13800000082','unit-test-account-cooldown',accountId,sessionHash),/账号.*频繁/);
 });
 
 test.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
