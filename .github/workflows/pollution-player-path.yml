@@ -2,6 +2,11 @@ name: Pollution manual player-path validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [lab/htb-pollution]
+    paths:
+      - "labs/pollution/tests/full_chain.py"
+      - ".github/workflows/pollution-player-path.yml"
 
 permissions:
   contents: read
