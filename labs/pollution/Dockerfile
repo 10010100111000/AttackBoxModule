@@ -69,6 +69,9 @@ RUN set -eux; \
     chown root:www-data /var/www/forum/inc /var/www/forum/inc/config.php; \
     chmod 0775 /var/www/forum/inc /var/www/forum/cache /var/www/forum/cache/themes /var/www/forum/uploads; \
     chmod 0664 /var/www/forum/inc/config.php; \
+    touch /var/www/forum/inc/settings.php; \
+    chown www-data:www-data /var/www/forum/inc/settings.php; \
+    chmod 0664 /var/www/forum/inc/settings.php; \
     chmod 0755 /usr/local/bin/pollution-entrypoint; \
     chmod 0640 /opt/pollution/flags/web.txt /opt/pollution/flags/user.txt /opt/pollution/flags/root.txt; \
     chown root:root /opt/pollution/flags/*; \
