@@ -7,9 +7,9 @@
 
 **应用架构基线：** [数字校园业务规划](DIGITAL_CAMPUS_PLAN.md) 与 [多技术栈与开源项目引用策略](IMPLEMENTATION_POLICY.md)。
 
-**迎新业务研究：** [ORIENTATION_SYSTEM_RESEARCH.md](ORIENTATION_SYSTEM_RESEARCH.md)。已核对中国高校官方迎新指南；迎新账号和初始密码并无统一标准，默认密码猜测/密码喷洒是有现实依据的认证教学候选，尚未实现。
+**迎新业务研究：** [ORIENTATION_SYSTEM_RESEARCH.md](ORIENTATION_SYSTEM_RESEARCH.md)。已核对中国高校官方迎新指南；迎新账号和初始密码并无统一标准。Campus Orientation 已实现可预测默认凭据 Challenge；第二道手机号验证身份绑定 Challenge 已实现，完整跨账号玩家链仍待 E2E。
 
-**开源项目评估结论：** 不直接移植旧 JSP 迎新系统；自建 Node.js + Express + SQLite 小型应用更快。开源项目只参考业务流程、角色和数据模型。第一版先实现正常网上预报到和工作人员审核，再研究默认凭据/密码喷洒 Challenge。
+**开源项目评估结论：** 不直接移植旧 JSP 迎新系统；自建 Node.js + Express + SQLite 小型应用更快。开源项目只参考业务流程、角色和数据模型。正常网上预报到、工作人员审核和第一道可预测默认凭据 Challenge 已实现；当前重点是完成第二道手机号验证身份绑定 Challenge 的完整玩家侧验收。
 
 **本轮研究文档：** [校园商城与交易系统研究](COMMERCE_RESEARCH.md)。已核对 Paymenter、Sylius、Vendure、Craft Commerce 的真实公告/修复差异，并结合 OWASP 与 PortSwigger 案例确定第一轮业务模型、漏洞候选和并发验收方式。
 
@@ -143,9 +143,9 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 - 独立 Session、SQLite 持久化、操作审计和隔离 SMS 测试收件箱。
 
 **认证研究：**
-- 可预测默认凭据是第一类候选；
-- 手机验证状态与录取身份未绑定是第二类候选，来源研究为 SMS Alert CVE-2026-15014；
-- OTP 跨用途复用、重放、手机号变更和密码找回缺陷列为后续候选。
-- 当前代码应先保留安全基线：OTP 绑定账号、手机号、用途与发起 Session；最终激活只操作当前预报到身份。故意漏洞版本须单独设计和验收，不能让基础业务无意中出现身份混淆。
+- 可预测默认凭据已作为第一道独立 Challenge 实现；
+- 手机验证状态未绑定目标身份已作为第二道 Challenge 实现，参考 SMS Alert CVE-2026-15014 的身份绑定根因；
+- OTP 跨用途复用、重放、手机号变更未验证旧因子和短信发送滥用仍是后续候选。
+- 安全基线 OTP 保持随机、短时、单次消费、错误次数限制，并绑定账号、手机号、用途与 Session。第二题的故意缺陷仅位于手机号变更最终处理器对 verified_account_id 与目标账号的比较；不得让激活流程或其他普通业务无意中出现身份混淆。
 
 实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整验收（#47634209206）。0.3.0 第二道手机号验证身份绑定 Challenge 的路由、Flag 与静态约束已通过 CI #47640460083；CI #47680196980 已通过 OTP / 短信 Session 隔离单元测试、桌面 Chromium 和重启持久化；完整跨账号玩家链 E2E 仍未自动化验收。人工复核和 OIDC 尚未交付。
