@@ -64,7 +64,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libatk1.0-0 libatspi2.0-0 libedit2 libfontconfig1 libgbm1 libgtk-3-0 \
     libjemalloc2 libncurses6 libnghttp2-14 libnss3 libpango-1.0-0 libpcre2-8-0 \
     libssl3 libpcre3 libunwind8 libx11-xcb1 libxcomposite1 libxdamage1 libxfixes3 \
-    libxkbcommon0 libxrandr2 libxss1 libxtst6 openjdk-11-jre-headless openssh-server \
+    libxkbcommon0 libxrandr2 libxss1 libxtst6 gcc openjdk-11-jre-headless openssh-server \
     openssl procps python3 python3-pip python3-venv supervisor tini zlib1g \
     && rm -rf /var/lib/apt/lists/*
 
