@@ -30,7 +30,7 @@
     "ike": {
       "version": "IKEv1",
       "mode": "Aggressive Mode",
-      "identity": "ike@expressway.htb",
+      "identity": "ike@expressway.trytopwn.test",
       "authentication": "pre-shared key",
       "proposal": "3DES / SHA1 / MODP1024",
       "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication; the original scan reported XAUTH and DPD vendor IDs.",
@@ -56,7 +56,7 @@
     "squid": {
       "service": "Squid",
       "runtime_state": "installed but not listening",
-      "evidence": "Historical access log contains the offramp.expressway.htb hostname clue"
+      "evidence": "Historical access log contains the offramp.expressway.trytopwn.test hostname clue"
     },
     "sudo_binaries": [
       {
@@ -76,19 +76,19 @@
     "sudoers_host_policy": {
       "host_aliases": {
         "SERVERS": [
-          "expressway.htb",
-          "offramp.expressway.htb"
+          "expressway.trytopwn.test",
+          "offramp.expressway.trytopwn.test"
         ],
         "PROD": [
-          "expressway.htb"
+          "expressway.trytopwn.test"
         ]
       },
       "original_rules": [
         "ike SERVERS, !PROD = NOPASSWD:ALL",
-        "ike offramp.expressway.htb = NOPASSWD:ALL"
+        "ike offramp.expressway.trytopwn.test = NOPASSWD:ALL"
       ],
-      "current_host": "expressway.htb",
-      "intended_policy": "The explicit !PROD exclusion denies ike passwordless sudo on expressway.htb; the same account receives passwordless root on offramp.expressway.htb. The explicit offramp rule is redundant but preserved from the source sudoers file."
+      "current_host": "expressway.trytopwn.test",
+      "intended_policy": "The explicit !PROD exclusion denies ike passwordless sudo on expressway.trytopwn.test; the same account receives passwordless root on offramp.expressway.trytopwn.test. The explicit offramp rule is redundant but preserved from the source sudoers file."
     },
     "root_paths": [
       {
@@ -135,7 +135,7 @@
     "The original UDP scan confirmed UDP/500 and later investigation identified TFTP on UDP/69. UDP/4500 is enabled by the strongSwan NAT-T-capable reconstruction but was not confirmed by the original scan.",
     "The Cisco configuration is a compact reconstruction of the publicly shown ciscortr.cfg excerpt. The public writeup redacts enable, local-user, console and VTY secrets; the Lab leaves these masked instead of inventing values.",
     "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The source's full strongSwan negotiation also observes IKE fragmentation and NAT-T vendor IDs; the original UDP scan did not confirm UDP/4500 as an open port.",
-    "The strongSwan secrets entry binds the responder identity ike@expressway.htb to any initiator identity (%any). The remote wildcard is required because the IKEv1 Aggressive Mode initiator identity is not available for PSK lookup until it is decrypted; the responder identity remains fixed.",
+    "The strongSwan secrets entry binds the responder identity ike@expressway.trytopwn.test to any initiator identity (%any). The remote wildcard is required because the IKEv1 Aggressive Mode initiator identity is not available for PSK lookup until it is decrypted; the responder identity remains fixed.",
     "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs.",
     "The sudoers file preserves the source machine's SERVERS and PROD Host_Alias definitions, the explicit !PROD exclusion, and the redundant explicit offramp rule. The negative PROD match is essential: it excludes the current production host while leaving offramp authorized."
   ],
