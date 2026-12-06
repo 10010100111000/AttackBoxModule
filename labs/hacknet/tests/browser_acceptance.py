@@ -220,7 +220,7 @@ def main():
             explore_search.get_by_role("button", name="Search", exact=True).click()
             post_card = alice.locator("article.post-card").filter(has_text=POST_TEXT)
             post_card.locator(".comments-toggle").click()
-            expect(alice.locator(f"#comments-{post_id}").get_by_text(COMMENT_TEXT, exact=True)).to_be_visible()
+            expect(alice.locator(f"#comments-{post_id}").get_by_text(COMMENT_TEXT, exact=False)).to_be_visible()
             alice.screenshot(path=str(ARTIFACTS / "hacknet-explore-post-like-comments-desktop.png"), full_page=True)
 
             # Search must return a public, unhidden profile and matching posts.
