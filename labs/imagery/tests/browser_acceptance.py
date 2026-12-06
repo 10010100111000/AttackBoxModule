@@ -25,8 +25,8 @@ def chunk(kind, data):
 def tiny_png():
     return (
         bytes.fromhex("89504e470d0a1a0a")
-        + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0))
-        + chunk(b"IDAT", zlib.compress(bytes.fromhex("00000000ff000000ff000000ff000000ff")))
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(bytes.fromhex("00000000ff")))
         + chunk(b"IEND", b"")
     )
 
@@ -47,9 +47,9 @@ def upload(page, title, group):
     page.locator("#uploadForm select[name='group']").select_option(label=group)
     page.locator("#uploadForm textarea[name='description']").fill("Desktop frontend review image.")
     page.locator("#uploadForm button[type='submit']").click()
+    notice(page, "Image uploaded successfully.")
     card = page.locator(".image-card").filter(has_text=title)
     card.wait_for(state="visible", timeout=15000)
-    notice(page, "Image uploaded successfully.")
     return card
 
 
