@@ -101,7 +101,7 @@
       "tag": "v1.9.17",
       "commit": "84e7ca6752a2d3a32452adee177d1f57421dd814"
     },
-    "strongswan": "Debian Trixie package; exact dpkg version recorded by CI",
+    "strongswan": "Debian Trixie strongswan-charon + strongswan-starter + libstrongswan-standard-plugins + libcharon-extra-plugins; strongswan metapackage alone selects the newer charon-systemd stack and does not provide /usr/lib/ipsec/charon required by ipsec.conf.",
     "tftpd_hpa": "Debian Trixie package; exact dpkg version recorded by CI",
     "openssh_server": "Debian Trixie package; version recorded by CI"
   },
@@ -111,7 +111,8 @@
     "Both sudo versions are upstream source builds pinned to immutable commits; they must not be silently replaced by distribution-patched versions.",
     "The TFTP Cisco configuration is a static, readable artifact and is not a separate exploitation gate or Flag stage.",
     "Squid is installed but not started; its historical access log is retained to preserve the host-discovery clue.",
-    "The IPsec tunnel itself is optional for the original attack path; IKE Aggressive Mode hash capture and credential reuse are the intended initial access."
+    "The IPsec tunnel itself is optional for the original attack path; IKE Aggressive Mode hash capture and credential reuse are the intended initial access.",
+    "Debian 13 Trixie splits legacy ipsec.conf support from the new charon-systemd stack. The image explicitly installs strongswan-charon alongside strongswan-starter so the legacy ipsec.conf responder is actually present."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
@@ -122,7 +123,7 @@
   "verification": {
     "image_build": "pending",
     "target_health": "pending",
-    "ike_aggressive_handshake": "pending",
+    "ike_aggressive_handshake": "pending_after_charon_package_fix",
     "ike_psk_offline_recovery": "pending",
     "ssh_credential_reuse": "pending",
     "user_flag_read": "pending",
