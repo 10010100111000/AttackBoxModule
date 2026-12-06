@@ -71,6 +71,7 @@ RUN set -eux; \
 
 COPY --from=sudo-build /out/usr/ /usr/
 COPY config/ipsec.conf /etc/ipsec.conf
+COPY config/strongswan.conf /etc/strongswan.conf
 COPY config/ipsec.secrets /etc/ipsec.secrets
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY config/sudoers /etc/sudoers
