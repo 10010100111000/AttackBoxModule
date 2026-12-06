@@ -68,6 +68,17 @@ docker inspect --format '{{.State.Health.Status}}' expressway
 
 The player and target must share a private training network. The target requires only the `NET_ADMIN` capability inside its isolated container network namespace so strongSwan can install IPsec kernel policies; it does not use `--privileged`, host networking, host mounts or host-level network administration. Do not publish UDP/500, UDP/4500, UDP/69 or TCP/22 directly to the public Internet.
 
+## Challenges and writeups
+
+The Lab uses one image and two focused Challenges:
+
+| Challenge | Category | Tags | Flag scope |
+|---|---|---|---|
+| `expressway-user` — Expressway VPN Access | Linux Fundamentals | Password Cracking, Credential Reuse, SSH | User Flag |
+| `expressway-root` — Expressway Root Access | Linux Privilege Escalation | Sudo | User prerequisite + Root Flag |
+
+The complete technical explanation is maintained once in `labs/expressway/writeup.md`. `writeup-challenges.json` maps the User Challenge to `user-flag` and the Root Challenge to both `user-flag` and `root-flag`; each Challenge's `writeup.md` is generated from that master. The two Challenges share this Lab and do not create separate target images.
+
 ## Verification evidence
 
 The following checks passed on the current implementation before documentation synchronization:
