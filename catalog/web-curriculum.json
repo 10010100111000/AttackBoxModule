@@ -3389,9 +3389,21 @@
       "secondary_categories": [
         "auth_session",
         "idor",
-        "race_conditions"
+        "race_conditions",
+        "information_disclosure"
       ],
-      "validated_skills": [],
+      "validated_skills": [
+        "auth_session.login-bypass",
+        "business_logic.workflow-bypass",
+        "business_logic.state-transition",
+        "business_logic.price-or-balance",
+        "idor.direct-object-access",
+        "idor.tenant-boundary",
+        "race_conditions.check-use-race",
+        "auth_session.username-enumeration",
+        "information_disclosure.api-metadata",
+        "idor.vertical"
+      ],
       "implemented_skills": [
         "auth_session.login-bypass",
         "business_logic.workflow-bypass",
@@ -3399,10 +3411,10 @@
         "business_logic.price-or-balance",
         "idor.direct-object-access",
         "idor.tenant-boundary",
-        "race_conditions.multi-step-race",
-        "information_disclosure.account-enumeration",
-        "information_disclosure.role-enumeration",
-        "business_logic.authorization-scope"
+        "race_conditions.check-use-race",
+        "auth_session.username-enumeration",
+        "information_disclosure.api-metadata",
+        "idor.vertical"
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
@@ -3456,17 +3468,18 @@
       "provisional_difficulty": "intermediate",
       "primary_category": "auth_session",
       "secondary_categories": [
-        "business_logic"
+        "business_logic",
+        "idor"
       ],
       "validated_skills": [
-        "exposed_interface.default-credentials",
+        "auth_session.weak-password-controls",
         "auth_session.password-reset",
-        "business_logic.authorization-scope"
+        "idor.horizontal"
       ],
       "implemented_skills": [
-        "exposed_interface.default-credentials",
+        "auth_session.weak-password-controls",
         "auth_session.password-reset",
-        "business_logic.authorization-scope"
+        "idor.horizontal"
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47699535546",
@@ -3479,7 +3492,7 @@
         "incremental_learning_value": "Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs",
         "confidence": "both_challenge_player_paths_full_e2e_passed; anonymous_password_recovery_and_session_isolation_passed; target_existing_session_revocation_passed; timing_safe_otp_hash_comparison_and_atomic_phone_change_cleanup_passed; staff_role_and_department_scope_passed; desktop_and_expanded_mobile_student_staff_ui_passed; manual_review_and_future_oidc_pending"
       },
-      "skill_mapping_stage": "exposed_interface.default-credentials validated by full player HTTP E2E; auth_session.password-reset validated by anonymous and cross-account player recovery E2E; business_logic.authorization-scope validated by cross-account phone binding E2E and staff/department data-scope acceptance; OTP account/session binding, timing-safe hash comparison, SMS inbox isolation, password-reset session revocation, atomic phone-change state cleanup, staff role matrix, mobile student/staff UI and persistence passed CI",
+      "skill_mapping_stage": "auth_session.weak-password-controls and auth_session.password-reset validated by both player paths; idor.horizontal validated by the cross-account phone-binding and recovery chain; staff role/department data-scope acceptance passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
