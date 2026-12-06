@@ -20,20 +20,21 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 46 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Independent desktop Chromium reviews are in progress for Pollution and Bike; both remain partial until the expanded workflows pass. |
+| Reviewed | 47 | 37 reviews already in main plus BoardLight, Bike, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 5 | Pollution's expanded desktop Chromium review is still in progress; other partial reviews remain open. |
 | Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
-| **Not fully complete** | **15** | Partial + Not reviewed. |
+| **Not fully complete** | **14** | Partial + Not reviewed. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Pollution and Bike now have dedicated desktop browser review workflows; their completion is tracked below.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike's desktop browser review is complete; Pollution's expanded review is still in progress.
 
-## Reviewed — 46
+## Reviewed — 47
 
 | Lab | Existing main evidence |
 |---|---|
 | Alert | PR #149, #196 — contact feedback and inert Donate control |
 | Base | PR #174 — real public contact workflow |
+| Bike | Audit branch CI #47700612945 — 1440×1000 desktop Chromium verifies the landing page, local stylesheet, required subscription form, normal POST result, no horizontal overflow and no browser JavaScript errors. Screenshots and a 14-check report were uploaded. [CI #47700612945](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700612945) |
 | Bashed | PR #233 — public website and normal workflows |
 | BoardLight | Audit branch CI #105 — desktop Chromium verifies public Home/About/Services/Contact, contact validation and persistence, native Dolibarr login, Customers/Products/Orders/Invoices and Website editor; full Web → SSH → Root, restart and health checks passed. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47629979076) |
 | BountyHunter | PR #238 — public pages and desktop browser acceptance |
@@ -79,12 +80,12 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 6
+## Partial — 5
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| Bike | Independent 1440×1000 Chromium review added on `audit/main-frontend-review`; checks landing page, local CSS, required subscription form, normal POST result and desktop overflow. Workflow [#47700612945](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700612945) is running. |
+
 | Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found a stray `?>` emitted by the Developer Portal header. Fixed `header.php`; expanded the browser suite to cover Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Expanded workflow [#47700419449](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700419449) is running. |
 
 
@@ -118,9 +119,9 @@ This tracker separates completed work from partial evidence rather than counting
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
 - Health, Imagery, Nocturnal and Perfection are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
-- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution and Bike are partial pending their expanded desktop browser runs.
+- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution remains partial pending its expanded desktop browser run; Bike is complete on this branch.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Pollution: expanded desktop Chromium workflow #47700419449 is running after screenshot review found and fixed the Developer Portal header's stray PHP output. Keep partial until the expanded MyBB and Developer Portal workflows pass.
-- Bike: independent desktop Chromium workflow #47700612945 is running; keep partial until the landing/form browser review and screenshot inspection pass.
+- Bike is complete on this branch. Desktop Chromium CI #47700612945 passed all 14 checks; screenshots were inspected and the landing/form layout is clean at 1440×1000.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
