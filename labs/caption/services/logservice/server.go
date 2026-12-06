@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"time"
 
-	"caption-logservice/gen-go/log_service"
+	"github.com/trytopwn/caption-logservice/gen-go/log_service"
 	"github.com/apache/thrift/lib/go/thrift"
 )
 
