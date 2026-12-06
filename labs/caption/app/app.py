@@ -13,8 +13,8 @@ JWT_SECRET = os.environ.get("CAPTION_JWT_SECRET", "caption-development-secret")
 COOKIE_NAME = "session"
 
 ACCOUNTS = {
-    "margo": {"password": "vFr&cS2#0!", "role": "operator", "name": "Margo Silva"},
-    "admin": {"password": "cFgjE@0%l0", "role": "supervisor", "name": "Network Administrator"},
+    "margo": {"password": os.environ.get("CAPTION_MARGO_PASSWORD", ""), "role": "operator", "name": "Margo Silva"},
+    "admin": {"password": os.environ.get("CAPTION_ADMIN_PASSWORD", ""), "role": "supervisor", "name": "Network Administrator"},
 }
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
@@ -175,7 +175,6 @@ def firewalls():
         sites=sites,
         selected_site=site,
         x_forwarded_host=x_forwarded_host,
-        monitor_ip=request.args.get("ip", ""),
     )
 
 
