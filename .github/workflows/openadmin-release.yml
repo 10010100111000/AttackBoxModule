@@ -1,0 +1,67 @@
+name: OpenAdmin versioned baked-Flag release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Immutable OpenAdmin Flag release version. Reusing a version reuses its two Flags."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: openadmin-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse the immutable Flag release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_openadmin_release.py --version "$VERSION"
+          manifest="labs/openadmin/flags/releases/$VERSION.json"
+          before="$(sha256sum "$manifest" | cut -d' ' -f1)"
+          python3 scripts/generate_openadmin_release.py --version "$VERSION"
+          after="$(sha256sum "$manifest" | cut -d' ' -f1)"
+          test "$before" = "$after"
+          python3 scripts/generate_openadmin_release.py --version "$VERSION" --check
+          echo "PASS: versioned Flag generation, same-version reuse and Challenge synchronization"
+
+      - name: Commit manifest, image seeds and Challenge answers together
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "labs/openadmin/flags/releases/$VERSION.json" \
+            labs/openadmin/flags/user.txt labs/openadmin/flags/root.txt \
+            challenges/startpoint/openadmin/OpenAdmin.md \
+            challenges/command-injection/openadmin/ona-xajax-rce.md \
+            challenges/linux-privilege-escalation/openadmin/nano-sudo.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(openadmin): versioned baked Flags $VERSION"
+            git push origin "HEAD:$BRANCH"
+          else
+            echo "Release artifacts already match this version."
+          fi
+
+      - name: Summarize
+        run: |
+          echo "Two immutable Flags are synchronized with the Manifest, image seeds and all three Challenges." >> "$GITHUB_STEP_SUMMARY"
+          echo "The target entrypoint validates baked Flags only; it does not accept runtime Flag variables." >> "$GITHUB_STEP_SUMMARY"
+          echo "The generic main-branch Lab image workflow builds and publishes the target image after merge." >> "$GITHUB_STEP_SUMMARY"

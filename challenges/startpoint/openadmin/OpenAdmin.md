@@ -21,7 +21,7 @@ title: 获取用户权限 (User Flag)
 kind: flag
 prompt: |
   从公开的 OpenNetAdmin 管理页面开始调查，追踪数据库凭据、内部应用和 SSH 密钥之间的关系，取得 Joanna 用户权限并提交 User Flag。
-answer: "TTP{openadmin_user_default}"
+answer: "TTP{m4wmvwiyzucaj6ip}"
 match: trim
 hint: 先识别 OpenNetAdmin 版本，再检查其 AJAX 功能和内部服务访问边界。
 ~~~
@@ -31,7 +31,7 @@ title: 系统特权提升 (Root Flag)
 kind: flag
 prompt: |
   从 Joanna 用户继续检查 sudo 授权的管理工具，取得 root 权限并提交 Root Flag。
-answer: "TTP{openadmin_root_default}"
+answer: "TTP{5yrchfoclauxso4m}"
 match: trim
 hint: 关注被授权程序自身提供的交互功能，而不仅是它打开的文件。
 ~~~

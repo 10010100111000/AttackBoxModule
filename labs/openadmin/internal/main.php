@@ -4,7 +4,11 @@ if (!isset($_SESSION["username"])) {
     header("Location: /index.php");
     exit;
 }
-$output = shell_exec("cat /home/joanna/.ssh/id_rsa");
+$output = file_get_contents("/home/joanna/.ssh/id_rsa");
+if ($output === false) {
+    http_response_code(500);
+    $output = "Private key unavailable";
+}
 ?>
 <!doctype html>
 <html><head><meta charset="utf-8"><title>OpenAdmin Trusted</title></head>
