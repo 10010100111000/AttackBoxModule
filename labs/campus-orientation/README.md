@@ -16,12 +16,12 @@
 - 新生名单公示：/admission-roster
 - 个人通知：/portal/messages
 - 手机号变更：/portal/phone-change
-- 密码找回：/forgot-password（成功后撤销该账号的既有 Session 与待处理 OTP）
+- 密码找回：/forgot-password（统一响应，成功后撤销该账号的既有 Session 与待处理 OTP）
 - 实验短信收件箱（登录后仅查看本人号码）：/lab/sms-inbox
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.3.0 CI：** [Run #47684688510](https://github.com/10010100111000/AttackBoxModule/actions/runs/47684688510) 通过：4 项 OTP / 短信单元测试、扩展后的 OTP 账号/Session 绑定静态检查与 Flag 映射、第一题 HTTP、普通业务 HTTP、桌面与 390px 移动 Chromium、重启持久化。新增短信收件箱按 session_hash 隔离。镜像 230,783,333 bytes；运行样本 17.16 MiB / 384 MiB、11 PIDs。第二题完整跨账号业务链仍待独立玩家侧 E2E；本轮增加了密码重置后的既有 Session 与待处理 OTP 撤销，并通过 CI。短信收件箱的 Session 隔离单元测试已通过，并支持同一 Session 发起的跨账号恢复短信读取。
+**0.3.0 CI：** [Run #47685484581](https://github.com/10010100111000/AttackBoxModule/actions/runs/47685484581) 通过：4 项 OTP / 短信单元测试、扩展后的 OTP 账号/Session 绑定静态检查与 Flag 映射、第一题 HTTP、普通业务 HTTP、桌面与 390px 移动 Chromium（含密码找回页面）、重启持久化。新增短信收件箱按 session_hash 隔离。镜像 230,790,136 bytes；运行样本 16.97 MiB / 384 MiB、11 PIDs。第二题完整跨账号业务链仍待独立玩家侧 E2E；本轮增加了密码重置后的既有 Session 与待处理 OTP 撤销，并通过 CI。短信收件箱的 Session 隔离单元测试已通过，并支持同一 Session 发起的跨账号恢复短信读取。
 
 ## 2. 测试账号
 
