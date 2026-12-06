@@ -5,12 +5,18 @@
       "web"
     ],
     "caption-h2c-tunnel": [
+      "web",
       "proxy"
     ],
     "caption-file-traversal": [
+      "web",
+      "proxy",
       "user"
     ],
     "caption-thrift-command-injection": [
+      "web",
+      "proxy",
+      "user",
       "root"
     ]
   }
