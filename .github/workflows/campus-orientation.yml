@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: campus-orientation-desktop-browser
-          path: artifacts/campus-orientation-*-desktop.png
+          path: artifacts/campus-orientation-*.png
           if-no-files-found: ignore
       - name: Restart and verify persistence
         run: |

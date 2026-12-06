@@ -66,6 +66,18 @@ with sync_playwright() as p:
     assert staff.get_by_role("heading",name="财务与绿色通道审核").is_visible()
     staff.screenshot(path=str(ARTIFACTS/"campus-orientation-finance-desktop.png"),full_page=True)
     staff_context.close()
+
+    mobile_context=browser.new_context(viewport={"width":390,"height":844},device_scale_factor=1,is_mobile=True,has_touch=True)
+    mobile=mobile_context.new_page()
+    mobile.goto(BASE+"/",wait_until="networkidle")
+    assert mobile.get_by_role("heading",name="欢迎来到 TTP 学院").is_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    mobile.get_by_role("link",name="新生登录").click()
+    mobile.wait_for_url("**/login")
+    assert mobile.locator("input[name=username]").is_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-mobile.png"),full_page=True)
+    mobile_context.close()
     context.close()
     browser.close()
 
