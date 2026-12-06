@@ -178,6 +178,7 @@ jobs:
             -e NOCTURNAL_ADMIN_PASSWORD="$NOCTURNAL_ADMIN_PASSWORD" \
             ttp-nocturnal-browser:e2e
 
+          mkdir -p artifacts/nocturnal/browser
           docker cp "$browser:/home/pwuser/nocturnal/artifacts/." artifacts/nocturnal/browser/
 
           docker run --rm --name nocturnal-attacker --network "$network" \
