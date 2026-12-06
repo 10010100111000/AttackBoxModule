@@ -6,6 +6,11 @@ on:
     paths:
       - "labs/expressway/**"
       - ".github/workflows/expressway-acceptance.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/expressway/**"
+      - ".github/workflows/expressway-acceptance.yml"
   workflow_dispatch:
 
 permissions:
