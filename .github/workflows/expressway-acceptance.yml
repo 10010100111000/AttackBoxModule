@@ -5,11 +5,15 @@ on:
     branches: [lab/htb-expressway]
     paths:
       - "labs/expressway/**"
+      - "challenges/expressway-user/**"
+      - "challenges/expressway-root/**"
       - ".github/workflows/expressway-acceptance.yml"
   pull_request:
     branches: [main]
     paths:
       - "labs/expressway/**"
+      - "challenges/expressway-user/**"
+      - "challenges/expressway-root/**"
       - ".github/workflows/expressway-acceptance.yml"
   workflow_dispatch:
 
