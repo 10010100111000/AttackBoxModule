@@ -113,7 +113,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y thrift-compiler
           python3 -m venv /tmp/caption-attacker-venv
-          /tmp/caption-attacker-venv/bin/pip install --no-cache-dir requests h2 thrift==0.17.0
+          /tmp/caption-attacker-venv/bin/pip install --no-cache-dir requests h2 thrift==0.20.0
           git clone https://github.com/BishopFox/h2csmuggler.git /tmp/h2csmuggler
           git -C /tmp/h2csmuggler checkout 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
           thrift --version
