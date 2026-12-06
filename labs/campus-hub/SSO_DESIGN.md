@@ -29,7 +29,7 @@ SSO 改造后：
 - IDP 与 SP 之间通过短时、单次使用的授权码交换身份；
 - 跨 SP 登录依赖有效的中心 IDP 会话，不再依赖所有模块直接读取同一个 PHP Session 用户 ID。
 
-这些 SP 是同一 PHP + SQLite + 单容器中的逻辑应用边界，不需要拆成多个 Docker 服务或引入外部身份平台。独立 Cookie 和独立服务端会话用于真实呈现不同应用的认证边界。
+**当前 SSO 0.1 的实现边界：** 这些 SP 暂时是同一 PHP + SQLite + 单容器中的逻辑应用边界。独立 Cookie 和独立服务端会话已验证，但它还没有证明不同进程、不同语言和不同 Origin 之间的真实 SSO。\n\n**长期目标：** Campus IDP 与 Academic、Finance、Housing、Library 等 SP 可以是独立部署的轻量应用；SP 可分别使用 PHP、Python 或 Node.js。它们通过明确的跨 Origin 身份协议协作，不直接共享 PHP Session 或互相读取数据库。不要把 SSO 0.1 的内部流程代码直接复制到各语言中。
 
 ### 2.1 当前实现状态（SSO 0.1）
 
@@ -45,7 +45,26 @@ SSO 改造后：
 
 **实现限制：** 所有逻辑 SP 仍运行在同一个 PHP 应用、同一个 SQLite 数据库和同一个 Docker 容器内。它们有独立 Cookie 和服务端会话，但不是独立网络 Origin。授权码兑换也在同一应用内部完成，不能将其描述成生产级 OAuth/OIDC Provider 与 Client 的安全边界。
 
-## 2. 协议范围：教学用轻量授权码流程
+### 1.2 跨技术栈 SSO 的下一阶段
+
+当 SP 拆成独立进程/Origin 后，优先采用标准 OpenID Connect Authorization Code Flow + PKCE，并使用成熟 Provider/Client 库。保持 IDP 轻量、自托管，不要求部署完整 Keycloak/IAM 平台。
+
+建议测试域名：
+- `idp.ttp.test`
+- `academic.ttp.test`
+- `finance.ttp.test`
+- `library.ttp.test`
+- `housing.ttp.test`
+
+跨技术栈验收必须覆盖：
+- PHP、Python、Node.js SP 分别完成登录和本地会话创建；
+- 不同 Origin 下 Cookie Domain、SameSite、Secure、回调地址和反向代理头行为；
+- 各 SP 不能互换本地 Session，也不能接受签发给其他 Client 的票据；
+- IDP Global Logout 能使所有已登记 SP 的本地会话失效；
+- 不同语言 Client 对 issuer、audience、nonce、state、PKCE、过期时间和签名算法的验证一致；
+- 故意漏洞版本与安全对照版本均有真实浏览器/HTTP E2E。
+
+若选择保留自建简化协议作为教学对象，必须明确标注其非标准性质和边界，不得将其描述为 OIDC 合规实现。\n\n## 2. 协议范围：教学用轻量授权码流程
 
 采用一个**教学用的 Campus SSO Authorization Code Flow**：
 
@@ -226,7 +245,7 @@ SSO 教学场景可以保留一个“旧版 SP”未正确接收全局登出通�
 - [OpenID Connect RP-Initiated Logout 1.0](https://openid.net/specs/openid-connect-rpinitiated-1_0-final.html)：说明 RP 请求 IDP 登出后，IDP 还应通过支持的 Session Management、Front-Channel 或 Back-Channel Logout 机制通知相关 RP。
 - [OWASP OAuth 2.0 Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html)：补充 OAuth 客户端、授权码和重定向安全实践。
 
-这些规范用于提炼教学安全不变量；CampusHub 的轻量自建流程不是对 OAuth 2.0 / OIDC 的完整实现或合规声明。
+这些规范用于提炼教学安全不变量。当前 SSO 0.1 的轻量流程不是对 OAuth 2.0 / OIDC 的完整实现或合规声明；跨技术栈阶段应优先使用成熟 OIDC Provider/Client 库。
 
 ---
 
