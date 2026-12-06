@@ -15,7 +15,7 @@ fi
 chown web:web "$APP_ROOT/db.json"
 chmod 0640 "$APP_ROOT/db.json"
 
-ADMIN_PASSWORD="${IMAGERY_ADMIN_PASSWORD:-$(openssl rand -hex 18)}"
+ADMIN_PASSWORD="$(openssl rand -hex 18)"
 printf '%s\n' "$ADMIN_PASSWORD" > "$RUNTIME/reviewer-password"
 chown root:imagerybot "$RUNTIME/reviewer-password"
 chmod 0440 "$RUNTIME/reviewer-password"
