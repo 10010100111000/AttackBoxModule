@@ -33,6 +33,7 @@ jobs:
             node --check /root/pollution_api/db.js
           '
           python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
+          bash -n labs/pollution/tests/run-player-path.sh
 
       - name: Create isolated lab network
         run: docker network create --internal pollution-manual-net
