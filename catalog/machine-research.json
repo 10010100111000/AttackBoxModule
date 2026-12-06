@@ -595,7 +595,7 @@
         "queue_order": 15,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #245 已合并 main（commit 47023e4871c2f9b4bb713b260dbc11b70b565ae4）。PR-head 独立玩家侧 E2E、服务 Smoke、Challenge/Manifest 与 Writeup 一致性均通过。GHCR 已发布 expressway-latest 和不可变 sha-47023e4871c2 标签，digest sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc。单机 Docker Lab、两道 Challenge、两枚固定 Flag。Worker 部署未执行。",
+        "selection_note": "PR #245 已合并 main（commit 47023e4871c2f9b4bb713b260dbc11b70b565ae4）。PR-head 独立玩家侧 E2E、服务 Smoke、Challenge/Manifest 与 Writeup 一致性均通过。合并后 main 服务 Smoke #47683502552 通过；最新 GHCR 镜像为 expressway-latest / expressway-sha-b788d5e199ea，digest sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be。两道 Challenge、两枚固定 Flag，共用一台 Linux Docker Lab。Worker 部署未执行。",
         "tags": [
           "udp",
           "ike",
@@ -620,7 +620,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
         "branch": "lab/htb-expressway-final",
-        "note": "PR #245 已合并 main。PR-head 玩家侧完整攻击链 E2E #47681706866、服务 Smoke #47681706883、Writeup 一致性 #47681706922 通过；main 上的最终服务 Smoke #47683502552 通过。GHCR 发布 #47683502460 成功。"
+        "note": "PR #245 merged into main. Independent player-path E2E, service smoke, Challenge/Manifest consistency and Lab writeup consistency passed. Main-branch smoke #47683502552 and latest GHCR publication #47683502460 also passed."
       },
       {
         "id": "barrier",
