@@ -1,0 +1,197 @@
+name: Shared versioned baked-Flag release
+
+on:
+  push:
+    branches: [lab/htb-shared]
+    paths:
+      - "scripts/generate_shared_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "labs/shared/**"
+      - "catalog/web-curriculum.json"
+      - "labs/shared/writeup-challenges.json"
+      - "challenges/integrated/shared/**"
+      - "challenges/sql-injection/shared-cookie/**"
+      - "challenges/linux-privilege-escalation/shared-ipython/**"
+      - "challenges/linux-privilege-escalation/shared-redis/**"
+      - ".github/workflows/shared-release.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Shared release version. Reusing a version reuses the same three Flag values."
+        required: true
+        default: "0.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shared-release-${{ github.ref }}-${{ inputs.version || '0.1.0' }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Generate or reuse versioned Flags
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_shared_release.py
+          python3 scripts/generate_shared_release.py --version "$RELEASE_VERSION"
+          manifest="labs/shared/flags/releases/$RELEASE_VERSION.json"
+          before="$(sha256sum "$manifest" | cut -d' ' -f1)"
+          python3 scripts/generate_shared_release.py --version "$RELEASE_VERSION"
+          after="$(sha256sum "$manifest" | cut -d' ' -f1)"
+          test "$before" = "$after"
+          echo "Flag generation and same-version idempotency: PASS"
+
+      - name: Verify release manifest, image seeds and all Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          version = os.environ["RELEASE_VERSION"]
+          manifest = json.loads((root / f"labs/shared/flags/releases/{version}.json").read_text())
+          flags = manifest["flags"]
+          names = {"web", "user", "root"}
+          assert manifest["lab"] == "shared" and manifest["version"] == version
+          assert set(flags) == names and len(set(flags.values())) == 3
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flags[name]) for name in names)
+          for name in names:
+              assert (root / f"labs/shared/flags/{name}.txt").read_text().strip() == flags[name]
+          checks = {
+              "challenges/integrated/shared/Shared.md": [flags["web"], flags["user"], flags["root"]],
+              "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md": [flags["web"]],
+              "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md": [flags["web"], flags["user"]],
+              "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md": [flags["web"], flags["user"], flags["root"]],
+          }
+          for filename, expected in checks.items():
+              content = (root / filename).read_text()
+              assert re.search(r"(?m)^lab: shared$", content)
+              assert re.findall(r'(?m)^answer: "([^"]+)"$', content) == expected
+          mapping = json.loads((root / "labs/shared/writeup-challenges.json").read_text())
+          assert mapping["challenges"] == {
+              "shared": ["web-flag", "user-flag", "root-flag"],
+              "shared-cookie": ["web-flag"],
+              "shared-ipython": ["web-flag", "user-flag"],
+              "shared-redis": ["web-flag", "user-flag", "root-flag"],
+          }
+          print("PASS: three versioned Flags = image seeds = all four Challenge mappings")
+          PY
+
+      - name: Build one target image
+        run: docker build --pull -t ttp-shared-release -f labs/shared/Dockerfile labs/shared
+
+      - name: Start target on internal-only network
+        run: |
+          set -euo pipefail
+          docker network create --internal shared-release-net
+          docker run -d --name shared-release-target \
+            --network shared-release-net \
+            --network-alias shared.trytopwn.test \
+            --network-alias checkout.shared.trytopwn.test \
+            ttp-shared-release
+
+      - name: Wait for health
+        run: |
+          set -euo pipefail
+          for _attempt in $(seq 1 90); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' shared-release-target 2>/dev/null || true)"
+            if [ "$state" = healthy ]; then exit 0; fi
+            if [ "$state" = unhealthy ]; then docker logs shared-release-target; exit 1; fi
+            sleep 2
+          done
+          docker logs shared-release-target
+          exit 1
+
+      - name: Build independent non-root attacker
+        run: docker build -t ttp-shared-release-attacker -f labs/shared/tests/Dockerfile.attacker labs/shared/tests
+
+      - name: Verify normal business and all three versioned Flag stages
+        env:
+          REDIS_PASSWORD: "F2WHqJUz2WEz=Gqq"
+          JAMES_PASSWORD: "Soleil101"
+          JAMES_HASH: "fc895d4eddc2fc12f995e18c865cf273"
+        run: |
+          set -euo pipefail
+          web_flag="$(tr -d '\r\n' < labs/shared/flags/web.txt)"
+          user_flag="$(tr -d '\r\n' < labs/shared/flags/user.txt)"
+          root_flag="$(tr -d '\r\n' < labs/shared/flags/root.txt)"
+          docker run --rm --network shared-release-net --name shared-release-attacker \
+            -e EXPECTED_WEB_PROBE="$web_flag" \
+            -e EXPECTED_USER_PROBE="$user_flag" \
+            -e EXPECTED_ROOT_PROBE="$root_flag" \
+            -e REDIS_PASSWORD="$REDIS_PASSWORD" \
+            -e JAMES_PASSWORD="$JAMES_PASSWORD" \
+            -e JAMES_HASH="$JAMES_HASH" \
+            ttp-shared-release-attacker
+
+      - name: Measure image and runtime resources
+        if: always()
+        run: |
+          docker image inspect ttp-shared-release --format 'Shared release image bytes: {{.Size}}' || true
+          docker stats --no-stream --format 'Shared release runtime: memory={{.MemUsage}} pids={{.PIDs}}' shared-release-target || true
+          docker logs shared-release-target 2>&1 | tail -n 100 || true
+
+      - name: Refresh generated Lab skill coverage
+        run: python3 scripts/generate_lab_skill_coverage.py
+
+      - name: Generate Challenge writeups from the Lab source
+        run: python3 scripts/sync_challenge_writeups.py --lab shared
+
+      - name: Commit release manifest, baked seeds and Challenge answers
+        env:
+          RELEASE_VERSION: ${{ inputs.version || '0.1.0' }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "labs/shared/flags/releases/$RELEASE_VERSION.json" \
+            labs/shared/flags/web.txt labs/shared/flags/user.txt labs/shared/flags/root.txt \
+            "challenges/integrated/shared/Shared.md" \
+            "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md" \
+            "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md" \
+            "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md" \
+            catalog/web-curriculum.json docs/LAB_SKILL_COVERAGE.md docs/EXISTING_WEB_LAB_INVENTORY.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(shared): generate baked Flags for $RELEASE_VERSION"
+            git fetch origin "$BRANCH_NAME"
+            git rebase "origin/$BRANCH_NAME"
+            git push origin "HEAD:$BRANCH_NAME"
+          else
+            echo "Release artifacts already match this version."
+          fi
+
+      - name: Commit generated Challenge writeups
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git add -A challenges/integrated/shared challenges/sql-injection/shared-cookie challenges/linux-privilege-escalation/shared-ipython challenges/linux-privilege-escalation/shared-redis
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "docs(shared): generate Challenge-specific writeups"
+            git fetch origin "$BRANCH_NAME"
+            git rebase "origin/$BRANCH_NAME"
+            git push origin "HEAD:$BRANCH_NAME"
+          fi
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f shared-release-target >/dev/null 2>&1 || true
+          docker network rm shared-release-net >/dev/null 2>&1 || true

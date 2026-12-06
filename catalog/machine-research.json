@@ -67,10 +67,10 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 86,
+        "candidate_recorded": 85,
         "not_reviewed": 212,
         "existing_lab": 42,
-        "e2e_passed_pending_merge": 0
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -101,9 +101,26 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "HTB Codify is complete and merged into main via PR #232 (c9e37cf8eae1b83e8b97974ffa0b427bcb236884). GHCR latest and immutable tags were published in https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692; digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59. Await explicit user selection for the next Lab.",
+    "recommended_next": "await_user_selection_after_shared_merge",
+    "note": "HTB Codify is merged and published. HTB Shared was selected next by the user; its versioned release 0.1.0 and full single-target E2E passed on lab/htb-shared (CI #47576485160). The branch is ready for PR review/merge; do not begin another Lab until the user selects it after this merge.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "shared",
+        "name": "Shared",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "branch": "lab/htb-shared",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://0xdf.gitlab.io/2022/11/12/htb-shared.html",
+        "intended_stages": [
+          "Three-column custom_cart Cookie UNION SQLi, Web Flag and james_mason credential recovery",
+          "IPython 8.0.0 CVE-2022-21699 startup execution as dan_smith and User Flag",
+          "Debian Redis 6.0.15 CVE-2022-0543 via luaopen_os/os.execute and Root Flag"
+        ],
+        "merge_status": "e2e_passed_pending_merge",
+        "note": "Versioned release 0.1.0, three baked Flags, four cumulative/focused Challenges and writeup mapping are synchronized. Dedicated release E2E #47576485160 passed with one target image and an independent non-root attacker. MariaDB 10.5.15, Redis 6.0.15 and IPython 8.0.0 pinned. Original PrestaShop source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries."
+      },
       {
         "platform": "htb",
         "id": "codify",
@@ -5430,13 +5447,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Jul 2022",
-        "status": "candidate_recorded",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "User selected Shared after Codify. Versioned release 0.1.0 and complete player-path E2E passed on lab/htb-shared; main merge and GHCR publication are pending.",
         "tags": [
           "wfuzz",
           "sqli",
@@ -5455,7 +5472,8 @@
           "reverse-engineering",
           "cve-2022-0543"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/11/12/htb-shared.html"
+        "writeup_url": "https://0xdf.gitlab.io/2022/11/12/htb-shared.html",
+        "merge_status": "e2e_passed_pending_merge"
       },
       {
         "id": "moderators",
@@ -13380,5 +13398,13 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null
+  "selected_next_new_lab": {
+    "platform": "htb",
+    "id": "shared",
+    "name": "Shared",
+    "branch": "lab/htb-shared",
+    "status": "e2e_passed_pending_merge",
+    "version": "0.1.0",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160"
+  }
 }

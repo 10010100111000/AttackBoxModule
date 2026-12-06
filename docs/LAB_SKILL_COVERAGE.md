@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **58** Labs in the current catalog: **56 Web Labs** and **2 non-Web/service Labs**.
-- **53 / 56** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **59** Labs in the current catalog: **57 Web Labs** and **2 non-Web/service Labs**.
+- **54 / 57** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **61 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **137** passing Lab-to-skill mappings across those 61 skills.
+- **139** passing Lab-to-skill mappings across those 61 skills.
 - **16 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -22,12 +22,12 @@
 
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
-| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
+| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 4 / 10 | `base`、`environment`、`intense`、`nocturnal`、`previous`、`race`、`soulmate` |
 | Path traversal (`file_read`) | 5 / 9 | `alert`、`code`、`forge`、`imagery`、`inject`、`intense`、`previous`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`outbound`、`perfection`、`race`、`soulmate` |
+| Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`outbound`、`perfection`、`race`、`shared`、`soulmate` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -118,6 +118,7 @@
 | **sau** | ssrf, command_injection | A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage | `ssrf.basic`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **codeparttwo** | exposed_interface, information_disclosure, service_pivot | Adds an explicit Web execution checkpoint before the original User and Root boundaries. Three progressively cumulative Challenges reuse one real application and one container; Root is retrieved through authentic backup semantics rather than a fake API or forced root shell. | `sandbox_escape.js2py-interpreter-bridge`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.npbackup-snapshot-read` | — | E2E 通过 |
 | **codify** | exposed_interface, information_disclosure, service_pivot | A JavaScript runtime sandbox boundary distinct from SSTI, generic command injection and container escape, followed by offline bcrypt recovery, SSH credential pivot and a Bash glob / process-argument trust-boundary escalation. | `sandbox_escape.vm2-js-runtime`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
+| **shared** | sqli, information_disclosure, service_pivot | Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service`<br>`sandbox_escape.redis-lua-cve` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

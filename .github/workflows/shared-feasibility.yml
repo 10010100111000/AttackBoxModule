@@ -1,0 +1,137 @@
+name: Shared feasibility and player-path E2E
+
+on:
+  push:
+    branches: [lab/htb-shared, main]
+    paths:
+      - "labs/shared/**"
+      - "challenges/integrated/shared/**"
+      - "challenges/sql-injection/shared-cookie/**"
+      - "challenges/linux-privilege-escalation/shared-ipython/**"
+      - "challenges/linux-privilege-escalation/shared-redis/**"
+      - "scripts/generate_shared_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "scripts/validate_web_curriculum.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/shared-feasibility.yml"
+      - ".github/workflows/shared-release.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/shared/**"
+      - "challenges/integrated/shared/**"
+      - "challenges/sql-injection/shared-cookie/**"
+      - "challenges/linux-privilege-escalation/shared-ipython/**"
+      - "challenges/linux-privilege-escalation/shared-redis/**"
+      - "scripts/generate_shared_release.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "scripts/validate_web_curriculum.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/shared-feasibility.yml"
+      - ".github/workflows/shared-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-feasibility-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  shared-feasibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh generated Lab coverage reports
+        run: python3 scripts/generate_lab_skill_coverage.py
+
+      - name: Validate the Web curriculum catalog
+        run: python3 scripts/validate_web_curriculum.py
+
+      - name: Verify generated Challenge writeups
+        run: python3 scripts/sync_challenge_writeups.py --lab shared --check
+
+      - name: Verify release metadata when a versioned release exists
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_shared_release.py labs/shared/tests/attack.py
+          if [ -f labs/shared/flags/releases/0.1.0.json ]; then
+            python3 scripts/generate_shared_release.py --version 0.1.0
+            git diff --exit-code -- labs/shared/flags/ challenges/integrated/shared/ challenges/sql-injection/shared-cookie/ challenges/linux-privilege-escalation/shared-ipython/ challenges/linux-privilege-escalation/shared-redis/
+          fi
+          bash -n labs/shared/entrypoint.sh
+          bash -n labs/shared/cleanup.sh
+
+      - name: Build one target image
+        run: docker build --pull -t ttp-shared-prototype -f labs/shared/Dockerfile labs/shared
+
+      - name: Start target on internal-only network
+        run: |
+          set -euo pipefail
+          docker network create --internal shared-lab-net
+          docker run -d --name shared-target \
+            --network shared-lab-net \
+            --network-alias shared.trytopwn.test \
+            --network-alias checkout.shared.trytopwn.test \
+            ttp-shared-prototype
+
+      - name: Wait for health
+        run: |
+          set -euo pipefail
+          for _attempt in $(seq 1 90); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' shared-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then
+              echo "Shared target health: PASS"
+              exit 0
+            fi
+            if [ "$state" = unhealthy ]; then
+              docker logs shared-target
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs shared-target
+          echo "Shared target did not become healthy" >&2
+          exit 1
+
+      - name: Build independent non-root attacker
+        run: docker build -t ttp-shared-attacker -f labs/shared/tests/Dockerfile.attacker labs/shared/tests
+
+      - name: Verify normal business and original attack path
+        run: |
+          set -euo pipefail
+          web_flag="$(tr -d '\r\n' < labs/shared/flags/web.txt)"
+          user_flag="$(tr -d '\r\n' < labs/shared/flags/user.txt)"
+          root_flag="$(tr -d '\r\n' < labs/shared/flags/root.txt)"
+          docker run --rm --network shared-lab-net --name shared-attacker \
+            -e EXPECTED_WEB_PROBE="$web_flag" \
+            -e EXPECTED_USER_PROBE="$user_flag" \
+            -e EXPECTED_ROOT_PROBE="$root_flag" \
+            -e REDIS_PASSWORD='F2WHqJUz2WEz=Gqq' \
+            -e JAMES_PASSWORD='Soleil101' \
+            -e JAMES_HASH='fc895d4eddc2fc12f995e18c865cf273' \
+            ttp-shared-attacker
+
+      - name: Measure image and runtime resources
+        if: always()
+        run: |
+          set -euo pipefail
+          docker image inspect ttp-shared-prototype --format 'Shared image bytes: {{.Size}}' || true
+          docker stats --no-stream --format 'Shared runtime: memory={{.MemUsage}} pids={{.PIDs}}' shared-target || true
+          docker logs shared-target 2>&1 | tail -n 100 || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f shared-target >/dev/null 2>&1 || true
+          docker network rm shared-lab-net >/dev/null 2>&1 || true

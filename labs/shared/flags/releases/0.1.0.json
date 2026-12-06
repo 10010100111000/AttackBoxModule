@@ -1,0 +1,30 @@
+{
+  "lab": "shared",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "web": "TTP{xn2ydwrsgbycvbcf}",
+    "user": "TTP{5aktycwuwfiycvdf}",
+    "root": "TTP{hnkroet2otiiupii}"
+  },
+  "locations": {
+    "web": "checkout.challenge_flag where name='web' (TryToPwn addition)",
+    "user": "/home/dan_smith/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "checkout_app SELECT; value is rendered by the vulnerable checkout query",
+    "user": "dan_smith:dan_smith 0400",
+    "root": "root:root 0400"
+  },
+  "stages": [
+    "checkout_sqli",
+    "ipython_startup",
+    "redis_lua_sandbox_escape"
+  ],
+  "notes": [
+    "The Web Flag is a TryToPwn teaching addition in checkout.challenge_flag.",
+    "User and Root are file-based objectives in the same target container.",
+    "The original /root/c.sh source is unavailable; the observed five-second cleanup behavior is reconstructed."
+  ]
+}
