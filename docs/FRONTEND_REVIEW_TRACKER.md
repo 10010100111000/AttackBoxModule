@@ -92,7 +92,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
 | Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
 
-## Not reviewed — 10
+## Not reviewed — 11
 
 - Pollution
 - Bike
