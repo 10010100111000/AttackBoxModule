@@ -40,7 +40,7 @@ The target does not need to establish an IPsec tunnel for the original foothold:
 
 - Both sudo versions are built from the upstream sudo-project source at immutable Git commit IDs. Do not replace either with the current Debian sudo package or a patched version.
 - The source machine's two sudo installations are preserved as separate binaries and plugin trees. Their plugin paths and shared configuration must remain independent.
-- The container base is Debian 13 Trixie for reproducible package availability. The source host's exact kernel is not reproduced; neither sudo CVE depends on that kernel version.
+- The container base is Debian 13 Trixie. The original host was Debian 14-family and reported OpenSSH 10.0p2 Debian-8; this reconstruction uses the Trixie `openssh-server` package 1:10.0p1-7+deb13u4. SSH is only the credential-reuse foothold, not a vulnerability target. The source host's exact kernel is not reproduced; neither sudo CVE depends on that kernel version.
 - The IKE responder uses a pinned Debian strongSwan package. The responder must produce a real IKEv1 Aggressive Mode exchange that can be captured by `ike-scan`; a fake UDP response or precomputed hash is not acceptable.
 - TFTP is a real daemon. The Cisco configuration is a static service artifact and does not create a new attack path or Flag.
 - Squid is not started. Its log is retained as a historical host-discovery artifact, consistent with the original machine's inactive proxy service.
