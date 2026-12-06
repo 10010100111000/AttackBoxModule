@@ -29,21 +29,9 @@ SSO 改造后：
 - IDP 与 SP 之间通过短时、单次使用的授权码交换身份；
 - 跨 SP 登录依赖有效的中心 IDP 会话，不再依赖所有模块直接读取同一个 PHP Session 用户 ID。
 
-**当前 SSO 0.1 的实现边界：** 这些 SP 暂时是同一 PHP + SQLite + 单容器中的逻辑应用边界。独立 Cookie 和独立服务端会话已验证，但它还没有证明不同进程、不同语言和不同 Origin 之间的真实 SSO。\n\n**长期目标：** Campus IDP 与 Academic、Finance、Housing、Library 等 SP 可以是独立部署的轻量应用；SP 可分别使用 PHP、Python 或 Node.js。它们通过明确的跨 Origin 身份协议协作，不直接共享 PHP Session 或互相读取数据库。不要把 SSO 0.1 的内部流程代码直接复制到各语言中。
+**当前 SSO 0.1 的实现边界：** 这些 SP 暂时是同一 PHP + SQLite + 单容器中的逻辑应用边界。独立 Cookie 和独立服务端会话已验证，但它还没有证明不同进程、不同语言和不同 Origin 之间的真实 SSO。
 
-### 2.1 当前实现状态（SSO 0.1）
-
-- IDP Cookie：`CAMPUSIDPSESSID`。
-- SP Cookie：`CAMPUSSP_ACADEMIC`、`CAMPUSSP_FINANCE`、`CAMPUSSP_HOUSING`、`CAMPUSSP_SUPPORT`、`CAMPUSSP_ADMIN`。
-- SP 客户端注册记录存放在 `sso_clients`；回调 URI 由 `CAMPUS_SSO_PUBLIC_ORIGIN` 和固定 SP 路径生成，启动时同步到注册表。
-- IDP 与 SP 会话在数据库中存储 SHA-256 Session ID 哈希；中心会话有效期 8 小时，SP 会话有效期 8 小时。
-- 授权码使用随机不透明值，数据库只保存哈希；有效期 60 秒；兑换时通过条件 UPDATE 原子标记 consumed。
-- PKCE 仅允许 S256；State 存储在发起登录的 SP PHP Session；Nonce 以哈希存入授权码记录并在回调验证。
-- Callback 兑换同时验证 client_id、完整 redirect_uri、code_challenge、nonce、授权码未消费状态和关联 IDP Session。
-- SP Local Logout 撤销单个 SP Session；IDP Global Logout 撤销 IDP Session 及所有关联 SP Session。
-- CI：<https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422>。
-
-**实现限制：** 所有逻辑 SP 仍运行在同一个 PHP 应用、同一个 SQLite 数据库和同一个 Docker 容器内。它们有独立 Cookie 和服务端会话，但不是独立网络 Origin。授权码兑换也在同一应用内部完成，不能将其描述成生产级 OAuth/OIDC Provider 与 Client 的安全边界。
+**长期目标：** Campus IDP 与 Academic、Finance、Housing、Library 等 SP 可以是独立部署的轻量应用；SP 可分别使用 PHP、Python 或 Node.js。它们通过明确的跨 Origin 身份协议协作，不直接共享 PHP Session 或互相读取数据库。不要把 SSO 0.1 的内部流程代码直接复制到各语言中。
 
 ### 1.2 跨技术栈 SSO 的下一阶段
 
@@ -64,7 +52,9 @@ SSO 改造后：
 - 不同语言 Client 对 issuer、audience、nonce、state、PKCE、过期时间和签名算法的验证一致；
 - 故意漏洞版本与安全对照版本均有真实浏览器/HTTP E2E。
 
-若选择保留自建简化协议作为教学对象，必须明确标注其非标准性质和边界，不得将其描述为 OIDC 合规实现。\n\n## 2. 协议范围：教学用轻量授权码流程
+若选择保留自建简化协议作为教学对象，必须明确标注其非标准性质和边界，不得将其描述为 OIDC 合规实现。
+
+## 2. 协议范围：教学用轻量授权码流程
 
 采用一个**教学用的 Campus SSO Authorization Code Flow**：
 
@@ -78,6 +68,20 @@ SSO 改造后：
 
 选择授权码而不是把用户身份、角色或长期 Token 直接放在 URL 中，是为了让学生能够看清浏览器前通道和服务端票据交换的边界。
 
+
+### 2.1 当前实现状态（SSO 0.1）
+
+- IDP Cookie：`CAMPUSIDPSESSID`。
+- SP Cookie：`CAMPUSSP_ACADEMIC`、`CAMPUSSP_FINANCE`、`CAMPUSSP_HOUSING`、`CAMPUSSP_SUPPORT`、`CAMPUSSP_ADMIN`。
+- SP 客户端注册记录存放在 `sso_clients`；回调 URI 由 `CAMPUS_SSO_PUBLIC_ORIGIN` 和固定 SP 路径生成，启动时同步到注册表。
+- IDP 与 SP 会话在数据库中存储 SHA-256 Session ID 哈希；中心会话有效期 8 小时，SP 会话有效期 8 小时。
+- 授权码使用随机不透明值，数据库只保存哈希；有效期 60 秒；兑换时通过条件 UPDATE 原子标记 consumed。
+- PKCE 仅允许 S256；State 存储在发起登录的 SP PHP Session；Nonce 以哈希存入授权码记录并在回调验证。
+- Callback 兑换同时验证 client_id、完整 redirect_uri、code_challenge、nonce、授权码未消费状态和关联 IDP Session。
+- SP Local Logout 撤销单个 SP Session；IDP Global Logout 撤销 IDP Session 及所有关联 SP Session。
+- CI：<https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422>。
+
+**实现限制：** 所有逻辑 SP 仍运行在同一个 PHP 应用、同一个 SQLite 数据库和同一个 Docker 容器内。它们有独立 Cookie 和服务端会话，但不是独立网络 Origin。授权码兑换也在同一应用内部完成，不能将其描述成生产级 OAuth/OIDC Provider 与 Client 的安全边界。
 ## 3. 正常登录流程
 
 ```mermaid
@@ -162,7 +166,9 @@ sequenceDiagram
 - 新增 Audience Mix-up：身份断言跨应用使用；不是普通页面 IDOR。
 - 新增 SLO：中心会话与各 SP 本地会话状态不一致；不是普通退出按钮缺陷。
 
-**真实来源和改编规则：** 见 [SSO_VULNERABILITY_RESEARCH.md](SSO_VULNERABILITY_RESEARCH.md)。该文档区分真实 CVE/补丁证据、标准要求和 CampusHub 的教学改编。\n\n## 6. 数据模型建议
+**真实来源和改编规则：** 见 [SSO_VULNERABILITY_RESEARCH.md](SSO_VULNERABILITY_RESEARCH.md)。该文档区分真实 CVE/补丁证据、标准要求和 CampusHub 的教学改编。
+
+## 6. 数据模型建议
 
 在 SQLite 中新增下列表；每个新 Challenge 只增加必要字段，避免先造一个庞大的 IAM 平台。
 
