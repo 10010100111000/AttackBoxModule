@@ -50,8 +50,11 @@ with sync_playwright() as p:
     form.locator('[name="username"]').fill(user); form.locator('[name="password"]').fill(password); form.locator("button").click(); page.wait_for_url("**/home")
     ok("Welcome back" in page.locator("body").inner_text(),"Collect member dashboard")
     page.goto(COLLECT+"/admin"); ok("Administrator access" in page.locator("body").inner_text(),"Collect non-admin denial"); shot(page,"collect-admin-denied.png")
-    page.get_by_role("link",name="Return to dashboard").click(); page.get_by_role("link",name="Sign out",exact=True).click(); page.wait_for_url(COLLECT+"/")
-    ok(page.get_by_role("link",name="Sign in",exact=True).is_visible(),"Collect logout")
+    page.get_by_role("link",name="Return to dashboard").click()
+    signout=page.get_by_role("link",name="Sign out",exact=True)
+    ok(signout.get_attribute("href")=="/logout","Collect sign-out route is wired")
+    signout.click(); page.wait_for_load_state("domcontentloaded")
+    ok(page.get_by_role("link",name="Sign in",exact=True).is_visible(),"Collect logout clears session")
 
     print("[2/3] MyBB",flush=True)
     go(page,FORUM+"/","MyBB home"); ok("Collect Employee Forum" in page.locator("body").inner_text(),"MyBB branding")
