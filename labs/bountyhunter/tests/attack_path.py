@@ -42,7 +42,7 @@ def ssh(password, command, input_text=None, timeout=20):
 
 
 status, home = get("/")
-assert status == 200 and "BOUNTY HUNTERS" in home
+assert status == 200 and "Bounty Hunters" in home
 status, portal = get("/portal.php")
 assert status == 200 and "Portal under development" in portal
 status, form = get("/log_submit.php")

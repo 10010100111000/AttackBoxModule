@@ -1,0 +1,10 @@
+FROM mcr.microsoft.com/playwright/python:v1.52.0-noble
+
+RUN pip install --no-cache-dir playwright==1.52.0
+
+WORKDIR /home/pwuser/bountyhunter
+RUN chown pwuser:pwuser /home/pwuser/bountyhunter
+COPY --chown=pwuser:pwuser browser_acceptance.py /home/pwuser/bountyhunter/browser_acceptance.py
+USER pwuser
+
+CMD ["python", "/home/pwuser/bountyhunter/browser_acceptance.py"]

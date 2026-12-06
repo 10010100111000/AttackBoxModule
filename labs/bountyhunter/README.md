@@ -53,3 +53,12 @@ docker inspect -f '{{.State.Health.Status}}' bountyhunter-target
 The dedicated `.github/workflows/bountyhunter-e2e.yml` generates a CI-only versioned Flag pair, synchronizes all three Challenge answers, builds one target image containing both Flags, and tests the complete HTTP XXE → credential recovery → SSH → sudo Skytrain eval path against one clean target instance. The temporary attacker is separate and non-root; it is not a deliverable.
 
 The Lab E2E is separate from Worker lifecycle, platform scheduling and backend grading. Only the BountyHunter target image is a deliverable.
+
+
+## Public pages and desktop browser acceptance
+
+The public surface contains the home page, the informational Portal page and the beta report form. The About and Contact links on the home page lead to their respective sections; Contact points users to the beta portal rather than presenting a non-functional message form. The Portal page links to the report form. The beta report form posts base64-encoded XML to the existing PHP SimpleXML tracker.
+
+The home page uses a restrained, text-led layout with no invented team portraits, decorative dashboards or fake functionality. It is a reconstruction of the public-facing flow, not a claim of pixel-perfect source recovery. The beta portal remains explicitly unfinished and its database TODO remains visible through the existing public resource note.
+
+The dedicated workflow runs `tests/browser_acceptance.py` in a temporary, non-root Playwright/Chromium container on the same isolated internal Docker network as the target, using a 1365×900 desktop viewport. It clicks the actual navigation links, follows the Portal-to-report path, submits a report containing XML-sensitive characters and UTF-8 text, and verifies the real server response. It saves desktop screenshots as a CI artifact. Mobile viewport testing is intentionally out of scope. The separate non-root attacker still runs the existing XXE → SSH → sudo eval acceptance against the same single target instance.

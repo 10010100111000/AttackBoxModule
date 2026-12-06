@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   bountyhunter-full-chain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,12 @@ jobs:
           PY
 
       - name: Syntax-check generator and independent player
-        run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py
+        run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py labs/bountyhunter/tests/browser_acceptance.py
+
+      - name: Build temporary desktop Chromium browser
+        run: |
+          docker build --pull --progress=plain -t ttp-bountyhunter-browser:e2e \
+            -f labs/bountyhunter/tests/Dockerfile.browser labs/bountyhunter/tests
 
       - name: Build one BountyHunter target image with baked Flags
         run: |
@@ -75,7 +80,8 @@ jobs:
           set -euo pipefail
           docker network create --internal bountyhunter-e2e
           docker run -d --name bountyhunter-target --network bountyhunter-e2e \
-            --network-alias bountyhunter-target --memory 192m --cpus 1 --pids-limit 128 \
+            --network-alias bountyhunter-target \
+            --memory 192m --cpus 1 --pids-limit 128 \
             ttp-bountyhunter:e2e >/dev/null
           ready=0
           for attempt in $(seq 1 60); do
@@ -89,6 +95,31 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+
+      - name: Run real desktop Chromium page and form acceptance
+        run: |
+          set -euo pipefail
+          docker run --name bountyhunter-browser --network bountyhunter-e2e \
+            -e TARGET_URL=http://bountyhunter-target \
+            ttp-bountyhunter-browser:e2e
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp bountyhunter-browser:/home/pwuser/bountyhunter/artifacts/. artifacts/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bountyhunter-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Verify baked Flag permissions
+        run: |
           docker exec bountyhunter-target sh -ec '
             test "$(stat -c "%U:%a" /home/development/user.txt)" = "development:640"
             test "$(stat -c "%U:%a" /root/root.txt)" = "root:600"
@@ -114,7 +145,8 @@ jobs:
       - name: Clean up isolated test resources
         if: always()
         run: |
+          docker logs bountyhunter-browser 2>/dev/null || true
           docker logs bountyhunter-target 2>/dev/null || true
-          docker rm -f bountyhunter-target 2>/dev/null || true
+          docker rm -f bountyhunter-browser bountyhunter-target 2>/dev/null || true
           docker network rm bountyhunter-e2e 2>/dev/null || true
-          docker image rm ttp-bountyhunter:e2e ttp-bountyhunter-attacker:e2e 2>/dev/null || true
+          docker image rm ttp-bountyhunter-browser:e2e ttp-bountyhunter:e2e ttp-bountyhunter-attacker:e2e 2>/dev/null || true
