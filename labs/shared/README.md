@@ -1,14 +1,14 @@
-# HTB Shared — release candidate
+# HTB Shared — released Lab
 
-Branch: lab/htb-shared. Versioned release 0.1.0 is generated: three distinct Flags are baked into the target seeds and synchronized with four cumulative/focused Challenges. Per-Challenge writeups are generated from the stage-marked Lab master via `scripts/sync_challenge_writeups.py`. The release acceptance passed; the Lab is not yet merged into main or published to GHCR.
+Merged into `main` via PR #237 (`e5017890`). Versioned release 0.1.0 contains three distinct baked Flags synchronized with four cumulative/focused Challenges. Per-Challenge writeups are generated from the stage-marked Lab master via `scripts/sync_challenge_writeups.py`. The GHCR image is published.
 
 ## Current acceptance
 
-**Latest versioned release acceptance passed:** [GitHub Actions run 47576485160](https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160). It validates the curriculum, generates/reuses release 0.1.0, verifies all three Flags against four Challenge mappings, pins the original MariaDB and Redis versions, tests the five-second cleanup race, and verifies both Redis Lua module paths. The release workflow and generated skill-coverage refresh also passed in [run #47576485164](https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485164).
+**Latest main-branch player-path E2E passed:** [GitHub Actions run 47617917491](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491). The PR checks, versioned release validation, curriculum checks and Challenge writeup consistency also passed. The image was published by [run #47617917475](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475).
 
 - One Debian 11 target image builds and becomes healthy.
-- Image size: 150,633,671 bytes (about 143.6 MiB).
-- Observed target memory during acceptance: 83.57 MiB; 34 PIDs.
+- Image size: 150,635,038 bytes (about 143.6 MiB).
+- Observed target memory during acceptance: 83.53 MiB; 26 PIDs.
 - One independent non-root attacker container reaches the target through an internal-only Docker network.
 - No target ports are published to the runner host; Redis is reachable only through SSH local forwarding.
 
@@ -49,18 +49,24 @@ Help/About/Contact, order persistence and the separate storefront database are d
 - The observed five-second root cleanup behavior is reproduced in /root/c.sh and verified by E2E. The original /root/c.sh source itself is not available; this is a behavioral reconstruction.
 - The current E2E verifies both luaopen_os/os.execute (the original primary proof) and luaopen_io/io.popen (the output-capture proof).
 
-## Not yet released
+## Release status
 
-- Merge the release candidate into main and verify the automatic GHCR publication.
-- The original PrestaShop front-office source/package and Go ELF have not been incorporated/recovered; the storefront remains a documented functional reconstruction.
-- Recover the original /root/c.sh source if a primary source becomes available; the observed behavior is already reproduced and tested.
-- Startup time has not yet been measured; the latest versioned release acceptance observed 34 PIDs.
-- Manual human review is still marked not reviewed; CI acceptance and manual acceptance are tracked separately.
+- PR #237 is merged into `main`: [merge commit e5017890](https://github.com/10010100111000/AttackBoxModule/commit/e5017890dee85fd13b092b5299de33a9f9586184).
+- GHCR latest image: `ghcr.io/10010100111000/attackbox-labs:shared-latest`.
+- Immutable image tag: `ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8`.
+- Image digest: `sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16`.
+- Main-branch full E2E: [run #47617917491](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491).
+- Main-branch GHCR publication: [run #47617917475](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475).
+- Manual human review is still tracked separately from CI and has not been recorded.
 
+Remaining source-provenance boundaries:
+- The original PrestaShop front-office source/package and original Go ELF have not been recovered; the storefront and Go helper are documented functional reconstructions.
+- The original `/root/c.sh` source has not been recovered; its observed five-second cleanup behavior is reproduced and E2E-verified.
+- Startup time has not yet been measured.
 
 ## Fidelity review — 2026-12-06
 
-The latest versioned release E2E passed with MariaDB 10.5.15, Redis 6.0.15 and all three immutable Flags. The two previously open fidelity items are now verified; the remaining source boundary is that the original cleanup file itself was not recovered.
+Release 0.1.0 is merged and published. The latest main-branch E2E passed with MariaDB 10.5.15, Redis 6.0.15 and all three immutable Flags. The original cleanup file, Go ELF and PrestaShop source remain provenance boundaries.
 
 - **Redis Lua boundary:** the E2E now tests both paths from the canonical 0xdf walkthrough: luaopen_os/os.execute for command execution and luaopen_io/io.popen for returned command output. Both are verified as uid=0, and the Root probe is retrieved.
 - **IPython cleanup race:** public process traces show a root cron helper running alongside the dan_smith IPython task. The helper waits five seconds and then clears the contents of /opt/scripts_review. The prototype now reproduces this timing, schedules the root task every minute, aligns the E2E injection after the previous cleanup, and verifies that the startup file is removed after execution.

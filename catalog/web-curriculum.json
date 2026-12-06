@@ -3266,8 +3266,8 @@
         "sandbox_escape.redis-lua-cve"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461960",
-      "note": "HTB Shared release 0.1.0 is a versioned single-target release candidate. Three distinct baked Flags are synchronized with four cumulative/focused Challenges and the writeup mapping. Independent player-path E2E #47615461960 and versioned release E2E #47615461971 passed after the original MariaDB 10.5.15, Redis 6.0.15, IPython 8.0.0, five-second cleanup and both Redis Lua paths were verified. The front office is a documented PHP reconstruction rather than the original PrestaShop source; the original Go ELF and /root/c.sh source are not recovered. Main merge and GHCR publication are pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491",
+      "note": "HTB Shared release 0.1.0 is merged into main via PR #237 and published to GHCR. Three distinct baked Flags are synchronized with four cumulative/focused Challenges and per-Challenge writeups. Main-branch full player-path E2E #47617917491 passed; GHCR publication #47617917475 pushed latest and immutable commit tags. MariaDB 10.5.15, Redis 6.0.15 and IPython 8.0.0 are pinned. The front office is a documented PHP reconstruction rather than the original PrestaShop source; the original Go ELF and /root/c.sh source are not recovered.",
       "variant_profile": {
         "technology": "Debian 11 Bullseye, Nginx 1.18.0, PHP 7.4, MariaDB 10.5.15, OpenSSH 8.4p1, IPython 8.0.0, Redis 6.0.15, Debian liblua5.1",
         "initial_discovery": "Public storefront with a separate checkout VHost and a custom_cart JSON cookie",
@@ -3288,8 +3288,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/shared-feasibility.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461960",
-      "e2e_ci_commit": "626256a0a884acebbfb1c88539ad27f5c85606c6",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491",
+      "e2e_ci_commit": "e5017890dee85fd13b092b5299de33a9f9586184",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/integrated/shared/Shared.md",
@@ -3305,9 +3305,12 @@
       },
       "release_version": "0.1.0",
       "release_manifest": "labs/shared/flags/releases/0.1.0.json",
-      "image_size_bytes": 150635170,
+      "image_size_bytes": 150635038,
       "release_workflow": ".github/workflows/shared-release.yml",
-      "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461971"
+      "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47616438743",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
+      "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16"
     }
   ],
   "backlog": [
@@ -4149,13 +4152,13 @@
       ],
       "signature": "Cookie custom_cart UNION SQLi -> MD5/SSH credential reuse -> IPython 8.0.0 cross-user startup -> Debian Redis 6.0.15 Lua sandbox escape",
       "source_status": "public_writeups_and_debian_component_versions_verified",
-      "review_status": "lab_ci_verified",
+      "review_status": "merged_main_ghcr_published",
       "supplemental_objective": "Three versioned stage Flags and four Challenges share one target: checkout Web Flag, IPython User Flag and Redis Root Flag. This is a UNION-based Cookie SQLi scenario, not the separate Boolean-blind Cookie backlog item.",
-      "review_note": "Selected after Codify. Versioned release 0.1.0, three baked Flags, four Challenges and writeup mapping are synchronized. Independent player-path E2E #47615461960 and versioned release E2E #47615461971 passed after rebase onto current main. MariaDB 10.5.15, Redis 6.0.15 and IPython 8.0.0 are pinned. Original PrestaShop front-office source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries. Awaiting PR #237 merge and GHCR publication."
+      "review_note": "Selected after Codify. Release 0.1.0 merged via PR #237 as e5017890dee85fd13b092b5299de33a9f9586184. Main-branch player-path E2E #47617917491 and GHCR publication #47617917475 passed. Published latest and immutable image tags. Original PrestaShop front-office source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries."
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "HTB Shared is the selected next Lab after Codify. Versioned release 0.1.0 and dedicated single-target E2E passed on lab/htb-shared; main merge and GHCR publication are pending.",
+    "preferred_start": "HTB Shared is complete: release 0.1.0 merged into main and published to GHCR. Await the user's selection before starting another Lab.",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -4187,11 +4190,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Shared release 0.1.0 is versioned on lab/htb-shared and its dedicated player-path E2E passed. Await PR merge and automatic main-branch GHCR publication.",
+    "preferred_start": "HTB Shared release 0.1.0 is merged and published. The next Lab is intentionally unselected pending user direction.",
     "next_candidates": [],
-    "next_review": "2026-12-06: Shared versioned release 0.1.0 E2E passed at https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160. Main merge and GHCR publication remain pending.",
-    "selection_reason": "The user selected HTB Shared after Codify. The single-target implementation, three baked Flags, four Challenges, writeup and versioned E2E are complete on lab/htb-shared; merge is the remaining repository step.",
-    "research_phase": "implementation_complete_pending_merge",
+    "next_review": "2026-12-06: Shared PR #237 merged as e5017890dee85fd13b092b5299de33a9f9586184; main E2E #47617917491 and GHCR publication #47617917475 passed.",
+    "selection_reason": "The user selected HTB Shared after Codify. The versioned three-Flag Lab, four Challenges, writeups and full E2E are merged and published; wait for the user to select the next machine.",
+    "research_phase": "merged_main_ghcr_published",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "machine": "HTB Shared",
-  "status": "release_candidate_versioned_flags_e2e_passed_not_merged",
+  "status": "released_0.1.0_merged_main_ghcr_published",
   "original_observations": {
     "os": "Debian 11 Bullseye, inferred from OpenSSH 8.4p1 Debian 5+deb11u1 and kernel 5.10",
     "web": "Nginx 1.18.0, PHP storefront, MySQL-compatible MariaDB backend",
@@ -66,17 +66,22 @@
     "https://pencer.io/ctf/ctf-htb-shared/"
   ],
   "verification": {
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160",
-    "player_path_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485164",
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491",
+    "player_path_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491",
+    "image_publish_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475",
+    "pr_validation_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47616442816",
     "result": "passed",
     "release_version": "0.1.0",
-    "image_size_bytes": 150633671,
-    "runtime_memory_observed": "83.57 MiB",
-    "pids_observed": 34,
+    "image_size_bytes": 150635038,
+    "runtime_memory_observed": "83.53 MiB",
+    "pids_observed": 26,
     "database_versions": {
       "mariadb": "10.5.15-MariaDB-0+deb11u1",
       "redis": "6.0.15"
     },
+    "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
+    "immutable_image": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
+    "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
     "acceptance_groups": [
       "normal storefront and checkout business",
       "three-column checkout Cookie SQL injection, versioned Web Flag and SSH credential reuse",
@@ -84,8 +89,9 @@
       "Redis 6.0.15 loopback SSH tunnel, luaopen_os/os.execute, luaopen_io/io.popen, uid=0, and versioned Root Flag"
     ],
     "notes": [
-      "All four acceptance groups passed using an independent non-root attacker container and an internal-only Docker network.",
-      "The release workflow generated or reused the same three versioned Flags, checked that all Challenge answers match, ran the full attack path, and completed the release acceptance.",
+      "PR #237 merged to main as e5017890dee85fd13b092b5299de33a9f9586184.",
+      "All four acceptance groups passed on main using an independent non-root attacker container and an internal-only Docker network.",
+      "GHCR latest and immutable commit tags were pushed successfully.",
       "The original /root/c.sh source file has not been recovered; its observed behavior is reproduced and independently verified.",
       "The original Go ELF and original storefront source tree are not recovered."
     ]
@@ -109,6 +115,11 @@
     "writeup": "labs/shared/writeup.md",
     "writeup_mapping": "labs/shared/writeup-challenges.json",
     "generation_workflow": ".github/workflows/shared-release.yml",
-    "status": "versioned_flags_and_full_e2e_passed; main_merge_and_ghcr_publication_pending"
+    "status": "merged_main_ghcr_published",
+    "pr_number": 237,
+    "merge_commit": "e5017890dee85fd13b092b5299de33a9f9586184",
+    "image_tag": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
+    "image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
+    "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16"
   }
 }

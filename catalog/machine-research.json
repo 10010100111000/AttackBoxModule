@@ -28,7 +28,8 @@
     "review_incomplete": "公开来源资料不足，需补充证据后再评估。",
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
     "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
-    "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。"
+    "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。",
+    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on main, and GHCR latest plus immutable commit image tags published."
   },
   "sources": [
     {
@@ -69,8 +70,8 @@
       "by_status": {
         "candidate_recorded": 85,
         "not_reviewed": 212,
-        "existing_lab": 42,
-        "e2e_passed_pending_merge": 1
+        "existing_lab": 43,
+        "e2e_passed_pending_merge": 0
       }
     },
     "offsec_pg_linux": {
@@ -101,14 +102,14 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection_after_shared_merge",
-    "note": "HTB Codify is merged and published. HTB Shared was selected next by the user; its versioned release 0.1.0 and full single-target E2E passed on lab/htb-shared (CI #47576485160). The branch is ready for PR review/merge; do not begin another Lab until the user selects it after this merge.",
+    "recommended_next": "await_user_selection",
+    "note": "HTB Codify and HTB Shared are merged into main and published to GHCR. Shared was the selected next Lab after Codify and is complete. No subsequent Lab has been selected; wait for the user to choose the next machine.",
     "items": [
       {
         "platform": "htb",
         "id": "shared",
         "name": "Shared",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "branch": "lab/htb-shared",
         "scope": "faithful_single_machine_reconstruction",
@@ -118,8 +119,14 @@
           "IPython 8.0.0 CVE-2022-21699 startup execution as dan_smith and User Flag",
           "Debian Redis 6.0.15 CVE-2022-0543 via luaopen_os/os.execute and Root Flag"
         ],
-        "merge_status": "e2e_passed_pending_merge",
-        "note": "Versioned release 0.1.0, three baked Flags, four cumulative/focused Challenges and writeup mapping are synchronized. Dedicated release E2E #47576485160 passed with one target image and an independent non-root attacker. MariaDB 10.5.15, Redis 6.0.15 and IPython 8.0.0 pinned. Original PrestaShop source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries."
+        "merge_status": "merged_main_ghcr_published",
+        "note": "Versioned release 0.1.0, three baked Flags, four cumulative/focused Challenges and writeup mapping are synchronized. Dedicated release E2E #47576485160 passed with one target image and an independent non-root attacker. MariaDB 10.5.15, Redis 6.0.15 and IPython 8.0.0 pinned. Original PrestaShop source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries.",
+        "pr_number": 237,
+        "merge_commit": "e5017890dee85fd13b092b5299de33a9f9586184",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
+        "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475"
       },
       {
         "platform": "htb",
@@ -5447,13 +5454,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "23 Jul 2022",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
+        "status": "existing_lab",
+        "existing_lab_id": "shared",
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "User selected Shared after Codify. Versioned release 0.1.0 and complete player-path E2E passed on lab/htb-shared; main merge and GHCR publication are pending.",
+        "selection_note": "Selected after Codify, merged via PR #237 and published to GHCR. Versioned release 0.1.0, three baked Flags, four Challenges and the full single-target player-path E2E are complete.",
         "tags": [
           "wfuzz",
           "sqli",
@@ -5473,7 +5480,7 @@
           "cve-2022-0543"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2022/11/12/htb-shared.html",
-        "merge_status": "e2e_passed_pending_merge"
+        "merge_status": "merged_main_ghcr_published"
       },
       {
         "id": "moderators",
