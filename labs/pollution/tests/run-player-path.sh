@@ -60,7 +60,6 @@ docker run --rm --network "$NETWORK" --network-alias pollution-attacker \
     -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
     -e EXPECTED_USER_FLAG="$USER_FLAG" \
     -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-    -e DB_PASSWORD='Str0ngP4ssw0rdB*12@1' \
     -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
     "$PLAYER_IMAGE"
 
