@@ -3390,20 +3390,24 @@
       "secondary_categories": [
         "business_logic"
       ],
-      "validated_skills": [],
-      "implemented_skills": [],
+      "validated_skills": [
+        "exposed_interface.default-credentials"
+      ],
+      "implemented_skills": [
+        "exposed_interface.default-credentials"
+      ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47632296626",
-      "note": "Campus Orientation 0.1.0 normal-business foundation passed Node syntax, OTP unit, player-side HTTP, desktop Chromium 1440x1000 and SQLite restart-persistence CI. Synthetic pre-admission identities use candidate/student numbers; SMS OTP baseline binds account, phone, purpose and initiating Session. This is business-flow acceptance only: no versioned Flags or security Challenge are implemented yet, no CVE is claimed as reproduced, and cross-Origin OIDC remains pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206",
+      "note": "Campus Orientation 0.2.0: the predictable default-credential Challenge passed an independent target-container CI path. The synthetic public roster and admission guide expose candidate/student number formats and the TTP-specific last-six initial-password rule. A legacy-import student remains active without password rotation; the player reaches a private student_messages Flag. OTP baseline remains account/session/phone/purpose bound, and the lab SMS inbox is restricted to the authenticated student's own registered phone. SMS state-binding Challenge, manual review and cross-Origin OIDC remain pending; no third-party CVE is claimed as reproduced.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
-        "initial_discovery": "Chinese university orientation public portal, admission guide, candidate/student number login and SMS activation",
-        "key_constraint_or_mechanism": "Pre-admission identity lifecycle; OTP bound to account, normalized phone, purpose and initiating Session; explicit future OIDC identity link",
-        "attack_path": "Not yet accepted; normal business and authentication lifecycle only",
-        "incremental_learning_value": "Adds Chinese university admission identity, candidate/student number login, SMS OTP, account activation and role-separated orientation workflows; vulnerability learning stages remain pending",
-        "confidence": "business_workflows_and_desktop_browser_ci_passed; no_flags_or_security_challenges; cross_stack_oidc_pending"
+        "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
+        "key_constraint_or_mechanism": "Per-account predictable initial password derived from the final six digits of candidate/student number; a legacy-import account was marked active without rotating the password or forcing a change",
+        "attack_path": "Public guide -> synthetic admission roster -> derive per-account initial credential -> authenticate to the legacy active student account -> read that account's private orientation message Flag",
+        "incremental_learning_value": "Adds a distinct default-credential and account-lifecycle migration scenario in a realistic Chinese university pre-admission portal; does not duplicate SSO protocol attacks or generic password brute force",
+        "confidence": "default_credential_challenge_http_browser_restart_ci_passed; sms_state_binding_and_oidc_pending"
       },
-      "skill_mapping_stage": "business_foundation_http_otp_desktop_chromium_and_restart_ci_passed; security_skill_mapping_pending",
+      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP Challenge CI; SMS OTP identity-binding mapping pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -3413,11 +3417,13 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47632296626",
-      "e2e_ci_commit": "24edf91caac0cb4081e781b91ff81cb02f915466",
-      "challenge_slugs": [],
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206",
+      "e2e_ci_commit": "d5208f8b657733503ce0ceb267ff965afba22d5c",
+      "challenge_slugs": [
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md"
+      ],
       "roles": [
         "student",
         "admissions",
@@ -3425,7 +3431,11 @@
         "finance",
         "checkin",
         "admin"
-      ]
+      ],
+      "updated_on": "2026-12-06",
+      "challenge_categories": {
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md": "Web Security"
+      }
     }
   ],
   "backlog": [
