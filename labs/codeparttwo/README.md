@@ -37,6 +37,19 @@ The extracted target source contains an unused `reviews.html` and a logged-in Re
 - Saved-snippet loading uses an explicit click handler that prevents navigation and loads the selected code into the editor; this is a real UI action, not a dead link.
 - The unsupported Reviews route is not linked from the UI because its route and data model do not exist.
 
+## Desktop browser acceptance
+
+The Lab CI starts a temporary non-root Chromium container on the target's isolated Docker network, using a fixed **1440×1000 desktop viewport**. Mobile viewport/device testing is intentionally out of scope. Acceptance covers:
+
+- Landing page sections, primary Login/Register actions and the secondary source ZIP download.
+- Registration, duplicate-registration feedback, login errors, successful authentication and cross-navigation.
+- Dashboard layout, editor, output area and the empty saved-snippet state.
+- Real JavaScript execution for normal results, falsey values (`0`), `null` and error feedback.
+- Saving a snippet, loading it back into the editor, deleting it and restoring the empty state.
+- Logout and the authenticated Dashboard access boundary.
+
+Screenshots are retained as the `codeparttwo-desktop-browser-evidence` CI artifact. The browser checks run alongside the existing normal-business, persistence and independent Web → User → Root acceptance.
+
 ## Three independent Flag checkpoints
 
 | Stage | Identity / boundary | Path | Provenance |
