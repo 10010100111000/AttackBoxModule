@@ -21,7 +21,7 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 48 | 37 reviews already in main plus Bike, Codify, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Pollution's expanded and Down's first desktop Chromium reviews are in progress; other partial reviews remain open. |
+| Partial | 6 | Pollution's expanded and Down's desktop Chromium review is in progress; other partial reviews remain open. |
 | Not reviewed | 7 | No reliable prior frontend-review evidence found in the merged main history. |
 | **Not fully complete** | **13** | Partial + Not reviewed. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
@@ -85,7 +85,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| Down | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers the public URL checker, valid/invalid URL feedback, hidden `expertmode=tcp` route, client-side numeric port control, and real localhost TCP check. Workflow [#47701324456](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701324456) is queued. |
+| Down | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers the public URL checker, valid/invalid URL feedback, hidden `expertmode=tcp` route, client-side numeric port control, and real localhost TCP check. Workflow [#47701783329](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701783329) is running. |
 
 
 | Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found a stray `?>` emitted by the Developer Portal header. Fixed `header.php`; expanded the browser suite to cover Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Expanded workflow [#47700419449](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700419449) is running. |
@@ -123,7 +123,7 @@ This tracker separates completed work from partial evidence rather than counting
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Pollution: expanded desktop Chromium workflow #47700921156 is running after screenshot review found and fixed the Developer Portal header's stray PHP output. Keep partial until the expanded MyBB and Developer Portal workflows pass.
 - Codify is complete on this branch. Desktop Chromium CI #47701149923 passed all 88 checks across six pages, navigation, links, local assets, direct Express routes and editor success/error/timeout states; screenshots were inspected.
-- Down: independent desktop Chromium workflow #47701324456 is queued. It covers the public URL checker, hidden expert TCP mode, real localhost port check, client-side numeric input and visible validation results. Keep partial until the run and screenshots pass.
+- Down: independent desktop Chromium workflow #47701783329 is running. It covers the public URL checker, hidden expert TCP mode, real localhost port check, client-side numeric input and visible validation results. Keep partial until the run and screenshots pass.
 - Bike is complete on this branch. Desktop Chromium CI #47700612945 passed all 14 checks; screenshots were inspected and the landing/form layout is clean at 1440×1000.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
