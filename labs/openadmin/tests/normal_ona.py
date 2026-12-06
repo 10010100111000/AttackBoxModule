@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Network-only smoke for the genuine OpenNetAdmin standalone user workflow."""
+import hashlib
 import os
 import re
 import socket
@@ -14,7 +15,9 @@ session = requests.Session()
 login_page = session.get(BASE + "/ona/login.php", timeout=10)
 assert login_page.status_code == 200 and "OpenNetAdmin Login" in login_page.text
 cookie_meta = lambda: [(cookie.name, cookie.domain, cookie.path) for cookie in session.cookies]
+session_cookie_digest = lambda: hashlib.sha256(next((cookie.value.encode() for cookie in session.cookies if cookie.name == "ONA_SESSION_ID"), b"")).hexdigest()
 print("ONA session cookie metadata before login:", cookie_meta(), flush=True)
+print("ONA session id digest before login:", session_cookie_digest(), flush=True)
 
 form = "onausername=>admin,onapassword=>admin,standalone=>standalone"
 response = session.post(
@@ -30,6 +33,7 @@ response = session.post(
 )
 print("ONA xajax response Set-Cookie present:", bool(response.headers.get("Set-Cookie")), flush=True)
 print("ONA session cookie metadata after login:", cookie_meta(), flush=True)
+print("ONA session id digest after login:", session_cookie_digest(), flush=True)
 assert response.status_code == 200 and "el('loggedin_user').innerHTML = 'admin';" in response.text, (
     "Native ONA xajax login did not establish the admin session",
     response.status_code,
@@ -38,6 +42,7 @@ assert response.status_code == 200 and "el('loggedin_user').innerHTML = 'admin';
 prepared_dashboard = session.prepare_request(requests.Request("GET", BASE + "/ona/"))
 cookie_header = prepared_dashboard.headers.get("Cookie", "")
 print("ONA cookies sent to dashboard:", [part.split("=", 1)[0] for part in cookie_header.split(";") if "=" in part], flush=True)
+print("ONA session id digest before dashboard:", session_cookie_digest(), flush=True)
 dashboard = session.send(prepared_dashboard, timeout=12)
 assert dashboard.status_code == 200 and "0wn Your Network" in dashboard.text, dashboard.text[:800]
 user_match = re.search(r'<span id="loggedin_user">([^<]+)</span>', dashboard.text)
