@@ -1,6 +1,6 @@
 # HTB Expressway — TryToPwn reconstruction
 
-**Status:** full player-path E2E and service smoke acceptance passed on `lab/htb-expressway`; pending PR and merge. Not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
+**Status:** full player-path E2E and service smoke acceptance passed on `lab/htb-expressway-final`; pending PR and merge. Not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
 
 ## Source and fidelity
 

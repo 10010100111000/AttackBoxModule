@@ -2,7 +2,7 @@ name: Expressway manual player-path validation
 
 on:
   push:
-    branches: [lab/htb-expressway]
+    branches: [lab/htb-expressway, lab/htb-expressway-final]
     paths:
       - "labs/expressway/**"
       - ".github/workflows/expressway-player-path.yml"
