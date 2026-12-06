@@ -4,7 +4,7 @@ mkdir -p /run/dbus /var/lib/oouch-dbus-prototype
 chown root:root /var/lib/oouch-dbus-prototype
 chmod 0755 /var/lib/oouch-dbus-prototype
 
-dbus-daemon --config-file=/etc/dbus-1/system.conf --fork --nopidfile --nosyslog
+dbus-daemon --config-file=/etc/dbus-1/system.conf --fork --nopidfile --nosyslog --verbose
 /usr/local/sbin/oouch-dbus-service &
 service_pid=$!
 trap 'kill "$service_pid" 2>/dev/null || true' TERM INT

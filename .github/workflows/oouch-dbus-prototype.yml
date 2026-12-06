@@ -37,6 +37,9 @@ jobs:
           done
           test "$ready" = 1
           docker exec oouch-dbus-prototype /usr/local/sbin/oouch-dbus-verify
+          docker exec oouch-dbus-prototype stat -c 'system_bus_socket_mode=%a owner=%u group=%g' /run/dbus/system_bus_socket
+      - name: Verify an unprivileged client can complete the system-bus handshake
+        run: docker exec --user www-data oouch-dbus-prototype dbus-send --system --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.ListNames
       - name: Verify the root-owned service responds
         run: docker exec oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.9
       - name: Verify the authorized www-data caller
