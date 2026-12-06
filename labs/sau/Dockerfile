@@ -12,6 +12,12 @@ RUN git init \
  && git fetch --depth 1 origin "${BASKETS_COMMIT}" \
  && git checkout --detach FETCH_HEAD \
  && test "$(git rev-parse HEAD)" = "${BASKETS_COMMIT}" \
+ # Request Baskets 1.2.1 duplicates #create_basket on the outer panel and form.
+ # Rename only the panel so the existing jQuery submit handler binds to the form.
+ && sed -i 's/id="create_basket">/id="create_basket_panel">/' web/index.html \
+ && grep -Fq 'id="create_basket_panel">' web/index.html \
+ && grep -Fq '<form id="create_basket" class="navbar-form">' web/index.html \
+ && grep -Fq '$("#create_basket").on("submit"' web/index.html \
  && go mod download \
  && mkdir -p /out \
  && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
