@@ -50,7 +50,7 @@ def main():
         "cookiepath": "/",
         "contactemail": "support@collect.htb",
     }
-    post({"action": "configuration"}, "board configuration form")
+    post({"action": "configuration", **board_fields}, "board configuration form")
     admin_password = secrets.token_urlsafe(24)
     admin_fields = {
         "bbname": "Collect Employee Forum",
