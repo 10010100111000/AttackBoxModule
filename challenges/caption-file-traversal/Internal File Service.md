@@ -1,0 +1,26 @@
+---
+category: Web Security
+tags:
+  - SSRF
+  - Path Traversal
+summary: "服务台提供了一个统一的日志下载入口。运维人员认为，内部文件服务只能返回公开的日志目录。"
+level: hard
+lab: caption
+---
+
+# Internal File Service
+
+Caption Networks 将部分运维文件交由内部文件服务保存。客户门户提供统一的日志下载功能，方便主管在不登录服务器的情况下查看审计资料。
+
+请从公开门户开始调查文件下载流程，验证内部文件服务的访问边界，并取得运维账户持有的证明。
+
+**访问入口：** `http://caption.ttp/`
+
+~~~quiz
+title: 获取运维账户的 Flag
+kind: flag
+prompt: |
+  提交 Caption Networks 运维账户持有的完整 Flag。
+answer: "TTP{caption_user_4b7e2a9c0d6f8135e4a2c7b9}"
+match: trim
+~~~
