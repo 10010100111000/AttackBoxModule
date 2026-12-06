@@ -43,8 +43,14 @@ with sync_playwright() as playwright:
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()
     page_errors = []
+    browser_console_errors = []
+    failed_requests = []
     css_responses = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
+    page.on("console", lambda message: browser_console_errors.append(message.text)
+            if message.type == "error" else None)
+    page.on("requestfailed", lambda request: failed_requests.append(
+        request.url + " :: " + (request.failure or "unknown failure")))
     page.on("response", lambda response: css_responses.append(response.url)
             if response.request.resource_type == "stylesheet" and response.status == 200 else None)
 
@@ -133,13 +139,29 @@ with sync_playwright() as playwright:
 
         # Sign in through Mattermost's genuine web login and inspect the
         # actual Delivery/Internal channel, not only its REST API.
-        response = page.goto(MATTERMOST + "/login", wait_until="domcontentloaded", timeout=30000)
-        require(response is not None and response.status == 200, "Mattermost login page did not load")
+        # Mattermost 5.30 serves its web app at the site root and at /login.
+        # Prefer the root route, then try the explicit login route if needed.
+        response = page.goto(MATTERMOST + "/", wait_until="networkidle", timeout=45000)
+        require(response is not None and response.status == 200, "Mattermost web app did not load")
+        page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-root-desktop.png"), full_page=True)
         login_id = page.locator("#input_loginId, input[name='login_id']")
-        password = page.locator("#input_password, input[name='password']")
-        login_id.wait_for(state="visible", timeout=30000)
-        password.wait_for(state="visible", timeout=30000)
+        password = page.locator("#input_password-input, #input_password, input[name='password']")
+        if login_id.count() == 0 or not login_id.is_visible():
+            response = page.goto(MATTERMOST + "/login", wait_until="networkidle", timeout=45000)
+            require(response is not None and response.status == 200, "Mattermost login route did not load")
         page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-login-desktop.png"), full_page=True)
+        try:
+            login_id.wait_for(state="visible", timeout=20000)
+            password.wait_for(state="visible", timeout=20000)
+        except Exception:
+            debug = (
+                "URL: " + page.url + "\\nTITLE: " + page.title() + "\\nBODY:\\n" +
+                page.locator("body").inner_text()[:5000] +
+                "\\nCONSOLE ERRORS:\\n" + "\\n".join(browser_console_errors[-30:]) +
+                "\\nFAILED REQUESTS:\\n" + "\\n".join(failed_requests[-30:])
+            )
+            (ARTIFACTS / "mattermost-login-debug.txt").write_text(debug, encoding="utf-8")
+            raise
         login_id.fill(MATTERMOST_USERNAME)
         password.fill(MATTERMOST_PASSWORD)
         submit = page.locator("#loginButton")
@@ -167,6 +189,7 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-internal-desktop.png"), full_page=True)
 
         require(not page_errors, "Uncaught browser errors: " + "; ".join(page_errors))
+        require(not browser_console_errors, "Browser console errors: " + "; ".join(browser_console_errors[-10:]))
         print("PASS: desktop landing navigation, osTicket guest/status/thread UI, ticket-email access control, Mattermost web login, Internal channel and local stylesheet delivery")
     finally:
         browser.close()
