@@ -121,11 +121,16 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --rm --network "$network" \
+          if ! docker run --rm --network "$network" \
             -v "$PWD/labs/openadmin/tests:/tests:ro" \
             -e TARGET_URL=http://openadmin-target \
             -e TARGET_HOST=openadmin-target \
-            ttp-openadmin-attacker:ci python3 /tests/normal_ona.py
+            ttp-openadmin-attacker:ci python3 /tests/normal_ona.py; then
+            echo "OpenAdmin MySQL session diagnostics:"
+            docker exec "$target" mysql -N -e "SELECT COUNT(*), SUM(expiry > UNIX_TIMESTAMP()), MAX(LENGTH(sesskey)), MAX(LENGTH(sessvalue)), SUM(sessvalue LIKE '%admin%') FROM ona_default.sessions;" || true
+            docker exec "$target" mysql -N -e "SELECT SHA2(sesskey,256), expiry > UNIX_TIMESTAMP(), LENGTH(sessvalue), LOCATE('admin',sessvalue) FROM ona_default.sessions ORDER BY expiry DESC LIMIT 10;" || true
+            exit 1
+          fi
 
           docker run --rm --network "$network" \
             -v "$PWD/labs/openadmin/tests:/tests:ro" \
