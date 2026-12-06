@@ -10,6 +10,7 @@ if (empty($_SESSION['Authenticated'])) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UHC November Qualifiers | Firewall Access</title>
   <link href="/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
