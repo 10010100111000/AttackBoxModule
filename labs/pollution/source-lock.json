@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "machine": "HTB Pollution",
-  "status": "implementation_underway",
+  "status": "implementation_verified_not_released",
   "source_url": "https://www.hackthebox.com/machines/Pollution",
   "primary_writeup": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
   "original_observations": {
@@ -65,7 +65,8 @@
     "The original Node package-lock version was not recovered. Lodash 4.17.4 is a deliberate affected-version pin for the reconstruction, not an asserted original version.",
     "The main Collect and developer login business surfaces are reconstructed; routes, protocol behavior and trust boundaries are based on public observations.",
     "Use real PHP XML parsing, Redis session storage, PHP filter behavior, FastCGI protocol and Node.js object merge behavior; no fake endpoints or canned command output.",
-    "Container root is not host root; all privileged behavior remains inside one isolated target container."
+    "Container root is not host root; all privileged behavior remains inside one isolated target container.",
+    "The complete player-path E2E independently recovered Redis and database credentials through XXE, cracked the Developers APR1 Basic Auth hash from the test wordlist, and verified all three Flags. The test wordlist is a harness fixture; player writeup uses standard offline hash cracking tools."
   ],
   "references": [
     "https://www.hackthebox.com/machines/Pollution",
@@ -82,20 +83,23 @@
     "business_smoke_ci": "pass",
     "network_boundaries": "pass",
     "flag_placement_and_permissions": "pass",
-    "manual_player_path": "pending",
-    "attachment_direct_url_protection": "pass",
-    "mybb_registration_and_attachment_download": "verified_in_manual_player_path",
-    "collect_role_token_and_internal_api_registration": "verified_in_manual_player_path",
-    "blind_xxe_and_database_credential_disclosure": "verified_in_manual_player_path",
-    "redis_session_pivot_and_web_flag": "verified_in_manual_player_path",
-    "php_filter_chain_www_data": "verified_in_manual_player_path",
-    "fastcgi_to_victor": "pending",
-    "node_prototype_pollution_root": "pending"
+    "manual_player_path": "pass",
+    "mybb_registration_and_attachment_download": "pass",
+    "burp_role_token_recovery": "pass",
+    "blind_xxe_config_and_htpasswd_disclosure": "pass",
+    "developer_apr1_hash_recovery": "pass",
+    "redis_session_pivot_and_web_flag": "pass",
+    "php_filter_chain_www_data": "pass",
+    "fastcgi_to_victor_and_user_flag": "pass",
+    "node_prototype_pollution_root": "pass",
+    "challenge_writeup_sync": "created_pending_ci_check",
+    "ghcr_release": "not_published"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
     "manual_player_path_workflow": ".github/workflows/pollution-player-path.yml",
-    "release_gate": "manual_player_path_must_pass_before_release"
+    "manual_player_path_trigger": "workflow_dispatch",
+    "release_gate": "PR review and merge, then explicitly approved GHCR publication"
   },
   "last_verified_smoke_run": {
     "workflow": "Pollution smoke acceptance",
@@ -118,5 +122,27 @@
     ],
     "finding": "php://input was not available as auto_prepend_file in the FastCGI request; the dedicated validation branch now uses the source-faithful data:// URI method",
     "release_gate": "manual_player_path_must_pass_before_release"
+  },
+  "last_manual_player_path": {
+    "workflow": "Pollution manual player-path validation",
+    "run_id": 47626643443,
+    "commit": "78e19298ba863fd251dc3df93a0db4d9111a7bca",
+    "result": "success",
+    "validation_branch": "lab/htb-pollution-fullchain-test",
+    "verified_stages": [
+      "Collect account registration and login",
+      "MyBB registration, authenticated attachment download and Burp role token",
+      "Collect role elevation and internal API registration",
+      "Blind XXE OOB read of Collect config and Developers htpasswd",
+      "Database and Redis credential extraction",
+      "APR1 Basic Auth hash recovery from a wordlist",
+      "Redis PHP Session manipulation and Web Flag retrieval",
+      "PHP Filter Chain execution as www-data",
+      "FastCGI execution as victor and User Flag retrieval",
+      "Node.js server-side Prototype Pollution and Root Flag retrieval"
+    ],
+    "target_image_bytes": 286255887,
+    "runtime_sample": "125.4 MiB, 90 PIDs",
+    "release_gate": "manual player-path passed; PR and GHCR release still pending"
   }
 }
