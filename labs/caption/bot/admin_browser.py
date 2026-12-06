@@ -5,9 +5,8 @@ import os
 from playwright.async_api import async_playwright
 
 BASE_URL = os.environ.get("CAPTION_BASE_URL", "http://caption.ttp")
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "cFgjE@0%l0"
-MONITOR_IP = os.environ.get("CAPTION_MONITOR_IP", "10.10.10.10")
+ADMIN_USERNAME = os.environ.get("CAPTION_ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ["CAPTION_ADMIN_PASSWORD"]
 INTERVAL = float(os.environ.get("CAPTION_MONITOR_INTERVAL", "12"))
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -28,10 +27,11 @@ async def main():
         await page.locator('button[type="submit"]').click()
         await page.wait_for_url("**/home", timeout=15000)
         log.info("administrator review browser authenticated")
+
         while True:
             try:
                 response = await page.goto(
-                    BASE_URL + "/firewalls?ip=" + MONITOR_IP,
+                    BASE_URL + "/firewalls",
                     wait_until="domcontentloaded",
                     timeout=20000,
                 )
@@ -41,7 +41,7 @@ async def main():
                     response.headers.get("x-cache", "none") if response else "none",
                 )
             except Exception as exc:
-                log.warning("admin review request failed: %s", exc)
+                log.warning("admin browser review request failed: %s", exc)
             await asyncio.sleep(INTERVAL)
 
 
