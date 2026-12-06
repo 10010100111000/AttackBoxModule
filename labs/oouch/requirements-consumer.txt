@@ -11,3 +11,5 @@ geojson==2.5.0
 jsonschema==2.6.0
 simplejson==3.16.0
 mysqlclient==1.4.4
+dbus-python==1.2.16
+email-validator==1.1.1
