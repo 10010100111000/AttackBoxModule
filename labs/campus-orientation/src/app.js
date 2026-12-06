@@ -98,7 +98,7 @@ app.post('/login',requireCsrf,(req,res)=>{
   res.redirect(303,account.role==='student'?(account.status==='active'?'/portal':'/activate'):'/staff');
 });
 app.get('/forgot-password',(req,res)=>page(req,res,'找回密码',
-  '<h1>找回迎新账号密码</h1><p class="lead">请输入学号和当前绑定手机号。系统将向匹配的手机号发送一次性验证码。</p><div class="panel narrow"><h2>第一步：发送验证码</h2>'+
+  '<h1>找回迎新账号密码</h1><p class="lead">请输入考生号或学号和当前绑定手机号。系统将向匹配的手机号发送一次性验证码。</p><div class="panel narrow"><h2>第一步：发送验证码</h2>'+
   form(req,'/forgot-password/send',field('考生号 / 学号','student_no')+field('绑定手机号','phone','','tel'),'发送验证码')+
   '<h2>第二步：验证并重置密码</h2>'+
   form(req,'/forgot-password/complete',field('考生号 / 学号','student_no')+field('绑定手机号','phone','','tel')+field('短信验证码','code')+field('新密码（至少 12 位）','new_password','','password')+field('确认新密码','confirm_password','','password'),'重置密码')+'</div>'));
