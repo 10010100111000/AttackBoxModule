@@ -1,6 +1,7 @@
 # Main Frontend Review Tracker
 
 > Baseline snapshot: \`main\` at \`3667165708526986a2da9b7f04eb72136afdbecb\` (2026-12-06). Current progress below also includes work completed on \`audit/main-frontend-review\`.
+> Main has since advanced to `dcd53c6d382675fe2393caf85f9982cd9ba4a78e` (HTB Pollution and Caption writeup commits); reconcile these main-only changes before the final consolidated PR. This review ledger is maintained on the audit branch, not on `main`.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -20,15 +21,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 41 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo and Delivery completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 9 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
+| Reviewed | 42 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery and HackNet completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 8 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
-| **Not fully complete** | **18** | Partial + Not reviewed. |
+| **Not fully complete** | **17** | Partial + Not reviewed. |
 | **Total in main** | **59** | Catalog snapshot. |
 
 The previous estimate of 54 remaining was incorrect: it ignored the many merged frontend/business-flow reviews from Dec 2–5 and earlier work. This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review.
 
-## Reviewed — 41
+## Reviewed — 42
 
 | Lab | Existing main evidence |
 |---|---|
@@ -55,6 +56,7 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | Forge | PR #155, #211 — real gallery and FTPS import workflow |
 | Gavel | PR #156, #171, #211 — auction pages, bids, expiry and history |
 | GoodGames | PR #158, #177, #188 — signup, contact, article links and comments |
+| HackNet | Audit branch CI #105 — desktop Chromium verifies registration/login, profile privacy/editing, avatar upload, Explore, post creation, likes/comments, search, contact requests, private messaging/unread state and logout. Normal-business smoke, per-session Explore cache isolation, restart persistence and the independent five-Flag Kali player path pass. [Browser CI #47641323107](https://github.com/10010100111000/AttackBoxModule/actions/runs/47641323107); [player path #47640765334](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334) |
 | Headless | PR #153 — support inquiry and ticket receipt |
 | Inject | PR #165, #180 — image gallery, search and navigation |
 | Intense | PR #151 — SQLite-backed community board and forms |
@@ -82,7 +84,6 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 
 
 
-| HackNet | PR #219 verifies seeded social data, normal-business smoke and persistence; complete page/navigation review is not separately recorded. |
 | Health | PR #211 verifies scheduler notification/cron behavior, not the complete visible application. |
 | Imagery | PR #201 implements a functional SPA and target-local reviewer; full player-facing navigation/normal-flow review remains to be recorded. |
 | Nocturnal | PR #211 covers upload-size rejection only; the complete visible web workflow remains to be reviewed. |
@@ -111,7 +112,7 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
-- Continue with HackNet next; then process the remaining Labs in the order recorded above.
+- HackNet is complete on this branch; continue with the remaining Partial and Not reviewed Labs after reconciling the current-main changes.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
