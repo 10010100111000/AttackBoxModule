@@ -21,12 +21,12 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 47 | 37 reviews already in main plus BoardLight, Bike, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 5 | Pollution's expanded desktop Chromium review is still in progress; other partial reviews remain open. |
-| Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
+| Partial | 6 | Pollution's expanded and Codify's first desktop Chromium reviews are in progress; other partial reviews remain open. |
+| Not reviewed | 8 | No reliable prior frontend-review evidence found in the merged main history. |
 | **Not fully complete** | **14** | Partial + Not reviewed. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike's desktop browser review is complete; Pollution's expanded review is still in progress.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike's desktop browser review is complete. Pollution and Codify now have independent desktop browser workflows in progress.
 
 ## Reviewed — 47
 
@@ -80,11 +80,12 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 5
+## Partial — 6
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
+| Codify | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers all six pages, all internal links, local CSS/JS, direct Express routes, editor normal output, Clear, restricted-module error, empty input, input-size limit and vm2 timeout. Workflow [#47701149923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701149923) is queued. Original editor source was not recovered; ordinary pages remain an evidence-based reconstruction, while vm2 3.9.16 is the real upstream package. |
 
 | Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found a stray `?>` emitted by the Developer Portal header. Fixed `header.php`; expanded the browser suite to cover Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Expanded workflow [#47700419449](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700419449) is running. |
 
@@ -99,7 +100,6 @@ This tracker separates completed work from partial evidence rather than counting
 
 ## Not reviewed — 11
 
-- Codify
 - Down
 - Expressway
 - Funnel
@@ -119,9 +119,10 @@ This tracker separates completed work from partial evidence rather than counting
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
 - Health, Imagery, Nocturnal and Perfection are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
-- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution remains partial pending its expanded desktop browser run; Bike is complete on this branch.
+- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution remains partial pending its expanded desktop browser run; Codify is partial pending its first desktop browser run; Bike is complete on this branch.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
-- Pollution: expanded desktop Chromium workflow #47700419449 is running after screenshot review found and fixed the Developer Portal header's stray PHP output. Keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Pollution: expanded desktop Chromium workflow #47700921156 is running after screenshot review found and fixed the Developer Portal header's stray PHP output. Keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Codify: independent desktop Chromium workflow #47701149923 is queued. It covers the six routes, navigation, editor execution/validation/timeout states, CSS and direct Express access. Keep partial until screenshots and the full run pass.
 - Bike is complete on this branch. Desktop Chromium CI #47700612945 passed all 14 checks; screenshots were inspected and the landing/form layout is clean at 1440×1000.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
