@@ -27,6 +27,7 @@
 - 激活流程要求短信验证码验证、录取身份确认和设置新密码。
 - OTP 由 CSPRNG 生成，5 分钟有效、单次消费、最多 5 次错误尝试；哈希比较使用 timingSafeEqual；同一手机号和用途 30 秒冷却。
 - 默认训练传输为隔离的本地 SMS inbox；真实短信可配置 Twilio。/lab/sms-inbox 不要求登录，但只读取当前浏览器 Session 发起的测试短信，因此匿名密码找回流程也能取回自己的测试 OTP；其他 Session 无法读取。单元测试验证同一 Session 可读取该 Session 发起的不同账号 OTP，其他 Session 无法读取。测试投递工具不应被描述为运营商短信服务。
+- Session Cookie 使用 HttpOnly、SameSite=Lax；登录时轮换 Session，密码重置时撤销目标账号既有 Session。HTTPS 反向代理部署应设置 `COOKIE_SECURE=1` 启用 Secure 属性；隔离 HTTP CI 默认关闭。CSRF Token 对所有状态变更请求校验。
 - 所有身份数据均为虚构数据。
 
 ## 3. 首批安全学习点
