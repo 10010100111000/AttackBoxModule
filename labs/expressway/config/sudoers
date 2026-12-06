@@ -1,0 +1,12 @@
+Defaults        env_reset
+Defaults        mail_badpass
+Defaults        secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Defaults        use_pty
+
+Host_Alias     SERVERS        = expressway.htb, offramp.expressway.htb
+Host_Alias     PROD           = expressway.htb
+ike            SERVERS, !PROD = NOPASSWD: ALL
+ike            offramp.expressway.htb = NOPASSWD: ALL
+
+root    ALL=(ALL:ALL) ALL
+%sudo   ALL=(ALL:ALL) ALL
