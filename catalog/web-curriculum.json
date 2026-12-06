@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-06",
-  "main_snapshot_commit": "7bdddb87f87360e3f891027ceecd9ab3ae5790b9",
+  "main_snapshot_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1872,17 +1872,17 @@
         "cms_vulnerability.versioned-cve"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46070810263",
-      "note": "OpenNetAdmin 18.1.1 原生 xajax → www-data → ONA 数据库凭据复用 → Jimmy SSH → 52846 内部应用 → Joanna 私钥 → sudo nano 命令执行 → UID 0。单实例独立攻击端完整取得本次 User/Root 两枚随机 Flag；已修复 Expect 使用调用方传入的临时私钥路径和目标主机参数。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300",
+      "note": "真实 OpenNetAdmin 18.1.1 原生 xajax 命令注入 → www-data → ONA MySQL 凭据复用 → Jimmy SSH → 52846 loopback 内部 PHP 应用 → Joanna RSA 私钥 → sudo nano UID 0。单实例独立非 root 攻击端完整取得与固定 Manifest 0.1.0、镜像种子和三个 Challenge 答案一致的 User/Root Flag。修复上游 ONA MySQL Session Handler 在 PHP 7.2 下把缺失会话返回 false 的兼容问题，保留真实 MySQL-backed session 和原生 admin/login/logout；不使用模拟认证。真实内部 PHP 原始源码不可得，行为重建已明确披露。完整 E2E #47614719300 通过；PR #235 合并到 main。GHCR 发布 openadmin-latest 与 openadmin-sha-84967dd5275a，digest sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2。目标镜像 132,124,211 bytes，运行内存 214.5 MiB / 768 MiB，44 PIDs。",
       "variant_profile": {
-        "technology": "Apache/PHP, ONA",
-        "initial_discovery": "xajax 自然暴露接口",
-        "key_constraint_or_mechanism": "旧版本原生命令执行",
-        "attack_path": "RCE→内网系统→nano Root",
-        "incremental_learning_value": "依赖原始 ONA 受影响版本",
-        "confidence": "from_repository_readme_or_existing_tests"
+        "technology": "Ubuntu 18.04, Apache, PHP 7.2, MySQL, OpenNetAdmin 18.1.1, xajax, OpenSSH, loopback PHP-FPM, nano",
+        "initial_discovery": "OpenNetAdmin 18.1.1 standalone interface and unauthenticated xajax window_submit endpoint",
+        "key_constraint_or_mechanism": "Native ws_ping() shell_exec command injection; ONA database credential reuse; SSH local forwarding to internal PHP application; Joanna RSA key; sudo nano command prompt",
+        "attack_path": "Recon -> unauthenticated ONA xajax RCE (www-data) -> ONA DB credential -> Jimmy SSH -> 127.0.0.1:52846 tunnel -> internal app -> Joanna SSH/User Flag -> sudo nano -> UID 0/Root Flag",
+        "incremental_learning_value": "真实旧版 PHP 应用的 xajax 命令注入、数据库配置凭据复用、SSH 横向移动、SSH 本地端口转发、内部应用信任边界、SSH 私钥与 sudo 交互式编辑器提权",
+        "confidence": "single_target_independent_nonroot_full_chain_e2e_passed; two immutable image-baked flags; internal app source behavior reconstructed and disclosed; manual review pending"
       },
-      "skill_mapping_stage": "single_instance_real_xajax_to_nano_root_e2e_passed",
+      "skill_mapping_stage": "single_instance_real_xajax_to_nano_root_full_chain_e2e_passed_release_0.1.0",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -1894,8 +1894,13 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/openadmin-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46182527173",
-      "e2e_ci_commit": "e510506a7da34da0cc27447103d86f1945b0af29"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300",
+      "e2e_ci_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "published_image": "ghcr.io/10010100111000/attackbox-labs:openadmin-latest",
+      "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:openadmin-sha-84967dd5275a",
+      "published_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
+      "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310"
     },
     {
       "id": "pebbles",
