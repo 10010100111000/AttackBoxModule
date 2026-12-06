@@ -29,7 +29,9 @@
     "supplemental_reference": "辅助参考来源，不作为主要产品候选。",
     "implementation_in_progress": "已从 main 新建开发分支，Lab/Challenge 代码正在制作，CI 尚未完成；未合并到 main。",
     "e2e_passed_pending_merge": "完整玩家侧攻击链、正常业务流程与持久化验收 CI 通过，等待 PR 合并到 main。",
-    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on main, and GHCR latest plus immutable commit image tags published."
+    "merged_main_ghcr_published": "Lab merged into main, full player-path E2E passed on main, and GHCR latest plus immutable commit image tags published.",
+    "selected_for_production": "已选为下一台独立 Lab，正在开始制作。",
+    "in_progress": "已存在活跃制作分支，尚未交付；不得重复选题或新建第二个实现。"
   },
   "sources": [
     {
@@ -68,10 +70,11 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 85,
-        "not_reviewed": 212,
-        "existing_lab": 43,
-        "e2e_passed_pending_merge": 0
+        "candidate_recorded": 83,
+        "not_reviewed": 211,
+        "existing_lab": 44,
+        "selected_for_production": 1,
+        "in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -83,12 +86,12 @@
       },
       "by_status": {
         "candidate_recorded": 70,
-        "deprioritized": 1,
-        "deprioritized_bruteforce": 3,
-        "deprioritized_low_value": 1,
-        "excluded_low_value": 1,
         "not_reviewed": 27,
-        "review_incomplete": 1
+        "deprioritized": 1,
+        "excluded_low_value": 1,
+        "deprioritized_bruteforce": 3,
+        "review_incomplete": 1,
+        "deprioritized_low_value": 1
       }
     },
     "pg_play_vulnhub_origin": {
@@ -96,14 +99,17 @@
       "by_difficulty": {
         "Easy": 9,
         "Intermediate": 8
+      },
+      "by_status": {
+        "supplemental_reference": 17
       }
     },
     "combined_records": 461
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "HTB Codify and HTB Shared are merged into main and published to GHCR. Shared was the selected next Lab after Codify and is complete. No subsequent Lab has been selected; wait for the user to choose the next machine.",
+    "recommended_next": "expressway",
+    "note": "HTB Pollution already has an active implementation on lab/htb-pollution and is not the next selection. HTB Expressway is selected as the next independent Lab because it adds IKEv1 Aggressive Mode/PSK cracking, TFTP configuration discovery and genuine sudo CVE privilege boundaries. Continue one source machine at a time.",
     "items": [
       {
         "platform": "htb",
@@ -361,6 +367,32 @@
         "merge_status": "merged_main_full_chain_e2e_passed_ghcr_published",
         "source_url": "https://0xdf.gitlab.io/2025/03/08/htb-chemistry.html",
         "note": "PR #210 已合并 main 并发布 GHCR。主分支最新完整验收 CI #47561630205 通过：正常 CIF Analyzer 与 Monitor UI、真实 pymatgen RCE→SQLite→SSH User→aiohttp traversal→SSH Root、Flag/Challenge 一致性、重启与业务数据持久化。镜像 219,909,294 bytes（约 209.7 MiB），稳态 107.3 MiB / 12 PIDs。 已发布 ghcr.io/10010100111000/attackbox-labs:chemistry-latest 与不可变标签 ghcr.io/10010100111000/attackbox-labs:chemistry-sha-0a69a5d4017f，digest sha256:4bf25e77ca68b84b8ba70dd1d4441c4ae0a2ce7f4098318aa13a9dae37014c8f。"
+      },
+      {
+        "platform": "htb",
+        "id": "pollution",
+        "name": "Pollution",
+        "status": "in_progress",
+        "branch": "lab/htb-pollution",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
+        "note": "Already in progress; excluded from next selection. Do not start a second Pollution branch."
+      },
+      {
+        "platform": "htb",
+        "id": "expressway",
+        "name": "Expressway",
+        "status": "selected_for_production",
+        "priority": "P1",
+        "branch": "lab/htb-expressway",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+        "intended_stages": [
+          "UDP/500 IKEv1 Aggressive Mode enumeration exposes the VPN identity and a real PSK hash; recover it offline and verify credential reuse with OpenSSH to obtain the User Flag",
+          "Use the real TFTP service to retrieve the Cisco router configuration as a secondary service-enumeration path",
+          "Use the genuine sudo 1.9.13p3 host-selection flaw (CVE-2025-32462) and sudo 1.9.17 chroot/NSS flaw (CVE-2025-32463) as alternative root paths, sharing the same Root Flag"
+        ],
+        "note": "Selected for new Network Services and Linux privilege-escalation coverage. Do not invent a Web application or extra Flag stages. Preserve both sudo binaries as separate real affected versions."
       }
     ],
     "selected_next_new_lab": null
@@ -562,13 +594,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "20 Sep 2025",
-        "status": "not_reviewed",
+        "status": "selected_for_production",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Selected after excluding HTB Pollution, which already has an active implementation branch. Adds a distinct Network Services path: UDP/500 IKEv1 Aggressive Mode PSK hash disclosure and offline recovery, password reuse to SSH, TFTP/Cisco configuration discovery, and two genuine sudo privilege-boundary CVEs. Keep as one faithful source machine; do not add a Web app.",
         "tags": [
           "udp",
           "ike",
@@ -591,7 +623,8 @@
           "debian",
           "setuid"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html"
+        "writeup_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+        "branch": "lab/htb-expressway"
       },
       {
         "id": "barrier",
@@ -4494,13 +4527,13 @@
         "os": "Linux",
         "difficulty": "Hard",
         "release_date": "03 Dec 2022",
-        "status": "candidate_recorded",
+        "status": "in_progress",
         "existing_lab_id": null,
         "priority": null,
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": null,
+        "selection_note": "Already under active implementation on lab/htb-pollution; explicitly excluded from the next-machine selection.",
         "tags": [
           "debian",
           "redis",
@@ -4525,7 +4558,8 @@
           "snyk",
           "prototype-pollution"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html"
+        "writeup_url": "https://0xdf.gitlab.io/2023/07/01/htb-pollution.html",
+        "branch": "lab/htb-pollution"
       },
       {
         "id": "stocker",
@@ -13407,11 +13441,11 @@
   },
   "selected_next_new_lab": {
     "platform": "htb",
-    "id": "shared",
-    "name": "Shared",
-    "branch": "lab/htb-shared",
-    "status": "e2e_passed_pending_merge",
-    "version": "0.1.0",
-    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160"
+    "id": "expressway",
+    "name": "Expressway",
+    "branch": "lab/htb-expressway",
+    "status": "selected_for_production",
+    "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+    "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; no existing Lab or active branch found."
   }
 }
