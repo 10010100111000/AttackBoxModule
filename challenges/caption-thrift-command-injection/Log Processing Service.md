@@ -20,6 +20,6 @@ title: 获取系统管理员的 Flag
 kind: flag
 prompt: |
   提交 Caption Networks 系统管理员保管的完整 Flag。
-answer: "TTP{q3v6b2m8r5x7c4nd}"
+answer: "TTP{q3v6b2m7r5x7c4nd}"
 match: trim
 ~~~
