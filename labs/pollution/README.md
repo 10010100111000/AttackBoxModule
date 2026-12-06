@@ -65,7 +65,15 @@ Do not change a Flag value after the image release has been published. The relea
 
 The push/PR CI is deliberately smoke-only, matching the platform's Lab policy. It checks image build, PHP/Node syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
 
-The separate `.github/workflows/pollution-player-path.yml` workflow is `workflow_dispatch` only. It is reserved for an explicit manual validation of the complete player path: forum attachment, role token, XXE, Redis session, PHP filter chain, FastCGI-to-victor, User Flag and Node.js prototype pollution to Root Flag. This manual workflow must pass before release; its result must not be confused with the normal CI smoke result.
+The complete player path is deliberately kept out of push/PR CI. A local isolated runner is provided:
+
+```bash
+bash labs/pollution/tests/run-player-path.sh
+```
+
+It creates an internal Docker network, publishes no target ports, starts the target and runs the independent player-path client. It validates the forum attachment, role token, XXE, Redis session, PHP filter chain, FastCGI-to-victor, User Flag and Node.js prototype pollution to Root Flag.
+
+A separate `.github/workflows/pollution-player-path.yml` file is also prepared for `workflow_dispatch` after it is available on the repository's default branch. The manual full-chain result must pass before release; it must not be confused with normal CI smoke results.
 
 ## Verification gates
 
