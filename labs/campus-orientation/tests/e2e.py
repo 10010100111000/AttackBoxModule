@@ -86,7 +86,7 @@ def main():
         "_csrf":csrf(phone_page),"new_phone":new_phone
     })
     _,inbox=request(legacy,"/lab/sms-inbox")
-    phone_codes=re.findall(r"验证码为\\s*(\\d{6})",inbox)
+    phone_codes=re.findall(r"验证码为\s*(\d{6})",inbox)
     assert phone_codes, "phone-change OTP must arrive in this browser session"
     _,phone_page=request(legacy,"/portal/phone-change")
     request(legacy,"/portal/phone-change/verify",{
@@ -103,7 +103,7 @@ def main():
         "_csrf":csrf(reset_page),"student_no":"20261234567893","phone":new_phone
     })
     _,inbox=request(legacy,"/lab/sms-inbox")
-    reset_codes=re.findall(r"验证码为\\s*(\\d{6})",inbox)
+    reset_codes=re.findall(r"验证码为\s*(\d{6})",inbox)
     assert reset_codes, "target recovery OTP must arrive in this browser session"
     _,reset_page=request(legacy,"/forgot-password")
     _,reset_result=request(legacy,"/forgot-password/complete",{
