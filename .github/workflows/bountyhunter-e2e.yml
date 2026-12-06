@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   bountyhunter-full-chain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,7 @@ jobs:
           PY
 
       - name: Syntax-check generator and independent player
-        run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py
+        run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py labs/bountyhunter/tests/browser_acceptance.py
 
       - name: Install desktop Chromium for browser acceptance
         run: |

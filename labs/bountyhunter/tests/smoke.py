@@ -21,7 +21,7 @@ def submit(xml):
 
 
 status, home = get("/")
-assert status == 200 and "BOUNTY HUNTERS" in home
+assert status == 200 and "Bounty Hunters" in home
 status, portal = get("/portal.php")
 assert status == 200 and "under development" in portal and "/log_submit.php" in portal
 status, form = get("/log_submit.php")
