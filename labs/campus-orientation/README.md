@@ -1,6 +1,6 @@
 # TTP Academy — 新生迎新与网上预报到
 
-**状态：** 第一版实现中；Node.js + Express + SQLite 独立应用。  
+**状态：** 0.1.0 基础实现已通过 CI；Node.js + Express + SQLite 独立应用。Flag、正式 Challenge 和跨技术栈 OIDC 尚未交付。  
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
@@ -16,6 +16,8 @@
 - 实验短信收件箱：/lab/sms-inbox
 
 容器端口：8080。只应接入隔离的 Lab 网络。
+
+**CI：** [HTTP / OTP / Desktop Chromium / restart acceptance #47632296626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47632296626)。桌面浏览器视口 1440×1000；镜像 230,756,626 bytes；运行样本 16.79 MiB / 384 MiB、11 PIDs。该结果是 CI 验收，不代替后续人工页面与安全复核。
 
 ## 2. 测试账号
 
@@ -55,7 +57,8 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 - 缴费状态和绿色通道申请；
 - 招生办名单、辅导员资料审核、财务审核、现场核验；
 - 工作人员操作审计；
-- SQLite 数据持久化。
+- SQLite 数据持久化；
+- 桌面 Chromium 普通导航与学生/财务页面验收。
 
 ## 6. 来源与实现边界
 
