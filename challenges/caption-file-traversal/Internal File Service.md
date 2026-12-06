@@ -21,6 +21,6 @@ title: 获取运维账户的 Flag
 kind: flag
 prompt: |
   提交 Caption Networks 运维账户持有的完整 Flag。
-answer: "TTP{caption_user_4b7e2a9c0d6f8135e4a2c7b9}"
+answer: "TTP{h5n2w7c4p6x3m9kd}"
 match: trim
 ~~~
