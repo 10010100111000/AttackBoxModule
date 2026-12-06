@@ -1,13 +1,16 @@
 name: HackNet isolated player-path acceptance
 
 on:
-  # Separate non-gating acceptance runner. It runs only when this workflow or
-  # the player-path verifier/launcher changes, never as part of build-smoke CI.
+  # Separate non-gating acceptance runner. Run it for challenge-runtime/cache
+  # changes as well as verifier changes; build-smoke remains the fast gate.
   push:
     branches:
       - lab/htb-hacknet
+      - audit/main-frontend-review
     paths:
       - .github/workflows/hacknet-player-path.yml
+      - labs/hacknet/HackNet/settings.py
+      - labs/hacknet/SocialNetwork/views.py
       - labs/hacknet/tests/player_path.py
       - labs/hacknet/tests/run_player_path.py
   workflow_dispatch:
