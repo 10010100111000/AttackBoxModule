@@ -1,7 +1,7 @@
 name: BoardLight Lab smoke
 on:
   push:
-    branches: [main, research/boardlight-business-preview]
+    branches: [main, research/boardlight-business-preview, audit/main-frontend-review]
     paths:
       - 'labs/boardlight/**'
       - 'challenges/boardlight/**'
@@ -49,11 +49,11 @@ jobs:
       - name: Start one container
         run: |
           sudo sh -c 'echo "127.0.0.1 boardlight.trytopwn.test crm.boardlight.trytopwn.test" >> /etc/hosts'
-          docker network create --internal boardlight-e2e
+          docker network create boardlight-e2e
           docker run -d --name boardlight-ci --network boardlight-e2e \
             --network-alias boardlight.trytopwn.test \
             --network-alias crm.boardlight.trytopwn.test \
-            -p 127.0.0.1:80:80 -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:18080:80 \
             -p 127.0.0.1:10022:22 \
             -e DOLI_URL_ROOT=http://crm.boardlight.trytopwn.test boardlight:ci
           for i in $(seq 1 100); do
