@@ -33,8 +33,7 @@ def tiny_png():
 
 def notice(page, expected):
     box = page.locator("#notice")
-    box.wait_for(state="visible", timeout=10000)
-    require(expected in box.inner_text(), "Unexpected notice: " + box.inner_text())
+    box.filter(has_text=expected).wait_for(state="visible", timeout=10000)
 
 
 def upload(page, title, group):
