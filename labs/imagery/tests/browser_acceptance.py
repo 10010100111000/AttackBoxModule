@@ -118,6 +118,7 @@ with sync_playwright() as playwright:
         page.locator("#bugForm button[type='submit']").click()
         notice(page, "Report submitted for review.")
         page.screenshot(path=str(ARTIFACTS / "imagery-report-submitted-desktop.png"), full_page=True)
+        page.wait_for_timeout(14000)
 
         page.once("dialog", lambda dialog: dialog.accept())
         card.get_by_role("button", name="Delete", exact=True).click()
