@@ -6,7 +6,8 @@
 
 1. 阅读 [Lab 制作流程](docs/LAB_PRODUCTION_PLAYBOOK.md)。进入正式题面阶段再阅读 [Challenge 编写规范](docs/CHALLENGE_AUTHORING.md)、[分类与 Tag 规范](docs/CHALLENGE_TAXONOMY.md)。平台 Markdown 字段以 [AttackBox 内容指南](https://github.com/10010100111000/attackbox/blob/main/docs/content-authoring.md) 与实际解析器为准。
 2. 核对当前 `main`、目标 Lab 目录、相关 PR 和 `catalog/web-curriculum.json`；历史计划不代表当前进度。一次只制作一台 Lab；不要同时批量改动其他靶机。
-3. 如果文档互相矛盾：**用户当前明确要求 > 实际平台解析器/发布机制 > 本文件 > Lab 制作流程 > Challenge 编写规范 > 历史研究或规划**。冲突影响漏洞真实性、发布或资源边界时说明并求证，不私自扩大范围。
+3. **每台 Lab 开始前必须做 Source First 检索**：先找原题应用/后端项目及其准确版本，再找可复用的前端模板、组件和静态资源。分别判断哪些代码能直接复用、哪些只是 UI 模板、哪些目标特定漏洞逻辑必须自己实现；核对许可证、版本兼容和维护状态。禁止未检索就从空白开始手写整套页面。
+4. 如果文档互相矛盾：**用户当前明确要求 > 实际平台解析器/发布机制 > 本文件 > Lab 制作流程 > Challenge 编写规范 > 历史研究或规划**。冲突影响漏洞真实性、发布或资源边界时说明并求证，不私自扩大范围。
 
 **CI 职责统一**：Flag 生成/复用、靶机初始化数据写入、Manifest 与 Challenge `quiz.answer` 一致性检查，均属于 PR 准备和测试阶段；最终 Manifest、种子数据和 Challenge 答案必须随 PR 合入 `main`，PR CI 验证最终待合并提交。`main` 的镜像工作流只识别变化的 Lab、构建镜像并发布 GHCR，不生成、检查或同步 Flag，也不修改 Challenge。常规自动化验收聚焦构建/启动、健康状态、端口、关键路径和 Flag 初始化写入；各 Lab 可以保留不同的 Flag 结构和测试脚本，不要求统一攻击链或 E2E 模板。真实利用 E2E 可以作为单独的补充测试，但不是常规合并门禁。
 
