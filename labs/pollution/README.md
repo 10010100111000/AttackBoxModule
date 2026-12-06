@@ -1,6 +1,6 @@
 # HTB Pollution — TryToPwn reconstruction
 
-**Status:** implementation underway on `lab/htb-pollution`; not released. The target image now builds, starts, passes its health check and completes the MyBB first-boot installation and forum seed. The full player path is still awaiting manual verification.
+**Status:** implementation underway on `lab/htb-pollution`; not released. The target image builds, starts, passes its health check, completes the MyBB first-boot installation and forum seed, and passes the normal-business/network-boundary smoke CI. The full player path is still awaiting manual verification.
 
 ## Source and fidelity
 
@@ -63,7 +63,7 @@ Do not change a Flag value after the image release has been published. The relea
 
 ## CI policy and manual player-path validation
 
-The push/PR CI is deliberately smoke-only, matching the platform's Lab policy. It checks image build, PHP/Node syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
+The push/PR CI is deliberately smoke-only, matching the platform's Lab policy. The current passing run verifies image build, PHP/Node/Python harness syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
 
 The complete player path is deliberately kept out of push/PR CI. A local isolated runner is provided:
 
