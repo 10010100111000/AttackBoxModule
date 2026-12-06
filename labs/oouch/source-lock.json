@@ -45,13 +45,13 @@
       }
     },
     "authorization": {
-      "django": "1.11.23",
+      "django": "2.2.28",
       "django_oauth_toolkit": "1.2.0",
       "oauthlib": "2.1.0",
       "uwsgi": "2.0.17.1",
       "mysqlclient": "1.4.4",
-      "status": "reconstruction candidates, not confirmed original package versions",
-      "compatibility": "Django OAuth Toolkit 1.2.0 documents support for Django 1.8-1.11 and Python 2.7/3.4/3.5/3.6."
+      "status": "reconstruction candidate selected to satisfy Django OAuth Toolkit 1.2.0 (requires Django >=2.0); not confirmed original version",
+      "compatibility": "Django 2.2.28 is the final Django 2.2 LTS security release and supports Python 3.6; Django OAuth Toolkit 1.2.0 declares Django >=2.0."
     },
     "infrastructure": {
       "nginx": {

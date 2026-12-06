@@ -94,7 +94,7 @@ def register(request):
 
 @require_http_methods(["GET", "POST"])
 def profile(request):
-    if not request.user.is_authenticated():
+    if not request.user.is_authenticated:
         return redirect("login")
     profile_record, _ = Profile.objects.get_or_create(user=request.user)
     if request.method == "POST":
