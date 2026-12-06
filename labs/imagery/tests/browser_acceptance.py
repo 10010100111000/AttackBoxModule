@@ -121,6 +121,9 @@ with sync_playwright() as playwright:
         require(card.get_by_role("button", name="Transform", exact=True).count() == 0,
                 "Normal member sees test-only Transform control")
         page.get_by_role("button", name="My Images", exact=True).click()
+        page.locator(".filter-chip.active").filter(has_text="My Images").wait_for(
+            state="visible", timeout=10000
+        )
         require(page.locator(".image-card").filter(has_text="Member review image").is_visible(),
                 "Collection filter did not show uploaded image")
         page.screenshot(path=str(ARTIFACTS / "imagery-gallery-uploaded-desktop.png"), full_page=True)
@@ -137,10 +140,27 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "imagery-report-submitted-desktop.png"), full_page=True)
         page.wait_for_timeout(14000)
 
-        page.get_by_role("button", name="Gallery", exact=True).click()
+        with page.expect_response(
+            lambda response: response.url.endswith("/images") and response.request.method == "GET",
+            timeout=15000,
+        ):
+            page.get_by_role("button", name="Gallery", exact=True).click()
         page.locator("#galleryPage").wait_for(state="visible", timeout=10000)
+        card = page.locator(".image-card").filter(has_text="Member review image")
+        card.wait_for(state="visible", timeout=10000)
         page.once("dialog", lambda dialog: dialog.accept())
-        card.get_by_role("button", name="Delete", exact=True).click()
+        with page.expect_response(
+            lambda response: response.url.endswith("/delete_image") and response.request.method == "POST",
+            timeout=15000,
+        ) as deleted, page.expect_response(
+            lambda response: response.url.endswith("/images") and response.request.method == "GET",
+            timeout=15000,
+        ) as refreshed:
+            card.get_by_role("button", name="Delete", exact=True).click()
+        delete_response = deleted.value
+        require(delete_response.status == 200, "Delete image request failed: " + delete_response.text())
+        require(delete_response.json().get("success") is True, "Delete image did not return success")
+        require(refreshed.value.status == 200, "Gallery did not refresh after deleting an image")
         page.locator("#emptyGallery").wait_for(state="visible", timeout=15000)
         page.get_by_role("button", name="Sign out", exact=True).click()
         page.locator("#homePage").wait_for(state="visible", timeout=10000)
