@@ -63,7 +63,6 @@ docker run --rm --network "$NETWORK" --network-alias pollution-attacker \
     -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
     "$PLAYER_IMAGE"
 
-docker exec "$TARGET" test "$(stat -c '%a' /root/root.txt)" = "600"
-docker exec "$TARGET" test "$(stat -c '%a' /home/victor/user.txt)" = "640"
+docker exec "$TARGET" sh -ec 'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
 
 echo "Pollution manual player-path validation: PASS"
