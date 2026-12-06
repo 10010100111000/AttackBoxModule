@@ -20,15 +20,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 40 | 37 reviews already in main plus BoardLight, Cat and CodePartTwo completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 10 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
+| Reviewed | 41 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo and Delivery completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 9 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
-| **Not fully complete** | **19** | Partial + Not reviewed. |
+| **Not fully complete** | **18** | Partial + Not reviewed. |
 | **Total in main** | **59** | Catalog snapshot. |
 
 The previous estimate of 54 remaining was incorrect: it ignored the many merged frontend/business-flow reviews from Dec 2–5 and earlier work. This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review.
 
-## Reviewed — 40
+## Reviewed — 41
 
 | Lab | Existing main evidence |
 |---|---|
@@ -46,6 +46,7 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | Cronos | PR #183, #229 — source-backed public landing and admin navigation |
 | Cursed Stale Policy | PR #173, #186, #190 — guide links, navigation and WebSocket handling |
 | Devvortex | PR #176, #187 — original-style agency pages and public routes |
+| Delivery | Audit branch CI #105 — desktop Chromium verifies landing and corrected guest ticket-status CTA, osTicket guest form/account screens, ticket thread/email visibility, wrong-email denial, Mattermost 5.30 login, team-selection/onboarding and Internal channel. Full Web → SSH → Root, SMTP and restart persistence pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47637705815) |
 | Django Debug XSS | PR #178 — normal registry browsing |
 | Dog | PR #164, #236 — Backdrop business flows and native password-reset email |
 | Editorial | PR #143, #199 — author submission, receipt lookup and source-backed page state |
@@ -73,7 +74,7 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 10
+## Partial — 9
 
 | Lab | Existing evidence / reason still open |
 |---|---|
@@ -81,7 +82,6 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 
 
 
-| Delivery | PR #203 verifies real osTicket/Mattermost/email workflows and public entry points; a complete page/navigation review is not separately recorded. |
 | HackNet | PR #219 verifies seeded social data, normal-business smoke and persistence; complete page/navigation review is not separately recorded. |
 | Health | PR #211 verifies scheduler notification/cron behavior, not the complete visible application. |
 | Imagery | PR #201 implements a functional SPA and target-local reviewer; full player-facing navigation/normal-flow review remains to be recorded. |
@@ -110,7 +110,8 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 - Cat is complete on this branch; the original public PHP application, browser-tested business workflows and vulnerable attack path remain intact.
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
-- Continue with Delivery next; then process the remaining Labs in the order recorded above.
+- Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
+- Continue with HackNet next; then process the remaining Labs in the order recorded above.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
