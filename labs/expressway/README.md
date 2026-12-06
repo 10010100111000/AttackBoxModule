@@ -12,8 +12,8 @@
 - The recovered PSK is reused as the Linux `ike` account password for OpenSSH.
 - A readable TFTP file named `ciscortr.cfg` contains a Cisco IOS router configuration. TFTP is an additional service-enumeration path, not a separate Flag stage.
 - Two real sudo binaries are present in the source machine: `/usr/bin/sudo` 1.9.13p3 and `/usr/local/bin/sudo` 1.9.17.
-- The source-backed root paths are CVE-2025-32462 (host option policy evaluation) and CVE-2025-32463 (chroot/NSS loading). Both paths lead to the same Root Flag. The sudoers policy preserves the source Host_Alias definitions `SERVERS` and `PROD`, the `ike SERVERS, !PROD = NOPASSWD:ALL` rule, and the redundant explicit `offramp.expressway.htb` rule.
-- A Squid installation is present but not running; its historical access log contains the `offramp.expressway.htb` host clue used by the host-based sudo path.
+- The source-backed root paths are CVE-2025-32462 (host option policy evaluation) and CVE-2025-32463 (chroot/NSS loading). Both paths lead to the same Root Flag. The sudoers policy preserves the source Host_Alias definitions `SERVERS` and `PROD`, the `ike SERVERS, !PROD = NOPASSWD:ALL` rule, and the redundant explicit `offramp.expressway.trytopwn.test` rule.
+- A Squid installation is present but not running; its historical access log contains the `offramp.expressway.trytopwn.test` host clue used by the host-based sudo path.
 
 ## Runtime services
 
@@ -34,7 +34,7 @@ The target does not need to establish an IPsec tunnel for the original foothold:
 4. Read the User Flag as the real `ike` Linux account.
 5. Explore the TFTP service and retrieve the Cisco router configuration as an additional service-enumeration exercise.
 6. Enumerate the two separate sudo binaries and distinguish their exact versions.
-7. Use the host-option authorization flaw (CVE-2025-32462): the `ike` account has a passwordless rule only for `offramp.expressway.htb`, not the current `expressway.htb` host. Supplying the discovered remote hostname with `sudo -h` makes the vulnerable sudo evaluate the other host's rule while executing locally. Alternatively, use the chroot/NSS flaw (CVE-2025-32463). Both are alternative paths to the same Root Flag.
+7. Use the host-option authorization flaw (CVE-2025-32462): the `ike` account has a passwordless rule only for `offramp.expressway.trytopwn.test`, not the current `expressway.trytopwn.test` host. Supplying the discovered remote hostname with `sudo -h` makes the vulnerable sudo evaluate the other host's rule while executing locally. Alternatively, use the chroot/NSS flaw (CVE-2025-32463). Both are alternative paths to the same Root Flag.
 
 ## Version and reconstruction boundaries
 
@@ -60,7 +60,7 @@ Both sudo root paths must retrieve the same Root Flag. Do not create an addition
 ```sh
 python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
 docker build -t ttp-expressway:local -f labs/expressway/Dockerfile labs/expressway
-docker run -d --name expressway --hostname expressway.htb --cap-add=NET_ADMIN ttp-expressway:local
+docker run -d --name expressway --hostname expressway.trytopwn.test --cap-add=NET_ADMIN ttp-expressway:local
 docker inspect --format '{{.State.Health.Status}}' expressway
 ```
 
