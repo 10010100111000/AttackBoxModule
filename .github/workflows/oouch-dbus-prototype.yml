@@ -1,0 +1,44 @@
+name: Oouch D-Bus prototype acceptance
+
+on:
+  push:
+    branches:
+      - research/oouch-dbus-prototype
+    paths:
+      - "research/oouch-dbus-prototype/**"
+      - ".github/workflows/oouch-dbus-prototype.yml"
+  pull_request:
+    paths:
+      - "research/oouch-dbus-prototype/**"
+      - ".github/workflows/oouch-dbus-prototype.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-dbus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the real system-bus prototype
+        run: docker build --pull -t oouch-dbus-prototype -f research/oouch-dbus-prototype/Dockerfile research/oouch-dbus-prototype
+      - name: Start isolated container without elevated capabilities
+        run: |
+          docker run -d --name oouch-dbus-prototype --cap-drop=ALL --security-opt=no-new-privileges oouch-dbus-prototype
+          for attempt in $(seq 1 40); do
+            docker exec oouch-dbus-prototype busctl --system list | grep -q com.ttp.Firewall && break
+            sleep 1
+          done
+          docker exec oouch-dbus-prototype busctl --system list | grep com.ttp.Firewall
+      - name: Verify authorized caller, denied caller and container-local root execution
+        run: docker exec oouch-dbus-prototype /usr/local/sbin/oouch-dbus-verify
+      - name: Confirm no network-admin or privileged container settings
+        run: |
+          docker inspect oouch-dbus-prototype --format '{{.HostConfig.Privileged}} {{json .HostConfig.CapAdd}} {{json .HostConfig.CapDrop}}'
+          test "$(docker inspect oouch-dbus-prototype --format '{{.HostConfig.Privileged}}')" = "false"
+          docker inspect oouch-dbus-prototype --format '{{json .HostConfig.CapDrop}}' | grep -q ALL
+      - name: Cleanup
+        if: always()
+        run: docker rm -f oouch-dbus-prototype || true
