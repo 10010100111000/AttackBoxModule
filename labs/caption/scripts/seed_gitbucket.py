@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import os
-import secrets
 import shutil
 import subprocess
 import time
@@ -47,7 +46,7 @@ def create_repository(name):
     response = requests.post(
         BASE + "/api/v3/user/repos",
         auth=AUTH,
-        json={"name": name, "private": False, "auto_init": False},
+        json={"name": name, "private": True, "auto_init": False},
         headers={"Accept": "application/vnd.github+json"},
         timeout=15,
     )
@@ -95,7 +94,7 @@ def push_portal(clone_url):
 
     current.write_text(patched_content, encoding="utf-8")
     run(["git", "add", "-A"], cwd=work, env=env)
-    run(["git", "commit", "-m", "Patch HAProxy access control"], cwd=work, env=env)
+    run(["git", "commit", "-m", "Update access control"], cwd=work, env=env)
     run(["git", "remote", "add", "origin", authenticated_url(clone_url)], cwd=work, env=env)
     run(["git", "push", "-u", "origin", "master"], cwd=work, env=env)
 
@@ -118,43 +117,6 @@ def push_logservice(clone_url):
     run(["git", "commit", "-m", "Add Go Thrift log processing service"], cwd=work, env=env)
     run(["git", "remote", "add", "origin", authenticated_url(clone_url)], cwd=work, env=env)
     run(["git", "push", "-u", "origin", "master"], cwd=work, env=env)
-
-
-def change_default_root_password(new_password):
-    session = requests.Session()
-    response = session.post(
-        BASE + "/signin",
-        data={"userName": "root", "password": "root"},
-        allow_redirects=True,
-        timeout=15,
-    )
-    if response.status_code >= 400:
-        raise RuntimeError("Unable to sign in to the initial GitBucket account")
-
-    edit_page = session.get(BASE + "/root/_edit", timeout=15)
-    if edit_page.status_code != 200 or 'name="fullName"' not in edit_page.text:
-        raise RuntimeError("GitBucket account edit page was not available")
-
-    payload = {
-        "password": new_password,
-        "fullName": "Network Operations",
-        "mailAddress": "root@caption.ttp",
-        "url": "",
-        "description": "",
-    }
-    updated = session.post(
-        BASE + "/root/_edit",
-        data=payload,
-        allow_redirects=True,
-        timeout=15,
-    )
-    if updated.status_code >= 400:
-        raise RuntimeError("GitBucket did not accept the administrator password update")
-
-    old_login = requests.get(BASE + "/api/v3/user", auth=("root", "root"), timeout=10)
-    new_login = requests.get(BASE + "/api/v3/user", auth=("root", new_password), timeout=10)
-    if old_login.status_code == 200 or new_login.status_code != 200:
-        raise RuntimeError("GitBucket default root:root login was not disabled")
 
 
 def main():
@@ -181,19 +143,19 @@ def main():
         wait_for_gitbucket()
         root_login = requests.get(BASE + "/api/v3/user", auth=AUTH, timeout=10)
         if root_login.status_code != 200:
-            raise RuntimeError("GitBucket initial root:root login is not available for repository seeding")
+            raise RuntimeError("GitBucket default root:root credentials are not available")
 
         portal_url = create_repository("Caption-Portal")
         logservice_url = create_repository("Logservice")
         push_portal(portal_url)
         push_logservice(logservice_url)
 
-        public_repo = requests.get(BASE + "/root/Caption-Portal", timeout=10)
-        if public_repo.status_code != 200:
-            raise RuntimeError("Caption-Portal repository is not publicly readable")
+        repo_page = requests.get(BASE + "/root/Caption-Portal", auth=AUTH, timeout=10)
+        if repo_page.status_code != 200:
+            raise RuntimeError("Caption-Portal repository is not readable by the default account")
 
         clone_test = WORK / "clone-check"
-        run(["git", "clone", BASE + "/git/root/Caption-Portal.git", str(clone_test)])
+        run(["git", "clone", authenticated_url(BASE + "/git/root/Caption-Portal.git"), str(clone_test)])
         history = subprocess.check_output(
             ["git", "log", "--oneline", "--all"],
             cwd=clone_test,
@@ -201,11 +163,11 @@ def main():
         )
         if "Initial Caption portal configuration" not in history:
             raise RuntimeError("Caption-Portal commit history was not preserved")
+        if "Update access control" not in history:
+            raise RuntimeError("Caption-Portal access-control update commit is missing")
 
-        # The target's public repositories remain readable, but the default
-        # GitBucket administrator password is no longer valid after seeding.
-        change_default_root_password(secrets.token_urlsafe(24))
-
+        # Keep the original vulnerable release state: GitBucket's default
+        # root:root credentials remain valid and the two repositories are private.
         output = Path("/seed-output")
         output.mkdir(parents=True, exist_ok=True)
         (output / "portal.env").write_text(
