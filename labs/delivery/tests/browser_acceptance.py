@@ -74,6 +74,24 @@ with sync_playwright() as playwright:
         check_stylesheets(page, HELPDESK, minimum=1)
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-guest-form-desktop.png"), full_page=True)
 
+        # Keep the separate native account sign-in and registration surfaces
+        # covered without inventing a mailbox confirmation flow for this Lab.
+        page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
+        require(page.locator("form#clientLogin").count() == 1,
+                "osTicket account login form is missing")
+        require(page.locator("#username").count() == 1 and page.locator("#passwd").count() == 1,
+                "osTicket account login fields are missing")
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-login-desktop.png"), full_page=True)
+        page.get_by_role("link", name=re.compile("create an account", re.I)).click()
+        page.wait_for_url(re.compile(r".*/account\\.php.*"), timeout=15000)
+        registration = page.locator('form:has(input[type="password"])')
+        require(registration.count() == 1, "osTicket account registration form is missing")
+        require(registration.locator('input[type="password"]').count() == 2,
+                "osTicket registration password confirmation fields are missing")
+        require(registration.locator('input[type="email"], input[name*="email"], input[id*="email"]').count() >= 1,
+                "osTicket registration email field is missing")
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-registration-desktop.png"), full_page=True)
+
         # The landing page's Check Ticket Status CTA must enter osTicket's
         # public guest access form, not the authenticated tickets.php route.
         page.goto(LANDING + "/", wait_until="domcontentloaded", timeout=30000)
