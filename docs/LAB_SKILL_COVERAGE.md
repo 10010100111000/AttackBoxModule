@@ -9,12 +9,12 @@
 
 ## Overall coverage
 
-- **62** Labs in the current catalog: **60 Web Labs** and **2 non-Web/service Labs**.
-- **57 / 60** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **63** Labs in the current catalog: **61 Web Labs** and **2 non-Web/service Labs**.
+- **58 / 61** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **71 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **159** passing Lab-to-skill mappings across those 71 skills.
-- **18 / 31** Academy topics currently have at least one verified skill mapping.
+- **74 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **167** passing Lab-to-skill mappings across those 71 skills.
+- **20 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -24,19 +24,19 @@
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 5 / 10 | `base`、`campus-hub`、`campus-orientation`、`environment`、`intense`、`nocturnal`、`previous`、`race`、`soulmate` |
-| Path traversal (`file_read`) | 6 / 9 | `alert`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`trick`、`zipping` |
-| OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
+| Path traversal (`file_read`) | 6 / 9 | `alert`、`caption`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`trick`、`zipping` |
+| OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 3 / 6 | `campus-hub`、`delivery` |
-| Information disclosure (`information_disclosure`) | 4 / 6 | `artificial`、`boardlight`、`campus-hub`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`outbound`、`perfection`、`race`、`shared`、`soulmate` |
+| Information disclosure (`information_disclosure`) | 4 / 6 | `artificial`、`boardlight`、`caption`、`campus-hub`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`outbound`、`perfection`、`race`、`shared`、`soulmate` |
 | Access control (`idor`) | 4 / 7 | `campus-hub`、`campus-orientation`、`cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 1 / 6 | `campus-hub` |
-| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `down`、`editorial`、`forge`、`health`、`sau` |
+| Server-side request forgery (SSRF) (`ssrf`) | 5 / 9 | `caption`、`down`、`editorial`、`forge`、`health`、`sau` |
 | XML external entity injection (XXE) (`xxe`) | 3 / 7 | `bountyhunter`、`nodeblog`、`pollution` |
 | NoSQL injection (`nosql`) | 1 / 6 | `nodeblog` |
 | API testing (`api_testing`) | 0 / 7 | — |
 | Web cache deception (`cache_deception`) | 0 / 5 | — |
-| Cross-site scripting (XSS) (`xss`) | 6 / 12 | `alert`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`htb-headless`、`imagery`、`wondercms-xss` |
+| Cross-site scripting (XSS) (`xss`) | 6 / 12 | `alert`、`caption`、`cat`、`cursed-stale-policy`、`django-debug-xss`、`htb-headless`、`imagery`、`wondercms-xss` |
 | Cross-site request forgery (CSRF) (`csrf`) | 0 / 8 | — |
 | Cross-origin resource sharing (CORS) (`cors`) | 0 / 5 | — |
 | Clickjacking (`clickjacking`) | 0 / 4 | — |
@@ -46,9 +46,9 @@
 | Web LLM attacks (`web_llm`) | 0 / 6 | — |
 | GraphQL API vulnerabilities (`graphql`) | 0 / 6 | — |
 | Server-side template injection (`ssti`) | 4 / 6 | `bike`、`goodgames`、`hacknet`、`perfection`、`race` |
-| Web cache poisoning (`cache_poisoning`) | 0 / 6 | — |
+| Web cache poisoning (`cache_poisoning`) | 2 / 6 | `caption` |
 | HTTP Host header attacks (`http_host`) | 1 / 5 | `boardlight` |
-| HTTP request smuggling (`request_smuggling`) | 0 / 9 | — |
+| HTTP request smuggling (`request_smuggling`) | 1 / 9 | `caption` |
 | OAuth authentication (`oauth`) | 0 / 6 | — |
 | JWT attacks (`jwt`) | 0 / 6 | — |
 | Prototype pollution (`prototype_pollution`) | 2 / 7 | `pollution` |
@@ -122,6 +122,8 @@
 | **pollution** | xxe, file_read, prototype_pollution, auth_session, service_pivot | Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario. | `xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.blind-oob`<br>`file_read.lfi`<br>`file_read.wrapper-abuse`<br>`prototype_pollution.json-source`<br>`prototype_pollution.server-side`<br>`service_pivot.fastcgi-pool` | — | E2E 通过 |
 | **campus-hub** | business_logic, auth_session, idor, race_conditions, information_disclosure | 在简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举、课程角色泄露，以及 Campus IDP 到多个逻辑 SP 的单点登录、独立会话和全局登出 | `auth_session.login-bypass`<br>`business_logic.workflow-bypass`<br>`business_logic.state-transition`<br>`business_logic.price-or-balance`<br>`idor.direct-object-access`<br>`idor.tenant-boundary`<br>`race_conditions.check-use-race`<br>`auth_session.username-enumeration`<br>`information_disclosure.api-metadata`<br>`idor.vertical` | — | E2E 通过 |
 | **campus-orientation** | auth_session, business_logic, idor | Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs | `auth_session.weak-password-controls`<br>`auth_session.password-reset`<br>`idor.horizontal` | — | E2E 通过 |
+
+| **caption** | http_protocol, xss, ssrf, file_read, command_injection, service_pivot, information_disclosure | A single connected hard machine teaches cross-user cache poisoning and browser-side XSS, HTTP/2 cleartext request tunneling, SSRF to an internal file service, encoded path traversal, SSH pivoting, and a real Thrift command-injection privilege boundary. | `cache_poisoning.unkeyed-headers`<br>`cache_poisoning.cross-user-poison`<br>`xss.blind`<br>`request_smuggling.request-tunneling`<br>`ssrf.internal-service-chain`<br>`file_read.path-traversal`<br>`command_injection.escape-context`<br>`service_pivot.ssh-tunneling`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

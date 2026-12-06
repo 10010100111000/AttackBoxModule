@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Support request #{{ ticket.id }}{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4"><div class="section-kicker">CUSTOMER CARE / REQUEST #{{ ticket.id }}</div><h1 class="page-title">{{ ticket.subject }}</h1><div class="panel-card mt-4"><div class="d-flex justify-content-between gap-3"><span class="state-pill">{{ ticket.status }}</span><span class="small text-muted">{{ ticket.created_at }}</span></div><p class="mt-4 mb-0 preserve-lines">{{ ticket.message }}</p></div><a class="text-link d-inline-block mt-3" href="{{ url_for('support') }}">← Back to support desk</a></div>
+{% endblock %}
