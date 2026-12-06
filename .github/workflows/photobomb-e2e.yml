@@ -97,6 +97,11 @@ jobs:
           docker image inspect ttp-photobomb:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-photobomb-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
+      - name: Build temporary desktop Chromium browser
+        run: |
+          docker build --pull --progress=plain -t ttp-photobomb-browser:e2e \
+            -f labs/photobomb/tests/Dockerfile.browser labs/photobomb/tests
+
       - name: Run the complete network-only attack path on one clean instance
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
@@ -105,9 +110,13 @@ jobs:
         run: |
           set -euo pipefail
           cleanup() {
+            mkdir -p artifacts
+            docker cp photobomb-browser:/home/pwuser/photobomb/artifacts/. artifacts/ 2>/dev/null || true
+            docker logs --tail 80 photobomb-browser 2>/dev/null || true
             docker logs --tail 120 photobomb-target 2>/dev/null || true
-            docker rm -f photobomb-attacker photobomb-target 2>/dev/null || true
+            docker rm -f photobomb-browser photobomb-attacker photobomb-target 2>/dev/null || true
             docker network rm photobomb-e2e 2>/dev/null || true
+            docker image rm ttp-photobomb-browser:e2e ttp-photobomb-attacker:ci ttp-photobomb:ci 2>/dev/null || true
           }
           trap cleanup EXIT
           docker network create --internal photobomb-e2e
@@ -130,6 +139,10 @@ jobs:
           done
           test "$ready" = 1
 
+          docker run --name photobomb-browser --network photobomb-e2e \
+            -e TARGET_URL=http://photobomb-target \
+            ttp-photobomb-browser:e2e
+
           docker run --rm --name photobomb-attacker --network photobomb-e2e \
             -e TARGET_URL=http://photobomb-target \
             -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
@@ -138,6 +151,15 @@ jobs:
 
           docker stats --no-stream photobomb-target --format "Photobomb memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one baked Flag set completed recon -> real ImageMagick command injection -> wizard User Flag -> sudo PATH hijack -> UID 0 Root Flag"
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photobomb-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Commit verified versioned release artifacts
         if: github.event_name != 'pull_request'
