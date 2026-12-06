@@ -378,9 +378,9 @@
         ],
         "merge_status": "pending_pr",
         "verification": {
-          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680496937",
-          "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680400609",
-          "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680694396"
+          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
+          "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
+          "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
         },
         "note": "Full independent player-path E2E passed: IKEv1 Aggressive Mode capture, Hashcat recovery, SSH reuse, User Flag, TFTP, both sudo binaries via CVE-2025-32462, and sudo 1.9.17 via CVE-2025-32463; both root paths verify the same Root Flag. Service smoke verified the shared /etc/sudoers policy for both builds and Challenge answers against the fixed manifest. Lab writeup consistency passed. Two focused Challenges and a versioned two-Flag manifest are synchronized. Awaiting PR and merge; no GHCR image published."
       }
@@ -13437,9 +13437,9 @@
     "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
     "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; faithful single-machine Linux reconstruction with two fixed Flags.",
     "evidence": {
-      "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680496937",
-      "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680400609",
-      "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680694396"
+      "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
+      "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
+      "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
     }
   }
 }
