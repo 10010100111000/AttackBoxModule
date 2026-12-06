@@ -43,6 +43,7 @@ function addAccount(username,name,role,department,password,status){
   return Number(result.lastInsertRowid);
 }
 const DEFAULT_CREDENTIAL_FLAG='TTP{n7q4m2x6r5v3c6ap}';
+const PHONE_BINDING_FLAG='TTP{p6x4n2v7c5m3q6ra}';
 
 function seed(){
   const insertStudent=db.prepare('INSERT OR IGNORE INTO students(account_id,admission_type,candidate_no,student_no,phone,cohort,dorm_building,dorm_room,registration_code) VALUES(?,?,?,?,?,?,?,?,?)');
@@ -76,6 +77,17 @@ function seed(){
     db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'legacy_import_activated','旧批次迁移时账号被标记为已激活，但未轮换初始密码')").run(id);
     db.prepare('INSERT INTO student_messages(account_id,title,body,message_type) VALUES(?,?,?,?)')
       .run(id,'迎新系统迁移核对通知','你的迎新账号已从旧批次导入。请在报到前核对个人资料。迁移核对标记：'+DEFAULT_CREDENTIAL_FLAG,'system');
+  }
+
+  // Synthetic active recovery target. Its initial secret is high entropy and
+  // is not disclosed to players; the challenge reaches it through recovery.
+  let recoveryTarget=db.prepare('SELECT id FROM accounts WHERE username=?').get('20261234567893');
+  if(!recoveryTarget){
+    const id=addAccount('20261234567893','唐予安','student','人文学院',randomBytes(32).toString('base64url'),'active');
+    insertStudent.run(id,'本科','20261234567893','2026010204','13800000004','2026 级','明德苑 5 号楼','219','TTP26-UG-0004');
+    db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'legacy_recovery_target_created','旧系统账号保留原恢复手机号，等待身份核验')").run(id);
+    db.prepare('INSERT INTO student_messages(account_id,title,body,message_type) VALUES(?,?,?,?)')
+      .run(id,'个人账号安全核验通知','迎新系统检测到你的账号需要完成安全核验。账号恢复核验记录：'+PHONE_BINDING_FLAG,'system');
   }
 }
 seed();

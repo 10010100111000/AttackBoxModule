@@ -1,6 +1,6 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。新生迎新独立 Node.js 应用 0.1.0 基础实现已通过 HTTP、OTP、桌面 Chromium 和重启持久化 CI；0.2.0 已加入可预测默认凭据 Challenge 和版本化 Flag，独立 HTTP、OTP、桌面 Chromium 和重启持久化 CI #47634209206 已通过。短信验证状态绑定 Challenge、人工安全复核与跨技术栈 OIDC 尚未交付。长期应用允许 PHP、Python、Node.js 多技术栈。  
+**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。新生迎新独立 Node.js 应用 0.1.0 基础实现已通过 HTTP、OTP、桌面 Chromium 和重启持久化 CI；0.2.0 可预测默认凭据 Challenge 已通过独立 HTTP、OTP、桌面 Chromium 和重启持久化 CI #47634209206；0.3.0 新增手机号验证状态未绑定目标身份 Challenge，正在验收。短信验证状态绑定 Challenge、人工安全复核与跨技术栈 OIDC 尚未交付。长期应用允许 PHP、Python、Node.js 多技术栈。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
 **完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。
@@ -148,4 +148,4 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 - OTP 跨用途复用、重放、手机号变更和密码找回缺陷列为后续候选。
 - 当前代码应先保留安全基线：OTP 绑定账号、手机号、用途与发起 Session；最终激活只操作当前预报到身份。故意漏洞版本须单独设计和验收，不能让基础业务无意中出现身份混淆。
 
-实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整 HTTP、Flag、桌面 Chromium 和重启验收（#47634209206）。短信状态绑定 Challenge、人工复核和 OIDC 尚未交付。
+实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整验收（#47634209206）。0.3.0 第二道手机号验证身份绑定 Challenge 已实现，CI 验收中；人工复核和 OIDC 尚未交付。

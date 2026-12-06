@@ -1,6 +1,6 @@
 # TTP Academy — 新生迎新与网上预报到
 
-**状态：** 0.2.0 首道认证 Challenge 已实现并通过 CI；Node.js + Express + SQLite 独立应用。短信验证状态绑定 Challenge 与跨技术栈 OIDC 尚未交付。  
+**状态：** 0.3.0 两道认证 Challenge 已实现并进入 CI 验收；Node.js + Express + SQLite 独立应用。跨技术栈 OIDC 尚未交付。  
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
@@ -15,11 +15,13 @@
 - 工作人员工作台：/staff
 - 新生名单公示：/admission-roster
 - 个人通知：/portal/messages
+- 手机号变更：/portal/phone-change
+- 密码找回：/forgot-password
 - 实验短信收件箱（登录后仅查看本人号码）：/lab/sms-inbox
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.2.0 CI：** [默认凭据 Challenge / Flag Manifest / OTP / Desktop Chromium / restart acceptance #47634209206](https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206)。独立 HTTP Challenge 验收、OTP 单元测试、桌面 Chromium 和重启持久化全部通过。镜像 230,763,882 bytes；运行样本 16.94 MiB / 384 MiB、11 PIDs。
+**0.2.0 CI：** [默认凭据 / 手机验证身份绑定 / Flag Manifest / OTP / Desktop Chromium / restart acceptance](https://github.com/10010100111000/AttackBoxModule/actions/workflows/campus-orientation.yml)。0.3.0 新增手机号变更与密码找回流程，CI 正在验收。
 
 ## 2. 测试账号
 
@@ -30,7 +32,8 @@
 | 本科新生 | 20261234567890 | 567890 | 13800000099 |
 | 本科新生 | 20261234567891 | 567891 | 13800000001 |
 | 研究生 | 2026003001 | 003001 | 13800000002 |
-| 历史导入本科生（Challenge 测试账号） | 20261234567892 | 567892 | 13800000003 |
+| 历史导入本科生（Challenge 1 / 操作账号） | 20261234567892 | 567892 | 13800000003 |
+| 新生账号恢复测试对象（Challenge 2） | 20261234567893 | 不公开（随机初始密钥） | 13800000004 |
 | 招生办 | admission_zhou | AdmissionDemo2026! | — |
 | 学院辅导员 | counselor_chen | CounselorDemo2026! | — |
 | 财务处 | finance_li | FinanceDemo2026! | — |
@@ -46,8 +49,8 @@
 ## 4. 本地构建
 
 ~~~sh
-docker build -t ttp-campus-orientation:0.2.0 labs/campus-orientation
-docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orientation-data:/var/lib/campus-orientation ttp-campus-orientation:0.2.0
+docker build -t ttp-campus-orientation:0.3.0 labs/campus-orientation
+docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orientation-data:/var/lib/campus-orientation ttp-campus-orientation:0.3.0
 ~~~
 
 访问 http://127.0.0.1:8080/。请不要将包含教学漏洞的靶机端口暴露到公网。
@@ -67,8 +70,8 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 
 | Challenge | 业务入口 | 核心考点 | 状态 |
 |---|---|---|---|
-| [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移、个人业务数据授权 | <https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206> 通过 |
-| 手机验证状态绑定 | 账号激活 / 短信验证 | OTP Challenge、手机号、Session 与录取身份绑定 | 研究完成，尚未实现故意漏洞 |
+| [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移 | 0.2.0 CI 通过 |
+| [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 0.3.0 CI 验收中 |
 
 注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前登录学生自己的测试短信。
 

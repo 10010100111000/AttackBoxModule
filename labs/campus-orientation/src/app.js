@@ -1,6 +1,6 @@
 import express from 'express';
 import { db, hashPassword, verifyPassword } from './db.js';
-import { loadSession, rotateSession, destroySession, setMobileVerified, requireCsrf, requireStudent, requireActive, requireRole } from './security.js';
+import { loadSession, rotateSession, destroySession, setMobileVerified, clearMobileVerified, requireCsrf, requireStudent, requireActive, requireRole } from './security.js';
 import { sendOtp, verifyOtp, getTestInbox } from './sms.js';
 
 const app=express();
@@ -25,7 +25,7 @@ function layout(req,title,content){
   let nav=[];
   if(!u)nav=[['/','迎新首页'],['/guide','报到指南'],['/admission-roster','新生名单公示'],['/faq','常见问题'],['/login','新生登录']];
   else if(u.role==='student'&&u.status!=='active')nav=[['/activate','账号激活'],['/lab/sms-inbox','实验短信']];
-  else if(u.role==='student')nav=[['/portal','我的迎新'],['/portal/messages','通知消息'],['/portal/profile','资料确认'],['/portal/arrival','抵校登记'],['/portal/green-channel','绿色通道'],['/lab/sms-inbox','实验短信']];
+  else if(u.role==='student')nav=[['/portal','我的迎新'],['/portal/messages','通知消息'],['/portal/profile','资料确认'],['/portal/phone-change','手机号变更'],['/portal/arrival','抵校登记'],['/portal/green-channel','绿色通道'],['/lab/sms-inbox','实验短信']];
   else nav=[['/staff','工作台'],['/staff/students','新生名单']]
     .concat(['counselor','admin'].includes(u.role)?[['/staff/review','资料审核']]:[])
     .concat(['finance','admin'].includes(u.role)?[['/staff/finance','财务审核']]:[])
@@ -55,6 +55,10 @@ function audit(req,action,targetId=null,details=''){
 function getStudent(id){
   return db.prepare('SELECT a.id,a.username,a.display_name,a.role,a.department,a.status,a.must_change_password,s.* FROM accounts a JOIN students s ON s.account_id=a.id WHERE a.id=?').get(id);
 }
+function getStudentByNumber(value){
+  const row=db.prepare('SELECT a.id FROM accounts a JOIN students s ON s.account_id=a.id WHERE s.student_no=? OR s.candidate_no=?').get(value,value);
+  return row?getStudent(row.id):null;
+}
 function allowedStudents(req){
   let rows=db.prepare('SELECT a.id,a.display_name,a.username,a.department,a.status,s.student_no,s.registration_code,s.online_status,s.onsite_status,s.tuition_status FROM accounts a JOIN students s ON s.account_id=a.id ORDER BY a.id').all();
   if(req.user.role==='counselor')rows=rows.filter(x=>x.department===req.user.department);
@@ -81,7 +85,7 @@ app.get('/faq',(req,res)=>page(req,res,'常见问题',
   '<h1>新生常见问题</h1><div class="faq"><details open><summary>忘记迎新账号怎么办？</summary><p>本科生请准备录取材料中的考生号，研究生请准备录取通知书中的学号，并联系招生办公室核验。</p></details><details><summary>网上预报到完成后还需要现场报到吗？</summary><p>需要。网上预报到用于提前确认资料，现场报到由工作人员核对身份并完成注册。</p></details><details><summary>暂时无法缴清学费怎么办？</summary><p>可以在个人迎新工作台提交绿色通道申请，财务处审核后更新办理状态。</p></details><details><summary>如何查询宿舍？</summary><p>完成账号激活后，在个人迎新工作台查看已分配的宿舍信息。</p></details><details><summary>家长能否代替学生提交资料？</summary><p>第一阶段由学生本人登录提交，家长信息仅作为紧急联系人资料。</p></details></div>'));
 app.get('/login',(req,res)=>{
   if(req.user)return res.redirect(303,req.user.role==='student'?(req.user.status==='active'?'/portal':'/activate'):'/staff');
-  page(req,res,'新生登录','<div class="auth-layout"><div><div class="eyebrow">NEW STUDENT PORTAL</div><h1>网上预报到登录</h1><p class="lead">本科新生使用考生号，研究生使用学号。首次登录需要完成手机验证与账号激活。</p><div class="notice"><b>登录说明</b><p>初始密码为考生号或学号后六位。激活后请设置个人密码。</p></div></div><div class="panel"><h2>迎新账号登录</h2>'+form(req,'/login',field('考生号 / 学号 / 工作人员账号','username')+field('密码','password','','password'),'登录')+'</div></div>');
+  page(req,res,'新生登录','<div class="auth-layout"><div><div class="eyebrow">NEW STUDENT PORTAL</div><h1>网上预报到登录</h1><p class="lead">本科新生使用考生号，研究生使用学号。首次登录需要完成手机验证与账号激活。</p><div class="notice"><b>登录说明</b><p>初始密码为考生号或学号后六位。激活后请设置个人密码。</p></div></div><div class="panel"><h2>迎新账号登录</h2>'+form(req,'/login',field('考生号 / 学号 / 工作人员账号','username')+field('密码','password','','password'),'登录')+'<p class="small"><a href="/forgot-password">忘记密码？通过绑定手机号找回</a></p></div></div>');
 });
 app.post('/login',requireCsrf,(req,res)=>{
   const username=String(req.body.username||'').trim(),password=String(req.body.password||'');
@@ -91,6 +95,38 @@ app.post('/login',requireCsrf,(req,res)=>{
   rotateSession(req,res,account.id);
   audit({...req,user:{id:account.id,role:account.role}},'login');
   res.redirect(303,account.role==='student'?(account.status==='active'?'/portal':'/activate'):'/staff');
+});
+app.get('/forgot-password',(req,res)=>page(req,res,'找回密码',
+  '<h1>找回迎新账号密码</h1><p class="lead">请输入学号和当前绑定手机号。系统将向匹配的手机号发送一次性验证码。</p><div class="panel narrow"><h2>第一步：发送验证码</h2>'+
+  form(req,'/forgot-password/send',field('学号','student_no')+field('绑定手机号','phone','','tel'),'发送验证码')+
+  '<h2>第二步：验证并重置密码</h2>'+
+  form(req,'/forgot-password/complete',field('学号','student_no')+field('绑定手机号','phone','','tel')+field('短信验证码','code')+field('新密码（至少 12 位）','new_password','','password')+field('确认新密码','confirm_password','','password'),'重置密码')+'</div>'));
+app.post('/forgot-password/send',requireCsrf,async(req,res)=>{
+  const student=getStudentByNumber(String(req.body.student_no||'').trim());
+  const phone=String(req.body.phone||'').trim();
+  if(student&&student.role==='student'&&student.status==='active'&&student.phone===phone){
+    try{
+      await sendOtp(phone,'orientation-password-reset',student.id,req.session.tokenHash);
+      audit(req,'password_reset_otp_sent',student.id);
+    }catch(error){
+      return page(req,res,'暂时无法发送验证码',alert(h(error.message),'error')+'<a href="/forgot-password">返回</a>',400);
+    }
+  }
+  page(req,res,'验证码请求已处理',alert('如果学号与绑定手机号匹配，验证码已发送。请在 5 分钟内完成验证。','success')+'<a href="/forgot-password">继续密码重置</a>');
+});
+app.post('/forgot-password/complete',requireCsrf,(req,res)=>{
+  const student=getStudentByNumber(String(req.body.student_no||'').trim());
+  const phone=String(req.body.phone||'').trim();
+  const code=String(req.body.code||'').trim();
+  const password=String(req.body.new_password||'');
+  if(!student||student.role!=='student'||student.status!=='active'||student.phone!==phone||password.length<12||password!==String(req.body.confirm_password||''))
+    return page(req,res,'密码重置失败',alert('信息不匹配、验证码无效，或新密码不符合要求。','error')+'<a href="/forgot-password">返回重试</a>',400);
+  const challenge=verifyOtp(phone,'orientation-password-reset',code,student.id,req.session.tokenHash);
+  if(!challenge)return page(req,res,'密码重置失败',alert('信息不匹配、验证码无效、已过期或已使用。','error')+'<a href="/forgot-password">返回重试</a>',400);
+  db.prepare('UPDATE accounts SET password_hash=?,must_change_password=0 WHERE id=?').run(hashPassword(password),student.id);
+  db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'password_reset','通过绑定手机号完成密码重置')").run(student.id);
+  audit(req,'password_reset_completed',student.id);
+  page(req,res,'密码重置完成',alert('密码已更新，请使用新密码登录。','success')+'<a href="/">返回首页</a>');
 });
 app.get('/activate',requireStudent,(req,res)=>{
   if(req.user.status==='active')return res.redirect(303,req.user.must_change_password?'/change-password':'/portal');
@@ -189,6 +225,47 @@ app.post('/portal/green-channel',requireActive,requireStudent,requireCsrf,(req,r
   audit(req,'green_channel_submitted',req.user.id);res.redirect(303,'/portal/green-channel');
 });
 
+app.get('/portal/phone-change',requireActive,requireStudent,(req,res)=>{
+  const s=getStudent(req.user.id),masked=s.phone.slice(0,3)+'****'+s.phone.slice(-4);
+  const sendForm=form(req,'/portal/phone-change/send','<p>当前绑定手机号：<strong>'+h(masked)+'</strong></p>','发送验证短信');
+  const verifyForm=form(req,'/portal/phone-change/verify',field('短信验证码','code'),'验证手机号');
+  const completeForm=form(req,'/portal/phone-change/complete',
+    '<p>本次提交账号：<strong>'+h(s.student_no)+'</strong></p><input type="hidden" name="student_no" value="'+h(s.student_no)+'"><input type="hidden" name="phone" value="'+h(s.phone)+'">',
+    '确认更换绑定手机号');
+  page(req,res,'手机号变更','<h1>手机号变更申请</h1><p class="lead">请先验证当前登记手机号，再确认本次变更申请。</p><div class="panel narrow"><h2>第一步：发送验证码</h2>'+sendForm+'<h2>第二步：验证手机号</h2>'+verifyForm+'<h2>第三步：提交变更</h2>'+completeForm+'</div>');
+});
+app.post('/portal/phone-change/send',requireActive,requireStudent,requireCsrf,async(req,res)=>{
+  const s=getStudent(req.user.id);
+  try{
+    await sendOtp(s.phone,'orientation-phone-change',req.user.id,req.session.tokenHash);
+    audit(req,'phone_change_otp_sent',req.user.id);
+    page(req,res,'验证码已发送',alert('验证码已发送至当前绑定手机号。','success')+'<a href="/portal/phone-change">返回手机号变更</a>');
+  }catch(error){page(req,res,'发送失败',alert(h(error.message),'error')+'<a href="/portal/phone-change">返回</a>',400);}
+});
+app.post('/portal/phone-change/verify',requireActive,requireStudent,requireCsrf,(req,res)=>{
+  const s=getStudent(req.user.id),code=String(req.body.code||'').trim();
+  const challenge=verifyOtp(s.phone,'orientation-phone-change',code,req.user.id,req.session.tokenHash);
+  if(!challenge)return page(req,res,'验证失败',alert('验证码无效、已过期或已使用。','error')+'<a href="/portal/phone-change">返回</a>',400);
+  setMobileVerified(req,req.user.id,s.phone,challenge.id);
+  audit(req,'phone_change_otp_verified',req.user.id);
+  page(req,res,'验证完成',alert('当前手机号验证成功，请继续提交变更申请。','success')+'<a href="/portal/phone-change">继续办理</a>');
+});
+app.post('/portal/phone-change/complete',requireActive,requireStudent,requireCsrf,(req,res)=>{
+  const studentNo=String(req.body.student_no||'').trim();
+  const phone=String(req.body.phone||'').trim();
+  if(!req.session.mobileVerified||req.session.verifiedPhone!==phone||!req.session.verifiedChallengeId)
+    return page(req,res,'变更失败',alert('请先完成当前手机号验证。','error'),403);
+  const challenge=db.prepare('SELECT id FROM otp_challenges WHERE id=? AND account_id=? AND session_hash=? AND phone=? AND purpose=? AND consumed_at IS NOT NULL AND expires_at>=?')
+    .get(req.session.verifiedChallengeId,req.user.id,req.session.tokenHash,phone,'orientation-phone-change',Date.now());
+  if(!challenge)return page(req,res,'变更失败',alert('手机号验证状态已失效，请重新验证。','error'),403);
+  const target=getStudentByNumber(studentNo);
+  if(!target||target.role!=='student')return page(req,res,'变更失败',alert('未找到对应的新生账号。','error'),404);
+  db.prepare('UPDATE students SET phone=? WHERE account_id=?').run(phone,target.id);
+  db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'phone_changed','通过迎新手机号变更流程更新绑定手机号')").run(target.id);
+  audit(req,'student_phone_changed',target.id,'submitted student_no:'+studentNo);
+  clearMobileVerified(req);
+  page(req,res,'手机号变更已提交',alert('手机号变更申请已处理。','success')+'<a href="/portal">返回个人迎新</a>');
+});
 app.get('/staff',requireRole('admissions','counselor','finance','checkin','admin'),(req,res)=>{
   const counts=db.prepare("SELECT COUNT(*) total,SUM(CASE WHEN online_status='online_complete' THEN 1 ELSE 0 END) complete,SUM(CASE WHEN onsite_status='registered' THEN 1 ELSE 0 END) registered FROM students").get();
   const actions={admissions:'查看录取数据与激活状态',counselor:'审核本学院新生资料',finance:'核验缴费与绿色通道申请',checkin:'办理现场身份核验',admin:'查看全校迎新办理状态'};

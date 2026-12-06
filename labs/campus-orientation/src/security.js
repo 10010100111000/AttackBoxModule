@@ -59,6 +59,14 @@ export function setMobileVerified(req,accountId,phone,challengeId){
   req.session.verifiedPhone=phone;
   req.session.verifiedChallengeId=challengeId;
 }
+export function clearMobileVerified(req){
+  db.prepare('UPDATE sessions SET mobile_verified=0,verified_account_id=NULL,verified_phone=NULL,verified_challenge_id=NULL WHERE token_hash=?')
+    .run(req.session.tokenHash);
+  req.session.mobileVerified=0;
+  req.session.verifiedAccountId=null;
+  req.session.verifiedPhone=null;
+  req.session.verifiedChallengeId=null;
+}
 export function destroySession(req,res){
   if(req.session?.tokenHash)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(req.session.tokenHash);
   setCookie(res,'',true);

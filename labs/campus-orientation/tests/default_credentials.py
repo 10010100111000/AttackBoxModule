@@ -2,6 +2,7 @@
 import http.cookiejar
 import json
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -34,17 +35,21 @@ def main():
     assert "后六位" in guide
     _,roster,_=request(browser(),"/admission-roster")
     accounts=re.findall(r'<code class="login-id">(\d+)</code>',roster)
-    assert len(accounts)>=4, "public synthetic roster should provide multiple admission accounts"
+    assert len(accounts)>=5, "public synthetic roster should provide multiple admission accounts"
 
     active_accounts=[]
     for username in accounts:
         opener=browser()
         _,login_page,_=request(opener,"/login")
-        _,landing,url=request(opener,"/login",{
-            "_csrf":csrf(login_page),
-            "username":username,
-            "password":username[-6:]
-        })
+        try:
+            _,landing,url=request(opener,"/login",{
+                "_csrf":csrf(login_page),
+                "username":username,
+                "password":username[-6:]
+            })
+        except urllib.error.HTTPError as error:
+            assert error.code==401, "wrong derived credentials should be rejected uniformly"
+            continue
         if url.endswith("/portal"):
             active_accounts.append((username,opener,landing))
         else:
