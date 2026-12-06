@@ -21,8 +21,8 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 49 | 37 reviews already in main plus Bike, Codify, Down, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 5 | Pollution's expanded desktop Chromium review is still in progress; other partial reviews remain open. |
-| Not reviewed | 5 | No reliable prior frontend-review evidence found in the merged main history. |
+| Partial | 6 | Pollution's expanded and Outbound's desktop Chromium reviews are in progress; other partial reviews remain open. |
+| Not reviewed | 4 | No reliable prior frontend-review evidence found in the merged main history. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
 | **Not fully complete** | **10** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
@@ -82,11 +82,12 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 5
+## Partial — 6
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
+| Outbound | Independent 1440×1000 desktop Chromium review added on `audit/main-frontend-review`. Covers Roundcube login/session persistence, Tyler mailbox, compose/SMTP/Sent, Jacob mailbox/search/message reading and identity settings round-trip. Screenshots deliberately exclude mailbox message bodies and Flag values. Workflow [#47702988059](https://github.com/10010100111000/AttackBoxModule/actions/runs/47702988059) is pending. |
 
 
 
@@ -103,7 +104,6 @@ This tracker separates completed work from partial evidence rather than counting
 
 ## Not reviewed — 5
 
-- Outbound
 - Precious
 - Previous
 - Shocker
@@ -127,7 +127,8 @@ This tracker separates completed work from partial evidence rather than counting
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
 - Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway is not applicable to frontend review (no web application); Pollution remains partial pending its expanded desktop browser run; Codify, Bike and Down are complete on this branch.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
-- Pollution: expanded desktop Chromium workflow #47702320579 is running after screenshot review found two real UI issues: stray PHP output in the Developer Portal header and a missing Apache rewrite for Collect `/logout`. Both have been fixed; keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Pollution: expanded desktop Chromium workflow #47702642219 is running after screenshot review found two real UI issues: stray PHP output in the Developer Portal header and a missing Apache rewrite for Collect `/logout`. Both have been fixed; the next run also follows MyBB's real terms-agreement submit step. Keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Outbound: independent desktop Chromium workflow #47702988059 is pending. It checks the actual Roundcube UI and normal mail workflows at 1440×1000; screenshot artifacts avoid message bodies containing challenge data.
 - Codify is complete on this branch. Desktop Chromium CI #47701149923 passed all 88 checks across six pages, navigation, links, local assets, direct Express routes and editor success/error/timeout states; screenshots were inspected.
 - Down is complete on this branch. Desktop Chromium CI #47701783329 passed all 17 checks; the public and hidden expert-mode screenshots were inspected. The browser's numeric input restriction is preserved as part of the original parameter-injection learning path.
 - Bike is complete on this branch. Desktop Chromium CI #47700612945 passed all 14 checks; screenshots were inspected and the landing/form layout is clean at 1440×1000.
