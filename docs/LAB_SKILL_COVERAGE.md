@@ -9,11 +9,11 @@
 
 ## Overall coverage
 
-- **60** Labs in the current catalog: **58 Web Labs** and **2 non-Web/service Labs**.
-- **55 / 58** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **62** Labs in the current catalog: **60 Web Labs** and **2 non-Web/service Labs**.
+- **56 / 60** Web Labs declare `validated_skills`; **4** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **66 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **146** passing Lab-to-skill mappings across those 66 skills.
+- **147** passing Lab-to-skill mappings across those 66 skills.
 - **17 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -23,7 +23,7 @@
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
 | SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
-| Authentication vulnerabilities (`auth_session`) | 4 / 10 | `base`、`environment`、`intense`、`nocturnal`、`previous`、`race`、`soulmate` |
+| Authentication vulnerabilities (`auth_session`) | 4 / 10 | `base`、`campus-orientation`、`environment`、`intense`、`nocturnal`、`previous`、`race`、`soulmate` |
 | Path traversal (`file_read`) | 6 / 9 | `alert`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`trick`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
@@ -120,6 +120,8 @@
 | **codify** | exposed_interface, information_disclosure, service_pivot | A JavaScript runtime sandbox boundary distinct from SSTI, generic command injection and container escape, followed by offline bcrypt recovery, SSH credential pivot and a Bash glob / process-argument trust-boundary escalation. | `sandbox_escape.vm2-js-runtime`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **shared** | sqli, information_disclosure, service_pivot | Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service`<br>`sandbox_escape.redis-lua-cve` | — | E2E 通过 |
 | **pollution** | xxe, file_read, prototype_pollution, auth_session, service_pivot | Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario. | `xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.blind-oob`<br>`file_read.lfi`<br>`file_read.wrapper-abuse`<br>`prototype_pollution.json-source`<br>`prototype_pollution.server-side`<br>`service_pivot.fastcgi-pool` | — | E2E 通过 |
+| **campus-hub** | business_logic, auth_session, idor, race_conditions | 在简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举、课程角色泄露，以及 Campus IDP 到多个逻辑 SP 的单点登录、独立会话和全局登出 | — | `auth_session.login-bypass`<br>`business_logic.workflow-bypass`<br>`business_logic.state-transition`<br>`business_logic.price-or-balance`<br>`idor.direct-object-access`<br>`idor.tenant-boundary`<br>`race_conditions.multi-step-race`<br>`information_disclosure.account-enumeration`<br>`information_disclosure.role-enumeration`<br>`business_logic.authorization-scope` | E2E 通过 |
+| **campus-orientation** | auth_session, business_logic | Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs | `exposed_interface.default-credentials`<br>`auth_session.password-reset`<br>`business_logic.authorization-scope` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 
