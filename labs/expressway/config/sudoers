@@ -1,0 +1,15 @@
+Defaults        env_reset
+Defaults        mail_badpass
+Defaults        secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Defaults        use_pty
+
+# Original host-specific policy from the source machine.
+Host_Alias     SERVERS        = expressway.trytopwn.test, offramp.expressway.trytopwn.test
+Host_Alias     PROD           = expressway.trytopwn.test
+ike            SERVERS, !PROD = NOPASSWD:ALL
+ike         offramp.expressway.trytopwn.test  = NOPASSWD:ALL
+
+root    ALL=(ALL:ALL) ALL
+%sudo   ALL=(ALL:ALL) ALL
+
+@includedir /etc/sudoers.d

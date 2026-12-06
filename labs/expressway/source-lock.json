@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "machine": "HTB Expressway",
+  "status": "merged_main_ghcr_published",
+  "source_url": "https://www.hackthebox.com/machines/expressway",
+  "primary_writeup": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+  "original_observations": {
+    "os": "Debian 14-family host inferred from Linux 6.16.7+deb14-amd64 and OpenSSH 10.0p2 Debian-8; exact point release is not asserted",
+    "external_services": [
+      {
+        "port": 22,
+        "protocol": "tcp",
+        "service": "OpenSSH",
+        "version": "10.0p2 Debian-8"
+      },
+      {
+        "port": 500,
+        "protocol": "udp",
+        "service": "IKEv1/IPsec",
+        "version": "not established"
+      },
+      {
+        "port": 69,
+        "protocol": "udp",
+        "service": "TFTP",
+        "version": "not established",
+        "discovered_later": true
+      }
+    ],
+    "ike": {
+      "version": "IKEv1",
+      "mode": "Aggressive Mode",
+      "identity": "ike@expressway.trytopwn.test (normalized for TryToPwn; upstream machine-specific DNS name intentionally omitted)",
+      "authentication": "pre-shared key",
+      "proposal": "3DES / SHA1 / MODP1024",
+      "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication; the original scan reported XAUTH and DPD vendor IDs.",
+      "vendor_ids": [
+        "XAUTH",
+        "Dead Peer Detection v1.0",
+        "IKE fragmentation",
+        "NAT-T (RFC 3947)"
+      ],
+      "observed_proposal": "3DES / SHA1 / MODP1024"
+    },
+    "user_access": {
+      "account": "ike",
+      "initial_access": "SSH",
+      "credential_relationship": "The recovered IKE PSK is reused as the Linux account password",
+      "user_flag": "/home/ike/user.txt"
+    },
+    "tftp": {
+      "service": "TFTP",
+      "file": "ciscortr.cfg",
+      "purpose": "Readable Cisco IOS router configuration; secondary enumeration path"
+    },
+    "squid": {
+      "service": "Squid",
+      "runtime_state": "installed but not listening",
+      "evidence": "Historical access log contains the offramp.expressway.trytopwn.test hostname clue"
+    },
+    "sudo_binaries": [
+      {
+        "path": "/usr/bin/sudo",
+        "version": "1.9.13p3",
+        "cve": "CVE-2025-32462"
+      },
+      {
+        "path": "/usr/local/bin/sudo",
+        "version": "1.9.17",
+        "cves": [
+          "CVE-2025-32462",
+          "CVE-2025-32463"
+        ]
+      }
+    ],
+    "sudoers_host_policy": {
+      "host_aliases": {
+        "SERVERS": [
+          "expressway.trytopwn.test",
+          "offramp.expressway.trytopwn.test"
+        ],
+        "PROD": [
+          "expressway.trytopwn.test"
+        ]
+      },
+      "original_rules": [
+        "ike SERVERS, !PROD = NOPASSWD:ALL",
+        "ike offramp.expressway.trytopwn.test = NOPASSWD:ALL"
+      ],
+      "current_host": "expressway.trytopwn.test",
+      "intended_policy": "The explicit !PROD exclusion denies ike passwordless sudo on expressway.trytopwn.test; the same account receives passwordless root on offramp.expressway.trytopwn.test. The explicit offramp rule is redundant but preserved from the source sudoers file."
+    },
+    "root_paths": [
+      {
+        "cve": "CVE-2025-32462",
+        "mechanism": "The sudo -h host option can select an unintended host-specific sudoers rule"
+      },
+      {
+        "cve": "CVE-2025-32463",
+        "mechanism": "The sudo -R chroot option causes NSS configuration from an attacker-controlled directory to be loaded before policy evaluation completes"
+      }
+    ]
+  },
+  "reconstruction_pins": {
+    "base_image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+    "sudo_1_9_13p3": {
+      "upstream": "https://github.com/sudo-project/sudo",
+      "tag": "v1.9.13p3",
+      "commit": "4e0de8d55325d103b9ab0e9f88aeb320ce64d6d6"
+    },
+    "sudo_1_9_17": {
+      "upstream": "https://github.com/sudo-project/sudo",
+      "tag": "v1.9.17",
+      "commit": "84e7ca6752a2d3a32452adee177d1f57421dd814"
+    },
+    "strongswan": "strongswan, strongswan-charon, strongswan-starter, libstrongswan, strongswan-libcharon, libstrongswan-standard-plugins and libcharon-extra-plugins all pinned to 6.0.1-6+deb13u7.",
+    "tftpd_hpa": "Debian Trixie tftpd-hpa 5.2+20240610-3.",
+    "openssh_server": {
+      "package": "openssh-server",
+      "version": "1:10.0p1-7+deb13u4",
+      "source_observation": "10.0p2 Debian-8",
+      "boundary": "Debian 13 Trixie repository provides 10.0p1-7+deb13u4 in the reconstruction. SSH is used only for the observed credential-reuse foothold; no SSH vulnerability is part of the source attack chain."
+    },
+    "squid": "Debian Trixie squid and squid-common 6.13-2+deb13u4; squid-langpack 20220130-1. Squid is installed but not listening."
+  },
+  "reconstruction_boundaries": [
+    "The reviewed public evidence establishes IKEv1 Aggressive Mode behavior but does not independently establish the original IKE daemon implementation; the reconstruction uses real strongSwan.",
+    "The base container uses Debian 13 Trixie for reproducible packages. The original Debian 14-family kernel is not reproduced because neither sudo vulnerability depends on that kernel.",
+    "Both sudo versions are upstream source builds pinned to immutable commits; they must not be silently replaced by distribution-patched versions.",
+    "The TFTP Cisco configuration is a static, readable artifact and is not a separate exploitation gate or Flag stage.",
+    "Squid is installed but not started; its historical access log is retained to preserve the host-discovery clue.",
+    "The IPsec tunnel itself is optional for the original attack path; IKE Aggressive Mode hash capture and credential reuse are the intended initial access.",
+    "Debian 13 Trixie splits legacy ipsec.conf support from the new charon-systemd stack. The image explicitly installs strongswan-charon alongside strongswan-starter so the legacy ipsec.conf responder is actually present.",
+    "The strongSwan responder requires CAP_NET_ADMIN to manage XFRM policies in its own isolated network namespace. This is a narrowly scoped container capability, not privileged mode or host networking; the platform runtime must preserve this requirement.",
+    "The original UDP scan confirmed UDP/500 and later investigation identified TFTP on UDP/69. UDP/4500 is enabled by the strongSwan NAT-T-capable reconstruction but was not confirmed by the original scan.",
+    "The Cisco configuration is a compact reconstruction of the publicly shown ciscortr.cfg excerpt. The public writeup redacts enable, local-user, console and VTY secrets; the Lab leaves these masked instead of inventing values.",
+    "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The source's full strongSwan negotiation also observes IKE fragmentation and NAT-T vendor IDs; the original UDP scan did not confirm UDP/4500 as an open port.",
+    "The strongSwan secrets entry binds the responder identity ike@expressway.trytopwn.test to any initiator identity (%any). The remote wildcard is required because the IKEv1 Aggressive Mode initiator identity is not available for PSK lookup until it is decrypted; the responder identity remains fixed.",
+    "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs.",
+    "The sudoers file preserves the source machine's SERVERS and PROD Host_Alias definitions, the explicit !PROD exclusion, and the redundant explicit offramp rule. The negative PROD match is essential: it excludes the current production host while leaving offramp authorized.",
+    "Both sudo builds intentionally use /etc as sysconfdir so the independently installed binaries read the same source-backed /etc/sudoers policy; their executable and plugin directories remain separate. The /usr/local/etc default must not be used for the second build."
+  ],
+  "references": [
+    "https://www.hackthebox.com/machines/expressway",
+    "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
+    "https://github.com/sudo-project/sudo/releases/tag/v1.9.17",
+    "https://github.com/sudo-project/sudo/releases/tag/v1.9.13p3",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-32462",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-32463",
+    "https://www.sudo.ws/security/advisories/chroot_bug/"
+  ],
+  "verification": {
+    "image_build": "passed",
+    "target_health": "passed_with_NET_ADMIN",
+    "ike_aggressive_handshake": "passed_from_independent_attacker",
+    "ike_psk_offline_recovery": "passed_hashcat_mode_5400",
+    "ssh_credential_reuse": "passed",
+    "user_flag_read": "passed_and_matched_manifest",
+    "tftp_file_transfer": "passed",
+    "sudo_host_option_cve_2025_32462": "passed_on_1.9.13p3_and_1.9.17",
+    "sudo_chroot_nss_cve_2025_32463": "passed_on_1.9.17; 1.9.13p3_negative_control_passed",
+    "root_flag_read": "passed_via_both_cve_2025_32462_binaries_and_cve_2025_32463",
+    "manual_player_path": "passed"
+  },
+  "ci_policy": {
+    "push_pull_request": "smoke_only",
+    "manual_player_path_workflow": ".github/workflows/expressway-player-path.yml",
+    "release_gate": "manual_player_path_must_pass_before_release"
+  },
+  "runtime_requirements": {
+    "container_capabilities": [
+      "NET_ADMIN"
+    ],
+    "reason": "strongSwan kernel-netlink must install IPsec policy/state in the target's isolated network namespace; no privileged mode, host networking or host mounts are required."
+  },
+  "domain_normalization": {
+    "namespace": "trytopwn.test",
+    "target_fqdn": "expressway.trytopwn.test",
+    "ike_identity": "ike@expressway.trytopwn.test",
+    "sudo_host_alias": "offramp.expressway.trytopwn.test",
+    "policy": "All player-facing hostnames and service identities are normalized to the TryToPwn namespace. The upstream machine-specific DNS names are intentionally not carried into the reconstruction."
+  },
+  "verification_runs": {
+    "validated_commit": "968cec257aec782fe5bbeb22b14231fa5762d06a",
+    "merged_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
+    "main_branch_service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
+    "independent_player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010661",
+    "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010617",
+    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
+  },
+  "publication": {
+    "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
+    "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-b788d5e199ea",
+    "digest": "sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be",
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460",
+    "image_commit": "b788d5e199ea1158778b80ae84c37b324207066d"
+  },
+  "verification_tree_equivalence": {
+    "verified_tree": "6c9d2bf3edcd4192d3505dbfc255c371fd490d33",
+    "merged_tree": "da18cf94ff27dce6e9aab32ae82998b8b66b8680",
+    "identical_paths": "All labs/expressway runtime files, tests, fixed Flags, Challenge descriptions and generated Challenge writeups",
+    "differences": "Only the two workflow branch filters, labs/expressway/README.md and labs/expressway/source-lock.json; no target behavior or Challenge content changed."
+  }
+}

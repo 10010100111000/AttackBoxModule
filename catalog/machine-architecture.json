@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-02",
+  "updated_on": "2026-12-07",
   "purpose": "基于 machine-research.json 的公开索引标签，建立候选靶机技术栈指纹与潜在复用分组。此文件是研究索引，不是逐台源码审计或 Docker 兼容性结论。",
   "methodology": {
     "source": "catalog/machine-research.json inventories[].tags",
@@ -31,8 +31,8 @@
       "devops_and_management"
     ],
     "candidate_recorded": 168,
-    "existing_lab": 25,
-    "not_reviewed": 244,
+    "existing_lab": 26,
+    "not_reviewed": 243,
     "tagged_python_flask_records": 33,
     "tagged_python_flask_candidate_recorded": 9,
     "tagged_python_flask_existing_lab": 3,
@@ -593,7 +593,7 @@
       "name": "Expressway",
       "platform": "htb",
       "difficulty": "Easy",
-      "inventory_status": "not_reviewed",
+      "inventory_status": "existing_lab",
       "signals": {
         "operating_systems": [
           "debian"

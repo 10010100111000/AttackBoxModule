@@ -115,8 +115,11 @@ def main() -> None:
         p.name for p in (ROOT / "labs").iterdir()
         if p.is_dir() and (p / "Dockerfile").is_file()
     }
-    need(machine_ids == all_lab_dirs,
-         f"machines and Dockerfile directories differ: {machine_ids ^ all_lab_dirs}")
+    # This catalog is specifically the Web curriculum. The repository also
+    # contains non-Web Labs (for example, network-services targets) that have
+    # Dockerfiles but must not be forced into the Web machine catalog.
+    need(machine_ids <= all_lab_dirs,
+         f"Web curriculum machines lack Dockerfiles: {machine_ids - all_lab_dirs}")
 
     # Validate the concise human-readable inventory without requiring a duplicate
     # per-machine CI index. The catalog remains the sole structured status source.
