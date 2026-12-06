@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "lab": "pollution",
+  "version": "0.1.0",
+  "flags": {
+    "web": "TTP{p3w7x2m5n6q4r7vy}",
+    "user": "TTP{a6d4k2m7q5r7v3xz}",
+    "root": "TTP{r4t7c2v7m5k7q3xz}"
+  }
+}

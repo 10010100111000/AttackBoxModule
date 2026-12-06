@@ -1,0 +1,87 @@
+# HTB Pollution — TryToPwn reconstruction
+
+**Status:** implementation underway on `lab/htb-pollution`; not released. The target image builds, starts, passes its health check, completes the MyBB first-boot installation and forum seed, and passes the normal-business/network-boundary smoke CI. The full player path is still awaiting manual verification.
+
+## Source and fidelity
+
+- Official machine: https://www.hackthebox.com/machines/Pollution
+- Primary technical walkthrough: https://0xdf.gitlab.io/2023/07/01/htb-pollution.html
+- Pollution is a retired HTB Linux machine. This Lab is an authorized educational reconstruction, not an official HTB image.
+- Public enumeration identifies Debian 11 Bullseye, OpenSSH 8.4p1 Debian 5+deb11u1, Apache 2.4.54, and externally reachable SSH/22, HTTP/80 and authenticated Redis/6379.
+- Original virtual hosts: `collect.htb`, `forum.collect.htb` and `developers.collect.htb`.
+- Original observations include MyBB forum, Redis-backed PHP sessions, PHP 8.1 FPM pools (`www` and `victor`), a loopback-only victor FastCGI listener on TCP/9000, and a root-owned Node.js/Express API on 127.0.0.1:3000.
+- The public walkthrough documents the Redis credential `COLLECTR3D1SPASS`, developers Basic Auth `developers_group:r0cket`, role-management token in a Burp history attachment, and the API JWT signing key. These are source-backed training values, not platform secrets.
+- MyBB 1.8.32 is pinned to upstream commit `c3c474a5b70f9fb4bb368b5b58c623b1c9e2fc16`. The complete original Collect/developers application source and original Node package lock were not publicly recovered; those application surfaces are reconstructed from observed routes, source excerpts and behavior.
+
+## Runtime implementation
+
+| Component | Implementation |
+|---|---|
+| OS family | Debian 11 Bullseye |
+| PHP | PHP-FPM 8.1.13 from the official Bullseye image |
+| Apache | Debian Bullseye package set pinned to the 2022-12-03 snapshot |
+| Forum | Real upstream MyBB 1.8.32 |
+| Database | MariaDB, with separate `webapp`, `developers`, `forum` and `pollution_api` databases |
+| Session store | Real Redis with AUTH; TCP/6379 is part of the player-facing target surface |
+| www PHP-FPM | Unix socket `/run/php/php-fpm.sock`, UID www-data |
+| victor PHP-FPM | Real pool, UID/GID 1002, loopback-only `127.0.0.1:9000` |
+| Internal API | Node.js 16.20.2 / Express, loopback-only `127.0.0.1:3000`, runs as container root |
+| Prototype-pollution dependency | Lodash 4.17.4 is deliberately pinned as an affected version for this reconstruction; it is not claimed to be the exact original package-lock version |
+
+The Redis port is intentionally reachable to players because it is an original exposed service. It is password-protected. PHP-FPM port 9000 and Node API port 3000 must remain loopback-only and must never be published by Docker or the platform.
+
+Container root is not host root. The Node API runs as root only inside this isolated target container.
+
+## Intended learning path
+
+1. **Collect account and role workflow:** discover the company site, register and sign in, inspect the employee forum, download the Burp history attachment and use the recorded token against the role-management endpoint.
+2. **Blind XXE:** submit XML to the real PHP XML parser, use an external DTD and out-of-band callbacks to disclose server-side files.
+3. **Redis session manipulation:** identify the shared PHP session handler, inspect Redis session records and understand PHP's serialized session format.
+4. **PHP filter-chain inclusion:** abuse the developers portal's unsafe page include and PHP stream filters to obtain code execution as www-data.
+5. **FastCGI trust boundary:** distinguish the www-data pool from the loopback victor pool, use FastCGI request parameters and obtain a victor execution context.
+6. **Node.js prototype pollution:** inspect the internal Express API, follow the untrusted JSON merge into a child-process call, and verify the real Node child-process gadget as container root.
+
+## Business behavior requirements
+
+- Collect site: public home, about, services, contact, registration, login, dashboard and sign-out.
+- Employee forum: real MyBB install, registration/login, forum index, thread list, thread view and authenticated attachment download. The Burp history file is denied at its direct static URL and must be retrieved through MyBB's permission-checked attachment handler.
+- Admin flow: token-protected role update and XML-based API management proxy. Invalid tokens and malformed XML must fail normally.
+- Developers portal: Apache Basic Auth, separate application login, dashboard, project/docs/status/account pages and sign-out.
+- Internal API: documentation, registration, login, client route, admin message listing and message submission.
+- Every visible navigation item and form must have a real route. No fake success responses or payload-switching shims.
+
+The main Collect site and developer login are reconstructed business surfaces; the forum, Redis, PHP-FPM, XML parser, FastCGI protocol and Node.js components are real services.
+
+## Flags and release policy
+
+The fixed release manifest is `flags/releases/0.1.0.json`. It contains separate Web, User and Root values:
+- Web: stored in the real developers integration record and displayed through its normal dashboard.
+- User: installed at `/home/victor/user.txt`, readable as victor.
+- Root: installed at `/root/root.txt`, readable only in the container-root context.
+
+Do not change a Flag value after the image release has been published. The release checker validates the fixed manifest and the image seed files.
+
+## CI policy and manual player-path validation
+
+The push/PR CI is deliberately smoke-only, matching the platform's Lab policy. The current passing run verifies image build, PHP/Node/Python harness syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
+
+The complete player path is deliberately kept out of push/PR CI. A local isolated runner is provided:
+
+```bash
+bash labs/pollution/tests/run-player-path.sh
+```
+
+It creates an internal Docker network, publishes no target ports, starts the target and runs the independent player-path client. It validates the forum attachment, role token, XXE, Redis session, PHP filter chain, FastCGI-to-victor, User Flag and Node.js prototype pollution to Root Flag.
+
+A separate `.github/workflows/pollution-player-path.yml` file is also prepared for `workflow_dispatch` after it is available on the repository's default branch. The manual full-chain result must pass before release; it must not be confused with normal CI smoke results.
+
+## Verification gates
+
+1. Pin and document all source/runtime dependencies; distinguish source-confirmed versions from reconstruction choices.
+2. Build the image from the pinned Debian snapshot and run PHP/Node syntax checks.
+3. Wait for MariaDB, Redis, both PHP-FPM pools, Apache, SSH, MyBB installation and the Node API.
+4. Verify all ordinary business flows and access-control behavior.
+5. Verify Redis is reachable with AUTH, while TCP/9000 and TCP/3000 remain unreachable from another container.
+6. Keep push/PR CI limited to smoke checks. Run the separate manual player-path workflow for XXE, PHP filter chain, FastCGI-to-victor and Node prototype pollution; a passing smoke CI is not a full-chain pass.
+7. Add Challenge documents, synchronized writeups and competency-catalog updates only after the manual player-path validation passes.
+8. Do not create a PR or publish a GHCR image until the full acceptance gates pass.
