@@ -51,6 +51,9 @@ jobs:
           docker logs expressway-target
           exit 1
 
+      - name: Reload IKE PSK secrets
+        run: docker exec expressway-target ipsec rereadsecrets
+
       - name: Run independent IKE-to-Root player path
         env:
           EXPECTED_IKE_PSK: freakingrockstarontheroad
