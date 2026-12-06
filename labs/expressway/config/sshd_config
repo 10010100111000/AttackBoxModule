@@ -1,0 +1,13 @@
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM yes
+AllowUsers ike
+AuthorizedKeysFile .ssh/authorized_keys
+StrictModes yes
+LogLevel VERBOSE
+Subsystem sftp /usr/lib/openssh/sftp-server

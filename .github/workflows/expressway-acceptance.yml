@@ -1,0 +1,138 @@
+name: Expressway service smoke acceptance
+
+on:
+  push:
+    branches: [lab/htb-expressway, lab/htb-expressway-final]
+    paths:
+      - "labs/expressway/**"
+      - "challenges/expressway-user/**"
+      - "challenges/expressway-root/**"
+      - ".github/workflows/expressway-acceptance.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "labs/expressway/**"
+      - "challenges/expressway-user/**"
+      - "challenges/expressway-root/**"
+      - ".github/workflows/expressway-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expressway-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify fixed release manifest
+        run: python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
+
+      - name: Verify Challenge answers match the fixed manifest
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest = json.loads(Path("labs/expressway/flags/releases/0.1.0.json").read_text())
+          challenges = {
+              "challenges/expressway-user/Expressway VPN Access.md": "user",
+              "challenges/expressway-root/Expressway Root Access.md": "root",
+          }
+          for filename, stage in challenges.items():
+              lines = Path(filename).read_text().splitlines()
+              if "lab: expressway" not in lines:
+                  raise SystemExit(filename + ": wrong Lab binding")
+              answers = [line.split('"', 2)[1] for line in lines if line.startswith("answer:") and line.count('"') >= 2]
+              if len(answers) != 1 or answers[0] != manifest["flags"][stage]:
+                  raise SystemExit(filename + ": quiz.answer differs from the fixed manifest")
+              if any(line.startswith("hint:") for line in lines):
+                  raise SystemExit(filename + ": new Challenges must not include hint")
+          print("Expressway Challenge answers match the fixed release manifest")
+          PY
+
+      - name: Build target image
+        run: docker build --pull -t ttp-expressway:ci -f labs/expressway/Dockerfile labs/expressway
+
+      - name: Create isolated network and start target
+        run: |
+          set -euo pipefail
+          docker network create --internal expressway-ci-net
+          docker run -d --name expressway-target --hostname expressway.trytopwn.test \
+            --network expressway-ci-net --network-alias expressway-target --cap-add=NET_ADMIN \
+            --memory 768m --cpus 1.5 --pids-limit 256 \
+            ttp-expressway:ci
+
+      - name: Wait for service health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' expressway-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then exit 0; fi
+            if [ "$state" = unhealthy ]; then docker logs expressway-target; exit 1; fi
+            sleep 2
+          done
+          docker logs expressway-target
+          exit 1
+
+      - name: Verify both real sudo versions and setuid installation
+        run: |
+          set -euo pipefail
+          docker exec expressway-target sh -ec '
+            /usr/bin/sudo -V | grep -q "1.9.13p3"
+            /usr/local/bin/sudo -V | grep -q "1.9.17"
+            for sudo_bin in /usr/bin/sudo /usr/local/bin/sudo; do
+              policy="$(runuser -u ike -- "$sudo_bin" -n -l -h offramp.expressway.trytopwn.test)"
+              printf "%s\\n" "$policy" | grep -Fq "NOPASSWD: ALL"
+              if runuser -u ike -- "$sudo_bin" -n -l >/dev/null 2>&1; then
+                echo "$sudo_bin unexpectedly grants passwordless sudo on the current host"
+                exit 1
+              fi
+            done
+            test "$(stat -c %a /usr/bin/sudo)" = 4755
+            test "$(stat -c %a /usr/local/bin/sudo)" = 4755
+            test "$(stat -c %a /home/ike/user.txt)" = 640
+            test "$(stat -c %a /root/root.txt)" = 600
+          '
+
+      - name: Inspect strongSwan configuration and listeners
+        run: |
+          docker exec expressway-target ipsec rereadsecrets
+          docker exec expressway-target ipsec statusall || true
+          docker exec expressway-target ss -lunp || true
+          docker exec expressway-target cat /var/log/charon.log || true
+
+      - name: Verify TFTP and IKE UDP reachability
+        run: |
+          set -euo pipefail
+          docker build -t ttp-expressway-smoke -f labs/expressway/tests/Dockerfile.smoke labs/expressway/tests
+          docker run --rm --network expressway-ci-net --entrypoint bash ttp-expressway-smoke -ec '
+            set -euxo pipefail
+            tftp -v expressway-target -c get ciscortr.cfg
+            ls -l ciscortr.cfg
+            grep -Fq "crypto isakmp policy 1" ciscortr.cfg
+            ike-scan -A --retry=2 --timeout=2000 expressway-target | tee /tmp/ike-scan.txt
+            grep -Fq "ike@expressway.trytopwn.test" /tmp/ike-scan.txt
+            grep -Fq "(XAUTH)" /tmp/ike-scan.txt
+            grep -Fq "(Dead Peer Detection v1.0)" /tmp/ike-scan.txt
+          '
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs expressway-target 2>&1 | tail -n 120 || true
+          docker exec expressway-target cat /var/log/charon.log || true
+          docker stats --no-stream expressway-target || true
+          docker image inspect ttp-expressway:ci --format 'Expressway image bytes: {{.Size}}' || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f expressway-target >/dev/null 2>&1 || true
+          docker network rm expressway-ci-net >/dev/null 2>&1 || true
