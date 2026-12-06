@@ -61,6 +61,7 @@ with sync_playwright() as p:
     staff.locator("input[name=password]").fill("FinanceDemo2026!")
     staff.get_by_role("button",name="登录").click()
     staff.wait_for_url("**/staff")
+    assert staff.get_by_role("link",name="新生名单",exact=True).count() == 0
     staff.get_by_role("link",name="财务审核",exact=True).click()
     staff.wait_for_url("**/staff/finance")
     assert staff.get_by_role("heading",name="财务与绿色通道审核").is_visible()
