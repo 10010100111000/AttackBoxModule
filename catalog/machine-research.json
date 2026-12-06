@@ -382,7 +382,7 @@
         "platform": "htb",
         "id": "expressway",
         "name": "Expressway",
-        "status": "selected_for_production",
+        "status": "in_progress",
         "priority": "P1",
         "branch": "lab/htb-expressway",
         "scope": "faithful_single_machine_reconstruction",
@@ -392,7 +392,7 @@
           "Use the real TFTP service to retrieve the Cisco router configuration as a secondary service-enumeration path",
           "Use the genuine sudo 1.9.13p3 host-selection flaw (CVE-2025-32462) and sudo 1.9.17 chroot/NSS flaw (CVE-2025-32463) as alternative root paths, sharing the same Root Flag"
         ],
-        "note": "Selected for new Network Services and Linux privilege-escalation coverage. Do not invent a Web application or extra Flag stages. Preserve both sudo binaries as separate real affected versions."
+        "note": "Implementation started on lab/htb-expressway. Initial Docker target, pinned sudo source versions, service configuration, immutable two-Flag manifest and independent validation workflows are committed; service and player-path CI are running."
       }
     ],
     "selected_next_new_lab": null
@@ -594,13 +594,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "20 Sep 2025",
-        "status": "selected_for_production",
+        "status": "in_progress",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
         "product_fit": null,
         "implementation_risk": null,
-        "selection_note": "Selected after excluding HTB Pollution, which already has an active implementation branch. Adds a distinct Network Services path: UDP/500 IKEv1 Aggressive Mode PSK hash disclosure and offline recovery, password reuse to SSH, TFTP/Cisco configuration discovery, and two genuine sudo privilege-boundary CVEs. Keep as one faithful source machine; do not add a Web app.",
+        "selection_note": "Selected after excluding HTB Pollution, which already has an active implementation branch. Adds a distinct Network Services path: UDP/500 IKEv1 Aggressive Mode PSK hash disclosure and offline recovery, password reuse to SSH, TFTP/Cisco configuration discovery, and two genuine sudo privilege-boundary CVEs. Keep as one faithful source machine; do not add a Web app. Initial implementation files, pinned source/runtime definitions, fixed two-Flag manifest and isolated smoke/player-path workflows have been committed to the development branch.",
         "tags": [
           "udp",
           "ike",
@@ -13444,8 +13444,9 @@
     "id": "expressway",
     "name": "Expressway",
     "branch": "lab/htb-expressway",
-    "status": "selected_for_production",
+    "status": "in_progress",
     "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
-    "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; no existing Lab or active branch found."
+    "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; no existing Lab or active branch found.",
+    "commit": "399f6541aea4b5a3e437b3cfba1ec73160d6531b"
   }
 }
