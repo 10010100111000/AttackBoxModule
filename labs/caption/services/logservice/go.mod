@@ -1,4 +1,4 @@
-module caption-logservice
+module github.com/trytopwn/caption-logservice
 
 go 1.22
 
