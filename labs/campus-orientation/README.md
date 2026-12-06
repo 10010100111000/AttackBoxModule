@@ -21,7 +21,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.3.0 CI：** [Run #47681177568](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681177568) 通过：4 项 OTP / 短信单元测试、Flag 与 Challenge 静态检查、第一题 HTTP、普通业务 HTTP、桌面 Chromium、重启持久化。新增短信收件箱按 session_hash 隔离。镜像 230,782,554 bytes；运行样本 16.95 MiB / 384 MiB、11 PIDs。第二题完整跨账号业务链仍待独立玩家侧 E2E；本轮已再次通过基础业务、OTP、桌面浏览器和重启验收。短信收件箱的 Session 隔离单元测试已通过，并支持同一 Session 发起的跨账号恢复短信读取。
+**0.3.0 CI：** [Run #47681177568](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681177568) 通过：4 项 OTP / 短信单元测试、扩展后的 OTP 账号/Session 绑定静态检查与 Flag 映射、第一题 HTTP、普通业务 HTTP、桌面 Chromium、重启持久化。新增短信收件箱按 session_hash 隔离。镜像 230,782,554 bytes；运行样本 16.95 MiB / 384 MiB、11 PIDs。第二题完整跨账号业务链仍待独立玩家侧 E2E；本轮已再次通过基础业务、OTP、桌面浏览器和重启验收。短信收件箱的 Session 隔离单元测试已通过，并支持同一 Session 发起的跨账号恢复短信读取。
 
 ## 2. 测试账号
 
