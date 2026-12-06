@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - 'labs/campus-orientation/**'
+      - 'challenges/campus-orientation-*/**'
       - '.github/workflows/campus-orientation.yml'
 
 permissions:

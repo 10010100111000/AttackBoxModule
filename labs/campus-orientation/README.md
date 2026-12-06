@@ -42,7 +42,7 @@
 
 ## 3. SMS 传输
 
-默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。登录新生账号后，/lab/sms-inbox 只显示当前账号、当前 Session 发起的测试短信；不能查询其他学生或其他会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
+默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。登录新生账号后，/lab/sms-inbox 只显示当前浏览器 Session 发起的测试短信；不能查询其他学生或其他会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
 
 如需真实短信，可配置 SMS_TRANSPORT=twilio、TWILIO_ACCOUNT_SID、TWILIO_AUTH_TOKEN 和 TWILIO_FROM。不得把凭据提交到仓库。短信验证码不通过激活 HTTP 响应返回。
 

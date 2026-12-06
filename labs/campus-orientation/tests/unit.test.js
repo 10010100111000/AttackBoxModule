@@ -25,7 +25,7 @@ test('SMS OTP is single-use and bound to its account and session',async()=>{
   assert.equal(verifyOtp(phone,'unit-test',match[1],accountId,sessionHash),null);
 });
 
-test('test SMS inbox is isolated by account and session',async()=>{
+test('test SMS inbox is isolated by browser session',async()=>{
   const secondAccountId=Number(db.prepare('SELECT id FROM accounts WHERE id<>? ORDER BY id LIMIT 1').get(accountId).id);
   const phoneA='13800000085',phoneB='13800000084',phoneC='13800000083';
   await sendOtp(phoneA,'inbox-test-a',accountId,'session-A');
