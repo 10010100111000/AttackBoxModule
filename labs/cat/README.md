@@ -42,6 +42,19 @@
 
 最近一次完整 E2E：通过。目标镜像约 352 MB；单容器 smoke 测试的内存占用约 240 MiB（1 GiB 限额）。
 
+## 桌面前端验收
+
+专用 CI 在目标所在的隔离 Docker 网络中启动临时非 root Chromium 容器，固定使用 **1440×1000 桌面视口**，不做移动端测试。验收覆盖：
+
+- Home、Vote、Winners、Join、Contest、Admin 和 Cat Details 页面及导航。
+- 本地 CSS 与猫咪图片资源加载。
+- 投票关闭状态及禁用的 Vote 控件。
+- 注册、重复注册错误、登录切换、无效登录和有效登录。
+- 登录用户通过真实 Contest 表单上传图片，并在管理员队列中看到持久化记录。
+- 管理员查看猫咪详情、接受/拒绝投稿、空队列状态及未授权访问拦截。
+
+截图作为 `cat-desktop-browser-evidence` CI artifact 保存。完整浏览器验收、Gitea/SMTP 服务检查和 Web → SSH → Root 攻击链在同一轮 CI 中全部通过。
+
 ## 本地构建
 
 ~~~sh
