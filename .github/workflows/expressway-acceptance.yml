@@ -61,14 +61,23 @@ jobs:
             test "$(stat -c %a /root/root.txt)" = 600
           '
 
+      - name: Inspect strongSwan configuration and listeners
+        run: |
+          docker exec expressway-target ipsec statusall || true
+          docker exec expressway-target ss -lunp || true
+          docker exec expressway-target cat /var/log/charon.log || true
+
       - name: Verify TFTP and IKE UDP reachability
         run: |
           set -euo pipefail
           docker build -t ttp-expressway-smoke -f labs/expressway/tests/Dockerfile.attacker labs/expressway/tests
           docker run --rm --network expressway-ci-net --entrypoint bash ttp-expressway-smoke -ec '
-            tftp expressway-target -c get ciscortr.cfg
-            grep -q "crypto isakmp policy 1" ciscortr.cfg
-            ike-scan -A --retry=1 --timeout=1000 expressway-target | grep -q "ike@expressway.htb"
+            set -euxo pipefail
+            tftp -v expressway-target -c get ciscortr.cfg
+            ls -l ciscortr.cfg
+            grep -Fq "crypto isakmp policy 1" ciscortr.cfg
+            ike-scan -A --retry=2 --timeout=2000 expressway-target | tee /tmp/ike-scan.txt
+            grep -Fq "ike@expressway.htb" /tmp/ike-scan.txt
           '
 
       - name: Capture diagnostics
