@@ -1,0 +1,16 @@
+{
+  "lab": "campus-orientation",
+  "version": "0.1.0",
+  "components": [
+    {"name":"Node.js","version":"22.16.0","license":"MIT","role":"JavaScript runtime and built-in SQLite"},
+    {"name":"Express","version":"5.1.0","license":"MIT","source":"https://github.com/expressjs/express","role":"HTTP routing and middleware"},
+    {"name":"Node SQLite","version":"built-in node:sqlite","license":"Node.js license","role":"SQLite persistence without an external database service"},
+    {"name":"SMS delivery adapter","version":"TTP implementation","license":"TTP","role":"Twilio REST transport or isolated lab inbox for reserved test numbers"},
+    {"name":"HTML and CSS","version":"TTP implementation","license":"TTP","role":"Server-rendered Chinese orientation portal and staff pages"}
+  ],
+  "notes":[
+    "The application is a TTP-authored business reconstruction, not a byte-for-byte copy of a university product.",
+    "The SMS Alert CVE-2026-15014 is a source for the OTP identity-binding flaw; this application is a report-driven reconstruction, not the affected WordPress plugin.",
+    "All student and staff identities are synthetic."
+  ]
+}

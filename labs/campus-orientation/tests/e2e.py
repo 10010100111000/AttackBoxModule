@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+import http.cookiejar
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE="http://127.0.0.1:18080"
+STUDENT="20261234567890"
+VICTIM="20261234567891"
+PASSWORD="TTP-Orientation-Changed-2026!"
+
+def browser():
+    jar=http.cookiejar.CookieJar()
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+def request(opener,path,data=None):
+    url=BASE+path
+    if data is None:
+        req=urllib.request.Request(url)
+    else:
+        body=urllib.parse.urlencode(data).encode()
+        req=urllib.request.Request(url,data=body,headers={"Content-Type":"application/x-www-form-urlencoded"})
+    with opener.open(req,timeout=10) as response:
+        return response.status,response.read().decode("utf-8","replace")
+
+def csrf(html):
+    match=re.search(r'name="_csrf" value="([^"]+)"',html)
+    if not match: raise AssertionError("CSRF token missing")
+    return match.group(1)
+
+def login(opener,username,password):
+    _,html=request(opener,"/login")
+    request(opener,"/login",{"_csrf":csrf(html),"username":username,"password":password})
+
+def activate(opener,extra_fields=None):
+    _,html=request(opener,"/activate")
+    request(opener,"/activate/send",{"_csrf":csrf(html)})
+    _,inbox=request(opener,"/lab/sms-inbox")
+    codes=re.findall(r"验证码为\s*(\d{6})",inbox)
+    if not codes: raise AssertionError("No OTP arrived in the isolated SMS inbox")
+    _,html=request(opener,"/activate")
+    request(opener,"/activate/verify",{"_csrf":csrf(html),"code":codes[0]})
+    _,html=request(opener,"/activate")
+    data={"_csrf":csrf(html),"new_password":PASSWORD,"confirm_password":PASSWORD}
+    if extra_fields:data.update(extra_fields)
+    request(opener,"/activate/complete",data)
+
+def main():
+    with urllib.request.urlopen(BASE+"/health",timeout=5) as response:
+        assert response.status==200
+        assert '"status":"ok"' in response.read().decode()
+
+    student=browser()
+    login(student,STUDENT,STUDENT[-6:])
+    _,activation=request(student,"/activate")
+    assert "林知远" in activation
+
+    # The completion endpoint must only activate the account authenticated
+    # by the current pre-admission session; unrelated client fields are ignored.
+    activate(student,{"candidate_no":VICTIM,"phone":"13800000001"})
+    _,portal=request(student,"/portal")
+    assert "林知远" in portal
+    assert "2026010201" in portal
+    assert "周亦宁" not in portal
+
+    victim=browser()
+    login(victim,VICTIM,VICTIM[-6:])
+    _,victim_activation=request(victim,"/activate")
+    assert "周亦宁" in victim_activation
+
+    finance=browser()
+    login(finance,"finance_li","FinanceDemo2026!")
+    _,staff=request(finance,"/staff/finance")
+    assert "财务与绿色通道审核" in staff
+    try:
+        request(student,"/staff/finance")
+        raise AssertionError("student session must not access finance")
+    except urllib.error.HTTPError as error:
+        assert error.code==403
+
+    print("PASS: pre-admission login, bound SMS activation, identity-tampering rejection and staff role boundary")
+
+if __name__=="__main__":
+    main()
