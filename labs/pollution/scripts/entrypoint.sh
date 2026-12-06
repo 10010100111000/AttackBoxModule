@@ -78,7 +78,6 @@ if [ ! -f /var/lib/pollution/mybb-installed ]; then
     mariadb --protocol=socket -uroot -e "DROP DATABASE IF EXISTS forum; CREATE DATABASE forum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
     python3 /opt/pollution/install_mybb.py
     test -s /var/www/forum/inc/config.php
-    test -s /var/www/forum/inc/settings.php
     touch /var/lib/pollution/mybb-installed
     rm -rf /var/www/forum/install
     chown root:www-data /var/www/forum/inc/config.php /var/www/forum/inc/settings.php
