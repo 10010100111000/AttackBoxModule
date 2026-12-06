@@ -1,0 +1,85 @@
+name: Expressway service smoke acceptance
+
+on:
+  push:
+    branches: [lab/htb-expressway]
+    paths:
+      - "labs/expressway/**"
+      - ".github/workflows/expressway-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expressway-smoke-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify fixed release manifest
+        run: python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
+
+      - name: Build target image
+        run: docker build --pull -t ttp-expressway:ci -f labs/expressway/Dockerfile labs/expressway
+
+      - name: Create isolated network and start target
+        run: |
+          set -euo pipefail
+          docker network create --internal expressway-ci-net
+          docker run -d --name expressway-target --hostname expressway.htb \
+            --network expressway-ci-net --network-alias expressway-target \
+            --memory 768m --cpus 1.5 --pids-limit 256 \
+            ttp-expressway:ci
+
+      - name: Wait for service health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' expressway-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then exit 0; fi
+            if [ "$state" = unhealthy ]; then docker logs expressway-target; exit 1; fi
+            sleep 2
+          done
+          docker logs expressway-target
+          exit 1
+
+      - name: Verify both real sudo versions and setuid installation
+        run: |
+          set -euo pipefail
+          docker exec expressway-target sh -ec '
+            /usr/bin/sudo -V | grep -q "1.9.13p3"
+            /usr/local/bin/sudo -V | grep -q "1.9.17"
+            test "$(stat -c %a /usr/bin/sudo)" = 4755
+            test "$(stat -c %a /usr/local/bin/sudo)" = 4755
+            test "$(stat -c %a /home/ike/user.txt)" = 640
+            test "$(stat -c %a /root/root.txt)" = 600
+          '
+
+      - name: Verify TFTP and IKE UDP reachability
+        run: |
+          set -euo pipefail
+          docker build -t ttp-expressway-smoke -f labs/expressway/tests/Dockerfile.attacker labs/expressway/tests
+          docker run --rm --network expressway-ci-net --entrypoint bash ttp-expressway-smoke -ec '
+            tftp expressway-target -c get ciscortr.cfg
+            grep -q "crypto isakmp policy 1" ciscortr.cfg
+            ike-scan -A --retry=1 --timeout=1000 expressway-target | grep -q "ike@expressway.htb"
+          '
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs expressway-target 2>&1 | tail -n 120 || true
+          docker stats --no-stream expressway-target || true
+          docker image inspect ttp-expressway:ci --format 'Expressway image bytes: {{.Size}}' || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f expressway-target >/dev/null 2>&1 || true
+          docker network rm expressway-ci-net >/dev/null 2>&1 || true
