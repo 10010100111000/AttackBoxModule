@@ -7,17 +7,21 @@ on:
       - "labs/**/writeup-challenges.json"
       - "labs/**/images/**"
       - "challenges/**/writeup.md"
+      - "challenges/expressway-user/*.md"
+      - "challenges/expressway-root/*.md"
       - "challenges/**/images/**"
       - "scripts/sync_challenge_writeups.py"
       - "scripts/tests/test_sync_challenge_writeups.py"
       - ".github/workflows/lab-writeup-consistency.yml"
   push:
-    branches: [main, lab/htb-codify]
+    branches: [main, lab/htb-codify, lab/htb-expressway]
     paths:
       - "labs/**/writeup.md"
       - "labs/**/writeup-challenges.json"
       - "labs/**/images/**"
       - "challenges/**/writeup.md"
+      - "challenges/expressway-user/*.md"
+      - "challenges/expressway-root/*.md"
       - "challenges/**/images/**"
       - "scripts/sync_challenge_writeups.py"
       - "scripts/tests/test_sync_challenge_writeups.py"
