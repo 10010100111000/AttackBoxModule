@@ -8,16 +8,43 @@
     "os": "Debian 11 Bullseye, inferred from observed OpenSSH and Apache package versions",
     "kernel": "5.10.149-2-amd64 observed in the walkthrough",
     "external_services": [
-      {"port": 22, "service": "OpenSSH", "version": "8.4p1 Debian 5+deb11u1"},
-      {"port": 80, "service": "Apache", "version": "2.4.54 Debian"},
-      {"port": 6379, "service": "Redis", "version": "not established; AUTH required"}
+      {
+        "port": 22,
+        "service": "OpenSSH",
+        "version": "8.4p1 Debian 5+deb11u1"
+      },
+      {
+        "port": 80,
+        "service": "Apache",
+        "version": "2.4.54 Debian"
+      },
+      {
+        "port": 6379,
+        "service": "Redis",
+        "version": "not established; AUTH required"
+      }
     ],
-    "virtual_hosts": ["collect.htb", "forum.collect.htb", "developers.collect.htb"],
-    "web_components": ["Collect company site", "MyBB employee forum", "PHP developers portal"],
+    "virtual_hosts": [
+      "collect.htb",
+      "forum.collect.htb",
+      "developers.collect.htb"
+    ],
+    "web_components": [
+      "Collect company site",
+      "MyBB employee forum",
+      "PHP developers portal"
+    ],
     "redis": "Externally reachable TCP/6379; authenticated; PHP session handler stores sessions in Redis",
     "php": "PHP 8.1 FPM; www-data pool uses a Unix socket; victor pool listens on 127.0.0.1:9000",
     "internal_api": "Node.js/Express API listening on 127.0.0.1:3000 and running as root inside the target",
-    "api_routes": ["/documentation", "/auth/register", "/auth/login", "/client", "/admin/messages", "/admin/messages/send"],
+    "api_routes": [
+      "/documentation",
+      "/auth/register",
+      "/auth/login",
+      "/client",
+      "/admin/messages",
+      "/admin/messages/send"
+    ],
     "prototype_pollution": "Admin message handler merges untrusted JSON into a normal object and then invokes child_process.exec; original package-lock version was not recovered"
   },
   "reconstruction_pins": {
@@ -46,10 +73,17 @@
     "https://github.com/mybb/mybb/tree/mybb_1832"
   ],
   "verification": {
-    "build": "pending",
-    "health": "pending",
-    "business_smoke": "pending",
-    "flag_consistency": "pending",
-    "player_path_e2e": "pending"
+    "image_build": "pass",
+    "php_node_syntax": "pass",
+    "target_health": "pass",
+    "mybb_first_boot_and_forum_seed": "pass",
+    "flag_manifest_check": "pass",
+    "business_smoke_ci": "pending",
+    "manual_player_path": "pending"
+  },
+  "ci_policy": {
+    "push_pull_request": "smoke_only",
+    "manual_player_path_workflow": ".github/workflows/pollution-player-path.yml",
+    "release_gate": "manual_player_path_must_pass_before_release"
   }
 }
