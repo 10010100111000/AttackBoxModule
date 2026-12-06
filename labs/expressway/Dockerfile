@@ -1,6 +1,6 @@
 # Build both source-backed sudo versions independently. Do not replace these
 # with the distribution package: the two versions are distinct learning targets.
-FROM debian:trixie-slim AS sudo-build
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS sudo-build
 ENV DEBIAN_FRONTEND=noninteractive
 ARG SUDO_13_SHA=4e0de8d55325d103b9ab0e9f88aeb320ce64d6d6
 ARG SUDO_17_SHA=84e7ca6752a2d3a32452adee177d1f57421dd814
@@ -51,7 +51,7 @@ RUN set -eux; \
     make -j2; \
     make install DESTDIR=/out
 
-FROM debian:trixie-slim
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
 
 RUN set -eux; \
