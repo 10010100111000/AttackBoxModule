@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal expressway-manual-net
-          docker run -d --name expressway-target --hostname expressway.htb \
+          docker run -d --name expressway-target --hostname expressway.trytopwn.test \
             --network expressway-manual-net --network-alias expressway-target --cap-add=NET_ADMIN \
             --memory 768m --cpus 1.5 --pids-limit 256 \
             ttp-expressway:manual
