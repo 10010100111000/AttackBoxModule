@@ -1,6 +1,6 @@
 # HTB Pollution — TryToPwn reconstruction
 
-**Status:** implementation underway on `lab/htb-pollution`; not released. The target image builds, starts, passes its health check, completes the MyBB first-boot installation and forum seed, and passes the normal-business/network-boundary smoke CI. The full player path is still awaiting manual verification.
+**Status:** implementation and full-chain validation complete on `lab/htb-pollution`; not yet merged or published to GHCR. The image builds, starts, passes health checks and normal-business acceptance. The independent player-path run also passes all three Flag stages from Collect through container Root.
 
 ## Source and fidelity
 
@@ -61,11 +61,15 @@ The fixed release manifest is `flags/releases/0.1.0.json`. It contains separate 
 
 Do not change a Flag value after the image release has been published. The release checker validates the fixed manifest and the image seed files.
 
-## CI policy and manual player-path validation
+## Challenges, Writeup and CI evidence
 
-The push/PR CI is deliberately smoke-only, matching the platform's Lab policy. The current passing run verifies image build, PHP/Node/Python harness syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
+Three cumulative Challenges share this one Lab: `pollution-web` (Web Flag), `pollution-user` (Web + User Flags), and `pollution` (Web + User + Root Flags). Their bodies live in the flat `challenges/<slug>/` layout; `writeup-challenges.json` maps each Challenge to the appropriate stages of the single Lab Writeup master.
 
-The complete player path is deliberately kept out of push/PR CI. A local isolated runner is provided:
+The push/PR CI is smoke-only, matching the platform's Lab policy. It verifies image build, PHP/Node/Python syntax, service startup and health, ordinary business routes, exposed-port boundaries, fixed Flag placement and file permissions. It does not run the full exploitation chain.
+
+The independent full player path passed on 2026-12-06. It starts from normal Collect and MyBB business flows, discovers the role token from the real Burp attachment, uses XXE to recover both application configuration and the developer Basic Auth hash, cracks the hash offline, pivots through Redis Session, PHP Filter Chain, FastCGI and Node.js Prototype Pollution, and verifies the exact Web/User/Root Flags. Evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/47626643443.
+
+The full player path remains separate from push/PR CI. A local isolated runner is provided:
 
 ```bash
 bash labs/pollution/tests/run-player-path.sh
@@ -73,7 +77,7 @@ bash labs/pollution/tests/run-player-path.sh
 
 It creates an internal Docker network, publishes no target ports, starts the target and runs the independent player-path client. It validates the forum attachment, role token, XXE, Redis session, PHP filter chain, FastCGI-to-victor, User Flag and Node.js prototype pollution to Root Flag.
 
-A separate `.github/workflows/pollution-player-path.yml` file is also prepared for `workflow_dispatch` after it is available on the repository's default branch. The manual full-chain result must pass before release; it must not be confused with normal CI smoke results.
+The `.github/workflows/pollution-player-path.yml` workflow is `workflow_dispatch` only. It is ready to use once merged to the default branch. The manual full-chain result is a release prerequisite and must not be confused with normal CI smoke results.
 
 ## Verification gates
 
@@ -82,6 +86,6 @@ A separate `.github/workflows/pollution-player-path.yml` file is also prepared f
 3. Wait for MariaDB, Redis, both PHP-FPM pools, Apache, SSH, MyBB installation and the Node API.
 4. Verify all ordinary business flows and access-control behavior.
 5. Verify Redis is reachable with AUTH, while TCP/9000 and TCP/3000 remain unreachable from another container.
-6. Keep push/PR CI limited to smoke checks. Run the separate manual player-path workflow for XXE, PHP filter chain, FastCGI-to-victor and Node prototype pollution; a passing smoke CI is not a full-chain pass.
-7. Add Challenge documents, synchronized writeups and competency-catalog updates only after the manual player-path validation passes.
-8. Do not create a PR or publish a GHCR image until the full acceptance gates pass.
+6. Keep push/PR CI limited to smoke checks. The separate manual player-path workflow has passed the XXE, Redis, PHP filter chain, FastCGI-to-victor and Node prototype pollution path.
+7. Challenge documents, the single Writeup master, derived Challenge Writeups and competency mapping are now included.
+8. PR review, merge and an explicitly approved GHCR release remain pending.
