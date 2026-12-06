@@ -20,16 +20,16 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 51 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Precious, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Pollution's expanded and Previous's desktop Chromium reviews are in progress; other partial reviews remain open. |
+| Reviewed | 52 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 5 | Previous's desktop Chromium review is still in progress; other partial reviews remain open. |
 | Not reviewed | 2 | No reliable prior frontend-review evidence found in the merged main history. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **8** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Not fully complete** | **7** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify and Down's desktop browser reviews are complete. Pollution's expanded review is still in progress.
 
-## Reviewed — 51
+## Reviewed — 52
 
 | Lab | Existing main evidence |
 |---|---|
@@ -72,6 +72,7 @@ This tracker separates completed work from partial evidence rather than counting
 | OpenAdmin | PR #235 — previous review baseline; preserve native ONA login/session and real attack chain |
 | Pebbles | PR #137 — authentic Apache :8080 /zm web surface |
 | Precious | Audit branch CI #47703331274 — 1440×1000 Chromium verifies the URL-to-PDF page, required URL input, empty-field browser validation, unsupported-protocol feedback and a real PDFKit/wkhtmltopdf download with a valid `%PDF-` signature. All 12 checks passed; screenshot inspected. [CI #47703331274](https://github.com/10010100111000/AttackBoxModule/actions/runs/47703331274) |
+| Pollution | Audit branch CI #47704220803 — 1440×1000 Chromium verifies Collect public/contact/register/login/logout/admin-denial flows, real MyBB terms agreement/registration/login/thread/permission-checked attachment download, and Developer Basic Auth/application login/navigation/logout. All 60 checks passed. Fixed two real UI defects found during screenshot review: stray PHP output in the Developer Portal header and the missing Collect `/logout` rewrite. Screenshots inspected. [CI #47704220803](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704220803) |
 | Perfection | Audit branch CI #47693944790 — desktop Chromium verifies Home/About, calculator navigation, five-row form, local CSS, normal weighted result, invalid-weight and category-allowlist feedback; the same workflow passes HTTP ERB SSTI → Hashcat → SSH → sudo, exact User/Root Flags and restart. [CI #47693944790](https://github.com/10010100111000/AttackBoxModule/actions/runs/47693944790) |
 | Photobomb | PR #141, #239 — catalog, gallery, help, quote and real printer flow |
 | Race | PR #236 — desktop Chromium page create/edit/save/render/delete and reset email |
@@ -84,7 +85,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 6
+## Partial — 5
 
 | Lab | Existing evidence / reason still open |
 |---|---|
@@ -95,7 +96,7 @@ This tracker separates completed work from partial evidence rather than counting
 
 
 
-| Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found stray PHP output in the Developer Portal header. The expanded browser suite also found a real Collect logout bug: Apache lacked a rewrite for `/logout`; both issues are fixed. The expanded suite now follows MyBB's actual terms-agreement step before registration and verifies the authenticated attachment response body; it also covers Collect account/admin denial and logout, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Rerun [#47703615934](https://github.com/10010100111000/AttackBoxModule/actions/runs/47703615934) is queued. |
+
 
 
 
@@ -129,7 +130,7 @@ This tracker separates completed work from partial evidence rather than counting
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
 - Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway is not applicable to frontend review (no web application); Pollution remains partial pending its expanded desktop browser run; Codify, Bike and Down are complete on this branch.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
-- Pollution: expanded desktop Chromium workflow #47703615934 is queued after screenshot review found two real UI issues: stray PHP output in the Developer Portal header and a missing Apache rewrite for Collect `/logout`. Both have been fixed; the next run also follows MyBB's real terms-agreement submit step and verifies the real `mybbuser` authentication cookie instead of assuming a logout link. Keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Pollution is complete on this branch. Desktop Chromium CI #47704220803 passed all 60 checks across Collect, real MyBB registration/login/attachment download and the Developer Portal. Screenshot review found and fixed the Developer Portal's stray PHP close tag and the missing Collect `/logout` rewrite; final screenshots were inspected.
 - Outbound is complete on this branch. Desktop Chromium CI #47702988059 passed all 33 checks for Roundcube login, SMTP/Sent delivery, Jacob mailbox search, message reading and identity save/restore. Screenshots were inspected; no message bodies or Flag values were exposed.
 - Precious is complete on this branch. Desktop Chromium CI #47703331274 passed all 12 checks; the real PDFKit/wkhtmltopdf download and 1440×1000 screenshot were inspected. The browser review exercises only normal conversion and does not execute the vulnerability payload.
 - Previous: independent desktop Chromium workflow #47704507322 is pending after fixing the localhost redirect. It verifies that anonymous Docs and download redirects preserve the public `previous.test` hostname. It checks public and protected PreviousJS routes, NextAuth login/error states, sidebar navigation and normal example download; the Examples page is never screenshotted because it contains the Web Flag.
