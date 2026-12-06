@@ -134,6 +134,8 @@ def main():
         "confirm_password":"TTP-Target-Recovered-2026!"
     })
     assert "密码已更新" in reset_result
+    _,revoked_page=request(preexisting_target,"/portal")
+    assert "网上预报到登录" in revoked_page
 
     _,legacy_profile=request(legacy,"/portal/profile")
     assert "13800000003" in legacy_profile
