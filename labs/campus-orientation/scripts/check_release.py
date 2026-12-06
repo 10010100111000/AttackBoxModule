@@ -29,4 +29,20 @@ assert "UPDATE students SET phone=? WHERE account_id=?" in phone_change
 assert "req.session.verifiedAccountId" not in phone_change
 assert "app.post('/forgot-password/complete'" in app
 assert "orientation-password-reset" in app
+
+app=(LAB/"src/app.js").read_text()
+sms=(LAB/"src/sms.js").read_text()
+phone_start=app.index("app.post('/portal/phone-change/complete'")
+phone_end=app.index("app.get('/staff'",phone_start)
+phone_handler=app[phone_start:phone_end]
+assert "req.session.mobileVerified" in phone_handler
+assert "req.session.verifiedPhone!==phone" in phone_handler
+assert "orientation-phone-change" in phone_handler
+assert "UPDATE students SET phone=? WHERE account_id=?" in phone_handler
+assert "req.session.verifiedAccountId" not in phone_handler
+assert "app.post('/forgot-password/complete'" in app
+assert "orientation-password-reset" in app
+assert "getTestInboxForSession(req.user.id,req.session.tokenHash)" in app
+assert "WHERE account_id=? AND session_hash=?" in sms
+
 print("Campus Orientation 0.3.0: both Flag mappings, seeded identities, phone-change state and recovery routes verified.")
