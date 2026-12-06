@@ -67,6 +67,17 @@ with sync_playwright() as p:
     staff.screenshot(path=str(ARTIFACTS/"campus-orientation-finance-desktop.png"),full_page=True)
     staff_context.close()
 
+    recovery_context=browser.new_context(viewport={"width":1280,"height":900})
+    recovery=recovery_context.new_page()
+    recovery.goto(BASE+"/login",wait_until="networkidle")
+    recovery.get_by_role("link",name="忘记密码？通过绑定手机号找回").click()
+    recovery.wait_for_url("**/forgot-password")
+    assert recovery.get_by_role("heading",name="找回迎新账号密码").is_visible()
+    assert recovery.locator("input[name=student_no]").count() == 2
+    assert recovery.locator("input[name=phone]").count() == 2
+    recovery.screenshot(path=str(ARTIFACTS/"campus-orientation-recovery-desktop.png"),full_page=True)
+    recovery_context.close()
+
     mobile_context=browser.new_context(viewport={"width":390,"height":844},device_scale_factor=1,is_mobile=True,has_touch=True)
     mobile=mobile_context.new_page()
     mobile.goto(BASE+"/",wait_until="networkidle")
@@ -77,6 +88,11 @@ with sync_playwright() as p:
     assert mobile.locator("input[name=username]").is_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-mobile.png"),full_page=True)
+    mobile.get_by_role("link",name="忘记密码？通过绑定手机号找回").click()
+    mobile.wait_for_url("**/forgot-password")
+    assert mobile.get_by_role("heading",name="找回迎新账号密码").is_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-recovery-mobile.png"),full_page=True)
     mobile_context.close()
     context.close()
     browser.close()
