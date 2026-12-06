@@ -6,8 +6,15 @@ on:
   push:
     branches: [lab/htb-pollution]
     paths:
-      - "labs/pollution/tests/full_chain.py"
-      - "labs/pollution/node/index.js"
+      - "labs/pollution/Dockerfile"
+      - "labs/pollution/config/**"
+      - "labs/pollution/collect/**"
+      - "labs/pollution/developers/**"
+      - "labs/pollution/node/**"
+      - "labs/pollution/scripts/**"
+      - "labs/pollution/sql/**"
+      - "labs/pollution/flags/**"
+      - "labs/pollution/tests/**"
       - ".github/workflows/pollution-player-path.yml"
   workflow_dispatch:
 
