@@ -57,7 +57,7 @@ TTP 改编：
 
 **已实现路径：** [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md)。这道题刻意保留 OTP 的随机性、过期、单次消费和限流；漏洞在于验证结果被用于错误的目标身份，而不是验证码被破解。CI #47698927083 通过了完整玩家路径：第一题历史账号立足点 → A 验证手机号 → 将手机号变更请求指向 B → 在 A 的 Session 中接收 B 的密码找回 OTP → 重置 B 密码 → 以 B 登录并读取 B 的私有 Flag。该 CI 还验证匿名密码找回、跨 Session 短信隔离、重置后撤销 B 的既有 Session、工作人员角色/学院数据边界、桌面及扩展 390px 移动页面和重启持久化。
 
-**漏洞边界：** 这是受 CVE-2026-15014 启发的 TTP 自行设计改编，不是原插件源码复现，也不声称复现其 unauthenticated、phone-unbound boolean 根因。TTP 版本需要先完成第一道题取得学生 Session；OTP 仍绑定发起账号、手机号、用途和 Session，故意缺陷改为最终手机号变更处理器没有比较 `verified_account_id` 与 `target.account_id`。当前 TTP OTP Challenge 仍绑定发起账号、手机号、用途和 Session；故意遗漏的是最终手机号变更处理器对 verified_account_id 与 target.account_id 的比较。OTP 自身仍保持随机、短时、单次和限流。0.3.0 CI #47696780067 已验证 Flag 映射、漏洞代码约束、OTP 单元测试、第一题 HTTP、普通业务、工作人员角色边界、辅导员学院名单隔离、桌面与 390px 移动 Chromium 和重启持久化；第二题完整跨账号变更与密码找回链尚未有自动化玩家侧 E2E 证据。
+**漏洞边界：** 这是受 CVE-2026-15014 启发的 TTP 自行设计改编，不是原插件源码复现，也不声称复现其 unauthenticated、phone-unbound boolean 根因。TTP 版本需要先完成第一道题取得学生 Session；OTP 仍绑定发起账号、手机号、用途和 Session，故意缺陷改为最终手机号变更处理器没有比较 `verified_account_id` 与 `target.account_id`。OTP 本身仍保持随机、短时、单次、尝试次数限制和发送冷却；哈希比较使用 timingSafeEqual。手机号、身份事件、审计记录和 Session 验证状态清理在同一事务中提交。CI #47698927083 已通过两道 Challenge 完整玩家路径、匿名密码找回、短信 Session 隔离、密码重置后既有 Session 撤销、工作人员角色/学院边界、桌面与扩展 390px 移动页面和重启持久化。
 
 ### 3.3 后续候选
 
