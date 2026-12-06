@@ -74,14 +74,17 @@ jobs:
       - name: Build independent attacker image
         run: docker build -t ttp-pollution-attacker -f labs/pollution/tests/Dockerfile.attacker labs/pollution/tests
 
-      - name: Verify normal business and service boundaries
-        env:
-          WEB_FLAG: ${{ vars.POLLUTION_WEB_FLAG }}
+      - name: Verify complete player path from Collect to root
         run: |
           set -euo pipefail
           WEB_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["web"])')
-          docker run --rm --network pollution-ci-net \
+          USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["user"])')
+          ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/pollution/flags/releases/0.1.0.json"))["flags"]["root"])')
+          docker run --rm --network pollution-ci-net --network-alias pollution-attacker \
             -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            -e DB_PASSWORD='Str0ngP4ssw0rdB*12@1' \
             -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
             ttp-pollution-attacker
 
