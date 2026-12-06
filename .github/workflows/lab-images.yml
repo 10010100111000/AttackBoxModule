@@ -259,7 +259,15 @@ jobs:
           # Keep all smoke-test containers disconnected from external networks.
           # Only the explicitly selected lab receives its required capability.
           args=(--network none)
+          smoke_network=""
           case "$LAB_SLUG" in
+            expressway)
+              # strongSwan needs NET_ADMIN on a real interface. Keep that
+              # interface on an internal-only network with no public egress.
+              smoke_network=expressway-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --cap-add NET_ADMIN)
+              ;;
             trick)
               args+=(--cap-add NET_ADMIN -e TRICK_TARGET_IPV4="192.0.2.10")
               ;;
@@ -283,7 +291,13 @@ jobs:
             docker exec "$test_container" mkdir -p /tmp/race-ci-tests
             docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
           fi
-          cleanup() { docker logs "$test_container"; docker rm -f "$test_container"; }
+          cleanup() {
+            docker logs "$test_container"
+            docker rm -f "$test_container"
+            if [ -n "$smoke_network" ]; then
+              docker network rm "$smoke_network" >/dev/null 2>&1 || true
+            fi
+          }
           trap cleanup EXIT
           export TEST_CONTAINER="$test_container"
           python3 <<'PY'
