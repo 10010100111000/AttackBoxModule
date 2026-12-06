@@ -3,11 +3,9 @@ set -euo pipefail
 umask 027
 
 mkdir -p /run/sshd /run/varnish /var/lib/varnish /var/log/varnish \
-  /var/lib/caption /home/margo/.ssh /home/margo/logs/ssh_logs \
+  /var/lib/caption /home/margo/.ssh /home/margo/logs \
   /root/logservice /var/log/supervisor /etc/caption
 ssh-keygen -A
-
-grep -q 'caption\.ttp' /etc/hosts || echo '127.0.0.1 caption.ttp' >> /etc/hosts
 
 chown -R vcache:varnish /run/varnish /var/lib/varnish /var/log/varnish
 chown root:caption-web /etc/caption/portal.env
