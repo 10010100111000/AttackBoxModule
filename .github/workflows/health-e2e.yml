@@ -2,7 +2,7 @@ name: Health application and target acceptance
 
 on:
   push:
-    branches: [lab/htb-health]
+    branches: [lab/htb-health, audit/main-frontend-review]
     paths:
       - 'labs/health/**'
       - 'challenges/health-web/**'
@@ -34,10 +34,14 @@ jobs:
         run: |
           python3 scripts/generate_health_release.py --version 0.1.0 --check
           python3 scripts/sync_challenge_writeups.py --lab health --check
+          python3 -m py_compile labs/health/tests/browser_acceptance.py
           git diff --exit-code -- labs/health/flags challenges/health-web challenges/health-user challenges/health-root
 
       - name: Build one target image
         run: docker build --pull -t ttp-health:ci -f labs/health/Dockerfile labs/health
+
+      - name: Build temporary desktop Chromium browser
+        run: docker build --pull -f labs/health/tests/Dockerfile.browser -t ttp-health-browser:ci labs/health/tests
 
       - name: Record image size
         run: docker image inspect ttp-health:ci --format 'HEALTH_IMAGE_BYTES={{.Size}}'
@@ -84,6 +88,34 @@ jobs:
           HEALTH_RECEIVER_LOG: /tmp/health-receiver.jsonl
         run: python3 labs/health/tests/business.py
 
+      - name: Run real desktop Chromium frontend acceptance
+        env:
+          HEALTH_BASE_URL: http://127.0.0.1:18000
+          HEALTH_WEBHOOK_URL: http://host.docker.internal:18080/webhook
+          HEALTH_MONITORED_URL: http://host.docker.internal:18080/monitored
+        run: |
+          docker run --name health-browser --network host \
+            --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
+            -e HEALTH_BASE_URL="$HEALTH_BASE_URL" \
+            -e HEALTH_WEBHOOK_URL="$HEALTH_WEBHOOK_URL" \
+            -e HEALTH_MONITORED_URL="$HEALTH_MONITORED_URL" \
+            ttp-health-browser:ci
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp health-browser:/home/pwuser/health/artifacts/. artifacts/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Install SSH password test client
         run: |
           sudo apt-get update
@@ -99,11 +131,13 @@ jobs:
       - name: Inspect target logs on failure
         if: failure()
         run: |
+          docker logs health-browser 2>/dev/null || true
           docker logs health-ci || true
           tail -n 30 /tmp/health-receiver.log || true
 
       - name: Cleanup
         if: always()
         run: |
-          docker rm -f health-ci >/dev/null 2>&1 || true
+          docker rm -f health-browser health-ci >/dev/null 2>&1 || true
+          docker image rm ttp-health-browser:ci >/dev/null 2>&1 || true
           if [ -f /tmp/health-receiver.pid ]; then kill "$(cat /tmp/health-receiver.pid)" 2>/dev/null || true; fi
