@@ -140,9 +140,9 @@ with sync_playwright() as playwright:
         page.locator("#transformForm input[name='degrees']").fill("90")
         page.locator("#transformForm button[type='submit']").click()
         notice(page, "Image transformation completed.")
+        page.get_by_role("button", name="Transformed", exact=True).click()
         transformed = page.locator(".image-card").filter(has_text="Transformed - Transform review source")
         transformed.wait_for(state="visible", timeout=15000)
-        page.get_by_role("button", name="Transformed", exact=True).click()
         require(transformed.is_visible(), "Transformed collection filter failed")
         page.screenshot(path=str(ARTIFACTS / "imagery-testuser-transform-desktop.png"), full_page=True)
 
