@@ -10,8 +10,10 @@ get '/' do
   content_type :html
   <<~HTML
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Photobomb</title>
       <link type="text/css" rel="stylesheet" href="/styles.css" media="all" />
       <script src="/photobomb.js"></script>
@@ -178,18 +180,21 @@ end
 get '/printer' do
   images = ''
   checked = ' checked="checked" '
-  Dir.glob('public/ui_images/*.jpg').sort.each do |jpg_filename|
+  Dir.glob('public/ui_images/*.jpg').sort.each_with_index do |jpg_filename, index|
     img_src = jpg_filename.sub('public/', '')
     img_name = jpg_filename.sub('public/ui_images/', '')
-    images += '<input type="radio" name="photo" value="' + img_name + '" id="' + img_name + '"' + checked + '/><label for="' + img_name + '" style="background-image: url(' + img_src + ')"></label>'
+    photo_label = 'Photo ' + (index + 1).to_s
+    images += '<input type="radio" name="photo" value="' + img_name + '" id="' + img_name + '" aria-label="' + photo_label + '"' + checked + '/><label for="' + img_name + '" title="' + photo_label + '" style="background-image: url(' + img_src + ')"></label>'
     checked = ''
   end
 
   content_type :html
   <<~HTML
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Photobomb</title>
       <link type="text/css" rel="stylesheet" href="/styles.css" media="all" />
     </head>
@@ -208,7 +213,7 @@ get '/printer' do
           <fieldset id="image-wrapper">#{images}</fieldset>
           <fieldset id="image-settings">
             <label for="filetype">File type</label>
-            <select name="filetype" title="JPGs work on most printers, but some people think PNGs give better quality">
+            <select id="filetype" name="filetype" title="JPGs work on most printers, but some people think PNGs give better quality">
               <option value="jpg">JPG</option>
               <option value="png">PNG</option>
             </select>
