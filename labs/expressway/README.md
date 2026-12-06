@@ -12,7 +12,7 @@
 - The recovered PSK is reused as the Linux `ike` account password for OpenSSH.
 - A readable TFTP file named `ciscortr.cfg` contains a Cisco IOS router configuration. TFTP is an additional service-enumeration path, not a separate Flag stage.
 - Two real sudo binaries are present in the source machine: `/usr/bin/sudo` 1.9.13p3 and `/usr/local/bin/sudo` 1.9.17.
-- The source-backed root paths are CVE-2025-32462 (host option policy evaluation) and CVE-2025-32463 (chroot/NSS loading). Both paths lead to the same Root Flag.
+- The source-backed root paths are CVE-2025-32462 (host option policy evaluation) and CVE-2025-32463 (chroot/NSS loading). Both paths lead to the same Root Flag. The sudoers policy preserves the source Host_Alias definitions `SERVERS` and `PROD`, the `ike SERVERS, !PROD = NOPASSWD:ALL` rule, and the redundant explicit `offramp.expressway.htb` rule.
 - A Squid installation is present but not running; its historical access log contains the `offramp.expressway.htb` host clue used by the host-based sudo path.
 
 ## Runtime services
