@@ -1,4 +1,4 @@
-import { createHash, randomInt } from 'node:crypto';
+import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { db } from './db.js';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
@@ -35,7 +35,9 @@ export function verifyOtp(phone,purpose,code,accountId,sessionHash){
   const row=db.prepare('SELECT * FROM otp_challenges WHERE account_id=? AND session_hash=? AND phone=? AND purpose=? AND consumed_at IS NULL ORDER BY id DESC LIMIT 1')
     .get(accountId,sessionHash,phone,purpose);
   if(!row||Number(row.expires_at)<Date.now()||Number(row.attempts)>=5)return null;
-  if(hash(String(code||''))!==row.code_hash){
+  const supplied=Buffer.from(hash(String(code||'')),'hex');
+  const expected=Buffer.from(row.code_hash,'hex');
+  if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected)){
     db.prepare('UPDATE otp_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL').run(row.id);
     return null;
   }
