@@ -183,15 +183,16 @@
   "verification_runs": {
     "validated_commit": "7a4864f6377abb7f4102e92e36331913d3eaa285",
     "merged_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
-    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
+    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
     "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
     "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922",
-    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
+    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
   },
   "publication": {
     "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
-    "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-47023e4871c2",
-    "digest": "sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc",
-    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
+    "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-b788d5e199ea",
+    "digest": "sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be",
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460",
+    "image_commit": "b788d5e199ea1158778b80ae84c37b324207066d"
   }
 }
