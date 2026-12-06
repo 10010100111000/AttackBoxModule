@@ -41,6 +41,7 @@ with sync_playwright() as p:
     shot(page,"previous-home-desktop.png")
     page.goto(BASE+"/docs",wait_until="domcontentloaded")
     ok("/signin" in page.url,"Unauthenticated Docs redirects to sign-in")
+    ok(urlparse(page.url).netloc==urlparse(BASE).netloc,"Docs redirect preserves the public hostname")
     ok(page.locator("#username").is_visible() and page.locator("#password").is_visible(),"Sign-in form is visible")
     assets(page,"Sign-in"); layout(page,"Sign-in")
     shot(page,"previous-signin-desktop.png")
@@ -85,6 +86,7 @@ with sync_playwright() as p:
     guest_page=guest.new_page()
     guest_page.goto(BASE+"/api/download?example=hello-world.ts",wait_until="domcontentloaded")
     ok("/signin" in guest_page.url,"Unauthenticated example download redirects to sign-in")
+    ok(urlparse(guest_page.url).netloc==urlparse(BASE).netloc,"Download redirect preserves the public hostname")
     ok(not ERRORS,"No uncaught browser JavaScript errors")
     report=["Previous independent desktop Chromium review","Viewport: 1440x1000","Scope: public landing, sign-in errors/success, protected Docs routes, sidebar navigation, normal example download and anonymous gates","Examples page contains the Web Flag and is intentionally excluded from screenshots.",*[ "PASS: "+x for x in CHECKS ],"Total checks: "+str(len(CHECKS)),"Result: PASS"]
     (OUT/"previous-desktop-review-report.txt").write_text("\n".join(report)+"\n")
