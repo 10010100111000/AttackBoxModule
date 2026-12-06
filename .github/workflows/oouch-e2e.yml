@@ -1,0 +1,102 @@
+name: Oouch Lab build and privilege-boundary acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-oouch
+    paths:
+      - "labs/oouch/**"
+      - "docs/research/OOUCH_LAB_PLAN.md"
+      - ".github/workflows/oouch-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/oouch/**"
+      - "docs/research/OOUCH_LAB_PLAN.md"
+      - ".github/workflows/oouch-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  oouch-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the complete Oouch target image
+        run: docker build --pull -t ttp-oouch -f labs/oouch/Dockerfile labs/oouch
+
+      - name: Start the target without privileged mode or host mounts
+        run: |
+          docker run -d --name oouch-target \
+            --security-opt=no-new-privileges \
+            --cap-drop=NET_ADMIN --cap-drop=SYS_ADMIN \
+            -p 2121:21 -p 2222:22 -p 5000:5000 -p 8000:8000 \
+            -p 21100:21100 -p 19001:9001 \
+            ttp-oouch
+
+      - name: Wait for database, web apps, SSH, FTP and D-Bus
+        run: |
+          ready=0
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' oouch-target 2>/dev/null || true)
+            health=$(docker inspect -f '{{.State.Health.Status}}' oouch-target 2>/dev/null || true)
+            if [ "$state" = "exited" ]; then
+              docker logs oouch-target
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          curl -fsS -H 'Host: consumer.oouch.htb' http://127.0.0.1:5000/health
+          curl -fsS -H 'Host: authorization.oouch.htb' http://127.0.0.1:8000/
+
+      - name: Start the isolated OAuth callback sink for later E2E stages
+        run: docker exec -d oouch-target /usr/local/bin/python /opt/oouch/tests/callback_sink.py
+
+      - name: Verify the intended uWSGI to D-Bus path as qtc-app
+        run: docker exec --user qtc-app oouch-target /usr/local/bin/python /opt/oouch/tests/uwsgi_dbus_acceptance.py
+
+      - name: Verify qtc-app cannot call the privileged D-Bus service directly
+        run: |
+          if docker exec --user qtc-app oouch-target dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.99; then
+            echo "unexpected: qtc-app called the privileged D-Bus service directly" >&2
+            exit 1
+          fi
+          echo "PASS: qtc-app is denied by the system-bus policy"
+
+      - name: Verify www-data can call the original D-Bus method
+        run: docker exec --user www-data oouch-target dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.98
+
+      - name: Verify socket permissions and internal SSH boundary
+        run: |
+          test "$(docker exec oouch-target stat -c %a /tmp/uwsgi.socket)" = "666"
+          docker exec --user qtc-app oouch-target test -r /code/oouch/routes.py
+          docker exec --user qtc-app oouch-target test -w /tmp/uwsgi.socket
+          docker exec oouch-target ss -lnt | grep -q '127.0.0.1:2222'
+          docker exec oouch-target ss -lnt | grep -q '0.0.0.0:22'
+
+      - name: Confirm Docker isolation settings
+        run: |
+          docker inspect oouch-target --format '{{.HostConfig.Privileged}} {{json .HostConfig.CapAdd}} {{json .HostConfig.CapDrop}} {{json .HostConfig.Binds}}'
+          test "$(docker inspect oouch-target --format '{{.HostConfig.Privileged}}')" = "false"
+          docker inspect oouch-target --format '{{json .HostConfig.CapDrop}}' | grep -q NET_ADMIN
+          docker inspect oouch-target --format '{{json .HostConfig.CapDrop}}' | grep -q SYS_ADMIN
+          test "$(docker inspect oouch-target --format '{{json .HostConfig.Binds}}')" = "[]"
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs oouch-target || true
+          docker exec oouch-target ps -ef || true
+          docker exec oouch-target ss -lntup || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f oouch-target || true
