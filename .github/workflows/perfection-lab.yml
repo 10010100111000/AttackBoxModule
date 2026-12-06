@@ -64,7 +64,7 @@ jobs:
         run: timeout 600 docker build --pull --progress=plain -t perfection:ci labs/perfection
       - name: Build temporary desktop Chromium browser
         run: timeout 600 docker build --pull --progress=plain -t perfection-browser:ci -f labs/perfection/tests/Dockerfile.browser labs/perfection/tests
-\n      - name: Start one isolated target container
+      - name: Start one isolated target container
         run: |
           docker network create perfection-ci
           docker run -d --name perfection-ci --network perfection-ci \
