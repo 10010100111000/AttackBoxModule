@@ -82,7 +82,8 @@
     "business_smoke_ci": "pass",
     "network_boundaries": "pass",
     "flag_placement_and_permissions": "pass",
-    "manual_player_path": "pending"
+    "manual_player_path": "pending",
+    "attachment_direct_url_protection": "pass"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
@@ -91,8 +92,8 @@
   },
   "last_verified_smoke_run": {
     "workflow": "Pollution smoke acceptance",
-    "run_id": 47617057962,
-    "commit": "5edb6eaa9f56938f7212a2a103c8269924406f22",
+    "run_id": 47618324398,
+    "commit": "c7644841aaf7cef178f0761e5e6884ae372887b0",
     "result": "success"
   }
 }
