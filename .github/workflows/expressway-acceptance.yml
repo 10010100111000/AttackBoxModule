@@ -69,7 +69,7 @@ jobs:
       - name: Verify TFTP and IKE UDP reachability
         run: |
           set -euo pipefail
-          docker build -t ttp-expressway-smoke -f labs/expressway/tests/Dockerfile.attacker labs/expressway/tests
+          docker build -t ttp-expressway-smoke -f labs/expressway/tests/Dockerfile.smoke labs/expressway/tests
           docker run --rm --network expressway-ci-net --entrypoint bash ttp-expressway-smoke -ec '
             set -euxo pipefail
             tftp -v expressway-target -c get ciscortr.cfg
