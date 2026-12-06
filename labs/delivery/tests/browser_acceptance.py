@@ -181,8 +181,12 @@ with sync_playwright() as playwright:
         response = page.goto(MATTERMOST + "/delivery/channels/internal",
                              wait_until="domcontentloaded", timeout=30000)
         require(response is not None and response.status == 200, "Mattermost Internal channel route did not load")
-        page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-internal-initial-desktop.png"),
+        # A first-time Mattermost session opens its native onboarding tour.
+        # Dismiss it through the real Skip Tutorial control before inspecting posts.
+        page.get_by_text("Skip Tutorial", exact=True).wait_for(timeout=30000)
+        page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-onboarding-desktop.png"),
                         full_page=True)
+        page.get_by_text("Skip Tutorial", exact=True).click()
         try:
             page.get_by_text(WEB_FLAG, exact=False).wait_for(timeout=30000)
         except Exception:
