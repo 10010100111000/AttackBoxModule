@@ -5,6 +5,7 @@ on:
     branches: [lab/campus-hub-sso]
     paths:
       - 'labs/campus-orientation/**'
+      - 'challenges/campus-orientation-*/**'
       - '.github/workflows/campus-orientation.yml'
   pull_request:
     paths:
