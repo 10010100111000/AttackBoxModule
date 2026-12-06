@@ -3418,7 +3418,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47694247574",
-      "note": "HTB Caption hard Linux reconstruction. Dedicated independent network-only E2E #47694247574 passed the complete four-Flag path: GitBucket private-history credential recovery -> shared Varnish X-Forwarded-Host cache poisoning -> real administrator Chromium XSS/session capture -> HAProxy H2C tunnel -> Copyparty 1.8.1 CVE-2023-37474 private-key traversal -> real SSH Margo -> loopback Thrift tunnel -> root-owned command injection -> SUID Bash Root. All Web/Proxy/User/Root answers match immutable release 0.1.0; no docker exec or target filesystem access used to retrieve Flags. One Docker target; only SSH/Portal/GitBucket are player-facing. Original Portal source was not published; GitBucket/Varnish/HAProxy exact original patch versions and admin-browser trigger are documented reconstruction boundaries. Web and Proxy are TTP-added checkpoints; User and Root preserve Linux account boundaries. Not yet merged or GHCR-published.",
+      "note": "HTB Caption hard Linux reconstruction. Dedicated independent network-only E2E #47700382224 passed the complete four-Flag path: GitBucket private-history credential recovery -> shared Varnish X-Forwarded-Host cache poisoning -> real administrator Chromium XSS/session capture -> HAProxy H2C tunnel -> Copyparty 1.8.1 CVE-2023-37474 private-key traversal -> real SSH Margo -> loopback Thrift tunnel -> root-owned command injection -> SUID Bash Root. All Web/Proxy/User/Root answers match immutable release 0.1.0; two independent instances have distinct SSH keys, JWT secrets and administrator passwords; credentials persist across restart; no docker exec or target filesystem access used to retrieve Flags. One Docker target; only SSH/Portal/GitBucket are player-facing. Original Portal source was not published; GitBucket/Varnish/HAProxy exact original patch versions and admin-browser trigger are documented reconstruction boundaries. Web and Proxy are TTP-added checkpoints; User and Root preserve Linux account boundaries. Not yet merged or GHCR-published.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, HAProxy 2.0.3, Varnish 6.6.2, GitBucket 4.40.0, Flask 3.0.1, Copyparty 1.8.1, Apache Thrift Go 0.17.0, OpenSSH",
         "initial_discovery": "Public Caption Networks portal and GitBucket exposed on separate player-facing ports; default GitBucket credentials lead to private repository history",
@@ -3439,8 +3439,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/caption-lab.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47694247574",
-      "e2e_ci_commit": "c250770ddc92c55bc006cb0f0f1b2abfb44c4e14",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47700382224",
+      "e2e_ci_commit": "262811e5eead0b5dcc7dec38570fe04b7ca42326",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/caption-lab.yml",
       "challenge_slugs": [
