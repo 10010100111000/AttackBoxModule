@@ -106,7 +106,9 @@ def push_logservice(clone_url):
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     shutil.copytree(LOGSERVICE_SOURCE, work, dirs_exist_ok=True)
-    run(["thrift", "--gen", "go", "-out", ".", "log_service.thrift"], cwd=work)
+    run(["thrift", "--gen", "go", "log_service.thrift"], cwd=work)
+    if not (work / "gen-go" / "log_service").is_dir():
+        raise RuntimeError("Thrift compiler did not create gen-go/log_service")
     (work / "README.md").write_text(
         "# Logservice\n\n"
         "Caption Networks internal log processing service.\n"
