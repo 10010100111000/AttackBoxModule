@@ -80,21 +80,21 @@ def push_portal(clone_url):
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     shutil.copytree(PORTAL_SOURCE, work, dirs_exist_ok=True)
-    env = git_env()
 
+    current = work / "config" / "haproxy" / "haproxy.cfg"
+    initial = work / "config" / "haproxy" / "haproxy.initial.cfg"
+    patched_content = current.read_text(encoding="utf-8")
+    current.write_text(initial.read_text(encoding="utf-8"), encoding="utf-8")
+    initial.unlink()
+
+    env = git_env()
     run(["git", "init", "-b", "master"], cwd=work, env=env)
     run(["git", "add", "."], cwd=work, env=env)
     run(["git", "commit", "-m", "Initial Caption portal configuration"], cwd=work, env=env)
 
-    current = work / "config" / "haproxy" / "haproxy.cfg"
-    current.parent.mkdir(parents=True, exist_ok=True)
-    current.write_text(
-        (PORTAL_SOURCE / "config" / "haproxy" / "haproxy.cfg").read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
+    current.write_text(patched_content, encoding="utf-8")
     run(["git", "add", "-A"], cwd=work, env=env)
     run(["git", "commit", "-m", "Patch HAProxy access control"], cwd=work, env=env)
-
     run(["git", "remote", "add", "origin", authenticated_url(clone_url)], cwd=work, env=env)
     run(["git", "push", "-u", "origin", "master"], cwd=work, env=env)
 
@@ -104,7 +104,7 @@ def push_logservice(clone_url):
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     shutil.copytree(LOGSERVICE_SOURCE, work, dirs_exist_ok=True)
-    run(["thrift", "--gen", "go", "-out", "." , "log_service.thrift"], cwd=work)
+    run(["thrift", "--gen", "go", "-out", ".", "log_service.thrift"], cwd=work)
     (work / "README.md").write_text(
         "# Logservice\n\n"
         "Caption Networks internal log processing service.\n"
@@ -129,14 +129,10 @@ def main():
     env["HOME"] = str(HOME)
     PROCESS = subprocess.Popen(
         [
-            "java",
-            "-Xms128m",
-            "-Xmx640m",
+            "java", "-Xms128m", "-Xmx640m",
             "-Duser.home=" + str(HOME),
-            "-jar",
-            str(WAR),
-            "--host=127.0.0.1",
-            "--port=8080",
+            "-jar", str(WAR),
+            "--host=127.0.0.1", "--port=8080",
         ],
         env=env,
         stdout=subprocess.DEVNULL,
@@ -168,8 +164,9 @@ def main():
         if "Initial Caption portal configuration" not in history:
             raise RuntimeError("Caption-Portal commit history was not preserved")
 
-        (Path("/seed-output")).mkdir(parents=True, exist_ok=True)
-        (Path("/seed-output") / "portal.env").write_text(
+        output = Path("/seed-output")
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "portal.env").write_text(
             "CAPTION_JWT_SECRET=" + os.urandom(32).hex() + "\n"
             "CAPTION_DB=/var/lib/caption/portal.db\n"
             "CAPTION_FLAG_DIR=/opt/caption/flags\n",
