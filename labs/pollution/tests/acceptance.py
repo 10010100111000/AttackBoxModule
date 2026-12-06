@@ -121,6 +121,8 @@ def main() -> None:
         check(result.returncode != 0, f"{label} remains loopback-only")
 
     print("[5/6] Main application and MyBB attachment metadata", flush=True)
+    direct_upload = requests.get(FORUM + "/uploads/proxy_history.txt", timeout=10)
+    check(direct_upload.status_code in (403, 404), "Burp history is not directly exposed outside MyBB permissions")
     attachment = requests.get(FORUM + "/attachment.php?aid=1", timeout=10)
     check(attachment.status_code in (200, 403), "Seeded MyBB attachment endpoint responds")
     check("login" in attachment.text.lower() or "permission" in attachment.text.lower() or attachment.status_code in (302, 403),
