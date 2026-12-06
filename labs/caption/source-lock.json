@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "platform": "HTB",
+    "id": "caption",
+    "name": "Caption",
+    "os": "Linux",
+    "difficulty": "Hard",
+    "release_date": "2024-09-14",
+    "official_url": "https://www.hackthebox.com/machines/caption",
+    "writeup_url": "https://0xdf.gitlab.io/2025/01/25/htb-caption.html",
+    "target_hostname": "caption.ttp"
+  },
+  "components": [
+    {
+      "name": "GitBucket",
+      "version": "4.41.0",
+      "url": "https://github.com/gitbucket/gitbucket/releases/tag/4.41.0",
+      "license": "Apache-2.0",
+      "status": "pinned",
+      "note": "Default root:root account must be disabled; original Caption WAR version not confirmed."
+    },
+    {
+      "name": "Varnish Cache",
+      "version": "6.6.2",
+      "url": "https://varnish-cache.org/_downloads/varnish-6.6.2.tgz",
+      "license": "BSD-2-Clause",
+      "status": "pinned",
+      "note": "Original response indicates the 6.6 line; exact patch version not confirmed."
+    },
+    {
+      "name": "HAProxy",
+      "version": "2.0.3",
+      "url": "https://www.haproxy.org/download/2.0/src/haproxy-2.0.3.tar.gz",
+      "license": "GPL-2.0-or-later",
+      "status": "pinned",
+      "note": "Selected from original TLS profile configuration; installed binary exact version not confirmed."
+    },
+    {
+      "name": "Copyparty",
+      "version": "1.8.1",
+      "url": "https://github.com/9001/copyparty/tree/v1.8.1",
+      "commit": "a10cad54fc29727518e6ab8dfe5bd885e0955f51",
+      "license": "MIT",
+      "status": "pinned",
+      "note": "Real affected version for CVE-2023-37474; fixed in 1.8.2."
+    },
+    {
+      "name": "Python",
+      "version": "3.10.12",
+      "url": "https://www.python.org/downloads/release/python-31012/",
+      "license": "PSF-2.0",
+      "status": "source-header-observed",
+      "note": "Original Werkzeug header identifies Python 3.10.12."
+    },
+    {
+      "name": "Werkzeug",
+      "version": "3.0.1",
+      "url": "https://pypi.org/project/Werkzeug/3.0.1/",
+      "license": "BSD-3-Clause",
+      "status": "source-header-observed"
+    },
+    {
+      "name": "Flask",
+      "version": "3.0.1",
+      "url": "https://pypi.org/project/Flask/3.0.1/",
+      "license": "BSD-3-Clause",
+      "status": "reconstruction-pin"
+    },
+    {
+      "name": "Apache Thrift Go",
+      "version": "0.17.0",
+      "url": "https://github.com/apache/thrift/tree/v0.17.0",
+      "license": "Apache-2.0",
+      "status": "reconstruction-pin"
+    },
+    {
+      "name": "Start Bootstrap Modern Business",
+      "version": "7d297106cbda2f04db4696752fcdb5b4dc9cd936",
+      "url": "https://github.com/StartBootstrap/startbootstrap-modern-business/tree/7d297106cbda2f04db4696752fcdb5b4dc9cd936",
+      "license": "MIT",
+      "status": "pinned-template"
+    }
+  ],
+  "reconstruction_boundaries": [
+    "Original Caption-Portal source repository was not located; portal behavior is reconstructed.",
+    "Original Go LogService source repository was not located; service behavior is reconstructed from the public write-up.",
+    "The exact GitBucket WAR, Varnish patch release and Thrift module versions on the original target are not confirmed.",
+    "The public write-up documents a target-side admin browser callback but not the original review trigger; a normal business review workflow is a TTP teaching reconstruction.",
+    "The Web and Proxy checkpoint Flags are TTP additions, not original HTB Flags."
+  ]
+}
