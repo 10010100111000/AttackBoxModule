@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "expressway-user": [
+      "user-flag"
+    ],
+    "expressway-root": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
