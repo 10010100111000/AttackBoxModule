@@ -15,6 +15,13 @@ $db->set_charset('utf8mb4');
 // the real MyBB registration and authentication handlers.
 $db->query("UPDATE mybb_settings SET value='instant' WHERE name='regtype'");
 $db->query("UPDATE mybb_settings SET value='0' WHERE name IN ('captchaimage','securityquestion','regtime','hiddencaptchaimage')");
+$db->query("UPDATE mybb_settings SET value='Collect Employee Forum' WHERE name='bbname'");
+$db->query("UPDATE mybb_settings SET value='http://forum.collect.htb' WHERE name='bburl'");
+$db->query("UPDATE mybb_settings SET value='Collect' WHERE name='websitename'");
+$db->query("UPDATE mybb_settings SET value='http://collect.htb' WHERE name='websiteurl'");
+$db->query("UPDATE mybb_settings SET value='.collect.htb' WHERE name='cookiedomain'");
+$db->query("UPDATE mybb_settings SET value='/' WHERE name='cookiepath'");
+$db->query("UPDATE mybb_settings SET value='support@collect.htb' WHERE name='contactemail'");
 $settings = '';
 $result = $db->query("SELECT name,value FROM mybb_settings ORDER BY title");
 while ($setting = $result->fetch_assoc()) {
