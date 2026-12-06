@@ -60,9 +60,17 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
       bash ca-certificates curl gcc libc6-dev \
-      openssh-server strongswan strongswan-charon strongswan-starter \
-      libstrongswan-standard-plugins libcharon-extra-plugins \
-      tftpd-hpa squid procps iproute2 netcat-openbsd; \
+      openssh-server=1:10.0p1-7+deb13u4 \
+      strongswan=6.0.1-6+deb13u7 \
+      strongswan-charon=6.0.1-6+deb13u7 \
+      strongswan-starter=6.0.1-6+deb13u7 \
+      libstrongswan=6.0.1-6+deb13u7 \
+      strongswan-libcharon=6.0.1-6+deb13u7 \
+      libstrongswan-standard-plugins=6.0.1-6+deb13u7 \
+      libcharon-extra-plugins=6.0.1-6+deb13u7 \
+      tftpd-hpa=5.2+20240610-3 \
+      squid=6.13-2+deb13u4 squid-common=6.13-2+deb13u4 \
+      squid-langpack=20220130-1 procps iproute2 netcat-openbsd; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
     rm -f /usr/sbin/policy-rc.d; \
     useradd --uid 1001 --create-home --home-dir /home/ike --shell /bin/bash ike; \
