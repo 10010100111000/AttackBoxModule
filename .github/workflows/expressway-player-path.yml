@@ -1,0 +1,78 @@
+name: Expressway manual player-path validation
+
+on:
+  push:
+    branches: [lab/htb-expressway]
+    paths:
+      - "labs/expressway/**"
+      - ".github/workflows/expressway-player-path.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expressway-player-path
+  cancel-in-progress: false
+
+jobs:
+  player-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify fixed release manifest
+        run: python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
+
+      - name: Build target and independent attacker images
+        run: |
+          docker build --pull -t ttp-expressway:manual -f labs/expressway/Dockerfile labs/expressway
+          docker build --pull -t ttp-expressway-attacker -f labs/expressway/tests/Dockerfile.attacker labs/expressway/tests
+
+      - name: Create isolated network and start target
+        run: |
+          set -euo pipefail
+          docker network create --internal expressway-manual-net
+          docker run -d --name expressway-target --hostname expressway.htb \
+            --network expressway-manual-net --network-alias expressway-target \
+            --memory 768m --cpus 1.5 --pids-limit 256 \
+            ttp-expressway:manual
+
+      - name: Wait for service health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' expressway-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then exit 0; fi
+            if [ "$state" = unhealthy ]; then docker logs expressway-target; exit 1; fi
+            sleep 2
+          done
+          docker logs expressway-target
+          exit 1
+
+      - name: Run independent IKE-to-Root player path
+        env:
+          EXPECTED_IKE_PSK: freakingrockstarontheroad
+        run: |
+          set -euo pipefail
+          USER_FLAG=$(python3 -c 'import json; print(json.load(open("labs/expressway/flags/releases/0.1.0.json"))["flags"]["user"])')
+          ROOT_FLAG=$(python3 -c 'import json; print(json.load(open("labs/expressway/flags/releases/0.1.0.json"))["flags"]["root"])')
+          docker run --rm --network expressway-manual-net \
+            -e EXPECTED_IKE_PSK="$EXPECTED_IKE_PSK" \
+            -e EXPECTED_USER_FLAG="$USER_FLAG" \
+            -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
+            ttp-expressway-attacker
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs expressway-target 2>&1 | tail -n 160 || true
+          docker stats --no-stream expressway-target || true
+          docker image inspect ttp-expressway:manual --format 'Expressway image bytes: {{.Size}}' || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f expressway-target >/dev/null 2>&1 || true
+          docker network rm expressway-manual-net >/dev/null 2>&1 || true
