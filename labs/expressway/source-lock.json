@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "machine": "HTB Expressway",
-  "status": "implementation_underway",
+  "status": "e2e_passed_pending_merge",
   "source_url": "https://www.hackthebox.com/machines/expressway",
   "primary_writeup": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
   "original_observations": {
@@ -137,26 +137,30 @@
     "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The source's full strongSwan negotiation also observes IKE fragmentation and NAT-T vendor IDs; the original UDP scan did not confirm UDP/4500 as an open port.",
     "The strongSwan secrets entry binds the responder identity ike@expressway.trytopwn.test to any initiator identity (%any). The remote wildcard is required because the IKEv1 Aggressive Mode initiator identity is not available for PSK lookup until it is decrypted; the responder identity remains fixed.",
     "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs.",
-    "The sudoers file preserves the source machine's SERVERS and PROD Host_Alias definitions, the explicit !PROD exclusion, and the redundant explicit offramp rule. The negative PROD match is essential: it excludes the current production host while leaving offramp authorized."
+    "The sudoers file preserves the source machine's SERVERS and PROD Host_Alias definitions, the explicit !PROD exclusion, and the redundant explicit offramp rule. The negative PROD match is essential: it excludes the current production host while leaving offramp authorized.",
+    "Both sudo builds intentionally use /etc as sysconfdir so the independently installed binaries read the same source-backed /etc/sudoers policy; their executable and plugin directories remain separate. The /usr/local/etc default must not be used for the second build."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
     "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
     "https://github.com/sudo-project/sudo/releases/tag/v1.9.17",
-    "https://github.com/sudo-project/sudo/releases/tag/v1.9.13p3"
+    "https://github.com/sudo-project/sudo/releases/tag/v1.9.13p3",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-32462",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-32463",
+    "https://www.sudo.ws/security/advisories/chroot_bug/"
   ],
   "verification": {
-    "image_build": "pending",
-    "target_health": "pending_with_NET_ADMIN",
-    "ike_aggressive_handshake": "pending_with_NET_ADMIN",
-    "ike_psk_offline_recovery": "pending",
-    "ssh_credential_reuse": "pending",
-    "user_flag_read": "pending",
-    "tftp_file_transfer": "pending",
-    "sudo_host_option_cve_2025_32462": "pending",
-    "sudo_chroot_nss_cve_2025_32463": "pending",
-    "root_flag_read": "pending",
-    "manual_player_path": "pending"
+    "image_build": "passed",
+    "target_health": "passed_with_NET_ADMIN",
+    "ike_aggressive_handshake": "passed_from_independent_attacker",
+    "ike_psk_offline_recovery": "passed_hashcat_mode_5400",
+    "ssh_credential_reuse": "passed",
+    "user_flag_read": "passed_and_matched_manifest",
+    "tftp_file_transfer": "passed",
+    "sudo_host_option_cve_2025_32462": "passed_on_1.9.13p3_and_1.9.17",
+    "sudo_chroot_nss_cve_2025_32463": "passed_on_1.9.17; 1.9.13p3_negative_control_passed",
+    "root_flag_read": "passed_via_both_cve_2025_32462_binaries_and_cve_2025_32463",
+    "manual_player_path": "passed"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
@@ -175,5 +179,11 @@
     "ike_identity": "ike@expressway.trytopwn.test",
     "sudo_host_alias": "offramp.expressway.trytopwn.test",
     "policy": "All player-facing hostnames and service identities are normalized to the TryToPwn namespace. The upstream machine-specific DNS names are intentionally not carried into the reconstruction."
+  },
+  "verification_runs": {
+    "validated_commit": "3fa121607a0bb3d4d639c73731011add50d6c636",
+    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47679352145",
+    "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47678893891",
+    "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47679999546"
   }
 }
