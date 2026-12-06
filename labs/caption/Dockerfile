@@ -87,7 +87,6 @@ COPY --from=logservice-build /out/logservice /opt/caption/bin/logservice
 COPY --from=logservice-build /src/ /root/logservice/
 COPY --from=gitbucket-seed /opt/gitbucket/gitbucket.war /opt/gitbucket/gitbucket.war
 COPY --from=gitbucket-seed --chown=gitbucket:gitbucket /home/gitbucket/.gitbucket /home/gitbucket/.gitbucket
-COPY --from=gitbucket-seed /seed-output/portal.env /etc/caption/portal.env
 
 COPY app/ /opt/caption/app/
 COPY bot/ /opt/caption/bot/
@@ -110,20 +109,12 @@ RUN python3 -m venv /opt/caption/venv \
     && cp /tmp/sb-admin/dist/js/scripts.js /opt/caption/app/static/vendor/sb-admin.js \
     && cp /tmp/sb-admin/LICENSE /opt/caption/app/static/vendor/sb-admin.LICENSE \
     && rm -rf /tmp/sb-admin /tmp/sb-admin.tar.gz \
-    && printf '%s\n' "$(openssl rand -hex 32)" > /etc/varnish/secret \
-    && chmod 0600 /etc/varnish/secret \
     && chown -R caption-web:caption-web /opt/caption /opt/ms-playwright /var/lib/caption \
     && chown -R gitbucket:gitbucket /home/gitbucket \
     && chown -R margo:margo /home/margo \
     && chown root:ruth /home/ruth \
     && chmod 0700 /home/ruth \
     && chmod 0700 /home/margo/.ssh \
-    && ssh-keygen -q -t ecdsa -b 521 -N "" -f /home/margo/.ssh/id_ecdsa \
-    && cp /home/margo/.ssh/id_ecdsa.pub /home/margo/.ssh/authorized_keys \
-    && chown margo:margo /home/margo/.ssh/authorized_keys \
-    && chmod 0600 /home/margo/.ssh/id_ecdsa /home/margo/.ssh/authorized_keys \
-    && chmod 0640 /etc/caption/portal.env \
-    && chown root:caption-web /etc/caption/portal.env \
     && chmod +x /opt/caption/scripts/*.sh \
     && echo "/usr/lib/varnish" > /etc/ld.so.conf.d/varnish.conf \
     && ldconfig \
