@@ -14,6 +14,7 @@ db.exec([
 "CREATE TABLE IF NOT EXISTS otp_challenges (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, session_hash TEXT NOT NULL, phone TEXT NOT NULL, purpose TEXT NOT NULL, code_hash TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, consumed_at INTEGER, created_at INTEGER NOT NULL);",
 "CREATE INDEX IF NOT EXISTS idx_otp_scope ON otp_challenges(account_id,session_hash,phone,purpose,created_at);",
 "CREATE INDEX IF NOT EXISTS idx_otp_account_purpose ON otp_challenges(account_id,purpose,id DESC);",
+"CREATE INDEX IF NOT EXISTS idx_otp_phone_purpose ON otp_challenges(phone,purpose,id DESC);",
 "CREATE TABLE IF NOT EXISTS sms_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 1);",
 "CREATE TABLE IF NOT EXISTS student_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL, message_type TEXT NOT NULL DEFAULT 'notice', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
 "CREATE INDEX IF NOT EXISTS idx_student_messages_account ON student_messages(account_id,created_at);",
