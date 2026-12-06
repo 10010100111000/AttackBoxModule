@@ -165,15 +165,43 @@ def main() -> None:
     post_id = int(post_match.group(1))
 
     # Explore is cached for 60 seconds, but each authenticated session must
-    # receive its own feed. Prime Alice's cache before Bob requests his feed.
+    # receive its own personalized like state. Prime Bob's cache before Alice
+    # likes his public post, then ensure neither session receives the other's HTML.
+    bob_explore = bob.get(BASE + "/explore", timeout=15)
+    bob_post_card = re.search(
+        rf'<article[^>]*data-post-id="{post_id}".*?</article>', bob_explore.text, re.DOTALL
+    )
+    require(bob_post_card is not None and "♡ Like" in bob_post_card.group(0),
+            "Bob's public post was missing or incorrectly marked liked in his own Explore feed")
     first_explore = alice.get(BASE + "/explore", timeout=15)
     require("Live security news" in first_explore.text, "Explore news panel is missing")
-    bob_explore = bob.get(BASE + "/explore", timeout=15)
-    require("normal workflow post" in bob_explore.text,
-            "Bob's Explore feed reused another user's cached response")
-    alice_explore_again = alice.get(BASE + "/explore", timeout=15)
-    require("normal workflow post" not in alice_explore_again.text,
-            "Explore cache leaked Bob's post into Alice's session")
+    alice_post_card = re.search(
+        rf'<article[^>]*data-post-id="{post_id}".*?</article>', first_explore.text, re.DOTALL
+    )
+    require(alice_post_card is not None and "♡ Like" in alice_post_card.group(0),
+            "Alice could not see Bob's public post before liking it")
+    alice_like = alice.post(
+        BASE + f"/like/{post_id}",
+        data={"csrfmiddlewaretoken": alice.cookies.get("csrftoken")},
+        headers={"Referer": f"http://{HOST}/explore", "X-Requested-With": "XMLHttpRequest"},
+        timeout=15,
+    )
+    require(alice_like.status_code == 200 and alice_like.json().get("liked") is True,
+            "Alice could not like Bob's public post")
+    alice_explore_after_like = alice.get(BASE + "/explore", timeout=15)
+    alice_post_after_like = re.search(
+        rf'<article[^>]*data-post-id="{post_id}".*?</article>',
+        alice_explore_after_like.text, re.DOTALL
+    )
+    require(alice_post_after_like is not None and "♥ Liked" in alice_post_after_like.group(0),
+            "Alice's Explore cache did not reflect her own like state")
+    bob_explore_again = bob.get(BASE + "/explore", timeout=15)
+    bob_post_again = re.search(
+        rf'<article[^>]*data-post-id="{post_id}".*?</article>', bob_explore_again.text, re.DOTALL
+    )
+    require(bob_post_again is not None and "♡ Like" in bob_post_again.group(0)
+            and "♥ Liked" not in bob_post_again.group(0),
+            "Explore cache leaked Alice's personalized like state into Bob's session")
     require(
         "Live feed is temporarily unavailable." in first_explore.text
         or re.search(r'href="https?://[^"]+" target="_blank"', first_explore.text) is not None,
