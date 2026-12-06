@@ -42,7 +42,7 @@ function addAccount(username,name,role,department,password,status){
     .run(username,name,role,department,hashPassword(password),status,status==='pending_activation'?1:0);
   return Number(result.lastInsertRowid);
 }
-const DEFAULT_CREDENTIAL_FLAG='TTP{n7q4m2x6r5v3c8ap}';
+const DEFAULT_CREDENTIAL_FLAG='TTP{n7q4m2x6r5v3c6ap}';
 
 function seed(){
   const insertStudent=db.prepare('INSERT OR IGNORE INTO students(account_id,admission_type,candidate_no,student_no,phone,cohort,dorm_building,dorm_room,registration_code) VALUES(?,?,?,?,?,?,?,?,?)');

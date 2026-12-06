@@ -2,6 +2,6 @@
   "version": "0.2.0",
   "format": "TTP{16-lowercase-base32}",
   "flags": {
-    "default_credentials": "TTP{n7q4m2x6r5v3c8ap}"
+    "default_credentials": "TTP{n7q4m2x6r5v3c6ap}"
   }
 }
