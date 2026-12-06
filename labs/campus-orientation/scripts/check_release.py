@@ -61,6 +61,8 @@ assert "req.user.id,req.session.tokenHash" in phone_send
 assert "verifyOtp(phone,'orientation-phone-change',code,req.user.id,req.session.tokenHash)" in phone_verify
 assert "setMobileVerified(req,req.user.id,phone,challenge.id)" in phone_verify
 assert "sendOtp(phone,'orientation-password-reset',student.id,req.session.tokenHash)" in reset_send
+assert "h(error.message)" not in reset_send
+assert "验证码请求已处理" in reset_send
 assert "verifyOtp(phone,'orientation-password-reset',code,student.id,req.session.tokenHash)" in reset_complete
 assert "getTestInboxForSession(req.session.tokenHash)" in app
 assert "clearMobileVerified(req)" in phone_handler

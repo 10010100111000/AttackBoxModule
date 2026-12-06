@@ -109,7 +109,7 @@ app.post('/forgot-password/send',requireCsrf,async(req,res)=>{
       await sendOtp(phone,'orientation-password-reset',student.id,req.session.tokenHash);
       audit(req,'password_reset_otp_sent',student.id);
     }catch(error){
-      return page(req,res,'暂时无法发送验证码',alert(h(error.message),'error')+'<a href="/forgot-password">返回</a>',400);
+      process.stderr.write('password reset OTP delivery failed\n');
     }
   }
   page(req,res,'验证码请求已处理',alert('如果学号与绑定手机号匹配，验证码已发送。请在 5 分钟内完成验证。','success')+'<a href="/forgot-password">继续密码重置</a>');
