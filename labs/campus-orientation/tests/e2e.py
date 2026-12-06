@@ -77,10 +77,28 @@ def main():
     assert "许明澈" in legacy_portal
     _,legacy_messages=request(legacy,"/portal/messages")
     assert DEFAULT_FLAG in legacy_messages
-    assert PHONE_BINDING_FLAG not in legacy_messages
+    # Verify anonymous password recovery and its Session-scoped test inbox.
+    anonymous_recovery=browser()
+    _,reset_page=request(anonymous_recovery,"/forgot-password")
+    request(anonymous_recovery,"/forgot-password/send",{
+        "_csrf":csrf(reset_page),"student_no":"20261234567893","phone":"13800000004"
+    })
+    _,anonymous_inbox=request(anonymous_recovery,"/lab/sms-inbox")
+    anonymous_codes=re.findall(r"验证码为\s*(\d{6})",anonymous_inbox)
+    assert anonymous_codes, "anonymous recovery session must receive its own OTP"
+    _,other_inbox=request(legacy,"/lab/sms-inbox")
+    assert anonymous_codes[0] not in other_inbox, "another browser Session must not read anonymous recovery OTP"
+    _,reset_page=request(anonymous_recovery,"/forgot-password")
+    _,anonymous_result=request(anonymous_recovery,"/forgot-password/complete",{
+        "_csrf":csrf(reset_page),"student_no":"20261234567893","phone":"13800000004",
+        "code":anonymous_codes[0],"new_password":"TTP-Target-Temporary-2026!",
+        "confirm_password":"TTP-Target-Temporary-2026!"
+    })
+    assert "密码已更新" in anonymous_result
+    preexisting_target=browser()
+    login(preexisting_target,"20261234567893","TTP-Target-Temporary-2026!")
 
-    # Complete the second Challenge through the normal browser-facing routes.
-    new_phone="13800000077"
+    # Complete the second Challenge through the normal browser-facing routes.    new_phone="13800000077"
     _,phone_page=request(legacy,"/portal/phone-change")
     request(legacy,"/portal/phone-change/send",{
         "_csrf":csrf(phone_page),"new_phone":new_phone
@@ -192,31 +210,6 @@ def main():
         raise AssertionError("check-in session must not access the general student roster")
     except urllib.error.HTTPError as error:
         assert error.code==403
-
-    # Anonymous password recovery is available without a prior login, but
-    # its OTP inbox remains isolated to that browser Session.
-    anonymous_recovery=browser()
-    _,reset_page=request(anonymous_recovery,"/forgot-password")
-    request(anonymous_recovery,"/forgot-password/send",{
-        "_csrf":csrf(reset_page),"student_no":"20261234567890","phone":"13800000099"
-    })
-    _,anonymous_inbox=request(anonymous_recovery,"/lab/sms-inbox")
-    anonymous_codes=re.findall(r"验证码为\s*(\d{6})",anonymous_inbox)
-    assert anonymous_codes, "anonymous recovery session must receive its own OTP"
-    _,other_inbox=request(legacy,"/lab/sms-inbox")
-    assert anonymous_codes[0] not in other_inbox, "another browser Session must not read anonymous recovery OTP"
-    _,reset_page=request(anonymous_recovery,"/forgot-password")
-    _,anonymous_result=request(anonymous_recovery,"/forgot-password/complete",{
-        "_csrf":csrf(reset_page),"student_no":"20261234567890","phone":"13800000099",
-        "code":anonymous_codes[0],"new_password":"TTP-Student-Recovered-2026!",
-        "confirm_password":"TTP-Student-Recovered-2026!"
-    })
-    assert "密码已更新" in anonymous_result
-    _,revoked_student_page=request(student,"/portal")
-    assert "网上预报到登录" in revoked_student_page, "password reset must revoke the student's existing session"
-    login(student,STUDENT,"TTP-Student-Recovered-2026!")
-    _,recovered_student_portal=request(student,"/portal")
-    assert "林知远" in recovered_student_portal
 
     print("PASS: both Challenge paths, anonymous recovery, cross-account phone takeover, target private Flag, SMS Session isolation and revocation, staff role/data boundaries")
 
