@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 import http.cookiejar
+import json
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 BASE="http://127.0.0.1:18080"
+ROOT=Path(__file__).resolve().parents[3]
+MANIFEST=json.loads((ROOT/"labs/campus-orientation/flags/releases/0.3.0.json").read_text())
+DEFAULT_FLAG=MANIFEST["flags"]["default_credentials"]
+PHONE_BINDING_FLAG=MANIFEST["flags"]["phone_binding_takeover"]
 STUDENT="20261234567890"
 VICTIM="20261234567891"
 PASSWORD="TTP-Orientation-Changed-2026!"
