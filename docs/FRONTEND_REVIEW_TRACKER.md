@@ -113,7 +113,7 @@ This tracker separates completed work from partial evidence rather than counting
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
 - Health is complete on this branch; desktop browser, normal-business and all three player-side Flag stages passed CI #47684062468. Artificial remains partial while existing PR #225 is open; continue with Imagery next.
-- Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the branch is now 97 commits ahead and 0 behind `main`.
+- Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the current `main` head is an ancestor of this audit branch (0 commits behind). The new Pollution Lab is included in the not-reviewed inventory.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
