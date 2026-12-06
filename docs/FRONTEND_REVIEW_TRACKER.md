@@ -21,12 +21,12 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 46 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 5 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. Pollution has an independent desktop Chromium review workflow running; final status awaits its result. |
-| Not reviewed | 10 | No reliable prior frontend-review evidence found in the merged main history. |
+| Partial | 6 | Independent desktop Chromium reviews are in progress for Pollution and Bike; both remain partial until the expanded workflows pass. |
+| Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
 | **Not fully complete** | **15** | Partial + Not reviewed. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline; neither has completed frontend review.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Pollution and Bike now have dedicated desktop browser review workflows; their completion is tracked below.
 
 ## Reviewed — 46
 
@@ -79,12 +79,13 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 5
+## Partial — 6
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| Pollution | Independent desktop Chromium review added on `audit/main-frontend-review`; validates Collect public/account flows, MyBB forum entry and Developer portal navigation. Workflow [#47698954218](https://github.com/10010100111000/AttackBoxModule/actions/runs/47698954218) is running. Collect's non-admin `/admin` fallback was corrected to show an explicit access-denied page. Final review remains pending CI result. |
+| Bike | Independent 1440×1000 Chromium review added on `audit/main-frontend-review`; checks landing page, local CSS, required subscription form, normal POST result and desktop overflow. Workflow [#47700612945](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700612945) is running. |
+| Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found a stray `?>` emitted by the Developer Portal header. Fixed `header.php`; expanded the browser suite to cover Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Expanded workflow [#47700419449](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700419449) is running. |
 
 
 
@@ -97,7 +98,6 @@ This tracker separates completed work from partial evidence rather than counting
 
 ## Not reviewed — 11
 
-- Bike
 - Codify
 - Down
 - Expressway
@@ -118,8 +118,9 @@ This tracker separates completed work from partial evidence rather than counting
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
 - Health, Imagery, Nocturnal and Perfection are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
-- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution is now partial pending its independent desktop browser run.
+- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution and Bike are partial pending their expanded desktop browser runs.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
-- Pollution: desktop Chromium review is running in workflow #47698954218; if it passes, move Pollution to Reviewed and record the artifact/run evidence. If it fails, fix only the observed issue and rerun.
+- Pollution: expanded desktop Chromium workflow #47700419449 is running after screenshot review found and fixed the Developer Portal header's stray PHP output. Keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Bike: independent desktop Chromium workflow #47700612945 is running; keep partial until the landing/form browser review and screenshot inspection pass.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
