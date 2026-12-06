@@ -23,8 +23,8 @@ func (l *LogServiceHandler) ReadLogFile(ctx context.Context, filePath string) (s
 	}
 	defer file.Close()
 
-	ipRegex := regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
-	userAgentRegex := regexp.MustCompile(`"user-agent":"([^"]+)"`)
+	ipRegex := regexp.MustCompile("\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b")
+	userAgentRegex := regexp.MustCompile("\"user-agent\":\"([^\"]+)\"")
 
 	outputFile, err := os.Create("output.log")
 	if err != nil {
@@ -43,7 +43,6 @@ func (l *LogServiceHandler) ReadLogFile(ctx context.Context, filePath string) (s
 		}
 
 		timestamp := time.Now().Format(time.RFC3339)
-		// This is the vulnerable upstream-style log formatting path.
 		logs := fmt.Sprintf(
 			"echo 'IP Address: %s, User-Agent: %s, Timestamp: %s' >> output.log",
 			ip,
