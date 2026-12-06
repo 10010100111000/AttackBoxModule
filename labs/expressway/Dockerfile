@@ -42,7 +42,6 @@ RUN set -eux; \
       --prefix=/usr/local \
       --sysconfdir=/etc \
       --with-plugindir=/usr/local/libexec/sudo \
-      --with-sudoers-file=/etc/sudoers \
       --with-rundir=/run/sudo \
       --with-pam \
       --with-logfac=authpriv \
