@@ -167,9 +167,16 @@ with sync_playwright() as playwright:
         login_id.fill(MATTERMOST_USERNAME)
         password.fill(MATTERMOST_PASSWORD)
         page.get_by_role("button", name=re.compile("^sign in$", re.I)).click()
-        # Mattermost 5.30 redirects a successful login into a team channel.
+        # Mattermost 5.30 may send a newly signed-in user to /select_team
+        # before they open their team. Both are authenticated post-login states.
         # Use a URL wait rather than page.evaluate so the target's CSP remains intact.
-        page.wait_for_url(re.compile(r".*/channels/.*"), timeout=30000)
+        page.wait_for_url(re.compile(r".*/(select_team|channels/.*)"), timeout=30000)
+        if page.url.endswith("/select_team"):
+            page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-select-team-desktop.png"),
+                            full_page=True)
+            require(page.get_by_text("Back", exact=True).count() > 0 or
+                    page.get_by_text("Teams you can join", exact=False).count() > 0,
+                    "Mattermost post-login team selection page is incomplete")
 
         response = page.goto(MATTERMOST + "/delivery/channels/internal",
                              wait_until="domcontentloaded", timeout=30000)
