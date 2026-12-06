@@ -15,7 +15,9 @@ sub vcl_recv {
         return (synth(200, "Full cache cleared"));
     }
 
-    if (req.url ~ "^/firewalls" && req.url ~ "(\?|&)ip=10\.10\..*") {
+    # The original portal's /firewalls response is shared for 120 seconds.
+    # X-Forwarded-Host is deliberately not part of the default cache key.
+    if (req.method == "GET" && req.url == "/firewalls") {
         return (hash);
     }
 
@@ -23,11 +25,11 @@ sub vcl_recv {
 }
 
 sub vcl_backend_response {
-    if (bereq.url ~ "^/firewalls" &&
-        bereq.url ~ "(\?|&)ip=10\.10\..*" &&
-        beresp.status == 200) {
+    if (bereq.url == "/firewalls" && beresp.status == 200) {
         set beresp.ttl = 120s;
         set beresp.http.Cache-Control = "public, max-age=120";
+        unset beresp.http.Set-Cookie;
+        unset beresp.http.Vary;
         return (deliver);
     }
 
@@ -37,14 +39,9 @@ sub vcl_backend_response {
 }
 
 sub vcl_deliver {
-    if (obj.hits == 1) {
+    if (obj.hits > 0) {
         set resp.http.X-Cache = "HIT";
-        std.log("client_ip: " + regsub(req.url, ".*ip=([^&]+)&?.*", "\1"));
-    }
-
-    if (obj.hits == 0) {
-        set resp.http.X-Cache = "MISS";
     } else {
-        unset resp.http.X-Cache;
+        set resp.http.X-Cache = "MISS";
     }
 }
