@@ -211,6 +211,11 @@ def main():
             comment_panel.locator('input[name="text"]').fill(COMMENT_TEXT)
             comment_panel.get_by_role("button", name="Send", exact=True).click()
             expect(alice.get_by_text("Comment added.", exact=True)).to_be_visible()
+            # Comment submission redirects to the unfiltered feed; reapply
+            # the post search so pagination does not hide the target card.
+            explore_search = alice.locator("form.search-bar")
+            explore_search.locator('input[name="keyword"]').fill(POST_TEXT)
+            explore_search.get_by_role("button", name="Search", exact=True).click()
             post_card = alice.locator("article.post-card").filter(has_text=POST_TEXT)
             post_card.locator(".comments-toggle").click()
             expect(alice.locator(f"#comments-{post_id}").get_by_text(COMMENT_TEXT, exact=True)).to_be_visible()
