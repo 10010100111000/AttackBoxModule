@@ -3394,20 +3394,22 @@
         "exposed_interface.default-credentials"
       ],
       "implemented_skills": [
-        "exposed_interface.default-credentials"
+        "exposed_interface.default-credentials",
+        "auth_session.password-reset",
+        "business_logic.authorization-scope"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206",
-      "note": "Campus Orientation 0.2.0: the predictable default-credential Challenge passed an independent target-container CI path. The synthetic public roster and admission guide expose candidate/student number formats and the TTP-specific last-six initial-password rule. A legacy-import student remains active without password rotation; the player reaches a private student_messages Flag. OTP baseline remains account/session/phone/purpose bound, and the lab SMS inbox is restricted to the authenticated student's own registered phone. SMS state-binding Challenge, manual review and cross-Origin OIDC remain pending; no third-party CVE is claimed as reproduced.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47640460083",
+      "note": "Campus Orientation 0.3.0: predictable default-credential Challenge passed dedicated HTTP acceptance; Flag manifest, seeded target identities, phone-change/recovery route shape, OTP unit tests, existing activation HTTP tests, desktop Chromium and restart persistence passed CI #47640460083. The second phone-verification identity-binding Challenge is implemented as a report-driven adaptation: an OTP verified for the current student session can be used by the phone-change handler against a client-selected student_no because it omits the verified_account_id/target.account_id comparison. Password recovery is present. However, the complete cross-account phone-change -> recovery -> target private Flag chain has not yet been exercised by an automated player-side E2E test; keep full-chain status partial. Cross-Origin OIDC and manual review remain pending.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
         "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
-        "key_constraint_or_mechanism": "Per-account predictable initial password derived from the final six digits of candidate/student number; a legacy-import account was marked active without rotating the password or forcing a change",
-        "attack_path": "Public guide -> synthetic admission roster -> derive per-account initial credential -> authenticate to the legacy active student account -> read that account's private orientation message Flag",
-        "incremental_learning_value": "Adds a distinct default-credential and account-lifecycle migration scenario in a realistic Chinese university pre-admission portal; does not duplicate SSO protocol attacks or generic password brute force",
-        "confidence": "default_credential_challenge_http_browser_restart_ci_passed; sms_state_binding_and_oidc_pending"
+        "key_constraint_or_mechanism": "Two auth challenges: predictable per-account initial credential retained by a legacy-import active account; phone-change OTP state is bound to the logged-in actor and verified phone but not compared with the client-selected target student identity",
+        "attack_path": "Challenge 1: guide -> roster -> derive last-six initial password -> legacy account -> private notice. Challenge 2: authenticated legacy account -> verify its own phone -> phone-change target student_no mismatch -> update target recovery phone -> ordinary password recovery -> target private notice. The second full chain is not yet automated in CI.",
+        "incremental_learning_value": "Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs",
+        "confidence": "first_challenge_http_ci_passed; second_challenge_routes_and_static_binding_invariant_ci_passed; full_second_chain_pending; manual_review_and_oidc_pending"
       },
-      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP Challenge CI; SMS OTP identity-binding mapping pending",
+      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP CI; auth_session.password-reset and business_logic.authorization-scope implemented in phone-change challenge but full chain validation pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -3417,12 +3419,13 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "partial",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206",
-      "e2e_ci_commit": "d5208f8b657733503ce0ceb267ff965afba22d5c",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47640460083",
+      "e2e_ci_commit": "6559d7de5e752aee8b138991924bfec5b7c157db",
       "challenge_slugs": [
-        "challenges/campus-orientation-default-credentials/新生初始凭据.md"
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md",
+        "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
       ],
       "roles": [
         "student",
@@ -3434,7 +3437,8 @@
       ],
       "updated_on": "2026-12-06",
       "challenge_categories": {
-        "challenges/campus-orientation-default-credentials/新生初始凭据.md": "Web Security"
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md": "Web Security",
+        "challenges/campus-orientation-phone-binding/手机验证身份绑定.md": "Web Security"
       }
     }
   ],

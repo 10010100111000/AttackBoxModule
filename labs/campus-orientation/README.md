@@ -1,6 +1,6 @@
 # TTP Academy — 新生迎新与网上预报到
 
-**状态：** 0.3.0 两道认证 Challenge 已实现并进入 CI 验收；Node.js + Express + SQLite 独立应用。跨技术栈 OIDC 尚未交付。  
+**状态：** 0.3.0 两道认证 Challenge 已实现。第一题完整 HTTP 验收通过；第二题路由与身份绑定静态约束通过 CI，但跨账号手机号变更→密码找回→目标通知的完整玩家链尚未自动化验收。跨技术栈 OIDC 尚未交付。  
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
@@ -21,7 +21,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.2.0 CI：** [默认凭据 / 手机验证身份绑定 / Flag Manifest / OTP / Desktop Chromium / restart acceptance](https://github.com/10010100111000/AttackBoxModule/actions/workflows/campus-orientation.yml)。0.3.0 新增手机号变更与密码找回流程，CI 正在验收。
+**0.3.0 CI：** [Run #47640460083](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640460083) 全部通过：Flag Manifest / 静态身份绑定约束、OTP 单元测试、第一题 HTTP 验收、普通业务 HTTP、桌面 Chromium 和重启持久化。镜像 230,781,346 bytes；运行样本 16.79 MiB / 384 MiB、11 PIDs。第二题完整跨账号 E2E 尚未通过自动化验证。
 
 ## 2. 测试账号
 
@@ -71,7 +71,7 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 | Challenge | 业务入口 | 核心考点 | 状态 |
 |---|---|---|---|
 | [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移 | 0.2.0 CI 通过 |
-| [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 0.3.0 CI 验收中 |
+| [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 路由与静态约束 CI 通过；完整链 E2E 待补 |
 
 注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前登录学生自己的测试短信。
 
@@ -79,6 +79,6 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 
 - 高校迎新流程来自 ORIENTATION_SYSTEM_RESEARCH.md 中记录的官方指南研究。
 - 页面、业务流程和 Node.js 应用由 TTP 自行实现，不声称复刻某所高校的私有系统。
-- SMS Alert CVE-2026-15014 仅作为手机号验证状态绑定缺陷的来源依据；本应用是报告驱动的教学重建，不是 SMS Alert 插件本身。
+- SMS Alert CVE-2026-15014 作为手机号验证状态绑定问题的研究来源；本题是 TTP 自行设计的目标账号绑定改编，不是 SMS Alert 插件本身，也不声称复现其原始代码。
 - 不包含真实招生名单、身份证号码、真实手机号或真实学生信息。
 - 默认凭据 Challenge 是 TTP 自行设计的合成账号迁移缺陷，不声称复现第三方 CVE。

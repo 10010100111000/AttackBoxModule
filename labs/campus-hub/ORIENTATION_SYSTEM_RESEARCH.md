@@ -439,4 +439,4 @@ OTP 爆破、限流绕过与手机号身份绑定必须分成不同根因，不�
 
 ---
 
-**实现状态（2026-12-06）：** Campus Orientation 0.1.0 基础业务 CI 已通过；0.2.0 第一题“新生初始凭据”已通过独立 HTTP Challenge、Flag Manifest、OTP、桌面 Chromium 和重启持久化 CI（[Run #47634209206](https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206)）。镜像 230,763,882 bytes，运行样本 16.94 MiB / 384 MiB、11 PIDs。0.3.0 已增加第二题“手机验证身份绑定”：手机号变更时 OTP 仍绑定当前 Session，但最终处理器没有将验证账号与提交学号对应的目标账号比较，后续通过正常密码找回流程形成业务影响。第二题的完整 CI 验收中；人工页面/安全复核和跨技术栈 OIDC 尚未完成。不得将两道 Challenge 通过等同于整台 Lab 完成。
+**实现状态（2026-12-06）：** Campus Orientation 0.1.0 基础业务与 0.2.0 第一题“新生初始凭据”均已通过 CI。0.3.0 新增第二题“手机验证身份绑定”，[Run #47640460083](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640460083) 全部通过：Flag Manifest、第二题身份绑定静态约束、OTP 单元测试、第一题独立 HTTP、普通业务 HTTP、桌面 Chromium 和重启持久化。镜像 230,781,346 bytes，运行样本 16.79 MiB / 384 MiB、11 PIDs。第二题的跨账号手机号变更→密码找回→目标通知完整玩家链尚未有自动化 E2E 证据；人工页面/安全复核和跨技术栈 OIDC 也尚未完成。不得将静态约束与普通业务 CI 通过等同于第二题完整攻击链已验收，更不得将两道 Challenge 通过等同于整台 Lab 完成。
