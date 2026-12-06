@@ -13,6 +13,7 @@ su -s /bin/sh -c '
   cd /home/jeremy/docker/previous
   export DOCS_FLAG="$(cat /opt/previous/flags/web.txt)"
   export NEXTAUTH_URL="http://previous.test"
+  export NEXTAUTH_URL_INTERNAL="http://127.0.0.1:3000"
   export NEXTAUTH_SECRET="previousjs-session-secret-for-local-training"
   export NODE_ENV="production"
   export PORT="3000"
