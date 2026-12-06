@@ -41,16 +41,16 @@ test('test SMS inbox is isolated by browser session',async()=>{
 
 test('wrong OTP attempts are counted and capped',async()=>{
   const phone='13800000087';
-  await sendOtp(phone,'unit-test-single-use',accountId,sessionHash);
-  for(let i=0;i<5;i++)assert.equal(verifyOtp(phone,'unit-test','999999',accountId,sessionHash),null);
+  await sendOtp(phone,'unit-test-attempt-cap',accountId,sessionHash);
+  for(let i=0;i<5;i++)assert.equal(verifyOtp(phone,'unit-test-attempt-cap','999999',accountId,sessionHash),null);
   const row=db.prepare('SELECT attempts FROM otp_challenges WHERE phone=? ORDER BY id DESC LIMIT 1').get(phone);
   assert.equal(row.attempts,5);
 });
 
 test('resend cooldown is enforced per phone and purpose',async()=>{
   const phone='13800000086';
-  await sendOtp(phone,'unit-test-single-use',accountId,sessionHash);
-  await assert.rejects(()=>sendOtp(phone,'unit-test-single-use',accountId,sessionHash),/频繁/);
+  await sendOtp(phone,'unit-test-phone-cooldown',accountId,sessionHash);
+  await assert.rejects(()=>sendOtp(phone,'unit-test-phone-cooldown',accountId,sessionHash),/频繁/);
 });
 
 
