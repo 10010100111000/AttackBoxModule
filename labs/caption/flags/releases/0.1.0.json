@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0",
+  "generated_at": "2026-12-06T18:00:00+08:00",
+  "flags": {
+    "web": "TTP{caption_web_6e2c9d1f7a4b8c03d5e6f102}",
+    "proxy": "TTP{caption_proxy_91a3f6c8d2e4075b6a1c9e30}",
+    "user": "TTP{caption_user_4b7e2a9c0d6f8135e4a2c7b9}",
+    "root": "TTP{caption_root_c83d1f5a7b209e64d3a6f018}"
+  },
+  "notes": "Immutable initial release for the Caption TTP reconstruction. TTP added Web and Proxy checkpoints; User and Root remain the Linux account boundaries."
+}
