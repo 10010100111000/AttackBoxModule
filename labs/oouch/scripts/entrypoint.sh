@@ -5,6 +5,8 @@ umask 027
 mkdir -p /run/sshd /run/mysqld /run/dbus /run/oouch /var/lib/mysql /var/lib/oouch /srv/ftp
 chown mysql:mysql /run/mysqld /var/lib/mysql
 chmod 0755 /run/sshd /run/dbus /run/oouch
+# The authorization uWSGI process runs as www-data and binds its Unix socket here.
+chown www-data:www-data /run/oouch
 
 if ! grep -q 'consumer.oouch.htb' /etc/hosts; then
     echo '127.0.0.1 consumer.oouch.htb authorization.oouch.htb callback.oouch.test' >> /etc/hosts
