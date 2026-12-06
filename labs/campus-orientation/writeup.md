@@ -1,11 +1,14 @@
-# 新生初始凭据 — 官方题解
+# Campus Orientation — 官方题解
 
+<!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 应用与测试起点
 
 Campus Orientation 是 TTP 学院的新生网上预报到系统，采用 Node.js 22、Express 5 和 SQLite。公开区域包括迎新首页、入学指南、新生名单公示和常见问题；登录后的学生区域包括录取信息、通知消息、资料确认、抵校登记和绿色通道。
 
 所有学生姓名、考生号、学号和手机号均为 TTP 虚构数据。本题不针对任何真实高校账号，也不应将其测试方法用于真实学校系统。
+<!-- TTP-WRITEUP:COMMON:END -->
 
+<!-- TTP-WRITEUP:STAGE:BEGIN orientation-default-credentials -->
 ## 发现账号格式与初始密码规则
 
 先访问迎新指南，确认本科生使用考生号、研究生使用学号。指南还说明，初始密码为迎新登录账号的后六位。
@@ -43,16 +46,9 @@ Flag 不是由登录接口直接返回，也不是从静态文件中读取，而
 ## 题目边界
 
 本题使用 TTP 自己设计的合成账号数据与业务迁移缺陷，不声称复现某一所高校或第三方产品的 CVE。公开高校指南仅用于支持“考生号/学号登录、确定性初始密码、首次激活和后续统一身份认证”等业务模型的真实性。
+<!-- TTP-WRITEUP:STAGE:END orientation-default-credentials -->
 
-
----
-
-# 手机验证身份绑定 — 官方题解
-
-## 应用与测试起点
-
-本题位于 TTP 学院 Campus Orientation 新生迎新系统。先完成“新生初始凭据”题目，使用历史导入账号进入个人迎新工作台。所有身份和号码均为虚构数据。
-
+<!-- TTP-WRITEUP:STAGE:BEGIN orientation-phone-binding -->
 ## 手机号变更流程
 
 进入“手机号变更”，系统向用户提交的新手机号发送 OTP。玩家通过登录后专属的实验短信收件箱查看当前账号、当前 Session 发起的测试短信，完成新手机号验证。
@@ -88,3 +84,4 @@ OTP 验证状态保存在当前 Session 中，并且记录了验证账号和手�
 最终处理器必须确认 verified_account_id 与 target.account_id 完全一致。不能依赖客户端隐藏字段，也不能仅凭“当前 Session 已经验证过手机”就授权修改任意学生记录。
 
 本题参考 [SMS Alert CVE-2026-15014 / GHSA-6h5p-ffrw-w4fc](https://github.com/advisories/GHSA-6h5p-ffrw-w4fc)，但不是原插件源码复现。原漏洞无需登录，根因是 Session 中的手机号验证布尔状态没有绑定到实际验证的手机号；TTP 版本要求先完成第一道题，保留 OTP 对账号、手机号、用途和 Session 的绑定，仅在最终手机号变更时遗漏已验证账号与目标账号的比较。因此这是一道同类身份绑定缺陷的教学改编，而非声称复现原 CVE。
+<!-- TTP-WRITEUP:STAGE:END orientation-phone-binding -->
