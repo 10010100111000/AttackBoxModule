@@ -57,6 +57,19 @@ jobs:
           exit 1
       - name: Player-side HTTP acceptance
         run: python3 labs/campus-orientation/tests/e2e.py
+      - name: Install desktop browser
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+      - name: Desktop Chromium UI acceptance
+        run: python3 labs/campus-orientation/tests/browser.py
+      - name: Upload desktop screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-orientation-desktop-browser
+          path: artifacts/campus-orientation-*-desktop.png
+          if-no-files-found: ignore
       - name: Restart and verify persistence
         run: |
           docker restart campus-orientation-ci
