@@ -25,6 +25,16 @@ curl -fsS -H "$host_header" "$base/login" -c /tmp/caption-margo.cookies \
 curl -fsS -H "$host_header" "$base/home" -b /tmp/caption-margo.cookies | grep -Fq 'Margo Silva'
 curl -fsS -H "$host_header" "$base/firewalls" -b /tmp/caption-margo.cookies | grep -Fq 'fw-sao-01'
 curl -fsS -H "$host_header" "$base/routers" -b /tmp/caption-margo.cookies | grep -Fq 'rtr-sao-core-01'
+curl -fsS -H "$host_header" "$base/routers?q=core" -b /tmp/caption-margo.cookies | grep -Fq 'rtr-sao-core-01'
+if curl -fsS -H "$host_header" "$base/routers?q=core" -b /tmp/caption-margo.cookies | grep -Fq 'rtr-lon-edge-01'; then
+  echo "Router search returned a non-matching device" >&2
+  exit 1
+fi
+curl -fsS -H "$host_header" "$base/firewalls?site=London" -b /tmp/caption-margo.cookies | grep -Fq 'fw-lon-01'
+if curl -fsS -H "$host_header" "$base/firewalls?site=London" -b /tmp/caption-margo.cookies | grep -Fq 'fw-sao-01'; then
+  echo "Firewall site filter returned a non-matching device" >&2
+  exit 1
+fi
 
 # Confirm the normal support workflow persists data for the logged-in user.
 curl -fsS -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies -c /tmp/caption-margo.cookies \
