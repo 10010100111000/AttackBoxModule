@@ -68,6 +68,8 @@ def main():
     login(victim,VICTIM,VICTIM[-6:])
     _,victim_activation=request(victim,"/activate")
     assert "周亦宁" in victim_activation
+    _,victim_inbox=request(victim,"/lab/sms-inbox")
+    assert "验证码为" not in victim_inbox, "a student must not read another student's test SMS"
 
     finance=browser()
     login(finance,"finance_li","FinanceDemo2026!")

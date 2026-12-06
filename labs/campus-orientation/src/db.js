@@ -14,6 +14,8 @@ db.exec([
 "CREATE TABLE IF NOT EXISTS otp_challenges (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, session_hash TEXT NOT NULL, phone TEXT NOT NULL, purpose TEXT NOT NULL, code_hash TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL, consumed_at INTEGER, created_at INTEGER NOT NULL);",
 "CREATE INDEX IF NOT EXISTS idx_otp_scope ON otp_challenges(account_id,session_hash,phone,purpose,created_at);",
 "CREATE TABLE IF NOT EXISTS sms_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 1);",
+"CREATE TABLE IF NOT EXISTS student_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL, message_type TEXT NOT NULL DEFAULT 'notice', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
+"CREATE INDEX IF NOT EXISTS idx_student_messages_account ON student_messages(account_id,created_at);",
 "CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, account_id INTEGER REFERENCES accounts(id) ON DELETE CASCADE, csrf_token TEXT NOT NULL, mobile_verified INTEGER NOT NULL DEFAULT 0, verified_account_id INTEGER REFERENCES accounts(id), verified_phone TEXT, verified_challenge_id INTEGER REFERENCES otp_challenges(id), expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);",
 "CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);",
 "CREATE TABLE IF NOT EXISTS green_channel_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL REFERENCES accounts(id), reason TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', reviewed_by INTEGER REFERENCES accounts(id), reviewed_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);",
@@ -40,26 +42,40 @@ function addAccount(username,name,role,department,password,status){
     .run(username,name,role,department,hashPassword(password),status,status==='pending_activation'?1:0);
   return Number(result.lastInsertRowid);
 }
+const DEFAULT_CREDENTIAL_FLAG='TTP{n7q4m2x6r5v3c8ap}';
+
 function seed(){
-  if(Number(db.prepare('SELECT COUNT(*) AS n FROM accounts').get().n)>0)return;
-  const students=[
-    {username:'20261234567890',name:'林知远',type:'本科',candidate:'20261234567890',number:'2026010201',phone:'13800000099',dept:'信息工程学院',building:'明德苑 3 号楼',room:'402',code:'TTP26-UG-0001'},
-    {username:'20261234567891',name:'周亦宁',type:'本科',candidate:'20261234567891',number:'2026010202',phone:'13800000001',dept:'人文学院',building:'明德苑 5 号楼',room:'218',code:'TTP26-UG-0002'},
-    {username:'2026003001',name:'沈嘉禾',type:'研究生',candidate:null,number:'2026003001',phone:'13800000002',dept:'信息工程学院',building:'研究生公寓 2 号楼',room:'506',code:'TTP26-GR-0001'}
-  ];
-  const insert=db.prepare('INSERT INTO students(account_id,admission_type,candidate_no,student_no,phone,cohort,dorm_building,dorm_room,registration_code) VALUES(?,?,?,?,?,?,?,?,?)');
-  for(const s of students){
-    const id=addAccount(s.username,s.name,'student',s.dept,s.username.slice(-6),'pending_activation');
-    insert.run(id,s.type,s.candidate,s.number,s.phone,'2026 级',s.building,s.room,s.code);
-    db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'admission_imported','招生数据导入，等待新生完成账号激活')").run(id);
+  const insertStudent=db.prepare('INSERT OR IGNORE INTO students(account_id,admission_type,candidate_no,student_no,phone,cohort,dorm_building,dorm_room,registration_code) VALUES(?,?,?,?,?,?,?,?,?)');
+  if(Number(db.prepare('SELECT COUNT(*) AS n FROM accounts').get().n)===0){
+    const students=[
+      {username:'20261234567890',name:'林知远',type:'本科',candidate:'20261234567890',number:'2026010201',phone:'13800000099',dept:'信息工程学院',building:'明德苑 3 号楼',room:'402',code:'TTP26-UG-0001'},
+      {username:'20261234567891',name:'周亦宁',type:'本科',candidate:'20261234567891',number:'2026010202',phone:'13800000001',dept:'人文学院',building:'明德苑 5 号楼',room:'218',code:'TTP26-UG-0002'},
+      {username:'2026003001',name:'沈嘉禾',type:'研究生',candidate:null,number:'2026003001',phone:'13800000002',dept:'信息工程学院',building:'研究生公寓 2 号楼',room:'506',code:'TTP26-GR-0001'}
+    ];
+    for(const s of students){
+      const id=addAccount(s.username,s.name,'student',s.dept,s.username.slice(-6),'pending_activation');
+      insertStudent.run(id,s.type,s.candidate,s.number,s.phone,'2026 级',s.building,s.room,s.code);
+      db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'admission_imported','招生数据导入，等待新生完成账号激活')").run(id);
+    }
+    const staff=[
+      ['admission_zhou','周老师','admissions','招生办公室','AdmissionDemo2026!'],
+      ['counselor_chen','陈老师','counselor','信息工程学院','CounselorDemo2026!'],
+      ['finance_li','李老师','finance','财务处','FinanceDemo2026!'],
+      ['checkin_wang','王老师','checkin','迎新服务中心','CheckinDemo2026!'],
+      ['orientation_admin','迎新管理员','admin','信息化办公室','OrientationAdmin2026!']
+    ];
+    for(const s of staff)addAccount(s[0],s[1],s[2],s[3],s[4],'active');
   }
-  const staff=[
-    ['admission_zhou','周老师','admissions','招生办公室','AdmissionDemo2026!'],
-    ['counselor_chen','陈老师','counselor','信息工程学院','CounselorDemo2026!'],
-    ['finance_li','李老师','finance','财务处','FinanceDemo2026!'],
-    ['checkin_wang','王老师','checkin','迎新服务中心','CheckinDemo2026!'],
-    ['orientation_admin','迎新管理员','admin','信息化办公室','OrientationAdmin2026!']
-  ];
-  for(const s of staff)addAccount(s[0],s[1],s[2],s[3],s[4],'active');
+
+  // Synthetic legacy import: the migration marked this student active but
+  // did not rotate the predictable initial password or require a password change.
+  let legacy=db.prepare('SELECT id FROM accounts WHERE username=?').get('20261234567892');
+  if(!legacy){
+    const id=addAccount('20261234567892','许明澈','student','信息工程学院','567892','active');
+    insertStudent.run(id,'本科','20261234567892','2026010203','13800000003','2026 级','明德苑 3 号楼','403','TTP26-UG-0003');
+    db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'legacy_import_activated','旧批次迁移时账号被标记为已激活，但未轮换初始密码')").run(id);
+    db.prepare('INSERT INTO student_messages(account_id,title,body,message_type) VALUES(?,?,?,?)')
+      .run(id,'迎新系统迁移核对通知','你的迎新账号已从旧批次导入。请在报到前核对个人资料。迁移核对标记：'+DEFAULT_CREDENTIAL_FLAG,'system');
+  }
 }
 seed();

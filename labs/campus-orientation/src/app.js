@@ -1,7 +1,7 @@
 import express from 'express';
 import { db, hashPassword, verifyPassword } from './db.js';
 import { loadSession, rotateSession, destroySession, setMobileVerified, requireCsrf, requireStudent, requireActive, requireRole } from './security.js';
-import { sendOtp, verifyOtp, getTestInbox, TEST_PHONE } from './sms.js';
+import { sendOtp, verifyOtp, getTestInbox } from './sms.js';
 
 const app=express();
 app.disable('x-powered-by');
@@ -23,9 +23,9 @@ function page(req,res,title,content,status=200){res.status(status).send(layout(r
 function layout(req,title,content){
   const u=req.user;
   let nav=[];
-  if(!u)nav=[['/','迎新首页'],['/guide','报到指南'],['/faq','常见问题'],['/login','新生登录']];
-  else if(u.role==='student'&&u.status!=='active')nav=[['/activate','账号激活']];
-  else if(u.role==='student')nav=[['/portal','我的迎新'],['/portal/profile','资料确认'],['/portal/arrival','抵校登记'],['/portal/green-channel','绿色通道']];
+  if(!u)nav=[['/','迎新首页'],['/guide','报到指南'],['/admission-roster','新生名单公示'],['/faq','常见问题'],['/login','新生登录']];
+  else if(u.role==='student'&&u.status!=='active')nav=[['/activate','账号激活'],['/lab/sms-inbox','实验短信']];
+  else if(u.role==='student')nav=[['/portal','我的迎新'],['/portal/messages','通知消息'],['/portal/profile','资料确认'],['/portal/arrival','抵校登记'],['/portal/green-channel','绿色通道'],['/lab/sms-inbox','实验短信']];
   else nav=[['/staff','工作台'],['/staff/students','新生名单']]
     .concat(['counselor','admin'].includes(u.role)?[['/staff/review','资料审核']]:[])
     .concat(['finance','admin'].includes(u.role)?[['/staff/finance','财务审核']]:[])
@@ -67,8 +67,14 @@ app.get('/',(req,res)=>page(req,res,'迎新首页',
   '<div class="section-head"><div><div class="eyebrow">START HERE</div><h2>新生报到服务</h2></div><span class="muted">按流程逐项完成即可</span></div>'+
   '<div class="cards"><a class="card" href="/guide"><span class="card-icon">01</span><h3>入学须知</h3><p>了解报到时间、材料清单和办理步骤。</p></a><a class="card" href="/login"><span class="card-icon">02</span><h3>网上预报到</h3><p>确认录取资料、联系方式与抵校行程。</p></a><a class="card" href="/faq"><span class="card-icon">03</span><h3>新生常见问题</h3><p>查询缴费、住宿、绿色通道等事项。</p></a></div>'+
   '<section class="notice"><div><div class="eyebrow">IMPORTANT NOTICE</div><h2>2026 级新生报到安排</h2><p>请在抵校前完成网上信息确认。需要办理绿色通道的同学，请提前提交申请并留意审核结果。</p></div><a href="/guide">查看完整安排 →</a></section>'));
+app.get('/admission-roster',(req,res)=>{
+  const rows=db.prepare('SELECT a.display_name,a.department,s.admission_type,s.candidate_no,s.student_no FROM accounts a JOIN students s ON s.account_id=a.id ORDER BY s.student_no').all();
+  page(req,res,'新生名单公示','<h1>2026 级新生报到账号公示</h1><p class="lead">以下为 TTP 学院迎新系统使用的虚构演示名单。请根据录取类型确认登录账号。</p>'+
+    table(['姓名','录取类型','迎新登录账号','学院'],rows.map(s=>[h(s.display_name),h(s.admission_type),'<code class="login-id">'+h(s.candidate_no||s.student_no)+'</code>',h(s.department)]))+
+    '<div class="notice"><b>账号说明</b><p>本科新生使用考生号，研究生使用学号。初始密码规则请查看《新生入学报到指南》。名单仅用于 TTP 隔离靶场演示。</p></div>');
+});
 app.get('/guide',(req,res)=>page(req,res,'报到指南',
-  '<h1>新生入学报到指南</h1><p class="lead">请按以下步骤完成入学手续。网上预报到与现场核验是两个独立环节。</p>'+
+  '<h1>新生入学报到指南</h1><p class="lead">请按以下步骤完成入学手续。网上预报到与现场核验是两个独立环节。</p><p><a href="/admission-roster">查看 2026 级新生登录账号公示 →</a></p>'+
   '<div class="steps"><article><b>01</b><div><h3>登录迎新账号</h3><p>本科新生使用考生号，研究生使用学号。初始密码为录取账号后六位，首次登录需完成手机验证并设置个人密码。</p></div></article><article><b>02</b><div><h3>确认个人资料</h3><p>核对录取信息，补充联系方式、家庭联系人及抵校安排。</p></div></article><article><b>03</b><div><h3>查看缴费与住宿</h3><p>查询学费状态、宿舍分配；符合条件的同学可申请绿色通道。</p></div></article><article><b>04</b><div><h3>完成网上预报到</h3><p>提交资料后等待学院审核，审核通过后生成报到凭证。</p></div></article><article><b>05</b><div><h3>现场报到核验</h3><p>抵校后出示报到编号，由现场工作人员核验并完成注册。</p></div></article></div>'+
   '<div class="notice"><h3>办理时间</h3><p>网上预报到：2026 年 8 月 20 日至 9 月 5 日<br>现场报到：2026 年 9 月 6 日 08:00–18:00<br>地点：主校区迎新服务大厅</p></div>'));
 app.get('/faq',(req,res)=>page(req,res,'常见问题',
@@ -134,10 +140,17 @@ app.post('/logout',requireCsrf,(req,res)=>{destroySession(req,res);res.redirect(
 
 app.get('/portal',requireActive,requireStudent,(req,res)=>{
   const s=getStudent(req.user.id),online=statusNames[s.online_status]||s.online_status;
+  const messages=db.prepare('SELECT title,body FROM student_messages WHERE account_id=? ORDER BY id DESC LIMIT 2').all(req.user.id);
   page(req,res,'我的迎新','<div class="page-heading"><div><div class="eyebrow">STUDENT WORKSPACE</div><h1>你好，'+h(req.user.display_name)+'</h1><p class="lead">'+h(s.department)+' · '+h(s.cohort)+' · '+h(s.admission_type)+'新生</p></div><span class="pill">'+h(statusNames[s.onsite_status])+'</span></div>'+
     '<div class="stats"><div><b>'+h(online)+'</b><span>网上预报到</span></div><div><b>'+h(statusNames[s.tuition_status])+'</b><span>学费状态</span></div><div><b>'+h(statusNames[s.green_channel_status])+'</b><span>绿色通道</span></div></div>'+
     '<div class="grid two"><section class="panel"><h2>我的报到任务</h2><ul class="task-list"><li><span>个人资料确认</span><b>'+(s.phone&&s.guardian_phone?'已填写':'待完善')+'</b></li><li><span>抵校行程登记</span><b>'+(s.arrival_method?'已登记':'待登记')+'</b></li><li><span>网上预报到</span><b>'+h(online)+'</b></li><li><span>现场报到</span><b>'+h(statusNames[s.onsite_status])+'</b></li></ul><a class="primary button" href="/portal/profile">继续办理</a></section><section class="panel"><h2>录取与住宿信息</h2><p><span class="muted">学号</span><strong>'+h(s.student_no)+'</strong></p><p><span class="muted">报到编号</span><strong>'+h(s.registration_code)+'</strong></p><p><span class="muted">宿舍</span><strong>'+h(s.dorm_building)+' '+h(s.dorm_room)+' 室</strong></p><p><span class="muted">学院</span><strong>'+h(s.department)+'</strong></p></section></div>'+
+    '<section class="panel"><div class="section-head"><h2>我的通知</h2><a href="/portal/messages">查看全部 →</a></div>'+(messages.length?messages.map(m=>'<article><b>'+h(m.title)+'</b><p>'+h(m.body)+'</p></article>').join(''):alert('暂无新的迎新通知。'))+'</section>'+
     '<div class="notice"><b>下一步</b><p>'+(s.online_status==='online_complete'?'网上预报到已完成，请按通知安排到校办理现场核验。':'请完善个人资料与抵校安排，提交后等待学院审核。')+'</p></div>');
+});
+app.get('/portal/messages',requireActive,requireStudent,(req,res)=>{
+  const rows=db.prepare('SELECT title,body,message_type,created_at FROM student_messages WHERE account_id=? ORDER BY id DESC').all(req.user.id);
+  page(req,res,'通知消息','<h1>我的迎新通知</h1><p class="lead">以下通知仅属于当前登录的新生账号。</p>'+
+    (rows.length?table(['类型','标题','内容','时间'],rows.map(m=>[h(m.message_type==='system'?'系统通知':'迎新通知'),h(m.title),h(m.body),h(m.created_at)])):alert('暂无迎新通知。')));
 });
 app.get('/portal/profile',requireActive,requireStudent,(req,res)=>{
   const s=getStudent(req.user.id);
@@ -232,10 +245,12 @@ app.get('/staff/audit',requireRole('admin'),(req,res)=>{
   const rows=db.prepare('SELECT l.*,a.display_name FROM audit_logs l LEFT JOIN accounts a ON a.id=l.actor_id ORDER BY l.id DESC LIMIT 100').all();
   page(req,res,'操作审计','<h1>工作人员操作审计</h1>'+table(['时间','操作人','角色','动作','对象 ID','详情'],rows.map(r=>[h(r.created_at),h(r.display_name||'系统'),h(roleNames[r.actor_role]||r.actor_role),h(r.action),h(r.target_account_id||''),h(r.details)])));
 });
-app.get('/lab/sms-inbox',(req,res)=>{
-  const rows=getTestInbox();
-  page(req,res,'实验短信收件箱','<h1>实验短信收件箱</h1><p class="lead">这是隔离靶场提供的测试号码收件箱，只显示预置测试号码的投递消息，不属于真实运营商服务。</p><div class="notice">测试号码：'+h(TEST_PHONE)+'</div>'+
-    table(['时间','短信内容'],rows.map(m=>[new Date(m.created_at).toLocaleString('zh-CN'),h(m.body)])));
+app.get('/lab/sms-inbox',requireStudent,(req,res)=>{
+  const s=getStudent(req.user.id);
+  const rows=getTestInbox(s.phone);
+  const masked=s.phone.slice(0,3)+'****'+s.phone.slice(-4);
+  page(req,res,'实验短信收件箱','<h1>实验短信收件箱</h1><p class="lead">仅展示当前登录账号登记手机号的隔离测试短信，不会读取其他新生的短信。</p><div class="notice">当前账号手机号：'+h(masked)+'</div>'+
+    (rows.length?table(['时间','短信内容'],rows.map(m=>[new Date(m.created_at).toLocaleString('zh-CN'),h(m.body)])):alert('当前账号暂无测试短信。')));
 });
 app.use((req,res)=>page(req,res,'页面不存在',alert('没有找到这个页面。','error')+'<a href="/">返回首页</a>',404));
 app.use((error,req,res,next)=>{

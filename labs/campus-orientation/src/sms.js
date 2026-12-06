@@ -3,7 +3,6 @@ import { db } from './db.js';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const normalize=value=>String(value||'').replace(/[^\d+]/g,'');
-const TEST_PHONE=process.env.TEST_SMS_PHONE||'13800000099';
 
 async function deliver(phone,body){
   if(process.env.SMS_TRANSPORT==='twilio'){
@@ -44,7 +43,7 @@ export function verifyOtp(phone,purpose,code,accountId,sessionHash){
     .run(Date.now(),row.id,accountId,sessionHash,phone,purpose,Date.now());
   return Number(result.changes)===1?{id:Number(row.id),phone}:null;
 }
-export function getTestInbox(){
-  return db.prepare('SELECT id,phone,body,created_at FROM sms_messages WHERE phone=? ORDER BY id DESC LIMIT 30').all(TEST_PHONE);
+export function getTestInbox(phone){
+  return db.prepare('SELECT id,phone,body,created_at FROM sms_messages WHERE phone=? ORDER BY id DESC LIMIT 30').all(normalize(phone));
 }
-export {TEST_PHONE,normalize};
+export {normalize};
