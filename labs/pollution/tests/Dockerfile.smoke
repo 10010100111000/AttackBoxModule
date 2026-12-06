@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl redis-tools openssh-client mariadb-client netcat-openbsd \
+ && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir requests
+WORKDIR /tests
+COPY acceptance.py /tests/acceptance.py
+RUN grep -q "direct_upload = requests.get" /tests/acceptance.py
+ENTRYPOINT ["python", "/tests/acceptance.py"]
