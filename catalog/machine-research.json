@@ -377,12 +377,11 @@
         ],
         "merge_status": "merged_main_ghcr_published",
         "verification": {
-          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
-          "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
-          "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922",
-          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
+          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010582",
+          "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010661",
+          "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010617"
         },
-        "note": "PR #245 已合并 main。PR-head 完整玩家侧 E2E、服务 Smoke、Challenge/Manifest 一致性与 Lab Writeup 一致性均通过；合并后 main 上的服务 Smoke #47683502552 也通过。GHCR 最新 latest 与不可变 commit 镜像已发布。User/Root 两枚 Flag、两道 Challenge，共用一台 Lab 镜像。Worker 部署不在本次任务范围。",
+        "note": "PR #245 merged into main as 47023e4871c2f9b4bb713b260dbc11b70b565ae4. Final integration-branch validation #47683010661 (independent player path), #47683010582 (service smoke plus Challenge/Manifest consistency), and #47683010617 (writeup consistency) all passed. The validated tree and merged PR tree have identical Docker target, tests, fixed Flags, Challenge descriptions and generated writeups; only CI branch filters and release metadata differ. GHCR latest and immutable image tags published in #47682781557. Worker deployment is out of scope.",
         "pr_number": 245,
         "merge_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
