@@ -50,17 +50,7 @@ RUN set -eux; \
       --disable-nls; \
     make -j2; \
     make install DESTDIR=/out; \
-    mkdir -p /out/etc /out/usr/local/etc; \
-    printf '%s\n' \
-      'Plugin sudoers_policy /usr/libexec/sudo/sudoers.so' \
-      'Plugin sudoers_io /usr/libexec/sudo/sudoers.so' \
-      'Plugin sudoers_audit /usr/libexec/sudo/sudoers.so' \
-      > /out/etc/sudo.conf; \
-    printf '%s\n' \
-      'Plugin sudoers_policy /usr/local/libexec/sudo/sudoers.so' \
-      'Plugin sudoers_io /usr/local/libexec/sudo/sudoers.so' \
-      'Plugin sudoers_audit /usr/local/libexec/sudo/sudoers.so' \
-      > /out/usr/local/etc/sudo.conf
+    # Keep each upstream build's generated sudo.conf and plugin paths unchanged.
 
 FROM debian:trixie-slim
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
@@ -71,7 +61,7 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
       bash ca-certificates curl gcc libc6-dev \
-      openssh-server strongswan strongswan-starter \
+      openssh-server strongswan strongswan-charon strongswan-starter \
       libstrongswan-standard-plugins libcharon-extra-plugins \
       tftpd-hpa squid procps iproute2 netcat-openbsd; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
@@ -81,8 +71,6 @@ RUN set -eux; \
     install -d -o root -g root -m 0755 /etc/squid
 
 COPY --from=sudo-build /out/usr/ /usr/
-COPY --from=sudo-build /out/etc/sudo.conf /etc/sudo.conf
-COPY --from=sudo-build /out/usr/local/etc/sudo.conf /usr/local/etc/sudo.conf
 COPY config/ipsec.conf /etc/ipsec.conf
 COPY config/ipsec.secrets /etc/ipsec.secrets
 COPY config/sshd_config /etc/ssh/sshd_config
@@ -107,6 +95,7 @@ RUN set -eux; \
     chmod 4755 /usr/bin/sudo /usr/local/bin/sudo; \
     /usr/bin/sudo -V | grep -q '1.9.13p3'; \
     /usr/local/bin/sudo -V | grep -q '1.9.17'; \
+    test -x /usr/lib/ipsec/charon; \
     visudo -cf /etc/sudoers; \
     sshd -t; \
     ipsec --version >/dev/null
