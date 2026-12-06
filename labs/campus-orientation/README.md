@@ -4,6 +4,7 @@
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
+**分支基线：** 2026-12-07 已将 main 的 `5da759608d547d48a413888ea99f5a3c42cd98e8` 同步到 `lab/campus-hub-sso`；合并提交为 `3ca95bcadb154efc67949c7d1b0576e29da03302`。课程目录保留了 Pollution、CampusHub 与 Campus Orientation 三项记录。该同步不代表已创建 PR 或合并到 main。  
 **数据：** 所有姓名、考生号、学号、手机号和业务记录均为 TTP 虚构测试数据。
 
 ## 1. 玩家入口
