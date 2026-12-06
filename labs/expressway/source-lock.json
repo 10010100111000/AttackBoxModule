@@ -111,9 +111,14 @@
       "tag": "v1.9.17",
       "commit": "84e7ca6752a2d3a32452adee177d1f57421dd814"
     },
-    "strongswan": "Debian Trixie strongswan-charon + strongswan-starter + libstrongswan-standard-plugins + libcharon-extra-plugins; strongswan metapackage alone selects the newer charon-systemd stack and does not provide /usr/lib/ipsec/charon required by ipsec.conf.",
-    "tftpd_hpa": "Debian Trixie package; exact dpkg version recorded by CI",
-    "openssh_server": "Debian Trixie package; version recorded by CI"
+    "strongswan": "Debian Trixie strongswan-charon 6.0.1-6+deb13u7 + strongswan-starter + libstrongswan-standard-plugins + libcharon-extra-plugins; strongswan metapackage alone selects the newer charon-systemd stack and does not provide /usr/lib/ipsec/charon required by ipsec.conf.",
+    "tftpd_hpa": "Debian Trixie tftpd-hpa 5.2+20240610-3; original source service version not established.",
+    "openssh_server": {
+      "package": "openssh-server",
+      "version": "1:10.0p1-7+deb13u4",
+      "source_observation": "10.0p2 Debian-8",
+      "boundary": "Debian 13 Trixie repository provides 10.0p1-7+deb13u4 in the reconstruction. SSH is used only for the observed credential-reuse foothold; no SSH vulnerability is part of the source attack chain."
+    }
   },
   "reconstruction_boundaries": [
     "The reviewed public evidence establishes IKEv1 Aggressive Mode behavior but does not independently establish the original IKE daemon implementation; the reconstruction uses real strongSwan.",
