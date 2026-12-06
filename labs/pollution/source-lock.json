@@ -75,15 +75,24 @@
   "verification": {
     "image_build": "pass",
     "php_node_syntax": "pass",
+    "python_player_harness_syntax": "pass",
     "target_health": "pass",
     "mybb_first_boot_and_forum_seed": "pass",
     "flag_manifest_check": "pass",
-    "business_smoke_ci": "pending",
+    "business_smoke_ci": "pass",
+    "network_boundaries": "pass",
+    "flag_placement_and_permissions": "pass",
     "manual_player_path": "pending"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
     "manual_player_path_workflow": ".github/workflows/pollution-player-path.yml",
     "release_gate": "manual_player_path_must_pass_before_release"
+  },
+  "last_verified_smoke_run": {
+    "workflow": "Pollution smoke acceptance",
+    "run_id": 47617057962,
+    "commit": "5edb6eaa9f56938f7212a2a103c8269924406f22",
+    "result": "success"
   }
 }
