@@ -73,10 +73,10 @@
     ],
     "sudoers_host_policy": {
       "host_aliases": [
-        "expressway.htb",
         "offramp.expressway.htb"
       ],
-      "intended_policy": "ike is permitted passwordless root on offramp.expressway.htb but explicitly excluded on expressway.htb"
+      "current_host": "expressway.htb",
+      "intended_policy": "ike has passwordless root permissions only on offramp.expressway.htb; there is no matching ike rule for expressway.htb"
     },
     "root_paths": [
       {
@@ -118,7 +118,8 @@
     "The Cisco configuration is a compact reconstruction of the publicly shown ciscortr.cfg excerpt. The public writeup redacts enable, local-user, console and VTY secrets; the Lab leaves these masked instead of inventing values.",
     "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The strongSwan implementation may advertise additional NAT-T/fragmentation capabilities that are not asserted as original machine observations.",
     "The strongSwan responder uses a wildcard PSK selector because IKEv1 Aggressive Mode PSK lookup occurs before the initiator identity is decrypted. This preserves the intended real hash-capture behavior while keeping the server identity fixed as ike@expressway.htb.",
-    "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs."
+    "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs.",
+    "Sudoers host lists are comma-separated alternatives, not an AND expression. The ike rule is therefore scoped to the single OFFRAMP host alias; adding a negated PROD alias with a comma would accidentally grant access on the current host too."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
