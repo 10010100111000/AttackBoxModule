@@ -53,6 +53,13 @@ def main():
     }, "board configuration")
     admin_password = secrets.token_urlsafe(24)
     admin_fields = {
+        "bbname": "Collect Employee Forum",
+        "bburl": "http://forum.collect.htb",
+        "websitename": "Collect",
+        "websiteurl": "http://collect.htb",
+        "cookiedomain": ".collect.htb",
+        "cookiepath": "/",
+        "contactemail": "support@collect.htb",
         "adminuser": "forumadmin",
         "adminpass": admin_password,
         "adminpass2": admin_password,
