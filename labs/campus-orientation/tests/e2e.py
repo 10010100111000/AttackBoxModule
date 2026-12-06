@@ -70,6 +70,14 @@ def main():
     assert "2026010201" in portal
     assert "周亦宁" not in portal
 
+    # Verify the active legacy-import foothold and its account-scoped Flag.
+    legacy=browser()
+    login(legacy,"20261234567892","567892")
+    _,legacy_portal=request(legacy,"/portal")
+    assert "许明澈" in legacy_portal
+    _,legacy_messages=request(legacy,"/portal/messages")
+    assert DEFAULT_FLAG in legacy_messages
+
     victim=browser()
     login(victim,VICTIM,VICTIM[-6:])
     _,victim_activation=request(victim,"/activate")
@@ -97,6 +105,9 @@ def main():
     login(counselor,"counselor_chen","CounselorDemo2026!")
     _,review=request(counselor,"/staff/review")
     assert "新生资料审核" in review
+    _,counselor_roster=request(counselor,"/staff/students")
+    assert "林知远" in counselor_roster
+    assert "周亦宁" not in counselor_roster, "counselors must not see students from another department"
     try:
         request(counselor,"/staff/finance")
         raise AssertionError("counselor session must not access finance")
