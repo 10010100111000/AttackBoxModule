@@ -90,11 +90,11 @@ jobs:
 
       - name: Run real desktop Chromium frontend acceptance
         env:
-          HEALTH_BASE_URL: http://127.0.0.1:18000
+          HEALTH_BASE_URL: http://health.test:18000
           HEALTH_WEBHOOK_URL: http://host.docker.internal:18080/webhook
           HEALTH_MONITORED_URL: http://host.docker.internal:18080/monitored
         run: |
-          docker run --name health-browser --network host \
+          docker run --name health-browser --network host --add-host health.test:127.0.0.1 \
             --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
             -e HEALTH_BASE_URL="$HEALTH_BASE_URL" \
             -e HEALTH_WEBHOOK_URL="$HEALTH_WEBHOOK_URL" \
