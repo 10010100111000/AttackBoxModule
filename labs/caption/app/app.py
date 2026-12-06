@@ -187,7 +187,7 @@ def routers():
     params = []
     if search:
         sql += " WHERE hostname LIKE ? OR site LIKE ? OR model LIKE ?"
-        term = "%" + search
+        term = "%" + search + "%"
         params = [term, term, term]
     sql += " ORDER BY site, hostname"
     rows = db.execute(sql, params).fetchall()
