@@ -113,7 +113,9 @@ This tracker separates completed work from partial evidence rather than counting
 
 - Expressway — confirmed by `labs/expressway/README.md` and `Dockerfile`: SSH, IKEv1/IPsec and TFTP only; no HTTP listener or player-facing website. Do not invent a frontend or add a mock HTTP service.
 
-- Funnel — confirmed by `labs/funnel/README.md` and `Dockerfile`: real vsftpd, OpenSSH and PostgreSQL only; no HTTP listener or player-facing website. The database is intentionally loopback-only and reached through SSH forwarding. Do not add a mock HTTP service.\n\n## Current working branch
+- Funnel — confirmed by `labs/funnel/README.md` and `Dockerfile`: real vsftpd, OpenSSH and PostgreSQL only; no HTTP listener or player-facing website. The database is intentionally loopback-only and reached through SSH forwarding. Do not add a mock HTTP service.
+
+## Current working branch
 
 - Branch: \`audit/main-frontend-review\`
 - BoardLight is complete on this branch; its changes originated from the closed, unmerged PR #243 and were corrected and verified by CI #105.
