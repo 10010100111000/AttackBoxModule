@@ -59,6 +59,19 @@ Flags are static, versioned and baked into the image. The generator synchronizes
 - The SQLite database contains the five documented user records and SHA-256 hashes. The Susan row uses a valid short policy-conforming CI fixture so the CPU-only Hashcat test completes quickly; the other four published hashes are retained. This difference is explicitly recorded in source-lock.json.
 - Susan is in the ordinary Ubuntu sudo group. No NOPASSWD rule or custom root helper is added.
 
+## Desktop frontend acceptance
+
+The consolidated audit workflow runs a separate non-root Chromium container on the target's Docker network, using a fixed **1440×1000 desktop viewport**. It verifies the actual server-rendered Sinatra pages and form behavior:
+
+- Home and About routes, navigation and calculator calls to action.
+- The five-row weighted-grade form, labels, field names, POST action and local CSS.
+- A normal weighted calculation and its rendered result.
+- The real validation response when weights do not total 100.
+- The original category allowlist rejection for ordinary input.
+- No browser JavaScript errors.
+
+Screenshots are retained as the `perfection-desktop-browser-evidence` CI artifact. This browser test does not attempt the SSTI; the independent HTTP → Hashcat → SSH → sudo test continues to verify the original vulnerable route and both Flags.
+
 ## Latest-main revalidation
 
 Merged to main in commit `c57939049814708940f62811ddcda918b918a02c` via PR #194. The latest main-branch HTTP -> Hashcat -> SSH -> sudo acceptance passed in [CI #47167560639](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639). The GHCR image was published in [CI #47167560565](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560565).
