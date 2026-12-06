@@ -77,7 +77,7 @@ bash labs/pollution/tests/run-player-path.sh
 
 It creates an internal Docker network, publishes no target ports, starts the target and runs the independent player-path client. It validates the forum attachment, role token, XXE, Redis session, PHP filter chain, FastCGI-to-victor, User Flag and Node.js prototype pollution to Root Flag.
 
-The `.github/workflows/pollution-player-path.yml` workflow is `workflow_dispatch` only. It is ready to use once merged to the default branch. The manual full-chain result is a release prerequisite and must not be confused with normal CI smoke results.
+The `.github/workflows/pollution-player-path.yml` workflow runs only when the player-path harness, vulnerable Node route or its own workflow changes, and also supports `workflow_dispatch`. This keeps full-chain tests out of ordinary push/PR smoke CI while ensuring exploit-path changes trigger a fresh full-chain run. The full-chain result is a release prerequisite and must not be confused with normal CI smoke results.
 
 ## Verification gates
 
