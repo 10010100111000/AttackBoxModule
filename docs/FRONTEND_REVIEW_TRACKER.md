@@ -109,7 +109,8 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 - BoardLight is complete on this branch; its changes originated from the closed, unmerged PR #243 and were corrected and verified by CI #105.
 - Cat is complete on this branch; the original public PHP application, browser-tested business workflows and vulnerable attack path remain intact.
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
-- Continue with Down next; then process the remaining Labs in the order recorded above.
+- PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
+- Continue with Delivery next; then process the remaining Labs in the order recorded above.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
