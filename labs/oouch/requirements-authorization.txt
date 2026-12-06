@@ -1,0 +1,6 @@
+# Reconstruction candidates, not verified original pins.
+Django==1.11.23
+django-oauth-toolkit==1.2.0
+oauthlib==2.1.0
+uWSGI==2.0.17.1
+mysqlclient==1.4.4

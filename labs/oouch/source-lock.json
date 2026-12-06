@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "platform": "HTB",
+    "id": "oouch",
+    "name": "Oouch",
+    "os": "Linux",
+    "difficulty": "Hard",
+    "release_date": "2020-02-29",
+    "source_url": "https://herolab.usd.de/hack-the-box-oouch-writeup/",
+    "original_source_code": "not found in public sources reviewed; reconstruct target-specific app code from public writeups and observed behavior"
+  },
+  "runtime": {
+    "python_base": "python:3.6.15-slim-buster",
+    "amd64_manifest_digest": "sha256:d59ee182c4629dd33b240b9bac1a6ff44276e79e66117eba17aed4016845d3b2",
+    "status": "reconstruction choice; historical Debian 10/Python 3.6 stack selected for compatibility with old Flask and Django OAuth Toolkit dependencies"
+  },
+  "components": {
+    "consumer": {
+      "flask": "1.0.2",
+      "flask_bootstrap": "3.3.7.1",
+      "flask_login": "0.4.1",
+      "flask_migrate": "2.5.2",
+      "flask_sqlalchemy": "2.4.0",
+      "flask_wtf": "0.14.2",
+      "uwsgi": "2.0.17.1",
+      "werkzeug": "0.14.1",
+      "requests": "2.20.1",
+      "geojson": "2.5.0",
+      "jsonschema": "2.6.0",
+      "simplejson": "3.16.0",
+      "mysqlclient": "1.4.4",
+      "evidence": "Direct versions reproduced by an independent public walkthrough of the original consumer requirements.txt."
+    },
+    "authorization": {
+      "django": "1.11.23",
+      "django_oauth_toolkit": "1.2.0",
+      "oauthlib": "2.1.0",
+      "uwsgi": "2.0.17.1",
+      "mysqlclient": "1.4.4",
+      "status": "reconstruction candidates, not confirmed original package versions",
+      "compatibility": "Django OAuth Toolkit 1.2.0 documents support for Django 1.8-1.11 and Python 2.7/3.4/3.5/3.6."
+    },
+    "infrastructure": {
+      "nginx": {
+        "version": "1.14.2",
+        "status": "observed original version"
+      },
+      "openssh": {
+        "version": "7.9p1 Debian 10+deb10u2",
+        "status": "observed original version"
+      },
+      "vsftpd": {
+        "version": null,
+        "status": "banner intentionally obscured; Nmap's 2.0.8+ was a guess, not a verified version"
+      },
+      "mysql": {
+        "version": null,
+        "status": "original has two MySQL containers; version not confirmed; reconstruction uses separate logical schemas on one daemon"
+      },
+      "dbus": {
+        "version": null,
+        "status": "original host system bus; reconstruction uses a private target-container system bus"
+      },
+      "iptables": {
+        "version": null,
+        "status": "original service calls iptables; no NET_ADMIN in target, so only command-injection behavior is validated"
+      }
+    }
+  },
+  "topology_deviations": [
+    "One Docker target image instead of original host plus four containers.",
+    "qtc-app is a separate Unix account reached through loopback-only SSH port 2222; this preserves the second SSH credential pivot but not a second Docker network namespace.",
+    "D-Bus service runs inside the target container and yields target-container UID 0, not Worker-host root.",
+    "One MariaDB daemon hosts separate Consumer and Authorization schemas/users instead of two MySQL containers."
+  ],
+  "references": {
+    "primary": "https://herolab.usd.de/hack-the-box-oouch-writeup/",
+    "independent": "https://zweilosec.github.io/posts/oouch/",
+    "additional": "https://moisestapia.github.io/htb-writeup-oouch/",
+    "dot_120_requirements": "https://django-oauth-toolkit.readthedocs.io/en/1.2.0/"
+  }
+}
