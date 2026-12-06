@@ -148,4 +148,4 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 - OTP 跨用途复用、重放、手机号变更和密码找回缺陷列为后续候选。
 - 当前代码应先保留安全基线：OTP 绑定账号、手机号、用途与发起 Session；最终激活只操作当前预报到身份。故意漏洞版本须单独设计和验收，不能让基础业务无意中出现身份混淆。
 
-实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整验收（#47634209206）。0.3.0 第二道手机号验证身份绑定 Challenge 的路由、Flag 与静态约束已通过 CI #47640460083；完整玩家侧 E2E 尚未自动化验收。人工复核和 OIDC 尚未交付。
+实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整验收（#47634209206）。0.3.0 第二道手机号验证身份绑定 Challenge 的路由、Flag 与静态约束已通过 CI #47640460083；CI #47679533724 已通过 OTP / 短信会话隔离单元测试、桌面 Chromium 和重启持久化；完整跨账号玩家链 E2E 仍未自动化验收。人工复核和 OIDC 尚未交付。

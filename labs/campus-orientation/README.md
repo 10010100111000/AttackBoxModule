@@ -21,7 +21,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.3.0 基线 CI：** [Run #47640866672](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640866672) 通过。后续改进包括新手机号验证表单、按账号与 Session 隔离的短信收件箱，以及更严格的第二题静态约束；这些改动等待新一轮 CI。镜像基线 230,781,346 bytes；运行样本 16.79 MiB / 384 MiB、11 PIDs。
+**0.3.0 CI：** [Run #47679533724](https://github.com/10010100111000/AttackBoxModule/actions/runs/47679533724) 通过：4 项 OTP / 短信单元测试、Flag 与 Challenge 静态检查、第一题 HTTP、普通业务 HTTP、桌面 Chromium、重启持久化。新增短信收件箱按 account_id + session_hash 隔离。镜像 230,789,629 bytes；运行样本 16.95 MiB / 384 MiB、11 PIDs。第二题完整跨账号业务链仍待独立玩家侧 E2E。
 
 ## 2. 测试账号
 
