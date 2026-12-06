@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - lab/htb-codeparttwo
-      - audit/main-frontend-review
+      - audit/main-frontend-review # consolidated frontend-review branch
     paths:
       - "labs/codeparttwo/**"
       - "scripts/generate_codeparttwo_release.py"
