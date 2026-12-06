@@ -8,7 +8,7 @@ FROM debian:12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends dbus dbus-bin iptables libsystemd0 procps util-linux && rm -rf /var/lib/apt/lists/* \
  && install -d -o root -g root -m 0755 /var/lib/oouch-dbus-prototype \
  && install -d -o root -g root -m 0755 /run/dbus \
- && sed '/<user>messagebus<\\/user>/d' /usr/share/dbus-1/system.conf > /etc/dbus-1/oouch-system.conf
+ && sed '/messagebus/d' /usr/share/dbus-1/system.conf > /etc/dbus-1/oouch-system.conf
 COPY --from=build /oouch-dbus-service /usr/local/sbin/oouch-dbus-service
 COPY htb.oouch.Block.conf /etc/dbus-1/system.d/htb.oouch.Block.conf
 COPY entrypoint.sh /usr/local/sbin/oouch-dbus-entrypoint
