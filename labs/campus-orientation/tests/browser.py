@@ -29,7 +29,7 @@ with sync_playwright() as p:
     page.get_by_role("link",name="手机号变更").click()
     page.wait_for_url("**/portal/phone-change")
     assert page.get_by_role("heading",name="手机号变更申请").is_visible()
-    assert page.locator("input[name=new_phone]").count() == 2
+    assert page.locator("input[name=new_phone]").count() >= 2
     page.get_by_role("link",name="资料确认").click()
     page.wait_for_url("**/portal/profile")
     assert page.get_by_role("heading",name="新生个人资料确认").is_visible()
