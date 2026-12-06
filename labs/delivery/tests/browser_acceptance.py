@@ -60,7 +60,7 @@ with sync_playwright() as playwright:
         require(page.get_by_role("link", name="Open Team Workspace").get_attribute("href") ==
                 "http://delivery.trytopwn.test:8065/", "Mattermost navigation is incorrect")
         require(page.get_by_role("link", name="Check Ticket Status").get_attribute("href") ==
-                "http://helpdesk.delivery.trytopwn.test/tickets.php", "Ticket status navigation is incorrect")
+                "http://helpdesk.delivery.trytopwn.test/view.php", "Ticket status navigation is incorrect")
         require(page.locator('a[href="#"]').count() == 0, "Landing page contains a dead placeholder link")
         page.screenshot(path=str(ARTIFACTS / "delivery-landing-desktop.png"), full_page=True)
 
@@ -74,10 +74,11 @@ with sync_playwright() as playwright:
         check_stylesheets(page, HELPDESK, minimum=1)
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-guest-form-desktop.png"), full_page=True)
 
-        # osTicket's public Check Ticket Status flow is view.php. login.php
-        # is the separate account sign-in screen and must not be mistaken for it.
+        # The landing page's Check Ticket Status CTA must enter osTicket's
+        # public guest access form, not the authenticated tickets.php route.
+        page.goto(LANDING + "/", wait_until="domcontentloaded", timeout=30000)
         page.get_by_role("link", name="Check Ticket Status", exact=True).click()
-        require(page.url.endswith("/view.php"), "Check Ticket Status did not open the native access-link form")
+        require(page.url == HELPDESK + "/view.php", "Landing Check Ticket Status CTA did not open the guest access form")
         status_form = page.locator("form#clientLogin")
         require(status_form.count() == 1, "osTicket Check Ticket Status form is missing")
         require(status_form.locator("#email, input[name='lemail']").count() == 1,
