@@ -1,4 +1,5 @@
 name: Pollution manual player-path validation
+# Temporary isolated branch trigger for credential-discovery acceptance.
 
 on:
   push:
