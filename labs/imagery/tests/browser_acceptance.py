@@ -33,7 +33,10 @@ def tiny_png():
 
 def notice(page, expected):
     box = page.locator("#notice")
-    box.filter(has_text=expected).wait_for(state="visible", timeout=10000)
+    try:
+        box.filter(has_text=expected).wait_for(state="visible", timeout=10000)
+    except Exception as error:
+        raise AssertionError("Expected notice '" + expected + "', got '" + box.inner_text() + "'") from error
 
 
 def upload(page, title, group):
@@ -45,7 +48,14 @@ def upload(page, title, group):
     page.locator("#uploadForm input[name='title']").fill(title)
     page.locator("#uploadForm select[name='group']").select_option(label=group)
     page.locator("#uploadForm textarea[name='description']").fill("Desktop frontend review image.")
-    page.locator("#uploadForm button[type='submit']").click()
+    with page.expect_response(
+        lambda response: response.url.endswith("/upload_image") and response.request.method == "POST",
+        timeout=15000,
+    ) as upload_response:
+        page.locator("#uploadForm button[type='submit']").click()
+    response = upload_response.value
+    if not response.ok:
+        raise AssertionError("Image upload API returned " + str(response.status) + ": " + response.text())
     notice(page, "Image uploaded successfully.")
     card = page.locator(".image-card").filter(has_text=title)
     card.wait_for(state="visible", timeout=15000)
