@@ -98,7 +98,7 @@
   "ci_policy": {
     "push_pull_request": "smoke_only",
     "manual_player_path_workflow": ".github/workflows/pollution-player-path.yml",
-    "manual_player_path_trigger": "workflow_dispatch plus scoped push on full-chain harness, vulnerable Node route, or workflow changes",
+    "manual_player_path_trigger": "workflow_dispatch plus scoped push on target runtime, configuration, application, flags, scripts, SQL, or test-harness changes",
     "release_gate": "PR review and merge; the existing main-branch lab-images workflow automatically publishes the pollution-latest and commit-pinned GHCR tags"
   },
   "last_verified_smoke_run": {
