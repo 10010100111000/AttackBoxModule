@@ -23,7 +23,6 @@ RUN set -eux; \
       --prefix=/usr \
       --sysconfdir=/etc \
       --with-plugindir=/usr/libexec/sudo \
-      --with-sudoers-file=/etc/sudoers \
       --with-rundir=/run/sudo \
       --with-pam \
       --with-logfac=authpriv \
@@ -41,7 +40,7 @@ RUN set -eux; \
     cd /src/sudo17; \
     ./configure \
       --prefix=/usr/local \
-      --sysconfdir=/usr/local/etc \
+      --sysconfdir=/etc \
       --with-plugindir=/usr/local/libexec/sudo \
       --with-sudoers-file=/etc/sudoers \
       --with-rundir=/run/sudo \
