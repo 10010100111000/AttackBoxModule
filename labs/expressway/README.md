@@ -34,7 +34,7 @@ The target does not need to establish an IPsec tunnel for the original foothold:
 4. Read the User Flag as the real `ike` Linux account.
 5. Explore the TFTP service and retrieve the Cisco router configuration as an additional service-enumeration exercise.
 6. Enumerate the two separate sudo binaries and distinguish their exact versions.
-7. Use the host-option authorization flaw (CVE-2025-32462) or the chroot/NSS flaw (CVE-2025-32463) to obtain container-root execution and the Root Flag. These are alternative paths, not separate Flags.
+7. Use the host-option authorization flaw (CVE-2025-32462): the `ike` account has a passwordless rule only for `offramp.expressway.htb`, not the current `expressway.htb` host. Supplying the discovered remote hostname with `sudo -h` makes the vulnerable sudo evaluate the other host's rule while executing locally. Alternatively, use the chroot/NSS flaw (CVE-2025-32463). Both are alternative paths to the same Root Flag.
 
 ## Version and reconstruction boundaries
 
