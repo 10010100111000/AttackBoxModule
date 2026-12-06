@@ -1,29 +1,50 @@
 #!/bin/bash
 set -euo pipefail
 base="http://127.0.0.1"
+host_header="Host: caption.ttp"
+
+set -a
+. /etc/caption/portal.env
+set +a
 
 "$(dirname "$0")/healthcheck.sh"
 
-test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: caption.ttp' "$base/login")" = "200"
-test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: caption.ttp' "$base/")" = "302"
+test "$(curl -sS -o /dev/null -w '%{http_code}' -H "$host_header" "$base/login")" = "200"
+test "$(curl -sS -o /dev/null -w '%{http_code}' -H "$host_header" "$base/")" = "302"
 
-curl -fsS -H 'Host: caption.ttp' "$base/login" -c /tmp/caption-margo.cookies \
-  -d 'username=margo&password=vFr%26cS2%230%21' -o /dev/null
-curl -fsS -H 'Host: caption.ttp' "$base/home" -b /tmp/caption-margo.cookies | grep -Fq 'Margo Silva'
-curl -fsS -H 'Host: caption.ttp' "$base/firewalls?ip=10.10.10.10" -b /tmp/caption-margo.cookies | grep -Fq 'fw-sao-01'
-curl -fsS -H 'Host: caption.ttp' "$base/routers" -b /tmp/caption-margo.cookies | grep -Fq 'rtr-sao-core-01'
+# Original GitBucket default credentials and private repository history.
+curl -fsS -u root:root http://127.0.0.1:8080/api/v3/user | grep -Fq '"login":"root"'
+rm -rf /tmp/caption-portal-smoke
+git clone http://root:root@127.0.0.1:8080/git/root/Caption-Portal.git /tmp/caption-portal-smoke
+test "$(git -C /tmp/caption-portal-smoke rev-list --count HEAD)" -ge 2
+grep -Fq 'user margo insecure-password' /tmp/caption-portal-smoke/config/haproxy/haproxy.cfg
 
-curl -fsS -H 'Host: caption.ttp' "$base/support" -b /tmp/caption-margo.cookies -c /tmp/caption-margo.cookies \
-  -d 'subject=CI+normal+request&message=Smoke+test+support+request' -o /dev/null
-curl -fsS -H 'Host: caption.ttp' "$base/support" -b /tmp/caption-margo.cookies | grep -Fq 'CI normal request'
+curl -fsS -H "$host_header" "$base/login" -c /tmp/caption-margo.cookies \
+  --data-urlencode 'username=margo' --data-urlencode "password=$CAPTION_MARGO_PASSWORD" -o /dev/null
+curl -fsS -H "$host_header" "$base/home" -b /tmp/caption-margo.cookies | grep -Fq 'Margo Silva'
+curl -fsS -H "$host_header" "$base/firewalls" -b /tmp/caption-margo.cookies | grep -Fq 'fw-sao-01'
+curl -fsS -H "$host_header" "$base/routers" -b /tmp/caption-margo.cookies | grep -Fq 'rtr-sao-core-01'
 
-curl -fsS -H 'Host: caption.ttp' "$base/login" -c /tmp/caption-admin.cookies \
-  -d 'username=admin&password=cFgjE%400%25l0' -o /dev/null
-curl -fsS -H 'Host: caption.ttp' "$base/admin/audit" -b /tmp/caption-admin.cookies | grep -Fq 'network-review'
+# Confirm the normal support workflow persists data for the logged-in user.
+curl -fsS -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies -c /tmp/caption-margo.cookies \
+  --data-urlencode 'subject=CI normal request' --data-urlencode 'message=Smoke test support request' -o /dev/null
+curl -fsS -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies | grep -Fq 'CI normal request'
 
-test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: caption.ttp' "$base/logs" -b /tmp/caption-admin.cookies)" = "403"
-test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: caption.ttp' "$base/download?url=http://127.0.0.1:3923/")" = "403"
-test "$(curl --path-as-is -sS -o /dev/null -w '%{http_code}' -H 'Host: caption.ttp' "$base//logs" -b /tmp/caption-admin.cookies)" = "403"
-test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: caption.ttp' -X XCGFULLBAN "$base/")" = "200"
+curl -fsS -H "$host_header" "$base/login" -c /tmp/caption-admin.cookies \
+  --data-urlencode 'username=admin' --data-urlencode "password=$CAPTION_ADMIN_PASSWORD" -o /dev/null
+curl -fsS -H "$host_header" "$base/admin/audit" -b /tmp/caption-admin.cookies | grep -Fq 'network-review'
 
-echo "Caption normal-business and proxy smoke checks passed."
+# Verify shared /firewalls caching ignores X-Forwarded-Host.
+curl -fsS -X XCGFULLBAN -H "$host_header" "$base/" >/dev/null
+curl -fsS -H "$host_header" -H 'X-Forwarded-Host: poison.test' \
+  "$base/firewalls" -b /tmp/caption-margo.cookies | grep -Fq 'utm_source=poison.test'
+curl -fsS -D /tmp/caption-cache-headers -H "$host_header" \
+  "$base/firewalls" -b /tmp/caption-margo.cookies | grep -Fq 'utm_source=poison.test'
+grep -qi '^X-Cache: HIT' /tmp/caption-cache-headers
+
+# The front proxy still denies the protected paths, including the old slash bypass.
+test "$(curl -sS -o /dev/null -w '%{http_code}' -H "$host_header" "$base/logs" -b /tmp/caption-admin.cookies)" = "403"
+test "$(curl -sS -o /dev/null -w '%{http_code}' -H "$host_header" "$base/download?url=http://127.0.0.1:3923/")" = "403"
+test "$(curl --path-as-is -sS -o /dev/null -w '%{http_code}' -H "$host_header" "$base//logs" -b /tmp/caption-admin.cookies)" = "403"
+
+echo "Caption GitBucket, Portal business, cache and proxy smoke checks passed."
