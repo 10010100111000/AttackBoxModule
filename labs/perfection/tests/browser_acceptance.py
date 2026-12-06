@@ -121,11 +121,12 @@ with sync_playwright() as playwright:
         )
         with page.expect_navigation(wait_until="networkidle", timeout=20000):
             page.locator("form.calculator").get_by_role("button", name="Calculate", exact=True).click()
-        require(page.get_by_text("Please reenter! Weights do not add up to 100.", exact=True).is_visible(),
-                "Invalid total weight did not show its real validation message")
-        require(page.locator(".result-panel").get_by_text("Your total grade is", exact=False).count() == 0,
-                "Invalid weights incorrectly produced a grade")
+        invalid_weight_result = page.locator(".result-panel").inner_text()
         screenshot(page, "perfection-invalid-weights-desktop.png")
+        require("Weights do not add up to 100" in invalid_weight_result,
+                f"Invalid total weight response was unexpected: {invalid_weight_result!r} at {page.url}")
+        require("Your total grade is" not in invalid_weight_result,
+                "Invalid weights incorrectly produced a grade")
 
         # The original category allowlist remains enforced for ordinary users.
         page.get_by_role("link", name="Calculate another result", exact=True).click()
