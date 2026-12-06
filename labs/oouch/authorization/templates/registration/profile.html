@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Profile - Oouch Authorization</title><link rel="stylesheet" href="/static/site.css"></head>
+<body><header><a href="/">Oouch Authorization</a><nav><a href="/oauth/applications/">Applications</a><a href="/logout/">Sign out</a></nav></header>
+<main><h1>Account profile</h1>
+<form method="post">{% csrf_token %}
+<label>First name <input name="first_name" value="{{ profile_user.first_name }}"></label>
+<label>Last name <input name="last_name" value="{{ profile_user.last_name }}"></label>
+<label>Email <input name="email" type="email" value="{{ profile_user.email }}"></label>
+<label>SSH host <input name="ssh_host" value="{{ profile_record.ssh_host }}"></label>
+<label>SSH username <input name="ssh_username" value="{{ profile_record.ssh_username }}"></label>
+<button type="submit">Save profile</button></form></main></body></html>
