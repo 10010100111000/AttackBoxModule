@@ -40,6 +40,10 @@ RUN set -eux; \
     echo "${MALTRAIL_ARCHIVE_SHA256}  /tmp/maltrail-0.53.tar.gz" | sha256sum -c -; \
     mkdir -p /opt/maltrail; \
     tar -xzf /tmp/maltrail-0.53.tar.gz --strip-components=1 -C /opt/maltrail; \
+    test -s /opt/maltrail/html/js/main.js; \
+    grep -Fq 'window.location.href = "/";' /opt/maltrail/html/js/main.js; \
+    sed -i 's|window.location.href = "/";|window.location.href = ".";|' /opt/maltrail/html/js/main.js; \
+    grep -Fq 'window.location.href = ".";' /opt/maltrail/html/js/main.js; \
     test -s /opt/maltrail/core/httpd.py; \
     grep -Fq 'subprocess.check_output' /opt/maltrail/core/httpd.py; \
     grep -Fq 'shell=True' /opt/maltrail/core/httpd.py; \
