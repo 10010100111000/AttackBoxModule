@@ -20,15 +20,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 38 | 37 reviews already in main plus BoardLight's completed desktop-browser and normal-business acceptance on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 12 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
+| Reviewed | 39 | 37 reviews already in main plus BoardLight and Cat completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 11 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
-| **Not fully complete** | **21** | Partial + Not reviewed. |
+| **Not fully complete** | **20** | Partial + Not reviewed. |
 | **Total in main** | **59** | Catalog snapshot. |
 
 The previous estimate of 54 remaining was incorrect: it ignored the many merged frontend/business-flow reviews from Dec 2–5 and earlier work. This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review.
 
-## Reviewed — 38
+## Reviewed — 39
 
 | Lab | Existing main evidence |
 |---|---|
@@ -38,6 +38,7 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | BoardLight | Audit branch CI #105 — desktop Chromium verifies public Home/About/Services/Contact, contact validation and persistence, native Dolibarr login, Customers/Products/Orders/Invoices and Website editor; full Web → SSH → Root, restart and health checks passed. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47629979076) |
 | BountyHunter | PR #238 — public pages and desktop browser acceptance |
 | Cap | PR #230 — dashboard navigation and downloads |
+| Cat | Audit branch CI #105 — desktop Chromium verifies public routes, local assets, registration/login, contest uploads, admin detail/reject/accept and empty state; full Web → SSH → Gitea → Root chain and three Flags pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47630720008) |
 | Chemistry | PR #210 — Home/Login/Register/Dashboard/Structure and Monitor workflows |
 | Code | PR #163 — editor, account, snippet CRUD and visible navigation |
 | Conversor | PR #169 — real conversion, report download and cleanup |
@@ -71,13 +72,13 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 12
+## Partial — 11
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
 
-| Cat | PR #207 proves the public PHP/Gitea attack path and real browser reviewer, but no separate complete player-facing page/navigation review is recorded. |
+
 | CodePartTwo | PR #226 covers normal registration/login/snippet workflows; PR #227 identifies and fixes landing/auth/dashboard layout issues but remains open. |
 | Delivery | PR #203 verifies real osTicket/Mattermost/email workflows and public entry points; a complete page/navigation review is not separately recorded. |
 | HackNet | PR #219 verifies seeded social data, normal-business smoke and persistence; complete page/navigation review is not separately recorded. |
@@ -105,7 +106,8 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 
 - Branch: \`audit/main-frontend-review\`
 - BoardLight is complete on this branch; its changes originated from the closed, unmerged PR #243 and were corrected and verified by CI #105.
-- Continue with Cat next; then process the remaining Labs in the order recorded above.
+- Cat is complete on this branch; the original public PHP application, browser-tested business workflows and vulnerable attack path remain intact.
+- Continue with CodePartTwo next; then process the remaining Labs in the order recorded above.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
