@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "machine": "HTB Expressway",
-  "status": "e2e_passed_pending_merge",
+  "status": "merged_main_ghcr_published",
   "source_url": "https://www.hackthebox.com/machines/expressway",
   "primary_writeup": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
   "original_observations": {
@@ -181,9 +181,17 @@
     "policy": "All player-facing hostnames and service identities are normalized to the TryToPwn namespace. The upstream machine-specific DNS names are intentionally not carried into the reconstruction."
   },
   "verification_runs": {
-    "validated_commit": "a7fe5dda41b91482eb150ab4c14de1a8cead984c",
-    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680496937",
-    "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680400609",
-    "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47680694396"
+    "validated_commit": "7a4864f6377abb7f4102e92e36331913d3eaa285",
+    "merged_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
+    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
+    "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
+    "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922",
+    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
+  },
+  "publication": {
+    "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
+    "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-47023e4871c2",
+    "digest": "sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc",
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
   }
 }
