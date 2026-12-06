@@ -120,9 +120,14 @@ admin.post('/messages/send', async (req, res) => {
   _.merge(message, req.body);
 
   exec('/home/victor/pollution_api/log.sh log_message');
-  await Message.create({
+  Message.create({
     text: JSON.stringify(message),
     user_sent: token.user
+  }).catch((error) => {
+    // The original route does not wait for persistence before responding.
+    // Keep the request lifecycle independent from an asynchronous ORM error:
+    // the message-execution path has already run above.
+    console.error('[messages] persistence failed:', error.message);
   });
   return res.json({ Status: 'Ok' });
 });
