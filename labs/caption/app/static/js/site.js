@@ -1,1 +1,3 @@
-document.addEventListener("DOMContentLoaded",function(){var toggle=document.getElementById("sidebarToggle");if(toggle){toggle.addEventListener("click",function(event){event.preventDefault();document.body.classList.toggle("sb-sidenav-toggled");});}});
+// Page-specific behavior is intentionally kept minimal.
+// The pinned SB Admin script owns the sidebar toggle interaction.
+window.CaptionNetworks = window.CaptionNetworks || {};
