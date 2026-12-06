@@ -3345,8 +3345,8 @@
         "service_pivot.fastcgi-pool"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47626643443",
-      "note": "HTB Pollution 0.1.0 reconstruction. Independent player-path E2E passed from normal Collect registration and MyBB employee forum through Burp role-token recovery, blind XXE OOB disclosure of Collect config and Developers APR1 hash, offline Basic Auth hash recovery, Redis PHP Session manipulation/Web Flag, PHP Filter Chain as www-data, real FastCGI execution as victor/User Flag, and Node.js server-side Prototype Pollution through child_process to container Root Flag. The test recovers DB and Redis credentials from XXE and cracks the APR1 hash rather than receiving them as CI environment secrets. Original Collect/Developers source and original Node package-lock are not recovered; MyBB 1.8.32, Node 16.20.2 and Lodash 4.17.4 are documented reconstruction pins.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
+      "note": "HTB Pollution 0.1.0 reconstruction. Independent player-path E2E passed on the production branch (run 47629330176) from normal Collect registration and MyBB employee forum through Burp role-token recovery, blind XXE OOB disclosure of Collect config and Developers APR1 hash, offline Basic Auth hash recovery, Redis PHP Session manipulation/Web Flag, PHP Filter Chain as www-data, real FastCGI execution as victor/User Flag, and Node.js server-side Prototype Pollution through child_process to container Root Flag. The test recovers DB and Redis credentials from XXE and cracks the APR1 hash rather than receiving them as CI environment secrets. Original Collect/Developers source and original Node package-lock are not recovered; MyBB 1.8.32, Node 16.20.2 and Lodash 4.17.4 are documented reconstruction pins.",
       "variant_profile": {
         "technology": "Debian 11 Bullseye, Apache 2.4.54, PHP-FPM 8.1.13, MyBB 1.8.32, MariaDB, authenticated Redis, Node.js 16.20.2, Express, Lodash 4.17.4",
         "initial_discovery": "Collect public account workflow and employee forum containing an authenticated Burp history attachment",
@@ -3366,8 +3366,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/pollution-player-path.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47626643443",
-      "e2e_ci_commit": "78e19298ba863fd251dc3df93a0db4d9111a7bca",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
+      "e2e_ci_commit": "8657b970794b12c364eecc1cd235cce754e7f50a",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/pollution-web/员工权限复核.md",
