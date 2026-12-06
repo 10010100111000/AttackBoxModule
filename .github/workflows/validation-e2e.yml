@@ -122,6 +122,11 @@ jobs:
           docker image inspect ttp-validation:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-validation-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
+      - name: Build temporary desktop Chromium browser
+        run: |
+          docker build --pull --progress=plain -t ttp-validation-browser:e2e \
+            -f labs/validation/tests/Dockerfile.browser labs/validation/tests
+
       - name: Run one target and one independent network attacker
         env:
           EXPECTED_USER_FLAG: ${{ steps.flags.outputs.user }}
@@ -130,9 +135,13 @@ jobs:
         run: |
           set -euo pipefail
           cleanup() {
+            mkdir -p artifacts
+            docker cp validation-browser:/home/pwuser/validation/artifacts/. artifacts/ 2>/dev/null || true
+            docker logs --tail 80 validation-browser 2>/dev/null || true
             docker logs --tail 120 validation-target 2>/dev/null || true
-            docker rm -f validation-attacker validation-target 2>/dev/null || true
+            docker rm -f validation-browser validation-attacker validation-target 2>/dev/null || true
             docker network rm validation-e2e 2>/dev/null || true
+            docker image rm ttp-validation-browser:e2e ttp-validation-attacker:ci ttp-validation:ci 2>/dev/null || true
           }
           trap cleanup EXIT
           docker network create --internal validation-e2e
@@ -154,6 +163,10 @@ jobs:
           done
           test "$ready" = 1
 
+          docker run --name validation-browser --network validation-e2e \
+            -e TARGET_URL=http://validation-target \
+            ttp-validation-browser:e2e
+
           docker run --rm --name validation-attacker --network validation-e2e \
             -e TARGET_URL=http://validation-target \
             -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \
@@ -162,6 +175,15 @@ jobs:
 
           docker stats --no-stream validation-target --format "Validation memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one real target completed second-order SQLi -> MariaDB FILE -> PHP-FPM apache -> exact User Flag -> native su -> UID 0 -> exact Root Flag"
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Commit verified versioned release artifacts
         if: github.event_name == 'workflow_dispatch'
