@@ -107,7 +107,25 @@ def main():
     except urllib.error.HTTPError as error:
         assert error.code==403
 
-    print("PASS: student activation, identity-tampering rejection and student/finance/counselor/check-in role boundaries")
+    # The SMS inbox is available before login, but remains scoped to the
+    # anonymous browser session and must not expose another session's messages.
+    anonymous=browser()
+    _,anonymous_inbox=request(anonymous,"/lab/sms-inbox")
+    assert "当前会话暂无测试短信" in anonymous_inbox
+
+    try:
+        request(finance,"/staff/students")
+        raise AssertionError("finance session must not access the general student roster")
+    except urllib.error.HTTPError as error:
+        assert error.code==403
+
+    try:
+        request(checkin,"/staff/students")
+        raise AssertionError("check-in session must not access the general student roster")
+    except urllib.error.HTTPError as error:
+        assert error.code==403
+
+    print("PASS: activation, identity-tampering rejection, role boundaries, and session-scoped anonymous SMS inbox")
 
 if __name__=="__main__":
     main()
