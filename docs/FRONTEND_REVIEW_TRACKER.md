@@ -23,7 +23,8 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Reviewed | 49 | 37 reviews already in main plus Bike, Codify, Down, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
 | Partial | 5 | Pollution's expanded desktop Chromium review is still in progress; other partial reviews remain open. |
 | Not reviewed | 6 | No reliable prior frontend-review evidence found in the merged main history. |
-| Not applicable | 1 | Expressway is intentionally a network-services Lab with no HTTP/Web application; no frontend review or mock site applies. |\n| **Not fully complete** | **11** | Partial + Not reviewed; excludes the one not-applicable service Lab. |
+| Not applicable | 1 | Expressway is intentionally a network-services Lab with no HTTP/Web application; no frontend review or mock site applies. |
+| **Not fully complete** | **11** | Partial + Not reviewed; excludes the one not-applicable service Lab. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify and Down's desktop browser reviews are complete. Pollution's expanded review is still in progress.
@@ -109,7 +110,9 @@ This tracker separates completed work from partial evidence rather than counting
 - Shocker
 - Soulmate
 
-## Not applicable — 1\n\n- Expressway — confirmed by `labs/expressway/README.md` and `Dockerfile`: SSH, IKEv1/IPsec and TFTP only; no HTTP listener or player-facing website. Do not invent a frontend or add a mock HTTP service.\n\n## Current working branch
+## Not applicable — 1
+
+- Expressway — confirmed by `labs/expressway/README.md` and `Dockerfile`: SSH, IKEv1/IPsec and TFTP only; no HTTP listener or player-facing website. Do not invent a frontend or add a mock HTTP service.\n\n## Current working branch
 
 - Branch: \`audit/main-frontend-review\`
 - BoardLight is complete on this branch; its changes originated from the closed, unmerged PR #243 and were corrected and verified by CI #105.
