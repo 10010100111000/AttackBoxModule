@@ -17,7 +17,7 @@
 - 个人通知：/portal/messages
 - 手机号变更：/portal/phone-change
 - 密码找回：/forgot-password（统一响应，成功后撤销该账号的既有 Session 与待处理 OTP）
-- 实验短信收件箱（登录后仅查看本人号码）：/lab/sms-inbox
+- 实验短信收件箱（无需登录；仅查看当前浏览器 Session 发起的测试短信）：/lab/sms-inbox
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
@@ -42,7 +42,7 @@
 
 ## 3. SMS 传输
 
-默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。登录新生账号后，/lab/sms-inbox 只显示当前浏览器 Session 发起的测试短信；不能查询其他学生或其他会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
+默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。/lab/sms-inbox 不要求登录，但只显示当前浏览器 Session 发起的测试短信；匿名密码找回和已登录业务均可使用，其他浏览器 Session 无法查询该会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
 
 如需真实短信，可配置 SMS_TRANSPORT=twilio、TWILIO_ACCOUNT_SID、TWILIO_AUTH_TOKEN 和 TWILIO_FROM。不得把凭据提交到仓库。短信验证码不通过激活 HTTP 响应返回。
 
@@ -73,7 +73,7 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 | [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移 | 0.2.0 CI 通过 |
 | [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 路由与静态约束 CI 通过；完整链 E2E 待补 |
 
-注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前浏览器 Session 发起的测试短信，不向其他 Session 共享。
+注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱无需登录，但仅展示当前浏览器 Session 发起的测试短信，不向其他 Session 共享。
 
 ## 7. 来源与实现边界
 
