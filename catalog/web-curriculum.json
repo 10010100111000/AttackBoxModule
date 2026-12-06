@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-06",
-  "main_snapshot_commit": "3667165708526986a2da9b7f04eb72136afdbecb",
+  "main_snapshot_commit": "5da759608d547d48a413888ea99f5a3c42cd98e8",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -3378,6 +3378,135 @@
         "challenges/pollution-web/员工权限复核.md": "Web Security",
         "challenges/pollution-user/开发平台值班.md": "Linux Privilege Escalation",
         "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
+      }
+    },
+    {
+      "id": "campus-hub",
+      "path": "labs/campus-hub",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "auth_session",
+        "idor",
+        "race_conditions"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "auth_session.login-bypass",
+        "business_logic.workflow-bypass",
+        "business_logic.state-transition",
+        "business_logic.price-or-balance",
+        "idor.direct-object-access",
+        "idor.tenant-boundary",
+        "race_conditions.multi-step-race",
+        "information_disclosure.account-enumeration",
+        "information_disclosure.role-enumeration",
+        "business_logic.authorization-scope"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
+      "note": "CampusHub 十个业务逻辑场景、普通页面导航、Flag/Challenge 一致性、Docker 启动健康、重启持久化以及 Campus SSO 0.1 的五个逻辑 SP、独立会话、授权码单次兑换和本地/全局登出均通过 CI。SSO 故意漏洞 Challenge 尚未实现；跨技术栈 SSO 和人工页面/安全复核仍待完成。",
+      "variant_profile": {
+        "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
+        "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
+        "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
+        "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Support Console -> Staff Roles",
+        "incremental_learning_value": "在简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举、课程角色泄露，以及 Campus IDP 到多个逻辑 SP 的单点登录、独立会话和全局登出",
+        "confidence": "0_2_0_ten_business_logic_scenarios_ci_passed; sso_0_1_single_php_application_logical_sp_authentication_and_logout_ci_passed; cross_stack_sso_and_sso_vulnerability_challenges_not_implemented; manual_review_pending"
+      },
+      "skill_mapping_stage": "ten_business_logic_scenarios_and_sso_0_1_multi_sp_authentication_logout_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/campus-hub.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
+      "e2e_ci_commit": "0b66cf3bbc9a041d45e205f0ae7a112ad83ef838",
+      "challenge_slugs": [
+        "challenges/campus-sso-activation/统一身份认证.md",
+        "challenges/campus-email-verification/邮箱认证状态.md",
+        "challenges/cross-course-group/跨课程分组.md",
+        "challenges/exam-accommodation/考试安排.md",
+        "challenges/grade-recalculation/成绩重新计算.md",
+        "challenges/campus-card-webhook/饭卡充值回调.md",
+        "challenges/campus-card-double-spend/饭卡余额结算.md",
+        "challenges/repair-ticket-reference/宿舍报修.md",
+        "challenges/teacher-role-escalation/助教权限.md",
+        "challenges/campus-support-role-disclosure/信息化服务台.md"
+      ],
+      "roles": [
+        "student",
+        "teacher",
+        "repair_staff",
+        "support_staff",
+        "admin"
+      ]
+    },
+    {
+      "id": "campus-orientation",
+      "path": "labs/campus-orientation",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "business_logic"
+      ],
+      "validated_skills": [
+        "exposed_interface.default-credentials"
+      ],
+      "implemented_skills": [
+        "exposed_interface.default-credentials",
+        "auth_session.password-reset",
+        "business_logic.authorization-scope"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47695613037",
+      "note": "Campus Orientation 0.3.0: Challenge 1 predictable-default-credential path and private notification Flag passed dedicated HTTP acceptance. CI #47695613037 passed Flag mapping, OTP/account/session static checks, 4 OTP/SMS unit tests, activation and ordinary HTTP, student/finance/counselor/check-in role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop Chromium, 390px mobile student pages (messages/profile/phone change/arrival/green channel) and finance/counselor/check-in/admin pages, and restart persistence. The lab SMS inbox is available before login but is isolated by browser session hash. Earlier runtime sample: 17.16 MiB / 384 MiB, 11 PIDs; image 230,790,002 bytes. Challenge 2's complete phone-change -> password recovery -> target private Flag player chain still lacks automated E2E evidence; keep lab status partial. Cross-Origin OIDC and manual review remain pending.",
+      "variant_profile": {
+        "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
+        "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
+        "key_constraint_or_mechanism": "Two auth challenges: predictable per-account initial credential retained by a legacy-import active account; phone-change OTP state is bound to the logged-in actor and verified phone but not compared with the client-selected target student identity",
+        "attack_path": "Challenge 1: guide -> roster -> derive last-six initial password -> legacy account -> private notice. Challenge 2: authenticated legacy account -> verify its own phone -> phone-change target student_no mismatch -> update target recovery phone -> ordinary password recovery -> target private notice. The second full chain is not yet automated in CI.",
+        "incremental_learning_value": "Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs",
+        "confidence": "first_challenge_http_ci_passed; second_challenge_static_and_session_inbox_ci_passed; password_reset_session_revocation_and_uniform_response_static_checks_passed; staff_role_matrix_and_counselor_department_scope_passed; desktop_and_expanded_mobile_student_staff_ui_passed; full_second_chain_pending; manual_review_and_oidc_pending"
+      },
+      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP CI; auth_session.password-reset and business_logic.authorization-scope implemented; OTP account/session binding and SMS inbox isolation unit tested; password-reset session revocation and uniform responses statically checked; student/finance/counselor/check-in role boundaries and counselor department roster isolation passed; desktop and expanded 390px student/staff pages passed; full Challenge 2 player chain pending",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "partial",
+      "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47695613037",
+      "e2e_ci_commit": "55e3bb97c9a64ff7c4dcaff48d43d038f3f9d316",
+      "challenge_slugs": [
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md",
+        "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
+      ],
+      "roles": [
+        "student",
+        "admissions",
+        "counselor",
+        "finance",
+        "checkin",
+        "admin"
+      ],
+      "updated_on": "2026-12-06",
+      "challenge_categories": {
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md": "Web Security",
+        "challenges/campus-orientation-phone-binding/手机验证身份绑定.md": "Web Security"
       }
     }
   ],

@@ -1,0 +1,8 @@
+{
+  "version": "0.3.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "default_credentials": "TTP{n7q4m2x6r5v3c6ap}",
+    "phone_binding_takeover": "TTP{p6x4n2v7c5m3q6ra}"
+  }
+}
