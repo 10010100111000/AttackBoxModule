@@ -14,7 +14,9 @@ def read_flag(name):
 
 def main():
     Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
-    (LOG_DIR / "ssh_logs").mkdir(parents=True, exist_ok=True)
+    for folder in ("ssh_logs", "fw_logs", "zk_logs", "hadoop_logs"):
+        (LOG_DIR / folder).mkdir(parents=True, exist_ok=True)
+
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript("""
@@ -71,7 +73,7 @@ def main():
             ],
         )
 
-    # The Web checkpoint is a TTP teaching addition in the real admin audit UI.
+    # TTP teaching checkpoint stored in the real supervisor audit workflow.
     web_flag = read_flag("web")
     conn.execute(
         "DELETE FROM audit_events WHERE action = 'audit.checkpoint' AND object_name = 'network-review'"
@@ -84,19 +86,31 @@ def main():
 
     proxy_flag = read_flag("proxy")
     log_files = {
-        "connection-audit.log": (
-            "Caption Networks - SSH gateway audit export\n"
-            "Timestamp: 2024-09-14T09:12:03Z, IP Address: 10.10.14.22, "
-            "User-Agent: OpenSSH_9.0, Event: key-authenticated session\n"
-            "Timestamp: 2024-09-14T09:14:41Z, IP Address: 10.10.14.22, "
-            "User-Agent: TTP proxy checkpoint " + proxy_flag + ", Event: internal audit marker\n"
+        "ssh_logs/auth.log": (
+            "Mar  6 09:16:59 caption sshd[1619]: Accepted publickey for margo from 10.10.15.13 "
+            "port 35916 ssh2: ECDSA SHA256:caption-key-fingerprint\n"
+            "Mar  6 09:17:38 caption sshd[1619]: pam_unix(sshd:session): session closed for user margo\n"
+            "Caption audit checkpoint: " + proxy_flag + "\n"
         ),
-        "firewall-changes.log": "2024-09-13T16:20:00Z fw-sao-01 baseline policy published\n",
-        "edge-events.log": "2024-09-14T06:11:00Z rtr-lon-edge-01 adjacency stable\n",
-        "README.txt": "Caption Networks log archive\nContact Network Operations for access.\n",
+        "ssh_logs/syslog": (
+            "Mar  6 09:01:17 caption sshd[991]: Server listening on 0.0.0.0 port 22.\n"
+            "Mar  6 09:01:17 caption sshd[991]: Server listening on :: port 22.\n"
+        ),
+        "fw_logs/firewall.log": (
+            "2024-09-13T16:20:00Z fw-sao-01 baseline policy published\n"
+            "2024-09-14T08:05:00Z fw-nyc-01 maintenance window approved\n"
+        ),
+        "zk_logs/zookeeper.log": (
+            "2024-09-14T06:11:00Z zk-quorum-01 leader election completed\n"
+            "2024-09-14T06:22:00Z zk-quorum-02 follower synchronized\n"
+        ),
+        "hadoop_logs/hadoop.log": (
+            "2024-09-14T07:11:00Z namenode-01 safe mode disabled\n"
+            "2024-09-14T07:22:00Z datanode-02 block report completed\n"
+        ),
     }
-    for filename, content in log_files.items():
-        path = LOG_DIR / "ssh_logs" / filename
+    for relative, content in log_files.items():
+        path = LOG_DIR / relative
         if not path.exists():
             path.write_text(content, encoding="utf-8")
     conn.close()
