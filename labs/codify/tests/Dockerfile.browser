@@ -1,0 +1,6 @@
+FROM mcr.microsoft.com/playwright/python:v1.52.0-noble
+RUN pip install --no-cache-dir playwright==1.52.0 && mkdir -p /home/pwuser/codify/artifacts && chown -R pwuser:pwuser /home/pwuser/codify
+WORKDIR /home/pwuser/codify
+COPY --chown=pwuser:pwuser browser_acceptance.py /home/pwuser/codify/browser_acceptance.py
+USER pwuser
+CMD ["python","/home/pwuser/codify/browser_acceptance.py"]
