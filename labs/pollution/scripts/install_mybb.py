@@ -67,6 +67,7 @@ def main():
     }
     admin_response = post({"action": "adminuser", **board_fields, **admin_fields}, "administrator form and settings creation")
     if "Inserted" not in admin_response or "settings" not in admin_response:
+        print("[mybb-install] administrator response excerpt:", admin_response[:3000], flush=True)
         raise RuntimeError("MyBB installer did not create the board settings; inspect configuration errors")
     post({"action": "final", **admin_fields}, "final setup")
     print("[mybb-install] finished", flush=True)
