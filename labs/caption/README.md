@@ -61,11 +61,12 @@ Run the in-container normal-business and proxy checks with:
 
 **Validated on `lab/htb-caption`**
 
-The dedicated Caption Lab Acceptance workflow passed on commit `c250770ddc92c55bc006cb0f0f1b2abfb44c4e14`:
+The dedicated Caption Lab Acceptance workflow passed on commit `262811e5eead0b5dcc7dec38570fe04b7ca42326`:
 
-- [Full CI run #47694247574](https://github.com/10010100111000/AttackBoxModule/actions/runs/47694247574)
+- [Full CI run #47694247574](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700382224)
 - Independent player-path E2E recovered the GitBucket history credential, executed shared-cache poisoning in the administrator's real Chromium browser, used H2C to reach protected routes, recovered Margo's SSH key through Copyparty CVE-2023-37474, and completed the SSH-to-Thrift-to-root chain.
 - All four versioned Flags (Web, Proxy, User and Root) matched the release manifest.
+- Two independent containers had distinct Margo SSH keys, Portal JWT secrets and administrator passwords; the same instance retained those credentials across a restart.
 - Normal business, proxy boundaries, player-facing port exposure and restart recovery passed.
 - Cross-instance isolation CI starts two independent containers and asserts distinct Margo SSH public keys, Portal JWT secrets and administrator passwords.
 - The test client used only the published HTTP, GitBucket and SSH entry points; no `docker exec` or target filesystem access was used to retrieve Flags.
