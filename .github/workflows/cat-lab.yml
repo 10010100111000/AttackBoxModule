@@ -92,7 +92,7 @@ jobs:
           bash -n labs/cat/scripts/init-gitea.sh
           bash -n labs/cat/scripts/seed-access-log.sh
           bash -n labs/cat/scripts/healthcheck.sh
-          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py
+          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py labs/cat/tests/browser_acceptance.py
 
       - name: Build one Cat target image
         run: |
