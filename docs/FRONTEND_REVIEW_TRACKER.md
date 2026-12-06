@@ -88,7 +88,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Down | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers the public URL checker, valid/invalid URL feedback, hidden `expertmode=tcp` route, client-side numeric port control, and real localhost TCP check. Workflow [#47701783329](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701783329) is running. |
 
 
-| Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found a stray `?>` emitted by the Developer Portal header. Fixed `header.php`; expanded the browser suite to cover Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Expanded workflow [#47700419449](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700419449) is running. |
+| Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found stray PHP output in the Developer Portal header. The expanded browser suite also found a real Collect logout bug: Apache lacked a rewrite for `/logout`; both issues are fixed. The expanded suite covers Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Rerun [#47701902472](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701902472) is running. |
 
 
 
