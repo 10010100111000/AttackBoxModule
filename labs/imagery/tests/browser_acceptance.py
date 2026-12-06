@@ -57,6 +57,10 @@ def upload(page, title, group):
     if not response.ok:
         raise AssertionError("Image upload API returned " + str(response.status) + ": " + response.text())
     notice(page, "Image uploaded successfully.")
+    require(page.locator("#uploadForm input[name='image']").evaluate("(node) => node.files.length === 0"),
+            "Upload form file input did not reset after a successful upload")
+    require(page.locator("#uploadForm input[name='title']").input_value() == "",
+            "Upload form title did not reset after a successful upload")
     card = page.locator(".image-card").filter(has_text=title)
     card.wait_for(state="visible", timeout=15000)
     return card
@@ -126,6 +130,10 @@ with sync_playwright() as playwright:
         page.locator("#bugForm textarea[name='details']").fill("The image gallery upload and collection filter were tested.")
         page.locator("#bugForm button[type='submit']").click()
         notice(page, "Report submitted for review.")
+        require(page.locator("#bugForm input[name='name']").input_value() == "",
+                "Report title field did not reset after successful submission")
+        require(page.locator("#bugForm textarea[name='details']").input_value() == "",
+                "Report details field did not reset after successful submission")
         page.screenshot(path=str(ARTIFACTS / "imagery-report-submitted-desktop.png"), full_page=True)
         page.wait_for_timeout(14000)
 
