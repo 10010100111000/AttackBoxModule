@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN mkdir -p /tmp/build /opt/varnish-stage \
     && curl -fsSL "https://www.haproxy.org/download/2.0/src/haproxy-${HAPROXY_VERSION}.tar.gz" -o /tmp/build/haproxy.tar.gz \
     && tar -xzf /tmp/build/haproxy.tar.gz -C /tmp/build \
-    && sed -i 's/#if SSL_OP_NO_TLSv1_3/#ifdef SSL_OP_NO_TLSv1_3/g' "/tmp/build/haproxy-${HAPROXY_VERSION}/src/ssl_sock.c" \
+    && grep -RIl '#if SSL_OP_NO_TLSv1_3' "/tmp/build/haproxy-${HAPROXY_VERSION}" | xargs -r sed -i 's/#if SSL_OP_NO_TLSv1_3/#ifdef SSL_OP_NO_TLSv1_3/g' \
     && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" -j"$(nproc)" TARGET=linux-glibc USE_PCRE2=1 USE_ZLIB=1 USE_OPENSSL=1 \
     && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" install PREFIX=/usr/local \
     && curl -fsSL "https://varnish-cache.org/_downloads/varnish-${VARNISH_VERSION}.tgz" -o /tmp/build/varnish.tgz \
