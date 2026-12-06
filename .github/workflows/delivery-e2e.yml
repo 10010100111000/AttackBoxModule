@@ -2,7 +2,7 @@ name: Delivery single-target build and player E2E
 
 on:
   push:
-    branches: [lab/htb-delivery, audit/main-frontend-review] # consolidated frontend-review branch - browser check
+    branches: [lab/htb-delivery, audit/main-frontend-review] # consolidated frontend-review branch - browser account flow
     paths:
       - "labs/delivery/**"
       - "scripts/generate_delivery_release.py"
