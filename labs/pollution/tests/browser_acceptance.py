@@ -60,15 +60,21 @@ with sync_playwright() as p:
     print("[2/3] MyBB",flush=True)
     go(page,FORUM+"/","MyBB home"); ok("Collect Employee Forum" in page.locator("body").inner_text(),"MyBB branding")
     styles(page,"MyBB"); layout(page,"MyBB"); shot(page,"forum-home.png")
-    go(page,FORUM+"/member.php?action=register","MyBB register")
+    go(page,FORUM+"/member.php?action=register","MyBB registration entry")
+    agree=page.locator('input[name="agree"]')
+    if agree.count():
+        ok(agree.is_visible(),"MyBB registration terms checkbox is visible")
+        agree.check()
+        agreement_form=page.locator("form").filter(has=agree).first
+        agreement_form.locator('input[type="submit"],button[type="submit"]').last.click()
+        page.wait_for_load_state("domcontentloaded")
+        ok(page.locator('input[name="password"]').count()>=1,"MyBB agreement opens registration form")
     form=page.locator("form").filter(has=page.locator('[name="username"]')).filter(has=page.locator('[name="password"]')).first
     ok(form.count()==1 and form.locator('[name="email"]').count()==1,"MyBB registration fields")
     fu="review_"+secrets.token_hex(4); fp="TTP-Forum-Review-2026!"; email=fu+"@example.test"
     for name,value in [("username",fu),("email",email),("email2",email),("password",fp),("password2",fp)]:
         field=form.locator('[name="'+name+'"]')
         if field.count(): field.fill(value)
-    for cb in form.locator('input[type="checkbox"]').all():
-        if cb.is_visible() and not cb.is_checked(): cb.check()
     submit=form.locator('input[type="submit"],button[type="submit"]').last
     ok(submit.count()==1,"MyBB register submit"); submit.click(); page.wait_for_load_state("domcontentloaded")
     body=page.locator("body").inner_text().lower()
@@ -85,8 +91,9 @@ with sync_playwright() as p:
     ok("showthread.php" in page.url and "proxy_history.txt" in page.locator("body").inner_text(),"MyBB thread and attachment")
     direct=page.request.get(FORUM+"/uploads/proxy_history.txt"); ok(direct.status in (403,404),"MyBB blocks direct attachment URL")
     attachment=page.locator('a[href*="attachment.php?aid="]').first; ok(attachment.count()==1,"MyBB attachment handler link")
-    with page.expect_download(timeout=20000) as info: attachment.click()
-    dl=info.value; ok(dl.suggested_filename=="proxy_history.txt","MyBB authenticated attachment download")
+    with page.expect_response(lambda response: "attachment.php?aid=" in response.url) as response_info: attachment.click()
+    response=response_info.value; body=response.body()
+    ok(response.status==200 and b"<items" in body,"MyBB authenticated attachment returns the real Burp XML")
     shot(page,"forum-thread.png")
 
     print("[3/3] Developer portal",flush=True)
