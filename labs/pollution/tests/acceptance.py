@@ -63,7 +63,11 @@ def main() -> None:
         "username": username,
         "password": password
     }, timeout=10, allow_redirects=True)
-    dashboard = account.get(BASE + "/?page=dashboard", timeout=10)
+    dashboard = account.get(BASE + "/home", timeout=10)
+    if logged_in.status_code != 200 or "Welcome back" not in dashboard.text:
+        print("DEBUG login status:", logged_in.status_code, "url:", logged_in.url, "history:", [r.status_code for r in logged_in.history], flush=True)
+        print("DEBUG session cookie:", account.cookies.get("PHPSESSID"), flush=True)
+        print("DEBUG dashboard:", dashboard.status_code, dashboard.url, dashboard.text[:900], flush=True)
     check(logged_in.status_code == 200 and "Welcome back" in dashboard.text, "Account login and dashboard work")
 
     print("[2/6] MyBB forum and attachment workflow", flush=True)
