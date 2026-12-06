@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal expressway-ci-net
-          docker run -d --name expressway-target --hostname expressway.htb \
+          docker run -d --name expressway-target --hostname expressway.trytopwn.test \
             --network expressway-ci-net --network-alias expressway-target --cap-add=NET_ADMIN \
             --memory 768m --cpus 1.5 --pids-limit 256 \
             ttp-expressway:ci
@@ -83,7 +83,7 @@ jobs:
             ls -l ciscortr.cfg
             grep -Fq "crypto isakmp policy 1" ciscortr.cfg
             ike-scan -A --retry=2 --timeout=2000 expressway-target | tee /tmp/ike-scan.txt
-            grep -Fq "ike@expressway.htb" /tmp/ike-scan.txt
+            grep -Fq "ike@expressway.trytopwn.test" /tmp/ike-scan.txt
             grep -Fq "(XAUTH)" /tmp/ike-scan.txt
             grep -Fq "(Dead Peer Detection v1.0)" /tmp/ike-scan.txt
           '
