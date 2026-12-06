@@ -77,12 +77,14 @@ with sync_playwright() as p:
     ok(submit.count()==1,"MyBB register submit"); submit.click(); page.wait_for_load_state("domcontentloaded")
     body=page.locator("body").inner_text().lower()
     ok(fu.lower() in body or "successfully registered" in body or "thank you for registering" in body,"MyBB registration confirmation")
-    if page.locator('a[href*="action=logout"]').count()==0:
+    cookies=page.context.cookies(FORUM)
+    if not any(cookie["name"]=="mybbuser" and cookie["value"] for cookie in cookies):
         go(page,FORUM+"/member.php?action=login","MyBB login")
         form=page.locator("form").filter(has=page.locator('[name="username"]')).filter(has=page.locator('[name="password"]')).first
         form.locator('[name="username"]').fill(fu); form.locator('[name="password"]').fill(fp)
         form.locator('input[type="submit"],button[type="submit"]').last.click(); page.wait_for_load_state("domcontentloaded")
-    ok(fu.lower() in page.locator("body").inner_text().lower(),"MyBB member session")
+        cookies=page.context.cookies(FORUM)
+    ok(any(cookie["name"]=="mybbuser" and cookie["value"] for cookie in cookies),"MyBB member session cookie is present")
     go(page,FORUM+"/forumdisplay.php?fid=2","MyBB employee board")
     thread=page.locator("a").filter(has_text="I had problems with the Pollution API").first
     ok(thread.count()==1,"MyBB seeded thread visible"); thread.click()
