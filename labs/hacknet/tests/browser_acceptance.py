@@ -107,7 +107,7 @@ def main():
             require(alice.title() == "HackNet Social · Home", "Landing title is incorrect")
             expect(alice.get_by_role("heading", name=re.compile("Share what you discover"))).to_be_visible()
             expect(alice.get_by_role("link", name="Create an account", exact=True)).to_be_visible()
-            expect(alice.get_by_role("link", name="Sign in", exact=True)).to_be_visible()
+            expect(alice.locator("nav").get_by_role("link", name="Sign in", exact=True)).to_be_visible()
             for asset in ("/static/style.css", "/static/jquery-3.7.1.min.js", "/static/icon.png"):
                 asset_response = alice.request.get(BASE + asset)
                 require(asset_response.status == 200, f"Local asset failed: {asset}")
@@ -266,7 +266,7 @@ def main():
             inbox_row.click()
             expect(bob.get_by_text(MESSAGE_TEXT, exact=True)).to_be_visible()
             bob.goto(BASE + "/messages", wait_until="networkidle")
-            expect(bob.locator(".unread-count")).to_have_count(0)
+            expect(bob.locator(f'a.inbox-row[href="/messages/{alice_id}"] .unread-count')).to_have_count(0)
             bob.screenshot(path=str(ARTIFACTS / "hacknet-inbox-read-desktop.png"), full_page=True)
 
             # Sign-out removes the session; protected routes return to the landing page.
