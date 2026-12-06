@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Desktop Chromium acceptance for Delivery's landing, osTicket and Mattermost UI."""
+import os
+import re
+from pathlib import Path
+from urllib.parse import urljoin
+from playwright.sync_api import sync_playwright
+
+LANDING = os.environ.get("DELIVERY_LANDING_URL", "http://delivery.trytopwn.test").rstrip("/")
+HELPDESK = os.environ.get("DELIVERY_HELPDESK_URL", "http://helpdesk.delivery.trytopwn.test").rstrip("/")
+MATTERMOST = os.environ.get("DELIVERY_MATTERMOST_URL", "http://delivery.trytopwn.test:8065").rstrip("/")
+TICKET_NUMBER = os.environ["DELIVERY_TICKET_NUMBER"]
+TICKET_EMAIL = os.environ["DELIVERY_TICKET_EMAIL"]
+MATTERMOST_USERNAME = os.environ["DELIVERY_MATTERMOST_USERNAME"]
+MATTERMOST_PASSWORD = "E2E-Player-Password-2026!"
+WEB_FLAG = os.environ["DELIVERY_WEB_FLAG"]
+ARTIFACTS = Path("artifacts")
+ARTIFACTS.mkdir(exist_ok=True)
+
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def check_stylesheets(page, base, minimum=1):
+    links = page.locator('link[rel~="stylesheet"][href]').evaluate_all(
+        "(nodes) => nodes.map(node => node.href)"
+    )
+    require(len(links) >= minimum, "Page does not reference its expected stylesheets")
+    checked = 0
+    for url in links:
+        response = page.request.get(url, timeout=20000)
+        if response.status == 200 and "text/css" in response.headers.get("content-type", "").lower():
+            checked += 1
+    require(checked >= minimum, "Local stylesheet assets did not load as CSS")
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(headless=True)
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    page_errors = []
+    css_responses = []
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+    page.on("response", lambda response: css_responses.append(response.url)
+            if response.request.resource_type == "stylesheet" and response.status == 200 else None)
+
+    try:
+        # Public landing and real navigation destinations.
+        response = page.goto(LANDING + "/", wait_until="domcontentloaded", timeout=30000)
+        require(response is not None and response.status == 200, "Delivery landing page did not load")
+        require(page.title() == "Delivery | Logistics and Support", "Landing page title is incorrect")
+        require(page.get_by_role("heading", name="Moving your business forward.").is_visible(),
+                "Landing page heading is missing")
+        require(page.get_by_role("link", name="Visit HelpDesk").get_attribute("href") ==
+                "http://helpdesk.delivery.trytopwn.test/", "HelpDesk navigation is incorrect")
+        require(page.get_by_role("link", name="Open Team Workspace").get_attribute("href") ==
+                "http://delivery.trytopwn.test:8065/", "Mattermost navigation is incorrect")
+        require(page.get_by_role("link", name="Check Ticket Status").get_attribute("href") ==
+                "http://helpdesk.delivery.trytopwn.test/tickets.php", "Ticket status navigation is incorrect")
+        require(page.locator('a[href="#"]').count() == 0, "Landing page contains a dead placeholder link")
+        page.screenshot(path=str(ARTIFACTS / "delivery-landing-desktop.png"), full_page=True)
+
+        # Genuine osTicket guest form, local styles and ticket-status workflow.
+        page.get_by_role("link", name="Visit HelpDesk").click()
+        require(page.url.startswith(HELPDESK), "HelpDesk link did not open the HelpDesk host")
+        page.goto(HELPDESK + "/open.php", wait_until="domcontentloaded", timeout=30000)
+        require(page.locator("form#ticketForm").count() == 1, "Guest ticket form is missing")
+        require(page.locator("form#ticketForm input, form#ticketForm textarea, form#ticketForm select").count() >= 5,
+                "Guest ticket form fields are incomplete")
+        check_stylesheets(page, HELPDESK, minimum=1)
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-guest-form-desktop.png"), full_page=True)
+
+        # The preceding player E2E created this ticket through the genuine
+        # osTicket workflow and verified Mattermost's email through its thread.
+        page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
+        form = page.locator("form#clientLogin")
+        require(form.count() == 1, "osTicket Check Ticket Status form is missing")
+        require(form.locator('input[name="lemail"]').count() == 1, "Ticket email field is missing")
+        require(form.locator('input[name="lticket"]').count() == 1, "Ticket number field is missing")
+        form.locator('input[name="lemail"]').fill(TICKET_EMAIL)
+        form.locator('input[name="lticket"]').fill(TICKET_NUMBER)
+        form.locator('input[type="submit"], button[type="submit"]').first.click()
+        page.get_by_text("Delivery E2E support request", exact=False).wait_for(timeout=20000)
+        ticket_links = page.locator('a[href*="tickets.php?id="]')
+        if ticket_links.count():
+            ticket_links.first.click()
+        page.get_by_text("Please confirm the delivery status for reference E2E-2026.", exact=False).wait_for(timeout=15000)
+        require(page.locator('a[href*="do_verify_email"]').count() > 0,
+                "The real Mattermost verification email is not visible in the ticket thread")
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-ticket-thread-desktop.png"), full_page=True)
+
+        # A ticket number must not be enough to disclose a thread.
+        wrong_page = context.new_page()
+        wrong_page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
+        wrong_form = wrong_page.locator("form#clientLogin")
+        wrong_form.locator('input[name="lemail"]').fill("not-the-ticket-owner@example.net")
+        wrong_form.locator('input[name="lticket"]').fill(TICKET_NUMBER)
+        wrong_form.locator('input[type="submit"], button[type="submit"]').first.click()
+        wrong_page.wait_for_load_state("domcontentloaded")
+        wrong_body = wrong_page.locator("body").inner_text()
+        require("Delivery E2E support request" not in wrong_body and
+                wrong_page.locator('a[href*="do_verify_email"]').count() == 0,
+                "osTicket exposed the ticket thread to the wrong contact email")
+        wrong_page.close()
+
+        # Sign in through Mattermost's genuine web login and inspect the
+        # actual Delivery/Internal channel, not only its REST API.
+        response = page.goto(MATTERMOST + "/login", wait_until="domcontentloaded", timeout=30000)
+        require(response is not None and response.status == 200, "Mattermost login page did not load")
+        login_id = page.locator("#input_loginId, input[name='login_id']")
+        password = page.locator("#input_password, input[name='password']")
+        login_id.wait_for(state="visible", timeout=30000)
+        password.wait_for(state="visible", timeout=30000)
+        page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-login-desktop.png"), full_page=True)
+        login_id.fill(MATTERMOST_USERNAME)
+        password.fill(MATTERMOST_PASSWORD)
+        submit = page.locator("#loginButton")
+        if submit.count():
+            submit.click()
+        else:
+            page.get_by_role("button", name=re.compile("log in", re.I)).click()
+        page.wait_for_function(
+            "() => !window.location.pathname.endsWith('/login')",
+            timeout=30000
+        )
+
+        response = page.goto(MATTERMOST + "/delivery/channels/internal",
+                             wait_until="domcontentloaded", timeout=30000)
+        require(response is not None and response.status == 200, "Mattermost Internal channel route did not load")
+        page.wait_for_function(
+            "(flag) => document.body && document.body.innerText.includes(flag)",
+            arg=WEB_FLAG,
+            timeout=30000
+        )
+        body = page.locator("body").inner_text()
+        require("Internal" in body, "Mattermost channel heading is missing")
+        require("Password hygiene reminder:" in body, "Mattermost channel business message is missing")
+        require(css_responses, "Mattermost did not load any successful stylesheet assets")
+        page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-internal-desktop.png"), full_page=True)
+
+        require(not page_errors, "Uncaught browser errors: " + "; ".join(page_errors))
+        print("PASS: desktop landing navigation, osTicket guest/status/thread UI, ticket-email access control, Mattermost web login, Internal channel and local stylesheet delivery")
+    finally:
+        browser.close()
