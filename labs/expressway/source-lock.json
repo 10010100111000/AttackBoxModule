@@ -181,12 +181,12 @@
     "policy": "All player-facing hostnames and service identities are normalized to the TryToPwn namespace. The upstream machine-specific DNS names are intentionally not carried into the reconstruction."
   },
   "verification_runs": {
-    "validated_commit": "7a4864f6377abb7f4102e92e36331913d3eaa285",
+    "validated_commit": "968cec257aec782fe5bbeb22b14231fa5762d06a",
     "merged_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
-    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
-    "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
-    "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922",
-    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
+    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010582",
+    "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010661",
+    "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010617",
+    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
   },
   "publication": {
     "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
@@ -194,5 +194,11 @@
     "digest": "sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be",
     "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460",
     "image_commit": "b788d5e199ea1158778b80ae84c37b324207066d"
+  },
+  "verification_tree_equivalence": {
+    "verified_tree": "6c9d2bf3edcd4192d3505dbfc255c371fd490d33",
+    "merged_tree": "da18cf94ff27dce6e9aab32ae82998b8b66b8680",
+    "identical_paths": "All labs/expressway runtime files, tests, fixed Flags, Challenge descriptions and generated Challenge writeups",
+    "differences": "Only the two workflow branch filters, labs/expressway/README.md and labs/expressway/source-lock.json; no target behavior or Challenge content changed."
   }
 }
