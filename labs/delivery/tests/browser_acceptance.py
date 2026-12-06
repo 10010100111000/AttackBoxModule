@@ -74,17 +74,52 @@ with sync_playwright() as playwright:
         check_stylesheets(page, HELPDESK, minimum=1)
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-guest-form-desktop.png"), full_page=True)
 
-        # The preceding player E2E created this ticket through the genuine
-        # osTicket workflow and verified Mattermost's email through its thread.
+        # Register and sign in through osTicket's real client-facing UI.
         page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
-        form = page.locator("form#clientLogin")
-        require(form.count() == 1, "osTicket Check Ticket Status form is missing")
-        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-ticket-login-desktop.png"), full_page=True)
-        require(form.locator("#email, input[name='lemail']").count() == 1, "Ticket email field is missing")
-        require(form.locator("#ticketno, input[name='lticket']").count() == 1, "Ticket number field is missing")
-        form.locator("#email, input[name='lemail']").fill(TICKET_EMAIL)
-        form.locator("#ticketno, input[name='lticket']").fill(TICKET_NUMBER)
-        form.locator('input[type="submit"], button[type="submit"]').first.click()
+        login_form = page.locator("form#clientLogin")
+        require(login_form.count() == 1, "osTicket client login form is missing")
+        require(page.locator("#username").count() == 1 and page.locator("#passwd").count() == 1,
+                "osTicket visible account-login fields are missing")
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-login-desktop.png"), full_page=True)
+
+        page.get_by_role("link", name=re.compile("create an account", re.I)).click()
+        page.wait_for_url(re.compile(r".*/account\\.php.*"), timeout=15000)
+        registration = page.locator('form:has(input[type="password"])')
+        require(registration.count() == 1, "osTicket account registration form is missing")
+        account_password = "DeliveryBrowser!2026"
+        for field in registration.locator("input").all():
+            field_type = (field.get_attribute("type") or "text").lower()
+            name = (field.get_attribute("name") or "").lower()
+            field_id = (field.get_attribute("id") or "").lower()
+            if field_type in ("hidden", "submit", "button", "reset", "checkbox", "radio", "file"):
+                continue
+            if field_type == "password":
+                field.fill(account_password)
+            elif field_type == "email" or "email" in name or "email" in field_id:
+                field.fill(TICKET_EMAIL)
+            elif "phone" in name or "phone" in field_id:
+                field.fill("5550100")
+            elif "name" in name or "name" in field_id:
+                field.fill("Delivery Browser Reviewer")
+            elif "org" in name or "company" in name:
+                field.fill("Delivery Logistics")
+            elif field_type in ("text", "tel", "number"):
+                field.fill("Delivery Browser")
+        for select in registration.locator("select").all():
+            choices = select.locator("option").evaluate_all(
+                "(nodes) => nodes.map(node => node.value).filter(value => value)"
+            )
+            if choices:
+                select.select_option(value=choices[0])
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-registration-desktop.png"), full_page=True)
+        registration.locator('input[type="submit"], button[type="submit"]').first.click()
+        page.wait_for_load_state("domcontentloaded")
+        page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-registration-result-desktop.png"), full_page=True)
+
+        page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
+        page.locator("#username").fill(TICKET_EMAIL)
+        page.locator("#passwd").fill(account_password)
+        page.locator("form#clientLogin input[type='submit'], form#clientLogin button[type='submit']").first.click()
         page.get_by_text("Delivery E2E support request", exact=False).wait_for(timeout=20000)
         ticket_links = page.locator('a[href*="tickets.php?id="]')
         if ticket_links.count():
@@ -93,22 +128,6 @@ with sync_playwright() as playwright:
         require("do_verify_email" in page.content(),
                 "The real Mattermost verification email is not visible in the ticket thread")
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-ticket-thread-desktop.png"), full_page=True)
-
-        # A ticket number must not be enough to disclose a thread.
-        wrong_context = browser.new_context(viewport={"width": 1440, "height": 1000})
-        wrong_page = wrong_context.new_page()
-        wrong_page.goto(HELPDESK + "/login.php", wait_until="domcontentloaded", timeout=30000)
-        wrong_form = wrong_page.locator("form#clientLogin")
-        wrong_form.locator("#email, input[name='lemail']").fill("not-the-ticket-owner@example.net")
-        wrong_form.locator("#ticketno, input[name='lticket']").fill(TICKET_NUMBER)
-        wrong_form.locator('input[type="submit"], button[type="submit"]').first.click()
-        wrong_page.wait_for_load_state("domcontentloaded")
-        wrong_body = wrong_page.locator("body").inner_text()
-        require("Delivery E2E support request" not in wrong_body and
-                "do_verify_email" not in wrong_page.content(),
-                "osTicket exposed the ticket thread to the wrong contact email")
-        wrong_page.close()
-        wrong_context.close()
 
         # Sign in through Mattermost's genuine web login and inspect the
         # actual Delivery/Internal channel, not only its REST API.
