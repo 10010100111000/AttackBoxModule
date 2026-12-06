@@ -93,7 +93,45 @@ with sync_playwright() as p:
     assert mobile.get_by_role("heading",name="找回迎新账号密码").is_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-recovery-mobile.png"),full_page=True)
+
+    mobile.goto(BASE+"/login",wait_until="networkidle")
+    mobile.locator("input[name=username]").fill("20261234567890")
+    mobile.locator("input[name=password]").fill("TTP-Orientation-Changed-2026!")
+    mobile.get_by_role("button",name="登录").click()
+    mobile.wait_for_url("**/portal")
+    mobile_pages=[
+        ("/portal/messages","我的迎新通知"),
+        ("/portal/profile","新生个人资料确认"),
+        ("/portal/phone-change","手机号变更申请"),
+        ("/portal/arrival","抵校行程登记"),
+        ("/portal/green-channel","绿色通道")
+    ]
+    for route,heading in mobile_pages:
+        mobile.goto(BASE+route,wait_until="networkidle")
+        assert mobile.get_by_role("heading",name=heading).is_visible(), route
+        assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), route
+    mobile.screenshot(path=str(ARTIFACTS/"campus-orientation-mobile-phone-change.png"),full_page=True)
     mobile_context.close()
+
+    mobile_staff=[
+        ("finance_li","FinanceDemo2026!","/staff/finance","财务与绿色通道审核"),
+        ("counselor_chen","CounselorDemo2026!","/staff/review","新生资料审核"),
+        ("checkin_wang","CheckinDemo2026!","/staff/checkin","现场报到核验"),
+        ("orientation_admin","OrientationAdmin2026!","/staff/audit","工作人员操作审计")
+    ]
+    for username,password,route,heading in mobile_staff:
+        staff_mobile_context=browser.new_context(viewport={"width":390,"height":844},device_scale_factor=1,is_mobile=True,has_touch=True)
+        staff_mobile=staff_mobile_context.new_page()
+        staff_mobile.goto(BASE+"/login",wait_until="networkidle")
+        staff_mobile.locator("input[name=username]").fill(username)
+        staff_mobile.locator("input[name=password]").fill(password)
+        staff_mobile.get_by_role("button",name="登录").click()
+        staff_mobile.wait_for_url("**/staff")
+        staff_mobile.goto(BASE+route,wait_until="networkidle")
+        assert staff_mobile.get_by_role("heading",name=heading).is_visible(), route
+        assert staff_mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), route
+        staff_mobile.screenshot(path=str(ARTIFACTS/("campus-orientation-mobile-"+username+".png")),full_page=True)
+        staff_mobile_context.close()
     context.close()
     browser.close()
 
