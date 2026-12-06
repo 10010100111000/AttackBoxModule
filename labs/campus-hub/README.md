@@ -12,7 +12,7 @@
 **当前扩展研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。该文档记录真实漏洞来源、上游修复差异、业务流程设计、SQLite 并发约束和首批 E2E 计划；其中候选均未计入已实现 Challenge。
 
 
-**独立迎新应用（0.3.0 两道认证 Challenge）：** [Campus Orientation](../campus-orientation/README.md) 使用 Node.js + Express + SQLite，负责 Pre-admission Identity、手机验证和网上预报到。两道认证 Challenge 的完整玩家路径均已通过 CI #47698239694。第二题实际完成了跨账号手机号变更、同一 Session 密码找回、目标账号登录和私有通知 Flag 验证；同时通过匿名恢复收件箱、Session 隔离、目标既有 Session 撤销、工作人员角色/学院边界，以及桌面和扩展 390px 学生/工作人员页面验收。后续在 Campus IDP 提供标准 OIDC 后接入为独立 SP。
+**独立迎新应用（0.3.0 两道认证 Challenge）：** [Campus Orientation](../campus-orientation/README.md) 使用 Node.js + Express + SQLite，负责 Pre-admission Identity、手机验证和网上预报到。两道认证 Challenge 的完整玩家路径均已通过 CI #47698927083。第二题实际完成了跨账号手机号变更、同一 Session 密码找回、目标账号登录和私有通知 Flag 验证；同时通过匿名恢复收件箱、Session 隔离、目标既有 Session 撤销、工作人员角色/学院边界，以及桌面和扩展 390px 学生/工作人员页面验收。后续在 Campus IDP 提供标准 OIDC 后接入为独立 SP。
 
 **身份架构与实现：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。`lab/campus-hub-sso` 已实现 Campus IDP、五个逻辑 SP、独立会话和授权码流程；[SSO 漏洞专项研究](SSO_VULNERABILITY_RESEARCH.md) 已核对真实漏洞来源，故意漏洞 Challenge 尚未加入。当前 SSO 0.1 仍是同一 PHP 应用内的逻辑 SP，跨语言/独立 Origin SSO 是后续阶段。
 
