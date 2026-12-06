@@ -10,8 +10,8 @@ from oouch.models import Profile
 
 User = get_user_model()
 
-qtc, _ = User.objects.get_or_create(username="qtc", defaults={"email": "qtc@oouch.htb"})
-qtc.email = "qtc@oouch.htb"
+qtc, _ = User.objects.get_or_create(username="qtc", defaults={"email": "qtc@nonexistend.nonono"})
+qtc.email = "qtc@nonexistend.nonono"
 qtc.is_staff = True
 qtc.is_superuser = True
 qtc.set_password(os.environ["OOUCH_AUTH_ADMIN_PASSWORD"])

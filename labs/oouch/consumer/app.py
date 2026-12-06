@@ -17,8 +17,16 @@ from wtforms.validators import DataRequired, Email, Length
 
 app = Flask(__name__)
 app.config.update(
-    SECRET_KEY=os.environ.get("OOUCH_CONSUMER_SECRET", "oouch-consumer-session-secret"),
-    SQLALCHEMY_DATABASE_URI=os.environ.get("OOUCH_CONSUMER_DATABASE_URI", "mysql://consumer:consumer-db-password@127.0.0.1/Consumer"),
+    # Deliberately exposed in the readable application source, matching the
+    # original Oouch consumer configuration and its Flask session weakness.
+    SECRET_KEY=os.environ.get(
+        "OOUCH_CONSUMER_SECRET",
+        "klarabubuklarabubuklarabubuklarabubu",
+    ),
+    SQLALCHEMY_DATABASE_URI=os.environ.get(
+        "OOUCH_CONSUMER_DATABASE_URI",
+        "mysql://qtc:qtc-consumer-db-password@127.0.0.1/Consumer",
+    ),
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     WTF_CSRF_ENABLED=True,
 )
@@ -75,7 +83,9 @@ class LoginForm(FlaskForm):
 
 
 class ContactForm(FlaskForm):
-    message = TextAreaField("Message", validators=[DataRequired(), Length(min=3, max=4000)])
+    # The original field name is retained because it is part of the uWSGI
+    # request path used by the intended privilege-escalation exercise.
+    textfield = TextAreaField("Message", validators=[DataRequired(), Length(min=3, max=4000)])
     submit = SubmitField("Send message")
 
 
@@ -191,7 +201,7 @@ def documents():
 def contact():
     form = ContactForm()
     if form.validate_on_submit():
-        message = form.message.data
+        message = form.textfield.data
         if SUSPICIOUS_INPUT.search(message):
             # The client address is intentionally passed to the privileged D-Bus method.
             client_address = request.environ.get("REMOTE_ADDR", request.remote_addr)
@@ -199,6 +209,7 @@ def contact():
                 bus = dbus.SystemBus()
                 service = bus.get_object("htb.oouch.Block", "/htb/oouch/Block")
                 dbus.Interface(service, "htb.oouch.Block").Block(client_address)
+                bus.close()
             except Exception:
                 app.logger.exception("D-Bus Block call failed")
             return render_template("hacker.html"), 200

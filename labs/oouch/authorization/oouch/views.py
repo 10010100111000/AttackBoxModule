@@ -52,8 +52,8 @@ class AdministratorApplicationList(ApplicationList):
 
 class OouchAuthorizationView(AuthorizationView):
     def get(self, request, *args, **kwargs):
-        # Deliberate GET-to-approval flaw: a GET request can generate the
-        # normal OAuth authorization response without a CSRF token.
+        # The original endpoint accepts the final allow=Authorize request over
+        # GET and does not validate a CSRF token on this state-changing action.
         if request.GET.get("allow", "").lower() in ("authorize", "true", "1"):
             try:
                 scopes, credentials = self.validate_authorization_request(request)
@@ -77,12 +77,14 @@ def register(request):
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         email = request.POST.get("email", "").strip()
+        ssh_host = request.POST.get("ssh_host", "").strip()
+        ssh_username = request.POST.get("ssh_username", "").strip()
         if not username or not password:
             return render(request, "registration/register.html", {"error": "Username and password are required."})
         if User.objects.filter(username=username).exists():
             return render(request, "registration/register.html", {"error": "That username is already registered."})
         user = User.objects.create_user(username=username, password=password, email=email)
-        Profile.objects.create(user=user)
+        Profile.objects.create(user=user, ssh_host=ssh_host, ssh_username=ssh_username)
         login(request, user)
         return redirect("profile")
     return render(request, "registration/register.html")
@@ -114,9 +116,9 @@ def get_user(request):
     return JsonResponse({
         "id": user.id,
         "username": user.username,
+        "firstname": user.first_name,
+        "lastname": user.last_name,
         "email": user.email,
-        "first_name": user.first_name,
-        "last_name": user.last_name,
     })
 
 
@@ -125,7 +127,7 @@ def get_ssh(request):
     user = request.resource_owner
     profile_record, _ = Profile.objects.get_or_create(user=user)
     return JsonResponse({
-        "host": profile_record.ssh_host,
-        "username": profile_record.ssh_username,
-        "private_key": profile_record.ssh_private_key,
+        "ssh_server": profile_record.ssh_host,
+        "ssh_user": profile_record.ssh_username,
+        "ssh_key": profile_record.ssh_private_key,
     })

@@ -5,7 +5,7 @@
 <p>Messages are forwarded to the site administrator for review.</p>
 <form method="post">
   {{ form.hidden_tag() }}
-  <label>{{ form.message.label }}{{ form.message(rows=7) }}</label>
+  <label>{{ form.textfield.label }}{{ form.textfield(rows=7) }}</label>
   {{ form.submit(class_="button") }}
 </form>
 {% endblock %}
