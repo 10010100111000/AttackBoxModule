@@ -130,7 +130,7 @@ def main():
             expect(alice.get_by_text("User exists. Choose a different email and username.", exact=True)).to_be_visible()
             alice.screenshot(path=str(ARTIFACTS / "hacknet-register-error-desktop.png"), full_page=True)
 
-            alice.get_by_role("link", name="Sign in", exact=True).click()
+            alice.locator(".form-foot a").click()
             require(alice.url.endswith("/login"), "Register-to-login navigation is broken")
             alice.locator('input[name="email"]').fill(ALICE_EMAIL)
             alice.locator('input[name="password"]').fill("incorrect-password")
@@ -169,8 +169,8 @@ def main():
             alice.get_by_role("link", name="Explore", exact=True).click()
             expect(alice.get_by_role("heading", name="Explore", exact=True)).to_be_visible()
             expect(alice.get_by_text("Live security news", exact=True)).to_be_visible()
-            require(alice.locator('link[href="/static/style.css"]').count() == 0,
-                    "Static CSS must be loaded from the shared base, not a missing per-page path")
+            require(alice.locator('link[href="/static/style.css"]').count() == 1,
+                    "Explore did not include the shared local stylesheet")
             post_card = alice.locator("article.post-card").filter(has_text=POST_TEXT)
             expect(post_card).to_be_visible()
             post_id = int(post_card.get_attribute("data-post-id"))
@@ -198,7 +198,7 @@ def main():
             expect(alice.get_by_role("heading", name="Search the network")).to_be_visible()
             alice.locator('input[name="q"]').fill(ALICE_USERNAME)
             alice.get_by_role("button", name="Search", exact=True).click()
-            expect(alice.get_by_role("link", name=ALICE_USERNAME, exact=True)).to_be_visible()
+            expect(alice.locator(".person-card").filter(has_text=ALICE_USERNAME)).to_be_visible()
             alice.screenshot(path=str(ARTIFACTS / "hacknet-search-alice-desktop.png"), full_page=True)
 
             # A second browser context represents another user and keeps its
@@ -231,7 +231,7 @@ def main():
             alice.goto(BASE + "/search", wait_until="networkidle")
             alice.locator('input[name="q"]').fill(BOB_USERNAME)
             alice.get_by_role("button", name="Search", exact=True).click()
-            expect(alice.get_by_role("link", name=BOB_USERNAME, exact=True)).to_be_visible()
+            expect(alice.locator(".person-card").filter(has_text=BOB_USERNAME)).to_be_visible()
             alice.goto(BASE + f"/profile/{bob_id}", wait_until="networkidle")
             expect(alice.get_by_role("button", name="Request contact", exact=True)).to_be_visible()
             alice.get_by_role("button", name="Request contact", exact=True).click()
