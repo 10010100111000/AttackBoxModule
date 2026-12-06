@@ -272,10 +272,17 @@ app.post('/portal/phone-change/complete',requireActive,requireStudent,requireCsr
   if(!challenge)return page(req,res,'变更失败',alert('手机号验证状态已失效，请重新验证。','error'),403);
   const target=getStudentByNumber(studentNo);
   if(!target||target.role!=='student')return page(req,res,'变更失败',alert('未找到对应的新生账号。','error'),404);
-  db.prepare('UPDATE students SET phone=? WHERE account_id=?').run(phone,target.id);
-  db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'phone_changed','通过迎新手机号变更流程更新绑定手机号')").run(target.id);
-  audit(req,'student_phone_changed',target.id,'submitted student_no:'+studentNo);
-  clearMobileVerified(req);
+  db.exec('BEGIN IMMEDIATE');
+  try{
+    db.prepare('UPDATE students SET phone=? WHERE account_id=?').run(phone,target.id);
+    db.prepare("INSERT INTO identity_events(account_id,event_type,note) VALUES(?,'phone_changed','通过迎新手机号变更流程更新绑定手机号')").run(target.id);
+    audit(req,'student_phone_changed',target.id,'submitted student_no:'+studentNo);
+    clearMobileVerified(req);
+    db.exec('COMMIT');
+  }catch(error){
+    db.exec('ROLLBACK');
+    throw error;
+  }
   page(req,res,'手机号变更已提交',alert('手机号变更申请已处理。','success')+'<a href="/portal">返回个人迎新</a>');
 });
 
