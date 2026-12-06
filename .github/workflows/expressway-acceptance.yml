@@ -2,7 +2,7 @@ name: Expressway service smoke acceptance
 
 on:
   push:
-    branches: [lab/htb-expressway, lab/htb-expressway-final]
+    branches: [main, lab/htb-expressway, lab/htb-expressway-final]
     paths:
       - "labs/expressway/**"
       - "challenges/expressway-user/**"
