@@ -24,6 +24,7 @@ RUN set -eux; \
     pecl install redis-5.3.7; \
     docker-php-ext-enable redis; \
     rm -rf /var/lib/apt/lists/* /tmp/pear; \
+    rm -f /etc/ssh/ssh_host_*; \
     rm -f /etc/apt/apt.conf.d/99snapshot /usr/sbin/policy-rc.d
 
 RUN set -eux; \
@@ -37,8 +38,7 @@ RUN set -eux; \
     install -d -o www-data -g www-data -m 0775 /var/www/forum/inc; \
     install -d -o root -g root -m 0755 /var/www/collect/public /var/www/developers /var/www/developers/public; \
     chmod 0700 /home/victor; \
-    ln -s /home/victor/pollution_api /root/pollution_api; \
-    ssh-keygen -A
+    ln -s /home/victor/pollution_api /root/pollution_api
 
 COPY --from=node-deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=node-deps /opt/pollution_api/node_modules /home/victor/pollution_api/node_modules
