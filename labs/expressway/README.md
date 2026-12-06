@@ -20,11 +20,11 @@
 | Service | Exposure | Implementation |
 |---|---|---|
 | OpenSSH | TCP/22 | Real OpenSSH server; only the `ike` account is allowed |
-| IKEv1/IPsec | UDP/500 and UDP/4500 | Real strongSwan IKE responder configured for Aggressive Mode and the observed PSK proposal |
+| IKEv1/IPsec | UDP/500 | Real strongSwan IKE responder configured for Aggressive Mode, XAUTH and DPD; it also supports NAT-T on UDP/4500 as a reconstruction detail, which was not confirmed by the original UDP scan |
 | TFTP | UDP/69 | Real `tftpd-hpa` serving the Cisco configuration file |
 | Squid | Not listening | Real package installed but disabled; historical access log retained as a discovery artifact |
 
-The target does not need to establish an IPsec tunnel for the original foothold: the IKE Aggressive Mode exchange is sufficient to recover the PSK hash, and the same credential authenticates to SSH. The strongSwan responder is a documented reconstruction choice; the public evidence reviewed here establishes the IKE protocol behavior, not the exact original IKE daemon implementation.
+The target does not need to establish an IPsec tunnel for the original foothold: the IKE Aggressive Mode exchange is sufficient to recover the PSK hash, and the same credential authenticates to SSH. The strongSwan responder is a documented reconstruction choice; the public evidence reviewed here establishes the IKE protocol behavior and XAUTH/DPD/NAT-T vendor IDs, not the exact original IKE daemon implementation. The Cisco file is a compact reconstruction of the public `ciscortr.cfg` excerpt; the upstream writeup redacts the enable, local-user, console and VTY passwords, so those values remain masked rather than guessed.
 
 ## Intended learning path
 
