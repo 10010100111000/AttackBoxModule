@@ -1,6 +1,6 @@
 # TTP Academy — 新生迎新与网上预报到
 
-**状态：** 0.2.0 首道认证 Challenge 已实现并进入 CI 验收；Node.js + Express + SQLite 独立应用。短信验证状态绑定 Challenge 与跨技术栈 OIDC 尚未交付。  
+**状态：** 0.2.0 首道认证 Challenge 已实现并通过 CI；Node.js + Express + SQLite 独立应用。短信验证状态绑定 Challenge 与跨技术栈 OIDC 尚未交付。  
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
@@ -19,7 +19,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**基线 CI：** [HTTP / OTP / Desktop Chromium / restart acceptance #47632296626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47632296626)。0.2.0 新增默认凭据 Challenge、固定 Flag Manifest、个人通知记录和受限短信收件箱；新一轮完整 CI 待验收。
+**0.2.0 CI：** [默认凭据 Challenge / Flag Manifest / OTP / Desktop Chromium / restart acceptance #47634209206](https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206)。独立 HTTP Challenge 验收、OTP 单元测试、桌面 Chromium 和重启持久化全部通过。镜像 230,763,882 bytes；运行样本 16.94 MiB / 384 MiB、11 PIDs。
 
 ## 2. 测试账号
 
@@ -67,7 +67,7 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 
 | Challenge | 业务入口 | 核心考点 | 状态 |
 |---|---|---|---|
-| [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移、个人业务数据授权 | 已实现，CI 待验收 |
+| [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移、个人业务数据授权 | <https://github.com/10010100111000/AttackBoxModule/actions/runs/47634209206> 通过 |
 | 手机验证状态绑定 | 账号激活 / 短信验证 | OTP Challenge、手机号、Session 与录取身份绑定 | 研究完成，尚未实现故意漏洞 |
 
 注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前登录学生自己的测试短信。
