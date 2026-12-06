@@ -14,6 +14,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_cookie
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import (
@@ -221,6 +222,7 @@ def post_create(request):
 
 @login_required
 @cache_page(60)
+@vary_on_cookie
 def explore(request):
     user = current_user(request)
     keyword = request.GET.get("keyword", "").strip()
