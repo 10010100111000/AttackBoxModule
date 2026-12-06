@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           docker network create --internal expressway-ci-net
           docker run -d --name expressway-target --hostname expressway.htb \
-            --network expressway-ci-net --network-alias expressway-target \
+            --network expressway-ci-net --network-alias expressway-target --cap-add=NET_ADMIN \
             --memory 768m --cpus 1.5 --pids-limit 256 \
             ttp-expressway:ci
 
