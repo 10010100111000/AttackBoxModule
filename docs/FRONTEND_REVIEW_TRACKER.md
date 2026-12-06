@@ -21,8 +21,8 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 52 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 5 | Previous's desktop Chromium review is still in progress; other partial reviews remain open. |
-| Not reviewed | 2 | No reliable prior frontend-review evidence found in the merged main history. |
+| Partial | 6 | Previous's and Shocker's desktop Chromium reviews are in progress; other partial reviews remain open. |
+| Not reviewed | 1 | No reliable prior frontend-review evidence found in the merged main history. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
 | **Not fully complete** | **7** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
@@ -85,12 +85,13 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 5
+## Partial — 6
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| Previous | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers PreviousJS landing, NextAuth invalid/valid sign-in, anonymous Docs/download redirects, protected docs navigation, local CSS, desktop layout and the normal TypeScript example download. Initial browser run found the middleware redirecting to `localhost:3000`; fixed by setting the NextAuth internal URL to `127.0.0.1:3000` and forwarding `X-Forwarded-Host`. The rerun also asserts the public hostname is preserved. Workflow [#47704507322](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704507322) is pending. The Examples page contains the Web Flag and is deliberately excluded from screenshots. |
+| Previous | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers PreviousJS landing, NextAuth invalid/valid sign-in, anonymous Docs/download redirects, protected docs navigation, local CSS, desktop layout and the normal TypeScript example download. Initial browser run found the middleware redirecting to `localhost:3000`; fixed by setting the NextAuth internal URL to `127.0.0.1:3000` and forwarding `X-Forwarded-Host`. The rerun also asserts the public hostname is preserved. Workflow [#47704507322](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704507322) is running. The Examples page contains the Web Flag and is deliberately excluded from screenshots. |
+| Shocker | Independent desktop Chromium review added on `audit/main-frontend-review`. Checks the original Apache Debian landing page and real `/cgi-bin/user.sh` output without sending a Shellshock payload. Workflow [#47704804219](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704804219) is running. |
 
 
 
@@ -109,7 +110,6 @@ This tracker separates completed work from partial evidence rather than counting
 
 ## Not reviewed — 5
 
-- Shocker
 - Soulmate
 
 ## Not applicable — 2
@@ -133,7 +133,8 @@ This tracker separates completed work from partial evidence rather than counting
 - Pollution is complete on this branch. Desktop Chromium CI #47704220803 passed all 60 checks across Collect, real MyBB registration/login/attachment download and the Developer Portal. Screenshot review found and fixed the Developer Portal's stray PHP close tag and the missing Collect `/logout` rewrite; final screenshots were inspected.
 - Outbound is complete on this branch. Desktop Chromium CI #47702988059 passed all 33 checks for Roundcube login, SMTP/Sent delivery, Jacob mailbox search, message reading and identity save/restore. Screenshots were inspected; no message bodies or Flag values were exposed.
 - Precious is complete on this branch. Desktop Chromium CI #47703331274 passed all 12 checks; the real PDFKit/wkhtmltopdf download and 1440×1000 screenshot were inspected. The browser review exercises only normal conversion and does not execute the vulnerability payload.
-- Previous: independent desktop Chromium workflow #47704507322 is pending after fixing the localhost redirect. It verifies that anonymous Docs and download redirects preserve the public `previous.test` hostname. It checks public and protected PreviousJS routes, NextAuth login/error states, sidebar navigation and normal example download; the Examples page is never screenshotted because it contains the Web Flag.
+- Previous: independent desktop Chromium workflow #47704507322 is running after fixing the localhost redirect. It verifies that anonymous Docs and download redirects preserve the public `previous.test` hostname.
+- Shocker: independent desktop Chromium workflow #47704804219 is running. It checks the authentic Apache default page and CGI identity output only; the Shellshock payload remains outside this UI review. It checks public and protected PreviousJS routes, NextAuth login/error states, sidebar navigation and normal example download; the Examples page is never screenshotted because it contains the Web Flag.
 - Codify is complete on this branch. Desktop Chromium CI #47701149923 passed all 88 checks across six pages, navigation, links, local assets, direct Express routes and editor success/error/timeout states; screenshots were inspected.
 - Down is complete on this branch. Desktop Chromium CI #47701783329 passed all 17 checks; the public and hidden expert-mode screenshots were inspected. The browser's numeric input restriction is preserved as part of the original parameter-injection learning path.
 - Bike is complete on this branch. Desktop Chromium CI #47700612945 passed all 14 checks; screenshots were inspected and the landing/form layout is clean at 1440×1000.
