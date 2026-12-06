@@ -95,5 +95,20 @@
     "image": "ghcr.io/10010100111000/attackbox-labs:perfection-latest",
     "immutable_tag": "ghcr.io/10010100111000/attackbox-labs:perfection-sha-c57939049814",
     "digest": "sha256:17e3296de9e7c3fe199d435308fdaedf33e54074083cd3df850b81fc07e1177a"
+  },
+  "frontend_acceptance": {
+    "status": "passed",
+    "workflow": ".github/workflows/perfection-lab.yml",
+    "run_url": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47693944790",
+    "viewport": "1440x1000 desktop Chromium; mobile testing intentionally out of scope",
+    "checks": [
+      "Home and About navigation and page content",
+      "Weighted-grade calculator navigation, five rows, labels, form action and local stylesheet",
+      "Normal five-row weighted-grade calculation and rendered result",
+      "Invalid total-weight validation response",
+      "Category allowlist rejection for invalid ordinary input",
+      "No uncaught browser JavaScript errors"
+    ],
+    "artifact": "perfection-desktop-browser-evidence"
   }
 }
