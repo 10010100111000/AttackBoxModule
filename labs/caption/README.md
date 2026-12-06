@@ -9,35 +9,36 @@
 
 | Layer | Pinned source | License | Use |
 |---|---|---|---|
-| GitBucket | 4.41.0 | Apache-2.0 | Public Git repository interface; disable default root:root account |
-| Varnish Cache | 6.6.2 | BSD-2-Clause | Shared HTTP cache |
-| HAProxy | 2.0.3 | GPL-2.0-or-later | Reverse proxy and path ACL |
-| Copyparty | 1.8.1 | MIT | Real internal file service; CVE-2023-37474 fixed in 1.8.2 |
+| GitBucket | 4.40.0 | Apache-2.0 | GitBucket with original `root:root` default credentials and two private repositories |
+| Varnish Cache | 6.6.2 | BSD-2-Clause | Shared HTTP cache with a 120-second `/firewalls` object |
+| HAProxy | 2.0.3 | GPL-2.0-or-later | Reverse proxy, protected paths and H2C Upgrade forwarding |
+| Copyparty | 1.8.1 | MIT | Real affected file service for CVE-2023-37474; fixed in 1.8.2 |
 | Apache Thrift Go | 0.17.0 | Apache-2.0 | Real loopback LogService |
-| Start Bootstrap Modern Business | pinned commit in Dockerfile | MIT | Local front-end template base only |
+| Start Bootstrap SB Admin | 7.0.7, pinned commit in Dockerfile | MIT | Locally served layout/CSS base; no runtime CDN dependencies |
 
-The original Caption Portal and Go LogService source repositories have not been located in public source search. These two application layers are reconstructed from the public write-up and observable behavior; they are not represented as original HTB source. The portal must use a locally vendored template and local assets, not runtime CDN resources.
+The original Caption Portal and Go Logservice application repositories were not published as complete source. The public GitBucket repositories expose configuration and the Thrift IDL/server source; the Flask portal's business routes and ordinary records are reconstructed from the public write-up. Reconstructed application code is not represented as original HTB source.
 
 ## Learning path
 
-1. Git history exposes a portal operator credential.
-2. A shared Varnish response reflects an unkeyed forwarding header; the admin review browser visits the poisoned response.
-3. H2C Upgrade tunneling reaches the protected Logs and Download routes through the proxy/backend boundary.
-4. The portal's internal fetch reaches Copyparty 1.8.1; its encoded absolute-path traversal exposes the operator SSH key.
-5. SSH port forwarding reaches a real Apache Thrift LogService. The Go service's log parser constructs a shell command using a log field.
+1. Log in to GitBucket with its original `root:root` default credentials and inspect the two private repositories.
+2. Recover Margo's portal password from the first Caption-Portal commit.
+3. Poison the shared 120-second Varnish `/firewalls` response through the unkeyed `X-Forwarded-Host` header; the internal admin browser visits the same URL and exposes its JWT.
+4. Use H2C Upgrade tunneling through HAProxy to reach the protected Logs and Download routes.
+5. Use the server-side download feature to reach Copyparty 1.8.1; CVE-2023-37474 exposes Margo's ECDSA private key.
+6. SSH as Margo, forward loopback TCP/9090, and exploit the root-owned Apache Thrift log parser to create a root-owned SUID Bash copy.
 
-The public write-up documents a target-side browser callback but does not establish the original trigger implementation. Any reconstructed review queue must be clearly documented as a TTP teaching addition.
+The internal admin browser is a TTP reconstruction of the original target-side admin visit. Web and Proxy are additional TTP checkpoint Flags stored in the portal audit record and SSH audit log; they are not original HTB flags. User and Root are the normal Linux account boundaries.
 
-## Patched-state constraints
+## Runtime topology
 
-- GitBucket repositories remain publicly readable.
-- GitBucket's default root:root login must not be available.
-- Both ordinary and double-slash protected routes must be denied by HAProxy.
-- The intended H2C Upgrade tunnel remains available.
-- Copyparty runs as margo, not root.
-- Thrift listens only on 127.0.0.1:9090 and runs as root inside the target container.
-- No host mount, Docker socket, privileged mode or container escape.
+- One Ubuntu 22.04 Docker image with separate build stages for HAProxy, Varnish and Go Thrift.
+- Player-facing ports: SSH 22, Portal 80 and GitBucket 8080.
+- Varnish 6081/6082, Flask 8000, Copyparty 3923 and Thrift 9090 bind to loopback only.
+- GitBucket keeps the original default `root:root` credentials. The two seeded repositories are private and require those credentials.
+- Copyparty runs as Margo with a read-only `/home/margo/logs` volume.
+- Thrift runs as root and listens only on 127.0.0.1:9090.
+- No host mount, Docker socket, privileged mode, nested virtualization or container escape.
 
 ## Validation state
 
-This Lab is in progress. Do not mark it validated or published until the Docker image, normal business paths, service bindings, flag initialization, Challenge answers and CI smoke checks all pass. The complete exploit chain remains manual acceptance, not a default PR gate.
+This Lab is still in progress. Do not mark it validated or published until the Docker image builds, the normal Portal and GitBucket business paths work, all internal service bindings are verified, Flag initialization is checked, and CI smoke tests pass. The full player-side exploit chain remains manual acceptance until a dedicated end-to-end test has passed.
