@@ -116,7 +116,8 @@
     "The strongSwan responder requires CAP_NET_ADMIN to manage XFRM policies in its own isolated network namespace. This is a narrowly scoped container capability, not privileged mode or host networking; the platform runtime must preserve this requirement.",
     "The original UDP scan confirmed UDP/500 and later investigation identified TFTP on UDP/69. UDP/4500 is enabled by the strongSwan NAT-T-capable reconstruction but was not confirmed by the original scan.",
     "The Cisco configuration is a compact reconstruction of the publicly shown ciscortr.cfg excerpt. The public writeup redacts enable, local-user, console and VTY secrets; the Lab leaves these masked instead of inventing values.",
-    "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The strongSwan implementation may advertise additional NAT-T/fragmentation capabilities that are not asserted as original machine observations."
+    "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The strongSwan implementation may advertise additional NAT-T/fragmentation capabilities that are not asserted as original machine observations.",
+    "The strongSwan responder uses a wildcard PSK selector because IKEv1 Aggressive Mode PSK lookup occurs before the initiator identity is decrypted. This preserves the intended real hash-capture behavior while keeping the server identity fixed as ike@expressway.htb."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
