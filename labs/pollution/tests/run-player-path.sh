@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../../.." && pwd)"
-LAB="$ROOT/labs/pollution"
-NETWORK="ttp-pollution-manual-$$"
-TARGET="ttp-pollution-target-$$"
-TARGET_IMAGE="ttp-pollution:manual-$"
-PLAYER_IMAGE="ttp-pollution-player:manual-$"
+ROOT="$(cd "$(dirname "$BASH_SOURCE")/../../.." && pwd)"
+RUN_ID="$RANDOM-$$"
+NETWORK="ttp-pollution-manual-$RUN_ID"
+TARGET="ttp-pollution-target-$RUN_ID"
+TARGET_IMAGE="ttp-pollution:manual-$RUN_ID"
+PLAYER_IMAGE="ttp-pollution-player:manual-$RUN_ID"
 
 cleanup() {
     docker rm -f "$TARGET" >/dev/null 2>&1 || true
