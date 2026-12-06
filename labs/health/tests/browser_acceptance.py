@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("HEALTH_BASE_URL", "http://127.0.0.1:18000").rstrip("/")
+BASE = os.environ.get("HEALTH_BASE_URL", "http://health.test:18000").rstrip("/")
 WEBHOOK_URL = os.environ.get("HEALTH_WEBHOOK_URL", "http://host.docker.internal:18080/webhook")
 MONITORED_URL = os.environ.get("HEALTH_MONITORED_URL", "http://host.docker.internal:18080/monitored")
 ARTIFACTS = Path("artifacts")
@@ -18,10 +18,7 @@ def require(condition, message):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(headless=True)
-    context = browser.new_context(
-        viewport={"width": 1440, "height": 1000},
-        extra_http_headers={"Host": "health.test"},
-    )
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()
     page_errors = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
@@ -48,7 +45,7 @@ with sync_playwright() as playwright:
                 "Local application stylesheet did not load")
         require(len(css_response.body()) > 3000, "Application stylesheet is unexpectedly empty")
 
-        form = page.locator("form[action='/webhook']")
+        form = page.locator("form[action$='/webhook']")
         require(form.count() == 1, "Webhook form is missing")
         for field in ("webhookUrl", "monitoredUrl", "frequency", "onlyError"):
             require(form.locator(f"#{field}").count() == 1, f"Webhook field is missing: {field}")
@@ -72,7 +69,7 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "health-test-success-desktop.png"), full_page=True)
 
         # Create persists a real MySQL task and redirects to its UUID detail page.
-        form = page.locator("form[action='/webhook']")
+        form = page.locator("form[action$='/webhook']")
         form.locator("#webhookUrl").fill(WEBHOOK_URL)
         form.locator("#monitoredUrl").fill(MONITORED_URL)
         form.locator("#frequency").fill("*/5 * * * *")
@@ -101,7 +98,7 @@ with sync_playwright() as playwright:
 
         # Direct loopback URLs are rejected by the real SafeUrlRule and the
         # validation message must be visible rather than a silent failure.
-        form = page.locator("form[action='/webhook']")
+        form = page.locator("form[action$='/webhook']")
         form.locator("#webhookUrl").fill(WEBHOOK_URL)
         form.locator("#monitoredUrl").fill("http://127.0.0.1:3000/api/v1/users/search?q=susanne")
         form.locator("#frequency").fill("*/5 * * * *")
@@ -114,7 +111,7 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "health-loopback-validation-desktop.png"), full_page=True)
 
         # Invalid cron syntax is rejected before a task can be saved.
-        form = page.locator("form[action='/webhook']")
+        form = page.locator("form[action$='/webhook']")
         form.locator("#webhookUrl").fill(WEBHOOK_URL)
         form.locator("#monitoredUrl").fill(MONITORED_URL)
         form.locator("#frequency").fill("not-a-cron")
@@ -124,7 +121,7 @@ with sync_playwright() as playwright:
         require(error.is_visible(), "Invalid cron expression did not show a validation alert")
         require(error.get_by_text("valid cron expression", exact=False).count() == 1,
                 "Invalid cron validation message is missing")
-        require(page.locator("form[action='/webhook']").count() == 1,
+        require(page.locator("form[action$='/webhook']").count() == 1,
                 "Invalid cron submission unexpectedly left the form")
         page.screenshot(path=str(ARTIFACTS / "health-cron-validation-desktop.png"), full_page=True)
 
