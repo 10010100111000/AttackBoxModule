@@ -103,7 +103,9 @@ chmod 0644 /srv/ftp/project.txt
 python /opt/oouch/authorization/manage.py migrate --noinput
 python /opt/oouch/authorization/manage.py migrate --run-syncdb --noinput
 python /opt/oouch/authorization/manage.py collectstatic --noinput
-python /opt/oouch/authorization/oouch/seed.py
+cd /opt/oouch/authorization
+python -m oouch.seed
+cd /
 python /opt/oouch/consumer/init_db.py
 rm -f /run/oouch/qtc-host-key /run/oouch/qtc-host-key.pub
 
