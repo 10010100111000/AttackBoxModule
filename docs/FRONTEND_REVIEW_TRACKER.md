@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
-> Snapshot: \`main\` at \`3667165708526986a2da9b7f04eb72136afdbecb\` (2026-12-06).
+> Baseline snapshot: \`main\` at \`3667165708526986a2da9b7f04eb72136afdbecb\` (2026-12-06). Current progress below also includes work completed on \`audit/main-frontend-review\`.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -20,21 +20,22 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 37 | Main already contains a merged page/navigation/normal-business review or equivalent explicit acceptance evidence. Do not repeat this work without a concrete regression. |
-| Partial | 13 | Main contains some page/business-flow evidence or a known in-progress UI change, but not a complete review against the standard above. |
+| Reviewed | 38 | 37 reviews already in main plus BoardLight's completed desktop-browser and normal-business acceptance on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 12 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
-| **Not fully complete** | **22** | Partial + Not reviewed. |
+| **Not fully complete** | **21** | Partial + Not reviewed. |
 | **Total in main** | **59** | Catalog snapshot. |
 
 The previous estimate of 54 remaining was incorrect: it ignored the many merged frontend/business-flow reviews from Dec 2–5 and earlier work. This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review.
 
-## Reviewed — 37
+## Reviewed — 38
 
 | Lab | Existing main evidence |
 |---|---|
 | Alert | PR #149, #196 — contact feedback and inert Donate control |
 | Base | PR #174 — real public contact workflow |
 | Bashed | PR #233 — public website and normal workflows |
+| BoardLight | Audit branch CI #105 — desktop Chromium verifies public Home/About/Services/Contact, contact validation and persistence, native Dolibarr login, Customers/Products/Orders/Invoices and Website editor; full Web → SSH → Root, restart and health checks passed. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47629979076) |
 | BountyHunter | PR #238 — public pages and desktop browser acceptance |
 | Cap | PR #230 — dashboard navigation and downloads |
 | Chemistry | PR #210 — Home/Login/Register/Dashboard/Structure and Monitor workflows |
@@ -70,12 +71,12 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 13
+## Partial — 12
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| BoardLight | PR #160 covers public pages and native Dolibarr business workflows. Desktop page/CRM browser acceptance is being added on this branch; not yet in main. |
+
 | Cat | PR #207 proves the public PHP/Gitea attack path and real browser reviewer, but no separate complete player-facing page/navigation review is recorded. |
 | CodePartTwo | PR #226 covers normal registration/login/snippet workflows; PR #227 identifies and fixes landing/auth/dashboard layout issues but remains open. |
 | Delivery | PR #203 verifies real osTicket/Mattermost/email workflows and public entry points; a complete page/navigation review is not separately recorded. |
@@ -103,7 +104,8 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 ## Current working branch
 
 - Branch: \`audit/main-frontend-review\`
-- Starting point: BoardLight desktop-browser acceptance work previously staged on PR #243.
+- BoardLight is complete on this branch; its changes originated from the closed, unmerged PR #243 and were corrected and verified by CI #105.
+- Continue with Cat next; then process the remaining Labs in the order recorded above.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
