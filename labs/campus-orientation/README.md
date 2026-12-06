@@ -43,7 +43,7 @@
 
 ## 3. SMS 传输
 
-默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。/lab/sms-inbox 不要求登录，但只显示当前浏览器 Session 发起的测试短信；匿名密码找回和已登录业务均可使用，其他浏览器 Session 无法查询该会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
+默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。验证码发送对同一手机号+用途设置 30 秒冷却；手机号变更还对同一账号+用途设置 30 秒冷却，避免单个账号连续向不同号码发起发送。/lab/sms-inbox 不要求登录，但只显示当前浏览器 Session 发起的测试短信；匿名密码找回和已登录业务均可使用，其他浏览器 Session 无法查询该会话的验证码。它不是目标应用的身份服务，也不代表真实运营商。
 
 如需真实短信，可配置 SMS_TRANSPORT=twilio、TWILIO_ACCOUNT_SID、TWILIO_AUTH_TOKEN 和 TWILIO_FROM。不得把凭据提交到仓库。短信验证码不通过激活 HTTP 响应返回。通过 HTTPS 反向代理部署时设置 COOKIE_SECURE=1，让 Session Cookie 带 Secure 属性；本地隔离 HTTP CI 默认不启用。
 
