@@ -1,6 +1,6 @@
 # TTP Academy — 新生迎新与网上预报到
 
-**状态：** 0.1.0 基础实现已通过 CI；Node.js + Express + SQLite 独立应用。Flag、正式 Challenge 和跨技术栈 OIDC 尚未交付。  
+**状态：** 0.2.0 首道认证 Challenge 已实现并进入 CI 验收；Node.js + Express + SQLite 独立应用。短信验证状态绑定 Challenge 与跨技术栈 OIDC 尚未交付。  
 **业务定位：** 中国高校风格的新生网上预报到、账号激活、资料确认、抵校登记和工作人员办理。  
 **技术栈：** Node.js 22.16.0、Express 5.1.0、Node 内置 SQLite、服务端渲染 HTML。  
 **身份边界：** 新生预报到阶段使用独立的录取身份；Campus IDP 的跨 Origin OIDC 接入属于后续阶段。  
@@ -13,11 +13,13 @@
 - 新生登录：/login
 - 个人迎新工作台：/portal
 - 工作人员工作台：/staff
-- 实验短信收件箱：/lab/sms-inbox
+- 新生名单公示：/admission-roster
+- 个人通知：/portal/messages
+- 实验短信收件箱（登录后仅查看本人号码）：/lab/sms-inbox
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**CI：** [HTTP / OTP / Desktop Chromium / restart acceptance #47632296626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47632296626)。桌面浏览器视口 1440×1000；镜像 230,756,626 bytes；运行样本 16.79 MiB / 384 MiB、11 PIDs。该结果是 CI 验收，不代替后续人工页面与安全复核。
+**基线 CI：** [HTTP / OTP / Desktop Chromium / restart acceptance #47632296626](https://github.com/10010100111000/AttackBoxModule/actions/runs/47632296626)。0.2.0 新增默认凭据 Challenge、固定 Flag Manifest、个人通知记录和受限短信收件箱；新一轮完整 CI 待验收。
 
 ## 2. 测试账号
 
@@ -28,6 +30,7 @@
 | 本科新生 | 20261234567890 | 567890 | 13800000099 |
 | 本科新生 | 20261234567891 | 567891 | 13800000001 |
 | 研究生 | 2026003001 | 003001 | 13800000002 |
+| 历史导入本科生（Challenge 测试账号） | 20261234567892 | 567892 | 13800000003 |
 | 招生办 | admission_zhou | AdmissionDemo2026! | — |
 | 学院辅导员 | counselor_chen | CounselorDemo2026! | — |
 | 财务处 | finance_li | FinanceDemo2026! | — |
@@ -36,15 +39,15 @@
 
 ## 3. SMS 传输
 
-默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为保留测试号码提供确定性短信投递，方便在没有真实 SIM 卡的 CI/CTF 环境中验证正常流程。收件箱不是目标应用的身份服务，也不代表真实运营商。
+默认 SMS_TRANSPORT=lab-inbox，通过隔离的本地投递收件箱为虚构测试号码提供确定性短信投递。登录新生账号后，/lab/sms-inbox 只显示该账号登记手机号的消息；不能查询其他学生的验证码。它不是目标应用的身份服务，也不代表真实运营商。
 
 如需真实短信，可配置 SMS_TRANSPORT=twilio、TWILIO_ACCOUNT_SID、TWILIO_AUTH_TOKEN 和 TWILIO_FROM。不得把凭据提交到仓库。短信验证码不通过激活 HTTP 响应返回。
 
 ## 4. 本地构建
 
 ~~~sh
-docker build -t ttp-campus-orientation:0.1.0 labs/campus-orientation
-docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orientation-data:/var/lib/campus-orientation ttp-campus-orientation:0.1.0
+docker build -t ttp-campus-orientation:0.2.0 labs/campus-orientation
+docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orientation-data:/var/lib/campus-orientation ttp-campus-orientation:0.2.0
 ~~~
 
 访问 http://127.0.0.1:8080/。请不要将包含教学漏洞的靶机端口暴露到公网。
@@ -60,9 +63,19 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 - SQLite 数据持久化；
 - 桌面 Chromium 普通导航与学生/财务页面验收。
 
-## 6. 来源与实现边界
+## 6. 首批 Challenge
+
+| Challenge | 业务入口 | 核心考点 | 状态 |
+|---|---|---|---|
+| [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移、个人业务数据授权 | 已实现，CI 待验收 |
+| 手机验证状态绑定 | 账号激活 / 短信验证 | OTP Challenge、手机号、Session 与录取身份绑定 | 研究完成，尚未实现故意漏洞 |
+
+注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前登录学生自己的测试短信。
+
+## 7. 来源与实现边界
 
 - 高校迎新流程来自 ORIENTATION_SYSTEM_RESEARCH.md 中记录的官方指南研究。
 - 页面、业务流程和 Node.js 应用由 TTP 自行实现，不声称复刻某所高校的私有系统。
 - SMS Alert CVE-2026-15014 仅作为手机号验证状态绑定缺陷的来源依据；本应用是报告驱动的教学重建，不是 SMS Alert 插件本身。
 - 不包含真实招生名单、身份证号码、真实手机号或真实学生信息。
+- 默认凭据 Challenge 是 TTP 自行设计的合成账号迁移缺陷，不声称复现第三方 CVE。
