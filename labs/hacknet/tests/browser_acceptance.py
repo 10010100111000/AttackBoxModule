@@ -191,6 +191,9 @@ def main():
             expect(alice.get_by_text("Live security news", exact=True)).to_be_visible()
             require(alice.locator('link[href="/static/style.css"]').count() == 1,
                     "Explore did not include the shared local stylesheet")
+            explore_search = alice.locator("form.search-bar")
+            explore_search.locator('input[name="keyword"]').fill(POST_TEXT)
+            explore_search.get_by_role("button", name="Search", exact=True).click()
             post_card = alice.locator("article.post-card").filter(has_text=POST_TEXT)
             expect(post_card).to_be_visible()
             post_id = int(post_card.get_attribute("data-post-id"))
