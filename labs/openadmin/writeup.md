@@ -51,7 +51,9 @@ OpenNetAdmin 18.1.1 的 www/winc/tooltips.inc.php 中，ws_ping() 将用户提�
 - ONA 18.1.1、xajax、ws_ping()、MySQL、Apache、OpenSSH、PHP-FPM 和 nano 均为真实组件。
 - 内部 PHP 应用按公开证据重建，不是 HTB 未公开源代码的逐字复刻。
 - 两枚 Flag 由版本化 Manifest 生成并同步到镜像种子和三个 Challenge 答案。靶机启动时只验证镜像内 Flag 的格式、属主和权限，不接受运行时 Flag 注入。
-- 目标 healthcheck 使用 runuser 切换到 www-data、Jimmy、Joanna 与 internalapp，核对 User/Root Flag、私钥、内部 PHP 源码和会话目录的实际读权限；独立攻击端 E2E 另行验证正常 ONA 登录、内部 PHP-FPM 端口不可从攻击网络访问、真实 SSH 隧道、Joanna User Flag、sudo nano UID 0 和 Root Flag。最终 CI 通过后在此记录具体运行链接和资源测量。
+- 目标 healthcheck 使用 runuser 切换到 www-data、Jimmy、Joanna 与 internalapp，核对 User/Root Flag、私钥、内部 PHP 源码和会话目录的实际读权限；独立攻击端 E2E 另行验证正常 ONA 管理员登录跨请求持久化、退出后切换 guest、内部 PHP-FPM 端口不可从攻击网络访问、真实 SSH 隧道、Joanna User Flag、sudo nano UID 0 和 Root Flag。
+- PHP 7.2 兼容性补丁仅修正上游 ONA MySQL Session Handler 对“会话不存在”的返回值：从 boolean false 改为 PHP user-session read callback 要求的空字符串；数据库错误仍返回 false。真实 ONA 登录和数据库会话机制保留。
+- 完整单实例 E2E：[CI #47614025952](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614025952)。固定 Manifest 0.1.0、两枚 Flag 与三个 Challenge 答案一致；攻击链从原生 xajax 到 UID 0 完整通过。目标镜像 132,124,211 bytes；运行内存 214.5 MiB / 768 MiB，44 PIDs。该 PR 分支仅构建验收，没有发布 GHCR。
 
 ## Sources
 
