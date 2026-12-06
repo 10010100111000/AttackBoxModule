@@ -215,7 +215,7 @@ def main():
     except urllib.error.HTTPError as error:
         assert error.code==403
 
-    print("PASS: Challenge 1 foothold, cross-account phone change, password recovery, target private Flag, SMS session isolation, and staff role/data boundaries")
+    print("PASS: both Challenge paths, anonymous recovery, cross-account phone takeover, target private Flag, SMS Session isolation and revocation, staff role/data boundaries")
 
 if __name__=="__main__":
     main()
