@@ -83,7 +83,7 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "delivery-helpdesk-login-desktop.png"), full_page=True)
 
         page.get_by_role("link", name=re.compile("create an account", re.I)).click()
-        page.wait_for_url(re.compile(r".*/account\\.php.*"), timeout=15000)
+        page.wait_for_url(re.compile(r".*/account\.php.*"), timeout=15000)
         registration = page.locator('form:has(input[type="password"])')
         require(registration.count() == 1, "osTicket account registration form is missing")
         account_password = "DeliveryBrowser!2026"
