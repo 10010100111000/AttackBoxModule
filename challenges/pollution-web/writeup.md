@@ -47,7 +47,13 @@ Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务�
 
 这里不是简单地让解析器显示一个实体值。利用参数实体和外部 DTD，可以让目标服务器主动访问攻击端提供的 DTD，再把读取文件的结果编码后通过第二次 HTTP 请求带外传回。由于 API 响应本身不回显文件内容，这属于 Blind XXE / OOB XXE。
 
-例如，外部 DTD 的关键逻辑是让 XML 解析器读取本地配置文件，并将其 Base64 内容放进回调 URL。读取到的 Collect 配置包含数据库连接凭据、角色管理令牌以及 Redis Session Handler 的连接参数。应将 Base64 解码后再分析，而不是把回调中的编码文本直接当作凭据。
+例如，外部 DTD 的关键逻辑是让 XML 解析器读取本地配置文件，并将其 Base64 内容放进回调 URL。读取到的 Collect 配置包含数据库连接凭据、角色管理令牌以及 Redis Session Handler 的连接参数。随后对开发者门户的 Apache htpasswd 文件重复一次 XXE 读取，可以得到 APR1 密码哈希。APR1 对应 Hashcat 的 1600 模式；例如把读取到的哈希保存为一行文件后，使用常见字典离线恢复 Basic Auth 口令：
+
+~~~bash
+hashcat -m 1600 developer.htpasswd /usr/share/wordlists/rockyou.txt
+~~~
+
+应将 Base64 解码后再分析，而不是把回调中的编码文本直接当作凭据。
 
 根因是应用把不可信 XML 交给允许加载外部 DTD 和实体的解析器。修复时应禁用 DTD、外部通用实体和参数实体；对不需要 XML 的功能优先使用 JSON；不要仅靠过滤 XML 字符串来防护。若业务确实需要 XML，应使用明确限制外部资源访问的解析配置，并为解析器进程配置网络出口限制。
 
@@ -55,7 +61,14 @@ Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务�
 
 配置文件还揭示了 PHP Session 使用 Redis 作为存储，并且 Redis 对靶场网络可达。Collect 与 Developers 使用相同的 PHP Session Handler 约定、Redis 数据库和 Session 命名空间。Redis 本身需要 AUTH；密码应从刚刚取得的配置内容中提取，而不是从测试脚本或环境变量中猜测。
 
-先取得 Collect 登录后发放的 PHPSESSID。PHP Redis Session Handler 将会话内容保存在 Redis Key 中；本题中可观察到的会话格式是 PHP 原生 Session 序列化格式。将相应 Session Key 的值改为包含已认证状态的 Session 记录，再把同一个 PHPSESSID 显式重放给开发者门户。由于开发者门户没有为不同应用隔离 Session 命名空间或验证 Session 来源，它会把这条被改写的记录当成有效登录状态。
+先取得 Collect 登录后发放的 PHPSESSID。PHP Redis Session Handler 将会话内容保存在 Redis Key 中；本题中可观察到的会话格式是 PHP 原生 Session 序列化格式。将相应 Session Key 的值改为包含已认证状态的 Session 记录，再把同一个 PHPSESSID 显式重放给开发者门户。操作形式如下，参数中的 Redis 密码来自刚才读取的配置，Session ID 来自 Collect 登录响应：
+
+~~~bash
+redis-cli -h <靶机IP> -p 6379 -a '<Redis密码>' \\
+  SET "PHPREDIS_SESSION:<PHPSESSID>" 'auth|b:1;'
+~~~
+
+然后把 PHPSESSID 带到开发者门户，并使用离线恢复出的 Basic Auth 账户访问。由于开发者门户没有为不同应用隔离 Session 命名空间或验证 Session 来源，它会把这条被改写的记录当成有效登录状态。
 
 注意，这里不是浏览器自动把 host-only Cookie 发送到另一个子域。攻击者需要把取得的 Session ID 主动带到 developers.collect.htb。真正的问题是两个应用在 Redis 中共享了可被外部访问的 Session 存储与可互相解释的 Session 数据格式。
 
