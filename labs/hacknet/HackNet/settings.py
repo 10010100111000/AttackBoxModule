@@ -79,6 +79,10 @@ MEDIA_ROOT = "/var/www/HackNet/media"
 # container's restrictive umask, without weakening permissions for cache files.
 FILE_UPLOAD_PERMISSIONS = 0o644
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
+# Public avatars are served directly by Nginx. Keep them readable despite the
+# container's restrictive umask, without weakening permissions for cache files.
+FILE_UPLOAD_PERMISSIONS = 0o644
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
 # Profile images are public Nginx-served assets. The container's process umask
 # is 077 for secrets, so explicitly give uploaded media readable file/dir modes.
 FILE_UPLOAD_PERMISSIONS = 0o644
