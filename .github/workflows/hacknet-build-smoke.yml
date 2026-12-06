@@ -13,6 +13,7 @@ on:
     branches:
       - main
       - lab/htb-hacknet
+      - audit/main-frontend-review
     paths:
       - "labs/hacknet/**"
       - "scripts/generate_hacknet_release.py"
@@ -49,7 +50,8 @@ jobs:
             labs/hacknet/tests/seed_integrity.py \
             labs/hacknet/tests/player_path.py \
             labs/hacknet/tests/run_player_path.py \
-            labs/hacknet/tests/restart_integrity.py
+            labs/hacknet/tests/restart_integrity.py \
+            labs/hacknet/tests/browser_acceptance.py
           python3 -m json.tool labs/hacknet/source-lock.json >/dev/null
           for script in labs/hacknet/scripts/entrypoint.sh labs/hacknet/scripts/setup-archives.sh labs/hacknet/scripts/healthcheck.sh; do bash -n "$script"; done
 
@@ -59,11 +61,18 @@ jobs:
           docker build --pull --progress=plain -t ttp-hacknet:smoke labs/hacknet
           docker image inspect ttp-hacknet:smoke --format 'HACKNET_IMAGE_BYTES={{.Size}}'
 
+      - name: Build temporary desktop Chromium browser
+        run: docker build --pull -f labs/hacknet/tests/Dockerfile.browser -t ttp-hacknet-browser:smoke labs/hacknet/tests
+
       - name: Start one isolated target
         run: |
           set -euo pipefail
           docker network create hacknet-smoke
-          docker run -d --name hacknet-smoke-target --network hacknet-smoke             --memory 1024m --cpus 2 --pids-limit 256             -p 127.0.0.1:18080:80             ttp-hacknet:smoke
+          docker run -d --name hacknet-smoke-target --network hacknet-smoke \
+            --network-alias hacknet.trytopwn.test \
+            --memory 1024m --cpus 2 --pids-limit 256 \
+            -p 127.0.0.1:18080:80 \
+            ttp-hacknet:smoke
           ready=0
           for i in $(seq 1 120); do
             state="$(docker inspect -f '{{.State.Status}}' hacknet-smoke-target)"
@@ -136,6 +145,28 @@ jobs:
           /tmp/hacknet-smoke-client/bin/pip install --disable-pip-version-check requests==2.32.3
           /tmp/hacknet-smoke-client/bin/python labs/hacknet/tests/smoke.py
 
+      - name: Run real desktop Chromium frontend acceptance
+        run: |
+          docker run --name hacknet-browser --network hacknet-smoke \
+            --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
+            -e HACKNET_BASE=http://hacknet.trytopwn.test \
+            ttp-hacknet-browser:smoke
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp hacknet-browser:/home/pwuser/hacknet/artifacts/. artifacts/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hacknet-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Verify runtime cache, GPG key and backup permissions
         run: |
           set -euo pipefail
@@ -205,5 +236,6 @@ jobs:
       - name: Cleanup
         if: always()
         run: |
-          docker rm -f hacknet-smoke-target >/dev/null 2>&1 || true
+          docker rm -f hacknet-browser hacknet-smoke-target >/dev/null 2>&1 || true
           docker network rm hacknet-smoke >/dev/null 2>&1 || true
+          docker image rm ttp-hacknet-browser:smoke >/dev/null 2>&1 || true
