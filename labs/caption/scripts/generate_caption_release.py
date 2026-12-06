@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import secrets
@@ -27,7 +28,7 @@ def new_manifest(version: str) -> dict:
         "version": version,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "flags": {
-            key: "TTP{caption_%s_%s}" % (key, secrets.token_hex(12))
+            key: "TTP{" + base64.b32encode(secrets.token_bytes(10)).decode("ascii").rstrip("=").lower() + "}"
             for key in ("web", "proxy", "user", "root")
         },
         "notes": (
@@ -99,6 +100,8 @@ def main() -> int:
         if not challenge_path.is_file():
             raise SystemExit("Missing Challenge: " + str(challenge_path))
         flag = flags[key]
+        if not re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flag):
+            raise SystemExit("Invalid Flag format for " + key + ": expected TTP{16 lowercase base32 characters}")
         flag_path = LAB / "flags" / (key + ".txt")
         if args.check:
             if not flag_path.is_file() or flag_path.read_text(encoding="utf-8").strip() != flag:
