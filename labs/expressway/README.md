@@ -19,10 +19,10 @@
 
 | Service | Exposure | Implementation |
 |---|---|---|
-| OpenSSH | TCP/22 | Real OpenSSH server; only the `ike` account is allowed |
-| IKEv1/IPsec | UDP/500 | Real strongSwan IKE responder configured for Aggressive Mode, XAUTH and DPD; it also supports NAT-T on UDP/4500 as a reconstruction detail, which was not confirmed by the original UDP scan |
-| TFTP | UDP/69 | Real `tftpd-hpa` serving the Cisco configuration file |
-| Squid | Not listening | Real package installed but disabled; historical access log retained as a discovery artifact |
+| OpenSSH | TCP/22 | Debian Trixie OpenSSH 10.0p1-7+deb13u4; only the `ike` account is allowed (source observed 10.0p2 Debian-8) |
+| IKEv1/IPsec | UDP/500 | Real strongSwan 6.0.1-6+deb13u7 responder configured for Aggressive Mode, XAUTH and DPD; NAT-T on UDP/4500 is enabled as a reconstruction detail, not confirmed by the original UDP scan |
+| TFTP | UDP/69 | Real `tftpd-hpa` 5.2+20240610-3 serving the Cisco configuration file |
+| Squid | Not listening | Real Squid 6.13-2+deb13u4 installed but disabled; historical access log retained as a discovery artifact |
 
 The target does not need to establish an IPsec tunnel for the original foothold: the IKE Aggressive Mode exchange is sufficient to recover the PSK hash, and the same credential authenticates to SSH. The strongSwan responder is a documented reconstruction choice. strongSwan disables IKEv1 Aggressive Mode with PSK by default, so this isolated Lab explicitly enables its documented unsafe compatibility option; never reuse this setting on a production VPN. The public evidence reviewed here establishes the IKE protocol behavior and XAUTH/DPD vendor IDs, not the exact original IKE daemon implementation. The Cisco file is a compact reconstruction of the public `ciscortr.cfg` excerpt; the upstream writeup redacts the enable, local-user, console and VTY passwords, so those values remain masked rather than guessed.
 
