@@ -7,13 +7,13 @@ ARG BASKETS_COMMIT=a36e2ae402204050ce42a78d750785b4b10e7958
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src/request-baskets
+# Request Baskets 1.2.1 duplicates #create_basket on the outer panel and form.
+# Rename only the panel so the existing jQuery submit handler binds to the form.
 RUN git init \
  && git remote add origin https://github.com/darklynx/request-baskets.git \
  && git fetch --depth 1 origin "${BASKETS_COMMIT}" \
  && git checkout --detach FETCH_HEAD \
  && test "$(git rev-parse HEAD)" = "${BASKETS_COMMIT}" \
- # Request Baskets 1.2.1 duplicates #create_basket on the outer panel and form.
- # Rename only the panel so the existing jQuery submit handler binds to the form.
  && sed -i 's/id="create_basket">/id="create_basket_panel">/' web/index.html \
  && grep -Fq 'id="create_basket_panel">' web/index.html \
  && grep -Fq '<form id="create_basket" class="navbar-form">' web/index.html \
