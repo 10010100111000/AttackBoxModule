@@ -1,6 +1,6 @@
 # HTB Health — single-target reconstruction
 
-**Status:** complete single-target implementation; normal-business CI and all three player-side Flag stages passed in [Health acceptance CI #47166979413](https://github.com/10010100111000/AttackBoxModule/actions/runs/47166979413). Merged to `main` via [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198). Full acceptance on the final PR commit passed [CI #47169934468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468). Main-branch GHCR publication passed in [CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506). Published `ghcr.io/10010100111000/attackbox-labs:health-latest` and immutable tag `ghcr.io/10010100111000/attackbox-labs:health-sha-b419b2fe010d` (digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`). The active production queue remains Conversor Root closeout.
+**Status:** complete single-target implementation; original normal-business, player-side three-Flag chain and consolidated desktop Chromium frontend acceptance all pass. Original acceptance: [CI #47169934468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47169934468). Desktop browser, normal-business and full player-side Web-to-Root revalidation on `audit/main-frontend-review`: [CI #47684062468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47684062468). Merged to `main` via [PR #198](https://github.com/10010100111000/AttackBoxModule/pull/198). Main-branch GHCR publication passed in [CI #47170630506](https://github.com/10010100111000/AttackBoxModule/actions/runs/47170630506). Published `ghcr.io/10010100111000/attackbox-labs:health-latest` and immutable tag `ghcr.io/10010100111000/attackbox-labs:health-sha-b419b2fe010d` (digest `sha256:ff7d24448ad867a5bb6fc765c0839c3e1e94329c11567a24af326b73d5b411ac`). The active production queue remains Conversor Root closeout.
 
 ## Original machine and implementation scope
 
@@ -83,6 +83,8 @@ The consolidated frontend-review branch adds a real desktop Chromium run at **14
 - Capture screenshots for the homepage, Test result, task details, delete result and both validation states.
 
 The browser test runs in a temporary non-root Playwright container against the same isolated target instance as the normal-business and player-path tests. It does not use Docker exec, target filesystem access, database shortcuts or test-only application routes. It uses only a desktop viewport; mobile viewport/device testing is out of scope.
+
+Latest verification: [Health application and desktop browser acceptance CI #47684062468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47684062468) passed the desktop browser, independent business checks and complete player-side Web → Gogs SQLi → SSH User → root scheduler → SSH Root chain. The run retrieved all three Flags from the player-facing services and uploaded the `health-desktop-browser-evidence` screenshots.
 
 ## Acceptance evidence
 
