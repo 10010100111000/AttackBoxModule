@@ -57,6 +57,8 @@ Both sudo root paths must retrieve the same Root Flag. Do not create an addition
 
 ## Build and local smoke check
 
+All hostnames used by this reconstruction belong to TryToPwn's reserved `trytopwn.test` namespace: the target is `expressway.trytopwn.test`, and the discovered sudo policy alias is `offramp.expressway.trytopwn.test`. Before connecting from the attacker machine, add `<TARGET_IP> expressway.trytopwn.test` to its hosts file. The `offramp` name is a host-policy clue used by `sudo -h`; it is not a second network service and must not be mapped to another target.
+
 ```sh
 python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
 docker build -t ttp-expressway:local -f labs/expressway/Dockerfile labs/expressway
