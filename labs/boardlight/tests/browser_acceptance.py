@@ -63,6 +63,9 @@ with sync_playwright() as playwright:
             section = page.locator("#" + anchor)
             require(section.count() == 1, f"Service section #{anchor} is missing")
             require(section.get_by_role("heading").count() == 1, f"Service heading #{anchor} is missing")
+        # The "Learn more" service cards live on the homepage; follow the
+        # real homepage CTA into the matching section on the services page.
+        page.goto(PUBLIC + "/index.php", wait_until="networkidle", timeout=30000)
         page.get_by_role("link", name="Learn more").first.click()
         require(page.url.endswith("/do.php#assessments"), "Service card anchor is broken")
         require(page.locator("#assessments").is_visible(), "Service card anchor did not scroll to its section")
