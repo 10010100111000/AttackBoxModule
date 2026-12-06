@@ -73,7 +73,7 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 | [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移 | 0.2.0 CI 通过 |
 | [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 路由与静态约束 CI 通过；完整链 E2E 待补 |
 
-注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前登录学生自己的测试短信。
+注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱仅展示当前浏览器 Session 发起的测试短信，不向其他 Session 共享。
 
 ## 7. 来源与实现边界
 
