@@ -3469,8 +3469,8 @@
         "business_logic.authorization-scope"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47698927083",
-      "note": "Campus Orientation 0.3.0: both Challenges passed dedicated player-side HTTP E2E in CI #47698927083. Challenge 1 verifies public admission roster -> predictable legacy-import credential -> the legacy student's private notification Flag. Challenge 2 verifies that account A authenticates its own phone, changes account B's recovery phone using B's public admission number, receives B's password-reset OTP in A's isolated browser Session, resets B's password, then logs into B and reads B's private notification Flag. Additional acceptance covers anonymous password recovery and its Session-scoped inbox, cross-session SMS isolation, revocation of B's pre-existing sessions after reset, four OTP/SMS unit tests with timing-safe hash comparison, atomic phone-change state cleanup, staff role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop and expanded 390px student/staff Chromium pages, and restart persistence. Image 230,783,703 bytes; runtime 16.72 MiB / 384 MiB, 11 PIDs. Cross-Origin OIDC is a later Campus IDP integration phase; manual security review remains separate from CI.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47699535546",
+      "note": "Campus Orientation 0.3.0: both Challenges passed dedicated player-side HTTP E2E in CI #47699535546. Challenge 1 verifies public admission roster -> predictable legacy-import credential -> the legacy student's private notification Flag. Challenge 2 verifies that account A authenticates its own phone, changes account B's recovery phone using B's public admission number, receives B's password-reset OTP in A's isolated browser Session, resets B's password, then logs into B and reads B's private notification Flag. Additional acceptance covers anonymous password recovery and its Session-scoped inbox, cross-session SMS isolation, revocation of B's pre-existing sessions after reset, four OTP/SMS unit tests with timing-safe hash comparison, atomic phone-change state cleanup, staff role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop and expanded 390px student/staff Chromium pages, and restart persistence. Image 230,783,703 bytes; runtime 16.72 MiB / 384 MiB, 11 PIDs. Cross-Origin OIDC is a later Campus IDP integration phase; manual security review remains separate from CI.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
         "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
@@ -3491,8 +3491,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47698927083",
-      "e2e_ci_commit": "6bd1a0a381003d004126b5a59b6cc6dff875be08",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47699535546",
+      "e2e_ci_commit": "4cd7911f0f9caabbea840a171317659cd759eeff",
       "challenge_slugs": [
         "challenges/campus-orientation-default-credentials/新生初始凭据.md",
         "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
