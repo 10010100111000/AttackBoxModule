@@ -191,6 +191,13 @@ def profile_edit(request):
                 picture.name = f"{uuid.uuid4().hex}{suffix}"
                 user.picture = picture
             user.save()
+            # The container keeps a restrictive umask for private cache files.
+            # Public avatar files and their directory must remain readable by
+            # Nginx's separate www-data worker.
+            if picture and user.picture.name.startswith("avatars/"):
+                avatar_directory = os.path.dirname(user.picture.path)
+                os.chmod(avatar_directory, 0o755)
+                os.chmod(user.picture.path, 0o644)
             messages.success(request, "Profile updated.")
             return redirect("profile_view", pk=user.pk)
     return render(request, "SocialNetwork/profile_edit.html", {"user": user})
