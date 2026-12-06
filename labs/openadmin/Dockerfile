@@ -30,7 +30,7 @@ COPY --from=ona-source /opt/ona /opt/ona
 # PHP 7.2's user-session read callback must return an empty string for a
 # missing/expired session. Upstream ONA 18.1.1 returns boolean false for this
 # normal case, causing session_start() to fail and the admin login to be lost.
-RUN php -r '$path="/opt/ona/www/include/adodb_sessions.inc.php"; $source=file_get_contents($path); $old="if (\\$status or \\$rows == 0) { return false; }"; $new="if (\\$status) { return false; }\\n    if (\\$rows == 0) { return \\"\\"; }"; if (substr_count($source,$old)!==1) { fwrite(STDERR,"Unexpected upstream ONA session handler source\\n"); exit(1); } file_put_contents($path,str_replace($old,$new,$source));'
+RUN php -r '$path="/opt/ona/www/include/adodb_sessions.inc.php"; $source=file_get_contents($path); $d=chr(36); $old="if ($d"."status or $d"."rows == 0) { return false; }"; $new="if ($d"."status) { return false; }\n    if ($d"."rows == 0) { return \"\"; }"; if (substr_count($source,$old)!==1) { fwrite(STDERR,"Unexpected upstream ONA session handler source\n"); exit(1); } file_put_contents($path,str_replace($old,$new,$source));'
 COPY config/ona.conf /etc/apache2/conf-available/ona.conf
 COPY config/internal.conf /etc/apache2/sites-available/internal.conf
 COPY config/internal-fpm.conf /etc/php/7.2/fpm/pool.d/internal.conf
