@@ -1,0 +1,109 @@
+# Main Frontend Review Tracker
+
+> Snapshot: \`main\` at \`3667165708526986a2da9b7f04eb72136afdbecb\` (2026-12-06).
+> This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
+> All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
+
+## Review standard
+
+For each Lab, inspect the real player-facing web surface rather than relying on attack-chain CI alone:
+
+1. Inventory every intended public/authenticated page and route.
+2. Check visible navigation, links, anchors, forms, errors, empty states and page-to-page flow.
+3. Verify normal business workflows actually work; no fake success, dead links or mock APIs.
+4. Check the page structure and visual quality at desktop size. Original pixel-perfect recreation is not required; avoid generic AI-looking gradients/cards and keep the site's source-backed style.
+5. Apply Source First: identify original application/template, pinned version, license and what is reused versus reconstructed.
+6. Preserve the real vulnerable component, route, data flow, privilege boundary, Flags and Challenge answers.
+7. Desktop browser tests are added where useful. **No mobile viewport/device testing.**
+
+## Snapshot counts
+
+| Status | Labs | Meaning |
+|---|---:|---|
+| Reviewed | 37 | Main already contains a merged page/navigation/normal-business review or equivalent explicit acceptance evidence. Do not repeat this work without a concrete regression. |
+| Partial | 13 | Main contains some page/business-flow evidence or a known in-progress UI change, but not a complete review against the standard above. |
+| Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
+| **Not fully complete** | **22** | Partial + Not reviewed. |
+| **Total in main** | **59** | Catalog snapshot. |
+
+The previous estimate of 54 remaining was incorrect: it ignored the many merged frontend/business-flow reviews from Dec 2–5 and earlier work. This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review.
+
+## Reviewed — 37
+
+| Lab | Existing main evidence |
+|---|---|
+| Alert | PR #149, #196 — contact feedback and inert Donate control |
+| Base | PR #174 — real public contact workflow |
+| Bashed | PR #233 — public website and normal workflows |
+| BountyHunter | PR #238 — public pages and desktop browser acceptance |
+| Cap | PR #230 — dashboard navigation and downloads |
+| Chemistry | PR #210 — Home/Login/Register/Dashboard/Structure and Monitor workflows |
+| Code | PR #163 — editor, account, snippet CRUD and visible navigation |
+| Conversor | PR #169 — real conversion, report download and cleanup |
+| Cronos | PR #183, #229 — source-backed public landing and admin navigation |
+| Cursed Stale Policy | PR #173, #186, #190 — guide links, navigation and WebSocket handling |
+| Devvortex | PR #176, #187 — original-style agency pages and public routes |
+| Django Debug XSS | PR #178 — normal registry browsing |
+| Dog | PR #164, #236 — Backdrop business flows and native password-reset email |
+| Editorial | PR #143, #199 — author submission, receipt lookup and source-backed page state |
+| Environment | PR #167, #181 — newsletter and profile/avatar workflows |
+| Era | PR #185 — registration exposed through the public portal |
+| Forge | PR #155, #211 — real gallery and FTPS import workflow |
+| Gavel | PR #156, #171, #211 — auction pages, bids, expiry and history |
+| GoodGames | PR #158, #177, #188 — signup, contact, article links and comments |
+| Headless | PR #153 — support inquiry and ticket receipt |
+| Inject | PR #165, #180 — image gallery, search and navigation |
+| Intense | PR #151 — SQLite-backed community board and forms |
+| Ledger | PR #179, #211 — seller/admin pages, invoice workflows and PDF download |
+| Nibbles | PR #138, #191 — application fidelity and reachable CMS links |
+| NodeBlog | PR #145, #204 — author edit workflows and logout |
+| OpenAdmin | PR #235 — previous review baseline; preserve native ONA login/session and real attack chain |
+| Pebbles | PR #137 — authentic Apache :8080 /zm web surface |
+| Photobomb | PR #141, #239 — catalog, gallery, help, quote and real printer flow |
+| Race | PR #236 — desktop Chromium page create/edit/save/render/delete and reset email |
+| Soccer | PR #150, #208 — supporter portal and ticket workflows |
+| Trick | PR #144 — Payroll business data and navigation |
+| Underpass | PR #192, #236 — native daloRADIUS subscriber CRUD and documented boundaries |
+| Usage | PR #166, #202 — Daily Blogs community and Challenge access review |
+| Validation | PR #240 — real registration/account flow and cookie behavior |
+| WonderCMS XSS | PR #200 — publisher pages and contact form |
+| Zipping | PR #148, #206 — cart, checkout and order receipts |
+| Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
+
+## Partial — 13
+
+| Lab | Existing evidence / reason still open |
+|---|---|
+| Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
+| BoardLight | PR #160 covers public pages and native Dolibarr business workflows. Desktop page/CRM browser acceptance is being added on this branch; not yet in main. |
+| Cat | PR #207 proves the public PHP/Gitea attack path and real browser reviewer, but no separate complete player-facing page/navigation review is recorded. |
+| CodePartTwo | PR #226 covers normal registration/login/snippet workflows; PR #227 identifies and fixes landing/auth/dashboard layout issues but remains open. |
+| Delivery | PR #203 verifies real osTicket/Mattermost/email workflows and public entry points; a complete page/navigation review is not separately recorded. |
+| HackNet | PR #219 verifies seeded social data, normal-business smoke and persistence; complete page/navigation review is not separately recorded. |
+| Health | PR #211 verifies scheduler notification/cron behavior, not the complete visible application. |
+| Imagery | PR #201 implements a functional SPA and target-local reviewer; full player-facing navigation/normal-flow review remains to be recorded. |
+| Nocturnal | PR #211 covers upload-size rejection only; the complete visible web workflow remains to be reviewed. |
+| Perfection | PR #194 reconstructs Home/About and vulnerable routes; no complete page/navigation review is recorded. |
+| Sau | PR #224 verifies Request Baskets and Maltrail normal workflows; complete page/navigation review remains. |
+| Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
+| Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
+
+## Not reviewed — 9
+
+- Bike
+- Codify
+- Down
+- Funnel
+- Outbound
+- Precious
+- Previous
+- Shocker
+- Soulmate
+
+## Current working branch
+
+- Branch: \`audit/main-frontend-review\`
+- Starting point: BoardLight desktop-browser acceptance work previously staged on PR #243.
+- PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
+- Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
+- Open **one consolidated PR only after the batch is complete**.
