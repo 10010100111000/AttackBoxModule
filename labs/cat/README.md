@@ -42,18 +42,18 @@
 
 最近一次完整 E2E：通过。目标镜像约 352 MB；单容器 smoke 测试的内存占用约 240 MiB（1 GiB 限额）。
 
-## 桌面前端验收
+## Desktop frontend acceptance
 
-专用 CI 在目标所在的隔离 Docker 网络中启动临时非 root Chromium 容器，固定使用 **1440×1000 桌面视口**，不做移动端测试。验收覆盖：
+The Lab CI starts a temporary non-root Chromium container on the target's isolated Docker network, using a fixed **1440×1000 desktop viewport**. Mobile viewport/device testing is intentionally out of scope. Acceptance covers:
 
-- Home、Vote、Winners、Join、Contest、Admin 和 Cat Details 页面及导航。
-- 本地 CSS 与猫咪图片资源加载。
-- 投票关闭状态及禁用的 Vote 控件。
-- 注册、重复注册错误、登录切换、无效登录和有效登录。
-- 登录用户通过真实 Contest 表单上传图片，并在管理员队列中看到持久化记录。
-- 管理员查看猫咪详情、接受/拒绝投稿、空队列状态及未授权访问拦截。
+- Home, Vote, Winners, Join, Contest, Admin and Cat Details pages and navigation.
+- Local CSS and cat image delivery.
+- Closed-voting state and disabled Vote controls.
+- Registration, duplicate-registration errors, registration/login toggle, invalid login and valid login.
+- Real contest image uploads by an authenticated member, with the persisted submissions visible in the administrator queue.
+- Administrator detail view, accept/reject actions, empty-queue state and access-control redirects.
 
-截图作为 `cat-desktop-browser-evidence` CI artifact 保存。完整浏览器验收、Gitea/SMTP 服务检查和 Web → SSH → Root 攻击链在同一轮 CI 中全部通过。
+Screenshots are retained as the `cat-desktop-browser-evidence` CI artifact. The full browser acceptance, Gitea/SMTP service checks and Web → SSH → Root attack chain all passed in the same CI run.
 
 ## 本地构建
 
