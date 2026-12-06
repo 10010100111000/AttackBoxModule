@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import os
-import secrets
 import shutil
 import subprocess
 import time
@@ -174,17 +173,6 @@ def main():
 
         # This is the original release state: GitBucket ships with root:root.
         # The two repositories are private until the default account signs in.
-        admin_password = secrets.token_urlsafe(18)
-        output = Path("/seed-output")
-        output.mkdir(parents=True, exist_ok=True)
-        (output / "portal.env").write_text(
-            "CAPTION_JWT_SECRET='" + os.urandom(32).hex() + "'\n"
-            "CAPTION_DB='/var/lib/caption/portal.db'\n"
-            "CAPTION_FLAG_DIR='/opt/caption/flags'\n"
-            "CAPTION_MARGO_PASSWORD='" + MARGO_PASSWORD + "'\n"
-            "CAPTION_ADMIN_PASSWORD='" + admin_password + "'\n",
-            encoding="utf-8",
-        )
     finally:
         if PROCESS:
             PROCESS.terminate()
