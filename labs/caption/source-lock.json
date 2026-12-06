@@ -14,11 +14,11 @@
   "components": [
     {
       "name": "GitBucket",
-      "version": "4.41.0",
-      "url": "https://github.com/gitbucket/gitbucket/releases/tag/4.41.0",
+      "version": "4.40.0",
+      "url": "https://github.com/gitbucket/gitbucket/releases/tag/4.40.0",
       "license": "Apache-2.0",
-      "status": "pinned",
-      "note": "Default root:root account must be disabled; original Caption WAR version not confirmed."
+      "status": "reconstruction-pin",
+      "note": "Original Caption release used the default root:root credentials and private repositories; exact WAR patch version is not confirmed."
     },
     {
       "name": "Varnish Cache",
@@ -75,18 +75,18 @@
       "status": "reconstruction-pin"
     },
     {
-      "name": "Start Bootstrap Modern Business",
-      "version": "7d297106cbda2f04db4696752fcdb5b4dc9cd936",
-      "url": "https://github.com/StartBootstrap/startbootstrap-modern-business/tree/7d297106cbda2f04db4696752fcdb5b4dc9cd936",
+      "name": "Start Bootstrap SB Admin",
+      "version": "7.0.7",
+      "url": "https://github.com/StartBootstrap/startbootstrap-sb-admin/tree/adde34b9616b9840c4da756323131f59ac445090",
       "license": "MIT",
       "status": "pinned-template"
     }
   ],
   "reconstruction_boundaries": [
-    "Original Caption-Portal source repository was not located; portal behavior is reconstructed.",
-    "Original Go LogService source repository was not located; service behavior is reconstructed from the public write-up.",
-    "The exact GitBucket WAR, Varnish patch release and Thrift module versions on the original target are not confirmed.",
-    "The public write-up documents a target-side admin browser callback but not the original review trigger; a normal business review workflow is a TTP teaching reconstruction.",
-    "The Web and Proxy checkpoint Flags are TTP additions, not original HTB Flags."
+    "Original Caption Portal Flask source was not published in the GitBucket repository; Portal routes and business data are reconstructed from the public write-up.",
+    "The original Logservice repository contains the Thrift IDL and Go handler; this Lab reconstructs its build and deployment around that behavior.",
+    "The exact GitBucket WAR, Varnish patch release and Thrift Go module version on the original target are not confirmed; this Lab uses pinned compatible versions.",
+    "The original target-side admin browsing trigger is not fully documented; a deterministic Playwright browser visit is a TTP reconstruction.",
+    "The Web and Proxy Flags are TTP additions, not original HTB Flags."
   ]
 }
