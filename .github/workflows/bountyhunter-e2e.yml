@@ -65,12 +65,10 @@ jobs:
       - name: Syntax-check generator and independent player
         run: python3 -m py_compile scripts/generate_bountyhunter_release.py labs/bountyhunter/tests/attack_path.py labs/bountyhunter/tests/browser_acceptance.py
 
-      - name: Install desktop Chromium for browser acceptance
+      - name: Build temporary desktop Chromium browser
         run: |
-          python3 -m venv .venv-browser
-          . .venv-browser/bin/activate
-          python -m pip install --disable-pip-version-check playwright==1.52.0
-          python -m playwright install --with-deps chromium
+          docker build --pull --progress=plain -t ttp-bountyhunter-browser:e2e \
+            -f labs/bountyhunter/tests/Dockerfile.browser labs/bountyhunter/tests
 
       - name: Build one BountyHunter target image with baked Flags
         run: |
@@ -82,7 +80,7 @@ jobs:
           set -euo pipefail
           docker network create --internal bountyhunter-e2e
           docker run -d --name bountyhunter-target --network bountyhunter-e2e \
-            --network-alias bountyhunter-target -p 127.0.0.1:18080:80 \
+            --network-alias bountyhunter-target \
             --memory 192m --cpus 1 --pids-limit 128 \
             ttp-bountyhunter:e2e >/dev/null
           ready=0
@@ -101,8 +99,15 @@ jobs:
       - name: Run real desktop Chromium page and form acceptance
         run: |
           set -euo pipefail
-          . .venv-browser/bin/activate
-          TARGET_URL=http://127.0.0.1:18080 python labs/bountyhunter/tests/browser_acceptance.py
+          docker run --name bountyhunter-browser --network bountyhunter-e2e \
+            -e TARGET_URL=http://bountyhunter-target \
+            ttp-bountyhunter-browser:e2e
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp bountyhunter-browser:/home/pwuser/bountyhunter/artifacts/. artifacts/ 2>/dev/null || true
 
       - name: Upload desktop browser evidence
         if: always()
@@ -140,7 +145,8 @@ jobs:
       - name: Clean up isolated test resources
         if: always()
         run: |
+          docker logs bountyhunter-browser 2>/dev/null || true
           docker logs bountyhunter-target 2>/dev/null || true
-          docker rm -f bountyhunter-target 2>/dev/null || true
+          docker rm -f bountyhunter-browser bountyhunter-target 2>/dev/null || true
           docker network rm bountyhunter-e2e 2>/dev/null || true
-          docker image rm ttp-bountyhunter:e2e ttp-bountyhunter-attacker:e2e 2>/dev/null || true
+          docker image rm ttp-bountyhunter-browser:e2e ttp-bountyhunter:e2e ttp-bountyhunter-attacker:e2e 2>/dev/null || true
