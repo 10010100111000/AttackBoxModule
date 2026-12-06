@@ -154,9 +154,11 @@ def main():
         push_portal(portal_url)
         push_logservice(logservice_url)
 
-        repo_page = requests.get(BASE + "/root/Caption-Portal", auth=AUTH, timeout=10)
-        if repo_page.status_code != 200:
-            raise RuntimeError("Caption-Portal repository is not readable by the default account")
+        repo_api = requests.get(BASE + "/api/v3/repos/root/Caption-Portal", auth=AUTH, timeout=10)
+        if repo_api.status_code != 200:
+            raise RuntimeError("Caption-Portal repository API check failed: %s" % repo_api.status_code)
+        if repo_api.json().get("private") is False:
+            raise RuntimeError("Caption-Portal repository must remain private")
 
         clone_test = WORK / "clone-check"
         run(["git", "clone", authenticated_url(BASE + "/git/root/Caption-Portal.git"), str(clone_test)])
