@@ -52,8 +52,12 @@ for attempt in $(seq 1 30); do
 done
 REDISCLI_AUTH='COLLECTR3D1SPASS' redis-cli -h 127.0.0.1 ping | grep -qx PONG
 
+cd /home/victor/pollution_api
+/usr/bin/node /root/pollution_api/index.js &
+node_pid=$!
+
 for attempt in $(seq 1 60); do
-    if curl -fsS http://127.0.0.1:3000/health | grep -qx ok; then break; fi
+    if curl -fsS http://127.0.0.1:3000/health 2>/dev/null | grep -qx ok; then break; fi
     sleep 1
 done
 curl -fsS http://127.0.0.1:3000/health | grep -qx ok
@@ -87,10 +91,6 @@ php -d display_errors=1 /opt/pollution/seed_forum.php || {
     mariadb --protocol=socket -uroot -e "SHOW TABLES FROM forum" >&2 || true
     exit 1
 }
-
-cd /home/victor/pollution_api
-/usr/bin/node /root/pollution_api/index.js &
-node_pid=$!
 
 echo "Pollution target services started"
 set +e
