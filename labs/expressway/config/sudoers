@@ -3,10 +3,11 @@ Defaults        mail_badpass
 Defaults        secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Defaults        use_pty
 
-# This permission exists only on the other host. CVE-2025-32462 lets a
-# local user select that host for command authorization via sudo -h.
-Host_Alias     OFFRAMP        = offramp.expressway.htb
-ike            OFFRAMP        = NOPASSWD: ALL
+# Original host-specific policy from the source machine.
+Host_Alias     SERVERS        = expressway.htb, offramp.expressway.htb
+Host_Alias     PROD           = expressway.htb
+ike            SERVERS, !PROD = NOPASSWD:ALL
+ike         offramp.expressway.htb  = NOPASSWD:ALL
 
 root    ALL=(ALL:ALL) ALL
 %sudo   ALL=(ALL:ALL) ALL
