@@ -77,6 +77,8 @@ jobs:
             grep -Fq "crypto isakmp policy 1" ciscortr.cfg
             ike-scan -A --retry=2 --timeout=2000 expressway-target | tee /tmp/ike-scan.txt
             grep -Fq "ike@expressway.htb" /tmp/ike-scan.txt
+            grep -Fq "(XAUTH)" /tmp/ike-scan.txt
+            grep -Fq "(Dead Peer Detection v1.0)" /tmp/ike-scan.txt
           '
 
       - name: Capture diagnostics
