@@ -260,6 +260,17 @@ jobs:
           # Only the explicitly selected lab receives its required capability.
           args=(--network none)
           smoke_network=""
+          test_container=""
+          cleanup() {
+            if [ -n "$test_container" ]; then
+              docker logs "$test_container" || true
+              docker rm -f "$test_container" >/dev/null 2>&1 || true
+            fi
+            if [ -n "$smoke_network" ]; then
+              docker network rm "$smoke_network" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup EXIT
           case "$LAB_SLUG" in
             expressway)
               # strongSwan needs NET_ADMIN on a real interface. Keep that
@@ -291,14 +302,6 @@ jobs:
             docker exec "$test_container" mkdir -p /tmp/race-ci-tests
             docker cp labs/race/tests/. "$test_container:/tmp/race-ci-tests/"
           fi
-          cleanup() {
-            docker logs "$test_container"
-            docker rm -f "$test_container"
-            if [ -n "$smoke_network" ]; then
-              docker network rm "$smoke_network" >/dev/null 2>&1 || true
-            fi
-          }
-          trap cleanup EXIT
           export TEST_CONTAINER="$test_container"
           python3 <<'PY'
           import json, os, subprocess, time
