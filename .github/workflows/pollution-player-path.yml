@@ -1,6 +1,11 @@
 name: Pollution manual player-path validation
 
 on:
+  push:
+    branches: [lab/pollution-full-chain-validation]
+    paths:
+      - "labs/pollution/**"
+      - ".github/workflows/pollution-player-path.yml"
   workflow_dispatch:
 
 permissions:
