@@ -1,6 +1,6 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。新生迎新独立 Node.js 应用 0.1.0 基础实现已通过 HTTP、OTP、桌面与 390px 移动 Chromium 和重启持久化 CI；0.2.0 可预测默认凭据 Challenge 已通过独立 HTTP、OTP、桌面 Chromium 和重启持久化 CI #47634209206；0.3.0 手机号验证身份绑定 Challenge 已实现；CI #47683273728 通过扩展静态约束、OTP Session 隔离单元测试、第一题 HTTP、普通业务、桌面 Chromium 和重启持久化。第二题完整跨账号玩家链 E2E、人工安全复核与跨技术栈 OIDC 尚未交付。长期应用允许 PHP、Python、Node.js 多技术栈。  
+**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。新生迎新独立 Node.js 应用 0.1.0 基础实现已通过 HTTP、OTP、桌面与 390px 移动 Chromium 和重启持久化 CI；0.2.0 可预测默认凭据 Challenge 已通过独立 HTTP、OTP、桌面 Chromium 和重启持久化 CI #47634209206；0.3.0 手机号验证身份绑定 Challenge 已实现；CI #47684688510 通过扩展静态约束、OTP Session 隔离单元测试、第一题 HTTP、普通业务、桌面 Chromium 和重启持久化。第二题完整跨账号玩家链 E2E、人工安全复核与跨技术栈 OIDC 尚未交付。长期应用允许 PHP、Python、Node.js 多技术栈。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
 **完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。
@@ -148,4 +148,4 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 - OTP 跨用途复用、重放、手机号变更未验证旧因子和短信发送滥用仍是后续候选。
 - 安全基线 OTP 保持随机、短时、单次消费、错误次数限制，并绑定账号、手机号、用途与 Session。第二题的故意缺陷仅位于手机号变更最终处理器对 verified_account_id 与目标账号的比较；不得让激活流程或其他普通业务无意中出现身份混淆。
 
-实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整验收（#47634209206）。0.3.0 第二道手机号验证身份绑定 Challenge 的路由、Flag 与静态约束已通过 CI #47640460083；CI #47683273728 已通过 OTP / 短信 Session 隔离单元测试、桌面 Chromium 和重启持久化；完整跨账号玩家链 E2E 仍未自动化验收。人工复核和 OIDC 尚未交付。
+实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。0.1.0 基础 CI #47632296626 已通过。0.2.0 首道可预测默认凭据 Challenge 已通过完整验收（#47634209206）。0.3.0 第二道手机号验证身份绑定 Challenge 的路由、Flag 与静态约束已通过 CI #47640460083；CI #47684688510 已通过 OTP / 短信 Session 隔离单元测试、桌面 Chromium 和重启持久化；完整跨账号玩家链 E2E 仍未自动化验收。人工复核和 OIDC 尚未交付。
