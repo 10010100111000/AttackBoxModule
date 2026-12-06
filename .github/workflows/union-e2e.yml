@@ -122,9 +122,9 @@ jobs:
             docker image rm ttp-union-browser:e2e ttp-union-attacker:ci ttp-union:ci 2>/dev/null || true
           }
           trap cleanup EXIT
-          docker network create --internal union-e2e
+          docker network create --internal --subnet 172.30.0.0/24 union-e2e
           docker run -d --name union-target --network union-e2e \
-            --network-alias union-target --cap-add NET_ADMIN \
+            --network-alias union-target --ip 172.30.0.2 --cap-add NET_ADMIN \
             --memory 384m --cpus 1 --pids-limit 256 \
             ttp-union:ci >/dev/null
 
@@ -142,12 +142,12 @@ jobs:
           done
           test "$ready" = 1
 
-          docker run --name union-browser --network union-e2e \
+          docker run --name union-browser --network union-e2e --ip 172.30.0.10 \
             -e TARGET_URL=http://union-target \
             -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
             ttp-union-browser:e2e
 
-          docker run --rm --name union-attacker --network union-e2e \
+          docker run --rm --name union-attacker --network union-e2e --ip 172.30.0.20 \
             -e TARGET_HOST=union-target \
             -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
             -e EXPECTED_USER_FLAG="$EXPECTED_USER_FLAG" \

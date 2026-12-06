@@ -64,7 +64,7 @@ Do not publish ports to a public host, use --privileged, host networking or host
 
 ## Desktop browser acceptance
 
-The dedicated workflow runs real desktop Chromium at a fixed 1440×900 viewport before the independent attacker. It verifies the eligibility AJAX form, both known-player and new-player responses, the dynamic link to the qualifier challenge, invalid-token feedback, the valid qualifier POST/session redirect and the firewall authorization confirmation. The browser is a separate non-root container on the same internal-only network; its source IP is allowlisted only by the normal firewall page. The qualifier is supplied to the browser only as a CI test input so it can exercise the real form. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
+The dedicated workflow runs real desktop Chromium at a fixed 1440×900 viewport before the independent attacker. It verifies the eligibility AJAX form, both known-player and new-player responses, the dynamic link to the qualifier challenge, invalid-token feedback, the valid qualifier POST/session redirect and the firewall authorization confirmation. The browser is a separate non-root container on the same internal-only network; its source IP is allowlisted only by the normal firewall page. CI pins the target, browser and attacker to distinct addresses so the browser's temporary SSH grant cannot satisfy the attacker's pre-qualifier SSH check. The qualifier is supplied to the browser only as a CI test input so it can exercise the real form. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
 
 ## CI acceptance
 
