@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Operations logs{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4"><div class="section-kicker">ADMINISTRATION / LOG ARCHIVE</div><h1 class="page-title mb-1">Operations log archive</h1><p class="text-muted mb-4">Internal service logs available to the network administration team.</p><div class="row g-3">
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/ssh_logs/connection-audit.log') }}"><span class="log-kind">SSH GATEWAY</span><strong>Connection audit</strong><span class="text-muted small">Authentication and session events</span></a></div>
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/ssh_logs/firewall-changes.log') }}"><span class="log-kind">FIREWALL</span><strong>Policy change history</strong><span class="text-muted small">Scheduled and approved changes</span></a></div>
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/ssh_logs/edge-events.log') }}"><span class="log-kind">EDGE SERVICES</span><strong>Edge service events</strong><span class="text-muted small">Gateway and routing events</span></a></div>
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/ssh_logs/README.txt') }}"><span class="log-kind">ARCHIVE</span><strong>Archive index</strong><span class="text-muted small">File-service index and retention notes</span></a></div>
+</div></div>
+{% endblock %}

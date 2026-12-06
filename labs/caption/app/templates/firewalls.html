@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Firewall inventory{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><div class="section-kicker">OPERATIONS / SECURITY</div><h1 class="page-title mb-1">Firewall inventory</h1><p class="text-muted mb-0">Managed security gateways across Caption customer sites.</p></div>
+    <span class="soft-status"><span class="status-dot"></span> Inventory synchronized</span>
+  </div>
+  <div class="alert alert-light border d-flex flex-wrap justify-content-between gap-2"><span><strong>Maintenance monitoring:</strong> this inventory is frequently reviewed by the network supervisor.</span><span class="small text-muted">Last synchronized: today</span></div>
+  <div class="panel-card">
+    <div class="filter-bar mb-3"><form method="get" class="d-flex flex-wrap align-items-center gap-2"><label for="site" class="small text-muted">Site</label><select class="form-select form-select-sm filter-select" id="site" name="site"><option value="">All locations</option>{% for item in sites %}<option value="{{ item.site }}" {% if selected_site == item.site %}selected{% endif %}>{{ item.site }}</option>{% endfor %}</select>{% if monitor_ip %}<input type="hidden" name="ip" value="{{ monitor_ip }}">{% endif %}<button class="btn btn-sm btn-outline-secondary" type="submit">Apply filter</button></form><span class="small text-muted">{{ firewalls|length }} devices</span></div>
+    <div class="table-responsive"><table class="table caption-table align-middle mb-0"><thead><tr><th>Hostname</th><th>Location</th><th>Platform</th><th>Firmware</th><th>Policies</th><th>Status</th><th>Last check-in</th></tr></thead><tbody>
+    {% for firewall in firewalls %}<tr><td><strong>{{ firewall.hostname }}</strong><div class="small text-muted">Managed gateway</div></td><td>{{ firewall.site }}</td><td>{{ firewall.model }}</td><td>{{ firewall.firmware }}</td><td>{{ firewall.policy_count }}</td><td><span class="state-pill {% if firewall.status == 'Online' %}state-online{% else %}state-maintenance{% endif %}">{{ firewall.status }}</span></td><td>{{ firewall.last_checkin[:16].replace('T', ' ') }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="panel-card mt-4"><div class="section-kicker">CHANGE CONTROL</div><h2 class="h5 mb-1">Policy review schedule</h2><p class="text-muted mb-0">The network supervisor reviews firewall policy changes during scheduled maintenance windows.</p></div>
+</div>
+<!-- X-Forwarded-Host is intentionally reflected without HTML-attribute encoding. -->
+<script src="{{ request.host_url }}static/js/lib.js?utm_source={{ x_forwarded_host|safe }}"></script>
+{% endblock %}
