@@ -3399,17 +3399,17 @@
         "business_logic.authorization-scope"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47685484581",
-      "note": "Campus Orientation 0.3.0: predictable default-credential Challenge passed dedicated HTTP acceptance. CI #47685484581 passed Flag manifest and expanded static checks for OTP issue/verify account+session binding, intentionally missing target-account comparison, uniform password-reset send responses and password-reset session revocation; 4 OTP/SMS unit tests including browser-session inbox isolation; activation HTTP; ordinary business HTTP; desktop Chromium; 390px mobile Chromium with password recovery page and no horizontal overflow; and restart persistence. Image 230,790,136 bytes; runtime 16.97 MiB / 384 MiB, 11 PIDs. Password reset atomically updates the password, revokes existing target-account sessions and invalidates outstanding OTP challenges. The second phone-verification identity-binding Challenge remains a report-driven adaptation; the complete cross-account phone-change -> recovery -> target private Flag chain still lacks automated player-side E2E evidence; keep full-lab status partial. Cross-Origin OIDC and manual review remain pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47685908776",
+      "note": "Campus Orientation 0.3.0: predictable default-credential Challenge passed dedicated HTTP acceptance. CI #47685908776 passed Flag manifest and expanded static checks for OTP issue/verify account+session binding, intentionally missing target-account comparison, uniform password-reset send responses and password-reset session revocation; 4 OTP/SMS unit tests including browser-session inbox isolation; activation HTTP; ordinary business HTTP; student/finance/counselor/check-in role boundary tests; desktop Chromium; 390px mobile Chromium with password recovery page and no horizontal overflow; and restart persistence. Image 230,790,002 bytes; runtime 17.16 MiB / 384 MiB, 11 PIDs. Password reset atomically updates the password, revokes existing target-account sessions and invalidates outstanding OTP challenges. The second phone-verification identity-binding Challenge remains a report-driven adaptation; the complete cross-account phone-change -> recovery -> target private Flag chain still lacks automated player-side E2E evidence; keep full-lab status partial. Cross-Origin OIDC and manual review remain pending.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
         "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
         "key_constraint_or_mechanism": "Two auth challenges: predictable per-account initial credential retained by a legacy-import active account; phone-change OTP state is bound to the logged-in actor and verified phone but not compared with the client-selected target student identity",
         "attack_path": "Challenge 1: guide -> roster -> derive last-six initial password -> legacy account -> private notice. Challenge 2: authenticated legacy account -> verify its own phone -> phone-change target student_no mismatch -> update target recovery phone -> ordinary password recovery -> target private notice. The second full chain is not yet automated in CI.",
         "incremental_learning_value": "Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs",
-        "confidence": "first_challenge_http_ci_passed; second_challenge_static_and_session_inbox_ci_passed; password_reset_session_revocation_and_uniform_response_static_checks_passed; desktop_and_mobile_recovery_ui_passed; full_second_chain_pending; manual_review_and_oidc_pending"
+        "confidence": "first_challenge_http_ci_passed; second_challenge_static_and_session_inbox_ci_passed; password_reset_session_revocation_and_uniform_response_static_checks_passed; staff_role_matrix_and_desktop_mobile_recovery_ui_passed; full_second_chain_pending; manual_review_and_oidc_pending"
       },
-      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP CI; auth_session.password-reset and business_logic.authorization-scope implemented; OTP issue/verify account+session binding and SMS inbox browser-session isolation unit tested; password-reset session revocation and uniform response statically checked; recovery UI desktop/mobile tested; full second chain pending",
+      "skill_mapping_stage": "exposed_interface.default-credentials validated by dedicated HTTP CI; auth_session.password-reset and business_logic.authorization-scope implemented; OTP issue/verify account+session binding and SMS inbox browser-session isolation unit tested; password-reset session revocation and uniform response statically checked; student/finance/counselor/check-in role boundaries and recovery UI desktop/mobile tested; full second chain pending",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -3421,8 +3421,8 @@
       },
       "e2e_ci_status": "partial",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47685484581",
-      "e2e_ci_commit": "8e039cf07be3f7fad3b38b0c892885d9581c2d7e",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47685908776",
+      "e2e_ci_commit": "a15a4aae1e6765a965cf5dda25c4d9df73448254",
       "challenge_slugs": [
         "challenges/campus-orientation-default-credentials/新生初始凭据.md",
         "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
