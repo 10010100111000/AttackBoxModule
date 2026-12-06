@@ -77,7 +77,7 @@ jobs:
           docker run -d --name caption-ci \
             --memory=1536m --cpus=2 --pids-limit=512 \
             --add-host=caption.ttp:127.0.0.1 \
-          --add-host=host.docker.internal:host-gateway \
+            --add-host=host.docker.internal:host-gateway \
             -p 127.0.0.1:12222:22 \
             -p 127.0.0.1:18080:80 \
             -p 127.0.0.1:18088:8080 \
