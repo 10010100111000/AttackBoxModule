@@ -65,7 +65,6 @@ jobs:
         run: |
           docker exec expressway-target ipsec statusall || true
           docker exec expressway-target ss -lunp || true
-          docker exec expressway-target cat /var/log/charon.log || true
 
       - name: Verify TFTP and IKE UDP reachability
         run: |
