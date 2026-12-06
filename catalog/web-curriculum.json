@@ -3467,8 +3467,8 @@
         "business_logic.authorization-scope"
       ],
       "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47696288378",
-      "note": "Campus Orientation 0.3.0: Challenge 1 predictable-default-credential path and private notification Flag passed dedicated HTTP acceptance. CI #47696288378 passed Flag mapping, OTP/account/session static checks, 4 OTP/SMS unit tests, activation and ordinary HTTP, student/finance/counselor/check-in role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop Chromium, 390px mobile student pages (messages/profile/phone change/arrival/green channel) and finance/counselor/check-in/admin pages, and restart persistence. The lab SMS inbox is available before login but is isolated by browser session hash. Earlier runtime sample: 17.16 MiB / 384 MiB, 11 PIDs; image 230,790,002 bytes. Challenge 2's complete phone-change -> password recovery -> target private Flag player chain still lacks automated E2E evidence; keep lab status partial. Cross-Origin OIDC and manual review remain pending.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47696780067",
+      "note": "Campus Orientation 0.3.0: Challenge 1 predictable-default-credential path and private notification Flag passed dedicated HTTP acceptance. CI #47696780067 passed Flag mapping, OTP/account/session static checks, 4 OTP/SMS unit tests, activation and ordinary HTTP, student/finance/counselor/check-in role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop Chromium, wrapped 390px mobile navigation, correct phone-change and green-channel screenshots, 390px mobile student pages (messages/profile/phone change/arrival/green channel) and finance/counselor/check-in/admin pages, and restart persistence. The lab SMS inbox is available before login but is isolated by browser session hash. Earlier runtime sample: 17.16 MiB / 384 MiB, 11 PIDs; image 230,790,002 bytes. Challenge 2's complete phone-change -> password recovery -> target private Flag player chain still lacks automated E2E evidence; keep lab status partial. Cross-Origin OIDC and manual review remain pending.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
         "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
@@ -3489,8 +3489,8 @@
       },
       "e2e_ci_status": "partial",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47696288378",
-      "e2e_ci_commit": "e705a539423905fecfe4ac8c35e8e974529c1a09",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47696780067",
+      "e2e_ci_commit": "80189201de7190e4b280fd4332cb113b487a1b14",
       "challenge_slugs": [
         "challenges/campus-orientation-default-credentials/新生初始凭据.md",
         "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
