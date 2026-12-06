@@ -39,10 +39,13 @@ if (!chgrp($settingsPath, 'www-data') || !chmod($settingsPath, 0640)) {
 }
 $bbnameRow = $db->query("SELECT value FROM mybb_settings WHERE name='bbname' LIMIT 1")->fetch_assoc();
 $bbname = (string)($bbnameRow['value'] ?? '');
-if ($bbname !== 'Collect Employee Forum' || strpos($settings, '$settings[\'bbname\']') === false) {
+$cacheHasBoardName = strpos($settings, 'Collect Employee Forum') !== false;
+echo "MyBB settings cache diagnostic: database bbname=[" . $bbname . "]; value_present=" . ($cacheHasBoardName ? 'yes' : 'no') . "; bytes=" . strlen($settings) . "\n";
+if ($bbname !== 'Collect Employee Forum' || !$cacheHasBoardName) {
     throw new RuntimeException('MyBB board name is missing from the settings cache');
 }
-echo "MyBB settings cache: {$bbname}; " . filesize($settingsPath) . " bytes; " . fileperms($settingsPath) . "\n";
+echo "MyBB settings cache permissions: " . fileperms($settingsPath) . "\n";
+
 
 $now = time();
 $uid = 1;
