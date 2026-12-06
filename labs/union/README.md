@@ -62,6 +62,10 @@ Run one isolated instance with its own internal network namespace and NET_ADMIN 
 
 Do not publish ports to a public host, use --privileged, host networking or host filesystem mounts. The image intentionally fails to start if its baked Flag files are missing or malformed. No runtime Flag environment variables are accepted.
 
+## Desktop browser acceptance
+
+The dedicated workflow runs real desktop Chromium at a fixed 1440×900 viewport before the independent attacker. It verifies the eligibility AJAX form, both known-player and new-player responses, the dynamic link to the qualifier challenge, invalid-token feedback, the valid qualifier POST/session redirect and the firewall authorization confirmation. The browser is a separate non-root container on the same internal-only network; its source IP is allowlisted only by the normal firewall page. CI pins the target, browser and attacker to distinct addresses so the browser's temporary SSH grant cannot satisfy the attacker's pre-qualifier SSH check. The qualifier is supplied to the browser only as a CI test input so it can exercise the real form. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.
+
 ## CI acceptance
 
 .github/workflows/union-e2e.yml builds one target and one independent attacker, then exercises all three Challenge paths over an internal-only Docker network. It checks exact generated answers for the MariaDB UNION result, SSH User Flag and HTTP Header / sudo Root Flag. The target is started once with NET_ADMIN; no host-side docker exec, target filesystem mounts, second target instance or runtime Flag injection are used.
