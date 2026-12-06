@@ -1,6 +1,6 @@
 # HTB Expressway — TryToPwn reconstruction
 
-**Status:** implementation underway on `lab/htb-expressway`; not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
+**Status:** full player-path E2E and service smoke acceptance passed on `lab/htb-expressway`; pending PR and merge. Not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
 
 ## Source and fidelity
 
@@ -39,7 +39,7 @@ The target does not need to establish an IPsec tunnel for the original foothold:
 ## Version and reconstruction boundaries
 
 - Both sudo versions are built from the upstream sudo-project source at immutable Git commit IDs. `/usr/bin/sudo` 1.9.13p3 is vulnerable to CVE-2025-32462 but predates the vulnerable chroot handling in CVE-2025-32463; `/usr/local/bin/sudo` 1.9.17 is vulnerable to both. Do not replace either with the current Debian sudo package or a patched version.
-- The source machine's two sudo installations are preserved as separate binaries and plugin trees. Their plugin paths and shared configuration must remain independent.
+- The source machine's two sudo installations are preserved as separate binaries with independent plugin trees: `/usr/libexec/sudo` for 1.9.13p3 and `/usr/local/libexec/sudo` for 1.9.17. Both intentionally read the same `/etc/sudoers` policy. Both builds must use `--sysconfdir=/etc`; allowing the `/usr/local` prefix to redirect the second binary to `/usr/local/etc/sudoers` makes it ignore the intended host rules and breaks the real attack path.
 - The container base is Debian 13 Trixie. The original host was Debian 14-family and reported OpenSSH 10.0p2 Debian-8; this reconstruction uses the Trixie `openssh-server` package 1:10.0p1-7+deb13u4. SSH is only the credential-reuse foothold, not a vulnerability target. The source host's exact kernel is not reproduced; neither sudo CVE depends on that kernel version.
 - The IKE responder uses a pinned Debian strongSwan package. The responder must produce a real IKEv1 Aggressive Mode exchange that can be captured by `ike-scan`; a fake UDP response or precomputed hash is not acceptable.
 - TFTP is a real daemon. The Cisco configuration is a static service artifact and does not create a new attack path or Flag.
@@ -68,8 +68,12 @@ docker inspect --format '{{.State.Health.Status}}' expressway
 
 The player and target must share a private training network. The target requires only the `NET_ADMIN` capability inside its isolated container network namespace so strongSwan can install IPsec kernel policies; it does not use `--privileged`, host networking, host mounts or host-level network administration. Do not publish UDP/500, UDP/4500, UDP/69 or TCP/22 directly to the public Internet.
 
-## Verification policy
+## Verification evidence
 
-Push/PR CI checks image build, service startup, health, UDP/TCP listeners, both exact sudo versions, Flag placement/permissions and TFTP file transfer. The separate player-path workflow validates the real IKE hash capture and offline crack, SSH credential reuse, User Flag read, TFTP transfer and both sudo CVE paths from an independent attacker container.
+The following checks passed on the current implementation before documentation synchronization:
 
-A passing service smoke test is not a full player-path pass. Do not create a PR or publish a GHCR image until the acceptance gates pass. Worker deployment is outside this repository task.
+- [Service smoke acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47679352145): image build, container health, both exact sudo versions and setuid installation, fixed Flag file permissions, IKE UDP reachability and TFTP transfer.
+- [Independent player-path validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/47678893891): real IKEv1 Aggressive Mode capture, Hashcat offline recovery, SSH credential reuse, User Flag read, TFTP retrieval, both sudo binaries exploiting CVE-2025-32462, and the sudo 1.9.17 CVE-2025-32463 NSS/chroot path. Both Root paths read the same Root Flag; sudo 1.9.13p3 is used as the negative control for CVE-2025-32463.
+- [Writeup consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/47679999546): stage extraction tests and generated Challenge writeup consistency passed.
+
+The current branch has not been merged, and no GHCR image has been published. The latest documentation commits trigger the same relevant CI again. Worker deployment is outside this repository task.
