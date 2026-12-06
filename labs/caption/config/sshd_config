@@ -1,0 +1,20 @@
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+Protocol 2
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+AllowUsers margo
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:9090
+GatewayPorts no
+X11Forwarding no
+PermitTunnel no
+UsePAM yes
+PrintMotd no
+ClientAliveInterval 60
+ClientAliveCountMax 2
+Subsystem sftp internal-sftp
