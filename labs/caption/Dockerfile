@@ -30,7 +30,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends thrift-compiler
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY services/logservice/ ./
-RUN thrift --gen go -out . log_service.thrift \
+RUN thrift --gen go log_service.thrift \
+    && test -d gen-go/log_service \
     && go mod tidy \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/logservice .
 
