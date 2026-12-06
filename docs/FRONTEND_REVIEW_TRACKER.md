@@ -1,7 +1,6 @@
 # Main Frontend Review Tracker
 
-> Baseline snapshot: \`main\` at \`3667165708526986a2da9b7f04eb72136afdbecb\` (2026-12-06). Current progress below also includes work completed on \`audit/main-frontend-review\`.
-> Main has since advanced to `dcd53c6d382675fe2393caf85f9982cd9ba4a78e` (HTB Pollution and Caption writeup commits); reconcile these main-only changes before the final consolidated PR. This review ledger is maintained on the audit branch, not on `main`.
+> Catalog baseline synced with `main` at `dcd53c6d382675fe2393caf85f9982cd9ba4a78e` (2026-12-06). The audit branch includes this main head as its second merge parent.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -23,11 +22,11 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 |---|---:|---|
 | Reviewed | 42 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery and HackNet completed on this working branch. Do not repeat this work without a concrete regression. |
 | Partial | 8 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
-| Not reviewed | 9 | No reliable prior frontend-review evidence found in the merged main history. |
-| **Not fully complete** | **17** | Partial + Not reviewed. |
-| **Total in main** | **59** | Catalog snapshot. |
+| Not reviewed | 10 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution Lab. |
+| **Not fully complete** | **18** | Partial + Not reviewed. |
+| **Total in main** | **60** | Includes the newly merged HTB Pollution Lab. |
 
-The previous estimate of 54 remaining was incorrect: it ignored the many merged frontend/business-flow reviews from Dec 2–5 and earlier work. This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution was added to `main` on Dec 6 and is included in the 60-Lab catalog; its frontend review has not yet started.
 
 ## Reviewed — 42
 
@@ -92,8 +91,9 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
 | Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
 
-## Not reviewed — 9
+## Not reviewed — 10
 
+- Pollution
 - Bike
 - Codify
 - Down
@@ -112,7 +112,7 @@ The previous estimate of 54 remaining was incorrect: it ignored the many merged 
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
-- HackNet is complete on this branch; continue with the remaining Partial and Not reviewed Labs after reconciling the current-main changes.
+- Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the branch is now 88 commits ahead and 0 behind `main`.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
