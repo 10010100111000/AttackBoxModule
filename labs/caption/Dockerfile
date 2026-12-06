@@ -70,12 +70,13 @@ RUN groupadd --system varnish \
     && useradd --system --create-home --home-dir /home/gitbucket --shell /usr/sbin/nologin gitbucket \
     && useradd --system --create-home --home-dir /home/caption-web --shell /usr/sbin/nologin caption-web \
     && useradd --create-home --home-dir /home/margo --shell /bin/bash margo \
+    && useradd --uid 1001 --create-home --home-dir /home/ruth --shell /bin/bash ruth \
     && useradd --system --no-create-home --gid varnish --shell /usr/sbin/nologin vcache \
     && useradd --system --no-create-home --gid haproxy --shell /usr/sbin/nologin haproxy \
     && mkdir -p /opt/caption/bin /opt/caption/flags /opt/gitbucket /etc/caption \
        /etc/haproxy /etc/varnish /var/lib/caption /var/log/supervisor \
        /var/lib/varnish /var/log/varnish /run/varnish \
-       /home/margo/.ssh /home/margo/logs/ssh_logs /root/logservice /run/sshd
+       /home/margo/.ssh /home/margo/logs /root/logservice /run/sshd
 
 COPY --from=proxy-build /usr/local/sbin/haproxy /usr/local/sbin/haproxy
 COPY --from=proxy-build /opt/varnish-stage/usr/ /usr/
@@ -108,10 +109,11 @@ RUN python3 -m venv /opt/caption/venv \
     && rm -rf /tmp/sb-admin /tmp/sb-admin.tar.gz \
     && printf '%s\n' "$(openssl rand -hex 32)" > /etc/varnish/secret \
     && chmod 0600 /etc/varnish/secret \
-    && grep -q 'caption\.ttp' /etc/hosts || echo '127.0.0.1 caption.ttp' >> /etc/hosts \
     && chown -R caption-web:caption-web /opt/caption /opt/ms-playwright /var/lib/caption \
     && chown -R gitbucket:gitbucket /home/gitbucket \
     && chown -R margo:margo /home/margo \
+    && chown root:ruth /home/ruth \
+    && chmod 0700 /home/ruth \
     && chmod 0700 /home/margo/.ssh \
     && ssh-keygen -q -t ecdsa -b 521 -N "" -f /home/margo/.ssh/id_ecdsa \
     && cp /home/margo/.ssh/id_ecdsa.pub /home/margo/.ssh/authorized_keys \
