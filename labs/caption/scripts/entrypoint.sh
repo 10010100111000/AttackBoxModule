@@ -2,12 +2,12 @@
 set -euo pipefail
 umask 027
 
-mkdir -p /run/sshd /run/varnish /var/lib/varnish /var/log/varnish \
+mkdir -p /run/sshd /run/varnish /var/lib/varnish /var/varnish /var/log/varnish \
   /var/lib/caption /home/margo/.ssh /home/margo/logs \
   /root/logservice /var/log/supervisor /etc/caption
 ssh-keygen -A
 
-chown -R vcache:varnish /run/varnish /var/lib/varnish /var/log/varnish
+chown -R vcache:varnish /run/varnish /var/lib/varnish /var/varnish /var/log/varnish
 chown root:caption-web /etc/caption/portal.env
 chmod 0640 /etc/caption/portal.env
 chown root:caption-web /opt/caption/flags/web.txt /opt/caption/flags/proxy.txt
