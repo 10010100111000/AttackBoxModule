@@ -21,6 +21,6 @@ title: 获取内部连接审计日志中的 Flag
 kind: flag
 prompt: |
   提交 Caption Networks 内部连接审计日志中保存的完整 Flag。
-answer: "TTP{r7p3d6k2x5m9c4va}"
+answer: "TTP{r7p3d6k2x5m7c4va}"
 match: trim
 ~~~
