@@ -68,10 +68,9 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 85,
-        "not_reviewed": 212,
-        "existing_lab": 44,
-        "e2e_passed_pending_merge": -1
+        "candidate_recorded": 84,
+        "not_reviewed": 211,
+        "existing_lab": 45
       }
     },
     "offsec_pg_linux": {
