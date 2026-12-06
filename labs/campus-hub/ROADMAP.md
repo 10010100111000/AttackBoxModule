@@ -3,7 +3,9 @@
 **状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。长期应用允许 PHP、Python、Node.js 多技术栈。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
-**完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。\n\n**应用架构基线：** [数字校园业务规划](DIGITAL_CAMPUS_PLAN.md) 与 [多技术栈与开源项目引用策略](IMPLEMENTATION_POLICY.md)。
+**完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。
+
+**应用架构基线：** [数字校园业务规划](DIGITAL_CAMPUS_PLAN.md) 与 [多技术栈与开源项目引用策略](IMPLEMENTATION_POLICY.md)。
 
 **本轮研究文档：** [校园商城与交易系统研究](COMMERCE_RESEARCH.md)。已核对 Paymenter、Sylius、Vendure、Craft Commerce 的真实公告/修复差异，并结合 OWASP 与 PortSwigger 案例确定第一轮业务模型、漏洞候选和并发验收方式。
 
@@ -77,7 +79,7 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 1. 阅读原始 GitHub Security Advisory，确认影响、权限前提、修复版本和具体业务状态。
 2. 找到对应的原始代码路径或维护者修复提交；只有标题或二手摘要时不能声称“复现了原漏洞”。
 3. 明确 CampusHub 中的角色、对象、状态迁移和预期影响。
-4. 在同一个 PHP + SQLite 应用中实现正常业务流程和缺陷路径。
+4. 在合适的业务应用中实现正常流程和缺陷路径；当前 CampusHub 既有模块继续使用 PHP + SQLite，新应用可以选择 Python 或 Node.js。
 5. 为每个独立 Challenge 分配固定 Flag，并把 Flag 写入正常业务记录。
 6. 增加玩家侧 HTTP E2E、负向授权测试和重启持久化检查。
 
@@ -105,7 +107,7 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 5. 不创建假支付网关或仅返回 Flag 的伪接口；支付/退款必须有真实订单、交易和账本状态。
 6. 本轮研究文档不是已实现 Challenge；完成玩家侧 E2E 和负向/状态断言前不得更新为“已实现”。
 
-## 5. 继续遵守的技术约束
+## 6. 继续遵守的技术约束
 
 - 当前 CampusHub PHP 应用保留现有 PHP 8.3 + SQLite + 单镜像实现，不为多技术栈而重写。
 - 新增独立业务应用可选择 PHP、Python 或 Node.js；一个业务应用一个清晰的 Docker 部署单元。
