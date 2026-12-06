@@ -24,6 +24,8 @@ export async function sendOtp(phone,purpose,accountId,sessionHash){
   const now=Date.now();
   const last=db.prepare('SELECT created_at FROM otp_challenges WHERE phone=? AND purpose=? ORDER BY id DESC LIMIT 1').get(phone,purpose);
   if(last&&now-Number(last.created_at)<30000)throw new Error('验证码发送过于频繁，请稍后重试。');
+  const accountLast=db.prepare('SELECT created_at FROM otp_challenges WHERE account_id=? AND purpose=? ORDER BY id DESC LIMIT 1').get(accountId,purpose);
+  if(accountLast&&now-Number(accountLast.created_at)<30000)throw new Error('该账号的验证码请求过于频繁，请稍后重试。');
   const code=String(randomInt(0,1000000)).padStart(6,'0');
   db.prepare('INSERT INTO otp_challenges(account_id,session_hash,phone,purpose,code_hash,attempts,expires_at,created_at) VALUES(?,?,?,?,?,0,?,?)')
     .run(accountId,sessionHash,phone,purpose,hash(code),now+5*60*1000,now);
