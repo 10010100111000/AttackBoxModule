@@ -60,6 +60,14 @@ jobs:
           docker exec expressway-target sh -ec '
             /usr/bin/sudo -V | grep -q "1.9.13p3"
             /usr/local/bin/sudo -V | grep -q "1.9.17"
+            for sudo_bin in /usr/bin/sudo /usr/local/bin/sudo; do
+              policy="$(runuser -u ike -- "$sudo_bin" -n -l -h offramp.expressway.trytopwn.test)"
+              printf "%s\\n" "$policy" | grep -Fq "NOPASSWD: ALL"
+              if runuser -u ike -- "$sudo_bin" -n -l >/dev/null 2>&1; then
+                echo "$sudo_bin unexpectedly grants passwordless sudo on the current host"
+                exit 1
+              fi
+            done
             test "$(stat -c %a /usr/bin/sudo)" = 4755
             test "$(stat -c %a /usr/local/bin/sudo)" = 4755
             test "$(stat -c %a /home/ike/user.txt)" = 640
