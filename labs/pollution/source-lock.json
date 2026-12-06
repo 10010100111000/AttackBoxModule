@@ -92,7 +92,7 @@
     "php_filter_chain_www_data": "pass",
     "fastcgi_to_victor_and_user_flag": "pass",
     "node_prototype_pollution_root": "pass",
-    "challenge_writeup_sync": "generated; PR consistency check pending",
+    "challenge_writeup_sync": "pass",
     "ghcr_release": "pending main merge; PR validation does not publish"
   },
   "ci_policy": {
@@ -103,14 +103,14 @@
   },
   "last_verified_smoke_run": {
     "workflow": "Pollution smoke acceptance",
-    "run_id": 47627208136,
-    "commit": "b6c58e3a37ad8b14fc2fa81ae4621662469dd06f",
+    "run_id": 47630682383,
+    "commit": "99db100ef09270630f3baa53cf22d007c15ae7f2",
     "result": "success"
   },
   "last_manual_player_path": {
     "workflow": "Pollution manual player-path validation",
-    "run_id": 47629330176,
-    "commit": "8657b970794b12c364eecc1cd235cce754e7f50a",
+    "run_id": 47630462326,
+    "commit": "db76bcbe2f0267bb7f4b49e51154248271ea55ac",
     "branch": "lab/htb-pollution",
     "result": "success",
     "verified_stages": [
@@ -127,6 +127,6 @@
     ],
     "target_image_bytes": 286255225,
     "runtime_sample": "124.3 MiB, 90 PIDs",
-    "release_gate": "manual player-path passed; PR review, merge and GHCR release still pending"
+    "release_gate": "manual player-path passed; PR checks pending before merge; GHCR publishes automatically on main merge"
   }
 }
