@@ -20,15 +20,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 43 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet and Health completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 7 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
+| Reviewed | 44 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health and Imagery completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 6 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 10 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution Lab. |
-| **Not fully complete** | **17** | Partial + Not reviewed. |
+| **Not fully complete** | **16** | Partial + Not reviewed. |
 | **Total in main** | **60** | Includes the newly merged HTB Pollution Lab. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution was added to `main` on Dec 6 and is included in the 60-Lab catalog; its frontend review has not yet started.
 
-## Reviewed — 43
+## Reviewed — 44
 
 | Lab | Existing main evidence |
 |---|---|
@@ -59,6 +59,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Health | Audit branch CI #47684062468 — desktop Chromium verifies homepage, local CSS, real Test callback, task Create/detail/Delete, loopback rejection and cron validation. Normal business and the full redirect SSRF → Gogs SQLi → SSH User → root scheduler → SSH Root chain pass; all three player-retrieved Flags match the release. [CI #47684062468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47684062468) |
 | Headless | PR #153 — support inquiry and ticket receipt |
 | Inject | PR #165, #180 — image gallery, search and navigation |
+| Imagery | Audit branch CI #47689947105 — desktop Chromium verifies landing, guest gates, registration/login, image upload, collection filters, image deletion, report submission/reset and test-user ImageMagick rotation/Transformed collection; target-local admin Chromium reviews the stored-XSS report; the independent player recovers Web, User and Root Flags through the original three-stage chain. Restart and runtime checks pass. [CI #47689947105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47689947105) |
 | Intense | PR #151 — SQLite-backed community board and forms |
 | Ledger | PR #179, #211 — seller/admin pages, invoice workflows and PDF download |
 | Nibbles | PR #138, #191 — application fidelity and reachable CMS links |
@@ -76,7 +77,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 7
+## Partial — 6
 
 | Lab | Existing evidence / reason still open |
 |---|---|
@@ -84,7 +85,7 @@ This tracker separates completed work from partial evidence rather than counting
 
 
 
-| Imagery | PR #201 implements a functional SPA and target-local reviewer; full player-facing navigation/normal-flow review remains to be recorded. |
+
 | Nocturnal | PR #211 covers upload-size rejection only; the complete visible web workflow remains to be reviewed. |
 | Perfection | PR #194 reconstructs Home/About and vulnerable routes; no complete page/navigation review is recorded. |
 | Sau | PR #224 verifies Request Baskets and Maltrail normal workflows; complete page/navigation review remains. |
@@ -112,7 +113,7 @@ This tracker separates completed work from partial evidence rather than counting
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
-- Health is complete on this branch; desktop browser, normal-business and all three player-side Flag stages passed CI #47684062468. Artificial remains partial while existing PR #225 is open; continue with Imagery next.
+- Health and Imagery are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
 - Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the current `main` head is an ancestor of this audit branch (0 commits behind). The new Pollution Lab is included in the not-reviewed inventory.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
