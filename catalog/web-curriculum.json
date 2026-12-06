@@ -3238,6 +3238,76 @@
       "image_digest": "sha256:416d86a8c395601298fc88819a46a6e415d0f7aa86fc11d0e41f5ed623cb39f1",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47565342181",
       "image_size_bytes": 358927710
+    },
+    {
+      "id": "shared",
+      "path": "labs/shared",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "sqli",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "sqli.union",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.db-service",
+        "sandbox_escape.redis-lua-cve"
+      ],
+      "implemented_skills": [
+        "sqli.union",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential",
+        "service_pivot.ssh-tunneling",
+        "service_pivot.db-service",
+        "sandbox_escape.redis-lua-cve"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461960",
+      "note": "HTB Shared release 0.1.0 is a versioned single-target release candidate. Three distinct baked Flags are synchronized with four cumulative/focused Challenges and the writeup mapping. Independent player-path E2E #47615461960 and versioned release E2E #47615461971 passed after the original MariaDB 10.5.15, Redis 6.0.15, IPython 8.0.0, five-second cleanup and both Redis Lua paths were verified. The front office is a documented PHP reconstruction rather than the original PrestaShop source; the original Go ELF and /root/c.sh source are not recovered. Main merge and GHCR publication are pending.",
+      "variant_profile": {
+        "technology": "Debian 11 Bullseye, Nginx 1.18.0, PHP 7.4, MariaDB 10.5.15, OpenSSH 8.4p1, IPython 8.0.0, Redis 6.0.15, Debian liblua5.1",
+        "initial_discovery": "Public storefront with a separate checkout VHost and a custom_cart JSON cookie",
+        "key_constraint_or_mechanism": "Three-column Cookie UNION SQLi; MD5 credential recovery and SSH reuse; writable IPython 8.0.0 startup directory executed by a scheduled second account; five-second root cleanup; loopback-only Redis Lua sandbox escape",
+        "attack_path": "Storefront -> checkout Cookie SQLi/Web Flag -> james_mason SSH -> IPython CVE-2022-21699 -> dan_smith/User Flag -> Go helper credential disclosure -> SSH tunnel -> Debian CVE-2022-0543 -> Root Flag",
+        "incremental_learning_value": "Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario.",
+        "confidence": "Versioned release 0.1.0 and all three baked Flags passed the dedicated single-target E2E. Original PrestaShop package, Go ELF and /root/c.sh source remain reconstruction boundaries."
+      },
+      "skill_mapping_stage": "cookie_union_sql_injection_hash_recovery_ssh_ipython_cross_user_startup_redis_lua_sandbox_escape_three_versioned_flags_full_chain_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/shared-feasibility.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461960",
+      "e2e_ci_commit": "626256a0a884acebbfb1c88539ad27f5c85606c6",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/integrated/shared/Shared.md",
+        "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md",
+        "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md",
+        "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md"
+      ],
+      "challenge_categories": {
+        "challenges/integrated/shared/Shared.md": "Linux Privilege Escalation",
+        "challenges/sql-injection/shared-cookie/Checkout Cookie Injection.md": "Web Security",
+        "challenges/linux-privilege-escalation/shared-ipython/IPython Scheduled Startup.md": "Linux Privilege Escalation",
+        "challenges/linux-privilege-escalation/shared-redis/Redis Lua Sandbox Escape.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/shared/flags/releases/0.1.0.json",
+      "image_size_bytes": 150635170,
+      "release_workflow": ".github/workflows/shared-release.yml",
+      "release_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461971"
     }
   ],
   "backlog": [
@@ -3517,11 +3587,9 @@
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "Cookie 或隐藏 API 入口上的实际布尔盲注",
-      "candidate_options": [
-        "shared"
-      ],
+      "candidate_options": [],
       "objective": "Cookie 或隐藏 API 入口上的实际布尔盲注",
-      "note": "Shared remains an external research candidate. Trick already exists in main but its current implementation is a form/login SQLi and nested-LFI chain; do not assume it covers Cookie-based boolean blind SQLi without source and behavior evidence."
+      "note": "Shared is now completed as a Cookie-based UNION SQLi Lab, but it does not cover Boolean-blind SQLi. A separate target/variant is still required for this backlog item."
     },
     {
       "id": "sqli-time-blind",
@@ -3998,17 +4066,6 @@
       "review_note": "Selected by the user on 2026-12-05. Implemented and merged via PR #232 (c9e37cf8eae1b83e8b97974ffa0b427bcb236884). PR-head player E2E https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575, ordinary business/restart Smoke https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523, sudo-to-Root acceptance https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553, Web curriculum https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809585, Writeup consistency https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809633, and GHCR publish https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692 all passed. Published ghcr.io/10010100111000/attackbox-labs:codify-latest and ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1; digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59."
     },
     {
-      "id": "shared",
-      "platform": "HTB",
-      "url": "https://www.hackthebox.com/machines/shared",
-      "skills": [
-        "sqli.auth-bypass"
-      ],
-      "signature": "Cookie SQLi, user pivot through Golang binary",
-      "source_status": "official_synopsis_verified",
-      "review_status": "research_required"
-    },
-    {
       "id": "gavel",
       "platform": "HTB",
       "url": "https://www.hackthebox.com/machines/gavel",
@@ -4081,10 +4138,24 @@
       "review_status": "in_progress",
       "review_note": "0xdf source excerpt confirms the vulnerable likes() implementation, Django mysql backend, Gunicorn 22.0.0, FileBasedCache location/TTL, cache directory permissions, GPG-encrypted SQL backups and credential reuse. Complete original app source and exact Django/Python/MySQL server versions were not found. Build/normal-business smoke CI #47182103015 passed on one Debian 12 target; 镜像 491,001,059 bytes；首次运行 188.3 MiB/29 PIDs，重启后 171.9 MiB/26 PIDs。Full player-path SSTI→SSH→Pickle→GPG→Root E2E remains unverified.",
       "supplemental_objective": "One Debian 12 target container with two real Flag boundaries: mikey User and Linux root. sandy is an intermediate Gunicorn/cache-execution identity and does not receive an artificial Flag. No container escape or second target container."
+    },
+    {
+      "id": "shared",
+      "platform": "HTB",
+      "url": "https://www.hackthebox.com/machines/shared",
+      "skills": [
+        "sqli.union",
+        "information_disclosure.chain-credential"
+      ],
+      "signature": "Cookie custom_cart UNION SQLi -> MD5/SSH credential reuse -> IPython 8.0.0 cross-user startup -> Debian Redis 6.0.15 Lua sandbox escape",
+      "source_status": "public_writeups_and_debian_component_versions_verified",
+      "review_status": "lab_ci_verified",
+      "supplemental_objective": "Three versioned stage Flags and four Challenges share one target: checkout Web Flag, IPython User Flag and Redis Root Flag. This is a UNION-based Cookie SQLi scenario, not the separate Boolean-blind Cookie backlog item.",
+      "review_note": "Selected after Codify. Versioned release 0.1.0, three baked Flags, four Challenges and writeup mapping are synchronized. Independent player-path E2E #47615461960 and versioned release E2E #47615461971 passed after rebase onto current main. MariaDB 10.5.15, Redis 6.0.15 and IPython 8.0.0 are pinned. Original PrestaShop front-office source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries. Awaiting PR #237 merge and GHCR publication."
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "候选库冻结，按原题逐台独立复刻；Ledger 作为新增的独立训练 Lab 已完成 HTTP E2E 与基础桌面页面 smoke，之后继续处理 main 中已有的 HTB Conversor。",
+    "preferred_start": "HTB Shared is the selected next Lab after Codify. Versioned release 0.1.0 and dedicated single-target E2E passed on lab/htb-shared; main merge and GHCR publication are pending.",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -4116,11 +4187,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Codify was merged into main via PR #232 (c9e37cf8eae1b83e8b97974ffa0b427bcb236884) and published to GHCR. The next Lab is awaiting user selection.",
+    "preferred_start": "HTB Shared release 0.1.0 is versioned on lab/htb-shared and its dedicated player-path E2E passed. Await PR merge and automatic main-branch GHCR publication.",
     "next_candidates": [],
-    "next_review": "2026-12-06: Codify merged and published. Main merge c9e37cf8eae1b83e8b97974ffa0b427bcb236884; GHCR publish https://github.com/10010100111000/AttackBoxModule/actions/runs/47564809692.",
-    "selection_reason": "Codify has been completed and published; the next single-machine target should be selected explicitly before work begins.",
-    "research_phase": "single_machine_first",
+    "next_review": "2026-12-06: Shared versioned release 0.1.0 E2E passed at https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160. Main merge and GHCR publication remain pending.",
+    "selection_reason": "The user selected HTB Shared after Codify. The single-target implementation, three baked Flags, four Challenges, writeup and versioned E2E are complete on lab/htb-shared; merge is the remaining repository step.",
+    "research_phase": "implementation_complete_pending_merge",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",

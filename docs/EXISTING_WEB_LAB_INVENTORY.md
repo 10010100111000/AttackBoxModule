@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #210（Chemistry）、#224（Sau User-only）、#235（OpenAdmin）与 #236（Race/Dog/Underpass）；HTB Codify PR #232 已合并。2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **58 台 Lab**
+- **59 台 Lab**
 - **29 台统一 E2E 通过**
-- **24 台专用完整攻击链 CI 通过**
+- **25 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：14 个已完成、0 个进行中、21 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：53 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：54 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **53 / 56 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **54 / 57 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **61 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **137 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
+- **139 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 16 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -70,7 +70,7 @@
 | Nibbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
 | Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
-| OpenAdmin | [完整 Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300)、[镜像构建与 GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310) | 真实 OpenNetAdmin 18.1.1 原生 xajax 命令注入 → www-data → ONA MySQL 凭据复用 → Jimmy SSH → SSH 本地转发 → 内部 PHP 应用 → Joanna 私钥/User Flag → sudo nano UID 0/Root Flag。修复 PHP 7.2 下上游 MySQL Session Handler 的空会话返回值，真实管理员登录跨请求持久化，退出恢复 guest。固定 Manifest 0.1.0、两枚镜像 Flag 与三个 Challenge 答案一致。内部 PHP 原始源码不可得，行为重建已披露。PR #235 已合并并发布 GHCR `openadmin-latest` / `openadmin-sha-84967dd5275a`，digest `sha256:ff6912eb4e24c65b9560748ad8d4f254120bc1a9169cfa0487bbf00aa838f2a2`。镜像 132,145,492 bytes；运行内存 214.5 MiB，44 PIDs。 |
+| OpenAdmin | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300), [GHCR publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310) |
 | Outbound | [PR #220](https://github.com/10010100111000/AttackBoxModule/pull/220)、[四阶段完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242) | Roundcube CVE-2025-49113 RCE → Jacob Session 解密 → 邮箱/SSH 凭据 → User → below CVE-2025-27591 Root。四枚 Flag、四份累计 Writeup、文档同步 CI 均通过。GHCR outbound-latest 与 outbound-sha-16c37fad0a1e，digest sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda。镜像 440,599,247 bytes，启动 6 秒，内存 127.8 MiB / 42 PIDs。 |
 | Pebbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46186287508) |
 | Perfection | [完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47167560639) | 单容器 Ubuntu 22.04；真实 Ruby/Sinatra ERB SSTI 通过换行过滤绕过取得 User Flag，读取邮件密码策略与 SQLite SHA-256 后用 Hashcat 掩码恢复凭据，真实 SSH 登录并通过 sudo 取得 Root Flag。普通页面、计算器、完整 HTTP→Hashcat→SSH→sudo 攻击链、重启与健康检查均通过。镜像 68,073,528 bytes，运行内存 42.74 MiB，11 PIDs；GHCR `perfection-latest` 与 `perfection-sha-ecd70237353b` 已发布，digest `sha256:da58d2a274cf1bf32b05c0e9454a54e5cd9ce3340c500e7c6163d9066b28a0b3`。CI Susan 哈希使用合法短数字 fixture，差异记录在 source-lock.json。 |
@@ -90,6 +90,7 @@
 | Soulmate | [PR #221](https://github.com/10010100111000/AttackBoxModule/pull/221)、[PR #223](https://github.com/10010100111000/AttackBoxModule/pull/223)、[完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569) | 五枚 Flag；真实 CrushFTP CVE-2025-31161/VFS/PHP、OpenSSH、Erlang SSH CVE-2025-32433 与 Erlang REPL 备用路径均通过；正常业务流程和重启持久化通过。已发布 `ghcr.io/10010100111000/attackbox-labs:soulmate-latest` 与 `ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3`，digest `sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136`。 |
 | Sau | [PR #224 merged](https://github.com/10010100111000/AttackBoxModule/pull/224)、[User-only E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487340876)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487812472) | User 阶段完整链通过：Request Baskets 1.2.1 正常业务、loopback-only Maltrail SSRF、真实失败登录命令注入及 puma User Flag。已发布 `ghcr.io/10010100111000/attackbox-labs:sau-latest` 与不可变标签 `sau-sha-144696356248`，digest `sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7`。镜像 193,099,402 bytes，运行样本约 33.7 MiB / 14 PIDs。**本 PR 按用户要求只交付 User 阶段；原机 systemd/Pager Root 阶段未实现。** |
 | Codify | [PR #232](https://github.com/10010100111000/AttackBoxModule/pull/232)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575)、[普通业务 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523)、[Root 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553) | PR #232 merged | 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸、Contact SQLite bcrypt/Hashcat、SSH User、sudo Bash glob 与备份客户端 -p 凭据复用；单容器，双 Flag。原题四个页面与 Examples/Support 两个补充页面均通过链接与重启检查。镜像 358,927,710 bytes（约 342.3 MiB）；原题 Ubuntu 22.04 与精确 MySQL 版本差异已披露，已合并并发布 GHCR：ghcr.io/10010100111000/attackbox-labs:codify-latest、ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1，digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59。 |
+| Shared | [版本化完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461971) / [独立玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47615461960) | 单一 Debian 11 目标；Cookie UNION SQLi/Web Flag → MD5 凭据恢复/SSH → IPython 8.0.0 跨用户 startup/User Flag → loopback Redis 6.0.15/CVE-2022-0543/Root Flag。MariaDB 10.5.15、三枚版本化 Flag、四道复用 Challenge；镜像 150,635,170 bytes，运行 83.18 MiB / 26 PIDs。商店前台、Go Helper 与 root cleanup 源文件的重建边界已披露；PR #237 等待 main 合并与 GHCR 发布。 |
 
 ## 其余 main Lab
 
@@ -116,17 +117,17 @@
 
 ## 下一步
 
-**当前 catalog 共 58 台 Lab，56 台具备相应 E2E 通过证据（29 台统一、24 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。**
+**当前 catalog 共 59 台 Lab，57 台具备相应 E2E 通过证据（29 台统一、25 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
 - [x] CI 已从实际镜像读取并锁定 Grav Admin 1.10.43、Form 7.2.1、Login 3.7.6、Email 4.0.4，并更新 source-lock。
 - [x] 旧版双 Flag Manifest 1.0.0 保留为历史记录。
 - [x] CI 已生成 Web/User/Root 三枚版本化 Flag 1.1.0，并验证 manifest、三个镜像 seed 与两个 Challenge 答案一致。
-- [x] 1.1.0 镜像构建与 Race Web / Linux User / Root 完整攻击链验收通过；目标镜像 137,038,438 bytes。
-- [x] PR #236 合并时旧共享工作流曾意外自动发布 `race-latest` 与 `race-sha-f0cb0bc81c15`，digest `sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3`。该次发布未获单独批准。
-- [x] main 提交 `7bdddb87f873` 已增加发布门槛：push 不再自动发布 Race，后续必须通过显式手动 dispatch 发布。
-- [ ] 如需撤回意外发布的 GHCR 版本，仍需在 GHCR package versions 中手动删除对应版本；当前标签仍存在。
+- [x] 已以 `publish_image=false` 完成 1.1.0 镜像构建、Race Web 的 www-data Flag 读取、Linux User/Root 完整链路验证；最终镜像 123,289,994 bytes（117.6 MiB），未发布 GHCR。
+- [x] Challenge 已按新版分类体系拆为 `challenges/race-web/Race Web.md`（Web Security）与 `challenges/race/Race.md`（Linux Privilege Escalation）；两者复用同一个 Lab。
+- [x] 版本化 Flag 生成器与发布工作流已同步两个 Challenge；1.1.0 增加 Web/User/Root 三枚 Flag。
+- [ ] 仅在明确批准后，以 `publish_image=true` 发布 GHCR 镜像；发布后复核镜像标签与 Challenge 答案。
 
 ## 最近验收：Nocturnal 与 Gavel
 

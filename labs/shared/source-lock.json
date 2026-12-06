@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "machine": "HTB Shared",
+  "status": "release_candidate_versioned_flags_e2e_passed_not_merged",
+  "original_observations": {
+    "os": "Debian 11 Bullseye, inferred from OpenSSH 8.4p1 Debian 5+deb11u1 and kernel 5.10",
+    "web": "Nginx 1.18.0, PHP storefront, MySQL-compatible MariaDB backend",
+    "storefront": "Secondary writeups identify the public storefront as PrestaShop 1.7; exact patch version is not confirmed. The machine released 2022-07-23; PrestaShop 1.7.8.6 (2022-05-16) is date-compatible, while 1.7.8.7 released two days after the machine.",
+    "checkout": "Separate checkout.shared.htb virtual host; custom_cart JSON cookie keys are interpolated into a three-column product lookup",
+    "database": "MariaDB 10.5.15; checkout.product has id/code/price and checkout.user has id/username/password",
+    "ssh": "OpenSSH 8.4p1 Debian 5+deb11u1",
+    "ipython": "IPython 8.0.0; CVE-2022-21699 cross-user temporary-file handling",
+    "redis": "Redis 6.0.15; Debian-specific CVE-2022-0543",
+    "redis_identity": "The published Lua proof returns uid=0(root); original Redis runs as root",
+    "cleanup": {
+      "schedule": "root cron, every minute",
+      "process": "/root/c.sh",
+      "observed_behavior": "waits five seconds, then clears the contents of /opt/scripts_review",
+      "evidence": "public pspy process trace from the 0xPThree Shared walkthrough",
+      "source_boundary": "the original /root/c.sh file itself has not been recovered"
+    }
+  },
+  "reproduction_pins": {
+    "base": "linuxcontainers/debian-slim:11.2 (Debian 11.2)",
+    "snapshot": "Component-specific Bullseye snapshots: 2022-04-01 for MariaDB 10.5.15; 2022-02-15 for Redis 6.0.15",
+    "redis_server": "5:6.0.15-1",
+    "redis_tools": "5:6.0.15-1",
+    "ipython": "8.0.0",
+    "lua": "Debian liblua5.1-0 from the same Bullseye snapshot",
+    "go_helper": "Local Go standard-library RESP client reconstruction",
+    "mariadb_server": "1:10.5.15-0+deb11u1",
+    "mariadb_client": "1:10.5.15-0+deb11u1",
+    "mariadb_snapshot": "2022-04-01 Bullseye main and proposed-updates",
+    "redis_snapshot": "2022-02-15 Bullseye main",
+    "storefront": "Custom functional PHP storefront reconstruction; not a PrestaShop runtime",
+    "cleanup": {
+      "path": "/root/c.sh",
+      "schedule": "* * * * * root",
+      "behavior": [
+        "sleep 5",
+        "rm -rf /opt/scripts_review/*"
+      ],
+      "fidelity": "behaviorally reconstructed from public process traces; original source file unavailable"
+    }
+  },
+  "reconstruction_boundaries": [
+    "The original storefront source is not verified as available. The normal storefront and checkout are reconstructed from public observations; this is not claimed to be the original PrestaShop source tree.",
+    "The original Go ELF is not recovered. The helper is rebuilt as a real Go RESP client that performs AUTH and INFO; its reconstruction is disclosed.",
+    "The original Redis service runs as root and the published proof returns uid=0. The reproduction preserves that identity inside the isolated target container only; it does not grant host-root access.",
+    "The Web Flag is a TryToPwn teaching addition in a separate challenge_flag table. User and Root remain file-based stage objectives.",
+    "The vulnerable checkout schema preserves product(id,code,price) and user(id,username,password). The storefront catalogue, test orders and contact messages live in a separate storefront schema as TryToPwn reconstruction additions.",
+    "The checkout challenge_flag table is a TryToPwn addition used for the Web-stage Flag; it is not claimed to be part of the original two-table checkout schema.",
+    "The original front office is identified as PrestaShop 1.7, but its exact patch version is not confirmed. This prototype uses a functional custom PHP storefront to keep the single-container image small; the vulnerable checkout PHP/MariaDB behavior is implemented as a real SQL interpolation flaw.",
+    "The observed five-second root cleanup behavior is reproduced and E2E-verified as /root/c.sh; the original /root/c.sh source file was not recovered."
+  ],
+  "references": [
+    "https://0xdf.gitlab.io/2022/11/12/htb-shared.html",
+    "https://htb.haydenhousen.com/machines/shared",
+    "https://github.com/advisories/GHSA-pq7m-3gw7-gq5x",
+    "https://security-tracker.debian.org/tracker/CVE-2022-0543",
+    "https://lists.debian.org/debian-security-announce/2022/msg00048.html",
+    "https://github.com/0xPThree/0xpthree.github.io/blob/915bcf2c08f079694e2eff56e1b0fc9d4dbe75eb/posts/2022-08-25-htb-writeup-shared/2022-08-25-htb-writeup-shared.qmd",
+    "https://7rocky.github.io/en/htb/shared/",
+    "https://build.prestashop-project.org/news/2022/prestashop-1-7-8-6-maintenance-release/",
+    "https://build.prestashop-project.org/news/prestashop-1-7-8-7-maintenance-release/",
+    "https://pencer.io/ctf/ctf-htb-shared/"
+  ],
+  "verification": {
+    "workflow_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485160",
+    "player_path_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47576485164",
+    "result": "passed",
+    "release_version": "0.1.0",
+    "image_size_bytes": 150633671,
+    "runtime_memory_observed": "83.57 MiB",
+    "pids_observed": 34,
+    "database_versions": {
+      "mariadb": "10.5.15-MariaDB-0+deb11u1",
+      "redis": "6.0.15"
+    },
+    "acceptance_groups": [
+      "normal storefront and checkout business",
+      "three-column checkout Cookie SQL injection, versioned Web Flag and SSH credential reuse",
+      "IPython 8.0.0 cross-user startup, versioned User Flag, Go helper, and five-second root cleanup",
+      "Redis 6.0.15 loopback SSH tunnel, luaopen_os/os.execute, luaopen_io/io.popen, uid=0, and versioned Root Flag"
+    ],
+    "notes": [
+      "All four acceptance groups passed using an independent non-root attacker container and an internal-only Docker network.",
+      "The release workflow generated or reused the same three versioned Flags, checked that all Challenge answers match, ran the full attack path, and completed the release acceptance.",
+      "The original /root/c.sh source file has not been recovered; its observed behavior is reproduced and independently verified.",
+      "The original Go ELF and original storefront source tree are not recovered."
+    ]
+  },
+  "reproduction_status": {
+    "cleanup_timer": "implemented_and_e2e_verified",
+    "cleanup_acceptance": "startup file is removed after the root cron five-second delay",
+    "redis_lua_primary_path": "luaopen_os_os_execute_verified",
+    "redis_lua_output_path": "luaopen_io_io_popen_verified",
+    "current_e2e_redis_path": "both paths verified through SSH local forwarding to loopback Redis"
+  },
+  "release": {
+    "version": "0.1.0",
+    "manifest": "labs/shared/flags/releases/0.1.0.json",
+    "flag_names": [
+      "web",
+      "user",
+      "root"
+    ],
+    "challenge_count": 4,
+    "writeup": "labs/shared/writeup.md",
+    "writeup_mapping": "labs/shared/writeup-challenges.json",
+    "generation_workflow": ".github/workflows/shared-release.yml",
+    "status": "versioned_flags_and_full_e2e_passed; main_merge_and_ghcr_publication_pending"
+  }
+}
