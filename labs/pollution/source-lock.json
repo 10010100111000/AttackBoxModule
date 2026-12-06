@@ -93,13 +93,13 @@
     "fastcgi_to_victor_and_user_flag": "pass",
     "node_prototype_pollution_root": "pass",
     "challenge_writeup_sync": "generated; PR consistency check pending",
-    "ghcr_release": "not_published"
+    "ghcr_release": "pending main merge; PR validation does not publish"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
     "manual_player_path_workflow": ".github/workflows/pollution-player-path.yml",
     "manual_player_path_trigger": "workflow_dispatch plus scoped push on full-chain harness, vulnerable Node route, or workflow changes",
-    "release_gate": "PR review and merge, then explicitly approved GHCR publication"
+    "release_gate": "PR review and merge; the existing main-branch lab-images workflow automatically publishes the pollution-latest and commit-pinned GHCR tags"
   },
   "last_verified_smoke_run": {
     "workflow": "Pollution smoke acceptance",
