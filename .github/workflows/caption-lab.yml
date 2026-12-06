@@ -103,6 +103,38 @@ jobs:
           docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
           exit 1
 
+      - name: Verify per-instance credentials and SSH identity isolation
+        run: |
+          set -euo pipefail
+          docker run -d --name caption-isolation-ci \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            --add-host=caption.ttp:127.0.0.1 \
+            ttp-caption:ci
+          for attempt in $(seq 1 180); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-isolation-ci)"
+            [ "$status" = "healthy" ] && break
+            [ "$status" = "unhealthy" ] && {
+              docker logs caption-isolation-ci
+              exit 1
+            }
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' caption-isolation-ci)" = "healthy"
+
+          key_a="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          key_b="$(docker exec caption-isolation-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_a="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          jwt_b="$(docker exec caption-isolation-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_a="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_b="$(docker exec caption-isolation-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+
+          test -n "$key_a" && test -n "$key_b" && test "$key_a" != "$key_b"
+          test -n "$jwt_a" && test -n "$jwt_b" && test "$jwt_a" != "$jwt_b"
+          test -n "$admin_a" && test -n "$admin_b" && test "$admin_a" != "$admin_b"
+          echo "PASS: two independent Caption instances have distinct SSH keys, JWT secrets and admin passwords"
+
+          docker rm -f caption-isolation-ci
+
       - name: Verify normal business, GitBucket history, cache and proxy boundaries
         run: docker exec caption-ci /opt/caption/scripts/smoke-test.sh
 
@@ -162,4 +194,4 @@ jobs:
 
       - name: Cleanup
         if: always()
-        run: docker rm -f caption-ci || true
+        run: docker rm -f caption-isolation-ci caption-ci || true
