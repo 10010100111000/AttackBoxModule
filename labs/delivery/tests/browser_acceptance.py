@@ -144,8 +144,10 @@ with sync_playwright() as playwright:
         response = page.goto(MATTERMOST + "/", wait_until="networkidle", timeout=45000)
         require(response is not None and response.status == 200, "Mattermost web app did not load")
         page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-root-desktop.png"), full_page=True)
-        login_id = page.locator("#input_loginId, input[name='login_id']")
-        password = page.locator("#input_password-input, #input_password, input[name='password']")
+        # Mattermost 5.30.0 uses the original #loginId/#loginPassword
+        # selectors (the newer input_loginId IDs belong to later releases).
+        login_id = page.locator("#loginId, #input_loginId, input[name='login_id']")
+        password = page.locator("#loginPassword, #input_password-input, #input_password, input[name='password']")
         if login_id.count() == 0 or not login_id.is_visible():
             response = page.goto(MATTERMOST + "/login", wait_until="networkidle", timeout=45000)
             require(response is not None and response.status == 200, "Mattermost login route did not load")
@@ -164,11 +166,7 @@ with sync_playwright() as playwright:
             raise
         login_id.fill(MATTERMOST_USERNAME)
         password.fill(MATTERMOST_PASSWORD)
-        submit = page.locator("#loginButton")
-        if submit.count():
-            submit.click()
-        else:
-            page.get_by_role("button", name=re.compile("log in", re.I)).click()
+        page.get_by_role("button", name=re.compile("^sign in$", re.I)).click()
         page.wait_for_function(
             "() => !window.location.pathname.endsWith('/login')",
             timeout=30000
