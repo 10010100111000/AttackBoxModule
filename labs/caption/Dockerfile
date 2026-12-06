@@ -7,7 +7,7 @@ ARG VARNISH_VERSION=6.6.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     autoconf automake build-essential ca-certificates curl libedit-dev \
-    libjemalloc-dev libnghttp2-dev libpcre2-dev libssl-dev libtool \
+    libjemalloc-dev libncurses-dev libnghttp2-dev libpcre2-dev libssl-dev libtool \
     libunwind-dev pkg-config python3-docutils zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
