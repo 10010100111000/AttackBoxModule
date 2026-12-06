@@ -1,6 +1,6 @@
 # HTB Expressway — TryToPwn reconstruction
 
-**Status:** full player-path E2E and service smoke acceptance passed on `lab/htb-expressway-final`; pending PR and merge. Not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
+**Status:** merged into `main` via PR #245 (commit `47023e4871c2f9b4bb713b260dbc11b70b565ae4`); independent player-path E2E, service smoke and writeup consistency passed. GHCR latest and immutable image tags are published. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
 
 ## Source and fidelity
 
@@ -83,8 +83,8 @@ The complete technical explanation is maintained once in `labs/expressway/writeu
 
 The following checks passed on the current implementation before documentation synchronization:
 
-- [Service smoke acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47680496937): image build, container health, both exact sudo versions and setuid installation, fixed Flag file permissions, IKE UDP reachability and TFTP transfer.
-- [Independent player-path validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/47680400609): real IKEv1 Aggressive Mode capture, Hashcat offline recovery, SSH credential reuse, User Flag read, TFTP retrieval, both sudo binaries exploiting CVE-2025-32462, and the sudo 1.9.17 CVE-2025-32463 NSS/chroot path. Both Root paths read the same Root Flag; sudo 1.9.13p3 is used as the negative control for CVE-2025-32463.
-- [Writeup consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/47680694396): stage extraction tests and generated Challenge writeup consistency passed.
+- [Service smoke acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883): image build, container health, both exact sudo versions and setuid installation, fixed Flag file permissions, IKE UDP reachability and TFTP transfer.
+- [Independent player-path validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866): real IKEv1 Aggressive Mode capture, Hashcat offline recovery, SSH credential reuse, User Flag read, TFTP retrieval, both sudo binaries exploiting CVE-2025-32462, and the sudo 1.9.17 CVE-2025-32463 NSS/chroot path. Both Root paths read the same Root Flag; sudo 1.9.13p3 is used as the negative control for CVE-2025-32463.
+- [Writeup consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922): stage extraction tests and generated Challenge writeup consistency passed.
 
-The current branch has not been merged, and no GHCR image has been published. The latest documentation commits trigger the same relevant CI again. Worker deployment is outside this repository task.
+PR #245 is merged. GHCR images: `ghcr.io/10010100111000/attackbox-labs:expressway-latest` and `ghcr.io/10010100111000/attackbox-labs:expressway-sha-47023e4871c2`. Both point to digest `sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc`. [Main-branch image publication](https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557) succeeded. Worker deployment is outside this repository task.
