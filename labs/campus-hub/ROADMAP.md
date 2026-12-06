@@ -1,6 +1,6 @@
 # CampusHub 第二阶段研究计划
 
-**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。长期应用允许 PHP、Python、Node.js 多技术栈。  
+**状态：** 0.2.0 十个业务场景 CI 已通过；Campus SSO 0.1 已实现并通过完整 CI。人工页面与安全复核仍待完成；SSO 故意漏洞 Challenge 和跨技术栈 SSO 尚未实现。商城交易研究已完成。新生迎新独立 Node.js 应用已开始实现，尚未通过 CI。长期应用允许 PHP、Python、Node.js 多技术栈。  
 **原则：** 先核对原始安全公告和受影响代码，再决定是否改编。只保留能落在高校真实业务流程中的独立漏洞逻辑，不为增加 Flag 数量而堆砌相似漏洞。
 
 **完整覆盖基线：** [CampusHub Business Logic Vulnerability Coverage Matrix](BUSINESS_LOGIC_COVERAGE.md)。
@@ -124,3 +124,28 @@ GHSA-5gmm-hjfj-8ff7 已明确描述套餐降级流程中，未使用事务或行
 - 真实漏洞逻辑优先；如果原漏洞依赖特定框架机制，必须说明这是报告驱动的教学改编，不能宣称为原始代码复现。
 - 保持每个阶段可独立放 Flag；多个漏洞可以在同一个业务模块中形成连续路径。
 - 不在研究完成前创建额外 PR；先把同一批内容做完整，再统一验收和提交。
+
+
+## 7. 新生迎新独立应用（2026-12-06）
+
+迎新系统作为 CampusHub 数字校园的独立 Node.js + Express + SQLite 应用，不改写现有 PHP CampusHub。
+
+**身份决策：**
+- 新生预报到先使用独立 Pre-admission Identity（本科考生号 / 研究生学号）。
+- 手机验证、录取身份确认和账号激活完成后，再与正式 Campus IDP 身份建立显式关联。
+- 当前 Campus SSO 0.1 是 PHP 单应用逻辑 SP，不是标准 OIDC Provider；Node.js 不复制 PHP Session 或自制跨语言票据。跨 Origin 接入必须等 Campus IDP 提供标准 OIDC。
+
+**第一版实现范围：**
+- 公开迎新首页、指南和 FAQ；
+- 新生登录、短信验证、账号激活；
+- 资料确认、抵校行程、宿舍信息、缴费状态和绿色通道；
+- 招生办、辅导员、财务、现场核验和系统管理员工作台；
+- 独立 Session、SQLite 持久化、操作审计和隔离 SMS 测试收件箱。
+
+**认证研究：**
+- 默认凭据喷洒是第一类候选；
+- 手机验证状态与录取身份未绑定是第二类候选，来源研究为 SMS Alert CVE-2026-15014；
+- OTP 跨用途复用、重放、手机号变更和密码找回缺陷列为后续候选。
+- 当前代码应先保留安全基线：OTP 绑定账号、手机号、用途与发起 Session；最终激活只操作当前预报到身份。故意漏洞版本须单独设计和验收，不能让基础业务无意中出现身份混淆。
+
+实现说明见 [迎新应用 README](../campus-orientation/README.md)、[身份与安全设计](../campus-orientation/SECURITY_DESIGN.md) 和 [迎新业务研究](ORIENTATION_SYSTEM_RESEARCH.md)。完整 CI、人工页面复查、Flag 和 Challenge 尚未验收。
