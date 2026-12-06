@@ -83,7 +83,14 @@
     "network_boundaries": "pass",
     "flag_placement_and_permissions": "pass",
     "manual_player_path": "pending",
-    "attachment_direct_url_protection": "pass"
+    "attachment_direct_url_protection": "pass",
+    "mybb_registration_and_attachment_download": "verified_in_manual_player_path",
+    "collect_role_token_and_internal_api_registration": "verified_in_manual_player_path",
+    "blind_xxe_and_database_credential_disclosure": "verified_in_manual_player_path",
+    "redis_session_pivot_and_web_flag": "verified_in_manual_player_path",
+    "php_filter_chain_www_data": "verified_in_manual_player_path",
+    "fastcgi_to_victor": "pending",
+    "node_prototype_pollution_root": "pending"
   },
   "ci_policy": {
     "push_pull_request": "smoke_only",
@@ -92,8 +99,24 @@
   },
   "last_verified_smoke_run": {
     "workflow": "Pollution smoke acceptance",
-    "run_id": 47618324398,
-    "commit": "c7644841aaf7cef178f0761e5e6884ae372887b0",
+    "run_id": 47619553648,
+    "commit": "2740b7636885de47069155840ed5ca31beca0c1a",
     "result": "success"
+  },
+  "last_manual_player_path_attempt": {
+    "workflow": "Pollution manual player-path validation",
+    "run_id": 47619433548,
+    "result": "failed_at_fastcgi_to_victor",
+    "verified_stages": [
+      "MyBB registration and attachment",
+      "Collect role token",
+      "XXE",
+      "Redis session pivot",
+      "Web Flag",
+      "PHP filter chain",
+      "www-data execution"
+    ],
+    "finding": "php://input was not available as auto_prepend_file in the FastCGI request; the dedicated validation branch now uses the source-faithful data:// URI method",
+    "release_gate": "manual_player_path_must_pass_before_release"
   }
 }
