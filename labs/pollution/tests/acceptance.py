@@ -72,6 +72,9 @@ def main() -> None:
 
     print("[2/6] MyBB forum and attachment workflow", flush=True)
     forum = wait_http(FORUM + "/")
+    if forum.status_code != 200 or "Collect Employee Forum" not in forum.text:
+        print("DEBUG forum status:", forum.status_code, "url:", forum.url, flush=True)
+        print("DEBUG forum body:", forum.text[:1200], flush=True)
     check(forum.status_code == 200 and "Collect Employee Forum" in forum.text, "MyBB forum is installed and reachable")
     register_page = requests.get(FORUM + "/member.php?action=register", timeout=10)
     check(register_page.status_code == 200 and "Register" in register_page.text, "MyBB registration page is available")
