@@ -312,7 +312,7 @@ def get_victor_ssh(key_path: str, session_id: str) -> None:
     )
     output = run_www_command(session_id, remote_command)
     check("Content-type:" in output or "Status:" in output,
-          "www-data can submit a real FastCGI request to the victor pool")
+          f"FastCGI request returned an HTTP response: {output[:1200]!r}")
 
     result = subprocess.run(
         ssh_args(key_path) + ["victor@pollution-target", "id"],
