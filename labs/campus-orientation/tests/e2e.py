@@ -77,6 +77,7 @@ def main():
     assert "许明澈" in legacy_portal
     _,legacy_messages=request(legacy,"/portal/messages")
     assert DEFAULT_FLAG in legacy_messages
+    assert PHONE_BINDING_FLAG not in legacy_messages, "another student's private Flag must not leak into the legacy account"
 
     victim=browser()
     login(victim,VICTIM,VICTIM[-6:])
