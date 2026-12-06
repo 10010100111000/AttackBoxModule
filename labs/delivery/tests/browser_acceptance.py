@@ -89,7 +89,7 @@ with sync_playwright() as playwright:
         status_form.locator("#email, input[name='lemail']").fill(TICKET_EMAIL)
         status_form.locator("#ticketno, input[name='lticket']").fill(TICKET_NUMBER)
         status_form.locator('input[type="submit"], button[type="submit"]').first.click()
-        page.wait_for_url(re.compile(r".*/tickets\\.php.*"), timeout=20000)
+        page.wait_for_url(re.compile(r".*/tickets\.php.*"), timeout=20000)
         page.get_by_text("Delivery E2E support request", exact=False).wait_for(timeout=20000)
         page.get_by_text("Please confirm the delivery status for reference E2E-2026.", exact=False).wait_for(timeout=15000)
         require("do_verify_email" in page.content(),
