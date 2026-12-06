@@ -20,15 +20,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 44 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health and Imagery completed on this working branch. Do not repeat this work without a concrete regression. |
+| Reviewed | 45 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery and Nocturnal completed on this working branch. Do not repeat this work without a concrete regression. |
 | Partial | 6 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 11 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution and Expressway Labs. |
-| **Not fully complete** | **17** | Partial + Not reviewed. |
+| **Not fully complete** | **16** | Partial + Not reviewed. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline; neither has completed frontend review.
 
-## Reviewed — 44
+## Reviewed — 45
 
 | Lab | Existing main evidence |
 |---|---|
@@ -63,6 +63,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Intense | PR #151 — SQLite-backed community board and forms |
 | Ledger | PR #179, #211 — seller/admin pages, invoice workflows and PDF download |
 | Nibbles | PR #138, #191 — application fidelity and reachable CMS links |
+| Nocturnal | Audit branch CI #47691882371 — desktop Chromium verifies guest pages, registration/login, file upload/list/open/search/replace/delete and member/admin access; the same CI passes the four-stage IDOR → command injection → SSH → ISPConfig root chain with all four versioned Flags. [CI #47691882371](https://github.com/10010100111000/AttackBoxModule/actions/runs/47691882371) |
 | NodeBlog | PR #145, #204 — author edit workflows and logout |
 | OpenAdmin | PR #235 — previous review baseline; preserve native ONA login/session and real attack chain |
 | Pebbles | PR #137 — authentic Apache :8080 /zm web surface |
@@ -77,7 +78,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 6
+## Partial — 5
 
 | Lab | Existing evidence / reason still open |
 |---|---|
@@ -86,7 +87,7 @@ This tracker separates completed work from partial evidence rather than counting
 
 
 
-| Nocturnal | PR #211 covers upload-size rejection only; the complete visible web workflow remains to be reviewed. |
+
 | Perfection | PR #194 reconstructs Home/About and vulnerable routes; no complete page/navigation review is recorded. |
 | Sau | PR #224 verifies Request Baskets and Maltrail normal workflows; complete page/navigation review remains. |
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
