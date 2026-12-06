@@ -100,7 +100,7 @@
     ]
   },
   "reconstruction_pins": {
-    "base_image": "debian:trixie-slim",
+    "base_image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
     "sudo_1_9_13p3": {
       "upstream": "https://github.com/sudo-project/sudo",
       "tag": "v1.9.13p3",
