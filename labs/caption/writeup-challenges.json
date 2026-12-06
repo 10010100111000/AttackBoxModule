@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "caption-cache-poisoning": [
+      "web"
+    ],
+    "caption-h2c-tunnel": [
+      "proxy"
+    ],
+    "caption-file-traversal": [
+      "user"
+    ],
+    "caption-thrift-command-injection": [
+      "root"
+    ]
+  }
+}
