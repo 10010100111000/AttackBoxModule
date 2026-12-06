@@ -23,7 +23,7 @@ $country = $current['country'];
 $sql = "SELECT username FROM registration WHERE country = '" . $country . "'";
 $players = $conn->query($sql);
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UHC September Qualifiers | Account</title><link rel="stylesheet" href="/style.css"></head>
 <body><div class="container"><h1 class="page-title">Join the UHC - September Qualifiers</h1></div>
 <section class="dark-section"><div class="container inner">
  <h1>Welcome <?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></h1>
