@@ -35,6 +35,8 @@ The internal admin browser is a TTP reconstruction of the original target-side a
 - Player-facing ports: SSH 22, Portal 80 and GitBucket 8080.
 - Varnish 6081/6082, Flask 8000, Copyparty 3923 and Thrift 9090 bind to loopback only.
 - GitBucket keeps the original default `root:root` credentials. The two seeded repositories are private and require those credentials.
+- Each container instance generates its own Portal JWT signing key, administrator password, Varnish secret and Margo SSH key at first startup. These values are not baked into the shared image and remain stable only within that instance's writable container layer. Persist the instance's writable state if restart/recreation continuity is required.
+- The Margo portal password remains the intentionally recoverable value in the first GitBucket history commit, matching the learning path; it is not an administrator credential.
 - Copyparty runs as Margo with a read-only `/home/margo/logs` volume.
 - Thrift runs as root and listens only on 127.0.0.1:9090.
 - No host mount, Docker socket, privileged mode, nested virtualization or container escape.
@@ -65,6 +67,7 @@ The dedicated Caption Lab Acceptance workflow passed on commit `c250770ddc92c55b
 - Independent player-path E2E recovered the GitBucket history credential, executed shared-cache poisoning in the administrator's real Chromium browser, used H2C to reach protected routes, recovered Margo's SSH key through Copyparty CVE-2023-37474, and completed the SSH-to-Thrift-to-root chain.
 - All four versioned Flags (Web, Proxy, User and Root) matched the release manifest.
 - Normal business, proxy boundaries, player-facing port exposure and restart recovery passed.
+- Cross-instance isolation CI starts two independent containers and asserts distinct Margo SSH public keys, Portal JWT secrets and administrator passwords.
 - The test client used only the published HTTP, GitBucket and SSH entry points; no `docker exec` or target filesystem access was used to retrieve Flags.
 
 Measured CI footprint: image 2,245,553,287 bytes; steady-state memory 376.3 MiB; 335 PIDs.
