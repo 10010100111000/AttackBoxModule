@@ -27,7 +27,7 @@ jobs:
       - name: Build target image
         run: docker build --pull -t ttp-pollution:ci -f labs/pollution/Dockerfile labs/pollution
 
-      - name: Check PHP and Node syntax
+      - name: Check PHP, Node and Python syntax
         run: |
           set -euo pipefail
           docker run --rm --entrypoint bash ttp-pollution:ci -ec '
@@ -35,6 +35,7 @@ jobs:
               xargs -0 -n1 php -l
             node --check /root/pollution_api/index.js
             node --check /root/pollution_api/db.js
+          python3 -m py_compile labs/pollution/tests/full_chain.py labs/pollution/tests/php_filter_chain_generator.py
           '
 
       - name: Create isolated lab network
