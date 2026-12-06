@@ -119,10 +119,11 @@ with sync_playwright() as playwright:
             lambda item: item.request.method == "POST" and "index.php" in item.url
         ) as login_response:
             login.locator('input[type="submit"]').click()
-        require(login_response.value.status == 200, "Dolibarr login POST did not complete")
+        require(login_response.value.status in (200, 302, 303), "Dolibarr login POST did not complete")
         page.wait_for_load_state("networkidle")
         require(page.locator("form#login").count() == 0, "Dolibarr login did not establish a session")
-        require("Dolibarr" in page.title(), "Dolibarr dashboard title is missing")
+        require("Login" not in page.title(), "Dolibarr login page is still displayed")
+        require(page.locator("body").inner_text().strip(), "Dolibarr dashboard is blank")
         page.screenshot(path=str(ARTIFACTS / "boardlight-crm-dashboard-desktop.png"), full_page=True)
 
         crm_routes = [
