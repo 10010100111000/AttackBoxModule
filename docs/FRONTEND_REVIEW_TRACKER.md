@@ -22,9 +22,9 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 |---|---:|---|
 | Reviewed | 49 | 37 reviews already in main plus Bike, Codify, Down, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
 | Partial | 5 | Pollution's expanded desktop Chromium review is still in progress; other partial reviews remain open. |
-| Not reviewed | 6 | No reliable prior frontend-review evidence found in the merged main history. |
-| Not applicable | 1 | Expressway is intentionally a network-services Lab with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **11** | Partial + Not reviewed; excludes the one not-applicable service Lab. |
+| Not reviewed | 5 | No reliable prior frontend-review evidence found in the merged main history. |
+| Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
+| **Not fully complete** | **10** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify and Down's desktop browser reviews are complete. Pollution's expanded review is still in progress.
@@ -101,20 +101,19 @@ This tracker separates completed work from partial evidence rather than counting
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
 | Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
 
-## Not reviewed — 6
+## Not reviewed — 5
 
-- Funnel
 - Outbound
 - Precious
 - Previous
 - Shocker
 - Soulmate
 
-## Not applicable — 1
+## Not applicable — 2
 
 - Expressway — confirmed by `labs/expressway/README.md` and `Dockerfile`: SSH, IKEv1/IPsec and TFTP only; no HTTP listener or player-facing website. Do not invent a frontend or add a mock HTTP service.
 
-## Current working branch
+- Funnel — confirmed by `labs/funnel/README.md` and `Dockerfile`: real vsftpd, OpenSSH and PostgreSQL only; no HTTP listener or player-facing website. The database is intentionally loopback-only and reached through SSH forwarding. Do not add a mock HTTP service.\n\n## Current working branch
 
 - Branch: \`audit/main-frontend-review\`
 - BoardLight is complete on this branch; its changes originated from the closed, unmerged PR #243 and were corrected and verified by CI #105.
@@ -122,7 +121,7 @@ This tracker separates completed work from partial evidence rather than counting
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
-- Health, Imagery, Nocturnal and Perfection are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open. Nocturnal and Perfection are complete; continue with Funnel next and do not create a per-Lab PR.
+- Health, Imagery, Nocturnal and Perfection are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open. Nocturnal and Perfection are complete; continue with Outbound next and do not create a per-Lab PR.
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
 - Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway is not applicable to frontend review (no web application); Pollution remains partial pending its expanded desktop browser run; Codify, Bike and Down are complete on this branch.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
