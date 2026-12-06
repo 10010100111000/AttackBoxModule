@@ -87,8 +87,15 @@ with sync_playwright() as p:
     ok(any(cookie["name"]=="mybbuser" and cookie["value"] for cookie in cookies),"MyBB member session cookie is present")
     go(page,FORUM+"/forumdisplay.php?fid=2","MyBB employee board")
     thread=page.locator("a").filter(has_text="I had problems with the Pollution API").first
-    ok(thread.count()==1,"MyBB seeded thread visible"); thread.click()
-    ok("showthread.php" in page.url and "proxy_history.txt" in page.locator("body").inner_text(),"MyBB thread and attachment")
+    thread.click(); page.wait_for_load_state("domcontentloaded")
+    ok("I had problems with the Pollution API" in page.locator("body").inner_text(),"MyBB thread page opens")
+    attachment=page.locator('a[href*="attachment.php?aid="]').first
+    ok(attachment.count()==1,"MyBB thread exposes the protected attachment handler")
+    shot(page,"pollution-forum-thread-desktop.png")
+    direct=page.request.get(FORUM+"/uploads/proxy_history.txt"); ok(direct.status in (403,404),"MyBB blocks direct attachment URL")
+    with page.expect_response(lambda response: "attachment.php?aid=" in response.url) as info: attachment.click()
+    response=info.value; body=response.body()
+    ok(response.status==200 and b"<items" in body,"MyBB authenticated attachment returns the real Burp XML")
     direct=page.request.get(FORUM+"/uploads/proxy_history.txt"); ok(direct.status in (403,404),"MyBB blocks direct attachment URL")
     attachment=page.locator('a[href*="attachment.php?aid="]').first; ok(attachment.count()==1,"MyBB attachment handler link")
     with page.expect_response(lambda response: "attachment.php?aid=" in response.url) as response_info: attachment.click()
