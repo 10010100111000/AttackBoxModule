@@ -26,7 +26,8 @@ function layout(req,title,content){
   if(!u)nav=[['/','迎新首页'],['/guide','报到指南'],['/admission-roster','新生名单公示'],['/faq','常见问题'],['/login','新生登录']];
   else if(u.role==='student'&&u.status!=='active')nav=[['/activate','账号激活'],['/lab/sms-inbox','实验短信']];
   else if(u.role==='student')nav=[['/portal','我的迎新'],['/portal/messages','通知消息'],['/portal/profile','资料确认'],['/portal/phone-change','手机号变更'],['/portal/arrival','抵校登记'],['/portal/green-channel','绿色通道'],['/lab/sms-inbox','实验短信']];
-  else nav=[['/staff','工作台'],['/staff/students','新生名单']]
+  else nav=[['/staff','工作台']]
+    .concat(['admissions','counselor','admin'].includes(u.role)?[['/staff/students','新生名单']]:[])
     .concat(['counselor','admin'].includes(u.role)?[['/staff/review','资料审核']]:[])
     .concat(['finance','admin'].includes(u.role)?[['/staff/finance','财务审核']]:[])
     .concat(['checkin','admin'].includes(u.role)?[['/staff/checkin','现场核验']]:[])
