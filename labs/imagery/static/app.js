@@ -89,23 +89,25 @@ $("#registerForm").addEventListener("submit", async (event) => {
 });
 $("#uploadForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
+  const uploadForm = event.currentTarget;
+  const form = new FormData(uploadForm);
   try {
     const response = await fetch("/upload_image", { method: "POST", body: form, credentials: "same-origin" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || "Upload failed.");
     showNotice("Image uploaded successfully.");
-    event.currentTarget.reset();
+    uploadForm.reset();
     navigateTo("gallery");
   } catch (error) { showNotice(error.message, true); }
 });
 $("#bugForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
+  const bugForm = event.currentTarget;
+  const form = new FormData(bugForm);
   try {
     const data = await api("/report_bug", { method: "POST", body: JSON.stringify(Object.fromEntries(form)) });
     showNotice(data.message);
-    event.currentTarget.reset();
+    bugForm.reset();
   } catch (error) { showNotice(error.message, true); }
 });
 async function loadGalleryImages() {
