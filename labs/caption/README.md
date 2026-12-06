@@ -39,6 +39,22 @@ The internal admin browser is a TTP reconstruction of the original target-side a
 - Thrift runs as root and listens only on 127.0.0.1:9090.
 - No host mount, Docker socket, privileged mode, nested virtualization or container escape.
 
+## Local build
+
+From the repository root:
+
+    docker build --pull -t ttp-caption:local -f labs/caption/Dockerfile labs/caption
+    docker run --rm -d --name caption \
+      --add-host=caption.ttp:127.0.0.1 \
+      -p 127.0.0.1:22:22 -p 127.0.0.1:80:80 -p 127.0.0.1:8080:8080 \
+      ttp-caption:local
+
+For a local browser test, add `127.0.0.1 caption.ttp` to the host's hosts file. When deployed remotely, add the target's reachable IP and `caption.ttp` to the player's hosts file. The internal `--add-host` entry is required for the target's own administrator browser.
+
+Run the in-container normal-business and proxy checks with:
+
+    docker exec caption /opt/caption/scripts/smoke-test.sh
+
 ## Validation state
 
 This Lab is still in progress. Do not mark it validated or published until the Docker image builds, the normal Portal and GitBucket business paths work, all internal service bindings are verified, Flag initialization is checked, and CI smoke tests pass. The full player-side exploit chain remains manual acceptance until a dedicated end-to-end test has passed.
