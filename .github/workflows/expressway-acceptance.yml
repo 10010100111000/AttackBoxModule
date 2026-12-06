@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: expressway-smoke-\${{ github.ref }}
+  group: expressway-smoke-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
