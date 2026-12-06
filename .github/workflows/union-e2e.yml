@@ -99,6 +99,11 @@ jobs:
           docker image inspect ttp-union:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
           docker image inspect ttp-union-attacker:ci --format 'ATTACKER_IMAGE_BYTES={{.Size}}'
 
+      - name: Build temporary desktop Chromium browser
+        run: |
+          docker build --pull --progress=plain -t ttp-union-browser:e2e \
+            -f labs/union/tests/Dockerfile.browser labs/union/tests
+
       - name: Run all three Challenges against one target instance
         env:
           EXPECTED_QUALIFIER: ${{ steps.flags.outputs.qualifier }}
@@ -108,9 +113,13 @@ jobs:
         run: |
           set -euo pipefail
           cleanup() {
+            mkdir -p artifacts
+            docker cp union-browser:/home/pwuser/union/artifacts/. artifacts/ 2>/dev/null || true
+            docker logs --tail 80 union-browser 2>/dev/null || true
             docker logs --tail 160 union-target 2>/dev/null || true
-            docker rm -f union-attacker union-target 2>/dev/null || true
+            docker rm -f union-browser union-attacker union-target 2>/dev/null || true
             docker network rm union-e2e 2>/dev/null || true
+            docker image rm ttp-union-browser:e2e ttp-union-attacker:ci ttp-union:ci 2>/dev/null || true
           }
           trap cleanup EXIT
           docker network create --internal union-e2e
@@ -133,6 +142,11 @@ jobs:
           done
           test "$ready" = 1
 
+          docker run --name union-browser --network union-e2e \
+            -e TARGET_URL=http://union-target \
+            -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
+            ttp-union-browser:e2e
+
           docker run --rm --name union-attacker --network union-e2e \
             -e TARGET_HOST=union-target \
             -e EXPECTED_QUALIFIER="$EXPECTED_QUALIFIER" \
@@ -142,6 +156,15 @@ jobs:
 
           docker stats --no-stream union-target --format "Union memory={{.MemUsage}} pids={{.PIDs}}"
           echo "PASS: one Union target completed Challenge 01 UNION qualifier, Challenge 02 FILE/config/SSH User Flag, Challenge 03 HTTP Header command injection/sudo Root Flag"
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: union-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Commit verified versioned release artifacts
         if: github.event_name != 'pull_request'
