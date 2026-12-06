@@ -124,6 +124,8 @@ with sync_playwright() as playwright:
         card.get_by_role("button", name="Delete", exact=True).click()
         page.locator("#emptyGallery").wait_for(state="visible", timeout=15000)
         page.get_by_role("button", name="Sign out", exact=True).click()
+        page.locator("#homePage").wait_for(state="visible", timeout=10000)
+        page.get_by_role("button", name="Sign in", exact=True).click()
         page.locator("#loginPage").wait_for(state="visible", timeout=10000)
 
         # The seeded test account exposes the real, safe ImageMagick rotate path.
