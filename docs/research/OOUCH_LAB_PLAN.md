@@ -1,6 +1,6 @@
 # Oouch Lab Reconstruction Plan
 
-**Status:** source research and architecture plan; full Lab implementation has not started.
+**Status:** runtime implementation is in progress on `lab/htb-oouch`; image build, service smoke and full player-path E2E are pending.
 **Selected source:** HTB Oouch (Linux / Hard, released 2020-02-29).
 **Primary source:** https://herolab.usd.de/hack-the-box-oouch-writeup/
 **Official synopsis:** https://www.hackthebox.com/machines/oouch
@@ -108,9 +108,11 @@ The player exchanges the code at /oauth/token/, then uses the access token with 
 
 ### 5. uWSGI Unix-socket boundary
 
-The original consumer uWSGI service runs as www-data and exposes /tmp/uwsgi.socket with overly broad permissions. The qtc shell can connect directly to this Unix socket and submit a raw uWSGI request to the authenticated /contact route, setting REMOTE_ADDR to a crafted value. The Flask route reads this WSGI environment variable and passes it to the D-Bus Block method when the primitive XSS filter is triggered.
+The original host qtc account contains a second private key at ~/.ssh/id_rsa. That key reaches the consumer application container, where the corresponding qtc account can read /code/oouch/routes.py and the Flask configuration. The single-container reconstruction preserves this second trust boundary with the unprivileged qtc-app account and a second SSH daemon bound only to 127.0.0.1:2222.
 
-The original author also documented an unintended uWSGI UWSGI_FILE=exec:// shortcut. Record it as an alternate route if the pinned uWSGI version retains it; do not let it silently replace the intended REMOTE_ADDR → contact handler → D-Bus path in the primary walkthrough.
+The consumer uWSGI service runs as www-data and exposes /tmp/uwsgi.socket with mode 0666. The readable Flask source contains the original SECRET_KEY. From the qtc-app shell, the player can use that key to forge the local qtc Flask session and a valid Flask-WTF CSRF token. A raw uWSGI packet then submits a POST to /contact with the forged session cookie, CSRF token, a suspicious textfield value, and a crafted REMOTE_ADDR. The actual Flask contact handler runs as www-data and passes REMOTE_ADDR to the D-Bus Block method.
+
+The original author also documented an unintended uWSGI UWSGI_FILE=exec:// shortcut that can execute commands as www-data directly. Keep it documented as an alternate/unintended route only; the primary reconstruction path is the authenticated /contact request with a forged session and REMOTE_ADDR injection.
 
 ### 6. D-Bus command injection
 
@@ -156,7 +158,7 @@ The original has four containers: two application containers and two MySQL conta
 - private system D-Bus daemon;
 - root-owned Oouch-compatible D-Bus C service.
 
-The original host SSH account qtc and the consumer-container qtc account cannot be separate Docker namespaces in the current single-image Lab runtime. Preserve the second SSH credential pivot with a distinct unprivileged qtc-app account and a loopback-only SSH daemon. This is a documented user/filesystem boundary adaptation, not a claim that a second container namespace exists. The qtc account's private key for qtc-app remains in its home directory, matching the original discovery path. qtc-app can read the consumer source and access the uWSGI socket, but cannot call the D-Bus service directly.
+The original host SSH account qtc and the consumer-container qtc account cannot be separate Docker namespaces in the current single-image Lab runtime. Preserve the second SSH credential pivot with a distinct unprivileged qtc-app account and a loopback-only SSH daemon. This is a documented user/filesystem boundary adaptation, not a claim that a second container namespace exists. The qtc account's private key for qtc-app remains in its home directory, matching the original discovery path. qtc-app can read the consumer source and its intentionally exposed Flask SECRET_KEY, forge the qtc session, and access the uWSGI socket, but cannot call the D-Bus service directly.
 
 Using one database daemon instead of two database containers is a deployment consolidation, not a claim about the original topology. Keep the application schemas/users separate. If memory/footprint becomes excessive, measure before removing components or changing the database model.
 
@@ -180,8 +182,9 @@ The Web and integrated Challenges may share earlier versioned Flags according to
 - Ensure the OAuth callback and bot cookie/session scope are faithful to the documented intended path. Do not reproduce the author's unintended session-cookie leakage shortcut as the main solution.
 - Verify the exact SSH key is returned only through the real vulnerable API flow.
 - Verify uWSGI socket ownership/mode and that the Flask worker runs as www-data.
-- Verify the D-Bus service is owned by root, only www-data can call it, and qtc cannot call it directly.
-- Verify the final marker/Root Flag is owned/readable by target UID 0 only.
+- Verify the consumer SECRET_KEY is present in the readable source, the qtc session is forgeable only through the real Flask signing mechanism, and the forged CSRF token passes Flask-WTF validation.
+- Verify the D-Bus service is owned by root, only www-data can call it, and qtc-app cannot call it directly.
+- Verify the final Root Flag remains root-only; the CI acceptance test uses a separate root-owned marker and does not expose the flag to qtc-app.
 - Keep --cap-drop=ALL, no-new-privileges, no host mounts and no Docker socket. Do not add NET_ADMIN merely to make the original iptables side effect appear to work.
 
 ## Outstanding source and implementation questions
