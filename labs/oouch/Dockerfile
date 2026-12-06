@@ -22,7 +22,7 @@ FROM python:3.6.15-slim-buster AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/install/lib/python3.6/site-packages:/opt/oouch/consumer:/opt/oouch/authorization \
+    PYTHONPATH=/install/lib/python3.6/site-packages:/opt/oouch/consumer \
     PATH=/install/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 RUN sed -i 's|deb.debian.org/debian|archive.debian.org/debian|g; s|security.debian.org/debian-security|archive.debian.org/debian-security|g' /etc/apt/sources.list \
  && apt-get -o Acquire::Check-Valid-Until=false update \
