@@ -87,8 +87,7 @@ jobs:
       - name: Verify fixed flag placement and protected file permissions
         run: |
           set -euo pipefail
-          docker exec pollution-target test "$(stat -c '%a' /root/root.txt)" = "600"
-          docker exec pollution-target test "$(stat -c '%a' /home/victor/user.txt)" = "640"
+          docker exec pollution-target sh -ec 'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
 
       - name: Capture diagnostics
         if: always()
