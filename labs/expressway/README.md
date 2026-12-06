@@ -60,11 +60,11 @@ Both sudo root paths must retrieve the same Root Flag. Do not create an addition
 \`\`\`sh
 python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
 docker build -t ttp-expressway:local -f labs/expressway/Dockerfile labs/expressway
-docker run -d --name expressway --hostname expressway.htb ttp-expressway:local
+docker run -d --name expressway --hostname expressway.htb --cap-add=NET_ADMIN ttp-expressway:local
 docker inspect --format '{{.State.Health.Status}}' expressway
 \`\`\`
 
-The player and target must share a private training network. Do not publish UDP/500, UDP/4500, UDP/69 or TCP/22 directly to the public Internet.
+The player and target must share a private training network. The target requires only the `NET_ADMIN` capability inside its isolated container network namespace so strongSwan can install IPsec kernel policies; it does not use `--privileged`, host networking, host mounts or host-level network administration. Do not publish UDP/500, UDP/4500, UDP/69 or TCP/22 directly to the public Internet.
 
 ## Verification policy
 
