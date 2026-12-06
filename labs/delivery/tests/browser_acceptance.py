@@ -181,7 +181,17 @@ with sync_playwright() as playwright:
         response = page.goto(MATTERMOST + "/delivery/channels/internal",
                              wait_until="domcontentloaded", timeout=30000)
         require(response is not None and response.status == 200, "Mattermost Internal channel route did not load")
-        page.get_by_text(WEB_FLAG, exact=False).wait_for(timeout=30000)
+        page.screenshot(path=str(ARTIFACTS / "delivery-mattermost-internal-initial-desktop.png"),
+                        full_page=True)
+        try:
+            page.get_by_text(WEB_FLAG, exact=False).wait_for(timeout=30000)
+        except Exception:
+            debug = (
+                "URL: " + page.url + "\\nTITLE: " + page.title() + "\\nBODY:\\n" +
+                page.locator("body").inner_text()[:5000]
+            )
+            (ARTIFACTS / "mattermost-channel-debug.txt").write_text(debug, encoding="utf-8")
+            raise
         body = page.locator("body").inner_text()
         require("Internal" in body, "Mattermost channel heading is missing")
         require("Password hygiene reminder:" in body, "Mattermost channel business message is missing")
