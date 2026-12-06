@@ -20,16 +20,11 @@
         "version": "not established"
       },
       {
-        "port": 4500,
-        "protocol": "udp",
-        "service": "IPsec NAT-T",
-        "version": "not established"
-      },
-      {
         "port": 69,
         "protocol": "udp",
         "service": "TFTP",
-        "version": "not established"
+        "version": "not established",
+        "discovered_later": true
       }
     ],
     "ike": {
@@ -38,7 +33,14 @@
       "identity": "ike@expressway.htb",
       "authentication": "pre-shared key",
       "proposal": "3DES / SHA1 / MODP1024",
-      "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication"
+      "security_observation": "Aggressive Mode exposes peer identity and a PSK-verifiable hash before authentication",
+      "vendor_ids": [
+        "XAUTH",
+        "Dead Peer Detection v1.0",
+        "NAT-T (RFC 3947)",
+        "IKE fragmentation"
+      ],
+      "observed_proposal": "3DES / SHA1 / MODP1024"
     },
     "user_access": {
       "account": "ike",
@@ -113,7 +115,9 @@
     "Squid is installed but not started; its historical access log is retained to preserve the host-discovery clue.",
     "The IPsec tunnel itself is optional for the original attack path; IKE Aggressive Mode hash capture and credential reuse are the intended initial access.",
     "Debian 13 Trixie splits legacy ipsec.conf support from the new charon-systemd stack. The image explicitly installs strongswan-charon alongside strongswan-starter so the legacy ipsec.conf responder is actually present.",
-    "The strongSwan responder requires CAP_NET_ADMIN to manage XFRM policies in its own isolated network namespace. This is a narrowly scoped container capability, not privileged mode or host networking; the platform runtime must preserve this requirement."
+    "The strongSwan responder requires CAP_NET_ADMIN to manage XFRM policies in its own isolated network namespace. This is a narrowly scoped container capability, not privileged mode or host networking; the platform runtime must preserve this requirement.",
+    "The original UDP scan confirmed UDP/500 and later investigation identified TFTP on UDP/69. UDP/4500 is enabled by the strongSwan NAT-T-capable reconstruction but was not confirmed by the original scan.",
+    "The Cisco configuration is a compact reconstruction of the publicly shown ciscortr.cfg excerpt. The public writeup redacts enable, local-user, console and VTY secrets; the Lab leaves these masked instead of inventing values."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
