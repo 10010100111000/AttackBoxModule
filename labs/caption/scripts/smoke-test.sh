@@ -17,7 +17,8 @@ curl -fsS -u root:root http://127.0.0.1:8080/api/v3/user | grep -Fq '"login":"ro
 rm -rf /tmp/caption-portal-smoke
 git clone http://root:root@127.0.0.1:8080/git/root/Caption-Portal.git /tmp/caption-portal-smoke
 test "$(git -C /tmp/caption-portal-smoke rev-list --count HEAD)" -ge 2
-grep -Fq 'user margo insecure-password' /tmp/caption-portal-smoke/config/haproxy/haproxy.cfg
+initial_commit="$(git -C /tmp/caption-portal-smoke rev-list --max-parents=0 HEAD)"
+git -C /tmp/caption-portal-smoke show "$initial_commit:config/haproxy/haproxy.cfg" | grep -Fq 'user margo insecure-password'
 
 curl -fsS -H "$host_header" "$base/login" -c /tmp/caption-margo.cookies \
   --data-urlencode 'username=margo' --data-urlencode "password=$CAPTION_MARGO_PASSWORD" -o /dev/null
@@ -34,13 +35,15 @@ curl -fsS -H "$host_header" "$base/login" -c /tmp/caption-admin.cookies \
   --data-urlencode 'username=admin' --data-urlencode "password=$CAPTION_ADMIN_PASSWORD" -o /dev/null
 curl -fsS -H "$host_header" "$base/admin/audit" -b /tmp/caption-admin.cookies | grep -Fq 'network-review'
 
-# Verify shared /firewalls caching ignores X-Forwarded-Host.
+# Stop the deterministic reviewer briefly to remove timing races from this check.
+supervisorctl -c /etc/supervisor/supervisord.conf stop adminbrowser
 curl -fsS -X XCGFULLBAN -H "$host_header" "$base/" >/dev/null
 curl -fsS -H "$host_header" -H 'X-Forwarded-Host: poison.test' \
   "$base/firewalls" -b /tmp/caption-margo.cookies | grep -Fq 'utm_source=poison.test'
 curl -fsS -D /tmp/caption-cache-headers -H "$host_header" \
   "$base/firewalls" -b /tmp/caption-margo.cookies | grep -Fq 'utm_source=poison.test'
 grep -qi '^X-Cache: HIT' /tmp/caption-cache-headers
+supervisorctl -c /etc/supervisor/supervisord.conf start adminbrowser
 
 # The front proxy still denies the protected paths, including the old slash bypass.
 test "$(curl -sS -o /dev/null -w '%{http_code}' -H "$host_header" "$base/logs" -b /tmp/caption-admin.cookies)" = "403"
