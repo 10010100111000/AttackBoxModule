@@ -57,4 +57,16 @@ Run the in-container normal-business and proxy checks with:
 
 ## Validation state
 
-This Lab is still in progress. Do not mark it validated or published until the Docker image builds, the normal Portal and GitBucket business paths work, all internal service bindings are verified, Flag initialization is checked, and CI smoke tests pass. The full player-side exploit chain remains manual acceptance until a dedicated end-to-end test has passed.
+<badge>Validated on lab/htb-caption</badge>
+
+The dedicated Caption Lab Acceptance workflow passed on commit `c250770ddc92c55bc006cb0f0f1b2abfb44c4e14`:
+
+- [Full CI run #47694247574](https://github.com/10010100111000/AttackBoxModule/actions/runs/47694247574)
+- Independent player-path E2E recovered the GitBucket history credential, executed shared-cache poisoning in the administrator's real Chromium browser, used H2C to reach protected routes, recovered Margo's SSH key through Copyparty CVE-2023-37474, and completed the SSH-to-Thrift-to-root chain.
+- All four versioned Flags (Web, Proxy, User and Root) matched the release manifest.
+- Normal business, proxy boundaries, player-facing port exposure and restart recovery passed.
+- The test client used only the published HTTP, GitBucket and SSH entry points; no `docker exec` or target filesystem access was used to retrieve Flags.
+
+Measured CI footprint: image 2,245,553,287 bytes; steady-state memory 376.3 MiB; 335 PIDs.
+
+This branch has not yet been merged into `main` or published to GHCR. The original-source and reconstruction boundaries above remain applicable.
