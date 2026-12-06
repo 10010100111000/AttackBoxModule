@@ -377,11 +377,11 @@
         ],
         "merge_status": "merged_main_ghcr_published",
         "verification": {
-          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010582",
+          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
           "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010661",
           "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010617"
         },
-        "note": "PR #245 merged into main as 47023e4871c2f9b4bb713b260dbc11b70b565ae4. Final integration-branch validation #47683010661 (independent player path), #47683010582 (service smoke plus Challenge/Manifest consistency), and #47683010617 (writeup consistency) all passed. The validated tree and merged PR tree have identical Docker target, tests, fixed Flags, Challenge descriptions and generated writeups; only CI branch filters and release metadata differ. GHCR latest and immutable image tags published in #47682781557. Worker deployment is out of scope.",
+        "note": "PR #245 merged into main as 47023e4871c2f9b4bb713b260dbc11b70b565ae4. Final integration-branch validation #47683010661 (independent player path) and #47683010617 (writeup consistency) passed. Main-branch service smoke plus Challenge/Manifest consistency #47683502552 passed. The validated tree and merged PR tree have identical Docker target, tests, fixed Flags, Challenge descriptions and generated writeups; only CI branch filters and release metadata differ. GHCR latest and immutable image tags published in #47683502460. Worker deployment is out of scope.",
         "pr_number": 245,
         "merge_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
