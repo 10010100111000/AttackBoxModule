@@ -47,7 +47,13 @@ Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务�
 
 这里不是简单地让解析器显示一个实体值。利用参数实体和外部 DTD，可以让目标服务器主动访问攻击端提供的 DTD，再把读取文件的结果编码后通过第二次 HTTP 请求带外传回。由于 API 响应本身不回显文件内容，这属于 Blind XXE / OOB XXE。
 
-例如，外部 DTD 的关键逻辑是让 XML 解析器读取本地配置文件，并将其 Base64 内容放进回调 URL。读取到的 Collect 配置包含数据库连接凭据、角色管理令牌以及 Redis Session Handler 的连接参数。应将 Base64 解码后再分析，而不是把回调中的编码文本直接当作凭据。
+例如，外部 DTD 的关键逻辑是让 XML 解析器读取本地配置文件，并将其 Base64 内容放进回调 URL。读取到的 Collect 配置包含数据库连接凭据、角色管理令牌以及 Redis Session Handler 的连接参数。随后对开发者门户的 Apache htpasswd 文件重复一次 XXE 读取，可以得到 APR1 密码哈希。APR1 对应 Hashcat 的 1600 模式；例如把读取到的哈希保存为一行文件后，使用常见字典离线恢复 Basic Auth 口令：
+
+~~~bash
+hashcat -m 1600 developer.htpasswd /usr/share/wordlists/rockyou.txt
+~~~
+
+应将 Base64 解码后再分析，而不是把回调中的编码文本直接当作凭据。
 
 根因是应用把不可信 XML 交给允许加载外部 DTD 和实体的解析器。修复时应禁用 DTD、外部通用实体和参数实体；对不需要 XML 的功能优先使用 JSON；不要仅靠过滤 XML 字符串来防护。若业务确实需要 XML，应使用明确限制外部资源访问的解析配置，并为解析器进程配置网络出口限制。
 
@@ -55,7 +61,14 @@ Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务�
 
 配置文件还揭示了 PHP Session 使用 Redis 作为存储，并且 Redis 对靶场网络可达。Collect 与 Developers 使用相同的 PHP Session Handler 约定、Redis 数据库和 Session 命名空间。Redis 本身需要 AUTH；密码应从刚刚取得的配置内容中提取，而不是从测试脚本或环境变量中猜测。
 
-先取得 Collect 登录后发放的 PHPSESSID。PHP Redis Session Handler 将会话内容保存在 Redis Key 中；本题中可观察到的会话格式是 PHP 原生 Session 序列化格式。将相应 Session Key 的值改为包含已认证状态的 Session 记录，再把同一个 PHPSESSID 显式重放给开发者门户。由于开发者门户没有为不同应用隔离 Session 命名空间或验证 Session 来源，它会把这条被改写的记录当成有效登录状态。
+先取得 Collect 登录后发放的 PHPSESSID。PHP Redis Session Handler 将会话内容保存在 Redis Key 中；本题中可观察到的会话格式是 PHP 原生 Session 序列化格式。将相应 Session Key 的值改为包含已认证状态的 Session 记录，再把同一个 PHPSESSID 显式重放给开发者门户。操作形式如下，参数中的 Redis 密码来自刚才读取的配置，Session ID 来自 Collect 登录响应：
+
+~~~bash
+redis-cli -h <靶机IP> -p 6379 -a '<Redis密码>' \\
+  SET "PHPREDIS_SESSION:<PHPSESSID>" 'auth|b:1;'
+~~~
+
+然后把 PHPSESSID 带到开发者门户，并使用离线恢复出的 Basic Auth 账户访问。由于开发者门户没有为不同应用隔离 Session 命名空间或验证 Session 来源，它会把这条被改写的记录当成有效登录状态。
 
 注意，这里不是浏览器自动把 host-only Cookie 发送到另一个子域。攻击者需要把取得的 Session ID 主动带到 developers.collect.htb。真正的问题是两个应用在 Redis 中共享了可被外部访问的 Session 存储与可互相解释的 Session 数据格式。
 
@@ -71,7 +84,13 @@ Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务�
 
 这属于 Local File Inclusion 的真实利用面。PHP Stream Wrapper 与 Filter Chain 可以把一段 PHP 代码经过一系列转换过滤器，最终在 include 过程中还原为可执行内容。Filter Chain 的价值在于构造出符合过滤链语法的资源名，而不是把任意文件路径直接传给 include。
 
-使用 PHP Filter Chain Generator 构造包含简单命令执行表达式的资源名，并将其作为 page 参数提交。命令参数从查询参数传入。通过执行 id 等无副作用命令，确认执行身份为 www-data。随后才能继续分析 www-data 能访问的本地服务和权限边界。
+使用 PHP Filter Chain Generator 为以下短 PHP 片段生成 Filter Chain，并将生成的长资源名作为 page 参数提交：
+
+~~~php
+<?=shell_exec($_GET[0])?>
+~~~
+
+命令参数从数字查询参数 0 传入。通过执行 id 等无副作用命令，确认执行身份为 www-data。随后才能继续分析 www-data 能访问的本地服务和权限边界。
 
 此处的根因是动态 include 直接依赖用户输入。正确修复是把可访问页面映射到固定文件名，拒绝路径分隔符和 Wrapper 语法，并把 include 目标限制在只读页面目录。对 PHP 进程禁用不必要的 URL Wrapper 能缩小攻击面，但不能替代固定路由映射。
 
@@ -81,7 +100,7 @@ Pollution 是一台 HTB Hard Linux 靶机。本 Lab 将公开可观察的业务�
 
 FastCGI 是 Web Server 与应用进程之间的二进制请求协议。一个 FastCGI 请求不仅包含脚本路径，还包含 REQUEST_METHOD、SCRIPT_FILENAME、QUERY_STRING、CONTENT_LENGTH 等参数。PHP-FPM 还允许通过 FastCGI 参数传递 PHP_VALUE 配置。若低权限进程能够连接另一个高权限 Pool，并能控制其脚本和 PHP 配置参数，那么这个 Pool 就形成了新的执行身份边界。
 
-从 www-data 的命令执行上下文调用真实的 cgi-fcgi 客户端，向 127.0.0.1:9000 发送 FastCGI 请求。请求使用 data:// 内容作为 auto_prepend_file，并通过 PHP_VALUE 启用该数据流所需的 URL Include 配置。PHP-FPM 会以 victor Pool 的身份先执行该 PHP 片段，再处理指定脚本。通过输出 posix_geteuid() 验证执行 UID 为 1002，并读取 victor 账户持有的第二枚 Flag。
+从 www-data 的命令执行上下文调用真实的 cgi-fcgi 客户端，向 127.0.0.1:9000 发送 FastCGI 请求。请求设置 SCRIPT_FILENAME、REQUEST_METHOD、QUERY_STRING 等标准 FastCGI 参数，并通过 PHP_VALUE 指定 data:// Base64 内容作为 auto_prepend_file，同时启用该数据流所需的 URL Include 配置。PHP-FPM 会以 victor Pool 的身份先执行该 PHP 片段，再处理指定脚本。通过输出 posix_geteuid() 验证执行 UID 为 1002，并读取 victor 账户持有的第二枚 Flag。
 
 这不是利用一个伪造的 HTTP 接口，也不是把 www-data 直接改名为 victor；它是对真实 FastCGI 监听端口发起协议请求，并由另一个 PHP-FPM Pool 以自己的 Unix 身份执行代码。
 
@@ -101,7 +120,7 @@ victor 的 FastCGI 执行上下文既能访问本机数据库，也能连接只�
 
 Prototype Pollution 的关键不是 JSON 中出现一个名为 __proto__ 的字符串，而是危险的深度合并操作把攻击者控制的属性写入对象原型，使后续代码从原型链继承到本不应由调用者控制的属性。若后续 Gadget 使用普通对象读取这些继承属性，就可能让看似无关的参数影响系统 API 的行为。
 
-Node child_process 的执行选项与环境构造会读取对象属性。被污染的 shell、argv0 和 NODE_OPTIONS 等属性可以改变子进程启动方式。该 Lab 固定使用受影响的 Lodash 4.17.4 作为重建版本，并保留真实的 Node child_process 执行路径。利用 JSON 中的 __proto__ 属性污染默认对象，再让后续 exec 调用继承被污染的执行选项，最终使 Node 子进程在容器 Root 身份下运行 JavaScript。
+Node child_process 的执行选项与环境构造会读取对象属性。被污染的 shell、argv0 和 NODE_OPTIONS 等属性可以改变子进程启动方式。该 Lab 固定使用受影响的 Lodash 4.17.4 作为重建版本，并保留真实的 Node child_process 执行路径。利用 JSON 中的 __proto__ 属性污染默认对象，再让后续 exec 调用继承被污染的执行选项。关键属性包括 shell、argv0 和 NODE_OPTIONS：把 shell 指向 /proc/self/exe，让 argv0 承载 Node JavaScript 代码，再通过 NODE_OPTIONS 的 --require /proc/self/cmdline 让新进程加载该代码，最终使 Node 子进程在容器 Root 身份下运行 JavaScript。
 
 完整验证不是只检查接口返回 200。独立攻击端会从目标内部读取证明文件，确认进程 UID 为 0，并确认输出包含 Root Flag。这样才能证明 Prototype Pollution 已通过真实 Gadget 影响到容器 Root 执行上下文。
 
