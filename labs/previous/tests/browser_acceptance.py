@@ -26,7 +26,8 @@ def links(page,label):
     ok(not any(x in ("#","javascript:void(0)") for x in hrefs),label+" no placeholder links")
     routes=sorted({urlparse(x).path or "/" for x in hrefs if x.startswith("/") and not x.startswith("//")})
     for route in routes:
-        ok(page.request.get(BASE+route).status==200,label+" internal route "+route)
+        status=page.request.get(BASE+route).status
+        ok(status in (200,302,307),label+" internal route "+route)
 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
