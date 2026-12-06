@@ -289,7 +289,7 @@ app.get('/staff',requireRole('admissions','counselor','finance','checkin','admin
   if(req.user.role==='admin')cards.push(['/staff/audit','操作审计','查看工作人员业务操作记录']);
   page(req,res,'工作人员工作台','<div class="eyebrow">STAFF CONSOLE</div><h1>迎新工作台</h1><p class="lead">'+h(req.user.department)+' · '+h(actions[req.user.role])+'</p><div class="stats"><div><b>'+counts.total+'</b><span>新生总数</span></div><div><b>'+(counts.complete||0)+'</b><span>网上预报到完成</span></div><div><b>'+(counts.registered||0)+'</b><span>注册完成</span></div></div><div class="cards">'+cards.map(c=>'<a class="card" href="'+c[0]+'"><h3>'+c[1]+'</h3><p>'+c[2]+'</p></a>').join('')+'</div>');
 });
-app.get('/staff/students',requireRole('admissions','counselor','finance','checkin','admin'),(req,res)=>{
+app.get('/staff/students',requireRole('admissions','counselor','admin'),(req,res)=>{
   const rows=allowedStudents(req);
   page(req,res,'新生名单','<h1>新生名单与办理进度</h1><p class="lead">只展示当前工作人员职责范围内的必要信息。</p>'+
     table(['姓名','录取账号','学号','学院','账号状态','网上报到','现场状态','缴费'],rows.map(s=>[h(s.display_name),h(s.username),h(s.student_no),h(s.department),h(statusNames[s.status]),h(statusNames[s.online_status]||s.online_status),h(statusNames[s.onsite_status]),h(statusNames[s.tuition_status])])));
