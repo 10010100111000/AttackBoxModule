@@ -21,6 +21,6 @@ title: 获取网络主管审计记录中的 Flag
 kind: flag
 prompt: |
   提交 Caption Networks 网络主管审计记录中保存的完整 Flag。
-answer: "TTP{caption_web_6e2c9d1f7a4b8c03d5e6f102}"
+answer: "TTP{m4k7q2v6c9x3b5nd}"
 match: trim
 ~~~
