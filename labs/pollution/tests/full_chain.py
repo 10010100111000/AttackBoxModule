@@ -134,7 +134,7 @@ def get_role_token() -> str:
                 break
     check(attachment_id is not None, "API investigation thread exposes its real MyBB attachment")
     attachment = forum.get(FORUM + "/attachment.php?aid=" + attachment_id, timeout=15)
-    check(attachment.status_code == 200 and b"<items" in attachment.content, "Registered employee can download the Burp history")
+    check(attachment.status_code == 200 and b"<items" in attachment.content, f"Registered employee can download the Burp history (HTTP {attachment.status_code}; body={attachment.text[:240]!r})")
     export = ET.fromstring(attachment.content)
     for request_node in export.findall(".//request"):
         if not request_node.text:
