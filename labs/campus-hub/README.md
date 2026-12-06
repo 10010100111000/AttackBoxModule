@@ -1,15 +1,15 @@
 # CampusHub — 高校综合服务平台
 
 **状态：** 0.2.0 十个业务场景已通过 CI；开发分支的 Campus SSO 0.1 已实现并通过 CI，尚未合并发布。人工页面与安全复核仍待完成。  
-**类型：** PHP 单体 Web 应用 / 业务逻辑漏洞训练。  
+**当前实现：** PHP 8.3 单体 Web 应用；**长期规划：** PHP / Python / Node.js 多应用数字校园。  
 **玩家语言：** 简体中文。  
 **目标：** 用一个可正常操作的高校门户，承载账户、选课、成绩、校园卡、报修和教师管理等不同业务逻辑案例。
 
-**长期设计基准：** [业务逻辑漏洞完整覆盖矩阵](BUSINESS_LOGIC_COVERAGE.md)。矩阵记录当前覆盖、待研究漏洞、真实业务模块、来源核验和 E2E 验收要求；规划项不计入已完成覆盖。
+**长期设计基准：** [数字校园业务规划](DIGITAL_CAMPUS_PLAN.md)、[多技术栈与开源项目引用策略](IMPLEMENTATION_POLICY.md)、[业务逻辑漏洞完整覆盖矩阵](BUSINESS_LOGIC_COVERAGE.md)。
 
 **当前扩展研究：** [校园商城与交易系统第一轮研究](COMMERCE_RESEARCH.md)。该文档记录真实漏洞来源、上游修复差异、业务流程设计、SQLite 并发约束和首批 E2E 计划；其中候选均未计入已实现 Challenge。
 
-**身份架构与实现：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。`lab/campus-hub-sso` 已实现 Campus IDP、五个逻辑 SP、独立会话和授权码流程；[SSO 漏洞专项研究](SSO_VULNERABILITY_RESEARCH.md) 已核对 Login CSRF、授权码竞态、跨 SP 票据绑定和登出漏洞来源，故意漏洞 Challenge 尚未加入。
+**身份架构与实现：** [CampusHub SSO 设计与漏洞研究](SSO_DESIGN.md)。`lab/campus-hub-sso` 已实现 Campus IDP、五个逻辑 SP、独立会话和授权码流程；[SSO 漏洞专项研究](SSO_VULNERABILITY_RESEARCH.md) 已核对真实漏洞来源，故意漏洞 Challenge 尚未加入。当前 SSO 0.1 仍是同一 PHP 应用内的逻辑 SP，跨语言/独立 Origin SSO 是后续阶段。
 
 ## 1. 设计范围
 
@@ -22,7 +22,7 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 - 信息化服务台：账号状态与课程成员查询。
 - 管理员：用户、角色和系统审计记录。
 
-应用把多个业务模块放在同一站点，不为了不同漏洞额外创建独立 Web 服务。
+当前 CampusHub 0.2.0 业务模块位于同一个 PHP 应用。长期数字校园允许独立的 PHP、Python、Node.js 应用；只有当不同运行时、SSO 或基础设施边界具有教学价值时才拆成独立部署单元。
 
 ## 2. 技术与部署
 
@@ -131,6 +131,7 @@ CI 证据：https://github.com/10010100111000/AttackBoxModule/actions/runs/47549
 - Finance SP：校园卡、商城、订单和支付记录。
 - Housing SP：宿舍设备、报修和维修工单。
 - Support/Admin SP：服务台与系统管理。
-- 每个 SP 有独立 Cookie 和本地会话；IDP 通过短时授权码实现跨应用免重复登录。
-- 首批教学漏洞：Login CSRF、授权码重放、Audience/Client Mix-up、单点登出不完整。
-- SSO 代码尚未实现；以上均不计入当前已实现 Challenge。
+- 每个逻辑 SP 有独立 Cookie 和本地会话；IDP 通过短时授权码实现同一 PHP 应用内的免重复登录。
+- CI #47573982688 已验证跨 SP 会话隔离、授权码重放拒绝、SP 本地登出、IDP 全局登出及原有业务场景。
+- SSO 0.1 的安全基线已实现；Login CSRF、并发授权码重复兑换、跨 SP 票据混用和不完整全局登出等故意漏洞 Challenge 尚未实现。
+- 跨 PHP/Python/Node.js 独立应用的 SSO 尚未完成；后续应采用成熟 OIDC Provider/Client 库并做真实跨 Origin 验收。
