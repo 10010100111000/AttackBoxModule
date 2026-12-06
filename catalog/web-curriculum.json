@@ -3311,6 +3311,75 @@
       "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
       "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16"
+    },
+    {
+      "id": "campus-hub",
+      "path": "labs/campus-hub",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "auth_session",
+        "idor",
+        "race_conditions"
+      ],
+      "validated_skills": [],
+      "implemented_skills": [
+        "auth_session.login-bypass",
+        "business_logic.workflow-bypass",
+        "business_logic.state-transition",
+        "business_logic.price-or-balance",
+        "idor.direct-object-access",
+        "idor.tenant-boundary",
+        "race_conditions.multi-step-race",
+        "information_disclosure.account-enumeration",
+        "information_disclosure.role-enumeration",
+        "business_logic.authorization-scope"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
+      "note": "CampusHub 十个业务逻辑场景、普通页面导航、Flag/Challenge 一致性、Docker 启动健康、重启持久化以及 Campus SSO 0.1 的五个逻辑 SP、独立会话、授权码单次兑换和本地/全局登出均通过 CI。SSO 故意漏洞 Challenge 尚未实现；跨技术栈 SSO 和人工页面/安全复核仍待完成。",
+      "variant_profile": {
+        "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
+        "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
+        "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
+        "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Support Console -> Staff Roles",
+        "incremental_learning_value": "在简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举、课程角色泄露，以及 Campus IDP 到多个逻辑 SP 的单点登录、独立会话和全局登出",
+        "confidence": "0_2_0_ten_business_logic_scenarios_ci_passed; sso_0_1_single_php_application_logical_sp_authentication_and_logout_ci_passed; cross_stack_sso_and_sso_vulnerability_challenges_not_implemented; manual_review_pending"
+      },
+      "skill_mapping_stage": "ten_business_logic_scenarios_and_sso_0_1_multi_sp_authentication_logout_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/campus-hub.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
+      "e2e_ci_commit": "0b66cf3bbc9a041d45e205f0ae7a112ad83ef838",
+      "challenge_slugs": [
+        "challenges/campus-sso-activation/统一身份认证.md",
+        "challenges/campus-email-verification/邮箱认证状态.md",
+        "challenges/cross-course-group/跨课程分组.md",
+        "challenges/exam-accommodation/考试安排.md",
+        "challenges/grade-recalculation/成绩重新计算.md",
+        "challenges/campus-card-webhook/饭卡充值回调.md",
+        "challenges/campus-card-double-spend/饭卡余额结算.md",
+        "challenges/repair-ticket-reference/宿舍报修.md",
+        "challenges/teacher-role-escalation/助教权限.md",
+        "challenges/campus-support-role-disclosure/信息化服务台.md"
+      ],
+      "roles": [
+        "student",
+        "teacher",
+        "repair_staff",
+        "support_staff",
+        "admin"
+      ]
     }
   ],
   "backlog": [
