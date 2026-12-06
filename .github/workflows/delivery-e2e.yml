@@ -2,7 +2,7 @@ name: Delivery single-target build and player E2E
 
 on:
   push:
-    branches: [lab/htb-delivery, audit/main-frontend-review]
+    branches: [lab/htb-delivery, audit/main-frontend-review] # consolidated frontend-review branch
     paths:
       - "labs/delivery/**"
       - "scripts/generate_delivery_release.py"
@@ -136,6 +136,7 @@ jobs:
             -e DELIVERY_LANDING_URL="$DELIVERY_LANDING_URL" \
             -e DELIVERY_HELPDESK_URL="$DELIVERY_HELPDESK_URL" \
             -e DELIVERY_MATTERMOST_URL="$DELIVERY_MATTERMOST_URL" \
+            -e DELIVERY_MATTERMOST_PASSWORD="$DELIVERY_MATTERMOST_PASSWORD" \
             -e DELIVERY_TICKET_NUMBER="$DELIVERY_TICKET_NUMBER" \
             -e DELIVERY_TICKET_EMAIL="$DELIVERY_TICKET_EMAIL" \
             -e DELIVERY_MATTERMOST_USERNAME="$DELIVERY_MATTERMOST_USERNAME" \
