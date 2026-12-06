@@ -4152,7 +4152,7 @@
       ],
       "signature": "Cookie custom_cart UNION SQLi -> MD5/SSH credential reuse -> IPython 8.0.0 cross-user startup -> Debian Redis 6.0.15 Lua sandbox escape",
       "source_status": "public_writeups_and_debian_component_versions_verified",
-      "review_status": "merged_main_ghcr_published",
+      "review_status": "lab_ci_verified",
       "supplemental_objective": "Three versioned stage Flags and four Challenges share one target: checkout Web Flag, IPython User Flag and Redis Root Flag. This is a UNION-based Cookie SQLi scenario, not the separate Boolean-blind Cookie backlog item.",
       "review_note": "Selected after Codify. Release 0.1.0 merged via PR #237 as e5017890dee85fd13b092b5299de33a9f9586184. Main-branch player-path E2E #47617917491 and GHCR publication #47617917475 passed. Published latest and immutable image tags. Original PrestaShop front-office source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries."
     }
