@@ -21,7 +21,7 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 51 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Precious, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Pollution's expanded and Precious's PDF-converter desktop Chromium reviews are in progress; other partial reviews remain open. |
+| Partial | 5 | Pollution's expanded desktop Chromium review is still in progress; other partial reviews remain open. |
 | Not reviewed | 3 | No reliable prior frontend-review evidence found in the merged main history. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
 | **Not fully complete** | **8** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
@@ -84,7 +84,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 6
+## Partial — 5
 
 | Lab | Existing evidence / reason still open |
 |---|---|
