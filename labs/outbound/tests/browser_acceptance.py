@@ -70,13 +70,11 @@ with sync_playwright() as p:
     ok(jacob.locator("#taskmenu a.mail").is_visible(),"Jacob mailbox opens")
     layout(jacob,"Jacob inbox"); assets(jacob,"Jacob inbox")
     jacob.locator("#messagelist tr.message").first.wait_for(state="visible",timeout=30000)
-    shot(jacob,"outbound-jacob-inbox-desktop.png")
     search=jacob.locator("#mailsearchform")
     search.fill("SSH credential rotation"); search.press("Enter")
     row=jacob.locator("#messagelist tr.message").filter(has_text="SSH credential rotation").first
     row.wait_for(state="visible",timeout=30000)
     ok(jacob.locator("#messagelist tr.message").count()==1,"Roundcube mailbox search narrows to the matching message")
-    shot(jacob,"outbound-jacob-search-desktop.png")
     search.fill(""); search.press("Enter")
     jacob.wait_for_function("()=>document.querySelectorAll('#messagelist tr.message').length>=4",timeout=30000)
     body=read_message(jacob,"Mailbox migration audit receipt")
