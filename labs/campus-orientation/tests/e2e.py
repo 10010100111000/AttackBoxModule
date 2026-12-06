@@ -81,7 +81,33 @@ def main():
     except urllib.error.HTTPError as error:
         assert error.code==403
 
-    print("PASS: pre-admission login, bound SMS activation, identity-tampering rejection and staff role boundary")
+    try:
+        request(finance,"/staff/review")
+        raise AssertionError("finance session must not access academic review")
+    except urllib.error.HTTPError as error:
+        assert error.code==403
+
+    counselor=browser()
+    login(counselor,"counselor_chen","CounselorDemo2026!")
+    _,review=request(counselor,"/staff/review")
+    assert "新生资料审核" in review
+    try:
+        request(counselor,"/staff/finance")
+        raise AssertionError("counselor session must not access finance")
+    except urllib.error.HTTPError as error:
+        assert error.code==403
+
+    checkin=browser()
+    login(checkin,"checkin_wang","CheckinDemo2026!")
+    _,checkin_page=request(checkin,"/staff/checkin")
+    assert "现场报到核验" in checkin_page
+    try:
+        request(checkin,"/staff/finance")
+        raise AssertionError("check-in session must not access finance")
+    except urllib.error.HTTPError as error:
+        assert error.code==403
+
+    print("PASS: student activation, identity-tampering rejection and student/finance/counselor/check-in role boundaries")
 
 if __name__=="__main__":
     main()
