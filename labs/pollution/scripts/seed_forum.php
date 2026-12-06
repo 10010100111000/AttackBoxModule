@@ -41,9 +41,9 @@ function insert_forum_thread(mysqli $db, int $forumId, int $uid, string $usernam
 
     $zero = 0;
     if ($hasAttachment) {
-        $thread = $db->prepare("INSERT INTO mybb_threads (fid,subject,uid,username,dateline,firstpost,lastpost,lastposter,lastposteruid,visible,attachmentcount) VALUES (?,?,?,?,?,?,?,?,?,1,1)");
+        $thread = $db->prepare("INSERT INTO mybb_threads (fid,subject,uid,username,dateline,firstpost,lastpost,lastposter,lastposteruid,notes,visible,attachmentcount) VALUES (?,?,?,?,?,?,?,?,?,'',1,1)");
     } else {
-        $thread = $db->prepare("INSERT INTO mybb_threads (fid,subject,uid,username,dateline,firstpost,lastpost,lastposter,lastposteruid,visible,attachmentcount) VALUES (?,?,?,?,?,?,?,?,?,1,0)");
+        $thread = $db->prepare("INSERT INTO mybb_threads (fid,subject,uid,username,dateline,firstpost,lastpost,lastposter,lastposteruid,notes,visible,attachmentcount) VALUES (?,?,?,?,?,?,?,?,?,'',1,0)");
     }
     $thread->bind_param('isisiiisi', $forumId, $subject, $uid, $username, $createdAt, $zero, $createdAt, $username, $uid);
     $thread->execute();
