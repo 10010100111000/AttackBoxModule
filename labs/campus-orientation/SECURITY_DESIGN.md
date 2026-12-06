@@ -1,6 +1,6 @@
 # Campus Orientation — 身份架构与安全场景
 
-**状态：** 第一版实现决策。  
+**状态：** 0.2.0 首道默认凭据 Challenge 已实现；短信验证状态绑定 Challenge 待实现。  
 **关联项目：** CampusHub / Campus IDP / Digital Campus。  
 **设计目标：** 先把新生预报到身份生命周期做成真实可用的业务，再将正式学生身份接入跨技术栈 SSO。
 
@@ -26,21 +26,25 @@
 - 首次登录进入受限激活状态，不直接获得正式学生工作台权限。
 - 激活流程要求短信验证码验证、录取身份确认和设置新密码。
 - OTP 由 CSPRNG 生成，5 分钟有效、单次消费、最多 5 次错误尝试；同一手机号和用途 30 秒冷却。
-- 默认训练传输为隔离的本地 SMS inbox；真实短信可配置 Twilio。测试投递工具只服务预置号码，不应被描述为运营商短信服务。
+- 默认训练传输为隔离的本地 SMS inbox；真实短信可配置 Twilio。/lab/sms-inbox 要求学生登录，且只按当前学生账号的登记手机号读取消息，不允许读取其他学生的验证码。测试投递工具不应被描述为运营商短信服务。
 - 所有身份数据均为虚构数据。
 
 ## 3. 首批安全学习点
 
-### 3.1 可预测初始凭据 / Password Spraying
+### 3.1 可预测初始凭据 / Predictable Default Credentials
 
 来源依据：多所高校公开迎新指南确实使用证件号片段或其他确定性规则作为初始密码，但各校策略不同。TTP 使用自己的虚构规则，不宣称任何具体高校采用同一规则。
 
 学习目标：
 - 从公开迎新说明识别账号格式与初始密码规则；
-- 区分单账号 Password Brute Force 与多账号 Password Spraying；
+- 区分可预测默认凭据、单账号 Password Brute Force 和多账号 Password Spraying；
 - 理解首次登录后强制改密、账号状态和受限会话。
 
-### 3.2 手机验证状态未绑定用户身份（首选 Challenge）
+**TTP 0.2.0 已实现：** [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md)。公开指南说明账号后六位规则，公开新生名单提供虚构账号；一个历史迁移账号被错误标记为 active，却没有轮换初始密码。玩家登录后从该学生自己的通知记录中取得 Flag。此场景是可预测默认凭据，不是经典 Password Spraying，因为每个账号的后六位密码不同。
+
+该 Challenge 使用独立的版本化 Flag Manifest 和玩家侧 HTTP 验收。Flag 位于关联到目标学生 account_id 的 student_messages 业务记录中，不由登录接口直接返回。
+
+### 3.2 手机验证状态未绑定用户身份（下一道 Challenge，尚未实现）
 
 真实来源：SMS Alert WordPress 插件 CVE-2026-15014，受影响版本为 3.9.7 及以前，修复版本 3.9.8。其根因是 mobile_verified Session 布尔状态没有绑定实际完成 OTP 验证的手机号；后续注册处理器使用新提交的手机号解析目标账户，导致身份混淆和账号接管。
 
