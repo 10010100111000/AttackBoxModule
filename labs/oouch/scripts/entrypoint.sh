@@ -96,7 +96,7 @@ chmod 0755 /srv/ftp
 chmod 0644 /srv/ftp/project.txt
 
 # Seed the two application databases and the OAuth consumer.
-python /opt/oouch/authorization/manage.py migrate --noinput
+python /opt/oouch/authorization/manage.py migrate --run-syncdb --noinput
 python /opt/oouch/authorization/manage.py collectstatic --noinput
 python /opt/oouch/authorization/oouch/seed.py
 python /opt/oouch/consumer/init_db.py
