@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import secrets
 import shutil
 import subprocess
 import time
@@ -16,6 +17,7 @@ WORK = Path("/tmp/caption-seed")
 PORTAL_SOURCE = SOURCE / "portal"
 LOGSERVICE_SOURCE = SOURCE / "logservice"
 PROCESS = None
+MARGO_PASSWORD = "vFr&cS2#0!"
 
 
 def run(command, cwd=None, env=None):
@@ -162,18 +164,21 @@ def main():
             text=True,
         )
         if "Initial Caption portal configuration" not in history:
-            raise RuntimeError("Caption-Portal commit history was not preserved")
+            raise RuntimeError("Caption-Portal initial commit was not preserved")
         if "Update access control" not in history:
             raise RuntimeError("Caption-Portal access-control update commit is missing")
 
-        # Keep the original vulnerable release state: GitBucket's default
-        # root:root credentials remain valid and the two repositories are private.
+        # This is the original release state: GitBucket ships with root:root.
+        # The two repositories are private until the default account signs in.
+        admin_password = secrets.token_urlsafe(18)
         output = Path("/seed-output")
         output.mkdir(parents=True, exist_ok=True)
         (output / "portal.env").write_text(
-            "CAPTION_JWT_SECRET=" + os.urandom(32).hex() + "\n"
-            "CAPTION_DB=/var/lib/caption/portal.db\n"
-            "CAPTION_FLAG_DIR=/opt/caption/flags\n",
+            "CAPTION_JWT_SECRET='" + os.urandom(32).hex() + "'\n"
+            "CAPTION_DB='/var/lib/caption/portal.db'\n"
+            "CAPTION_FLAG_DIR='/opt/caption/flags'\n"
+            "CAPTION_MARGO_PASSWORD='" + MARGO_PASSWORD + "'\n"
+            "CAPTION_ADMIN_PASSWORD='" + admin_password + "'\n",
             encoding="utf-8",
         )
     finally:
