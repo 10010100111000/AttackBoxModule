@@ -214,7 +214,9 @@ def main():
             # Comment submission redirects to the unfiltered feed; reapply
             # the post search so pagination does not hide the target card.
             explore_search = alice.locator("form.search-bar")
-            explore_search.locator('input[name="keyword"]').fill(POST_TEXT)
+            # Use a case-insensitive equivalent search to get a fresh URL cache
+            # entry after the comment POST; the existing query is intentionally cached.
+            explore_search.locator('input[name="keyword"]').fill(POST_TEXT.lower())
             explore_search.get_by_role("button", name="Search", exact=True).click()
             post_card = alice.locator("article.post-card").filter(has_text=POST_TEXT)
             post_card.locator(".comments-toggle").click()
