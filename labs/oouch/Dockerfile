@@ -45,6 +45,8 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash qtc \
 
 COPY consumer/ /opt/oouch/consumer/
 COPY authorization/ /opt/oouch/authorization/
+COPY documents/ /opt/oouch/documents/
+COPY tests/ /opt/oouch/tests/
 COPY config/ /etc/oouch/
 COPY config/htb.oouch.Block.conf /etc/dbus-1/system.d/htb.oouch.Block.conf
 COPY scripts/entrypoint.sh /usr/local/bin/oouch-entrypoint
