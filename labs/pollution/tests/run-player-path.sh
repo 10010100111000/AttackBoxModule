@@ -61,7 +61,6 @@ docker run --rm --network "$NETWORK" --network-alias pollution-attacker \
     -e EXPECTED_WEB_FLAG="$WEB_FLAG" \
     -e EXPECTED_USER_FLAG="$USER_FLAG" \
     -e EXPECTED_ROOT_FLAG="$ROOT_FLAG" \
-    -e REDIS_PASSWORD='COLLECTR3D1SPASS' \
     "$PLAYER_IMAGE"
 
 docker exec "$TARGET" sh -ec 'test "$(stat -c %a /root/root.txt)" = 600 && test "$(stat -c %a /home/victor/user.txt)" = 640'
