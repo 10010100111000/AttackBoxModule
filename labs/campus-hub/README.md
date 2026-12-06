@@ -30,7 +30,8 @@ CampusHub 不是高校真实厂商产品的源码复现，也不是完整教务�
 - HTML + 少量 CSS，服务端渲染。
 - PDO SQLite；数据库路径 /var/lib/campus-hub/campus.sqlite。
 - 一个 Docker 镜像、一个容器、一个 HTTP 端口（8000）。
-- 不使用 Docker Compose，不依赖外部数据库、Redis、支付网关或邮件服务。\n- SSO 回调基址通过 `CAMPUS_SSO_PUBLIC_ORIGIN` 配置；必须与玩家实际访问的外部协议、主机名和端口一致。
+- 不使用 Docker Compose，不依赖外部数据库、Redis、支付网关或邮件服务。
+- SSO 回调基址通过 `CAMPUS_SSO_PUBLIC_ORIGIN` 配置；必须与玩家实际访问的外部协议、主机名和端口一致。
 - database/seed.php 在容器启动时初始化数据库和演示数据。
 - flags/releases/0.2.0.json 是不可变 Flag 清单；Flag 写入正常业务记录，不提供专用 Flag API。
 
