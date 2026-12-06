@@ -254,7 +254,7 @@ def run_www_command(session_id: str, command: str) -> str:
         cookies={"PHPSESSID": session_id},
         timeout=40
     )
-    check(response.status_code == 200, "PHP filter-chain include request returns normally")
+    check(response.status_code == 200, f"PHP filter-chain include request returns HTTP {response.status_code}: {response.text[:500]!r}")
     return response.text
 
 
