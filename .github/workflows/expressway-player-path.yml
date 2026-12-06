@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: expressway-player-path
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   player-path:
