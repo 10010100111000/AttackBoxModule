@@ -89,7 +89,7 @@ This tracker separates completed work from partial evidence rather than counting
 
 
 
-| Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found stray PHP output in the Developer Portal header. The expanded browser suite also found a real Collect logout bug: Apache lacked a rewrite for `/logout`; both issues are fixed. The expanded suite covers Collect account/admin denial, MyBB registration/login/thread/attachment download, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Rerun [#47701902472](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701902472) is running. |
+| Pollution | Independent desktop Chromium review on `audit/main-frontend-review`. Initial 16-check run passed, then screenshot inspection found stray PHP output in the Developer Portal header. The expanded browser suite also found a real Collect logout bug: Apache lacked a rewrite for `/logout`; both issues are fixed. The expanded suite now follows MyBB's actual terms-agreement step before registration and verifies the authenticated attachment response body; it also covers Collect account/admin denial and logout, Developer Basic Auth/login/navigation/logout, desktop layout, local CSS and PHP-output leakage. Rerun [#47702320579](https://github.com/10010100111000/AttackBoxModule/actions/runs/47702320579) is running. |
 
 
 
@@ -122,7 +122,7 @@ This tracker separates completed work from partial evidence rather than counting
 - Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
 - Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Expressway remains not reviewed; Pollution remains partial pending its expanded desktop browser run; Codify, Bike and Down are complete on this branch.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
-- Pollution: expanded desktop Chromium workflow #47701902472 is running after screenshot review found two real UI issues: stray PHP output in the Developer Portal header and a missing Apache rewrite for Collect `/logout`. Both have been fixed; keep partial until the expanded MyBB and Developer Portal workflows pass.
+- Pollution: expanded desktop Chromium workflow #47702320579 is running after screenshot review found two real UI issues: stray PHP output in the Developer Portal header and a missing Apache rewrite for Collect `/logout`. Both have been fixed; keep partial until the expanded MyBB and Developer Portal workflows pass.
 - Codify is complete on this branch. Desktop Chromium CI #47701149923 passed all 88 checks across six pages, navigation, links, local assets, direct Express routes and editor success/error/timeout states; screenshots were inspected.
 - Down is complete on this branch. Desktop Chromium CI #47701783329 passed all 17 checks; the public and hidden expert-mode screenshots were inspected. The browser's numeric input restriction is preserved as part of the original parameter-injection learning path.
 - Bike is complete on this branch. Desktop Chromium CI #47700612945 passed all 14 checks; screenshots were inspected and the landing/form layout is clean at 1440×1000.
