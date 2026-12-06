@@ -8,7 +8,7 @@ ARG VARNISH_VERSION=6.6.2
 RUN apt-get update && apt-get install -y --no-install-recommends \
     autoconf automake build-essential ca-certificates curl libedit-dev \
     libjemalloc-dev libncurses-dev libnghttp2-dev libpcre2-dev libssl-dev libtool \
-    libunwind-dev pkg-config python3-docutils zlib1g-dev \
+    libunwind-dev pkg-config python3-docutils python3-sphinx zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /tmp/build /opt/varnish-stage \
