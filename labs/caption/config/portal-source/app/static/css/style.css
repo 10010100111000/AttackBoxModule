@@ -1,0 +1,15 @@
+:root{color-scheme:light;--ink:#142b3b;--green:#237a5b;--muted:#667780}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;background:#f6f8f7}
+header{height:72px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #dce5e0}
+.brand{color:var(--ink);font-weight:800;letter-spacing:.14em;text-decoration:none}.brand span{color:var(--green);font-size:.72em}
+nav{display:flex;gap:28px}nav a{color:var(--muted);text-decoration:none;font-size:.9rem}
+.hero{padding:100px max(8vw,32px);background:#142b3b;color:#fff}
+.eyebrow{color:#9ac7ae;font-size:.72rem;letter-spacing:.18em;font-weight:700}
+h1{font-size:clamp(2.5rem,6vw,4.6rem);line-height:1.06;letter-spacing:-.04em;margin:16px 0}
+.hero p:not(.eyebrow){max-width:560px;color:#c8d5d7}
+.button{display:inline-block;margin-top:22px;padding:12px 20px;background:var(--green);color:#fff;text-decoration:none;font-weight:650}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:48px max(5vw,24px)}
+.services article{padding:24px;background:#fff;border:1px solid #dce5e0}.services p{color:var(--muted)}
+footer{padding:24px max(5vw,24px);border-top:1px solid #dce5e0;color:var(--muted);background:#fff}
+@media(max-width:700px){.services{grid-template-columns:1fr}nav{gap:12px}}

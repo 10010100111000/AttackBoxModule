@@ -1,0 +1,60 @@
+# Caption
+
+- Source: HTB Caption, Hard / Linux, released 2024-09-14.
+- Primary reference: https://0xdf.gitlab.io/2025/01/25/htb-caption.html
+- Intended scope: one Linux Docker target; public services 22/tcp, 80/tcp and 8080/tcp. Copyparty, Varnish, Flask and Thrift are loopback-only.
+- Hostname: `caption.ttp`; add the target IP to the player's hosts file.
+
+## Source-first findings
+
+| Layer | Pinned source | License | Use |
+|---|---|---|---|
+| GitBucket | 4.40.0 | Apache-2.0 | GitBucket with original `root:root` default credentials and two private repositories |
+| Varnish Cache | 6.6.2 | BSD-2-Clause | Shared HTTP cache with a 120-second `/firewalls` object |
+| HAProxy | 2.0.3 | GPL-2.0-or-later | Reverse proxy, protected paths and H2C Upgrade forwarding |
+| Copyparty | 1.8.1 | MIT | Real affected file service for CVE-2023-37474; fixed in 1.8.2 |
+| Apache Thrift Go | 0.17.0 | Apache-2.0 | Real loopback LogService |
+| Start Bootstrap SB Admin | 7.0.7, pinned commit in Dockerfile | MIT | Locally served layout/CSS base; no runtime CDN dependencies |
+
+The original Caption Portal and Go Logservice application repositories were not published as complete source. The public GitBucket repositories expose configuration and the Thrift IDL/server source; the Flask portal's business routes and ordinary records are reconstructed from the public write-up. Reconstructed application code is not represented as original HTB source.
+
+## Learning path
+
+1. Log in to GitBucket with its original `root:root` default credentials and inspect the two private repositories.
+2. Recover Margo's portal password from the first Caption-Portal commit.
+3. Poison the shared 120-second Varnish `/firewalls` response through the unkeyed `X-Forwarded-Host` header; the internal admin browser visits the same URL and exposes its JWT.
+4. Use H2C Upgrade tunneling through HAProxy to reach the protected Logs and Download routes.
+5. Use the server-side download feature to reach Copyparty 1.8.1; CVE-2023-37474 exposes Margo's ECDSA private key.
+6. SSH as Margo, forward loopback TCP/9090, and exploit the root-owned Apache Thrift log parser to create a root-owned SUID Bash copy.
+
+The internal admin browser is a TTP reconstruction of the original target-side admin visit. Web and Proxy are additional TTP checkpoint Flags stored in the portal audit record and SSH audit log; they are not original HTB flags. User and Root are the normal Linux account boundaries.
+
+## Runtime topology
+
+- One Ubuntu 22.04 Docker image with separate build stages for HAProxy, Varnish and Go Thrift.
+- Player-facing ports: SSH 22, Portal 80 and GitBucket 8080.
+- Varnish 6081/6082, Flask 8000, Copyparty 3923 and Thrift 9090 bind to loopback only.
+- GitBucket keeps the original default `root:root` credentials. The two seeded repositories are private and require those credentials.
+- Copyparty runs as Margo with a read-only `/home/margo/logs` volume.
+- Thrift runs as root and listens only on 127.0.0.1:9090.
+- No host mount, Docker socket, privileged mode, nested virtualization or container escape.
+
+## Local build
+
+From the repository root:
+
+    docker build --pull -t ttp-caption:local -f labs/caption/Dockerfile labs/caption
+    docker run --rm -d --name caption \
+      --add-host=caption.ttp:127.0.0.1 \
+      -p 127.0.0.1:22:22 -p 127.0.0.1:80:80 -p 127.0.0.1:8080:8080 \
+      ttp-caption:local
+
+For a local browser test, add `127.0.0.1 caption.ttp` to the host's hosts file. When deployed remotely, add the target's reachable IP and `caption.ttp` to the player's hosts file. The internal `--add-host` entry is required for the target's own administrator browser.
+
+Run the in-container normal-business and proxy checks with:
+
+    docker exec caption /opt/caption/scripts/smoke-test.sh
+
+## Validation state
+
+This Lab is still in progress. Do not mark it validated or published until the Docker image builds, the normal Portal and GitBucket business paths work, all internal service bindings are verified, Flag initialization is checked, and CI smoke tests pass. The full player-side exploit chain remains manual acceptance until a dedicated end-to-end test has passed.
