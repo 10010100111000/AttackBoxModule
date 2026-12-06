@@ -20,15 +20,15 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 45 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery and Nocturnal completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
+| Reviewed | 46 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 4 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
 | Not reviewed | 11 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution and Expressway Labs. |
-| **Not fully complete** | **16** | Partial + Not reviewed. |
+| **Not fully complete** | **15** | Partial + Not reviewed. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline; neither has completed frontend review.
 
-## Reviewed — 45
+## Reviewed — 46
 
 | Lab | Existing main evidence |
 |---|---|
@@ -67,6 +67,7 @@ This tracker separates completed work from partial evidence rather than counting
 | NodeBlog | PR #145, #204 — author edit workflows and logout |
 | OpenAdmin | PR #235 — previous review baseline; preserve native ONA login/session and real attack chain |
 | Pebbles | PR #137 — authentic Apache :8080 /zm web surface |
+| Perfection | Audit branch CI #47693944790 — desktop Chromium verifies Home/About, calculator navigation, five-row form, local CSS, normal weighted result, invalid-weight and category-allowlist feedback; the same workflow passes HTTP ERB SSTI → Hashcat → SSH → sudo, exact User/Root Flags and restart. [CI #47693944790](https://github.com/10010100111000/AttackBoxModule/actions/runs/47693944790) |
 | Photobomb | PR #141, #239 — catalog, gallery, help, quote and real printer flow |
 | Race | PR #236 — desktop Chromium page create/edit/save/render/delete and reset email |
 | Soccer | PR #150, #208 — supporter portal and ticket workflows |
@@ -78,7 +79,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 5
+## Partial — 4
 
 | Lab | Existing evidence / reason still open |
 |---|---|
@@ -88,7 +89,7 @@ This tracker separates completed work from partial evidence rather than counting
 
 
 
-| Perfection | PR #194 reconstructs Home/About and vulnerable routes; no complete page/navigation review is recorded. |
+
 | Sau | PR #224 verifies Request Baskets and Maltrail normal workflows; complete page/navigation review remains. |
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
 | Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
@@ -115,7 +116,8 @@ This tracker separates completed work from partial evidence rather than counting
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
-- Health and Imagery are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
+- Health, Imagery, Nocturnal and Perfection are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
+- Perfection's desktop browser and full attack-chain acceptance passed in CI #47693944790.
 - Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Pollution and Expressway are both included in the not-reviewed inventory.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
