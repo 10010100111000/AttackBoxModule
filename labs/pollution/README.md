@@ -88,4 +88,4 @@ The `.github/workflows/pollution-player-path.yml` workflow runs only when the pl
 5. Verify Redis is reachable with AUTH, while TCP/9000 and TCP/3000 remain unreachable from another container.
 6. Keep push/PR CI limited to smoke checks. The separate manual player-path workflow has passed the XXE, Redis, PHP filter chain, FastCGI-to-victor and Node prototype pollution path.
 7. Challenge documents, the single Writeup master, derived Challenge Writeups and competency mapping are now included.
-8. PR review, merge and an explicitly approved GHCR release remain pending.
+8. PR review and merge remain pending. The existing `lab-images.yml` workflow performs a smoke/build-only check on PRs; merging to `main` automatically publishes `ghcr.io/10010100111000/attackbox-labs:pollution-latest` and a commit-pinned `pollution-sha-*` image.
