@@ -30,7 +30,7 @@ async def capture_admin_evidence(page) -> None:
             .map(node => node.textContent.trim())
     })""")
     (EVIDENCE_DIR / "admin-panel.json").write_text(
-        json.dumps(state, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(state, indent=2) + "\n", encoding="utf-8"
     )
 
 
