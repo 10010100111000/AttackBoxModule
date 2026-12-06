@@ -6,4 +6,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir requests
 WORKDIR /tests
 COPY acceptance.py /tests/acceptance.py
-ENTRYPOINT ["python", "/tests/acceptance.py"]
+COPY full_chain.py /tests/full_chain.py
+COPY php_filter_chain_generator.py /tests/php_filter_chain_generator.py
+ENTRYPOINT ["python", "/tests/full_chain.py"]
