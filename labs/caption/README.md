@@ -57,7 +57,7 @@ Run the in-container normal-business and proxy checks with:
 
 ## Validation state
 
-<badge>Validated on lab/htb-caption</badge>
+**Validated on `lab/htb-caption`**
 
 The dedicated Caption Lab Acceptance workflow passed on commit `c250770ddc92c55bc006cb0f0f1b2abfb44c4e14`:
 
