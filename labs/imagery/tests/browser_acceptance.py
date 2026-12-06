@@ -120,6 +120,8 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(ARTIFACTS / "imagery-report-submitted-desktop.png"), full_page=True)
         page.wait_for_timeout(14000)
 
+        page.get_by_role("button", name="Gallery", exact=True).click()
+        page.locator("#galleryPage").wait_for(state="visible", timeout=10000)
         page.once("dialog", lambda dialog: dialog.accept())
         card.get_by_role("button", name="Delete", exact=True).click()
         page.locator("#emptyGallery").wait_for(state="visible", timeout=15000)
