@@ -78,7 +78,7 @@ RUN groupadd --system varnish \
     && useradd --system --no-create-home --gid haproxy --shell /usr/sbin/nologin haproxy \
     && mkdir -p /opt/caption/bin /opt/caption/flags /opt/gitbucket /etc/caption \
        /etc/haproxy /etc/varnish /var/lib/caption /var/log/supervisor \
-       /var/lib/varnish /var/log/varnish /run/varnish \
+       /var/lib/varnish /var/varnish /var/log/varnish /run/varnish \
        /home/margo/.ssh /home/margo/logs /root/logservice /run/sshd
 
 COPY --from=proxy-build /usr/local/sbin/haproxy /usr/local/sbin/haproxy
