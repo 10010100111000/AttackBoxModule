@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "$BASH_SOURCE")/../../.." && pwd)"
+LAB="$ROOT/labs/pollution"
 RUN_ID="$RANDOM-$$"
 NETWORK="ttp-pollution-manual-$RUN_ID"
 TARGET="ttp-pollution-target-$RUN_ID"
