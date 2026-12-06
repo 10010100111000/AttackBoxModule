@@ -83,8 +83,8 @@ The complete technical explanation is maintained once in `labs/expressway/writeu
 
 The following checks passed on the current implementation before documentation synchronization:
 
-- [Service smoke acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883): image build, container health, both exact sudo versions and setuid installation, fixed Flag file permissions, IKE UDP reachability and TFTP transfer.
+- [Service smoke acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552): image build, container health, both exact sudo versions and setuid installation, fixed Flag file permissions, IKE UDP reachability and TFTP transfer.
 - [Independent player-path validation](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866): real IKEv1 Aggressive Mode capture, Hashcat offline recovery, SSH credential reuse, User Flag read, TFTP retrieval, both sudo binaries exploiting CVE-2025-32462, and the sudo 1.9.17 CVE-2025-32463 NSS/chroot path. Both Root paths read the same Root Flag; sudo 1.9.13p3 is used as the negative control for CVE-2025-32463.
 - [Writeup consistency](https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922): stage extraction tests and generated Challenge writeup consistency passed.
 
-PR #245 is merged. GHCR images: `ghcr.io/10010100111000/attackbox-labs:expressway-latest` and `ghcr.io/10010100111000/attackbox-labs:expressway-sha-47023e4871c2`. Both point to digest `sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc`. [Main-branch image publication](https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557) succeeded. Worker deployment is outside this repository task.
+PR #245 is merged. GHCR images: `ghcr.io/10010100111000/attackbox-labs:expressway-latest` and `ghcr.io/10010100111000/attackbox-labs:expressway-sha-b788d5e199ea`. Both point to digest `sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be`. [Latest main-branch image publication](https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460) succeeded. Worker deployment is outside this repository task.
