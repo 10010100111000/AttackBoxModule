@@ -56,7 +56,7 @@ test('resend cooldown is enforced per phone and purpose',async()=>{
 
 test('OTP resend cooldown is also enforced per account and purpose across phone numbers',async()=>{
   await sendOtp('13800000081','orientation-phone-change',accountId,sessionHash);
-  await assert.rejects(()=>sendOtp('13800000082','unit-test-account-cooldown',accountId,sessionHash),/账号.*频繁/);
+  await assert.rejects(()=>sendOtp('13800000082','orientation-phone-change',accountId,sessionHash),/账号.*频繁/);
 });
 
 test.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
