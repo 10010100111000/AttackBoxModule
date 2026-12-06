@@ -1,25 +1,45 @@
 # Oouch D-Bus Prototype
 
-Research-only Docker prototype for validating a private system D-Bus and a root-owned service inside one isolated target container.
+Research-only Docker prototype for the final Oouch privilege-escalation boundary.
 
-## What it proves
+## Original Oouch behavior
 
-- A real `dbus-daemon` system bus runs inside the target container.
-- A root-owned C service owns `com.ttp.Firewall`.
-- `www-data` can call the service; another unprivileged account is denied by the bus policy.
-- The method intentionally concatenates untrusted input into a shell command, demonstrating the D-Bus-to-root command-execution boundary.
-- The only side effect is a marker under `/var/lib/oouch-dbus-prototype`, inside this disposable container.
+The original machine runs a root-owned `dbus-server` on the host. Its system-bus service is named `htb.oouch.Block`, object path `/htb/oouch/Block`, interface `htb.oouch.Block`, method `Block(string)`. The consumer's Flask application runs as `www-data` in a container and sends the request's `REMOTE_ADDR` to that method when its contact-form filter detects suspicious input. The root service interpolates the supplied address into an `iptables` shell command.
 
-## Run
+Primary source: https://herolab.usd.de/hack-the-box-oouch-writeup/ (sections 4.1–4.5).
+
+## What this prototype preserves
+
+- A real `dbus-daemon` system bus.
+- The original bus name, object path, interface and method signature.
+- A real root-owned C D-Bus service.
+- The `www-data` caller is explicitly allowed; unrelated users are denied access to this service.
+- The real `iptables -A PREROUTING -s ... -t mangle -j DROP` command construction with intentionally unsafe shell interpolation.
+- A marker-only injected command verifies execution as UID 0.
+
+## Deliberate platform adaptation
+
+The original service runs on the host and the Web container reaches the host system bus. TryToPwn's current Lab runtime must not expose the Worker host's D-Bus socket to a target. This prototype therefore runs both the system bus and root service **inside the disposable target container**. The resulting Root boundary is target-container UID 0, not Worker-host root.
+
+The container is run with `--network none`, `--cap-drop=ALL` and `no-new-privileges`. Consequently the genuine iptables invocation cannot change firewall rules; this prototype validates the command-injection boundary only. The injected marker is written inside the disposable container. No host socket, host filesystem mount, Docker socket, `--privileged` or `NET_ADMIN` is used.
+
+This is an explicit reconstruction deviation, not a claim that the original host-level firewall effect has been reproduced.
+
+## Build and run
 
 ```sh
 docker build -t oouch-dbus-prototype -f research/oouch-dbus-prototype/Dockerfile research/oouch-dbus-prototype
-docker run -d --rm --name oouch-dbus-prototype --cap-drop=ALL --security-opt=no-new-privileges oouch-dbus-prototype
+docker run -d --rm --name oouch-dbus-prototype --network none --cap-drop=ALL --security-opt=no-new-privileges oouch-dbus-prototype
 docker exec oouch-dbus-prototype /usr/local/sbin/oouch-dbus-verify
 ```
 
-No host D-Bus socket, host filesystem mount, Docker socket, `--privileged`, or `NET_ADMIN` capability is required.
+## Acceptance
 
-The service deliberately contains a shell-injection flaw for a disposable local lab. It is not a firewall implementation and must never be exposed as a production service.
+The GitHub Actions workflow tests both caller identities with `docker exec --user`, so the container itself does not need SETUID/SETGID capabilities:
 
-This is an engineering acceptance test, not a player-side exploit test. The next gate is to compare the original Oouch D-Bus service contract and reproduce the same vulnerable method semantics without pretending that the container-local marker is the original iptables effect.
+1. `www-data` calls the original `Block(string)` method with a normal address.
+2. `nobody` is denied by the system-bus policy.
+3. `www-data` calls the same method with a shell metacharacter in the address.
+4. The root-owned service creates a marker file, and CI verifies its owner is UID 0.
+
+This is engineering acceptance, not a player-side Oouch E2E and not proof of host compromise.

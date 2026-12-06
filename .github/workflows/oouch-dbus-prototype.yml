@@ -26,19 +26,39 @@ jobs:
         run: docker build --pull -t oouch-dbus-prototype -f research/oouch-dbus-prototype/Dockerfile research/oouch-dbus-prototype
       - name: Start isolated container without elevated capabilities
         run: |
-          docker run -d --name oouch-dbus-prototype --cap-drop=ALL --security-opt=no-new-privileges oouch-dbus-prototype
+          docker run -d --name oouch-dbus-prototype --network none --cap-drop=ALL --security-opt=no-new-privileges oouch-dbus-prototype
+          ready=0
           for attempt in $(seq 1 40); do
-            docker exec oouch-dbus-prototype busctl --system list | grep -q com.ttp.Firewall && break
+            if docker inspect -f '{{.State.Health.Status}}' oouch-dbus-prototype 2>/dev/null | grep -q healthy; then
+              ready=1
+              break
+            fi
             sleep 1
           done
-          docker exec oouch-dbus-prototype busctl --system list | grep com.ttp.Firewall
-      - name: Verify authorized caller, denied caller and container-local root execution
-        run: docker exec oouch-dbus-prototype /usr/local/sbin/oouch-dbus-verify
-      - name: Confirm no network-admin or privileged container settings
+          test "$ready" = 1
+          docker exec oouch-dbus-prototype /usr/local/sbin/oouch-dbus-verify
+      - name: Verify the authorized www-data caller
         run: |
-          docker inspect oouch-dbus-prototype --format '{{.HostConfig.Privileged}} {{json .HostConfig.CapAdd}} {{json .HostConfig.CapDrop}}'
+          docker exec --user www-data oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.10
+      - name: Verify an unrelated unprivileged caller is denied
+        run: |
+          if docker exec --user nobody oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.11; then
+            echo "unexpected: nobody was allowed to call htb.oouch.Block" >&2
+            exit 1
+          fi
+          echo "PASS: nobody is denied by the system-bus policy"
+      - name: Verify shell injection executes only inside the target container as UID 0
+        run: |
+          payload='198.51.100.12; touch /var/lib/oouch-dbus-prototype/root-executed; #'
+          docker exec --user www-data oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block "string:$payload"
+          test "$(docker exec oouch-dbus-prototype stat -c %u /var/lib/oouch-dbus-prototype/root-executed)" = "0"
+          echo "PASS: root-owned marker created inside the disposable target container"
+      - name: Confirm the container is not privileged and has no capabilities
+        run: |
+          docker inspect oouch-dbus-prototype --format '{{.HostConfig.Privileged}} {{json .HostConfig.CapAdd}} {{json .HostConfig.CapDrop}} {{.HostConfig.NetworkMode}}'
           test "$(docker inspect oouch-dbus-prototype --format '{{.HostConfig.Privileged}}')" = "false"
           docker inspect oouch-dbus-prototype --format '{{json .HostConfig.CapDrop}}' | grep -q ALL
+          test "$(docker inspect oouch-dbus-prototype --format '{{.HostConfig.NetworkMode}}')" = "none"
       - name: Cleanup
         if: always()
         run: docker rm -f oouch-dbus-prototype || true
