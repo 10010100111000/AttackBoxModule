@@ -113,12 +113,16 @@ def main():
     })
     assert "密码已更新" in reset_result
 
+    _,legacy_profile=request(legacy,"/portal/profile")
+    assert "13800000003" in legacy_profile
     _,legacy_messages=request(legacy,"/portal/messages")
     assert PHONE_BINDING_FLAG not in legacy_messages
     target=browser()
     login(target,"20261234567893","TTP-Target-Recovered-2026!")
     _,target_portal=request(target,"/portal")
     assert "唐予安" in target_portal
+    _,target_profile=request(target,"/portal/profile")
+    assert new_phone in target_profile
     _,target_messages=request(target,"/portal/messages")
     assert PHONE_BINDING_FLAG in target_messages
     assert PHONE_BINDING_FLAG not in legacy_messages, "another student's private Flag must not leak into the legacy account"
