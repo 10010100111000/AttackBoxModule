@@ -86,6 +86,7 @@ jobs:
         if: always()
         run: |
           docker logs expressway-target 2>&1 | tail -n 120 || true
+          docker exec expressway-target cat /var/log/charon.log || true
           docker stats --no-stream expressway-target || true
           docker image inspect ttp-expressway:ci --format 'Expressway image bytes: {{.Size}}' || true
 
