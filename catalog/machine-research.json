@@ -377,17 +377,18 @@
         ],
         "merge_status": "merged_main_ghcr_published",
         "verification": {
-          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
+          "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
           "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
-          "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
+          "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922",
+          "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
         },
-        "note": "PR #245 已合并 main。PR-head 完整玩家侧 E2E、服务 Smoke、Challenge/Manifest 一致性与 Lab Writeup 一致性均通过；GHCR latest 和不可变 commit 镜像已发布。User/Root 两枚 Flag、两道 Challenge，共用一台 Lab 镜像。Worker 部署不在本次任务范围。",
+        "note": "PR #245 已合并 main。PR-head 完整玩家侧 E2E、服务 Smoke、Challenge/Manifest 一致性与 Lab Writeup 一致性均通过；合并后 main 上的服务 Smoke #47683502552 也通过。GHCR 最新 latest 与不可变 commit 镜像已发布。User/Root 两枚 Flag、两道 Challenge，共用一台 Lab 镜像。Worker 部署不在本次任务范围。",
         "pr_number": 245,
         "merge_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
-        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-47023e4871c2",
-        "image_digest": "sha256:6aa32edae0a1047383282e0d24ff78be0a128e8a0b0e3272ab90516f6596d5cc",
-        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-b788d5e199ea",
+        "image_digest": "sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
       }
     ],
     "selected_next_new_lab": null
@@ -620,7 +621,7 @@
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
         "branch": "lab/htb-expressway-final",
-        "note": "PR #245 已合并 main。玩家侧完整攻击链 E2E #47681706866、服务 Smoke #47681706883、Writeup 一致性 #47681706922 均通过。GHCR 发布 #47682781557 成功。"
+        "note": "PR #245 已合并 main。PR-head 玩家侧完整攻击链 E2E #47681706866、服务 Smoke #47681706883、Writeup 一致性 #47681706922 通过；main 上的最终服务 Smoke #47683502552 通过。GHCR 发布 #47683502460 成功。"
       },
       {
         "id": "barrier",
