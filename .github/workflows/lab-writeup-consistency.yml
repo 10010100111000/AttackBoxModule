@@ -12,7 +12,7 @@ on:
       - "scripts/tests/test_sync_challenge_writeups.py"
       - ".github/workflows/lab-writeup-consistency.yml"
   push:
-    branches: [main, lab/htb-codify]
+    branches: [main, lab/htb-codify, lab/htb-expressway]
     paths:
       - "labs/**/writeup.md"
       - "labs/**/writeup-challenges.json"
