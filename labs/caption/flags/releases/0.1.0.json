@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "generated_at": "2026-12-06T18:00:00+08:00",
   "flags": {
-    "web": "TTP{caption_web_6e2c9d1f7a4b8c03d5e6f102}",
-    "proxy": "TTP{caption_proxy_91a3f6c8d2e4075b6a1c9e30}",
-    "user": "TTP{caption_user_4b7e2a9c0d6f8135e4a2c7b9}",
-    "root": "TTP{caption_root_c83d1f5a7b209e64d3a6f018}"
+    "web": "TTP{m4k7q2v6c9x3b5nd}",
+    "proxy": "TTP{r7p3d6k2x5m9c4va}",
+    "user": "TTP{h5n2w7c4p6x3m9kd}",
+    "root": "TTP{q3v6b2m8r5x7c4nd}"
   },
-  "notes": "Immutable initial release for the Caption TTP reconstruction. TTP added Web and Proxy checkpoints; User and Root remain the Linux account boundaries."
+  "notes": "Immutable Caption release. TTP added Web and Proxy checkpoints; User and Root are the Linux account boundaries. Flags use the platform's 16-character lowercase base32 format."
 }
