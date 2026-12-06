@@ -183,10 +183,10 @@
   "verification_runs": {
     "validated_commit": "968cec257aec782fe5bbeb22b14231fa5762d06a",
     "merged_commit": "47023e4871c2f9b4bb713b260dbc11b70b565ae4",
-    "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010582",
-    "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010661",
+    "main_branch_service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502552",
+    "independent_player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010661",
     "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683010617",
-    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47682781557"
+    "image_publish": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
   },
   "publication": {
     "image": "ghcr.io/10010100111000/attackbox-labs:expressway-latest",
