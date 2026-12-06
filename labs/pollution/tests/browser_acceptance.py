@@ -64,9 +64,7 @@ with sync_playwright() as p:
     agree=page.locator('input[name="agree"]')
     if agree.count():
         ok(agree.is_visible(),"MyBB registration terms checkbox is visible")
-        agree.check()
-        agreement_form=page.locator("form").filter(has=agree).first
-        agreement_form.locator('input[type="submit"],button[type="submit"]').last.click()
+        agree.click()
         page.wait_for_load_state("domcontentloaded")
         ok(page.locator('input[name="password"]').count()>=1,"MyBB agreement opens registration form")
     form=page.locator("form").filter(has=page.locator('[name="username"]')).filter(has=page.locator('[name="password"]')).first
