@@ -164,8 +164,16 @@ def main() -> None:
     require(post_match is not None and "normal workflow post" in profile_page.text, "Published post was not displayed")
     post_id = int(post_match.group(1))
 
+    # Explore is cached for 60 seconds, but each authenticated session must
+    # receive its own feed. Prime Alice's cache before Bob requests his feed.
     first_explore = alice.get(BASE + "/explore", timeout=15)
     require("Live security news" in first_explore.text, "Explore news panel is missing")
+    bob_explore = bob.get(BASE + "/explore", timeout=15)
+    require("normal workflow post" in bob_explore.text,
+            "Bob's Explore feed reused another user's cached response")
+    alice_explore_again = alice.get(BASE + "/explore", timeout=15)
+    require("normal workflow post" not in alice_explore_again.text,
+            "Explore cache leaked Bob's post into Alice's session")
     require(
         "Live feed is temporarily unavailable." in first_explore.text
         or re.search(r'href="https?://[^"]+" target="_blank"', first_explore.text) is not None,
