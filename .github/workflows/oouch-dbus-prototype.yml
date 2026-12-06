@@ -37,9 +37,10 @@ jobs:
           done
           test "$ready" = 1
           docker exec oouch-dbus-prototype /usr/local/sbin/oouch-dbus-verify
+      - name: Verify the root-owned service responds
+        run: docker exec oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.9
       - name: Verify the authorized www-data caller
-        run: |
-          docker exec --user www-data oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.10
+        run: docker exec --user www-data oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.10
       - name: Verify an unrelated unprivileged caller is denied
         run: |
           if docker exec --user nobody oouch-dbus-prototype dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.11; then
@@ -59,6 +60,11 @@ jobs:
           test "$(docker inspect oouch-dbus-prototype --format '{{.HostConfig.Privileged}}')" = "false"
           docker inspect oouch-dbus-prototype --format '{{json .HostConfig.CapDrop}}' | grep -q ALL
           test "$(docker inspect oouch-dbus-prototype --format '{{.HostConfig.NetworkMode}}')" = "none"
+      - name: Capture service diagnostics
+        if: always()
+        run: |
+          docker logs oouch-dbus-prototype || true
+          docker exec oouch-dbus-prototype ps -ef || true
       - name: Cleanup
         if: always()
         run: docker rm -f oouch-dbus-prototype || true

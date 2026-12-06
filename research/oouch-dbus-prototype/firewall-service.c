@@ -16,19 +16,18 @@ static int block_client(sd_bus_message *message, void *userdata, sd_bus_error *r
     if (!client_ip || strlen(client_ip) > 512)
         return -EINVAL;
 
-    /*
-     * Intentionally vulnerable, matching Oouch's original service contract:
-     * the supplied client address is interpolated into a shell command.
-     * The prototype confines all effects to this disposable container.
-     */
     char command[1024];
     int n = snprintf(command, sizeof(command),
                      "iptables -A PREROUTING -s %s -t mangle -j DROP", client_ip);
     if (n < 0 || (size_t)n >= sizeof(command))
         return -EINVAL;
 
-    (void)system(command);
-    return sd_bus_reply_method_return(message, "s", "Carried out :D");
+    fprintf(stderr, "Block called with input length %zu\n", strlen(client_ip));
+    int status = system(command);
+    fprintf(stderr, "iptables shell command returned %d\n", status);
+    r = sd_bus_reply_method_return(message, "s", "Carried out :D");
+    fprintf(stderr, "D-Bus method reply status %d\n", r);
+    return r;
 }
 
 static const sd_bus_vtable block_vtable[] = {
@@ -47,13 +46,18 @@ int main(void) {
 
     r = sd_bus_add_object_vtable(bus, NULL, "/htb/oouch/Block",
                                  "htb.oouch.Block", block_vtable, NULL);
-    if (r < 0)
+    if (r < 0) {
+        fprintf(stderr, "cannot register object vtable: %s\n", strerror(-r));
         return 2;
+    }
 
     r = sd_bus_request_name(bus, "htb.oouch.Block", 0);
-    if (r < 0)
+    if (r < 0) {
+        fprintf(stderr, "cannot own service name: %s\n", strerror(-r));
         return 3;
+    }
 
+    fprintf(stderr, "registered htb.oouch.Block on the private system bus\n");
     for (;;) {
         r = sd_bus_process(bus, NULL);
         if (r < 0)
