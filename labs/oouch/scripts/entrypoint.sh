@@ -96,7 +96,7 @@ chmod 0755 /srv/ftp
 chmod 0644 /srv/ftp/project.txt
 
 # Seed the two application databases and the OAuth consumer.
-python /opt/oouch/authorization/manage.py migrate --run-syncdb --noinput
+# Apply built-in auth and OAuth migrations first so auth_user exists before\n# the unmigrated Oouch Profile table adds its foreign-key constraint.\npython /opt/oouch/authorization/manage.py migrate --noinput\npython /opt/oouch/authorization/manage.py migrate --run-syncdb --noinput
 python /opt/oouch/authorization/manage.py collectstatic --noinput
 python /opt/oouch/authorization/oouch/seed.py
 python /opt/oouch/consumer/init_db.py
