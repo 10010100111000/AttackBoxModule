@@ -165,18 +165,37 @@ jobs:
           grep -Fq '8080/tcp -> 127.0.0.1:18088' /tmp/caption-ports.txt
           docker exec caption-ci ss -lnt
 
-      - name: Restart and verify service recovery
+      - name: Restart and verify service recovery and credential persistence
         run: |
+          set -euo pipefail
+          key_before="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_before="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_before="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+
           docker restart -t 20 caption-ci
+          ready=0
           for attempt in $(seq 1 60); do
             status="$(docker inspect --format='{{.State.Health.Status}}' caption-ci)"
-            [ "$status" = "healthy" ] && exit 0
+            if [ "$status" = "healthy" ]; then
+              ready=1
+              break
+            fi
             [ "$status" = "unhealthy" ] && break
             sleep 3
           done
-          docker logs caption-ci
-          docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
-          exit 1
+          if [ "$ready" -ne 1 ]; then
+            docker logs caption-ci
+            docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+            exit 1
+          fi
+
+          key_after="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_after="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_after="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          test "$key_before" = "$key_after"
+          test "$jwt_before" = "$jwt_after"
+          test "$admin_before" = "$admin_after"
+          echo "PASS: service recovered and instance credentials remained stable after restart"
 
       - name: Record image and runtime footprint
         if: always()
