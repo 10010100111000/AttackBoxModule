@@ -41,7 +41,7 @@ curl -fsS -D /tmp/caption-support-headers -H "$host_header" "$base/support" -b /
   --data-urlencode 'subject=CI normal request' --data-urlencode 'message=Smoke test support request' -o /dev/null
 grep -Eqi '^Location: /support/tickets/[0-9]+' /tmp/caption-support-headers
 curl -fsS -H "$host_header" "$base/support" -b /tmp/caption-margo.cookies | grep -Fq 'CI normal request'
-ticket_path="$(awk 'tolower($1) == "location:" {gsub(/\\r/, "", $2); print $2}' /tmp/caption-support-headers | tail -n 1)"
+ticket_path="$(awk 'tolower($1) == "location:" {print $2}' /tmp/caption-support-headers | tr -d '\r' | tail -n 1)"
 curl -fsS -H "$host_header" "$base$ticket_path" -b /tmp/caption-margo.cookies | grep -Fq 'Smoke test support request'
 
 curl -fsS -H "$host_header" "$base/login" -c /tmp/caption-admin.cookies \
