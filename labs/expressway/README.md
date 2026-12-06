@@ -1,6 +1,6 @@
 # HTB Expressway — TryToPwn reconstruction
 
-**Status:** implementation underway on \`lab/htb-expressway\`; not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
+**Status:** implementation underway on `lab/htb-expressway`; not released. This is a Linux network-services target, not a Web application. Do not invent a website or add a mock HTTP service.
 
 ## Source and fidelity
 
@@ -9,19 +9,19 @@
 - Expressway is a retired HTB Linux machine. This is an authorized educational reconstruction, not an official HTB image.
 - Public observations: Debian 14-family host, Linux kernel 6.16.7+deb14-amd64, OpenSSH 10.0p2 Debian-8, UDP/500 IKEv1, UDP/69 TFTP.
 - The IKE service accepts IKEv1 Aggressive Mode using a PSK and exposes the peer identity and an offline-verifiable PSK hash.
-- The recovered PSK is reused as the Linux \`ike\` account password for OpenSSH.
-- A readable TFTP file named \`ciscortr.cfg\` contains a Cisco IOS router configuration. TFTP is an additional service-enumeration path, not a separate Flag stage.
-- Two real sudo binaries are present in the source machine: \`/usr/bin/sudo\` 1.9.13p3 and \`/usr/local/bin/sudo\` 1.9.17.
+- The recovered PSK is reused as the Linux `ike` account password for OpenSSH.
+- A readable TFTP file named `ciscortr.cfg` contains a Cisco IOS router configuration. TFTP is an additional service-enumeration path, not a separate Flag stage.
+- Two real sudo binaries are present in the source machine: `/usr/bin/sudo` 1.9.13p3 and `/usr/local/bin/sudo` 1.9.17.
 - The source-backed root paths are CVE-2025-32462 (host option policy evaluation) and CVE-2025-32463 (chroot/NSS loading). Both paths lead to the same Root Flag.
-- A Squid installation is present but not running; its historical access log contains the \`offramp.expressway.htb\` host clue used by the host-based sudo path.
+- A Squid installation is present but not running; its historical access log contains the `offramp.expressway.htb` host clue used by the host-based sudo path.
 
 ## Runtime services
 
 | Service | Exposure | Implementation |
 |---|---|---|
-| OpenSSH | TCP/22 | Real OpenSSH server; only the \`ike\` account is allowed |
+| OpenSSH | TCP/22 | Real OpenSSH server; only the `ike` account is allowed |
 | IKEv1/IPsec | UDP/500 and UDP/4500 | Real strongSwan IKE responder configured for Aggressive Mode and the observed PSK proposal |
-| TFTP | UDP/69 | Real \`tftpd-hpa\` serving the Cisco configuration file |
+| TFTP | UDP/69 | Real `tftpd-hpa` serving the Cisco configuration file |
 | Squid | Not listening | Real package installed but disabled; historical access log retained as a discovery artifact |
 
 The target does not need to establish an IPsec tunnel for the original foothold: the IKE Aggressive Mode exchange is sufficient to recover the PSK hash, and the same credential authenticates to SSH. The strongSwan responder is a documented reconstruction choice; the public evidence reviewed here establishes the IKE protocol behavior, not the exact original IKE daemon implementation.
@@ -31,7 +31,7 @@ The target does not need to establish an IPsec tunnel for the original foothold:
 1. Enumerate UDP services instead of assuming a TCP-only target. Identify IKE on UDP/500.
 2. Compare IKEv1 Main Mode and Aggressive Mode; identify the exposed peer identity and capture the PSK hash.
 3. Recover the PSK offline and verify the credential reuse against the real OpenSSH service.
-4. Read the User Flag as the real \`ike\` Linux account.
+4. Read the User Flag as the real `ike` Linux account.
 5. Explore the TFTP service and retrieve the Cisco router configuration as an additional service-enumeration exercise.
 6. Enumerate the two separate sudo binaries and distinguish their exact versions.
 7. Use the host-option authorization flaw (CVE-2025-32462) or the chroot/NSS flaw (CVE-2025-32463) to obtain container-root execution and the Root Flag. These are alternative paths, not separate Flags.
@@ -41,28 +41,28 @@ The target does not need to establish an IPsec tunnel for the original foothold:
 - Both sudo versions are built from the upstream sudo-project source at immutable Git commit IDs. Do not replace either with the current Debian sudo package or a patched version.
 - The source machine's two sudo installations are preserved as separate binaries and plugin trees. Their plugin paths and shared configuration must remain independent.
 - The container base is Debian 13 Trixie for reproducible package availability. The source host's exact kernel is not reproduced; neither sudo CVE depends on that kernel version.
-- The IKE responder uses a pinned Debian strongSwan package. The responder must produce a real IKEv1 Aggressive Mode exchange that can be captured by \`ike-scan\`; a fake UDP response or precomputed hash is not acceptable.
+- The IKE responder uses a pinned Debian strongSwan package. The responder must produce a real IKEv1 Aggressive Mode exchange that can be captured by `ike-scan`; a fake UDP response or precomputed hash is not acceptable.
 - TFTP is a real daemon. The Cisco configuration is a static service artifact and does not create a new attack path or Flag.
 - Squid is not started. Its log is retained as a historical host-discovery artifact, consistent with the original machine's inactive proxy service.
 - Container root is not host root. Do not add Docker socket access, privileged mode, host mounts, or container-escape mechanics.
 
 ## Flags
 
-The immutable release manifest is \`flags/releases/0.1.0.json\` and contains only two Flags:
+The immutable release manifest is `flags/releases/0.1.0.json` and contains only two Flags:
 
-- User: \`/home/ike/user.txt\`, owned by root:ike and readable by the \`ike\` account.
-- Root: \`/root/root.txt\`, readable only by container root.
+- User: `/home/ike/user.txt`, owned by root:ike and readable by the `ike` account.
+- Root: `/root/root.txt`, readable only by container root.
 
 Both sudo root paths must retrieve the same Root Flag. Do not create an additional Flag for TFTP, the PSK hash, or the alternate sudo path.
 
 ## Build and local smoke check
 
-\`\`\`sh
+```sh
 python3 labs/expressway/scripts/generate_release.py --version 0.1.0 --check
 docker build -t ttp-expressway:local -f labs/expressway/Dockerfile labs/expressway
 docker run -d --name expressway --hostname expressway.htb --cap-add=NET_ADMIN ttp-expressway:local
 docker inspect --format '{{.State.Health.Status}}' expressway
-\`\`\`
+```
 
 The player and target must share a private training network. The target requires only the `NET_ADMIN` capability inside its isolated container network namespace so strongSwan can install IPsec kernel policies; it does not use `--privileged`, host networking, host mounts or host-level network administration. Do not publish UDP/500, UDP/4500, UDP/69 or TCP/22 directly to the public Internet.
 
