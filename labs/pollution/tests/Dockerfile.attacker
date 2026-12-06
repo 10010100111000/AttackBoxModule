@@ -1,11 +1,12 @@
 FROM python:3.11-slim
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates curl redis-tools openssh-client mariadb-client netcat-openbsd \
+    ca-certificates curl redis-tools openssh-client mariadb-client netcat-openbsd openssl \
  && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir requests
 WORKDIR /tests
 COPY acceptance.py /tests/acceptance.py
 COPY full_chain.py /tests/full_chain.py
 COPY php_filter_chain_generator.py /tests/php_filter_chain_generator.py
+COPY passwords.txt /tests/passwords.txt
 ENTRYPOINT ["python", "/tests/full_chain.py"]
