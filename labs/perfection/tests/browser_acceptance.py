@@ -138,9 +138,10 @@ with sync_playwright() as playwright:
         )
         with page.expect_navigation(wait_until="networkidle", timeout=20000):
             page.locator("form.calculator").get_by_role("button", name="Calculate", exact=True).click()
-        require(page.get_by_text("Malicious input blocked", exact=True).is_visible(),
-                "Category allowlist failure did not show its real rejection state")
+        invalid_category_result = page.locator(".result-panel").inner_text()
         screenshot(page, "perfection-invalid-category-desktop.png")
+        require("Malicious input blocked" in invalid_category_result,
+                f"Category allowlist response was unexpected: {invalid_category_result!r} at {page.url}")
 
         require(not page_errors, "Uncaught browser errors: " + "; ".join(page_errors))
         print("PASS: desktop Home/About/calculator navigation, local CSS, five-row form, valid calculation, invalid weight and category validation")
