@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "pollution-web": ["web-flag"],
+    "pollution-user": ["web-flag", "user-flag"],
+    "pollution": ["web-flag", "user-flag", "root-flag"]
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-06",
-  "main_snapshot_commit": "84967dd5275a16c2cf3d71e8e1acd82a5fd73dd1",
+  "main_snapshot_commit": "3667165708526986a2da9b7f04eb72136afdbecb",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -3311,6 +3311,74 @@
       "published_image": "ghcr.io/10010100111000/attackbox-labs:shared-latest",
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:shared-sha-e5017890dee8",
       "image_digest": "sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16"
+    },
+    {
+      "id": "pollution",
+      "path": "labs/pollution",
+      "track": "web",
+      "provisional_difficulty": "advanced",
+      "primary_category": "xxe",
+      "secondary_categories": [
+        "file_read",
+        "prototype_pollution",
+        "auth_session",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "xxe.file-read",
+        "xxe.parameter-entity",
+        "xxe.blind-oob",
+        "file_read.lfi",
+        "file_read.wrapper-abuse",
+        "prototype_pollution.json-source",
+        "prototype_pollution.server-side",
+        "service_pivot.fastcgi-pool"
+      ],
+      "implemented_skills": [
+        "xxe.file-read",
+        "xxe.parameter-entity",
+        "xxe.blind-oob",
+        "file_read.lfi",
+        "file_read.wrapper-abuse",
+        "prototype_pollution.json-source",
+        "prototype_pollution.server-side",
+        "service_pivot.fastcgi-pool"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
+      "note": "HTB Pollution 0.1.0 reconstruction. Independent player-path E2E passed on the production branch (run 47629330176) from normal Collect registration and MyBB employee forum through Burp role-token recovery, blind XXE OOB disclosure of Collect config and Developers APR1 hash, offline Basic Auth hash recovery, Redis PHP Session manipulation/Web Flag, PHP Filter Chain as www-data, real FastCGI execution as victor/User Flag, and Node.js server-side Prototype Pollution through child_process to container Root Flag. The test recovers DB and Redis credentials from XXE and cracks the APR1 hash rather than receiving them as CI environment secrets. Original Collect/Developers source and original Node package-lock are not recovered; MyBB 1.8.32, Node 16.20.2 and Lodash 4.17.4 are documented reconstruction pins.",
+      "variant_profile": {
+        "technology": "Debian 11 Bullseye, Apache 2.4.54, PHP-FPM 8.1.13, MyBB 1.8.32, MariaDB, authenticated Redis, Node.js 16.20.2, Express, Lodash 4.17.4",
+        "initial_discovery": "Collect public account workflow and employee forum containing an authenticated Burp history attachment",
+        "key_constraint_or_mechanism": "Blind XML external entities with external DTD; Redis-backed PHP Session reuse; PHP stream-filter inclusion; www-data to victor FastCGI pool boundary; Lodash server-side prototype pollution consumed by child_process",
+        "attack_path": "Collect account -> MyBB Burp attachment/role token -> blind XXE config and APR1 hash disclosure -> Redis Session/Web Flag -> PHP Filter Chain/www-data -> FastCGI/victor/User Flag -> internal Node API JWT -> Prototype Pollution/Root Flag",
+        "incremental_learning_value": "Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario.",
+        "confidence": "dedicated_full_player_path_e2e_passed_reconstruction_boundaries_documented"
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/pollution-player-path.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176",
+      "e2e_ci_commit": "8657b970794b12c364eecc1cd235cce754e7f50a",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/pollution-web/员工权限复核.md",
+        "challenges/pollution-user/开发平台值班.md",
+        "challenges/pollution/集成平台事故复盘.md"
+      ],
+      "challenge_categories": {
+        "challenges/pollution-web/员工权限复核.md": "Web Security",
+        "challenges/pollution-user/开发平台值班.md": "Linux Privilege Escalation",
+        "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
+      }
     }
   ],
   "backlog": [
@@ -3826,13 +3894,16 @@
       "required_skill_coverage": [
         "prototype_pollution.json-source"
       ],
-      "status": "planned",
-      "candidate_status": "research_required",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "Node/浏览器对象合并，真实原型链影响",
       "candidate_options": [],
-      "objective": "Node/浏览器对象合并，真实原型链影响"
+      "objective": "Node/浏览器对象合并，真实原型链影响",
+      "selected_candidate": "pollution",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47626643443",
+      "note": "Pollution completed a real server-side JSON prototype-pollution path: Lodash 4.17.4 deep merge affects the object prototype, which is consumed by the real Node child_process Gadget to execute as container root. Independent E2E verifies UID 0 and the exact Root Flag."
     },
     {
       "id": "blind-xxe",
@@ -3843,13 +3914,16 @@
       "required_skill_coverage": [
         "xxe.blind-oob"
       ],
-      "status": "planned",
-      "candidate_status": "research_required",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "独立回调的真实 XML 参数实体链",
       "candidate_options": [],
-      "objective": "独立回调的真实 XML 参数实体链"
+      "objective": "独立回调的真实 XML 参数实体链",
+      "selected_candidate": "pollution",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47626643443",
+      "note": "Pollution completed the real XML external parameter entity / external DTD OOB chain. The independent player-path E2E reads the Collect configuration and Developers htpasswd through the actual PHP XML parser and verifies the callback."
     },
     {
       "id": "file-upload-parser",
