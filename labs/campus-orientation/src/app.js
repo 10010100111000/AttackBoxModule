@@ -325,7 +325,7 @@ app.get('/staff/audit',requireRole('admin'),(req,res)=>{
   page(req,res,'操作审计','<h1>工作人员操作审计</h1>'+table(['时间','操作人','角色','动作','对象 ID','详情'],rows.map(r=>[h(r.created_at),h(r.display_name||'系统'),h(roleNames[r.actor_role]||r.actor_role),h(r.action),h(r.target_account_id||''),h(r.details)])));
 });
 app.get('/lab/sms-inbox',requireStudent,(req,res)=>{
-  const rows=getTestInboxForSession(req.user.id,req.session.tokenHash);
+  const rows=getTestInboxForSession(req.session.tokenHash);
   page(req,res,'实验短信收件箱','<h1>实验短信收件箱</h1><p class="lead">仅展示当前登录账号在当前会话中触发的隔离测试短信。</p>'+
     (rows.length?table(['号码','时间','短信内容'],rows.map(m=>[h(m.phone.slice(0,3)+'****'+m.phone.slice(-4)),new Date(m.created_at).toLocaleString('zh-CN'),h(m.body)])):alert('当前会话暂无测试短信。')));
 });

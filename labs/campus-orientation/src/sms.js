@@ -43,7 +43,7 @@ export function verifyOtp(phone,purpose,code,accountId,sessionHash){
     .run(Date.now(),row.id,accountId,sessionHash,phone,purpose,Date.now());
   return Number(result.changes)===1?{id:Number(row.id),phone}:null;
 }
-export function getTestInboxForSession(accountId,sessionHash){
-  return db.prepare('SELECT id,phone,body,created_at FROM sms_messages WHERE account_id=? AND session_hash=? ORDER BY id DESC LIMIT 30').all(accountId,sessionHash);
+export function getTestInboxForSession(sessionHash){
+  return db.prepare('SELECT id,phone,body,created_at FROM sms_messages WHERE session_hash=? ORDER BY id DESC LIMIT 30').all(sessionHash);
 }
 export {normalize};

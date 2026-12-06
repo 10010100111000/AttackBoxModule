@@ -42,7 +42,7 @@ assert "UPDATE students SET phone=? WHERE account_id=?" in phone_handler
 assert "req.session.verifiedAccountId" not in phone_handler
 assert "app.post('/forgot-password/complete'" in app
 assert "orientation-password-reset" in app
-assert "getTestInboxForSession(req.user.id,req.session.tokenHash)" in app
-assert "WHERE account_id=? AND session_hash=?" in sms
+assert "getTestInboxForSession(req.session.tokenHash)" in app
+assert "WHERE session_hash=?" in sms
 
 print("Campus Orientation 0.3.0: both Flag mappings, seeded identities, phone-change state and recovery routes verified.")

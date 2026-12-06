@@ -27,17 +27,16 @@ test('SMS OTP is single-use and bound to its account and session',async()=>{
 
 test('test SMS inbox is isolated by account and session',async()=>{
   const secondAccountId=Number(db.prepare('SELECT id FROM accounts WHERE id<>? ORDER BY id LIMIT 1').get(accountId).id);
-  const phoneA='13800000085',phoneB='13800000084';
-  await sendOtp(phoneA,'inbox-test',accountId,'session-A');
-  await sendOtp(phoneB,'inbox-test',secondAccountId,'session-B');
-  const inboxA=getTestInboxForSession(accountId,'session-A');
-  const inboxB=getTestInboxForSession(secondAccountId,'session-B');
-  assert.equal(inboxA.length,1);
-  assert.equal(inboxA[0].phone,phoneA);
-  assert.equal(getTestInboxForSession(accountId,'session-B').length,0);
-  assert.equal(getTestInboxForSession(secondAccountId,'session-A').length,0);
+  const phoneA='13800000085',phoneB='13800000084',phoneC='13800000083';
+  await sendOtp(phoneA,'inbox-test-a',accountId,'session-A');
+  await sendOtp(phoneB,'inbox-test-b',secondAccountId,'session-A');
+  await sendOtp(phoneC,'inbox-test-c',secondAccountId,'session-B');
+  const inboxA=getTestInboxForSession('session-A');
+  const inboxB=getTestInboxForSession('session-B');
+  assert.equal(inboxA.length,2);
+  assert.deepEqual(new Set(inboxA.map(message=>message.phone)),new Set([phoneA,phoneB]));
   assert.equal(inboxB.length,1);
-  assert.equal(inboxB[0].phone,phoneB);
+  assert.equal(inboxB[0].phone,phoneC);
 });
 
 test('wrong OTP attempts are counted and capped',async()=>{
