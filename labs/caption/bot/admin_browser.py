@@ -27,6 +27,10 @@ async def main():
         await page.locator('button[type="submit"]').click()
         await page.wait_for_url("**/home", timeout=15000)
         log.info("administrator review browser authenticated")
+        # The monitor must revalidate the shared inventory on every review.
+        # Otherwise Chromium's local max-age cache can hide a newly poisoned
+        # shared Varnish response from this long-lived browser context.
+        await page.set_extra_http_headers({"Cache-Control": "no-cache"})
 
         while True:
             try:
