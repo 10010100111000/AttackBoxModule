@@ -1,67 +1,115 @@
 from pathlib import Path
-from playwright.sync_api import sync_playwright
 import secrets
+import re
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
 
-OUT=Path("artifacts")
-OUT.mkdir(exist_ok=True)
-checks=[]
-def ok(v, name):
-    assert v, name
-    checks.append(name)
-    print("PASS:", name, flush=True)
+OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
+COLLECT="http://collect.htb"; FORUM="http://forum.collect.htb"; DEV="http://developers.collect.htb"
+checks=[]; errors=[]
+def ok(value, label):
+    assert value, label
+    checks.append(label); print("PASS:",label,flush=True)
+def go(page,url,label):
+    response=page.goto(url,wait_until="domcontentloaded",timeout=60000)
+    ok(response is not None and response.status==200,label)
+def shot(page,name): page.screenshot(path=str(OUT/name),full_page=True)
+def styles(page,label):
+    links=page.locator('link[rel~="stylesheet"][href]').evaluate_all("(n)=>n.map(x=>x.href)")
+    local=[x for x in links if urlparse(x).netloc==urlparse(page.url).netloc]
+    ok(bool(local),label+" local stylesheet")
+    for href in local: ok(page.request.get(href).status==200,label+" CSS loads")
+def layout(page,label):
+    d=page.evaluate("()=>({v:document.documentElement.clientWidth,d:document.documentElement.scrollWidth,b:document.body.scrollWidth})")
+    ok(d["d"]<=d["v"]+4 and d["b"]<=d["v"]+4,label+" fits 1440px")
+def no_placeholders(page,label):
+    ok(page.locator('a[href="#"],a[href="javascript:void(0)"]').count()==0,label+" no placeholder links")
 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
-    context=browser.new_context(viewport={"width":1440,"height":1000})
-    page=context.new_page()
-    context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
-    context.route("https://fonts.gstatic.com/**", lambda route: route.abort())
-    for host,label in [("collect.htb","Collect"),("forum.collect.htb","Forum")]:
-        response=page.goto("http://"+host+"/",wait_until="domcontentloaded")
-        ok(response and response.status==200,label+" homepage")
-        ok(page.locator("body").inner_text().strip()!="",label+" visible content")
-        page.screenshot(path=str(OUT/(label.lower()+"-home.png")),full_page=True)
-    page.goto("http://collect.htb/")
-    ok(page.locator('link[rel="stylesheet"]').count()>0,"Collect stylesheet reference")
+    ctx=browser.new_context(viewport={"width":1440,"height":1000})
+    ctx.route("https://fonts.googleapis.com/**",lambda r:r.abort())
+    ctx.route("https://fonts.gstatic.com/**",lambda r:r.abort())
+    page=ctx.new_page(); page.on("pageerror",lambda e:errors.append(str(e)))
+    print("[1/3] Collect",flush=True)
+    go(page,COLLECT+"/","Collect home"); ok("Make every integration" in page.locator("h1").first.inner_text(),"Collect hero")
+    styles(page,"Collect"); layout(page,"Collect home"); no_placeholders(page,"Collect"); shot(page,"collect-home.png")
+    page.get_by_role("link",name="About",exact=True).click(); ok("How we work" in page.locator("body").inner_text(),"Collect About")
+    page.get_by_role("link",name="Services",exact=True).click(); ok("API Management" in page.locator("body").inner_text(),"Collect Services")
     page.get_by_role("link",name="Contact",exact=True).click()
     form=page.locator("form").filter(has=page.locator('input[name="action"][value="contact"]'))
-    ok(form.count()==1,"Collect contact form")
-    form.locator('input[name="name"]').fill("Desktop Review")
-    form.locator('input[name="email"]').fill("review@example.test")
-    form.locator('textarea[name="message"]').fill("Desktop review acceptance")
-    form.locator("button").click()
-    ok(page.get_by_text("Your message has been recorded.",exact=True).is_visible(),"Contact submit")
+    form.locator('input[name="name"]').fill("Desktop Review"); form.locator('input[name="email"]').fill("review@example.test")
+    form.locator('textarea[name="message"]').fill("Pollution desktop browser review"); form.locator("button").click()
+    ok(page.get_by_text("Your message has been recorded.",exact=True).is_visible(),"Collect contact submit")
     page.get_by_role("link",name="Register",exact=True).click()
     form=page.locator("form").filter(has=page.locator('input[name="action"][value="register"]'))
-    username="browser_"+secrets.token_hex(4)
-    form.locator('input[name="display_name"]').fill("Browser Review")
-    form.locator('input[name="username"]').fill(username)
-    form.locator('input[name="password"]').fill("TTP-Review-2026-Strong!")
-    form.locator("button").click()
-    ok(page.get_by_text("Account created. You can now sign in.",exact=True).is_visible(),"Register")
+    user="browser_"+secrets.token_hex(4); password="TTP-Review-2026-Strong!"
+    form.locator('[name="display_name"]').fill("Desktop Review"); form.locator('[name="username"]').fill(user); form.locator('[name="password"]').fill(password); form.locator("button").click()
+    ok(page.get_by_text("Account created. You can now sign in.",exact=True).is_visible(),"Collect registration")
     form=page.locator("form").filter(has=page.locator('input[name="action"][value="login"]'))
-    form.locator('input[name="username"]').fill(username)
-    form.locator('input[name="password"]').fill("TTP-Review-2026-Strong!")
-    form.locator("button").click()
-    page.wait_for_url("**/home")
-    ok("Welcome back" in page.locator("body").inner_text(),"Member dashboard")
-    page.goto("http://collect.htb/admin")
-    ok("Administrator access" in page.locator("body").inner_text(),"Non-admin access denied")
-    page.screenshot(path=str(OUT/"collect-admin-denied.png"),full_page=True)
-    ctx=browser.new_context(viewport={"width":1440,"height":1000},http_credentials={"username":"developers_group","password":"r0cket","origin":"http://developers.collect.htb"})
-    ctx.route("https://fonts.googleapis.com/**",lambda route:route.abort())
-    dp=ctx.new_page()
-    response=dp.goto("http://developers.collect.htb/login.php",wait_until="domcontentloaded")
-    ok(response and response.status==200,"Developer login page")
-    dp.locator('input[name="username"]').fill("developer")
-    dp.locator('input[name="password"]').fill("DeveloperPortal2022!")
-    dp.get_by_role("button",name="Continue").click()
-    dp.wait_for_url("**/index.php?page=home")
-    ok("Integration overview" in dp.locator("body").inner_text(),"Developer overview")
+    form.locator('[name="username"]').fill(user); form.locator('[name="password"]').fill(password); form.locator("button").click(); page.wait_for_url("**/home")
+    ok("Welcome back" in page.locator("body").inner_text(),"Collect member dashboard")
+    page.goto(COLLECT+"/admin"); ok("Administrator access" in page.locator("body").inner_text(),"Collect non-admin denial"); shot(page,"collect-admin-denied.png")
+    page.get_by_role("link",name="Return to dashboard").click(); page.get_by_role("link",name="Sign out",exact=True).click(); page.wait_for_url(COLLECT+"/")
+    ok(page.get_by_role("link",name="Sign in",exact=True).is_visible(),"Collect logout")
+
+    print("[2/3] MyBB",flush=True)
+    go(page,FORUM+"/","MyBB home"); ok("Collect Employee Forum" in page.locator("body").inner_text(),"MyBB branding")
+    styles(page,"MyBB"); layout(page,"MyBB"); shot(page,"forum-home.png")
+    go(page,FORUM+"/member.php?action=register","MyBB register")
+    form=page.locator("form").filter(has=page.locator('[name="username"]')).filter(has=page.locator('[name="password"]')).first
+    ok(form.count()==1 and form.locator('[name="email"]').count()==1,"MyBB registration fields")
+    fu="review_"+secrets.token_hex(4); fp="TTP-Forum-Review-2026!"; email=fu+"@example.test"
+    for name,value in [("username",fu),("email",email),("email2",email),("password",fp),("password2",fp)]:
+        field=form.locator('[name="'+name+'"]')
+        if field.count(): field.fill(value)
+    for cb in form.locator('input[type="checkbox"]').all():
+        if cb.is_visible() and not cb.is_checked(): cb.check()
+    submit=form.locator('input[type="submit"],button[type="submit"]').last
+    ok(submit.count()==1,"MyBB register submit"); submit.click(); page.wait_for_load_state("domcontentloaded")
+    body=page.locator("body").inner_text().lower()
+    ok(fu.lower() in body or "successfully registered" in body or "thank you for registering" in body,"MyBB registration confirmation")
+    if page.locator('a[href*="action=logout"]').count()==0:
+        go(page,FORUM+"/member.php?action=login","MyBB login")
+        form=page.locator("form").filter(has=page.locator('[name="username"]')).filter(has=page.locator('[name="password"]')).first
+        form.locator('[name="username"]').fill(fu); form.locator('[name="password"]').fill(fp)
+        form.locator('input[type="submit"],button[type="submit"]').last.click(); page.wait_for_load_state("domcontentloaded")
+    ok(fu.lower() in page.locator("body").inner_text().lower(),"MyBB member session")
+    go(page,FORUM+"/forumdisplay.php?fid=2","MyBB employee board")
+    thread=page.locator("a").filter(has_text="I had problems with the Pollution API").first
+    ok(thread.count()==1,"MyBB seeded thread visible"); thread.click()
+    ok("showthread.php" in page.url and "proxy_history.txt" in page.locator("body").inner_text(),"MyBB thread and attachment")
+    direct=page.request.get(FORUM+"/uploads/proxy_history.txt"); ok(direct.status in (403,404),"MyBB blocks direct attachment URL")
+    attachment=page.locator('a[href*="attachment.php?aid="]').first; ok(attachment.count()==1,"MyBB attachment handler link")
+    with page.expect_download(timeout=20000) as info: attachment.click()
+    dl=info.value; ok(dl.suggested_filename=="proxy_history.txt","MyBB authenticated attachment download")
+    shot(page,"forum-thread.png")
+
+    print("[3/3] Developer portal",flush=True)
+    guest=p.request.new_context()
+    ok(guest.get(DEV+"/health.php").status==401,"Developer Basic Auth required"); guest.dispose()
+    dc=browser.new_context(viewport={"width":1440,"height":1000},http_credentials={"username":"developers_group","password":"r0cket","origin":DEV})
+    dc.route("https://fonts.googleapis.com/**",lambda r:r.abort()); dc.route("https://fonts.gstatic.com/**",lambda r:r.abort())
+    dp=dc.new_page(); dp.on("pageerror",lambda e:errors.append(str(e)))
+    go(dp,DEV+"/login.php","Developer login"); styles(dp,"Developer"); ok("?>" not in dp.locator("body").inner_text(),"Developer login no PHP artifact")
+    dp.locator('[name="username"]').fill("invalid-user"); dp.locator('[name="password"]').fill("invalid-password")
+    dp.get_by_role("button",name="Continue").click(); ok("could not be authenticated" in dp.locator("body").inner_text(),"Developer invalid login feedback")
+    dp.locator('[name="username"]').fill("developer"); dp.locator('[name="password"]').fill("DeveloperPortal2022!")
+    dp.get_by_role("button",name="Continue").click(); dp.wait_for_url("**/index.php?page=home")
+    ok("Integration overview" in dp.locator("body").inner_text() and "Pollution API" in dp.locator("body").inner_text(),"Developer overview")
+    ok(re.search(r"TTP\{[a-z2-7]{16}\}",dp.locator("body").inner_text()) is not None,"Developer Web Flag business record")
+    ok("?>" not in dp.locator("body").inner_text(),"Developer overview no PHP artifact")
+    dp.locator("td code").evaluate_all("(n)=>n.forEach(x=>x.textContent='[redacted]')")
+    layout(dp,"Developer overview"); shot(dp,"developer-overview-redacted.png")
     for name,heading in [("Projects","Project directory"),("API docs","API documentation"),("Status","Service status"),("Account","Developer profile")]:
-        dp.get_by_role("link",name=name,exact=True).click()
-        ok(heading in dp.locator("body").inner_text(),name+" navigation")
-        dp.screenshot(path=str(OUT/("developer-"+name.lower().replace(" ","-")+".png")),full_page=True)
+        dp.get_by_role("link",name=name,exact=True).click(); ok(heading in dp.locator("body").inner_text(),"Developer "+name)
+        ok("?>" not in dp.locator("body").inner_text(),"Developer "+name+" no PHP artifact")
+        layout(dp,"Developer "+name); no_placeholders(dp,"Developer "+name)
+        shot(dp,"developer-"+name.lower().replace(" ","-")+".png")
+    dp.get_by_role("link",name="Sign out",exact=True).click(); dp.wait_for_url("**/login.php")
+    dp.goto(DEV+"/index.php?page=home"); ok(dp.url.endswith("/login.php"),"Developer logout invalidates session")
+    ok(not errors,"No uncaught browser JavaScript errors")
+    report=["Pollution desktop Chromium review","Viewport: 1440x1000","Scope: Collect, MyBB registration/login/thread/attachment, Developer Basic Auth/login/navigation/logout","Web Flag values excluded from screenshots.",*[ "PASS: "+x for x in checks ],"Total checks: "+str(len(checks)),"Result: PASS"]
+    (OUT/"pollution-desktop-review-report.txt").write_text("\n".join(report)+"\n")
     print("POLLUTION DESKTOP REVIEW PASS",len(checks),"checks",flush=True)
-    ctx.close()
-    browser.close()
+    dc.close(); ctx.close(); browser.close()
