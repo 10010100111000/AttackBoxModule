@@ -76,7 +76,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 9
+## Partial — 7
 
 | Lab | Existing evidence / reason still open |
 |---|---|
@@ -112,7 +112,8 @@ This tracker separates completed work from partial evidence rather than counting
 - CodePartTwo is complete on this branch; its landing/auth/dashboard fixes and real desktop-browser acceptance passed CI #105.
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
-- Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the branch is now 88 commits ahead and 0 behind `main`.
+- Health is complete on this branch; desktop browser, normal-business and all three player-side Flag stages passed CI #47684062468. Artificial remains partial while existing PR #225 is open; continue with Imagery next.
+- Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the branch is now 97 commits ahead and 0 behind `main`.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
