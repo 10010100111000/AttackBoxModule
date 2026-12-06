@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}OAuth Connections{% endblock %}
+{% block content %}
+<h1>Connected identity</h1>
+<p>Connect an authorization account to sign in with that identity in the future.</p>
+<p><a class="button" href="{{ url_for('oauth_connect') }}">Connect account</a></p>
+<p><a href="{{ url_for('oauth_login') }}">Sign in with an authorization account</a></p>
+{% endblock %}

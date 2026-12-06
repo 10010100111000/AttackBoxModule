@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Oouch Community{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Oouch Community</h1>
+  <p>Connect your account, share updates and contact the site administration team.</p>
+  {% if current_user.is_authenticated %}
+    <p><a class="button" href="{{ url_for('profile') }}">Open your profile</a></p>
+  {% else %}
+    <p><a class="button" href="{{ url_for('register') }}">Create an account</a> <a href="{{ url_for('login') }}">Sign in</a></p>
+  {% endif %}
+</section>
+<section class="columns">
+  <article><h2>Community</h2><p>Manage your account and keep your contact details up to date.</p></article>
+  <article><h2>Connected accounts</h2><p>Use the authorization service to connect an external identity.</p></article>
+  <article><h2>Support</h2><p>Send a message to the site administration team through the contact form.</p></article>
+</section>
+{% endblock %}

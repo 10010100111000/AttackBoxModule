@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<h1>Contact the administrator</h1>
+<p>Messages are forwarded to the site administrator for review.</p>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <label>{{ form.message.label }}{{ form.message(rows=7) }}</label>
+  {{ form.submit(class_="button") }}
+</form>
+{% endblock %}
