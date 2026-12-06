@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
-> Catalog baseline synced with `main` at `dcd53c6d382675fe2393caf85f9982cd9ba4a78e` (2026-12-06). The audit branch includes this main head as its second merge parent.
+> Catalog baseline synced with `main` at `5da759608d547d48a413888ea99f5a3c42cd98e8` (2026-12-07). The audit branch contains the current main head as a merge parent.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -22,11 +22,11 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 |---|---:|---|
 | Reviewed | 44 | 37 reviews already in main plus BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health and Imagery completed on this working branch. Do not repeat this work without a concrete regression. |
 | Partial | 6 | Some page/business-flow evidence exists, but review against the full standard above is incomplete. |
-| Not reviewed | 10 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution Lab. |
-| **Not fully complete** | **16** | Partial + Not reviewed. |
-| **Total in main** | **60** | Includes the newly merged HTB Pollution Lab. |
+| Not reviewed | 11 | No reliable prior frontend-review evidence found in the merged main history, including the newly added Pollution and Expressway Labs. |
+| **Not fully complete** | **17** | Partial + Not reviewed. |
+| **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution was added to `main` on Dec 6 and is included in the 60-Lab catalog; its frontend review has not yet started.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline; neither has completed frontend review.
 
 ## Reviewed — 44
 
@@ -98,6 +98,7 @@ This tracker separates completed work from partial evidence rather than counting
 - Bike
 - Codify
 - Down
+- Expressway
 - Funnel
 - Outbound
 - Precious
@@ -114,7 +115,7 @@ This tracker separates completed work from partial evidence rather than counting
 - PR #227 was closed without merging after its relevant UI changes were transferred to this branch; its Reviews placeholder was deliberately not adopted because the route does not exist.
 - Delivery is complete on this branch; its landing-page ticket-status route is corrected and all three application interfaces pass desktop Chromium acceptance.
 - Health and Imagery are complete on this branch. Imagery's desktop browser, target-local admin reviewer, full three-Flag player chain and restart checks passed CI #47689947105. Artificial remains partial while PR #225 is open; continue with Nocturnal next and do not create a per-Lab PR.
-- Main is synchronized into this branch through merge commit `ca41fca6df98c02be54e67049d51915d3daa11fb`; the current `main` head is an ancestor of this audit branch (0 commits behind). The new Pollution Lab is included in the not-reviewed inventory.
+- Main is synchronized into this branch through merge commit `4b55bb752635903401e017fb3eb0f7082c81e836`; current `main` head `5da759608d547d48a413888ea99f5a3c42cd98e8` is an ancestor of this audit branch (0 commits behind). Pollution and Expressway are both included in the not-reviewed inventory.
 - PR #243 was closed without merging so there is no per-Lab PR. Its changes were retained on this branch.
 - Continue by adding each Lab's review/fixes/tests and updating this file in the same branch.
 - Open **one consolidated PR only after the batch is complete**.
