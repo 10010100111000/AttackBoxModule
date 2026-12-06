@@ -1,7 +1,7 @@
 import express from 'express';
 import { db, hashPassword, verifyPassword } from './db.js';
 import { loadSession, rotateSession, destroySession, setMobileVerified, clearMobileVerified, requireCsrf, requireStudent, requireActive, requireRole } from './security.js';
-import { sendOtp, verifyOtp, getTestInbox } from './sms.js';
+import { sendOtp, verifyOtp, getTestInboxForSession } from './sms.js';
 
 const app=express();
 app.disable('x-powered-by');
@@ -227,34 +227,35 @@ app.post('/portal/green-channel',requireActive,requireStudent,requireCsrf,(req,r
 
 app.get('/portal/phone-change',requireActive,requireStudent,(req,res)=>{
   const s=getStudent(req.user.id),masked=s.phone.slice(0,3)+'****'+s.phone.slice(-4);
-  const sendForm=form(req,'/portal/phone-change/send','<p>当前绑定手机号：<strong>'+h(masked)+'</strong></p>','发送验证短信');
-  const verifyForm=form(req,'/portal/phone-change/verify',field('短信验证码','code'),'验证手机号');
+  const sendForm=form(req,'/portal/phone-change/send',field('新手机号','new_phone','','tel')+'<p>当前绑定手机号：<strong>'+h(masked)+'</strong></p>','发送验证短信');
+  const verifyForm=form(req,'/portal/phone-change/verify',field('新手机号','new_phone','','tel')+field('短信验证码','code'),'验证新手机号');
   const completeForm=form(req,'/portal/phone-change/complete',
-    '<p>本次提交账号：<strong>'+h(s.student_no)+'</strong></p><input type="hidden" name="student_no" value="'+h(s.student_no)+'"><input type="hidden" name="phone" value="'+h(s.phone)+'">',
+    '<p>当前提交账号：<strong>'+h(s.student_no)+'</strong></p><input type="hidden" name="student_no" value="'+h(s.student_no)+'"><input type="hidden" name="new_phone" value="'+h(req.session.verifiedPhone||'')+'">',
     '确认更换绑定手机号');
-  page(req,res,'手机号变更','<h1>手机号变更申请</h1><p class="lead">请先验证当前登记手机号，再确认本次变更申请。</p><div class="panel narrow"><h2>第一步：发送验证码</h2>'+sendForm+'<h2>第二步：验证手机号</h2>'+verifyForm+'<h2>第三步：提交变更</h2>'+completeForm+'</div>');
+  page(req,res,'手机号变更','<h1>手机号变更申请</h1><p class="lead">请先向新手机号发送验证码，验证成功后再提交变更申请。</p><div class="panel narrow"><h2>第一步：验证新手机号</h2>'+sendForm+verifyForm+'<h2>第二步：确认变更</h2>'+completeForm+'</div>');
 });
 app.post('/portal/phone-change/send',requireActive,requireStudent,requireCsrf,async(req,res)=>{
-  const s=getStudent(req.user.id);
+  const phone=String(req.body.new_phone||'').trim();
+  if(!/^1\d{10}$/.test(phone))return page(req,res,'手机号格式错误',alert('请输入有效的新手机号。','error'),400);
   try{
-    await sendOtp(s.phone,'orientation-phone-change',req.user.id,req.session.tokenHash);
+    await sendOtp(phone,'orientation-phone-change',req.user.id,req.session.tokenHash);
     audit(req,'phone_change_otp_sent',req.user.id);
-    page(req,res,'验证码已发送',alert('验证码已发送至当前绑定手机号。','success')+'<a href="/portal/phone-change">返回手机号变更</a>');
+    page(req,res,'验证码已发送',alert('验证码已发送至新手机号。','success')+'<a href="/portal/phone-change">返回手机号变更</a>');
   }catch(error){page(req,res,'发送失败',alert(h(error.message),'error')+'<a href="/portal/phone-change">返回</a>',400);}
 });
 app.post('/portal/phone-change/verify',requireActive,requireStudent,requireCsrf,(req,res)=>{
-  const s=getStudent(req.user.id),code=String(req.body.code||'').trim();
-  const challenge=verifyOtp(s.phone,'orientation-phone-change',code,req.user.id,req.session.tokenHash);
+  const phone=String(req.body.new_phone||'').trim(),code=String(req.body.code||'').trim();
+  const challenge=verifyOtp(phone,'orientation-phone-change',code,req.user.id,req.session.tokenHash);
   if(!challenge)return page(req,res,'验证失败',alert('验证码无效、已过期或已使用。','error')+'<a href="/portal/phone-change">返回</a>',400);
-  setMobileVerified(req,req.user.id,s.phone,challenge.id);
+  setMobileVerified(req,req.user.id,phone,challenge.id);
   audit(req,'phone_change_otp_verified',req.user.id);
-  page(req,res,'验证完成',alert('当前手机号验证成功，请继续提交变更申请。','success')+'<a href="/portal/phone-change">继续办理</a>');
+  page(req,res,'验证完成',alert('新手机号验证成功，请继续提交变更申请。','success')+'<a href="/portal/phone-change">继续办理</a>');
 });
 app.post('/portal/phone-change/complete',requireActive,requireStudent,requireCsrf,(req,res)=>{
   const studentNo=String(req.body.student_no||'').trim();
-  const phone=String(req.body.phone||'').trim();
+  const phone=String(req.body.new_phone||'').trim();
   if(!req.session.mobileVerified||req.session.verifiedPhone!==phone||!req.session.verifiedChallengeId)
-    return page(req,res,'变更失败',alert('请先完成当前手机号验证。','error'),403);
+    return page(req,res,'变更失败',alert('请先完成新手机号验证。','error'),403);
   const challenge=db.prepare('SELECT id FROM otp_challenges WHERE id=? AND account_id=? AND session_hash=? AND phone=? AND purpose=? AND consumed_at IS NOT NULL AND expires_at>=?')
     .get(req.session.verifiedChallengeId,req.user.id,req.session.tokenHash,phone,'orientation-phone-change',Date.now());
   if(!challenge)return page(req,res,'变更失败',alert('手机号验证状态已失效，请重新验证。','error'),403);
@@ -266,6 +267,7 @@ app.post('/portal/phone-change/complete',requireActive,requireStudent,requireCsr
   clearMobileVerified(req);
   page(req,res,'手机号变更已提交',alert('手机号变更申请已处理。','success')+'<a href="/portal">返回个人迎新</a>');
 });
+
 app.get('/staff',requireRole('admissions','counselor','finance','checkin','admin'),(req,res)=>{
   const counts=db.prepare("SELECT COUNT(*) total,SUM(CASE WHEN online_status='online_complete' THEN 1 ELSE 0 END) complete,SUM(CASE WHEN onsite_status='registered' THEN 1 ELSE 0 END) registered FROM students").get();
   const actions={admissions:'查看录取数据与激活状态',counselor:'审核本学院新生资料',finance:'核验缴费与绿色通道申请',checkin:'办理现场身份核验',admin:'查看全校迎新办理状态'};
@@ -323,11 +325,9 @@ app.get('/staff/audit',requireRole('admin'),(req,res)=>{
   page(req,res,'操作审计','<h1>工作人员操作审计</h1>'+table(['时间','操作人','角色','动作','对象 ID','详情'],rows.map(r=>[h(r.created_at),h(r.display_name||'系统'),h(roleNames[r.actor_role]||r.actor_role),h(r.action),h(r.target_account_id||''),h(r.details)])));
 });
 app.get('/lab/sms-inbox',requireStudent,(req,res)=>{
-  const s=getStudent(req.user.id);
-  const rows=getTestInbox(s.phone);
-  const masked=s.phone.slice(0,3)+'****'+s.phone.slice(-4);
-  page(req,res,'实验短信收件箱','<h1>实验短信收件箱</h1><p class="lead">仅展示当前登录账号登记手机号的隔离测试短信，不会读取其他新生的短信。</p><div class="notice">当前账号手机号：'+h(masked)+'</div>'+
-    (rows.length?table(['时间','短信内容'],rows.map(m=>[new Date(m.created_at).toLocaleString('zh-CN'),h(m.body)])):alert('当前账号暂无测试短信。')));
+  const rows=getTestInboxForSession(req.user.id,req.session.tokenHash);
+  page(req,res,'实验短信收件箱','<h1>实验短信收件箱</h1><p class="lead">仅展示当前登录账号在当前会话中触发的隔离测试短信。</p>'+
+    (rows.length?table(['号码','时间','短信内容'],rows.map(m=>[h(m.phone.slice(0,3)+'****'+m.phone.slice(-4)),new Date(m.created_at).toLocaleString('zh-CN'),h(m.body)])):alert('当前会话暂无测试短信。')));
 });
 app.use((req,res)=>page(req,res,'页面不存在',alert('没有找到这个页面。','error')+'<a href="/">返回首页</a>',404));
 app.use((error,req,res,next)=>{
