@@ -49,8 +49,7 @@ RUN set -eux; \
       --with-logfac=authpriv \
       --disable-nls; \
     make -j2; \
-    make install DESTDIR=/out; \
-    # Keep each upstream build's generated sudo.conf and plugin paths unchanged.
+    make install DESTDIR=/out
 
 FROM debian:trixie-slim
 ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC
