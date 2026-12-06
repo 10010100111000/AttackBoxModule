@@ -6,4 +6,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir requests
 WORKDIR /tests
 COPY acceptance.py /tests/acceptance.py
+RUN grep -q "direct_upload = requests.get" /tests/acceptance.py
 ENTRYPOINT ["python", "/tests/acceptance.py"]
