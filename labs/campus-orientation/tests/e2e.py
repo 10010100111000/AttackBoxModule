@@ -77,6 +77,50 @@ def main():
     assert "许明澈" in legacy_portal
     _,legacy_messages=request(legacy,"/portal/messages")
     assert DEFAULT_FLAG in legacy_messages
+    assert PHONE_BINDING_FLAG not in legacy_messages
+
+    # Complete the second Challenge through the normal browser-facing routes.
+    new_phone="13800000077"
+    _,phone_page=request(legacy,"/portal/phone-change")
+    request(legacy,"/portal/phone-change/send",{
+        "_csrf":csrf(phone_page),"new_phone":new_phone
+    })
+    _,inbox=request(legacy,"/lab/sms-inbox")
+    phone_codes=re.findall(r"验证码为\\s*(\\d{6})",inbox)
+    assert phone_codes, "phone-change OTP must arrive in this browser session"
+    _,phone_page=request(legacy,"/portal/phone-change")
+    request(legacy,"/portal/phone-change/verify",{
+        "_csrf":csrf(phone_page),"new_phone":new_phone,"code":phone_codes[0]
+    })
+    _,phone_page=request(legacy,"/portal/phone-change")
+    request(legacy,"/portal/phone-change/complete",{
+        "_csrf":csrf(phone_page),"student_no":"20261234567893","new_phone":new_phone
+    })
+
+    # Use the public admission number in the ordinary password recovery flow.
+    _,reset_page=request(legacy,"/forgot-password")
+    request(legacy,"/forgot-password/send",{
+        "_csrf":csrf(reset_page),"student_no":"20261234567893","phone":new_phone
+    })
+    _,inbox=request(legacy,"/lab/sms-inbox")
+    reset_codes=re.findall(r"验证码为\\s*(\\d{6})",inbox)
+    assert reset_codes, "target recovery OTP must arrive in this browser session"
+    _,reset_page=request(legacy,"/forgot-password")
+    _,reset_result=request(legacy,"/forgot-password/complete",{
+        "_csrf":csrf(reset_page),"student_no":"20261234567893","phone":new_phone,
+        "code":reset_codes[0],"new_password":"TTP-Target-Recovered-2026!",
+        "confirm_password":"TTP-Target-Recovered-2026!"
+    })
+    assert "密码已更新" in reset_result
+
+    _,legacy_messages=request(legacy,"/portal/messages")
+    assert PHONE_BINDING_FLAG not in legacy_messages
+    target=browser()
+    login(target,"20261234567893","TTP-Target-Recovered-2026!")
+    _,target_portal=request(target,"/portal")
+    assert "唐予安" in target_portal
+    _,target_messages=request(target,"/portal/messages")
+    assert PHONE_BINDING_FLAG in target_messages
     assert PHONE_BINDING_FLAG not in legacy_messages, "another student's private Flag must not leak into the legacy account"
 
     victim=browser()
