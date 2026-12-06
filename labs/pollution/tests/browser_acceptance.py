@@ -1,7 +1,7 @@
 from pathlib import Path
 import secrets
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 from playwright.sync_api import sync_playwright
 
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
@@ -93,8 +93,9 @@ with sync_playwright() as p:
     ok(attachment.count()==1,"MyBB thread exposes the protected attachment handler")
     shot(page,"pollution-forum-thread-desktop.png")
     direct=page.request.get(FORUM+"/uploads/proxy_history.txt"); ok(direct.status in (403,404),"MyBB blocks direct attachment URL")
-    with page.expect_response(lambda response: "attachment.php?aid=" in response.url) as info: attachment.click()
-    response=info.value; body=response.body()
+    href=attachment.get_attribute("href") or ""
+    response=page.request.get(urljoin(FORUM+"/",href),timeout=20000)
+    body=response.body()
     ok(response.status==200 and b"<items" in body,"MyBB authenticated attachment returns the real Burp XML")
     print("[3/3] Developer portal",flush=True)
     guest=p.request.new_context()
