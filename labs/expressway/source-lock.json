@@ -72,11 +72,21 @@
       }
     ],
     "sudoers_host_policy": {
-      "host_aliases": [
-        "offramp.expressway.htb"
+      "host_aliases": {
+        "SERVERS": [
+          "expressway.htb",
+          "offramp.expressway.htb"
+        ],
+        "PROD": [
+          "expressway.htb"
+        ]
+      },
+      "original_rules": [
+        "ike SERVERS, !PROD = NOPASSWD:ALL",
+        "ike offramp.expressway.htb = NOPASSWD:ALL"
       ],
       "current_host": "expressway.htb",
-      "intended_policy": "ike has passwordless root permissions only on offramp.expressway.htb; there is no matching ike rule for expressway.htb"
+      "intended_policy": "The explicit !PROD exclusion denies ike passwordless sudo on expressway.htb; the same account receives passwordless root on offramp.expressway.htb. The explicit offramp rule is redundant but preserved from the source sudoers file."
     },
     "root_paths": [
       {
@@ -119,7 +129,7 @@
     "The original ike-scan output reports XAUTH and Dead Peer Detection vendor IDs. The strongSwan implementation may advertise additional NAT-T/fragmentation capabilities that are not asserted as original machine observations.",
     "The strongSwan responder uses a wildcard PSK selector because IKEv1 Aggressive Mode PSK lookup occurs before the initiator identity is decrypted. This preserves the intended real hash-capture behavior while keeping the server identity fixed as ike@expressway.htb.",
     "strongSwan disables IKEv1 Aggressive Mode with PSK by default. The isolated Lab explicitly sets i_dont_care_about_security_and_use_aggressive_mode_psk=yes to reproduce the source machine's weak negotiation; this setting must never be used for production VPNs.",
-    "Sudoers host lists are comma-separated alternatives, not an AND expression. The ike rule is therefore scoped to the single OFFRAMP host alias; adding a negated PROD alias with a comma would accidentally grant access on the current host too."
+    "The sudoers file preserves the source machine's SERVERS and PROD Host_Alias definitions, the explicit !PROD exclusion, and the redundant explicit offramp rule. The negative PROD match is essential: it excludes the current production host while leaving offramp authorized."
   ],
   "references": [
     "https://www.hackthebox.com/machines/expressway",
