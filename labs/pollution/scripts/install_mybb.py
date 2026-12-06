@@ -41,8 +41,7 @@ def main():
     }, "table creation")
     post({"action": "populate_tables"}, "default data")
     post({"action": "templates"}, "theme installation")
-    post({
-        "action": "configuration",
+    board_fields = {
         "bbname": "Collect Employee Forum",
         "bburl": "http://forum.collect.htb",
         "websitename": "Collect",
@@ -50,7 +49,8 @@ def main():
         "cookiedomain": ".collect.htb",
         "cookiepath": "/",
         "contactemail": "support@collect.htb",
-    }, "board configuration")
+    }
+    post({"action": "configuration"}, "board configuration form")
     admin_password = secrets.token_urlsafe(24)
     admin_fields = {
         "bbname": "Collect Employee Forum",
@@ -65,7 +65,9 @@ def main():
         "adminpass2": admin_password,
         "adminemail": "forumadmin@collect.htb",
     }
-    post({"action": "adminuser", **admin_fields}, "administrator form")
+    admin_response = post({"action": "adminuser", **board_fields, **admin_fields}, "administrator form and settings creation")
+    if "Inserted" not in admin_response or "settings" not in admin_response:
+        raise RuntimeError("MyBB installer did not create the board settings; inspect configuration errors")
     post({"action": "final", **admin_fields}, "final setup")
     print("[mybb-install] finished", flush=True)
 
