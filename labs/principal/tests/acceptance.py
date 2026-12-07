@@ -255,7 +255,7 @@ def check_ssh_chain():
 
         status, ca_fingerprint, error = ssh_command(client, "ssh-keygen -lf /opt/principal/ssh/ca.pub")
         require(
-            status == 0 and "RSA 4096" in ca_fingerprint,
+            status == 0 and ca_fingerprint.strip().startswith("4096 ") and "(RSA)" in ca_fingerprint,
             "the exposed SSH CA is the original RSA 4096-bit key type"
         )
         status, ca_readme, error = ssh_command(client, "cat /opt/principal/ssh/README.txt")
