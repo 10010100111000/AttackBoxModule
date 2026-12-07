@@ -11,4 +11,12 @@ This Lab packages or installs the following upstream components:
 
 MinIO server and client binaries are fetched from their upstream GitHub release assets and checked against the SHA-256 sidecar published for each release. The OpenSSH source archive is checked against the SHA-256 value published in upstream release notes.
 
-MinIO community server and client are AGPL-3.0 software. This notice is not a substitute for providing the corresponding license text and source-code offer where required. The source URLs above identify the exact upstream source revisions used by this Lab.
+## License texts and source availability
+
+License texts are included in `licenses/`:
+
+- `licenses/AGPL-3.0-MinIO.txt` — MinIO Server and MinIO Client.
+- `licenses/Apache-2.0-Facter.txt` — Facter.
+- `licenses/MIT-Camaleon-CMS.txt` — Camaleon CMS.
+
+MinIO Server and MinIO Client are distributed under AGPL-3.0. The corresponding complete source is available at the exact upstream revisions used by this Lab: https://github.com/minio/minio/tree/07c3a429bfed433e49018cb0f78a52145d4bedeb and https://github.com/minio/mc/tree/7394ce0dd2a80935aded936b09fa12cbb3cb8096. These source revisions are unmodified; this Lab downloads the official release binaries and verifies their published SHA-256 sidecars. Retain these source and license references with any image redistribution and satisfy AGPL-3.0 requirements for the distribution method.
