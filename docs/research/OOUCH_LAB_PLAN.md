@@ -1,6 +1,6 @@
 # Oouch Lab Reconstruction Plan
 
-**Status:** runtime implementation is in progress on `lab/htb-oouch`; image build, service smoke and full player-path E2E are pending.
+**Status:** full runtime and three-stage player path are implemented on `lab/htb-oouch`. Dedicated CI Run #68 passed the normal application workflows, OAuth/SSH/D-Bus chain, Flag boundaries, filesystem visibility checks and generated writeup consistency. A follow-up run is recording image size and runtime footprint.
 **Selected source:** HTB Oouch (Linux / Hard, released 2020-02-29).
 **Primary source:** https://herolab.usd.de/hack-the-box-oouch-writeup/
 **Official synopsis:** https://www.hackthebox.com/machines/oouch
@@ -162,37 +162,49 @@ The original host SSH account qtc and the consumer-container qtc account cannot 
 
 Using one database daemon instead of two database containers is a deployment consolidation, not a claim about the original topology. Keep the application schemas/users separate. If memory/footprint becomes excessive, measure before removing components or changing the database model.
 
-## Planned Challenge and Flag boundaries
+## Challenge and Flag boundaries
 
-Do not finalize Challenge Markdown or Flag positions before the full player path is implemented and tested. Provisional boundaries:
-1. Web/OAuth: complete both CSRF trust failures, retrieve the SSH private key, and read the administrator document Flag.
-2. User: authenticate as qtc over public SSH and retrieve the User Flag.
-3. Internal pivot: use qtc's second private key to SSH to the loopback-only qtc-app account, matching the original application-container hop without creating a second Docker namespace.
-4. Root: use the uWSGI socket to reach the Flask www-data execution context, call the private system D-Bus, and obtain target-container UID 0.
+The three cumulative Challenges are now created and their answers are synchronized with the immutable 0.1.0 release manifest:
+1. **Oouch Web:** exploit the Consumer account-link CSRF, log in as the local qtc Consumer account through the attacker's Authorization identity, and read the administrator Documents Web Flag.
+2. **Oouch User:** use the developer application-registration credentials, exploit the Authorization server's GET approval CSRF, exchange the authorization code, retrieve qtc's SSH private key through `/api/get_ssh/`, authenticate over public SSH and read the User Flag.
+3. **Oouch Root:** use qtc's second private key to reach the loopback-only qtc-app account, forge the qtc Flask session and CSRF token, submit a raw uWSGI request with a crafted `REMOTE_ADDR`, trigger the private D-Bus command injection, and obtain target-container UID 0.
+
+Challenge files:
+- `challenges/oouch-web/Oouch Web.md`
+- `challenges/oouch-user/Oouch User.md`
+- `challenges/oouch-root/Oouch Root.md`
+
+The master technical writeup is `labs/oouch/writeup.md`; the generated Challenge writeups are checked by `scripts/sync_challenge_writeups.py --check`.
 
 The Web and integrated Challenges may share earlier versioned Flags according to the repository's existing cumulative Challenge model. Do not create artificial Flags for the intermediate uWSGI identity if it is not a separate meaningful trust boundary.
 
 ## Reliability and correctness gates
 
-- Make the administrator URL visitor deterministic. The original author documented an unreliable 0.1-second HTTP request timeout that sometimes prevented CSRF links from being sent. Do not reproduce that accidental timing bug; retain the same browser/session trust behavior with reliable request delivery.
-- Keep OAuth state and CSRF validation flaws at the actual server handlers, not hard-coded payload routes.
-- Preserve one-time authorization codes, redirect URI matching and real token exchange behavior.
-- Preserve normal account registration, login, profile, account-link and document flows.
-- Ensure the authorization code is not consumed by the player's own connection attempt before the admin bot visits it.
-- Ensure the OAuth callback and bot cookie/session scope are faithful to the documented intended path. Do not reproduce the author's unintended session-cookie leakage shortcut as the main solution.
-- Verify the exact SSH key is returned only through the real vulnerable API flow.
-- Verify uWSGI socket ownership/mode and that the Flask worker runs as www-data.
-- Verify the consumer SECRET_KEY is present in the readable source, the qtc session is forgeable only through the real Flask signing mechanism, and the forged CSRF token passes Flask-WTF validation.
-- Verify the D-Bus service is owned by root, only www-data can call it, and qtc-app cannot call it directly.
-- Verify the final Root Flag remains root-only; the CI acceptance test uses a separate root-owned marker and does not expose the flag to qtc-app.
-- Keep --cap-drop=ALL, no-new-privileges, no host mounts and no Docker socket. Do not add NET_ADMIN merely to make the original iptables side effect appear to work.
+All functional gates below passed in [Oouch Lab acceptance Run #68](https://github.com/10010100111000/AttackBoxModule/actions/runs/47749576299):
 
-## Outstanding source and implementation questions
+- The administrator URL visitor is deterministic and uses separate Consumer and Authorization sessions. The original author's unreliable short timeout is not reproduced.
+- OAuth state and CSRF flaws remain in the real application handlers, not hard-coded exploit endpoints.
+- One-time authorization codes, redirect URI matching and real token exchange behavior are exercised.
+- Normal Consumer and Authorization registration, login, profile update, home/about, contact, access-control and logout flows are exercised.
+- The first callback remains unused until the administrator Consumer session visits it; the second authorization callback is delivered to the attacker-controlled redirect sink.
+- The OAuth bot cookie/session scope is host-specific; no cross-host session-cookie leakage shortcut is used.
+- The exact qtc SSH private key is returned only through the real vulnerable OAuth resource API.
+- Both SSH keys authenticate to the expected qtc and qtc-app Unix accounts.
+- The uWSGI socket mode, www-data worker identity and raw uWSGI request path are verified.
+- The readable Consumer source exposes the Flask secret as intended; the forged session and Flask-WTF CSRF token pass the real handler.
+- The D-Bus service is root-owned; www-data can call it; qtc-app cannot call it directly.
+- The Root Flag remains root-only. The player-controlled injection copies it to a root-owned temporary file, and the Flag is compared with the release manifest through the SSH path.
+- The final target has no host D-Bus socket, Docker socket, host mounts, privileged mode, host networking or NET_ADMIN. The target root boundary is container-local.
 
-1. Confirm the Django, Django OAuth Toolkit, Nginx, vsftpd and MySQL versions. The public writeup confirms the architecture but not all package versions.
-2. Confirm whether the original authorization server uses the same database schema/version as the consumer; keep schemas logically separate regardless.
-3. Determine which application pages/assets can be recovered from public screenshots and which must be rebuilt. The original application source is not currently known to be public.
-4. Verify whether the original D-Bus daemon's host socket is shared into the consumer container or accessed by another documented mechanism. The runtime adaptation avoids that host integration entirely.
+The CI harness and README are not baked into the player image. CI copies the harness into the disposable test container only after checking that the player cannot read it or internal service credentials.
+
+## Remaining source questions and measured-runtime follow-up
+
+1. The original Django and Django OAuth Toolkit versions are not confirmed by primary sources. The pinned Django 2.2.28 / Django OAuth Toolkit 1.2.0 pair is explicitly a compatibility reconstruction choice.
+2. The original MySQL server version and vsftpd version are not confirmed. The Lab uses the Debian Buster archive packages and records the uncertainty in `source-lock.json`.
+3. The original application source and reusable frontend templates/assets were not found in the reviewed public sources. The Lab's application code and templates are original reconstructions; no third-party theme or asset pack is vendored.
+4. The original host-level D-Bus integration is documented by the author's writeup. The Lab deliberately replaces it with a private target-local system bus to avoid exposing Worker host interfaces.
+5. Run #68 completed functional acceptance. A follow-up CI run records compressed/uncompressed image size, startup time, runtime memory, process count and listeners before the final production handoff.
 5. Build and measure the one-container topology before committing to it. Record compressed image size, runtime memory, PIDs, startup time and all exposed/internal listeners.
 
 ## References
