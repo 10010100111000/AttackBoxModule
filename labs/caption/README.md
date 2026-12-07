@@ -57,6 +57,14 @@ Run the in-container normal-business and proxy checks with:
 
     docker exec caption /opt/caption/scripts/smoke-test.sh
 
+## Independent desktop browser review
+
+`.github/workflows/caption-frontend-review.yml` builds the same target image and runs a separate Chromium client at a 1440×1000 desktop viewport. It covers portal login, operator and supervisor navigation, firewall/router filtering, support-ticket creation and persistence, role boundaries, GitBucket login and both private repository pages. It uses synthetic support data and does not execute vulnerability payloads or read Flag values.
+
+Final run [#47789104378](https://github.com/10010100111000/AttackBoxModule/actions/runs/47789104378) passed all 79 checks. Screenshots and the check report were uploaded; login, operator/supervisor dashboards, firewall inventory and the support-ticket detail screenshots were inspected.
+
+The Varnish 6.6.2 build now downloads from the release archive path and verifies the published SHA-256 before compiling. This keeps the real pinned Varnish version; it does not replace the cache component.
+
 ## Validation state
 
 **Validated on `lab/htb-caption`**
