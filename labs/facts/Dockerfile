@@ -73,7 +73,6 @@ FROM nginx:1.26.3-bookworm AS nginx
 FROM ruby:3.3.7-bookworm AS runtime
 ENV RAILS_ENV=production \
     RACK_ENV=production \
-    SECRET_KEY_BASE=ttp-facts-lab-static-secret-key-base-not-for-production \
     BUNDLE_WITHOUT=development:test \
     BUNDLE_PATH=/opt/factsapp/vendor/bundle \
     HOME=/root
