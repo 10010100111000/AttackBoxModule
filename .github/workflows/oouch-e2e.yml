@@ -62,6 +62,7 @@ jobs:
           curl --fail --silent --show-error --max-time 5 -H 'Host: consumer.oouch.htb' http://127.0.0.1:5000/health
           curl --fail --silent --show-error --max-time 5 -H 'Host: authorization.oouch.htb' http://127.0.0.1:8000/
           docker exec oouch-target sh -ec 'for port in 21 22 5000 8000 2222; do nc -z -w 2 127.0.0.1 "$port"; done'
+          docker exec oouch-target sh -ec 'stat -c "FTP jail: %U:%G %a %n" /srv/ftp /srv/ftp/project.txt; printf "QUIT\\r\\n" | nc -w 2 127.0.0.1 21'
           ftp_file=$(docker exec oouch-target curl --fail --silent --show-error --user 'anonymous:anonymous' ftp://127.0.0.1/project.txt)
           printf '%s\\n' "$ftp_file"
           printf '%s\\n' "$ftp_file" | grep -Fq 'Flask -> Consumer'
