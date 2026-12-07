@@ -14,7 +14,7 @@ Primary references:
 
 | Stage | Real boundary | Flag |
 |---|---|---|
-| Web | Public JWKS -> JWE containing an unsigned compact PlainJWT (alg:none) -> real vulnerable pac4j-jwt JwtAuthenticator -> protected administrator API | Web |
+| Web | Public JWKS -> RSA-OAEP-256/A256GCM JWE containing raw JSON claims -> real vulnerable pac4j-jwt JwtAuthenticator -> protected administrator API | Web |
 | Credential disclosure | Admin user roster and settings disclose svc-deploy role, encryptionKey reused as OS password, and SSH CA path | Optional separate discovery flag only if it adds a meaningful objective; do not add a forced flag |
 | SSH foothold | Real OpenSSH password authentication as svc-deploy using the leaked value | User |
 | Root | svc-deploy belongs to deployers and can read the real SSH user CA private key; sshd trusts its public key via TrustedUserCAKeys; sign a short-lived cert with principal root | Root |
@@ -24,7 +24,7 @@ Primary references:
 - One target image/container; Java web service and OpenSSH are real processes.
 - Do not fake SSH, shell sessions, certificate validation, JWT parsing, or Flag responses.
 - Keep pac4j-jwt 6.0.3 as the vulnerable target dependency and use 6.3.3 only as a patched regression control.
-- Fix the player PoC to wrap a compact unsigned PlainJWT as the JWE plaintext; do not substitute compact alg=none PlainJWT with an empty signature segment.
+- Keep the player PoC aligned with the independently verified CVE reproducer: encrypt a raw JSON claims object as the JWE plaintext; do not wrap a compact PlainJWT inside it.
 - Generate a unique OpenSSH CA keypair on first container start (not during image build); preserve it across restarts. The private key must be root:deployers mode 0640; the public key is trusted by sshd.
 - svc-deploy is a real OS account in deployers; its OS password matches the leaked encryptionKey. User and Root Flags are actual files with restrictive ownership/modes.
 - Root login is prohibited by password and accepted only through a certificate signed by the trusted CA.
@@ -32,7 +32,7 @@ Primary references:
 
 ## Acceptance gates
 
-1. Vulnerable 6.0.3 player client uses a public JWKS key and an unsigned compact PlainJWT wrapped in JWE; it retrieves the exact protected Web Flag.
+1. Vulnerable 6.0.3 player client uses the public JWKS key to encrypt raw JSON claims in a JWE; it retrieves the exact protected Web Flag.
 2. Same JWE is rejected by 6.3.3.
 3. Admin API exposes realistic user roster and infrastructure/security settings, including the reused credential and CA path.
 4. Independent player connects over TCP/22 to svc-deploy with the leaked password and reads the exact User Flag.
