@@ -85,11 +85,26 @@ jobs:
 
       - name: Verify socket permissions and internal SSH boundary
         run: |
-          test "$(docker exec oouch-target stat -c %a /tmp/uwsgi.socket)" = "666"
-          docker exec --user qtc-app oouch-target test -r /code/oouch/routes.py
-          docker exec --user qtc-app oouch-target test -w /tmp/uwsgi.socket
-          docker exec oouch-target ss -lnt | grep -q '127.0.0.1:2222'
-          docker exec oouch-target ss -lnt | grep -q '0.0.0.0:22'
+          mode=$(docker exec oouch-target stat -c %a /tmp/uwsgi.socket)
+          echo "uWSGI socket mode: $mode"
+          test "$mode" = "666"
+          if docker exec --user qtc-app oouch-target test -r /code/oouch/routes.py; then
+            echo "PASS: qtc-app can read the consumer source"
+          else
+            echo "FAIL: qtc-app cannot read the consumer source" >&2
+            exit 1
+          fi
+          if docker exec --user qtc-app oouch-target test -w /tmp/uwsgi.socket; then
+            echo "PASS: qtc-app can write to the uWSGI socket"
+          else
+            echo "FAIL: qtc-app cannot write to the uWSGI socket" >&2
+            ls -l /tmp/uwsgi.socket
+            exit 1
+          fi
+          listeners=$(docker exec oouch-target ss -lnt)
+          echo "$listeners"
+          echo "$listeners" | grep -q '127.0.0.1:2222'
+          echo "$listeners" | grep -q '0.0.0.0:22'
 
       - name: Confirm Docker isolation settings
         run: |
