@@ -8,7 +8,6 @@ mkdir -p /run/sshd
 if [ ! -s /opt/principal/ssh/ca ] || [ ! -s /opt/principal/ssh/ca.pub ]; then
   rm -f /opt/principal/ssh/ca /opt/principal/ssh/ca.pub
   ssh-keygen -q -t rsa -b 4096 -N '' -C 'Principal SSH user CA' -f /opt/principal/ssh/ca
-  chown root:deployers /opt/principal/ssh/ca
   chmod 0640 /opt/principal/ssh/ca
   chmod 0644 /opt/principal/ssh/ca.pub
 fi
