@@ -58,7 +58,7 @@ RUN sed -i '/gem "propshaft"/d' Gemfile \
  && echo 'gem "cama_meta_tag", "1.7.2"' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
- && ruby /tmp/strip-json-comments.rb $(find vendor/bundle -type f -path '*/config/camaleon_plugin.json' -print) \
+ && ruby /tmp/strip-json-comments.rb $(find vendor/bundle -type f -path '*/config/camaleon_plugin.json' -print) $(find /opt/camaleon-cms/app/apps -type f -name '*.json' -print) /opt/camaleon-cms/config/system.json \
  && bundle exec rails generate camaleon_cms:install \
  && bundle install
 
