@@ -1,84 +1,68 @@
-# HTB Principal — Lab production plan
+# HTB Principal — full-chain Lab production plan
 
-## Status
+## Current decision
 
-- Research and implementation branch: `lab/htb-principal`
-- Base: `main` at `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`
-- Current state: Java application, normal Web business, versioned Flag release, Challenge, master writeup and independent acceptance harness are implemented. Vulnerable 6.0.3 player path, protected Flag retrieval, restart persistence and patched 6.3.3 rejection passed in CI run 47890188111; the independent attacker also repeats the exact protected Flag retrieval after restart.
-- Scope: one Linux Docker target; Web-focused authentication objective. No SSH or Linux privilege escalation is included.
+The earlier PR #252 is retained as a Web-only historical release. It is not the completed HTB Principal machine. The user approved continuing the implementation as a full single-target Linux machine with as many Flag stages as the genuine attack chain justifies.
 
-## Selection rationale
+- Active branch: `lab/htb-principal-full-chain`
+- Base: latest `main` at `39efc8b7c7f36e82bc3460bf4a0f36bedec10f9b`
+- Current work: exact PlainJWT regression, real OpenSSH foothold, SSH CA root path, three Flags and three Challenges.
+- No PR, merge or new image publication until full E2E and release consistency pass.
 
-Principal fills a gap in JWT claim-validation behavior. The intended objective is not HS/RS algorithm confusion and not a conventional `alg=none` compact JWT. The relevant pac4j behavior is that an RSA-encrypted JWE containing raw JSON claims can be accepted without a valid inner JWS signature in the affected authenticator path.
+## Source-first attack chain
 
-The Lab validates `jwt.claim-validation` and the newly defined `jwt.nested-signature-validation` skill. It deliberately does not claim `jwt.none-alg`: the tested exploit places raw JSON claims directly inside the JWE plaintext, rather than sending a conventional compact unsecured JWT with an `alg=none` header. It also does not cover `jwt.algorithm-confusion`, `jwt.weak-secret`, `jwt.kid-injection` or `jwt.jwk-jku`.
+Public HTB synopsis and technical walkthroughs establish this path:
 
-## Source-first evidence
+1. **Web administrator** — discover `pac4j-jwt/6.0.3` and `/api/auth/jwks`; construct a compact unsigned PlainJWT (`alg=none`, empty signature segment), wrap the entire PlainJWT in a JWE using the public RSA key, `RSA-OAEP-256` and `A256GCM`; obtain administrator API access.
+2. **SSH user** — enumerate the employee directory and settings; discover the `svc-deploy` service account and the `encryptionKey` value reused as its system password; authenticate through real OpenSSH and retrieve User Flag.
+3. **SSH CA root** — discover `deployers` group membership and group-readable `/opt/principal/ssh/ca`; inspect `TrustedUserCAKeys`, `PermitRootLogin prohibit-password` and the absence of an explicit `AuthorizedPrincipalsFile`; sign a certificate for principal `root` and authenticate over OpenSSH.
 
-1. HTB machine: https://www.hackthebox.com/machines/principal
-2. Public technical walkthrough: https://0xdf.gitlab.io/2026/03/30/htb-principal.html
-3. pac4j security advisory: https://www.pac4j.org/blog/security-advisory-pac4j-jwt-jwtauthenticator.html
-4. GitHub Advisory: https://github.com/advisories/GHSA-pm7g-w2cf-q238
-5. NVD: https://nvd.nist.gov/vuln/detail/CVE-2026-29000
-6. Public vulnerable-versus-patched reproducer: https://github.com/rootdirective-sec/CVE-2026-29000-Lab
+References:
+- HTB: https://www.hackthebox.com/machines/principal
+- 0xdf: https://0xdf.gitlab.io/2026/03/30/htb-principal.html
+- NVD: https://nvd.nist.gov/vuln/detail/CVE-2026-29000
+- pac4j advisory: https://www.pac4j.org/blog/security-advisory-pac4j-jwt-jwtauthenticator.html
+- Independent library PoC: https://github.com/rootdirective-sec/CVE-2026-29000-Lab
 
-The reproducer is a library-level test harness, not a web application. Its vulnerable case constructs a JWE whose plaintext is a raw JSON claims object, with attacker-controlled subject and roles. It reports acceptance on pac4j-jwt 6.0.3 and 6.0.4.1, and rejection on 6.3.3. The target implementation uses the same raw-claims JWE structure, not a serialized PlainJWT as the JWE plaintext.
+## Important correction to the earlier Web-only implementation
 
-The version evidence still has a documented discrepancy: the HTB fingerprint and public reproducer identify 6.0.3 as vulnerable; the GitHub Advisory's Maven range starts at 6.0.4.1, while NVD describes the broader pre-6.3.3 range. The Lab pins the HTB-observed 6.0.3 and must prove it with the independent player-path test. The 6.3.3 build is the patched regression control.
+The previous player test encrypted raw JSON Claims directly as the JWE plaintext. That is not the original HTB exploit shape. The original path uses a compact unsigned PlainJWT as the JWE plaintext:
 
-The original HTB application source has not been located in the reviewed public material. The UI and ordinary business logic are reconstructed from public observations. The authentication flaw must remain the genuine upstream pac4j-jwt implementation; do not claim byte-for-byte restoration of the original application.
+```text
+base64url({"alg":"none"}).base64url(claims).
+```
 
-## Implemented application
+The outer JWE uses `RSA-OAEP-256` and `A256GCM`, matching the public HTB PoC. The normal application token issuer uses `A128GCM`. The claims must match the application's schema, including a single-string `role` and `iss=principal-platform`. The full E2E now needs to prove that exact token is accepted by 6.0.3 and rejected by 6.3.3.
 
-The current branch contains a Java 17 / Spring Boot 3.4.3 / Jetty application with:
+## Implementation boundaries
 
-- Public landing page, About and Help pages.
-- Normal login and signed/encrypted bearer-token issuance.
-- Employee directory search and department-scoped manager access.
-- Authenticated profile read/update backed by H2.
-- Public platform announcements backed by H2.
-- Administrator-only security settings and audit records.
-- Public RSA JWKS endpoint exposing public key material only.
-- A TTP-specific audit record containing the Web Flag, available only through the ordinary administrator-only settings API.
+- Keep the current Java/Spring Boot/Jetty/H2 employee portal reconstruction and genuine upstream pac4j dependency.
+- Keep the public pages, login, dashboard, profile, directory and settings API functional.
+- Add a real `svc-deploy` Linux user, password authentication through OpenSSH, and the original credential-reuse relationship.
+- Add a real `deployers` group, an RSA 4096-bit OpenSSH user CA private/public key pair, group-readable CA material and the original sshd trust configuration (`UsePAM yes`, `TrustedUserCAKeys`, `PermitRootLogin prohibit-password`).
+- Run the Java application as an unprivileged `principal` account. Start sshd as root in the same container. Do not use privileged mode or a Docker socket.
+- Keep Web FlagVault persistence and add fixed User/Root seed files with correct ownership and modes.
+- Preserve the 0.1.0 manifest. Add a 1.0.0 manifest with Web, User and Root values.
 
-The application uses `pac4j-jwt 6.0.3` in its vulnerable build. The independent acceptance harness also builds the same application against 6.3.3 to ensure that the identical forged JWE is rejected by the patched library.
+## Challenge structure
 
-## Learning objective and Flag
+- `principal-jwt-auth` — Web Flag; JWT/JWE and PlainJWT validation.
+- `principal-ssh-foothold` — User Flag; administrator credential disclosure and SSH password reuse.
+- `principal-ssh-ca-root` — Root Flag; deployers group, CA private-key exposure and SSH certificate authentication.
 
-- Validated skills: `jwt.claim-validation` and `jwt.nested-signature-validation`.
-- Attack boundary: the real `JwtAuthenticator` decrypts an RSA JWE; its plaintext is raw claims JSON rather than a signed inner JWS. The vulnerable path does not require the missing inner signature before creating the user profile.
-- Flag location: an administrator-only identity security audit record returned by `GET /api/settings` after the application has accepted the administrator identity.
-- The Flag is absent from public assets, the public JWKS, unauthenticated API responses and direct Flag routes.
-- Initial release: one Web Flag and one focused Challenge. No SSH or Root Flag.
+Flag count is determined by distinct learning boundaries. Do not force an artificial two-Flag limit or add a Flag to every minor action.
 
-## Engineering and acceptance plan
+## Acceptance gates
 
-1. Keep the actual pac4j-jwt artifact pinned; do not replace it with a custom parser.
-2. Run the same player-side acceptance against 6.0.3 and 6.3.3.
-3. Verify public pages, login, role boundaries, directory search, profile update, announcements and the protected audit record.
-4. Validate the immutable Flag manifest, image seed and Challenge answer.
-5. Run Docker build, health, resource-limit and independent player-path tests.
-6. Write the Lab master writeup from the final verified implementation and generate the Challenge writeup from it.
-7. Update `catalog/web-curriculum.json` with only the two demonstrated skills: `jwt.claim-validation` and `jwt.nested-signature-validation`.
+1. Docker build, service health and restricted capabilities.
+2. Normal public/login/profile/directory/settings flows.
+3. Exact PlainJWT/JWE player path on vulnerable 6.0.3.
+4. Same exact forged token rejected on patched 6.3.3.
+5. Web Flag retrieved only through administrator settings.
+6. Real SSH login as `svc-deploy` using the exposed credential.
+7. User Flag readable by `svc-deploy`, Root Flag denied.
+8. CA and sshd configuration ownership/modes match the intended group exposure.
+9. Independent attacker copies the real CA key, signs a root certificate and retrieves Root Flag through OpenSSH.
+10. Restart persistence, all release seed/manifest/Challenge equality, generated writeup checks and Web coverage checks.
 
-## Current acceptance status
-
-| Test | Required result | Status |
-|---|---|---|
-| Public pages and static assets | Load successfully | Implemented; CI previously passed |
-| Legitimate user and manager login | Normal signed/encrypted token accepted | CI previously passed |
-| User/admin role boundaries | User denied restricted APIs | CI previously passed |
-| Employee search and profile update | Real H2-backed data | CI previously passed |
-| Vulnerable 6.0.3 raw-claims JWE path | Forged administrator accepted | PASS — independent client used the public RSA JWK and the real pac4j-jwt path |
-| Patched 6.3.3 control | Same forged token rejected | PASS — identical JWE rejected |
-| Player-side protected Flag retrieval | Exact versioned Flag via normal route | PASS — administrator-only `GET /api/settings` returned the exact release Flag |
-| No direct Flag endpoint | 404 | PASS |
-| Container health and resource limits | Pass | PASS — 512 MiB, 2 CPU, 128 PIDs, no-new-privileges and all capabilities dropped |
-| Flag seed removal and DB rehydration | Seed absent after startup and restart; FlagVault restored from private H2 record | PASS — seed path absent and post-restart player-side Flag retrieval returned the exact release answer |
-
-## Fidelity and safety boundaries
-
-- The vulnerability must come from the upstream pac4j-jwt implementation; no simulated CVE, hard-coded payload response, fake JWT parser, or test bypass.
-- The Lab container does not expose the Docker socket, host filesystem, host D-Bus, privileged mode, host networking or host-level capabilities.
-- A successful result proves the target application's authentication/authorization boundary only. It does not imply Worker-host compromise.
-- The single-stage Web player path has passed. This proves only the target application's authentication/authorization boundary, not host compromise, Worker deployment or byte-for-byte restoration of the original HTB application.
+Only after all gates pass should one consolidated PR be created. Worker deployment is explicitly out of scope.

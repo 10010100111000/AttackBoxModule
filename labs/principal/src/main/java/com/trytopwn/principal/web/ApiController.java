@@ -15,6 +15,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 public class ApiController {
+    private static final String DEPLOYMENT_CREDENTIAL = "D3pl0y_$$H_Now42!";
+
     private final AccountService accounts;
     private final JwtService jwt;
     private final JdbcTemplate jdbc;
@@ -94,7 +96,8 @@ public class ApiController {
         StringBuilder sql = new StringBuilder(
             "SELECT username AS \"username\", display_name AS \"display_name\", "
                 + "email AS \"email\", department AS \"department\", title AS \"title\", "
-                + "location AS \"location\", note AS \"note\" FROM employees WHERE "
+                + "account_role AS \"role\", location AS \"location\", note AS \"note\" "
+                + "FROM employees WHERE "
                 + "(LOWER(username) LIKE ? OR LOWER(display_name) LIKE ? OR LOWER(department) LIKE ?)"
         );
         String pattern = "%" + search.toLowerCase() + "%";
@@ -151,9 +154,18 @@ public class ApiController {
             "security", Map.of(
                 "authFramework", "pac4j-jwt",
                 "authFrameworkVersion", jwt.version(),
-                "tokenEncryption", "RSA-OAEP-256 / A128GCM",
+                "tokenEncryption", "RSA-OAEP-256 / A256GCM",
                 "innerSignature", "RS256",
-                "jwksEndpoint", "/api/auth/jwks"
+                "jwksEndpoint", "/api/auth/jwks",
+                "encryptionKey", DEPLOYMENT_CREDENTIAL,
+                "tokenExpiry", 3600,
+                "sessionManagement", "stateless"
+            ),
+            "infrastructure", Map.of(
+                "sshCertAuth", "enabled",
+                "sshCaPath", "/opt/principal/ssh/",
+                "database", "H2 (embedded)",
+                "notes", "Deployment access is managed through OpenSSH user certificates."
             ),
             "auditRecord", audit
         );

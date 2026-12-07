@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Principal is complete. Titanic's full non-root User -> Root player path is verified and consolidated PR #256 is open; no additional Lab is selected until it is merged.",
+    "note": "Principal full-chain extension has passed three-Flag player E2E on lab/htb-principal-full-chain and is awaiting one consolidated PR. No next Lab is selected until the Principal extension is merged.",
     "items": [
       {
         "platform": "htb",
@@ -423,19 +423,21 @@
         "platform": "htb",
         "id": "principal",
         "name": "Principal",
-        "status": "completed",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
-        "branch": "lab/htb-principal",
-        "scope": "single_target_web_jwt_authentication_bypass",
+        "branch": "lab/htb-principal-full-chain",
+        "scope": "single_target_web_ssh_ssh_ca_linux_privilege_escalation",
         "source_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
         "intended_stages": [
-          "Public JWKS -> genuine pac4j-jwt 6.0.3 JWE with raw JSON claims plaintext accepts attacker-controlled admin identity -> protected security audit Web Flag",
-          "Same forged JWE rejected by pac4j-jwt 6.3.3 patched control"
+          "Public JWKS -> genuine pac4j-jwt 6.0.3 accepts RSA-OAEP-256/A256GCM JWE with raw JSON claims plaintext -> protected administrator API -> Web Flag",
+          "Administrator directory/settings disclose svc-deploy deployment credential -> real OpenSSH password login -> User Flag",
+          "svc-deploy deployers-group access reads SSH CA private key -> root-principal certificate -> real OpenSSH root login -> Root Flag",
+          "Same raw-claims JWE is rejected by patched pac4j-jwt 6.3.3 control"
         ],
-        "merge_status": "merged_main_ghcr_published",
-        "note": "PR #252 merged into main as 015577c250e6. Full player-path E2E, post-restart FlagVault rehydration/retrieval, patched 6.3.3 control and generated docs passed. GHCR latest and immutable tags published..",
-        "pr_number": 252,
-        "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
+        "merge_status": "e2e_passed_pending_merge",
+        "note": "The original PR #252 remains the historical Web-only release and GHCR image. Full-chain extension on lab/htb-principal-full-chain passed independent non-root player E2E for all three Flags, post-restart re-run, persistence checks and the pac4j-jwt 6.3.3 patched control in CI #47917171822 on eeffb77036e7. Full-chain extension is awaiting one consolidated PR; no new GHCR tag has been published.",
+        "pr_number": null,
+        "merge_commit": null,
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649"
@@ -13530,5 +13532,15 @@
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
   "selected_next_new_lab": null,
-  "active_lab": null
+  "active_lab": {
+    "id": "principal",
+    "branch": "lab/htb-principal-full-chain",
+    "status": "e2e_passed_pending_merge",
+    "challenges": [
+      "principal-jwt-auth",
+      "principal-ssh-foothold",
+      "principal-ssh-ca-root"
+    ],
+    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims encrypted as JWE using RSA-OAEP-256/A256GCM -> svc-deploy real SSH foothold -> SSH CA root certificate login. Three independent Flags; CI #47917171822 passed, awaiting consolidated PR."
+  }
 }
