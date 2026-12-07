@@ -16,6 +16,7 @@ on:
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
+      - "scripts/generate_titanic_release.py"
       - ".github/workflows/titanic-e2e.yml"
   workflow_dispatch:
 
