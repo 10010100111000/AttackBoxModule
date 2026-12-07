@@ -190,9 +190,9 @@ def main() -> None:
         timeout=10,
     )
     if ":dragonballz:" not in shown.stdout:
-        print("John crack stdout:", cracked.stdout[:2000])
-        print("John crack stderr:", cracked.stderr[:2000])
-        print("John --show output:", shown.stdout[:2000])
+        print("John crack stdout:", cracked.stdout[:2000].replace("dragonballz", "***"))
+        print("John crack stderr:", cracked.stderr[:2000].replace("dragonballz", "***"))
+        print("John --show output:", shown.stdout[:2000].replace("dragonballz", "***"))
         print("John --show stderr:", shown.stderr[:1000])
     print("ssh2john output bytes:", len(converted.stdout))
     print("John stdout:", cracked.stdout[:1000].replace("dragonballz", "***"))
