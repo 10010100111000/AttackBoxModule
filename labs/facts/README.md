@@ -1,6 +1,6 @@
 # Facts — Camaleon CMS / MinIO / Facter Lab
 
-**状态：** 实现与版本化 Flag 已提交；Docker 镜像构建、独立攻击者镜像构建和启动验收正在复测。最近一次已完成的 Actions 在 Rails 数据库迁移阶段失败；修复已将 `auto_include_migrations` 设为 `false`，避免 Camaleon 引擎自动加载迁移目录与安装器复制迁移同时生效。新一轮验收尚未完成，不能将本 Lab 标记为已通过。
+**状态：** 目标镜像、独立攻击者镜像、容器启动、健康检查、固定组件版本和 Flag 权限检查均已通过。独立攻击者 E2E 已通过 Web 注册/登录、Camaleon 角色提升、S3 凭据读取、MinIO Bucket 枚举、加密 SSH 私钥恢复与口令破解、公钥 SSH 登录，以及读取 User Flag。当前阻塞在 `sudo -n /usr/bin/facter --version` 返回非零；最新 CI 已增加诊断输出，Root Flag 阶段尚未通过，因此本 Lab 仍未完成。
 
 **上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
 
@@ -75,4 +75,4 @@ docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-fact
 
 PR 工程 CI 检查固定 Flag 与 Challenge 答案、Python/Shell/JSON 静态校验、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者 Web-to-Root 路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
 
-最近一次修复提交：`7b19e859e82d69c6571a353d798c6b096026581b`。对应 Actions：待完成。不要在此处把未结束或失败的运行标记为 PASS。
+最近一次状态与诊断提交：`8cb66c3118a7760fd34953a2bb132326d36a71b1`。对应 Actions：[Facts full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47887955574)。只有玩家侧 E2E 全链成功后，才可将 Lab 标记为完成。
