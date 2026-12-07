@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Customer sign in{% endblock %}
+{% block public_content %}
+<div class="login-brand"><img src="{{ url_for('static', filename='img/caption-mark.svg') }}" alt=""><div><strong>CAPTION</strong><span>NETWORKS</span></div></div>
+<div class="login-card">
+  <div class="section-kicker">CUSTOMER PORTAL</div><h1>Welcome back.</h1>
+  <p class="text-muted mb-4">Sign in to review your managed network and service requests.</p>
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="mb-3"><label class="form-label" for="username">Username</label><input class="form-control form-control-lg" id="username" name="username" autocomplete="username" required></div>
+    <div class="mb-4"><label class="form-label" for="password">Password</label><input class="form-control form-control-lg" type="password" id="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn btn-caption btn-lg w-100" type="submit">Sign in</button>
+  </form>
+  <div class="small text-muted mt-4">Need access? Contact your Caption service representative.</div>
+</div>
+<div class="login-footnote">Managed infrastructure. Clear operations.</div>
+{% endblock %}

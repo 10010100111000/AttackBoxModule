@@ -272,6 +272,14 @@ jobs:
           }
           trap cleanup EXIT
           case "$LAB_SLUG" in
+            caption)
+              # Caption's real administrator browser resolves its in-container
+              # target hostname to loopback. Give Chromium an isolated network
+              # namespace with no external egress instead of --network none.
+              smoke_network=caption-smoke-net
+              docker network create --internal "$smoke_network"
+              args=(--network "$smoke_network" --add-host caption.ttp:127.0.0.1)
+              ;;
             expressway)
               # strongSwan needs NET_ADMIN on a real interface. Keep that
               # interface on an internal-only network with no public egress.

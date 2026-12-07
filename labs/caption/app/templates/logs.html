@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Operations logs{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4"><div class="section-kicker">ADMINISTRATION / LOG ARCHIVE</div><h1 class="page-title mb-1">Operations log archive</h1><p class="text-muted mb-4">Internal service logs available to the network administration team.</p><div class="row g-3">
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/ssh_logs') }}"><span class="log-kind">SSH GATEWAY</span><strong>SSH Logs</strong><span class="text-muted small">Authentication and session events</span></a></div>
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/fw_logs') }}"><span class="log-kind">FIREWALL</span><strong>Firewall Logs</strong><span class="text-muted small">Policy changes and gateway events</span></a></div>
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/zk_logs') }}"><span class="log-kind">ZOOKEEPER</span><strong>Zookeeper Logs</strong><span class="text-muted small">Cluster service diagnostics</span></a></div>
+<div class="col-xl-6"><a class="log-card" href="{{ url_for('download', url='http://127.0.0.1:3923/hadoop_logs') }}"><span class="log-kind">HADOOP</span><strong>Hadoop Logs</strong><span class="text-muted small">Data service diagnostics</span></a></div>
+</div></div>
+{% endblock %}

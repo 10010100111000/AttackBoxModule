@@ -1,0 +1,216 @@
+name: Caption Lab Acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-caption
+    paths:
+      - "labs/caption/**"
+      - "challenges/caption-*/**"
+      - ".github/workflows/caption-lab.yml"
+  pull_request:
+    paths:
+      - "labs/caption/**"
+      - "challenges/caption-*/**"
+      - ".github/workflows/caption-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caption-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate immutable Flags, Challenge mapping and source metadata
+        run: |
+          set -euo pipefail
+          python3 labs/caption/scripts/generate_caption_release.py --version 0.1.0 --check
+          python3 scripts/sync_challenge_writeups.py --lab caption --check
+          python3 -m py_compile \
+            labs/caption/app/app.py \
+            labs/caption/app/init_db.py \
+            labs/caption/bot/admin_browser.py \
+            labs/caption/scripts/seed_gitbucket.py \
+            labs/caption/scripts/generate_caption_release.py \
+            labs/caption/tests/player_e2e.py
+          bash -n labs/caption/scripts/entrypoint.sh
+          bash -n labs/caption/scripts/healthcheck.sh
+          bash -n labs/caption/scripts/smoke-test.sh
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          source = json.loads((root / "labs/caption/source-lock.json").read_text())
+          manifest = json.loads((root / "labs/caption/flags/releases/0.1.0.json").read_text())
+          assert source["machine"]["id"] == "caption"
+          assert manifest["version"] == "0.1.0"
+          assert set(manifest["flags"]) == {"web", "proxy", "user", "root"}
+          assert all(len(value[4:-1]) == 16 for value in manifest["flags"].values())
+          for path in [
+              root / "challenges/caption-cache-poisoning/Firewall Review.md",
+              root / "challenges/caption-h2c-tunnel/H2C Tunnel.md",
+              root / "challenges/caption-file-traversal/Internal File Service.md",
+              root / "challenges/caption-thrift-command-injection/Log Processing Service.md",
+          ]:
+              text = path.read_text()
+              assert "lab: caption" in text
+              assert "kind: flag" in text
+              assert "hint:" not in text
+          print("Caption release metadata and four Challenge documents: PASS")
+          PY
+
+      - name: Build the single-target multi-stage image
+        run: docker build --pull -t ttp-caption:ci -f labs/caption/Dockerfile labs/caption
+
+      - name: Start target with only player-facing ports
+        run: |
+          docker run -d --name caption-ci \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            --add-host=caption.ttp:127.0.0.1 \
+            --add-host=host.docker.internal:host-gateway \
+            -p 127.0.0.1:12222:22 \
+            -p 127.0.0.1:18080:80 \
+            -p 127.0.0.1:18088:8080 \
+            ttp-caption:ci
+
+      - name: Wait for healthy services
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-ci)"
+            if [ "$status" = "healthy" ]; then
+              echo "Caption became healthy after $((attempt * 3)) seconds"
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs caption-ci
+              docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+              exit 1
+            fi
+            sleep 3
+          done
+          docker logs caption-ci
+          docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+          exit 1
+
+      - name: Verify per-instance credentials and SSH identity isolation
+        run: |
+          set -euo pipefail
+          docker run -d --name caption-isolation-ci \
+            --memory=1536m --cpus=2 --pids-limit=512 \
+            --add-host=caption.ttp:127.0.0.1 \
+            ttp-caption:ci
+          for attempt in $(seq 1 180); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-isolation-ci)"
+            [ "$status" = "healthy" ] && break
+            [ "$status" = "unhealthy" ] && {
+              docker logs caption-isolation-ci
+              exit 1
+            }
+            sleep 3
+          done
+          test "$(docker inspect --format='{{.State.Health.Status}}' caption-isolation-ci)" = "healthy"
+
+          key_a="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          key_b="$(docker exec caption-isolation-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_a="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          jwt_b="$(docker exec caption-isolation-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_a="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_b="$(docker exec caption-isolation-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+
+          test -n "$key_a" && test -n "$key_b" && test "$key_a" != "$key_b"
+          test -n "$jwt_a" && test -n "$jwt_b" && test "$jwt_a" != "$jwt_b"
+          test -n "$admin_a" && test -n "$admin_b" && test "$admin_a" != "$admin_b"
+          echo "PASS: two independent Caption instances have distinct SSH keys, JWT secrets and admin passwords"
+
+          docker rm -f caption-isolation-ci
+
+      - name: Verify normal business, GitBucket history, cache and proxy boundaries
+        run: docker exec caption-ci /opt/caption/scripts/smoke-test.sh
+
+      - name: Prepare independent AttackBox client
+        run: |
+          set -euo pipefail
+          echo "127.0.0.1 caption.ttp" | sudo tee -a /etc/hosts >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y thrift-compiler
+          python3 -m venv /tmp/caption-attacker-venv
+          /tmp/caption-attacker-venv/bin/pip install --no-cache-dir requests h2 thrift==0.20.0
+          git clone https://github.com/BishopFox/h2csmuggler.git /tmp/h2csmuggler
+          git -C /tmp/h2csmuggler checkout 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
+          thrift --version
+
+      - name: Verify the complete independent player path and all four Flags
+        env:
+          H2C_SMUGGLER: /tmp/h2csmuggler/h2csmuggler.py
+        run: /tmp/caption-attacker-venv/bin/python labs/caption/tests/player_e2e.py
+
+      - name: Verify player-facing port boundary
+        run: |
+          docker port caption-ci | sort > /tmp/caption-ports.txt
+          cat /tmp/caption-ports.txt
+          test "$(wc -l < /tmp/caption-ports.txt)" -eq 3
+          grep -Fq '22/tcp -> 127.0.0.1:12222' /tmp/caption-ports.txt
+          grep -Fq '80/tcp -> 127.0.0.1:18080' /tmp/caption-ports.txt
+          grep -Fq '8080/tcp -> 127.0.0.1:18088' /tmp/caption-ports.txt
+          docker exec caption-ci ss -lnt
+
+      - name: Restart and verify service recovery and credential persistence
+        run: |
+          set -euo pipefail
+          key_before="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_before="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_before="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+
+          docker restart -t 20 caption-ci
+          ready=0
+          for attempt in $(seq 1 60); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' caption-ci)"
+            if [ "$status" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            [ "$status" = "unhealthy" ] && break
+            sleep 3
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker logs caption-ci
+            docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+            exit 1
+          fi
+
+          key_after="$(docker exec caption-ci sha256sum /home/margo/.ssh/id_ecdsa.pub | awk '{print $1}')"
+          jwt_after="$(docker exec caption-ci grep '^CAPTION_JWT_SECRET=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          admin_after="$(docker exec caption-ci grep '^CAPTION_ADMIN_PASSWORD=' /etc/caption/portal.env | sha256sum | awk '{print $1}')"
+          test "$key_before" = "$key_after"
+          test "$jwt_before" = "$jwt_after"
+          test "$admin_before" = "$admin_after"
+          echo "PASS: service recovered and instance credentials remained stable after restart"
+
+      - name: Record image and runtime footprint
+        if: always()
+        run: |
+          docker image inspect ttp-caption:ci --format='image_bytes={{.Size}}' || true
+          docker stats --no-stream caption-ci || true
+          docker exec caption-ci dpkg-query -W -f='${Package}=${Version}\n' 2>/dev/null \
+            | grep -E '^(openssh-server|supervisor|openjdk-11-jre-headless)=' || true
+
+      - name: Container logs on failure
+        if: failure()
+        run: |
+          docker logs --tail 200 caption-ci || true
+          docker exec caption-ci supervisorctl -c /etc/supervisor/supervisord.conf status || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f caption-isolation-ci caption-ci || true
