@@ -5,15 +5,15 @@
 The earlier PR #252 is retained as a Web-only historical release. It is not the completed HTB Principal machine. The user approved continuing the implementation as a full single-target Linux machine with as many Flag stages as the genuine attack chain justifies.
 
 - Active branch: `lab/htb-principal-full-chain`
-- Base: latest `main` at `39efc8b7c7f36e82bc3460bf4a0f36bedec10f9b`
-- Current work: exact PlainJWT regression, real OpenSSH foothold, SSH CA root path, three Flags and three Challenges.
-- No PR, merge or new image publication until full E2E and release consistency pass.
+- Base: latest `main` at `50ea12d631e09c1dbec78c1d6c64c4c31fe7a080`
+- Current state: three-Flag player E2E, restart replay and patched 6.3.3 control passed in CI #47917171822. Desktop Chromium UI acceptance has been added and is running on the merged-main branch head. One consolidated PR remains the delivery step.
+- No PR or new image publication until the final merged-main CI, browser acceptance and release consistency checks pass.
 
 ## Source-first attack chain
 
 Public HTB synopsis and technical walkthroughs establish this path:
 
-1. **Web administrator** — discover `pac4j-jwt/6.0.3` and `/api/auth/jwks`; construct a compact unsigned PlainJWT (`alg=none`, empty signature segment), wrap the entire PlainJWT in a JWE using the public RSA key, `RSA-OAEP-256` and `A256GCM`; obtain administrator API access.
+1. **Web administrator** — discover `pac4j-jwt/6.0.3` and `/api/auth/jwks`; construct a JWE using the public RSA key with `RSA-OAEP-256` and `A256GCM`, encrypting a raw JSON Claims Object as the plaintext; obtain administrator API access.
 2. **SSH user** — enumerate the employee directory and settings; discover the `svc-deploy` service account and the `encryptionKey` value reused as its system password; authenticate through real OpenSSH and retrieve User Flag.
 3. **SSH CA root** — discover `deployers` group membership and group-readable `/opt/principal/ssh/ca`; inspect `TrustedUserCAKeys`, `PermitRootLogin prohibit-password` and the absence of an explicit `AuthorizedPrincipalsFile`; sign a certificate for principal `root` and authenticate over OpenSSH.
 
@@ -24,15 +24,17 @@ References:
 - pac4j advisory: https://www.pac4j.org/blog/security-advisory-pac4j-jwt-jwtauthenticator.html
 - Independent library PoC: https://github.com/rootdirective-sec/CVE-2026-29000-Lab
 
-## Important correction to the earlier Web-only implementation
+## Verified JWE payload structure
 
-The previous player test encrypted raw JSON Claims directly as the JWE plaintext. That is not the original HTB exploit shape. The original path uses a compact unsigned PlainJWT as the JWE plaintext:
+The original player-side CVE reproducer and the target's real pac4j-jwt 6.0.3 acceptance establish that the JWE plaintext is a raw JSON Claims Object, not a nested compact PlainJWT. An earlier branch revision tried the compact PlainJWT form and CI rejected it with `Payload of JWE object is not a valid JSON object`; that attempt was reverted.
 
-```text
-base64url({"alg":"none"}).base64url(claims).
-```
+- Outer JWE key management: `RSA-OAEP-256`
+- Outer JWE content encryption: `A256GCM`
+- Plaintext: compact JSON Claims with `sub=admin`, `role=ROLE_ADMIN`, `iss=principal-platform`, `iat` and `exp`
+- Normal application-issued tokens continue to use `A128GCM`
+- The same raw-claims JWE is tested against pac4j-jwt 6.3.3 and must be rejected
 
-The outer JWE uses `RSA-OAEP-256` and `A256GCM`, matching the public HTB PoC. The normal application token issuer uses `A128GCM`. The claims must match the application's schema, including a single-string `role` and `iss=principal-platform`. The full E2E now needs to prove that exact token is accepted by 6.0.3 and rejected by 6.3.3.
+Do not describe this as a JWE-wrapped PlainJWT in player-facing docs or test names.
 
 ## Implementation boundaries
 
@@ -46,7 +48,7 @@ The outer JWE uses `RSA-OAEP-256` and `A256GCM`, matching the public HTB PoC. Th
 
 ## Challenge structure
 
-- `principal-jwt-auth` — Web Flag; JWT/JWE and PlainJWT validation.
+- `principal-jwt-auth` — Web Flag; JWE-wrapped raw JSON Claims and missing inner signature validation.
 - `principal-ssh-foothold` — User Flag; administrator credential disclosure and SSH password reuse.
 - `principal-ssh-ca-root` — Root Flag; deployers group, CA private-key exposure and SSH certificate authentication.
 
@@ -56,8 +58,8 @@ Flag count is determined by distinct learning boundaries. Do not force an artifi
 
 1. Docker build, service health and restricted capabilities.
 2. Normal public/login/profile/directory/settings flows.
-3. Exact PlainJWT/JWE player path on vulnerable 6.0.3.
-4. Same exact forged token rejected on patched 6.3.3.
+3. Exact raw-claims JWE player path on vulnerable 6.0.3.
+4. Same exact raw-claims JWE rejected on patched 6.3.3.
 5. Web Flag retrieved only through administrator settings.
 6. Real SSH login as `svc-deploy` using the exposed credential.
 7. User Flag readable by `svc-deploy`, Root Flag denied.
