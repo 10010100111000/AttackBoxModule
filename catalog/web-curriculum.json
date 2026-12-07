@@ -3201,7 +3201,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
-      "note": "User-stage independent player-path E2E passed in CI #47882410721. Root-stage independent player test also passed in CI #47888796042: developer uploads libxcb.so.1, the real root cron invokes the official ImageMagick 7.1.1-35 AppImage, the current-directory shared library is loaded, and its constructor creates a root-owned proof file after observing effective UID 0. The test cleans up its library/proof. The actual contents of /root/root.txt have not yet been retrieved through the player path; overall Lab remains partial and e2e_ci_status pending until the immutable Root Flag is read and compared.",
+      "note": "User-stage independent player-path E2E passed in CI #47882410721. Root-stage independent player test also passed in CI #47890133792: developer uploads libxcb.so.1, the real root cron invokes the official ImageMagick 7.1.1-35 AppImage, the current-directory shared library is loaded, and its constructor creates a root-owned proof file after observing effective UID 0. The test cleans up its library/proof. The actual contents of /root/root.txt have not yet been retrieved through the player path; overall Lab remains partial and e2e_ci_status pending until the immutable Root Flag is read and compared.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
@@ -3232,8 +3232,8 @@
       "user_stage_e2e_commit": "0c16527f7b1b3ef4c226f877aeaf0981f73675b5",
       "root_stage_uid_e2e_status": "passed",
       "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47888796042",
-      "root_stage_uid_e2e_commit": "8ddcc1a6a1dbd7f16183fa81f5351f01e369dd60"
+      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890133792",
+      "root_stage_uid_e2e_commit": "384135351dc2d39736f3fd26a53aad270b79d8db"
     },
     {
       "id": "trick",
