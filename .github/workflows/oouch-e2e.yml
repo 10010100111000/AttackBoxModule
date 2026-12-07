@@ -81,6 +81,20 @@ jobs:
           printf '%s\\n' "$ftp_file" | grep -Fq 'Flask -> Consumer'
           printf '%s\\n' "$ftp_file" | grep -Fq 'Django -> Authorization Server'
 
+      - name: Verify player source visibility and secret isolation
+        run: |
+          docker exec --user qtc oouch-target test -r /code/oouch/routes.py
+          docker exec --user qtc oouch-target test -r /opt/oouch/consumer/app.py
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/consumer/admin_bot.py
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/authorization/oouch/views.py
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/documents/dev_access.txt
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/documents/security_review.txt
+          docker exec --user qtc oouch-target test ! -r /etc/oouch/supervisord.conf
+          docker exec --user qtc oouch-target test ! -r /usr/local/bin/oouch-entrypoint
+          docker exec --user qtc oouch-target test ! -e /opt/oouch/README.md
+          docker exec --user qtc oouch-target test ! -e /opt/oouch/tests
+          echo "PASS: only the intended consumer source is readable to qtc"
+
       - name: Copy CI-only acceptance harness into the disposable target
         run: |
           docker exec oouch-target install -d -o root -g root -m 0755 /opt/oouch/tests
