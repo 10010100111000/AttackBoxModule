@@ -63,7 +63,7 @@ def forge_admin_token():
     public_key = jwk.JWK(**key_data)
     now = datetime.now(timezone.utc)
     claims = {
-        "sub": "0xdf",
+        "sub": "admin",
         "role": "ROLE_ADMIN",
         "iss": "principal-platform",
         "iat": int(now.timestamp()),
