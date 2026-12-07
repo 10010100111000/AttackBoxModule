@@ -95,7 +95,7 @@ jobs:
           docker exec facts-target mc admin info local | grep -F "2025-09-07T16-13-09Z"
           docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /home/william/user.txt)" = "root:william 644"'
           docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
-          docker exec facts-target pgrep -u trivia -f "rails server"
+          docker exec facts-target pgrep -u trivia -f "puma"
           echo "PASS: observed service versions, MinIO release and Flag ownership"
 
       - name: Run independent Web-to-Root player
