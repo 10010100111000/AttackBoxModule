@@ -18,7 +18,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts the original JWE-wrapped compact PlainJWT shape when the player constructs the inner `alg=none` token and wraps it with RSA-OAEP-256/A256GCM (normal portal-issued tokens use A128GCM).
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts a JWE whose decrypted payload is a raw JSON claims object, using the public RSA JWK and RSA-OAEP-256/A256GCM. This is the payload shape exercised by the independently verified CVE reproducer; it is not a compact PlainJWT.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
@@ -29,7 +29,7 @@ The original UI and ordinary application behavior are reconstructed with Java 17
 
 | Stage | Learning objective | Target location |
 |---|---|---|
-| Web | CVE-2026-29000: JWE-wrapped PlainJWT / inner signature validation | Admin-only audit record returned by `GET /api/settings` |
+| Web | CVE-2026-29000: JWE-wrapped raw JSON claims / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
 | User | Application credential disclosure and cross-service password reuse | `/home/svc-deploy/user.txt` |
 | Root | `deployers` group reads SSH CA private key; forge a root user certificate | `/root/root.txt` |
 
@@ -65,8 +65,8 @@ The target exposes HTTP on 8080 and SSH on 22. The local example maps container 
 The dedicated workflow must verify:
 
 1. Public pages, login, user/manager authorization, directory and profile persistence.
-2. The exact original compact `alg=none` PlainJWT wrapped as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
-3. The same PlainJWT/JWE is rejected by pac4j-jwt 6.3.3.
+2. The raw JSON claims object encrypted as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
+3. The same raw-claims JWE is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
 5. The directory identifies `svc-deploy`; administrator settings disclose the credential and SSH CA context.
 6. The disclosed credential opens a real OpenSSH session as `svc-deploy`; the player retrieves the User Flag and cannot read the Root Flag.
