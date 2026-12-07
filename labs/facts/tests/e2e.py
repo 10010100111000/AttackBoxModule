@@ -153,8 +153,11 @@ def main() -> None:
     require(b"BEGIN OPENSSH PRIVATE KEY" in key_path.read_bytes(),
             "The internal bucket did not return an encrypted OpenSSH private key")
 
-    helper = pathlib.Path("/usr/share/john/ssh2john.py")
-    require(helper.exists(), "John the Ripper ssh2john.py helper is missing from the player image")
+    helper = next((candidate for candidate in (
+        pathlib.Path("/usr/lib/john/ssh2john.py"),
+        pathlib.Path("/usr/share/john/ssh2john.py"),
+    ) if candidate.exists()), None)
+    require(helper is not None, "John the Ripper ssh2john.py helper is missing from the player image")
     converted = subprocess.run(
         ["python3", str(helper), str(key_path)],
         check=True,
