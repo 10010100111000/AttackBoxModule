@@ -6,6 +6,8 @@ GITEA_WORK=/home/developer/gitea
 mkdir -p /run/sshd /run/apache2 /var/lock/apache2 /var/log/apache2
 mkdir -p /home/developer/gitea/data/gitea /home/developer/gitea/data/git/repositories /opt/app/tickets /opt/app/static/assets/images /opt/scripts
 chmod 0755 /home/developer /home/developer/gitea /home/developer/gitea/data
+# Generate per-container SSH host keys at first boot, not in the shared image layer.
+ssh-keygen -A
 chown -R developer:developer /home/developer/gitea
 chown -R www-data:www-data /opt/app/tickets
 chmod 0750 /opt/app/tickets

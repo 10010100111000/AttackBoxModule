@@ -1,4 +1,4 @@
-name: Titanic booking and initial-access acceptance
+name: Titanic full player-path acceptance
 
 on:
   pull_request:
@@ -8,6 +8,7 @@ on:
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
+      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
     branches: [main, lab/htb-titanic]
@@ -17,6 +18,7 @@ on:
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
       - "scripts/generate_titanic_release.py"
+      - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   workflow_dispatch:
 
@@ -49,6 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile labs/titanic/app.py labs/titanic/scripts/seed_gitea.py labs/titanic/tests/attack_chain.py labs/titanic/tests/root_stage.py labs/titanic/tests/post_restart.py scripts/test_titanic_release.py scripts/generate_titanic_release.py
+          python3 scripts/sync_challenge_writeups.py --lab titanic --check
           bash -n labs/titanic/scripts/entrypoint.sh
           bash -n labs/titanic/scripts/identify_images.sh
           python3 -m json.tool labs/titanic/flags/releases/0.1.0.json >/dev/null
@@ -60,6 +63,11 @@ jobs:
 
       - name: Build the single Titanic target image
         run: docker build --pull --progress=plain -t ttp-titanic:ci -f labs/titanic/Dockerfile labs/titanic
+
+      - name: Verify SSH host keys are not baked into the target image
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/sh ttp-titanic:ci -ec 'test -z "$(find /etc/ssh -maxdepth 1 -type f -name "ssh_host_*_key" -print -quit)"'
 
       - name: Build the independent player image
         run: docker build --pull --progress=plain -t ttp-titanic-player:ci -f labs/titanic/tests/Dockerfile.attacker labs/titanic/tests
@@ -89,6 +97,7 @@ jobs:
       - name: Verify target isolation and privilege boundaries
         run: |
           set -euo pipefail
+          docker exec titanic-target sh -ec 'test -s /etc/ssh/ssh_host_ed25519_key'
           test "$(docker inspect titanic-target --format '{{.HostConfig.Privileged}}')" = "false"
           binds="$(docker inspect titanic-target --format '{{json .HostConfig.Binds}}')"
           test "$binds" = "null" || test "$binds" = "[]"
@@ -113,10 +122,11 @@ jobs:
           echo "PASS: scheduled root cron reruns the real ImageMagick AppImage task"
           echo "PASS: one isolated target container, fixed Flag permissions, root image task, real AppImage identify and metadata output"
 
-      - name: Run independent booking -> Gitea SQLite -> SSH player path
+      - name: Run independent User-stage player path (booking -> Gitea SQLite -> SSH)
         run: |
           set -euo pipefail
           user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          echo "::add-mask::$user"
           state_dir="$RUNNER_TEMP/titanic-state"
           mkdir -p "$state_dir"
           chmod 0777 "$state_dir"
@@ -125,15 +135,17 @@ jobs:
             -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/attack_chain.py
 
-      - name: Verify AppImage shared-library execution as root from the independent player
+      - name: Run independent Root-stage player path (root cron -> AppImage -> Root Flag)
         run: |
           set -euo pipefail
           state_dir="$RUNNER_TEMP/titanic-state"
           test -s "$state_dir/developer-password"
+          root="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["root"])')"
+          echo "::add-mask::$root"
           docker run --rm --name titanic-root-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 \
             -v "$state_dir:/state" \
             -e TARGET_HOST=titanic-target -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
-            -e EXPECTED_ROOT_FLAG="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["root"])')" \
+            -e EXPECTED_ROOT_FLAG="$root" \
             ttp-titanic-player:ci python3 /tests/root_stage.py
 
       - name: Verify restart health and persisted services
@@ -149,6 +161,7 @@ jobs:
           done
           test "$ready" = 1
           user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          echo "::add-mask::$user"
           docker run --rm --network titanic-acceptance --memory 256m --cpus 1 --pids-limit 128 \
             -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/post_restart.py

@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Status: independent player-path User → Root E2E passed, including exact Root Flag retrieval and immutable Manifest comparison.** Work is on `lab/htb-titanic`, based on `main` after Oouch PR #249 merged (commit `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`).
+**Status: independent player-path User → Root E2E passed, including exact Root Flag retrieval and immutable Manifest comparison.** Work is on `lab/htb-titanic`, synchronized with current `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`.
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
@@ -45,7 +45,7 @@ The original Gitea repositories are recreated as actual public Gitea repositorie
 - Apache TCP/80:
   - `titanic.htb` → Flask on loopback TCP/5000.
   - `dev.titanic.htb` → Gitea on loopback TCP/3000.
-- OpenSSH TCP/22 for `developer`.
+- OpenSSH TCP/22 for `developer`; SSH host keys are generated at first container start rather than baked into the shared image.
 - Gitea SQLite: `/home/developer/gitea/data/gitea/gitea.db`.
 - User Flag: `/home/developer/user.txt`, owner `developer:developer`, mode `0400`.
 - Root Flag: `/root/root.txt`, owner `root:root`, mode `0400`.
@@ -67,7 +67,7 @@ The vulnerable `/download` behavior is intentionally retained. The player-facing
 
 ## Flag and Challenge design
 
-The reconstruction retains the original two Flag boundaries only:
+The reconstruction retains the two Flag boundaries evidenced by the original HTB machine. This is a source-faithful decision for Titanic, not a platform-wide Flag-count limit:
 
 1. User: real SSH access as `developer`.
 2. Root: code execution as target-container UID 0 through the actual vulnerable ImageMagick AppImage invoked by the root scheduled task.
@@ -76,9 +76,14 @@ No extra Web Flag is invented. The focused Web Challenge uses the User Flag afte
 
 ## Acceptance
 
-The dedicated workflow `.github/workflows/titanic-e2e.yml` passed in [Run #47885026087](https://github.com/10010100111000/AttackBoxModule/actions/runs/47885026087); this run also executed the real root-owned `identify_images.sh` against the official AppImage, verified its `metadata.log` output and ownership, and waited for the actual root cron schedule to execute it again. The independent User-stage path is also confirmed by [Run #47882410721](https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721). It verified target build/start/health, booking validation and JSON ticket download, both Gitea repositories, real `/etc/passwd` and Gitea SQLite file reads, offline PBKDF2-HMAC-SHA256 recovery using Gitea's hex-decoded salt, SSH authentication and exact User Flag retrieval, plus service and Flag persistence after restart. Measured target image size: 453,664,590 bytes; steady-state memory: 134.5 MiB; process count: 73 PIDs under the 1.5 GiB / 2 CPU CI limit. The independent Root-stage player test now uploads `libxcb.so.1` as `developer`, waits for the real root cron to invoke the official AppImage, and confirms the constructor ran with effective UID 0 by creating a root-owned proof file. The test removes its uploaded library and proof artifact afterward. This proves the actual CVE-2024-41817 privilege boundary, not merely the AppImage version or cron configuration. The constructor reads `/root/root.txt` as UID 0, writes it to a root-owned developer-readable proof file, and the independent player compares the exact content with the immutable release Manifest. The uploaded library and proof file are removed after the test. The latest full acceptance is [Run #47890133792](https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600). The independent User-stage path is also confirmed by [Run #47882410721](https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721). The remaining release gates are:
+The latest full independent player-path acceptance is [Run #47898072508](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508), on code commit `9df1b723df1e130be20a503f1131373d6a39e179`. It passed all of the following in one isolated target container:
 
-1. Generate the two Challenge-specific writeups from this Lab master using `scripts/sync_challenge_writeups.py`, then pass its `--check` mode.
-2. Review the generated Challenge imports and curriculum records, then prepare one complete PR.
+- Immutable 0.1.0 Flag Manifest and all Challenge answer bindings.
+- Single target image build, independent attacker image build, container isolation, health and service checks.
+- Normal booking validation, JSON ticket creation/download, hidden Gitea VHost and both real public repositories.
+- Player-side absolute-path file read of `/etc/passwd` and the live Gitea SQLite database.
+- Offline PBKDF2-HMAC-SHA256 recovery using Gitea v1.22.1's hex-decoded salt, SSH login as `developer`, and exact User Flag retrieval.
+- Player-side Root stage: the developer account uploads `libxcb.so.1`; the real root cron invokes the official ImageMagick 7.1.1-35 AppImage; its constructor reads `/root/root.txt` as UID 0; the player retrieves the proof file and matches its exact content against the immutable Root Flag in the Manifest.
+- Cleanup of the uploaded library/proof file, followed by a target restart and successful booking, Gitea, SSH and User Flag persistence checks.
 
-The first CI runs are the source of truth for the implemented stages. The integrated player-path workflow now retrieves `/root/root.txt` through the real AppImage/root-cron path and compares it with the immutable release Manifest. This is the Root Flag acceptance evidence; container-side file inspection is not substituted for the player path.
+The run measured a target image size of 453,546,104 bytes, steady-state memory of 131.8 MiB and 72 PIDs under the 1.5 GiB / 2 CPU CI limit. The current branch changes since that tested code commit were documentation/catalog updates; the next PR-head run will revalidate the final merged tree and the writeup-generation check.
