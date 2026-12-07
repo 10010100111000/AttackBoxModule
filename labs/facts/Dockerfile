@@ -129,7 +129,8 @@ COPY flags/root.txt /opt/facts-seed/root.txt
 COPY scripts/entrypoint.sh /usr/local/sbin/facts-entrypoint
 COPY scripts/seed-minio.sh /usr/local/sbin/facts-seed-minio
 
-RUN gem install facter -v 4.10.0 --no-document --bindir /usr/bin \
+RUN gem install facter -v 4.10.0 --no-document \
+      --install-dir "$(ruby -rrubygems -e 'print Gem.default_dir')" --bindir /usr/bin \
  && chmod 0755 /usr/local/sbin/facts-entrypoint /usr/local/sbin/facts-seed-minio \
  && install -o root -g trivia -m 0644 /opt/facts-seed/id_ed25519.pub /home/trivia/.ssh/authorized_keys \
  && chmod 0600 /opt/facts-seed/id_ed25519 \
