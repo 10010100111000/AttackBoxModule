@@ -75,8 +75,9 @@ jobs:
           set -euo pipefail
           docker exec soulmate-target test -s /opt/crushftp/CrushFTP.jar
           docker exec soulmate-target test -f /opt/crushftp/.ttp-ready
-          status="$(docker run --rm --network soulmate-frontend-net curlimages/curl:8.12.1 -sS -L -o /dev/null -w '%{http_code}' --max-time 30 -H 'Host: ftp.soulmate.trytopwn.test' http://soulmate.trytopwn.test/)"
+          status="$(docker exec soulmate-target curl -sS -L -o /tmp/crushftp-login.html -w '%{http_code}' --max-time 30 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1/)"
           test "$status" = "200"
+          docker exec soulmate-target test -s /tmp/crushftp-login.html
       - name: Build desktop Chromium runner
         run: docker build -t ttp-soulmate-browser -f labs/soulmate/tests/Dockerfile.browser labs/soulmate/tests
       - name: Run independent desktop browser review
