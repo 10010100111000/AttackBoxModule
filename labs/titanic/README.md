@@ -76,14 +76,14 @@ No extra Web Flag is invented. The focused Web Challenge uses the User Flag afte
 
 ## Acceptance
 
-The dedicated workflow `.github/workflows/titanic-e2e.yml` will verify:
+The current dedicated workflow `.github/workflows/titanic-e2e.yml` verifies the booking, Gitea, file-read, PBKDF2 and SSH User path, plus target startup and restart. The Root AppImage task is implemented, but its independent player-side exploit and Root Flag retrieval E2E remain pending. The planned remaining checks are:
 
 1. Target image build, startup, health, both VHosts, SSH and normal booking behavior.
 2. Real Gitea 1.22.1 account/repository initialization and the SQLite database path.
 3. File read of harmless system files and the actual Gitea SQLite database.
 4. Offline verification of the Gitea PBKDF2 hash and SSH authentication using the recovered password.
 5. The exact ImageMagick 7.1.1-35 AppImage build and the real root cron execution path.
-6. The shared-library search-path behavior and Root Flag retrieval through the resulting root execution.
+6. Independently verify the AppImage shared-library search-path behavior and retrieve the Root Flag through the resulting root execution.
 7. Restart persistence, Flag permissions, service identities, image size and runtime footprint.
 
-The first CI run is the source of truth for whether the AppImage works in this target image and whether the full player path is valid. Until it passes, the relevant stages remain unverified.
+The first CI runs are the source of truth for the implemented stages. Passing the User path does not imply that the Root exploit path has been validated. The Lab must remain partial until that independent Root-stage test is complete.
