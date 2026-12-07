@@ -2,8 +2,9 @@
 
 ## Status
 
-- Status: research branch opened; implementation not yet started.
+- Status: implementation bootstrap committed; dedicated build and player-side E2E validation pending.
 - Branch: `lab/htb-facts`
+- Initial implementation: `labs/facts/` (Dockerfile, pinned source lock, Camaleon configuration, MinIO seed, account/Flag seed, Nginx/SSH configuration and player E2E)
 - Base: `main` at `358b4dcb9a9b258eac281dece0531dc0e2bf0290`
 - Scope: one Linux Docker target; no Windows VM, D-Bus, nested virtualization, multi-host network or container escape.
 
@@ -65,7 +66,7 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 
 1. Use the 0xdf main chain as the fidelity baseline: Camaleon mass assignment → CMS S3 credentials → MinIO encrypted SSH key → `trivia` SSH → sudo Facter. Keep CVE-2026-1776 S3 traversal as a separately documented alternate route, not a blended path.
 2. Verify upstream release/source artifacts and licensing for Camaleon CMS, MinIO and Facter.
-3. Build the smallest faithful CMS + MinIO + SSH skeleton and confirm startup/resource cost.
+3. Build the pinned CMS + MinIO + SSH target and use the dedicated CI to confirm startup, normal business behavior and the full player path.
 4. Implement the original normal business workflows before introducing vulnerabilities.
 5. Add the vulnerable stages and player-side E2E only after the above gates pass.
 
