@@ -130,7 +130,7 @@ with sync_playwright() as playwright:
             timeout=15000,
         ) as configured:
             page.locator("#config_form").get_by_role("button", name="Apply", exact=True).click()
-        require(configured.value.status == 200, "Basket configuration PUT returns HTTP 200")
+        require(configured.value.status == 204, "Basket configuration PUT returns HTTP 204 No Content")
         require(any("reconfigured" in message.lower() for message in dialogs),
                 "Basket settings report the saved state")
         config_response = page.request.get(BASE + "/api/baskets/" + BASKET,
