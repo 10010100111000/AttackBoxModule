@@ -21,9 +21,7 @@ RUN apt-get update \
  && groupadd --system svc-deploy \
  && useradd --uid 1001 --create-home --home-dir /home/svc-deploy --shell /bin/bash --gid svc-deploy --groups deployers svc-deploy \
  && printf '%s\n' 'svc-deploy:$6$ttpprinc$GlBDfbr0V22cbFe5af7zGJga9BdcEjevkJDk6bWtkPyidZBXtA0JjnZ2FxRvU1ZegvIPJ1nUvNPQ0Ccfc54VN/' | chpasswd -e \
- && ROOT_PASSWORD="$(openssl rand -hex 32)" \
- && printf 'root:%s\n' "$ROOT_PASSWORD" | chpasswd \
- && unset ROOT_PASSWORD \
+
  && useradd --system --uid 10001 --create-home --home-dir /var/lib/principal --shell /usr/sbin/nologin principal \
  && mkdir -p /opt/principal/flags /opt/principal/ssh /opt/principal/deploy /etc/ssh/sshd_config.d /run/sshd \
  && chown principal:principal /opt/principal/flags /var/lib/principal \
