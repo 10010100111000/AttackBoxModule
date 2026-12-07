@@ -39,6 +39,10 @@ The image includes the original Maltrail web assets, login/session handling, das
 
 CI exercises the native basket create/configure/forward/history/delete workflow, normal Maltrail page and asset loading, successful login/session identification, the real static trails database, and the authenticated `/trails`, `/counts` and `/events` dashboard APIs. It then verifies the genuine SSRF-mediated failed-login command injection. The final stage test verifies that the injected command runs as `puma` and retrieves the exact immutable User Flag.
 
+## Independent desktop browser review
+
+`.github/workflows/sau-frontend-review.yml` builds the same real target image on an isolated network and runs `tests/browser_acceptance.py` in a separate Chromium container at a 1440×1000 desktop viewport. The browser review covers Request Baskets creation, configuration, forwarding, request history and deletion, plus the real Maltrail login and dashboard through the basket's native forwarding path. It uses the normal sample account and does not execute the command-injection payload or retrieve the User Flag. Screenshots and a check report are uploaded as a workflow artifact.
+
 ## Flag and release lifecycle
 
 - One Flag only: `/home/puma/user.txt`, owned by `puma`, mode `0400`.
