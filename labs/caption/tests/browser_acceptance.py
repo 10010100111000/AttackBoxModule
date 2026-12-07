@@ -247,7 +247,16 @@ with sync_playwright() as p:
     submit = form.locator('button[type="submit"],input[type="submit"]').first
     submit.click()
     git.wait_for_url(lambda url: urlparse(url).path == "/", timeout=15000)
-    caption_repo = go(git, GITBUCKET + "/git/root/Caption-Portal", "Authenticated GitBucket Caption-Portal")
+    print("GITBUCKET_AFTER_LOGIN", repr(git.url), repr(git.title()),
+          [cookie["name"] for cookie in git_context.cookies(GITBUCKET)],
+          git.locator("body").inner_text()[:500], flush=True)
+    caption_repo = git.goto(GITBUCKET + "/git/root/Caption-Portal", wait_until="domcontentloaded", timeout=30000)
+    print("GITBUCKET_CAPTION_REPO_RESPONSE",
+          caption_repo.status if caption_repo else None,
+          repr(caption_repo.url if caption_repo else ""),
+          repr(git.url), git.locator("body").inner_text()[:500], flush=True)
+    ok(caption_repo is not None and caption_repo.status == 200,
+       "Authenticated GitBucket Caption-Portal returns HTTP 200")
     ok(path_is(git, "/git/root/Caption-Portal"),
        "GitBucket opens the private Caption-Portal repository after sign-in")
     ok("Caption-Portal" in git.locator("body").inner_text(), "Caption-Portal repository page renders")
