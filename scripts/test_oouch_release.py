@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs" / "oouch"
 VERSION = "0.1.0"
 NAMES = ("web", "user", "root")
-FLAG_RE = re.compile(r"^TTP\\{[0-9a-f]{16}\\}$")
+FLAG_RE = re.compile(r"^TTP\{[0-9a-f]{16}\}$")
 CHALLENGES = {
     "oouch-web": ("challenges/oouch-web/Oouch Web.md", ("web",)),
     "oouch-user": ("challenges/oouch-user/Oouch User.md", ("web", "user")),
