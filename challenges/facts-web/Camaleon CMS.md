@@ -2,25 +2,22 @@
 category: Web Security
 tags:
   - Mass Assignment
-  - Privilege Escalation
-  - S3
-  - MinIO
-summary: 利用 Camaleon CMS 的密码更新参数处理缺陷提升账户角色，并从站点文件系统设置中发现对象存储凭据。
+summary: Facts 的内容团队正在整理新站点的访问权限，请检查公开站点及其管理流程。
 level: easy
 lab: facts
 ---
 
-Facts 是一个基于 Ruby on Rails 和 Camaleon CMS 的知识网站。普通用户可以注册、登录并维护自己的账户资料，后台还提供站点与文件存储设置。
+Facts 是一个面向读者的知识网站。内容团队通过站点后台维护文章、用户资料与日常运营设置。近期团队正在进行一次权限与账户安全复核，希望确认普通注册用户是否只能执行其被允许的操作。
 
-请从公开网站开始，检查账户资料更新流程，理解用户角色如何被服务端修改，并继续检查后台配置与对象存储之间的关系。
+请从公开站点开始完成安全评估，并取得 Facts 管理区域所保存的 Flag。
 
 访问入口：http://靶机IP/
 
 ~~~quiz
-title: Camaleon CMS Administrator
+title: 获取 Facts 站点管理区域的 Flag
 kind: flag
 prompt: |
-  完成 Facts Web 应用的安全评估，取得后续系统访问所需的用户阶段 Flag。
+  提交 Facts 站点管理区域对应的完整 Flag。
 answer: "TTP{m7rrvtli7lemsgj2}"
 match: trim
 ~~~
