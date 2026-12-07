@@ -1,0 +1,3 @@
+Defaults:qa !requiretty
+qa ALL=(dev:dev) /usr/bin/hg pull /home/dev/app-production/
+dev ALL=(root:root) NOPASSWD: /usr/bin/rsync -a --exclude=.hg /home/dev/app-production/* /opt/app/

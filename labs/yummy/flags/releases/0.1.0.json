@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "flags": {
+    "web": "TTP{0f74e091d09bb951}",
+    "mysql": "TTP{a5eeba8d3ca26057}",
+    "user": "TTP{422f0d97dbf9fb1a}",
+    "root": "TTP{9d5a3f4c4831e805}"
+  }
+}
