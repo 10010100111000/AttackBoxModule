@@ -44,7 +44,7 @@ RUN gem install rails -v 8.0.1 --no-document \
  && rails _8.0.1_ new /opt/factsapp --database=sqlite3 \
       --skip-javascript --skip-hotwire --skip-action-mailbox \
       --skip-action-text --skip-active-storage --skip-test --skip-system-test \
-      --skip-bundle --force
+      --skip-bundle --force \
  && sed -i 's/config.assume_ssl = true/config.assume_ssl = false/' /opt/factsapp/config/environments/production.rb \
  && sed -i 's/config.force_ssl = true/config.force_ssl = false/' /opt/factsapp/config/environments/production.rb
 
