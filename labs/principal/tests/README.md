@@ -1,7 +1,7 @@
 # Principal acceptance tests
 
 - `validate_release.py` checks that the immutable 1.0.0 manifest, all three image seeds and all three Challenge answers match.
-- `acceptance.py` uses an independent HTTP client and only the public RSA JWK. It constructs the original compact `alg=none` PlainJWT with an empty signature segment, then wraps that complete JWT string as a JWE using `RSA-OAEP-256` and `A128GCM`. It does not encrypt raw JSON Claims directly.
+- `acceptance.py` uses an independent HTTP client and only the public RSA JWK. It constructs the original compact `alg=none` PlainJWT with an empty signature segment, then wraps that complete JWT string as a JWE using `RSA-OAEP-256` and `A256GCM`; normal portal-issued tokens use `A128GCM`. It does not encrypt raw JSON Claims directly.
 - The vulnerable build must accept that exact JWE-wrapped PlainJWT through the genuine pac4j-jwt 6.0.3 `JwtAuthenticator`; the patched 6.3.3 build must reject the identical request.
 - The normal portal checks cover public routes, announcements, analyst and manager login, role boundaries, directory scoping, profile updates and persistence.
 - On the vulnerable build, the independent player then verifies the administrator-only Web Flag and the SSH credential disclosure. It connects to the real OpenSSH service as `svc-deploy`, reads the User Flag, and confirms the account cannot read the Root Flag.
