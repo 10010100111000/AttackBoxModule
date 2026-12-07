@@ -14,7 +14,9 @@ def login(page, username, password):
     page.get_by_label("Password").fill(password)
     page.get_by_role("button", name="Sign in").click()
     page.wait_for_url("**/dashboard")
-    page.locator("#welcome-name").wait_for()
+    page.wait_for_function(
+        "document.querySelector('#welcome-role') && document.querySelector('#welcome-role').textContent.trim().length > 0"
+    )
 
 
 def main():
