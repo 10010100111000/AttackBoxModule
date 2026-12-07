@@ -102,4 +102,4 @@ MinIO is pinned to \`RELEASE.2025-09-07T16-13-09Z\` (Go 1.24.2 build); its API l
 
 CVE-2026-1776 is tracked as a separate authenticated S3-uploader file-read alternative. CVE-2024-46987 concerns a distinct local-uploader path and is not the primary attack path.
 
-The implementation has not yet been bootstrapped. The research branch currently contains the plan and catalog selection only. Next is to add the real Camaleon host application, MinIO, OpenSSH, Nginx and Facter into one target image, then run a build and independent player-side acceptance. No PR, GHCR publication or Worker deployment is claimed.
+The implementation has not yet been bootstrapped. The branch currently contains the research plan, catalog selection and `labs/facts/source-lock.json`; it does not yet contain a target Dockerfile or `.github/workflows/facts-e2e.yml`. Next is to build the genuine Camaleon CMS application and supporting MinIO, OpenSSH, Nginx and Facter services into one target image, then run a build and independent player-side acceptance. No PR, GHCR publication or Worker deployment is claimed.
