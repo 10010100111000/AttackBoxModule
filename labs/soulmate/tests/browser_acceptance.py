@@ -1,7 +1,8 @@
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
-import base64
+import struct
+import zlib
 import os
 import secrets
 
@@ -9,7 +10,24 @@ BASE=os.environ.get("SOULMATE_BASE_URL","http://soulmate.trytopwn.test").rstrip(
 FTP=os.environ.get("SOULMATE_FTP_URL","http://ftp.soulmate.trytopwn.test").rstrip("/")
 OUT=Path("artifacts"); OUT.mkdir(exist_ok=True)
 CHECKS=[]; ERRORS=[]
-PNG=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nQAAAABJRU5ErkJggg==")
+def make_png():
+    width=96
+    height=96
+    background=(232,242,236)
+    foreground=(53,116,94)
+    rows=[]
+    for y in range(height):
+        row=bytearray([0])
+        for x in range(width):
+            head=(x-48)*(x-48)+(y-32)*(y-32)<=13*13
+            body=((x-48)*(x-48))/(27*27)+((y-82)*(y-82))/(24*24)<=1
+            color=foreground if head or body else background
+            row.extend(color)
+        rows.append(bytes(row))
+    def chunk(kind,data):
+        return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+    header=struct.pack(">IIBBBBB",width,height,8,2,0,0,0)
+    return b"\\x89PNG\\r\\n\\x1a\\n"+chunk(b"IHDR",header)+chunk(b"IDAT",zlib.compress(b"".join(rows)))+chunk(b"IEND",b"")
 
 def ok(value,label):
     assert value,label
@@ -124,7 +142,7 @@ with sync_playwright() as p:
     form=page.locator('form[action="/profile.php"]')
     fill_profile()
     form.locator('input[name="profile_pic"]').set_input_files({
-        "name":"review-avatar.png","mimeType":"image/png","buffer":PNG
+        "name":"review-avatar.png","mimeType":"image/png","buffer":make_png()
     })
     form.locator('button[type="submit"]').click()
     page.wait_for_load_state("domcontentloaded")
@@ -135,6 +153,7 @@ with sync_playwright() as p:
     ok(page.locator('input[name="phone"]').input_value()=="+1 202 555 0147","Updated phone is retained in the profile form")
     image=page.locator("img.profile-preview-image")
     ok(image.count()==1 and image.is_visible(),"Uploaded image appears in the profile preview")
+    ok(image.evaluate("(img)=>img.naturalWidth==96 && img.naturalHeight==96"),"Uploaded synthetic avatar decodes at its full 96px dimensions")
     image_src=image.get_attribute("src")
     ok(bool(image_src and image_src.startswith("/assets/images/profiles/")),"Profile image uses the stored public asset path")
     image_response=page.request.get(BASE+image_src,timeout=20000)
