@@ -26,6 +26,25 @@ The target preserves the observed attack boundaries:
 
 The original UI and ordinary application behavior are reconstructed with Java 17, Spring Boot 3.4.3, Jetty and H2. Version metadata is intentionally documented: the HTB fingerprint and independent reproducer support 6.0.3, while the reviewed GitHub Advisory Maven range starts at 6.0.4.1; this target pins 6.0.3 and demonstrates the exact behavior with its own player-side E2E. The host layer uses an Ubuntu 24.04-based Temurin runtime with OpenSSH. No fake SSH endpoint, custom token parser, hard-coded HTTP Flag route, or simulated certificate authentication is used.
 
+## Web routes and normal business acceptance
+
+The public portal and its normal employee/manager paths are tested independently of the vulnerable administrator path. The expected 403 responses below are authorization behavior, not application errors.
+
+| Player-visible entry | Route/API | Expected normal behavior | Actual verification | Result |
+|---|---|---|---|---|
+| Home / About / Help / Login navigation | `GET /`, `GET /about`, `GET /help`, `GET /login` | Public pages render and navigation reaches each page | Desktop Chromium checks HTTP 200, page titles, headings and navigation | PASS |
+| Announcements | `GET /api/announcements` | Public announcement list returns persisted records | Browser and independent HTTP client both verify the three seeded announcements | PASS |
+| Employee sign-in | `POST /api/auth/login` | Analyst and manager receive normal Bearer tokens | Chromium and independent player client log in as both roles | PASS |
+| Dashboard | `GET /api/dashboard` | Authenticated user sees their own role and dashboard metrics | Browser verifies analyst `USER` and manager `MANAGER` views | PASS |
+| My profile | `GET /api/profile`, `PUT /api/profile` | User reads and updates only their own profile; change persists | Chromium saves, reloads and re-reads the profile; persistence test repeats after restart | PASS |
+| Employee directory | `GET /api/users?q=operations` | Manager searches only their own department; ordinary analyst is denied | Chromium verifies analyst receives 403 and manager sees only Operations rows | PASS |
+| Security settings | `GET /api/settings` | Ordinary analyst receives 403; administrator can view security/infrastructure settings and audit record | Chromium verifies analyst denial; independent player E2E verifies administrator-only access and Web Flag retrieval | PASS |
+| Public signing/encryption key | `GET /api/auth/jwks` | Returns only the public RSA JWK used by the portal | Independent player client checks public key parameters and uses it for the raw-claims JWE test | PASS |
+| Health | `GET /health` and Docker HEALTHCHECK | Returns `ok`; HTTP and SSH listeners are ready | CI startup loop and Docker health status | PASS |
+| SSH service | TCP/22 | Real OpenSSH accepts the seeded `svc-deploy` credential | Independent Paramiko player connects, reads User Flag and confirms Root Flag is denied | PASS |
+
+Evidence: [Principal full-chain CI #47931263363](https://github.com/10010100111000/AttackBoxModule/actions/runs/47931263363). The dedicated player test also validates the administrator-to-SSH-to-root path; the table above records the ordinary business paths and their expected authorization boundaries.
+
 ## Three Flags and three Challenges
 
 | Stage | Learning objective | Target location |

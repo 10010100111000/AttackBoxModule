@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "7e503b2d9150ce7c1d6fb53dbebfb313335d4a3e",
+  "main_snapshot_commit": "7abca318b21f1e9dd87860d48a65a7eaaeb32f3f",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2810,25 +2810,23 @@
       "validated_skills": [
         "jwt.claim-validation",
         "jwt.nested-signature-validation",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
+        "information_disclosure.chain-credential"
       ],
       "implemented_skills": [
         "jwt.claim-validation",
         "jwt.nested-signature-validation",
-        "information_disclosure.chain-credential",
-        "service_pivot.ssh-credential"
+        "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737",
-      "note": "One Linux Docker target and three progressive Challenges/Flags. A real pac4j-jwt 6.0.3 JwtAuthenticator accepts an RSA-OAEP-256/A256GCM JWE containing raw JSON claims, granting administrator access to the protected Web Flag. The administrator API exposes the svc-deploy credential reused for real OpenSSH login (User Flag); the deployers group can read the real SSH CA private key and sign a root-principal certificate (Root Flag). Desktop Chromium business/authorization smoke, all three player-side Flag retrievals, restart replay/persistence, and the pac4j-jwt 6.3.3 patched rejection control passed in CI #47930061737. Original HTB application source was not located; UI/business logic are reconstructed, while pac4j-jwt and OpenSSH mechanisms are real. The historical PR #252/GHCR image remains Web-only; full-chain extension is pending one consolidated PR.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+      "note": "One Linux Docker target and three progressive Challenges/Flags. A real pac4j-jwt 6.0.3 JwtAuthenticator accepts an RSA-OAEP-256/A256GCM JWE containing raw JSON claims, granting administrator access to the protected Web Flag. The administrator API exposes the svc-deploy credential reused for real OpenSSH login (User Flag); the deployers group can read the real SSH CA private key and sign a root-principal certificate (Root Flag). Desktop Chromium business/authorization smoke, all three player-side Flag retrievals, restart replay/persistence, and the pac4j-jwt 6.3.3 patched rejection control passed in CI #47927972017. Original HTB application source was not located; UI/business logic are reconstructed, while pac4j-jwt and OpenSSH mechanisms are real. The historical PR #252/GHCR image remains Web-only; full-chain extension is pending one consolidated PR.",
       "variant_profile": {
         "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3, Ubuntu 24.04, OpenSSH",
         "initial_discovery": "Employee portal -> inspect client routes and public JWKS -> identify pac4j-jwt version -> administrator-only settings",
         "key_constraint_or_mechanism": "JWE decryption accepts raw JSON claims as plaintext without requiring a valid inner signed JWT; administrator settings disclose a deployment credential reused by a real Linux account; deployers group can read the SSH user CA private key trusted by sshd",
         "attack_path": "Public JWKS -> raw-claims JWE -> administrator API/Web Flag -> leaked svc-deploy credential -> real OpenSSH/User Flag -> deployers group SSH CA private-key disclosure -> root-principal certificate -> real OpenSSH/Root Flag",
         "incremental_learning_value": "A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse",
-        "confidence": "Three independent player-side Flags, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47930061737."
+        "confidence": "Three independent player-side Flags, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017."
       },
       "skill_mapping_stage": "three_flag_raw_claims_jwe_credential_reuse_ssh_ca_root_player_e2e_and_chromium_smoke_passed",
       "manual_validation": {
@@ -2842,8 +2840,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/principal-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737",
-      "e2e_ci_commit": "726c966b2c63c63217fa115d5a21a01b42d18bea",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+      "e2e_ci_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "principal-jwt-auth",
@@ -2855,7 +2853,7 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
         "scope": "One Linux target and an independent non-root player client. Raw-claims JWE -> administrator Web Flag -> real svc-deploy SSH login/User Flag -> real SSH CA private-key abuse/root certificate/Root Flag; the same three-stage chain was replayed after container restart, and pac4j-jwt 6.3.3 rejected the identical JWE."
       }
     },

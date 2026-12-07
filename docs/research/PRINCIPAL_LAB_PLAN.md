@@ -6,7 +6,7 @@ The earlier PR #252 is retained as a Web-only historical release. It is not the 
 
 - Active branch: `lab/htb-principal-full-chain`
 - Base snapshot: `main` at `7abca318b21f1e9dd87860d48a65a7eaaeb32f3f`
-- Current state: three-Flag player E2E, desktop Chromium UI acceptance, restart replay and patched 6.3.3 control all passed in CI #47930061737 on `726c966b2c63c63217fa115d5a21a01b42d18bea`. CI measured a 362,943,467-byte image, 8-second startup, 139.7 MiB idle memory and 31 PIDs. One consolidated PR remains the delivery step.
+- Current state: three-Flag player E2E, desktop Chromium UI acceptance, restart replay and patched 6.3.3 control all passed in CI #47927972017 on `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`. One consolidated PR remains the delivery step.
 - No new image publication until the consolidated PR is merged and the main-branch release workflow succeeds. The PR-head acceptance gates are now green.
 
 ## Source-first attack chain
