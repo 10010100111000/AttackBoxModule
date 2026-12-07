@@ -157,7 +157,7 @@
       "algorithm": "PBKDF2-HMAC-SHA256",
       "iterations": 50000,
       "derived_key_bytes": 50,
-      "salt_storage": "hex-encoded random salt; hashing uses the stored salt string bytes",
+      "salt_storage": "16-byte random salt stored as 32-character hexadecimal text; Gitea Hash() hex-decodes it before passing raw salt bytes to PBKDF2",
       "password_hash_storage": "hex-encoded derived key"
     },
     "imagemagick_apprun": {
