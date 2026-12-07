@@ -407,9 +407,9 @@
         "verification": {
           "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
           "root_path": "pending_independent_player_e2e",
-          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47883619607"
+          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47885026087"
         },
-        "note": "User-stage player-path E2E passed: real booking flow, hidden Gitea VHost, two public repositories, SQLite file read, correct hex-decoded Gitea PBKDF2 salt recovery, SSH developer User Flag and restart persistence. Root AppImage exploit has not yet passed independent E2E. Measured image 453,545,999 bytes; steady-state 136.7 MiB / 72 PIDs under 1.5 GiB and 2 CPU CI limits."
+        "note": "User-stage independent player-path E2E passed (#47882410721): booking, Gitea repositories, file read, PBKDF2 recovery, SSH User Flag and restart persistence. Root-owned identify_images.sh was executed manually and by the real cron schedule using the official AppImage; metadata.log output/ownership passed in CI #47885026087. The CVE-2024-41817 malicious-library player path and Root Flag retrieval E2E remain pending. Image size 453,664,578 bytes; steady-state 141 MiB / 72 PIDs under 1.5 GiB and 2 CPU CI limits."
       }
     ],
     "selected_next_new_lab": "titanic",
@@ -417,12 +417,12 @@
       "id": "titanic",
       "branch": "lab/htb-titanic",
       "status": "implementation_in_progress",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47883619607",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47885026087",
       "challenges": [
         "titanic-web",
         "titanic-linux"
       ],
-      "note": "Titanic User-stage player-path E2E passed (#47882410721). The actual root-owned identify_images.sh also ran the official ImageMagick AppImage and wrote metadata.log in CI #47883619607. The CVE-2024-41817 malicious-library player path and Root Flag retrieval remain unverified; do not mark complete."
+      "note": "Titanic User-stage player-path E2E passed (#47882410721). The actual root-owned identify_images.sh ran through the official ImageMagick AppImage both manually and from cron, writing metadata.log with the expected root ownership in CI #47885026087. The CVE-2024-41817 malicious-library player path and Root Flag retrieval remain unverified; do not mark complete."
     }
   },
   "inventories": {
