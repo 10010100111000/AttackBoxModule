@@ -1,0 +1,99 @@
+name: Campus Orientation
+
+on:
+  push:
+    branches: [lab/campus-hub-sso]
+    paths:
+      - 'labs/campus-orientation/**'
+      - 'challenges/campus-orientation-*/**'
+      - '.github/workflows/campus-orientation.yml'
+  pull_request:
+    paths:
+      - 'labs/campus-orientation/**'
+      - 'challenges/campus-orientation-*/**'
+      - '.github/workflows/campus-orientation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  orientation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+      - name: Install pinned application dependencies
+        working-directory: labs/campus-orientation
+        run: npm install --no-audit --no-fund
+      - name: Node syntax checks
+        run: |
+          node --check labs/campus-orientation/server.js
+          node --check labs/campus-orientation/src/app.js
+          node --check labs/campus-orientation/src/db.js
+          node --check labs/campus-orientation/src/security.js
+          node --check labs/campus-orientation/src/sms.js
+      - name: Verify immutable Flag and Challenge mapping
+        run: python3 labs/campus-orientation/scripts/check_release.py
+      - name: OTP unit tests
+        working-directory: labs/campus-orientation
+        run: npm test
+      - name: Build isolated target image
+        run: docker build -t ttp-campus-orientation:ci labs/campus-orientation
+      - name: Start target with persistent data
+        run: |
+          docker run -d --name campus-orientation-ci \
+            --memory 384m --cpus 2 --pids-limit 128 \
+            -p 127.0.0.1:18080:8080 \
+            -v campus-orientation-ci-data:/var/lib/campus-orientation \
+            ttp-campus-orientation:ci
+      - name: Wait for healthy target
+        run: |
+          for i in $(seq 1 60); do
+            status="$(docker inspect -f '{{.State.Health.Status}}' campus-orientation-ci)"
+            test "$status" = healthy && exit 0
+            test "$(docker inspect -f '{{.State.Status}}' campus-orientation-ci)" = running || { docker logs campus-orientation-ci; exit 1; }
+            sleep 2
+          done
+          docker logs campus-orientation-ci
+          exit 1
+      - name: Default credential Challenge acceptance
+        run: python3 labs/campus-orientation/tests/default_credentials.py
+      - name: Player-side HTTP acceptance
+        run: python3 labs/campus-orientation/tests/e2e.py
+      - name: Install desktop browser
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.55.0
+          python3 -m playwright install --with-deps chromium
+      - name: Desktop Chromium UI acceptance
+        run: python3 labs/campus-orientation/tests/browser.py
+      - name: Upload desktop screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-orientation-desktop-browser
+          path: artifacts/campus-orientation-*.png
+          if-no-files-found: ignore
+      - name: Restart and verify persistence
+        run: |
+          docker restart campus-orientation-ci
+          for i in $(seq 1 45); do
+            test "$(docker inspect -f '{{.State.Health.Status}}' campus-orientation-ci)" = healthy && break
+            sleep 2
+          done
+          test "$(docker inspect -f '{{.State.Health.Status}}' campus-orientation-ci)" = healthy
+          python3 labs/campus-orientation/tests/persistence.py
+      - name: Record runtime footprint
+        run: |
+          docker image inspect ttp-campus-orientation:ci --format 'IMAGE_BYTES={{.Size}}'
+          docker stats --no-stream --format 'MEMORY={{.MemUsage}} PIDS={{.PIDs}}' campus-orientation-ci
+      - name: Logs on failure
+        if: failure()
+        run: docker logs campus-orientation-ci || true
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f campus-orientation-ci >/dev/null 2>&1 || true
+          docker volume rm campus-orientation-ci-data >/dev/null 2>&1 || true

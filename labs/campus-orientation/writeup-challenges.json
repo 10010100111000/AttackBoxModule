@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "campus-orientation-default-credentials": [
+      "orientation-default-credentials"
+    ],
+    "campus-orientation-phone-binding": [
+      "orientation-phone-binding"
+    ]
+  }
+}
