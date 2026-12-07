@@ -31,6 +31,10 @@ on:
       - "docs/research/PRINCIPAL_LAB_PLAN.md"
       - ".github/workflows/principal-e2e.yml"
 
+concurrency:
+  group: principal-full-chain-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
