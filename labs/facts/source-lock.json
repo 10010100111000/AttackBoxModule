@@ -129,9 +129,9 @@
     ]
   },
   "reconstruction": {
-    "status": "Single-container target and independent player images build; target starts healthy; static, service-version, and Flag permission checks pass. The independent player-side E2E has completed the full Web-to-Root chain: Camaleon 2.9.0 mass-assignment role escalation, CMS S3 credential recovery, MinIO bucket enumeration, encrypted SSH key passphrase recovery, public-key SSH login as trivia, User Flag retrieval, and sudo Facter 4.10.0 custom Ruby fact execution returning the Root Flag. Full-chain evidence: GitHub Actions run 47890234633.",
+    "status": "Single-container target and independent player images build; target starts healthy; static, service-version, and Flag permission checks pass. The independent player-side E2E completed the full Web-to-Root chain after syncing main: Camaleon 2.9.0 mass-assignment role escalation, CMS S3 credential recovery, MinIO bucket enumeration, encrypted SSH key passphrase recovery, public-key SSH login as trivia, User Flag retrieval, and sudo Facter 4.10.0 custom Ruby fact execution returning the Root Flag. Full-chain evidence: GitHub Actions run 47895865396. Web curriculum validation and generated coverage refresh passed in run 47895964284.",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "No attack-chain stage remains unverified in the successful E2E run. The latest branch commits additionally generate Challenge writeups from the Lab mother writeup and add a sync --check CI gate; the final-commit CI rerun is in progress.",
+    "unverified": "No attack-chain stages remain unverified in the successful post-main-sync E2E run. Manual design review and GHCR publication remain separate release decisions; no image has been published.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
       "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",

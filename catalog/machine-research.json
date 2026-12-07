@@ -435,12 +435,12 @@
           "Encrypted Ed25519 SSH key retrieval, offline passphrase recovery and trivia SSH foothold",
           "User Flag retrieval and sudo Facter 4.10.0 custom Ruby facts root execution"
         ],
-        "note": "Independent player-side Web-to-Root E2E passed in Actions run 47892720178. Generated Challenge writeups are synchronized and checked in CI. One consolidated PR is pending; GHCR publication has not occurred.",
+        "note": "Independent player-side Web-to-Root E2E passed after main sync (Actions run 47895865396). Generated Challenge writeups are synchronized and checked in CI; Web curriculum validation passed (run 47895964284). Target image 723,112,519 bytes, runtime 486.5 MiB / 33 PIDs. One consolidated PR is pending; GHCR publication has not occurred.",
         "implementation_plan": "docs/research/FACTS_LAB_PLAN.md",
         "source_lock": "labs/facts/source-lock.json",
         "merge_status": "e2e_passed_pending_pr",
         "evidence": {
-          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892720178",
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47895865396",
           "source_lock": "labs/facts/source-lock.json",
           "writeup": "labs/facts/writeup.md",
           "challenge_writeups": [
@@ -12288,10 +12288,11 @@
           "ci_scope": "Independent player verified normal CMS registration/login, CVE-2025-2304 role escalation, CMS S3 credential disclosure, MinIO bucket/object access, encrypted SSH key recovery, trivia public-key SSH, User Flag retrieval and Facter 4.10.0 custom Ruby fact execution returning Root Flag.",
           "ghcr_published": false,
           "worker_deployed": false,
-          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892720178",
-          "writeup_sync": "scripts/sync_challenge_writeups.py --lab facts --check passed in the same CI run."
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47895865396",
+          "writeup_sync": "scripts/sync_challenge_writeups.py --lab facts --check passed in the same E2E run.",
+          "ci_commit": "854bfd9688083beb16a4e8771215320aed7d3c4c"
         },
-        "note": "Full Web-to-Root player-side E2E and generated Challenge writeup consistency checks passed. One consolidated PR is pending; GHCR publication has not occurred. The target is one Linux Docker container; no privileged mode, D-Bus, Windows VM or container escape.",
+        "note": "Full Web-to-Root player-side E2E and generated Challenge writeup consistency checks passed after syncing main. Target image 723,112,519 bytes; runtime sample 486.5 MiB / 33 PIDs. One consolidated PR is pending; GHCR publication has not occurred.",
         "merge_status": "e2e_passed_pending_pr"
       }
     ],

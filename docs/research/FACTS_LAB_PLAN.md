@@ -85,28 +85,22 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 - https://www.ruby-lang.org/en/news/2025/01/15/ruby-3-3-7-released/
 
 
-## Implementation update — 2026-12-07
+## Implementation update — 2026-12-08
 
-The implementation branch is now active. The source lock and Docker bootstrap are under \`labs/facts/\`; the dedicated workflow is \`.github/workflows/facts-e2e.yml\`.
+The single-container implementation is complete and the independent player has passed the full Web → User → Root path after synchronizing the branch with the latest main commits.
 
-The fidelity baseline is the following primary chain:
+- Final full-chain evidence: [Facts E2E run 47895865396](https://github.com/10010100111000/AttackBoxModule/actions/runs/47895865396).
+- Web curriculum and inventory validation: [Web curriculum run 47895964284](https://github.com/10010100111000/AttackBoxModule/actions/runs/47895964284).
+- The Lab mother writeup and both generated Challenge writeups are present. The Facts workflow runs `scripts/sync_challenge_writeups.py --lab facts --check` to prevent drift.
+- The catalog maps Facts to API Mass Assignment, password-update handling, vertical authorization, configuration disclosure, credential chaining and the SSH pivot.
+- The target is one Linux Docker container. No privileged mode, host namespace sharing, Windows VM, D-Bus, nested virtualization, multi-host network or container escape is used.
+- Target image size: 723,112,519 bytes. Runtime sample: 486.5 MiB and 33 PIDs.
+- One consolidated PR is ready to open. GHCR publication has not occurred; no Worker deployment is claimed.
 
-1. Camaleon CMS 2.9.0 authenticated mass assignment (CVE-2025-2304) promotes the registered account to administrator.
-2. The CMS filesystem settings disclose the MinIO S3 credentials.
-3. The private \`internal\` bucket contains the encrypted \`trivia\` Ed25519 key; the \`randomfacts\` bucket serves public media.
-4. Recover the key passphrase and SSH as \`trivia\`. The Rails service itself also runs as \`trivia\` on loopback TCP/3000 behind Nginx.
-5. Read the User Flag from \`/home/william/user.txt\`.
-6. Use the real \`NOPASSWD: /usr/bin/facter\` rule and Facter custom Ruby facts to read the Root Flag.
-
-MinIO is pinned to \`RELEASE.2025-09-07T16-13-09Z\` (Go 1.24.2 build); its API listens on TCP/54321 and its console on TCP/9001, which is not exposed. The original Nginx file has a stale LocalStack comment; the service is MinIO.
-
-CVE-2026-1776 is tracked as a separate authenticated S3-uploader file-read alternative. CVE-2024-46987 concerns a distinct local-uploader path and is not the primary attack path.
-
-The first implementation is committed, but it is not yet validated. The first Docker build exposed two compatibility issues: a missing Sprockets manifest and the latest `cama_contact_form` release requiring Camaleon CMS >=2.9.4. The manifest has been added, Rails pinned to 8.0.1, and the contact plugin pinned to 0.1.0 to preserve the vulnerable CMS 2.9.0 target. The next CI run is testing these fixes. It also exposed that the legacy `cama_contact_form` plugin manifest contains a JavaScript-style comment that Camaleon parses as strict JSON; the build now removes that non-functional comment from the pinned plugin manifest. Normal CMS workflows, S3 behavior, the full player path and runtime resource use remain unverified. No PR, GHCR publication or Worker deployment is claimed.
-
+The primary player path is Camaleon CMS 2.9.0 mass assignment → CMS filesystem S3 credentials → MinIO internal Bucket → encrypted Ed25519 key passphrase recovery → OpenSSH trivia foothold → User Flag → sudo Facter 4.10.0 custom Ruby fact → Root Flag. CVE-2026-1776 remains a separately documented alternate file-read route, not part of the primary chain.
 
 ## Build compatibility findings — 2026-12-07
 
 - The first image build reached the Rails/Camaleon install generator but failed because Camaleon CMS 2.9.0 parses bundled `app/apps/**/config/config.json` and `config/system.json` with strict `JSON.parse` while those upstream files contain JSONC comments.
 - The compatibility pass now normalizes JSONC comments in the pinned CMS source tree and the two pinned gem plugin manifests before the install generator runs. It is a build-time configuration normalization only; it does not patch the vulnerable controller or alter the target's attack surface.
-- The independent build is being rerun. No image, full-chain E2E pass or publication is claimed yet.
+- These compatibility issues are resolved. The final target and independent player images build, the target starts healthy, and the full independent Web-to-Root E2E passes in run 47895865396. The target image remains unpublished pending the consolidated PR.

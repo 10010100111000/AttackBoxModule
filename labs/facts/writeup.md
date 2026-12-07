@@ -264,7 +264,7 @@ Root Flag 文件权限为 `root:root 0600`。只有在 Facter 以 root 权限加
 
 当前独立攻击者测试从公开 HTTP 入口开始，经过 Camaleon CMS 角色提升、MinIO 凭据复用、SSH 私钥离线口令恢复、trivia 公钥登录、User Flag 读取，最终通过 Facter 自定义 Ruby Fact 读取 Root Flag。全链结果已由 GitHub Actions 的 Facts E2E 作业验证。
 
-- [Facts full-chain E2E — run 47890234633](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890234633)
+- [Facts full-chain E2E — run 47895865396](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890234633)
 - [Camaleon CMS 2.9.0 source](https://github.com/owen2345/camaleon-cms/tree/c3292fef7a84543a65584cab654a39b25bc7f523)
 - [Facter 4.10.0 source](https://github.com/puppetlabs/facter/tree/4.10.0)
 - [CVE-2025-2304](https://nvd.nist.gov/vuln/detail/CVE-2025-2304)
