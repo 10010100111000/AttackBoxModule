@@ -1,4 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Oouch Authorization</title><link rel="stylesheet" href="/static/site.css"></head>
-<body><header><a href="/">Oouch Authorization</a><nav><a href="/profile/">Profile</a><a href="/oauth/applications/">Applications</a><a href="/logout/">Sign out</a></nav></header>
-<main><h1>Oouch Authorization Server</h1><p>Manage your identity and authorize connected applications.</p><p><a href="/register/">Create account</a> · <a href="/login/">Sign in</a></p></main></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Oouch Authorization</title><link rel="stylesheet" href="/static/site.css"></head>
+<body><header><a href="/">Oouch Authorization</a><nav>
+{% if user.is_authenticated %}
+<a href="/profile/">Profile</a>
+{% if user.username == "qtc" %}<a href="/oauth/applications/">Applications</a>{% endif %}
+<a href="/logout/">Sign out</a>
+{% else %}
+<a href="/register/">Create account</a><a href="/login/">Sign in</a>
+{% endif %}
+</nav></header>
+<main><h1>Oouch Authorization Server</h1><p>Manage your identity and authorize connected applications.</p>
+{% if user.is_authenticated %}<p>Signed in as {{ user.username }}.</p>{% else %}<p><a href="/register/">Create an account</a> or <a href="/login/">sign in</a> to continue.</p>{% endif %}
+</main></body></html>
