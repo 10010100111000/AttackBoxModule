@@ -54,6 +54,7 @@ RUN sed -i '/gem "propshaft"/d' Gemfile \
  && printf '\n# Pinned vulnerable CMS source for the Facts training target.\ngem "camaleon_cms", path: "/opt/camaleon-cms"\ngem "non-digest-assets", "2.5.0"\ngem "sprockets-rails", ">= 3.5.2"\n' >> Gemfile \
  && echo 'gem "oj"' >> Gemfile \
  && echo 'gem "cama_contact_form", "0.1.0"' >> Gemfile \
+ && echo 'gem "cama_meta_tag", "1.7.2"' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
  && bundle exec rails generate camaleon_cms:install \
