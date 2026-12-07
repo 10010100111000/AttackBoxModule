@@ -19,12 +19,12 @@ Measured footprint: 589,116,145 bytes uncompressed, 149,955,442 bytes gzip-compr
 
 ## PR validation status
 
-PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is synchronized with current `main` (zero commits behind) and ready for review. The latest PR-head acceptance [Run #101](https://github.com/10010100111000/AttackBoxModule/actions/runs/47754801677) passed the full three-stage player path, normal Consumer and Authorization workflows, filesystem visibility checks, and all Flag boundaries.
+PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is synchronized with current `main` (zero commits behind) and ready for review. The latest PR-head acceptance [Run #111](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756416056) passed the full three-stage player path, normal Consumer and Authorization workflows, filesystem visibility checks, and all Flag boundaries.
 
 Additional PR checks passed:
-- [Web curriculum consistency #1930](https://github.com/10010100111000/AttackBoxModule/actions/runs/47754801526)
-- [Lab Writeup consistency #319](https://github.com/10010100111000/AttackBoxModule/actions/runs/47754801530)
-- [Target image build #1930](https://github.com/10010100111000/AttackBoxModule/actions/runs/47754801593)
+- [Web curriculum consistency #1939](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756415531)
+- [Lab Writeup consistency #325](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756415597)
+- [Target image build #1936](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756415738)
 
 The first PR-head attempt caught a missing granular learning-focus field and a stale generated coverage report. Both were corrected; the latest curriculum and generated-report checks pass. The PR has not been merged. The machine-research queue now records it as ready for review. No GHCR publication or Worker deployment has been performed.
 
