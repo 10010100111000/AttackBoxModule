@@ -145,7 +145,7 @@ jobs:
 
       - name: Exercise the Root path through both authenticated SSH pivots
         run: |
-          docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /home/qtc/.ssh/id_rsa -p 2222 qtc-app@127.0.0.1 "python /opt/oouch/tests/uwsgi_dbus_acceptance.py"'
+          docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /home/qtc/.ssh/id_rsa -p 2222 qtc-app@127.0.0.1 "PYTHONPATH=/install/lib/python3.6/site-packages:/opt/oouch/consumer python /opt/oouch/tests/uwsgi_dbus_acceptance.py"'
           test "$(docker exec oouch-target stat -c %u /var/lib/oouch/root-proof)" = "0"
           echo "PASS: the complete qtc -> qtc-app -> uWSGI -> www-data -> D-Bus -> target-root path works over SSH"
 
