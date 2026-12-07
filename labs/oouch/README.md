@@ -7,7 +7,7 @@
 
 ## Status
 
-<badge>Full player-path CI passed</badge>
+**Status: Full player-path CI passed**
 
 The complete three-stage player path, normal Consumer and Authorization workflows, Flag boundaries, source-visibility checks, and generated Challenge writeups passed the dedicated workflow:
 
