@@ -13,7 +13,7 @@ Facts is a compact Easy Linux machine with a genuine business application and a 
 
 1. Camaleon CMS 2.9.0 on Ruby on Rails.
 2. Authenticated mass-assignment privilege escalation (CVE-2025-2304).
-3. Authenticated arbitrary file read (CVE-2024-46987).
+3. S3-backend path traversal (CVE-2026-1776) as a separately documented alternate route; do not incorrectly present the fixed local-uploader CVE-2024-46987 as the primary route.
 4. MinIO S3-compatible object storage on a non-standard port, with application credentials and object discovery.
 5. Encrypted SSH private-key recovery and a real OpenSSH foothold.
 6. A sudo Facter custom-facts privilege boundary leading to root.
@@ -22,7 +22,7 @@ The value is the relationship between a real CMS, its object-storage configurati
 
 ## Evidence and discrepancies to resolve
 
-- Independent writeups identify Camaleon CMS 2.9.0 and CVE-2025-2304 / CVE-2024-46987.
+- Independent writeups identify Camaleon CMS 2.9.0 and CVE-2025-2304. The later S3 uploader traversal is tracked as CVE-2026-1776; CVE-2024-46987 affected the local uploader and was fixed before the target release.
 - The primary 0xdf reconstruction uses CVE-2025-2304 to gain CMS admin, extracts MinIO credentials from CMS settings, downloads the encrypted SSH key from MinIO, cracks its passphrase and logs in as `trivia`. The S3 uploader traversal is an alternative path documented separately; it must not be conflated with the main chain.
 - Before implementation, establish one source-backed player path and document any reconstruction deviation.
 - Pin the actual vulnerable Camaleon release, Rails/Ruby runtime, MinIO release and Facter package version from reproducible upstream sources. Do not infer exact versions from banners alone.
