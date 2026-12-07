@@ -3201,7 +3201,7 @@
       ],
       "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
-      "note": "User-stage independent player-path E2E passed in CI #47882410721: normal booking/ticket download, absolute-path file read of /etc/passwd and Gitea SQLite, real Gitea 1.22.1 PBKDF2-HMAC-SHA256 recovery using the hex-decoded salt, SSH developer User Flag and restart persistence. Root CVE-2024-41817 AppImage task is implemented but its independent player-side exploit and Root Flag retrieval E2E remain pending; Lab is partial, not complete.",
+      "note": "Overall Lab remains partial until the Root AppImage stage passes. The independently tested User-stage path passed in CI #47882410721: normal booking/ticket download, absolute-path file read of /etc/passwd and Gitea SQLite, real Gitea 1.22.1 PBKDF2-HMAC-SHA256 recovery using the hex-decoded salt, SSH developer User Flag and restart persistence. Root CVE-2024-41817 AppImage task is implemented but its independent player-side exploit and Root Flag retrieval E2E remain pending.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
@@ -3219,15 +3219,17 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
-      "e2e_ci_commit": "0c16527f7b1b3ef4c226f877aeaf0981f73675b5",
       "e2e_ci_type": "dedicated_lab_user_stage",
       "challenge_slugs": [
         "challenges/titanic-web/Titanic Booking.md",
         "challenges/titanic-linux/Titanic Root.md"
-      ]
+      ],
+      "user_stage_e2e_status": "passed",
+      "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
+      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
+      "user_stage_e2e_commit": "0c16527f7b1b3ef4c226f877aeaf0981f73675b5"
     },
     {
       "id": "trick",
