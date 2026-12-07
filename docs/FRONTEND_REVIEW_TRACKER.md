@@ -21,13 +21,13 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 60 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal, Perfection, Artificial, Sau and Caption completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 0 | All 60 applicable Labs have completed independent desktop frontend review. |
-| Not reviewed | 0 | Every Lab has either a completed review, an active partial review, or a documented not-applicable status. |
+| Partial | 0 | No reviews are currently in progress; Oouch is listed as not reviewed. |
+| Not reviewed | 1 | Oouch was newly added to main and its two Web applications have not yet had an independent desktop browser review. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **0** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
-| **Total in main** | **62** | Includes the newly merged HTB Pollution and Expressway Labs plus HTB Caption. |
+| **Not fully complete** | **1** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Total in main** | **63** | Includes the newly merged HTB Pollution, Expressway, Caption and Oouch Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway and Caption were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau and Caption have completed independent desktop browser reviews.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau and Caption have completed independent desktop browser reviews.
 
 ## Reviewed — 60
 
@@ -96,11 +96,13 @@ This tracker separates completed work from partial evidence rather than counting
 
 ## Partial — 0
 
-None. All 60 applicable Labs have completed desktop frontend review.
+None. No review is currently in progress; Oouch is the sole not-reviewed Lab.
 
-## Not reviewed — 0
+## Not reviewed — 1
 
-None. Soulmate is complete; see Reviewed.
+| Lab | Reason |
+|---|---|
+| Oouch | Newly merged from PR #249. It contains separate Flask Consumer and Django Authorization browser applications. The full player-path E2E is accepted, but no independent desktop frontend review has been completed. |
 
 ## Not applicable — 2
 
@@ -122,7 +124,7 @@ None. Soulmate is complete; see Reviewed.
 - Soulmate is complete on this branch. Desktop Chromium CI #47741541285 passed all 51 checks against the real CrushFTP-containing target; the dating-site business flow, profile avatar and CrushFTP login screen were inspected. The dashboard detail spacing was fixed and the synthetic avatar is visibly rendered.
 - Artificial is complete on this branch: desktop Chromium CI #47753886138 passed all 80 checks, including real HDF5 upload/inference and cross-account model isolation. PR #225's head commit is already included in this audit branch; its changes were covered by this review.
 - Sau is complete on this branch: desktop Chromium CI #47753840162 passed all 47 checks, including Maltrail's real authenticated dashboard and native Request Baskets history/delete flow.
-- Caption is complete on this branch: desktop Chromium CI #47789104378 passed all 79 checks, including the real target build, support-ticket JWT persistence, supervisor/operator boundaries and authenticated private GitBucket repository browsing. The official Varnish 6.6.2 source archive is SHA-256 verified.
+- Caption is complete on this branch: desktop Chromium CI #47790145702 passed all 79 checks, including the real target build, support-ticket JWT persistence, supervisor/operator boundaries and authenticated private GitBucket repository browsing. The official Varnish 6.6.2 source archive is SHA-256 verified. Latest rerun [#47790145702](https://github.com/10010100111000/AttackBoxModule/actions/runs/47790145702) also passed all 79 checks.
 - Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
-- Main is synchronized through merge commit `17d5ae768a49b9b79762b315ed5e4c8ea3620237`; main head `9d2585f18a7f3c64627d1242eace3c3b8bd12db7` is the second parent. Caption is included in this audit batch.
+- Main is synchronized through merge commit `64db91a637b25116c5372b18044c2e74be29ffa3`; main head `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (Oouch PR #249) is the second parent. The branch is 332 commits ahead and zero behind main.
 - Open one consolidated PR only after all partial reviews and final checks are complete.
