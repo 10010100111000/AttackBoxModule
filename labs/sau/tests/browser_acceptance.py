@@ -213,7 +213,7 @@ with sync_playwright() as playwright:
         screenshot(page, "sau-maltrail-after-session-reload.png")
         require(page.locator("#main_container").is_visible(),
                 "Authenticated Maltrail dashboard renders after session reload")
-        require(page.locator("#filter").is_visible(), "Maltrail dashboard search field is present")
+        require(page.locator("#details_filter input").is_visible(), "Maltrail dashboard search field is present")
         require(any("/css/" in url for url in stylesheet_responses),
                 "Maltrail local stylesheet assets load through the basket")
         check_layout(page, "Maltrail dashboard")
