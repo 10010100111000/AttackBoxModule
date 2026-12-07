@@ -227,7 +227,7 @@ with sync_playwright() as playwright:
 
         # Return to Request Baskets and verify that forwarded HTTP traffic is
         # visible in the native request-history UI, then clear it through the UI.
-        page.goto(BASE + "/web/basket.html?name=" + BASKET, wait_until="domcontentloaded", timeout=30000)
+        page.goto(BASE + "/web/" + BASKET, wait_until="domcontentloaded", timeout=30000)
         page.locator("#requests_count").wait_for(state="visible", timeout=10000)
         page.wait_for_function(
             "() => Number((document.querySelector('#requests_count')?.textContent || '0').split(' ')[0]) > 0",
