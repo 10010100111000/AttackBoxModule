@@ -1,6 +1,6 @@
 # Facts — Camaleon CMS / MinIO / Facter Lab
 
-**状态：** 目标镜像、独立攻击者镜像、容器启动、健康检查、固定组件版本和 Flag 权限检查均已通过。独立攻击者 E2E 已通过 Web 注册/登录、Camaleon 角色提升、S3 凭据读取、MinIO Bucket 枚举、加密 SSH 私钥恢复与口令破解、公钥 SSH 登录，以及读取 User Flag。当前阻塞在 `sudo -n /usr/bin/facter --version` 返回非零；最新 CI 已增加诊断输出，Root Flag 阶段尚未通过，因此本 Lab 仍未完成。
+**状态：** Web → User → Root 独立攻击者全链 E2E 已首次完整通过（[Actions run 47890234633](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890234633)）。通过范围包括真实 Camaleon 注册与登录、Mass Assignment 管理员提权、S3 凭据读取、MinIO 两个 Bucket 枚举、加密 SSH 私钥口令恢复、公钥 SSH 登录、User Flag 读取，以及 sudo Facter 4.10.0 自定义 Ruby Fact 执行并读取 Root Flag。当前最新提交还增加了母稿派生题解的 `--check` CI 校验，正在对最终文档树重新验收。
 
 **上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
 
@@ -16,7 +16,7 @@
 | Object storage | MinIO RELEASE.2025-09-07T16-13-09Z | 官方发布二进制及 SHA-256 sidecar，AGPL-3.0 |
 | Storage client | MinIO Client RELEASE.2025-08-13T08-35-41Z | 官方发布二进制及 SHA-256 sidecar，AGPL-3.0 |
 | SSH | OpenSSH 9.9p1 | 官方源码包，构建时校验 SHA-256 |
-| Privilege tool | Facter 4.10.0 | RubyGems / Puppet 官方版本，Apache-2.0 |
+| Privilege tool | Facter 4.10.0 | RubyGems / Puppet 官方版本，Apache-2.0；安装在 RubyGems 系统默认目录，确保 sudo 环境重置后仍可加载 |
 
 许可证文本和上游来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/`。准确版本、提交和证据见 [source-lock.json](source-lock.json)。
 
@@ -66,6 +66,8 @@
 - [Camaleon CMS](../../challenges/facts-web/Camaleon%20CMS.md)：Web 阶段。
 - [Facter](../../challenges/facts-linux/Facter.md)：复用 Web 阶段 Flag，并继续考核 User 与 Root 阶段。
 
+Lab 技术题解母稿位于 [`writeup.md`](writeup.md)；两道 Challenge 的官方题解由 `scripts/sync_challenge_writeups.py` 从母稿按阶段映射生成。
+
 ## 构建与验收
 
 ```sh
@@ -73,6 +75,6 @@ docker build -t ttp-facts:local -f labs/facts/Dockerfile labs/facts
 docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-facts:local
 ```
 
-PR 工程 CI 检查固定 Flag 与 Challenge 答案、Python/Shell/JSON 静态校验、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者 Web-to-Root 路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
+PR 工程 CI 检查固定 Flag 与 Challenge 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者 Web-to-Root 路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
 
-最近一次状态与诊断提交：`8cb66c3118a7760fd34953a2bb132326d36a71b1`。对应 Actions：[Facts full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47887955574)。只有玩家侧 E2E 全链成功后，才可将 Lab 标记为完成。
+全链首次通过：`47890234633`。最新文档与题解同步验收：[Facts final acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47892543452)。
