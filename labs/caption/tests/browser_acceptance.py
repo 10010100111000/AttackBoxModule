@@ -194,6 +194,7 @@ with sync_playwright() as p:
     log_denied = page.goto(BASE + "/logs", wait_until="domcontentloaded")
     ok(log_denied is not None and log_denied.status == 403,
        "Front proxy denies direct log archive access to an operator")
+    page.goto(BASE + "/home", wait_until="domcontentloaded")
     page.get_by_role("link", name="Sign out", exact=True).click()
     page.wait_for_url("**/login")
     page.goto(BASE + "/home", wait_until="domcontentloaded")
