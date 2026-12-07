@@ -2292,8 +2292,8 @@
       "lab_ci_status": "full_chain_ci",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/oouch-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47749576299",
-      "e2e_ci_commit": "505c6281c72cffc0571607c5386ef69abac7092a",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
+      "e2e_ci_commit": "603bc157b846332884b4bf4fb4d65dc154eb6b7b",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/oouch-web/Oouch Web.md",
@@ -2310,7 +2310,16 @@
         "platform_adaptation": "One Docker target with loopback-only qtc-app SSH and a private target-local system bus; final UID 0 is target-container root, not Worker-host root",
         "confidence": "Full three-stage player path, normal application workflows and Flag access boundaries verified by dedicated GitHub Actions"
       },
-      "note": "Three cumulative Challenges cover Web, User and Root Flags. The original application source and reusable UI templates were not found; Lab-specific application code and templates are reconstructed. The root stage intentionally stops at target-container UID 0."
+      "note": "Three cumulative Challenges cover Web, User and Root Flags. Full player path and normal Consumer/Authorization workflows, including static CSS delivery, passed in Run #85. The root stage ends at target-container UID 0; no Worker-host interfaces are exposed.",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      }
     },
     {
       "id": "openadmin",
