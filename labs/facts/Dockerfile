@@ -47,6 +47,7 @@ RUN gem install rails -v 8.0.1 --no-document \
       --skip-bundle --force
 
 WORKDIR /opt/factsapp
+COPY config/system.json /opt/factsapp/config/system.json
 COPY config/manifest.js /opt/factsapp/app/assets/config/manifest.js
 
 RUN sed -i '/gem "propshaft"/d' Gemfile \
@@ -57,7 +58,6 @@ RUN sed -i '/gem "propshaft"/d' Gemfile \
  && bundle exec rails generate camaleon_cms:install \
  && bundle install
 
-COPY config/system.json /opt/factsapp/config/system.json
 COPY config/initializers/facts_lab.rb /opt/factsapp/config/initializers/facts_lab.rb
 COPY config/database.yml /opt/factsapp/config/database.yml
 COPY scripts/bootstrap-cms.rb /opt/factsapp/scripts/bootstrap-cms.rb
