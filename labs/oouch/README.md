@@ -13,7 +13,7 @@ The complete three-stage player path, normal Consumer and Authorization workflow
 
 - [Oouch Lab acceptance — Run #85](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387)
 
-The workflow verifies the Web Flag through the administrator Documents page, the User Flag through the recovered SSH key, and the Root Flag through the uWSGI/D-Bus path. It does not read either Flag directly with `docker exec cat` to simulate a player. The latest run also verifies both applications' normal workflows and their static assets. No PR has been opened or merged yet.
+The workflow verifies the Web Flag through the administrator Documents page, the User Flag through the recovered SSH key, and the Root Flag through the uWSGI/D-Bus path. It does not read either Flag directly with `docker exec cat` to simulate a player. The latest run also verifies both applications' normal workflows and their static assets. Draft PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is open and has not been merged.
 
 Measured footprint: 589,116,145 bytes uncompressed, 149,955,442 bytes gzip-compressed, 6.8 seconds to healthy, 270.5 MiB steady-state memory, 54 container PIDs (26 processes in `ps -ef`).
 
