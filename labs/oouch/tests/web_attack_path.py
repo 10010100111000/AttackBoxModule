@@ -193,7 +193,10 @@ def main():
     require(response.status_code == 200, "OAuth login callback failed")
     documents = consumer.get(CONSUMER + "/documents", timeout=10)
     require(documents.status_code == 200, "account-link CSRF did not grant administrator document access")
-    web_flag = "TTP{2b5d7f901a3c6e8f}"
+    with open("/opt/oouch/documents/security_review.txt", "r") as handle:
+        web_flag = handle.read().strip()
+    require(re.fullmatch(r"TTP\\{[0-9a-f]{16}\\}", web_flag) is not None,
+            "administrator document does not contain a versioned Web Flag")
     require(web_flag in documents.text, "administrator document page did not expose the Web Flag")
     print("PASS: consumer account-link CSRF -> OAuth login as qtc -> Web Flag")
 
