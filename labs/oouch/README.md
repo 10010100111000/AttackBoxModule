@@ -7,26 +7,32 @@
 
 ## Status
 
-**Status: Full player-path CI passed**
+**Status: Full player-path CI passed; PR #249 merged to main on 2026-12-07**
 
 The complete three-stage player path, normal Consumer and Authorization workflows, Flag boundaries, source-visibility checks, and generated Challenge writeups passed the dedicated workflow:
 
 - [Oouch Lab acceptance — Run #85](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387)
 
-The workflow verifies the Web Flag through the administrator Documents page, the User Flag through the recovered SSH key, and the Root Flag through the uWSGI/D-Bus path. It does not read either Flag directly with `docker exec cat` to simulate a player. The latest run also verifies both applications' normal workflows and their static assets. Draft PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is open and has not been merged.
+The workflow verifies the Web Flag through the administrator Documents page, the User Flag through the recovered SSH key, and the Root Flag through the uWSGI/D-Bus path. It does not read either Flag directly with `docker exec cat` to simulate a player. The latest run also verifies both applications' normal workflows and their static assets. PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) was merged into `main` on 2026-12-07 (merge commit `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`).
 
 Measured footprint: 589,116,145 bytes uncompressed, 149,955,442 bytes gzip-compressed, 6.8 seconds to healthy, 270.5 MiB steady-state memory, 54 container PIDs (26 processes in `ps -ef`).
 
-## PR validation status
+## Merged PR validation status
 
-PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is synchronized with current `main` (zero commits behind) and ready for review. The latest PR-head acceptance [Run #111](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756416056) passed the full three-stage player path, normal Consumer and Authorization workflows, filesystem visibility checks, and all Flag boundaries.
+PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is merged. The final PR-head acceptance [Run #111](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756416056) passed the full three-stage player path, normal Consumer and Authorization workflows, filesystem visibility checks, and all Flag boundaries.
 
 Additional PR checks passed:
 - [Web curriculum consistency #1939](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756415531)
 - [Lab Writeup consistency #325](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756415597)
 - [Target image build #1936](https://github.com/10010100111000/AttackBoxModule/actions/runs/47756415738)
 
-The first PR-head attempt caught a missing granular learning-focus field and a stale generated coverage report. Both were corrected; the latest curriculum and generated-report checks pass. The PR has not been merged. The machine-research queue now records it as ready for review. No GHCR publication or Worker deployment has been performed.
+The first PR-head attempt caught a missing granular learning-focus field and a stale generated coverage report. Both were corrected; the latest curriculum and generated-report checks pass. The PR is merged and the machine-research queue should reflect that state. No GHCR publication or Worker deployment has been performed.
+
+## Independent desktop frontend review
+
+The audit branch adds `.github/workflows/oouch-frontend-review.yml`, which builds the same real target and runs a separate Chromium client at a 1440×1000 desktop viewport. It reviews the Consumer and Authorization home, registration, login/logout, profile, OAuth landing and Contact pages; verifies ordinary-member navigation and administrator/developer route boundaries; and checks the local stylesheets and horizontal layout.
+
+The review uses only synthetic accounts and contact text. It does not load, read or screenshot the administrator Documents page because that page contains the Web checkpoint Flag. It does not execute vulnerability payloads or perform mobile viewport testing.
 
 ## Complete attack path
 
