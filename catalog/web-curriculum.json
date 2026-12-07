@@ -3241,16 +3241,16 @@
         "file_read.absolute-path",
         "information_disclosure.chain-credential"
       ],
-      "lab_ci_status": "partial",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
-      "note": "User-stage independent player-path E2E passed in CI #47882410721. Root-stage independent player test also passed in CI #47890133792: developer uploads libxcb.so.1, the real root cron invokes the official ImageMagick 7.1.1-35 AppImage, the current-directory shared library is loaded, and its constructor creates a root-owned proof file after observing effective UID 0. The test cleans up its library/proof. The actual contents of /root/root.txt have not yet been retrieved through the player path; overall Lab remains partial and e2e_ci_status pending until the immutable Root Flag is read and compared.",
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
+      "note": "Independent player-path User -> Root E2E passed in CI #47892531945. The player follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with the immutable release Manifest. Uploaded library and proof file are removed. Gitea PBKDF2 salt behavior is corrected against v1.22.1 Hash(): hex-decode stored salt before PBKDF2.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
         "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored hex and must be decoded before HMAC derivation; independent Root-stage player E2E now confirms the official AppImage loads a current-directory shared library as UID 0 through the root cron; actual Root Flag retrieval remains pending",
         "attack_path": "booking ticket -> absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer -> root cron -> ImageMagick AppImage CVE-2024-41817 -> verified UID 0; Root Flag content retrieval pending",
         "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
-        "confidence": "Independent User-stage and Root UID0 player-path acceptance both passed. The Root Flag file itself has not yet been retrieved through the player path."
+        "confidence": "Independent player-path two-Flag E2E passed, including exact Root Flag retrieval and immutable Manifest comparison."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -3261,9 +3261,9 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "pending",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
-      "e2e_ci_type": "dedicated_lab_user_stage",
+      "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "challenges/titanic-web/Titanic Booking.md",
         "challenges/titanic-linux/Titanic Root.md"
@@ -3274,8 +3274,12 @@
       "user_stage_e2e_commit": "0c16527f7b1b3ef4c226f877aeaf0981f73675b5",
       "root_stage_uid_e2e_status": "passed",
       "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600",
-      "root_stage_uid_e2e_commit": "f55d3570927e1109606f2b11f3f0f82194531b8a"
+      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
+      "root_stage_uid_e2e_commit": "f55d3570927e1109606f2b11f3f0f82194531b8a",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
+      "e2e_ci_commit": "58844329c392f67869023726a3220aaeed449671",
+      "root_flag_e2e_status": "passed",
+      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945"
     },
     {
       "id": "trick",
