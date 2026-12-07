@@ -6,9 +6,6 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.KeyUse;
 import com.nimbusds.jose.jwk.RSAKey;
-import org.pac4j.core.context.MockWebContext;
-import org.pac4j.core.context.session.MockSessionStore;
-import org.pac4j.core.credentials.TokenCredentials;
 import org.pac4j.core.profile.UserProfile;
 import org.pac4j.jwt.config.encryption.RSAEncryptionConfiguration;
 import org.pac4j.jwt.config.signature.RSASignatureConfiguration;
@@ -85,9 +82,7 @@ public class JwtService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
         }
         try {
-            TokenCredentials credentials = new TokenCredentials(token);
-            authenticator.validate(credentials, MockWebContext.create(), new MockSessionStore());
-            UserProfile profile = credentials.getUserProfile();
+            UserProfile profile = authenticator.validateToken(token);
             if (profile == null) {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token");
             }
