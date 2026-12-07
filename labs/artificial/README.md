@@ -32,7 +32,7 @@ No billing, team administration, profile editor, password-reset workflow or mode
 
 ## Independent desktop browser review
 
-The audit workflow `.github/workflows/artificial-frontend-review.yml` builds the same target image and runs a separate 1440×1000 Chromium client. It verifies the anonymous home page, registration and duplicate-account feedback, login/logout navigation, the real dashboard, a benign HDF5 model upload and prediction, and per-user model isolation. The review uses only synthetic learner accounts and a benign model; it does not access the seeded teaching account, execute exploit payloads, or read Flag values. Screenshots and a check report are uploaded as a workflow artifact. Mobile viewport testing is intentionally out of scope.
+The audit workflow `.github/workflows/artificial-frontend-review.yml` builds the same target image and runs a separate 1440×1000 Chromium client. It verifies the anonymous home page, registration and duplicate-account feedback, login/logout navigation, the real dashboard, a benign HDF5 model upload and prediction, and per-user model isolation. The review uses only synthetic learner accounts and a benign model; it does not access the seeded teaching account, execute exploit payloads, or read Flag values. Screenshots and a check report are uploaded as a workflow artifact. The final run [#47753886138](https://github.com/10010100111000/AttackBoxModule/actions/runs/47753886138) passed all 80 checks, including real benign HDF5 upload/inference and cross-account model isolation. Mobile viewport testing is intentionally out of scope.
 
 ## Runtime
 
