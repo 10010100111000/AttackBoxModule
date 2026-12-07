@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Status: User → Root exploitation path has passed; final revalidation now runs the independent attacker as UID 65534 with all capabilities dropped and no-new-privileges enabled.** Work is on `lab/htb-titanic`, synchronized with current `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`.
+**Status: independent non-root player-path User → Root E2E passed; exact User and Root Flags match immutable Manifest 0.1.0. The attacker runs as UID 65534 with zero effective capabilities and no-new-privileges; SSH host keys are generated per container at runtime.** Work is on `lab/htb-titanic`, synchronized with current `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`.
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
@@ -76,14 +76,15 @@ No extra Web Flag is invented. The focused Web Challenge uses the User Flag afte
 
 ## Acceptance
 
-The previous full player-path run is [Run #47898072508](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508), on code commit `9df1b723df1e130be20a503f1131373d6a39e179`. It proved the User → Root path, but a final review found the attacker image defaulted to UID 0. The current branch corrects this and re-runs the full path as UID 65534 with no capabilities and no-new-privileges:
+The full independent player-path acceptance for this code revision is [Run #47910769668](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668), on commit `8d4686136d11e4dc7160742e58401020ef329d6e`. It passed:
 
 - Immutable 0.1.0 Flag Manifest and all Challenge answer bindings.
-- Single target image build, non-root attacker image build, UID/capability assertions, container isolation, health and service checks.
+- Lab master / generated Challenge writeup consistency via `scripts/sync_challenge_writeups.py --lab titanic --check`.
+- Target image build; verification that no SSH host private keys are baked into the image; runtime generation of host keys at container start.
+- Independent player image build and explicit verification that the attacker runs as UID `65534`, has zero effective Linux capabilities, and runs with `no-new-privileges`.
 - Normal booking validation, JSON ticket creation/download, hidden Gitea VHost and both real public repositories.
-- Player-side absolute-path file read of `/etc/passwd` and the live Gitea SQLite database.
-- Offline PBKDF2-HMAC-SHA256 recovery using Gitea v1.22.1's hex-decoded salt, SSH login as `developer`, and exact User Flag retrieval.
-- Player-side Root stage: the developer account uploads `libxcb.so.1`; the real root cron invokes the official ImageMagick 7.1.1-35 AppImage; its constructor reads `/root/root.txt` as UID 0; the player retrieves the proof file and matches its exact content against the immutable Root Flag in the Manifest.
-- Cleanup of the uploaded library/proof file, followed by a target restart and successful booking, Gitea, SSH and User Flag persistence checks.
+- Player-side absolute-path file read of `/etc/passwd` and the live Gitea SQLite database; offline PBKDF2-HMAC-SHA256 recovery using Gitea v1.22.1's hex-decoded salt; SSH login as `developer`; exact User Flag retrieval.
+- Root-stage exploitation from that same non-root attacker: upload `libxcb.so.1` as developer, trigger the real root cron and official ImageMagick 7.1.1-35 AppImage, read `/root/root.txt` in the UID 0 constructor, retrieve the proof file, and match the exact Root Flag against the immutable Manifest.
+- Uploaded library/proof cleanup, target restart, and successful booking, Gitea, SSH and User Flag persistence checks.
 
-The run measured a target image size of 453,546,104 bytes, steady-state memory of 131.8 MiB and 72 PIDs under the 1.5 GiB / 2 CPU CI limit. The current branch changes since that tested code commit were documentation/catalog updates; the next PR-head run will revalidate the final merged tree and the writeup-generation check.
+The run measured a target image size of 453,544,295 bytes, steady-state memory of 130 MiB and 73 PIDs under the 1.5 GiB / 2 CPU CI limit. The test logs contain neither complete Flag value.

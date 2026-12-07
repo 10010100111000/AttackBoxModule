@@ -456,12 +456,12 @@
           "Root cron invokes the exact ImageMagick 7.1.1-35 AppImage from the developer-writable image directory; CVE-2024-41817 loads the player-uploaded current-directory shared library, reads the actual Root Flag as UID 0 and matches the immutable Manifest"
         ],
         "verification": {
-          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
-          "root_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
-          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
-          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508"
+          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
         },
-        "note": "Full independent player-path User -> Root E2E passed in CI #47898072508 on code commit 9df1b723df1e. The player recovers the Gitea credential through the booking ticket absolute-path read, obtains User Flag over SSH, uploads libxcb.so.1 as developer, waits for the real root cron/AppImage invocation, retrieves /root/root.txt in the UID 0 constructor, and compares the exact value with immutable release Manifest 0.1.0. The shared library and proof file are removed. Both Challenge writeups are generated from the Lab master and pass --check; one consolidated PR remains.",
+        "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The attacker runs as UID 65534 with zero effective capabilities and no-new-privileges. The player recovers the Gitea credential through booking ticket absolute-path read, obtains User Flag over SSH, uploads libxcb.so.1 as developer, waits for the real root cron/AppImage invocation, retrieves /root/root.txt in the UID 0 constructor, and compares the exact value with immutable release Manifest 0.1.0. SSH host keys are generated at container start; uploaded library and proof file are removed. Both Challenge writeups are generated from the Lab master and pass --check; one consolidated PR remains.",
         "merge_status": "e2e_passed_pending_merge"
       }
     ],
@@ -1907,8 +1907,8 @@
         "priority": "P1",
         "queue_order": 1,
         "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
-        "implementation_risk": "Medium: original Flask source repository unavailable and reconstructed from public route/behavior evidence; official AppImage 7.1.1-35 and root cron path are independently verified end to end.",
-        "selection_note": "User selected Titanic on 2026-12-08. Independent full player-path User -> Root E2E passed in CI #47892531945, including exact /root/root.txt retrieval and immutable Manifest comparison. Writeups generated from the Lab master; one consolidated PR remains.",
+        "implementation_risk": "Medium: original Flask source repository unavailable and reconstructed from public route/behavior evidence; official AppImage 7.1.1-35 and root cron path are independently verified end to end from a non-root attacker.",
+        "selection_note": "User selected Titanic on 2026-12-08. Full independent non-root User -> Root player-path E2E passed in CI #47910769668, including exact /root/root.txt retrieval, immutable Manifest comparison, UID 65534, zero effective capabilities and no-new-privileges. Writeups generated from the Lab master and --check passed; one consolidated PR remains.",
         "tags": [
           "ubuntu",
           "ffuf",
