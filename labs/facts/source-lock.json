@@ -43,7 +43,9 @@
       "repository": "https://github.com/minio/mc",
       "ref": "RELEASE.2025-08-13T08-35-41Z",
       "license": "GNU AGPL-3.0",
-      "evidence": "Verified upstream GitHub release assets and SHA-256 sidecar; used for isolated bucket initialization and health inspection"
+      "evidence": "Verified upstream tag object and commit; GitHub release asset and SHA-256 sidecar",
+      "tag_object": "d6541ea280b73a834b64d4097e21f2be77676104",
+      "commit": "7394ce0dd2a80935aded936b09fa12cbb3cb8096"
     },
     {
       "name": "Facter",
@@ -113,8 +115,8 @@
     ]
   },
   "reconstruction": {
-    "status": "first Docker and runtime bootstrap committed; image build and independent player acceptance not yet run",
+    "status": "initial single-container Dockerfile, CMS bootstrap, MinIO bucket seeding, immutable Flags and independent E2E workflow are committed; GitHub Actions image build and player acceptance are running/pending",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "The Docker build, Rails 8.0.1/Camaleon generator compatibility, plugin migrations, site initialization, S3 SDK endpoint behavior, Nginx routing and full E2E remain unverified until GitHub Actions completes."
+    "unverified": "No successful Docker build or E2E has yet been observed. Rails/Camaleon generator compatibility, plugin migrations, S3 SDK endpoint behavior, Nginx routing, runtime service startup and complete player path remain unverified."
   }
 }
