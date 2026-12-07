@@ -1,0 +1,13 @@
+{
+  "lab": "titanic",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{m6q2r7v4k3p5t2a6}",
+    "root": "TTP{z5b3n7w2c4f6h2k5}"
+  },
+  "locations": {
+    "user": "/home/developer/user.txt",
+    "root": "/root/root.txt"
+  }
+}

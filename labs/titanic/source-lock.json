@@ -110,8 +110,15 @@
       "version": "7.1.1-35",
       "source": "https://github.com/ImageMagick/ImageMagick/releases/tag/7.1.1-35",
       "artifact": "ImageMagick-d775d2a-gcc-x86_64.AppImage",
-      "license": "verify_upstream_license_before_redistribution",
+      "license": "ImageMagick License (upstream license file included)",
       "decision": "reuse_exact_official_vulnerable_AppImage_and_validate_LD_LIBRARY_PATH_behavior"
+    },
+    {
+      "name": "Gitea PBKDF2 password hashing",
+      "version": "v1.22.1",
+      "source": "https://github.com/go-gitea/gitea/blob/v1.22.1/modules/auth/password/hash/pbkdf2.go",
+      "license": "MIT",
+      "decision": "use_Gitea_native_user_creation_and_hashing_with_pbkdf2_50000_50"
     }
   ],
   "original_repositories": {
@@ -145,7 +152,18 @@
     "gitea_password_hash": "pbkdf2$50000$50",
     "image_identification_script": "/opt/scripts/identify_images.sh",
     "image_directory": "/opt/app/static/assets/images",
-    "imagemagick_version": "7.1.1-35 Q16-HDRI x86_64 1bfce2a62:20240713"
+    "imagemagick_version": "7.1.1-35 Q16-HDRI x86_64 1bfce2a62:20240713",
+    "password_hash_details": {
+      "algorithm": "PBKDF2-HMAC-SHA256",
+      "iterations": 50000,
+      "derived_key_bytes": 50,
+      "salt_storage": "hex-encoded random salt; hashing uses the stored salt string bytes",
+      "password_hash_storage": "hex-encoded derived key"
+    },
+    "imagemagick_apprun": {
+      "source": "https://github.com/ImageMagick/ImageMagick/blob/3b22378a23d59d7517c43b65b1822f023df357a0/app-image/AppRun",
+      "behavior": "LD_LIBRARY_PATH is extended with a trailing empty path component, so the current working directory participates in library lookup"
+    }
   },
   "deviations": [
     "The original Flask application source repository is only available through the original machine's Gitea in the public research; current reconstruction will not claim byte-for-byte identity.",

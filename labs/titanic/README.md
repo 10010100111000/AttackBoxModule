@@ -2,87 +2,88 @@
 
 ## Current status
 
-**Status: implementation in progress** on `lab/htb-titanic`, based on `main` after Oouch PR #249 merged (merge commit `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`).
+**Status: core application and container foundation committed; first build and player-path acceptance pending.** Work is on `lab/htb-titanic`, based on `main` after Oouch PR #249 merged (commit `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`).
 
-This is a faithful single-machine Linux reconstruction. The target will use one Docker image and one target container. Gitea, Flask, Apache, OpenSSH and the root scheduled task run inside that container; no Docker daemon, privileged container or host escape is part of the exercise.
+The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
 ## Upstream evidence
 
-- [Hack The Box — Titanic](https://www.hackthebox.com/machines/titanic): retired Linux / Easy machine, released 15 February 2025. Its synopsis confirms the booking site, hidden Gitea vhost, arbitrary file read, Gitea SQLite credential recovery, SSH and ImageMagick root path.
-- [7Rocky — HTB Titanic](https://7rocky.github.io/en/htb/titanic/): observed ports and versions, booking flow, Gitea version, data mount and ImageMagick version.
-- [Xan — HTB Titanic](https://xanruth.github.io/posts/hackthebox-titanic/): original Flask `/download` route and `os.path.join(TICKETS_DIR, ticket)` behavior; Gitea database path and PBKDF2 parameters; root-owned image-identification script.
-- [ImageMagick GHSA-8rxc-922v-phg8](https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-8rxc-922v-phg8): the exact AppImage-specific empty-path vulnerability and PoC.
-- [NVD CVE-2024-41817](https://nvd.nist.gov/vuln/detail/CVE-2024-41817): CWE-427 classification and affected-version information.
-- [Gitea v1.22.1 release](https://github.com/go-gitea/gitea/releases/tag/v1.22.1): upstream binary used for the Gitea service.
+- [Hack The Box — Titanic](https://www.hackthebox.com/machines/titanic): retired Linux / Easy machine.
+- [Xan — HTB: Titanic](https://xanruth.github.io/posts/hackthebox-titanic/): observed ports, hidden Gitea VHost, booking workflow, original `/download` source excerpt and SQLite location.
+- [0xJB — Titanic](https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/): observed Ubuntu 22.04.5, OpenSSH 8.9p1 Ubuntu 3ubuntu0.10, Apache 2.4.52, Werkzeug 3.0.3 / Python 3.10.12, Gitea 1.22.1, Gitea PBKDF2 hash recovery and ImageMagick 7.1.1-35 root path.
+- [ImageMagick GHSA-8rxc-922v-phg8](https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-8rxc-922v-phg8): official AppImage-specific root cause and affected version range.
+- [NVD CVE-2024-41817](https://nvd.nist.gov/vuln/detail/CVE-2024-41817): CWE-427 and affected versions.
+- [Gitea v1.22.1 release](https://github.com/go-gitea/gitea/releases/tag/v1.22.1) and [Gitea PBKDF2 implementation](https://github.com/go-gitea/gitea/blob/v1.22.1/modules/auth/password/hash/pbkdf2.go).
 
 ### Confirmed original behavior
 
-- Public host: `titanic.htb`; second virtual host: `dev.titanic.htb`.
-- Observed public services: TCP/22 OpenSSH 8.9p1 (Ubuntu package line `3ubuntu0.10`) and TCP/80 Apache 2.4.52. Public HTTP fingerprints also identify Werkzeug 3.0.3 / Python 3.10.12.
-- The booking form creates a JSON ticket and downloads it through `/download?ticket=<id>.json`.
-- The disclosed Flask handler joins `TICKETS_DIR` and the supplied ticket without constraining the resolved path. An absolute path therefore replaces the base directory and permits arbitrary local file reads.
-- The hidden Gitea instance is version 1.22.1. Public repositories include `flask-app` and `docker-config`. The latter discloses a Gitea data mount rooted at `/home/developer/gitea/data`, UID/GID 1000 and the SQLite database at `/home/developer/gitea/data/gitea/gitea.db`.
-- The developer account hash uses Gitea's `pbkdf2$50000$50` format (PBKDF2-HMAC-SHA256, 50,000 iterations); public writeups demonstrate recovery of the password and SSH access as `developer`.
-- Root runs `/opt/scripts/identify_images.sh`, which changes into `/opt/app/static/assets/images`, truncates `metadata.log`, then runs `/usr/bin/magick identify` over JPG files. The directory is writable by `developer`.
-- The observed ImageMagick build is `7.1.1-35 Q16-HDRI x86_64 1bfce2a62:20240713`. The CVE is specifically associated with the upstream **AppImage** wrapper's empty `LD_LIBRARY_PATH` / `MAGICK_CONFIGURE_PATH` entries. A distro-packaged ImageMagick build is not an equivalent reproduction.
+- Public services: TCP/22 OpenSSH 8.9p1 and TCP/80 Apache 2.4.52.
+- Public application: `titanic.htb`; hidden development VHost: `dev.titanic.htb`.
+- The booking form creates JSON tickets. The original `/download` handler uses `os.path.join(TICKETS_DIR, ticket)` without constraining the supplied path, enabling local file reads.
+- Gitea 1.22.1 hosts public `flask-app` and `docker-config` repositories. The latter discloses the persistent data mount. The SQLite database is `/home/developer/gitea/data/gitea/gitea.db`.
+- Gitea's configured password hash is `pbkdf2$50000$50`: PBKDF2-HMAC-SHA256, 50,000 iterations and a 50-byte derived key. The implementation uses the stored salt string bytes and hex-encodes the derived key.
+- The root-owned scheduled task runs `/opt/scripts/identify_images.sh` from `/opt/app/static/assets/images`, a directory writable by `developer`.
+- The observed ImageMagick build is `7.1.1-35 Q16-HDRI x86_64 1bfce2a62:20240713`. CVE-2024-41817 is specific to the AppImage wrapper's empty `LD_LIBRARY_PATH` / `MAGICK_CONFIGURE_PATH` entries. A distribution package with the same version is not equivalent.
 
-Ubuntu 22.04 Jammy is the implementation baseline inferred from the observed OpenSSH 8.9p1 Ubuntu 3ubuntu0.10 and Apache 2.4.52 package fingerprints. The upstream machine's exact `/etc/os-release` was not independently obtained; this is recorded as a package-fingerprint inference, not a directly observed fact.
+Ubuntu 22.04 Jammy is the implementation baseline. The exact original `/etc/os-release` was not independently recovered; the version is supported by package fingerprints and a separate writeup that directly records Ubuntu 22.04.5.
 
 ## Source-first reuse and reconstruction
 
-| Component | Source / version | Decision |
+| Component | Version / source | Decision |
 |---|---|---|
-| Gitea | Official Gitea v1.22.1 Linux amd64 release; MIT | Reuse the official binary and native SQLite support. Seed the two public repositories using the actual Gitea web/API and Git transport. |
-| Flask / Werkzeug | Flask 3.0.3, Werkzeug 3.0.3; BSD-3-Clause | Reconstruct the original small booking application from the disclosed source excerpt and observed browser flow. The original Gitea-hosted repository is not independently downloadable now; do not claim byte-for-byte source identity. |
-| Python | 3.10.12 | Match the public HTTP fingerprint. |
-| Apache | 2.4.52 Ubuntu Jammy package line | Use two name-based virtual hosts and proxy to the local Flask and Gitea services. |
-| OpenSSH | 8.9p1 Ubuntu Jammy package line | Provide the original `developer` SSH account and password authentication. Exact historical Ubuntu package revision remains subject to archive availability. |
-| ImageMagick | Official `ImageMagick-d775d2a-gcc-x86_64.AppImage`, tag 7.1.1-35 | Reuse the exact vulnerable upstream AppImage artifact, not the distribution package. Validate its execution mode and working-directory library search behavior in CI. |
-| Website visuals | Original site screenshots / public booking flow | Reconstruct a small local-only cruise-booking presentation. No external CDN or runtime asset download. |
+| Gitea | Official v1.22.1 Linux amd64 release, MIT | Reuse the official binary, native SQLite and real Gitea user/repository APIs. The account hash is generated by Gitea itself. |
+| Python | Ubuntu 22.04 Python 3.10.12 | Match the observed Python runtime line. |
+| Flask / Werkzeug | 3.0.3 / 3.0.3 | Reconstruct the small booking application from the public source excerpt and observed booking behavior. Do not claim byte-for-byte identity with the unavailable original repository. |
+| Apache | Ubuntu 22.04 package line 2.4.52 | Two name-based VHosts reverse-proxy to the local Flask and Gitea services. |
+| OpenSSH | Ubuntu 22.04 package line 8.9p1 | Real `developer` account and password authentication. |
+| ImageMagick | Official `ImageMagick-d775d2a-gcc-x86_64.AppImage`, tag 7.1.1-35 | Reuse the exact vulnerable upstream AppImage artifact. Invoke it with `--appimage-extract-and-run` to retain the AppRun environment setup without requiring a FUSE mount. |
 
-The original `docker-config` repository also contains a MySQL compose file, but the published attack path does not require an exposed MySQL service. It will be preserved as repository content only; no extra MySQL daemon/container will be started.
+The original Gitea repositories are recreated as actual public Gitea repositories at startup. `flask-app` is populated from the running booking application and sample ticket records. `docker-config` contains the Gitea/MySQL compose files. The MySQL compose file is repository content only; no MySQL daemon is started because the documented attack path uses Gitea SQLite.
 
-## Intended target layout
+## Target layout
 
-- One Ubuntu 22.04 container.
-- Apache on TCP/80:
-  - `titanic.htb` proxies to the Flask booking app.
-  - `dev.titanic.htb` proxies to Gitea.
-- Flask listens only on loopback TCP/5000; Gitea listens only on loopback TCP/3000.
-- OpenSSH on TCP/22 for `developer`.
-- Gitea SQLite data remains at the original disclosed path under `/home/developer/gitea/data`.
-- Root cron invokes the original-style image identification script from the developer-writable image directory.
-- No nested Docker, host mounts, privileged mode, container escape or Worker deployment.
+- Apache TCP/80:
+  - `titanic.htb` → Flask on loopback TCP/5000.
+  - `dev.titanic.htb` → Gitea on loopback TCP/3000.
+- OpenSSH TCP/22 for `developer`.
+- Gitea SQLite: `/home/developer/gitea/data/gitea/gitea.db`.
+- User Flag: `/home/developer/user.txt`, owner `developer:developer`, mode `0400`.
+- Root Flag: `/root/root.txt`, owner `root:root`, mode `0400`.
+- Root scheduled task invokes the official ImageMagick AppImage from the developer-writable image directory.
+- No privileged mode, Docker socket, host mounts, nested Docker, container escape or Worker deployment.
 
-## Normal Web behavior to verify
+## Ordinary Web behavior
 
-| Entry | Expected ordinary behavior |
+| Entry | Expected behavior |
 |---|---|
-| `/` | Cruise landing page, navigation and booking form |
-| `/about` | Cruise / ship information |
-| `/contact` | Contact information |
-| `/book` | Validate booking details, persist a JSON ticket and redirect to its download |
-| `/download?ticket=<id>.json` | Download the generated booking JSON |
-| `dev.titanic.htb/` | Gitea login, registration and public repository browsing |
-| `/developer/flask-app` | Public application source repository |
-| `/developer/docker-config` | Public deployment configuration repository |
+| `/` | Cruise landing page and navigation |
+| `POST /book` | Validate passenger name, email, phone, date and cabin; persist a JSON ticket |
+| `GET /download?ticket=<id>.json` | Download the generated booking summary |
+| `dev.titanic.htb/explore/repos` | Real Gitea repository exploration |
+| `/developer/flask-app` | Public booking application source |
+| `/developer/docker-config` | Public service configuration |
 
-The application must retain normal booking behavior and the original file-read defect. Do not expose the hidden Gitea hostname, database path, vulnerable parameter or attack sequence in the player-facing Challenge.
+The vulnerable `/download` behavior is intentionally retained. The player-facing Challenge does not disclose the hidden VHost, database path, parameter manipulation or privilege-escalation mechanism.
 
 ## Flag and Challenge design
 
-The original machine has the User and Root system Flags. Public research also records that the Web file-read flaw can read `/home/developer/user.txt` directly on the original target; this is an unintended shortcut, not a separate original Web Flag. Preserve this behavior only if the reconstructed process permissions reproduce the documented access boundary. Do not invent a third Flag merely to force a Web/User split.
+The reconstruction retains the original two Flag boundaries only:
 
-The likely Challenge layout is a focused Web Challenge reusing the User Flag for the file-read objective, plus a cumulative machine Challenge containing User and Root stages. Final names, categories and answers will be fixed only after the actual image, permissions and player paths are verified.
+1. User: real SSH access as `developer`.
+2. Root: code execution as target-container UID 0 through the actual vulnerable ImageMagick AppImage invoked by the root scheduled task.
 
-## Acceptance gates
+No extra Web Flag is invented. The focused Web Challenge uses the User Flag after file-read, Gitea credential recovery and SSH. The integrated Linux Challenge reuses the User Flag and adds the Root Flag.
 
-1. Build and start the single target image without privileged mode or host mounts.
-2. Verify both virtual hosts, normal booking persistence/download, Gitea repository browsing, SSH and container health.
-3. Verify the LFI against harmless files and the actual Gitea database path; confirm no test-only file-read route exists.
-4. Verify the live Gitea hash format and that the seeded credential authenticates through ordinary SSH.
-5. Verify the official ImageMagick AppImage reports the observed build and that the root scheduled task loads a test shared library from the intended writable working directory as UID 0.
-6. Retrieve each released Flag through its actual player path and compare it with the immutable release manifest and Challenge answers.
-7. Verify restart persistence, Flag permissions, service identities, image size and steady-state memory/PID footprint.
+## Acceptance
 
-Any unverified upstream details or deviations must remain explicit in this README and the generated Lab writeup.
+The dedicated workflow `.github/workflows/titanic-e2e.yml` will verify:
+
+1. Target image build, startup, health, both VHosts, SSH and normal booking behavior.
+2. Real Gitea 1.22.1 account/repository initialization and the SQLite database path.
+3. File read of harmless system files and the actual Gitea SQLite database.
+4. Offline verification of the Gitea PBKDF2 hash and SSH authentication using the recovered password.
+5. The exact ImageMagick 7.1.1-35 AppImage build and the real root cron execution path.
+6. The shared-library search-path behavior and Root Flag retrieval through the resulting root execution.
+7. Restart persistence, Flag permissions, service identities, image size and runtime footprint.
+
+The first CI run is the source of truth for whether the AppImage works in this target image and whether the full player path is valid. Until it passes, the relevant stages remain unverified.

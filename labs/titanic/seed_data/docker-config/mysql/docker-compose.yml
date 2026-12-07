@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "MySQLP@$$w0rd!"
+      MYSQL_DATABASE: tickets
+      MYSQL_USER: sql_svc
+      MYSQL_PASSWORD: sql_password
+    ports:
+      - "127.0.0.1:3306:3306"
