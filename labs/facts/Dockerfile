@@ -106,6 +106,7 @@ COPY --from=build /opt/factsapp /opt/factsapp
 COPY --from=build /opt/facts-seed/id_ed25519 /opt/facts-seed/id_ed25519
 COPY --from=build /opt/facts-seed/id_ed25519.pub /opt/facts-seed/id_ed25519.pub
 COPY config/nginx.conf /etc/nginx/nginx.conf
+COPY config/sshd_config /etc/ssh/sshd_config
 COPY support/minio-cms-policy.json /etc/minio/facts-cms-policy.json
 COPY support/logo.svg /opt/facts-seed/logo.svg
 COPY flags/user.txt /opt/facts-seed/user.txt
