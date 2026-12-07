@@ -37,7 +37,7 @@
 | 机器 | 公开难度 / OS | 攻击路径与核心价值 | 主要研究理由 | 状态 |
 |---|---|---|---|---|
 | [Health](https://www.hackthebox.com/machines/health) | Medium / Linux | Webhook SSRF → 内部 Gogs → Gogs SQLi → 哈希/凭据 → SSH → 本机数据库文件读取 | SSRF 进入内部真实应用；适合研究同机内网服务 | writeup_verified |
-| [Facts](https://www.hackthebox.com/machines/facts) | Easy / Linux | Camaleon CMS → IDOR/路径遍历/权限问题 → S3 兼容存储 → SSH 私钥 → sudo Facter | CMS 与对象存储同机暴露，服务间存在凭据/文件关系 | writeup_verified |
+| [Facts](https://www.hackthebox.com/machines/facts) | Easy / Linux | Camaleon CMS 2.9.0 / CVE-2025-2304 → MinIO S3 凭据与 internal bucket → 加密 SSH 私钥 → trivia → Facter Root；CVE-2026-1776 另记为替代文件读取路径 | 真实 CMS、对象存储、SSH 身份材料与主机 Ruby 权限边界形成完整单机链；已启动 Docker 重建 | implementation_in_progress |
 | [Previous](https://www.hackthebox.com/machines/previous) | Medium / Linux | Next.js 中间件授权绕过 → 下载路径遍历 → NextAuth 凭据 → SSH → Terraform Root | 现代 Web 框架；四阶段单机重建，PR #189 已合并 main，专用完整链 E2E 通过 | existing_lab |
 | [Interpreter](https://www.hackthebox.com/machines/interpreter) | Medium / Linux | Mirth Connect 4.4.0 / CVE-2023-43208 → 配置/数据库凭据 → SSH → 本机 Flask/Python eval 提权 | Java 医疗集成应用、数据库和仅本机监听的 Flask 服务形成单机链 | writeup_verified |
 | [Down](https://www.hackthebox.com/machines/down) | Easy / Linux | URL 检查器 SSRF → curl 协议处理/本地文件读取 → 参数注入 → Web foothold → 密码库 → SSH → sudo | URL 解析与命令参数边界相连，适合完整 Web-to-Linux 路径 | writeup_verified |
