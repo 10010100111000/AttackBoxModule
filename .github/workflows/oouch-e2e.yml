@@ -6,11 +6,21 @@ on:
       - lab/htb-oouch
     paths:
       - "labs/oouch/**"
+      - "challenges/oouch-web/**"
+      - "challenges/oouch-user/**"
+      - "challenges/oouch-root/**"
+      - "scripts/generate_oouch_release.py"
+      - "scripts/test_oouch_release.py"
       - "docs/research/OOUCH_LAB_PLAN.md"
       - ".github/workflows/oouch-e2e.yml"
   pull_request:
     paths:
       - "labs/oouch/**"
+      - "challenges/oouch-web/**"
+      - "challenges/oouch-user/**"
+      - "challenges/oouch-root/**"
+      - "scripts/generate_oouch_release.py"
+      - "scripts/test_oouch_release.py"
       - "docs/research/OOUCH_LAB_PLAN.md"
       - ".github/workflows/oouch-e2e.yml"
   workflow_dispatch:
@@ -24,6 +34,9 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate immutable Flags and Challenge bindings
+        run: python3 scripts/test_oouch_release.py
 
       - name: Build the complete Oouch target image
         run: docker build --pull -t ttp-oouch -f labs/oouch/Dockerfile labs/oouch
