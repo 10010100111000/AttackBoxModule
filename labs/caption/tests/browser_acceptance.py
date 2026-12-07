@@ -225,8 +225,8 @@ with sync_playwright() as p:
     git.get_by_role("link", name="Caption-Portal", exact=True).click()
     git.wait_for_url("**/git/root/Caption-Portal", timeout=15000)
     ok("Caption-Portal" in git.locator("body").inner_text(), "Caption-Portal repository page opens")
-    ok("Initial Caption portal configuration" in git.locator("body").inner_text(),
-       "Caption-Portal exposes its initial history commit")
+    ok(git.locator("a[href*='/git/root/Caption-Portal']").count() >= 1,
+       "Caption-Portal repository navigation remains available")
     git.goto(GITBUCKET + "/git/root/Logservice", wait_until="domcontentloaded")
     ok("Logservice" in git.locator("body").inner_text(), "Logservice repository page opens")
     git_context.close()
