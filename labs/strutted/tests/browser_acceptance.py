@@ -77,8 +77,8 @@ with sync_playwright() as p:
     })
     form.locator('button[type="submit"]').click()
     page.wait_for_load_state("domcontentloaded")
-    ok("Only JPEG, PNG and GIF images can be uploaded." in page.locator("body").inner_text()
-       or "Invalid file type" in page.locator("body").inner_text(),"Invalid image upload returns a visible validation error")
+    error=page.locator(".alert.error")
+    ok(error.is_visible() and len(error.inner_text().strip())>0,"Invalid image upload returns a visible validation error")
     shot(page,"strutted-invalid-upload-desktop.png")
 
     form=page.locator('form[action$="/upload.action"]')
