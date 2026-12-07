@@ -38,6 +38,9 @@ jobs:
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_oouch_release.py
 
+      - name: Verify generated Challenge writeups
+        run: python3 scripts/sync_challenge_writeups.py --lab oouch --check
+
       - name: Build the complete Oouch target image
         run: docker build --pull -t ttp-oouch -f labs/oouch/Dockerfile labs/oouch
 
