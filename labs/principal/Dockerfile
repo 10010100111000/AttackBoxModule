@@ -29,11 +29,8 @@ RUN apt-get update \
  && chown principal:principal /opt/principal/flags /var/lib/principal \
  && chmod 0700 /opt/principal/flags \
  && chmod 0750 /var/lib/principal /home/svc-deploy \
- && ssh-keygen -q -t rsa -b 4096 -N '' -C 'Principal SSH user CA' -f /opt/principal/ssh/ca \
- && chown root:deployers /opt/principal/ssh /opt/principal/ssh/ca \
- && chmod 0750 /opt/principal/ssh \
- && chmod 0640 /opt/principal/ssh/ca \
- && chmod 0644 /opt/principal/ssh/ca.pub
+ && chown root:deployers /opt/principal/ssh \
+ && chmod 0750 /opt/principal/ssh
 WORKDIR /opt/principal
 COPY --from=build /build/target/principal.jar /opt/principal/app.jar
 COPY flags/web.txt /opt/principal/flags/web.txt
