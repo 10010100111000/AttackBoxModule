@@ -3417,8 +3417,8 @@
         "idor.vertical"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
-      "note": "CampusHub 十个业务逻辑场景、普通页面导航、Flag/Challenge 一致性、Docker 启动健康、重启持久化以及 Campus SSO 0.1 的五个逻辑 SP、独立会话、授权码单次兑换和本地/全局登出均通过 CI。SSO 故意漏洞 Challenge 尚未实现；跨技术栈 SSO 和人工页面/安全复核仍待完成。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170216",
+      "note": "CampusHub ten business-logic scenarios, ordinary page navigation, Flag/Challenge consistency, Docker startup health, restart persistence, and Campus SSO 0.1 logical SP sessions, one-time authorization-code redemption, local/global logout passed current PR-head CI #47741170216. Image 116,724,911 bytes; runtime 14.71 MiB / 384 MiB, 1 PID. Cross-stack SSO, intentionally vulnerable SSO Challenge, and independent manual page/security review remain future work.",
       "variant_profile": {
         "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
         "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
@@ -3439,8 +3439,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/campus-hub.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573982688",
-      "e2e_ci_commit": "0b66cf3bbc9a041d45e205f0ae7a112ad83ef838",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170216",
+      "e2e_ci_commit": "5f1ade57c1ae216d9885498cc60ebd62f0224fa3",
       "challenge_slugs": [
         "challenges/campus-sso-activation/统一身份认证.md",
         "challenges/campus-email-verification/邮箱认证状态.md",
@@ -3482,8 +3482,8 @@
         "idor.horizontal"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47704677102",
-      "note": "Campus Orientation 0.3.0: both Challenges passed dedicated player-side HTTP E2E in current PR-head CI #47704677102. Challenge 1 verifies public admission roster -> predictable legacy-import credential -> the legacy student's private notification Flag. Challenge 2 verifies that account A authenticates its own phone, changes account B's recovery phone using B's public admission number, receives B's password-reset OTP in A's isolated browser Session, resets B's password, then logs into B and reads B's private notification Flag. Additional acceptance covers anonymous password recovery and its Session-scoped inbox, cross-session SMS isolation, revocation of B's pre-existing sessions after reset, five OTP/SMS unit tests with timing-safe hash comparison, per-account phone-change OTP cooldown, atomic phone-change state cleanup, staff role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop Chromium acceptance, and restart persistence. Image 230,785,389 bytes; runtime 17.11 MiB / 384 MiB, 11 PIDs. Cross-Origin OIDC is a later Campus IDP integration phase; independent manual platform acceptance remains separate from CI.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170217",
+      "note": "Campus Orientation 0.3.0: both Challenges passed dedicated player-side HTTP E2E in current PR-head CI #47741170217. Challenge 1 verifies public admission roster -> predictable legacy-import credential -> the legacy student's private notification Flag. Challenge 2 verifies that account A authenticates its own phone, changes account B's recovery phone using B's public admission number, receives B's password-reset OTP in A's isolated browser Session, resets B's password, then logs into B and reads B's private notification Flag. Additional acceptance covers anonymous password recovery and its Session-scoped inbox, cross-session SMS isolation, revocation of B's pre-existing sessions after reset, five OTP/SMS unit tests with timing-safe hash comparison, per-account phone-change OTP cooldown, atomic phone-change state cleanup, staff role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop Chromium acceptance, and restart persistence. Image 230,792,127 bytes; runtime 16.84 MiB / 384 MiB, 11 PIDs. Cross-Origin OIDC is a later Campus IDP integration phase; independent manual platform acceptance remains separate from CI.",
       "variant_profile": {
         "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
         "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
@@ -3504,8 +3504,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47704677102",
-      "e2e_ci_commit": "a685549140003c2761231d1670e3a8e91175fd33",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170217",
+      "e2e_ci_commit": "5f1ade57c1ae216d9885498cc60ebd62f0224fa3",
       "challenge_slugs": [
         "challenges/campus-orientation-default-credentials/新生初始凭据.md",
         "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
@@ -3518,7 +3518,7 @@
         "checkin",
         "admin"
       ],
-      "updated_on": "2026-12-06",
+      "updated_on": "2026-12-07",
       "challenge_categories": {
         "challenges/campus-orientation-default-credentials/新生初始凭据.md": "Web Security",
         "challenges/campus-orientation-phone-binding/手机验证身份绑定.md": "Web Security"
