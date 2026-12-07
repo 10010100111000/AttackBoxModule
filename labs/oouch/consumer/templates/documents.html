@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<h1>Administrator documents</h1>
+<p>These documents are maintained by the Oouch administration team.</p>
+{% for name, body in documents.items() %}
+  <section class="document"><h2>{{ name }}</h2><pre>{{ body }}</pre></section>
+{% endfor %}
+{% endblock %}

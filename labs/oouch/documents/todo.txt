@@ -1,0 +1,5 @@
+Administration TODO
+
+- Review the OAuth integration before the next release.
+- qtc's SSH connection details are stored in the authorization profile.
+- The resource server exposes a separate SSH information endpoint.

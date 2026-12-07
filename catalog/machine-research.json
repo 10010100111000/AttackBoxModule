@@ -390,7 +390,25 @@
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
       }
     ],
-    "selected_next_new_lab": null
+    "selected_next_new_lab": "oouch",
+    "active_lab": {
+      "id": "oouch",
+      "branch": "lab/htb-oouch",
+      "status": "pr_ready_for_review",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
+      "challenges": [
+        "oouch-web",
+        "oouch-user",
+        "oouch-root"
+      ],
+      "note": "PR #249 is ready for review. PR-head Run #111 passed full player-path, normal business, Flag, filesystem visibility, curriculum and generated writeup checks. The dedicated target image build #1936 passed. No merge or GHCR publication has occurred.",
+      "pull_request": {
+        "number": 249,
+        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
+        "draft": true,
+        "merged": false
+      }
+    }
   },
   "inventories": {
     "htb_linux": [

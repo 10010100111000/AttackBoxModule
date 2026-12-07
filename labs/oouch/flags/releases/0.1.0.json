@@ -1,0 +1,21 @@
+{
+  "lab": "oouch",
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-hex}",
+  "flags": {
+    "web": "TTP{2b5d7f901a3c6e8f}",
+    "user": "TTP{4d6f8a0c2e5b7d91}",
+    "root": "TTP{6f8a0c2e4b7d9f13}"
+  },
+  "locations": {
+    "web": "/opt/oouch/documents/security_review.txt",
+    "user": "/home/qtc/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "web": "Administrator-only document store; root:www-data, mode 0640",
+    "user": "qtc:qtc, mode 0400",
+    "root": "root:root, mode 0400"
+  },
+  "notes": "The Web Flag is part of the administrator document store. The User Flag is reached through the SSH private key returned by the OAuth resource API. The Root Flag is reached through the qtc-app uWSGI socket to www-data and the private D-Bus service."
+}

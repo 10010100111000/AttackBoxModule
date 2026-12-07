@@ -1,0 +1,10 @@
+OAuth Integration Notes
+
+Resource profile endpoint:
+  /api/get_user/
+
+The authorization endpoint accepts the final authorization request over GET.
+The final approval request includes:
+  allow=Authorize
+
+Remember that the authorization code must be exchanged at /oauth/token/.
