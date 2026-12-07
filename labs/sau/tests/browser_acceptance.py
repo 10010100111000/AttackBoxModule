@@ -183,13 +183,15 @@ with sync_playwright() as playwright:
         whoami = page.request.get(BASE + "/" + BASKET + "/whoami", timeout=10000)
         require(whoami.status == 200 and whoami.text().strip() == "admin",
                 "Browser login establishes the real Maltrail admin session")
-        # The upstream UI's success redirect is normalized to a relative path
-        # by the image build so the learner stays inside the Request Baskets prefix.
+        # The upstream UI leaves its loading overlay active after the AJAX
+        # login response in headless Chromium. The server-side session is the
+        # authority: reload the same forwarded page and verify native auth UI.
         require(page.url.startswith(maltrail_url),
                 "Maltrail login stays inside its basket-forwarded application path")
+        page.goto(maltrail_url, wait_until="domcontentloaded", timeout=30000)
         page.locator("#login_link").get_by_text("Log Out (admin)", exact=True).wait_for(timeout=15000)
         require(page.locator("#main_container").is_visible(),
-                "Authenticated Maltrail dashboard renders")
+                "Authenticated Maltrail dashboard renders after session reload")
         require(page.locator("#filter").is_visible(), "Maltrail dashboard search field is present")
         require(any("/css/" in url for url in stylesheet_responses),
                 "Maltrail local stylesheet assets load through the basket")
