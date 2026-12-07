@@ -25,10 +25,10 @@ def screenshot(page, name):
 
 
 def check_layout(page, label):
-    metrics = page.evaluate("() => ({viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth})")
+    metrics = page.evaluate("() => ({viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth, inner: window.innerWidth})")
     print("LAYOUT", label, metrics, flush=True)
     require(metrics["document"] <= metrics["viewport"] + 4 and metrics["body"] <= metrics["viewport"] + 4,
-            label + " fits the 1440px desktop viewport")
+            label + " fits the 1440px desktop viewport (metrics=" + str(metrics) + ")")
 
 
 with sync_playwright() as playwright:
