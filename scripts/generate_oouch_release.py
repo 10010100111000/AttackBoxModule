@@ -13,8 +13,8 @@ LAB = ROOT / "labs" / "oouch"
 FLAGS_DIR = LAB / "flags"
 RELEASES = FLAGS_DIR / "releases"
 NAMES = ("web", "user", "root")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-FLAG_RE = re.compile(r"^TTP\\{[0-9a-f]{16}\\}$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP\{[0-9a-f]{16}\}$")
 
 LOCATIONS = {
     "web": "/opt/oouch/documents/security_review.txt",
