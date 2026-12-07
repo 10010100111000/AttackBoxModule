@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #252（Principal），并包含 2026-12-07 的最新课程规则；`lab/htb-facts` 已同步 main 的 9 个提交，Facts 同步后完整攻击链 E2E 通过，综合 PR 待创建。Oouch 草稿 PR #249 仍待审核。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #252（Principal），并包含 2026-12-07 的最新课程规则；Facts 已同步 main 的 9 个提交并创建 PR #255，最终 PR-head E2E 与 17/17 工作流通过，等待合并。Oouch 草稿 PR #249 仍待审核。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -54,7 +54,7 @@
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
-| Facts | [同步 main 后 Web→User→Root 独立玩家完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47908413179) / [母稿与两份派生题解一致性检查](https://github.com/10010100111000/AttackBoxModule/actions/runs/47908413179) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → MinIO S3 凭据与 internal Bucket → 加密 Ed25519 SSH 私钥离线口令恢复 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两枚版本化 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致；母稿与两份派生题解 `--check` 通过。目标镜像 723,112,519 bytes，运行样本 486.5 MiB / 33 PIDs。待合并 PR，尚未发布 GHCR。 |
+| Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [PR-head Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981) / [题解一致性](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910599339) / [镜像构建与健康检查](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595940) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → MinIO S3 凭据与 internal Bucket → 加密 Ed25519 SSH 私钥离线口令恢复 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两枚版本化 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致；母稿与两份派生题解检查通过。目标镜像 723,112,519 bytes，运行样本 486.5 MiB / 33 PIDs。PR #255 已创建，17/17 检查通过；尚未合并或发布 GHCR。 |
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 | Funnel | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) | 单靶机 E2E 通过：匿名 vsftpd FTP 下载邮件和密码策略 PDF -> SSH 凭据恢复 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL 15 数据库 Flag。单枚版本化 Flag 烘焙进镜像并同步 Challenge。镜像 142418142 bytes，运行内存 47.71 MiB，10 PIDs。只交付靶机镜像；临时攻击端 UID 65534，不发布。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 |
@@ -110,7 +110,7 @@
 
 (../catalog/web-curriculum.json)。
 
-> 当前快照：main 已同步至 `289f60ac1e7d31994c87f6a435d05a863fe4043b`；Facts 同步后 E2E 通过，综合 PR 待创建。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已同步至 `289f60ac1e7d31994c87f6a435d05a863fe4043b`；Facts PR #255 已创建，最终 PR-head E2E 和全部 17 项工作流通过，等待合并。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
 ## 状态定义
@@ -123,7 +123,7 @@
 
 ## 下一步
 
-**当前 catalog 共 65 台 Lab，63 台具备相应 E2E 通过证据（30 台统一、30 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Facts 的同步后完整链 E2E 已通过，待提交综合 PR；Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 65 台 Lab，63 台具备相应 E2E 通过证据（30 台统一、30 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Facts 的 PR #255 已创建，最终 PR-head E2E 与 17/17 工作流通过，等待合并；Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

@@ -1,6 +1,6 @@
 # Facts — Camaleon CMS / MinIO / Facter Lab
 
-**状态：** Web → User → Root 独立攻击者全链 E2E 已在同步 main 的最终分支通过（[Facts final E2E run 47908413179](https://github.com/10010100111000/AttackBoxModule/actions/runs/47908413179)）。通过范围包括真实 Camaleon 注册与登录、Mass Assignment 管理员提权、S3 凭据读取、MinIO 两个 Bucket 枚举、加密 SSH 私钥口令恢复、公钥 SSH 登录、User Flag 读取，以及 sudo Facter 4.10.0 自定义 Ruby Fact 执行并读取 Root Flag。母稿与两份派生 Challenge 题解的 `--check` 也在同次 CI 通过。
+**状态：** Web → User → Root 独立攻击者全链 E2E 已在同步 main 的最终分支通过（[Facts final PR-head E2E run 47910595981](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)）。通过范围包括真实 Camaleon 注册与登录、Mass Assignment 管理员提权、S3 凭据读取、MinIO 两个 Bucket 枚举、加密 SSH 私钥口令恢复、公钥 SSH 登录、User Flag 读取，以及 sudo Facter 4.10.0 自定义 Ruby Fact 执行并读取 Root Flag。母稿与两份派生 Challenge 题解的 `--check` 也在同次 CI 通过。
 
 **上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
 
@@ -77,6 +77,6 @@ docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-fact
 
 PR 工程 CI 检查固定 Flag 与 Challenge 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者 Web-to-Root 路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
 
-同步 main 后的最终分支全链验收：[Facts final E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47908413179)。
+最终 PR-head 全链验收：[Facts final E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)。完整 PR：[ #255 ](https://github.com/10010100111000/AttackBoxModule/pull/255)，17/17 检查通过。
 
 `lab/htb-facts` 已将 main 的最新 9 个提交合并进来，合并提交为 `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`；同步后的完整攻击链 E2E 与题解一致性检查均通过。

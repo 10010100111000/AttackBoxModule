@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Principal is complete: PR #252 merged and GHCR image published. Facts has synchronized the latest 9 main commits and passed the final independent Web-to-Root E2E plus generated Challenge writeup consistency checks (Actions run 47908413179). Its consolidated PR is pending; no next Lab is selected.",
+    "note": "Principal is complete: PR #252 merged and GHCR image published. Facts PR #255 is open; its final PR-head independent Web-to-Root E2E, generated writeup consistency, curriculum validation and all 17 triggered PR workflows passed. GHCR publication is intentionally pending merge; no next Lab is selected.",
     "items": [
       {
         "platform": "htb",
@@ -456,7 +456,7 @@
           "Encrypted Ed25519 SSH key retrieval, offline passphrase recovery and trivia SSH foothold",
           "User Flag retrieval and sudo Facter 4.10.0 custom Ruby facts root execution"
         ],
-        "note": "Post-main-sync independent player Web-to-Root E2E and generated Challenge writeup consistency checks passed on commit 3bf7cae5c2e063a4d013d86974d00449a2a3a4c0 (Actions run 47908413179). Target image 723,112,519 bytes; runtime sample 486.5 MiB / 33 PIDs. One consolidated PR is pending; GHCR publication has not occurred.",
+        "note": "PR #255 is open. Final PR-head independent Web-to-Root E2E and generated Challenge writeup consistency passed (run 47910595981); all 17 triggered PR workflows passed. Target image 723,112,519 bytes; runtime sample 486.5 MiB / 33 PIDs. GHCR has not been published.",
         "implementation_plan": "docs/research/FACTS_LAB_PLAN.md",
         "source_lock": "labs/facts/source-lock.json",
         "merge_status": "e2e_passed_pending_merge",
@@ -4172,7 +4172,7 @@
         "priority": "P1",
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Camaleon CMS 2.9.0、Ruby 3.3.7、MinIO RELEASE.2025-09-07T16-13-09Z、OpenSSH 9.9p1、Facter 4.10.0 已锁定；同步 main 最新 9 个提交后，独立玩家 Web→User→Root 全链 E2E 与题解同步检查均通过（run 47908413179）。",
+        "selection_note": "Camaleon CMS 2.9.0、Ruby 3.3.7、MinIO RELEASE.2025-09-07T16-13-09Z、OpenSSH 9.9p1、Facter 4.10.0 已锁定；同步 main 最新 9 个提交后，PR #255 最终提交的独立玩家 Web→User→Root 全链 E2E 与题解同步检查通过（run 47910595981），17/17 PR-head 工作流通过。",
         "tags": [
           "ubuntu",
           "camaleon-cms",
@@ -4208,7 +4208,7 @@
           "writeup_sync": "scripts/sync_challenge_writeups.py --lab facts --check passed in the same E2E run.",
           "ci_commit": "854bfd9688083beb16a4e8771215320aed7d3c4c"
         },
-        "note": "Post-main-sync independent player Web-to-Root E2E and generated Challenge writeup consistency checks passed on commit 3bf7cae5c2e063a4d013d86974d00449a2a3a4c0. One consolidated PR pending; GHCR not published.",
+        "note": "PR #255 open; final PR-head player Web-to-Root E2E and generated Challenge writeup consistency passed; all 17 PR-head workflows passed. GHCR not published.",
         "merge_status": "e2e_passed_pending_pr"
       },
       {
