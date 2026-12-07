@@ -40,7 +40,7 @@ def main():
     _,iterations,keylen=row[2].split("$")
     recovered=None
     for candidate in CANDIDATES:
-        digest=hashlib.pbkdf2_hmac("sha256",candidate.encode(),row[1].encode(),int(iterations),dklen=int(keylen)).hex()
+        digest=hashlib.pbkdf2_hmac("sha256",candidate.encode(),bytes.fromhex(row[1]),int(iterations),dklen=int(keylen)).hex()
         if digest==row[0]:
             recovered=candidate
             break
