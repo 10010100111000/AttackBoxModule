@@ -184,6 +184,11 @@ def main() -> None:
         text=True,
         timeout=10,
     )
+    if ":dragonballz:" not in shown.stdout:
+        print("John crack stdout:", cracked.stdout[:2000])
+        print("John crack stderr:", cracked.stderr[:2000])
+        print("John --show output:", shown.stdout[:2000])
+        print("John --show stderr:", shown.stderr[:1000])
     require(":dragonballz:" in shown.stdout,
             "John did not recover the encrypted trivia key passphrase from the test dictionary")
 
