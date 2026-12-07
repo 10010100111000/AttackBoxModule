@@ -24,7 +24,7 @@ Primary references:
 - One target image/container; Java web service and OpenSSH are real processes.
 - Do not fake SSH, shell sessions, certificate validation, JWT parsing, or Flag responses.
 - Keep pac4j-jwt 6.0.3 as the vulnerable target dependency and use 6.3.3 only as a patched regression control.
-- Fix the player PoC to wrap a compact unsigned PlainJWT as the JWE plaintext; do not substitute raw JSON claims.
+- Fix the player PoC to wrap a compact unsigned PlainJWT as the JWE plaintext; do not substitute compact alg=none PlainJWT with an empty signature segment.
 - Use a real OpenSSH CA keypair generated during image build. The private key must be root:deployers mode 0640; the public key is trusted by sshd.
 - svc-deploy is a real OS account in deployers; its OS password matches the leaked encryptionKey. User and Root Flags are actual files with restrictive ownership/modes.
 - Root login is prohibited by password and accepted only through a certificate signed by the trusted CA.

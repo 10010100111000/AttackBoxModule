@@ -23,7 +23,7 @@ The target preserves the observed attack boundaries:
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
 
-The original UI and ordinary application behavior are reconstructed with Java 17, Spring Boot 3.4.3, Jetty and H2. The host layer uses an Ubuntu 24.04-based Temurin runtime with OpenSSH. No fake SSH endpoint, custom token parser, hard-coded HTTP Flag route, or simulated certificate authentication is used.
+The original UI and ordinary application behavior are reconstructed with Java 17, Spring Boot 3.4.3, Jetty and H2. Version metadata is intentionally documented: the HTB fingerprint and independent reproducer support 6.0.3, while the reviewed GitHub Advisory Maven range starts at 6.0.4.1; this target pins 6.0.3 and demonstrates the exact behavior with its own player-side E2E. The host layer uses an Ubuntu 24.04-based Temurin runtime with OpenSSH. No fake SSH endpoint, custom token parser, hard-coded HTTP Flag route, or simulated certificate authentication is used.
 
 ## Three Flags and three Challenges
 
