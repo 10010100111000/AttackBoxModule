@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-07",
+  "updated_on": "2026-12-08",
   "main_snapshot_commit": "9d2585f18a7f3c64627d1242eace3c3b8bd12db7",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -3529,6 +3529,56 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
+    },
+    {
+      "id": "yummy",
+      "path": "labs/yummy",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "jwt",
+      "secondary_categories": [
+        "file_read",
+        "sqli",
+        "information_disclosure",
+        "auth_session"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "sqli.file-operations",
+        "sqli.stacked-query",
+        "jwt.claim-validation"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "sqli.file-operations",
+        "sqli.stacked-query",
+        "jwt.claim-validation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47872733620",
+      "note": "HTB Yummy single-container reconstruction. Independent HTTP player E2E verified authenticated export path traversal and source disclosure; live RSA modulus factorization and RS256 administrator forgery; admin sort-parameter stacked SQL injection and MySQL FILE/OUTFILE writes; mysql cron fixer and MySQL Flag; www-data backup cron and Mercurial revlog credential; QA SSH/User Flag; Mercurial hook as dev; sudo rsync SetUID preservation and exact Root Flag. Do not map weak RSA factorization to jwt.weak-secret (symmetric).",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04, Caddy 2.8.4, Flask/Gunicorn, Oracle MySQL 8.0.46, OpenSSH, cron, Mercurial, rsync",
+        "initial_discovery": "Restaurant reservation and calendar export application",
+        "key_constraint_or_mechanism": "Second-request path traversal in ICS export; RSA private-key recovery from a deliberately tiny prime factor; administrator sort-parameter stacked SQL injection with MySQL FILE privilege",
+        "attack_path": "Reservation export traversal -> source disclosure -> RSA factorization -> RS256 admin JWT -> SQLi/OUTFILE -> mysql cron -> www-data backup -> Mercurial credential -> QA SSH -> dev hook -> sudo rsync SetUID -> root",
+        "incremental_learning_value": "Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage.",
+        "confidence": "full_single_container_player_path_four_flags_verified"
+      },
+      "skill_mapping_stage": "four_flag_independent_http_and_ssh_player_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/yummy-validation.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47872733620",
+      "e2e_ci_commit": "ba2158e17cc8be69eca7c05c692986c450d0753a"
     }
   ],
   "backlog": [

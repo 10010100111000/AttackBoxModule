@@ -2,19 +2,19 @@
 
 <!-- GENERATED FILE: edit the source JSON, then run scripts/generate_lab_skill_coverage.py -->
 
-**Snapshot:** 2026-12-07  
+**Snapshot:** 2026-12-08  
 **Source of truth:** `catalog/web-curriculum.json` and `catalog/web-competencies.json`
 
 本文以 **Lab 为统计单位**：打开一台 Lab，即可查看它明确考察的细分技能、仅实现但未专项映射的技能，以及对应的 E2E 状态。不要把“技术在攻击链中出现”自动等同于独立考察点。
 
 ## Overall coverage
 
-- **62** Labs in the current catalog: **60 Web Labs** and **2 non-Web/service Labs**.
-- **57 / 60** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
+- **63** Labs in the current catalog: **61 Web Labs** and **2 non-Web/service Labs**.
+- **58 / 61** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **74 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **161** passing Lab-to-skill mappings across those 74 skills.
-- **21 / 31** Academy topics currently have at least one verified skill mapping.
+- **75 / 220** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **165** passing Lab-to-skill mappings across those 75 skills.
+- **22 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
 
@@ -22,9 +22,9 @@
 
 | Topic | Verified skills | Labs containing verified skills |
 |---|---:|---|
-| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`zipping` |
+| SQL injection (`sqli`) | 12 / 15 | `cat`、`cronos`、`gavel`、`goodgames`、`health`、`intense`、`pebbles`、`shared`、`soccer`、`trick`、`union`、`usage`、`validation`、`yummy`、`zipping` |
 | Authentication vulnerabilities (`auth_session`) | 4 / 10 | `base`、`environment`、`intense`、`nocturnal`、`previous`、`race`、`soulmate` |
-| Path traversal (`file_read`) | 6 / 9 | `alert`、`caption`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`trick`、`zipping` |
+| Path traversal (`file_read`) | 6 / 9 | `alert`、`caption`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`trick`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
 | Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`race`、`shared`、`soulmate` |
@@ -50,7 +50,7 @@
 | HTTP Host header attacks (`http_host`) | 1 / 5 | `boardlight` |
 | HTTP request smuggling (`request_smuggling`) | 1 / 9 | `caption` |
 | OAuth authentication (`oauth`) | 4 / 6 | `oouch` |
-| JWT attacks (`jwt`) | 0 / 6 | — |
+| JWT attacks (`jwt`) | 1 / 6 | `yummy` |
 | Prototype pollution (`prototype_pollution`) | 2 / 7 | `pollution` |
 | Essential skills (`essential_skills`) | 0 / 6 | — |
 
@@ -122,6 +122,7 @@
 | **validation** | sqli, auth_session | 二阶与普通即时 UNION 的时间/状态不同 | `sqli.second-order`<br>`sqli.union`<br>`sqli.file-operations` | — | E2E 通过 |
 | **wondercms-xss** | xss, auth_session | 真实反射型 XSS + 管理员受害者浏览器 + 私网数据外带；不同于单人浏览器 alert 练习 | `xss.reflected-attribute` | — | E2E 通过 |
 | **zipping** | file_read, sqli, file_upload, command_injection | Three independently assignable stages on one target image: archive/file disclosure, SQL injection/database enumeration, then a combined database file-write and PHP LFI-to-RCE chain. Original Linux privilege escalation intentionally removed. | `file_upload.parser-mismatch`<br>`file_read.path-traversal`<br>`sqli.union`<br>`sqli.filter-bypass`<br>`sqli.file-operations`<br>`file_read.file-to-rce` | — | E2E 通过 |
+| **yummy** | jwt, file_read, sqli, information_disclosure, auth_session | Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage. | `file_read.path-traversal`<br>`sqli.file-operations`<br>`sqli.stacked-query`<br>`jwt.claim-validation` | — | E2E 通过 |
 
 ## Supplemental tags outside the 31 Academy topics
 

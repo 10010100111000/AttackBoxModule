@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+{% block title %}Create account | Yummy{% endblock %}
+{% block content %}
+<section class="account-card">
+  <div class="eyebrow">Your table is waiting</div>
+  <h1>Create an account</h1>
+  <p class="text-muted">Keep your reservations together and get calendar reminders.</p>
+  <form id="registerForm" class="account-form">
+    <label for="email" class="form-label">Email address</label>
+    <input class="form-control" type="email" id="email" name="email" autocomplete="email" required>
+    <label for="password" class="form-label mt-3">Password</label>
+    <input class="form-control" type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+    <button class="btn btn-yummy w-100 mt-4" type="submit">Create account</button>
+    <div id="feedback" class="form-feedback" role="status" aria-live="polite"></div>
+  </form>
+  <p class="account-switch">Already registered? <a href="/login">Sign in</a></p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const feedback = document.getElementById("feedback");
+  const form = new FormData(event.currentTarget);
+  feedback.textContent = "";
+  try {
+    const response = await fetch("/register", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: form.get("email"), password: form.get("password")})
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      feedback.textContent = result.error || "Registration failed.";
+      return;
+    }
+    window.location.assign("/login?registered=1");
+  } catch (error) {
+    feedback.textContent = "The registration service is temporarily unavailable.";
+  }
+});
+</script>
+{% endblock %}

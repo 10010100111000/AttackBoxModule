@@ -1,0 +1,9 @@
+.git
+.github
+SOURCE-LOCK.md
+README.md
+writeup.md
+tests
+flags/releases
+__pycache__
+*.pyc

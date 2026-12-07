@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **62 台 Lab**
-- **29 台统一 E2E 通过**
+- **63 台 Lab**
+- **30 台统一 E2E 通过**
 - **28 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：16 个已完成、0 个进行中、19 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：57 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：58 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **57 / 60 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **58 / 61 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **74 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **161 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 21 / 31 个主题。
+- **75 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **165 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -93,6 +93,8 @@
 | Codify | [PR #232](https://github.com/10010100111000/AttackBoxModule/pull/232)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575)、[普通业务 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523)、[Root 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553) | PR #232 merged | 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸、Contact SQLite bcrypt/Hashcat、SSH User、sudo Bash glob 与备份客户端 -p 凭据复用；单容器，双 Flag。原题四个页面与 Examples/Support 两个补充页面均通过链接与重启检查。镜像 358,927,710 bytes（约 342.3 MiB）；原题 Ubuntu 22.04 与精确 MySQL 版本差异已披露，已合并并发布 GHCR：ghcr.io/10010100111000/attackbox-labs:codify-latest、ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1，digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59。 |
 | Shared | [主分支完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491) / [版本化发布验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47616438743) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475) | 单一 Debian 11 目标；Cookie UNION SQLi/Web Flag → MD5 凭据恢复/SSH → IPython 8.0.0 跨用户 startup/User Flag → loopback Redis 6.0.15/CVE-2022-0543/Root Flag。MariaDB 10.5.15、三枚版本化 Flag、四道复用 Challenge；镜像 150,635,038 bytes，运行 83.53 MiB / 26 PIDs。已合并 PR #237 并发布 GHCR shared-latest 与不可变提交标签；商店前台、Go Helper 与 root cleanup 源文件的重建边界已披露。 |
 | Caption | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700382224) / [实例隔离与重启验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700377119) | 单一 Linux Docker 目标；GitBucket 历史凭据 → Varnish 跨用户缓存投毒 / 管理员 Chromium XSS → HAProxy H2C → Copyparty CVE-2023-37474 → SSH Margo → Thrift 命令注入 / Root。四枚版本化 Flag 全部由独立 AttackBox 网络路径取得；两个实例的 SSH/JWT/管理员凭据互相隔离，重启后保持稳定。镜像 2,245,553,287 bytes，稳态内存 376.3 MiB / 335 PIDs。原 Portal 与管理员访问触发器的重建边界已在 README/source-lock 披露。 |
+
+| Yummy | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47872733620) | 单一 Linux Docker 目标；预约日历路径遍历、RSA 弱因子恢复与 RS256 管理员 JWT、管理员 SQL 注入与 MySQL FILE、mysql cron、www-data 备份、Mercurial 凭据恢复、QA SSH、dev hook 和 sudo rsync SetUID；四枚版本化 Flag 均由独立玩家端取得。 |
 
 ## 其余 main Lab
 

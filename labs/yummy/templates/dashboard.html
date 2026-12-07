@@ -1,0 +1,40 @@
+{% extends "app_base.html" %}
+{% block title %}My reservations | Yummy{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+  <div class="eyebrow">Your account</div>
+  <h1>My reservations</h1>
+  <p>Review your upcoming visits and download calendar reminders.</p>
+  <a class="btn btn-yummy" href="/reservation">Book another table</a>
+</section>
+<section class="data-panel">
+  {% if appointments %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Reservation</th><th>Date</th><th>Time</th><th>Guests</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for appointment in appointments %}
+          <tr>
+            <td><strong>{{ appointment.appointment_name }}</strong><div class="small text-muted">{{ appointment.appointment_email }}</div></td>
+            <td>{{ appointment.appointment_date }}</td>
+            <td>{{ appointment.appointment_time }}</td>
+            <td>{{ appointment.appointment_people }}</td>
+            <td class="table-actions">
+              <a href="/reminder/{{ appointment.appointment_id }}">Calendar</a>
+              <a href="/delete/{{ appointment.appointment_id }}" onclick="return confirm('Delete this reservation?')">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-heart"></i>
+      <h2>No reservations yet</h2>
+      <p>Your next dinner plan can start here.</p>
+      <a href="/reservation" class="btn btn-yummy">Make a reservation</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
