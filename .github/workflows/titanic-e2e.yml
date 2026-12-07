@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/titanic/**"
+      - "challenges/titanic-booking/**"
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
@@ -11,9 +12,10 @@ on:
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
-    branches: [main, lab/htb-titanic]
+    branches: [main, lab/htb-titanic, lab/htb-titanic-expanded]
     paths:
       - "labs/titanic/**"
+      - "challenges/titanic-booking/**"
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
@@ -41,8 +43,8 @@ jobs:
       - name: Verify immutable Flag generator and Challenge synchronization
         run: |
           set -euo pipefail
-          python3 scripts/generate_titanic_release.py --version 0.1.0
-          git diff --exit-code -- labs/titanic/flags challenges/titanic-web challenges/titanic-linux
+          python3 scripts/generate_titanic_release.py --version 0.2.0
+          git diff --exit-code -- labs/titanic/flags labs/titanic/private challenges/titanic-booking challenges/titanic-web challenges/titanic-linux
 
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_titanic_release.py
@@ -54,7 +56,10 @@ jobs:
           python3 scripts/sync_challenge_writeups.py --lab titanic --check
           bash -n labs/titanic/scripts/entrypoint.sh
           bash -n labs/titanic/scripts/identify_images.sh
-          python3 -m json.tool labs/titanic/flags/releases/0.1.0.json >/dev/null
+          python3 -m json.tool labs/titanic/flags/releases/0.2.0.json >/dev/null
+          python3 -m json.tool labs/titanic/private/booking-archive.json >/dev/null
+          test -s labs/titanic/seed_data/docker-config/backup/booking-export.env.example
+          grep -q 'ops-runbook' labs/titanic/scripts/seed_gitea.py
           grep -q 'PASSWORD_HASH_ALGO = pbkdf2\$50000\$50' labs/titanic/config/gitea-app.ini
           grep -q '7.1.1-35' labs/titanic/Dockerfile
           grep -q 'os.path.join(str(TICKETS_DIR), ticket)' labs/titanic/app.py
@@ -111,6 +116,14 @@ jobs:
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 400"'
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/app/static/assets/images)" = "root:developer 770"'
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /home/developer/gitea/data/gitea/gitea.db)" = "developer:developer 644"'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/titanic/flags)" = "root:root 700"'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/titanic/flags/archive.txt)" = "root:root 400"'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /var/backups/titanic)" = "root:www-data 750"'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /var/backups/titanic/booking-archive.json)" = "root:www-data 440"'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /home/developer/gitea/data/git)" = "developer:developer 750"'
+          docker exec titanic-target sh -ec 'runuser -u www-data -- test -r /var/backups/titanic/booking-archive.json'
+          docker exec titanic-target sh -ec 'runuser -u www-data -- test ! -r /opt/titanic/flags/archive.txt'
+          docker exec titanic-target sh -ec 'runuser -u www-data -- test ! -r /home/developer/gitea/data/git/repositories/developer/ops-runbook.git/HEAD'
           docker exec titanic-target sh -ec 'grep -q "identify_images.sh" /etc/cron.d/titanic-images'
           docker exec titanic-target /usr/bin/magick --version | grep -q 'ImageMagick 7.1.1-35'
           docker exec titanic-target /opt/scripts/identify_images.sh
@@ -127,17 +140,22 @@ jobs:
           echo "PASS: scheduled root cron reruns the real ImageMagick AppImage task"
           echo "PASS: one isolated target container, fixed Flag permissions, root image task, real AppImage identify and metadata output"
 
-      - name: Run independent User-stage player path (booking -> Gitea SQLite -> SSH)
+      - name: Run independent Archive -> private Gitea -> SSH player path
         run: |
           set -euo pipefail
-          user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          archive="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["archive"])')"
+          gitea="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["gitea"])')"
+          user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["user"])')"
+          echo "::add-mask::$archive"
+          echo "::add-mask::$gitea"
           echo "::add-mask::$user"
           state_dir="$RUNNER_TEMP/titanic-state"
           mkdir -p "$state_dir"
           chmod 0777 "$state_dir"
           docker run --rm --name titanic-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
             -v "$state_dir:/state" \
-            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target -e EXPECTED_USER_FLAG="$user" \
+            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target \
+            -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/attack_chain.py
 
       - name: Run independent Root-stage player path (root cron -> AppImage -> Root Flag)
@@ -145,7 +163,7 @@ jobs:
           set -euo pipefail
           state_dir="$RUNNER_TEMP/titanic-state"
           test -s "$state_dir/developer-password"
-          root="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["root"])')"
+          root="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["root"])')"
           echo "::add-mask::$root"
           docker run --rm --name titanic-root-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
             -v "$state_dir:/state" \
@@ -165,10 +183,15 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
-          user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          archive="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["archive"])')"
+          gitea="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["gitea"])')"
+          user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.2.0.json"))["flags"]["user"])')"
+          echo "::add-mask::$archive"
+          echo "::add-mask::$gitea"
           echo "::add-mask::$user"
           docker run --rm --network titanic-acceptance --memory 256m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
-            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target -e EXPECTED_USER_FLAG="$user" \
+            -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target \
+            -e EXPECTED_ARCHIVE_FLAG="$archive" -e EXPECTED_GITEA_FLAG="$gitea" -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/post_restart.py
 
       - name: Record target footprint and diagnostics

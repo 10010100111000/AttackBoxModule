@@ -3227,7 +3227,7 @@
       "id": "titanic",
       "path": "labs/titanic",
       "track": "web",
-      "provisional_difficulty": "beginner",
+      "provisional_difficulty": "intermediate",
       "primary_category": "file_read",
       "secondary_categories": [
         "information_disclosure",
@@ -3239,18 +3239,19 @@
       ],
       "implemented_skills": [
         "file_read.absolute-path",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "information_disclosure.authenticated-private-resource"
       ],
-      "lab_ci_status": "full_chain_ci",
+      "lab_ci_status": "partial",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The player runs as UID 65534 with zero effective capabilities and no-new-privileges, follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with immutable release Manifest 0.1.0. SSH host keys are generated at runtime, not baked into the image. The test removes the uploaded library and proof file; both Challenge writeups pass the Lab-master --check.",
+      "note": "TTP 0.2.0 adds two explicitly documented training objectives to the original HTB User -> Root chain: a protected booking-reconciliation archive exposed by the real absolute-path download bug, and a real private Gitea ops-runbook accessed after PBKDF2 credential recovery. Original 0.1.0 User and Root Flag values remain unchanged. Expanded four-stage player E2E is pending CI; the 0.1.0 two-stage evidence remains historical baseline.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
         "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored as hex and must be decoded before HMAC derivation; independent non-root player E2E verifies the official AppImage loads a current-directory shared library as UID 0 through the real root cron and retrieves the actual Root Flag.",
-        "attack_path": "non-root attacker UID 65534 -> booking ticket absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer/User Flag -> root cron -> ImageMagick AppImage CVE-2024-41817 -> UID 0 shared-library constructor reads Root Flag",
-        "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
-        "confidence": "Independent player-path User -> Root E2E passed from UID 65534 with zero effective capabilities and no-new-privileges, including exact Root Flag retrieval and immutable Manifest comparison."
+        "attack_path": "public deployment metadata -> booking absolute-path file read -> protected reconciliation archive / Archive Flag -> live Gitea SQLite -> PBKDF2 recovery -> authenticated private ops-runbook / Gitea Flag -> SSH developer / User Flag -> root cron + ImageMagick AppImage CVE-2024-41817 / Root Flag",
+        "incremental_learning_value": "Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation.",
+        "confidence": "Original 0.1.0 User -> Root E2E passed. Expanded 0.2.0 Archive, private Gitea, User and Root player-path E2E pending CI."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -3261,25 +3262,29 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "passed",
+      "e2e_ci_status": "pending",
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
+        "challenges/titanic-booking/Titanic Archive.md",
         "challenges/titanic-web/Titanic Booking.md",
         "challenges/titanic-linux/Titanic Root.md"
       ],
-      "user_stage_e2e_status": "passed",
+      "user_stage_e2e_status": "pending",
       "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
       "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
       "user_stage_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
-      "root_stage_uid_e2e_status": "passed",
+      "root_stage_uid_e2e_status": "pending",
       "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
       "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
       "root_stage_uid_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "e2e_ci_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
-      "root_flag_e2e_status": "passed",
-      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
+      "e2e_ci_evidence": null,
+      "e2e_ci_commit": null,
+      "root_flag_e2e_status": "pending",
+      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "skill_mapping_stage": "0.2.0_four_flag_targets_archive_private_gitea_user_root_e2e_pending",
+      "archive_stage_e2e_status": "pending",
+      "gitea_stage_e2e_status": "pending"
     },
     {
       "id": "trick",

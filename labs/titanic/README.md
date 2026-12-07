@@ -38,7 +38,7 @@ Ubuntu 22.04 Jammy is the implementation baseline. The exact original `/etc/os-r
 | OpenSSH | Ubuntu 22.04 package line 8.9p1 | Real `developer` account and password authentication. |
 | ImageMagick | Official `ImageMagick-d775d2a-gcc-x86_64.AppImage`, tag 7.1.1-35 | Reuse the exact vulnerable upstream AppImage artifact. Invoke it with `--appimage-extract-and-run` to retain the AppRun environment setup without requiring a FUSE mount. |
 
-The original Gitea repositories are recreated as actual public Gitea repositories at startup. `flask-app` is populated from the running booking application and sample ticket records. `docker-config` contains the Gitea/MySQL compose files. The MySQL compose file is repository content only; no MySQL daemon is started because the documented attack path uses Gitea SQLite.
+The original `flask-app` and `docker-config` repositories are recreated as actual public Gitea repositories at startup. `docker-config` also contains a deployment sample that identifies the internal booking reconciliation archive. A third `ops-runbook` repository is created as a real private Gitea repository and is readable only after developer authentication. The MySQL compose file remains repository content only; no MySQL daemon is started because the credential-recovery path uses Gitea SQLite.
 
 ## Target layout
 
@@ -47,6 +47,8 @@ The original Gitea repositories are recreated as actual public Gitea repositorie
   - `dev.titanic.htb` → Gitea on loopback TCP/3000.
 - OpenSSH TCP/22 for `developer`; SSH host keys are generated at first container start rather than baked into the shared image.
 - Gitea SQLite: `/home/developer/gitea/data/gitea/gitea.db`.
+- Booking archive: `/var/backups/titanic/booking-archive.json`, `root:www-data 0440` under a `root:www-data 0750` directory.
+- Private Gitea repository: `developer/ops-runbook`; its Git storage parent is `developer:developer 0750` so `www-data` cannot bypass Gitea authorization.
 - User Flag: `/home/developer/user.txt`, owner `developer:developer`, mode `0400`.
 - Root Flag: `/root/root.txt`, owner `root:root`, mode `0400`.
 - Root scheduled task invokes the official ImageMagick AppImage from the developer-writable image directory.
@@ -67,16 +69,18 @@ The vulnerable `/download` behavior is intentionally retained. The player-facing
 
 ## Flag and Challenge design
 
-The reconstruction retains the two Flag boundaries evidenced by the original HTB machine. This is a source-faithful decision for Titanic, not a platform-wide Flag-count limit:
+The original HTB machine has two evidenced Flag boundaries (User and Root). TTP 0.2.0 preserves both original values and adds two explicitly labeled training extensions; these additions are not attributed to the original machine:
 
-1. User: real SSH access as `developer`.
-2. Root: code execution as target-container UID 0 through the actual vulnerable ImageMagick AppImage invoked by the root scheduled task.
+1. **Archive**: a real internal booking reconciliation JSON archive, reached through the existing absolute-path file-read vulnerability.
+2. **Gitea**: a real private `ops-runbook` repository, reached after reading the live SQLite database, recovering the developer password and authenticating to Gitea.
+3. **User**: the existing `developer` SSH account.
+4. **Root**: the existing ImageMagick AppImage / root cron path.
 
-No extra Web Flag is invented. The focused Web Challenge uses the User Flag after file-read, Gitea credential recovery and SSH. The integrated Linux Challenge reuses the User Flag and adds the Root Flag.
+The progressive Challenges are `titanic-booking` (Archive), `titanic-web` (Archive + Gitea + User), and `titanic-linux` (all four Flags). Repeated use of a Flag in a later Challenge does not create another independent target.
 
 ## Acceptance
 
-The full independent player-path acceptance for this code revision is [Run #47910769668](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668), on commit `8d4686136d11e4dc7160742e58401020ef329d6e`. It passed:
+The original 0.1.0 two-stage acceptance passed in [Run #47910769668](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668), on commit `8d4686136d11e4dc7160742e58401020ef329d6e`. It passed:
 
 - Immutable 0.1.0 Flag Manifest and all Challenge answer bindings.
 - Lab master / generated Challenge writeup consistency via `scripts/sync_challenge_writeups.py --lab titanic --check`.
@@ -88,3 +92,7 @@ The full independent player-path acceptance for this code revision is [Run #4791
 - Uploaded library/proof cleanup, target restart, and successful booking, Gitea, SSH and User Flag persistence checks.
 
 The run measured a target image size of 453,544,295 bytes, steady-state memory of 130 MiB and 73 PIDs under the 1.5 GiB / 2 CPU CI limit. The test logs contain neither complete Flag value.
+
+### Expanded 0.2.0 acceptance
+
+The revised workflow tests all four independent objectives from a separate UID 65534 attacker: Archive through the real booking file-read path; private Gitea after PBKDF2 credential recovery; SSH User; and Root through the real ImageMagick AppImage / cron path. It also verifies that the Web service cannot read the protected release Flag source files or bypass private Gitea authorization through the repository filesystem. The expanded CI result is pending and will be recorded after the PR run completes.

@@ -13,15 +13,26 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "labs/titanic"
 FLAGS = LAB / "flags"
 RELEASES = FLAGS / "releases"
-NAMES = ("user", "root")
+NAMES = ("archive", "gitea", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 CHALLENGES = {
-    "titanic-web": (ROOT / "challenges/titanic-web/Titanic Booking.md", ("user",)),
-    "titanic-linux": (ROOT / "challenges/titanic-linux/Titanic Root.md", ("user", "root")),
+    "titanic-booking": (ROOT / "challenges/titanic-booking/Titanic Archive.md", ("archive",)),
+    "titanic-web": (ROOT / "challenges/titanic-web/Titanic Booking.md", ("archive", "gitea", "user")),
+    "titanic-linux": (ROOT / "challenges/titanic-linux/Titanic Root.md", ("archive", "gitea", "user", "root")),
 }
-LOCATIONS = {"user": "/home/developer/user.txt", "root": "/root/root.txt"}
-PERMISSIONS = {"user": "developer:developer 0400", "root": "root:root 0400"}
+LOCATIONS = {
+    "archive": "/var/backups/titanic/booking-archive.json: bookings[].reconciliation_reference",
+    "gitea": "private Gitea repository developer/ops-runbook:runbooks/incident-response.md",
+    "user": "/home/developer/user.txt",
+    "root": "/root/root.txt",
+}
+PERMISSIONS = {
+    "archive": "root:www-data 0440; parent directory root:www-data 0750",
+    "gitea": "private Gitea repository; repository storage parent developer:developer 0750",
+    "user": "developer:developer 0400",
+    "root": "root:root 0400",
+}
 
 
 def new_flag() -> str:
@@ -31,11 +42,42 @@ def new_flag() -> str:
 
 def validate(flags: dict[str, str]) -> None:
     if set(flags) != set(NAMES):
-        raise SystemExit("Titanic release must contain exactly user and root Flags")
+        raise SystemExit("Titanic release must contain archive, gitea, user and root Flags")
     if any(not isinstance(flags[name], str) or not FLAG_RE.fullmatch(flags[name]) for name in NAMES):
         raise SystemExit("Titanic release contains an invalid Flag")
     if len(set(flags.values())) != len(NAMES):
         raise SystemExit("Titanic release Flags must be distinct")
+
+
+def write_archive(flag: str) -> None:
+    archive = {
+        "export": {
+            "service": "Titanic Ocean Lines",
+            "type": "booking-reconciliation",
+            "period": "2026-Q4",
+            "classification": "INTERNAL",
+            "retention_days": 30,
+        },
+        "bookings": [
+            {
+                "booking_reference": "TOL-26041",
+                "passenger": "Avery Cole",
+                "route": "Southampton-Lisbon",
+                "status": "refund-review",
+                "reconciliation_reference": flag,
+            },
+            {
+                "booking_reference": "TOL-26042",
+                "passenger": "Morgan Reed",
+                "route": "Southampton-Porto",
+                "status": "settled",
+                "reconciliation_reference": "TOL-RECON-26042",
+            },
+        ],
+    }
+    target = LAB / "private/booking-archive.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(archive, indent=2) + "\n", encoding="utf-8")
 
 
 def sync_answers(path: Path, names: tuple[str, ...], flags: dict[str, str]) -> None:
@@ -55,7 +97,7 @@ def main() -> None:
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
     if not VERSION_RE.fullmatch(args.version):
-        raise SystemExit("version must use numeric semver, e.g. 0.1.0")
+        raise SystemExit("version must use numeric semver, e.g. 0.2.0")
 
     RELEASES.mkdir(parents=True, exist_ok=True)
     manifest_path = RELEASES / (args.version + ".json")
@@ -69,9 +111,22 @@ def main() -> None:
             raise SystemExit("Existing Titanic manifest locations/permissions differ from the current contract")
         action = "reused"
     else:
-        flags = {name: new_flag() for name in NAMES}
+        previous_path = RELEASES / "0.1.0.json"
+        if not previous_path.is_file():
+            raise SystemExit("Cannot create expanded release without the immutable 0.1.0 baseline")
+        previous = json.loads(previous_path.read_text(encoding="utf-8"))
+        previous_flags = previous.get("flags", {})
+        if not all(name in previous_flags and FLAG_RE.fullmatch(previous_flags[name]) for name in ("user", "root")):
+            raise SystemExit("The 0.1.0 baseline does not contain valid User and Root Flags")
+        flags = {
+            "archive": new_flag(),
+            "gitea": new_flag(),
+            "user": previous_flags["user"],
+            "root": previous_flags["root"],
+        }
         while len(set(flags.values())) != len(NAMES):
-            flags = {name: new_flag() for name in NAMES}
+            flags["archive"] = new_flag()
+            flags["gitea"] = new_flag()
         manifest = {
             "lab": "titanic",
             "version": args.version,
@@ -80,20 +135,25 @@ def main() -> None:
             "locations": LOCATIONS,
             "permissions": PERMISSIONS,
             "notes": [
-                "User is retrieved through the normal developer SSH account after Gitea credential recovery.",
-                "Root is retrieved only after the actual ImageMagick AppImage root-stage path is verified."
-            ]
+                "The archive and private-repository Flags are TTP training extensions, not claims about the original HTB machine.",
+                "The original 0.1.0 User and Root Flag values are preserved unchanged.",
+                "Archive is retrieved through the real booking download path traversal.",
+                "Gitea is retrieved from a real private repository after recovering and authenticating with the developer credential.",
+                "User is retrieved through SSH; Root is retrieved through the actual ImageMagick AppImage root-stage path."
+            ],
         }
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         action = "generated"
 
+    validate(flags)
     for name in NAMES:
         (FLAGS / (name + ".txt")).write_text(flags[name] + "\n", encoding="utf-8")
+    write_archive(flags["archive"])
     for path, names in CHALLENGES.values():
         sync_answers(path, names, flags)
 
-    print("Titanic release " + args.version + ": " + action + "; two immutable Flags synchronized.")
-    print("Flag values are intentionally not printed.")
+    print("Titanic release " + args.version + ": " + action + "; four immutable Flags synchronized.")
+    print("Original User and Root Flag values are preserved; Flag values are not printed.")
 
 
 if __name__ == "__main__":
