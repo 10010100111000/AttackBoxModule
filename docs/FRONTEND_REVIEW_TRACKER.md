@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
- > Catalog baseline synced with `main` at `9d2585f18a7f3c64627d1242eace3c3b8bd12db7` (2026-12-07). Merge commit `17d5ae768a49b9b79762b315ed5e4c8ea3620237` records the current main head as its second parent.
+ > Catalog baseline synced with `main` at `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (2026-12-07, after Oouch PR #249). Merge commit `64db91a637b25116c5372b18044c2e74be29ffa3` records the current main head as its second parent.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -27,7 +27,7 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | **Not fully complete** | **0** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **63** | Includes the newly merged HTB Pollution, Expressway, Caption and Oouch Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau and Caption have completed independent desktop browser reviews.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau, Caption and Oouch have completed independent desktop browser reviews.
 
 ## Reviewed — 61
 
@@ -42,7 +42,7 @@ This tracker separates completed work from partial evidence rather than counting
 | BountyHunter | PR #238 — public pages and desktop browser acceptance |
 | Cap | PR #230 — dashboard navigation and downloads |
 | Oouch | Audit branch CI #47793991239 — 1440×1000 Chromium verifies both Consumer and Authorization applications: public home, registration/duplicate feedback, login/logout, profile and profile persistence, OAuth landing, contact form, local stylesheets, navigation and role boundaries. All 128 checks passed; screenshots inspected. Synthetic accounts and contact content only; the administrator Documents page was never loaded, read or screenshotted because it contains the Web checkpoint Flag. [CI #47793991239](https://github.com/10010100111000/AttackBoxModule/actions/runs/47793991239) |
-| Caption | Audit branch CI #47789104378 — 1440×1000 Chromium verifies portal login, operator/supervisor dashboards, firewall/router filtering, support-ticket creation and persistence, JWT session survival across the confirmation flash, role boundaries, and authenticated browsing of both private GitBucket repositories. All 79 checks passed; screenshots inspected. The target build now downloads the official Varnish 6.6.2 archive from the working release path and verifies its published SHA-256. [CI #47789104378](https://github.com/10010100111000/AttackBoxModule/actions/runs/47789104378) |
+| Caption | Audit branch CI #47790145702 — 1440×1000 Chromium verifies portal login, operator/supervisor dashboards, firewall/router filtering, support-ticket creation and persistence, JWT session survival across the confirmation flash, role boundaries, and authenticated browsing of both private GitBucket repositories. All 79 checks passed; screenshots inspected. The target build now downloads the official Varnish 6.6.2 archive from the working release path and verifies its published SHA-256. [CI #47790145702](https://github.com/10010100111000/AttackBoxModule/actions/runs/47790145702) |
 | Cat | Audit branch CI #105 — desktop Chromium verifies public routes, local assets, registration/login, contest uploads, admin detail/reject/accept and empty state; full Web → SSH → Gitea → Root chain and three Flags pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47630720008) |
 | Chemistry | PR #210 — Home/Login/Register/Dashboard/Structure and Monitor workflows |
 | CodePartTwo | Audit branch CI #105 — desktop Chromium verifies landing, Login/Register, source download, Dashboard, JavaScript result/error states, save/load/delete and logout; normal business, persistence and independent Web → User → Root E2E all pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47631620334) |
@@ -123,7 +123,8 @@ None. All 61 applicable Labs have completed desktop frontend review.
 - Soulmate is complete on this branch. Desktop Chromium CI #47741541285 passed all 51 checks against the real CrushFTP-containing target; the dating-site business flow, profile avatar and CrushFTP login screen were inspected. The dashboard detail spacing was fixed and the synthetic avatar is visibly rendered.
 - Artificial is complete on this branch: desktop Chromium CI #47753886138 passed all 80 checks, including real HDF5 upload/inference and cross-account model isolation. PR #225's head commit is already included in this audit branch; its changes were covered by this review.
 - Sau is complete on this branch: desktop Chromium CI #47753840162 passed all 47 checks, including Maltrail's real authenticated dashboard and native Request Baskets history/delete flow.
+- Oouch is complete on this branch: desktop Chromium CI #47793991239 passed all 128 checks across the real Consumer and Authorization applications, including registration, login/logout, profile persistence, OAuth landing, contact submission, role boundaries and local asset/layout checks. Screenshots were inspected; the administrator Documents page was never loaded or captured.
 - Caption is complete on this branch: desktop Chromium CI #47790145702 passed all 79 checks, including the real target build, support-ticket JWT persistence, supervisor/operator boundaries and authenticated private GitBucket repository browsing. The official Varnish 6.6.2 source archive is SHA-256 verified. Latest rerun [#47790145702](https://github.com/10010100111000/AttackBoxModule/actions/runs/47790145702) also passed all 79 checks.
 - Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
-- Main is synchronized through merge commit `64db91a637b25116c5372b18044c2e74be29ffa3`; main head `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (Oouch PR #249) is the second parent. The branch is 332 commits ahead and zero behind main.
+- Main is synchronized through merge commit `64db91a637b25116c5372b18044c2e74be29ffa3`; main head `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (Oouch PR #249) is the second parent. The branch is zero commits behind main; the ahead count is refreshed before the consolidated PR is opened.
 - Open one consolidated PR only after all partial reviews and final checks are complete.
