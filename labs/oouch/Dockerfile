@@ -64,7 +64,7 @@ RUN set -eux; \
     chown -R root:root /opt/oouch /code; \
     chown -R root:www-data /opt/oouch/consumer /opt/oouch/authorization /etc/oouch; \
     find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type d -exec chmod 0755 {} \; \
-    find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type f -exec chmod 0640 {} \\;; \
+    find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type f -exec chmod 0640 {} \; \
     chmod 0644 /opt/oouch/consumer/app.py; \
     chmod 2750 /opt/oouch/authorization/static-root; \
     chmod 0755 /opt/oouch /opt/oouch/consumer /opt/oouch/authorization /opt/oouch/documents /code /code/oouch; \
