@@ -139,10 +139,25 @@ with sync_playwright() as p:
     page.locator('textarea[name="message"]').fill("Synthetic acceptance request. No real customer data.")
     with page.expect_response(lambda response: response.url.endswith("/support") and response.request.method == "POST", timeout=15000) as ticket_response:
         page.get_by_role("button", name="Create support ticket", exact=True).click()
-    ok(ticket_response.value.status in (200, 302), "Support ticket POST is accepted")
-    page.wait_for_url("**/support/tickets/*", timeout=15000)
+    ticket_post = ticket_response.value
+    ticket_location = ticket_post.headers.get("location", "")
+    session_cookie_sent = "session=" in ticket_post.request.headers.get("cookie", "")
+    print("SUPPORT_TICKET_POST", ticket_post.status, repr(ticket_location),
+          "session_cookie_sent", session_cookie_sent, flush=True)
+    ok(ticket_post.status == 302
+       and urlparse(ticket_location).path.startswith("/support/tickets/"),
+       "Support ticket POST redirects to its detail page")
+    ok(session_cookie_sent, "Margo session cookie accompanies support ticket submission")
+    page.wait_for_url(
+        lambda url: urlparse(url).path.startswith("/support/tickets/")
+        or urlparse(url).path == "/login",
+        timeout=15000,
+    )
+    ticket_path = urlparse(page.url).path
     ticket_heading = page.locator("main h1").inner_text().strip()
     print("SUPPORT_TICKET_DETAIL", repr(page.url), repr(ticket_heading), flush=True)
+    ok(ticket_path.startswith("/support/tickets/"),
+       "New support ticket remains authenticated on its detail page")
     ok(ticket_heading == "Desktop browser review ticket",
        "New support ticket opens its detail page")
     ok("Synthetic acceptance request. No real customer data." in page.locator("main").inner_text(),
