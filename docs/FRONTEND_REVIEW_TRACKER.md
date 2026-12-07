@@ -20,16 +20,16 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 53 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Shocker, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 6 | Previous and Soulmate have independent desktop Chromium reviews in progress; Artificial, Sau, Shared and Strutted still need final page/navigation review. |
+| Reviewed | 54 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shocker, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 5 | Soulmate's full-stack desktop Chromium review is in progress; Artificial, Sau, Shared and Strutted still need final page/navigation review. |
 | Not reviewed | 0 | Every Lab has either a completed review, an active partial review, or a documented not-applicable status. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **6** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Not fully complete** | **5** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious and Shocker have completed independent desktop browser reviews. Previous and Soulmate remain partial pending their latest browser runs.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious and Shocker have completed independent desktop browser reviews. Previous is complete; Soulmate remains partial pending its full-stack desktop browser run.
 
-## Reviewed — 53
+## Reviewed — 54
 
 | Lab | Existing main evidence |
 |---|---|
@@ -71,6 +71,7 @@ This tracker separates completed work from partial evidence rather than counting
 | NodeBlog | PR #145, #204 — author edit workflows and logout |
 | OpenAdmin | PR #235 — previous review baseline; preserve native ONA login/session and real attack chain |
 | Pebbles | PR #137 — authentic Apache :8080 /zm web surface |
+| Previous | Audit branch CI #47738538620 — 1440×1000 Chromium verifies the public landing page, same-host anonymous Docs/download redirects, invalid and valid NextAuth sign-in, protected Docs navigation, local CSS, no inert links and the normal TypeScript example download. All 49 checks passed. Screenshot review found and fixed the blank Examples card code icon. The Examples page is deliberately excluded from screenshots because it contains the Web Flag. [CI #47738538620](https://github.com/10010100111000/AttackBoxModule/actions/runs/47738538620) |
 | Precious | Audit branch CI #47703331274 — 1440×1000 Chromium verifies the URL-to-PDF page, required URL input, empty-field browser validation, unsupported-protocol feedback and a real PDFKit/wkhtmltopdf download with a valid `%PDF-` signature. All 12 checks passed; screenshot inspected. [CI #47703331274](https://github.com/10010100111000/AttackBoxModule/actions/runs/47703331274) |
 | Pollution | Audit branch CI #47704220803 — 1440×1000 Chromium verifies Collect public/contact/register/login/logout/admin-denial flows, real MyBB terms agreement/registration/login/thread/permission-checked attachment download, and Developer Basic Auth/application login/navigation/logout. All 60 checks passed. Fixed two real UI defects found during screenshot review: stray PHP output in the Developer Portal header and the missing Collect `/logout` rewrite. Screenshots inspected. [CI #47704220803](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704220803) |
 | Perfection | Audit branch CI #47693944790 — desktop Chromium verifies Home/About, calculator navigation, five-row form, local CSS, normal weighted result, invalid-weight and category-allowlist feedback; the same workflow passes HTTP ERB SSTI → Hashcat → SSH → sudo, exact User/Root Flags and restart. [CI #47693944790](https://github.com/10010100111000/AttackBoxModule/actions/runs/47693944790) |
@@ -86,12 +87,12 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 6
+## Partial — 5
 
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| Previous | Independent desktop Chromium review added on `audit/main-frontend-review`. Covers PreviousJS landing, NextAuth invalid/valid sign-in, anonymous Docs/download redirects, protected docs navigation, local CSS, desktop layout and the normal TypeScript example download. Initial runs exposed internal-origin redirects and a failing protected-route navigation. Added build-time `NEXTAUTH_URL`, runtime `NEXTAUTH_URL_INTERNAL`, forwarded host headers and explicit Nginx `proxy_redirect` rules. The browser then confirmed all protected Docs routes and the real example download work; the last failure was the test accidentally using the signed-in cookie jar for its anonymous download check. That isolation bug is fixed. Screenshot review also found and fixed an empty Examples card icon. Final browser rerun [#47738538620](https://github.com/10010100111000/AttackBoxModule/actions/runs/47738538620) is running. The Examples page contains the Web Flag and is deliberately excluded from screenshots. |
+
 | Sau | PR #224 verifies Request Baskets and Maltrail normal workflows; complete page/navigation review remains. |
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
 | Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
@@ -116,7 +117,7 @@ This tracker separates completed work from partial evidence rather than counting
 - Outbound is complete on this branch. Desktop Chromium CI #47702988059 passed all 33 checks for Roundcube login, SMTP/Sent delivery, Jacob mailbox search, message reading and identity save/restore. Screenshots were inspected; no message bodies or Flag values were exposed.
 - Precious is complete on this branch. Desktop Chromium CI #47703331274 passed all 12 checks; the real PDFKit/wkhtmltopdf download and desktop screenshot were inspected. The browser review exercises only normal conversion and does not execute the vulnerability payload.
 - Codify, Down and Bike are complete on this branch. Their independent Chromium runs passed 88, 17 and 14 checks respectively; screenshots were inspected.
-- Previous remains partial while the protected-route redirect is revalidated after the build-time URL and Nginx proxy redirect fixes.
+- Previous is complete on this branch. Desktop Chromium CI #47738538620 passed all 49 checks, including same-host anonymous redirects and the real example download. Screenshot review found and fixed the empty Examples card icon; the page containing the Web Flag was excluded from screenshots.
 - Soulmate remains partial while the complete real CrushFTP-containing target is built and its dating-site/FTP interfaces are browser-tested.
 - Artificial, Sau, Shared and Strutted remain partial; preserve their existing player workflows and finish the full page/navigation review.
 - Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
