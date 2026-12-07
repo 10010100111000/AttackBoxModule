@@ -104,7 +104,7 @@ with sync_playwright() as p:
     shot(page,"strutted-upload-success-desktop.png")
 
     print("[3/4] Share link, direct image and copy control",flush=True)
-    copy=page.get_by_role("button",name="Copy link",exact=True)
+    copy=page.locator("#copy-link")
     ok(copy.is_visible(),"Copy-link control is visible")
     copy.click()
     ok(copy.inner_text().strip() in ("Copied","Select link to copy"),"Copy-link control reports copy or safe fallback state")
