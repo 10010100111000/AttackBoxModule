@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-07",
-  "main_snapshot_commit": "9d2585f18a7f3c64627d1242eace3c3b8bd12db7",
+  "updated_on": "2026-12-08",
+  "main_snapshot_commit": "eab2695d58f1520b3e28f1e6eb8ee40b9fa81700",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -3182,6 +3182,54 @@
       "e2e_ci_commit": ""
     },
     {
+      "id": "titanic",
+      "path": "labs/titanic",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_read.absolute-path",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "file_read.absolute-path",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "partial",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
+      "note": "User-stage independent player-path E2E passed in CI #47882410721: normal booking/ticket download, absolute-path file read of /etc/passwd and Gitea SQLite, real Gitea 1.22.1 PBKDF2-HMAC-SHA256 recovery using the hex-decoded salt, SSH developer User Flag and restart persistence. Root CVE-2024-41817 AppImage task is implemented but its independent player-side exploit and Root Flag retrieval E2E remain pending; Lab is partial, not complete.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
+        "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
+        "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored hex and must be decoded before HMAC derivation; Root cron AppImage current-directory library lookup is implemented but not yet E2E verified",
+        "attack_path": "booking ticket -> absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer -> pending AppImage CVE-2024-41817 Root",
+        "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
+        "confidence": "Dedicated independent player User-stage E2E passed; Root-stage exploit remains pending."
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
+      "e2e_ci_commit": "0c16527f7b1b3ef4c226f877aeaf0981f73675b5",
+      "e2e_ci_type": "dedicated_lab_user_stage",
+      "challenge_slugs": [
+        "challenges/titanic-web/Titanic Booking.md",
+        "challenges/titanic-linux/Titanic Root.md"
+      ]
+    },
+    {
       "id": "trick",
       "path": "labs/trick",
       "track": "web",
@@ -4382,7 +4430,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "HTB Shared is complete: release 0.1.0 merged into main and published to GHCR. Await the user's selection before starting another Lab.",
+    "preferred_start": "HTB Titanic is the active Lab. User-stage E2E passed; complete and independently verify the Root AppImage stage before selecting another machine.",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -4414,11 +4462,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Shared release 0.1.0 is merged and published. The next Lab is intentionally unselected pending user direction.",
+    "preferred_start": "HTB Titanic is the active user-selected Lab on lab/htb-titanic. Its User-stage player-path E2E passed; Root AppImage exploit E2E is still pending.",
     "next_candidates": [],
-    "next_review": "2026-12-06: Shared PR #237 merged as e5017890dee85fd13b092b5299de33a9f9586184; main E2E #47617917491 and GHCR publication #47617917475 passed.",
-    "selection_reason": "The user selected HTB Shared after Codify. The versioned three-Flag Lab, four Challenges, writeups and full E2E are merged and published; wait for the user to select the next machine.",
-    "research_phase": "merged_main_ghcr_published",
+    "next_review": "2026-12-08: User selected HTB Titanic. User-stage E2E #47882410721 passed; Root CVE-2024-41817 stage remains unverified.",
+    "selection_reason": "The user selected HTB Titanic after Oouch merged. Continue the single-machine workflow until the AppImage Root path is independently verified and the Lab is ready for review.",
+    "research_phase": "implementation_in_progress",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",
