@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Status: core application and container foundation committed; first build and player-path acceptance pending.** Work is on `lab/htb-titanic`, based on `main` after Oouch PR #249 merged (commit `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`).
+**Status: User-stage player-path E2E passed; Root-stage AppImage exploit E2E remains pending.** Work is on `lab/htb-titanic`, based on `main` after Oouch PR #249 merged (commit `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700`).
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
@@ -76,7 +76,7 @@ No extra Web Flag is invented. The focused Web Challenge uses the User Flag afte
 
 ## Acceptance
 
-The current dedicated workflow `.github/workflows/titanic-e2e.yml` verifies the booking, Gitea, file-read, PBKDF2 and SSH User path, plus target startup and restart. The Root AppImage task is implemented, but its independent player-side exploit and Root Flag retrieval E2E remain pending. The planned remaining checks are:
+The dedicated workflow `.github/workflows/titanic-e2e.yml` passed in [Run #47882410721](https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721). It verified target build/start/health, booking validation and JSON ticket download, both Gitea repositories, real `/etc/passwd` and Gitea SQLite file reads, offline PBKDF2-HMAC-SHA256 recovery using Gitea's hex-decoded salt, SSH authentication and exact User Flag retrieval, plus service and Flag persistence after restart. Measured target image size: 453,545,999 bytes; steady-state memory: 139.6 MiB; process count: 72 PIDs under the 1.5 GiB / 2 CPU CI limit. The Root AppImage task is implemented but has not yet passed an independent player-side exploit and Root Flag retrieval E2E. The planned remaining checks are:
 
 1. Target image build, startup, health, both VHosts, SSH and normal booking behavior.
 2. Real Gitea 1.22.1 account/repository initialization and the SQLite database path.
