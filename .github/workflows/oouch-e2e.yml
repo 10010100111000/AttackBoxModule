@@ -112,7 +112,10 @@ jobs:
           test "$(docker inspect oouch-target --format '{{.HostConfig.Privileged}}')" = "false"
           docker inspect oouch-target --format '{{json .HostConfig.CapDrop}}' | grep -q NET_ADMIN
           docker inspect oouch-target --format '{{json .HostConfig.CapDrop}}' | grep -q SYS_ADMIN
-          test "$(docker inspect oouch-target --format '{{json .HostConfig.Binds}}')" = "[]"
+          binds=$(docker inspect oouch-target --format '{{json .HostConfig.Binds}}')
+          test "$binds" = "null" || test "$binds" = "[]"
+          network=$(docker inspect oouch-target --format '{{.HostConfig.NetworkMode}}')
+          test "$network" != "host"
 
       - name: Capture diagnostics
         if: always()
