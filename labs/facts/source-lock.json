@@ -129,9 +129,9 @@
     ]
   },
   "reconstruction": {
-    "status": "initial single-container bootstrap committed; CI has passed static validation and is iterating through image-build compatibility checks",
+    "status": "Single-container target and independent player images build; target starts healthy; static, service-version, and Flag permission checks pass. Player-side E2E has verified the Web-to-S3 chain, encrypted SSH key recovery, public-key SSH login, and User Flag retrieval. The remaining unverified step is sudo execution of Facter 4.10.0 and Root Flag retrieval.",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "Successful image build, runtime CMS initialization, S3 workflows and complete player-side E2E are still pending.",
+    "unverified": "The full player-side Web-to-Root chain is not yet passing. The current failing command is `sudo -n /usr/bin/facter --version` from the trivia SSH session; diagnostic output is being added before changing sudo/Facter configuration.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
       "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",
