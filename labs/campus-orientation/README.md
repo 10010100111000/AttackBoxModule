@@ -22,7 +22,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.3.0 CI：** [Run #47703046855](https://github.com/10010100111000/AttackBoxModule/actions/runs/47703046855) 全部通过：5 项 OTP / 短信单元测试、Flag 映射、第一题默认凭据与私有通知 Flag、第二题完整跨账号手机号变更 → 密码找回 → 目标私有通知 Flag 玩家链、匿名密码找回、短信 Session 隔离、密码重置后的既有 Session 撤销、学生/财务/辅导员/现场报到角色边界、辅导员学院名单隔离、财务与现场报到名单访问拒绝、桌面 Chromium、学生及四类工作人员 390px 移动页面、重启持久化。实验短信收件箱无需登录，但仅按 session_hash 读取当前浏览器会话发起的测试短信。镜像 230,792,167 bytes；运行样本 17.25 MiB / 384 MiB、11 PIDs。
+**0.3.0 CI：** [Run #47704677102](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704677102) 在当前 PR 提交通过：5 项 OTP / 短信单元测试、Flag 映射、第一题默认凭据与私有通知 Flag、第二题完整跨账号手机号变更 → 密码找回 → 目标私有通知 Flag 玩家链、匿名密码找回、短信 Session 隔离、密码重置后的既有 Session 撤销、学生/财务/辅导员/现场报到角色边界、辅导员学院名单隔离、财务与现场报到名单访问拒绝、桌面 Chromium、重启持久化。实验短信收件箱无需登录，但仅按 session_hash 读取当前浏览器会话发起的测试短信。镜像 230,785,389 bytes；运行样本 17.11 MiB / 384 MiB、11 PIDs。
 
 ## 2. 测试账号
 
@@ -72,7 +72,7 @@ docker run -d --name campus-orientation -p 127.0.0.1:8080:8080 -v campus-orienta
 | Challenge | 业务入口 | 核心考点 | 状态 |
 |---|---|---|---|
 | [新生初始凭据](../../challenges/campus-orientation-default-credentials/新生初始凭据.md) | 迎新指南 / 新生名单 / 个人通知 | 可预测默认凭据、账号生命周期迁移 | 0.2.0 CI 通过 |
-| [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 完整跨账号玩家链 E2E 通过（#47703046855） |
+| [手机验证身份绑定](../../challenges/campus-orientation-phone-binding/手机验证身份绑定.md) | 手机号变更 / 密码找回 / 个人通知 | OTP 验证状态与目标账号绑定、账号恢复链 | 完整跨账号玩家链 E2E 通过（#47704677102） |
 
 注意：账号后六位是每个账号独立的可预测默认密码，不应称为经典 Password Spraying。短信收件箱无需登录，但仅展示当前浏览器 Session 发起的测试短信，不向其他 Session 共享。
 
