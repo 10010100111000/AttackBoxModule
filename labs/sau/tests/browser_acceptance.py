@@ -122,6 +122,7 @@ with sync_playwright() as playwright:
         page.locator("#config").click()
         page.locator("#config_dialog").wait_for(state="visible", timeout=10000)
         page.locator("#basket_forward_url").fill("http://127.0.0.1:80")
+        page.locator("#basket_proxy_response").check()
         page.locator("#basket_expand_path").check()
         page.locator("#basket_capacity").fill("200")
         with page.expect_response(
@@ -139,6 +140,7 @@ with sync_playwright() as playwright:
         require(config_response.status == 200, "Saved basket configuration is readable")
         config = config_response.json()
         require(config.get("forward_url") == "http://127.0.0.1:80"
+                and config.get("proxy_response") is True
                 and config.get("expand_path") is True
                 and config.get("capacity") == 200,
                 "Saved basket forwarding configuration matches the form")
