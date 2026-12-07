@@ -47,7 +47,10 @@ RUN gem install rails -v 8.0.1 --no-document \
       --skip-bundle --force
 
 WORKDIR /opt/factsapp
+COPY config/manifest.js /opt/factsapp/app/assets/config/manifest.js
+
 RUN sed -i '/gem "propshaft"/d' Gemfile \
+ && sed -i 's/gem "rails", "~> 8.0.0"/gem "rails", "8.0.1"/' Gemfile \
  && printf '\n# Pinned vulnerable CMS source for the Facts training target.\ngem "camaleon_cms", path: "/opt/camaleon-cms"\ngem "non-digest-assets", "2.5.0"\ngem "sprockets-rails", ">= 3.5.2"\n' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
