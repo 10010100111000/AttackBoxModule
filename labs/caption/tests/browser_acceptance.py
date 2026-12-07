@@ -180,7 +180,7 @@ with sync_playwright() as p:
        "Support ticket displays the saved confirmation")
     layout(page, "Support ticket detail")
     shot(page, "caption-support-ticket-desktop.png")
-    page.get_by_role("link", name="Back to support desk", exact=True).click()
+    page.get_by_role("link", name="← Back to support desk", exact=True).click()
     page.wait_for_url("**/support")
     ok("Desktop browser review ticket" in page.locator("table").inner_text(),
        "Support ticket persists in the operator's request list")
