@@ -23,6 +23,8 @@ The target must remain compatible with the current Linux Docker Lab runtime. No 
 
 The original Oouch application source is not available as a public upstream repository in the sources checked so far. The official author writeup is unusually detailed and supplies the original application behavior, key source snippets, process topology, service names, and exploit conditions. Rebuild only the application code that cannot be recovered; use actual upstream Flask, Django OAuth Toolkit, uWSGI, MariaDB/MySQL, vsftpd, Nginx and D-Bus components.
 
+A source-first search for the original hostnames, D-Bus service name, application identifiers and published writeups did not identify a reusable upstream application repository or UI template bundle. No third-party application theme, template pack, image set or static asset bundle is reused; the small Consumer and Authorization pages are purpose-built reconstructions. Major runtime component sources and license identifiers are recorded in `labs/oouch/source-lock.json` and `labs/oouch/THIRD_PARTY_NOTICES.md`.
+
 ### Public service surface
 
 The original machine exposes:
