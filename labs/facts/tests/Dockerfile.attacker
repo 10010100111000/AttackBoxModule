@@ -1,7 +1,12 @@
 FROM python:3.12-slim
 
+ARG JOHN_COMMIT=a83fc6f5a6a47293cb0eeb9d2ed15f66beafc5a3
+
 RUN apt-get update \
- && apt-get install -y --no-install-recommends john john-data openssh-client ca-certificates \
+ && apt-get install -y --no-install-recommends john john-data openssh-client ca-certificates curl \
+ && mkdir -p /usr/lib/john \
+ && curl -fsSL "https://raw.githubusercontent.com/openwall/john/${JOHN_COMMIT}/run/ssh2john.py" -o /usr/lib/john/ssh2john.py \
+ && chmod 0755 /usr/lib/john/ssh2john.py \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir requests==2.32.3 boto3==1.38.23 beautifulsoup4==4.13.4
 
