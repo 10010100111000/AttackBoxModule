@@ -189,6 +189,10 @@ def main() -> None:
         print("John crack stderr:", cracked.stderr[:2000])
         print("John --show output:", shown.stdout[:2000])
         print("John --show stderr:", shown.stderr[:1000])
+    print("ssh2john output bytes:", len(converted.stdout))
+    print("John stdout:", cracked.stdout[:1000].replace("dragonballz", "***"))
+    print("John stderr:", cracked.stderr[:1000].replace("dragonballz", "***"))
+    print("John show:", shown.stdout[:1000].replace("dragonballz", "***"))
     require(":dragonballz:" in shown.stdout,
             "John did not recover the encrypted trivia key passphrase from the test dictionary")
 
