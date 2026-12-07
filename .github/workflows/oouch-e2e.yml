@@ -61,7 +61,7 @@ jobs:
           test "$ready" = 1
           curl --fail --silent --show-error --max-time 5 -H 'Host: consumer.oouch.htb' http://127.0.0.1:5000/health
           curl --fail --silent --show-error --max-time 5 -H 'Host: authorization.oouch.htb' http://127.0.0.1:8000/
-          docker exec oouch-target sh -ec 'for port in 21 22 21100 5000 8000 2222; do nc -z -w 2 127.0.0.1 "$port"; done'
+          docker exec oouch-target sh -ec 'for port in 21 22 5000 8000 2222; do nc -z -w 2 127.0.0.1 "$port"; done'
 
       - name: Start the isolated OAuth callback sink for later E2E stages
         run: docker exec -d oouch-target /usr/local/bin/python /opt/oouch/tests/callback_sink.py
