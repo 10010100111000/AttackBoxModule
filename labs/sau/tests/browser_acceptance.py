@@ -2,6 +2,7 @@
 """Desktop Chromium acceptance for Sau's native Request Baskets and Maltrail UI."""
 import os
 import re
+from urllib.parse import urljoin, urlparse, parse_qs
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -81,11 +82,24 @@ with sync_playwright() as playwright:
         page.locator("#created_message_text mark").evaluate("(el) => { el.textContent = '[redacted]'; }")
         screenshot(page, "sau-request-baskets-created-desktop.png")
 
-        basket_href = page.locator("#basket_link").get_attribute("href")
-        require(basket_href == "/web/basket.html?name=" + BASKET, "Open Basket link points to the created basket")
-        page.locator("#basket_link").click(force=True)
-        page.wait_for_url(re.compile(re.escape(BASE) + r"/web/basket\.html\?name=" + BASKET),
-                          wait_until="commit", timeout=15000)
+        basket_href = page.locator("#basket_link").get_attribute("href") or ""
+        basket_target = urljoin(BASE + "/", basket_href)
+        basket_target_parts = urlparse(basket_target)
+        base_parts = urlparse(BASE)
+        require(
+            basket_target_parts.netloc == base_parts.netloc
+            and basket_target_parts.path == "/web/basket.html"
+            and parse_qs(basket_target_parts.query).get("name") == [BASKET],
+            "Open Basket link points to the created basket (href=" + repr(basket_href) + ")",
+        )
+        with page.expect_navigation(wait_until="commit", timeout=15000):
+            page.locator("#basket_link").click(force=True)
+        current_url = urlparse(page.url)
+        require(
+            current_url.path == "/web/basket.html"
+            and parse_qs(current_url.query).get("name") == [BASKET],
+            "Open Basket link navigates to the created basket",
+        )
         require(BASKET in page.title(), "Basket detail title is correct")
         require(page.locator("#empty_basket").is_visible(), "New basket empty state is visible")
         require(page.locator("#config").is_visible(), "Basket settings action is visible")
