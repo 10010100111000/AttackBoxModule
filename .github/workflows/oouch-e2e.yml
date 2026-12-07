@@ -136,8 +136,16 @@ jobs:
           test "$(docker exec oouch-target stat -c %u /var/lib/oouch/root-proof)" = "0"
           echo "PASS: the complete qtc -> qtc-app -> uWSGI -> www-data -> D-Bus -> target-root path works over SSH"
 
-      - name: Verify User and Root Flag access boundaries
+      - name: Retrieve User and Root Flags through the player paths
         run: |
+          expected_user="$(python3 -c 'import json; print(json.load(open("labs/oouch/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          actual_user="$(docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'cat /home/qtc/user.txt')"
+          test "$actual_user" = "$expected_user"
+
+          expected_root="$(python3 -c 'import json; print(json.load(open("labs/oouch/flags/releases/0.1.0.json"))["flags"]["root"])')"
+          actual_root="$(docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /home/qtc/.ssh/id_rsa -p 2222 qtc-app@127.0.0.1 "cat /tmp/oouch-root-flag"')"
+          test "$actual_root" = "$expected_root"
+
           test "$(docker exec oouch-target stat -c %u /home/qtc/user.txt)" = "1000"
           test "$(docker exec oouch-target stat -c %a /home/qtc/user.txt)" = "400"
           test "$(docker exec oouch-target stat -c %u /root/root.txt)" = "0"
@@ -146,6 +154,7 @@ jobs:
           docker exec --user qtc oouch-target test ! -r /root/root.txt
           docker exec --user qtc-app oouch-target test ! -r /home/qtc/user.txt
           docker exec --user qtc-app oouch-target test ! -r /root/root.txt
+          echo "PASS: User Flag retrieved through public SSH and Root Flag retrieved through the uWSGI/D-Bus path"
 
       - name: Confirm Docker isolation settings
         run: |
