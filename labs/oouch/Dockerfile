@@ -38,6 +38,7 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash qtc \
  && useradd --create-home --uid 1001 --shell /bin/bash qtc-app \
  && install -d -o root -g root -m 0755 /opt/oouch /opt/oouch/documents /code/oouch \
  && install -d -o root -g root -m 0755 /etc/oouch /srv/ftp \
+ && install -d -o root -g root -m 0555 /var/run/vsftpd/empty \
  && install -d -o root -g root -m 0755 /var/lib/oouch /run/sshd /run/mysqld /run/dbus \
  && install -d -o qtc -g qtc -m 0700 /home/qtc/.ssh \
  && install -d -o qtc-app -g qtc-app -m 0700 /home/qtc-app/.ssh \
