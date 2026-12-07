@@ -175,6 +175,6 @@
         "source": "https://github.com/systemd/systemd"
       }
     ],
-    "note": "This is the direct runtime component inventory, not a complete transitive SBOM. Python and Debian package distributions retain their upstream copyright/license notices in package metadata and /usr/share/doc. No third-party source tree or UI assets are vendored."
+    "note": "This is a major direct runtime component inventory, not a complete direct/transitive SBOM. Python and Debian package distributions retain their upstream copyright/license notices in package metadata and /usr/share/doc. No third-party source tree or UI assets are vendored."
   }
 }
