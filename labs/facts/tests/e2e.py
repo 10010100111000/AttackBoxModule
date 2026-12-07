@@ -4,6 +4,7 @@ import base64
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import uuid
 from urllib.parse import urljoin
@@ -167,8 +168,11 @@ def main() -> None:
     )
     hash_path = pathlib.Path("/tmp/trivia-key.hash")
     hash_path.write_text(converted.stdout, encoding="utf-8")
+    john_bin = shutil.which("john")
+    require(john_bin is not None and pathlib.Path(john_bin).is_absolute(),
+            "John the Ripper executable was not found at an absolute path")
     cracked = subprocess.run(
-        ["john", "--wordlist=/attacker/wordlist.txt", str(hash_path)],
+        [john_bin, "--wordlist=/attacker/wordlist.txt", str(hash_path)],
         capture_output=True,
         text=True,
         timeout=30,
@@ -178,7 +182,7 @@ def main() -> None:
         print("John stderr:", cracked.stderr[:1000])
     require(cracked.returncode == 0, "John the Ripper could not process the encrypted SSH key hash")
     shown = subprocess.run(
-        ["john", "--show", str(hash_path)],
+        [john_bin, "--show", str(hash_path)],
         check=True,
         capture_output=True,
         text=True,
