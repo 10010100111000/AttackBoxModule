@@ -103,3 +103,10 @@ MinIO is pinned to \`RELEASE.2025-09-07T16-13-09Z\` (Go 1.24.2 build); its API l
 CVE-2026-1776 is tracked as a separate authenticated S3-uploader file-read alternative. CVE-2024-46987 concerns a distinct local-uploader path and is not the primary attack path.
 
 The first implementation is committed, but it is not yet validated. The first Docker build exposed two compatibility issues: a missing Sprockets manifest and the latest `cama_contact_form` release requiring Camaleon CMS >=2.9.4. The manifest has been added, Rails pinned to 8.0.1, and the contact plugin pinned to 0.1.0 to preserve the vulnerable CMS 2.9.0 target. The next CI run is testing these fixes. It also exposed that the legacy `cama_contact_form` plugin manifest contains a JavaScript-style comment that Camaleon parses as strict JSON; the build now removes that non-functional comment from the pinned plugin manifest. Normal CMS workflows, S3 behavior, the full player path and runtime resource use remain unverified. No PR, GHCR publication or Worker deployment is claimed.
+
+
+## Build compatibility findings — 2026-12-07
+
+- The first image build reached the Rails/Camaleon install generator but failed because Camaleon CMS 2.9.0 parses bundled `app/apps/**/config/config.json` and `config/system.json` with strict `JSON.parse` while those upstream files contain JSONC comments.
+- The compatibility pass now normalizes JSONC comments in the pinned CMS source tree and the two pinned gem plugin manifests before the install generator runs. It is a build-time configuration normalization only; it does not patch the vulnerable controller or alter the target's attack surface.
+- The independent build is being rerun. No image, full-chain E2E pass or publication is claimed yet.
