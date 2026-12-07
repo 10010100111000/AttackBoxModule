@@ -165,7 +165,7 @@ with sync_playwright() as playwright:
         # Maltrail 0.53 opens its native login dialog when the basket-forwarded
         # session is unauthenticated. Use the real form and its SHA-256/nonce JS.
         if page.locator("#login_dialog").count() == 0 or not page.locator("#login_dialog").is_visible():
-            page.locator("#login_link").click()
+            page.locator("#login_link").click(force=True)
         login_dialog = page.locator("#login_dialog")
         login_dialog.wait_for(state="visible", timeout=10000)
         login_dialog.locator("#username").fill("admin")
