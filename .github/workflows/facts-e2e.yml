@@ -6,6 +6,9 @@ on:
       - "labs/facts/**"
       - "challenges/facts-web/**"
       - "challenges/facts-linux/**"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/CHALLENGE_AUTHORING.md"
+      - "docs/LAB_WRITEUP_STANDARD.md"
       - ".github/workflows/facts-e2e.yml"
   push:
     branches: [main, lab/htb-facts]
@@ -56,6 +59,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile labs/facts/tests/e2e.py labs/facts/scripts/generate_facts_release.py
+          python3 -m py_compile scripts/sync_challenge_writeups.py
+          python3 scripts/sync_challenge_writeups.py --lab facts --check
           python3 -m json.tool labs/facts/source-lock.json >/dev/null
           python3 -m json.tool labs/facts/config/system.json >/dev/null
           python3 -m json.tool labs/facts/support/minio-cms-policy.json >/dev/null
