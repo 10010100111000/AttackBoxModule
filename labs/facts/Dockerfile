@@ -116,6 +116,8 @@ COPY config/nginx.conf /etc/nginx/nginx.conf
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY support/minio-cms-policy.json /etc/minio/facts-cms-policy.json
 COPY support/logo.svg /opt/facts-seed/logo.svg
+COPY licenses/ /usr/share/doc/ttp-facts/licenses/
+COPY THIRD_PARTY_NOTICES.md /usr/share/doc/ttp-facts/THIRD_PARTY_NOTICES.md
 COPY flags/user.txt /opt/facts-seed/user.txt
 COPY flags/root.txt /opt/facts-seed/root.txt
 COPY scripts/entrypoint.sh /usr/local/sbin/facts-entrypoint
