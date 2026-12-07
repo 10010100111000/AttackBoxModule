@@ -114,10 +114,10 @@ download: s3://internal/id_ed25519 to ./id_ed25519
 
 ### 恢复 SSH 私钥口令
 
-John the Ripper 本身不直接读取 OpenSSH 私钥格式，需要先用 `ssh2john.py` 将私钥转换成 John 可识别的哈希记录。不同发行版可能将辅助脚本放在 `/usr/lib/john/` 或 `/usr/share/john/`，应先确认本机实际路径。
+John the Ripper 本身不直接读取 OpenSSH 私钥格式，需要先用 `ssh2john.py` 将私钥转换成 John 可识别的哈希记录。不同发行版可能将辅助脚本放在 `/usr/lib/john/` 或 `/usr/share/john/`，应先确认本机实际路径。本 Lab 的 Debian 独立攻击者环境使用 `/usr/lib/john/ssh2john.py`。
 
 ```bash
-$ python3 /usr/share/john/ssh2john.py id_ed25519 > id_ed25519.hash
+$ python3 /usr/lib/john/ssh2john.py id_ed25519 > id_ed25519.hash
 $ john --wordlist=/path/to/wordlist.txt id_ed25519.hash
 Loaded 1 password hash (SSH, SSH private key ...)
 ...
