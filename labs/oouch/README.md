@@ -26,7 +26,7 @@ Additional PR checks passed:
 - [Lab Writeup consistency #319](https://github.com/10010100111000/AttackBoxModule/actions/runs/47754801530)
 - [Target image build #1930](https://github.com/10010100111000/AttackBoxModule/actions/runs/47754801593)
 
-The first PR-head attempt caught a missing granular learning-focus field and a stale generated coverage report. Both were corrected; the latest curriculum and generated-report checks pass. The PR has not been merged. No GHCR publication or Worker deployment has been performed.
+The first PR-head attempt caught a missing granular learning-focus field and a stale generated coverage report. Both were corrected; the latest curriculum and generated-report checks pass. The PR has not been merged. The machine-research queue now records it as ready for review. No GHCR publication or Worker deployment has been performed.
 
 ## Complete attack path
 
