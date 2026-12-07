@@ -1,0 +1,42 @@
+# HTB Principal — full-chain completion plan
+
+## Target fidelity
+
+This branch completes the already merged Web reconstruction into one Linux Docker target with a real OpenSSH daemon. The target is an independent reconstruction from public observations, not the original HTB image or private source.
+
+Primary references:
+- https://0xdf.gitlab.io/2026/03/30/htb-principal.html
+- https://blog.thepentesting.ninja/htb-principal
+- https://nvd.nist.gov/vuln/detail/CVE-2026-29000
+- https://www.pac4j.org/blog/security-advisory-pac4j-jwt-jwtauthenticator.html
+
+## Player path and Flags
+
+| Stage | Real boundary | Flag |
+|---|---|---|
+| Web | Public JWKS -> JWE containing an unsigned compact PlainJWT (alg:none) -> real vulnerable pac4j-jwt JwtAuthenticator -> protected administrator API | Web |
+| Credential disclosure | Admin user roster and settings disclose svc-deploy role, encryptionKey reused as OS password, and SSH CA path | Optional separate discovery flag only if it adds a meaningful objective; do not add a forced flag |
+| SSH foothold | Real OpenSSH password authentication as svc-deploy using the leaked value | User |
+| Root | svc-deploy belongs to deployers and can read the real SSH user CA private key; sshd trusts its public key via TrustedUserCAKeys; sign a short-lived cert with principal root | Root |
+
+## Implementation constraints
+
+- One target image/container; Java web service and OpenSSH are real processes.
+- Do not fake SSH, shell sessions, certificate validation, JWT parsing, or Flag responses.
+- Keep pac4j-jwt 6.0.3 as the vulnerable target dependency and use 6.3.3 only as a patched regression control.
+- Fix the player PoC to wrap a compact unsigned PlainJWT as the JWE plaintext; do not substitute raw JSON claims.
+- Use a real OpenSSH CA keypair generated during image build. The private key must be root:deployers mode 0640; the public key is trusted by sshd.
+- svc-deploy is a real OS account in deployers; its OS password matches the leaked encryptionKey. User and Root Flags are actual files with restrictive ownership/modes.
+- Root login is prohibited by password and accepted only through a certificate signed by the trusted CA.
+- Use immutable release manifests and distinct Challenge answer mappings. Flag count follows meaningful attack stages, not a fixed quota.
+
+## Acceptance gates
+
+1. Vulnerable 6.0.3 player client uses a public JWKS key and an unsigned compact PlainJWT wrapped in JWE; it retrieves the exact protected Web Flag.
+2. Same JWE is rejected by 6.3.3.
+3. Admin API exposes realistic user roster and infrastructure/security settings, including the reused credential and CA path.
+4. Independent player connects over TCP/22 to svc-deploy with the leaked password and reads the exact User Flag.
+5. svc-deploy cannot read Root Flag directly; it can read the CA private key due to deployers group membership.
+6. Player generates a new keypair, signs its public key for principal root with the CA, and SSHes as root; it reads the exact Root Flag.
+7. Verify non-root Java process, sshd configuration, service health, restart behavior, resource limits, Flag manifest/seeds/Challenge answers, and no direct Web Flag endpoint.
+8. Manual browser review and full player-path E2E are required before a single consolidated PR. Do not publish a new GHCR tag before approval.
