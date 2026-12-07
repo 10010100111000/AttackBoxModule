@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
-> Catalog baseline synced with `main` at `5da759608d547d48a413888ea99f5a3c42cd98e8` (2026-12-07). The audit branch contains the current main head as a merge parent.
+ > Catalog baseline synced with `main` at `9d2585f18a7f3c64627d1242eace3c3b8bd12db7` (2026-12-07). Merge commit `17d5ae768a49b9b79762b315ed5e4c8ea3620237` records the current main head as its second parent.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -21,13 +21,13 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 57 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 2 | Sau's independent desktop Chromium review is in progress; Artificial still needs its final page/navigation review. |
+| Partial | 3 | Caption and Sau have independent desktop Chromium reviews in progress; Artificial still needs its final page/navigation review. |
 | Not reviewed | 0 | Every Lab has either a completed review, an active partial review, or a documented not-applicable status. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **2** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
-| **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
+| **Not fully complete** | **3** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Total in main** | **62** | Includes the newly merged HTB Pollution and Expressway Labs plus HTB Caption. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate and Strutted have completed independent desktop browser reviews.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway and Caption were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate and Strutted have completed independent desktop browser reviews.
 
 ## Reviewed — 56
 
@@ -95,6 +95,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Lab | Existing evidence / reason still open |
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
+| Caption | Added to `main` after the previous audit baseline. A dedicated 1440×1000 Chromium review now covers portal login, operator dashboard, firewall/router filtering, support-ticket persistence, operator/supervisor role boundaries, supervisor log navigation and GitBucket private-repository browsing. The audit page is checked only for row presence; it is never read as text or screenshotted because it contains the Web checkpoint Flag. Workflow [#47745136608](https://github.com/10010100111000/AttackBoxModule/actions/runs/47745136608) is running. |
 
 | Sau | PR #224 verifies Request Baskets and Maltrail normal workflows. The dedicated 1440×1000 Chromium review verifies the real homepage, CDN assets, basket creation and the native `/web/{name}` route. The latest run exposed that the basket detail page needs its asynchronous initialization/token dialog to settle before checking the empty state. Added a wait for the real page state and a fallback through the native token prompt. Rerun [#47743649170](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743649170) is superseded by the latest push-triggered run. |
 
@@ -121,7 +122,7 @@ None. Soulmate is complete; see Reviewed.
 - Previous is complete on this branch. Desktop Chromium CI #47738538620 passed all 49 checks, including same-host anonymous redirects and the real example download. Screenshot review found and fixed the empty Examples card icon; the page containing the Web Flag was excluded from screenshots.
 - Shared is complete on this branch. Desktop Chromium CI #47740816040 passed all 69 checks across storefront/search/product/cart, secure cross-subdomain checkout, local test order and support pages. The screenshots were inspected; no UI defects were found.
 - Soulmate is complete on this branch. Desktop Chromium CI #47741541285 passed all 51 checks against the real CrushFTP-containing target; the dating-site business flow, profile avatar and CrushFTP login screen were inspected. The dashboard detail spacing was fixed and the synthetic avatar is visibly rendered.
-- Artificial and Sau remain partial; preserve their existing player workflows and finish the full page/navigation review.
+- Artificial, Sau and Caption remain partial; preserve their existing player workflows and finish the full page/navigation review.
 - Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
-- Keep the main-branch synchronization record above current; before opening the consolidated PR, verify that the audit branch contains the latest `main` head.
+- Main is synchronized through merge commit `17d5ae768a49b9b79762b315ed5e4c8ea3620237`; main head `9d2585f18a7f3c64627d1242eace3c3b8bd12db7` is the second parent. Caption is included in this audit batch.
 - Open one consolidated PR only after all partial reviews and final checks are complete.
