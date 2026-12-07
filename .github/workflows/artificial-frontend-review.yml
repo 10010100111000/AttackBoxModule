@@ -25,7 +25,7 @@ jobs:
       - name: Validate immutable release and browser script
         run: |
           set -euo pipefail
-          python3 labs/artificial/scripts/generate_artificial_release.py --version 1.0.0 --check
+          python3 scripts/generate_artificial_release.py --version 1.0.0 --check
           python3 -m py_compile labs/artificial/tests/browser_acceptance.py
 
       - name: Build the real Artificial target
