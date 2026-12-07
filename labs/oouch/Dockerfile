@@ -52,6 +52,7 @@ COPY config/htb.oouch.Block.conf /etc/dbus-1/system.d/htb.oouch.Block.conf
 COPY scripts/entrypoint.sh /usr/local/bin/oouch-entrypoint
 COPY scripts/start-dbus.sh /usr/local/bin/oouch-start-dbus
 COPY scripts/start-dbus-server.sh /usr/local/bin/oouch-start-dbus-server
+COPY scripts/start-consumer-uwsgi.sh /usr/local/bin/oouch-start-consumer-uwsgi
 COPY scripts/healthcheck.sh /usr/local/bin/oouch-healthcheck
 COPY flags/web.txt /opt/oouch/documents/security_review.txt
 COPY flags/user.txt /home/qtc/user.txt
@@ -59,7 +60,7 @@ COPY flags/root.txt /root/root.txt
 COPY README.md /opt/oouch/README.md
 
 RUN set -eux; \
-    chmod 0755 /usr/local/bin/oouch-entrypoint /usr/local/bin/oouch-start-dbus /usr/local/bin/oouch-start-dbus-server /usr/local/bin/oouch-healthcheck; \
+    chmod 0755 /usr/local/bin/oouch-entrypoint /usr/local/bin/oouch-start-dbus /usr/local/bin/oouch-start-dbus-server /usr/local/bin/oouch-start-consumer-uwsgi /usr/local/bin/oouch-healthcheck; \
     chmod 0644 /opt/oouch/consumer/app.py /opt/oouch/authorization/oouch/*.py; \
     chown -R root:root /opt/oouch /code; \
     chmod 0755 /opt/oouch /opt/oouch/consumer /opt/oouch/authorization /opt/oouch/documents /code /code/oouch; \
