@@ -48,7 +48,7 @@ def main():
     state=pathlib.Path("/state")
     if state.is_dir():
         credential=state/"developer-password"
-        credential.write_text(recovered+"\\n",encoding="utf-8")
+        credential.write_text(recovered+"\n",encoding="utf-8")
         credential.chmod(0o600)
     print("PASS: offline Gitea PBKDF2 password recovery",flush=True)
     ssh=run(["sshpass","-p",recovered,"ssh",*SSH_OPTS,f"developer@{SSH_HOST}","cat /home/developer/user.txt"])
