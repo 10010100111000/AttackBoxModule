@@ -94,7 +94,7 @@
 | Shared | [主分支完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491) / [版本化发布验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47616438743) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475) | 单一 Debian 11 目标；Cookie UNION SQLi/Web Flag → MD5 凭据恢复/SSH → IPython 8.0.0 跨用户 startup/User Flag → loopback Redis 6.0.15/CVE-2022-0543/Root Flag。MariaDB 10.5.15、三枚版本化 Flag、四道复用 Challenge；镜像 150,635,038 bytes，运行 83.53 MiB / 26 PIDs。已合并 PR #237 并发布 GHCR shared-latest 与不可变提交标签；商店前台、Go Helper 与 root cleanup 源文件的重建边界已披露。 |
 | Caption | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700382224) / [实例隔离与重启验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700377119) | 单一 Linux Docker 目标；GitBucket 历史凭据 → Varnish 跨用户缓存投毒 / 管理员 Chromium XSS → HAProxy H2C → Copyparty CVE-2023-37474 → SSH Margo → Thrift 命令注入 / Root。四枚版本化 Flag 全部由独立 AttackBox 网络路径取得；两个实例的 SSH/JWT/管理员凭据互相隔离，重启后保持稳定。镜像 2,245,553,287 bytes，稳态内存 376.3 MiB / 335 PIDs。原 Portal 与管理员访问触发器的重建边界已在 README/source-lock 披露。 |
 
-| Yummy | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47872733620) | 单一 Linux Docker 目标；预约日历路径遍历、RSA 弱因子恢复与 RS256 管理员 JWT、管理员 SQL 注入与 MySQL FILE、mysql cron、www-data 备份、Mercurial 凭据恢复、QA SSH、dev hook 和 sudo rsync SetUID；四枚版本化 Flag 均由独立玩家端取得。 |
+| Yummy | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789) | 单一 Linux Docker 目标；预约日历路径遍历、RSA 弱因子恢复与 RS256 管理员 JWT、管理员 SQL 注入与 MySQL FILE、mysql cron、www-data 备份、Mercurial 凭据恢复、QA SSH、dev hook 和 sudo rsync SetUID；四枚版本化 Flag 均由独立玩家端取得。 |
 
 ## 其余 main Lab
 
