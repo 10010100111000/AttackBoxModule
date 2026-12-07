@@ -117,6 +117,9 @@ on:
     paths:
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
+      - "labs/facts/**"
+      - "challenges/facts-web/**"
+      - "challenges/facts-linux/**"
       - "labs/shared/**"
       - "challenges/integrated/shared/**"
       - "challenges/sql-injection/shared-cookie/**"

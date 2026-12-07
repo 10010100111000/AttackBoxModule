@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "9d2585f18a7f3c64627d1242eace3c3b8bd12db7",
+  "main_snapshot_commit": "0857781684e0f37a95a40ccc2054a6b434a46c87",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1667,6 +1667,73 @@
       "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
       "e2e_ci_commit": "edc0f5b2bb996e7c3de5b54b0d41b1d7b1a02bfd"
+    },
+    {
+      "id": "facts",
+      "path": "labs/facts",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "api_testing",
+      "secondary_categories": [
+        "auth_session",
+        "idor",
+        "information_disclosure",
+        "cms_vulnerability",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "api_testing.mass-assignment",
+        "auth_session.password-change",
+        "idor.vertical",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "api_testing.mass-assignment",
+        "auth_session.password-change",
+        "idor.vertical",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894447024",
+      "note": "单一 Linux Docker 目标的独立玩家 Web→User→Root 全链 E2E 已通过。真实 Camaleon CMS 2.9.0 密码更新 Mass Assignment、CMS S3 凭据泄露、MinIO internal Bucket 私钥恢复、John 离线口令破解、trivia SSH、User Flag 与 Facter 4.10.0 自定义 Ruby Fact Root Flag 均由网络攻击者路径验证。题解母稿与两道 Challenge 派生 Writeup 的 --check 同次 CI 通过。尚未创建 PR、合并或发布 GHCR。",
+      "variant_profile": {
+        "technology": "Ruby 3.3.7 / Rails 8.0.1 / Camaleon CMS 2.9.0, MinIO RELEASE.2025-09-07T16-13-09Z, OpenSSH 9.9p1, Facter 4.10.0",
+        "initial_discovery": "公开 Facts 内容站点提供注册、个人资料更新与站点文件系统设置；MinIO S3 API 位于 TCP/54321",
+        "key_constraint_or_mechanism": "认证后的密码更新路由使用 permit! 接受任意用户属性；后台文件系统设置暴露 S3 凭据；internal Bucket 保存加密 SSH 私钥；sudo 允许 Facter 加载低权限用户可控的 Ruby custom facts",
+        "attack_path": "Camaleon Mass Assignment -> 站点管理员 -> S3 凭据 -> MinIO internal Bucket -> SSH 私钥离线口令恢复 -> trivia SSH -> User Flag -> sudo Facter custom Ruby fact -> Root Flag",
+        "incremental_learning_value": "将真实 CMS Mass Assignment、敏感配置泄露、S3 对象枚举、SSH 私钥离线口令恢复与特权扩展机制串成一条单机链；重点是跨 Web、对象存储和 Linux 权限边界，不涉及容器逃逸。",
+        "confidence": "Dedicated independent player Web-to-Root E2E passed after main sync; generated Challenge writeups are checked against the Lab mother writeup."
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/facts-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894447024",
+      "e2e_ci_commit": "6a3aeb90088d9acae4d7cc47711366dfc30751d9",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/facts-e2e.yml",
+      "challenge_slugs": [
+        "facts-web",
+        "facts-linux"
+      ],
+      "challenge_categories": {
+        "facts-web": "Web Security",
+        "facts-linux": "Linux Privilege Escalation"
+      },
+      "release_version": "1.0.0",
+      "release_manifest": "labs/facts/flags/releases/1.0.0.json",
+      "skill_mapping_stage": "full_web_user_root_independent_player_e2e_passed"
     },
     {
       "id": "forge",

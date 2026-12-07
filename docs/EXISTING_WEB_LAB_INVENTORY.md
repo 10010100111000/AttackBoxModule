@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-07。main 已同步 HTB Caption；Oouch 三阶段 E2E 通过，草稿 PR #249 已打开，尚未合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #210（Chemistry）、PR #224（Sau User-only）、PR #232（Codify）及后续 Yummy；Oouch 三阶段 E2E 通过，草稿 PR #249 已打开，尚未合并。Facts 的 Web→User→Root 独立玩家全链 E2E 与题解同步检查已在 `lab/htb-facts` 通过，尚待单一 PR。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -69,6 +69,7 @@
 | Nibbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
 | Oouch | [三阶段完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387) | Consumer OAuth 账户绑定 CSRF → Authorization GET 授权 CSRF / SSH 私钥 API 泄露 → qtc SSH → qtc-app 双跳 → uWSGI 会话伪造 → 私有 D-Bus 命令注入 / 目标容器 UID 0。三枚版本化 Flag、三个累计 Challenge；正常 Consumer/Authorization 注册、登录、资料、静态资源、Contact、权限与退出流程均通过。镜像 589,116,145 bytes，压缩 149,955,442 bytes，启动 6.8 秒，稳态 270.5 MiB / 54 PIDs。原应用源码未找到可核实上游；应用与 UI 为按公开证据重建。目标 Root 不涉及 Worker 宿主机。尚未合并 PR。 |
+| Facts | [Web→Root 完整独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47894447024) / [母稿与 Challenge Writeup 同步检查](https://github.com/10010100111000/AttackBoxModule/actions/runs/47894447024) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → MinIO S3 凭据与 internal Bucket → 加密 Ed25519 SSH 私钥离线口令恢复 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。普通注册/登录、后台设置、对象存储、服务版本、Flag 权限及两枚版本化 Flag 均由独立攻击者验收；运行样本 487.8 MiB / 34 PIDs。分支全链 E2E 已通过，PR 尚未创建，GHCR 未发布。 |
 | Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
 | OpenAdmin | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300), [GHCR publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310) |
 | Outbound | [PR #220](https://github.com/10010100111000/AttackBoxModule/pull/220)、[四阶段完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242) | Roundcube CVE-2025-49113 RCE → Jacob Session 解密 → 邮箱/SSH 凭据 → User → below CVE-2025-27591 Root。四枚 Flag、四份累计 Writeup、文档同步 CI 均通过。GHCR outbound-latest 与 outbound-sha-16c37fad0a1e，digest sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda。镜像 440,599,247 bytes，启动 6 秒，内存 127.8 MiB / 42 PIDs。 |

@@ -127,5 +127,6 @@ jobs:
       - name: Report target footprint
         if: always()
         run: |
-          docker inspect facts-target --format 'ImageSize={{.Size}} MemoryLimit={{.HostConfig.Memory}}' || true
+          docker image inspect ttp-facts:ci --format 'ImageSize={{.Size}}' || true
+          docker inspect facts-target --format 'MemoryLimit={{.HostConfig.Memory}}' || true
           docker stats --no-stream facts-target || true
