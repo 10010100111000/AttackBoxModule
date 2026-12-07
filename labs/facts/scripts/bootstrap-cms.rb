@@ -1,6 +1,6 @@
 require "securerandom"
 
-helper = Object.new.extend(CamaleonCms::SiteHelper)
+helper = Object.new.extend(CamaleonCms::HooksHelper)
 site = CamaleonCms::Site.first
 
 unless site
