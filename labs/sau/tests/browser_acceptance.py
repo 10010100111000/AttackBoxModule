@@ -189,7 +189,7 @@ with sync_playwright() as playwright:
 
         require(not page_errors, "Uncaught browser errors: " + "; ".join(page_errors))
         report = ["Sau independent desktop Chromium review", "Viewport: 1440x1000", "Scope: Request Baskets create/configure/forward/history/delete and Maltrail native login/dashboard", "", *["PASS: " + item for item in CHECKS], "Total checks: " + str(len(CHECKS)), "Result: PASS"]
-        (ARTIFACTS / "sau-desktop-review-report.txt").write_text("\\n".join(report) + "\\n", encoding="utf-8")
+        (ARTIFACTS / "sau-desktop-review-report.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
         print("SAU DESKTOP REVIEW PASS", len(CHECKS), "checks", flush=True)
     finally:
         browser.close()
