@@ -30,7 +30,7 @@ RUN apt-get update \
  && chmod 0700 /opt/principal/flags \
  && chmod 0750 /var/lib/principal /home/svc-deploy \
  && chown root:deployers /opt/principal/ssh \
- && chmod 0750 /opt/principal/ssh
+ && chmod 2750 /opt/principal/ssh
 WORKDIR /opt/principal
 COPY --from=build /build/target/principal.jar /opt/principal/app.jar
 COPY flags/web.txt /opt/principal/flags/web.txt
