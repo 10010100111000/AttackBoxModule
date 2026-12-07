@@ -46,6 +46,7 @@ jobs:
 
       - name: Start the target without privileged mode or host mounts
         run: |
+          echo "OOUCH_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
           docker run -d --name oouch-target \
             --security-opt=no-new-privileges \
             --cap-drop=NET_ADMIN --cap-drop=SYS_ADMIN \
@@ -75,6 +76,7 @@ jobs:
             sleep 2
           done
           test "$ready" = 1
+          echo "target_startup_ms=$(( $(date +%s%3N) - OOUCH_START_MS ))"
           curl --fail --silent --show-error --max-time 5 -H 'Host: consumer.oouch.htb' http://127.0.0.1:5000/health
           curl --fail --silent --show-error --max-time 5 -H 'Host: authorization.oouch.htb' http://127.0.0.1:8000/
           docker exec oouch-target sh -ec 'for port in 21 22 5000 8000 2222; do nc -z -w 2 127.0.0.1 "$port"; done'
@@ -83,6 +85,14 @@ jobs:
           printf '%s\\n' "$ftp_file"
           printf '%s\\n' "$ftp_file" | grep -Fq 'Flask -> Consumer'
           printf '%s\\n' "$ftp_file" | grep -Fq 'Django -> Authorization Server'
+
+      - name: Record target image and runtime footprint
+        run: |
+          docker image inspect ttp-oouch --format 'image_size_bytes={{.Size}}'
+          compressed_size=$(docker save ttp-oouch | gzip -c | wc -c)
+          echo "compressed_image_size_bytes=$compressed_size"
+          docker stats --no-stream --format 'runtime_memory={{.MemUsage}} cpu={{.CPUPerc}} pids={{.PIDs}}' oouch-target
+          docker exec oouch-target sh -ec 'printf "process_count="; ps -ef | wc -l; ss -lntup'
 
       - name: Verify player source visibility and secret isolation
         run: |
