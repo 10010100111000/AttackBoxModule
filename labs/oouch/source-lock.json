@@ -105,5 +105,76 @@
     "forge qtc Flask session and CSRF token using the readable consumer SECRET_KEY",
     "raw uWSGI POST /contact with crafted REMOTE_ADDR",
     "www-data D-Bus call and root-owned shell command execution inside the target container"
-  ]
+  ],
+  "source_reuse": {
+    "original_application_source": "No verifiable public upstream repository for the original Oouch Consumer or Authorization application was found in the reviewed sources.",
+    "research": [
+      "Original machine author's technical writeup: https://herolab.usd.de/hack-the-box-oouch-writeup/",
+      "Independent technical reproduction and original Consumer dependency evidence: https://zweilosec.github.io/posts/oouch/",
+      "Additional OAuth flow reference: https://moisestapia.github.io/htb-writeup-oouch/",
+      "GitHub searches for the original D-Bus service name, Consumer hostnames and application identifiers did not identify a verifiable upstream application repository."
+    ],
+    "templates_and_assets": "No third-party application template, theme, static asset bundle or complete application source was reused. The small Consumer and Authorization templates are original Lab-specific reconstructions based on the documented routes and behavior.",
+    "reused_assets": []
+  },
+  "licenses": {
+    "direct_runtime_components": [
+      {
+        "name": "Python 3.6",
+        "license": "PSF-2.0",
+        "source": "https://docs.python.org/3/license.html"
+      },
+      {
+        "name": "Flask 1.0.2",
+        "license": "BSD-3-Clause",
+        "source": "https://github.com/pallets/flask/tree/1.0.2"
+      },
+      {
+        "name": "Django 2.2.28",
+        "license": "BSD-3-Clause",
+        "source": "https://github.com/django/django/tree/2.2.28"
+      },
+      {
+        "name": "Django OAuth Toolkit 1.2.0",
+        "license": "BSD",
+        "source": "https://github.com/jazzband/django-oauth-toolkit/tree/1.2.0"
+      },
+      {
+        "name": "uWSGI 2.0.17.1",
+        "license": "GPL-2.0-or-later",
+        "source": "https://github.com/unbit/uwsgi"
+      },
+      {
+        "name": "Nginx 1.14.2",
+        "license": "BSD-2-Clause",
+        "source": "https://nginx.org/LICENSE"
+      },
+      {
+        "name": "OpenSSH 7.9p1",
+        "license": "BSD-style and ISC-style notices",
+        "source": "https://github.com/openssh/openssh-portable"
+      },
+      {
+        "name": "vsftpd",
+        "license": "GPL-2.0-only",
+        "source": "https://security.appspot.com/vsftpd.html"
+      },
+      {
+        "name": "MariaDB Server 10.3",
+        "license": "GPL-2.0-only",
+        "source": "https://mariadb.com/kb/en/licensing-faq/"
+      },
+      {
+        "name": "D-Bus",
+        "license": "AFL-2.1 OR GPL-2.0-or-later",
+        "source": "https://gitlab.freedesktop.org/dbus/dbus"
+      },
+      {
+        "name": "libsystemd",
+        "license": "LGPL-2.1-or-later",
+        "source": "https://github.com/systemd/systemd"
+      }
+    ],
+    "note": "This is the direct runtime component inventory, not a complete transitive SBOM. Python and Debian package distributions retain their upstream copyright/license notices in package metadata and /usr/share/doc. No third-party source tree or UI assets are vendored."
+  }
 }
