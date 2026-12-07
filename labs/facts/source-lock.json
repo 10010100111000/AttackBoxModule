@@ -76,6 +76,13 @@
       "version": "9.9p1",
       "license": "BSD-style",
       "evidence": "Original host observation; distro package build provenance not yet pinned"
+    },
+    {
+      "name": "cama_contact_form",
+      "version": "0.1.0",
+      "repository": "https://rubygems.org/gems/cama_contact_form",
+      "license": "MIT",
+      "evidence": "Compatibility pin: later 0.1.13+ releases require Camaleon CMS >=2.9.3/2.9.4; target is intentionally pinned to vulnerable CMS 2.9.0"
     }
   ],
   "attack_path": {
@@ -115,8 +122,12 @@
     ]
   },
   "reconstruction": {
-    "status": "initial single-container Dockerfile, CMS bootstrap, MinIO bucket seeding, immutable Flags and independent E2E workflow are committed; GitHub Actions image build and player acceptance are running/pending",
+    "status": "initial single-container bootstrap committed; CI has passed static validation and is iterating through image-build compatibility checks",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "No successful Docker build or E2E has yet been observed. Rails/Camaleon generator compatibility, plugin migrations, S3 SDK endpoint behavior, Nginx routing, runtime service startup and complete player path remain unverified."
+    "unverified": "Successful Docker build, runtime CMS initialization, S3 workflows and complete player-side E2E are still pending.",
+    "compatibility_pins": [
+      "Rails is explicitly pinned to 8.0.1 for the target host app.",
+      "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core)."
+    ]
   }
 }
