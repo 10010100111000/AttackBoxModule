@@ -100,6 +100,7 @@ jobs:
           docker exec facts-target /usr/sbin/sshd -t -f /etc/ssh/sshd_config
           docker exec facts-target runuser -u trivia -- bash -lc 'cd /opt/factsapp && bundle exec ruby -rjson -e "puts JSON::VERSION"' | grep -E "^2\\."
           docker exec facts-target runuser -u trivia -- bash -lc 'cd /opt/factsapp && bundle exec rails runner "abort unless defined?(ActionMailer::Base)"'
+          docker exec facts-target runuser -u trivia -- sudo -n /usr/bin/facter --version | grep -Fx "4.10.0"
           docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /home/william/user.txt)" = "root:william 644"'
           docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
           docker exec facts-target pgrep -u trivia -f "puma"
