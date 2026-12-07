@@ -57,6 +57,7 @@ RUN sed -i '/gem "propshaft"/d' Gemfile \
  && echo 'gem "cama_meta_tag", "1.7.2"' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
+ && find vendor/bundle -path '*/cama_contact_form-*/config/camaleon_plugin.json' -exec sed -i '/^[[:space:]]*\\/\\/here you can add all your hooks/d' {} + \
  && bundle exec rails generate camaleon_cms:install \
  && bundle install
 
