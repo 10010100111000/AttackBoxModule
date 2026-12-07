@@ -57,6 +57,7 @@
 | `SSTI` | Server-Side Template Injection | Server-Side Template Injection、Template Injection |
 | `XXE` | XML External Entity Injection | XXE Injection、XML External Entity |
 | `IDOR` | Insecure Direct Object References | BOLA、Insecure Direct Object Reference（本题库统一归 IDOR 筛选） |
+| `Mass Assignment` | Mass Assignment Vulnerabilities（服务端将未授权的请求字段批量绑定到对象属性） | Mass Assignment |
 | `Path Traversal` | Path Traversal | Directory Traversal、路径遍历 |
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
 | `RFI` | Remote File Inclusion | Remote File Inclusion |

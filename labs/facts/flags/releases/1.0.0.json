@@ -1,0 +1,14 @@
+{
+  "lab": "facts",
+  "version": "1.0.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "user": "TTP{m7rrvtli7lemsgj2}",
+    "root": "TTP{aveh3v5kt4iqqatx}"
+  },
+  "locations": {
+    "user": "/home/william/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "Static release values are baked into the target image; startup never generates or rotates Flags."
+}

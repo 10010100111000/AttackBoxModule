@@ -1,0 +1,17 @@
+{
+  "default_template": "camaleon_first",
+  "hooks": {},
+  "skip_format_url": true,
+  "default_plugins": ["front_cache", "cama_contact_form", "attack", "cama_meta_tag"],
+  "available_languages": ["en"],
+  "admin_available_languages": ["en"],
+  "default_user_role": "client",
+  "users_share_sites": true,
+  "db_prefix": "",
+  "relative_url_root": "",
+  "admin_path_name": "admin",
+  "user_model": "",
+  "media_slug_folder": false,
+  "auto_include_migrations": false,
+  "default_layout": "index"
+}

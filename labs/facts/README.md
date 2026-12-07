@@ -1,0 +1,80 @@
+# Facts — Camaleon CMS / MinIO / Facter Lab
+
+**状态：** Web → User → Root 独立攻击者全链 E2E 已首次完整通过（[Actions run 47890234633](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890234633)）。通过范围包括真实 Camaleon 注册与登录、Mass Assignment 管理员提权、S3 凭据读取、MinIO 两个 Bucket 枚举、加密 SSH 私钥口令恢复、公钥 SSH 登录、User Flag 读取，以及 sudo Facter 4.10.0 自定义 Ruby Fact 执行并读取 Root Flag。当前最新提交还增加了母稿派生题解的 `--check` CI 校验，正在对最终文档树重新验收。
+
+**上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
+
+## 实现与来源
+
+本 Lab 将多个真实组件放在同一个 Linux Docker 容器内，保留目标链需要的服务与权限边界。它不是原始主机镜像或逐字节复制；应用初始化、容器编排和必要的兼容处理为本仓库重建。
+
+| 层 | 固定组件 | 来源 / 说明 |
+|---|---|---|
+| CMS | Camaleon CMS 2.9.0 | 上游 commit `c3292fef7a84543a65584cab654a39b25bc7f523`，MIT |
+| Web runtime | Ruby 3.3.7、Rails 8.0.1 | 目标兼容栈；依赖锁定在构建生成的 Bundler 环境 |
+| Web server | Nginx 1.26.3 | 官方 `nginx:1.26.3-bookworm` 镜像 |
+| Object storage | MinIO RELEASE.2025-09-07T16-13-09Z | 官方发布二进制及 SHA-256 sidecar，AGPL-3.0 |
+| Storage client | MinIO Client RELEASE.2025-08-13T08-35-41Z | 官方发布二进制及 SHA-256 sidecar，AGPL-3.0 |
+| SSH | OpenSSH 9.9p1 | 官方源码包，构建时校验 SHA-256 |
+| Privilege tool | Facter 4.10.0 | RubyGems / Puppet 官方版本，Apache-2.0；安装在 RubyGems 系统默认目录，确保 sudo 环境重置后仍可加载 |
+
+许可证文本和上游来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/`。准确版本、提交和证据见 [source-lock.json](source-lock.json)。
+
+## 服务与端口
+
+- TCP 80：Nginx 入口，反向代理 Camaleon CMS，并代理公开媒体路径 `/randomfacts/` 到 MinIO S3 API。
+- TCP 22：OpenSSH，仅允许 `trivia` 公钥登录；禁用密码认证与 root 登录。
+- TCP 54321：MinIO S3 API。
+- MinIO Console 9001 只绑定容器回环地址，不作为外部服务端口。
+- Rails/Puma 仅监听 `127.0.0.1:3000`。
+
+容器内的 MinIO 数据目录、SQLite 数据库和 CMS 初始化均在启动时准备。该容器是教学靶机，不可用于生产部署；镜像内存在刻意保留的弱凭据、漏洞和 sudo 授权。
+
+## 玩家路径与权限边界
+
+1. 正常注册并登录 Camaleon CMS。
+2. 利用 Camaleon CMS 2.9.0 密码更新流程中的 mass assignment 缺陷，越权修改当前用户的角色，获得站点管理员权限（CVE-2025-2304）。
+3. 在站点文件系统设置中读取 S3 访问凭据。
+4. 使用凭据访问 MinIO，枚举 `internal` 与 `randomfacts` Bucket；从 `internal` 取得加密的 Ed25519 私钥。
+5. 对私钥进行格式转换与离线口令审计，恢复口令后以 `trivia` 身份 SSH 登录。
+6. `trivia` 可读取权限设置为 `root:william 0644` 的 `/home/william/user.txt`，但并不是 `william` 账户。
+7. `trivia` 被允许免密执行 `/usr/bin/facter`。Facter 会加载用户可控的 Ruby custom facts；利用其 root 执行上下文读取 Root Flag。
+
+备用的 CVE-2026-1776 S3 上传路径与旧版本 CVE-2024-46987 不属于本 Lab 的主要路线，不应与主路线混写。
+
+## 玩家可见功能与路径验收
+
+| 入口 | 预期正常行为 | 当前验证证据 |
+|---|---|---|
+| `GET /` | 展示 Facts 内容首页 | 独立攻击者 E2E 断言首页内容 |
+| `GET /randomfacts/logo.svg` | 从公开媒体 Bucket 读取静态资源 | 独立攻击者 E2E 检查响应与 SVG 内容 |
+| `GET/POST /admin/register` | 注册普通用户 | E2E 通过真实表单和 CSRF token 注册 |
+| `GET/POST /admin/login` | 建立用户会话 | E2E 通过真实登录表单验证会话 |
+| `GET /admin/profile/edit` | 显示个人资料与密码更新表单 | E2E 检查真实表单及 `updated_ajax` 路由 |
+| `POST /admin/users/:id/updated_ajax` | 更新账户资料 | E2E 通过该真实路由测试角色参数处理 |
+| `GET /admin/dashboard` | 管理员仪表板 | E2E 在权限提升后检查管理员会话 |
+| `GET /admin/settings/site?tab=filesystem` | 查看站点文件存储设置 | E2E 读取真实设置表单中的 S3 字段 |
+| `TCP/22` | trivia 公钥认证 | 独立攻击者 E2E 使用恢复的私钥连接 |
+| `TCP/54321` | MinIO S3 API | 独立攻击者 E2E 使用 CMS 设置凭据访问 |
+
+表中的业务流程由 `.github/workflows/facts-e2e.yml` 的独立攻击者测试覆盖。首页、媒体、注册、登录、个人资料、管理后台、文件系统设置属于已纳入自动化检查的路径；更广泛的 CMS 编辑器、内容发布、主题、插件管理等功能没有在本 Lab 中宣称完成浏览器验收。
+
+## Flag 与 Challenge
+
+发布版本：`1.0.0`。固定值位于 `flags/releases/1.0.0.json`，靶机初始化文件位于 `flags/user.txt` 和 `flags/root.txt`，并与两道 Challenge 的 `quiz.answer` 对应。启动时不生成或轮换 Flag。
+
+- [Camaleon CMS](../../challenges/facts-web/Camaleon%20CMS.md)：Web 阶段。
+- [Facter](../../challenges/facts-linux/Facter.md)：复用 Web 阶段 Flag，并继续考核 User 与 Root 阶段。
+
+Lab 技术题解母稿位于 [`writeup.md`](writeup.md)；两道 Challenge 的官方题解由 `scripts/sync_challenge_writeups.py` 从母稿按阶段映射生成。
+
+## 构建与验收
+
+```sh
+docker build -t ttp-facts:local -f labs/facts/Dockerfile labs/facts
+docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-facts:local
+```
+
+PR 工程 CI 检查固定 Flag 与 Challenge 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者 Web-to-Root 路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
+
+全链首次通过：`47890234633`。最新文档与题解同步验收：[Facts final acceptance](https://github.com/10010100111000/AttackBoxModule/actions/runs/47892543452)。
