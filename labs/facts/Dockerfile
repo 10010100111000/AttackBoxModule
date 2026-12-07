@@ -47,7 +47,8 @@ RUN gem install rails -v 8.0.1 --no-document \
       --skip-bundle --force
 
 WORKDIR /opt/factsapp
-RUN printf '\n# Pinned vulnerable CMS source for the Facts training target.\ngem "camaleon_cms", path: "/opt/camaleon-cms"\ngem "non-digest-assets", "2.5.0"\ngem "sprockets-rails", ">= 3.5.2"\n' >> Gemfile \
+RUN sed -i '/gem "propshaft"/d' Gemfile \
+ && printf '\n# Pinned vulnerable CMS source for the Facts training target.\ngem "camaleon_cms", path: "/opt/camaleon-cms"\ngem "non-digest-assets", "2.5.0"\ngem "sprockets-rails", ">= 3.5.2"\n' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
  && bundle exec rails generate camaleon_cms:install \
@@ -85,8 +86,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && groupadd --system minio \
  && useradd --system --gid minio --home-dir /var/lib/minio --create-home --shell /usr/sbin/nologin minio \
  && useradd --system --no-create-home --shell /usr/sbin/nologin sshd \
- && groupadd --system www-data \
- && useradd --system --gid www-data --no-create-home --shell /usr/sbin/nologin www-data \
+ && (getent group www-data >/dev/null || groupadd --system www-data) \
+ && (id -u www-data >/dev/null 2>&1 || useradd --system --gid www-data --no-create-home --shell /usr/sbin/nologin www-data) \
  && mkdir -p /run/sshd /run/nginx /var/log/nginx /var/lib/minio /var/lib/minio-data \
       /opt/facts-seed /opt/factsapp/storage /home/trivia/.ssh /etc/sudoers.d \
  && chmod 0700 /home/trivia/.ssh
