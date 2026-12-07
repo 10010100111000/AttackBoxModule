@@ -19,7 +19,10 @@ SSH = [
 ]
 
 def run(args, timeout=20):
-    return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=True)
+    result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+    if result.returncode != 0:
+        raise RuntimeError(f"command failed ({result.returncode}): {args!r}\\n{result.stderr}")
+    return result
 
 def main():
     assert PASSWORD_FILE.is_file(), "User-stage password recovery artifact is missing"
