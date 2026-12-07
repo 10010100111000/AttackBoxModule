@@ -34,7 +34,7 @@ RUN mkdir -p /usr/lib/john \
 RUN pip install --no-cache-dir requests==2.32.3 boto3==1.38.23 beautifulsoup4==4.13.4
 
 WORKDIR /attacker
-COPY e2e.py /attacker/e2e.py
-COPY wordlist-mini.txt /attacker/wordlist.txt
+COPY tests/e2e.py /attacker/e2e.py
+COPY tests/wordlist-mini.txt /attacker/wordlist.txt
 
 ENTRYPOINT ["python3", "/attacker/e2e.py"]
