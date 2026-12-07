@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Profile - Oouch Authorization</title><link rel="stylesheet" href="/static/site.css"></head>
-<body><header><a href="/">Oouch Authorization</a><nav>{% if profile_user.username == "qtc" %}<a href="/oauth/applications/">Applications</a>{% endif %}<a href="/logout/">Sign out</a></nav></header>
+<body><header><a href="/">Oouch Authorization</a><nav><a href="/profile/">Profile</a>{% if profile_user.username == "qtc" %}<a href="/oauth/applications/">Applications</a>{% endif %}<a href="/logout/">Sign out</a></nav></header>
 <main><h1>Account profile</h1>
 <form method="post">{% csrf_token %}
 <label>First name <input name="first_name" value="{{ profile_user.first_name }}"></label>
