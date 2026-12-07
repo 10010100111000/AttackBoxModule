@@ -17,6 +17,10 @@ The workflow verifies the Web Flag through the administrator Documents page, the
 
 Measured footprint: 589,116,145 bytes uncompressed, 149,955,442 bytes gzip-compressed, 6.8 seconds to healthy, 270.5 MiB steady-state memory, 54 container PIDs (26 processes in `ps -ef`).
 
+## PR validation status
+
+Draft PR [#249](https://github.com/10010100111000/AttackBoxModule/pull/249) is synchronized with current `main` and remains unmerged. The first PR-head curriculum check caught a missing granular learning-focus field and stale generated coverage output; both have been corrected in the branch. The next PR-head run verifies the curriculum schema and generated report before rebuilding the target.
+
 ## Complete attack path
 
 1. Anonymous FTP exposes `project.txt`, identifying Flask Consumer and Django Authorization Server.
