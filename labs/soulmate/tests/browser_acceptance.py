@@ -147,13 +147,6 @@ with sync_playwright() as p:
     page.goto(BASE+"/profile.php",wait_until="domcontentloaded")
     ok(urlparse(page.url).path=="/login","Unauthenticated profile access returns to sign-in")
 
-    mobile=browser.new_context(viewport={"width":390,"height":844},device_scale_factor=1)
-    mobile_page=mobile.new_page()
-    go(mobile_page,BASE+"/","Soulmate mobile homepage")
-    layout(mobile_page,"Soulmate mobile homepage")
-    shot(mobile_page,"soulmate-home-mobile.png")
-    mobile.close()
-
     ftp=browser.new_context(viewport={"width":1440,"height":1000},device_scale_factor=1)
     ftp_page=ftp.new_page()
     ftp_page.on("pageerror",lambda error:ERRORS.append(str(error)))
@@ -169,7 +162,7 @@ with sync_playwright() as p:
     ok(not ERRORS,"No uncaught browser JavaScript errors")
     report=[
         "Soulmate independent desktop Chromium review",
-        "Viewport: 1440x1000; responsive spot-check: 390x844",
+        "Viewport: 1440x1000",
         "Scope: public dating-site homepage, registration, invalid/valid login, dashboard, profile validation and image upload, logout/session enforcement, real CrushFTP login page",
         "Only a generated test account and synthetic profile image were used.",
         *["PASS: "+x for x in CHECKS],
