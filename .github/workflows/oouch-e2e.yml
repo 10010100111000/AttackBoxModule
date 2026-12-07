@@ -106,6 +106,17 @@ jobs:
           echo "$listeners" | grep -q '127.0.0.1:2222'
           echo "$listeners" | grep -q '0.0.0.0:22'
 
+      - name: Exercise both OAuth CSRF stages and SSH key disclosure
+        run: docker exec oouch-target /usr/local/bin/python /opt/oouch/tests/web_attack_path.py
+
+      - name: Verify User and Root Flag access boundaries
+        run: |
+          test "$(docker exec oouch-target stat -c %u /home/qtc/user.txt)" = "1000"
+          test "$(docker exec oouch-target stat -c %a /home/qtc/user.txt)" = "400"
+          test "$(docker exec oouch-target stat -c %u /root/root.txt)" = "0"
+          test "$(docker exec oouch-target stat -c %a /root/root.txt)" = "400"
+          docker exec --user qtc-app oouch-target test ! -r /root/root.txt
+
       - name: Confirm Docker isolation settings
         run: |
           docker inspect oouch-target --format '{{.HostConfig.Privileged}} {{json .HostConfig.CapAdd}} {{json .HostConfig.CapDrop}} {{json .HostConfig.Binds}}'
