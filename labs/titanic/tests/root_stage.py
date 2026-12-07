@@ -7,7 +7,8 @@ import tempfile
 import time
 
 HOST = os.environ.get("TARGET_HOST", "titanic-target")
-PASSWORD = os.environ.get("DEVELOPER_PASSWORD", "25282528")
+PASSWORD_FILE = pathlib.Path(os.environ.get("DEVELOPER_PASSWORD_FILE", "/state/developer-password"))
+PASSWORD = PASSWORD_FILE.read_text(encoding="utf-8").strip()
 SSH = [
     "-o", "StrictHostKeyChecking=no",
     "-o", "UserKnownHostsFile=/dev/null",
@@ -21,6 +22,7 @@ def run(args, timeout=20):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=True)
 
 def main():
+    assert PASSWORD_FILE.is_file(), "User-stage password recovery artifact is missing"
     who = run(["sshpass", "-p", PASSWORD, "ssh", *SSH, f"developer@{HOST}", "id -u"])
     assert who.stdout.strip() == "1000", "Root-stage test must start as the ordinary developer account"
 
