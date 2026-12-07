@@ -59,6 +59,8 @@ def main():
     for path in ("/", "/home", "/about", "/profile", "/oauth", "/contact"):
         page = consumer.get(CONSUMER + path, timeout=10)
         require(page.status_code == 200, "Consumer route failed: " + path)
+    consumer_css = consumer.get(CONSUMER + "/static/css/site.css", timeout=10)
+    require(consumer_css.status_code == 200, "Consumer stylesheet failed")
 
     denied = consumer.get(CONSUMER + "/documents", allow_redirects=False, timeout=10)
     require(denied.status_code in (302, 303),
@@ -83,6 +85,8 @@ def main():
     authorization = requests.Session()
     page = authorization.get(AUTH + "/", timeout=10)
     require(page.status_code == 200, "Authorization home page failed")
+    auth_css = authorization.get(AUTH + "/static/site.css", timeout=10)
+    require(auth_css.status_code == 200, "Authorization stylesheet failed")
     page = authorization.get(AUTH + "/register/", timeout=10)
     token = csrf_value(page.text, "csrfmiddlewaretoken")
     require(page.status_code == 200 and token, "Authorization registration page failed")
@@ -115,6 +119,9 @@ def main():
     admin_apps = authorization.get(AUTH + "/oauth/applications/", allow_redirects=False, timeout=10)
     require(admin_apps.status_code == 401,
             "ordinary Authorization user unexpectedly accessed the admin application list")
+    developer_apps = authorization.get(AUTH + "/oauth/applications/register/", allow_redirects=False, timeout=10)
+    require(developer_apps.status_code == 401,
+            "ordinary Authorization user unexpectedly accessed developer application registration")
     logout = authorization.get(AUTH + "/logout/", allow_redirects=False, timeout=10)
     require(logout.status_code in (302, 303), "Authorization logout failed")
     profile = authorization.get(AUTH + "/profile/", allow_redirects=False, timeout=10)
