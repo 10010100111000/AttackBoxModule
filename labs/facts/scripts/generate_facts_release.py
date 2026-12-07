@@ -14,8 +14,8 @@ CHALLENGES = {
     "web": ROOT / "challenges/facts-web/Camaleon CMS.md",
     "linux": ROOT / "challenges/facts-linux/Facter.md",
 }
-FLAG_RE = re.compile(r"^TTP\\{[a-z2-7]{16}\\}$")
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+FLAG_RE = re.compile(r"^TTP[{][a-z2-7]{16}[}]$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
 
 
 def main() -> None:
