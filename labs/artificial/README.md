@@ -30,6 +30,10 @@ The portal is intentionally a small model-evaluation service, not a general acco
 
 No billing, team administration, profile editor, password-reset workflow or model deletion module is added: those are not part of the reconstructed model-evaluation workflow. Navigation exposes Login/Register to anonymous visitors and Dashboard/Log out to authenticated users.
 
+## Independent desktop browser review
+
+The audit workflow `.github/workflows/artificial-frontend-review.yml` builds the same target image and runs a separate 1440×1000 Chromium client. It verifies the anonymous home page, registration and duplicate-account feedback, login/logout navigation, the real dashboard, a benign HDF5 model upload and prediction, and per-user model isolation. The review uses only synthetic learner accounts and a benign model; it does not access the seeded teaching account, execute exploit payloads, or read Flag values. Screenshots and a check report are uploaded as a workflow artifact. Mobile viewport testing is intentionally out of scope.
+
 ## Runtime
 
 - Ubuntu 20.04 target; Nginx, OpenSSH, Flask and TensorFlow CPU 2.13.1.
