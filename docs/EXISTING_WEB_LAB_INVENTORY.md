@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #252（Principal），并包含 2026-12-07 的最新课程规则；Facts 已同步 main 的 9 个提交并创建 PR #255，最终 PR-head E2E 与 17/17 工作流通过，等待合并。Oouch 草稿 PR #249 仍待审核。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #252（Principal）并包含 Titanic 完整验收；Facts PR #255 已同步最新 main，正在执行最终复验后合并。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -23,8 +23,8 @@
 - **31 个 Academy 主题、221 个细分技能**，以 Lab 为单位统计。
 - **60 / 63 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **78 / 221 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **172 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 23 / 31 个主题。
+- **77 / 221 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **169 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -54,7 +54,7 @@
 | Editorial | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46053249839) |
 | Environment | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46688468671) | Laravel 11.30.0/CVE-2024-52301 登录绕过 -> 真实 UniSharp v2.8.1 上传/PHP 执行 -> Web Flag -> GPG 凭据恢复 -> SSH hish/User Flag -> sudo BASH_ENV/Root Flag。单目标、独立 UID 65534 攻击者；三枚 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致。镜像 212,852,620 bytes，运行内存 65.5 MiB，66 PIDs。原机 UniSharp 精确补丁版本未确认；User Flag 权限调整为 hish:hish 0600 是已披露的教学偏差。 |
 | Era | [5 Flag 目标](https://github.com/10010100111000/AttackBoxModule/actions/runs/46984455426)、[Web SSH2 / Root Cron 分段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/46986892395) | **已合并 main（PR #136、#142、#147）**，一台真实 PHP/SQLite/FTP/SSH2/ELF 靶机、5 枚版本化 Flag / 6 道 Challenge。Archive/Identity/FTP/User/Root 目标值分别取得并与答案匹配；Web 预览实际打开 SSH2 命令流、ELF 签名缺陷触发真正 Root Cron 取得 Root Flag。**属于分段 E2E，不是完整连续五阶段攻击链**；User Web 盲执行和 SSH2 读取 User Flag 分别验证。 |
-| Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [PR-head Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981) / [题解一致性](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910599339) / [镜像构建与健康检查](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595940) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → MinIO S3 凭据与 internal Bucket → 加密 Ed25519 SSH 私钥离线口令恢复 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两枚版本化 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致；母稿与两份派生题解检查通过。目标镜像 723,112,519 bytes，运行样本 486.5 MiB / 33 PIDs。PR #255 已创建，17/17 检查通过；尚未合并或发布 GHCR。 |
+| Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [最终 PR-head Web→User→Root E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47912467040) / [题解一致性](https://github.com/10010100111000/AttackBoxModule/actions/runs/47912467194) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → MinIO S3 凭据与 internal Bucket → 加密 Ed25519 SSH 私钥离线口令恢复 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两枚版本化 Flag 与 Manifest、镜像种子和两道 Challenge 答案一致；母稿与两份派生题解检查通过。目标镜像 723,546,306 bytes；PR #255 等待最新 main 同步后的最终复验，尚未合并或发布 GHCR。 |
 | Forge | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46298078823) | 单靶机五道复用 Challenge、四枚独立版本化 Flag：真实重定向 SSRF 读取内部公告 Flag；第二层 urllib FTP 读取 ftp.txt Flag；FTP chroot 内的 SSH 私钥登录后读取 user.txt Flag；sudo Python pdb 提取 Root Flag；另有综合题。镜像 92,356,422 bytes，运行内存 35.96 MiB，61 PIDs。只交付靶机镜像。 |
 | Funnel | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46305308041) | 单靶机 E2E 通过：匿名 vsftpd FTP 下载邮件和密码策略 PDF -> SSH 凭据恢复 -> OpenSSH 登录 -> SSH 本地端口转发 -> PostgreSQL 15 数据库 Flag。单枚版本化 Flag 烘焙进镜像并同步 Challenge。镜像 142418142 bytes，运行内存 47.71 MiB，10 PIDs。只交付靶机镜像；临时攻击端 UID 65534，不发布。 |
 | Gavel | [4-Flag independent E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46954403407) | 单目标、独立非 root 攻击端依次通过 PDO sort SQLi 读取数据库 Flag 01、Runkit `www-data` Web Flag、PTY 认证 `su` User Flag、原生 `gaveld` `RULE_PATH` Root Flag；四枚版本化 Flag 与镜像种子、累计 Challenge 答案一致。原始 ELF 未公开，原生工具仍属于协议/行为重建，不冒充原始二进制。 |
@@ -82,6 +82,7 @@
 | Race | [Race Web + Linux 历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699)、[PR #236 浏览器业务 + 全链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027090)、[主分支镜像发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Mailpit 密码重置邮件、Chromium/Grav Admin 页面创建、编辑、公开渲染、删除、FinderJS 移除及重启持久性均通过；Web/User/Root 1.1.0 完整攻击链同次 CI 通过。**发布门槛事故：合并时旧共享工作流意外自动发布了 `race-latest` 和 `race-sha-f0cb0bc81c15`，digest `sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3`。这不是有意批准的发布。主分支已在提交 `7bdddb87f873` 增加保护：后续 push 不再自动发布 Race，只有显式手动 dispatch 才能发布。现有 GHCR 标签仍在，若要撤回需在 GHCR 手动删除对应 package version。 |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
+| Titanic | [非特权 User → Root 完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668) · [PR #256](https://github.com/10010100111000/AttackBoxModule/pull/256) | E2E 通过，PR 待合并 | 独立攻击端以 UID 65534、零有效 capabilities 和 no-new-privileges 运行；从预订票据路径读取 Gitea SQLite，恢复 PBKDF2 凭据并经 SSH 取得 User Flag；随后上传共享库，真实 root cron 调用官方 ImageMagick 7.1.1-35 AppImage，构造函数读取 `/root/root.txt`，攻击端将内容与不可变 Manifest 精确比较。SSH host keys 在容器启动时生成，测试清理共享库与证明文件。两个 Challenge Writeup 已由 Lab 母稿生成并通过 `--check`；PR #256 等待合并。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
 | Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
@@ -110,7 +111,7 @@
 
 (../catalog/web-curriculum.json)。
 
-> 当前快照：main 已同步至 `289f60ac1e7d31994c87f6a435d05a863fe4043b`；Facts PR #255 已创建，最终 PR-head E2E 和全部 17 项工作流通过，等待合并。2026-12-08。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：PR #217 更新后的 main 候选快照，2026-12-05。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 
 ## 状态定义
@@ -123,7 +124,7 @@
 
 ## 下一步
 
-**当前 catalog 共 65 台 Lab，63 台具备相应 E2E 通过证据（30 台统一、30 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Facts 的 PR #255 已创建，最终 PR-head E2E 与 17/17 工作流通过，等待合并；Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 66 台 Lab，64 台具备相应 E2E 通过证据（30 台统一、31 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Facts PR #255 已通过上一轮完整验收，正在同步 Titanic 后进行最终复验；Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

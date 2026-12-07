@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
+  "main_snapshot_commit": "50ea12d631e09c1dbec78c1d6c64c4c31fe7a080",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1698,8 +1698,8 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981",
-      "note": "单一 Linux Docker 目标的独立玩家 Web→User→Root 全链 E2E 已在 PR #255 最终提交通过。真实 Camaleon CMS 2.9.0 密码更新 Mass Assignment、CMS S3 凭据泄露、MinIO internal Bucket 私钥恢复、John 离线口令破解、trivia SSH、User Flag 与 Facter 4.10.0 自定义 Ruby Fact Root Flag 均由网络攻击者路径验证。母稿与两道 Challenge 派生 Writeup 的 --check 同次 CI 通过。PR #255 已创建，17/17 PR-head 工作流通过；尚未合并或发布 GHCR。",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47912467040",
+      "note": "单一 Linux Docker 目标的独立玩家 Web→User→Root 全链 E2E 已通过。真实 Camaleon CMS 2.9.0 密码更新 Mass Assignment、CMS S3 凭据泄露、MinIO internal Bucket 私钥恢复、John 离线口令破解、trivia SSH、User Flag 与 Facter 4.10.0 自定义 Ruby Fact Root Flag 均由网络攻击者路径验证。母稿与两道 Challenge 派生 Writeup 的 --check 通过。PR #255 已创建，正在同步最新 main（含 Titanic）后执行最终复验；尚未合并或发布 GHCR。",
       "variant_profile": {
         "technology": "Ruby 3.3.7 / Rails 8.0.1 / Camaleon CMS 2.9.0, MinIO RELEASE.2025-09-07T16-13-09Z, OpenSSH 9.9p1, Facter 4.10.0",
         "initial_discovery": "公开 Facts 内容站点提供注册、个人资料更新与站点文件系统设置；MinIO S3 API 位于 TCP/54321",
@@ -1719,8 +1719,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/facts-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981",
-      "e2e_ci_commit": "62d1810475e5c06bb805bb3d08500db1b7eafe40",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47912467040",
+      "e2e_ci_commit": "1166359c540fa75f066cfbc713c2bbd8df880a60",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/facts-e2e.yml",
       "challenge_slugs": [
@@ -3289,6 +3289,64 @@
       "e2e_ci_workflow": ".github/workflows/strutted-lab.yml",
       "e2e_ci_evidence": "",
       "e2e_ci_commit": ""
+    },
+    {
+      "id": "titanic",
+      "path": "labs/titanic",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "file_read",
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "file_read.absolute-path",
+        "information_disclosure.chain-credential"
+      ],
+      "implemented_skills": [
+        "file_read.absolute-path",
+        "information_disclosure.chain-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The player runs as UID 65534 with zero effective capabilities and no-new-privileges, follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with immutable release Manifest 0.1.0. SSH host keys are generated at runtime, not baked into the image. The test removes the uploaded library and proof file; both Challenge writeups pass the Lab-master --check.",
+      "variant_profile": {
+        "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
+        "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
+        "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored as hex and must be decoded before HMAC derivation; independent non-root player E2E verifies the official AppImage loads a current-directory shared library as UID 0 through the real root cron and retrieves the actual Root Flag.",
+        "attack_path": "non-root attacker UID 65534 -> booking ticket absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer/User Flag -> root cron -> ImageMagick AppImage CVE-2024-41817 -> UID 0 shared-library constructor reads Root Flag",
+        "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
+        "confidence": "Independent player-path User -> Root E2E passed from UID 65534 with zero effective capabilities and no-new-privileges, including exact Root Flag retrieval and immutable Manifest comparison."
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "challenges/titanic-web/Titanic Booking.md",
+        "challenges/titanic-linux/Titanic Root.md"
+      ],
+      "user_stage_e2e_status": "passed",
+      "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
+      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "user_stage_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "root_stage_uid_e2e_status": "passed",
+      "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
+      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "root_stage_uid_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "e2e_ci_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "root_flag_e2e_status": "passed",
+      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
     },
     {
       "id": "trick",
