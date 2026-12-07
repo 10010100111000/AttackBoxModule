@@ -352,4 +352,4 @@ $ cat /tmp/oouch-root-flag
 
 完整链条不是一个单独的“RCE”漏洞，而是账户关联 CSRF、授权确认 CSRF、敏感 OAuth 资源暴露、第二次 SSH 身份切换、过度开放的 uWSGI Socket、可伪造的 Flask 会话，以及 root D-Bus 服务中的 Shell 命令注入共同组成的权限链。修复时应逐个切断这些边界，而不是只在 Contact 表单上增加一个字符串过滤器。
 
-实际 E2E 结果： [Oouch Lab build and privilege-boundary acceptance — Run #68](https://github.com/10010100111000/AttackBoxModule/actions/runs/47749576299)。该工作流验证了镜像构建、普通服务与 FTP、OAuth 两阶段流程、SSH 双跳、uWSGI/D-Bus 调用、目标容器 Root Flag 读取和隔离配置。CI 的测试脚本只在临时验收容器中复制，不包含在正式目标镜像中。
+实际 E2E 结果： [Oouch Lab build and privilege-boundary acceptance — Run #85](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387)。该工作流验证了镜像构建、普通服务与 FTP、OAuth 两阶段流程、SSH 双跳、uWSGI/D-Bus 调用、目标容器 Root Flag 读取和隔离配置。CI 的测试脚本只在临时验收容器中复制，不包含在正式目标镜像中。
