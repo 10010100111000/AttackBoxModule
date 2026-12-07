@@ -54,7 +54,7 @@ match: trim
 - answer：镜像实际写入的同版本 Flag；由版本化生成器与题目同步，不能手工随意更改，不能在运行时随机化。
 - match：一般填写 trim。
 - 不添加 hint 字段，不写“提示”“思路”“从哪儿入手”之类段落。平台解析器虽然支持可选 hint，但本题库不使用。
-- 一个 Challenge 可包含多段 quiz；平台按出现顺序解锁。不同 Challenge 复用同一 Lab 时，可以重复同一枚 Flag 作为不同训练范围。
+- 一个 Challenge 可包含任意数量的 Quiz；平台按出现顺序解锁，不设固定 Quiz 数量上限。不同 Challenge 复用同一 Lab 时，可以重复同一枚 Flag 作为不同训练范围；重复引用不产生新的独立 Flag 获取目标。
 - 已发布题目的 quiz.title 是阶段身份（matchKey），一旦有学员记录，不能为文案润色而修改标题；创建新阶段需遵循平台的历史完成记录规则。
 
 平台实际支持 ~~~quiz 和三个反引号开头的 quiz fence，必须闭合且处于顶层；不要放到缩进代码块里。题解写在同级 writeup.md，不写在玩家正文里。
@@ -64,7 +64,7 @@ match: trim
 1. 验证新题路径采用 `challenges/<唯一 challenge-slug>/<任意挑战名>.md`，目录直接位于 `challenges/` 下；同目录不得含两篇挑战正文，不按类别或 Lab 再嵌套。
 2. 检查 YAML category、level、lab、summary，验证 quiz 的 title/prompt/answer/match 与目标一致，无 hint 或明示的解题路径。
 3. 检查 `labs/<lab-slug>/writeup.md` 母稿及阶段映射是否齐全，并运行 `python3 scripts/sync_challenge_writeups.py --lab <lab-slug> --check` 核实同目录派生 `writeup.md` 与母稿一致；平台只导入 Challenge 题解，不会导入 Lab 母稿。
-4. 对齐 Flag 版本 Manifest、镜像种子、quiz.answer 和 Challenge 数量；CI 核对普通业务与真实可达性，未跑通的阶段不能标为验证通过。
+4. 对齐全部 Flag 的版本 Manifest、镜像种子、quiz.answer 和 Challenge/Quiz 绑定；工程 CI 核对普通业务与初始化一致性，逐阶段真实利用 E2E 必须覆盖每个实际开放的独立 Flag 获取目标。未跑通的阶段不能标为验证通过。
 5. 新 Challenge 的路径、同级 writeup 和阶段标题在发布前固定；发布后的更名需评估进度兼容性。
 
 Code 的合法多题示例：`challenges/code/Code.md`、`challenges/code-editor/一行不差.md`、`challenges/code-night-shift/夜班守则.md`。三道题的 Challenge slug 和显示名称各自独立，都可以绑定 `lab: code`，并按需复用同一 Lab 的 Flag。
