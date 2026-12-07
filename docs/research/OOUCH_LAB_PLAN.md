@@ -1,6 +1,6 @@
 # Oouch Lab Reconstruction Plan
 
-**Status:** full runtime and three-stage player path are implemented on `lab/htb-oouch`. Dedicated CI Run #68 passed the normal application workflows, OAuth/SSH/D-Bus chain, Flag boundaries, filesystem visibility checks and generated writeup consistency. A follow-up run is recording image size and runtime footprint.
+**Status:** full runtime and three-stage player path are implemented on `lab/htb-oouch`. Dedicated CI Run #85 passed the normal application workflows, OAuth/SSH/D-Bus chain, Flag boundaries, filesystem visibility checks and generated writeup consistency. A follow-up run is recording image size and runtime footprint.
 **Selected source:** HTB Oouch (Linux / Hard, released 2020-02-29).
 **Primary source:** https://herolab.usd.de/hack-the-box-oouch-writeup/
 **Official synopsis:** https://www.hackthebox.com/machines/oouch
@@ -182,7 +182,7 @@ The Web and integrated Challenges may share earlier versioned Flags according to
 
 ## Reliability and correctness gates
 
-All functional gates below passed in [Oouch Lab acceptance Run #68](https://github.com/10010100111000/AttackBoxModule/actions/runs/47749576299):
+All functional gates below passed in [Oouch Lab acceptance Run #85](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387):
 
 - The administrator URL visitor is deterministic and uses separate Consumer and Authorization sessions. The original author's unreliable short timeout is not reproduced.
 - OAuth state and CSRF flaws remain in the real application handlers, not hard-coded exploit endpoints.
@@ -206,7 +206,7 @@ The CI harness and README are not baked into the player image. CI copies the har
 2. The original MySQL server version and vsftpd version are not confirmed. The Lab uses the Debian Buster archive packages and records the uncertainty in `source-lock.json`.
 3. The original application source and reusable frontend templates/assets were not found in the reviewed public sources. The Lab's application code and templates are original reconstructions; no third-party theme or asset pack is vendored.
 4. The original host-level D-Bus integration is documented by the author's writeup. The Lab deliberately replaces it with a private target-local system bus to avoid exposing Worker host interfaces.
-5. Run #68 completed functional acceptance. A follow-up CI run records compressed/uncompressed image size, startup time, runtime memory, process count and listeners before the final production handoff.
+5. Run #85 completed functional acceptance. A follow-up CI run records compressed/uncompressed image size, startup time, runtime memory, process count and listeners before the final production handoff.
 5. Build and measure the one-container topology before committing to it. Record compressed image size, runtime memory, PIDs, startup time and all exposed/internal listeners.
 
 ## References
