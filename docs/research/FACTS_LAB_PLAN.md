@@ -81,3 +81,23 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 - https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z
 - https://github.com/puppetlabs/facter/releases/tag/4.10.0
 - https://www.ruby-lang.org/en/news/2025/01/15/ruby-3-3-7-released/
+
+
+## Implementation update — 2026-12-07
+
+The implementation branch is now active. The source lock and Docker bootstrap are under \`labs/facts/\`; the dedicated workflow is \`.github/workflows/facts-e2e.yml\`.
+
+The fidelity baseline is the following primary chain:
+
+1. Camaleon CMS 2.9.0 authenticated mass assignment (CVE-2025-2304) promotes the registered account to administrator.
+2. The CMS filesystem settings disclose the MinIO S3 credentials.
+3. The private \`internal\` bucket contains the encrypted \`trivia\` Ed25519 key; the \`randomfacts\` bucket serves public media.
+4. Recover the key passphrase and SSH as \`trivia\`. The Rails service itself also runs as \`trivia\` on loopback TCP/3000 behind Nginx.
+5. Read the User Flag from \`/home/william/user.txt\`.
+6. Use the real \`NOPASSWD: /usr/bin/facter\` rule and Facter custom Ruby facts to read the Root Flag.
+
+MinIO is pinned to \`RELEASE.2025-09-07T16-13-09Z\` (Go 1.24.2 build); its API listens on TCP/54321 and its console on TCP/9001, which is not exposed. The original Nginx file has a stale LocalStack comment; the service is MinIO.
+
+CVE-2026-1776 is tracked as a separate authenticated S3-uploader file-read alternative. CVE-2024-46987 concerns a distinct local-uploader path and is not the primary attack path.
+
+The bootstrap includes a real Camaleon application, real MinIO, OpenSSH and Facter. Build and player-side acceptance are pending; no PR, GHCR publication or Worker deployment is claimed.
