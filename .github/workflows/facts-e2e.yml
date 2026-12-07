@@ -16,6 +16,9 @@ on:
       - "labs/facts/**"
       - "challenges/facts-web/**"
       - "challenges/facts-linux/**"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/CHALLENGE_AUTHORING.md"
+      - "docs/LAB_WRITEUP_STANDARD.md"
       - ".github/workflows/facts-e2e.yml"
   workflow_dispatch:
 
