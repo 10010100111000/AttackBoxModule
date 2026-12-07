@@ -83,6 +83,13 @@
       "repository": "https://rubygems.org/gems/cama_contact_form",
       "license": "MIT",
       "evidence": "Compatibility pin: later 0.1.13+ releases require Camaleon CMS >=2.9.3/2.9.4; target is intentionally pinned to vulnerable CMS 2.9.0"
+    },
+    {
+      "name": "cama_meta_tag",
+      "version": "1.7.2",
+      "repository": "https://rubygems.org/gems/cama_meta_tag",
+      "license": "MIT",
+      "evidence": "Compatibility pin to the pre-2026 plugin release; avoids taking an unreviewed post-target plugin update"
     }
   ],
   "attack_path": {
@@ -127,7 +134,8 @@
     "unverified": "Successful Docker build, runtime CMS initialization, S3 workflows and complete player-side E2E are still pending.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
-      "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core)."
+      "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",
+      "cama_meta_tag is pinned to 1.7.2 rather than the later 1.7.3 release so the 2025 CMS target does not inherit post-target plugin changes."
     ]
   }
 }
