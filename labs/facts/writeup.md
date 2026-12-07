@@ -115,10 +115,10 @@ download: s3://internal/id_ed25519 to ./id_ed25519
 
 ### 恢复 SSH 私钥口令
 
-John the Ripper 本身不直接读取 OpenSSH 私钥格式，需要先用 `ssh2john.py` 将私钥转换成 John 可识别的哈希记录。不同发行版可能将辅助脚本放在 `/usr/lib/john/` 或 `/usr/share/john/`，应先确认本机实际路径。
+John the Ripper 本身不直接读取 OpenSSH 私钥格式，需要先用 `ssh2john.py` 将私钥转换成 John 可识别的哈希记录。不同发行版可能将辅助脚本放在 `/usr/lib/john/` 或 `/usr/share/john/`，应先确认本机实际路径。本 Lab 的 Debian 独立攻击者环境使用 `/usr/lib/john/ssh2john.py`。
 
 ```bash
-$ python3 /usr/share/john/ssh2john.py id_ed25519 > id_ed25519.hash
+$ python3 /usr/lib/john/ssh2john.py id_ed25519 > id_ed25519.hash
 $ john --wordlist=/path/to/wordlist.txt id_ed25519.hash
 Loaded 1 password hash (SSH, SSH private key ...)
 ...
@@ -264,7 +264,7 @@ Root Flag 文件权限为 `root:root 0600`。只有在 Facter 以 root 权限加
 
 当前独立攻击者测试从公开 HTTP 入口开始，经过 Camaleon CMS 角色提升、MinIO 凭据复用、SSH 私钥离线口令恢复、trivia 公钥登录、User Flag 读取，最终通过 Facter 自定义 Ruby Fact 读取 Root Flag。全链结果已由 GitHub Actions 的 Facts E2E 作业验证。
 
-- [Facts full-chain E2E — run 47895865396](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890234633)
+- [Facts full-chain E2E — run 47898176749](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898176749)
 - [Camaleon CMS 2.9.0 source](https://github.com/owen2345/camaleon-cms/tree/c3292fef7a84543a65584cab654a39b25bc7f523)
 - [Facter 4.10.0 source](https://github.com/puppetlabs/facter/tree/4.10.0)
 - [CVE-2025-2304](https://nvd.nist.gov/vuln/detail/CVE-2025-2304)
