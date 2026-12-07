@@ -3555,7 +3555,7 @@
         "jwt.claim-validation"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47872733620",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
       "note": "HTB Yummy single-container reconstruction. Independent HTTP player E2E verified authenticated export path traversal and source disclosure; live RSA modulus factorization and RS256 administrator forgery; admin sort-parameter stacked SQL injection and MySQL FILE/OUTFILE writes; mysql cron fixer and MySQL Flag; www-data backup cron and Mercurial revlog credential; QA SSH/User Flag; Mercurial hook as dev; sudo rsync SetUID preservation and exact Root Flag. Do not map weak RSA factorization to jwt.weak-secret (symmetric).",
       "variant_profile": {
         "technology": "Ubuntu 24.04, Caddy 2.8.4, Flask/Gunicorn, Oracle MySQL 8.0.46, OpenSSH, cron, Mercurial, rsync",
@@ -3577,8 +3577,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/yummy-validation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47872733620",
-      "e2e_ci_commit": "ba2158e17cc8be69eca7c05c692986c450d0753a"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
+      "e2e_ci_commit": "97d7cf4179894976106d5c5643aecfc5e9dbb8e6"
     }
   ],
   "backlog": [

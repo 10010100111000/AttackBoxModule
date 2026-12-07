@@ -1,6 +1,6 @@
 # HTB Yummy — TryToPwn Lab
 
-> Implementation, four-Flag player-path acceptance, normal-business checks, curriculum synchronization and generated Challenge writeup are complete for this single-container reconstruction. PR #251 is open and its Yummy-specific PR CI has passed. This is not the original HTB image or a redistribution of HTB assets.
+> Implementation, four-Flag player-path acceptance, normal-business checks, curriculum synchronization and generated Challenge writeup are complete. PR #251 is merged into main, and the image is published to GHCR. This is an evidence-based single-container reconstruction, not the original HTB image or a redistribution of HTB assets.
 
 ## Source and attribution
 
@@ -103,6 +103,7 @@ Run the normal-business smoke test from the repository root:
 
 ## CI evidence
 
-- [Yummy validation run #47753282123](https://github.com/10010100111000/AttackBoxModule/actions/runs/47753282123) passed the image build, container health check, normal restaurant workflows, independent player-side Web path, and service/Flag permission-boundary checks.
+- [Final Yummy PR validation #47884892789](https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789) passed the image build, health, curriculum/Challenge consistency, normal restaurant workflows, MySQL FILE capability, four-stage independent player path, service/permission boundaries and scheduled backup.
+- [Main-branch GHCR publication #47885665334](https://github.com/10010100111000/AttackBoxModule/actions/runs/47885665334) published `ghcr.io/10010100111000/attackbox-labs:yummy-latest` and `ghcr.io/10010100111000/attackbox-labs:yummy-sha-6bd7c9c2e57a`; digest: `sha256:3e46261746858ccd64a205a0e2740be3414f669ac88a318d341ff968b85f8914`.
 - The normal pages, registration/login, booking, customer dashboard, real ICS download, contact form and journal comments are verified by the independent HTTP smoke test.
 - The independent player-side Web path is verified: authenticated export traversal reads the Web Flag, RSA factorization recovers the signing key, and a forged RS256 administrator token is accepted by the real application. The Web-to-QA-to-dev path is now independently verified, and the sudo rsync rule can place a root-owned file in /opt/app. The complete independent player path is now verified, including HTTP SQLi/FILE write, mysql cron execution, www-data backup execution, Mercurial credential recovery, QA SSH, dev hook, sudo rsync SetUID preservation and exact retrieval of all four release Flags.

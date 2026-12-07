@@ -102,13 +102,13 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "HTB Yummy 的四阶段独立玩家 E2E 已通过，正在提交单一完整 PR；HTB Oouch PR #249 仍处于 review 阶段。当前不自动选择下一台靶机，等待用户决定。",
+    "note": "HTB Yummy PR #251 has been merged into main and published to GHCR. HTB Oouch PR #249 remains open for review. No next Lab has been selected; wait for the user's next selection.",
     "items": [
       {
         "platform": "htb",
         "id": "yummy",
         "name": "Yummy",
-        "status": "e2e_passed_pending_merge",
+        "status": "completed",
         "priority": "P1",
         "branch": "lab/htb-yummy",
         "scope": "faithful_single_machine_reconstruction",
@@ -122,9 +122,16 @@
           "Mercurial history credential disclosure and local user transition",
           "Sudo rsync privilege boundary and root-stage validation"
         ],
-        "note": "Full four-Flag player-side E2E, normal business/permission checks, curriculum and generated Challenge consistency passed. Final push CI #47881043703 and PR-head Yummy CI #47883747630 passed. PR #251 is open and awaiting review/merge. PR checks build but do not publish GHCR; no Yummy image has been published yet.",
+        "note": "PR #251 merged into main as 6bd7c9c2e57aa0845b6a4d876943b7c2453c4104. Final PR-head four-Flag player E2E and normal business/permission checks passed in CI #47884892789; all 15 PR-wide regression workflows passed. Main-branch GHCR publication #47885665334 succeeded. Published ghcr.io/10010100111000/attackbox-labs:yummy-latest and ghcr.io/10010100111000/attackbox-labs:yummy-sha-6bd7c9c2e57a; digest sha256:3e46261746858ccd64a205a0e2740be3414f669ac88a318d341ff968b85f8914. This is an evidence-based reconstruction; see README and SOURCE-LOCK for version/source boundaries.",
         "implementation_plan": "docs/HTB_YUMMY_IMPLEMENTATION_PLAN.md",
-        "source_lock": "labs/yummy/SOURCE-LOCK.md"
+        "source_lock": "labs/yummy/SOURCE-LOCK.md",
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 251,
+        "merge_commit": "6bd7c9c2e57aa0845b6a4d876943b7c2453c4104",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:yummy-latest",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:yummy-sha-6bd7c9c2e57a",
+        "image_digest": "sha256:3e46261746858ccd64a205a0e2740be3414f669ac88a318d341ff968b85f8914",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47885665334"
       },
       {
         "platform": "htb",
