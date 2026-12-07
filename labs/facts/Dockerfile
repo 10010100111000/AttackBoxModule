@@ -42,7 +42,7 @@ RUN git clone https://github.com/owen2345/camaleon-cms.git /opt/camaleon-cms \
 
 RUN gem install rails -v 8.0.1 --no-document \
  && rails _8.0.1_ new /opt/factsapp --database=sqlite3 \
-      --skip-javascript --skip-hotwire --skip-action-mailer --skip-action-mailbox \
+      --skip-javascript --skip-hotwire --skip-action-mailbox \
       --skip-action-text --skip-active-storage --skip-test --skip-system-test \
       --skip-bundle --force
 
