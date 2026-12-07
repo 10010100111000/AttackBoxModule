@@ -36,6 +36,7 @@ COPY --from=build /out/oouch-dbus-server /usr/local/sbin/oouch-dbus-server
 
 RUN useradd --create-home --uid 1000 --shell /bin/bash qtc \
  && useradd --create-home --uid 1001 --shell /bin/bash qtc-app \
+ && passwd -d qtc >/dev/null && passwd -d qtc-app >/dev/null \
  && install -d -o root -g root -m 0755 /opt/oouch /opt/oouch/documents /code/oouch \
  && install -d -o root -g root -m 0755 /etc/oouch /srv/ftp \
  && install -d -o root -g root -m 0555 /var/run/vsftpd/empty \
