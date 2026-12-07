@@ -2289,7 +2289,7 @@
         "command_injection.basic-rce"
       ],
       "skill_mapping_stage": "full_chain_ci_verified",
-      "lab_ci_status": "full_chain_ci_passed",
+      "lab_ci_status": "full_chain_ci",
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/oouch-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47749576299",
