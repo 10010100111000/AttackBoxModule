@@ -37,7 +37,7 @@ class DeveloperApplicationRegistration(ApplicationRegistration):
         user = basic_user(request)
         if user is None or user.username != "develop":
             return basic_required_response("Oouch Developer Access")
-        if not request.user.is_authenticated() or request.user.pk != user.pk:
+        if not request.user.is_authenticated or request.user.pk != user.pk:
             login(request, user)
         return super().dispatch(request, *args, **kwargs)
 
@@ -47,7 +47,7 @@ class AdministratorApplicationList(ApplicationList):
         user = basic_user(request)
         if user is None or user.username != "qtc":
             return basic_required_response("Oouch Admin Only")
-        if not request.user.is_authenticated() or request.user.pk != user.pk:
+        if not request.user.is_authenticated or request.user.pk != user.pk:
             login(request, user)
         return super().dispatch(request, *args, **kwargs)
 
