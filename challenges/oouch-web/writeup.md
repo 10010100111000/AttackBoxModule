@@ -22,9 +22,10 @@ $ printf '%s consumer.oouch.htb authorization.oouch.htb\n' '<靶机IP>' | sudo t
 
 随后访问 `http://consumer.oouch.htb:5000/` 和 `http://authorization.oouch.htb:8000/`。不要只用 IP 访问：OAuth 的回调地址包含主机名和端口，主机名不匹配会导致回调与已注册的 redirect URI 不一致。
 
-匿名 FTP 只提供架构线索，不直接给出凭据：
+匿名 FTP 只提供架构线索，不直接给出凭据。用 curl 读取项目说明：
 
-~~~text
+~~~bash
+$ curl --fail --user 'anonymous:anonymous' ftp://<靶机IP>/project.txt
 Flask -> Consumer
 Django -> Authorization Server
 ~~~
