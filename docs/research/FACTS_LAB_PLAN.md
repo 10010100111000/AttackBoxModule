@@ -2,9 +2,9 @@
 
 ## Status
 
-- Status: source research and topology plan updated; `labs/facts/` implementation has not yet been committed.
+- Status: initial single-container implementation committed; first GitHub Actions acceptance run is in progress.
 - Branch: `lab/htb-facts`
-- Next artifact: single-container implementation under `labs/facts/`, followed by a dedicated player-side E2E workflow.
+- Implemented artifacts: `labs/facts/Dockerfile`, CMS configuration/bootstrap, MinIO seeding, SSH configuration, immutable Flags, player E2E and `.github/workflows/facts-e2e.yml`.
 - Base: `main` at `358b4dcb9a9b258eac281dece0531dc0e2bf0290`
 - Scope: one Linux Docker target; no Windows VM, D-Bus, nested virtualization, multi-host network or container escape.
 
@@ -102,4 +102,4 @@ MinIO is pinned to \`RELEASE.2025-09-07T16-13-09Z\` (Go 1.24.2 build); its API l
 
 CVE-2026-1776 is tracked as a separate authenticated S3-uploader file-read alternative. CVE-2024-46987 concerns a distinct local-uploader path and is not the primary attack path.
 
-The implementation has not yet been bootstrapped. The branch currently contains the research plan, catalog selection and `labs/facts/source-lock.json`; it does not yet contain a target Dockerfile or `.github/workflows/facts-e2e.yml`. Next is to build the genuine Camaleon CMS application and supporting MinIO, OpenSSH, Nginx and Facter services into one target image, then run a build and independent player-side acceptance. No PR, GHCR publication or Worker deployment is claimed.
+The first implementation is committed, but it is not yet validated. The current GitHub Actions run has passed immutable Flag mapping and static checks and is building the target image. The image build, normal CMS workflows, S3 behavior, full player path, and runtime resource use remain unverified until the workflow completes. No PR, GHCR publication or Worker deployment is claimed.
