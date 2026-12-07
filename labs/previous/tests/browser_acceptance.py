@@ -82,10 +82,12 @@ with sync_playwright() as p:
        "Downloaded TypeScript starter matches the on-page example")
 
     print("[3/3] Unauthenticated download gate and diagnostics",flush=True)
-    guest_page=guest.new_page()
+    anonymous_context=browser.new_context(viewport={"width":1440,"height":1000})
+    guest_page=anonymous_context.new_page()
     guest_page.goto(BASE+"/api/download?example=hello-world.ts",wait_until="domcontentloaded")
     ok("/signin" in guest_page.url,"Unauthenticated example download redirects to sign-in")
     ok(urlparse(guest_page.url).netloc==urlparse(BASE).netloc,"Download redirect preserves the public hostname")
+    anonymous_context.close()
     ok(not ERRORS,"No uncaught browser JavaScript errors")
     report=["Previous independent desktop Chromium review","Viewport: 1440x1000","Scope: public landing, sign-in errors/success, protected Docs routes, sidebar navigation, normal example download and anonymous gates","Examples page contains the Web Flag and is intentionally excluded from screenshots.",*[ "PASS: "+x for x in CHECKS ],"Total checks: "+str(len(CHECKS)),"Result: PASS"]
     (OUT/"previous-desktop-review-report.txt").write_text("\n".join(report)+"\n")
