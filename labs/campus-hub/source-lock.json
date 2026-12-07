@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "lab": "campus-hub",
+  "status": "sso_0_1_ci_verified_manual_review_pending",
+  "application": {
+    "name": "CampusHub",
+    "description": "简体中文高校综合服务门户，包含 Campus IDP 与多个逻辑 SP，用于业务逻辑和身份联合安全漏洞教学",
+    "technology": {
+      "runtime": "PHP 8.3",
+      "web_server": "PHP built-in development server",
+      "rendering": "HTML + server-side PHP",
+      "database": "SQLite via PDO",
+      "frontend_framework": null,
+      "external_services": []
+    },
+    "deployment": {
+      "images": 1,
+      "containers": 1,
+      "ports": [
+        8000
+      ],
+      "compose": false,
+      "database_path": "/var/lib/campus-hub/campus.sqlite",
+      "healthcheck": "GET /index.php?page=login"
+    }
+  },
+  "roles": [
+    "student",
+    "teacher",
+    "repair_staff",
+    "admin",
+    "support_staff"
+  ],
+  "modules": [
+    "统一身份认证",
+    "选课与教学分组",
+    "考试安排",
+    "成绩查询与复核",
+    "校园卡充值与消费",
+    "宿舍报修",
+    "教师课程成员管理",
+    "系统角色审计",
+    "信息化服务台账号与课程角色查询",
+    "Campus IDP 与多 SP SSO"
+  ],
+  "flags": {
+    "version": "0.2.0",
+    "format": "TTP{16-lowercase-base32}",
+    "count": 10,
+    "manifest": "flags/releases/0.2.0.json"
+  },
+  "challenges": [
+    {
+      "slug": "campus-sso-activation",
+      "flag": "sso_activation",
+      "source": "Open edX GHSA-m6rg-rp98-4crw / CVE-2026-34736",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-email-verification",
+      "flag": "email_verification",
+      "source": "Paymenter GHSA-rv89-wch8-c574",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "cross-course-group",
+      "flag": "course_group",
+      "source": "Moodle MSA-26-0038",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "exam-accommodation",
+      "flag": "exam_override",
+      "source": "Moodle MSA-26-0061",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "grade-recalculation",
+      "flag": "grade_recalculation",
+      "source": "Moodle MSA-26-0037",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-card-webhook",
+      "flag": "card_webhook",
+      "source": "AVideo GHSA-95jh-7r58-xmxw / CVE-2026-33731",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-card-double-spend",
+      "flag": "card_double_spend",
+      "source": "Paymenter GHSA-66gw-p8pv-fm9v",
+      "classification": "deterministic_report_guided_adaptation"
+    },
+    {
+      "slug": "repair-ticket-reference",
+      "flag": "repair_reference",
+      "source": "Paymenter GHSA-x93q-x9pc-w5hw",
+      "classification": "report_guided_adaptation_with_more_visible_training_impact"
+    },
+    {
+      "slug": "teacher-role-escalation",
+      "flag": "role_escalation",
+      "source": "Paymenter GHSA-3f8w-r9h8-xmh4",
+      "classification": "report_guided_adaptation"
+    },
+    {
+      "slug": "campus-support-role-disclosure",
+      "flag": "support_role_disclosure",
+      "source": "Open edX GHSA-95xv-3c54-c3pw / CVE-2026-97702",
+      "classification": "report_guided_adaptation"
+    }
+  ],
+  "verification": {
+    "workflow": "../../.github/workflows/campus-hub.yml",
+    "php_lint": "passed",
+    "flag_check": "passed",
+    "writeup_sync": "passed",
+    "docker_build": "passed",
+    "healthcheck": "passed",
+    "player_http_e2e": "passed",
+    "ordinary_role_page_navigation": "passed",
+    "sso_idp_login": "passed",
+    "sso_cross_sp_session_isolation": "passed",
+    "sso_authorization_code_replay_rejected": "passed",
+    "sso_sp_local_logout": "passed",
+    "sso_idp_global_logout": "passed",
+    "restart_persistence": "passed",
+    "image_size_bytes": 116880827,
+    "runtime_memory": "14.59 MiB / 384 MiB",
+    "runtime_pids": 1,
+    "github_actions_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47573119422",
+    "github_actions_commit": "222fe6f69be4bf7a5f4e064d5c9a28493eba47cd"
+  },
+  "sso": {
+    "status": "implemented_ci_verified",
+    "protocol": "educational_authorization_code_flow_not_oauth_or_oidc_compliant",
+    "idp_cookie": "CAMPUSIDPSESSID",
+    "sp_cookie_pattern": "CAMPUSSP_{CLIENT_ID}",
+    "clients": [
+      "academic",
+      "finance",
+      "housing",
+      "support",
+      "admin"
+    ],
+    "authorization_code_ttl_seconds": 60,
+    "authorization_code_storage": "sha256_hash_only",
+    "authorization_code_single_use": true,
+    "redirect_uri_validation": "exact_registered_uri_match",
+    "state_binding": "originating_sp_php_session",
+    "nonce_validation": "sha256_hash_checked_on_callback",
+    "pkce_method": "S256",
+    "idp_session_ttl_hours": 8,
+    "sp_session_ttl_hours": 8,
+    "logout": {
+      "sp_local": "revoke_only_current_sp_session",
+      "idp_global": "revoke_idp_session_and_all_linked_sp_sessions"
+    },
+    "limitations": [
+      "logical SPs share one PHP application, SQLite database and Docker container",
+      "callback code exchange is local to the teaching application",
+      "not suitable as a production OAuth 2.0 or OpenID Connect provider"
+    ],
+    "vulnerability_research": "SSO_VULNERABILITY_RESEARCH.md",
+    "challenge_status": "research_complete_not_implemented",
+    "researched_candidates": [
+      {
+        "slug": "sso-login-csrf",
+        "source": "FastAPI SSO CVE-2025-14546 / GHSA-hp6r-r9vc-q8wx",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-code-redemption-race",
+        "source": "Better Auth CVE-2026-53518 / GHSA-7w99-5wm4-3g79",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-cross-sp-code-misbinding",
+        "source": "RFC 9700 / OWASP WSTG",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-incomplete-global-logout",
+        "source": "OIDC RP-Initiated Logout / IBM SLO guidance",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-post-logout-open-redirect",
+        "source": "Keycloak CVE-2026-133536 / mod_auth_openidc CVE-2021-32786",
+        "status": "researched_not_implemented"
+      },
+      {
+        "slug": "sso-session-fixation",
+        "source": "Keycloak CVE-2025-12390 / CVE-2026-107124",
+        "status": "researched_not_implemented"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-06",
+  "updated_on": "2026-12-07",
   "main_snapshot_commit": "3667165708526986a2da9b7f04eb72136afdbecb",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -3379,6 +3379,151 @@
         "challenges/pollution-user/开发平台值班.md": "Linux Privilege Escalation",
         "challenges/pollution/集成平台事故复盘.md": "Linux Privilege Escalation"
       }
+    },
+    {
+      "id": "campus-hub",
+      "path": "labs/campus-hub",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "business_logic",
+      "secondary_categories": [
+        "auth_session",
+        "idor",
+        "race_conditions",
+        "information_disclosure"
+      ],
+      "validated_skills": [
+        "auth_session.login-bypass",
+        "business_logic.workflow-bypass",
+        "business_logic.state-transition",
+        "business_logic.price-or-balance",
+        "idor.direct-object-access",
+        "idor.tenant-boundary",
+        "race_conditions.check-use-race",
+        "auth_session.username-enumeration",
+        "information_disclosure.api-metadata",
+        "idor.vertical"
+      ],
+      "implemented_skills": [
+        "auth_session.login-bypass",
+        "business_logic.workflow-bypass",
+        "business_logic.state-transition",
+        "business_logic.price-or-balance",
+        "idor.direct-object-access",
+        "idor.tenant-boundary",
+        "race_conditions.check-use-race",
+        "auth_session.username-enumeration",
+        "information_disclosure.api-metadata",
+        "idor.vertical"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170216",
+      "note": "CampusHub ten business-logic scenarios, ordinary page navigation, Flag/Challenge consistency, Docker startup health, restart persistence, and Campus SSO 0.1 logical SP sessions, one-time authorization-code redemption, local/global logout passed current PR-head CI #47741170216. Image 116,724,911 bytes; runtime 14.71 MiB / 384 MiB, 1 PID. Cross-stack SSO, intentionally vulnerable SSO Challenge, and independent manual page/security review remain future work.",
+      "variant_profile": {
+        "technology": "PHP 8.3 CLI Alpine, PDO SQLite, server-rendered HTML",
+        "initial_discovery": "校园统一身份认证入口、课程目录和学生服务工作台",
+        "key_constraint_or_mechanism": "业务状态、对象归属、角色范围、支付回调真实性、余额检查与使用之间的一致性",
+        "attack_path": "SSO -> Course/Exam -> Grades -> Campus Card -> Repair -> Support Console -> Staff Roles",
+        "incremental_learning_value": "在简体中文高校门户中练习身份状态、跨课程对象绑定、成绩能力、支付回调、余额竞态、报修归属、账号枚举、课程角色泄露，以及 Campus IDP 到多个逻辑 SP 的单点登录、独立会话和全局登出",
+        "confidence": "0_2_0_ten_business_logic_scenarios_ci_passed; sso_0_1_single_php_application_logical_sp_authentication_and_logout_ci_passed; cross_stack_sso_and_sso_vulnerability_challenges_not_implemented; manual_review_pending"
+      },
+      "skill_mapping_stage": "ten_business_logic_scenarios_and_sso_0_1_multi_sp_authentication_logout_ci_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/campus-hub.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170216",
+      "e2e_ci_commit": "5f1ade57c1ae216d9885498cc60ebd62f0224fa3",
+      "challenge_slugs": [
+        "challenges/campus-sso-activation/统一身份认证.md",
+        "challenges/campus-email-verification/邮箱认证状态.md",
+        "challenges/cross-course-group/跨课程分组.md",
+        "challenges/exam-accommodation/考试安排.md",
+        "challenges/grade-recalculation/成绩重新计算.md",
+        "challenges/campus-card-webhook/饭卡充值回调.md",
+        "challenges/campus-card-double-spend/饭卡余额结算.md",
+        "challenges/repair-ticket-reference/宿舍报修.md",
+        "challenges/teacher-role-escalation/助教权限.md",
+        "challenges/campus-support-role-disclosure/信息化服务台.md"
+      ],
+      "roles": [
+        "student",
+        "teacher",
+        "repair_staff",
+        "support_staff",
+        "admin"
+      ]
+    },
+    {
+      "id": "campus-orientation",
+      "path": "labs/campus-orientation",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [
+        "business_logic",
+        "idor"
+      ],
+      "validated_skills": [
+        "auth_session.weak-password-controls",
+        "auth_session.password-reset",
+        "idor.horizontal"
+      ],
+      "implemented_skills": [
+        "auth_session.weak-password-controls",
+        "auth_session.password-reset",
+        "idor.horizontal"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170217",
+      "note": "Campus Orientation 0.3.0: both Challenges passed dedicated player-side HTTP E2E in current PR-head CI #47741170217. Challenge 1 verifies public admission roster -> predictable legacy-import credential -> the legacy student's private notification Flag. Challenge 2 verifies that account A authenticates its own phone, changes account B's recovery phone using B's public admission number, receives B's password-reset OTP in A's isolated browser Session, resets B's password, then logs into B and reads B's private notification Flag. Additional acceptance covers anonymous password recovery and its Session-scoped inbox, cross-session SMS isolation, revocation of B's pre-existing sessions after reset, five OTP/SMS unit tests with timing-safe hash comparison, per-account phone-change OTP cooldown, atomic phone-change state cleanup, staff role boundaries, counselor department roster isolation, finance/check-in roster denial, desktop Chromium acceptance, and restart persistence. Image 230,792,127 bytes; runtime 16.84 MiB / 384 MiB, 11 PIDs. Cross-Origin OIDC is a later Campus IDP integration phase; independent manual platform acceptance remains separate from CI.",
+      "variant_profile": {
+        "technology": "Node.js 22.16.0, Express 5.1.0, built-in node:sqlite, server-rendered HTML",
+        "initial_discovery": "Chinese university orientation portal; public admission guide and synthetic new-student roster",
+        "key_constraint_or_mechanism": "Two auth challenges: predictable per-account initial credential retained by a legacy-import active account; phone-change OTP state is bound to the logged-in actor and verified phone but not compared with the client-selected target student identity",
+        "attack_path": "Challenge 1: guide -> roster -> derive last-six initial password -> legacy account -> private notice. Challenge 2: authenticated legacy account -> verify its own phone -> phone-change target student_no mismatch -> update target recovery phone -> ordinary password recovery -> target private notice. Both complete player paths are automated and pass dedicated HTTP E2E.",
+        "incremental_learning_value": "Adds a Chinese university pre-admission identity lifecycle, default credential migration flaw, OTP verification context binding and password recovery workflow without duplicating OAuth/OIDC protocol bugs",
+        "confidence": "both_challenge_player_paths_full_e2e_passed; anonymous_password_recovery_and_session_isolation_passed; target_existing_session_revocation_passed; timing_safe_otp_hash_comparison_and_atomic_phone_change_cleanup_passed; staff_role_and_department_scope_passed; desktop_student_staff_ui_passed; manual_review_and_future_oidc_pending"
+      },
+      "skill_mapping_stage": "auth_session.weak-password-controls and auth_session.password-reset validated by both player paths; idor.horizontal validated by the cross-account phone-binding and recovery chain; staff role/department data-scope acceptance passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/campus-orientation.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47741170217",
+      "e2e_ci_commit": "5f1ade57c1ae216d9885498cc60ebd62f0224fa3",
+      "challenge_slugs": [
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md",
+        "challenges/campus-orientation-phone-binding/手机验证身份绑定.md"
+      ],
+      "roles": [
+        "student",
+        "admissions",
+        "counselor",
+        "finance",
+        "checkin",
+        "admin"
+      ],
+      "updated_on": "2026-12-07",
+      "challenge_categories": {
+        "challenges/campus-orientation-default-credentials/新生初始凭据.md": "Web Security",
+        "challenges/campus-orientation-phone-binding/手机验证身份绑定.md": "Web Security"
+      },
+      "e2e_ci_type": "dedicated_lab_full_chain"
     },
     {
       "id": "caption",
