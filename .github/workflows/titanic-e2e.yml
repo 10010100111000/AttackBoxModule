@@ -7,6 +7,7 @@ on:
       - "challenges/titanic-web/**"
       - "challenges/titanic-linux/**"
       - "scripts/test_titanic_release.py"
+      - "scripts/generate_titanic_release.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
     branches: [main, lab/htb-titanic]
@@ -34,13 +35,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Verify immutable Flag generator and Challenge synchronization
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_titanic_release.py --version 0.1.0
+          git diff --exit-code -- labs/titanic/flags challenges/titanic-web challenges/titanic-linux
+
       - name: Validate immutable Flags and Challenge bindings
         run: python3 scripts/test_titanic_release.py
 
       - name: Static validation
         run: |
           set -euo pipefail
-          python3 -m py_compile labs/titanic/app.py labs/titanic/scripts/seed_gitea.py labs/titanic/tests/attack_chain.py labs/titanic/tests/post_restart.py scripts/test_titanic_release.py
+          python3 -m py_compile labs/titanic/app.py labs/titanic/scripts/seed_gitea.py labs/titanic/tests/attack_chain.py labs/titanic/tests/post_restart.py scripts/test_titanic_release.py scripts/generate_titanic_release.py
           bash -n labs/titanic/scripts/entrypoint.sh
           bash -n labs/titanic/scripts/identify_images.sh
           python3 -m json.tool labs/titanic/flags/releases/0.1.0.json >/dev/null
