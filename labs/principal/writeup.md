@@ -26,7 +26,7 @@ Principal 是一台以身份信任错误为主线的 Linux 靶机。外部提供
 1. 内层 JWT 使用 `alg: none`，Claims 包含 `sub=admin`、`role=ROLE_ADMIN`、`iss=principal-platform`、`iat` 和 `exp`。
 2. 内层 JWT 是三段式紧凑序列化，最后一段签名为空：`base64url(header).base64url(payload).`。
 3. 把完整 PlainJWT 字符串作为外层 JWE 的明文。
-4. 使用 JWKS 中的 RSA 公钥，外层算法为 `RSA-OAEP-256`，加密方法为 `A128GCM`，并设置 `cty=JWT` 和正确的 `kid`。
+4. 使用 JWKS 中的 RSA 公钥，外层算法为 `RSA-OAEP-256`，加密方法为 `A256GCM`，并设置 `cty=JWT` 和正确的 `kid`。
 
 将生成的外层 JWE 作为 Bearer Token 请求管理员 API。受影响的 pac4j `JwtAuthenticator` 解密外层 JWE 后，未能将无签名的内层 PlainJWT 转成 `SignedJWT`，却没有在该分支强制拒绝，导致内层签名验证被跳过。应用随后把攻击者提供的身份和角色声明映射为管理员 Profile。
 
@@ -48,7 +48,9 @@ Principal 是一台以身份信任错误为主线的 Linux 靶机。外部提供
 
 ### 验证凭据复用并取得 User Flag
 
-使用泄露值通过 TCP/22 登录真实 OpenSSH：
+原版路径先从员工目录收集用户名，再使用 Hydra 将 encryptionKey 作为单一候选密码对 SSH 服务进行密码喷洒，命中 svc-deploy。E2E 不执行暴力破解，而是直接验证该真实凭据能否建立 SSH 会话。
+
+使用命中的凭据通过 TCP/22 登录真实 OpenSSH：
 
 ```bash
 $ ssh svc-deploy@<靶机IP>
@@ -81,11 +83,11 @@ svc-deploy@principal:~$ find / -xdev -group deployers -ls 2>/dev/null
 - `/opt/principal/ssh/README.txt`
 - `/opt/principal/ssh/ca`
 
-SSH 配置使用 `TrustedUserCAKeys /opt/principal/ssh/ca.pub` 信任用户证书签发 CA。root 登录策略为 `PermitRootLogin prohibit-password`：它禁止 root 密码登录，但允许公钥/证书认证。配置没有设置 `AuthorizedPrincipalsFile`，因此 sshd 会按证书 principal 与目标账户名进行匹配，没有额外的 principal allowlist。
+SSH CA 本身为 RSA 4096-bit，README 记录其自动化签发用途。SSH 配置使用 `TrustedUserCAKeys /opt/principal/ssh/ca.pub` 信任用户证书签发 CA。root 登录策略为 `PermitRootLogin prohibit-password`：它禁止 root 密码登录，但允许公钥/证书认证。配置没有设置 `AuthorizedPrincipalsFile`，因此 sshd 会按证书 principal 与目标账户名进行匹配，没有额外的 principal allowlist。
 
 ### 签发 root 用户证书
 
-`deployers` 组可以读取 CA 私钥，这等价于可以为受信任 SSH 主机签发任意用户证书。把 CA 私钥复制到攻击机后，生成一对临时 Ed25519 用户密钥，并签发 principal 为 `root` 的证书：
+`deployers` 组可以读取 CA 私钥，这等价于可以为受信任 SSH 主机签发任意用户证书。把 CA 私钥复制到攻击机后，生成一对临时 Ed25519 用户密钥（CA 本身为 RSA 4096-bit），并签发 principal 为 `root` 的证书：
 
 ```bash
 $ ssh-keygen -t ed25519 -f /tmp/id_root -N ''

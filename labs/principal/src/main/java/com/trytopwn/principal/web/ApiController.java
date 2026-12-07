@@ -154,7 +154,7 @@ public class ApiController {
             "security", Map.of(
                 "authFramework", "pac4j-jwt",
                 "authFrameworkVersion", jwt.version(),
-                "tokenEncryption", "RSA-OAEP-256 / A128GCM",
+                "tokenEncryption", "RSA-OAEP-256 / A256GCM",
                 "innerSignature", "RS256",
                 "jwksEndpoint", "/api/auth/jwks",
                 "encryptionKey", DEPLOYMENT_CREDENTIAL,

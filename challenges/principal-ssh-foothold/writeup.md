@@ -20,7 +20,9 @@ Principal 是一台以身份信任错误为主线的 Linux 靶机。外部提供
 
 ### 验证凭据复用并取得 User Flag
 
-使用泄露值通过 TCP/22 登录真实 OpenSSH：
+原版路径先从员工目录收集用户名，再使用 Hydra 将 encryptionKey 作为单一候选密码对 SSH 服务进行密码喷洒，命中 svc-deploy。E2E 不执行暴力破解，而是直接验证该真实凭据能否建立 SSH 会话。
+
+使用命中的凭据通过 TCP/22 登录真实 OpenSSH：
 
 ```bash
 $ ssh svc-deploy@<靶机IP>

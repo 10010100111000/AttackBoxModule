@@ -13,7 +13,7 @@ The earlier PR #252 is retained as a Web-only historical release. It is not the 
 
 Public HTB synopsis and technical walkthroughs establish this path:
 
-1. **Web administrator** — discover `pac4j-jwt/6.0.3` and `/api/auth/jwks`; construct a compact unsigned PlainJWT (`alg=none`, empty signature segment), wrap the entire PlainJWT in a JWE using the public RSA key, `RSA-OAEP-256` and `A128GCM`; obtain administrator API access.
+1. **Web administrator** — discover `pac4j-jwt/6.0.3` and `/api/auth/jwks`; construct a compact unsigned PlainJWT (`alg=none`, empty signature segment), wrap the entire PlainJWT in a JWE using the public RSA key, `RSA-OAEP-256` and `A256GCM`; obtain administrator API access.
 2. **SSH user** — enumerate the employee directory and settings; discover the `svc-deploy` service account and the `encryptionKey` value reused as its system password; authenticate through real OpenSSH and retrieve User Flag.
 3. **SSH CA root** — discover `deployers` group membership and group-readable `/opt/principal/ssh/ca`; inspect `TrustedUserCAKeys`, `PermitRootLogin prohibit-password` and the absence of an explicit `AuthorizedPrincipalsFile`; sign a certificate for principal `root` and authenticate over OpenSSH.
 
@@ -32,14 +32,14 @@ The previous player test encrypted raw JSON Claims directly as the JWE plaintext
 base64url({"alg":"none"}).base64url(claims).
 ```
 
-The outer JWE uses `RSA-OAEP-256`, `A128GCM`, `cty=JWT`, and the public JWKS key. The claims must match the application's schema, including a single-string `role` and `iss=principal-platform`. The full E2E now needs to prove that exact token is accepted by 6.0.3 and rejected by 6.3.3.
+The outer JWE uses `RSA-OAEP-256`, `A256GCM`, `cty=JWT`, and the public JWKS key. The claims must match the application's schema, including a single-string `role` and `iss=principal-platform`. The full E2E now needs to prove that exact token is accepted by 6.0.3 and rejected by 6.3.3.
 
 ## Implementation boundaries
 
 - Keep the current Java/Spring Boot/Jetty/H2 employee portal reconstruction and genuine upstream pac4j dependency.
 - Keep the public pages, login, dashboard, profile, directory and settings API functional.
 - Add a real `svc-deploy` Linux user, password authentication through OpenSSH, and the original credential-reuse relationship.
-- Add a real `deployers` group, a generated OpenSSH user CA private/public key pair, group-readable CA material and the sshd trust configuration.
+- Add a real `deployers` group, an RSA 4096-bit OpenSSH user CA private/public key pair, group-readable CA material and the original sshd trust configuration (`UsePAM yes`, `TrustedUserCAKeys`, `PermitRootLogin prohibit-password`).
 - Run the Java application as an unprivileged `principal` account. Start sshd as root in the same container. Do not use privileged mode or a Docker socket.
 - Keep Web FlagVault persistence and add fixed User/Root seed files with correct ownership and modes.
 - Preserve the 0.1.0 manifest. Add a 1.0.0 manifest with Web, User and Root values.

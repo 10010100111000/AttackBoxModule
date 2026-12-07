@@ -27,11 +27,11 @@ svc-deploy@principal:~$ find / -xdev -group deployers -ls 2>/dev/null
 - `/opt/principal/ssh/README.txt`
 - `/opt/principal/ssh/ca`
 
-SSH 配置使用 `TrustedUserCAKeys /opt/principal/ssh/ca.pub` 信任用户证书签发 CA。root 登录策略为 `PermitRootLogin prohibit-password`：它禁止 root 密码登录，但允许公钥/证书认证。配置没有设置 `AuthorizedPrincipalsFile`，因此 sshd 会按证书 principal 与目标账户名进行匹配，没有额外的 principal allowlist。
+SSH CA 本身为 RSA 4096-bit，README 记录其自动化签发用途。SSH 配置使用 `TrustedUserCAKeys /opt/principal/ssh/ca.pub` 信任用户证书签发 CA。root 登录策略为 `PermitRootLogin prohibit-password`：它禁止 root 密码登录，但允许公钥/证书认证。配置没有设置 `AuthorizedPrincipalsFile`，因此 sshd 会按证书 principal 与目标账户名进行匹配，没有额外的 principal allowlist。
 
 ### 签发 root 用户证书
 
-`deployers` 组可以读取 CA 私钥，这等价于可以为受信任 SSH 主机签发任意用户证书。把 CA 私钥复制到攻击机后，生成一对临时 Ed25519 用户密钥，并签发 principal 为 `root` 的证书：
+`deployers` 组可以读取 CA 私钥，这等价于可以为受信任 SSH 主机签发任意用户证书。把 CA 私钥复制到攻击机后，生成一对临时 Ed25519 用户密钥（CA 本身为 RSA 4096-bit），并签发 principal 为 `root` 的证书：
 
 ```bash
 $ ssh-keygen -t ed25519 -f /tmp/id_root -N ''

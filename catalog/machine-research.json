@@ -429,13 +429,13 @@
         "scope": "single_target_web_ssh_ssh_ca_linux_privilege_escalation",
         "source_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
         "intended_stages": [
-          "Public JWKS -> compact alg=none PlainJWT with empty signature -> JWE RSA-OAEP-256/A128GCM -> pac4j-jwt 6.0.3 administrator access -> Web Flag",
+          "Public JWKS -> compact alg=none PlainJWT with empty signature -> JWE RSA-OAEP-256/A256GCM -> pac4j-jwt 6.0.3 administrator access -> Web Flag",
           "Administrator directory/settings disclose svc-deploy and a reused deployment credential -> real OpenSSH login -> User Flag",
           "svc-deploy belongs to deployers and can read the SSH CA private key -> sign root-principal user certificate -> real OpenSSH root login -> Root Flag",
           "The identical PlainJWT/JWE player request is rejected by the pac4j-jwt 6.3.3 patched control"
         ],
         "merge_status": "web_only_release_exists_full_chain_extension_in_progress",
-        "note": "PR #252 is retained as the historical Web-only release. It is not the completed HTB Principal machine. The user approved a full-chain extension on lab/htb-principal-full-chain: exact PlainJWT/JWE validation, real svc-deploy SSH password reuse, group-readable SSH CA key and certificate-based root login. No new PR, merge or image publication until the full three-Flag E2E and generated-document checks pass.",
+        "note": "PR #252 is retained as the historical Web-only release. It is not the completed HTB Principal machine. The user approved a full-chain extension on lab/htb-principal-full-chain: exact PlainJWT/JWE validation, real svc-deploy SSH password reuse, group-readable SSH CA key and certificate-based root login. No new PR, merge or image publication until the full three-Flag E2E and generated-document checks pass. Original-source fidelity: outer JWE uses A256GCM and the SSH user CA is RSA 4096-bit.",
         "pr_number": 252,
         "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
@@ -458,7 +458,7 @@
         "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
         "image": "ghcr.io/10010100111000/attackbox-labs:principal-latest"
       },
-      "note": "Extend the existing Web-only target into the complete HTB-style three-Flag chain. No new PR or GHCR publication until full E2E passes."
+      "note": "Extend the existing Web-only target into the complete HTB-style three-Flag chain. No new PR or GHCR publication until full E2E passes. Original-source fidelity: outer JWE uses A256GCM and the SSH user CA is RSA 4096-bit."
     }
   },
   "inventories": {
@@ -13515,6 +13515,6 @@
       "principal-ssh-foothold",
       "principal-ssh-ca-root"
     ],
-    "note": "Full-chain continuation is active. Previous PR #252 is historical Web-only scope; new work must validate exact PlainJWT/JWE, real SSH foothold and SSH CA root."
+    "note": "Full-chain continuation is active. Previous PR #252 is historical Web-only scope; new work must validate exact PlainJWT/JWE, real SSH foothold and SSH CA root. Original-source fidelity: outer JWE uses A256GCM and the SSH user CA is RSA 4096-bit."
   }
 }
