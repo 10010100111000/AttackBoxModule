@@ -2,7 +2,7 @@
 
 ## Current acceptance status
 
-The full three-Flag player path, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in [CI #47927972017](https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017) on commit `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`. The extension is ready for one consolidated PR; the historical main/GHCR image remains Web-only until that PR is merged and the release workflow publishes the new image.
+The full three-Flag player path, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in [CI #47930061737](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737) on commit `726c966b2c63c63217fa115d5a21a01b42d18bea`. CI measured a 362,943,467-byte image, 8-second startup, 139.7 MiB idle memory and 31 PIDs under the configured resource limits. The extension is ready for one consolidated PR; the historical main/GHCR image remains Web-only until that PR is merged and the release workflow publishes the new image.
 
 ## Target fidelity
 

@@ -435,7 +435,7 @@
           "Same raw-claims JWE is rejected by patched pac4j-jwt 6.3.3 control"
         ],
         "merge_status": "e2e_passed_pending_merge",
-        "note": "The original PR #252 remains the historical Web-only release and GHCR image. Full-chain extension on lab/htb-principal-full-chain passed desktop Chromium business/authorization smoke, independent non-root player E2E for all three Flags, post-restart replay/persistence and the pac4j-jwt 6.3.3 patched control in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. One consolidated PR remains; no new GHCR tag has been published.",
+        "note": "The original PR #252 remains the historical Web-only release and GHCR image. Full-chain extension on lab/htb-principal-full-chain passed desktop Chromium business/authorization smoke, independent non-root player E2E for all three Flags, post-restart replay/persistence and the pac4j-jwt 6.3.3 patched control in CI #47930061737 on 726c966b2c63c63217fa115d5a21a01b42d18bea. CI measured 362,943,467 image bytes, 8-second startup, 139.7 MiB idle memory and 31 PIDs under 768 MiB / 2 vCPU / 160 PIDs limits. One consolidated PR remains; no new GHCR tag has been published.",
         "pr_number": null,
         "merge_commit": null,
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
@@ -541,7 +541,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7 and published a historical Web-only image. The full-chain extension now passes CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b; it remains pending a consolidated PR and new image publication.",
+        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7 and published a historical Web-only image. The full-chain extension passes CI #47930061737 on 726c966b2c63c63217fa115d5a21a01b42d18bea; it remains pending a consolidated PR and new image publication.",
         "tags": [
           "ubuntu",
           "spring-boot",
@@ -565,11 +565,11 @@
           "auth-bypass"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
-        "note": "PR #252 remains the historical Web-only main release. The branch lab/htb-principal-full-chain now adds real OpenSSH and SSH CA privilege escalation, three distinct Flags/Challenges, desktop Chromium smoke, restart replay and a patched pac4j-jwt 6.3.3 control; all passed in CI #47927972017. The full-chain extension is not yet merged or published.",
+        "note": "PR #252 remains the historical Web-only main release. The branch lab/htb-principal-full-chain adds real OpenSSH and SSH CA privilege escalation, three distinct Flags/Challenges, desktop Chromium smoke, restart replay and a patched pac4j-jwt 6.3.3 control; all passed in CI #47930061737. CI footprint: 362,943,467-byte image, 8-second startup, 139.7 MiB idle memory, 31 PIDs. Full-chain extension is not yet merged or published.",
         "merge_status": "merged_main_ghcr_published",
         "full_chain_extension_status": "e2e_passed_pending_merge",
-        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
-        "full_chain_extension_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b"
+        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737",
+        "full_chain_extension_commit": "726c966b2c63c63217fa115d5a21a01b42d18bea"
       },
       {
         "id": "browsed",
@@ -13544,6 +13544,6 @@
       "principal-ssh-foothold",
       "principal-ssh-ca-root"
     ],
-    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Awaiting one consolidated PR; no new image has been published."
+    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47930061737 on 726c966b2c63c63217fa115d5a21a01b42d18bea. CI measured a 362,943,467-byte image, 8-second startup, 139.7 MiB idle memory and 31 PIDs. Awaiting one consolidated PR; no new image has been published."
   }
 }

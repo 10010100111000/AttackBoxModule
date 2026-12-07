@@ -1,9 +1,8 @@
 ---
 category: Linux Fundamentals
 tags:
-  - OpenSSH
+  - SSH
   - Credential Reuse
-  - Linux User
 summary: The deployment service account still needs its quarterly access review.
 level: medium
 lab: principal

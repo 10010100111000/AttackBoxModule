@@ -6,7 +6,7 @@
 - Previous PR #252 remains a Web-only release on `main`; it is not considered the completed HTB machine.
 - Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct Flag stages.
 - Original HTB application source has not been located. The employee portal UI/business logic are reconstructed; the vulnerable pac4j-jwt dependency and OpenSSH/SSH CA mechanisms are real.
-- Latest full-chain acceptance: [CI #47927972017](https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017) passed on `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
+- Latest full-chain acceptance: [CI #47930061737](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737) passed on `726c966b2c63c63217fa115d5a21a01b42d18bea`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
 - The full-chain extension is ready for one consolidated PR; the existing GHCR image remains the historical Web-only release. No new image has been published.
 
 ## Source fidelity
@@ -53,13 +53,23 @@ The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the sam
 $ docker build --pull --build-arg PAC4J_VERSION=6.0.3 -t ttp-principal:local -f labs/principal/Dockerfile labs/principal
 $ docker run -d --name principal --memory 768m --cpus 2 --pids-limit 160 \
     --security-opt no-new-privileges --cap-drop ALL \
-    --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE --cap-add AUDIT_CONTROL --cap-add AUDIT_WRITE --cap-add AUDIT_WRITE --cap-add AUDIT_WRITE \
+    --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \\
     -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 \
     -v principal-data:/var/lib/principal ttp-principal:local
 $ docker inspect -f '{{.State.Health.Status}}' principal
 ```
 
 The target exposes HTTP on 8080 and SSH on 22. The local example maps container SSH/22 to host port 2222. The application database volume is optional for first boot but demonstrates persistence across container recreation.
+
+## Measured footprint (CI)
+
+Measured on the Ubuntu 24.04 GitHub Actions runner in [CI #47930061737](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737); these are CI-host measurements, not production Worker measurements.
+
+- Image size: **362,943,467 bytes** (approximately 346.1 MiB).
+- Time from container start to HTTP health + SSH readiness: **8 seconds**.
+- Idle runtime memory after startup: **139.7 MiB / 768 MiB**.
+- Process count: **31 PIDs / 160**.
+- Enforced limits: **2 vCPU, 768 MiB RAM, 160 PIDs**.
 
 ## Acceptance
 

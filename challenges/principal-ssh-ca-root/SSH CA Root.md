@@ -1,10 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - OpenSSH
-  - SSH Certificate
-  - Certificate Authority
-  - Linux Permissions
+  - SSH
 summary: The platform's deployment access still needs its final security review.
 level: medium
 lab: principal

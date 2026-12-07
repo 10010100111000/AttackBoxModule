@@ -2,7 +2,6 @@
 category: Web Security
 tags:
   - JWT
-  - JWE
   - Authentication Bypass
 summary: The quarterly access review is ready, but the security team cannot find the administrator's final record.
 level: medium
