@@ -433,12 +433,11 @@
           "Same forged JWE rejected by pac4j-jwt 6.3.3 patched control"
         ],
         "merge_status": "merged_main_ghcr_published",
-        "note": "PR #252 merged into main as 015577c250e6. Full player-path E2E, post-restart FlagVault rehydration/retrieval, patched 6.3.3 control and generated docs passed. GHCR latest and immutable tags published; digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1.",
+        "note": "PR #252 merged into main as 015577c250e6. Full player-path E2E, post-restart FlagVault rehydration/retrieval, patched 6.3.3 control and generated docs passed. GHCR latest and immutable tags published..",
         "pr_number": 252,
         "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6",
-        "image_digest": "sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649"
       }
     ],
@@ -540,7 +539,7 @@
           "auth-bypass"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
-        "note": "PR #252 merged into main. Full player-path E2E, normal business/role boundaries, FlagVault restart rehydration and repeated protected Flag retrieval passed in PR CI #47893040163. GHCR publication #47894801649 succeeded: principal-latest and immutable principal-sha-015577c250e6; digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1.",
+        "note": "PR #252 merged into main. Full player-path E2E, normal business/role boundaries, FlagVault restart rehydration and repeated protected Flag retrieval passed in PR CI #47893040163. GHCR publication #47894801649 succeeded: principal-latest and immutable principal-sha-015577c250e6..",
         "merge_status": "merged_main_ghcr_published"
       },
       {
