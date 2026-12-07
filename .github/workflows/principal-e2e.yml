@@ -73,6 +73,7 @@ jobs:
           docker run -d --name principal-vulnerable \
             --memory 768m --cpus 2 --pids-limit 160 \
             --security-opt no-new-privileges --cap-drop ALL \
+            -e LOGGING_LEVEL_ORG_PAC4J_JWT_CREDENTIALS_AUTHENTICATOR_JWT_AUTHENTICATOR=DEBUG \
             --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
             -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-vulnerable
           for attempt in $(seq 1 60); do
