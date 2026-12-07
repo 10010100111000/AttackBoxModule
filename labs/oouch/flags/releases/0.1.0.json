@@ -13,7 +13,7 @@
     "root": "/root/root.txt"
   },
   "permissions": {
-    "web": "Displayed only through the administrator-only Documents page",
+    "web": "Administrator-only document store; root:www-data, mode 0640",
     "user": "qtc:qtc, mode 0400",
     "root": "root:root, mode 0400"
   },
