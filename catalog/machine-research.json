@@ -69,8 +69,9 @@
       },
       "by_status": {
         "candidate_recorded": 84,
-        "not_reviewed": 211,
-        "existing_lab": 45
+        "not_reviewed": 210,
+        "existing_lab": 46,
+        "e2e_passed_pending_merge": 0
       }
     },
     "offsec_pg_linux": {
@@ -104,6 +105,35 @@
     "recommended_next": "await_user_selection",
     "note": "HTB Titanic is the active user-selected Lab. User-stage independent player-path E2E passed in CI #47882410721; Root AppImage exploit acceptance is still pending.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "yummy",
+        "name": "Yummy",
+        "status": "completed",
+        "priority": "P1",
+        "branch": "lab/htb-yummy",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/yummy",
+        "writeup_url": "https://0xdf.gitlab.io/2025/02/22/htb-yummy.html",
+        "intended_stages": [
+          "Caddy/Flask restaurant reservation application reconnaissance and calendar export path traversal/source disclosure",
+          "RSA JWT signing-key recovery and administrator token forgery",
+          "Administrator reservation sort-parameter SQL injection and genuine database file-write capability",
+          "Scheduled task execution through the original writable-script boundary",
+          "Mercurial history credential disclosure and local user transition",
+          "Sudo rsync privilege boundary and root-stage validation"
+        ],
+        "note": "PR #251 merged into main as 6bd7c9c2e57aa0845b6a4d876943b7c2453c4104. Final PR-head four-Flag player E2E and normal business/permission checks passed in CI #47884892789; all 15 PR-wide regression workflows passed. Main-branch GHCR publication #47885665334 succeeded. Published ghcr.io/10010100111000/attackbox-labs:yummy-latest and ghcr.io/10010100111000/attackbox-labs:yummy-sha-6bd7c9c2e57a; digest sha256:3e46261746858ccd64a205a0e2740be3414f669ac88a318d341ff968b85f8914. This is an evidence-based reconstruction; see README and SOURCE-LOCK for version/source boundaries.",
+        "implementation_plan": "docs/HTB_YUMMY_IMPLEMENTATION_PLAN.md",
+        "source_lock": "labs/yummy/SOURCE-LOCK.md",
+        "merge_status": "merged_main_ghcr_published",
+        "pr_number": 251,
+        "merge_commit": "6bd7c9c2e57aa0845b6a4d876943b7c2453c4104",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:yummy-latest",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:yummy-sha-6bd7c9c2e57a",
+        "image_digest": "sha256:3e46261746858ccd64a205a0e2740be3414f669ac88a318d341ff968b85f8914",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47885665334"
+      },
       {
         "platform": "htb",
         "id": "shared",
@@ -391,6 +421,28 @@
       },
       {
         "platform": "htb",
+        "id": "principal",
+        "name": "Principal",
+        "status": "completed",
+        "priority": "P1",
+        "branch": "lab/htb-principal",
+        "scope": "single_target_web_jwt_authentication_bypass",
+        "source_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
+        "intended_stages": [
+          "Public JWKS -> genuine pac4j-jwt 6.0.3 JWE with raw JSON claims plaintext accepts attacker-controlled admin identity -> protected security audit Web Flag",
+          "Same forged JWE rejected by pac4j-jwt 6.3.3 patched control"
+        ],
+        "merge_status": "merged_main_ghcr_published",
+        "note": "PR #252 merged into main as 015577c250e6. Full player-path E2E, post-restart FlagVault rehydration/retrieval, patched 6.3.3 control and generated docs passed. GHCR latest and immutable tags published; digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1.",
+        "pr_number": 252,
+        "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
+        "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
+        "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6",
+        "image_digest": "sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1",
+        "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649"
+      },
+      {
+        "platform": "htb",
         "id": "titanic",
         "name": "Titanic",
         "status": "implementation_in_progress",
@@ -413,17 +465,24 @@
         "note": "User-stage independent player-path E2E passed (#47882410721): booking, Gitea repositories, file read, PBKDF2 recovery, SSH User Flag and restart persistence. Root-stage independent player E2E passed (#47891444600): developer uploads libxcb.so.1, the real root cron invokes the official AppImage, the current-directory library constructor observes effective UID 0 and creates a root-owned proof file. The actual /root/root.txt contents have not yet been retrieved through the player path; overall Lab remains partial. Latest measured image size 453,546,104 bytes; steady-state 134.6 MiB / 72 PIDs under 1.5 GiB and 2 CPU CI limits."
       }
     ],
-    "selected_next_new_lab": "titanic",
+    "selected_next_new_lab": "oouch",
     "active_lab": {
-      "id": "titanic",
-      "branch": "lab/htb-titanic",
-      "status": "implementation_in_progress",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600",
+      "id": "oouch",
+      "branch": "lab/htb-oouch",
+      "status": "pr_ready_for_review",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
       "challenges": [
-        "titanic-web",
-        "titanic-linux"
+        "oouch-web",
+        "oouch-user",
+        "oouch-root"
       ],
-      "note": "Titanic User-stage player-path E2E passed (#47882410721). Root-stage player E2E #47891444600 also passed: real root cron loads an attacker-uploaded current-directory shared library through the official ImageMagick AppImage; its constructor observes effective UID 0 and creates a root-owned proof file. The actual Root Flag contents have not yet been retrieved through the player path, so the Lab remains partial and must not be marked complete."
+      "note": "PR #249 is ready for review. PR-head Run #111 passed full player-path, normal business, Flag, filesystem visibility, curriculum and generated writeup checks. The dedicated target image build #1936 passed. No merge or GHCR publication has occurred.",
+      "pull_request": {
+        "number": 249,
+        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
+        "draft": true,
+        "merged": false
+      }
     }
   },
   "inventories": {
@@ -474,13 +533,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Mar 2026",
-        "status": "not_reviewed",
-        "existing_lab_id": null,
-        "priority": null,
+        "status": "existing_lab",
+        "existing_lab_id": "principal",
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7. Genuine pac4j-jwt 6.0.3 raw-claims JWE player path, post-restart Flag retrieval and 6.3.3 patched control passed. GHCR latest and immutable image published; see release evidence in the production queue.",
         "tags": [
           "ubuntu",
           "spring-boot",
@@ -503,7 +562,9 @@
           "jwt-rsa",
           "auth-bypass"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html"
+        "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
+        "note": "PR #252 merged into main. Full player-path E2E, normal business/role boundaries, FlagVault restart rehydration and repeated protected Flag retrieval passed in PR CI #47893040163. GHCR publication #47894801649 succeeded: principal-latest and immutable principal-sha-015577c250e6; digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1.",
+        "merge_status": "merged_main_ghcr_published"
       },
       {
         "id": "browsed",
@@ -1833,42 +1894,6 @@
           "docker-privileged"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/07/01/htb-data.html"
-      },
-      {
-        "id": "titanic",
-        "name": "Titanic",
-        "platform": "htb",
-        "os": "Linux",
-        "difficulty": "Easy",
-        "release_date": "15 Feb 2025",
-        "status": "implementation_in_progress",
-        "existing_lab_id": null,
-        "priority": "P1",
-        "queue_order": 1,
-        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
-        "implementation_risk": "Medium-high: exact AppImage 7.1.1-35 behavior and root scheduled-task library loading still require independent player-side E2E. Ubuntu 22.04 is supported by observed fingerprints/writeup.",
-        "selection_note": "User selected Titanic on 2026-12-08. Branch lab/htb-titanic. User-stage independent E2E passed in CI #47882410721; Root AppImage exploit E2E remains pending. One target container, no MySQL daemon, no host escape.",
-        "tags": [
-          "ubuntu",
-          "ffuf",
-          "subdomain",
-          "flask",
-          "feroxbuster",
-          "gitea",
-          "source-code",
-          "docker",
-          "burp",
-          "burp-repeater",
-          "directory-traversal",
-          "file-read",
-          "gitea-hash",
-          "hashcat",
-          "image-magick",
-          "cve-2024-41817",
-          "shared-object",
-          "oscp-like-v3"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/06/21/htb-titanic.html"
       },
       {
         "id": "down",
@@ -12200,6 +12225,42 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html"
+      },
+      {
+        "id": "titanic",
+        "name": "Titanic",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Easy",
+        "release_date": "15 Feb 2025",
+        "status": "implementation_in_progress",
+        "existing_lab_id": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
+        "implementation_risk": "Medium-high: exact AppImage 7.1.1-35 behavior and root scheduled-task library loading still require independent player-side E2E. Ubuntu 22.04 is supported by observed fingerprints/writeup.",
+        "selection_note": "User selected Titanic on 2026-12-08. Branch lab/htb-titanic. User-stage independent E2E passed in CI #47882410721; Root AppImage exploit E2E remains pending. One target container, no MySQL daemon, no host escape.",
+        "tags": [
+          "ubuntu",
+          "ffuf",
+          "subdomain",
+          "flask",
+          "feroxbuster",
+          "gitea",
+          "source-code",
+          "docker",
+          "burp",
+          "burp-repeater",
+          "directory-traversal",
+          "file-read",
+          "gitea-hash",
+          "hashcat",
+          "image-magick",
+          "cve-2024-41817",
+          "shared-object",
+          "oscp-like-v3"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2025/06/21/htb-titanic.html"
       }
     ],
     "offsec_pg_linux": [
@@ -13468,5 +13529,6 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "titanic"
+  "selected_next_new_lab": "titanic",
+  "active_lab": null
 }

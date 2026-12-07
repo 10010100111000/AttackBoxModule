@@ -1,0 +1,10 @@
+{
+  "lab": "principal",
+  "version": "0.1.0",
+  "flags": {
+    "web": "TTP{principal_jwe_plainjwt_admin_2026}"
+  },
+  "locations": {
+    "web": "Administrator-only identity security audit record returned by GET /api/settings"
+  }
+}

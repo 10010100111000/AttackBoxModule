@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+{% block title %}Reservation management | Yummy{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+  <div class="eyebrow">Staff workspace</div>
+  <h1>Reservation management</h1>
+  <p>Review guest bookings and manage the reservation calendar.</p>
+</section>
+<section class="data-panel">
+  <form method="get" action="/admindashboard" class="row g-2 align-items-end mb-4">
+    <div class="col-md-7">
+      <label class="form-label" for="search">Search by guest email</label>
+      <input class="form-control" id="search" name="s" value="{{ search_query }}" placeholder="guest@example.com">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="order">Sort reservations</label>
+      <select class="form-select" id="order" name="o">
+        <option value="" {% if not order_query %}selected{% endif %}>Default</option>
+        <option value="ASC" {% if order_query == 'ASC' %}selected{% endif %}>Oldest first</option>
+        <option value="DESC" {% if order_query == 'DESC' %}selected{% endif %}>Newest first</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-yummy w-100" type="submit">Apply</button></div>
+  </form>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>#</th><th>Guest</th><th>Email</th><th>Date</th><th>Time</th><th>Guests</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for appointment in appointments %}
+        <tr>
+          <td>{{ appointment.appointment_id }}</td>
+          <td>{{ appointment.appointment_name }}</td>
+          <td>{{ appointment.appointment_email }}</td>
+          <td>{{ appointment.appointment_date }}</td>
+          <td>{{ appointment.appointment_time }}</td>
+          <td>{{ appointment.appointment_people }}</td>
+          <td><a href="/delete/{{ appointment.appointment_id }}" onclick="return confirm('Delete this reservation?')">Delete</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-muted text-center py-4">No reservations match this search.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

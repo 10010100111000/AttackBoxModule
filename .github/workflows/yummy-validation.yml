@@ -1,0 +1,127 @@
+name: Yummy validation
+
+on:
+  push:
+    branches:
+      - lab/htb-yummy
+    paths:
+      - "labs/yummy/**"
+      - ".github/workflows/yummy-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/yummy/**"
+      - ".github/workflows/yummy-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yummy-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build Yummy image
+        run: docker build --pull -f labs/yummy/Dockerfile -t trytopwn/yummy:ci labs/yummy
+
+      - name: Start target container
+        run: docker run -d --name yummy-ci -p 18080:80 -p 18022:22 trytopwn/yummy:ci
+
+      - name: Wait for container health
+        shell: bash
+        run: |
+          for attempt in $(seq 1 90); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' yummy-ci 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then
+              exit 0
+            fi
+            if [ "$status" = "unhealthy" ]; then
+              docker logs yummy-ci
+              exit 1
+            fi
+            sleep 2
+          done
+          docker logs yummy-ci
+          exit 1
+
+      - name: Validate Yummy curriculum and generated Challenge writeup
+        run: |
+          python3 scripts/validate_web_curriculum.py
+          python3 scripts/sync_challenge_writeups.py --lab yummy
+          git diff --exit-code -- challenges/yummy
+
+      - name: Verify normal restaurant workflows
+        env:
+          BASE_URL: http://127.0.0.1:18080
+        run: bash labs/yummy/tests/smoke.sh
+
+      - name: Install Web player-path test dependencies
+        run: |
+          python3 -m venv /tmp/yummy-web-path
+          /tmp/yummy-web-path/bin/pip install --disable-pip-version-check -r labs/yummy/tests/requirements-web-path.txt
+
+      - name: Verify MySQL FILE capability
+        shell: bash
+        run: |
+          docker exec -e MYSQL_PWD='3wDo7gSRZIwIHRxZ!' yummy-ci mysql --protocol=tcp -h127.0.0.1 -uchef yummy_db -e "SELECT 0x63692d70726f6265 INTO OUTFILE '/data/scripts/ci-file-write.txt'"
+          docker exec --user mysql yummy-ci test -s /data/scripts/ci-file-write.txt
+          docker exec yummy-ci rm -f /data/scripts/ci-file-write.txt
+
+      - name: Verify player-side Web path
+        env:
+          BASE_URL: http://127.0.0.1:18080
+          TARGET_HOST: yummy.trytopwn.test
+        run: /tmp/yummy-web-path/bin/python labs/yummy/tests/web_path.py
+
+      - name: Verify service and permission boundaries
+        shell: bash
+        run: |
+          docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT VERSION()" | grep -q '^8\.0\.46'
+          docker exec yummy-ci mysql --protocol=socket --socket=/run/mysqld/mysqld.sock -uroot -Nse "SELECT @@secure_file_priv" | grep -qx ''
+          docker exec --user www-data yummy-ci test -r /opt/app/flags/web.txt
+          docker exec --user mysql yummy-ci test -r /var/lib/mysql/mysql.txt
+          docker exec --user qa yummy-ci test -r /home/qa/user.txt
+          docker exec --user root yummy-ci test -r /root/root.txt
+          ! docker exec --user qa yummy-ci test -r /root/root.txt
+          ! docker exec --user www-data yummy-ci test -r /var/lib/mysql/mysql.txt
+          ! docker exec --user mysql yummy-ci test -r /home/qa/user.txt
+          ! docker exec --user www-data yummy-ci test -r /home/qa/user.txt
+          ! docker exec --user www-data yummy-ci test -r /root/root.txt
+          ! docker exec --user mysql yummy-ci test -r /root/root.txt
+          ! docker exec --user mysql yummy-ci test -r /opt/app/flags/web.txt
+          docker exec --user mysql yummy-ci test -w /data/scripts
+          docker exec --user www-data -e HOME=/var/www yummy-ci test -r /var/www/app-qatesting/.hg/store/00manifest.i
+          docker exec --user www-data -e HOME=/var/www yummy-ci hg log -R /var/www/app-qatesting -p | grep 'jPAd!XQCtn8Oc@2B' >/dev/null
+          docker exec yummy-ci visudo -cf /etc/sudoers.d/yummy
+          docker exec yummy-ci grep -q '/usr/bin/hg pull /home/dev/app-production/' /etc/sudoers.d/yummy
+          docker exec yummy-ci grep -q '/usr/bin/rsync -a --exclude=.hg /home/dev/app-production/\* /opt/app/' /etc/sudoers.d/yummy
+
+      - name: Verify scheduled www-data backup
+        shell: bash
+        run: |
+          docker exec yummy-ci test -s /tmp/yummy-www-data-user.txt
+          test "$(docker exec yummy-ci cat /tmp/yummy-www-data-user.txt)" = "www-data"
+          docker exec yummy-ci test -s /tmp/yummy-hg-history.txt
+
+      - name: Show container logs on failure
+        if: failure()
+        run: |
+          docker exec yummy-ci cat /var/log/mysql/error.log 2>/dev/null || true
+          docker exec yummy-ci ls -la /data/scripts 2>/dev/null || true
+          docker exec yummy-ci cat /data/scripts/fixer-v99.sh 2>/dev/null || true
+          docker exec yummy-ci cat /data/scripts/dbstatus.json 2>/dev/null || true
+          docker exec yummy-ci cat /var/log/yummy-backup.log 2>/dev/null || true
+          docker exec yummy-ci cat /var/log/yummy-dbmonitor.log 2>/dev/null || true
+          docker logs yummy-ci 2>&1 || true
+
+      - name: Remove target container
+        if: always()
+        run: docker rm -f yummy-ci || true
