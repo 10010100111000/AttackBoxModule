@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "91eea522a46dfde104eebcaa21addca38b2aba59",
+  "main_snapshot_commit": "289f60ac1e7d31994c87f6a435d05a863fe4043b",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2814,7 +2814,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
-      "note": "One Linux Docker target and one Web Challenge. Real pac4j-jwt 6.0.3 JwtAuthenticator accepts a JWE whose plaintext is attacker-controlled raw JSON claims; the protected settings API returns the versioned Web Flag. The same player-side test rejects the forged JWE on pac4j-jwt 6.3.3. Normal user/manager role boundaries, profile persistence, public JWKS, no direct Flag route and restart persistence and post-restart protected Flag retrieval all passed. Original HTB application source was not located; UI/business logic are reconstructed. Version-range discrepancy (HTB fingerprint/independent PoC 6.0.3 vs GitHub Advisory Maven range starting at 6.0.4.1) is documented in README.",
+      "note": "One Linux Docker target and one Web Challenge. Real pac4j-jwt 6.0.3 JwtAuthenticator accepts a JWE whose plaintext is attacker-controlled raw JSON claims; the protected settings API returns the versioned Web Flag. The same player-side test rejects the forged JWE on pac4j-jwt 6.3.3. Normal user/manager role boundaries, profile persistence, public JWKS, no direct Flag route and restart persistence and post-restart protected Flag retrieval all passed. Original HTB application source was not located; UI/business logic are reconstructed. Version-range discrepancy (HTB fingerprint/independent PoC 6.0.3 vs GitHub Advisory Maven range starting at 6.0.4.1) is documented in README. PR #252 merged as 015577c250e6; GHCR principal-latest and immutable principal-sha-015577c250e6 published in run 47894801649.",
       "variant_profile": {
         "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3",
         "initial_discovery": "Employee portal login -> inspect client routes and public JWKS endpoint -> identify pac4j-jwt version",
@@ -3242,13 +3242,13 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
-      "note": "Independent player-path User -> Root E2E passed in CI #47892531945. The player follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with the immutable release Manifest. Uploaded library and proof file are removed. Gitea PBKDF2 salt behavior is corrected against v1.22.1 Hash(): hex-decode stored salt before PBKDF2.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+      "note": "Independent player-path User -> Root E2E passed in CI #47898072508 on code commit 9df1b723df1e. The player follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with immutable release Manifest 0.1.0. The test removes the uploaded library and proof file. Gitea PBKDF2 salt handling is verified against v1.22.1 Hash(): decode the stored hex salt before PBKDF2.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
-        "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored hex and must be decoded before HMAC derivation; independent Root-stage player E2E now confirms the official AppImage loads a current-directory shared library as UID 0 through the root cron; actual Root Flag retrieval remains pending",
-        "attack_path": "booking ticket -> absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer -> root cron -> ImageMagick AppImage CVE-2024-41817 -> verified UID 0; Root Flag content retrieval pending",
+        "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored as hex and must be decoded before HMAC derivation; the independent Root-stage player E2E confirms the official AppImage loads a current-directory shared library as UID 0 through the real root cron and retrieves the actual Root Flag.",
+        "attack_path": "booking ticket -> absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer/User Flag -> root cron -> ImageMagick AppImage CVE-2024-41817 -> UID 0 shared-library constructor reads Root Flag",
         "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
         "confidence": "Independent player-path two-Flag E2E passed, including exact Root Flag retrieval and immutable Manifest comparison."
       },
@@ -3270,16 +3270,16 @@
       ],
       "user_stage_e2e_status": "passed",
       "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
-      "user_stage_e2e_commit": "0c16527f7b1b3ef4c226f877aeaf0981f73675b5",
+      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+      "user_stage_e2e_commit": "9df1b723df1e130be20a503f1131373d6a39e179",
       "root_stage_uid_e2e_status": "passed",
       "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
-      "root_stage_uid_e2e_commit": "f55d3570927e1109606f2b11f3f0f82194531b8a",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
-      "e2e_ci_commit": "58844329c392f67869023726a3220aaeed449671",
+      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+      "root_stage_uid_e2e_commit": "9df1b723df1e130be20a503f1131373d6a39e179",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+      "e2e_ci_commit": "9df1b723df1e130be20a503f1131373d6a39e179",
       "root_flag_e2e_status": "passed",
-      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945"
+      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508"
     },
     {
       "id": "trick",
@@ -4532,7 +4532,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "HTB Titanic is the active Lab. User-stage E2E and Root UID 0 AppImage exploit E2E passed; retrieve and compare the actual Root Flag through the independent player path before selecting another machine.",
+    "preferred_start": "HTB Shared is complete: release 0.1.0 merged into main and published to GHCR. Await the user's selection before starting another Lab.",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -4564,11 +4564,11 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Titanic is the active user-selected Lab on lab/htb-titanic. User-stage E2E and Root UID 0 AppImage exploit E2E passed; the actual Root Flag content retrieval remains pending.",
+    "preferred_start": "HTB Shared release 0.1.0 is merged and published. The next Lab is intentionally unselected pending user direction.",
     "next_candidates": [],
-    "next_review": "2026-12-08: Titanic User-stage E2E #47882410721 and independent Root UID 0 player E2E #47888796042 passed. Root Flag content retrieval remains the final release gate.",
-    "selection_reason": "The user selected HTB Titanic. Continue the single-machine workflow until the independent player path retrieves /root/root.txt and matches the immutable Root Flag; only then prepare the complete Lab PR.",
-    "research_phase": "implementation_in_progress",
+    "next_review": "2026-12-06: Shared PR #237 merged as e5017890dee85fd13b092b5299de33a9f9586184; main E2E #47617917491 and GHCR publication #47617917475 passed.",
+    "selection_reason": "The user selected HTB Shared after Codify. The versioned three-Flag Lab, four Challenges, writeups and full E2E are merged and published; wait for the user to select the next machine.",
+    "research_phase": "merged_main_ghcr_published",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
     "java_priority": "last",

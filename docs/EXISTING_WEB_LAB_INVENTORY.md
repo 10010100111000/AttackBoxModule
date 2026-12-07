@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **65 台 Lab**
+- **64 台 Lab**
 - **30 台统一 E2E 通过**
-- **30 台专用完整攻击链 CI 通过**
+- **29 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：16 个已完成、0 个进行中、19 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：60 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：59 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、221 个细分技能**，以 Lab 为单位统计。
-- **60 / 63 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **59 / 62 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **77 / 221 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **169 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
+- **76 / 221 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **167 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -77,10 +77,11 @@
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
-| Principal | [玩家完整路径 E2E / 重启复验 / 6.3.3 修复对照](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111) | 单一 Java 17 / Spring Boot 3.4.3 / Jetty + H2 Docker 目标；公开 JWKS → pac4j-jwt 6.0.3 JWE 原始 JSON Claims → 管理员审计 Web Flag；6.3.3 拒绝同一伪造令牌。FlagVault 从私有 H2 记录恢复，重启后再次由独立玩家端取旗。原 HTB 应用源码未公开，UI/业务逻辑重建边界已披露。 |
+| Principal | [玩家完整路径 E2E / 重启复验 / 6.3.3 修复对照](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649) | 单一 Java 17 / Spring Boot 3.4.3 / Jetty + H2 Docker 目标；公开 JWKS → pac4j-jwt 6.0.3 JWE 原始 JSON Claims → 管理员审计 Web Flag；6.3.3 拒绝同一伪造令牌。FlagVault 从私有 H2 记录恢复，重启后再次由独立玩家端取旗。原 HTB 应用源码未公开，UI/业务逻辑重建边界已披露。 |
 | Race | [Race Web + Linux 历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699)、[PR #236 浏览器业务 + 全链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027090)、[主分支镜像发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Mailpit 密码重置邮件、Chromium/Grav Admin 页面创建、编辑、公开渲染、删除、FinderJS 移除及重启持久性均通过；Web/User/Root 1.1.0 完整攻击链同次 CI 通过。**发布门槛事故：合并时旧共享工作流意外自动发布了 `race-latest` 和 `race-sha-f0cb0bc81c15`，digest `sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3`。这不是有意批准的发布。主分支已在提交 `7bdddb87f873` 增加保护：后续 push 不再自动发布 Race，只有显式手动 dispatch 才能发布。现有 GHCR 标签仍在，若要撤回需在 GHCR 手动删除对应 package version。 |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
+| Titanic | [User → Root 完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508) | E2E 通过，待合并 | 独立玩家端从预订票据路径读取 Gitea SQLite，恢复 PBKDF2 凭据并经 SSH 取得 User Flag；随后上传共享库，真实 root cron 调用官方 ImageMagick 7.1.1-35 AppImage，构造函数读取 `/root/root.txt`，攻击端将内容与不可变 Manifest 精确比较。测试清理共享库与证明文件。两个 Challenge Writeup 已由 Lab 母稿生成；当前分支 `lab/htb-titanic`，尚未创建 PR。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
 | Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
@@ -89,7 +90,6 @@
 | Zipping | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921) | 单靶机三枚 Flag 完整 E2E 通过：Archive Exposure（真实 PHP 配置读取）、Broken Query（MariaDB UNION 读取 internal_notes）、File to Execution（FILE + PHP LFI，以 www-data 执行）。镜像 123275607 bytes，运行内存 92.89 MiB，23 PIDs。Info-ZIP 与原 HTB p7zip 7z 的差异已披露。只交付靶机镜像。 |
 | Pollution | [三阶段完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47629330176) | Blind XXE/OOB → APR1 离线口令恢复 → Redis Session/Web Flag → PHP Filter Chain/www-data → FastCGI/victor/User Flag → Node.js Prototype Pollution/Root Flag。单一 Debian 11 目标容器，三枚固定 Flag、三道累计 Challenge；镜像 286,255,225 bytes，运行样本 124.3 MiB / 90 PIDs。原 Collect/Developers 源码与 Node package-lock 未完整恢复，重建边界已在 source-lock 记录。 |
 |---|---|
-| Titanic | [User → Root 完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945) | E2E 通过，待合并 | 独立玩家端从预订票据路径读取 Gitea SQLite，恢复 PBKDF2 凭据并经 SSH 取得 User Flag；随后上传共享库，真实 root cron 调用官方 ImageMagick 7.1.1-35 AppImage，构造函数读取 `/root/root.txt`，攻击端将内容与不可变 Manifest 精确比较。测试清理共享库与证明文件。两个 Challenge Writeup 已由 Lab 母稿生成；当前分支 `lab/htb-titanic`，尚未创建 PR。 |
 | Soulmate | [PR #221](https://github.com/10010100111000/AttackBoxModule/pull/221)、[PR #223](https://github.com/10010100111000/AttackBoxModule/pull/223)、[完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47482320587)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47485113569) | 五枚 Flag；真实 CrushFTP CVE-2025-31161/VFS/PHP、OpenSSH、Erlang SSH CVE-2025-32433 与 Erlang REPL 备用路径均通过；正常业务流程和重启持久化通过。已发布 `ghcr.io/10010100111000/attackbox-labs:soulmate-latest` 与 `ghcr.io/10010100111000/attackbox-labs:soulmate-sha-be515a39d8f3`，digest `sha256:f90026587b82a6ac922b126d620b97448d2b48ad05229e5c8f79ad5e894a5136`。 |
 | Sau | [PR #224 merged](https://github.com/10010100111000/AttackBoxModule/pull/224)、[User-only E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487340876)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47487812472) | User 阶段完整链通过：Request Baskets 1.2.1 正常业务、loopback-only Maltrail SSRF、真实失败登录命令注入及 puma User Flag。已发布 `ghcr.io/10010100111000/attackbox-labs:sau-latest` 与不可变标签 `sau-sha-144696356248`，digest `sha256:d0311336e5e9c911d9b6d1da02a53211d80b502d5da78d5584f995003369d9c7`。镜像 193,099,402 bytes，运行样本约 33.7 MiB / 14 PIDs。**本 PR 按用户要求只交付 User 阶段；原机 systemd/Pager Root 阶段未实现。** |
 | Codify | [PR #232](https://github.com/10010100111000/AttackBoxModule/pull/232)、[完整玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442575)、[普通业务 Smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442523)、[Root 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47564442553) | PR #232 merged | 真实 vm2 3.9.16 / CVE-2023-30547 沙箱逃逸、Contact SQLite bcrypt/Hashcat、SSH User、sudo Bash glob 与备份客户端 -p 凭据复用；单容器，双 Flag。原题四个页面与 Examples/Support 两个补充页面均通过链接与重启检查。镜像 358,927,710 bytes（约 342.3 MiB）；原题 Ubuntu 22.04 与精确 MySQL 版本差异已披露，已合并并发布 GHCR：ghcr.io/10010100111000/attackbox-labs:codify-latest、ghcr.io/10010100111000/attackbox-labs:codify-sha-c9e37cf8eae1，digest sha256:67ce1fd6696b34b8b32dcbbb3f7a7b7a24e983fdd4f7c37c34cde78e619a9b59。 |

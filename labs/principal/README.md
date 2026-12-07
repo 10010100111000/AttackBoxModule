@@ -120,6 +120,12 @@ docker inspect -f '{{.State.Health.Status}}' principal-lab
 
 To verify the patched control, build with `--build-arg PAC4J_VERSION=6.3.3`. The public acceptance workflow is the source of truth for the current verified results.
 
+## Published image
+
+- Latest: `ghcr.io/10010100111000/attackbox-labs:principal-latest`
+- Immutable: `ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6`
+- Publication evidence: https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649
+
 ## Limitations
 
 - The original HTB web application source is not available in the reviewed evidence; the UI and business logic are independent reconstructions.

@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "HTB Titanic is the active user-selected Lab. User-stage independent player-path E2E passed in CI #47882410721; Root AppImage exploit acceptance is still pending.",
+    "note": "Principal is complete. Titanic's independent User -> Root player path is fully verified on lab/htb-titanic; no additional Lab is selected until the consolidated Titanic PR is merged.",
     "items": [
       {
         "platform": "htb",
@@ -433,12 +433,11 @@
           "Same forged JWE rejected by pac4j-jwt 6.3.3 patched control"
         ],
         "merge_status": "merged_main_ghcr_published",
-        "note": "PR #252 merged into main as 015577c250e6. Full player-path E2E, post-restart FlagVault rehydration/retrieval, patched 6.3.3 control and generated docs passed. GHCR latest and immutable tags published; digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1.",
+        "note": "PR #252 merged into main as 015577c250e6. Full player-path E2E, post-restart FlagVault rehydration/retrieval, patched 6.3.3 control and generated docs passed. GHCR latest and immutable tags published..",
         "pr_number": 252,
         "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6",
-        "image_digest": "sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649"
       },
       {
@@ -457,12 +456,12 @@
           "Root cron invokes the exact ImageMagick 7.1.1-35 AppImage from the developer-writable image directory; CVE-2024-41817 loads the player-uploaded current-directory shared library, reads the actual Root Flag as UID 0 and matches the immutable Manifest"
         ],
         "verification": {
-          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
-          "root_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47892531945",
-          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47885026087",
-          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600"
+          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+          "root_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508",
+          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508"
         },
-        "note": "User-stage and full independent player-path User -> Root E2E passed in CI #47892531945. The player recovers the Gitea credential, reads User Flag over SSH, uploads libxcb.so.1, waits for the real root cron/AppImage invocation, retrieves /root/root.txt through the UID 0 constructor and compares the exact value with the immutable release Manifest. Library and proof artifacts are removed. Writeups are generated from the Lab master; one consolidated PR remains.",
+        "note": "Full independent player-path User -> Root E2E passed in CI #47898072508 on code commit 9df1b723df1e. The player recovers the Gitea credential through the booking ticket absolute-path read, obtains User Flag over SSH, uploads libxcb.so.1 as developer, waits for the real root cron/AppImage invocation, retrieves /root/root.txt in the UID 0 constructor, and compares the exact value with immutable release Manifest 0.1.0. The shared library and proof file are removed. Both Challenge writeups are generated from the Lab master and pass --check; one consolidated PR remains.",
         "merge_status": "e2e_passed_pending_merge"
       }
     ],
@@ -564,7 +563,7 @@
           "auth-bypass"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
-        "note": "PR #252 merged into main. Full player-path E2E, normal business/role boundaries, FlagVault restart rehydration and repeated protected Flag retrieval passed in PR CI #47893040163. GHCR publication #47894801649 succeeded: principal-latest and immutable principal-sha-015577c250e6; digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1.",
+        "note": "PR #252 merged into main. Full player-path E2E, normal business/role boundaries, FlagVault restart rehydration and repeated protected Flag retrieval passed in PR CI #47893040163. GHCR publication #47894801649 succeeded: principal-latest and immutable principal-sha-015577c250e6..",
         "merge_status": "merged_main_ghcr_published"
       },
       {
@@ -1895,6 +1894,42 @@
           "docker-privileged"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2025/07/01/htb-data.html"
+      },
+      {
+        "id": "titanic",
+        "name": "Titanic",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Easy",
+        "release_date": "15 Feb 2025",
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
+        "implementation_risk": "Medium: original Flask source repository unavailable and reconstructed from public route/behavior evidence; official AppImage 7.1.1-35 and root cron path are independently verified end to end.",
+        "selection_note": "User selected Titanic on 2026-12-08. Independent full player-path User -> Root E2E passed in CI #47892531945, including exact /root/root.txt retrieval and immutable Manifest comparison. Writeups generated from the Lab master; one consolidated PR remains.",
+        "tags": [
+          "ubuntu",
+          "ffuf",
+          "subdomain",
+          "flask",
+          "feroxbuster",
+          "gitea",
+          "source-code",
+          "docker",
+          "burp",
+          "burp-repeater",
+          "directory-traversal",
+          "file-read",
+          "gitea-hash",
+          "hashcat",
+          "image-magick",
+          "cve-2024-41817",
+          "shared-object",
+          "oscp-like-v3"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2025/06/21/htb-titanic.html"
       },
       {
         "id": "down",
@@ -12226,42 +12261,6 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html"
-      },
-      {
-        "id": "titanic",
-        "name": "Titanic",
-        "platform": "htb",
-        "os": "Linux",
-        "difficulty": "Easy",
-        "release_date": "15 Feb 2025",
-        "status": "e2e_passed_pending_merge",
-        "existing_lab_id": null,
-        "priority": "P1",
-        "queue_order": 1,
-        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
-        "implementation_risk": "Medium: original Flask source repository unavailable and reconstructed from public route/behavior evidence; official AppImage 7.1.1-35 and root cron path are independently verified end to end.",
-        "selection_note": "User selected Titanic on 2026-12-08. Independent full player-path User -> Root E2E passed in CI #47892531945, including exact /root/root.txt retrieval and immutable Manifest comparison. Writeups generated from the Lab master; one consolidated PR remains.",
-        "tags": [
-          "ubuntu",
-          "ffuf",
-          "subdomain",
-          "flask",
-          "feroxbuster",
-          "gitea",
-          "source-code",
-          "docker",
-          "burp",
-          "burp-repeater",
-          "directory-traversal",
-          "file-read",
-          "gitea-hash",
-          "hashcat",
-          "image-magick",
-          "cve-2024-41817",
-          "shared-object",
-          "oscp-like-v3"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/06/21/htb-titanic.html"
       }
     ],
     "offsec_pg_linux": [
@@ -13530,6 +13529,6 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "titanic",
+  "selected_next_new_lab": null,
   "active_lab": null
 }
