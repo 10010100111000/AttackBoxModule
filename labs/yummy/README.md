@@ -1,6 +1,6 @@
 # HTB Yummy — TryToPwn Lab
 
-> Implementation and independent four-Flag player-path acceptance are complete for this single-container reconstruction. Final curriculum, generated Challenge writeup and CI consistency checks are being completed; this is not the original HTB image or a redistribution of HTB assets.
+> Implementation, four-Flag player-path acceptance, normal-business checks, curriculum synchronization and generated Challenge writeup are complete for this single-container reconstruction. PR #251 is open and its Yummy-specific PR CI has passed. This is not the original HTB image or a redistribution of HTB assets.
 
 ## Source and attribution
 

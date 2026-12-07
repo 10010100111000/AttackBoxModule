@@ -122,7 +122,7 @@
           "Mercurial history credential disclosure and local user transition",
           "Sudo rsync privilege boundary and root-stage validation"
         ],
-        "note": "Full four-Flag player-side E2E and normal business/permission checks passed in CI #47878965320. Challenge writeup, curriculum and generated inventory are synchronized on this PR branch; pending review and merge. No GHCR publication has been performed.",
+        "note": "Full four-Flag player-side E2E, normal business/permission checks, curriculum and generated Challenge consistency passed. Final push CI #47881043703 and PR-head Yummy CI #47883747630 passed. PR #251 is open and awaiting review/merge. PR checks build but do not publish GHCR; no Yummy image has been published yet.",
         "implementation_plan": "docs/HTB_YUMMY_IMPLEMENTATION_PLAN.md",
         "source_lock": "labs/yummy/SOURCE-LOCK.md"
       },

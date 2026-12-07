@@ -108,4 +108,15 @@ Do not mark skills as validated from the write-up alone. Update `catalog/web-cur
 - The Mercurial app.py revlog is configured so the historical QA credential remains visible through the original file-read path.
 - Remaining release gates: administrator SQLi/MySQL FILE write, scheduled MySQL fixer execution, www-data cron replacement path, rsync SetUID preservation, actual Root Flag retrieval, Challenge/Writeup synchronization, and final main-branch sync.
 - The selected DinePro upstream MIT licence and copyright notice are preserved in the image and documented in SOURCE-LOCK.md.
-- No PR, GHCR publication, or completed Root Flag E2E is claimed.
+- At the time of this initial implementation log, no PR or completed Root Flag E2E was claimed; this historical status is superseded by the completion update below.
+
+
+## Completion update — 2026-12-08
+
+- The four-Flag independent player path is complete: authenticated calendar-export traversal and source disclosure, RSA factorization and RS256 administrator token forgery, administrator SQL injection with MySQL FILE writes, mysql scheduled fixer execution, www-data backup execution, Mercurial credential recovery, QA SSH, the QA-to-dev Mercurial hook, sudo rsync SetUID preservation, and exact Root Flag retrieval.
+- Normal restaurant workflows, ICS download, service startup/health, MySQL FILE capability, service identities and permission boundaries passed.
+- Challenge `challenges/yummy/Yummy.md` contains the four cumulative Flag objectives. `challenges/yummy/writeup.md` is generated from the stage-ordered master writeup and is checked by the repository writeup-sync workflow.
+- Curriculum machine record, machine research queue, Lab inventory and generated Lab-to-skill report are synchronized with the latest main snapshot.
+- Final push validation passed: [Yummy CI #47881043703](https://github.com/10010100111000/AttackBoxModule/actions/runs/47881043703). PR-head validation also passed: [Yummy PR CI #47883747630](https://github.com/10010100111000/AttackBoxModule/actions/runs/47883747630).
+- Complete implementation is submitted in [PR #251](https://github.com/10010100111000/AttackBoxModule/pull/251), currently open and awaiting review/merge. The PR-wide regression checks passed, including curriculum, writeup consistency, target image build validation and existing-Lab E2E checks.
+- PR validation does not publish an image. No GHCR image has been published for Yummy at this stage; publication is a separate main-branch release action after merge.
