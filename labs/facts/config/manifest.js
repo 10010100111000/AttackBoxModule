@@ -1,3 +1,1 @@
-//= link_tree ../images
-//= link_directory ../stylesheets .css
-//= link_directory ../javascripts .js
+// Sprockets manifest; Camaleon CMS declares the theme and plugin assets.
