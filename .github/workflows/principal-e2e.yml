@@ -90,6 +90,7 @@ jobs:
           docker exec --user 1001 principal-vulnerable sh -c 'test "$(stat -c %a /home/svc-deploy/user.txt)" = 440'
           docker exec principal-vulnerable sh -c 'test "$(stat -c %a /root/root.txt)" = 600'
           docker exec principal-vulnerable sh -c 'test "$(stat -c %U:%G:%a /opt/principal/ssh/ca)" = root:deployers:640'
+          docker exec principal-vulnerable sh -c 'test "$(stat -c %U:%G:%a /opt/principal/ssh)" = root:deployers:2750'
 
       - name: Verify original PlainJWT player path and full three-Flag chain
         run: |
