@@ -94,6 +94,15 @@ jobs:
           docker exec titanic-target /opt/scripts/identify_images.sh
           docker exec titanic-target sh -ec 'grep -q "liner.jpg" /opt/app/static/assets/images/metadata.log'
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/app/static/assets/images/metadata.log)" = "root:developer 640"'
+          before="$(docker exec titanic-target stat -c %Y /opt/app/static/assets/images/metadata.log)"
+          cron_ran=0
+          for attempt in $(seq 1 40); do
+            sleep 2
+            after="$(docker exec titanic-target stat -c %Y /opt/app/static/assets/images/metadata.log)"
+            if [ "$after" -gt "$before" ]; then cron_ran=1; break; fi
+          done
+          test "$cron_ran" = 1
+          echo "PASS: scheduled root cron reruns the real ImageMagick AppImage task"
           echo "PASS: one isolated target container, fixed Flag permissions, root image task, real AppImage identify and metadata output"
 
       - name: Run independent booking -> Gitea SQLite -> SSH player path
