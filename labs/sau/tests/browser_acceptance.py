@@ -36,6 +36,7 @@ with sync_playwright() as playwright:
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()
     page_errors = []
+    http_errors = []
     dialogs = []
     stylesheet_responses = []
     script_responses = []
@@ -43,7 +44,7 @@ with sync_playwright() as playwright:
     page.on("console", lambda message: print("BROWSER_CONSOLE_ERROR", message.text, flush=True)
             if message.type == "error" else None)
     page.on("requestfailed", lambda request: print("BROWSER_REQUEST_FAILED", request.url, request.failure, flush=True))
-    page.on("response", lambda response: print("BROWSER_HTTP_ERROR", response.status, response.url, flush=True)
+    page.on("response", lambda response: (http_errors.append((response.status, response.url)), print("BROWSER_HTTP_ERROR", response.status, response.url, flush=True))
             if response.status >= 400 else None)
     page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
     page.on("response", lambda response: stylesheet_responses.append(response.url)
@@ -193,6 +194,7 @@ with sync_playwright() as playwright:
         # authority: reload the same forwarded page and verify native auth UI.
         require(page.url.startswith(maltrail_url),
                 "Maltrail login stays inside its basket-forwarded application path")
+        error_offset = len(http_errors)
         page.goto(maltrail_url, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_load_state("networkidle", timeout=20000)
         page.wait_for_timeout(1000)
@@ -210,6 +212,10 @@ with sync_playwright() as playwright:
         })""")
         print("MALTRAIL_RELOAD_STATE", state, flush=True)
         print("MALTRAIL_PAGE_ERRORS", page_errors, flush=True)
+        post_login_http_errors = http_errors[error_offset:]
+        print("MALTRAIL_POST_LOGIN_HTTP_ERRORS", post_login_http_errors, flush=True)
+        require(not post_login_http_errors,
+                "Authenticated Maltrail APIs and assets load without HTTP errors")
         screenshot(page, "sau-maltrail-after-session-reload.png")
         require(page.locator("#main_container").is_visible(),
                 "Authenticated Maltrail dashboard renders after session reload")
