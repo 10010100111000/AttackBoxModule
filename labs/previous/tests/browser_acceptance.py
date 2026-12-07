@@ -54,6 +54,7 @@ with sync_playwright() as p:
     page.wait_for_url("**/docs",timeout=20000)
     ok("Build with confidence." in page.locator("h1").inner_text(),"Valid NextAuth login opens Docs")
     layout(page,"Docs overview"); links(page,"Docs overview")
+    ok(page.locator(".docs-card").nth(1).locator(".card-icon").inner_text().strip()=="{}","Examples card displays its code icon")
     shot(page,"previous-docs-overview-desktop.png")
 
     print("[2/3] Documentation navigation and example download",flush=True)
