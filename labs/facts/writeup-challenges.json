@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "facts-web": [
+      "user-flag"
+    ],
+    "facts-linux": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
