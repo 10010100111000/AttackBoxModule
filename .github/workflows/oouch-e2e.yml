@@ -70,7 +70,7 @@ jobs:
             --security-opt=no-new-privileges \
             --cap-drop=NET_ADMIN --cap-drop=SYS_ADMIN \
             -p 2121:21 -p 2222:22 -p 5000:5000 -p 8000:8000 \
-            -p 21100:21100 -p 19001:9001 \
+            -p 21100:21100 \
             ttp-oouch
 
       - name: Wait for database, web apps, SSH, FTP and D-Bus
