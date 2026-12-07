@@ -23,10 +23,10 @@ The value is the relationship between a real CMS, its object-storage configurati
 ## Evidence and discrepancies to resolve
 
 - Independent writeups identify Camaleon CMS 2.9.0 and CVE-2025-2304 / CVE-2024-46987.
-- Writeups differ on the exact route used to obtain the User Flag and on whether MinIO is accessed anonymously or with credentials recovered from CMS settings. Do not combine incompatible accounts into one invented path.
+- The primary 0xdf reconstruction uses CVE-2025-2304 to gain CMS admin, extracts MinIO credentials from CMS settings, downloads the encrypted SSH key from MinIO, cracks its passphrase and logs in as `trivia`. The S3 uploader traversal is an alternative path documented separately; it must not be conflated with the main chain.
 - Before implementation, establish one source-backed player path and document any reconstruction deviation.
 - Pin the actual vulnerable Camaleon release, Rails/Ruby runtime, MinIO release and Facter package version from reproducible upstream sources. Do not infer exact versions from banners alone.
-- Confirm the original MinIO bucket policy, bucket names, object layout, key passphrase and sudoers arguments from more than one source where possible.
+- Reproduce the observed MinIO API on TCP/54321 and confirm the bucket policy/object layout from source evidence. The primary chain uses CMS-derived S3 credentials; anonymous bucket access appears in some community writeups and is not assumed without corroboration.
 
 ## Intended single-container topology
 
@@ -62,7 +62,7 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 
 ## First implementation gates
 
-1. Reconcile the conflicting public writeups into a single evidence-backed attack path.
+1. Use the 0xdf main chain as the fidelity baseline: Camaleon mass assignment → CMS S3 credentials → MinIO encrypted SSH key → `trivia` SSH → sudo Facter. Keep CVE-2026-1776 S3 traversal as a separately documented alternate route, not a blended path.
 2. Verify upstream release/source artifacts and licensing for Camaleon CMS, MinIO and Facter.
 3. Build the smallest faithful CMS + MinIO + SSH skeleton and confirm startup/resource cost.
 4. Implement the original normal business workflows before introducing vulnerabilities.
@@ -70,8 +70,9 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 
 ## Sources
 
+- https://0xdf.gitlab.io/2026/06/06/htb-facts.html
 - https://github.com/SanskariWolf/HTB-WriteUps/blob/main/Machines/Facts/writeup.md
 - https://hackpuntes.com/posts/hackthebox/machines/facts-writeup/
-- https://maxime-delobel.github.io/2026/03/16/HTB-Facts.html
+- https://hackpuntes.com/posts/hackthebox/machines/facts-writeup/
 - https://github.com/CyberWarrior9/HTB-Walkthroughs/blob/main/Facts/facts_htb_writeup.md
 - https://github.com/advisories/GHSA-vgv8-5cpj-qj2f
