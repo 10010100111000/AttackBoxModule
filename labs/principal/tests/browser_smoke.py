@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("TARGET", "http://127.0.0.1:8080").rstrip("")
+BASE = os.environ.get("TARGET", "http://127.0.0.1:8080").rstrip("/")
 
 
 def login(page, username, password):
@@ -53,6 +53,11 @@ def main():
         assert page.locator("#profile-notice").inner_text() == "Your profile has been updated."
         page.reload(wait_until="networkidle")
         assert page.get_by_label("Display name").input_value() == "Browser QA Analyst"
+        # Restore the seeded display name because the persistence acceptance
+        # expects the original fixture value after this browser smoke test.
+        page.get_by_label("Display name").fill("Alex Morgan Jr")
+        page.get_by_role("button", name="Save profile").click()
+        assert page.locator("#profile-notice").inner_text() == "Your profile has been updated."
 
         page.goto(BASE + "/users", wait_until="networkidle")
         page.locator("#users-notice").wait_for()
