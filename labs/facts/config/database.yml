@@ -3,6 +3,14 @@ default: &default
   pool: 5
   timeout: 5000
 
+development:
+  <<: *default
+  database: /opt/factsapp/storage/development.sqlite3
+
+test:
+  <<: *default
+  database: /opt/factsapp/storage/test.sqlite3
+
 production:
   <<: *default
   database: /opt/factsapp/storage/production.sqlite3
