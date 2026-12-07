@@ -408,9 +408,9 @@
           "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
           "root_path": "uid0_verified_flag_read_pending",
           "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47885026087",
-          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890133792"
+          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600"
         },
-        "note": "User-stage independent player-path E2E passed (#47882410721): booking, Gitea repositories, file read, PBKDF2 recovery, SSH User Flag and restart persistence. Root-stage independent player E2E passed (#47890133792): developer uploads libxcb.so.1, the real root cron invokes the official AppImage, the current-directory library constructor observes effective UID 0 and creates a root-owned proof file. The actual /root/root.txt contents have not yet been retrieved through the player path; overall Lab remains partial. Latest measured image size 453,546,104 bytes; steady-state 134.6 MiB / 72 PIDs under 1.5 GiB and 2 CPU CI limits."
+        "note": "User-stage independent player-path E2E passed (#47882410721): booking, Gitea repositories, file read, PBKDF2 recovery, SSH User Flag and restart persistence. Root-stage independent player E2E passed (#47891444600): developer uploads libxcb.so.1, the real root cron invokes the official AppImage, the current-directory library constructor observes effective UID 0 and creates a root-owned proof file. The actual /root/root.txt contents have not yet been retrieved through the player path; overall Lab remains partial. Latest measured image size 453,546,104 bytes; steady-state 134.6 MiB / 72 PIDs under 1.5 GiB and 2 CPU CI limits."
       }
     ],
     "selected_next_new_lab": "titanic",
@@ -418,12 +418,12 @@
       "id": "titanic",
       "branch": "lab/htb-titanic",
       "status": "implementation_in_progress",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890133792",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600",
       "challenges": [
         "titanic-web",
         "titanic-linux"
       ],
-      "note": "Titanic User-stage player-path E2E passed (#47882410721). Root-stage player E2E #47890133792 also passed: real root cron loads an attacker-uploaded current-directory shared library through the official ImageMagick AppImage; its constructor observes effective UID 0 and creates a root-owned proof file. The actual Root Flag contents have not yet been retrieved through the player path, so the Lab remains partial and must not be marked complete."
+      "note": "Titanic User-stage player-path E2E passed (#47882410721). Root-stage player E2E #47891444600 also passed: real root cron loads an attacker-uploaded current-directory shared library through the official ImageMagick AppImage; its constructor observes effective UID 0 and creates a root-owned proof file. The actual Root Flag contents have not yet been retrieved through the player path, so the Lab remains partial and must not be marked complete."
     }
   },
   "inventories": {
