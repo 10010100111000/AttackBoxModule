@@ -9,19 +9,19 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **62 台 Lab**
+- **63 台 Lab**
 - **29 台统一 E2E 通过**
 - **28 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
-- **2 台待完成**
+- **3 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：16 个已完成、0 个进行中、19 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：57 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：57 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **57 / 60 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **58 / 61 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **74 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
 - **161 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 21 / 31 个主题。
