@@ -72,6 +72,11 @@ jobs:
       - name: Build the independent player image
         run: docker build --pull --progress=plain -t ttp-titanic-player:ci -f labs/titanic/tests/Dockerfile.attacker labs/titanic/tests
 
+      - name: Verify player runs as an unprivileged UID without capabilities
+        run: |
+          set -euo pipefail
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges:true --entrypoint /bin/sh ttp-titanic-player:ci -ec 'test "$(id -u)" = "65534"; test "$(awk "/^CapEff:/ {print \\$2}" /proc/self/status)" = "0000000000000000"'
+
       - name: Start one isolated target container
         run: |
           set -euo pipefail
@@ -130,7 +135,7 @@ jobs:
           state_dir="$RUNNER_TEMP/titanic-state"
           mkdir -p "$state_dir"
           chmod 0777 "$state_dir"
-          docker run --rm --name titanic-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 \
+          docker run --rm --name titanic-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
             -v "$state_dir:/state" \
             -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/attack_chain.py
@@ -142,7 +147,7 @@ jobs:
           test -s "$state_dir/developer-password"
           root="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["root"])')"
           echo "::add-mask::$root"
-          docker run --rm --name titanic-root-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 \
+          docker run --rm --name titanic-root-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
             -v "$state_dir:/state" \
             -e TARGET_HOST=titanic-target -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
             -e EXPECTED_ROOT_FLAG="$root" \
@@ -162,7 +167,7 @@ jobs:
           test "$ready" = 1
           user="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["user"])')"
           echo "::add-mask::$user"
-          docker run --rm --network titanic-acceptance --memory 256m --cpus 1 --pids-limit 128 \
+          docker run --rm --network titanic-acceptance --memory 256m --cpus 1 --pids-limit 128 --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges:true \
             -e TARGET_URL=http://titanic-target -e TARGET_HOST=titanic-target -e EXPECTED_USER_FLAG="$user" \
             ttp-titanic-player:ci python3 /tests/post_restart.py
 

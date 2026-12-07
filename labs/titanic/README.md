@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Status: independent player-path User → Root E2E passed, including exact Root Flag retrieval and immutable Manifest comparison.** Work is on `lab/htb-titanic`, synchronized with current `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`.
+**Status: User → Root exploitation path has passed; final revalidation now runs the independent attacker as UID 65534 with all capabilities dropped and no-new-privileges enabled.** Work is on `lab/htb-titanic`, synchronized with current `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`.
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
@@ -76,10 +76,10 @@ No extra Web Flag is invented. The focused Web Challenge uses the User Flag afte
 
 ## Acceptance
 
-The latest full independent player-path acceptance is [Run #47898072508](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508), on code commit `9df1b723df1e130be20a503f1131373d6a39e179`. It passed all of the following in one isolated target container:
+The previous full player-path run is [Run #47898072508](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898072508), on code commit `9df1b723df1e130be20a503f1131373d6a39e179`. It proved the User → Root path, but a final review found the attacker image defaulted to UID 0. The current branch corrects this and re-runs the full path as UID 65534 with no capabilities and no-new-privileges:
 
 - Immutable 0.1.0 Flag Manifest and all Challenge answer bindings.
-- Single target image build, independent attacker image build, container isolation, health and service checks.
+- Single target image build, non-root attacker image build, UID/capability assertions, container isolation, health and service checks.
 - Normal booking validation, JSON ticket creation/download, hidden Gitea VHost and both real public repositories.
 - Player-side absolute-path file read of `/etc/passwd` and the live Gitea SQLite database.
 - Offline PBKDF2-HMAC-SHA256 recovery using Gitea v1.22.1's hex-decoded salt, SSH login as `developer`, and exact User Flag retrieval.
