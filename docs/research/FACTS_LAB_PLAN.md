@@ -2,9 +2,9 @@
 
 ## Status
 
-- Status: implementation bootstrap committed; dedicated build and player-side E2E validation pending.
+- Status: source research and topology plan updated; `labs/facts/` implementation has not yet been committed.
 - Branch: `lab/htb-facts`
-- Initial implementation: `labs/facts/` (Dockerfile, pinned source lock, Camaleon configuration, MinIO seed, account/Flag seed, Nginx/SSH configuration and player E2E)
+- Next artifact: single-container implementation under `labs/facts/`, followed by a dedicated player-side E2E workflow.
 - Base: `main` at `358b4dcb9a9b258eac281dece0531dc0e2bf0290`
 - Scope: one Linux Docker target; no Windows VM, D-Bus, nested virtualization, multi-host network or container escape.
 
@@ -24,10 +24,11 @@ The value is the relationship between a real CMS, its object-storage configurati
 ## Evidence and discrepancies to resolve
 
 - Independent writeups identify Camaleon CMS 2.9.0 and CVE-2025-2304. The later S3 uploader traversal is tracked as CVE-2026-1776; CVE-2024-46987 affected the local uploader and was fixed before the target release.
-- The primary 0xdf reconstruction uses CVE-2025-2304 to gain CMS admin, extracts MinIO credentials from CMS settings, downloads the encrypted SSH key from the `internal` bucket, cracks its passphrase (`dragonballz`) and logs in as `trivia`. The `trivia` account also runs the Rails application. CVE-2026-1776 is an alternate authenticated file-read path through the S3 uploader and is documented separately.
+- The primary 0xdf reconstruction uses CVE-2025-2304 to gain CMS admin, extracts MinIO credentials from CMS settings, lists the `internal` and `randomfacts` buckets, downloads the encrypted `trivia` Ed25519 key from `internal`, cracks its passphrase (`dragonballz`) and logs in as `trivia`. The `trivia` account also runs the Rails application. The User Flag is `/home/william/user.txt` (owned by `root:william`, mode `0644`); `william` is a separate local account. CVE-2024-46987 is the older local-uploader traversal, fixed in 2.8.2; CVE-2026-1776 is the later S3-uploader traversal that bypasses that local-uploader fix. Both are alternate file-read paths and must not be blended into the primary foothold.
 - Before implementation, establish one source-backed player path and document any reconstruction deviation.
-- Pin Camaleon CMS 2.9.0, Ruby 3.3.7, MinIO RELEASE.2025-09-07T16-13-09Z and Facter 4.10.0 to their upstream source commits/artifacts.
-- The original Nginx configuration contains a stale comment referring to a LocalStack S3 API; the service fingerprint and MinIO release evidence identify MinIO, so do not reproduce LocalStack.
+- Pin Camaleon CMS 2.9.0, Ruby 3.3.7, MinIO RELEASE.2025-09-07T16-13-09Z and Facter 4.10.0 to their upstream source commits/artifacts. The MinIO release is independently identified by `mcli admin info` in a second Facts writeup; 0xdf's primary writeup confirms the service and port but does not print its version.
+- The original Nginx configuration contains a stale comment referring to a LocalStack S3 API; the service fingerprint and MinIO admin output identify MinIO, so do not reproduce LocalStack.
+- Host/runtime observations: Ubuntu 25.04, Ruby 3.3.7, Nginx 1.26.3, OpenSSH 9.9p1, Facter 4.10.0. The Rails service runs as `trivia` from `/opt/factsapp` and binds `127.0.0.1:3000`; Nginx proxies public HTTP to it. MinIO listens on TCP/54321 and redirects its root console to TCP/9001.
 - Reproduce the observed MinIO API on TCP/54321 and the console redirect to TCP/9001. Expose only 22, 80 and 54321. Nginx proxies `/randomfacts/` to the MinIO bucket and denies listing at the bare prefix.
 
 ## Intended single-container topology
@@ -80,6 +81,7 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 - https://github.com/advisories/GHSA-vgv8-5cpj-qj2f
 - https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z
 - https://github.com/puppetlabs/facter/releases/tag/4.10.0
+- https://blnknlights.github.io/htb/machines/easy/facts/facts.html (independent MinIO `mcli admin info` version observation)
 - https://www.ruby-lang.org/en/news/2025/01/15/ruby-3-3-7-released/
 
 
@@ -100,4 +102,4 @@ MinIO is pinned to \`RELEASE.2025-09-07T16-13-09Z\` (Go 1.24.2 build); its API l
 
 CVE-2026-1776 is tracked as a separate authenticated S3-uploader file-read alternative. CVE-2024-46987 concerns a distinct local-uploader path and is not the primary attack path.
 
-The bootstrap includes a real Camaleon application, real MinIO, OpenSSH and Facter. Build and player-side acceptance are pending; no PR, GHCR publication or Worker deployment is claimed.
+The implementation has not yet been bootstrapped. The research branch currently contains the plan and catalog selection only. Next is to add the real Camaleon host application, MinIO, OpenSSH, Nginx and Facter into one target image, then run a build and independent player-side acceptance. No PR, GHCR publication or Worker deployment is claimed.
