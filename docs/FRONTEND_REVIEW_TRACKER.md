@@ -96,7 +96,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Sau | PR #224 verifies Request Baskets and Maltrail normal workflows; complete page/navigation review remains. |
 | Shared | PR #237 verifies storefront, catalogue, search, cart and checkout business; complete visual/navigation review remains. |
 | Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download; complete page/navigation review remains. |
-| Soulmate | Independent full-stack desktop Chromium review added on `audit/main-frontend-review`. Covers the PHP dating-site registration/login/dashboard/profile/logout flow, input and image-upload validation, session enforcement and the real CrushFTP WebInterface login page. Workflow [#47738316314](https://github.com/10010100111000/AttackBoxModule/actions/runs/47738316314) is building the complete CrushFTP-containing image; browser scope is desktop-only. |
+| Soulmate | Independent full-stack desktop Chromium review added on `audit/main-frontend-review`. Covers the PHP dating-site registration/login/dashboard/profile/logout flow, input and image-upload validation, session enforcement and the real CrushFTP WebInterface login page. The first browser run successfully built the full target, passed health and CrushFTP host checks, and completed registration/login/dashboard navigation. Screenshot inspection found the dashboard account details were concatenated because `.profile-details` had no layout styling; added a four-row flex/grid treatment. The test now checks interests/bio/phone through their form values rather than searching input values in body text. Desktop-only rerun [#47739245309](https://github.com/10010100111000/AttackBoxModule/actions/runs/47739245309) is pending. |
  
 ## Not reviewed — 5
 
