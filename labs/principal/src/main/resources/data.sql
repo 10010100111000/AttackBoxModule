@@ -23,12 +23,20 @@ SELECT 'jlee', 'Jamie Patel', 'jamie.patel@principal.corp', 'Finance', 'Financia
 WHERE NOT EXISTS (SELECT 1 FROM employees WHERE username = 'jlee');
 
 INSERT INTO employees (username, display_name, email, department, title, location, note)
-SELECT 'svc-deploy', 'Deployment Service', 'svc-deploy@principal.corp', 'DevOps', 'Automation Account', 'Internal', 'Service identity used by the deployment pipeline'
+SELECT 'svc-deploy', 'Deployment Service', 'svc-deploy@principal.corp', 'DevOps', 'Automation Account', 'Internal', 'Service account for automated deployments via SSH certificate auth.'
 WHERE NOT EXISTS (SELECT 1 FROM employees WHERE username = 'svc-deploy');
 
 INSERT INTO employees (username, display_name, email, department, title, location, note)
 SELECT 'auditor', 'Taylor Brooks', 'auditor@principal.corp', 'IT Security', 'Compliance Auditor', 'New York', 'Performs quarterly access reviews'
 WHERE NOT EXISTS (SELECT 1 FROM employees WHERE username = 'auditor');
+
+UPDATE employees SET account_role = 'admin' WHERE username = 'admin';
+UPDATE employees SET account_role = 'employee' WHERE username = 'analyst';
+UPDATE employees SET account_role = 'manager' WHERE username = 'manager';
+UPDATE employees SET account_role = 'employee' WHERE username IN ('sarah', 'michael', 'jlee', 'auditor');
+UPDATE employees SET account_role = 'deployer',
+    note = 'Service account for automated deployments via SSH certificate auth.'
+WHERE username = 'svc-deploy';
 
 INSERT INTO announcements (id, title, body, published_on)
 SELECT 1, 'Quarterly access review', 'Department owners should review active application access and report stale assignments to IT Security.', DATE '2026-12-01'

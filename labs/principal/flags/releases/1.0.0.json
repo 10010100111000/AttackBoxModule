@@ -1,0 +1,15 @@
+{
+  "lab": "principal",
+  "version": "1.0.0",
+  "flags": {
+    "web": "TTP{principal_jwe_plainjwt_admin_2026}",
+    "user": "TTP{p7m4k2r6v5c3x2n7}",
+    "root": "TTP{r6n3q7v2m5c4p7x2}"
+  },
+  "locations": {
+    "web": "Administrator-only identity security audit record returned by GET /api/settings",
+    "user": "/home/svc-deploy/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "The 0.1.0 Web-only release remains immutable. Release 1.0.0 extends the same target with real OpenSSH access and SSH CA privilege escalation."
+}
