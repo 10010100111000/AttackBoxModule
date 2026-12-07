@@ -161,7 +161,7 @@ jobs:
           docker logs principal-patched
           exit 1
 
-      - name: Verify patched version rejects the exact PlainJWT attack
+      - name: Verify patched version rejects the exact raw-claims JWE
         run: |
           EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
           EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
