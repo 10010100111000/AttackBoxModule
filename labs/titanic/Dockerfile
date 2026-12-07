@@ -2,7 +2,7 @@ FROM ubuntu:22.04 AS build
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl python3 python3-pip && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt /tmp/requirements.txt
-RUN python3 -m pip install --no-cache-dir --no-compile --prefix=/install -r /tmp/requirements.txt && rm -f /tmp/requirements.txt
+RUN python3 -m pip install --no-cache-dir --no-compile --target=/install -r /tmp/requirements.txt && rm -f /tmp/requirements.txt
 RUN mkdir -p /opt/app \
  && curl -fsSL --retry 3 https://github.com/go-gitea/gitea/releases/download/v1.22.1/gitea-1.22.1-linux-amd64 -o /usr/local/bin/gitea \
  && chmod 0755 /usr/local/bin/gitea \
@@ -11,7 +11,7 @@ RUN mkdir -p /opt/app \
  && chmod 0755 /opt/app/ImageMagick-d775d2a-gcc-x86_64.AppImage
 
 FROM ubuntu:22.04 AS runtime
-ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/python
 RUN apt-get update && apt-get install -y --no-install-recommends apache2 cron curl ca-certificates git sqlite3 openssh-server python3 util-linux tini libfuse2 libfontconfig1 libx11-6 libxext6 libxrender1 libxcb1 libxau6 libxdmcp6 libglib2.0-0 libharfbuzz0b libfribidi0 libjpeg-turbo8 libpng16-16 libtiff5 libwebp7 libheif1 libopenjp2-7 liblcms2-2 liblqr-1-0 libfftw3-double3 libgomp1 libxml2 \
  && rm -rf /var/lib/apt/lists/* \
  && a2enmod proxy proxy_http headers rewrite \
@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends apache2 cron cu
  && printf 'developer:25282528\n' | chpasswd \
  && mkdir -p /run/sshd /run/apache2 /var/lock/apache2 /opt/app /opt/titanic/flags /opt/scripts /home/developer/gitea/custom/conf /home/developer/gitea/data/gitea /home/developer/gitea/data/git/repositories /usr/local/lib/titanic /usr/local/share/titanic/docker-config \
  && chmod 0755 /home/developer
-COPY --from=build /install /usr/local
+COPY --from=build /install /opt/python
 COPY --from=build /usr/local/bin/gitea /usr/local/bin/gitea
 COPY --from=build /opt/app/ImageMagick-d775d2a-gcc-x86_64.AppImage /opt/app/ImageMagick-d775d2a-gcc-x86_64.AppImage
 COPY app.py /opt/app/app.py
