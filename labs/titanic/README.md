@@ -22,7 +22,7 @@ The target is one Ubuntu 22.04 Docker image and one target container. Apache, Fl
 - The booking form creates JSON tickets. The original `/download` handler uses `os.path.join(TICKETS_DIR, ticket)` without constraining the supplied path, enabling local file reads.
 - Gitea 1.22.1 hosts public `flask-app` and `docker-config` repositories. The latter discloses the persistent data mount. The SQLite database is `/home/developer/gitea/data/gitea/gitea.db`.
 - Gitea's configured password hash is `pbkdf2$50000$50`: PBKDF2-HMAC-SHA256, 50,000 iterations and a 50-byte derived key. The implementation uses the stored salt string bytes and hex-encodes the derived key.
-- The root-owned scheduled task runs `/opt/scripts/identify_images.sh` from `/opt/app/static/assets/images`, a directory writable by `developer`.
+- The root-owned scheduled task runs `/opt/scripts/identify_images.sh` from `/opt/app/static/assets/images`, a directory owned by `root:developer` with group-write permission for `developer`.
 - The observed ImageMagick build is `7.1.1-35 Q16-HDRI x86_64 1bfce2a62:20240713`. CVE-2024-41817 is specific to the AppImage wrapper's empty `LD_LIBRARY_PATH` / `MAGICK_CONFIGURE_PATH` entries. A distribution package with the same version is not equivalent.
 
 Ubuntu 22.04 Jammy is the implementation baseline. The exact original `/etc/os-release` was not independently recovered; the version is supported by package fingerprints and a separate writeup that directly records Ubuntu 22.04.5.
