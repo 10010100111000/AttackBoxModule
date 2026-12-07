@@ -36,7 +36,7 @@ runuser -u trivia -- env \
 ssh-keygen -A
 chmod 0600 /home/trivia/.ssh/authorized_keys
 chown -R trivia:trivia /home/trivia/.ssh
-/usr/sbin/sshd -D -e &
+/usr/sbin/sshd -f /etc/ssh/sshd_config -D -e &
 SSHD_PID=$!
 
 runuser -u trivia -- env \
