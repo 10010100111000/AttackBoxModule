@@ -99,6 +99,7 @@ jobs:
 
       - name: Restart target and verify persisted application data
         run: |
+          before_ca="$(docker exec principal-vulnerable cat /opt/principal/ssh/ca.pub)"
           docker restart principal-vulnerable
           for attempt in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
@@ -109,6 +110,9 @@ jobs:
           curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok
           nc -z 127.0.0.1 2222
           docker exec principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
+          after_ca="$(docker exec principal-vulnerable cat /opt/principal/ssh/ca.pub)"
+          test "$before_ca" = "$after_ca"
+          echo "PASS: per-instance SSH CA persists across container restart"
           python labs/principal/tests/persistence.py
 
       - name: Re-run the full player chain after restart
