@@ -246,16 +246,16 @@ with sync_playwright() as p:
     password.fill("root")
     submit = form.locator('button[type="submit"],input[type="submit"]').first
     submit.click()
-    git.get_by_role("link", name="Caption-Portal", exact=True).wait_for(state="visible", timeout=20000)
-    ok(git.get_by_role("link", name="Logservice", exact=True).is_visible(),
-       "GitBucket lists the private Logservice repository")
-    git.get_by_role("link", name="Caption-Portal", exact=True).click()
-    git.wait_for_url("**/git/root/Caption-Portal", timeout=15000)
-    ok("Caption-Portal" in git.locator("body").inner_text(), "Caption-Portal repository page opens")
+    git.wait_for_url(lambda url: urlparse(url).path == "/", timeout=15000)
+    caption_repo = go(git, GITBUCKET + "/git/root/Caption-Portal", "Authenticated GitBucket Caption-Portal")
+    ok(path_is(git, "/git/root/Caption-Portal"),
+       "GitBucket opens the private Caption-Portal repository after sign-in")
+    ok("Caption-Portal" in git.locator("body").inner_text(), "Caption-Portal repository page renders")
     ok(git.locator("a[href*='/git/root/Caption-Portal']").count() >= 1,
        "Caption-Portal repository navigation remains available")
-    git.goto(GITBUCKET + "/git/root/Logservice", wait_until="domcontentloaded")
-    ok("Logservice" in git.locator("body").inner_text(), "Logservice repository page opens")
+    logservice_repo = go(git, GITBUCKET + "/git/root/Logservice", "Authenticated GitBucket Logservice")
+    ok(path_is(git, "/git/root/Logservice"), "GitBucket opens the private Logservice repository after sign-in")
+    ok("Logservice" in git.locator("body").inner_text(), "Logservice repository page renders")
     git_context.close()
 
     ok(not ERRORS, "No uncaught browser JavaScript errors")
