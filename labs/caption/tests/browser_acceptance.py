@@ -141,7 +141,11 @@ with sync_playwright() as p:
     session_before = any(cookie["name"] == "session" and cookie["value"] for cookie in cookies_before)
     print("SUPPORT_SESSION_BEFORE", [cookie["name"] for cookie in cookies_before], flush=True)
     ok(session_before, "Margo browser session cookie exists before support submission")
-    with page.expect_response(lambda response: response.url.endswith("/support") and response.request.method == "POST", timeout=15000) as ticket_response:
+    with page.expect_response(lambda response: response.url.endswith("/support") and response.request.method == "POST", timeout=15000) as ticket_response, page.expect_response(
+        lambda response: response.request.method == "GET"
+        and urlparse(response.url).path.startswith("/support/tickets/"),
+        timeout=15000,
+    ) as ticket_detail_response:
         page.get_by_role("button", name="Create support ticket", exact=True).click()
     ticket_post = ticket_response.value
     ticket_location = ticket_post.headers.get("location", "")
@@ -149,17 +153,12 @@ with sync_playwright() as p:
     ok(ticket_post.status == 302
        and urlparse(ticket_location).path.startswith("/support/tickets/"),
        "Support ticket POST redirects to its detail page")
-    with page.expect_response(
-        lambda response: response.request.method == "GET"
-        and urlparse(response.url).path.startswith("/support/tickets/"),
-        timeout=15000,
-    ) as ticket_detail_response:
-        page.wait_for_url(
-            lambda url: urlparse(url).path.startswith("/support/tickets/")
-            or urlparse(url).path == "/login",
-            timeout=15000,
-        )
     detail_response = ticket_detail_response.value
+    page.wait_for_url(
+        lambda url: urlparse(url).path.startswith("/support/tickets/")
+        or urlparse(url).path == "/login",
+        timeout=15000,
+    )
     ticket_path = urlparse(page.url).path
     ticket_heading = page.locator("main h1").inner_text().strip()
     print("SUPPORT_TICKET_DETAIL", detail_response.status,
