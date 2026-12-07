@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "9d2585f18a7f3c64627d1242eace3c3b8bd12db7",
+  "main_snapshot_commit": "0857781684e0f37a95a40ccc2054a6b434a46c87",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2798,6 +2798,48 @@
       ]
     },
     {
+      "id": "principal",
+      "path": "labs/principal",
+      "track": "web",
+      "provisional_difficulty": "intermediate",
+      "primary_category": "auth_session",
+      "secondary_categories": [],
+      "validated_skills": [
+        "jwt.claim-validation",
+        "jwt.nested-signature-validation"
+      ],
+      "implemented_skills": [
+        "jwt.claim-validation",
+        "jwt.nested-signature-validation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
+      "note": "One Linux Docker target and one Web Challenge. Real pac4j-jwt 6.0.3 JwtAuthenticator accepts a JWE whose plaintext is attacker-controlled raw JSON claims; the protected settings API returns the versioned Web Flag. The same player-side test rejects the forged JWE on pac4j-jwt 6.3.3. Normal user/manager role boundaries, profile persistence, public JWKS, no direct Flag route and restart persistence and post-restart protected Flag retrieval all passed. Original HTB application source was not located; UI/business logic are reconstructed. Version-range discrepancy (HTB fingerprint/independent PoC 6.0.3 vs GitHub Advisory Maven range starting at 6.0.4.1) is documented in README.",
+      "variant_profile": {
+        "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3",
+        "initial_discovery": "Employee portal login -> inspect client routes and public JWKS endpoint -> identify pac4j-jwt version",
+        "key_constraint_or_mechanism": "JWE decryption accepts raw JSON claims as plaintext where the inner SignedJWT signature verification path is skipped; attacker-controlled subject/role becomes an authenticated Profile",
+        "attack_path": "Public JWKS -> create JWE with raw claims JSON plaintext -> real JwtAuthenticator accepts admin identity -> protected settings API -> Web Flag",
+        "incremental_learning_value": "JWT/JWE boundary, signature verification and identity/role claim trust; not algorithm confusion or weak-secret cracking",
+        "confidence": "single_target_real_pac4j_jwt_6_0_3_raw_claims_jwe_player_path_e2e_and_6_3_3_patched_control_passed"
+      },
+      "skill_mapping_stage": "single_target_jwe_raw_claims_admin_auth_bypass_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/principal-e2e.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
+      "e2e_ci_commit": "05c170f4cb05127add4d5470c01000c3d778a595",
+      "e2e_ci_type": "dedicated_lab_full_chain"
+    },
+    {
       "id": "race",
       "path": "labs/race",
       "track": "web",
@@ -3478,6 +3520,56 @@
       "e2e_ci_commit": "b5e730673bbd0ee29e724c65e76f3d0fb6beb8d8"
     },
     {
+      "id": "yummy",
+      "path": "labs/yummy",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "jwt",
+      "secondary_categories": [
+        "file_read",
+        "sqli",
+        "information_disclosure",
+        "auth_session"
+      ],
+      "validated_skills": [
+        "file_read.path-traversal",
+        "sqli.file-operations",
+        "sqli.stacked-query",
+        "jwt.claim-validation"
+      ],
+      "implemented_skills": [
+        "file_read.path-traversal",
+        "sqli.file-operations",
+        "sqli.stacked-query",
+        "jwt.claim-validation"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
+      "note": "HTB Yummy single-container reconstruction. Independent HTTP player E2E verified authenticated export path traversal and source disclosure; live RSA modulus factorization and RS256 administrator forgery; admin sort-parameter stacked SQL injection and MySQL FILE/OUTFILE writes; mysql cron fixer and MySQL Flag; www-data backup cron and Mercurial revlog credential; QA SSH/User Flag; Mercurial hook as dev; sudo rsync SetUID preservation and exact Root Flag. Do not map weak RSA factorization to jwt.weak-secret (symmetric).",
+      "variant_profile": {
+        "technology": "Ubuntu 24.04, Caddy 2.8.4, Flask/Gunicorn, Oracle MySQL 8.0.46, OpenSSH, cron, Mercurial, rsync",
+        "initial_discovery": "Restaurant reservation and calendar export application",
+        "key_constraint_or_mechanism": "Second-request path traversal in ICS export; RSA private-key recovery from a deliberately tiny prime factor; administrator sort-parameter stacked SQL injection with MySQL FILE privilege",
+        "attack_path": "Reservation export traversal -> source disclosure -> RSA factorization -> RS256 admin JWT -> SQLi/OUTFILE -> mysql cron -> www-data backup -> Mercurial credential -> QA SSH -> dev hook -> sudo rsync SetUID -> root",
+        "incremental_learning_value": "Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage.",
+        "confidence": "full_single_container_player_path_four_flags_verified"
+      },
+      "skill_mapping_stage": "four_flag_independent_http_and_ssh_player_e2e_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/yummy-validation.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
+      "e2e_ci_commit": "97d7cf4179894976106d5c5643aecfc5e9dbb8e6"
+    },
+    {
       "id": "zipping",
       "path": "labs/zipping",
       "track": "web",
@@ -3529,56 +3621,6 @@
       "e2e_ci_workflow": ".github/workflows/zipping-e2e.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46248323921",
       "e2e_ci_commit": "608bad731ce0a687885f170f1a9382687f185783"
-    },
-    {
-      "id": "yummy",
-      "path": "labs/yummy",
-      "track": "web",
-      "provisional_difficulty": "hard",
-      "primary_category": "jwt",
-      "secondary_categories": [
-        "file_read",
-        "sqli",
-        "information_disclosure",
-        "auth_session"
-      ],
-      "validated_skills": [
-        "file_read.path-traversal",
-        "sqli.file-operations",
-        "sqli.stacked-query",
-        "jwt.claim-validation"
-      ],
-      "implemented_skills": [
-        "file_read.path-traversal",
-        "sqli.file-operations",
-        "sqli.stacked-query",
-        "jwt.claim-validation"
-      ],
-      "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
-      "note": "HTB Yummy single-container reconstruction. Independent HTTP player E2E verified authenticated export path traversal and source disclosure; live RSA modulus factorization and RS256 administrator forgery; admin sort-parameter stacked SQL injection and MySQL FILE/OUTFILE writes; mysql cron fixer and MySQL Flag; www-data backup cron and Mercurial revlog credential; QA SSH/User Flag; Mercurial hook as dev; sudo rsync SetUID preservation and exact Root Flag. Do not map weak RSA factorization to jwt.weak-secret (symmetric).",
-      "variant_profile": {
-        "technology": "Ubuntu 24.04, Caddy 2.8.4, Flask/Gunicorn, Oracle MySQL 8.0.46, OpenSSH, cron, Mercurial, rsync",
-        "initial_discovery": "Restaurant reservation and calendar export application",
-        "key_constraint_or_mechanism": "Second-request path traversal in ICS export; RSA private-key recovery from a deliberately tiny prime factor; administrator sort-parameter stacked SQL injection with MySQL FILE privilege",
-        "attack_path": "Reservation export traversal -> source disclosure -> RSA factorization -> RS256 admin JWT -> SQLi/OUTFILE -> mysql cron -> www-data backup -> Mercurial credential -> QA SSH -> dev hook -> sudo rsync SetUID -> root",
-        "incremental_learning_value": "Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage.",
-        "confidence": "full_single_container_player_path_four_flags_verified"
-      },
-      "skill_mapping_stage": "four_flag_independent_http_and_ssh_player_e2e_passed",
-      "manual_validation": {
-        "status": "not_reviewed",
-        "commit": null,
-        "reviewer": null,
-        "reviewed_at": null,
-        "scope": null,
-        "evidence": [],
-        "failure_reason": null
-      },
-      "e2e_ci_status": "passed",
-      "e2e_ci_workflow": ".github/workflows/yummy-validation.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789",
-      "e2e_ci_commit": "97d7cf4179894976106d5c5643aecfc5e9dbb8e6"
     }
   ],
   "backlog": [

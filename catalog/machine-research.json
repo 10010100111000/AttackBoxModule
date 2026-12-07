@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-07",
+  "updated_on": "2026-12-08",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -69,8 +69,9 @@
       },
       "by_status": {
         "candidate_recorded": 84,
-        "not_reviewed": 211,
-        "existing_lab": 45
+        "not_reviewed": 210,
+        "existing_lab": 45,
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -102,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "HTB Yummy PR #251 has been merged into main and published to GHCR. HTB Oouch PR #249 remains open for review. No next Lab has been selected; wait for the user's next selection.",
+    "note": "Principal is the active single-Lab task on lab/htb-principal. Vulnerable and patched player-path E2E, post-restart Flag retrieval, immutable Flag consistency, generated writeup and Web coverage checks all passed in CI run 47890188111; ready for one consolidated PR.",
     "items": [
       {
         "platform": "htb",
@@ -417,6 +418,22 @@
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-b788d5e199ea",
         "image_digest": "sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
+      },
+      {
+        "platform": "htb",
+        "id": "principal",
+        "name": "Principal",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "branch": "lab/htb-principal",
+        "scope": "single_target_web_jwt_authentication_bypass",
+        "source_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
+        "intended_stages": [
+          "Public JWKS -> genuine pac4j-jwt 6.0.3 JWE with raw JSON claims plaintext accepts attacker-controlled admin identity -> protected security audit Web Flag",
+          "Same forged JWE rejected by pac4j-jwt 6.3.3 patched control"
+        ],
+        "merge_status": "ready_for_pr",
+        "note": "One Linux Docker target and one focused Web Challenge. Full player-path E2E, protected Flag retrieval, post-restart FlagVault rehydration/retrieval, and patched 6.3.3 control passed CI run 47890188111. Generated Challenge writeup and Web coverage checks passed. Original HTB application source not located; application UI/business logic reconstructed. Awaiting one consolidated PR."
       }
     ],
     "selected_next_new_lab": "oouch",
@@ -487,13 +504,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Mar 2026",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
         "priority": null,
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected and implemented to fill JWT/JWE nested-signature validation coverage. One Linux Docker target and one Web Challenge. The genuine pac4j-jwt 6.0.3 raw-claims JWE authentication bypass and 6.3.3 patched rejection passed independent player-path CI. Original HTB application source was not located; UI/business logic are reconstructed. Branch lab/htb-principal; final post-restart Flag retrieval regression is being added before PR.",
         "tags": [
           "ubuntu",
           "spring-boot",
@@ -13483,16 +13500,24 @@
   },
   "selected_next_new_lab": {
     "platform": "htb",
-    "id": "expressway",
-    "name": "Expressway",
-    "branch": "lab/htb-expressway-final",
+    "id": "principal",
+    "name": "Principal",
+    "branch": "lab/htb-principal",
     "status": "e2e_passed_pending_merge",
-    "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
-    "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; faithful single-machine Linux reconstruction with two fixed Flags.",
+    "source_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
+    "rationale": "Fill the validated JWT/JWE authentication gap with the genuine pac4j-jwt CVE-2026-29000 behavior; one focused Web target, one Flag and a patched-version control.",
     "evidence": {
-      "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
-      "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
-      "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
+      "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111"
     }
+  },
+  "active_lab": {
+    "id": "principal",
+    "branch": "lab/htb-principal",
+    "status": "e2e_passed_pending_merge",
+    "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
+    "challenges": [
+      "principal-jwt-auth"
+    ],
+    "note": "The genuine pac4j-jwt 6.0.3 raw-claims JWE player path, protected Web Flag retrieval, post-restart FlagVault rehydration and 6.3.3 patched control passed CI run 47890188111. Generated Challenge writeup and Web coverage reports also passed. One consolidated PR is ready; no merge or GHCR publication yet."
   }
 }
