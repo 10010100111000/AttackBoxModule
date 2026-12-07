@@ -9,15 +9,24 @@ BASE = os.environ.get("SAU_BASE_URL", "http://sau-target:55555").rstrip("/")
 BASKET = "frontend-review"
 ARTIFACTS = Path("artifacts")
 ARTIFACTS.mkdir(exist_ok=True)
+CHECKS = []
 
 
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
+    CHECKS.append(message)
+    print("PASS:", message, flush=True)
 
 
 def screenshot(page, name):
     page.screenshot(path=str(ARTIFACTS / name), full_page=True)
+
+
+def check_layout(page, label):
+    metrics = page.evaluate("() => ({viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth})")
+    require(metrics["document"] <= metrics["viewport"] + 4 and metrics["body"] <= metrics["viewport"] + 4,
+            label + " fits the 1440px desktop viewport")
 
 
 with sync_playwright() as playwright:
@@ -44,6 +53,7 @@ with sync_playwright() as playwright:
         form = page.locator("form#create_basket")
         require(form.count() == 1 and form.is_visible(), "Native create-basket form is missing")
         require(page.locator("#basket_name").is_visible(), "Basket name field is missing")
+        check_layout(page, "Request Baskets homepage")
         screenshot(page, "sau-request-baskets-home-desktop.png")
 
         page.locator("#basket_name").fill(BASKET)
@@ -70,6 +80,7 @@ with sync_playwright() as playwright:
         require(page.locator("#config").is_visible(), "Basket settings action is missing")
         require(page.locator("#requests_count").inner_text().strip().startswith("0"),
                 "New basket request count is not zero")
+        check_layout(page, "Request Baskets empty basket")
         screenshot(page, "sau-request-basket-empty-desktop.png")
 
         # Configure the real forwarding behavior through the native Settings dialog.
@@ -95,6 +106,7 @@ with sync_playwright() as playwright:
                 and config.get("expand_path") is True
                 and config.get("capacity") == 200,
                 "Saved basket forwarding configuration is incorrect")
+        check_layout(page, "Request Baskets configured basket")
         screenshot(page, "sau-request-basket-configured-desktop.png")
 
         # The native basket path must serve the real loopback-only Maltrail app.
@@ -107,6 +119,7 @@ with sync_playwright() as playwright:
         require(page.locator("#login_link").count() == 1, "Maltrail native login control is missing")
         require(page.locator("#main_container").count() == 1, "Maltrail dashboard container is missing")
         page.wait_for_load_state("networkidle", timeout=20000)
+        check_layout(page, "Maltrail login")
         page.screenshot(path=str(ARTIFACTS / "sau-maltrail-login-desktop.png"), full_page=True)
 
         # Maltrail 0.53 opens its native login dialog when the basket-forwarded
@@ -140,6 +153,7 @@ with sync_playwright() as playwright:
         require(page.locator("#filter").is_visible(), "Maltrail dashboard search field is missing")
         require(any("/css/" in url for url in stylesheet_responses),
                 "Maltrail local stylesheet assets did not load through the basket")
+        check_layout(page, "Maltrail dashboard")
         screenshot(page, "sau-maltrail-dashboard-desktop.png")
 
         # Return to Request Baskets and verify that forwarded HTTP traffic is
@@ -154,6 +168,7 @@ with sync_playwright() as playwright:
                 "Forwarded requests are not visible in basket history")
         require("[GET]" in page.locator("#requests").inner_text(),
                 "Basket history is missing the forwarded Maltrail GET request")
+        check_layout(page, "Request Baskets request history")
         screenshot(page, "sau-request-basket-history-desktop.png")
 
         with page.expect_response(
@@ -169,9 +184,12 @@ with sync_playwright() as playwright:
         )
         require(page.locator("#empty_basket").is_visible(),
                 "Basket empty state did not return after deleting requests")
+        check_layout(page, "Request Baskets cleared basket")
         screenshot(page, "sau-request-basket-cleared-desktop.png")
 
         require(not page_errors, "Uncaught browser errors: " + "; ".join(page_errors))
-        print("PASS: desktop Request Baskets create/configure/history/delete, Maltrail forwarded login and dashboard")
+        report = ["Sau independent desktop Chromium review", "Viewport: 1440x1000", "Scope: Request Baskets create/configure/forward/history/delete and Maltrail native login/dashboard", "", *["PASS: " + item for item in CHECKS], "Total checks: " + str(len(CHECKS)), "Result: PASS"]
+        (ARTIFACTS / "sau-desktop-review-report.txt").write_text("\\n".join(report) + "\\n", encoding="utf-8")
+        print("SAU DESKTOP REVIEW PASS", len(CHECKS), "checks", flush=True)
     finally:
         browser.close()
