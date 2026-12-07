@@ -18,6 +18,10 @@ on:
       - ".github/workflows/titanic-e2e.yml"
   workflow_dispatch:
 
+concurrency:
+  group: titanic-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
