@@ -78,11 +78,12 @@ with sync_playwright() as playwright:
                 "Create Basket modal shows its success state")
         token = page.locator("#created_message_text mark").inner_text().strip()
         require(len(token) >= 20, "Created basket token is visible")
+        page.locator("#created_message_text mark").evaluate("(el) => { el.textContent = '[redacted]'; }")
         screenshot(page, "sau-request-baskets-created-desktop.png")
 
         page.locator("#basket_link").click()
         page.wait_for_url(re.compile(re.escape(BASE) + r"/web/basket\.html\?name=" + BASKET),
-                          timeout=15000)
+                          wait_until="domcontentloaded", timeout=15000)
         require(BASKET in page.title(), "Basket detail title is correct")
         require(page.locator("#empty_basket").is_visible(), "New basket empty state is visible")
         require(page.locator("#config").is_visible(), "Basket settings action is visible")
