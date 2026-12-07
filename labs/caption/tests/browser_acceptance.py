@@ -26,6 +26,9 @@ def go(page, url, label):
     ok(response is not None and response.status == 200, label + " returns HTTP 200")
     return response
 
+def path_is(page, expected):
+    return urlparse(page.url).path == expected
+
 
 def shot(page, name):
     page.screenshot(path=str(OUT / name), full_page=True)
