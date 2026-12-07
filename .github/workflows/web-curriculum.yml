@@ -121,6 +121,10 @@ on:
     paths:
       - "catalog/web-competencies.json"
       - "catalog/web-curriculum.json"
+      - "labs/titanic/**"
+      - "challenges/titanic-web/**"
+      - "challenges/titanic-linux/**"
+      - ".github/workflows/titanic-e2e.yml"
       - "labs/shared/**"
       - "challenges/integrated/shared/**"
       - "challenges/sql-injection/shared-cookie/**"
