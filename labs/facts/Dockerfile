@@ -1,0 +1,128 @@
+FROM ruby:3.3.7-bookworm AS build
+
+ARG CAMAELEON_COMMIT=c3292fef7a84543a65584cab654a39b25bc7f523
+ARG MINIO_RELEASE=RELEASE.2025-09-07T16-13-09Z
+ARG MC_RELEASE=RELEASE.2025-08-13T08-35-41Z
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential git curl ca-certificates pkg-config \
+    libsqlite3-dev libyaml-dev libffi-dev libxml2-dev libxslt1-dev \
+    zlib1g-dev libssl-dev libpam0g-dev libedit-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-9.9p1.tar.gz -o /tmp/openssh.tar.gz \
+ && actual="$(openssl dgst -sha256 -binary /tmp/openssh.tar.gz | base64 -w0)" \
+ && test "$actual" = "s0P7zb/4fxWxmG5uFdbU/Jp9NgZr5rf7UHCHuo+WbAI=" \
+ && mkdir /tmp/openssh && tar -xzf /tmp/openssh.tar.gz -C /tmp/openssh --strip-components=1 \
+ && cd /tmp/openssh \
+ && ./configure --prefix=/usr --sysconfdir=/etc/ssh --with-pam --with-privsep-path=/run/sshd --with-privsep-user=sshd \
+ && make -j2 && make install \
+ && rm -rf /tmp/openssh /tmp/openssh.tar.gz
+
+RUN set -eu; \
+    minio_url="https://github.com/minio/minio/releases/download/${MINIO_RELEASE}/minio.linux-amd64.${MINIO_RELEASE}"; \
+    mc_url="https://github.com/minio/mc/releases/download/${MC_RELEASE}/mc.linux-amd64.${MC_RELEASE}"; \
+    curl -fsSL "$minio_url" -o /usr/local/bin/minio; \
+    curl -fsSL "$minio_url.sha256sum" -o /tmp/minio.sha256sum; \
+    expected="$(awk '{print $1}' /tmp/minio.sha256sum)"; \
+    actual="$(sha256sum /usr/local/bin/minio | awk '{print $1}')"; \
+    test "$expected" = "$actual"; \
+    curl -fsSL "$mc_url" -o /usr/local/bin/mc; \
+    curl -fsSL "$mc_url.sha256sum" -o /tmp/mc.sha256sum; \
+    expected="$(awk '{print $1}' /tmp/mc.sha256sum)"; \
+    actual="$(sha256sum /usr/local/bin/mc | awk '{print $1}')"; \
+    test "$expected" = "$actual"; \
+    chmod 0755 /usr/local/bin/minio /usr/local/bin/mc; \
+    rm -f /tmp/minio.sha256sum /tmp/mc.sha256sum
+
+RUN git clone https://github.com/owen2345/camaleon-cms.git /opt/camaleon-cms \
+ && cd /opt/camaleon-cms \
+ && git checkout "$CAMAELEON_COMMIT" \
+ && test "$(ruby -e "require './lib/camaleon_cms/version'; print CamaleonCms::VERSION")" = "2.9.0"
+
+RUN gem install rails -v 8.0.1 --no-document \
+ && rails _8.0.1_ new /opt/factsapp --database=sqlite3 \
+      --skip-javascript --skip-hotwire --skip-action-mailer --skip-action-mailbox \
+      --skip-action-text --skip-active-storage --skip-test --skip-system-test \
+      --skip-bundle --force
+
+WORKDIR /opt/factsapp
+RUN printf '\n# Pinned vulnerable CMS source for the Facts training target.\ngem "camaleon_cms", path: "/opt/camaleon-cms"\ngem "non-digest-assets", "2.5.0"\ngem "sprockets-rails", ">= 3.5.2"\n' >> Gemfile \
+ && bundle config set path vendor/bundle \
+ && bundle install \
+ && bundle exec rails generate camaleon_cms:install
+
+COPY config/system.json /opt/factsapp/config/system.json
+COPY config/initializers/facts_lab.rb /opt/factsapp/config/initializers/facts_lab.rb
+COPY config/database.yml /opt/factsapp/config/database.yml
+COPY scripts/bootstrap-cms.rb /opt/factsapp/scripts/bootstrap-cms.rb
+
+RUN bundle exec rake camaleon_cms:generate_migrations \
+ && mkdir -p /opt/facts-seed \
+ && ssh-keygen -q -t ed25519 -a 64 -N "dragonballz" -C "trivia@facts.htb" -f /opt/facts-seed/id_ed25519 \
+ && chmod 0600 /opt/facts-seed/id_ed25519
+
+FROM nginx:1.26.3-bookworm AS nginx
+
+FROM ruby:3.3.7-bookworm AS runtime
+ENV RAILS_ENV=production \
+    RACK_ENV=production \
+    SECRET_KEY_BASE=ttp-facts-lab-static-secret-key-base-not-for-production \
+    BUNDLE_WITHOUT=development:test \
+    BUNDLE_PATH=/opt/factsapp/vendor/bundle \
+    HOME=/root
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl tini sudo util-linux passwd procps \
+    libsqlite3-0 libyaml-0-2 libffi8 libxml2 libxslt1.1 \
+    zlib1g libssl3 libpam0g libedit2 imagemagick \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --gid 1001 trivia \
+ && useradd --uid 1001 --gid trivia --create-home --home-dir /home/trivia --shell /bin/bash trivia \
+ && groupadd --gid 1002 william \
+ && useradd --uid 1002 --gid william --create-home --home-dir /home/william --shell /bin/bash william \
+ && groupadd --system minio \
+ && useradd --system --gid minio --home-dir /var/lib/minio --create-home --shell /usr/sbin/nologin minio \
+ && useradd --system --no-create-home --shell /usr/sbin/nologin sshd \
+ && mkdir -p /run/sshd /run/nginx /var/log/nginx /var/lib/minio /var/lib/minio-data \
+      /opt/facts-seed /opt/factsapp/storage /home/trivia/.ssh /etc/sudoers.d \
+ && chmod 0700 /home/trivia/.ssh
+
+COPY --from=nginx /usr/sbin/nginx /usr/sbin/nginx
+COPY --from=build /usr/bin/ssh /usr/bin/ssh
+COPY --from=build /usr/bin/ssh-keygen /usr/bin/ssh-keygen
+COPY --from=build /usr/bin/ssh-keyscan /usr/bin/ssh-keyscan
+COPY --from=build /usr/bin/scp /usr/bin/scp
+COPY --from=build /usr/sbin/sshd /usr/sbin/sshd
+COPY --from=build /usr/local/bin/minio /usr/local/bin/minio
+COPY --from=build /usr/local/bin/mc /usr/local/bin/mc
+COPY --from=build /opt/camaleon-cms /opt/camaleon-cms
+COPY --from=build /opt/factsapp /opt/factsapp
+COPY --from=build /opt/facts-seed/id_ed25519 /opt/facts-seed/id_ed25519
+COPY --from=build /opt/facts-seed/id_ed25519.pub /opt/facts-seed/id_ed25519.pub
+COPY config/nginx.conf /etc/nginx/nginx.conf
+COPY support/minio-cms-policy.json /etc/minio/facts-cms-policy.json
+COPY support/logo.svg /opt/facts-seed/logo.svg
+COPY flags/user.txt /opt/facts-seed/user.txt
+COPY flags/root.txt /opt/facts-seed/root.txt
+COPY scripts/entrypoint.sh /usr/local/sbin/facts-entrypoint
+COPY scripts/seed-minio.sh /usr/local/sbin/facts-seed-minio
+
+RUN gem install facter -v 4.10.0 --no-document --bindir /usr/bin \
+ && chmod 0755 /usr/local/sbin/facts-entrypoint /usr/local/sbin/facts-seed-minio \
+ && install -o root -g trivia -m 0644 /opt/facts-seed/id_ed25519.pub /home/trivia/.ssh/authorized_keys \
+ && chmod 0600 /opt/facts-seed/id_ed25519 \
+ && chown -R trivia:trivia /opt/factsapp \
+ && chown -R minio:minio /var/lib/minio /var/lib/minio-data \
+ && printf '%s\n' 'trivia ALL=(root) NOPASSWD: /usr/bin/facter' > /etc/sudoers.d/trivia-facter \
+ && chmod 0440 /etc/sudoers.d/trivia-facter \
+ && install -o root -g william -m 0644 /opt/facts-seed/user.txt /home/william/user.txt \
+ && install -o root -g root -m 0600 /opt/facts-seed/root.txt /root/root.txt \
+ && rm -f /opt/facts-seed/user.txt /opt/facts-seed/root.txt \
+ && install -d -o root -g root -m 0700 /root/.ssh
+
+EXPOSE 22 80 54321
+HEALTHCHECK --interval=20s --timeout=5s --start-period=180s --retries=5 \
+  CMD curl -fsS http://127.0.0.1/ >/dev/null && pgrep -x minio >/dev/null && pgrep -x sshd >/dev/null
+
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/sbin/facts-entrypoint"]
