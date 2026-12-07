@@ -401,7 +401,7 @@
         "oouch-user",
         "oouch-root"
       ],
-      "note": "Run #85 passed full player-path and normal application acceptance. Main is synchronized (0 commits behind); draft PR #249 opened, not merged.",
+      "note": "PR-head Run #101 passed the full three-stage player path, normal application workflows, filesystem visibility, curriculum validation and generated writeup consistency. The target image build also passed. Draft PR #249 is open, not merged.",
       "pull_request": {
         "number": 249,
         "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
