@@ -42,7 +42,7 @@ The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the sam
 - OpenSSH on TCP/22.
 - Java application runs as UID 10001 (`principal`); sshd starts as root to provide real system-account authentication.
 - `svc-deploy` is UID 1001 and belongs to the `deployers` group.
-- SSH CA private key is root-owned, group-readable by `deployers` (0640); CA directory is root:deployers (0750).
+- SSH CA private key is root-owned, group-readable by `deployers` (0640); CA directory is root:deployers (2750, setgid) so newly generated CA files inherit the deployers group.
 - A unique RSA 4096-bit CA keypair is generated on first container start and persists across restarts in that container's writable layer; it is not baked into the shared image. SSH host keys are generated at container startup.
 - No Docker socket, host networking, privileged mode, host filesystem mount or Worker compromise is involved.
 
