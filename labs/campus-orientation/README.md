@@ -22,7 +22,7 @@
 
 容器端口：8080。只应接入隔离的 Lab 网络。
 
-**0.3.0 CI：** [Run #47704677102](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704677102) 在当前 PR 提交通过：5 项 OTP / 短信单元测试、Flag 映射、第一题默认凭据与私有通知 Flag、第二题完整跨账号手机号变更 → 密码找回 → 目标私有通知 Flag 玩家链、匿名密码找回、短信 Session 隔离、密码重置后的既有 Session 撤销、学生/财务/辅导员/现场报到角色边界、辅导员学院名单隔离、财务与现场报到名单访问拒绝、桌面 Chromium、重启持久化。实验短信收件箱无需登录，但仅按 session_hash 读取当前浏览器会话发起的测试短信。镜像 230,785,389 bytes；运行样本 17.11 MiB / 384 MiB、11 PIDs。
+**0.3.0 CI：** [Run #47704677102](https://github.com/10010100111000/AttackBoxModule/actions/runs/47704677102) 在当前 PR 提交通过：5 项 OTP / 短信单元测试、两道 Challenge 完整玩家链、匿名密码找回、短信 Session 隔离、密码重置后的既有 Session 撤销、工作人员角色/学院权限边界、桌面 Chromium 和重启持久化。实验短信收件箱仅展示当前浏览器 Session 发起的测试短信。镜像 230,785,389 bytes；运行样本 17.11 MiB / 384 MiB、11 PIDs。
 
 ## 2. 测试账号
 
