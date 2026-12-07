@@ -93,7 +93,9 @@ chmod 0644 /opt/oouch/consumer/app.py
 
 # Anonymous FTP is read-only and exposes only the project clue.
 printf 'Flask -> Consumer\nDjango -> Authorization Server\n' > /srv/ftp/project.txt
-chown -R ftp:ftp /srv/ftp
+# vsftpd refuses an anonymous chroot whose root directory is writable.
+# Keep the FTP jail owned by root; anonymous users can only read project.txt.
+chown -R root:root /srv/ftp
 chmod 0755 /srv/ftp
 chmod 0644 /srv/ftp/project.txt
 
