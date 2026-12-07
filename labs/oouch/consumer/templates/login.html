@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<form method="post">
+  {{ form.hidden_tag() }}
+  <label>{{ form.username.label }}{{ form.username() }}</label>
+  <label>{{ form.password.label }}{{ form.password() }}</label>
+  {{ form.submit(class_="button") }}
+</form>
+<p><a href="{{ url_for('oauth_login') }}">Sign in with an authorization account</a></p>
+{% endblock %}

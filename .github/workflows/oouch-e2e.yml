@@ -1,0 +1,246 @@
+name: Oouch Lab build and privilege-boundary acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-oouch
+    paths:
+      - "labs/oouch/**"
+      - "challenges/oouch-web/**"
+      - "challenges/oouch-user/**"
+      - "challenges/oouch-root/**"
+      - "scripts/generate_oouch_release.py"
+      - "scripts/test_oouch_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/validate_web_curriculum.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/research/OOUCH_LAB_PLAN.md"
+      - ".github/workflows/oouch-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/oouch/**"
+      - "challenges/oouch-web/**"
+      - "challenges/oouch-user/**"
+      - "challenges/oouch-root/**"
+      - "scripts/generate_oouch_release.py"
+      - "scripts/test_oouch_release.py"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/validate_web_curriculum.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/research/OOUCH_LAB_PLAN.md"
+      - ".github/workflows/oouch-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  oouch-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate immutable Flags and Challenge bindings
+        run: python3 scripts/test_oouch_release.py
+
+      - name: Verify generated Challenge writeups
+        run: python3 scripts/sync_challenge_writeups.py --lab oouch --check
+
+      - name: Validate the Web curriculum catalog and generated reports
+        run: |
+          python3 scripts/validate_web_curriculum.py
+          python3 scripts/generate_lab_skill_coverage.py --check
+
+      - name: Build the complete Oouch target image
+        run: docker build --pull -t ttp-oouch -f labs/oouch/Dockerfile labs/oouch
+
+      - name: Start the target without privileged mode or host mounts
+        run: |
+          echo "OOUCH_START_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+          docker run -d --name oouch-target \
+            --security-opt=no-new-privileges \
+            --cap-drop=NET_ADMIN --cap-drop=SYS_ADMIN \
+            -p 2121:21 -p 2222:22 -p 5000:5000 -p 8000:8000 \
+            -p 21100:21100 \
+            ttp-oouch
+
+      - name: Wait for database, web apps, SSH, FTP and D-Bus
+        run: |
+          ready=0
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect -f '{{.State.Status}}' oouch-target 2>/dev/null || true)
+            health=$(docker inspect -f '{{.State.Health.Status}}' oouch-target 2>/dev/null || true)
+            if [ "$state" = "exited" ]; then
+              docker logs oouch-target
+              exit 1
+            fi
+            if [ "$health" = "unhealthy" ]; then
+              docker inspect oouch-target --format '{{json .State.Health.Log}}'
+              docker logs oouch-target
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+          echo "target_startup_ms=$(( $(date +%s%3N) - OOUCH_START_MS ))"
+          curl --fail --silent --show-error --max-time 5 -H 'Host: consumer.oouch.htb' http://127.0.0.1:5000/health
+          curl --fail --silent --show-error --max-time 5 -H 'Host: authorization.oouch.htb' http://127.0.0.1:8000/
+          docker exec oouch-target sh -ec 'for port in 21 22 5000 8000 2222; do nc -z -w 2 127.0.0.1 "$port"; done'
+          docker exec oouch-target sh -ec 'stat -c "FTP jail: %U:%G %a %n" /srv/ftp /srv/ftp/project.txt; printf "QUIT\\r\\n" | nc -w 2 127.0.0.1 21'
+          ftp_file=$(docker exec oouch-target curl --fail --silent --show-error --user 'anonymous:anonymous' ftp://127.0.0.1/project.txt)
+          printf '%s\\n' "$ftp_file"
+          printf '%s\\n' "$ftp_file" | grep -Fq 'Flask -> Consumer'
+          printf '%s\\n' "$ftp_file" | grep -Fq 'Django -> Authorization Server'
+
+      - name: Record target image and runtime footprint
+        run: |
+          docker image inspect ttp-oouch --format 'image_size_bytes={{.Size}}'
+          compressed_size=$(docker save ttp-oouch | gzip -c | wc -c)
+          echo "compressed_image_size_bytes=$compressed_size"
+          docker stats --no-stream --format 'runtime_memory={{.MemUsage}} cpu={{.CPUPerc}} pids={{.PIDs}}' oouch-target
+          docker exec oouch-target sh -ec 'printf "process_count="; ps -ef | wc -l; ss -lntup'
+
+      - name: Verify player source visibility and secret isolation
+        run: |
+          docker exec --user qtc oouch-target test -r /code/oouch/routes.py
+          docker exec --user qtc oouch-target test -r /opt/oouch/consumer/app.py
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/consumer/admin_bot.py
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/authorization/oouch/views.py
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/documents/dev_access.txt
+          docker exec --user qtc oouch-target test ! -r /opt/oouch/documents/security_review.txt
+          docker exec --user qtc oouch-target test ! -r /etc/oouch/supervisord.conf
+          docker exec --user qtc oouch-target test ! -r /usr/local/bin/oouch-entrypoint
+          docker exec --user qtc oouch-target test ! -e /opt/oouch/README.md
+          docker exec --user qtc oouch-target test ! -e /opt/oouch/tests
+          echo "PASS: only the intended consumer source is readable to qtc"
+
+      - name: Copy CI-only acceptance harness into the disposable target
+        run: |
+          docker exec oouch-target install -d -o root -g root -m 0755 /opt/oouch/tests
+          docker cp labs/oouch/tests/. oouch-target:/opt/oouch/tests/
+
+      - name: Verify normal Consumer and Authorization workflows
+        run: docker exec oouch-target env PYTHONPATH=/install/lib/python3.6/site-packages /usr/local/bin/python /opt/oouch/tests/normal_routes.py
+
+      - name: Start the isolated OAuth callback sink for later E2E stages
+        run: docker exec -d oouch-target /usr/local/bin/python /opt/oouch/tests/callback_sink.py
+
+      - name: Verify a real Flask-Login session over the uWSGI socket
+        run: docker exec --user qtc-app oouch-target /usr/local/bin/python /opt/oouch/tests/uwsgi_session_probe.py
+
+      - name: Verify the intended uWSGI to D-Bus path as qtc-app
+        run: docker exec --user qtc-app oouch-target /usr/local/bin/python /opt/oouch/tests/uwsgi_dbus_acceptance.py
+
+      - name: Verify qtc-app cannot call the privileged D-Bus service directly
+        run: |
+          if docker exec --user qtc-app oouch-target dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.99; then
+            echo "unexpected: qtc-app called the privileged D-Bus service directly" >&2
+            exit 1
+          fi
+          echo "PASS: qtc-app is denied by the system-bus policy"
+
+      - name: Verify www-data can call the original D-Bus method
+        run: docker exec --user www-data oouch-target dbus-send --system --print-reply --dest=htb.oouch.Block /htb/oouch/Block htb.oouch.Block.Block string:198.51.100.98
+
+      - name: Verify socket permissions and internal SSH boundary
+        run: |
+          mode=$(docker exec oouch-target stat -c %a /tmp/uwsgi.socket)
+          echo "uWSGI socket mode: $mode"
+          test "$mode" = "666"
+          if docker exec --user qtc-app oouch-target test -r /code/oouch/routes.py; then
+            echo "PASS: qtc-app can read the consumer source"
+          else
+            echo "FAIL: qtc-app cannot read the consumer source" >&2
+            exit 1
+          fi
+          if docker exec --user qtc-app oouch-target test -w /tmp/uwsgi.socket; then
+            echo "PASS: qtc-app can write to the uWSGI socket"
+          else
+            echo "FAIL: qtc-app cannot write to the uWSGI socket" >&2
+            ls -l /tmp/uwsgi.socket
+            exit 1
+          fi
+          listeners=$(docker exec oouch-target ss -lnt)
+          echo "$listeners"
+          echo "$listeners" | grep -q '127.0.0.1:2222'
+          echo "$listeners" | grep -q '0.0.0.0:22'
+
+      - name: Exercise both OAuth CSRF stages and SSH key disclosure
+        run: docker exec oouch-target /usr/local/bin/python /opt/oouch/tests/web_attack_path.py
+
+      - name: Authenticate with both recovered SSH keys
+        run: |
+          docker exec oouch-target sh -ec '
+            ssh-keygen -y -f /tmp/oouch-e2e-qtc > /tmp/oouch-e2e-qtc.pub
+            ssh-keygen -y -f /home/qtc/.ssh/id_rsa > /tmp/oouch-e2e-internal.pub
+            ssh-keygen -lf /home/qtc/.ssh/authorized_keys | cut -d" " -f2 > /tmp/oouch-qtc-authorized.fp
+            ssh-keygen -lf /tmp/oouch-e2e-qtc.pub | cut -d" " -f2 > /tmp/oouch-qtc-recovered.fp
+            diff -u /tmp/oouch-qtc-authorized.fp /tmp/oouch-qtc-recovered.fp
+            ssh-keygen -lf /home/qtc-app/.ssh/authorized_keys | cut -d" " -f2 > /tmp/oouch-qtc-app-authorized.fp
+            ssh-keygen -lf /tmp/oouch-e2e-internal.pub | cut -d" " -f2 > /tmp/oouch-qtc-app-private.fp
+            diff -u /tmp/oouch-qtc-app-authorized.fp /tmp/oouch-qtc-app-private.fp
+          '
+          docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'id -un' | grep -qx qtc
+          docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /home/qtc/.ssh/id_rsa -p 2222 qtc-app@127.0.0.1 'id -un' | grep -qx qtc-app
+          echo "PASS: disclosed qtc key and internal qtc-app key authenticate to the expected Unix accounts"
+
+      - name: Exercise the Root path through both authenticated SSH pivots
+        run: |
+          docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /home/qtc/.ssh/id_rsa -p 2222 qtc-app@127.0.0.1 "PYTHONPATH=/install/lib/python3.6/site-packages:/opt/oouch/consumer python /opt/oouch/tests/uwsgi_dbus_acceptance.py"'
+          test "$(docker exec oouch-target stat -c %u /var/lib/oouch/root-proof)" = "0"
+          echo "PASS: the complete qtc -> qtc-app -> uWSGI -> www-data -> D-Bus -> target-root path works over SSH"
+
+      - name: Retrieve User and Root Flags through the player paths
+        run: |
+          expected_user="$(python3 -c 'import json; print(json.load(open("labs/oouch/flags/releases/0.1.0.json"))["flags"]["user"])')"
+          actual_user="$(docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'cat /home/qtc/user.txt')"
+          test "$actual_user" = "$expected_user"
+
+          expected_root="$(python3 -c 'import json; print(json.load(open("labs/oouch/flags/releases/0.1.0.json"))["flags"]["root"])')"
+          actual_root="$(docker exec oouch-target ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /tmp/oouch-e2e-qtc -p 22 qtc@127.0.0.1 'ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -i /home/qtc/.ssh/id_rsa -p 2222 qtc-app@127.0.0.1 "cat /tmp/oouch-root-flag"')"
+          test "$actual_root" = "$expected_root"
+
+          test "$(docker exec oouch-target stat -c %u /home/qtc/user.txt)" = "1000"
+          test "$(docker exec oouch-target stat -c %a /home/qtc/user.txt)" = "400"
+          test "$(docker exec oouch-target stat -c %u /root/root.txt)" = "0"
+          test "$(docker exec oouch-target stat -c %a /root/root.txt)" = "400"
+          docker exec --user qtc oouch-target test -r /home/qtc/user.txt
+          docker exec --user qtc oouch-target test ! -r /root/root.txt
+          docker exec --user qtc-app oouch-target test ! -r /home/qtc/user.txt
+          docker exec --user qtc-app oouch-target test ! -r /root/root.txt
+          echo "PASS: User Flag retrieved through public SSH and Root Flag retrieved through the uWSGI/D-Bus path"
+
+      - name: Confirm Docker isolation settings
+        run: |
+          docker inspect oouch-target --format '{{.HostConfig.Privileged}} {{json .HostConfig.CapAdd}} {{json .HostConfig.CapDrop}} {{json .HostConfig.Binds}}'
+          test "$(docker inspect oouch-target --format '{{.HostConfig.Privileged}}')" = "false"
+          docker inspect oouch-target --format '{{json .HostConfig.CapDrop}}' | grep -q NET_ADMIN
+          docker inspect oouch-target --format '{{json .HostConfig.CapDrop}}' | grep -q SYS_ADMIN
+          binds=$(docker inspect oouch-target --format '{{json .HostConfig.Binds}}')
+          test "$binds" = "null" || test "$binds" = "[]"
+          network=$(docker inspect oouch-target --format '{{.HostConfig.NetworkMode}}')
+          test "$network" != "host"
+
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          docker logs oouch-target || true
+          docker exec oouch-target ps -ef || true
+          docker exec oouch-target ss -lntup || true
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f oouch-target || true

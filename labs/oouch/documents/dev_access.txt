@@ -1,0 +1,7 @@
+Oouch Developer Access
+
+Username: develop
+Password: OouchDeveloper!2026
+
+Application registration is enabled for developer accounts.
+Start at /oauth/applications/register/.

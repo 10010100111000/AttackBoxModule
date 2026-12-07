@@ -2,29 +2,29 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-06。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-07。main 已同步 HTB Caption；Oouch 三阶段 E2E 通过，草稿 PR #249 已打开，尚未合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **61 台 Lab**
+- **62 台 Lab**
 - **29 台统一 E2E 通过**
-- **27 台专用完整攻击链 CI 通过**
+- **28 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **35 个精选知识点/场景变体：16 个已完成、0 个进行中、19 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：56 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：57 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、220 个细分技能**，以 Lab 为单位统计。
-- **56 / 59 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **57 / 60 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **69 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **154 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 19 / 31 个主题。
+- **74 / 220 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **161 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 21 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -68,6 +68,7 @@
 | Ledger | [单目标 HTTP + 桌面浏览器 smoke](https://github.com/10010100111000/AttackBoxModule/actions/runs/47143215578) | 单容器 MIT Flask 发票系统，三枚业务记录 Flag。正常卖家/管理员流程与三个真实 HTTP 阶段通过；桌面浏览器只做关键页面和发票控件 smoke，不做移动端或产品级 UI 验收。镜像 148,668,970 bytes，运行内存 56.49 MiB，3 PIDs。 |
 | Nibbles | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46172765294) |
 | Nocturnal | [4-stage full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46938711430) | 单台 Ubuntu 20.04 独立复刻，四道 Challenge、四枚版本化 Flag：用户名枚举/IDOR 与 Amanda ODT、管理员备份 newline/Tab 命令注入、SQLite MD5/Tobias SSH、SSH 隧道与真实 ISPConfig 3.2.10p1 CVE-2023-46818 提权到 UID 0。独立 UID 65534 网络攻击者完整 E2E 通过；镜像 160080135 bytes、内存 109.1 MiB、46 PIDs。 |
+| Oouch | [三阶段完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387) | Consumer OAuth 账户绑定 CSRF → Authorization GET 授权 CSRF / SSH 私钥 API 泄露 → qtc SSH → qtc-app 双跳 → uWSGI 会话伪造 → 私有 D-Bus 命令注入 / 目标容器 UID 0。三枚版本化 Flag、三个累计 Challenge；正常 Consumer/Authorization 注册、登录、资料、静态资源、Contact、权限与退出流程均通过。镜像 589,116,145 bytes，压缩 149,955,442 bytes，启动 6.8 秒，稳态 270.5 MiB / 54 PIDs。原应用源码未找到可核实上游；应用与 UI 为按公开证据重建。目标 Root 不涉及 Worker 宿主机。尚未合并 PR。 |
 | Nodeblog | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46243830114) | 单靶机三枚 Flag 完整 E2E 通过：MongoDB NoSQLi -> 受保护文章 Flag；libxml2 XXE -> 源码及第二枚 Flag；node-serialize 0.0.4 Cookie RCE -> 最终 Web Flag。目标镜像 165559342 bytes，运行内存 135.5 MiB，65 PIDs。只交付靶机镜像，CI 客户端不发布。 |
 | OpenAdmin | [Full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719300), [GHCR publish](https://github.com/10010100111000/AttackBoxModule/actions/runs/47614719310) |
 | Outbound | [PR #220](https://github.com/10010100111000/AttackBoxModule/pull/220)、[四阶段完整 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47420711917)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242) | Roundcube CVE-2025-49113 RCE → Jacob Session 解密 → 邮箱/SSH 凭据 → User → below CVE-2025-27591 Root。四枚 Flag、四份累计 Writeup、文档同步 CI 均通过。GHCR outbound-latest 与 outbound-sha-16c37fad0a1e，digest sha256:6db791c804892af1155ee0387c0e6bab4a90d1044a2e06c8b416620a1f029bda。镜像 440,599,247 bytes，启动 6 秒，内存 127.8 MiB / 42 PIDs。 |
