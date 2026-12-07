@@ -47,9 +47,9 @@ public class JwtService {
             this.encryptionConfiguration = new RSAEncryptionConfiguration(
                 keyPair, JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM
             );
-            this.authenticator = new JwtAuthenticator(
-                List.of(signatureConfiguration), List.of(encryptionConfiguration)
-            );
+            this.authenticator = new JwtAuthenticator();
+            this.authenticator.addEncryptionConfiguration(encryptionConfiguration);
+            this.authenticator.addSignatureConfiguration(signatureConfiguration);
         } catch (Exception e) {
             throw new IllegalStateException("Unable to initialize the platform token keys", e);
         }
