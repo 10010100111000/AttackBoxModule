@@ -1,6 +1,6 @@
 # Facts — Camaleon CMS / MinIO / Facter Lab
 
-**状态：** Web → User → Root 独立攻击者全链 E2E 已在同步 main 的最终分支通过（[Facts final PR-head E2E run 47910595981](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)）。通过范围包括真实 Camaleon 注册与登录、Mass Assignment 管理员提权、S3 凭据读取、MinIO 两个 Bucket 枚举、加密 SSH 私钥口令恢复、公钥 SSH 登录、User Flag 读取，以及 sudo Facter 4.10.0 自定义 Ruby Fact 执行并读取 Root Flag。母稿与两份派生 Challenge 题解的 `--check` 也在同次 CI 通过。
+**状态：** 原 1.0.0 版本的 Web → User → Root 两 Flag 独立攻击者全链 E2E 已通过（[历史 E2E run 47910595981](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)）。本次新增 1.1.0 CMS Admin Flag：它是 Camaleon 站点文件系统设置中实际使用的 MinIO S3 Secret Key，不是额外的模拟字段。当前三 Flag / 七问答扩展尚待 PR #255 最新提交上的工程 CI、Manifest/Quiz 一致性和完整攻击者 E2E 复验；未合并、未发布 GHCR。
 
 **上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
 
@@ -33,9 +33,9 @@
 ## 玩家路径与权限边界
 
 1. 正常注册并登录 Camaleon CMS。
-2. 利用 Camaleon CMS 2.9.0 密码更新流程中的 mass assignment 缺陷，越权修改当前用户的角色，获得站点管理员权限（CVE-2025-2304）。
-3. 在站点文件系统设置中读取 S3 访问凭据。
-4. 使用凭据访问 MinIO，枚举 `internal` 与 `randomfacts` Bucket；从 `internal` 取得加密的 Ed25519 私钥。
+2. 利用 Camaleon CMS 2.9.0 密码更新流程中的 Mass Assignment 缺陷，越权修改当前用户的 `role` 属性，获得站点管理员权限（CVE-2025-2304）。
+3. 在受保护的站点文件系统设置中读取真实的 MinIO S3 Secret Key；该值同时作为 CMS Admin Flag 提交。
+4. 使用同一凭据访问 MinIO，枚举 `internal` 与 `randomfacts` Bucket；从 `internal` 取得加密的 Ed25519 私钥。
 5. 对私钥进行格式转换与离线口令审计，恢复口令后以 `trivia` 身份 SSH 登录。
 6. `trivia` 可读取权限设置为 `root:william 0644` 的 `/home/william/user.txt`，但并不是 `william` 账户。
 7. `trivia` 被允许免密执行 `/usr/bin/facter`。Facter 会加载用户可控的 Ruby custom facts；利用其 root 执行上下文读取 Root Flag。
@@ -53,7 +53,7 @@
 | `GET /admin/profile/edit` | 显示个人资料与密码更新表单 | E2E 检查真实表单及 `updated_ajax` 路由 |
 | `POST /admin/users/:id/updated_ajax` | 更新账户资料 | E2E 通过该真实路由测试角色参数处理 |
 | `GET /admin/dashboard` | 管理员仪表板 | E2E 在权限提升后检查管理员会话 |
-| `GET /admin/settings/site?tab=filesystem` | 查看站点文件存储设置 | E2E 读取真实设置表单中的 S3 字段 |
+| `GET /admin/settings/site?tab=filesystem` | 查看站点文件存储设置 | E2E 验证管理员读取的 Secret Key 与 CMS Admin Flag 一致，并验证普通用户被拒绝 |
 | `TCP/22` | trivia 公钥认证 | 独立攻击者 E2E 使用恢复的私钥连接 |
 | `TCP/54321` | MinIO S3 API | 独立攻击者 E2E 使用 CMS 设置凭据访问 |
 
@@ -61,10 +61,16 @@
 
 ## Flag 与 Challenge
 
-发布版本：`1.0.0`。固定值位于 `flags/releases/1.0.0.json`，靶机初始化文件位于 `flags/user.txt` 和 `flags/root.txt`，并与两道 Challenge 的 `quiz.answer` 对应。启动时不生成或轮换 Flag。
+版本化 Flag 使用不可变发布记录：原 1.0.0 两 Flag Manifest 保留不变；新增 1.1.0 Manifest，包含 CMS Admin、User、Root 三枚独立 Flag。CMS Admin Flag 是真实的 `filesystem_s3_secret_key`，也就是 MinIO `facts-cms` 用户的 S3 Secret Key；User 与 Root Flag 分别位于 `/home/william/user.txt` 和 `/root/root.txt`。启动时不生成或轮换 Flag。
 
-- [Camaleon CMS](../../challenges/facts-web/Camaleon%20CMS.md)：Web 阶段。
-- [Facter](../../challenges/facts-linux/Facter.md)：复用 Web 阶段 Flag，并继续考核 User 与 Root 阶段。
+| Flag | 实际位置 / 作用 | 对应 Challenge |
+|---|---|---|
+| CMS Admin | Camaleon 文件系统设置中的真实 MinIO S3 Secret Key | Camaleon CMS、Facter |
+| User | `/home/william/user.txt` | Camaleon CMS、Facter |
+| Root | `/root/root.txt` | Facter |
+
+- [Camaleon CMS](../../challenges/facts-web/Camaleon%20CMS.md)：CMS Admin Flag、Mass Assignment / S3 / Bucket / SSH 身份问答、User Flag。
+- [Facter](../../challenges/facts-linux/Facter.md)：复用 CMS Admin 与 User Flag，并通过文件权限、sudo 与 Facter custom facts 问答继续考核 Root 阶段。
 
 Lab 技术题解母稿位于 [`writeup.md`](writeup.md)；两道 Challenge 的官方题解由 `scripts/sync_challenge_writeups.py` 从母稿按阶段映射生成。
 
@@ -75,8 +81,8 @@ docker build -t ttp-facts:local -f labs/facts/Dockerfile labs/facts
 docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-facts:local
 ```
 
-PR 工程 CI 检查固定 Flag 与 Challenge 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者 Web-to-Root 路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
+PR 工程 CI 检查固定 Flag 与全部 Quiz 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者从 CMS Admin S3 凭据到 User/Root 的完整路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
 
-最终 PR-head 全链验收：[Facts final E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)。完整 PR：[ #255 ](https://github.com/10010100111000/AttackBoxModule/pull/255)，17/17 检查通过。
+历史 1.0.0 两 Flag 全链验收：[Facts previous full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)。本次 1.1.0 三 Flag / 七问答扩展以 [PR #255 最新 Checks](https://github.com/10010100111000/AttackBoxModule/pull/255) 为准。
 
 `lab/htb-facts` 已将 main 的最新 9 个提交合并进来，合并提交为 `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`；同步后的完整攻击链 E2E 与题解一致性检查均通过。

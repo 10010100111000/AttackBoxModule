@@ -25,8 +25,8 @@ Facts 是一个基于 Ruby on Rails 和 Camaleon CMS 的内容网站。站点后
 攻击链依赖三个不同的信任边界：Web 应用的用户属性更新、CMS 到对象存储的凭据管理，以及低权限用户调用 root 权限系统工具时的扩展加载行为。每个阶段都需要分别验证，不能把“取得管理员后台”直接等同于获得主机 root 权限。
 <!-- TTP-WRITEUP:COMMON:END -->
 
-<!-- TTP-WRITEUP:STAGE:BEGIN user-flag -->
-## 第一阶段：从 Web 管理权限到主机 User Flag
+<!-- TTP-WRITEUP:STAGE:BEGIN cms-admin-flag -->
+## 第一阶段：通过 Mass Assignment 取得 CMS 管理权限
 
 ### 目标与前置条件
 
@@ -113,6 +113,30 @@ download: s3://internal/id_ed25519 to ./id_ed25519
 
 下载的文件是加密的 OpenSSH Ed25519 私钥。它不是可以直接用于 SSH 的明文密钥；还需要恢复私钥口令。
 
+### 提交 CMS 管理阶段 Flag
+
+在站点文件系统设置中读取 `filesystem_s3_secret_key` 后，将其作为本阶段的完整 Flag 提交。该值就是 MinIO 中 `facts-cms` 用户的真实 S3 Secret Key，下一阶段将使用同一凭据对对象存储 API 请求进行签名。
+
+Camaleon 的 `SettingsController` 在站点设置页面执行 `validate_role`，并调用 `authorize! :manage, :settings`。普通注册用户只有默认的 client 权限，不能读取该设置；通过账户属性越权取得站点管理员角色后，玩家才可以正常打开文件系统设置页面。独立 E2E 会验证管理员取得的 Secret Key 与版本化 Flag 精确一致、该凭据能够访问 MinIO，以及普通注册用户被设置页拒绝。
+
+### 原理与修复
+
+这条 Web 阶段涉及两个连续的权限问题：
+
+1. **Mass Assignment**：密码更新处理将请求中的用户属性交给模型更新，并使用 `permit!` 放行全部字段。由于 `role` 也属于可写属性，普通用户能够通过正常登录后的资料更新请求改变自己的站点角色。修复时应使用明确的字段白名单，只允许密码和密码确认字段；角色、权限及账户状态必须由独立且经过授权的管理流程修改。
+2. **敏感凭据暴露**：站点文件系统设置将 S3 Secret Key 回显给管理员，且该凭据同时拥有内部 Bucket 的访问权限。管理员权限因此可以扩展成对象存储访问能力。修复时应避免在管理页面回显 Secret Key，采用最小权限、短期凭据或服务端身份授权，并将内部身份材料与公开媒体资产隔离。
+
+这两个问题分别破坏了账户字段级授权和存储凭据边界；只隐藏设置入口或更换网站登录密码不能解决根因。
+
+<!-- TTP-WRITEUP:STAGE:END cms-admin-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN user-flag -->
+## 第二阶段：从对象存储到主机 User Flag
+
+### 目标与前置条件
+
+本阶段以前一阶段取得的 S3 Secret Key 为前置条件。该凭据既是 CMS Admin Flag，也是 MinIO `facts-cms` 用户的真实认证凭据。目标是访问内部对象存储、恢复 SSH 身份材料，以 `trivia` 用户建立主机立足点，并读取 User Flag。
+
 ### 恢复 SSH 私钥口令
 
 John the Ripper 本身不直接读取 OpenSSH 私钥格式，需要先用 `ssh2john.py` 将私钥转换成 John 可识别的哈希记录。不同发行版可能将辅助脚本放在 `/usr/lib/john/` 或 `/usr/share/john/`，应先确认本机实际路径。本 Lab 的 Debian 独立攻击者环境使用 `/usr/lib/john/ssh2john.py`。
@@ -167,17 +191,12 @@ TTP{<user-flag>}
 
 ### 原理与修复
 
-这条路径包含三个不同的问题：
+**SSH 私钥口令强度不足**：加密私钥可以被离线审计，弱口令无法抵御字典攻击。应使用高熵口令、保护私钥存储，并在发现泄露后轮换密钥。不要把可用于登录主机的私钥放在 Web 应用凭据可以直接读取的对象存储区域中。
 
-1. **Mass Assignment**：服务端将请求参数直接绑定到模型属性，且使用 `permit!` 放行全部字段。应针对密码更新操作显式允许密码和密码确认字段；角色、权限等敏感属性只能由独立且受严格授权的管理流程修改。
-2. **敏感凭据暴露**：站点管理员可以读取对象存储 Secret Key，意味着 Web 管理权限进一步扩展成了对象存储访问权限。应避免在普通管理页面回显 Secret Key，使用最小权限的短期凭据或服务端身份授权，并限制 Bucket 与对象操作范围。
-3. **私钥口令强度不足**：加密私钥可以被离线审计，弱口令无法抵御字典攻击。应使用高熵口令、保护私钥存储，并在发现泄露后轮换密钥。对象存储中的内部私钥不应与公开媒体资产放在同一套可被 CMS 凭据读取的权限范围内。
-
-这些修复分别切断 Web 属性越权、凭据扩散和 SSH 身份材料恢复路径；单纯隐藏后台入口或更换网站登录密码不能解决上述根因。
 <!-- TTP-WRITEUP:STAGE:END user-flag -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN root-flag -->
-## 第二阶段：滥用 Facter 自定义事实取得 Root Flag
+## 第三阶段：滥用 Facter 自定义事实取得 Root Flag
 
 ### 目标与前置条件
 
@@ -262,9 +281,8 @@ Root Flag 文件权限为 `root:root 0600`。只有在 Facter 以 root 权限加
 
 ## 全链验证记录
 
-当前独立攻击者测试从公开 HTTP 入口开始，经过 Camaleon CMS 角色提升、MinIO 凭据复用、SSH 私钥离线口令恢复、trivia 公钥登录、User Flag 读取，最终通过 Facter 自定义 Ruby Fact 读取 Root Flag。全链结果已由 GitHub Actions 的 Facts E2E 作业验证。
+1.0.0 版本的独立攻击者 E2E 已验证原有 Web → User → Root 路径。1.1.0 在此基础上将真实的 MinIO S3 Secret Key 作为 CMS Admin Flag，并要求最终 PR 提交重新执行完整攻击者链：普通注册与登录、Mass Assignment、受保护的文件系统设置读取、S3 凭据认证、内部 Bucket 枚举、SSH 私钥口令恢复、User Flag 与 Facter Root Flag。CI 同时校验三个独立 Flag 与两个 Challenge 的全部问答答案；本次版本的通过状态以 PR #255 对应提交的 GitHub Actions 结果为准。
 
-- [Facts full-chain E2E — run 47898176749](https://github.com/10010100111000/AttackBoxModule/actions/runs/47898176749)
 - [Camaleon CMS 2.9.0 source](https://github.com/owen2345/camaleon-cms/tree/c3292fef7a84543a65584cab654a39b25bc7f523)
 - [Facter 4.10.0 source](https://github.com/puppetlabs/facter/tree/4.10.0)
 - [CVE-2025-2304](https://nvd.nist.gov/vuln/detail/CVE-2025-2304)

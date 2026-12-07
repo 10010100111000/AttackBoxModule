@@ -95,8 +95,8 @@
   "attack_path": {
     "primary": [
       "Camaleon CMS 2.9.0 authenticated mass-assignment privilege escalation (CVE-2025-2304)",
-      "CMS filesystem settings disclose MinIO S3 credentials",
-      "List internal and randomfacts buckets; retrieve encrypted trivia Ed25519 SSH key from internal",
+      "Read the actual MinIO facts-cms S3 Secret Key from the protected Camaleon site filesystem settings; this credential is the CMS Admin Flag",
+      "Use the same credential to list internal and randomfacts buckets; retrieve encrypted trivia Ed25519 SSH key from internal",
       "Recover key passphrase and SSH as trivia",
       "Read User Flag at /home/william/user.txt; william is a separate local account",
       "Use sudo NOPASSWD /usr/bin/facter and custom Ruby facts to read Root Flag"
@@ -129,9 +129,9 @@
     ]
   },
   "reconstruction": {
-    "status": "Single-container target and independent player images build; target starts healthy; static, service-version, and Flag permission checks pass. The independent player-side E2E completed the full Web-to-Root chain after syncing main: Camaleon 2.9.0 mass-assignment role escalation, CMS S3 credential recovery, MinIO bucket enumeration, encrypted SSH key passphrase recovery, public-key SSH login as trivia, User Flag retrieval, and sudo Facter 4.10.0 custom Ruby fact execution returning the Root Flag. Full-chain evidence: GitHub Actions run 47895865396. Web curriculum validation and generated coverage refresh passed in run 47895964284.",
+    "status": "The immutable 1.0.0 release retains the original two-Flag Web-to-Root path and its historical passing independent-player E2E. New release 1.1.0 adds a third independent CMS Admin Flag by making the actual MinIO facts-cms S3 Secret Key the Flag. The PR acceptance workflow validates all three Flags and seven knowledge questions, verifies an ordinary CMS account is denied access to site filesystem settings, verifies the admin-read secret matches the expected Flag and successfully authenticates to MinIO, and re-runs the complete player-side Web-to-Root path.",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "No attack-chain stages remain unverified in the successful post-main-sync E2E run. Manual design review and GHCR publication remain separate release decisions; no image has been published.",
+    "unverified": "The new 1.1.0 three-Flag acceptance is pending the latest PR #255 Actions run; GHCR publication and manual design review remain separate release decisions. No Worker deployment is part of this repository task.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
       "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",

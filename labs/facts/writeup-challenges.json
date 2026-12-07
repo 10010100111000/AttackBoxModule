@@ -2,9 +2,11 @@
   "schema_version": 1,
   "challenges": {
     "facts-web": [
+      "cms-admin-flag",
       "user-flag"
     ],
     "facts-linux": [
+      "cms-admin-flag",
       "user-flag",
       "root-flag"
     ]
