@@ -3,4 +3,5 @@ ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl openssh-client sshpass python3 python3-requests sqlite3 gcc && rm -rf /var/lib/apt/lists/*
 WORKDIR /tests
 COPY attack_chain.py /tests/attack_chain.py
+COPY root_stage.py /tests/root_stage.py
 COPY post_restart.py /tests/post_restart.py
