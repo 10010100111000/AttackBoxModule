@@ -20,20 +20,21 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 57 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 3 | Caption and Sau have independent desktop Chromium reviews in progress; Artificial still needs its final page/navigation review. |
+| Reviewed | 59 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal, Perfection, Artificial and Sau completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 1 | Caption's independent desktop Chromium review is in its final rerun after fixing the pinned Varnish source archive and GitBucket browser-route assertions. |
 | Not reviewed | 0 | Every Lab has either a completed review, an active partial review, or a documented not-applicable status. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **3** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Not fully complete** | **1** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **62** | Includes the newly merged HTB Pollution and Expressway Labs plus HTB Caption. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway and Caption were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate and Strutted have completed independent desktop browser reviews.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway and Caption were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial and Sau have completed independent desktop browser reviews.
 
-## Reviewed — 56
+## Reviewed — 59
 
 | Lab | Existing main evidence |
 |---|---|
 | Alert | PR #149, #196 — contact feedback and inert Donate control |
+| Artificial | Audit branch CI #47753886138 — 1440×1000 Chromium verifies the public home, registration/duplicate feedback, authenticated navigation, learner dashboard, benign HDF5 upload and real inference, invalid/valid login, cross-account model isolation, logout and protected-route redirect. All 80 checks passed; screenshots and report uploaded. PR #225's head commit is already an ancestor of this audit branch, so its navigation/auth changes are included in this reviewed snapshot. [CI #47753886138](https://github.com/10010100111000/AttackBoxModule/actions/runs/47753886138) |
 | Base | PR #174 — real public contact workflow |
 | Bike | Audit branch CI #47700612945 — 1440×1000 desktop Chromium verifies the landing page, local stylesheet, required subscription form, normal POST result, no horizontal overflow and no browser JavaScript errors. Screenshots and a 14-check report were uploaded. [CI #47700612945](https://github.com/10010100111000/AttackBoxModule/actions/runs/47700612945) |
 | Bashed | PR #233 — public website and normal workflows |
@@ -43,6 +44,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Cat | Audit branch CI #105 — desktop Chromium verifies public routes, local assets, registration/login, contest uploads, admin detail/reject/accept and empty state; full Web → SSH → Gitea → Root chain and three Flags pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47630720008) |
 | Chemistry | PR #210 — Home/Login/Register/Dashboard/Structure and Monitor workflows |
 | CodePartTwo | Audit branch CI #105 — desktop Chromium verifies landing, Login/Register, source download, Dashboard, JavaScript result/error states, save/load/delete and logout; normal business, persistence and independent Web → User → Root E2E all pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47631620334) |
+| Codify | Audit branch CI #47701149923 — 1440×1000 Chromium verifies all six real pages, local assets and every internal link, the editor's normal JavaScript execution and validation states, and direct access through both Apache and Express. All 88 checks passed; screenshots inspected. [CI #47701149923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701149923) |
 | Code | PR #163 — editor, account, snippet CRUD and visible navigation |
 | Conversor | PR #169 — real conversion, report download and cleanup |
 | Cronos | PR #183, #229 — source-backed public landing and admin navigation |
@@ -78,6 +80,7 @@ This tracker separates completed work from partial evidence rather than counting
 | Photobomb | PR #141, #239 — catalog, gallery, help, quote and real printer flow |
 | Race | PR #236 — desktop Chromium page create/edit/save/render/delete and reset email |
 | Soulmate | Audit branch CI #47741541285 — full CrushFTP-containing target built successfully; 1440×1000 Chromium verifies the dating-site homepage, registration, invalid/valid login, dashboard, profile update, invalid/valid avatar upload, logout/session enforcement and the real CrushFTP WebInterface login page. All 51 checks passed. Screenshot review found and fixed the dashboard's concatenated account details; the final synthetic avatar is visible in the profile preview. [CI #47741541285](https://github.com/10010100111000/AttackBoxModule/actions/runs/47741541285) |
+| Sau | Audit branch CI #47753840162 — 1440×1000 Chromium verifies Request Baskets creation, token, configuration, forwarding, request history and deletion, plus Maltrail's real login/session, dashboard, APIs and assets through the native basket prefix. All 47 checks passed; screenshots inspected. [CI #47753840162](https://github.com/10010100111000/AttackBoxModule/actions/runs/47753840162) |
 | Shared | Audit branch CI #47740816040 — 1440×1000 Chromium verifies the public storefront, category/search/product detail, cart add/update, secure cart-cookie transfer to the separate checkout host, local test-order submission, Help/About/Contact and empty checkout. All 69 checks passed; homepage, product, cart, checkout and success screenshots inspected. Uses synthetic customer/test-payment data only; no real payment gateway. [CI #47740816040](https://github.com/10010100111000/AttackBoxModule/actions/runs/47740816040) |
 | Shocker | Audit branch CI #47737912001 — desktop Chromium verifies the custom landing page, no CGI path disclosure, the real `/cgi-bin/user.sh` uptime response, clean HTTP body and no browser JavaScript errors. All 10 checks passed; both screenshots inspected. [CI #47737912001](https://github.com/10010100111000/AttackBoxModule/actions/runs/47737912001) |
 | Strutted | Audit branch CI #47743759596 — 1440×1000 Chromium verifies the real multipart uploader, invalid/valid image handling, stored PNG preview, share-link and direct-image retrieval, unknown-share 404, How/About navigation, project ZIP download and no JavaScript errors. All 46 checks passed. Fixed Struts field-error rendering and made the share page resolve stored image paths from the app root. Screenshots inspected. [CI #47743759596](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743759596) |
@@ -90,16 +93,12 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 2
+## Partial — 1
 
 | Lab | Existing evidence / reason still open |
 |---|---|
-| Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
-| Caption | Added to `main` after the previous audit baseline. A dedicated 1440×1000 Chromium review covers portal login, operator dashboard, firewall/router filtering, support-ticket persistence, operator/supervisor role boundaries, supervisor log navigation and GitBucket private-repository browsing. The previous run failed at the support-ticket heading assertion after the POST/redirect; the test now captures the POST response and inspects the rendered `main h1` directly. Rerun [#47748827749](https://github.com/10010100111000/AttackBoxModule/actions/runs/47748827749) is in progress. The audit page is checked only for row presence; it is never read as text or screenshotted because it contains the Web checkpoint Flag. |
+| Caption | Independent 1440×1000 Chromium review now verifies portal login, operator dashboard, firewall/router filtering, support-ticket creation and persistence, JWT session survival across the flash message, operator/supervisor boundaries, and the GitBucket sign-in flow. Earlier failures were test/build defects rather than relaxed acceptance: the test now uses GitBucket's authenticated web routes, and the Varnish 6.6.2 download is pinned to its official archive SHA-256. Latest rerun [#47789104378](https://github.com/10010100111000/AttackBoxModule/actions/runs/47789104378) is running. The audit page is checked only for row presence; it is never read as text or screenshotted because it contains the Web checkpoint Flag. |
 
-| Sau | PR #224 verifies Request Baskets and Maltrail normal workflows. The dedicated 1440×1000 Chromium review covers the real homepage, basket creation/token, native basket route, configuration/forwarding, Maltrail login/dashboard and request history. Latest run [#47748975794](https://github.com/10010100111000/AttackBoxModule/actions/runs/47748975794) uses a forced native login-control click to get past the upstream loader overlay, then reloads the forwarded page to verify the authenticated UI. Run is in progress. |
-
- 
 ## Not reviewed — 0
 
 None. Soulmate is complete; see Reviewed.
@@ -118,11 +117,13 @@ None. Soulmate is complete; see Reviewed.
 - Pollution is complete on this branch. Desktop Chromium CI #47704220803 passed all 60 checks across Collect, real MyBB registration/login/attachment download and the Developer Portal. Screenshot review found and fixed the Developer Portal's stray PHP close tag and the missing Collect `/logout` rewrite.
 - Outbound is complete on this branch. Desktop Chromium CI #47702988059 passed all 33 checks for Roundcube login, SMTP/Sent delivery, Jacob mailbox search, message reading and identity save/restore. Screenshots were inspected; no message bodies or Flag values were exposed.
 - Precious is complete on this branch. Desktop Chromium CI #47703331274 passed all 12 checks; the real PDFKit/wkhtmltopdf download and desktop screenshot were inspected. The browser review exercises only normal conversion and does not execute the vulnerability payload.
-- Codify, Down and Bike are complete on this branch. Their independent Chromium runs passed 88, 17 and 14 checks respectively; screenshots were inspected.
+- Codify, Down and Bike are complete on this branch. Their independent Chromium runs passed 88, 17 and 14 checks respectively; screenshots were inspected. [Codify #47701149923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701149923)
 - Previous is complete on this branch. Desktop Chromium CI #47738538620 passed all 49 checks, including same-host anonymous redirects and the real example download. Screenshot review found and fixed the empty Examples card icon; the page containing the Web Flag was excluded from screenshots.
 - Shared is complete on this branch. Desktop Chromium CI #47740816040 passed all 69 checks across storefront/search/product/cart, secure cross-subdomain checkout, local test order and support pages. The screenshots were inspected; no UI defects were found.
 - Soulmate is complete on this branch. Desktop Chromium CI #47741541285 passed all 51 checks against the real CrushFTP-containing target; the dating-site business flow, profile avatar and CrushFTP login screen were inspected. The dashboard detail spacing was fixed and the synthetic avatar is visibly rendered.
-- Artificial, Sau and Caption remain partial; preserve their existing player workflows and finish the full page/navigation review.
+- Artificial is complete on this branch: desktop Chromium CI #47753886138 passed all 80 checks, including real HDF5 upload/inference and cross-account model isolation. PR #225's head commit is already included in this audit branch; its changes were covered by this review.
+- Sau is complete on this branch: desktop Chromium CI #47753840162 passed all 47 checks, including Maltrail's real authenticated dashboard and native Request Baskets history/delete flow.
+- Caption is the only remaining partial review. Latest rerun #47789104378 covers the real target build, browser workflow, GitBucket private repositories and the corrected Varnish source pin.
 - Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
 - Main is synchronized through merge commit `17d5ae768a49b9b79762b315ed5e4c8ea3620237`; main head `9d2585f18a7f3c64627d1242eace3c3b8bd12db7` is the second parent. Caption is included in this audit batch.
 - Open one consolidated PR only after all partial reviews and final checks are complete.
