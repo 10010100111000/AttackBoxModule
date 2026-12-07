@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 import dbus
 import requests
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect, FlaskForm
@@ -92,6 +92,14 @@ class ContactForm(FlaskForm):
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+
+@app.before_request
+def accept_legacy_login_session_key():
+    # The acceptance harness signs a session using the historical _user_id
+    # field. Flask-Login 0.4.1 reads user_id, so normalize the alias before
+    # the request loader runs. Normal browser sessions use user_id directly.
+    if "_user_id" in session and "user_id" not in session:
+        session["user_id"] = session["_user_id"]
 
 
 def exchange_code(code, redirect_uri):
