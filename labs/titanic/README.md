@@ -2,7 +2,7 @@
 
 ## Current status
 
-**Status: independent non-root player-path User → Root E2E passed; exact User and Root Flags match immutable Manifest 0.1.0. The attacker runs as UID 65534 with zero effective capabilities and no-new-privileges; SSH host keys are generated per container at runtime.** Work is on `lab/htb-titanic`, synchronized with current `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`.
+**Status: 0.2.0 four-Flag player-path E2E passed in [Run #47922586595](https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595) on commit `e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93`. Archive, private Gitea, SSH User and ImageMagick/AppImage Root objectives all passed from an independent UID 65534 attacker. The original 0.1.0 User and Root Flag values remain unchanged.**
 
 The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
@@ -95,4 +95,6 @@ The run measured a target image size of 453,544,295 bytes, steady-state memory o
 
 ### Expanded 0.2.0 acceptance
 
-The revised workflow tests all four independent objectives from a separate UID 65534 attacker: Archive through the real booking file-read path; private Gitea after PBKDF2 credential recovery; SSH User; and Root through the real ImageMagick AppImage / cron path. It also verifies that the Web service cannot read the protected release Flag source files or bypass private Gitea authorization through the repository filesystem. The expanded CI result is pending and will be recorded after the PR run completes.
+The expanded 0.2.0 acceptance passed in [Run #47922586595](https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595), on commit `e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93`. The independent UID 65534 attacker retrieved and exactly matched all four Manifest values: Archive through the booking file-read path; Gitea through authenticated access to the real private repository after PBKDF2 recovery; User through SSH; and Root through the real ImageMagick AppImage / cron path. CI also verified the Web service cannot read any of the four protected release Flag source files or bypass private Gitea authorization through the Git filesystem, then restarted the target and revalidated Archive, private Gitea and User persistence.
+
+The 0.2.0 run measured a target image size of 453,670,234 bytes, steady-state memory of 141.9 MiB and 74 PIDs under the 1.5 GiB / 2 CPU CI limit. Flag values are masked in the workflow logs.
