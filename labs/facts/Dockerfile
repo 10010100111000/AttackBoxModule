@@ -90,7 +90,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g libssl3 libpam0g libedit2 imagemagick \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1001 trivia \
- && useradd --uid 1001 --gid trivia --create-home --home-dir /home/trivia --shell /bin/bash trivia \
+ && useradd --uid 1001 --gid trivia --password 'x' --create-home --home-dir /home/trivia --shell /bin/bash trivia \
  && groupadd --gid 1002 william \
  && useradd --uid 1002 --gid william --create-home --home-dir /home/william --shell /bin/bash william \
  && groupadd --system minio \
