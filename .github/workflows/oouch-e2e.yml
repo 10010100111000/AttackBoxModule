@@ -81,6 +81,11 @@ jobs:
           printf '%s\\n' "$ftp_file" | grep -Fq 'Flask -> Consumer'
           printf '%s\\n' "$ftp_file" | grep -Fq 'Django -> Authorization Server'
 
+      - name: Copy CI-only acceptance harness into the disposable target
+        run: |
+          docker exec oouch-target install -d -o root -g root -m 0755 /opt/oouch/tests
+          docker cp labs/oouch/tests/. oouch-target:/opt/oouch/tests/
+
       - name: Start the isolated OAuth callback sink for later E2E stages
         run: docker exec -d oouch-target /usr/local/bin/python /opt/oouch/tests/callback_sink.py
 
