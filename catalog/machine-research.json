@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Principal is the active single-machine continuation on lab/htb-principal-full-chain. The earlier main release covers only the Web stage; complete the original PlainJWT/JWE -> svc-deploy SSH -> SSH CA root path before the next Lab is selected.",
+    "note": "Principal full-chain extension has passed three-Flag player E2E on lab/htb-principal-full-chain and is awaiting one consolidated PR. No next Lab is selected until the Principal extension is merged.",
     "items": [
       {
         "platform": "htb",
@@ -423,42 +423,68 @@
         "platform": "htb",
         "id": "principal",
         "name": "Principal",
-        "status": "full_chain_in_progress",
+        "status": "e2e_passed_pending_merge",
         "priority": "P1",
         "branch": "lab/htb-principal-full-chain",
         "scope": "single_target_web_ssh_ssh_ca_linux_privilege_escalation",
         "source_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
         "intended_stages": [
-          "Public JWKS -> compact alg=none PlainJWT with empty signature -> JWE RSA-OAEP-256/A256GCM -> pac4j-jwt 6.0.3 administrator access -> Web Flag",
-          "Administrator directory/settings disclose svc-deploy and a reused deployment credential -> real OpenSSH login -> User Flag",
-          "svc-deploy belongs to deployers and can read the SSH CA private key -> sign root-principal user certificate -> real OpenSSH root login -> Root Flag",
-          "The identical PlainJWT/JWE player request is rejected by the pac4j-jwt 6.3.3 patched control"
+          "Public JWKS -> genuine pac4j-jwt 6.0.3 accepts RSA-OAEP-256/A256GCM JWE with raw JSON claims plaintext -> protected administrator API -> Web Flag",
+          "Administrator directory/settings disclose svc-deploy deployment credential -> real OpenSSH password login -> User Flag",
+          "svc-deploy deployers-group access reads SSH CA private key -> root-principal certificate -> real OpenSSH root login -> Root Flag",
+          "Same raw-claims JWE is rejected by patched pac4j-jwt 6.3.3 control"
         ],
-        "merge_status": "web_only_release_exists_full_chain_extension_in_progress",
-        "note": "PR #252 is retained as the historical Web-only release. It is not the completed HTB Principal machine. The user approved a full-chain extension on lab/htb-principal-full-chain: exact PlainJWT/JWE validation, real svc-deploy SSH password reuse, group-readable SSH CA key and certificate-based root login. No new PR, merge or image publication until the full three-Flag E2E and generated-document checks pass. Original-source fidelity: attack JWE uses A256GCM; normal portal-issued tokens use A128GCM. The RSA 4096-bit SSH user CA is generated per container instance on first boot and persists across restarts.",
-        "pr_number": 252,
-        "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
+        "merge_status": "e2e_passed_pending_merge",
+        "note": "The original PR #252 remains the historical Web-only release and GHCR image. Full-chain extension on lab/htb-principal-full-chain passed independent non-root player E2E for all three Flags, post-restart re-run, persistence checks and the pac4j-jwt 6.3.3 patched control in CI #47917171822 on eeffb77036e7. Full-chain extension is awaiting one consolidated PR; no new GHCR tag has been published.",
+        "pr_number": null,
+        "merge_commit": null,
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649"
+      },
+      {
+        "platform": "htb",
+        "id": "titanic",
+        "name": "Titanic",
+        "status": "completed",
+        "priority": "P1",
+        "queue_order": 1,
+        "branch": "lab/htb-titanic",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/titanic",
+        "intended_stages": [
+          "Flask booking ticket absolute-path traversal reads the real Gitea SQLite database",
+          "Gitea 1.22.1 PBKDF2-HMAC-SHA256 hash recovery leads to ordinary OpenSSH developer access and User Flag",
+          "Root cron invokes the exact ImageMagick 7.1.1-35 AppImage from the developer-writable image directory; CVE-2024-41817 loads the player-uploaded current-directory shared library, reads the actual Root Flag as UID 0 and matches the immutable Manifest"
+        ],
+        "verification": {
+          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
+        },
+        "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The attacker runs as UID 65534 with zero effective capabilities and no-new-privileges. The player recovers the Gitea credential through booking ticket absolute-path read, obtains User Flag over SSH, uploads libxcb.so.1 as developer, waits for the real root cron/AppImage invocation, retrieves /root/root.txt in the UID 0 constructor, and compares the exact value with immutable release Manifest 0.1.0. SSH host keys are generated at container start; uploaded library and proof file are removed. Both Challenge writeups are generated from the Lab master and pass --check; consolidated PR #256 is open and awaiting merge.",
+        "merge_status": "e2e_passed_pending_merge"
       }
     ],
     "selected_next_new_lab": "oouch",
     "active_lab": {
-      "id": "principal",
-      "branch": "lab/htb-principal-full-chain",
-      "status": "full_chain_in_progress",
+      "id": "oouch",
+      "branch": "lab/htb-oouch",
+      "status": "pr_ready_for_review",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
       "challenges": [
-        "principal-jwt-auth",
-        "principal-ssh-foothold",
-        "principal-ssh-ca-root"
+        "oouch-web",
+        "oouch-user",
+        "oouch-root"
       ],
-      "previous_web_only_release": {
-        "pr_number": 252,
-        "merge_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
-        "image": "ghcr.io/10010100111000/attackbox-labs:principal-latest"
-      },
-      "note": "Extend the existing Web-only target into the complete HTB-style three-Flag chain. No new PR or GHCR publication until full E2E passes. Original-source fidelity: attack JWE uses A256GCM; normal portal-issued tokens use A128GCM and the SSH user CA is RSA 4096-bit."
+      "note": "PR #249 is ready for review. PR-head Run #111 passed full player-path, normal business, Flag, filesystem visibility, curriculum and generated writeup checks. The dedicated target image build #1936 passed. No merge or GHCR publication has occurred.",
+      "pull_request": {
+        "number": 249,
+        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
+        "draft": true,
+        "merged": false
+      }
     }
   },
   "inventories": {
@@ -1878,13 +1904,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "15 Feb 2025",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
+        "implementation_risk": "Medium: original Flask source repository unavailable and reconstructed from public route/behavior evidence; official AppImage 7.1.1-35 and root cron path are independently verified end to end from a non-root attacker.",
+        "selection_note": "User selected Titanic on 2026-12-08. Full independent non-root User -> Root player-path E2E passed in CI #47910769668, including exact /root/root.txt retrieval, immutable Manifest comparison, UID 65534, zero effective capabilities and no-new-privileges. Writeups generated from the Lab master and --check passed; consolidated PR #256 is open and awaiting merge.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -13509,12 +13535,12 @@
   "active_lab": {
     "id": "principal",
     "branch": "lab/htb-principal-full-chain",
-    "status": "full_chain_in_progress",
+    "status": "e2e_passed_pending_merge",
     "challenges": [
       "principal-jwt-auth",
       "principal-ssh-foothold",
       "principal-ssh-ca-root"
     ],
-    "note": "Full-chain continuation is active. Previous PR #252 is historical Web-only scope; new work must validate exact PlainJWT/JWE, real SSH foothold and SSH CA root. Original-source fidelity: attack JWE uses A256GCM; normal portal-issued tokens use A128GCM and the SSH user CA is RSA 4096-bit."
+    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims encrypted as JWE using RSA-OAEP-256/A256GCM -> svc-deploy real SSH foothold -> SSH CA root certificate login. Three independent Flags; CI #47917171822 passed, awaiting consolidated PR."
   }
 }
