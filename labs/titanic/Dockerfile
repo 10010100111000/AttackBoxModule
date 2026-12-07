@@ -12,7 +12,7 @@ RUN mkdir -p /opt/app \
 
 FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-RUN apt-get update && apt-get install -y --no-install-recommends apache2 cron curl ca-certificates git sqlite3 openssh-server python3 tini libfuse2 libfontconfig1 libx11-6 libxext6 libxrender1 libxcb1 libxau6 libxdmcp6 libglib2.0-0 libharfbuzz0b libfribidi0 libjpeg-turbo8 libpng16-16 libtiff5 libwebp7 libheif1 libopenjp2-7 liblcms2-2 liblqr-1-0 libfftw3-double3 libgomp1 libxml2 \
+RUN apt-get update && apt-get install -y --no-install-recommends apache2 cron curl ca-certificates git sqlite3 openssh-server python3 util-linux tini libfuse2 libfontconfig1 libx11-6 libxext6 libxrender1 libxcb1 libxau6 libxdmcp6 libglib2.0-0 libharfbuzz0b libfribidi0 libjpeg-turbo8 libpng16-16 libtiff5 libwebp7 libheif1 libopenjp2-7 liblcms2-2 liblqr-1-0 libfftw3-double3 libgomp1 libxml2 \
  && rm -rf /var/lib/apt/lists/* \
  && a2enmod proxy proxy_http headers rewrite \
  && groupadd --gid 1000 developer \
@@ -27,11 +27,13 @@ COPY app.py /opt/app/app.py
 COPY requirements.txt /opt/app/requirements.txt
 COPY templates/ /opt/app/templates/
 COPY static/ /opt/app/static/
+COPY tickets/ /opt/app/tickets/
 COPY config/apache-vhosts.conf /etc/apache2/sites-available/titanic.conf
 COPY config/gitea-app.ini /home/developer/gitea/custom/conf/app.ini
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/magick-wrapper.sh /usr/bin/magick
 COPY scripts/identify_images.sh /opt/scripts/identify_images.sh
+COPY scripts/titanic-images.cron /etc/cron.d/titanic-images
 COPY scripts/entrypoint.sh /usr/local/sbin/titanic-entrypoint
 COPY scripts/healthcheck.sh /usr/local/sbin/titanic-healthcheck
 COPY scripts/seed_gitea.py /usr/local/lib/titanic/seed_gitea.py
@@ -39,7 +41,7 @@ COPY seed_data/docker-config/ /usr/local/share/titanic/docker-config/
 COPY flags/ /opt/titanic/flags/
 COPY LICENSE-GITEA.txt /usr/share/doc/titanic/LICENSE-GITEA.txt
 COPY LICENSE-IMAGEMAGICK.txt /usr/share/doc/titanic/LICENSE-IMAGEMAGICK.txt
-RUN set -eux; chmod 0755 /usr/bin/magick /opt/scripts/identify_images.sh /usr/local/sbin/titanic-entrypoint /usr/local/sbin/titanic-healthcheck /usr/local/lib/titanic/seed_gitea.py; chown -R developer:developer /home/developer; install -d -o developer -g developer -m 0775 /opt/app/tickets /opt/app/static/assets/images; install -d -o root -g root -m 0755 /opt/scripts /opt/titanic/flags; a2dissite 000-default >/dev/null 2>&1 || true; a2ensite titanic >/dev/null; /usr/bin/magick --version | grep -q '7.1.1-35'; cd /opt/app/static/assets/images; /usr/bin/magick -size 1x1 xc:white liner.jpg; test -s liner.jpg; /usr/local/bin/gitea --version | grep -q '1.22.1'; apachectl -t; ssh-keygen -A
+RUN set -eux; chmod 0644 /etc/cron.d/titanic-images; chmod 0755 /usr/bin/magick /opt/scripts/identify_images.sh /usr/local/sbin/titanic-entrypoint /usr/local/sbin/titanic-healthcheck /usr/local/lib/titanic/seed_gitea.py; chown -R developer:developer /home/developer; install -d -o developer -g developer -m 0775 /opt/app/tickets /opt/app/static/assets/images; chown -R developer:developer /opt/app/tickets; install -d -o root -g root -m 0755 /opt/scripts /opt/titanic/flags; a2dissite 000-default >/dev/null 2>&1 || true; a2ensite titanic >/dev/null; /usr/bin/magick --version | grep -q '7.1.1-35'; cd /opt/app/static/assets/images; /usr/bin/magick -size 1x1 xc:white liner.jpg; test -s liner.jpg; /usr/local/bin/gitea --version | grep -q '1.22.1'; apachectl -t; ssh-keygen -A
 EXPOSE 22 80
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=20s --timeout=8s --start-period=120s --retries=4 CMD ["/usr/local/sbin/titanic-healthcheck"]
