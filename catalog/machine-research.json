@@ -394,14 +394,14 @@
     "active_lab": {
       "id": "oouch",
       "branch": "lab/htb-oouch",
-      "status": "draft_pr_open",
+      "status": "pr_ready_for_review",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
       "challenges": [
         "oouch-web",
         "oouch-user",
         "oouch-root"
       ],
-      "note": "PR-head Run #101 passed the full three-stage player path, normal application workflows, filesystem visibility, curriculum validation and generated writeup consistency. The target image build also passed. Draft PR #249 is open, not merged.",
+      "note": "PR #249 is ready for review. PR-head Run #104 passed full player-path, normal business, Flag, filesystem visibility, curriculum and writeup checks. The dedicated image build also passed; no merge or GHCR publication has occurred.",
       "pull_request": {
         "number": 249,
         "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
