@@ -133,6 +133,7 @@ jobs:
           docker run --rm --name titanic-root-attacker --network titanic-acceptance --memory 384m --cpus 1 --pids-limit 128 \
             -v "$state_dir:/state" \
             -e TARGET_HOST=titanic-target -e DEVELOPER_PASSWORD_FILE=/state/developer-password \
+            -e EXPECTED_ROOT_FLAG="$(python3 -c 'import json; print(json.load(open("labs/titanic/flags/releases/0.1.0.json"))["flags"]["root"])')" \
             ttp-titanic-player:ci python3 /tests/root_stage.py
 
       - name: Verify restart health and persisted services
