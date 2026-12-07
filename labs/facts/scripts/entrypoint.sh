@@ -9,10 +9,6 @@ export FACTS_S3_SECRET_KEY="facts-cms-secret-change-for-lab"
 install -d -o minio -g minio -m 0750 /var/lib/minio-data
 install -d -o trivia -g trivia -m 0750 /opt/factsapp/storage
 install -d -o root -g root -m 0755 /run/sshd /run/nginx
-install -o root -g william -m 0644 /opt/facts-seed/user.txt /home/william/user.txt
-install -o root -g root -m 0600 /opt/facts-seed/root.txt /root/root.txt
-rm -f /opt/facts-seed/user.txt /opt/facts-seed/root.txt
-
 runuser -u minio -- env \
   MINIO_ROOT_USER="$MINIO_ROOT_USER_VALUE" \
   MINIO_ROOT_PASSWORD="$MINIO_ROOT_PASSWORD_VALUE" \
