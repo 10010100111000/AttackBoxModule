@@ -49,6 +49,11 @@ public class JwtService {
             );
             this.authenticator = new JwtAuthenticator();
             this.authenticator.addEncryptionConfiguration(encryptionConfiguration);
+            // The original HTB PoC uses A256GCM although normal portal tokens
+            // are issued with A128GCM. The target accepts both methods.
+            this.authenticator.addEncryptionConfiguration(new RSAEncryptionConfiguration(
+                keyPair, JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A256GCM
+            ));
             this.authenticator.addSignatureConfiguration(signatureConfiguration);
         } catch (Exception e) {
             throw new IllegalStateException("Unable to initialize the platform token keys", e);
