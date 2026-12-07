@@ -100,6 +100,16 @@ with sync_playwright() as playwright:
             and current_url.path == "/web/" + BASKET,
             "Open Basket link navigates to the created basket",
         )
+        page.wait_for_load_state("domcontentloaded", timeout=15000)
+        page.wait_for_load_state("networkidle", timeout=20000)
+        token_dialog = page.locator("#token_dialog")
+        if token_dialog.is_visible():
+            token_dialog.locator("#basket_token").fill(token)
+            token_dialog.locator('button[type="submit"]').click()
+            token_dialog.wait_for(state="hidden", timeout=10000)
+        page.locator("#empty_basket").wait_for(state="visible", timeout=15000)
+        stored_token = page.evaluate("(name) => localStorage.getItem('basket_' + name)", BASKET)
+        require(stored_token == token, "Created basket token is retained in browser storage")
         require(BASKET in page.title(), "Basket detail title is correct")
         require(page.locator("#empty_basket").is_visible(), "New basket empty state is visible")
         require(page.locator("#config").is_visible(), "Basket settings action is visible")
