@@ -103,6 +103,9 @@ jobs:
           docker exec oouch-target install -d -o root -g root -m 0755 /opt/oouch/tests
           docker cp labs/oouch/tests/. oouch-target:/opt/oouch/tests/
 
+      - name: Verify normal Consumer and Authorization workflows
+        run: docker exec oouch-target env PYTHONPATH=/install/lib/python3.6/site-packages /usr/local/bin/python /opt/oouch/tests/normal_routes.py
+
       - name: Start the isolated OAuth callback sink for later E2E stages
         run: docker exec -d oouch-target /usr/local/bin/python /opt/oouch/tests/callback_sink.py
 
