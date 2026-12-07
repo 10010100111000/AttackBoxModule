@@ -58,11 +58,15 @@ __attribute__((constructor)) static void record_effective_uid(void) {
         check = subprocess.run([
             "sshpass", "-p", PASSWORD, "ssh", *SSH,
             f"developer@{HOST}",
-            "test -s /home/developer/appimage-root-proof && cat /home/developer/appimage-root-proof",
+            "test -s /home/developer/appimage-root-proof && cat /home/developer/appimage-root-proof && stat -c '%u:%g:%a' /home/developer/appimage-root-proof",
         ], capture_output=True, text=True, timeout=10)
         if check.returncode == 0 and check.stdout.strip():
-            assert check.stdout.strip() == "0", (
+            proof = check.stdout.splitlines()
+            assert proof[0].strip() == "0", (
                 "The AppImage current-directory shared library did not run with effective UID 0"
+            )
+            assert proof[1].strip() == "0:0:644", (
+                "The proof file was not created by root with the expected ownership and mode"
             )
             run([
                 "sshpass", "-p", PASSWORD, "ssh", *SSH,
@@ -71,7 +75,7 @@ __attribute__((constructor)) static void record_effective_uid(void) {
             ])
             print("PASS: independent developer account uploaded a shared library to the writable image directory")
             print("PASS: the actual root cron/AppImage invocation loaded the current-directory library")
-            print("PASS: the library constructor observed effective UID 0")
+            print("PASS: the library constructor observed effective UID 0 and created a root-owned proof file")
             return
         time.sleep(2)
 
