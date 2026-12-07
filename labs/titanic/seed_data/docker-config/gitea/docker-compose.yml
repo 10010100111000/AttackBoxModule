@@ -1,0 +1,14 @@
+version: "3.8"
+services:
+  gitea:
+    image: gitea/gitea:1.22.1
+    container_name: gitea
+    restart: always
+    environment:
+      USER_UID: 1000
+      USER_GID: 1000
+    volumes:
+      - /home/developer/gitea/data:/data
+    ports:
+      - "3000:3000"
+      - "222:22"

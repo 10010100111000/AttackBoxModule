@@ -103,7 +103,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Principal is complete: PR #252 merged and GHCR image published. No next Lab is selected; await user selection before starting another production branch.",
+    "note": "Principal is complete. Titanic's full non-root User -> Root player path is verified and consolidated PR #256 is open; no additional Lab is selected until it is merged.",
     "items": [
       {
         "platform": "htb",
@@ -439,6 +439,30 @@
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:principal-sha-015577c250e6",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649"
+      },
+      {
+        "platform": "htb",
+        "id": "titanic",
+        "name": "Titanic",
+        "status": "completed",
+        "priority": "P1",
+        "queue_order": 1,
+        "branch": "lab/htb-titanic",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/titanic",
+        "intended_stages": [
+          "Flask booking ticket absolute-path traversal reads the real Gitea SQLite database",
+          "Gitea 1.22.1 PBKDF2-HMAC-SHA256 hash recovery leads to ordinary OpenSSH developer access and User Flag",
+          "Root cron invokes the exact ImageMagick 7.1.1-35 AppImage from the developer-writable image directory; CVE-2024-41817 loads the player-uploaded current-directory shared library, reads the actual Root Flag as UID 0 and matches the immutable Manifest"
+        ],
+        "verification": {
+          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_task_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+          "root_uid_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
+        },
+        "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The attacker runs as UID 65534 with zero effective capabilities and no-new-privileges. The player recovers the Gitea credential through booking ticket absolute-path read, obtains User Flag over SSH, uploads libxcb.so.1 as developer, waits for the real root cron/AppImage invocation, retrieves /root/root.txt in the UID 0 constructor, and compares the exact value with immutable release Manifest 0.1.0. SSH host keys are generated at container start; uploaded library and proof file are removed. Both Challenge writeups are generated from the Lab master and pass --check; consolidated PR #256 is open and awaiting merge.",
+        "merge_status": "e2e_passed_pending_merge"
       }
     ],
     "selected_next_new_lab": "oouch",
@@ -1878,13 +1902,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "15 Feb 2025",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
+        "implementation_risk": "Medium: original Flask source repository unavailable and reconstructed from public route/behavior evidence; official AppImage 7.1.1-35 and root cron path are independently verified end to end from a non-root attacker.",
+        "selection_note": "User selected Titanic on 2026-12-08. Full independent non-root User -> Root player-path E2E passed in CI #47910769668, including exact /root/root.txt retrieval, immutable Manifest comparison, UID 65534, zero effective capabilities and no-new-privileges. Writeups generated from the Lab master and --check passed; consolidated PR #256 is open and awaiting merge.",
         "tags": [
           "ubuntu",
           "ffuf",
