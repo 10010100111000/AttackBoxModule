@@ -25,10 +25,11 @@ RUN apt-get update \
 
 COPY --from=john-build /opt/john/run /opt/john/run
 
-ENV JOHN=/opt/john/run \
-    PATH=/opt/john/run:${PATH}
+ENV JOHN=/opt/john/run
 
-RUN mkdir -p /usr/lib/john \
+RUN printf '#!/bin/sh\nexec /opt/john/run/john "$@"\n' > /usr/local/bin/john \
+ && chmod 0755 /usr/local/bin/john \
+ && mkdir -p /usr/lib/john \
  && ln -s /opt/john/run/ssh2john.py /usr/lib/john/ssh2john.py
 
 RUN pip install --no-cache-dir requests==2.32.3 boto3==1.38.23 beautifulsoup4==4.13.4
