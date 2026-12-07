@@ -51,9 +51,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install independent attacker dependencies
+      - name: Install independent attacker and browser dependencies
         run: |
           python -m pip install --disable-pip-version-check -r labs/principal/tests/requirements.txt
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          python -m playwright install --with-deps chromium
 
       - name: Verify generated Challenge writeups
         run: python scripts/sync_challenge_writeups.py --lab principal --check
@@ -93,7 +95,11 @@ jobs:
           docker exec principal-vulnerable sh -c 'test "$(stat -c %U:%G:%a /opt/principal/ssh/ca)" = root:deployers:640'
           docker exec principal-vulnerable sh -c 'test "$(stat -c %U:%G:%a /opt/principal/ssh)" = root:deployers:2750'
 
-      - name: Verify original PlainJWT player path and full three-Flag chain
+      - name: Verify desktop UI in Chromium
+        run: |
+          TARGET=http://127.0.0.1:8080 python labs/principal/tests/browser_smoke.py
+
+      - name: Verify raw-claims JWE player path and full three-Flag chain
         run: |
           EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
           EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
