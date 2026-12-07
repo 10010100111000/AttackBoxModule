@@ -77,9 +77,11 @@ with sync_playwright() as p:
     })
     form.locator('button[type="submit"]').click()
     page.wait_for_load_state("domcontentloaded")
+    print("INVALID_UPLOAD_URL",page.url,flush=True)
+    print("INVALID_UPLOAD_BODY",page.locator("body").inner_text()[:1200],flush=True)
+    shot(page,"strutted-invalid-upload-desktop.png")
     error=page.locator(".alert.error")
     ok(error.is_visible() and len(error.inner_text().strip())>0,"Invalid image upload returns a visible validation error")
-    shot(page,"strutted-invalid-upload-desktop.png")
 
     form=page.locator('form[action$="/upload.action"]')
     form.locator('input[name="upload"]').set_input_files({
