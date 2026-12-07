@@ -44,6 +44,8 @@ jobs:
           linux = (root / "challenges/facts-linux/Facter.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', web) == [flags["user"]]
           assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["user"], flags["root"]]
+          for value in flags.values():
+              print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
               output.write("EXPECTED_USER_FLAG=" + flags["user"] + chr(10))
               output.write("EXPECTED_ROOT_FLAG=" + flags["root"] + chr(10))
