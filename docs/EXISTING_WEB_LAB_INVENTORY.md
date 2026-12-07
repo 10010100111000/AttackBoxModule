@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：main 已合并 PR #210（Chemistry）与此前 PR #224（Sau User-only）；HTB Codify 由 PR #232 提交审核，尚未合并。2026-12-07。main 已同步 HTB Caption；Oouch 三阶段 E2E 通过，草稿 PR #249 已打开，尚未合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-08；Titanic 0.2.0 四阶段独立玩家 E2E 已通过，PR #257 待合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -20,11 +20,11 @@
 
 ### Full Web skill coverage
 
-- **31 个 Academy 主题、221 个细分技能**，以 Lab 为单位统计。
+- **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
 - **60 / 63 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **77 / 221 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **169 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
+- **78 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **170 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -81,7 +81,7 @@
 | Race | [Race Web + Linux 历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699)、[PR #236 浏览器业务 + 全链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027090)、[主分支镜像发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Mailpit 密码重置邮件、Chromium/Grav Admin 页面创建、编辑、公开渲染、删除、FinderJS 移除及重启持久性均通过；Web/User/Root 1.1.0 完整攻击链同次 CI 通过。**发布门槛事故：合并时旧共享工作流意外自动发布了 `race-latest` 和 `race-sha-f0cb0bc81c15`，digest `sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3`。这不是有意批准的发布。主分支已在提交 `7bdddb87f873` 增加保护：后续 push 不再自动发布 Race，只有显式手动 dispatch 才能发布。现有 GHCR 标签仍在，若要撤回需在 GHCR 手动删除对应 package version。 |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
-| Titanic | [非特权 User → Root 完整玩家路径 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668) · [PR #256](https://github.com/10010100111000/AttackBoxModule/pull/256) | E2E 通过，PR 待合并 | 独立攻击端以 UID 65534、零有效 capabilities 和 no-new-privileges 运行；从预订票据路径读取 Gitea SQLite，恢复 PBKDF2 凭据并经 SSH 取得 User Flag；随后上传共享库，真实 root cron 调用官方 ImageMagick 7.1.1-35 AppImage，构造函数读取 `/root/root.txt`，攻击端将内容与不可变 Manifest 精确比较。SSH host keys 在容器启动时生成，测试清理共享库与证明文件。两个 Challenge Writeup 已由 Lab 母稿生成并通过 `--check`；PR #256 等待合并。 |
+| Titanic | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595) · [PR #257](https://github.com/10010100111000/AttackBoxModule/pull/257) | E2E 通过，PR 待合并 | TTP 0.2.0 四枚 Flag 全链验收：预订档案路径读取、Gitea SQLite/PBKDF2 凭据恢复与私有 ops-runbook、SSH Developer、ImageMagick AppImage/root cron。独立 UID 65534 攻击端逐枚与 Manifest 精确比对；Flag 源文件保护、私有 Git 存储隔离、清理及重启持久性均通过。原 0.1.0 User/Root Flag 值保留；Archive/Gitea 是明确标注的 TTP 教学扩展。镜像 453,670,234 bytes，运行 141.9 MiB / 74 PIDs。 |
 | Trick | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46258786402) | 单靶机四道独立 Challenge、四枚版本化 Flag 完整 E2E 通过：Payroll Records（MariaDB Boolean-blind SQLi）、File Disclosure（LOAD_FILE）、Marketing Access（PHP LFI/SSH）、Service Recovery（Fail2ban Root action）。域名使用 trick.test，题目指导用户逐步修改 AttackBox `/etc/hosts`。镜像 105895687 bytes，运行内存 109.3 MiB，45 PIDs。只交付靶机镜像，测试客户端不发布。 |
 | Union | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46232965382) |
 | Usage | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46166974469) |
@@ -123,7 +123,7 @@
 
 ## 下一步
 
-**当前 catalog 共 59 台 Lab，57 台具备相应 E2E 通过证据（29 台统一、25 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 65 台 Lab，63 台具备相应 E2E 通过证据（30 台统一、30 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 待合并。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

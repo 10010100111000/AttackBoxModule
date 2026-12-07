@@ -3227,7 +3227,7 @@
       "id": "titanic",
       "path": "labs/titanic",
       "track": "web",
-      "provisional_difficulty": "beginner",
+      "provisional_difficulty": "intermediate",
       "primary_category": "file_read",
       "secondary_categories": [
         "information_disclosure",
@@ -3235,22 +3235,24 @@
       ],
       "validated_skills": [
         "file_read.absolute-path",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "information_disclosure.authenticated-private-resource"
       ],
       "implemented_skills": [
         "file_read.absolute-path",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "information_disclosure.authenticated-private-resource"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The player runs as UID 65534 with zero effective capabilities and no-new-privileges, follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with immutable release Manifest 0.1.0. SSH host keys are generated at runtime, not baked into the image. The test removes the uploaded library and proof file; both Challenge writeups pass the Lab-master --check.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "note": "TTP 0.2.0 four-stage independent player E2E #47922586595 passed on commit e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93. A non-root UID 65534 attacker retrieved and matched the Archive Flag through the real booking absolute-path file-read path; recovered the Gitea developer PBKDF2 credential and retrieved the Gitea Flag from the authenticated private ops-runbook; retrieved the preserved User Flag over SSH; and retrieved the preserved Root Flag through the real ImageMagick 7.1.1-35 AppImage / root cron path. CI also verified protected release Flag source permissions, private Git storage isolation, cleanup, target restart and Archive/private Gitea/User persistence. Original 0.1.0 User and Root Flag values remain unchanged.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
         "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored as hex and must be decoded before HMAC derivation; independent non-root player E2E verifies the official AppImage loads a current-directory shared library as UID 0 through the real root cron and retrieves the actual Root Flag.",
-        "attack_path": "non-root attacker UID 65534 -> booking ticket absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer/User Flag -> root cron -> ImageMagick AppImage CVE-2024-41817 -> UID 0 shared-library constructor reads Root Flag",
-        "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
-        "confidence": "Independent player-path User -> Root E2E passed from UID 65534 with zero effective capabilities and no-new-privileges, including exact Root Flag retrieval and immutable Manifest comparison."
+        "attack_path": "public deployment metadata -> booking absolute-path file read -> protected reconciliation archive / Archive Flag -> live Gitea SQLite -> PBKDF2 recovery -> authenticated private ops-runbook / Gitea Flag -> SSH developer / User Flag -> root cron + ImageMagick AppImage CVE-2024-41817 / Root Flag",
+        "incremental_learning_value": "Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation.",
+        "confidence": "Four-stage independent player-path E2E passed in CI #47922586595 from UID 65534 with zero effective capabilities and no-new-privileges, including exact Archive, Gitea, User and Root Flag comparisons against immutable Manifest 0.2.0; target restart and persistence checks passed."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -3265,21 +3267,32 @@
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
+        "challenges/titanic-booking/Titanic Archive.md",
         "challenges/titanic-web/Titanic Booking.md",
         "challenges/titanic-linux/Titanic Root.md"
       ],
       "user_stage_e2e_status": "passed",
       "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "user_stage_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "user_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
       "root_stage_uid_e2e_status": "passed",
       "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "root_stage_uid_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "e2e_ci_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "root_stage_uid_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "e2e_ci_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
       "root_flag_e2e_status": "passed",
-      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
+      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "skill_mapping_stage": "0.2.0_four_flag_targets_archive_private_gitea_user_root_full_player_e2e_passed",
+      "archive_stage_e2e_status": "passed",
+      "gitea_stage_e2e_status": "passed",
+      "root_flag_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "archive_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "archive_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "gitea_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "gitea_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "baseline_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "baseline_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e"
     },
     {
       "id": "trick",
@@ -4360,7 +4373,7 @@
   "academy_index": {
     "source": "https://portswigger.net/web-security/all-topics",
     "official_topics": 31,
-    "learning_objectives": 221,
+    "learning_objectives": 222,
     "groups": {
       "server": 14,
       "client": 6,

@@ -1,0 +1,25 @@
+{
+  "export": {
+    "service": "Titanic Ocean Lines",
+    "type": "booking-reconciliation",
+    "period": "2026-Q4",
+    "classification": "INTERNAL",
+    "retention_days": 30
+  },
+  "bookings": [
+    {
+      "booking_reference": "TOL-26041",
+      "passenger": "Avery Cole",
+      "route": "Southampton-Lisbon",
+      "status": "refund-review",
+      "reconciliation_reference": "TTP{a7m4q2x5k6n3p7v2}"
+    },
+    {
+      "booking_reference": "TOL-26042",
+      "passenger": "Morgan Reed",
+      "route": "Southampton-Porto",
+      "status": "settled",
+      "reconciliation_reference": "TOL-RECON-26042"
+    }
+  ]
+}

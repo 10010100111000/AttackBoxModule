@@ -1,7 +1,19 @@
 {
   "schema_version": 1,
   "challenges": {
-    "titanic-web": ["user-flag"],
-    "titanic-linux": ["user-flag", "root-flag"]
+    "titanic-booking": [
+      "booking-archive-flag"
+    ],
+    "titanic-web": [
+      "booking-archive-flag",
+      "gitea-private-flag",
+      "user-flag"
+    ],
+    "titanic-linux": [
+      "booking-archive-flag",
+      "gitea-private-flag",
+      "user-flag",
+      "root-flag"
+    ]
   }
 }
