@@ -52,7 +52,7 @@ The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the sam
 $ docker build --pull --build-arg PAC4J_VERSION=6.0.3 -t ttp-principal:local -f labs/principal/Dockerfile labs/principal
 $ docker run -d --name principal --memory 768m --cpus 2 --pids-limit 160 \
     --security-opt no-new-privileges --cap-drop ALL \
-    --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE --cap-add AUDIT_WRITE --cap-add AUDIT_WRITE \
+    --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE --cap-add AUDIT_CONTROL --cap-add AUDIT_WRITE --cap-add AUDIT_WRITE --cap-add AUDIT_WRITE \
     -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 \
     -v principal-data:/var/lib/principal ttp-principal:local
 $ docker inspect -f '{{.State.Health.Status}}' principal
