@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0",
+  "generated_at": "2026-12-06T18:00:00+08:00",
+  "flags": {
+    "web": "TTP{m4k7q2v6c3x5b7nd}",
+    "proxy": "TTP{r7p3d6k2x5m7c4va}",
+    "user": "TTP{h5n2w7c4p6x3m7kd}",
+    "root": "TTP{q3v6b2m7r5x7c4nd}"
+  },
+  "notes": "Immutable Caption release. TTP added Web and Proxy checkpoints; User and Root are the Linux account boundaries. Flags use the platform's 16-character lowercase base32 format."
+}

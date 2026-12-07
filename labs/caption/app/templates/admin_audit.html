@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Administrative audit{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4"><div class="section-kicker">ADMINISTRATION / AUDIT</div><h1 class="page-title mb-1">Administrative audit trail</h1><p class="text-muted mb-4">Privileged configuration and inventory events.</p><div class="panel-card"><div class="table-responsive"><table class="table caption-table align-middle mb-0"><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Object</th><th>Details</th></tr></thead><tbody>{% for event in events %}<tr><td>{{ event.created_at[:19].replace('T', ' ') }}</td><td>{{ event.actor }}</td><td><strong>{{ event.action }}</strong></td><td>{{ event.object_name }}</td><td class="audit-detail">{{ event.details }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

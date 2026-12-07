@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Operations dashboard{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><div class="section-kicker">CUSTOMER PORTAL / OVERVIEW</div><h1 class="page-title mb-1">Good to see you, {{ current_user.display_name }}.</h1><p class="text-muted mb-0">Your managed network at a glance.</p></div>
+    <span class="soft-status"><span class="status-dot"></span> Service desk available</span>
+  </div>
+  {% if request.args.get('err') == 'role_error' %}<div class="alert alert-warning">Your current account does not have the Supervisor role required for that resource.</div>{% endif %}
+  <div class="row g-3 mb-4">
+    <div class="col-xl-4 col-md-6"><div class="metric-card"><div class="metric-label">Managed firewalls</div><div class="metric-value">{{ counts.firewalls }}</div><a href="{{ url_for('firewalls') }}">View inventory →</a></div></div>
+    <div class="col-xl-4 col-md-6"><div class="metric-card"><div class="metric-label">Managed routers</div><div class="metric-value">{{ counts.routers }}</div><a href="{{ url_for('routers') }}">View inventory →</a></div></div>
+    <div class="col-xl-4 col-md-6"><div class="metric-card"><div class="metric-label">Your support tickets</div><div class="metric-value">{{ counts.tickets }}</div><a href="{{ url_for('support') }}">Open service desk →</a></div></div>
+  </div>
+  <div class="row g-4">
+    <div class="col-xl-8"><div class="panel-card"><div class="panel-heading"><h2>Recent support activity</h2><a href="{{ url_for('support') }}">All requests →</a></div>
+      <div class="table-responsive"><table class="table caption-table align-middle mb-0"><thead><tr><th>Reference</th><th>Subject</th><th>Status</th><th>Created</th></tr></thead><tbody>
+      {% for ticket in recent_tickets %}<tr><td>#{{ ticket.id }}</td><td>{{ ticket.subject }}</td><td><span class="state-pill">{{ ticket.status }}</span></td><td>{{ ticket.created_at[:10] }}</td></tr>{% else %}<tr><td colspan="4" class="text-muted py-4">No support requests have been submitted.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div></div>
+    <div class="col-xl-4"><div class="panel-card"><div class="section-kicker">QUICK ACCESS</div><a class="quick-link" href="{{ url_for('firewalls') }}">Firewall inventory <span>→</span></a><a class="quick-link" href="{{ url_for('routers') }}">Router inventory <span>→</span></a><a class="quick-link" href="{{ url_for('support') }}">Contact operations <span>→</span></a></div></div>
+  </div>
+</div>
+{% endblock %}

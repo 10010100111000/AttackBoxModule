@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}<div class="container-fluid px-4 py-4"><div class="section-kicker">CAPTION NETWORKS</div><h1 class="display-3 fw-semibold">{{ code }}</h1><p class="lead text-muted">{{ message }}</p><a class="btn btn-caption" href="{{ url_for('home') }}">Return to overview</a></div>{% endblock %}
