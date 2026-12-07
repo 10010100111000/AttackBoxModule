@@ -12,6 +12,6 @@
   "admin_path_name": "admin",
   "user_model": "",
   "media_slug_folder": false,
-  "auto_include_migrations": true,
+  "auto_include_migrations": false,
   "default_layout": "index"
 }
