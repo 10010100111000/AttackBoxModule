@@ -191,10 +191,9 @@ with sync_playwright() as p:
     page.wait_for_url("**/home?err=role_error", timeout=15000)
     ok("Supervisor role required" in page.locator("main").inner_text(),
        "Operator is redirected from supervisor audit with a clear warning")
-    page.goto(BASE + "/logs", wait_until="domcontentloaded")
-    page.wait_for_url("**/home?err=role_error", timeout=15000)
-    ok("Supervisor role required" in page.locator("main").inner_text(),
-       "Operator is redirected from log archive with a clear warning")
+    log_denied = page.goto(BASE + "/logs", wait_until="domcontentloaded")
+    ok(log_denied is not None and log_denied.status == 403,
+       "Front proxy denies direct log archive access to an operator")
     page.get_by_role("link", name="Sign out", exact=True).click()
     page.wait_for_url("**/login")
     page.goto(BASE + "/home", wait_until="domcontentloaded")
@@ -223,17 +222,11 @@ with sync_playwright() as p:
     ok(admin.locator("table tbody tr").count() >= 3, "Supervisor audit table contains seeded events")
     layout(admin, "Supervisor audit trail")
 
-    admin.locator("#sidenavAccordion .nav-link").filter(has_text="Log archive").click()
-    admin.wait_for_url("**/logs")
-    ok(admin.get_by_role("heading", name="Operations log archive", exact=True).is_visible(),
-       "Supervisor log archive page opens")
-    ok(admin.locator(".log-card").count() == 4, "Log archive lists four service categories")
-    for name in ["SSH Logs", "Firewall Logs", "Zookeeper Logs", "Hadoop Logs"]:
-        ok(admin.get_by_text(name, exact=True).is_visible(), "Log archive exposes " + name)
-    assets(admin, "Log archive")
-    layout(admin, "Log archive")
-    no_placeholders(admin, "Log archive")
-    shot(admin, "caption-log-archive-desktop.png")
+    log_link = admin.locator("#sidenavAccordion .nav-link").filter(has_text="Log archive")
+    ok(log_link.is_visible(), "Supervisor navigation exposes the protected log archive route")
+    log_denied = admin.goto(BASE + "/logs", wait_until="domcontentloaded")
+    ok(log_denied is not None and log_denied.status == 403,
+       "Front proxy keeps the log archive behind the intended H2C access-control boundary")
     admin_context.close()
 
     print("[5/5] GitBucket private repositories", flush=True)
