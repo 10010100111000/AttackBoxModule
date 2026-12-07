@@ -88,18 +88,18 @@ with sync_playwright() as p:
     portal_login(page, "margo", MARGO_PASSWORD, "Margo operator")
     ok(page.get_by_role("heading", name="Good to see you, Margo Silva.", exact=True).is_visible(),
        "Operator dashboard greets the signed-in user")
-    ok(page.get_by_role("link", name="Firewalls", exact=True).is_visible(), "Operator navigation exposes Firewalls")
-    ok(page.get_by_role("link", name="Routers", exact=True).is_visible(), "Operator navigation exposes Routers")
-    ok(page.get_by_role("link", name="Support desk", exact=True).is_visible(), "Operator navigation exposes Support desk")
-    ok(page.get_by_role("link", name="Audit trail", exact=True).count() == 0, "Operator navigation hides supervisor audit")
-    ok(page.get_by_role("link", name="Log archive", exact=True).count() == 0, "Operator navigation hides log archive")
+    ok(page.locator("#sidenavAccordion .nav-link").filter(has_text="Firewalls").is_visible(), "Operator navigation exposes Firewalls")
+    ok(page.locator("#sidenavAccordion .nav-link").filter(has_text="Routers").is_visible(), "Operator navigation exposes Routers")
+    ok(page.locator("#sidenavAccordion .nav-link").filter(has_text="Support desk").is_visible(), "Operator navigation exposes Support desk")
+    ok(page.locator("#sidenavAccordion .nav-link").filter(has_text="Audit trail").count() == 0, "Operator navigation hides supervisor audit")
+    ok(page.locator("#sidenavAccordion .nav-link").filter(has_text="Log archive").count() == 0, "Operator navigation hides log archive")
     assets(page, "Operator dashboard")
     layout(page, "Operator dashboard")
     no_placeholders(page, "Operator dashboard")
     shot(page, "caption-dashboard-operator-desktop.png")
 
     print("[2/5] Firewall and router inventory workflows", flush=True)
-    page.get_by_role("link", name="Firewalls", exact=True).click()
+    page.locator("#sidenavAccordion .nav-link").filter(has_text="Firewalls").click()
     page.wait_for_url("**/firewalls")
     ok(page.get_by_role("heading", name="Firewall inventory", exact=True).is_visible(),
        "Firewall inventory page opens")
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     no_placeholders(page, "Firewall inventory")
     shot(page, "caption-firewalls-desktop.png")
 
-    page.get_by_role("link", name="Routers", exact=True).click()
+    page.locator("#sidenavAccordion .nav-link").filter(has_text="Routers").click()
     page.wait_for_url("**/routers")
     ok(page.get_by_role("heading", name="Router inventory", exact=True).is_visible(),
        "Router inventory page opens")
@@ -130,7 +130,7 @@ with sync_playwright() as p:
     shot(page, "caption-routers-desktop.png")
 
     print("[3/5] Support ticket creation, persistence and role boundaries", flush=True)
-    page.get_by_role("link", name="Support desk", exact=True).click()
+    page.locator("#sidenavAccordion .nav-link").filter(has_text="Support desk").click()
     page.wait_for_url("**/support")
     ok(page.get_by_role("heading", name="Support desk", exact=True).is_visible(), "Support desk page opens")
     ok(page.locator('form input[name="subject"]').is_visible(), "Support subject field is visible")
@@ -173,15 +173,15 @@ with sync_playwright() as p:
     admin.on("pageerror", lambda error: ERRORS.append(str(error)))
     go(admin, BASE + "/login", "Supervisor sign-in")
     portal_login(admin, "admin", ADMIN_PASSWORD, "Supervisor")
-    ok(admin.get_by_role("link", name="Audit trail", exact=True).is_visible(),
+    ok(admin.locator("#sidenavAccordion .nav-link").filter(has_text="Audit trail").is_visible(),
        "Supervisor navigation exposes audit trail")
-    ok(admin.get_by_role("link", name="Log archive", exact=True).is_visible(),
+    ok(admin.locator("#sidenavAccordion .nav-link").filter(has_text="Log archive").is_visible(),
        "Supervisor navigation exposes log archive")
     assets(admin, "Supervisor dashboard")
     layout(admin, "Supervisor dashboard")
     shot(admin, "caption-dashboard-supervisor-desktop.png")
 
-    admin.get_by_role("link", name="Audit trail", exact=True).click()
+    admin.locator("#sidenavAccordion .nav-link").filter(has_text="Audit trail").click()
     admin.wait_for_url("**/admin/audit")
     ok(admin.get_by_role("heading", name="Administrative audit trail", exact=True).is_visible(),
        "Supervisor audit trail page opens")
@@ -190,7 +190,7 @@ with sync_playwright() as p:
     ok(admin.locator("table tbody tr").count() >= 3, "Supervisor audit table contains seeded events")
     layout(admin, "Supervisor audit trail")
 
-    admin.get_by_role("link", name="Log archive", exact=True).click()
+    admin.locator("#sidenavAccordion .nav-link").filter(has_text="Log archive").click()
     admin.wait_for_url("**/logs")
     ok(admin.get_by_role("heading", name="Operations log archive", exact=True).is_visible(),
        "Supervisor log archive page opens")
