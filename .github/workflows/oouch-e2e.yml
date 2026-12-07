@@ -66,6 +66,9 @@ jobs:
       - name: Start the isolated OAuth callback sink for later E2E stages
         run: docker exec -d oouch-target /usr/local/bin/python /opt/oouch/tests/callback_sink.py
 
+      - name: Verify a real Flask-Login session over the uWSGI socket
+        run: docker exec --user qtc-app oouch-target /usr/local/bin/python /opt/oouch/tests/uwsgi_session_probe.py
+
       - name: Verify the intended uWSGI to D-Bus path as qtc-app
         run: docker exec --user qtc-app oouch-target /usr/local/bin/python /opt/oouch/tests/uwsgi_dbus_acceptance.py
 
