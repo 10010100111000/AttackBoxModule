@@ -137,25 +137,37 @@ with sync_playwright() as p:
     ok(page.locator('form textarea[name="message"]').is_visible(), "Support description field is visible")
     page.locator('input[name="subject"]').fill("Desktop browser review ticket")
     page.locator('textarea[name="message"]').fill("Synthetic acceptance request. No real customer data.")
+    cookies_before = page.context.cookies(BASE)
+    session_before = any(cookie["name"] == "session" and cookie["value"] for cookie in cookies_before)
+    print("SUPPORT_SESSION_BEFORE", [cookie["name"] for cookie in cookies_before], flush=True)
+    ok(session_before, "Margo browser session cookie exists before support submission")
     with page.expect_response(lambda response: response.url.endswith("/support") and response.request.method == "POST", timeout=15000) as ticket_response:
         page.get_by_role("button", name="Create support ticket", exact=True).click()
     ticket_post = ticket_response.value
     ticket_location = ticket_post.headers.get("location", "")
-    session_cookie_sent = "session=" in ticket_post.request.headers.get("cookie", "")
-    print("SUPPORT_TICKET_POST", ticket_post.status, repr(ticket_location),
-          "session_cookie_sent", session_cookie_sent, flush=True)
+    print("SUPPORT_TICKET_POST", ticket_post.status, repr(ticket_location), flush=True)
     ok(ticket_post.status == 302
        and urlparse(ticket_location).path.startswith("/support/tickets/"),
        "Support ticket POST redirects to its detail page")
-    ok(session_cookie_sent, "Margo session cookie accompanies support ticket submission")
-    page.wait_for_url(
-        lambda url: urlparse(url).path.startswith("/support/tickets/")
-        or urlparse(url).path == "/login",
+    with page.expect_response(
+        lambda response: response.request.method == "GET"
+        and urlparse(response.url).path.startswith("/support/tickets/"),
         timeout=15000,
-    )
+    ) as ticket_detail_response:
+        page.wait_for_url(
+            lambda url: urlparse(url).path.startswith("/support/tickets/")
+            or urlparse(url).path == "/login",
+            timeout=15000,
+        )
+    detail_response = ticket_detail_response.value
     ticket_path = urlparse(page.url).path
     ticket_heading = page.locator("main h1").inner_text().strip()
-    print("SUPPORT_TICKET_DETAIL", repr(page.url), repr(ticket_heading), flush=True)
+    print("SUPPORT_TICKET_DETAIL", detail_response.status,
+          repr(detail_response.headers.get("location", "")),
+          repr(page.url), repr(ticket_heading),
+          "cookies", [cookie["name"] for cookie in page.context.cookies(BASE)], flush=True)
+    ok(detail_response.status == 200,
+       "Support ticket detail GET returns HTTP 200")
     ok(ticket_path.startswith("/support/tickets/"),
        "New support ticket remains authenticated on its detail page")
     ok(ticket_heading == "Desktop browser review ticket",
