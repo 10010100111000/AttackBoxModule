@@ -67,6 +67,7 @@ USE_L10N = True
 USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static-root")
+STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 MIGRATION_MODULES = {"oouch": None}
 
 OAUTH2_PROVIDER = {
