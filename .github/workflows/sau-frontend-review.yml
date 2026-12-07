@@ -28,7 +28,7 @@ jobs:
       - name: Build Sau target
         run: docker build --pull --progress=plain -t ttp-sau:frontend -f labs/sau/Dockerfile labs/sau
       - name: Create isolated network
-        run: docker network create --internal sau-frontend-net
+        run: docker network create sau-frontend-net
       - name: Start target
         run: |
           docker run -d --name sau-target             --network sau-frontend-net             --network-alias sau-target             --memory 512m --cpus 1 --pids-limit 128             ttp-sau:frontend
