@@ -12166,6 +12166,52 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html"
+      },
+      {
+        "id": "facts",
+        "name": "Facts",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Easy",
+        "status": "implementation_in_progress",
+        "existing_lab_id": "facts",
+        "priority": "P1",
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "已启动 lab/htb-facts。Camaleon CMS 2.9.0、Ruby 3.3.7、MinIO RELEASE.2025-09-07T16-13-09Z、Facter 4.10.0 已锁定；Docker 实现骨架与独立玩家 E2E 已提交，CI 验收待完成。",
+        "tags": [
+          "ubuntu",
+          "camaleon-cms",
+          "ruby",
+          "rails",
+          "minio",
+          "s3",
+          "aws-sdk-s3",
+          "mass-assignment",
+          "cve-2025-2304",
+          "cve-2026-1776",
+          "ssh",
+          "facter",
+          "sudo",
+          "ruby-custom-facts"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+        "branch": "lab/htb-facts",
+        "source_review": {
+          "primary_writeup": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+          "cms_source": "https://github.com/owen2345/camaleon-cms/tree/2.9.0",
+          "minio_source": "https://github.com/minio/minio/tree/RELEASE.2025-09-07T16-13-09Z",
+          "facter_source": "https://github.com/puppetlabs/facter/tree/4.10.0",
+          "evidence_note": "MinIO exact release is corroborated by independent community version output; original primary writeup does not print it."
+        },
+        "implementation_evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/facts-e2e.yml",
+          "status": "bootstrap_committed_validation_pending",
+          "ci_scope": "Build pinned sources, boot one Linux Docker target, validate public CMS registration/login, Camaleon role escalation, CMS S3 credential disclosure, MinIO bucket/object access, encrypted SSH key, User Flag and Facter Root Flag.",
+          "ghcr_published": false,
+          "worker_deployed": false
+        },
+        "note": "No PR or GHCR publication yet. The target is one Linux Docker container; no privileged mode, D-Bus, Windows VM or container escape."
       }
     ],
     "offsec_pg_linux": [
@@ -13436,16 +13482,17 @@
   },
   "selected_next_new_lab": {
     "platform": "htb",
-    "id": "expressway",
-    "name": "Expressway",
-    "branch": "lab/htb-expressway-final",
-    "status": "e2e_passed_pending_merge",
-    "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
-    "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; faithful single-machine Linux reconstruction with two fixed Flags.",
+    "id": "facts",
+    "name": "Facts",
+    "branch": "lab/htb-facts",
+    "status": "implementation_bootstrap_validation_pending",
+    "source_url": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+    "rationale": "Real Camaleon CMS 2.9.0 role escalation, MinIO object storage, encrypted SSH identity and Facter custom-facts root execution in one Linux Docker target.",
     "evidence": {
-      "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
-      "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
-      "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
+      "source_lock": "labs/facts/source-lock.json",
+      "dockerfile": "labs/facts/Dockerfile",
+      "player_e2e": "labs/facts/tests/e2e.py",
+      "workflow": ".github/workflows/facts-e2e.yml"
     }
   }
 }
