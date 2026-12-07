@@ -5,9 +5,9 @@ services:
     container_name: mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: "MySQLP@$$w0rd!"
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: tickets
       MYSQL_USER: sql_svc
-      MYSQL_PASSWORD: sql_password
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
     ports:
       - "127.0.0.1:3306:3306"
