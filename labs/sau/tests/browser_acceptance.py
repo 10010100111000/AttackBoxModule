@@ -71,7 +71,7 @@ with sync_playwright() as playwright:
             timeout=15000,
         ) as created:
             form.get_by_role("button", name="Create", exact=True).click()
-        require(created.value.status == 200, "Create Basket POST returns HTTP 200")
+        require(created.value.status == 201, "Create Basket POST returns HTTP 201 Created")
         page.locator("#created_message").wait_for(state="visible", timeout=10000)
         created_text = page.locator("#created_message_text").inner_text()
         require("successfully created" in created_text.lower(),
