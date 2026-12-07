@@ -149,6 +149,8 @@ with sync_playwright() as playwright:
         maltrail_url = BASE + "/" + BASKET + "/"
         response = page.goto(maltrail_url, wait_until="domcontentloaded", timeout=30000)
         require(response is not None and response.status == 200, "Maltrail page loads through the basket")
+        print("MALTRAIL_PAGE_TITLE", repr(page.title()), "URL", page.url, flush=True)
+        page.screenshot(path=str(ARTIFACTS / "sau-maltrail-initial-desktop.png"), full_page=True)
         require("Maltrail" in page.title(), "Forwarded page title identifies Maltrail")
         require("Powered by" in page.locator("body").inner_text(),
                 "Maltrail attribution footer is visible")
