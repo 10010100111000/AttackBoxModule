@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My profile · Principal</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="/"><span class="brand-mark">P</span> Principal Internal Platform</a><nav class="nav"><a href="/dashboard">Dashboard</a><a href="/users">Directory</a><a class="active" href="/profile">My profile</a><a href="/settings">Security settings</a><button class="button-link" data-logout>Sign out</button></nav></div></header>
+<main class="container"><div class="section-head"><div><div class="eyebrow">Account</div><h1 style="font-size:34px">My profile</h1><p>Keep your employee profile information up to date.</p></div></div>
+<div id="profile-notice" class="notice" hidden></div><section class="grid grid-2"><article class="panel"><h2>Account information</h2><p><strong>Username</strong><br><span id="profile-username" class="muted">—</span></p><p><strong>Email</strong><br><span id="profile-email" class="muted">—</span></p><p><strong>Department</strong><br><span id="profile-department" class="muted">—</span></p><p><strong>Position</strong><br><span id="profile-title" class="muted">—</span></p></article>
+<article class="panel"><h2>Display preferences</h2><form id="profile-form" class="form-grid"><div><label for="displayName">Display name</label><input id="displayName" name="displayName" maxlength="80" required></div><button class="button" type="submit">Save profile</button></form></article></section></main>
+<script src="/js/app.js"></script><script src="/js/profile.js"></script>
+</body></html>

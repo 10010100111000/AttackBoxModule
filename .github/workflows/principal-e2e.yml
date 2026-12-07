@@ -1,0 +1,136 @@
+name: Principal Lab Acceptance
+
+on:
+  push:
+    branches:
+      - lab/htb-principal
+    paths:
+      - "labs/principal/**"
+      - "challenges/principal-jwt-auth/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/principal-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/principal/**"
+      - "challenges/principal-jwt-auth/**"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
+      - "scripts/sync_challenge_writeups.py"
+      - "scripts/generate_lab_skill_coverage.py"
+      - "docs/LAB_SKILL_COVERAGE.md"
+      - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - ".github/workflows/principal-e2e.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  principal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install independent attacker dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r labs/principal/tests/requirements.txt
+
+      - name: Verify generated Challenge writeup
+        run: python scripts/sync_challenge_writeups.py --lab principal --check
+
+      - name: Verify generated Web coverage reports
+        run: python scripts/generate_lab_skill_coverage.py --check
+
+      - name: Validate immutable Flag release
+        run: python labs/principal/tests/validate_release.py
+
+      - name: Build vulnerable pac4j target
+        run: |
+          docker build --pull --build-arg PAC4J_VERSION=6.0.3             -t principal-vulnerable             -f labs/principal/Dockerfile labs/principal
+
+      - name: Start vulnerable target
+        run: |
+          docker run -d --name principal-vulnerable             --memory 512m --cpus 2 --pids-limit 128             --security-opt no-new-privileges --cap-drop ALL             -p 127.0.0.1:8080:8080 principal-vulnerable
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs principal-vulnerable
+          exit 1
+
+      - name: Confirm Flag seed was removed after initialization
+        run: docker exec principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
+
+      - name: Verify the genuine vulnerable player path
+        run: |
+          if ! PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py; then
+            docker logs principal-vulnerable
+            exit 1
+          fi
+
+      - name: Restart target and verify persisted business data
+        run: |
+          docker restart principal-vulnerable
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok
+          docker exec principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
+          python labs/principal/tests/persistence.py
+
+      - name: Verify Flag Vault rehydrates after restart
+        run: |
+          if ! PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py; then
+            docker logs principal-vulnerable
+            exit 1
+          fi
+
+      - name: Stop vulnerable target
+        if: always()
+        run: docker rm -f principal-vulnerable || true
+
+      - name: Build patched pac4j control
+        run: |
+          docker build --pull --build-arg PAC4J_VERSION=6.3.3             -t principal-patched             -f labs/principal/Dockerfile labs/principal
+
+      - name: Start patched control
+        run: |
+          docker run -d --name principal-patched             --memory 512m --cpus 2 --pids-limit 128             --security-opt no-new-privileges --cap-drop ALL             -p 127.0.0.1:8080:8080 principal-patched
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs principal-patched
+          exit 1
+
+      - name: Confirm patched target also removes the Flag seed
+        run: docker exec principal-patched sh -c 'test ! -e /opt/principal/flags/web.txt'
+
+      - name: Verify the patched library rejects the forged token
+        run: |
+          if ! PAC4J_EXPECT_VULNERABLE=0 python labs/principal/tests/acceptance.py; then
+            docker logs principal-patched
+            exit 1
+          fi
+
+      - name: Stop patched control
+        if: always()
+        run: docker rm -f principal-patched || true

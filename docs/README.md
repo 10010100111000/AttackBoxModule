@@ -55,7 +55,7 @@
 
 ## CI 与交付范围
 
-1. **PR 阶段合并门禁**：必须同时通过 Lab 构建、启动、健康、正常业务、版本化 Flag/Quiz 一致性和**每个开放 Flag 的真实利用 E2E**。后续阶段允许使用已验证的前置立足点；每阶段须实际跨越当前漏洞/权限边界并取得对应 Flag，不把 smoke 冒充 E2E。
+1. **PR 阶段合并门禁**：必须同时通过 Lab 构建、启动、健康、正常业务、版本化 Flag/Quiz 一致性和**每个实际开放的独立 Flag 获取目标的真实利用 E2E**。Flag 数量不限；同一枚 Flag 被多个 Challenge/Quiz 重复引用时复用同一份阶段证据，不按 Quiz 次数重复测试。后续阶段允许使用已验证的前置立足点；每个独立目标都须实际跨越对应漏洞/权限边界并取得 Flag，不把 smoke 冒充 E2E。
 2. **main 阶段**构建和发布改变的目标镜像；不因合并再次执行整套攻击链。
 3. 某原题有 Root 不代表本平台必须同时上线 Root。无法在默认 Docker 环境验证的阶段应明确延后，不得用烟雾测试或额外 CI 权限伪装成生产验收。
 4. `docs/LAB_SKILL_COVERAGE.md` 与 `docs/EXISTING_WEB_LAB_INVENTORY.md` 内的自动生成内容由 `scripts/generate_lab_skill_coverage.py` 更新，禁止手动维护生成计数。

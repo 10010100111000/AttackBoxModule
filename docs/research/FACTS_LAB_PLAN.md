@@ -2,10 +2,10 @@
 
 ## Status
 
-- Status: initial single-container implementation committed; first GitHub Actions acceptance run is in progress.
+- Status: single-container implementation complete; previous independent Web-to-Root E2E passed. The latest 9 commits from main are now being merged into the Facts branch, followed by final post-sync CI.
 - Branch: `lab/htb-facts`
 - Implemented artifacts: `labs/facts/Dockerfile`, CMS configuration/bootstrap, MinIO seeding, SSH configuration, immutable Flags, player E2E and `.github/workflows/facts-e2e.yml`.
-- Base: `main` at `358b4dcb9a9b258eac281dece0531dc0e2bf0290`
+- Main snapshot synchronized: `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`
 - Scope: one Linux Docker target; no Windows VM, D-Bus, nested virtualization, multi-host network or container escape.
 
 ## Why Facts
@@ -87,7 +87,7 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 
 ## Implementation update — 2026-12-08
 
-The single-container implementation is complete and the independent player has passed the full Web → User → Root path after synchronizing the branch with the latest main commits.
+The single-container implementation is complete and the independent player has passed the full Web → User → Root path. The latest 9 main commits are now being merged into the Facts branch; the post-sync final CI is pending.
 
 - Final full-chain evidence: [Facts E2E run 47895865396](https://github.com/10010100111000/AttackBoxModule/actions/runs/47895865396).
 - Web curriculum and inventory validation: [Web curriculum run 47895964284](https://github.com/10010100111000/AttackBoxModule/actions/runs/47895964284).
@@ -95,7 +95,7 @@ The single-container implementation is complete and the independent player has p
 - The catalog maps Facts to API Mass Assignment, password-update handling, vertical authorization, configuration disclosure, credential chaining and the SSH pivot.
 - The target is one Linux Docker container. No privileged mode, host namespace sharing, Windows VM, D-Bus, nested virtualization, multi-host network or container escape is used.
 - Target image size: 723,112,519 bytes. Runtime sample: 486.5 MiB and 33 PIDs.
-- One consolidated PR is ready to open. GHCR publication has not occurred; no Worker deployment is claimed.
+- One consolidated PR will be opened after post-sync CI passes. GHCR publication has not occurred; no Worker deployment is claimed.
 
 The primary player path is Camaleon CMS 2.9.0 mass assignment → CMS filesystem S3 credentials → MinIO internal Bucket → encrypted Ed25519 key passphrase recovery → OpenSSH trivia foothold → User Flag → sudo Facter 4.10.0 custom Ruby fact → Root Flag. CVE-2026-1776 remains a separately documented alternate file-read route, not part of the primary chain.
 

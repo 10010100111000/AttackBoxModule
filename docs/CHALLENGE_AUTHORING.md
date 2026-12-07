@@ -5,7 +5,7 @@
 ## 1. 先看 Lab，再写 Challenge
 
 - 阅读已实现的业务功能、真实漏洞机制、可访问入口、实际 Flag 数据与有关证据；不要只读原版 Writeup 然后发明当前镜像没有的服务。
-- 一个 Lab 可以有多个 Challenge。先列出各自的**考察边界、目标、对应 Quiz/Flag**，分别写题面。Web 专项可以不包括同一 Lab 的 SSH/Root 阶段。
+- 一个 Lab 可以有任意数量的 Challenge、Flag 阶段和 Quiz，不设固定数量或 Web→User→Root 顺序。先列出各 Challenge 的**考察边界、目标、对应 Quiz/Flag**，分别写题面。Web 专项可以不包括同一 Lab 的 SSH/Root 阶段，也可以包含多个独立 Web/业务 Flag。
 - **Challenge 的目录与名称独立于 Lab**：新题采用 `challenges/<challenge-slug>/<自定义显示名称>.md` 平铺路径。Challenge slug 是唯一的目录标识，显示名称来自文件名，可以与 Lab 名称完全不同，也不必在多道题之间使用相同命名前缀；实际靶机关联以 YAML 中的 `lab: <lab-slug>` 为准。一个 Lab 的多道 Challenge 可以共享 Flag 或前置阶段。
 - Challenge 对玩家提供的是**业务场景和任务目标**，完整漏洞路径仅属于 Writeup。不要通过措辞、链接或 Tag 暴露隐藏页面、精确参数、漏洞 payload 或真实 Flag 文件。
 - 可以有奇怪、鼓励、挑战、轻微嘲讽等不同文风，但应符合该业务背景；**不要所有题都照搬“这是一个网站，请你寻找漏洞”的模板**。
@@ -107,7 +107,7 @@ match: trim
 
 - **新 Lab 只维护一份技术题解母稿**：先在 `labs/<lab-slug>/writeup.md` 按 [Lab Writeup 标记规范](LAB_WRITEUP_STANDARD.md) 完整写明所有已验证 Flag 阶段，**每阶段先叙述发现与利用、真实取旗和验证，紧接着解释概念、根因与修复，再写下一个 Flag**。不得每份 Challenge 独立 AI 重写漏洞原理。
 - **每一份交付的 Challenge 都配备同目录 `writeup.md`**：平台解析器将其视为可选文件，但本题库交付流程要求提供。该文件由 `scripts/sync_challenge_writeups.py` 按 `labs/<lab-slug>/writeup-challenges.json` 映射从母稿**原样截取**，平台只导入这些派生题解，不会自动导入 Lab 母稿。
-- 同 Lab 的多个渐进式 Challenge 可重复选择同一阶段：C1 选 F1，C2 选 F1+F2，……，C6 选 F1–F6；同一 Flag 只在 Lab 母稿写一遍，各 Challenge 无须重新编写。每段必须交代所需前提，派生后的专项题解不包含未考核的后续阶段。若后续修复事实错误或完善原理，**只改母稿并重新生成全部关联题解**。
+- 同 Lab 的多个渐进式 Challenge 可重复选择同一阶段：C1 选 F1，C2 选 F1+F2，……，C6 选 F1–F6；F1–F6 只是示例，不是数量上限。同一 Flag 只在 Lab 母稿写一遍，各 Challenge 无须重新编写。每段必须交代所需前提，派生后的专项题解不包含未考核的后续阶段。若后续修复事实错误或完善原理，**只改母稿并重新生成全部关联题解**。
 - **每个实际开放的独立取旗阶段**必须有 CI 从玩家侧真实触发对应漏洞/权限边界并取得 Flag 的证据；可复用已验证的前置立足点与相同阶段的 E2E 结果，不按重复出现的 Quiz 数量测试。Writeup 的推断不能代替 E2E，阶段 PASS 也不代表从零完成整条链。
 - 新 Lab 的 Quiz 标题、顺序与 Flag 绑定在定稿时应稳定；Writeup 不能把尚未实际发布的阶段写成已上线，或因写作需要擅自修改 `quiz.answer`。
 
