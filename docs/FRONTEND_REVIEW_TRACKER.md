@@ -20,16 +20,16 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 
 | Status | Labs | Meaning |
 |---|---:|---|
-| Reviewed | 60 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal, Perfection, Artificial, Sau and Caption completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 0 | No reviews are currently in progress; Oouch is listed as not reviewed. |
-| Not reviewed | 1 | Oouch was newly added to main and its two Web applications have not yet had an independent desktop browser review. |
+| Reviewed | 61 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal, Perfection, Artificial, Sau, Caption and Oouch completed on this working branch. Do not repeat this work without a concrete regression. |
+| Partial | 0 | All 61 applicable Labs have completed independent desktop frontend review. |
+| Not reviewed | 0 | Every Lab has either a completed review or a documented not-applicable status. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **1** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Not fully complete** | **0** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **63** | Includes the newly merged HTB Pollution, Expressway, Caption and Oouch Labs. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau and Caption have completed independent desktop browser reviews.
 
-## Reviewed — 60
+## Reviewed — 61
 
 | Lab | Existing main evidence |
 |---|---|
@@ -41,6 +41,7 @@ This tracker separates completed work from partial evidence rather than counting
 | BoardLight | Audit branch CI #105 — desktop Chromium verifies public Home/About/Services/Contact, contact validation and persistence, native Dolibarr login, Customers/Products/Orders/Invoices and Website editor; full Web → SSH → Root, restart and health checks passed. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47629979076) |
 | BountyHunter | PR #238 — public pages and desktop browser acceptance |
 | Cap | PR #230 — dashboard navigation and downloads |
+| Oouch | Audit branch CI #47793991239 — 1440×1000 Chromium verifies both Consumer and Authorization applications: public home, registration/duplicate feedback, login/logout, profile and profile persistence, OAuth landing, contact form, local stylesheets, navigation and role boundaries. All 128 checks passed; screenshots inspected. Synthetic accounts and contact content only; the administrator Documents page was never loaded, read or screenshotted because it contains the Web checkpoint Flag. [CI #47793991239](https://github.com/10010100111000/AttackBoxModule/actions/runs/47793991239) |
 | Caption | Audit branch CI #47789104378 — 1440×1000 Chromium verifies portal login, operator/supervisor dashboards, firewall/router filtering, support-ticket creation and persistence, JWT session survival across the confirmation flash, role boundaries, and authenticated browsing of both private GitBucket repositories. All 79 checks passed; screenshots inspected. The target build now downloads the official Varnish 6.6.2 archive from the working release path and verifies its published SHA-256. [CI #47789104378](https://github.com/10010100111000/AttackBoxModule/actions/runs/47789104378) |
 | Cat | Audit branch CI #105 — desktop Chromium verifies public routes, local assets, registration/login, contest uploads, admin detail/reject/accept and empty state; full Web → SSH → Gitea → Root chain and three Flags pass. [CI #105](https://github.com/10010100111000/AttackBoxModule/actions/runs/47630720008) |
 | Chemistry | PR #210 — Home/Login/Register/Dashboard/Structure and Monitor workflows |
@@ -98,11 +99,9 @@ This tracker separates completed work from partial evidence rather than counting
 
 None. No review is currently in progress; Oouch is the sole not-reviewed Lab.
 
-## Not reviewed — 1
+## Not reviewed — 0
 
-| Lab | Reason |
-|---|---|
-| Oouch | Newly merged from PR #249. It contains separate Flask Consumer and Django Authorization browser applications. The full player-path E2E is accepted, but no independent desktop frontend review has been completed. |
+None. All 61 applicable Labs have completed desktop frontend review.
 
 ## Not applicable — 2
 
