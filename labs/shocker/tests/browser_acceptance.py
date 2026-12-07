@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok("user.sh" not in page.locator("body").inner_text(),"landing page does not reveal the unlinked CGI path")
     layout(page,"Shocker landing page")
     images=page.locator("img").evaluate_all("(n)=>n.filter(x=>x.complete && x.naturalWidth===0).map(x=>x.src)")
-    ok(not images,"Apache default-page images load")
+    ok(not images,"Shocker landing page has no broken images")
     shot(page,"shocker-home-desktop.png")
 
     print("[2/2] Real CGI player-facing route",flush=True)
