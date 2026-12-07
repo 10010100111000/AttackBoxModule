@@ -124,6 +124,7 @@ COPY support/minio-cms-policy.json /etc/minio/facts-cms-policy.json
 COPY support/logo.svg /opt/facts-seed/logo.svg
 COPY licenses/ /usr/share/doc/ttp-facts/licenses/
 COPY THIRD_PARTY_NOTICES.md /usr/share/doc/ttp-facts/THIRD_PARTY_NOTICES.md
+COPY flags/cms_admin.txt /opt/facts-seed/cms_admin.txt
 COPY flags/user.txt /opt/facts-seed/user.txt
 COPY flags/root.txt /opt/facts-seed/root.txt
 COPY scripts/entrypoint.sh /usr/local/sbin/facts-entrypoint
@@ -134,6 +135,7 @@ RUN gem install facter -v 4.10.0 --no-document \
  && chmod 0755 /usr/local/sbin/facts-entrypoint /usr/local/sbin/facts-seed-minio \
  && install -o root -g trivia -m 0644 /opt/facts-seed/id_ed25519.pub /home/trivia/.ssh/authorized_keys \
  && chmod 0600 /opt/facts-seed/id_ed25519 \
+ && chmod 0600 /opt/facts-seed/cms_admin.txt \
  && chown -R trivia:trivia /opt/factsapp \
  && chown -R minio:minio /var/lib/minio /var/lib/minio-data \
  && chown -R www-data:www-data /var/cache/nginx \

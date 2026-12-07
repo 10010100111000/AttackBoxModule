@@ -1,0 +1,16 @@
+{
+  "lab": "facts",
+  "version": "1.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "cms_admin": "TTP{v3k7m2q6r5x4n2pa}",
+    "user": "TTP{m7rrvtli7lemsgj2}",
+    "root": "TTP{aveh3v5kt4iqqatx}"
+  },
+  "locations": {
+    "cms_admin": "Camaleon CMS site filesystem setting filesystem_s3_secret_key; the actual MinIO facts-cms S3 Secret Key",
+    "user": "/home/william/user.txt",
+    "root": "/root/root.txt"
+  },
+  "notes": "Immutable 1.1.0 release. The CMS Admin Flag is also the real MinIO S3 Secret Key exposed by protected Camaleon site filesystem settings; startup does not generate or rotate Flags."
+}

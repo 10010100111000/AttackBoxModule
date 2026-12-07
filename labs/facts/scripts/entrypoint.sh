@@ -6,7 +6,7 @@ export SECRET_KEY_BASE="${SECRET_KEY_BASE:-ttp-facts-lab-static-secret-key-base-
 MINIO_ROOT_USER_VALUE="facts-root"
 MINIO_ROOT_PASSWORD_VALUE="facts-root-password-change-for-lab"
 export FACTS_S3_ACCESS_KEY="facts-cms"
-export FACTS_S3_SECRET_KEY="facts-cms-secret-change-for-lab"
+export FACTS_S3_SECRET_KEY="$(cat /opt/facts-seed/cms_admin.txt)"
 
 install -d -o minio -g minio -m 0750 /var/lib/minio-data
 install -d -o trivia -g trivia -m 0750 /opt/factsapp/storage
@@ -34,6 +34,8 @@ runuser -u trivia -- env \
   FACTS_S3_ACCESS_KEY="$FACTS_S3_ACCESS_KEY" \
   FACTS_S3_SECRET_KEY="$FACTS_S3_SECRET_KEY" \
   bash -lc 'cd /opt/factsapp && bundle exec rails db:migrate && bundle exec rails runner scripts/bootstrap-cms.rb'
+
+rm -f /opt/facts-seed/cms_admin.txt
 
 ssh-keygen -A
 chmod 0600 /home/trivia/.ssh/authorized_keys
