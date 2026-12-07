@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "titanic-web": ["user-flag"],
+    "titanic-linux": ["user-flag", "root-flag"]
+  }
+}
