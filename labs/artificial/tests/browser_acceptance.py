@@ -195,7 +195,7 @@ with sync_playwright() as playwright:
     ok(path_is(page, "/predict/" + model_id), "Evaluate opens the selected model prediction route")
     ok(page.get_by_role("heading", name="Prediction result", exact=True).is_visible(),
        "Prediction result heading is visible")
-    ok(page.get_by_text(MODEL_NAME, exact=True).is_visible(),
+    ok(page.get_by_text("Model: " + MODEL_NAME, exact=True).is_visible(),
        "Prediction result identifies the uploaded model")
     ok(page.locator("pre").inner_text().strip() != "",
        "Normal model inference renders a non-empty prediction")
