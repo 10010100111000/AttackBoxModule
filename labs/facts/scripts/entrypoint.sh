@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+export SECRET_KEY_BASE="${SECRET_KEY_BASE:-ttp-facts-lab-static-secret-key-base-not-for-production}"
+
 MINIO_ROOT_USER_VALUE="facts-root"
 MINIO_ROOT_PASSWORD_VALUE="facts-root-password-change-for-lab"
 export FACTS_S3_ACCESS_KEY="facts-cms"
