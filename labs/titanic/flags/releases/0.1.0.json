@@ -9,5 +9,9 @@
   "locations": {
     "user": "/home/developer/user.txt",
     "root": "/root/root.txt"
+  },
+  "permissions": {
+    "user": "developer:developer 0400",
+    "root": "root:root 0400"
   }
 }
