@@ -1533,6 +1533,11 @@
           "id": "jwt.jwk-jku",
           "title": "JWK/jku 信任锚选择错误",
           "first_target_level": "advanced"
+        },
+        {
+          "id": "jwt.nested-signature-validation",
+          "title": "嵌套 JWT/JWE 的内层签名验证",
+          "first_target_level": "intermediate"
         }
       ]
     },

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard · Principal</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="/"><span class="brand-mark">P</span> Principal Internal Platform</a><nav class="nav"><a class="active" href="/dashboard">Dashboard</a><a href="/users" id="directory-card">Directory</a><a href="/profile">My profile</a><a href="/settings" id="settings-card">Security settings</a><a href="/help">Help</a><button class="button-link" data-logout>Sign out</button></nav></div></header>
+<main class="container"><div class="section-head"><div><div class="eyebrow">Workspace</div><h1 style="font-size:34px">Good to see you, <span id="welcome-name">...</span>.</h1><p><span id="welcome-role"></span> · <span id="welcome-department"></span></p></div><span class="tag">Signed in as <span data-session-name></span></span></div>
+<div id="dashboard-notice" class="notice" hidden></div><section class="grid grid-3"><div class="metric"><span>Employee records</span><strong id="metric-employees">—</strong></div><div class="metric"><span>Open security reviews</span><strong id="metric-reviews">—</strong></div><div class="metric"><span>Announcements</span><strong id="metric-announcements">—</strong></div></section>
+<div class="section-head"><div><div class="eyebrow">Your workspace</div><h2>Quick access</h2></div></div>
+<section class="grid grid-3"><article class="panel"><h3>Employee directory</h3><p>Find colleagues, teams and service owners across Principal.</p><a href="/users">Open directory →</a></article><article class="panel"><h3>My profile</h3><p>Review your contact information and update your display name.</p><a href="/profile">Manage profile →</a></article><article class="panel"><h3>Security settings</h3><p>Review identity service configuration and audit records.</p><a href="/settings">Open security settings →</a></article></section></main>
+<script src="/js/app.js"></script><script src="/js/dashboard.js"></script>
+</body></html>

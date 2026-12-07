@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "principal-jwt-auth": ["web-flag"]
+  }
+}
