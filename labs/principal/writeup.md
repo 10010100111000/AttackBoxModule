@@ -26,7 +26,7 @@ Principal 是一台以身份信任错误为主线的 Linux 靶机。外部提供
 1. 内层 JWT 使用 `alg: none`，Claims 包含 `sub=admin`、`role=ROLE_ADMIN`、`iss=principal-platform`、`iat` 和 `exp`。
 2. 内层 JWT 是三段式紧凑序列化，最后一段签名为空：`base64url(header).base64url(payload).`。
 3. 把完整 PlainJWT 字符串作为外层 JWE 的明文。
-4. 使用 JWKS 中的 RSA 公钥，外层算法为 `RSA-OAEP-256`，加密方法为 `A256GCM`，并设置 `cty=JWT` 和正确的 `kid`。
+4. 使用 JWKS 中的 RSA 公钥，外层算法为 `RSA-OAEP-256`，加密方法为 `A128GCM`，并设置 `cty=JWT` 和正确的 `kid`。
 
 将生成的外层 JWE 作为 Bearer Token 请求管理员 API。受影响的 pac4j `JwtAuthenticator` 解密外层 JWE 后，未能将无签名的内层 PlainJWT 转成 `SignedJWT`，却没有在该分支强制拒绝，导致内层签名验证被跳过。应用随后把攻击者提供的身份和角色声明映射为管理员 Profile。
 
