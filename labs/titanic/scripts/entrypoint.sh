@@ -7,8 +7,11 @@ mkdir -p /run/sshd /run/apache2 /var/lock/apache2 /var/log/apache2
 mkdir -p /home/developer/gitea/data/gitea /home/developer/gitea/data/git/repositories /opt/app/tickets /opt/app/static/assets/images /opt/scripts
 chmod 0755 /home/developer /home/developer/gitea /home/developer/gitea/data
 chown -R developer:developer /home/developer/gitea
-chown -R developer:developer /opt/app/tickets /opt/app/static/assets/images
-chmod 0775 /opt/app/static/assets/images
+chown -R developer:developer /opt/app/tickets
+chown root:developer /opt/app/static/assets/images
+chmod 0770 /opt/app/static/assets/images
+chown root:developer /opt/app/static/assets/images/metadata.log /opt/app/static/assets/images/*.jpg
+chmod 0640 /opt/app/static/assets/images/metadata.log /opt/app/static/assets/images/*.jpg
 install -o developer -g developer -m 0400 /opt/titanic/flags/user.txt /home/developer/user.txt
 install -o root -g root -m 0400 /opt/titanic/flags/root.txt /root/root.txt
 if [[ ! -s /home/developer/gitea/data/gitea/gitea.db ]]; then
