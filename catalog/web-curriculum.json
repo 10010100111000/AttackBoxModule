@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "eab2695d58f1520b3e28f1e6eb8ee40b9fa81700",
+  "main_snapshot_commit": "0857781684e0f37a95a40ccc2054a6b434a46c87",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -4436,7 +4436,7 @@
     }
   ],
   "lightweight_selection_policy": {
-    "preferred_start": "HTB Titanic is the active Lab. User-stage E2E passed; complete and independently verify the Root AppImage stage before selecting another machine.",
+    "preferred_start": "HTB Titanic is the active Lab. User-stage E2E and Root UID 0 AppImage exploit E2E passed; retrieve and compare the actual Root Flag through the independent player path before selecting another machine.",
     "next_candidates": [],
     "scope": "每台原题先独立保留真实应用、受影响组件、服务关系和攻击路径。Challenge 可拆分同一台机器的不同真实阶段；不同来源机器暂不拼接。",
     "sources_distinction": "HTB 与 OffSec PG 优先；PG Play / VulnHub-origin 单独标注来源。",
@@ -4468,10 +4468,10 @@
     "end_to_end_acceptance": "isolated_network_client_real_vulnerable_component_and_exact_flag"
   },
   "selection_policy": {
-    "preferred_start": "HTB Titanic is the active user-selected Lab on lab/htb-titanic. Its User-stage player-path E2E passed; Root AppImage exploit E2E is still pending.",
+    "preferred_start": "HTB Titanic is the active user-selected Lab on lab/htb-titanic. User-stage E2E and Root UID 0 AppImage exploit E2E passed; the actual Root Flag content retrieval remains pending.",
     "next_candidates": [],
-    "next_review": "2026-12-08: User selected HTB Titanic. User-stage E2E #47882410721 passed; Root CVE-2024-41817 stage remains unverified.",
-    "selection_reason": "The user selected HTB Titanic after Oouch merged. Continue the single-machine workflow until the AppImage Root path is independently verified and the Lab is ready for review.",
+    "next_review": "2026-12-08: Titanic User-stage E2E #47882410721 and independent Root UID 0 player E2E #47888796042 passed. Root Flag content retrieval remains the final release gate.",
+    "selection_reason": "The user selected HTB Titanic. Continue the single-machine workflow until the independent player path retrieves /root/root.txt and matches the immutable Root Flag; only then prepare the complete Lab PR.",
     "research_phase": "implementation_in_progress",
     "production_queue_status": "single_machine_at_a_time",
     "candidate_expansion": "frozen",
