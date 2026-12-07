@@ -221,8 +221,10 @@ def main() -> None:
     sudo_list = ssh("sudo -n -l", key_path)
     require("/usr/bin/facter" in sudo_list.stdout and "NOPASSWD" in sudo_list.stdout,
             "The trivia sudo rule does not match the Facter privilege boundary")
-    version = ssh("sudo -n /usr/bin/facter --version", key_path)
-    require(version.stdout.strip() == "4.10.0", "The target does not run the pinned Facter version")
+    version = ssh("sudo -n /usr/bin/facter --version 2>&1; echo FACTER_EXIT:$?", key_path)
+    print("Facter CLI probe:", version.stdout[:2000])
+    require("4.10.0" in version.stdout and "FACTER_EXIT:0" in version.stdout,
+            "The target could not execute the pinned Facter CLI through sudo")
 
     ruby_fact = (
         "Facter.add(:root_flag) do\n"
