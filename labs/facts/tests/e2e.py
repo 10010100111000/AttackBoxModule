@@ -167,13 +167,16 @@ def main() -> None:
     )
     hash_path = pathlib.Path("/tmp/trivia-key.hash")
     hash_path.write_text(converted.stdout, encoding="utf-8")
-    subprocess.run(
+    cracked = subprocess.run(
         ["john", "--wordlist=/attacker/wordlist.txt", str(hash_path)],
-        check=True,
         capture_output=True,
         text=True,
         timeout=30,
     )
+    if cracked.returncode != 0:
+        print("John stdout:", cracked.stdout[:1000])
+        print("John stderr:", cracked.stderr[:1000])
+    require(cracked.returncode == 0, "John the Ripper could not process the encrypted SSH key hash")
     shown = subprocess.run(
         ["john", "--show", str(hash_path)],
         check=True,
