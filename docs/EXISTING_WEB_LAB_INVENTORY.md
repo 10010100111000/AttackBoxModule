@@ -124,7 +124,7 @@
 
 ## 下一步
 
-**当前 catalog 共 66 台 Lab，64 台具备相应 E2E 通过证据（30 台统一、31 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Facts PR #255 已通过上一轮完整验收，正在同步 Titanic 后进行最终复验；Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 66 台 Lab，63 台具备相应 E2E 通过证据（30 台统一、30 台专用完整链、3 台专用分阶段），其余 3 台待完成：Facts 1.1.0（三 Flag 新阶段复验）、Underpass（完整发现链）与 Strutted（连续攻击链）。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 
