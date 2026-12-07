@@ -38,7 +38,7 @@ HTTP booking /download
   -> Root Flag
 ```
 
-本 Lab 保留原题两枚 Flag：`developer` 的 User Flag 和系统 `root` 的 Root Flag。中间不增加人为 Web Flag。用户阶段的独立玩家 E2E 已读取并验证 User Flag。Root 阶段的独立玩家 E2E 已验证共享库构造函数以有效 UID 0 执行，并创建 root-owned proof 文件；实际 `/root/root.txt` 内容尚未由独立玩家测试读取。因此，本母稿的 Root Flag 取回步骤仍是待完成验收项，不能据此把 Lab 标记为完整。
+本 Lab 保留原题两枚 Flag：`developer` 的 User Flag 和系统 `root` 的 Root Flag。中间不增加人为 Web Flag。用户阶段的独立玩家 E2E 已读取并验证 User Flag。Root 阶段的独立玩家 E2E 已验证共享库构造函数以有效 UID 0 执行，并从 `/root/root.txt` 读取实际内容；攻击端随后将该内容与版本化 Manifest 中的 Root Flag 精确比较。
 <!-- TTP-WRITEUP:COMMON:END -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN user-flag -->
@@ -195,23 +195,24 @@ stat -c '%U:%G %a %n' /opt/app/static/assets/images
 
 在 Linux 动态链接器的搜索路径语义中，空路径分量表示当前工作目录。由于 root cron 启动 ImageMagick 时的当前目录正是开发者可写的图片目录，动态链接器可能从该目录加载攻击者放置的共享库。这属于 CWE-427：Uncontrolled Search Path Element。
 
-### 通过独立玩家路径验证 UID 0 执行
+### 通过独立玩家路径读取 Root Flag
 
 在受控复现中，独立攻击端使用前一阶段恢复出的 developer 凭据，将名为 `libxcb.so.1` 的共享库放入图片目录。官方 ImageMagick AppImage 随后由真实 root cron 调用，并从当前工作目录加载该库。
 
-共享库构造函数在加载时记录进程的有效 UID。独立玩家 E2E 已确认：
+共享库构造函数在加载时以 root 身份打开 `/root/root.txt`，将内容写入 `/home/developer/appimage-root-proof`，并将证明文件设为 root 所有、0644。独立玩家 E2E 已确认：
 
 - 上传者是普通 `developer` 用户；
 - 上传目标是 `root:developer 0770` 的图片目录；
 - 触发执行的是实际 root cron，而不是测试端直接以 root 启动程序；
 - 加载的程序是官方 ImageMagick 7.1.1-35 AppImage；
-- 共享库构造函数观察到有效 UID 为 `0`，并创建了由 `root:root` 拥有的证明文件。
+- 共享库构造函数运行在有效 UID `0` 的上下文中，成功读取权限为 `root:root 0400` 的 `/root/root.txt`。
+- 攻击端读取 root 创建的证明文件，并将完整内容与版本化 Manifest 中的 Root Flag 精确比较，测试不输出 Flag 值。
 
-这证明了共享库确实在目标的 root 执行上下文中运行。测试随后删除上传的共享库和证明文件，避免留下持续触发的测试载荷。
+这同时证明了共享库确实在目标的 root 执行上下文中运行，以及玩家路径真正取得了 Root Flag，而不是仅凭 UID 0 推断取旗成功。测试随后删除上传的共享库和证明文件，避免留下持续触发的测试载荷。
 
 ### Root Flag 与当前验收边界
 
-取得 root 级命令执行后，预期目标是读取：
+取得 root 级命令执行后，目标是读取：
 
 ```text
 /root/root.txt
@@ -224,7 +225,7 @@ id
 cat /root/root.txt
 ```
 
-**重要验收说明：** 当前独立玩家 E2E 已经验证 AppImage 共享库加载和 UID 0 执行，但尚未通过该玩家路径读取 `/root/root.txt` 并与发布 Manifest 比较。因此，Root 利用机制已有真实运行证据，Root Flag 的最终取回仍是待完成项；不能把 UID 0 proof 等同于 Root Flag E2E 通过。
+**验收结果：** 独立玩家 E2E 已经通过真实 root cron 和官方 AppImage 读取 `/root/root.txt`，并与发布 Manifest 中的 Root Flag 精确匹配。UID 0 执行证明与 Root Flag 取回是两个不同断言，本次测试分别验证了两者。
 
 ## 漏洞根因与修复
 
