@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "lab": "facts",
+  "upstream": {
+    "platform": "Hack The Box",
+    "machine": "Facts",
+    "os": "Linux",
+    "difficulty": "Easy",
+    "primary_writeup": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+    "secondary_writeups": [
+      "https://github.com/SanskariWolf/HTB-WriteUps/blob/main/Machines/Facts/writeup.md",
+      "https://blnknlights.github.io/htb/machines/easy/facts/facts.html"
+    ]
+  },
+  "components": [
+    {
+      "name": "Camaleon CMS",
+      "version": "2.9.0",
+      "repository": "https://github.com/owen2345/camaleon-cms",
+      "ref": "2.9.0",
+      "commit": "c3292fef7a84543a65584cab654a39b25bc7f523",
+      "license": "MIT",
+      "runtime": "Ruby 3.3.7; Rails ~> 8.0.1 per Gemfile",
+      "evidence": "Gemspec version constant, tag ref and Gemfile at 2.9.0"
+    },
+    {
+      "name": "MinIO",
+      "version": "RELEASE.2025-09-07T16-13-09Z",
+      "repository": "https://github.com/minio/minio",
+      "ref": "RELEASE.2025-09-07T16-13-09Z",
+      "tag_object": "01ce918d8279a20e4706b96a64396146894adee4",
+      "commit": "07c3a429bfed433e49018cb0f78a52145d4bedeb",
+      "license": "GNU AGPL-3.0",
+      "go_version": "1.24.0",
+      "toolchain": "go1.24.2",
+      "api_port": 54321,
+      "console_port": 9001,
+      "evidence": "Signed and verified upstream release tag; Go module; independent machine writeup reports mcli admin info"
+    },
+    {
+      "name": "Facter",
+      "version": "4.10.0",
+      "repository": "https://github.com/puppetlabs/facter",
+      "ref": "4.10.0",
+      "tag_object": "dfe6df4153f371a6cb763347b4601643e3638846",
+      "commit": "543b962a8173eddc41e3d7a54515e4562f86a0a1",
+      "license": "Apache-2.0",
+      "runtime": "Ruby >= 2.5, < 4.0",
+      "evidence": "Upstream tag object and facter.gemspec"
+    },
+    {
+      "name": "Ruby",
+      "version": "3.3.7",
+      "repository": "https://github.com/ruby/ruby",
+      "license": "Ruby License OR BSD-2-Clause",
+      "evidence": "Original host observation; official release announcement https://www.ruby-lang.org/en/news/2025/01/15/ruby-3-3-7-released/"
+    },
+    {
+      "name": "Nginx",
+      "version": "1.26.3",
+      "license": "BSD-2-Clause",
+      "evidence": "Original host observation; package build provenance not yet pinned"
+    },
+    {
+      "name": "OpenSSH",
+      "version": "9.9p1",
+      "license": "BSD-style",
+      "evidence": "Original host observation; distro package build provenance not yet pinned"
+    }
+  ],
+  "attack_path": {
+    "primary": [
+      "Camaleon CMS 2.9.0 authenticated mass-assignment privilege escalation (CVE-2025-2304)",
+      "CMS filesystem settings disclose MinIO S3 credentials",
+      "List internal and randomfacts buckets; retrieve encrypted trivia Ed25519 SSH key from internal",
+      "Recover key passphrase and SSH as trivia",
+      "Read User Flag at /home/william/user.txt; william is a separate local account",
+      "Use sudo NOPASSWD /usr/bin/facter and custom Ruby facts to read Root Flag"
+    ],
+    "alternate": [
+      "CVE-2026-1776 is an authenticated S3-uploader path traversal alternative; keep it separate from the primary route",
+      "CVE-2024-46987 concerns the older local-uploader traversal and is not the primary route"
+    ]
+  },
+  "observed_topology": {
+    "host_os": "Ubuntu 25.04",
+    "cms_user": "trivia",
+    "cms_root": "/opt/factsapp",
+    "cms_bind": "127.0.0.1:3000",
+    "nginx_http_port": 80,
+    "ssh_port": 22,
+    "minio_api_port": 54321,
+    "minio_console_port": 9001,
+    "public_ports": [
+      22,
+      80,
+      54321
+    ],
+    "notes": [
+      "The Rails app runs as trivia; it is not a separate www-data process.",
+      "The User Flag is owned root:william mode 0644 and william is a distinct local account.",
+      "MinIO console port 9001 is not intended to be publicly exposed.",
+      "Nginx proxies /randomfacts/ to MinIO and denies listing at the bare prefix.",
+      "The original Nginx configuration contains a stale LocalStack comment; observed service is MinIO."
+    ]
+  },
+  "reconstruction": {
+    "status": "research-only; target image and application implementation not yet committed",
+    "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
+    "unverified": "Exact Nginx/OpenSSH distro package revisions, MinIO configuration credentials/policies, all bucket object keys, and exact Facter custom fact source are pending direct primary-source extraction."
+  }
+}
