@@ -42,8 +42,15 @@ RUN set -eux; \
     tar -xzf /tmp/maltrail-0.53.tar.gz --strip-components=1 -C /opt/maltrail; \
     test -s /opt/maltrail/html/js/main.js; \
     grep -Fq 'window.location.href = "/";' /opt/maltrail/html/js/main.js; \
-    sed -i 's|window.location.href = "/";|window.location.href = ".";|' /opt/maltrail/html/js/main.js; \
+    sed -i \
+      -e 's|window.location.href = "/";|window.location.href = ".";|' \
+      -e 's|Papa.SCRIPT_PATH = "/js/papaparse.min.js"|Papa.SCRIPT_PATH = "js/papaparse.min.js"|' \
+      -e 's|location.origin + "/|location.origin + location.pathname + "|g' \
+      -e 's|$.ajax("/|$.ajax("|g' \
+      /opt/maltrail/html/js/main.js; \
     grep -Fq 'window.location.href = ".";' /opt/maltrail/html/js/main.js; \
+    grep -Fq 'Papa.SCRIPT_PATH = "js/papaparse.min.js"' /opt/maltrail/html/js/main.js; \
+    grep -Fq 'location.origin + location.pathname + "counts?' /opt/maltrail/html/js/main.js; \
     test -s /opt/maltrail/core/httpd.py; \
     grep -Fq 'subprocess.check_output' /opt/maltrail/core/httpd.py; \
     grep -Fq 'shell=True' /opt/maltrail/core/httpd.py; \
