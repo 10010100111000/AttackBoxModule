@@ -27,7 +27,7 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | **Not fully complete** | **3** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
 | **Total in main** | **61** | Includes the newly merged HTB Pollution and Expressway Labs. |
 
-This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared and Shocker have completed independent desktop browser reviews. Previous and Soulmate are complete; Sau and Strutted are under independent browser review.
+This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution and Expressway were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker and Soulmate have completed independent desktop browser reviews.
 
 ## Reviewed — 56
 
@@ -95,13 +95,13 @@ This tracker separates completed work from partial evidence rather than counting
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
 
-| Sau | PR #224 verifies Request Baskets and Maltrail normal workflows. A dedicated 1440×1000 Chromium review now covers basket creation/configuration/forwarding/history/deletion and the native Maltrail login/dashboard, with desktop overflow and stylesheet checks. Initial review exposed a test-environment issue: Request Baskets loads Bootstrap/jQuery from public CDNs, which were blocked by the internal-only CI network. The runner now has outbound CDN access without publishing target ports. The create-basket API correctly returns HTTP 201, and the test now expects that response. Latest rerun [#47742505965](https://github.com/10010100111000/AttackBoxModule/actions/runs/47742505965) is running. |
+| Sau | PR #224 verifies Request Baskets and Maltrail normal workflows. A dedicated 1440×1000 Chromium review covers basket creation/configuration/forwarding/history/deletion and the native Maltrail login/dashboard. Desktop overflow and the native Bootstrap/jQuery assets now pass. The API correctly returns HTTP 201. The latest rerun [#47743262919](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743262919) is in progress after correcting the Open Basket URL assertion and navigation wait. |
 
-| Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download. Independent 1440×1000 Chromium review now covers upload validation, real image preview, share-link/direct-image retrieval, unknown-share handling, How/About pages and project ZIP download. The first run found that Struts file-upload interceptor errors were not visible because the upload JSP rendered action errors but not field errors. Added `s:fielderror` rendering and updated the browser check. Final desktop rerun [#47742674464](https://github.com/10010100111000/AttackBoxModule/actions/runs/47742674464) is queued. |
+| Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download. Independent 1440×1000 Chromium review covers upload validation, real image preview, share-link/direct-image retrieval, unknown-share handling, How/About pages and project ZIP download. Fixed the upload error display by rendering Struts field errors. The latest test-only fix keeps the copy-button locator stable after its label changes; rerun [#47743257994](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743257994) is in progress. |
  
-## Not reviewed — 5
+## Not reviewed — 0
 
-- Soulmate
+None. Soulmate is complete; see Reviewed.
 
 ## Not applicable — 2
 
