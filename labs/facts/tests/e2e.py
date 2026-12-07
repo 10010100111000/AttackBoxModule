@@ -151,6 +151,7 @@ def main() -> None:
             "The recovered CMS S3 credentials could not enumerate both buckets")
     key_path = pathlib.Path("/tmp/trivia_id_ed25519")
     key_path.write_bytes(s3.get_object(Bucket="internal", Key="id_ed25519")["Body"].read())
+    key_path.chmod(0o600)
     require(b"BEGIN OPENSSH PRIVATE KEY" in key_path.read_bytes(),
             "The internal bucket did not return an encrypted OpenSSH private key")
 
@@ -201,13 +202,16 @@ def main() -> None:
     require(expected_passphrase in shown.stdout,
             "John did not recover the encrypted trivia key passphrase from the test dictionary")
 
-    subprocess.run(
+    rekeyed = subprocess.run(
         ["ssh-keygen", "-q", "-p", "-P", "dragonballz", "-N", "", "-f", str(key_path)],
-        check=True,
         capture_output=True,
         text=True,
         timeout=15,
     )
+    if rekeyed.returncode != 0:
+        print("ssh-keygen stdout:", rekeyed.stdout[:1000])
+        print("ssh-keygen stderr:", rekeyed.stderr[:2000])
+    require(rekeyed.returncode == 0, "The recovered SSH key could not be unlocked with ssh-keygen")
     foothold = ssh("id -un && cat /home/william/user.txt", key_path)
     require(foothold.stdout.splitlines()[0] == "trivia",
             "The recovered key did not authenticate as the trivia OS account")
