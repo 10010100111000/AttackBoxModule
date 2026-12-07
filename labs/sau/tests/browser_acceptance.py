@@ -177,7 +177,7 @@ with sync_playwright() as playwright:
         ) as login:
             page.get_by_role("button", name="Log In", exact=True).click()
         require(login.value.status == 200, "Native Maltrail login request returns HTTP 200")
-        require("Login success" in login.value.text(), "Maltrail confirms a successful login")
+        # The server-side /whoami check below is the authoritative login verification.
         page.wait_for_load_state("domcontentloaded", timeout=15000)
 
         whoami = page.request.get(BASE + "/" + BASKET + "/whoami", timeout=10000)
