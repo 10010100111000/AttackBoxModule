@@ -390,7 +390,19 @@
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
       }
     ],
-    "selected_next_new_lab": null
+    "selected_next_new_lab": "oouch",
+    "active_lab": {
+      "id": "oouch",
+      "branch": "lab/htb-oouch",
+      "status": "full_chain_ci_passed_pending_pr",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47749576299",
+      "challenges": [
+        "oouch-web",
+        "oouch-user",
+        "oouch-root"
+      ],
+      "note": "User-selected Lab; full player path and normal application workflows pass. Keep separate from completed queue history until the final PR is ready."
+    }
   },
   "inventories": {
     "htb_linux": [
