@@ -2389,7 +2389,8 @@
         "core_chain": "Consumer account-link CSRF -> Authorization GET approval CSRF -> OAuth token and SSH private-key disclosure -> qtc SSH -> qtc-app SSH pivot -> forged Flask session and CSRF over uWSGI -> D-Bus shell command injection",
         "distinguishing_mechanism": "Two separate OAuth trust failures, sensitive SSH credential disclosure, world-writable uWSGI Unix socket, D-Bus policy boundary and unsafe root shell interpolation",
         "platform_adaptation": "One Docker target with loopback-only qtc-app SSH and a private target-local system bus; final UID 0 is target-container root, not Worker-host root",
-        "confidence": "Full three-stage player path, normal application workflows and Flag access boundaries verified by dedicated GitHub Actions"
+        "confidence": "Full three-stage player path, normal application workflows and Flag access boundaries verified by dedicated GitHub Actions",
+        "incremental_learning_value": "将两个真实 OAuth CSRF 信任缺陷、OAuth 资源接口中的 SSH 私钥泄露、双身份 SSH 跳转、uWSGI Unix Socket 权限边界和 root-owned D-Bus Shell 注入串成一条可验证的权限链；与普通单点 OAuth 登录绕过题不同，重点是账户关联、授权确认、凭据暴露和本机 IPC 的连续信任边界。"
       },
       "note": "Three cumulative Challenges cover Web, User and Root Flags. Full player path and normal Consumer/Authorization workflows, including static CSS delivery, passed in Run #85. The root stage ends at target-container UID 0; no Worker-host interfaces are exposed.",
       "manual_validation": {
