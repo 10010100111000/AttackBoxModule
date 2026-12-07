@@ -75,7 +75,7 @@ jobs:
       - name: Verify player runs as an unprivileged UID without capabilities
         run: |
           set -euo pipefail
-          docker run --rm --cap-drop ALL --security-opt no-new-privileges:true --entrypoint /bin/sh ttp-titanic-player:ci -ec 'test "$(id -u)" = "65534"; test "$(awk "/^CapEff:/ {print \\$2}" /proc/self/status)" = "0000000000000000"'
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges:true --entrypoint /bin/sh ttp-titanic-player:ci -ec 'test "$(id -u)" = "65534"; test "$(grep "^CapEff:" /proc/self/status | cut -f2)" = "0000000000000000"'
 
       - name: Start one isolated target container
         run: |
