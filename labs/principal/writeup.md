@@ -21,12 +21,12 @@ Principal 是一台以身份信任错误为主线的 Linux 靶机。外部提供
 
 ### 构造原版 Token 结构
 
-这里应按已验证的 CVE-2026-29000 复现结构构造 JWE：外层 JWE 解密后的明文是 JSON Claims Object，而不是一个嵌套的紧凑 PlainJWT。
+这里按已验证的 CVE-2026-29000 复现结构构造 JWE：外层 JWE 解密后的明文是 JSON Claims Object，不是一个嵌套的紧凑 PlainJWT。
 
-1. 内层 JWT 使用 `alg: none`，Claims 包含 `sub=admin`、`role=ROLE_ADMIN`、`iss=principal-platform`、`iat` 和 `exp`。
-2. 内层 JWT 是三段式紧凑序列化，最后一段签名为空：`base64url(header).base64url(payload).`。
-3. 把完整 PlainJWT 字符串作为外层 JWE 的明文。
-4. 使用 JWKS 中的 RSA 公钥，外层 JWE 使用 `RSA-OAEP-256` 与 `A256GCM`。按原版 PoC，仅需保护头中的 `alg` 和 `enc`；不要额外假设 `cty` 或 `kid` 必须存在。正常门户登录签发的 JWE 则使用 `A128GCM`。
+1. 构造 JSON Claims，包含 `sub=admin`、`role=ROLE_ADMIN`、`iss=principal-platform`、`iat` 和 `exp`。
+2. 将 Claims 序列化为 JSON 文本，直接作为 JWE 明文。
+3. 使用 JWKS 中公开的 RSA 公钥加密，JWE 算法为 `RSA-OAEP-256` 和 `A256GCM`。与正常门户签发的 A128GCM Token 区分开来。
+4. 将紧凑 JWE 作为 Bearer Token 访问管理员 API。
 
 受影响的 pac4j `JwtAuthenticator` 解密 JWE 后，将 JSON Claims 交给 Profile 创建逻辑，却没有要求这些 Claims 来自经过有效签名验证的 JWS。应用随后把攻击者提供的身份和角色声明映射为管理员 Profile。
 
