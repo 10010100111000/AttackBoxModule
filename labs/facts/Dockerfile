@@ -98,6 +98,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && (id -u www-data >/dev/null 2>&1 || useradd --system --gid www-data --no-create-home --shell /usr/sbin/nologin www-data) \
  && mkdir -p /run/sshd /run/nginx /var/log/nginx /var/lib/minio /var/lib/minio-data \
       /opt/facts-seed /opt/factsapp/storage /home/trivia/.ssh /etc/sudoers.d \
+      /var/cache/nginx/client_temp /var/cache/nginx/proxy_temp /var/cache/nginx/fastcgi_temp \
+      /var/cache/nginx/uwsgi_temp /var/cache/nginx/scgi_temp \
  && chmod 0700 /home/trivia/.ssh
 
 COPY --from=nginx /usr/sbin/nginx /usr/sbin/nginx
@@ -107,6 +109,7 @@ COPY --from=build /usr/bin/ssh-keygen /usr/bin/ssh-keygen
 COPY --from=build /usr/bin/ssh-keyscan /usr/bin/ssh-keyscan
 COPY --from=build /usr/bin/scp /usr/bin/scp
 COPY --from=build /usr/sbin/sshd /usr/sbin/sshd
+COPY --from=build /usr/libexec /usr/libexec
 COPY --from=build /usr/local/bin/minio /usr/local/bin/minio
 COPY --from=build /usr/local/bin/mc /usr/local/bin/mc
 COPY --from=build /opt/camaleon-cms /opt/camaleon-cms
@@ -130,6 +133,7 @@ RUN gem install facter -v 4.10.0 --no-document --bindir /usr/bin \
  && chmod 0600 /opt/facts-seed/id_ed25519 \
  && chown -R trivia:trivia /opt/factsapp \
  && chown -R minio:minio /var/lib/minio /var/lib/minio-data \
+ && chown -R www-data:www-data /var/cache/nginx \
  && printf '%s\n' 'trivia ALL=(root) NOPASSWD: /usr/bin/facter' > /etc/sudoers.d/trivia-facter \
  && chmod 0440 /etc/sudoers.d/trivia-facter \
  && install -o root -g william -m 0644 /opt/facts-seed/user.txt /home/william/user.txt \
