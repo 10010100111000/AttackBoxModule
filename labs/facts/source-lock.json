@@ -131,11 +131,12 @@
   "reconstruction": {
     "status": "initial single-container bootstrap committed; CI has passed static validation and is iterating through image-build compatibility checks",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "Successful Docker build, runtime CMS initialization, S3 workflows and complete player-side E2E are still pending.",
+    "unverified": "Successful image build, runtime CMS initialization, S3 workflows and complete player-side E2E are still pending.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
       "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",
-      "cama_meta_tag is pinned to 1.7.2 rather than the later 1.7.3 release so the 2025 CMS target does not inherit post-target plugin changes."
+      "cama_meta_tag is pinned to 1.7.2 rather than the later 1.7.3 release so the 2025 CMS target does not inherit post-target plugin changes.",
+      "The pinned cama_contact_form 0.1.0 gem includes a Ruby comment inside config/camaleon_plugin.json; the build strips that non-functional comment because Camaleon 2.9.0 parses the manifest with strict JSON.parse."
     ]
   }
 }
