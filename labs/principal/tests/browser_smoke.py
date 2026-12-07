@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import os
+from urllib.parse import urlsplit
+
 from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("TARGET", "http://127.0.0.1:8080").rstrip("/")
+EXPECTED_FORBIDDEN_PATHS = {"/api/users", "/api/settings"}
 
 
 def login(page, username, password):
@@ -26,8 +29,27 @@ def main():
         context = browser.new_context(viewport={"width": 1440, "height": 900})
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("console", lambda message: errors.append(message.text)
-                if message.type == "error" else None)
+
+        def check_response(response):
+            if response.status < 400:
+                return
+            path = urlsplit(response.url).path
+            expected_forbidden = (
+                response.status == 403 and path in EXPECTED_FORBIDDEN_PATHS
+            )
+            if not expected_forbidden:
+                errors.append(f"Unexpected HTTP {response.status} for {path}")
+
+        page.on("response", check_response)
+
+        def check_console(message):
+            # Chromium emits this generic console line for HTTP failures.
+            # Response status/path are checked separately above so expected
+            # authorization denials do not become false JavaScript failures.
+            if message.type == "error" and not message.text.startswith("Failed to load resource:"):
+                errors.append(message.text)
+
+        page.on("console", check_console)
 
         response = page.goto(BASE + "/", wait_until="networkidle")
         assert response and response.status == 200
@@ -81,11 +103,11 @@ def main():
         page.get_by_label("Search by name, username or department").fill("Sarah")
         page.get_by_text("No employees match this search.").wait_for()
 
-        assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
+        assert not errors, "Browser errors: " + " | ".join(errors)
         print("PASS: desktop Chromium public pages, announcements and navigation")
         print("PASS: analyst login, dashboard, profile update and access boundaries")
         print("PASS: manager login and department-scoped directory search")
-        print("PASS: no uncaught browser JavaScript or console errors")
+        print("PASS: no uncaught browser errors or unexpected HTTP responses")
         browser.close()
 
 
