@@ -5,9 +5,9 @@
 The earlier PR #252 is retained as a Web-only historical release. It is not the completed HTB Principal machine. The user approved continuing the implementation as a full single-target Linux machine with as many Flag stages as the genuine attack chain justifies.
 
 - Active branch: `lab/htb-principal-full-chain`
-- Base: latest `main` at `50ea12d631e09c1dbec78c1d6c64c4c31fe7a080`
-- Current state: three-Flag player E2E, restart replay and patched 6.3.3 control passed in CI #47917171822. Desktop Chromium UI acceptance has been added and is running on the merged-main branch head. One consolidated PR remains the delivery step.
-- No PR or new image publication until the final merged-main CI, browser acceptance and release consistency checks pass.
+- Base snapshot: `main` at `7abca318b21f1e9dd87860d48a65a7eaaeb32f3f`
+- Current state: three-Flag player E2E, desktop Chromium UI acceptance, restart replay and patched 6.3.3 control all passed in CI #47927972017 on `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`. One consolidated PR remains the delivery step.
+- No new image publication until the consolidated PR is merged and the main-branch release workflow succeeds. The PR-head acceptance gates are now green.
 
 ## Source-first attack chain
 

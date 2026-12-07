@@ -435,7 +435,7 @@
           "Same raw-claims JWE is rejected by patched pac4j-jwt 6.3.3 control"
         ],
         "merge_status": "e2e_passed_pending_merge",
-        "note": "The original PR #252 remains the historical Web-only release and GHCR image. Full-chain extension on lab/htb-principal-full-chain passed independent non-root player E2E for all three Flags, post-restart re-run, persistence checks and the pac4j-jwt 6.3.3 patched control in CI #47917171822 on eeffb77036e7. Full-chain extension is awaiting one consolidated PR; no new GHCR tag has been published.",
+        "note": "The original PR #252 remains the historical Web-only release and GHCR image. Full-chain extension on lab/htb-principal-full-chain passed desktop Chromium business/authorization smoke, independent non-root player E2E for all three Flags, post-restart replay/persistence and the pac4j-jwt 6.3.3 patched control in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. One consolidated PR remains; no new GHCR tag has been published.",
         "pr_number": null,
         "merge_commit": null,
         "published_image": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
@@ -541,7 +541,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7. Genuine pac4j-jwt 6.0.3 raw-claims JWE player path, post-restart Flag retrieval and 6.3.3 patched control passed. GHCR latest and immutable image published; see release evidence in the production queue.",
+        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7 and published a historical Web-only image. The full-chain extension now passes CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b; it remains pending a consolidated PR and new image publication.",
         "tags": [
           "ubuntu",
           "spring-boot",
@@ -565,8 +565,11 @@
           "auth-bypass"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
-        "note": "PR #252 merged into main. Full player-path E2E, normal business/role boundaries, FlagVault restart rehydration and repeated protected Flag retrieval passed in PR CI #47893040163. GHCR publication #47894801649 succeeded: principal-latest and immutable principal-sha-015577c250e6..",
-        "merge_status": "merged_main_ghcr_published"
+        "note": "PR #252 remains the historical Web-only main release. The branch lab/htb-principal-full-chain now adds real OpenSSH and SSH CA privilege escalation, three distinct Flags/Challenges, desktop Chromium smoke, restart replay and a patched pac4j-jwt 6.3.3 control; all passed in CI #47927972017. The full-chain extension is not yet merged or published.",
+        "merge_status": "merged_main_ghcr_published",
+        "full_chain_extension_status": "e2e_passed_pending_merge",
+        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+        "full_chain_extension_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b"
       },
       {
         "id": "browsed",
@@ -13541,6 +13544,6 @@
       "principal-ssh-foothold",
       "principal-ssh-ca-root"
     ],
-    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims encrypted as JWE using RSA-OAEP-256/A256GCM -> svc-deploy real SSH foothold -> SSH CA root certificate login. Three independent Flags; CI #47917171822 passed, awaiting consolidated PR."
+    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Awaiting one consolidated PR; no new image has been published."
   }
 }

@@ -12,8 +12,8 @@
 - **65** Labs in the current catalog: **63 Web Labs** and **2 non-Web/service Labs**.
 - **60 / 63** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
-- **77 / 221** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **169** passing Lab-to-skill mappings across those 77 skills.
+- **78 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
+- **171** passing Lab-to-skill mappings across those 78 skills.
 - **22 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`titanic`、`trick`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 3 / 6 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`race`、`shared`、`soulmate`、`titanic` |
+| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`principal`、`race`、`shared`、`soulmate`、`titanic` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -108,7 +108,7 @@
 | **pollution** | xxe, file_read, prototype_pollution, auth_session, service_pivot | Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario. | `xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.blind-oob`<br>`file_read.lfi`<br>`file_read.wrapper-abuse`<br>`prototype_pollution.json-source`<br>`prototype_pollution.server-side`<br>`service_pivot.fastcgi-pool` | — | E2E 通过 |
 | **precious** | command_injection | 识别生成文件元数据并将组件版本线索映射到真实依赖漏洞 | `command_injection.basic-rce` | — | E2E 通过 |
 | **previous** | auth_session, file_read, service_pivot | Four independently graded stages on one target: modern Next.js authorization bypass, direct path traversal file read, application credential discovery and SSH foothold, then Terraform-based Linux privilege escalation. Flag 2 is deliberately a standalone adjacent file; inspecting the compiled handler is only required for the SSH stage. | `auth_session.middleware-authorization-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **principal** | auth_session | JWT/JWE boundary, signature verification and identity/role claim trust; not algorithm confusion or weak-secret cracking | `jwt.claim-validation`<br>`jwt.nested-signature-validation` | — | E2E 通过 |
+| **principal** | auth_session, information_disclosure, service_pivot | A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse | `jwt.claim-validation`<br>`jwt.nested-signature-validation`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **race** | ssti, auth_session, information_disclosure, file_read | Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill. | `information_disclosure.backup-files`<br>`information_disclosure.chain-credential`<br>`auth_session.password-reset`<br>`ssti.code-execution`<br>`ssti.sandbox-escape` | — | E2E 通过 |
 | **sau** | ssrf, command_injection | A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage | `ssrf.basic`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **shared** | sqli, information_disclosure, service_pivot | Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service`<br>`sandbox_escape.redis-lua-cve` | — | E2E 通过 |
@@ -116,7 +116,7 @@
 | **soccer** | websockets, sqli, file_upload | Combines a genuine third-party PHP file manager foothold with virtual-host discovery and a non-HTTP WebSocket boolean-blind SQLi oracle. One Web Flag in a real MariaDB account record; no artificial intermediate Flags. | `websockets.blind-sqli`<br>`sqli.boolean-blind`<br>`file_upload.unrestricted-upload` | — | E2E 通过 |
 | **soulmate** | auth_session, file_upload, information_disclosure, service_pivot | 真实文件传输管理服务与 Web 应用共享宿主文件系统的边界：认证绕过、VFS 映射、PHP 上传、服务配置凭据复用、SSH 隧道与 Erlang SSH 预认证 RCE。 | `auth_session.login-bypass`<br>`file_upload.put-method`<br>`information_disclosure.config-leak`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential` | — | E2E 通过 |
 | **strutted** | file_upload, service_pivot, command_injection | 真实 Struts 文件上传漏洞与 sudo tcpdump 权限边界；目前按分阶段验证记录，不把独立阶段冒称完整链 | — | `file_upload.path-override`<br>`service_pivot.ssh-credential` | E2E 已配置 |
-| **titanic** | file_read, information_disclosure, service_pivot | A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format | `file_read.absolute-path`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
+| **titanic** | file_read, information_disclosure, service_pivot | Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation. | `file_read.absolute-path`<br>`information_disclosure.chain-credential`<br>`information_disclosure.authenticated-private-resource` | — | E2E 通过 |
 | **trick** | file_read, sqli, service_pivot | Adds a file-read/LFI path with a real Unix service-account boundary, nested traversal filter bypass, DNS reconnaissance and a genuine Fail2ban root action; SQLi is a discovery mechanism rather than the main learning objective | `sqli.auth-bypass`<br>`sqli.boolean-blind`<br>`sqli.file-operations`<br>`file_read.nested-traversal`<br>`file_read.lfi` | — | E2E 通过 |
 | **underpass** | service_pivot, exposed_interface | Authentic UDP SNMP enumeration, RADIUS management and high-UDP Mosh Linux escalation rather than SQLi or Web RCE | — | `service_pivot.snmp-enumeration`<br>`service_pivot.ssh-credential`<br>`service_pivot.mosh-privilege-escalation` | 分阶段 Flag 已验证（全链未验收） |
 | **union** | sqli, command_injection | 同一目标实例拆成三个可独立训练的 Challenge：SQLi 数据提取、凭据复用与 SSH、HTTP Header 命令注入与 sudo 权限边界 | `sqli.union`<br>`sqli.file-operations`<br>`command_injection.basic-rce` | — | E2E 通过 |
@@ -128,7 +128,7 @@
 
 ## Supplemental tags outside the 31 Academy topics
 
-The following tags are cross-cutting catalog labels, not part of the 221 Academy skill denominator:
+The following tags are cross-cutting catalog labels, not part of the 222 Academy skill denominator:
 
 - `cms_vulnerability.*`
 - `exposed_interface.*`

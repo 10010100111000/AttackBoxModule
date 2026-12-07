@@ -1,5 +1,9 @@
 # HTB Principal — full-chain completion plan
 
+## Current acceptance status
+
+The full three-Flag player path, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in [CI #47927972017](https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017) on commit `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`. The extension is ready for one consolidated PR; the historical main/GHCR image remains Web-only until that PR is merged and the release workflow publishes the new image.
+
 ## Target fidelity
 
 This branch completes the already merged Web reconstruction into one Linux Docker target with a real OpenSSH daemon. The target is an independent reconstruction from public observations, not the original HTB image or private source.
@@ -39,4 +43,4 @@ Primary references:
 5. svc-deploy cannot read Root Flag directly; it can read the CA private key due to deployers group membership.
 6. Player generates a new keypair, signs its public key for principal root with the CA, and SSHes as root; it reads the exact Root Flag.
 7. Verify non-root Java process, sshd configuration, service health, restart behavior, resource limits, Flag manifest/seeds/Challenge answers, and no direct Web Flag endpoint.
-8. Manual browser review and full player-path E2E are required before a single consolidated PR. Do not publish a new GHCR tag before approval.
+8. Desktop Chromium browser smoke and full player-path E2E are required before a single consolidated PR. The current automated browser and player-path gates passed in CI #47927972017; no new GHCR tag is published by this branch.

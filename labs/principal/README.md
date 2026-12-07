@@ -6,7 +6,8 @@
 - Previous PR #252 remains a Web-only release on `main`; it is not considered the completed HTB machine.
 - Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct Flag stages.
 - Original HTB application source has not been located. The employee portal UI/business logic are reconstructed; the vulnerable pac4j-jwt dependency and OpenSSH/SSH CA mechanisms are real.
-- Do not create a PR or publish a new image until the full player path and release checks pass.
+- Latest full-chain acceptance: [CI #47927972017](https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017) passed on `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
+- The full-chain extension is ready for one consolidated PR; the existing GHCR image remains the historical Web-only release. No new image has been published.
 
 ## Source fidelity
 
@@ -64,7 +65,7 @@ The target exposes HTTP on 8080 and SSH on 22. The local example maps container 
 
 The dedicated workflow must verify:
 
-1. Public pages, login, user/manager authorization, directory and profile persistence.
+1. Public pages, login, user/manager authorization, directory and profile persistence, including the desktop Chromium browser smoke.
 2. The raw JSON claims object encrypted as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
 3. The same raw-claims JWE is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
@@ -75,4 +76,4 @@ The dedicated workflow must verify:
 9. The three release Flags match all target seeds and Challenge answers.
 10. After target restart, the Web FlagVault rehydrates from H2 and the complete Web → SSH → Root path still passes.
 
-The patched 6.3.3 control checks normal business paths and JWT rejection; the vulnerable 6.0.3 target runs the complete three-Flag chain. Worker deployment and production networking remain outside this Lab's acceptance scope.
+The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified evidence is CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Worker deployment and production networking remain outside this Lab's acceptance scope.

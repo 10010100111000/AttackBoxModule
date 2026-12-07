@@ -1,7 +1,7 @@
 CA keypair for SSH certificate automation.
 
 This CA is trusted by sshd for certificate-based authentication.
-Use deploy.sh to issue short-lived certificates for service accounts.
+The root-managed deployment helper is /opt/principal/deploy/deploy.sh; the service account is intentionally not granted execution access to that helper.
 
 Key details:
   Algorithm: RSA 4096-bit

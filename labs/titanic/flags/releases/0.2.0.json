@@ -1,0 +1,30 @@
+{
+  "lab": "titanic",
+  "version": "0.2.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "archive": "TTP{a7m4q2x5k6n3p7v2}",
+    "gitea": "TTP{c3r6t2w7h4j5m2p6}",
+    "user": "TTP{m6q2r7v4k3p5t2a6}",
+    "root": "TTP{z5b3n7w2c4f6h2k5}"
+  },
+  "locations": {
+    "archive": "/var/backups/titanic/booking-archive.json: bookings[].reconciliation_reference",
+    "gitea": "private Gitea repository developer/ops-runbook:runbooks/incident-response.md",
+    "user": "/home/developer/user.txt",
+    "root": "/root/root.txt"
+  },
+  "permissions": {
+    "archive": "root:www-data 0440; parent directory root:www-data 0750",
+    "gitea": "private Gitea repository; repository storage parent developer:developer 0750",
+    "user": "developer:developer 0400",
+    "root": "root:root 0400"
+  },
+  "notes": [
+    "The archive and private-repository Flags are TTP training extensions, not claims about the original HTB machine.",
+    "The original 0.1.0 User and Root Flag values are preserved unchanged.",
+    "Archive is retrieved through the real booking download path traversal.",
+    "Gitea is retrieved from a real private repository after recovering and authenticating with the developer credential.",
+    "User is retrieved through SSH; Root is retrieved through the actual ImageMagick AppImage root-stage path."
+  ]
+}

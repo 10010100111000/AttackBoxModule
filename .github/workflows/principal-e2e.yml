@@ -11,11 +11,14 @@ on:
       - "challenges/principal-ssh-foothold/**"
       - "challenges/principal-ssh-ca-root/**"
       - "catalog/machine-research.json"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
       - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - "docs/research/PRINCIPAL_LAB_PLAN.md"
+      - "docs/research/PRINCIPAL_FULL_CHAIN_PLAN.md"
       - ".github/workflows/principal-e2e.yml"
   pull_request:
     paths:
@@ -24,11 +27,14 @@ on:
       - "challenges/principal-ssh-foothold/**"
       - "challenges/principal-ssh-ca-root/**"
       - "catalog/machine-research.json"
+      - "catalog/web-curriculum.json"
+      - "catalog/web-competencies.json"
       - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - "docs/research/PRINCIPAL_LAB_PLAN.md"
+      - "docs/research/PRINCIPAL_FULL_CHAIN_PLAN.md"
       - ".github/workflows/principal-e2e.yml"
 
 concurrency:
@@ -72,20 +78,31 @@ jobs:
 
       - name: Start vulnerable target
         run: |
+          started_at=$SECONDS
           docker run -d --name principal-vulnerable \
             --memory 768m --cpus 2 --pids-limit 160 \
             --security-opt no-new-privileges --cap-drop ALL \
-            -e LOGGING_LEVEL_ORG_PAC4J_JWT_CREDENTIALS_AUTHENTICATOR_JWT_AUTHENTICATOR=DEBUG \
             --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
             -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-vulnerable
+          ready=0
           for attempt in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
-              exit 0
+              echo "TARGET_STARTUP_SECONDS=$((SECONDS - started_at))"
+              ready=1
+              break
             fi
             sleep 2
           done
-          docker logs principal-vulnerable
-          exit 1
+          if [ "$ready" -ne 1 ]; then
+            docker logs principal-vulnerable
+            exit 1
+          fi
+
+      - name: Record target resource footprint
+        run: |
+          docker image inspect --format='IMAGE_SIZE_BYTES={{.Size}}' principal-vulnerable
+          docker stats --no-stream --format='RUNTIME_MEMORY={{.MemUsage}} PIDS={{.PIDs}}' principal-vulnerable
+          docker inspect --format='MEMORY_LIMIT_BYTES={{.HostConfig.Memory}} CPU_LIMIT_NANO={{.HostConfig.NanoCpus}} PIDS_LIMIT={{.HostConfig.PidsLimit}}' principal-vulnerable
 
       - name: Verify Flag seed placement and permissions
         run: |

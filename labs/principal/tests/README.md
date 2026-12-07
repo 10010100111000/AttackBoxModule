@@ -8,3 +8,5 @@
 - The player enumerates the real `deployers` group, reads the RSA 4096-bit SSH CA private key and sshd policy using the account's actual filesystem permissions, signs a root-principal certificate with local OpenSSH tools, and authenticates to root through the target's real sshd to retrieve the Root Flag.
 - The SSH CA and root-certificate path is exercised before and after container restart. The Web FlagVault is also checked for seed removal and H2 rehydration.
 - The acceptance client never mounts or reads target Flag seed files. Expected values are read from the checked-out release manifest; target-side values are retrieved only through their intended player paths.
+
+- `browser_smoke.py` uses desktop Chromium to verify public navigation, analyst and manager workflows, profile persistence, department-scoped directory behavior, and the expected analyst 403 responses. It ignores only the expected 403 responses from `/api/users` and `/api/settings`; unexpected HTTP failures and uncaught browser errors fail the job.
