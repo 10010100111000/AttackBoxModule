@@ -91,7 +91,10 @@ jobs:
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /home/developer/gitea/data/gitea/gitea.db)" = "developer:developer 644"'
           docker exec titanic-target sh -ec 'grep -q "identify_images.sh" /etc/cron.d/titanic-images'
           docker exec titanic-target /usr/bin/magick --version | grep -q 'ImageMagick 7.1.1-35'
-          echo "PASS: one isolated target container, fixed Flag permissions, scheduled root task and official AppImage"
+          docker exec titanic-target /opt/scripts/identify_images.sh
+          docker exec titanic-target sh -ec 'grep -q "liner.jpg" /opt/app/static/assets/images/metadata.log'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/app/static/assets/images/metadata.log)" = "root:developer 640"'
+          echo "PASS: one isolated target container, fixed Flag permissions, root image task, real AppImage identify and metadata output"
 
       - name: Run independent booking -> Gitea SQLite -> SSH player path
         run: |
