@@ -98,7 +98,7 @@
 
 | Lab | PR / CI | 状态 | 说明 |
 |---|---|---|---|
-| Titanic（活跃分支，未合并） | [User 阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721)、[Root UID 0 独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890133792) | pending | User 阶段真实玩家链通过：预订票据路径遍历、Gitea SQLite/PBKDF2、SSH developer/User Flag。Root 阶段也已通过独立玩家验证：真实 Root Cron 调用官方 AppImage，加载攻击者上传的当前目录共享库，构造函数以 UID 0 执行并创建 root-owned proof。实际 `/root/root.txt` 内容尚未通过玩家路径取回，故整体 E2E 仍 pending。当前工作分支 `lab/htb-titanic`，尚未创建 PR。 |
+| Titanic（活跃分支，未合并） | [User 阶段 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721)、[Root UID 0 独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47891444600) | pending | User 阶段真实玩家链通过：预订票据路径遍历、Gitea SQLite/PBKDF2、SSH developer/User Flag。Root 阶段也已通过独立玩家验证：真实 Root Cron 调用官方 AppImage，加载攻击者上传的当前目录共享库，构造函数以 UID 0 执行并创建 root-owned proof。实际 `/root/root.txt` 内容尚未通过玩家路径取回，故整体 E2E 仍 pending。当前工作分支 `lab/htb-titanic`，尚未创建 PR。 |
 | Underpass | [PR #135](https://github.com/10010100111000/AttackBoxModule/pull/135)、[分阶段 Flag E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/46988291072)、[subscriber CRUD 验收](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027186)、[GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | configured | 原生 daloRADIUS + SNMP/MariaDB/SSH/Mosh；User（SSH）和 Root（Mosh UDP/PTY）两枚 Flag 的分阶段验证通过。PR #236 补充 subscriber 创建、编辑、删除表单与服务 smoke。完整 SNMP 凭据发现链仍未重跑，因此全链状态保持 configured。GHCR 已更新 `underpass-latest` 和 `underpass-sha-f0cb0bc81c15`，digest `sha256:f21ff6c0c924909309521771193c3d647b561765930b9de120dfa00936eb0a97`。 |
 
 
