@@ -1,6 +1,6 @@
 # Oouch third-party notices
 
-The Lab installs the following components from their upstream Python or Debian package distributions. It does not vendor their source trees. This list covers the direct runtime components; transitive Python and Debian dependencies retain their own license and copyright notices in package metadata and under `/usr/share/doc` in the built image.
+The Lab installs the following components from their upstream Python or Debian package distributions. It does not vendor their source trees. This is a list of the major runtime components, not a complete direct/transitive SBOM. All Python and Debian dependencies retain their own license and copyright notices in package metadata and under `/usr/share/doc` in the built image.
 
 | Component | Version used or compatibility pin | License | Upstream |
 |---|---|---|---|
