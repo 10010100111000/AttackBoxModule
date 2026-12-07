@@ -35,7 +35,7 @@ jobs:
           names = ("web", "database", "user", "backrest_jwt", "backrest_snapshot", "root")
           assert manifest["lab"] == "artificial" and manifest["version"] == "1.0.0"
           assert set(flags) == set(names) and len(set(flags.values())) == 6
-          assert all(re.fullmatch(r"TTP\\{[a-z2-7]{16}\\}", flags[name]) for name in names)
+          assert all(re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flags[name]) for name in names)
           assert len(secrets["flask_session_key"].encode()) == 64
           assert len(secrets["backrest_jwt_secret"].encode()) == 64
           assert secrets["flask_session_key"].startswith(flags["web"])
