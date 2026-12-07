@@ -35,27 +35,40 @@ jobs:
       - name: Validate immutable Flags and Challenge mappings
         run: |
           set -euo pipefail
-          python3 labs/facts/scripts/generate_facts_release.py --version 1.0.0
+          python3 labs/facts/scripts/generate_facts_release.py --version 1.1.0
           python3 - <<'PY'
           import json, os, pathlib, re
           root = pathlib.Path(".")
-          manifest = json.loads((root / "labs/facts/flags/releases/1.0.0.json").read_text())
+          manifest = json.loads((root / "labs/facts/flags/releases/1.1.0.json").read_text())
           flags = manifest["flags"]
-          assert manifest["lab"] == "facts" and manifest["version"] == "1.0.0"
-          assert set(flags) == {"user", "root"} and len(set(flags.values())) == 2
+          assert manifest["lab"] == "facts" and manifest["version"] == "1.1.0"
+          assert set(flags) == {"cms_admin", "user", "root"} and len(set(flags.values())) == 3
           for name, value in flags.items():
               assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
               assert (root / f"labs/facts/flags/{name}.txt").read_text().strip() == value
-          web = (root / "challenges/facts-web/Camaleon CMS.md").read_text()
-          linux = (root / "challenges/facts-linux/Facter.md").read_text()
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', web) == [flags["user"]]
-          assert re.findall(r'(?m)^answer: "([^"]+)"$', linux) == [flags["user"], flags["root"]]
+          def quizzes(path):
+              text = path.read_text()
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", text)
+              result = []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind:\s*(flag|question)\s*$", block)
+                  answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
+                  assert kind and answer, path
+                  result.append((kind.group(1), answer.group(1)))
+              return result
+          web = quizzes(root / "challenges/facts-web/Camaleon CMS.md")
+          linux = quizzes(root / "challenges/facts-linux/Facter.md")
+          assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
+          assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
+          assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]
+          assert [a for k, a in linux if k == "question"] == ["other", "/usr/bin/facter", "custom facts"]
           for value in flags.values():
               print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
+              output.write("EXPECTED_CMS_ADMIN_FLAG=" + flags["cms_admin"] + chr(10))
               output.write("EXPECTED_USER_FLAG=" + flags["user"] + chr(10))
               output.write("EXPECTED_ROOT_FLAG=" + flags["root"] + chr(10))
-          print("PASS: immutable release manifest, target Flag files and Challenge answers agree")
+          print("PASS: immutable Facts 1.1.0 three-Flag release, target seeds and all Challenge Quiz answers agree")
           PY
 
       - name: Static validation
@@ -64,6 +77,7 @@ jobs:
           python3 -m py_compile labs/facts/tests/e2e.py labs/facts/scripts/generate_facts_release.py
           python3 -m py_compile scripts/sync_challenge_writeups.py
           python3 scripts/sync_challenge_writeups.py --lab facts --check
+          python3 -m json.tool labs/facts/flags/releases/1.1.0.json >/dev/null
           python3 -m json.tool labs/facts/source-lock.json >/dev/null
           python3 -m json.tool labs/facts/config/system.json >/dev/null
           python3 -m json.tool labs/facts/support/minio-cms-policy.json >/dev/null
@@ -112,12 +126,13 @@ jobs:
           docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /home/william/user.txt)" = "root:william 644"'
           docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
           docker exec facts-target pgrep -u trivia -f "puma"
+          docker exec facts-target sh -c 'test ! -e /opt/facts-seed/cms_admin.txt'
           echo "PASS: observed service versions, MinIO release and Flag ownership"
 
       - name: Run independent Web-to-Root player
         run: |
           docker run --rm --network facts-acceptance --memory 512m --cpus 1 \
-            -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            -e EXPECTED_CMS_ADMIN_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
             ttp-facts-player:ci
 
       - name: Print target logs on failure
