@@ -13,7 +13,7 @@ def main():
     http=requests.Session()
     public={"Host":"titanic.htb"}
     home=http.get(TARGET+"/",headers=public,timeout=10)
-    assert home.status_code==200 and "TITANIC OCEAN LINES" in home.text
+    assert home.status_code==200 and "Titanic Ocean Lines" in home.text
     booking=http.post(TARGET+"/book",headers=public,data={"name":"CI Passenger","email":"passenger@example.test","phone":"+1 555 010 2026","date":"2027-06-18","cabin":"Ocean View"},allow_redirects=False,timeout=10)
     assert booking.status_code==302 and "/download?ticket=" in booking.headers.get("Location","")
     ticket_name=parse_qs(urlparse(booking.headers["Location"]).query)["ticket"][0]
