@@ -129,15 +129,16 @@
     ]
   },
   "reconstruction": {
-    "status": "Single-container target and independent player images build; target starts healthy; static, service-version, and Flag permission checks pass. Player-side E2E has verified the Web-to-S3 chain, encrypted SSH key recovery, public-key SSH login, and User Flag retrieval. The remaining unverified step is sudo execution of Facter 4.10.0 and Root Flag retrieval.",
+    "status": "Single-container target and independent player images build; target starts healthy; static, service-version, and Flag permission checks pass. The independent player-side E2E has completed the full Web-to-Root chain: Camaleon 2.9.0 mass-assignment role escalation, CMS S3 credential recovery, MinIO bucket enumeration, encrypted SSH key passphrase recovery, public-key SSH login as trivia, User Flag retrieval, and sudo Facter 4.10.0 custom Ruby fact execution returning the Root Flag. Full-chain evidence: GitHub Actions run 47890234633.",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "The full player-side Web-to-Root chain is not yet passing. The current failing command is `sudo -n /usr/bin/facter --version` from the trivia SSH session; diagnostic output is being added before changing sudo/Facter configuration.",
+    "unverified": "No attack-chain stage remains unverified in the successful E2E run. The latest branch commits additionally generate Challenge writeups from the Lab mother writeup and add a sync --check CI gate; the final-commit CI rerun is in progress.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
       "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",
       "cama_meta_tag is pinned to 1.7.2 rather than the later 1.7.3 release so the 2025 CMS target does not inherit post-target plugin changes.",
       "The pinned cama_contact_form 0.1.0 gem includes a Ruby comment inside config/camaleon_plugin.json; the build strips that non-functional comment because Camaleon 2.9.0 parses the manifest with strict JSON.parse.",
-      "Camaleon CMS 2.9.0 contains JSONC comments in bundled app/apps plugin/theme manifests and config/system.json; its loader uses strict JSON.parse. A build-time comment-stripping pass normalizes these config files and installed gem plugin manifests without changing runtime code or vulnerability behavior."
+      "Camaleon CMS 2.9.0 contains JSONC comments in bundled app/apps plugin/theme manifests and config/system.json; its loader uses strict JSON.parse. A build-time comment-stripping pass normalizes these config files and installed gem plugin manifests without changing runtime code or vulnerability behavior.",
+      "Facter 4.10.0 is installed into RubyGems Gem.default_dir rather than the Ruby image GEM_HOME (/usr/local/bundle), so the /usr/bin/facter wrapper resolves the gem after sudo env_reset removes GEM_HOME."
     ]
   }
 }
