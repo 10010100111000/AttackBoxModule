@@ -18,7 +18,7 @@
 
 The target preserves the observed attack boundaries:
 
-- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts the original JWE-wrapped compact PlainJWT shape when the player constructs the inner `alg=none` token and wraps it with RSA-OAEP-256/A256GCM.
+- Real `org.pac4j:pac4j-jwt:6.0.3` `JwtAuthenticator` accepts the original JWE-wrapped compact PlainJWT shape when the player constructs the inner `alg=none` token and wraps it with RSA-OAEP-256/A128GCM.
 - The administrator settings API exposes the deployment credential and SSH CA path; the same credential is the password for the real `svc-deploy` Linux account.
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
@@ -43,7 +43,7 @@ The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the sam
 - Java application runs as UID 10001 (`principal`); sshd starts as root to provide real system-account authentication.
 - `svc-deploy` is UID 1001 and belongs to the `deployers` group.
 - SSH CA private key is root-owned, group-readable by `deployers` (0640); CA directory is root:deployers (0750).
-- The RSA 4096-bit CA key is generated during image build. Host keys are generated at container startup.
+- A unique RSA 4096-bit CA keypair is generated on first container start and persists across restarts in that container's writable layer; it is not baked into the shared image. SSH host keys are generated at container startup.
 - No Docker socket, host networking, privileged mode, host filesystem mount or Worker compromise is involved.
 
 ## Build and run
@@ -65,7 +65,7 @@ The target exposes HTTP on 8080 and SSH on 22. The local example maps container 
 The dedicated workflow must verify:
 
 1. Public pages, login, user/manager authorization, directory and profile persistence.
-2. The exact original compact `alg=none` PlainJWT wrapped as RSA-OAEP-256/A256GCM JWE is accepted by real pac4j-jwt 6.0.3.
+2. The exact original compact `alg=none` PlainJWT wrapped as RSA-OAEP-256/A128GCM JWE is accepted by real pac4j-jwt 6.0.3.
 3. The same PlainJWT/JWE is rejected by pac4j-jwt 6.3.3.
 4. The Web Flag is returned only by the administrator-only audit API.
 5. The directory identifies `svc-deploy`; administrator settings disclose the credential and SSH CA context.
