@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-07",
+  "updated_on": "2026-12-08",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -102,7 +102,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "HTB Expressway 已通过 PR #245 合并到 main，玩家侧完整攻击链 E2E 通过，GHCR latest 与不可变镜像标签已发布。当前没有下一台 Lab 被选定；等待用户选择下一台靶机。",
+    "note": "HTB Titanic is the active user-selected Lab. User-stage independent player-path E2E passed in CI #47882410721; Root AppImage exploit acceptance is still pending.",
     "items": [
       {
         "platform": "htb",
@@ -388,26 +388,40 @@
         "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:expressway-sha-b788d5e199ea",
         "image_digest": "sha256:09b3849a386dc69864d973c654ebaf643ea6ce65f3df285aab8ac07d81b2f9be",
         "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47683502460"
+      },
+      {
+        "platform": "htb",
+        "id": "titanic",
+        "name": "Titanic",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "queue_order": 1,
+        "branch": "lab/htb-titanic",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/titanic",
+        "intended_stages": [
+          "Flask booking ticket absolute-path traversal reads the real Gitea SQLite database",
+          "Gitea 1.22.1 PBKDF2-HMAC-SHA256 hash recovery leads to ordinary OpenSSH developer access and User Flag",
+          "Root cron runs the exact ImageMagick 7.1.1-35 AppImage from the developer-writable image directory; CVE-2024-41817 current-directory libxcb loading should yield Root"
+        ],
+        "verification": {
+          "user_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
+          "root_path": "pending_independent_player_e2e"
+        },
+        "note": "User-stage player-path E2E passed: real booking flow, hidden Gitea VHost, two public repositories, SQLite file read, correct hex-decoded Gitea PBKDF2 salt recovery, SSH developer User Flag and restart persistence. Root AppImage exploit has not yet passed independent E2E. Measured image 453,545,999 bytes; steady-state 139.6 MiB / 72 PIDs under 1.5 GiB and 2 CPU CI limits."
       }
     ],
-    "selected_next_new_lab": "oouch",
+    "selected_next_new_lab": "titanic",
     "active_lab": {
-      "id": "oouch",
-      "branch": "lab/htb-oouch",
-      "status": "pr_ready_for_review",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
+      "id": "titanic",
+      "branch": "lab/htb-titanic",
+      "status": "implementation_in_progress",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47882410721",
       "challenges": [
-        "oouch-web",
-        "oouch-user",
-        "oouch-root"
+        "titanic-web",
+        "titanic-linux"
       ],
-      "note": "PR #249 is ready for review. PR-head Run #111 passed full player-path, normal business, Flag, filesystem visibility, curriculum and generated writeup checks. The dedicated target image build #1936 passed. No merge or GHCR publication has occurred.",
-      "pull_request": {
-        "number": 249,
-        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
-        "draft": true,
-        "merged": false
-      }
+      "note": "Titanic User-stage player-path E2E passed: booking, Gitea repositories, file read, PBKDF2 recovery, SSH User Flag and restart persistence. Root CVE-2024-41817 path is implemented but not independently verified; do not mark Lab complete."
     }
   },
   "inventories": {
@@ -1825,13 +1839,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "15 Feb 2025",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
-        "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "priority": "P1",
+        "queue_order": 1,
+        "product_fit": "Strong fit: real Flask booking flow, hidden Gitea 1.22.1, SQLite credential recovery, SSH and AppImage-specific ImageMagick CVE in one Linux target.",
+        "implementation_risk": "Medium-high: exact AppImage 7.1.1-35 behavior and root scheduled-task library loading still require independent player-side E2E. Ubuntu 22.04 is supported by observed fingerprints/writeup.",
+        "selection_note": "User selected Titanic on 2026-12-08. Branch lab/htb-titanic. User-stage independent E2E passed in CI #47882410721; Root AppImage exploit E2E remains pending. One target container, no MySQL daemon, no host escape.",
         "tags": [
           "ubuntu",
           "ffuf",
@@ -13452,18 +13466,5 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": {
-    "platform": "htb",
-    "id": "expressway",
-    "name": "Expressway",
-    "branch": "lab/htb-expressway-final",
-    "status": "e2e_passed_pending_merge",
-    "source_url": "https://0xdf.gitlab.io/2026/03/07/htb-expressway.html",
-    "rationale": "Distinct IKEv1 Aggressive Mode PSK disclosure/offline cracking, TFTP discovery and two genuine sudo CVE paths; faithful single-machine Linux reconstruction with two fixed Flags.",
-    "evidence": {
-      "service_smoke": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706883",
-      "player_path": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706866",
-      "writeup_consistency": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47681706922"
-    }
-  }
+  "selected_next_new_lab": "titanic"
 }
