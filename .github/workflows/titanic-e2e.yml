@@ -83,7 +83,7 @@ jobs:
           test "$(docker inspect titanic-target --format '{{.HostConfig.NetworkMode}}')" = "titanic-acceptance"
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /home/developer/user.txt)" = "developer:developer 400"'
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 400"'
-          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/app/static/assets/images)" = "developer:developer 775"'
+          docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /opt/app/static/assets/images)" = "root:developer 770"'
           docker exec titanic-target sh -ec 'test "$(stat -c "%U:%G %a" /home/developer/gitea/data/gitea/gitea.db)" = "developer:developer 644"'
           docker exec titanic-target sh -ec 'grep -q "identify_images.sh" /etc/cron.d/titanic-images'
           docker exec titanic-target /usr/bin/magick --version | grep -q 'ImageMagick 7.1.1-35'
