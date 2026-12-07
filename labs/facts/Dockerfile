@@ -48,6 +48,7 @@ RUN gem install rails -v 8.0.1 --no-document \
 
 WORKDIR /opt/factsapp
 COPY config/manifest.js /opt/factsapp/app/assets/config/manifest.js
+COPY scripts/strip-json-comments.rb /tmp/strip-json-comments.rb
 
 RUN sed -i '/gem "propshaft"/d' Gemfile \
  && sed -i 's/gem "rails", "~> 8.0.1"/gem "rails", "8.0.1"/' Gemfile \
@@ -57,7 +58,7 @@ RUN sed -i '/gem "propshaft"/d' Gemfile \
  && echo 'gem "cama_meta_tag", "1.7.2"' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
- && find vendor/bundle -path '*/cama_contact_form-*/config/camaleon_plugin.json' -exec sed -i '/here you can add all your hooks/d' {} + \
+ && ruby /tmp/strip-json-comments.rb $(find vendor/bundle -type f -path '*/config/camaleon_plugin.json' -print) \
  && bundle exec rails generate camaleon_cms:install \
  && bundle install
 
