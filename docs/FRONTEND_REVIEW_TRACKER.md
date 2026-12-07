@@ -21,7 +21,7 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 57 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal and Perfection completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 3 | Sau and Strutted have independent desktop Chromium reviews in progress; Artificial still needs its final page/navigation review. |
+| Partial | 2 | Sau's independent desktop Chromium review is in progress; Artificial still needs its final page/navigation review. |
 | Not reviewed | 0 | Every Lab has either a completed review, an active partial review, or a documented not-applicable status. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
 | **Not fully complete** | **2** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
@@ -96,9 +96,8 @@ This tracker separates completed work from partial evidence rather than counting
 |---|---|
 | Artificial | PR #217 verifies the app/player path; PR #225 navigation/auth follow-up is still open. Review the merged-main UI and reconcile only after the follow-up is resolved. |
 
-| Sau | PR #224 verifies Request Baskets and Maltrail normal workflows. A dedicated 1440×1000 Chromium review covers basket creation/configuration/forwarding/history/deletion and the native Maltrail login/dashboard. Desktop overflow and the native Bootstrap/jQuery assets now pass. The API correctly returns HTTP 201. The latest rerun [#47743262919](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743262919) is in progress after correcting the Open Basket URL assertion and navigation wait. |
+| Sau | PR #224 verifies Request Baskets and Maltrail normal workflows. The dedicated 1440×1000 Chromium review verifies the real homepage, CDN assets, basket creation and the native `/web/{name}` route. The latest run exposed that the basket detail page needs its asynchronous initialization/token dialog to settle before checking the empty state. Added a wait for the real page state and a fallback through the native token prompt. Rerun [#47743649170](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743649170) is superseded by the latest push-triggered run. |
 
-| Strutted | PR #213 verifies image-hosting, SQLite share links and ZIP download. Independent 1440×1000 Chromium review covers upload validation, real image preview, share-link/direct-image retrieval, unknown-share handling, How/About pages and project ZIP download. Fixed the upload error display by rendering Struts field errors. The latest test-only fix keeps the copy-button locator stable after its label changes; rerun [#47743257994](https://github.com/10010100111000/AttackBoxModule/actions/runs/47743257994) is in progress. |
  
 ## Not reviewed — 0
 
