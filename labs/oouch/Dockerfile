@@ -48,7 +48,6 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash qtc \
 COPY consumer/ /opt/oouch/consumer/
 COPY authorization/ /opt/oouch/authorization/
 COPY documents/ /opt/oouch/documents/
-COPY tests/ /opt/oouch/tests/
 COPY config/ /etc/oouch/
 COPY config/htb.oouch.Block.conf /etc/dbus-1/system.d/htb.oouch.Block.conf
 COPY scripts/entrypoint.sh /usr/local/bin/oouch-entrypoint
@@ -59,12 +58,15 @@ COPY scripts/healthcheck.sh /usr/local/bin/oouch-healthcheck
 COPY flags/web.txt /opt/oouch/documents/security_review.txt
 COPY flags/user.txt /home/qtc/user.txt
 COPY flags/root.txt /root/root.txt
-COPY README.md /opt/oouch/README.md
 
 RUN set -eux; \
-    chmod 0755 /usr/local/bin/oouch-entrypoint /usr/local/bin/oouch-start-dbus /usr/local/bin/oouch-start-dbus-server /usr/local/bin/oouch-start-consumer-uwsgi /usr/local/bin/oouch-healthcheck; \
-    chmod 0644 /opt/oouch/consumer/app.py /opt/oouch/authorization/oouch/*.py; \
+    chmod 0700 /usr/local/bin/oouch-entrypoint /usr/local/bin/oouch-start-dbus /usr/local/bin/oouch-start-dbus-server /usr/local/bin/oouch-start-consumer-uwsgi /usr/local/bin/oouch-healthcheck /usr/local/sbin/oouch-dbus-server; \
     chown -R root:root /opt/oouch /code; \
+    chown -R root:www-data /opt/oouch/consumer /opt/oouch/authorization /etc/oouch; \
+    find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type d -exec chmod 0755 {} \\;; \
+    find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type f -exec chmod 0640 {} \\;; \
+    chmod 0644 /opt/oouch/consumer/app.py; \
+    chmod 2750 /opt/oouch/authorization/static-root; \
     chmod 0755 /opt/oouch /opt/oouch/consumer /opt/oouch/authorization /opt/oouch/documents /code /code/oouch; \
     chown root:www-data /opt/oouch/documents/security_review.txt; chmod 0640 /opt/oouch/documents/security_review.txt; \
     chown qtc:qtc /home/qtc/user.txt; chmod 0400 /home/qtc/user.txt; \
