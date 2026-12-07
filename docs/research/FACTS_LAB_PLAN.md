@@ -23,18 +23,19 @@ The value is the relationship between a real CMS, its object-storage configurati
 ## Evidence and discrepancies to resolve
 
 - Independent writeups identify Camaleon CMS 2.9.0 and CVE-2025-2304. The later S3 uploader traversal is tracked as CVE-2026-1776; CVE-2024-46987 affected the local uploader and was fixed before the target release.
-- The primary 0xdf reconstruction uses CVE-2025-2304 to gain CMS admin, extracts MinIO credentials from CMS settings, downloads the encrypted SSH key from MinIO, cracks its passphrase and logs in as `trivia`. The S3 uploader traversal is an alternative path documented separately; it must not be conflated with the main chain.
+- The primary 0xdf reconstruction uses CVE-2025-2304 to gain CMS admin, extracts MinIO credentials from CMS settings, downloads the encrypted SSH key from the `internal` bucket, cracks its passphrase (`dragonballz`) and logs in as `trivia`. The `trivia` account also runs the Rails application. CVE-2026-1776 is an alternate authenticated file-read path through the S3 uploader and is documented separately.
 - Before implementation, establish one source-backed player path and document any reconstruction deviation.
-- Pin the actual vulnerable Camaleon release, Rails/Ruby runtime, MinIO release and Facter package version from reproducible upstream sources. Do not infer exact versions from banners alone.
-- Reproduce the observed MinIO API on TCP/54321 and confirm the bucket policy/object layout from source evidence. The primary chain uses CMS-derived S3 credentials; anonymous bucket access appears in some community writeups and is not assumed without corroboration.
+- Pin Camaleon CMS 2.9.0, Ruby 3.3.7, MinIO RELEASE.2025-09-07T16-13-09Z and Facter 4.10.0 to their upstream source commits/artifacts.
+- The original Nginx configuration contains a stale comment referring to a LocalStack S3 API; the service fingerprint and MinIO release evidence identify MinIO, so do not reproduce LocalStack.
+- Reproduce the observed MinIO API on TCP/54321 and the console redirect to TCP/9001. Expose only 22, 80 and 54321. Nginx proxies `/randomfacts/` to the MinIO bucket and denies listing at the bare prefix.
 
 ## Intended single-container topology
 
 - Nginx: public HTTP entry and hostname redirect.
 - Camaleon CMS: authentic Rails application and database.
-- MinIO: real S3-compatible service exposed on the original non-standard target port.
+- MinIO: real S3-compatible service, RELEASE.2025-09-07T16-13-09Z, API on TCP/54321 and console on TCP/9001 (not externally exposed). The exact release is corroborated by an independent machine writeup; the original primary writeup does not identify it.
 - OpenSSH: real player-facing SSH service.
-- Facter: installed host utility with the original sudo rule and custom-facts behavior.
+- Facter 4.10.0: installed host utility with the original `trivia` sudo rule (`NOPASSWD: /usr/bin/facter`) and custom-Ruby-facts behavior.
 
 All services run in one target container or one composed target image, with a small init/supervisor only where required. No fake S3 API, fake CMS endpoints, mock SSH or simulated Facter behavior.
 
@@ -76,3 +77,6 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 - https://hackpuntes.com/posts/hackthebox/machines/facts-writeup/
 - https://github.com/CyberWarrior9/HTB-Walkthroughs/blob/main/Facts/facts_htb_writeup.md
 - https://github.com/advisories/GHSA-vgv8-5cpj-qj2f
+- https://github.com/minio/minio/releases/tag/RELEASE.2025-09-07T16-13-09Z
+- https://github.com/puppetlabs/facter/releases/tag/4.10.0
+- https://www.ruby-lang.org/en/news/2025/01/15/ruby-3-3-7-released/
