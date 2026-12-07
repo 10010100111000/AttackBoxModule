@@ -1,16 +1,40 @@
-FROM python:3.12-slim
+FROM python:3.12-slim AS john-build
 
 ARG JOHN_COMMIT=a83fc6f5a6a47293cb0eeb9d2ed15f66beafc5a3
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends john john-data openssh-client ca-certificates curl \
- && mkdir -p /usr/lib/john \
- && curl -fsSL "https://raw.githubusercontent.com/openwall/john/${JOHN_COMMIT}/run/ssh2john.py" -o /usr/lib/john/ssh2john.py \
- && chmod 0755 /usr/lib/john/ssh2john.py \
+ && apt-get install -y --no-install-recommends build-essential libssl-dev libgmp-dev zlib1g-dev ca-certificates curl \
  && rm -rf /var/lib/apt/lists/* \
- && pip install --no-cache-dir requests==2.32.3 boto3==1.38.23 beautifulsoup4==4.13.4
+ && curl -fsSL "https://github.com/openwall/john/archive/${JOHN_COMMIT}.tar.gz" -o /tmp/john.tar.gz \
+ && mkdir -p /opt/john \
+ && tar -xzf /tmp/john.tar.gz -C /opt/john --strip-components=1 \
+ && rm /tmp/john.tar.gz
+
+WORKDIR /opt/john/src
+
+RUN ./configure --disable-opencl --disable-openmp \
+ && make -sj2 \
+ && python3 -m py_compile ../run/ssh2john.py \
+ && ../run/john --list=formats | grep -qi ssh
+
+FROM python:3.12-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssh-client libssl3 libgmp10 zlib1g ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=john-build /opt/john/run /opt/john/run
+
+ENV JOHN=/opt/john/run \
+    PATH=/opt/john/run:${PATH}
+
+RUN mkdir -p /usr/lib/john \
+ && ln -s /opt/john/run/ssh2john.py /usr/lib/john/ssh2john.py
+
+RUN pip install --no-cache-dir requests==2.32.3 boto3==1.38.23 beautifulsoup4==4.13.4
 
 WORKDIR /attacker
-COPY tests/e2e.py /attacker/e2e.py
-COPY tests/wordlist-mini.txt /attacker/wordlist.txt
-CMD ["python3", "/attacker/e2e.py"]
+COPY e2e.py /attacker/e2e.py
+COPY wordlist-mini.txt /attacker/wordlist.txt
+
+ENTRYPOINT ["python3", "/attacker/e2e.py"]
