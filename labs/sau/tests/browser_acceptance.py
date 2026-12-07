@@ -40,6 +40,11 @@ with sync_playwright() as playwright:
     stylesheet_responses = []
     script_responses = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
+    page.on("console", lambda message: print("BROWSER_CONSOLE_ERROR", message.text, flush=True)
+            if message.type == "error" else None)
+    page.on("requestfailed", lambda request: print("BROWSER_REQUEST_FAILED", request.url, request.failure, flush=True))
+    page.on("response", lambda response: print("BROWSER_HTTP_ERROR", response.status, response.url, flush=True)
+            if response.status >= 400 else None)
     page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
     page.on("response", lambda response: stylesheet_responses.append(response.url)
             if response.request.resource_type == "stylesheet" and response.status == 200 else None)
@@ -189,7 +194,23 @@ with sync_playwright() as playwright:
         require(page.url.startswith(maltrail_url),
                 "Maltrail login stays inside its basket-forwarded application path")
         page.goto(maltrail_url, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_load_state("networkidle", timeout=20000)
+        page.wait_for_timeout(1000)
         page.locator("#login_link").get_by_text("Log Out (admin)", exact=True).wait_for(timeout=15000)
+        state = page.evaluate("""() => ({
+            title: document.title,
+            scripts: Array.from(document.scripts).map(node => node.src),
+            stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => node.href),
+            elements: Array.from(document.querySelectorAll('[id]')).map(node => ({
+                id: node.id,
+                display: getComputedStyle(node).display,
+                visibility: getComputedStyle(node).visibility,
+                text: (node.innerText || '').slice(0, 80)
+            })).filter(node => node.display !== 'none' || node.visibility !== 'hidden').slice(0, 50)
+        })""")
+        print("MALTRAIL_RELOAD_STATE", state, flush=True)
+        print("MALTRAIL_PAGE_ERRORS", page_errors, flush=True)
+        screenshot(page, "sau-maltrail-after-session-reload.png")
         require(page.locator("#main_container").is_visible(),
                 "Authenticated Maltrail dashboard renders after session reload")
         require(page.locator("#filter").is_visible(), "Maltrail dashboard search field is present")
