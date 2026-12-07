@@ -37,10 +37,13 @@ with sync_playwright() as playwright:
     page_errors = []
     dialogs = []
     stylesheet_responses = []
+    script_responses = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
     page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
     page.on("response", lambda response: stylesheet_responses.append(response.url)
             if response.request.resource_type == "stylesheet" and response.status == 200 else None)
+    page.on("response", lambda response: script_responses.append(response.url)
+            if response.request.resource_type == "script" and response.status == 200 else None)
 
     try:
         # Request Baskets public home and its real form-based create workflow.
@@ -54,6 +57,10 @@ with sync_playwright() as playwright:
         form = page.locator("form#create_basket")
         require(form.count() == 1 and form.is_visible(), "Native create-basket form is present")
         require(page.locator("#basket_name").is_visible(), "Basket name field is visible")
+        page.wait_for_load_state("networkidle", timeout=20000)
+        require(any("bootstrap.min.css" in url for url in stylesheet_responses), "Request Baskets Bootstrap CSS loads")
+        require(any("jquery" in url for url in script_responses), "Request Baskets jQuery loads")
+        require(any("bootstrap.min.js" in url for url in script_responses), "Request Baskets Bootstrap JavaScript loads")
         screenshot(page, "sau-request-baskets-home-desktop.png")
         check_layout(page, "Request Baskets homepage")
 
