@@ -167,6 +167,9 @@ with sync_playwright() as p:
           "cookies", [cookie["name"] for cookie in page.context.cookies(BASE)], flush=True)
     ok(detail_response.status == 200,
        "Support ticket detail GET returns HTTP 200")
+    session_after = any(cookie["name"] == "session" and cookie["value"]
+                        for cookie in page.context.cookies(BASE))
+    ok(session_after, "JWT login cookie survives the support confirmation flash")
     ok(ticket_path.startswith("/support/tickets/"),
        "New support ticket remains authenticated on its detail page")
     ok(ticket_heading == "Desktop browser review ticket",
