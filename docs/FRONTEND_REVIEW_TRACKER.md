@@ -111,7 +111,7 @@ None. Soulmate is complete; see Reviewed.
 ## Current working branch
 
 - Branch: `audit/main-frontend-review`
-- All work remains on this single audit branch. No per-Lab PRs have been opened.
+- All new frontend-review work is committed to this single audit branch; this audit did not create per-Lab PRs. Pre-existing PR #225 remains open, but its head commit is already an ancestor of this branch and its independent player E2E passed in [CI #47490368419](https://github.com/10010100111000/AttackBoxModule/actions/runs/47490368419).
 - Shocker is complete on this branch. Desktop Chromium CI #47737912001 passed all 10 checks; the custom landing page and real CGI uptime screenshots were inspected. No Shellshock payload was executed during the UI review.
 - Pollution is complete on this branch. Desktop Chromium CI #47704220803 passed all 60 checks across Collect, real MyBB registration/login/attachment download and the Developer Portal. Screenshot review found and fixed the Developer Portal's stray PHP close tag and the missing Collect `/logout` rewrite.
 - Outbound is complete on this branch. Desktop Chromium CI #47702988059 passed all 33 checks for Roundcube login, SMTP/Sent delivery, Jacob mailbox search, message reading and identity save/restore. Screenshots were inspected; no message bodies or Flag values were exposed.
