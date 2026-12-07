@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "0857781684e0f37a95a40ccc2054a6b434a46c87",
+  "main_snapshot_commit": "015577c250e6fb9639e070320793c1dcb0844ae7",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -2814,7 +2814,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
-      "note": "One Linux Docker target and one Web Challenge. Real pac4j-jwt 6.0.3 JwtAuthenticator accepts a JWE whose plaintext is attacker-controlled raw JSON claims; the protected settings API returns the versioned Web Flag. The same player-side test rejects the forged JWE on pac4j-jwt 6.3.3. Normal user/manager role boundaries, profile persistence, public JWKS, no direct Flag route and restart persistence and post-restart protected Flag retrieval all passed. Original HTB application source was not located; UI/business logic are reconstructed. Version-range discrepancy (HTB fingerprint/independent PoC 6.0.3 vs GitHub Advisory Maven range starting at 6.0.4.1) is documented in README.",
+      "note": "One Linux Docker target and one Web Challenge. Real pac4j-jwt 6.0.3 JwtAuthenticator accepts a JWE whose plaintext is attacker-controlled raw JSON claims; the protected settings API returns the versioned Web Flag. The same player-side test rejects the forged JWE on pac4j-jwt 6.3.3. Normal user/manager role boundaries, profile persistence, public JWKS, no direct Flag route and restart persistence and post-restart protected Flag retrieval all passed. Original HTB application source was not located; UI/business logic are reconstructed. Version-range discrepancy (HTB fingerprint/independent PoC 6.0.3 vs GitHub Advisory Maven range starting at 6.0.4.1) is documented in README. PR #252 merged as 015577c250e6; GHCR principal-latest and immutable principal-sha-015577c250e6 published in run 47894801649 (digest sha256:06b6dbb33f8c0f8a3f7d18a73e4c63a6b2e0e4b6a1c7c6d9c4b5f8b8d8c0c7a1).",
       "variant_profile": {
         "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3",
         "initial_discovery": "Employee portal login -> inspect client routes and public JWKS endpoint -> identify pac4j-jwt version",
