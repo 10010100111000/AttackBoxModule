@@ -62,7 +62,7 @@ COPY flags/root.txt /root/root.txt
 RUN set -eux; \
     chmod 0700 /usr/local/bin/oouch-entrypoint /usr/local/bin/oouch-start-dbus /usr/local/bin/oouch-start-dbus-server /usr/local/bin/oouch-start-consumer-uwsgi /usr/local/bin/oouch-healthcheck /usr/local/sbin/oouch-dbus-server; \
     chown -R root:root /opt/oouch /code; \
-    chown -R root:www-data /opt/oouch/consumer /opt/oouch/authorization /etc/oouch; \
+    chown -R root:www-data /opt/oouch/consumer /opt/oouch/authorization /opt/oouch/documents /etc/oouch; \
     find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type d -exec chmod 0755 {} \; \
     find /opt/oouch/consumer /opt/oouch/authorization /etc/oouch -type f -exec chmod 0640 {} \; \
     chmod 0644 /opt/oouch/consumer/app.py; \
