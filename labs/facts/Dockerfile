@@ -50,7 +50,8 @@ WORKDIR /opt/factsapp
 RUN printf '\n# Pinned vulnerable CMS source for the Facts training target.\ngem "camaleon_cms", path: "/opt/camaleon-cms"\ngem "non-digest-assets", "2.5.0"\ngem "sprockets-rails", ">= 3.5.2"\n' >> Gemfile \
  && bundle config set path vendor/bundle \
  && bundle install \
- && bundle exec rails generate camaleon_cms:install
+ && bundle exec rails generate camaleon_cms:install \
+ && bundle install
 
 COPY config/system.json /opt/factsapp/config/system.json
 COPY config/initializers/facts_lab.rb /opt/factsapp/config/initializers/facts_lab.rb
@@ -74,7 +75,7 @@ ENV RAILS_ENV=production \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl tini sudo util-linux passwd procps \
-    libsqlite3-0 libyaml-0-2 libffi8 libxml2 libxslt1.1 \
+    libsqlite3-0 libyaml-0-2 libffi8 libxml2 libxslt1.1 libpcre2-8-0 \
     zlib1g libssl3 libpam0g libedit2 imagemagick \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1001 trivia \
@@ -84,11 +85,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && groupadd --system minio \
  && useradd --system --gid minio --home-dir /var/lib/minio --create-home --shell /usr/sbin/nologin minio \
  && useradd --system --no-create-home --shell /usr/sbin/nologin sshd \
+ && groupadd --system www-data \
+ && useradd --system --gid www-data --no-create-home --shell /usr/sbin/nologin www-data \
  && mkdir -p /run/sshd /run/nginx /var/log/nginx /var/lib/minio /var/lib/minio-data \
       /opt/facts-seed /opt/factsapp/storage /home/trivia/.ssh /etc/sudoers.d \
  && chmod 0700 /home/trivia/.ssh
 
 COPY --from=nginx /usr/sbin/nginx /usr/sbin/nginx
+COPY --from=nginx /etc/nginx/mime.types /etc/nginx/mime.types
 COPY --from=build /usr/bin/ssh /usr/bin/ssh
 COPY --from=build /usr/bin/ssh-keygen /usr/bin/ssh-keygen
 COPY --from=build /usr/bin/ssh-keyscan /usr/bin/ssh-keyscan
