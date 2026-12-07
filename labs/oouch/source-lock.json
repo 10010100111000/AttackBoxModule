@@ -176,5 +176,14 @@
       }
     ],
     "note": "This is a major direct runtime component inventory, not a complete direct/transitive SBOM. Python and Debian package distributions retain their upstream copyright/license notices in package metadata and /usr/share/doc. No third-party source tree or UI assets are vendored."
+  },
+  "runtime_measurements": {
+    "ci_run": 47752519387,
+    "image_size_bytes": 589116145,
+    "compressed_image_size_bytes": 149955442,
+    "startup_to_healthy_ms": 6801,
+    "steady_state_memory_mib": 270.5,
+    "container_pids": 54,
+    "process_count_ps_ef": 26
   }
 }
