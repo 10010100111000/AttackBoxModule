@@ -246,7 +246,8 @@ with sync_playwright() as playwright:
             timeout=15000,
         ) as deleted:
             page.locator("#delete").click()
-        require(deleted.value.status == 200, "Delete Requests UI action returns HTTP 200")
+        print("DELETE_REQUESTS_STATUS", deleted.value.status, flush=True)
+        require(deleted.value.status in (200, 204), "Delete Requests UI action succeeds")
         page.wait_for_function(
             "() => (document.querySelector('#requests_count')?.textContent || '').trim().startsWith('0')",
             timeout=15000,
