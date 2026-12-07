@@ -137,9 +137,13 @@ with sync_playwright() as p:
     ok(page.locator('form textarea[name="message"]').is_visible(), "Support description field is visible")
     page.locator('input[name="subject"]').fill("Desktop browser review ticket")
     page.locator('textarea[name="message"]').fill("Synthetic acceptance request. No real customer data.")
-    page.get_by_role("button", name="Create support ticket", exact=True).click()
+    with page.expect_response(lambda response: response.url.endswith("/support") and response.request.method == "POST", timeout=15000) as ticket_response:
+        page.get_by_role("button", name="Create support ticket", exact=True).click()
+    ok(ticket_response.value.status in (200, 302), "Support ticket POST is accepted")
     page.wait_for_url("**/support/tickets/*", timeout=15000)
-    ok(page.get_by_role("heading", name="Desktop browser review ticket", exact=True).is_visible(),
+    ticket_heading = page.locator("main h1").inner_text().strip()
+    print("SUPPORT_TICKET_DETAIL", repr(page.url), repr(ticket_heading), flush=True)
+    ok(ticket_heading == "Desktop browser review ticket",
        "New support ticket opens its detail page")
     ok("Synthetic acceptance request. No real customer data." in page.locator("main").inner_text(),
        "Support ticket detail displays the submitted message")
