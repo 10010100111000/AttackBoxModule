@@ -1,0 +1,96 @@
+name: Artificial desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/artificial/**"
+      - ".github/workflows/artificial-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artificial-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate immutable release and browser script
+        run: |
+          set -euo pipefail
+          python3 labs/artificial/scripts/generate_artificial_release.py --version 1.0.0 --check
+          python3 -m py_compile labs/artificial/tests/browser_acceptance.py
+
+      - name: Build the real Artificial target
+        run: |
+          docker build --pull --progress=plain \
+            -t ttp-artificial:frontend \
+            -f labs/artificial/Dockerfile labs/artificial
+
+      - name: Create isolated target network
+        run: docker network create --internal artificial-frontend-net
+
+      - name: Start target
+        run: |
+          docker run -d --name artificial-target \
+            --network artificial-frontend-net \
+            --network-alias artificial.htb \
+            --memory 2g --cpus 2 --pids-limit 256 \
+            ttp-artificial:frontend
+
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect --format '{{.State.Status}}' artificial-target)
+            health=$(docker inspect --format '{{.State.Health.Status}}' artificial-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs artificial-target
+              echo "Artificial target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+      - name: Build desktop Chromium and benign-model runner
+        run: |
+          docker build --pull --progress=plain \
+            -t ttp-artificial-browser \
+            -f labs/artificial/tests/Dockerfile.browser labs/artificial/tests
+
+      - name: Run independent desktop browser review
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g \
+            --network artificial-frontend-net \
+            --memory 2g --cpus 2 --pids-limit 512 \
+            -e ARTIFICIAL_BASE_URL=http://artificial.htb \
+            -v "$PWD/artifacts:/home/pwuser/artificial/artifacts" \
+            ttp-artificial-browser
+
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artificial-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f artificial-target >/dev/null 2>&1 || true
+          docker network rm artificial-frontend-net >/dev/null 2>&1 || true
