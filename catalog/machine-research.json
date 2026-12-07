@@ -394,14 +394,20 @@
     "active_lab": {
       "id": "oouch",
       "branch": "lab/htb-oouch",
-      "status": "full_chain_ci_passed_pending_main_sync",
+      "status": "draft_pr_open",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47752519387",
       "challenges": [
         "oouch-web",
         "oouch-user",
         "oouch-root"
       ],
-      "note": "Run #85 passed the full player path and normal application workflows. Image size, compressed size, startup time, memory and process footprint are recorded. Main has three commits to sync before opening the final draft PR."
+      "note": "Run #85 passed full player-path and normal application acceptance. Main is synchronized (0 commits behind); draft PR #249 opened, not merged.",
+      "pull_request": {
+        "number": 249,
+        "url": "https://github.com/10010100111000/AttackBoxModule/pull/249",
+        "draft": true,
+        "merged": false
+      }
     }
   },
   "inventories": {
