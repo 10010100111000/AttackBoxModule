@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE = os.environ.get("TARGET", "http://127.0.0.1:8080").rstrip("/")
 
@@ -49,24 +49,22 @@ def main():
         assert page.locator("#directory-card").is_hidden()
 
         page.goto(BASE + "/profile", wait_until="networkidle")
+        expect(page.get_by_label("Display name")).to_have_value("Alex Morgan")
         assert page.locator("#profile-username").inner_text().strip() == "analyst"
         page.get_by_label("Display name").fill("Browser QA Analyst")
         page.get_by_role("button", name="Save profile").click()
-        assert page.locator("#profile-notice").inner_text() == "Your profile has been updated."
+        expect(page.locator("#profile-notice")).to_have_text("Your profile has been updated.")
         page.reload(wait_until="networkidle")
-        assert page.get_by_label("Display name").input_value() == "Browser QA Analyst"
-        # Restore the seeded display name because the persistence acceptance
-        # expects the original fixture value after this browser smoke test.
+        expect(page.get_by_label("Display name")).to_have_value("Browser QA Analyst")
+        # Keep the value expected by the restart-persistence acceptance test.
         page.get_by_label("Display name").fill("Alex Morgan Jr")
         page.get_by_role("button", name="Save profile").click()
-        assert page.locator("#profile-notice").inner_text() == "Your profile has been updated."
+        expect(page.locator("#profile-notice")).to_have_text("Your profile has been updated.")
 
         page.goto(BASE + "/users", wait_until="networkidle")
-        page.locator("#users-notice").wait_for()
-        assert "does not have directory access" in page.locator("#users-notice").inner_text()
+        expect(page.locator("#users-notice")).to_contain_text("does not have directory access")
         page.goto(BASE + "/settings", wait_until="networkidle")
-        page.locator("#settings-notice").wait_for()
-        assert "Administrator access is required" in page.locator("#settings-notice").inner_text()
+        expect(page.locator("#settings-notice")).to_contain_text("Administrator access is required")
 
         page.locator("[data-logout]").click()
         login(page, "manager", "Manager!2026")
