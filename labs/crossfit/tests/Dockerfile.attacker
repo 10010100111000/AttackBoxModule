@@ -29,6 +29,7 @@ RUN apt-get update \
 
 COPY --from=john-build /src/run/john /usr/local/share/john/john
 COPY --from=john-build /src/run/*.conf /usr/local/share/john/
+COPY --from=john-build /src/run/rules /usr/local/share/john/rules
 COPY --from=john-build /src/doc/LICENSE /usr/share/doc/john/LICENSE
 RUN chown -R 65534:65534 /usr/local/share/john \
  && /usr/local/share/john/john --list=formats | tr ', ' '\n' | grep -Fxq 'sha512crypt'
