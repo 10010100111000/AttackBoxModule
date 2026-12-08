@@ -16,7 +16,7 @@ The engineering smoke passed on the current internal-domain configuration:
 - Runtime image: 962,990,166 bytes; steady-state memory: 579.6 MiB and 121 PIDs under the 2 GiB CI limit (CI #48167363705). Further reduction remains desirable.
 - The Challenge file, Quiz answers, master writeup and writeup mapping are not yet finalized.
 
-The engineering smoke is not the release gate. Continue with real stored-XSS browser execution/session acceptance, CSRF account creation, PHP Filter Chain execution, the Python import pivot and real Apache module loading. The exact Jamil User Flag is now verified. A new independent Mark/Root SSH test was attempted in CI #48168379394, but the Mark Flag assertion failed and the Root-stage test was not reached. Only mark a stage complete when an independent attacker obtains the exact Manifest value through the intended route.
+The engineering smoke is not the release gate. Continue with real stored-XSS browser execution/session acceptance, CSRF account creation, PHP Filter Chain execution, the Python import pivot and real Apache module loading. The exact Jamil User Flag is verified. The independent Mark/Root SSH test in CI #48169713128 now retrieves the exact Mark Flag through the writable Python import boundary. The Root module-loading attempt reaches the player test but its final assertion fails because the test harness deletes the temporary Root Flag file after printing it, then tries to read the same path a second time. The engineering Apache module-load smoke passes, but Root remains unverified until the player test is corrected and rerun. Only mark a stage complete when an independent attacker obtains the exact Manifest value through the intended route.
 
 ## 1. Selection and documented attack path
 
