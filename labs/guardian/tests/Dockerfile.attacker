@@ -1,8 +1,11 @@
 FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
-ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 GUARDIAN_DOMAIN=trytopwn.test
+ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 GUARDIAN_DOMAIN=trytopwn.test PYTHONPATH=/opt/php-closure
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates python3 python3-requests python3-openpyxl gcc apache2-dev openssh-client sshpass \
- && rm -rf /var/lib/apt/lists/*
+    ca-certificates python3 python3-pip python3-requests python3-openpyxl gcc apache2-dev openssh-client sshpass \
+ && printf '%s\n' 'php-closure==1.0.0 --hash=sha256:afd71ad6c7804761dfb13d50d86ea7cc979a5016c06ef5bf08c4d833f1702745' > /tmp/requirements-player.txt \
+ && python3 -m pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes --target=/opt/php-closure -r /tmp/requirements-player.txt \
+ && rm -f /tmp/requirements-player.txt \
+ && rm -rf /var/lib/apt/lists/* /root/.cache/pip
 WORKDIR /tests
 COPY tests/smoke.py /tests/smoke.py
 COPY tests/player-privilege-e2e.py /tests/player-privilege-e2e.py
