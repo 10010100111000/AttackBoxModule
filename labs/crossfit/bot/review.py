@@ -17,7 +17,9 @@ BASE = "http://gym.trytopwn.test"
 
 def log(message: str) -> None:
     with LOG.open("a", encoding="utf-8") as handle:
-        handle.write(time.strftime("%Y-%m-%d %H:%M:%S ") + message + "\n")
+        line = time.strftime("%Y-%m-%d %H:%M:%S ") + message
+        handle.write(line + "\n")
+        print(line, flush=True)
 
 
 def main() -> None:
@@ -64,7 +66,7 @@ def main() -> None:
                     time.sleep(4)
                     log("reviewed report " + str(report_id))
                 except Exception as exc:
-                    log("review failed: " + type(exc).__name__)
+                    log("review failed: " + type(exc).__name__ + ": " + str(exc)[:240])
                 finally:
                     claimed.unlink(missing_ok=True)
             READY.write_text("ready\n", encoding="utf-8")
