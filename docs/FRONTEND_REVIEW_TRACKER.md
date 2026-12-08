@@ -95,13 +95,15 @@ This tracker separates completed work from partial evidence rather than counting
 | Zipping | PR #148, #206 — cart, checkout and order receipts |
 | Union | PR #241 — eligibility AJAX, qualifier and firewall flow |
 
-## Partial — 0
+## Partial — 3
 
-None. No review is currently in progress; Oouch is the sole not-reviewed Lab.
+- **Yummy** — public restaurant pages, customer registration/login, reservations, ICS reminders, journal comments, contact form and staff access boundary. Independent desktop Chromium suite is committed; awaiting CI and screenshot inspection.
+- **Principal** — public employee portal, announcements, analyst/manager authentication, profile persistence, department-scoped directory and role denials. Independent desktop Chromium suite is committed; awaiting CI and screenshot inspection.
+- **Titanic** — public cruise booking site, booking validation and ticket download, plus anonymous browsing of the two public Gitea repositories without exposing the private runbook. Independent desktop Chromium suite is committed; awaiting CI and screenshot inspection.
 
 ## Not reviewed — 0
 
-None. All 61 applicable Labs have completed desktop frontend review.
+None. The three new Labs are explicitly tracked as partial until their dedicated desktop browser workflows pass and their screenshots/reports are inspected.
 
 ## Not applicable — 2
 
@@ -112,20 +114,12 @@ None. All 61 applicable Labs have completed desktop frontend review.
 ## Current working branch
 
 - Branch: `audit/main-frontend-review`
-- All new frontend-review work is committed to this single audit branch; this audit did not create per-Lab PRs. Pre-existing PR #225 remains open, but its head commit is already an ancestor of this branch and its independent player E2E passed in [CI #47490368419](https://github.com/10010100111000/AttackBoxModule/actions/runs/47490368419).
-- Shocker is complete on this branch. Desktop Chromium CI #47737912001 passed all 10 checks; the custom landing page and real CGI uptime screenshots were inspected. No Shellshock payload was executed during the UI review.
-- Pollution is complete on this branch. Desktop Chromium CI #47704220803 passed all 60 checks across Collect, real MyBB registration/login/attachment download and the Developer Portal. Screenshot review found and fixed the Developer Portal's stray PHP close tag and the missing Collect `/logout` rewrite.
-- Outbound is complete on this branch. Desktop Chromium CI #47702988059 passed all 33 checks for Roundcube login, SMTP/Sent delivery, Jacob mailbox search, message reading and identity save/restore. Screenshots were inspected; no message bodies or Flag values were exposed.
-- Precious is complete on this branch. Desktop Chromium CI #47703331274 passed all 12 checks; the real PDFKit/wkhtmltopdf download and desktop screenshot were inspected. The browser review exercises only normal conversion and does not execute the vulnerability payload.
-- Codify, Down and Bike are complete on this branch. Their independent Chromium runs passed 88, 17 and 14 checks respectively; screenshots were inspected. [Codify #47701149923](https://github.com/10010100111000/AttackBoxModule/actions/runs/47701149923)
-- Previous is complete on this branch. Desktop Chromium CI #47738538620 passed all 49 checks, including same-host anonymous redirects and the real example download. Screenshot review found and fixed the empty Examples card icon; the page containing the Web Flag was excluded from screenshots.
-- Shared is complete on this branch. Desktop Chromium CI #47740816040 passed all 69 checks across storefront/search/product/cart, secure cross-subdomain checkout, local test order and support pages. The screenshots were inspected; no UI defects were found.
-- Soulmate is complete on this branch. Desktop Chromium CI #47741541285 passed all 51 checks against the real CrushFTP-containing target; the dating-site business flow, profile avatar and CrushFTP login screen were inspected. The dashboard detail spacing was fixed and the synthetic avatar is visibly rendered.
-- Artificial is complete on this branch: desktop Chromium CI #47753886138 passed all 80 checks, including real HDF5 upload/inference and cross-account model isolation. PR #225's head commit is already included in this audit branch; its changes were covered by this review.
-- Sau is complete on this branch: desktop Chromium CI #47753840162 passed all 47 checks, including Maltrail's real authenticated dashboard and native Request Baskets history/delete flow.
-- Oouch is complete on this branch: desktop Chromium CI #47794833663 passed all 128 checks across the real Consumer and Authorization applications, including registration, login/logout, profile persistence, OAuth landing, contact submission, role boundaries and local asset/layout checks. Screenshots were inspected; the administrator Documents page was never loaded or captured.
-- Caption is complete on this branch: desktop Chromium CI #47790145702 passed all 79 checks, including the real target build, support-ticket JWT persistence, supervisor/operator boundaries and authenticated private GitBucket repository browsing. The official Varnish 6.6.2 source archive is SHA-256 verified. Latest rerun [#47790145702](https://github.com/10010100111000/AttackBoxModule/actions/runs/47790145702) also passed all 79 checks.
-- Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
-- Main is synchronized through merge commit `64db91a637b25116c5372b18044c2e74be29ffa3`; main head `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (Oouch PR #249) is the second parent. The branch is zero commits behind main; the ahead count is refreshed before the consolidated PR is opened.
-- Open one consolidated PR only after all partial reviews and final checks are complete.
-\n\n## 2026-12-08 main refresh and final three reviews\n\n- Main was refreshed to `c6492af8901807155d5f7e606b0932a0a6b0f912`; the audit branch includes this head as a parent before the final review additions.\n- Added `labs/yummy/tests/browser_acceptance.py` and `.github/workflows/yummy-frontend-review.yml`: public routes, desktop layout, image loading, registration/login, reservation persistence, ICS download, journal comment, contact submission and anonymous staff-dashboard denial.\n- Added `labs/principal/tests/browser_frontend_review.py` and `.github/workflows/principal-frontend-review.yml`: public pages, announcement rendering, analyst login, profile persistence, analyst authorization denials and department-scoped manager directory. Existing full-chain workflow remains intact.\n- Added `labs/titanic/tests/browser_acceptance.py` and `.github/workflows/titanic-frontend-review.yml`: public home, navigation, destination cards, valid booking/ticket download and invalid-input feedback. Existing four-Flag full-chain workflow remains intact.\n- These are automated review additions, not yet evidence of passing reviews. Mark each partial until its dedicated workflow passes and the uploaded desktop screenshots/reports are inspected. No mobile viewport/device tests are included.\n
+- PR: [#250](https://github.com/10010100111000/AttackBoxModule/pull/250). Keep this as the only consolidated review PR; do not create per-Lab PRs.
+- The branch was refreshed against `main` head `c6492af8901807155d5f7e606b0932a0a6b0f912` before the final three Labs were added. The merge commit `ff418600f6a1c8bcca537c7e501f49272e1a4b6a` has that main head as its first parent and the previous audit head as its second parent.
+- Completed baseline: 61 applicable Labs have independent desktop evidence. Expressway and Funnel remain not applicable because they have no player-facing HTTP application.
+- New partial work: Yummy, Principal and Titanic have dedicated desktop Chromium tests, screenshot/report artifacts and target-build workflows. The three tests are also wired into the existing `.github/workflows/principal-e2e.yml` so they can run during PR review, rather than waiting for the new standalone workflow files to reach `main`.
+- Yummy checks the real Caddy/Flask/MySQL target, public pages, local stylesheets, customer registration/login, reservation persistence, ICS download, journal comments, contact submission and the customer-to-staff access boundary.
+- Principal checks the real Java/OpenSSH target, public pages, announcements, analyst login, profile persistence, analyst role denials and the manager's department-scoped directory. The test restores the original seeded profile display name.
+- Titanic checks the real Apache/Flask/Gitea target, booking validation and JSON ticket download, public Gitea repository browsing, and that the private operations runbook is not listed anonymously. The private runbook page is never opened or screenshotted.
+- Review viewport: 1440×1000. **No mobile viewport/device testing.** No vulnerability payloads are run as part of these normal-business browser checks.
+- Keep the three Labs marked partial until their CI jobs pass and screenshots/reports are inspected. Then update the count to 64/64 applicable Labs and perform the final PR checks.
