@@ -28,7 +28,7 @@ External reference URLs are intentionally excluded from the shipped Lab and all 
 | Newsletter worker | PHP 8.2 + mikehaertl/php-shellcommand 1.6.0 | Exact vulnerable upstream package release |
 | Root archive job | Independently compiled C utility | Reconstructs observed database, filesystem and ZIP behavior; not an original binary |
 
-The exact PHP command library release is pinned in Composer. Release 1.6.0 leaves the argument key unescaped in the affected addArg call shape; 1.6.1 escapes the key and changes the behavior. The E2E must verify the real installed package and execution path, not merely the declared version.
+The exact PHP command library release is pinned in Composer. Release 1.6.0 is affected by CVE-2019-10774 (GHSA-c7fv-wv9f-cgjw): when `addArg($key, $value)` receives a non-null value, 1.6.0 escapes the value but concatenates `$key` without escaping. The newsletter worker passes the database-controlled email as `$key` and a boolean as the second positional `$value`; it does not pass the third `$escape` override. Upstream fix: commit `8d98d8536e05abafe76a491da87296d824939076` (release 1.6.1), which escapes the argument key. The E2E must verify the real installed package and execution path, not merely the declared version.
 
 ## Vulnerability and behavior boundaries
 
