@@ -23,6 +23,9 @@ chown root:admins /var/local
 chmod 0775 /var/local
 chown root:root /root/.ssh
 chmod 0700 /root/.ssh
+touch /var/log/crossfit/mariadb-init.log
+chown mysql:mysql /var/log/crossfit/mariadb-init.log
+chmod 0640 /var/log/crossfit/mariadb-init.log
 chown isaac:admins /home/isaac
 chmod 0750 /home/isaac
 chown hank:hank /home/hank

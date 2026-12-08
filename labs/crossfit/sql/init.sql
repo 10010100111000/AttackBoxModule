@@ -6,8 +6,6 @@ CREATE USER IF NOT EXISTS 'ftpweb'@'localhost' IDENTIFIED BY 'PortalDb-2026!';
 CREATE USER IF NOT EXISTS 'ftpdb'@'localhost' IDENTIFIED BY 'FtpDb-2026!';
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON crossfit.* TO 'crossfit'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE ON ftphosting.accounts TO 'ftpweb'@'localhost';
-GRANT SELECT ON ftphosting.accounts TO 'ftpdb'@'localhost';
 FLUSH PRIVILEGES;
 
 USE crossfit;
@@ -60,6 +58,10 @@ CREATE TABLE IF NOT EXISTS accounts (
     active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ftphosting.accounts TO 'ftpweb'@'localhost';
+GRANT SELECT ON ftphosting.accounts TO 'ftpdb'@'localhost';
+FLUSH PRIVILEGES;
 
 INSERT IGNORE INTO accounts (username, pass, active)
 VALUES ('ftpadm', 'e504e5365d367e542f45c770da50e2ab', 1);
