@@ -3,7 +3,7 @@ name: Guardian Lab engineering smoke
 on:
   push:
     branches:
-      - lab/guardian-acceptance
+      - "lab/guardian-*"
     paths:
       - "labs/guardian/**"
       - ".github/workflows/guardian-smoke.yml"
