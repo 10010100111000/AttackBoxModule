@@ -77,7 +77,7 @@ jobs:
             --cap-drop ALL \
             --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
             --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
-            --cap-add SYS_CHROOT --cap-add KILL \
+            --cap-add SYS_CHROOT --cap-add KILL --cap-add AUDIT_WRITE \
             ttp-crossfit:ci >/dev/null
 
           ready=0
