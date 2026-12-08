@@ -57,10 +57,7 @@ def make_attacker_xlsx(path: Path) -> None:
     # Build a valid workbook first, then alter only the sheet-name attribute
     # in the XLSX package. This models an externally supplied XLSX document
     # rather than bypassing the reader with a hand-built Spreadsheet object.
-    payload = (
-        '<img src=x onerror="(new Image).src=\\'http\\'+'
-        'String.fromCharCode(58,47,47,97,47,120)">'
-    )
+    payload = """<img src=x onerror='(new Image).src="http"+String.fromCharCode(58,47,47,97,47,120)'>"""
     workbook = Workbook()
     workbook.active.title = "Overview"
     workbook.create_sheet("Summary")
