@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "lab": "guardian",
-  "status": "engineering_smoke_and_jamil_user_flag_passed_player_path_partial",
+  "status": "engineering_smoke_and_jamil_mark_flags_passed_player_path_partial",
   "components": [
     {
       "name": "Ubuntu",
@@ -186,13 +186,13 @@
     "admin_action_flag": "role_access_smoke_only_real_csrf_action_pending",
     "web_identity_flag": "pending_php_filter_chain_player_e2e",
     "jamil_flag": "passed_exact_home_jamil_user_txt_retrieval_over_OpenSSH_ci_48167363705",
-    "mark_flag": "player_SSH_E2E_attempt_failed_at_exact_Flag_assertion_ci_48168379394; do_not_mark_pass",
-    "root_flag": "not_reached_by_player_E2E_after_Mark_stage_failure_ci_48168379394",
+    "mark_flag": "passed_exact_mark_txt_retrieval_over_SSH_via_writable_Python_import_boundary_ci_48169713128",
+    "root_flag": "not_verified_player_E2E; module-load attempt reached the player test but the harness deletes the temporary Root Flag file before a redundant second read; CI 48169713128 assertion failed",
     "flag_consistency": "manifest_seed_acl_checks_passed_challenge_quiz_sync_pending",
-    "utility_dispatcher": "jamil_can_run_system_status_as_mark_ci_47981649698",
-    "safeapache2ctl_sudo_rule": "mark_has_restricted_apache_launcher_rule_ci_47981649698",
+    "utility_dispatcher": "jamil writable Python module import executes as mark and returns exact Mark Flag through SSH player path CI 48169713128",
+    "safeapache2ctl_sudo_rule": "mark-only sudo boundary and real Apache module load pass engineering smoke CI 48169713128; Root Flag player E2E pending",
     "restart_persistence": "passed_ci_48167363705",
-    "player_path_e2e": "Chat IDOR, Gitea source/hash recovery, real SSH login and exact Jamil User Flag retrieval passed in CI 48167363705; Mark/Root player test attempted but failed at Mark Flag assertion in CI 48168379394; lecturer/admin/web/mark/root remaining paths are not verified",
+    "player_path_e2e": "Chat IDOR, Gitea source/hash recovery, exact Jamil User Flag over SSH and exact Mark Flag through the writable Python import boundary passed in CI 48169713128; lecturer/admin/web identity remain pending; Root module-load player assertion failed at harness cleanup/readback and is not accepted",
     "challenge_quiz_sync": "pending",
     "runtime_image_bytes": 962990166,
     "runtime_memory": "579.6 MiB / 2 GiB",
@@ -206,15 +206,15 @@
     "flag_3": "pending_real_same_site_CSRF_account_creation_and_exact_admin_Flag",
     "flag_4": "pending_real_HTTP_PHP_Filter_Chain_execution_and_exact_web_Flag",
     "flag_5": "passed_offline_hash_recovery_real_OpenSSH_login_and_exact_user_Flag_retrieval_ci_48167363705",
-    "flag_6": "player_SSH_attempt_failed_at_exact_Mark_Flag_assertion_ci_48168379394; no_pass_claim",
-    "flag_7": "not_reached_in_player_E2E_because_Mark_stage_failed_ci_48168379394",
+    "flag_6": "passed_player_SSH_E2E_exact_Mark_Flag_retrieval_ci_48169713128",
+    "flag_7": "not_verified; real module-load engineering smoke passed but exact Root Flag player assertion failed in CI 48169713128",
     "php_filter_chain_include_config": "allow_url_include_1 configured in Apache and CLI and asserted in CI 48136082942; actual HTTP player path pending",
     "php_filter_chain_player_e2e": "pending_admin_session_execution_and_exact_web_flag_retrieval",
     "offline_ssh_hash_recovery": "passed_Gitea_source_salt_hash_and_dictionary_recovery_ci_48143063942",
     "gitea_public_reference": "Gitea organization and landing repository are public; repository.mimetype_mapping maps .html to text/html; healthcheck confirms raw HTML response and Chromium reviewer visits the reference; CI 48138458422. Script execution/CSRF account creation remains pending.",
     "ssh_login": "passed_recovered_Gitea_credential_authenticates_as_jamil_over_OpenSSH_ci_48143063942",
     "phpspreadsheet_370_vulnerable_control": "passed_real_XLSX_package_roundtrip_and_raw_sheet_title_navigation_ci_48167363705",
-    "player_privilege_e2e": "failed_at_Mark_Flag_assertion_ci_48168379394; diagnostic output did not expose the remote command stdout/stderr; Root stage not reached"
+    "player_privilege_e2e": "Mark Flag exact retrieval passed; Root stage attempted but test harness deletes the temporary root-flag file after printing it, then performs a second read; CI 48169713128 failed the Root assertion"
   },
   "deployment_domain": {
     "environment": "GUARDIAN_DOMAIN",
