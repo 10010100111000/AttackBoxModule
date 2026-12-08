@@ -12,7 +12,7 @@ lab: facts
 
 Facts 是一个面向读者的知识网站。内容团队通过站点后台维护文章、用户资料与日常运营设置。请从公开站点开始，确认普通账户的访问范围，并完成主机侧普通用户阶段的验证。
 
-访问入口：http://靶机IP/
+访问入口：http://facts.trytopwn.test/
 
 ~~~quiz
 title: 获取 Facts 站点管理阶段的 Flag

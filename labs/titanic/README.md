@@ -1,24 +1,22 @@
-# HTB Titanic — TryToPwn Lab
+# Titanic — TryToPwn Lab
 
 ## Current status
 
 **Status: 0.2.0 four-Flag player-path E2E passed in [Run #47922586595](https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595) on commit `e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93`. Archive, private Gitea, SSH User and ImageMagick/AppImage Root objectives all passed from an independent UID 65534 attacker. The original 0.1.0 User and Root Flag values remain unchanged.**
 
-The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
+The target is one Ubuntu 22.04 Docker image and one target container. Apache, Flask, Gitea, OpenSSH, cron and ImageMagick run inside the same target.
 
-## Upstream evidence
+Player hostnames: `titanic.trytopwn.test` for the booking application and `dev.titanic.trytopwn.test` for the development workspace. Map both names to the target IP. No privileged container, Docker socket, host mount, nested Docker or host escape is part of the exercise.
 
-- [Hack The Box — Titanic](https://www.hackthebox.com/machines/titanic): retired Linux / Easy machine.
-- [Xan — HTB: Titanic](https://xanruth.github.io/posts/hackthebox-titanic/): observed ports, hidden Gitea VHost, booking workflow, original `/download` source excerpt and SQLite location.
-- [0xJB — Titanic](https://01xjb.github.io/writeups/hackthebox/linux/easy/titanic/): observed Ubuntu 22.04.5, OpenSSH 8.9p1 Ubuntu 3ubuntu0.10, Apache 2.4.52, Werkzeug 3.0.3 / Python 3.10.12, Gitea 1.22.1, Gitea PBKDF2 hash recovery and ImageMagick 7.1.1-35 root path.
+## Implementation and component evidence
+
 - [ImageMagick GHSA-8rxc-922v-phg8](https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-8rxc-922v-phg8): official AppImage-specific root cause and affected version range.
 - [NVD CVE-2024-41817](https://nvd.nist.gov/vuln/detail/CVE-2024-41817): CWE-427 and affected versions.
 - [Gitea v1.22.1 release](https://github.com/go-gitea/gitea/releases/tag/v1.22.1) and [Gitea PBKDF2 implementation](https://github.com/go-gitea/gitea/blob/v1.22.1/modules/auth/password/hash/pbkdf2.go).
 
-### Confirmed original behavior
+### Verified application and service behavior
 
 - Public services: TCP/22 OpenSSH 8.9p1 and TCP/80 Apache 2.4.52.
-- Public application: `titanic.htb`; hidden development VHost: `dev.titanic.htb`.
 - The booking form creates JSON tickets. The original `/download` handler uses `os.path.join(TICKETS_DIR, ticket)` without constraining the supplied path, enabling local file reads.
 - Gitea 1.22.1 hosts public `flask-app` and `docker-config` repositories. The latter discloses the persistent data mount. The SQLite database is `/home/developer/gitea/data/gitea/gitea.db`.
 - Gitea's configured password hash is `pbkdf2$50000$50`: PBKDF2-HMAC-SHA256, 50,000 iterations and a 50-byte derived key. Gitea stores the 16-byte random salt as a 32-character hexadecimal string; the v1.22.1 verifier decodes that hex string to bytes before PBKDF2, then stores the 50-byte derived key as hexadecimal.
@@ -43,8 +41,6 @@ The original `flask-app` and `docker-config` repositories are recreated as actua
 ## Target layout
 
 - Apache TCP/80:
-  - `titanic.htb` → Flask on loopback TCP/5000.
-  - `dev.titanic.htb` → Gitea on loopback TCP/3000.
 - OpenSSH TCP/22 for `developer`; SSH host keys are generated at first container start rather than baked into the shared image.
 - Gitea SQLite: `/home/developer/gitea/data/gitea/gitea.db`.
 - Booking archive: `/var/backups/titanic/booking-archive.json`, `root:www-data 0440` under a `root:www-data 0750` directory.
@@ -61,7 +57,6 @@ The original `flask-app` and `docker-config` repositories are recreated as actua
 | `/` | Cruise landing page and navigation |
 | `POST /book` | Validate passenger name, email, phone, date and cabin; persist a JSON ticket |
 | `GET /download?ticket=<id>.json` | Download the generated booking summary |
-| `dev.titanic.htb/explore/repos` | Real Gitea repository exploration |
 | `/developer/flask-app` | Public booking application source |
 | `/developer/docker-config` | Public service configuration |
 
@@ -69,7 +64,6 @@ The vulnerable `/download` behavior is intentionally retained. The player-facing
 
 ## Flag and Challenge design
 
-The original HTB machine has two evidenced Flag boundaries (User and Root). TTP 0.2.0 preserves both original values and adds two explicitly labeled training extensions; these additions are not attributed to the original machine:
 
 1. **Archive**: a real internal booking reconciliation JSON archive, reached through the existing absolute-path file-read vulnerability.
 2. **Gitea**: a real private `ops-runbook` repository, reached after reading the live SQLite database, recovering the developer password and authenticating to Gitea.

@@ -1,6 +1,6 @@
-# HTB CodePartTwo — 完整题解
+# CodePartTwo — 完整题解
 
-> 本题复现 HTB CodePartTwo 的主要利用链。TryToPwn 在原题 User / Root 两个目标之外，额外增加了一个 Web 阶段 Flag，用于明确标记 js2py 沙箱逃逸后的 `app` 身份。Web Flag 是 TryToPwn 教学检查点，不是 HTB 原题 Flag。
+> 本题以在线 JavaScript 编辑器为业务入口，串联应用执行身份、Linux 本地账户和受保护备份数据三个阶段。Web Flag 是 TryToPwn 增加的教学检查点，用于明确标记 js2py 执行边界之外的 `app` 身份。
 
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 环境与服务
@@ -106,7 +106,7 @@ sqlite3 /home/app/app/instance/users.db \
   'SELECT username, password_hash FROM user;'
 ```
 
-可以看到本地用户账户的密码摘要。原题应用使用无盐 MD5 存储密码，因此可以将目标摘要复制到攻击机离线恢复。
+可以看到本地用户账户的密码摘要。目标应用使用无盐 MD5 存储密码，因此可以将目标摘要复制到攻击机离线恢复。
 
 Marco 的摘要：
 
@@ -247,4 +247,3 @@ sudo /usr/local/bin/npbackup-cli \
 - CVE-2024-28397 PoC 与分析：https://github.com/Marven11/CVE-2024-28397-js2py-Sandbox-Escape
 - NPBackup 3.0.1 源码：https://github.com/netinvent/npbackup/tree/v3.0.1
 - Restic 0.17.3：https://github.com/restic/restic/tree/v0.17.3
-- HTB CodePartTwo 官方页面：https://www.hackthebox.com/machines/codeparttwo

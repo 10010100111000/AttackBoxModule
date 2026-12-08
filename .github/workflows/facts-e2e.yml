@@ -11,7 +11,7 @@ on:
       - "docs/LAB_WRITEUP_STANDARD.md"
       - ".github/workflows/facts-e2e.yml"
   push:
-    branches: [main, lab/htb-facts]
+    branches: [main]
     paths:
       - "labs/facts/**"
       - "challenges/facts-web/**"
@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           docker network create --internal facts-acceptance
-          docker run -d --name facts-target --network facts-acceptance --network-alias facts.htb \
+          docker run -d --name facts-target --network facts-acceptance --network-alias facts.trytopwn.test \
             --memory 1600m --cpus 2 --pids-limit 256 ttp-facts:ci
           ready=0
           for attempt in $(seq 1 180); do

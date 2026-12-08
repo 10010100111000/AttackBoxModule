@@ -11,6 +11,7 @@
 4. Web Security Challenges should stop at a Web/application/data-access objective. SSH footholds and host privilege escalation belong in Linux Fundamentals and Linux Privilege Escalation Challenges, respectively. A Lab may provide several progressive Challenges over the same target and reuse earlier Flags.
 5. Detailed exploit instructions remain in the generated official Writeup, not the player-facing Challenge body or Quiz prompt.
 6. Existing Quiz titles and answer values were preserved during this review. Quiz titles are stage identities and must not be changed until learner-history compatibility is confirmed.
+7. Use TryToPwn-owned branding and `.trytopwn.test` hostnames. Do not include third-party training-platform branding, machine pages or walkthrough references in Lab content.
 
 ## Findings and changes
 

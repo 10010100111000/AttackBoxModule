@@ -1,11 +1,9 @@
-# HTB CodePartTwo — TryToPwn Lab
+# CodePartTwo — TryToPwn Lab
 
 **Status:** merged to `main`; GHCR image published.
 
-## Original target and source fidelity
+## Target implementation and source fidelity
 
-- HTB: https://www.hackthebox.com/machines/codeparttwo
-- Primary independent writeup: https://0x00jeff.github.io/posts/HackTheBox-codeparttwo-writeup-linux-easy/
 - The public application archive is reconstructed from the target's observed Flask application. The original extracted app source is not claimed to be an upstream licensed project.
 - Runtime pins: Ubuntu 20.04.6, Python 3.8.10, OpenSSH 8.2p1-4ubuntu0.13, Flask 3.0.3, Flask-SQLAlchemy 3.1.1, js2py 0.74, Gunicorn 20.0.4, NPBackup 3.0.1 (build 2025032101) and Restic 0.17.3. The Focal base image is digest-pinned; CI records the installed OS and package versions.
 - CVE-2024-28397 is reproduced in the real js2py 0.74 package. `js2py.disable_pyimport()` is retained; it does not make the interpreter a secure sandbox.
@@ -16,7 +14,7 @@
 |---|---|---|
 | Public landing page | `GET /` | Product information and navigation |
 | Register | `GET/POST /register` | Validate and persist a new account |
-| Login/logout | `GET/POST /login`, `GET /logout` | Authenticate using the original MD5 verifier and clear session on logout |
+| Login/logout | `GET/POST /login`, `GET /logout` | Authenticate using the target MD5 verifier and clear session on logout |
 | Dashboard | `GET /dashboard` | Require login and list only the current user's saved snippets |
 | Run JavaScript | `POST /run_code` | Evaluate submitted JavaScript through real js2py 0.74 |
 | Save snippet | `POST /save_code` | Persist a snippet for the logged-in user |
@@ -24,7 +22,7 @@
 | Delete snippet | `POST /delete_code/<id>` | Delete only a snippet owned by the current user |
 | Source download | `GET /download` | Download the reconstructed source ZIP |
 
-The original `/run_code` endpoint does not enforce a session check. This is intentionally preserved because it is part of the original attack surface. Dashboard, save and delete operations retain their session/ownership checks.
+The target `/run_code` endpoint does not enforce a session check. This is intentionally preserved because it is part of the original attack surface. Dashboard, save and delete operations retain their session/ownership checks.
 
 The extracted target source contains an unused `reviews.html` and a logged-in Reviews link, but no `reviews` route or Review model. The unsupported Reviews navigation entry is omitted because there is no `reviews` route or Review model; the orphan template is omitted and no artificial review system is added. The original front-end also treated valid false/zero JavaScript results as empty and bound dashboard handlers on the public page; those ordinary UI defects are corrected without changing the vulnerable execution path. The landing page describes only the single-user snippet workflows that actually exist; the source archive remains available as a secondary action rather than the first hero button.
 
@@ -54,7 +52,6 @@ Screenshots are retained as the `codeparttwo-desktop-browser-evidence` CI artifa
 
 | Stage | Identity / boundary | Path | Provenance |
 |---|---|---|---|
-| Web | `app` process after js2py execution | `/home/app/app/instance/web.txt` | TryToPwn teaching checkpoint; not an original HTB Flag |
 | User | Linux user `marco` | `/home/marco/user.txt` | Original user boundary |
 | Root | root-only data read through NPBackup | `/root/root.txt` | Original root-protected file; retrieved through a real NPBackup snapshot and `--dump`, not a fake API |
 
@@ -67,7 +64,7 @@ The three stages have separate immutable Flag values in `flags/releases/`. Chall
 - License: GPL-3.0-only. Notices and corresponding-source references must accompany image distribution.
 - Restic: 0.17.3, installed and verified by the acceptance CI.
 - The `marco` user can modify the real NPBackup config through its original-style `root:marco 0664` ownership/mode. The sudo rule permits the real `npbackup-cli` binary. The Root stage changes the backup source to `/root`, forces a real snapshot, then reads `/root/root.txt` using NPBackup `--dump`.
-- The original `repo_uri` is encrypted in the publicly observed config and its backend cannot be independently confirmed. To keep the one-container Lab self-contained, this reconstruction uses a genuine local Restic repository. This is a documented storage-backend adaptation, not a simulated NPBackup service; the vulnerable config path, sudo execution and real snapshot/dump behavior remain intact.
+- The configured `repo_uri` is encrypted in the publicly observed config and its backend cannot be independently confirmed. To keep the one-container Lab self-contained, this reconstruction uses a genuine local Restic repository. This is a documented storage-backend adaptation, not a simulated NPBackup service; the vulnerable config path, sudo execution and real snapshot/dump behavior remain intact.
 
 ## Three Challenge stages
 
@@ -79,7 +76,7 @@ All three Challenges reuse the same single Docker target:
 | `codeparttwo-user` — Local Account | Web → User | Recover the SQLite MD5 verifier, reuse the credential and authenticate over SSH |
 | `codeparttwo-root` — Backup Custodian | Web → User → Root | Modify the real NPBackup source path, create a privileged snapshot and dump the root-only file |
 
-The Web Flag is a TryToPwn teaching checkpoint; the User and Root checkpoints represent the original machine's Linux account and protected-data boundaries. Each Challenge has its own generated sibling `writeup.md`; the canonical stage source is `labs/codeparttwo/writeup.md`.
+The Web Flag is a TryToPwn teaching checkpoint; the User and Root checkpoints represent the existing Linux account and protected-data boundaries. Each Challenge has its own generated sibling `writeup.md`; the canonical stage source is `labs/codeparttwo/writeup.md`.
 
 ## Published image
 

@@ -12,7 +12,7 @@ lab: titanic
 
 Titanic Ocean Lines 的开发环境包含预订服务、工程工作空间和一项定期执行的维护任务。请从已有的开发账户访问开始，检查账户、可写工作区与系统维护流程之间的信任边界，完成整条主机权限审查。
 
-**访问入口：** http://titanic.htb/
+**访问入口：** http://titanic.trytopwn.test/
 
 ~~~quiz
 title: 获取预订运营档案的 Flag

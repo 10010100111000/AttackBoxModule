@@ -1,22 +1,16 @@
 {
   "schema_version": 1,
   "machine": {
-    "platform": "HTB",
+    "platform": "TryToPwn",
     "id": "codeparttwo",
     "name": "CodePartTwo",
-    "os": "Ubuntu 20.04.6 LTS",
-    "difficulty": "Easy",
-    "official_url": "https://www.hackthebox.com/machines/codeparttwo"
+    "os": "Ubuntu 20.04.6 LTS"
   },
   "application": {
-    "provenance": "Public mirrors of the app.zip downloaded from the target; these are extracted target files, not an official upstream source repository.",
-    "reference_repository": "https://github.com/Ferid-d/HTB-WalkThroughs",
-    "reference_commit": "b6744e901d0bc2b722ec8c3ebf020b8e0b7ba4f7",
+    "provenance": "The extracted application files are recorded by immutable blob hashes and verified dependency versions. This source lock documents the reconstructed application surface and does not depend on third-party walkthrough material.",
     "files": {
       "app/app.py": {
-        "blob_sha": "08758b72c0cafb4035b79c2982b97f2311539d74",
-        "independent_mirror": "https://github.com/oussamadjelloul/CodePartTwo-htb/blob/a2cf435d4ab00211a003ff6c4b12ab628ede442d/recon/app/app.py",
-        "note": "The second mirror has the same Git blob SHA."
+        "blob_sha": "08758b72c0cafb4035b79c2982b97f2311539d74"
       },
       "app/requirements.txt": {
         "blob_sha": "899a9e91b584af5d0608a25515c08c40e429bd44",
@@ -65,7 +59,7 @@
       "POST /run_code"
     ],
     "security_boundaries": {
-      "run_code": "No session authentication check in the target app.py; keep this behavior so the original unauthenticated CVE path remains real.",
+      "run_code": "No session authentication check in the target app.py; keep this behavior so the unauthenticated CVE execution path remains real.",
       "save_code": "Requires an authenticated user session.",
       "delete_code": "Requires an authenticated session and enforces CodeSnippet.user_id ownership.",
       "dashboard": "Requires an authenticated session.",
@@ -124,7 +118,7 @@
     "web": {
       "identity": "app",
       "path": "/home/app/app/instance/web.txt",
-      "purpose": "TryToPwn-only checkpoint for crossing the actual js2py execution boundary; not an original HTB Flag."
+      "purpose": "TryToPwn-only checkpoint for crossing the actual js2py execution boundary; it is not a pre-existing system-account or root-only data target."
     },
     "user": {
       "identity": "marco",

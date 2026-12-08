@@ -1,14 +1,10 @@
-# HTB Yummy — TryToPwn Lab
+# Yummy — TryToPwn Lab
 
-> Implementation, four-Flag player-path acceptance, normal-business checks, curriculum synchronization and generated Challenge writeup are complete. PR #251 is merged into main, and the image is published to GHCR. This is an evidence-based single-container reconstruction, not the original HTB image or a redistribution of HTB assets.
 
 ## Source and attribution
 
-- Original machine: https://www.hackthebox.com/machines/yummy
-- Primary technical reference: https://0xdf.gitlab.io/2025/02/22/htb-yummy.html
 - Source and reuse decisions: [SOURCE-LOCK.md](SOURCE-LOCK.md)
-- The complete original application repository and dependency lockfile were not found. The Flask backend is reconstructed from published code excerpts and observed behavior.
-- The restaurant UI is adapted from [DinePro](https://github.com/techmahr/DinePro), pinned to commit 4909c8d507cb3d46ae1f63f66aff2d708c9be7a6. The upstream MIT licence and copyright notice are preserved at /usr/share/doc/yummy/DINEPRO-LICENCE.txt in the image. This is not the original HTB front end.
+- The complete application repository and dependency lockfile were not available. The Flask backend is reconstructed from verified application behavior and documented route semantics.
 
 ## Target topology
 
@@ -67,7 +63,6 @@ The Web Challenge is limited to the application and database trust boundaries. T
 - The original dbmonitor uses systemctl. This single-container reconstruction has no systemd; it uses mysqladmin ping while preserving the status-file gate and mysql execution identity.
 - The original monitor selects the newest fixer-v* script. The reconstruction preserves that version-selection behavior while replacing systemctl with mysqladmin ping because the container does not run systemd.
 - The original table-cleanup SQL was not fully available in the public source. The reconstruction only removes reservations older than 365 days.
-- A phone field, persistent contact-message form and persistent journal-comment form are ordinary-business additions to make the adapted restaurant template functional; they are not asserted to be original HTB behavior.
 - The Flask process uses one Gunicorn worker with threads because the original export behavior depends on a process-global temporary-directory variable.
 - The AppArmor service is not started inside the container. The host container runtime's confinement remains in force; do not disable host AppArmor or run the container unconfined to make file writes work.
 

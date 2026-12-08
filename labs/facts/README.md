@@ -2,7 +2,6 @@
 
 **状态：** Facts 1.1.0 已交付三枚独立 Flag 与七道阶段问答。CMS Admin Flag 是 Camaleon 受保护文件系统设置中真实的 MinIO S3 Secret Key。独立玩家完整 Web → CMS Admin → MinIO → SSH User → Facter Root 路径在同步最新 main 后通过（[post-sync E2E run 47979338121](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121)）。PR #255 当前可合并但仍未合并；GHCR 未发布。
 
-**上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
 
 ## 实现与来源
 
@@ -19,6 +18,8 @@
 | Privilege tool | Facter 4.10.0 | RubyGems / Puppet 官方版本，Apache-2.0；安装在 RubyGems 系统默认目录，确保 sudo 环境重置后仍可加载 |
 
 许可证文本和上游来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/`。准确版本、提交和证据见 [source-lock.json](source-lock.json)。
+
+Player hostname: `facts.trytopwn.test`. Map this name to the target IP.
 
 ## 服务与端口
 
@@ -86,4 +87,3 @@ PR 工程 CI 检查固定 Flag 与全部 Quiz 答案、Python/Shell/JSON 静态�
 
 1.1.0 三 Flag post-main-sync 全链验收：[Facts 1.1.0 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121)。最新 PR-head 独立攻击者全链验收：[Facts PR E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47980364281)。三 Flag / 七问答及构建检查见 [PR #255 最新 Checks](https://github.com/10010100111000/AttackBoxModule/pull/255)。
 
-`lab/htb-facts` 已将 main 的最新 9 个提交合并进来，合并提交为 `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`；同步后的完整攻击链 E2E 与题解一致性检查均通过。

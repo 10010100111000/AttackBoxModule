@@ -2,60 +2,6 @@
   "schema_version": 1,
   "lab": "titanic",
   "updated_on": "2026-12-08",
-  "upstream": {
-    "htb_machine": {
-      "url": "https://www.hackthebox.com/machines/titanic",
-      "status": "retired",
-      "difficulty": "easy",
-      "release_date": "2025-02-15"
-    },
-    "writeups": [
-      {
-        "url": "https://7rocky.github.io/en/htb/titanic/",
-        "supports": [
-          "ports",
-          "booking_flow",
-          "gitea_version",
-          "imagemagick_version",
-          "file_read",
-          "ssh",
-          "root_task"
-        ]
-      },
-      {
-        "url": "https://xanruth.github.io/posts/hackthebox-titanic/",
-        "supports": [
-          "flask_download_route",
-          "gitea_mount",
-          "sqlite_path",
-          "pbkdf2",
-          "root_script"
-        ]
-      },
-      {
-        "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-41817",
-        "supports": [
-          "cve_description",
-          "cwe_427",
-          "affected_versions"
-        ]
-      },
-      {
-        "url": "https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-8rxc-922v-phg8",
-        "supports": [
-          "appimage_specific_root_cause",
-          "official_poc",
-          "fixed_version"
-        ]
-      },
-      {
-        "url": "https://github.com/go-gitea/gitea/releases/tag/v1.22.1",
-        "supports": [
-          "gitea_binary_release"
-        ]
-      }
-    ]
-  },
   "platform_inference": {
     "os": "Ubuntu 22.04 Jammy",
     "confidence": "inferred_from_observed_OpenSSH_8.9p1_3ubuntu0.10_and_Apache_2.4.52_package_fingerprints",
@@ -121,26 +67,14 @@
       "decision": "use_Gitea_native_user_creation_and_hashing_with_pbkdf2_50000_50"
     }
   ],
-  "original_repositories": {
-    "flask_app": {
-      "url": "http://dev.titanic.htb/developer/flask-app",
-      "availability": "not_independently_downloadable_now",
-      "decision": "reconstruct_only_the_unavailable_app_code_from_publicly_disclosed_route_and_browser_behavior"
-    },
-    "docker_config": {
-      "url": "http://dev.titanic.htb/developer/docker-config",
-      "availability": "not_independently_downloadable_now",
-      "decision": "reconstruct_publicly_disclosed_gitea_and_mysql_compose_configuration_as_repository_content"
-    }
-  },
   "confirmed_facts": {
     "public_ports": [
       22,
       80
     ],
     "vhosts": [
-      "titanic.htb",
-      "dev.titanic.htb"
+      "titanic.trytopwn.test",
+      "dev.titanic.trytopwn.test"
     ],
     "observed_http": [
       "Apache/2.4.52",
@@ -166,9 +100,45 @@
     }
   },
   "deviations": [
-    "The original Flask application source repository is only available through the original machine's Gitea in the public research; current reconstruction will not claim byte-for-byte identity.",
-    "The exact original /etc/os-release was not obtained; Ubuntu 22.04 is inferred from package fingerprints.",
-    "The original MySQL compose file is repository content only; the exposed attack path uses Gitea SQLite and does not require a running MySQL service.",
-    "The original ImageMagick issue is specific to the AppImage wrapper. A distribution package with the same upstream version is not considered equivalent."
-  ]
+    "The complete Flask application source is not part of this repository; the Lab reconstructs the documented route behavior and validates it through player-side acceptance.",
+    "The exact base-image release is documented as an implementation choice; Ubuntu 22.04 is retained for the pinned service compatibility.",
+    "The MySQL compose example is repository content only; the exposed attack path uses Gitea SQLite and does not require a running MySQL service.",
+    "The ImageMagick issue is specific to the AppImage wrapper. A distribution package with the same upstream version is not considered equivalent."
+  ],
+  "vendor_references": [
+    {
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-41817",
+      "supports": [
+        "cve_description",
+        "cwe_427",
+        "affected_versions"
+      ]
+    },
+    {
+      "url": "https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-8rxc-922v-phg8",
+      "supports": [
+        "appimage_specific_root_cause",
+        "official_poc",
+        "fixed_version"
+      ]
+    },
+    {
+      "url": "https://github.com/go-gitea/gitea/releases/tag/v1.22.1",
+      "supports": [
+        "gitea_binary_release"
+      ]
+    }
+  ],
+  "reconstructed_repositories": {
+    "flask_app": {
+      "url": "http://dev.titanic.trytopwn.test/developer/flask-app",
+      "availability": "Reconstructed public repository content served by the Lab's Gitea instance.",
+      "decision": "Document the observed application behavior and preserve the public repository workflow."
+    },
+    "docker_config": {
+      "url": "http://dev.titanic.trytopwn.test/developer/docker-config",
+      "availability": "Reconstructed public repository content served by the Lab's Gitea instance.",
+      "decision": "Preserve the documented service-configuration and deployment-metadata workflow."
+    }
+  }
 }

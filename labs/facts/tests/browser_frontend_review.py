@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("FACTS_BASE_URL", "http://facts.htb").rstrip("/")
+BASE = os.environ.get("FACTS_BASE_URL", "http://facts.trytopwn.test").rstrip("/")
 OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -65,7 +65,7 @@ def main():
         checks.append("Public media asset is served through the Nginx-to-MinIO route")
 
         username = "ttp" + str(os.getpid())
-        email = username + "@facts.htb"
+        email = username + "@facts.trytopwn.test"
         password = "FactsDesktopPass123!"
 
         response = page.goto(BASE + "/admin/register", wait_until="networkidle")

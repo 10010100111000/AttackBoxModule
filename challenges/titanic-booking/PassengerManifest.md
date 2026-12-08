@@ -9,7 +9,7 @@ lab: titanic
 
 Titanic Ocean Lines 的预订平台会生成航程票据，开发团队也维护着公开的部署资料。请从这些正常业务资料入手，确认内部运营记录是否真正与公开下载服务隔离。
 
-**访问入口：** http://titanic.htb/
+**访问入口：** http://titanic.trytopwn.test/
 
 ~~~quiz
 title: 获取预订运营档案的 Flag

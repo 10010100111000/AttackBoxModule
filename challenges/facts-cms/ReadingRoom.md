@@ -9,7 +9,7 @@ lab: facts
 
 Facts 是一个面向读者的知识网站。内容团队通过站点后台维护文章、用户资料和日常运营设置。请从公开站点开始，检查普通读者账户与站点管理资源之间的访问边界，并提交本阶段的验证结果。
 
-访问入口：http://靶机IP/
+访问入口：http://facts.trytopwn.test/
 
 ~~~quiz
 title: 获取 Facts 站点管理阶段的 Flag

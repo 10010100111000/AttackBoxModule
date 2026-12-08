@@ -33,13 +33,13 @@ jobs:
       - name: Start isolated target
         run: |
           docker run -d --name titanic-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-titanic:frontend
-          echo "127.0.0.1 titanic.htb dev.titanic.htb" | sudo tee -a /etc/hosts
+          echo "127.0.0.1 titanic.trytopwn.test dev.titanic.trytopwn.test" | sudo tee -a /etc/hosts
           ready=0
           for attempt in $(seq 1 150); do
             state=$(docker inspect -f '{{.State.Status}}' titanic-frontend)
             health=$(docker inspect -f '{{.State.Health.Status}}' titanic-frontend)
             if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs titanic-frontend; exit 1; fi
-            if [ "$health" = healthy ] && curl -fsS http://titanic.htb/ >/dev/null && curl -fsS http://dev.titanic.htb/explore/repos >/dev/null; then
+            if [ "$health" = healthy ] && curl -fsS http://titanic.trytopwn.test/ >/dev/null && curl -fsS http://dev.titanic.trytopwn.test/explore/repos >/dev/null; then
               ready=1
               break
             fi
@@ -48,8 +48,8 @@ jobs:
           test "$ready" = 1
       - name: Run independent desktop Chromium acceptance
         env:
-          TITANIC_BASE_URL: http://titanic.htb
-          GITEA_BASE_URL: http://dev.titanic.htb
+          TITANIC_BASE_URL: http://titanic.trytopwn.test
+          GITEA_BASE_URL: http://dev.titanic.trytopwn.test
           ARTIFACT_DIR: artifacts
         run: python labs/titanic/tests/browser_acceptance.py
       - name: Upload screenshots and report
