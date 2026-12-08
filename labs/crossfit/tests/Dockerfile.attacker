@@ -27,10 +27,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /usr/local/share/john
 
-COPY --from=john-build /src/run/john /usr/local/bin/john
+COPY --from=john-build /src/run/john /usr/local/share/john/john
 COPY --from=john-build /src/run/*.conf /usr/local/share/john/
 COPY --from=john-build /src/doc/LICENSE /usr/share/doc/john/LICENSE
-RUN john --list=formats | tr ', ' '\n' | grep -Fxq 'sha512crypt'
+RUN chown -R 65534:65534 /usr/local/share/john \
+ && /usr/local/share/john/john --list=formats | tr ', ' '\n' | grep -Fxq 'sha512crypt'
 
 COPY e2e.py /opt/e2e.py
 COPY wordlist.txt /opt/wordlist.txt

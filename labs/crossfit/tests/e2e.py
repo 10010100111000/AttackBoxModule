@@ -173,13 +173,13 @@ def ssh_run(user, password, command, timeout=25):
 
 def crack_hank_password(hash_value):
     formats = subprocess.run(
-        ["john", "--list=formats"],
+        ["/usr/local/share/john/john", "--list=formats"],
         text=True,
         capture_output=True,
         timeout=10,
         check=False,
     )
-    supported_formats = set(re.split(r"[\\s,]+", formats.stdout))
+    supported_formats = set(formats.stdout.replace(",", " ").split())
     if formats.returncode != 0 or "sha512crypt" not in supported_formats:
         raise AssertionError(
             "The attacker image must provide John Jumbo with sha512crypt support; "
@@ -188,10 +188,10 @@ def crack_hank_password(hash_value):
 
     hash_file = Path("/tmp/hank.hash")
     pot_file = Path("/tmp/john.pot")
-    hash_file.write_text("hank:" + hash_value + "\\n", encoding="utf-8")
+    hash_file.write_text("hank:" + hash_value + chr(10), encoding="utf-8")
     crack = subprocess.run(
         [
-            "john", "--format=sha512crypt", "--wordlist=/opt/wordlist.txt",
+            "/usr/local/share/john/john", "--format=sha512crypt", "--wordlist=/opt/wordlist.txt",
             "--pot=" + str(pot_file), str(hash_file),
         ],
         text=True,
@@ -201,7 +201,7 @@ def crack_hank_password(hash_value):
     )
     shown_result = subprocess.run(
         [
-            "john", "--show", "--format=sha512crypt",
+            "/usr/local/share/john/john", "--show", "--format=sha512crypt",
             "--pot=" + str(pot_file), str(hash_file),
         ],
         text=True,
