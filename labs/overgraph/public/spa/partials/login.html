@@ -1,0 +1,19 @@
+<div class="auth-wrap">
+  <div class="panel">
+    <h1>Welcome back</h1>
+    <p>Sign in to your OneGraph workspace.</p>
+    <div class="alert error" ng-if="error">{{error}}</div>
+    <form class="form" ng-submit="login()">
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" ng-model="form.email" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" ng-model="form.password" required autocomplete="current-password">
+      </div>
+      <button class="button" id="login-submit" type="submit">Sign in</button>
+    </form>
+    <p style="margin-top:20px">New to OneGraph? <a href="/register">Create an account</a></p>
+  </div>
+</div>

@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "platform": "TryToPwn",
+    "id": "overgraph",
+    "name": "OverGraph",
+    "os": "Linux",
+    "difficulty": "Hard",
+    "release_date": "2022-04-30"
+  },
+  "references": [
+    {
+      "url": "https://ffmpeg.org/download.html",
+      "use": "Official instructions and fingerprint for verifying FFmpeg release signatures."
+    },
+    {
+      "url": "https://ffmpeg.org/security.html",
+      "use": "Official FFmpeg security history: CVE-2016-1897 and CVE-2016-1898 are fixed in release 2.8.5."
+    },
+    {
+      "url": "https://ffmpeg.org/releases/ffmpeg-2.8.4.tar.xz",
+      "use": "Official signed FFmpeg 2.8.4 source archive used by the build."
+    },
+    {
+      "url": "https://nodejs.org/en/about/previous-releases",
+      "use": "Node.js support schedule; the runtime uses the supported 26.x LTS line."
+    },
+    {
+      "url": "https://www.npmjs.com/package/multer",
+      "use": "Maintained Multer 2.x release used for multipart uploads."
+    },
+    {
+      "url": "https://www.npmjs.com/package/mongodb",
+      "use": "Maintained MongoDB Node.js Driver 6.x release."
+    },
+    {
+      "url": "https://www.npmjs.com/package/playwright-core",
+      "use": "Maintained Playwright Core release used by the Chromium reviewer."
+    }
+  ],
+  "components": [
+    {
+      "name": "Node.js",
+      "version": "26.14.0",
+      "source": "https://nodejs.org/",
+      "license": "MIT",
+      "use": "Reconstructed Express application and bot controller."
+    },
+    {
+      "name": "MongoDB Community Server",
+      "version": "8.0.4",
+      "source": "https://www.mongodb.com/try/download/community",
+      "license": "SSPL",
+      "use": "Real document database and vulnerable OTP query semantics."
+    },
+    {
+      "name": "GraphQL.js",
+      "version": "16.15.0",
+      "source": "https://github.com/graphql/graphql-js",
+      "license": "MIT",
+      "use": "Real GraphQL parser, schema, resolvers and introspection."
+    },
+    {
+      "name": "AngularJS",
+      "version": "1.8.3",
+      "source": "https://github.com/angular/angular.js",
+      "license": "MIT",
+      "use": "Real browser template compiler; user-controlled profile names are intentionally compiled.",
+      "intentional_vulnerability": "AngularJS 1.8.3 is intentionally retained for the client-side template injection teaching stage; it is not a general-purpose production dependency."
+    },
+    {
+      "name": "FFmpeg",
+      "version": "2.8.4",
+      "source": "https://ffmpeg.org/releases/ffmpeg-2.8.4.tar.xz",
+      "commit": "644179e0d4155ae8f5ddd5c3f6bd003e2e13cf94",
+      "license": "LGPL-2.1-or-later",
+      "use": "Official FFmpeg 2.8.4 source release, verified with the upstream release-signing key; unmodified HLS demuxer with real concat/subfile protocols, independently verified by player acceptance.",
+      "affected_vulnerabilities": {
+        "ids": [
+          "CVE-2016-1897",
+          "CVE-2016-1898"
+        ],
+        "affected_range": "FFmpeg 2.x before 2.8.5",
+        "fixed_in": "2.8.5"
+      },
+      "tag": "n2.8.4",
+      "signature": {
+        "url": "https://ffmpeg.org/releases/ffmpeg-2.8.4.tar.xz.asc",
+        "signing_key_url": "https://ffmpeg.org/ffmpeg-devel.asc",
+        "signing_key_fingerprint": "FCF986EA15E6E293A5644F10B4322F04D67658D8",
+        "verification": "gpg --verify ffmpeg-2.8.4.tar.xz.asc ffmpeg-2.8.4.tar.xz"
+      },
+      "intentional_vulnerability": "FFmpeg 2.8.4 is intentionally retained as the vulnerable, unmodified upstream media parser required for the HLS file-read stage."
+    },
+    {
+      "name": "Chromium",
+      "version": "156.0.8078.129-1~deb12u1",
+      "source": "https://packages.debian.org/bookworm/chromium",
+      "license": "BSD-style and third-party notices",
+      "use": "Real target-local administrator review browser."
+    },
+    {
+      "name": "Nreport",
+      "version": "TTP reconstruction 0.1.0",
+      "source": "labs/overgraph/nreport/nreport.c",
+      "license": "Original TTP implementation",
+      "use": "Behavior-level reconstruction of the original custom reporting service's unchecked message-index pointer write and root-owned system() boundary; not the original upstream binary."
+    },
+    {
+      "name": "Express",
+      "version": "4.22.3",
+      "source": "https://expressjs.com/",
+      "license": "MIT",
+      "use": "Maintained Express 4 application server; Lab vulnerabilities are in application logic and intentionally vulnerable teaching components."
+    },
+    {
+      "name": "MongoDB Node.js Driver",
+      "version": "6.22.0",
+      "source": "https://github.com/mongodb/node-mongodb-native",
+      "license": "Apache-2.0",
+      "use": "Maintained MongoDB driver; preserves native query-operator behavior used by the OTP challenge."
+    },
+    {
+      "name": "AngularJS Route",
+      "version": "1.8.3",
+      "source": "https://github.com/angular/angular.js",
+      "license": "MIT",
+      "use": "AngularJS routing package, kept at the same version as the intentionally vulnerable AngularJS runtime."
+    },
+    {
+      "name": "bcryptjs",
+      "version": "3.0.3",
+      "source": "https://github.com/dcodeIO/bcrypt.js",
+      "license": "BSD-3-Clause",
+      "use": "Maintained password hashing library."
+    },
+    {
+      "name": "cookie-parser",
+      "version": "1.4.7",
+      "source": "https://github.com/expressjs/cookie-parser",
+      "license": "MIT",
+      "use": "Cookie parsing middleware."
+    },
+    {
+      "name": "jsonwebtoken",
+      "version": "9.0.3",
+      "source": "https://github.com/auth0/node-jsonwebtoken",
+      "license": "MIT",
+      "use": "JWT signing and verification."
+    },
+    {
+      "name": "Multer",
+      "version": "2.5.0",
+      "source": "https://github.com/expressjs/multer",
+      "license": "MIT",
+      "use": "Maintained multipart upload middleware; avoids unrelated 1.x upload denial-of-service advisories."
+    },
+    {
+      "name": "Playwright Core",
+      "version": "1.65.1",
+      "source": "https://github.com/microsoft/playwright",
+      "license": "Apache-2.0",
+      "use": "Maintained browser automation driver for the target-local Chromium administrator reviewer."
+    },
+    {
+      "name": "OpenSSH Server",
+      "version": "1:9.2p1-2+deb12u10",
+      "source": "https://packages.debian.org/bookworm/openssh-server",
+      "license": "BSD-style and third-party notices",
+      "use": "SSH server; host keys are generated uniquely at container startup."
+    },
+    {
+      "name": "Nginx",
+      "version": "1.22.1-9+deb12u12",
+      "source": "https://packages.debian.org/bookworm/nginx",
+      "license": "BSD-2-Clause",
+      "use": "Reverse proxy and virtual-host routing."
+    },
+    {
+      "name": "socat",
+      "version": "1.7.4.4-2",
+      "source": "https://packages.debian.org/bookworm/socat",
+      "license": "GPL-2.0-or-later",
+      "use": "Local-only PTY bridge to the Nreport service."
+    },
+    {
+      "name": "Tini",
+      "version": "0.19.0-1+b3",
+      "source": "https://github.com/krallin/tini",
+      "license": "MIT",
+      "use": "Container init and signal forwarding."
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.0.22-1~deb12u2",
+      "source": "https://www.openssl.org/",
+      "license": "Apache-2.0",
+      "use": "Runtime cryptographic utilities and per-instance secret generation."
+    }
+  ],
+  "reconstruction_boundaries": [
+    "The original OneGraph/Graph Management application source was not located in public repositories. The public business pages, SPA navigation and backend resolvers are reconstructed from observable routes, public writeups and exploit behavior; this is not a byte-identical original source tree.",
+    "The original machine exposes a Graph Management SPA with Dashboard, Inbox, Profile, Tasks and an /uploads page. The Admin Sign-in and Admin Console routes and private-notice record are TryToPwn teaching extensions. The existing SPA login is reused; no second user/password system is introduced.",
+    "The account Flag and Admin Console Flag are TryToPwn teaching milestones. The adminToken remains a dynamic per-instance credential and is never a Flag or Quiz answer.",
+    "The Nreport ELF is a target-specific behavior-level reconstruction from the public reverse-engineering evidence. It is compiled as a real non-PIE ELF and retains the unchecked message-index pointer dereference; it is not represented as the original upstream binary.",
+    "The reference hostnames are mapped to graph.trytopwn.test, internal.graph.trytopwn.test and internal-api.graph.trytopwn.test in the TryToPwn target; no source-platform hostname is required in player DNS."
+  ],
+  "runtime_domains": [
+    {
+      "hostname": "graph.trytopwn.test",
+      "role": "public company site and redirect",
+      "note": "TryToPwn training domain; mapped to the target IP by the player and to loopback inside the container."
+    },
+    {
+      "hostname": "internal.graph.trytopwn.test",
+      "role": "Graph Management SPA",
+      "note": "TryToPwn training domain; shares the .trytopwn.test cookie scope."
+    },
+    {
+      "hostname": "internal-api.graph.trytopwn.test",
+      "role": "GraphQL and application API",
+      "note": "TryToPwn training domain; shares the .trytopwn.test cookie scope."
+    }
+  ],
+  "security_review": {
+    "reviewed_on": "2026-12-09",
+    "policy": "Only AngularJS 1.8.3 and FFmpeg 2.8.4 are intentionally retained as vulnerable teaching components. Unrelated application and test dependencies use maintained versions.",
+    "runtime_node": "26.14.0 LTS",
+    "upload_middleware": "Multer 2.5.0; the vulnerable 1.x line is not used.",
+    "mongo_driver": "6.22.0; updates the previous 6.12.0 driver.",
+    "browser_automation": "Playwright 1.65.1; updates the previous 1.51.0 driver."
+  }
+}

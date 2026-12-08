@@ -1,0 +1,8 @@
+<div class="page-head"><div><h1>Video Uploads</h1><div class="muted">Submit a video for backend conversion.</div></div></div>
+<div class="panel form">
+  <div class="alert success" ng-if="notice">{{notice}}</div>
+  <div class="alert error" ng-if="error">{{error}}</div>
+  <p class="muted">Supported media files are queued for processing by the media service.</p>
+  <div class="field"><label for="video-file">Select video</label><input id="video-file" type="file" accept="video/*,.avi,.m3u8" onchange="angular.element(this).scope().chooseFile(this)"></div>
+  <button class="button" ng-click="upload()">Submit video</button>
+</div>

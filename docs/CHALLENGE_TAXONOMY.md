@@ -57,6 +57,7 @@
 | `SSTI` | Server-Side Template Injection | Server-Side Template Injection、Template Injection |
 | `XXE` | XML External Entity Injection | XXE Injection、XML External Entity |
 | `IDOR` | Insecure Direct Object References | BOLA、Insecure Direct Object Reference（本题库统一归 IDOR 筛选） |
+| `Open Redirect` | Client-side or server-side redirection to an untrusted destination | Open Redirection、Unvalidated Redirects and Forwards |
 | `Mass Assignment` | Mass Assignment Vulnerabilities（服务端将未授权的请求字段批量绑定到对象属性） | Mass Assignment |
 | `Path Traversal` | Path Traversal | Directory Traversal、路径遍历 |
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
@@ -130,3 +131,7 @@ Race 使用同一套 Lab 镜像，拆分为两个不同学习目标：
 |---|---|
 | `Password Cracking` | 真实离线密码哈希恢复是该 Challenge 的独立考核环节。 |
 | `Credential Reuse` | 已发现的凭据或口令在另一身份/服务边界被复用，且该行为参与实际攻击链。 |
+| `Memory Corruption` | 原生程序中的越界访问、无效指针读写或内存布局破坏构成实际考核的权限边界。具体根因仍须在 Writeup 中映射到对应 CWE。 |
+
+
+**新增名称的依据：** `Open Redirect` 对应 OWASP Web Security Testing Guide 的 Client-side URL Redirect（WSTG-CLNT-04），见 [OWASP WSTG Stable](https://owasp.github.io/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/11-Client-side_Testing/04-Testing_for_Client-side_URL_Redirect)。`Memory Corruption` 是非 Web 原生程序训练的宽泛筛选名；具体缺陷仍须依据实际读写行为映射 CWE，例如 [CWE-119](https://cwe.mitre.org/data/definitions/119.html) 和 [CWE-787](https://cwe.mitre.org/data/definitions/787.html)，不得以宽泛标签代替根因分析。

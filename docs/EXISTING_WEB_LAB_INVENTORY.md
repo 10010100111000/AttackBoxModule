@@ -9,22 +9,22 @@
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **66 台 Lab**
+- **67 台 Lab**
 - **30 台统一 E2E 通过**
-- **31 台专用完整攻击链 CI 通过**
+- **32 台专用完整攻击链 CI 通过**
 - **3 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
-- **35 个精选知识点/场景变体：16 个已完成、0 个进行中、19 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：61 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
+- 旧字段 `lab_ci_status`：62 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **61 / 64 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **62 / 65 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
-- **80 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **176 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 23 / 31 个主题。
+- **86 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
+- **185 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -99,6 +99,8 @@
 | Yummy | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789) | 单一 Linux Docker 目标；预约日历路径遍历、RSA 弱因子恢复与 RS256 管理员 JWT、管理员 SQL 注入与 MySQL FILE、mysql cron、www-data 备份、Mercurial 凭据恢复、QA SSH、dev hook 和 sudo rsync SetUID；四枚版本化 Flag 均由独立玩家端取得。 |
 
 | Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [1.1.0 三 Flag / 七问答独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → 受保护文件系统设置中的真实 MinIO S3 Secret Key（CMS Admin Flag）→ internal Bucket 加密 SSH 私钥 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两道 Challenge 合计 3 枚独立 Flag、7 道问答；1.1.0 独立玩家完整攻击链 E2E 通过。未发布 GHCR。 |
+| OverGraph | [四阶段完整玩家攻击链与浏览器业务回归](https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253) | 单一 Linux Docker 目标；GraphQL API Explorer / NoSQL OTP → 私有 Inbox → Chromium 浏览器链与 Operations Review → FFmpeg 2.8.4 HLS 文件读取 → SSH User → Nreport Root。四枚版本化 Flag 均由独立非 root 玩家端取得；四道 Challenge 为累计 Flag。员工注册/登录、Profile 持久化、Tasks、Inbox、Admin 公告创建/删除、Reports、Uploads、Media Management 均通过浏览器回归；双实例凭据隔离及重启持久性通过。镜像 434,039,205 bytes，稳态内存 423.2 MiB / 198 PIDs。Admin Console 与 Nreport 重建边界已记录。 |
+
 ## 其余 main Lab
 
 | Lab | PR / CI | 状态 | 说明 |
@@ -124,7 +126,7 @@
 
 ## 下一步
 
-**当前 catalog 共 65 台 Lab，63 台具备相应 E2E 通过证据（30 台统一、30 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
+**当前 catalog 共 67 台 Lab，65 台具备相应 E2E 通过证据（30 台统一、32 台专用完整链、3 台专用分阶段），其余 2 台待完成：Underpass（完整发现链）与 Strutted（连续攻击链）。Titanic 0.2.0 的 Archive、Gitea、User、Root 四阶段已通过独立玩家 E2E；PR #257 已合并，main 合并后 E2E 复验通过。Sau 的 E2E 只覆盖明确交付的 User 阶段，不包含原机 Root 阶段。**
 
 ## Race 发布门槛
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_on": "2026-12-08",
+  "updated_on": "2026-12-09",
   "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
@@ -2566,6 +2566,88 @@
       "publication_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47426870242"
     },
     {
+      "id": "overgraph",
+      "path": "labs/overgraph",
+      "track": "web",
+      "provisional_difficulty": "hard",
+      "primary_category": "graphql",
+      "secondary_categories": [
+        "nosql",
+        "xss",
+        "csrf",
+        "dom_vulnerabilities",
+        "ssrf",
+        "file_read",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "graphql.introspection",
+        "graphql.idor",
+        "nosql.operator-auth-bypass",
+        "xss.client-template",
+        "dom_vulnerabilities.client-template",
+        "csrf.xss-combination",
+        "dom_vulnerabilities.open-redirect",
+        "ssrf.basic",
+        "file_read.wrapper-abuse"
+      ],
+      "implemented_skills": [
+        "graphql.introspection",
+        "graphql.idor",
+        "nosql.operator-auth-bypass",
+        "xss.client-template",
+        "dom_vulnerabilities.client-template",
+        "csrf.xss-combination",
+        "dom_vulnerabilities.open-redirect",
+        "ssrf.basic",
+        "file_read.wrapper-abuse"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "One Linux Docker target with four cumulative Challenges and four versioned Flags. The independent player E2E verifies GraphQL introspection and cross-user task enumeration, native MongoDB OTP operator behavior, the real Chromium redirect/CSRF/AngularJS template chain, the Admin Console frontend, FFmpeg 2.8.4 HLS local-file disclosure, OpenSSH User access and the localhost-only Nreport Root stage. The Admin Console and Account/Admin Flags are TryToPwn teaching extensions; Nreport is a documented behavior-level reconstruction. The four Challenge manifests cumulatively repeat earlier Flag objectives. Post-main-sync full acceptance CI #48174360253 passed: independent four-Flag player path, authorization controls, normal employee/admin browser regression, restart persistence and release consistency. No privileged container, host mounts, Docker socket or container escape. Target image 434039205 bytes; runtime 423.2 MiB / 198 PIDs. No GHCR publication.",
+      "variant_profile": {
+        "technology": "Debian Bookworm, Node.js 26.14.0, MongoDB 8.0.4, GraphQL.js 16.15.0, AngularJS 1.8.3, FFmpeg 2.8.4, Chromium 156.0.8078.129 and OpenSSH 9.2p1",
+        "initial_discovery": "Public company portal and internal Graph Management SPA with a live GraphQL API Explorer and schema introspection",
+        "key_constraint_or_mechanism": "Native MongoDB OTP query semantics; cross-origin browser review flow; AngularJS client-template compilation; FFmpeg HLS concat/subfile file access; localhost-only Nreport service",
+        "attack_path": "GraphQL introspection and OTP bypass -> private Inbox Flag -> browser review and Admin Console Flag -> FFmpeg SSH-key recovery -> SSH User Flag -> Nreport -> target-container Root Flag",
+        "incremental_learning_value": "A connected hard Web-to-Linux scenario covering GraphQL introspection and resolver authorization, NoSQL operator semantics, browser-origin boundaries, AngularJS CSTI, media-parser SSRF/local file disclosure, SSH pivoting and a native memory-corruption boundary.",
+        "confidence": "Dedicated isolated non-root player E2E passed all four versioned Flags and authorization negative controls; exact vulnerable FFmpeg source and reconstruction boundaries are locked."
+      },
+      "skill_mapping_stage": "independent_four_flag_player_path_and_authorization_negative_controls_passed",
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/overgraph.yml",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48174360253",
+      "e2e_ci_commit": "b13077546930aa6711f697eebe49d2f0d07bb908",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/overgraph.yml",
+      "challenge_slugs": [
+        "challenges/overgraph-account/Account Registration.md",
+        "challenges/overgraph-operations-review/Operations Review.md",
+        "challenges/overgraph-media-processing/Media Processing.md",
+        "challenges/overgraph-system-integrity/System Integrity.md"
+      ],
+      "challenge_categories": {
+        "challenges/overgraph-account/Account Registration.md": "Web Security",
+        "challenges/overgraph-operations-review/Operations Review.md": "Web Security",
+        "challenges/overgraph-media-processing/Media Processing.md": "Web Security",
+        "challenges/overgraph-system-integrity/System Integrity.md": "Linux Privilege Escalation"
+      },
+      "release_version": "0.1.0",
+      "release_manifest": "labs/overgraph/flags/releases/0.1.0.json",
+      "image_size_bytes": 434039205,
+      "runtime_memory_mib": 423.2,
+      "runtime_pids": 198
+    },
+    {
       "id": "pebbles",
       "path": "labs/pebbles",
       "track": "web",
@@ -4189,13 +4271,18 @@
       "required_skill_coverage": [
         "graphql.idor"
       ],
-      "status": "planned",
-      "candidate_status": "research_required",
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "真实 Resolver 对对象和角色的校验",
-      "candidate_options": [],
-      "objective": "真实 Resolver 对对象和角色的校验"
+      "candidate_options": [
+        "overgraph"
+      ],
+      "objective": "真实 Resolver 对对象和角色的校验",
+      "selected_candidate": "overgraph",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "OverGraph passed an isolated non-root player E2E covering this exact learning objective. Only skills directly asserted by the player test are mapped as validated."
     },
     {
       "id": "web-cache-poisoning",
@@ -4431,6 +4518,117 @@
       "selected_candidate": "intense",
       "note": "Intense Web-only reconstruction is complete: SQLite conditional-error oracle, SHA-256 length-extension session forgery, authenticated log traversal and exact Web Flag all passed the current unified E2E. No SNMP, SSH pivot, native binary, Root or Worker scope.",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46028110921"
+    },
+    {
+      "id": "graphql-introspection",
+      "priority": 38,
+      "difficulty": "beginner",
+      "track": "web_focus",
+      "primary_category": "graphql",
+      "required_skill_coverage": [
+        "graphql.introspection"
+      ],
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
+      "scope": "repeatable_skill_variant_requirement",
+      "one_to_many_allowed": true,
+      "scenario_variant_focus": "真实 GraphQL Playground / introspection query / schema visualization 与 API 面枚举",
+      "candidate_options": [
+        "overgraph"
+      ],
+      "objective": "发现 GraphQL 端点，执行 schema introspection 并据真实类型、Query、Mutation 建立 API 攻击面",
+      "selected_candidate": "overgraph",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "OverGraph passed an isolated non-root player E2E covering this exact learning objective. Only skills directly asserted by the player test are mapped as validated."
+    },
+    {
+      "id": "xss-client-template",
+      "priority": 39,
+      "difficulty": "intermediate",
+      "track": "web_focus_or_integrated",
+      "primary_category": "xss",
+      "required_skill_coverage": [
+        "xss.client-template",
+        "dom_vulnerabilities.client-template"
+      ],
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
+      "scope": "repeatable_skill_variant_requirement",
+      "one_to_many_allowed": true,
+      "scenario_variant_focus": "真实 AngularJS 客户端模板表达式在受害者浏览器中的执行；区别于服务端 SSTI 与普通 DOM sink",
+      "candidate_options": [
+        "overgraph"
+      ],
+      "objective": "识别并利用客户端模板注入，在真实 Chromium 中证明脚本执行与跨用户影响",
+      "selected_candidate": "overgraph",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "OverGraph passed an isolated non-root player E2E covering this exact learning objective. Only skills directly asserted by the player test are mapped as validated."
+    },
+    {
+      "id": "csrf-xss-combination",
+      "priority": 36,
+      "difficulty": "advanced",
+      "track": "advanced_web",
+      "primary_category": "csrf",
+      "required_skill_coverage": [
+        "csrf.xss-combination"
+      ],
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
+      "scope": "repeatable_skill_variant_requirement",
+      "one_to_many_allowed": true,
+      "scenario_variant_focus": "Open Redirect / JavaScript URL 与 CSRF 组合，真实受害者浏览器携带会话执行 GraphQL 状态变更",
+      "candidate_options": [
+        "overgraph"
+      ],
+      "objective": "证明跨站浏览器上下文如何组合 Open Redirect、CSRF 与客户端脚本影响",
+      "selected_candidate": "overgraph",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "OverGraph passed an isolated non-root player E2E covering this exact learning objective. Only skills directly asserted by the player test are mapped as validated."
+    },
+    {
+      "id": "dom-open-redirect",
+      "priority": 37,
+      "difficulty": "intermediate",
+      "track": "web_focus",
+      "primary_category": "dom_vulnerabilities",
+      "required_skill_coverage": [
+        "dom_vulnerabilities.open-redirect"
+      ],
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
+      "scope": "repeatable_skill_variant_requirement",
+      "one_to_many_allowed": true,
+      "scenario_variant_focus": "客户端读取 location.search 并传入 window.location.replace 的 DOM-based open redirect",
+      "candidate_options": [
+        "overgraph"
+      ],
+      "objective": "从前端 JavaScript source/sink 数据流识别并验证 DOM-based open redirect",
+      "selected_candidate": "overgraph",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "OverGraph passed an isolated non-root player E2E covering this exact learning objective. Only skills directly asserted by the player test are mapped as validated."
+    },
+    {
+      "id": "file-read-wrapper-ffmpeg",
+      "priority": 40,
+      "difficulty": "advanced",
+      "track": "web_focus_or_integrated",
+      "primary_category": "file_read",
+      "required_skill_coverage": [
+        "file_read.wrapper-abuse"
+      ],
+      "status": "done",
+      "candidate_status": "lab_ci_verified",
+      "scope": "repeatable_skill_variant_requirement",
+      "one_to_many_allowed": true,
+      "scenario_variant_focus": "真实 FFmpeg HLS concat/subfile 协议组合，通过媒体处理路径读取本地 SSH 私钥；需证明真实文件协议行为与直接读取不可达",
+      "candidate_options": [
+        "overgraph"
+      ],
+      "objective": "理解媒体解析器如何组合远程播放列表与本地文件协议，并通过真实处理服务验证本地文件读取边界",
+      "selected_candidate": "overgraph",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/48144082219",
+      "note": "OverGraph passed an isolated non-root player E2E covering this exact learning objective. Only skills directly asserted by the player test are mapped as validated."
     }
   ],
   "skills_catalog": "catalog/web-competencies.json",

@@ -1,0 +1,13 @@
+FROM python:3.12-bookworm
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      chromium openssh-client binutils ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir playwright==1.65.1 paramiko==3.5.1 requests==2.32.3
+WORKDIR /opt/test
+COPY tests/player_e2e.py /opt/test/player_e2e.py
+COPY tests/ui_smoke.py /opt/test/ui_smoke.py
+COPY flags/releases/0.1.0.json /opt/test/manifest.json
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium
+CMD ["python", "/opt/test/player_e2e.py"]
