@@ -36,7 +36,7 @@ RUN apt-get update \
  && groupadd --gid 1006 sitefiles \
  && groupadd --gid 1007 reviewbot \
  && groupadd --gid 1008 ftpvirtual \
- && getent group ftp >/dev/null || groupadd --system ftp \
+ && (getent group ftp >/dev/null || groupadd --system ftp) \
  && useradd --uid 1000 --gid isaac --create-home --home-dir /home/isaac --shell /bin/bash --groups admins,ftp,sitefiles isaac \
  && useradd --uid 1004 --gid hank --create-home --home-dir /home/hank --shell /bin/bash --groups admins,sitefiles hank \
  && useradd --system --home-dir /srv/ftp --create-home --shell /usr/sbin/nologin --gid ftp ftpadm \

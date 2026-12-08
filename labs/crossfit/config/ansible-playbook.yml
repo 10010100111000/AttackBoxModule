@@ -1,0 +1,12 @@
+---
+- name: Add a deployment account to the club hosts
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Create hank and add the operations group
+      ansible.builtin.user:
+        name: hank
+        shell: /bin/bash
+        password: '$6$e20D6nUeTJOIyRio$A777Jj8tk5.sfACzLuIqqfZOCsKTVCfNEQIbH79nZf09mM.Iov/pzDCE8xNZZCM9MuHKMcjqNUd8QUEzC1CZG/'
+        groups: admins
+        append: true
