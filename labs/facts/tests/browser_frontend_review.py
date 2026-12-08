@@ -43,9 +43,16 @@ def main():
 
         response = page.goto(BASE + "/", wait_until="networkidle")
         assert response and response.status == 200
-        assert "Curiosity, one fact at a time" in page.locator("body").inner_text()
+        home_text = page.locator("body").inner_text()
+        assert "Curiosity, one fact at a time" in home_text
+        assert "About Facts" in home_text and "Editorial Desk" in home_text
+        assert "Contributor login" in home_text and "Create an account" in home_text
+        assert "MY BUNKER" not in home_text
+        assert "Madrid, Spain" not in home_text
+        assert "Dribbble" not in home_text and "About Theme" not in home_text
+        assert "How We Verify a Claim" in home_text and "Sample Post" not in home_text
         page.screenshot(path=str(OUT / "facts-public-home.png"), full_page=True)
-        checks.append("Public Facts home renders its real Camaleon CMS content")
+        checks.append("Public Facts home uses the real Camaleon theme with Facts editorial footer and non-demo content")
 
         styles = page.locator('link[rel="stylesheet"]').evaluate_all(
             "(items) => items.filter(item => item.href.includes(location.host)).map(item => !!item.sheet)"
