@@ -21,6 +21,10 @@ Map that hostname to the target IP in the player's hosts file. The remaining vir
 
 The FTP certificate is self-signed for ftp.trytopwn.test. Use an FTPS client that supports explicit TLS and trust the certificate for the isolated lab, or disable certificate verification only for this target.
 
+## Developer provenance and runtime boundary
+
+The repository-only [source lock](SOURCE-LOCK.md) records behavior references, exact reused package versions, licenses and reconstruction boundaries. It is not copied into the target image or player-facing Challenge material. The runtime also restricts SQL seed data, bootstrap and health-check scripts, reviewer source and flag seed files; the E2E checks these permissions from both `www-data` and `hank`.
+
 ## Local build
 
 ~~~sh
@@ -42,4 +46,4 @@ The Lab is one Linux Docker target. Apache/PHP, MariaDB, vsftpd, OpenSSH, cron, 
 
 ## Acceptance
 
-The Lab is not complete until the target image builds, health checks pass, ordinary business workflows are tested, all three independent Flag stages are obtained by a separate non-root attacker over player-accessible interfaces, the versioned Manifest matches the target seed files and all Challenge answers, and generated Challenge writeups match the Lab master. No Worker deployment or GHCR publication is claimed by this README.
+The Lab is not complete until the target image builds, health checks pass, ordinary business workflows are tested, all three independent Flag stages are obtained by a separate non-root attacker over player-accessible interfaces, the versioned Manifest matches the target seed files and all Challenge answers, generated Challenge writeups match the Lab master, and internal source/seed artifacts are unreadable by the player service and ordinary user. No Worker deployment or GHCR publication is claimed by this README.

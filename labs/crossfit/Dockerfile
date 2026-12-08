@@ -88,11 +88,15 @@ COPY --from=dbmsg-build /dbmsg /bin/dbmsg
 COPY flags/web.txt /opt/crossfit/flags/web.txt
 COPY flags/user.txt /opt/crossfit/flags/user.txt
 COPY flags/root.txt /opt/crossfit/flags/root.txt
-COPY SOURCE-LOCK.md /opt/crossfit/SOURCE-LOCK.md
 
 RUN set -eu; \
     a2ensite crossfit; \
-    chmod 0755 /opt/crossfit/scripts/entrypoint.sh /opt/crossfit/scripts/healthcheck.sh /opt/crossfit/bot/review.py; \
+    chown root:root /opt/crossfit/scripts /opt/crossfit/sql /opt/crossfit/flags; \
+    chmod 0700 /opt/crossfit/scripts /opt/crossfit/sql /opt/crossfit/flags; \
+    chmod 0700 /opt/crossfit/scripts/entrypoint.sh /opt/crossfit/scripts/healthcheck.sh; \
+    chown root:root /opt/crossfit/sql/init.sql; chmod 0600 /opt/crossfit/sql/init.sql; \
+    chown reviewbot:reviewbot /opt/crossfit/bot /opt/crossfit/bot/review.py; \
+    chmod 0700 /opt/crossfit/bot; chmod 0400 /opt/crossfit/bot/review.py; \
     chown -R root:sitefiles /var/www/gym; \
     find /var/www/gym -type d -exec chmod 0750 {} \;; \
     find /var/www/gym -type f -exec chmod 0640 {} \;; \

@@ -1,9 +1,37 @@
-FROM debian:bookworm-slim
-ENV DEBIAN_FRONTEND=noninteractive HOME=/tmp
+FROM debian:bookworm-slim AS john-build
+ARG JOHN_COMMIT=a83fc6f5a6a47293cb0eeb9d2ed15f66beafc5a3
+ENV DEBIAN_FRONTEND=noninteractive
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      ca-certificates curl python3 openssh-client sshpass john \
+      ca-certificates curl build-essential pkg-config libssl-dev zlib1g-dev libcrypt-dev \
  && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /src \
+ && curl -fsSL "https://github.com/openwall/john/archive/${JOHN_COMMIT}.tar.gz" -o /tmp/john.tar.gz \
+ && tar -xzf /tmp/john.tar.gz --strip-components=1 -C /src \
+ && rm -f /tmp/john.tar.gz
+
+WORKDIR /src/src
+RUN ./configure --disable-openmp \
+ && make -s clean \
+ && make -sj2 \
+ && ../run/john --list=formats | tr ', ' '\n' | grep -Fxq 'sha512crypt'
+
+FROM debian:bookworm-slim
+ENV DEBIAN_FRONTEND=noninteractive HOME=/tmp JOHN=/usr/local/share/john
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl python3 openssh-client sshpass libssl3 zlib1g libcrypt1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /usr/local/share/john
+
+COPY --from=john-build /src/run/john /usr/local/bin/john
+COPY --from=john-build /src/run/*.conf /usr/local/share/john/
+COPY --from=john-build /src/doc/LICENSE /usr/share/doc/john/LICENSE
+RUN john --list=formats | tr ', ' '\n' | grep -Fxq 'sha512crypt'
+
 COPY e2e.py /opt/e2e.py
 COPY wordlist.txt /opt/wordlist.txt
 RUN chmod 0444 /opt/e2e.py /opt/wordlist.txt
