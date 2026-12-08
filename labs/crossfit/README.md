@@ -17,7 +17,7 @@ Map that hostname to the target IP in the player's hosts file. The remaining vir
 | HTTP | TCP/80 | Public IronPulse site; internal virtual hosts are local-only |
 | Explicit FTPS | TCP/21 | Requires AUTH TLS and protected data connections |
 | FTPS passive data | TCP/60000-60010 | Limited passive range |
-| OpenSSH | TCP/22 | Hank and root key authentication |
+| OpenSSH | TCP/22 | Hank password and root public-key authentication |
 
 The FTP certificate is self-signed for ftp.trytopwn.test. Use an FTPS client that supports explicit TLS and trust the certificate for the isolated lab, or disable certificate verification only for this target.
 
