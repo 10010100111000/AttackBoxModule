@@ -1,4 +1,4 @@
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 * * * * * isaac /usr/bin/php /home/isaac/send_updates/send_updates.php
-* * * * * root sleep 1; /bin/dbmsg > /var/log/crossfit/dbmsg.log 2>&1
+* * * * * root sleep 1; /bin/dbmsg

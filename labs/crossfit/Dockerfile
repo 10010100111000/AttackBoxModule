@@ -118,7 +118,6 @@ RUN set -eu; \
     chown root:root /opt/crossfit/flags/root.txt /opt/crossfit/flags/user.txt /opt/crossfit/flags/web.txt; \
     chmod 0600 /opt/crossfit/flags/root.txt /opt/crossfit/flags/user.txt /opt/crossfit/flags/web.txt; \
     touch /var/log/crossfit/review.log; chown reviewbot:reviewbot /var/log/crossfit/review.log; \
-    touch /var/log/crossfit/dbmsg.log; chown root:root /var/log/crossfit/dbmsg.log; chmod 0600 /var/log/crossfit/dbmsg.log; \
     php -l /var/www/gym/blog-single.php; \
     php -l /var/www/ftp/public/bootstrap.php; \
     php -l /home/isaac/send_updates/send_updates.php; \
