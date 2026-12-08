@@ -1,6 +1,6 @@
 # CrossFit — IronPulse Performance Club
 
-**Status: implementation and independent player E2E complete; documentation and PR review in progress.** This is a TryToPwn reconstruction built around publicly documented behavior. It is not an official VM or image.
+**Status: implementation, independent player E2E and documentation checks complete; ready for PR review.** This is a TryToPwn reconstruction built around publicly documented behavior. It is not an official VM or image.
 
 ## Player-facing entry
 
@@ -44,7 +44,7 @@ Add gym.trytopwn.test to the player's hosts file, pointing to the target IP. Int
 
 ## Acceptance evidence
 
-GitHub Actions [CrossFit independent player E2E #33](https://github.com/10010100111000/AttackBoxModule/actions/runs/48159595406) passed on commit a619ec9. One isolated target instance completed the independent non-root player path:
+GitHub Actions [CrossFit independent player E2E #36](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735877) passed on commit 5e17602. The independent non-root player completed the full path against one isolated target instance. The earlier clean-runtime run [#34](https://github.com/10010100111000/AttackBoxModule/actions/runs/48163950912) also passed after temporary root-cron diagnostics were removed:
 
 1. Public business routes and normal form submissions.
 2. Target-local Chromium review and credentialed CORS account creation.
@@ -55,13 +55,10 @@ GitHub Actions [CrossFit independent player E2E #33](https://github.com/10010100
 7. Real php-shellcommand 1.6.0 argument injection as isaac.
 8. Root cron archive symlink write, SSH root authentication and Root Flag verification.
 
-The CI target image measured 404,056,402 bytes (about 385.2 MiB). The final runtime observation was approximately 303.9 MiB with 152 PIDs under the 1 GiB CI memory limit. The workflow also verified the immutable release manifest and progressive Challenge answers.
+The final CI target image measured 404,056,263 bytes (about 385.2 MiB). The final runtime observation was approximately 305 MiB with 152 PIDs under the 1 GiB CI memory limit. The workflow verified the immutable release manifest and progressive Challenge answers. [Lab Writeup consistency #371](https://github.com/10010100111000/AttackBoxModule/actions/runs/48164735253) also passed: all three generated Challenge writeups match the Lab master.
 
 The Lab is one Linux Docker target. Apache/PHP, MariaDB, vsftpd, OpenSSH, cron, Chromium review and the local archive utility share the same target network namespace. There is no privileged container, Docker socket, host mount, host namespace sharing or container escape.
 
-## Remaining release work
+## Release boundary
 
-- Keep the Lab master writeup and generated Challenge writeups synchronized.
-- Complete content, terminology, difficulty and spoiler review.
-- Run the writeup-consistency workflow and the full independent player E2E on the final PR commit.
-- Create one complete PR after review. No Worker deployment, GHCR publication or production rollout is claimed.
+Content, terminology, difficulty, spoiler review, generated writeups and the independent player path have been checked on the current branch. The remaining action is one consolidated PR and its PR-triggered CI review. No Worker deployment, GHCR publication or production rollout is claimed.
