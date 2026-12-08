@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /tests
 COPY tests/smoke.py /tests/smoke.py
 COPY tests/player-privilege-e2e.py /tests/player-privilege-e2e.py
+COPY tests/player-xss-browser-e2e.py /tests/player-xss-browser-e2e.py
 COPY tests/wordlist-mini.txt /tests/wordlist-mini.txt
 COPY flags/releases/0.1.0.json /tests/manifest.json
 CMD ["python3", "/tests/smoke.py"]
