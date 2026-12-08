@@ -62,4 +62,4 @@ CREATE TABLE IF NOT EXISTS accounts (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO accounts (username, pass, active)
-VALUES ('ftpadm', 'd33032bff3fae96042bfe74afdefccd4', 1);
+VALUES ('ftpadm', 'e504e5365d367e542f45c770da50e2ab', 1);

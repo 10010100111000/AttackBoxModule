@@ -37,7 +37,7 @@ def main() -> None:
     options.add_argument("--user-data-dir=/var/lib/reviewbot/profile")
     driver = webdriver.Chrome(service=Service("/usr/bin/chromedriver"), options=options)
     driver.set_page_load_timeout(18)
-    READY.touch()
+    READY.write_text("ready\n", encoding="utf-8")
     log("local Chromium review process ready")
 
     try:
@@ -58,7 +58,7 @@ def main() -> None:
                     log("review failed: " + type(exc).__name__)
                 finally:
                     claimed.unlink(missing_ok=True)
-            READY.touch()
+            READY.write_text("ready\n", encoding="utf-8")
             time.sleep(1)
     finally:
         driver.quit()
