@@ -3,7 +3,7 @@ name: Guardian Lab engineering smoke
 on:
   push:
     branches:
-      - "lab/guardian-*"
+      - lab/guardian-release-prep
     paths:
       - "labs/guardian/**"
       - ".github/workflows/guardian-smoke.yml"
@@ -80,6 +80,9 @@ jobs:
 
       - name: Run independent normal-business smoke
         run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci
+
+      - name: Run lecturer course data-isolation regression
+        run: docker run --rm --network guardian-ci -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/lecturer-scope-smoke.py
 
       - name: Run independent stored-XSS browser execution smoke
         run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/player-xss-browser-e2e.py

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph | OneGraph Solutions</title>
+  <link rel="stylesheet" href="/graph-assets/graph.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">onegraph<span>.</span></a>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#company">Company</a>
+      <a href="mailto:hello@graph.trytopwn.test">Contact</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">DATA. PEOPLE. PROGRESS.</div>
+      <h1>Make your data<br><span>work together.</span></h1>
+      <p>OneGraph helps teams connect the information they need to make better decisions. Bring your projects, people and operational data into one clear workspace.</p>
+      <a class="primary" href="http://internal.graph.trytopwn.test/">Open Management Portal</a>
+    </section>
+    <section class="metrics" id="services">
+      <div><strong>24/7</strong><span>service monitoring</span></div>
+      <div><strong>3.2M</strong><span>records connected</span></div>
+      <div><strong>99.9%</strong><span>platform availability</span></div>
+    </section>
+    <section class="content" id="company">
+      <div>
+        <div class="eyebrow">OUR APPROACH</div>
+        <h2>One workspace.<br>Clearer operations.</h2>
+      </div>
+      <p>Our teams build practical tools for project coordination, reporting and media workflows. Customers can use the management portal to review tasks, exchange messages and keep their profile information current.</p>
+    </section>
+  </main>
+  <footer>© 2026 OneGraph Solutions · <a href="mailto:hello@graph.trytopwn.test">hello@graph.trytopwn.test</a></footer>
+  <script>
+    // The original public portal forwards a query-supplied destination without
+    // validating its scheme. This is the reflective redirect used by the lab.
+    const destination = new URLSearchParams(window.location.search).get('redirect');
+    if (destination) window.location.replace(destination);
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "trytopwn/ironpulse-newsletter-worker",
+  "description": "IronPulse newsletter dispatch worker",
+  "type": "project",
+  "require": {
+    "php": ">=7.4",
+    "mikehaertl/php-shellcommand": "1.6.0"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2.0"
+    }
+  }
+}

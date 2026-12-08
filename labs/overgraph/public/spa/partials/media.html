@@ -1,0 +1,14 @@
+<div class="page-head"><div><h1>Media Management</h1><div class="muted">Review uploads and submit new media for conversion.</div></div></div>
+<div class="panel form">
+  <div class="alert success" ng-if="notice">{{notice}}</div>
+  <div class="alert error" ng-if="error">{{error}}</div>
+  <div class="field"><label for="media-file">Select media file</label><input id="media-file" type="file" accept="video/*,.avi,.m3u8" onchange="angular.element(this).scope().chooseFile(this)"></div>
+  <button class="button" ng-click="upload()">Upload media</button>
+</div>
+<div class="panel">
+  <h2>Recent submissions</h2>
+  <table class="table"><thead><tr><th>Filename</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody><tr ng-repeat="item in uploads"><td>{{item.filename}}</td><td><span class="badge">{{item.status}}</span></td><td>{{item.createdAt | date:'medium'}}</td></tr></tbody>
+  </table>
+  <div class="empty" ng-if="!uploads.length">No media has been submitted.</div>
+</div>

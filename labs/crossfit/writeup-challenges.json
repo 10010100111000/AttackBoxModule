@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "crossfit-web": [
+      "web-flag"
+    ],
+    "crossfit-user": [
+      "web-flag",
+      "user-flag"
+    ],
+    "crossfit-root": [
+      "web-flag",
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}

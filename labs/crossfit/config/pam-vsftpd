@@ -1,0 +1,2 @@
+auth required pam_mysql.so user=ftpdb passwd=FtpDb-2026! host=localhost db=ftphosting table=accounts usercolumn=username passwdcolumn=pass crypt=3
+account required pam_mysql.so user=ftpdb passwd=FtpDb-2026! host=localhost db=ftphosting table=accounts usercolumn=username passwdcolumn=pass crypt=3

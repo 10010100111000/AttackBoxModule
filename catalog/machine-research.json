@@ -68,10 +68,11 @@
         "Medium": 125
       },
       "by_status": {
-        "candidate_recorded": 84,
+        "candidate_recorded": 83,
         "not_reviewed": 210,
         "existing_lab": 46,
-        "e2e_passed_pending_merge": 1
+        "e2e_passed_pending_merge": 1,
+        "implementation_in_progress": 1
       }
     },
     "offsec_pg_linux": {
@@ -102,8 +103,8 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "await_user_selection",
-    "note": "Principal full-chain extension and Facts 1.1.0 have passed their current independent-player E2E and are awaiting their consolidated PRs. Facts 1.1.0 adds the CMS Admin S3 credential Flag and seven knowledge questions. No next Lab is selected until the active PRs are merged.",
+    "recommended_next": "overgraph",
+    "note": "OverGraph's post-main-sync full acceptance passed in CI #48174360253, including the four-Flag player path, normal browser UI regression, authorization controls and restart/instance isolation. The next delivery step is one consolidated PR; no main merge or GHCR publication has occurred.",
     "items": [
       {
         "platform": "htb",
@@ -5978,18 +5979,17 @@
       },
       {
         "id": "overgraph",
-        "name": "Overgraph",
-        "platform": "htb",
+        "name": "OverGraph",
         "os": "Linux",
         "difficulty": "Hard",
         "release_date": "30 Apr 2022",
-        "status": "not_reviewed",
+        "status": "e2e_passed_pending_merge",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected on 2026-12-08 for Web-coverage priority. Source-backed areas: GraphQL introspection, NoSQL OTP operator bypass, AngularJS CSTI, DOM open redirect, CSRF/XSS chain, FFmpeg HLS SSRF/local-file read. Four fixed Flags: account, admin_console, user, root. The dynamic adminToken is only a credential, never a Flag. The Admin Console and private Operations Review record are documented TryToPwn teaching extensions; Nreport is a behavior-level target binary reconstruction. Post-main-sync full acceptance CI #48174360253 passed on b13077546930aa6711f697eebe49d2f0d07bb908: all four independent player Flags, authorization negative controls, normal employee/admin UI regression, independent instance credentials and restart persistence. One consolidated PR is pending; no GHCR publication.",
         "tags": [
           "wfuzz",
           "vhosts",
@@ -5998,7 +5998,7 @@
           "angularjs",
           "otp",
           "nosql-injection",
-          "graphql-playground",
+          "graphql-api-explorer",
           "graphql-voyager",
           "local-storage",
           "csti",
@@ -6016,8 +6016,7 @@
           "gdb",
           "youtube",
           "pwntools"
-        ],
-        "writeup_url": "https://0xdf.gitlab.io/2022/08/06/htb-overgraph.html"
+        ]
       },
       {
         "id": "late",
@@ -13615,7 +13614,7 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": null,
+  "selected_next_new_lab": "overgraph",
   "active_lab": {
     "id": "principal",
     "branch": "lab/htb-principal-full-chain",

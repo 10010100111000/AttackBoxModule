@@ -1,0 +1,12 @@
+<div class="page-head"><div><h1>Profile</h1><div class="muted">Update the details shown in your workspace.</div></div></div>
+<div class="muted" ng-if="loading">Loading profile...</div>
+<div class="alert error" ng-if="error && !loading">{{error}}</div>
+<div class="panel form" ng-if="!loading && user">
+  <div class="alert success" ng-if="notice">{{notice}}</div>
+  <div class="alert error" ng-if="error">{{error}}</div>
+  <div class="field"><label>Username</label><input ng-value="user.username" disabled></div>
+  <div class="field"><label>Email</label><input ng-value="user.email" disabled></div>
+  <div class="field"><label for="firstname">First name</label><input id="firstname" ng-model="form.firstname"></div>
+  <div class="field"><label for="lastname">Last name</label><input id="lastname" ng-model="form.lastname"></div>
+  <button class="button" ng-click="save()">Save changes</button>
+</div>

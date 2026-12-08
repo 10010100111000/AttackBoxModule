@@ -1,0 +1,5 @@
+<div class="page-head"><div><h1>Tasks &amp; Events</h1><div class="muted">Work currently assigned to your account.</div></div></div>
+<div class="alert error" ng-if="error">{{error}}</div>
+<div class="muted" ng-if="loading">Loading assigned work...</div>
+<div class="panel" ng-if="!loading && !error && !tasks.length"><div class="empty">No tasks are assigned to this account.</div></div>
+<div class="panel" ng-repeat="task in tasks"><div class="task-row"><strong>{{task.title}}</strong><span>Due {{task.dueDate}}</span><p class="muted">{{task.description}}</p></div></div>

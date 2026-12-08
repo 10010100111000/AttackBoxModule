@@ -1,0 +1,8 @@
+<div class="page-head"><div><h1>System Reports</h1><div class="muted">Current service and media-processing summary.</div></div></div>
+<div class="alert error" ng-if="error">{{error}}</div>
+<div class="grid">
+  <div class="metric"><strong>{{report.noticeCount || 0}}</strong><span>Internal notices</span></div>
+  <div class="metric"><strong>{{report.uploadCount || 0}}</strong><span>Media uploads</span></div>
+  <div class="metric"><strong>{{report.failedUploadCount || 0}}</strong><span>Failed conversions</span></div>
+</div>
+<div class="panel" style="margin-top:20px"><h2>Service status</h2><p>{{report.status || 'Loading'}}</p><span class="muted">Generated {{report.generatedAt | date:'medium'}}</span></div>

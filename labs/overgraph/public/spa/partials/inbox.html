@@ -1,0 +1,8 @@
+<div class="page-head"><div><h1>Inbox</h1><div class="muted">Messages sent to your workspace account.</div></div></div>
+<div class="alert error" ng-if="error">{{error}}</div>
+<div class="panel" ng-if="!messages.length"><div class="empty">Your inbox is clear.</div></div>
+<div class="panel" ng-repeat="message in messages">
+  <div class="page-head"><div><h2 style="margin:0">{{message.fromUserName}}</h2><div class="muted">{{message.createdAt | date:'medium'}}</div></div><span class="badge">{{message.read ? 'Read' : 'New'}}</span></div>
+  <p style="white-space:pre-wrap;line-height:1.7">{{message.text}}</p>
+  <a ng-href="{{message.text}}" target="_blank" rel="noopener" ng-if="message.text.indexOf('http://') === 0">Open shared link</a>
+</div>
