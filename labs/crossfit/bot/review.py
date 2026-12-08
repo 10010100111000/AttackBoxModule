@@ -21,6 +21,15 @@ def log(message: str) -> None:
 
 
 def main() -> None:
+    os.environ.update({
+        'HOME': '/var/lib/reviewbot',
+        'USER': 'reviewbot',
+        'LOGNAME': 'reviewbot',
+        'XDG_CONFIG_HOME': '/var/lib/reviewbot/.config',
+        'XDG_CACHE_HOME': '/var/lib/reviewbot/.cache',
+    })
+    Path('/var/lib/reviewbot/.config').mkdir(parents=True, exist_ok=True)
+    Path('/var/lib/reviewbot/.cache').mkdir(parents=True, exist_ok=True)
     QUEUE.mkdir(parents=True, exist_ok=True)
     options = Options()
     options.binary_location = "/usr/bin/chromium"
