@@ -217,7 +217,6 @@ def show_status():
 PY
 rm -rf /opt/scripts/utilities/utils/__pycache__
 sudo -n -u mark /opt/scripts/utilities/utilities.py system-status
-cat /home/mark/confs/root-flag.txt
 """
         root_result = ssh(password, "sh -s", root_script)
         root_lines = root_result.stdout.splitlines()
