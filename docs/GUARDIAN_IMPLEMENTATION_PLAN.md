@@ -1,6 +1,6 @@
 # Guardian — Lab Implementation Plan
 
-**Status:** engineering smoke and Gitea-to-SSH authentication passed; independent multi-stage player-path validation pending  
+**Status:** engineering smoke, vulnerable/patched XLSX controls and exact Jamil User Flag retrieval passed; independent multi-stage player-path validation pending  
 **Lab slug:** `guardian`  
 **Selection date:** 2026-12-08
 
@@ -8,15 +8,15 @@
 
 The engineering smoke passed on the current internal-domain configuration:
 
-- [CI #48143063942](https://github.com/10010100111000/AttackBoxModule/actions/runs/48143063942): image build, target startup/healthcheck, normal student/lecturer/admin business checks, private Gitea source authentication, real XLSX upload and PhpSpreadsheet HTML preview, real Chromium notice approval, manifest/ACL checks, restart and re-check.
-- The player-facing chat IDOR flow retrieves its seeded data, the disclosed credential authenticates to the private Gitea source repository, the source hash is recovered offline, and the recovered credential now authenticates over real OpenSSH as `jamil`. The exact `/home/jamil/user.txt` Flag read remains pending.
+- [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705): image build, 3.7.0 vulnerable XLSX behavior control, 3.8.0 patched control, target startup/healthcheck, normal student/lecturer/admin business checks, private Gitea source authentication, real XLSX upload and HTML preview, real Chromium notice approval, manifest/ACL checks, restart and re-check.
+- The player-facing chat IDOR flow retrieves its seeded data, the disclosed credential authenticates to the private Gitea source repository, the source hash is recovered offline, and the recovered credential authenticates over real OpenSSH as `jamil`. The independent attacker now reads `/home/jamil/user.txt` over SSH and compares the exact value with the versioned Manifest (CI #48167363705).
 - The lecturer and administrator stages are not yet proven through the intended stored-XSS session theft and CSRF paths. The writable import pivot and Apache module load still need independent player-side acceptance.
-- The PhpSpreadsheet 3.8.0 control passes; the runtime explicitly autoloads `Psr\\SimpleCache\\CacheInterface`.
+- The real XLSX package regression test confirms that PhpSpreadsheet 3.7.0 restores an attacker-controlled worksheet title and emits it unescaped in HTML navigation; the 3.8.0 paired control escapes it. The runtime explicitly autoloads `Psr\\SimpleCache\\CacheInterface`.
 - The target uses the reserved `trytopwn.test` namespace. No registered domain or public DNS is required.
-- Runtime image: 970,719,609 bytes; steady-state memory: 578.8 MiB and 120 PIDs under the 2 GiB CI limit. Further reduction remains required.
+- Runtime image: 962,990,166 bytes; steady-state memory: 579.6 MiB and 121 PIDs under the 2 GiB CI limit (CI #48167363705). Further reduction remains desirable.
 - The Challenge file, Quiz answers, master writeup and writeup mapping are not yet finalized.
 
-The engineering smoke is not the release gate. Continue with real stored-XSS and CSRF browser-path acceptance, PHP Filter Chain execution, exact Jamil User Flag retrieval, Python import pivot and real Apache module loading. Only mark a stage complete when an independent attacker obtains the exact Manifest value through the intended route.
+The engineering smoke is not the release gate. Continue with real stored-XSS browser execution/session acceptance, CSRF account creation, PHP Filter Chain execution, the Python import pivot and real Apache module loading. The exact Jamil User Flag is now verified. A new independent Mark/Root SSH test was attempted in CI #48168379394, but the Mark Flag assertion failed and the Root-stage test was not reached. Only mark a stage complete when an independent attacker obtains the exact Manifest value through the intended route.
 
 ## 1. Selection and documented attack path
 
