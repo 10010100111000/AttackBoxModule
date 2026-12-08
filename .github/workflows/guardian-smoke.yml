@@ -75,6 +75,14 @@ jobs:
           docker exec guardian grep -Fxq 'allow_url_include=1' /etc/php/8.1/apache2/conf.d/99-guardian.ini
           docker exec guardian php -r 'exit(ini_get("allow_url_include") === "1" ? 0 : 1);'
 
+      - name: Verify exact Ubuntu service package revisions
+        run: |
+          docker exec guardian dpkg-query -W -f='\${Package}=\${Version}\n' apache2 openssh-server php8.1-cli libapache2-mod-php8.1 | sort
+          docker exec guardian dpkg-query -W -f='\${Package}=\${Version}\n' apache2 | grep -Fx 'apache2=2.4.52-1ubuntu4.28'
+          docker exec guardian dpkg-query -W -f='\${Package}=\${Version}\n' openssh-server | grep -Fx 'openssh-server=1:8.9p1-3ubuntu0.18'
+          docker exec guardian dpkg-query -W -f='\${Package}=\${Version}\n' php8.1-cli | grep -Fx 'php8.1-cli=8.1.2-1ubuntu2.29'
+          docker exec guardian dpkg-query -W -f='\${Package}=\${Version}\n' libapache2-mod-php8.1 | grep -Fx 'libapache2-mod-php8.1=8.1.2-1ubuntu2.29'
+
       - name: Run isolated privilege-boundary smoke
         run: bash labs/guardian/tests/privilege-boundary-smoke.sh
 

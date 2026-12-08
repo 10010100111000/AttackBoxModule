@@ -16,8 +16,8 @@ import requests
 from openpyxl import Workbook
 
 DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "trytopwn.test").strip().lower()
-if not DOMAIN or DOMAIN.split(".")[-1] == "htb":
-    raise RuntimeError("Smoke tests require a non-reserved GUARDIAN_DOMAIN")
+if DOMAIN != "trytopwn.test":
+    raise RuntimeError("Smoke tests require GUARDIAN_DOMAIN=trytopwn.test")
 PORTAL = "http://portal.guardian." + DOMAIN
 LANDING = "http://guardian." + DOMAIN
 GITEA = "http://gitea.guardian." + DOMAIN

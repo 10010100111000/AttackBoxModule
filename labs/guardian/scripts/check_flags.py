@@ -59,10 +59,15 @@ def main() -> None:
     run("runuser", "-u", "jamil", "--", "test", "-r", "/home/jamil/user.txt")
     run("runuser", "-u", "mark", "--", "test", "-r", "/home/mark/mark.txt")
     run("runuser", "-u", "mark", "--", "test", "!", "-r", "/root/root.txt")
+    run("runuser", "-u", "jamil", "--", "test", "!", "-r", "/home/mark/mark.txt")
+    run("runuser", "-u", "jamil", "--", "test", "!", "-r", "/root/root.txt")
+    run("runuser", "-u", "mark", "--", "test", "!", "-r", "/home/jamil/user.txt")
+    run("runuser", "-u", "mark", "--", "test", "!", "-r", "/opt/guardian/flags/root.txt")
     run("runuser", "-u", "jamil", "--", "test", "-w", "/opt/scripts/utilities/utils/status.py")
     run("runuser", "-u", "mark", "--", "test", "-w", "/home/mark/confs")
     run("runuser", "-u", "mark", "--", "test", "!", "-w", "/usr/local/bin/safeapache2ctl")
     check(True, "user and mark ownership boundaries")
+    check(True, "cross-account flag isolation")
 
     utility = subprocess.check_output([
         "runuser", "-u", "jamil", "--", "sudo", "-n", "-u", "mark",

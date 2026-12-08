@@ -2,8 +2,17 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../config/db.php';
-requireRole(['lecturer','admin']);
-$rows = $pdo->query("SELECT s.submission_id,s.original_name,s.created_at,s.status,u.full_name,u.username,a.title,c.course_code FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id JOIN courses c ON c.course_id=a.course_id ORDER BY s.created_at DESC")->fetchAll();
+$user = requireRole(['lecturer','admin']);
+$sql = "SELECT s.submission_id,s.original_name,s.created_at,s.status,u.full_name,u.username,a.title,c.course_code FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id JOIN courses c ON c.course_id=a.course_id";
+$params = [];
+if ($user['user_role'] === 'lecturer') {
+    $sql .= ' WHERE c.lecturer_id = ?';
+    $params[] = $user['user_id'];
+}
+$sql .= ' ORDER BY s.created_at DESC';
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$rows = $stmt->fetchAll();
 renderHeader('Assignment Review');
 ?>
 <div class="page-heading"><p class="eyebrow">LECTURER WORKSPACE</p><h1>Assignment Submissions</h1><p>Review uploaded student documents and provide feedback.</p></div>

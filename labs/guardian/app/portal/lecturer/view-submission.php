@@ -3,11 +3,18 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../vendor/autoload.php';
-requireRole(['lecturer','admin']);
+$user = requireRole(['lecturer','admin']);
 $config = require __DIR__ . '/../config/config.php';
 $id = (int) ($_GET['id'] ?? 0);
-$stmt = $pdo->prepare('SELECT s.*,u.full_name,u.username,a.title FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id WHERE s.submission_id=? LIMIT 1');
-$stmt->execute([$id]);
+$sql = 'SELECT s.*,u.full_name,u.username,a.title FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id JOIN courses c ON c.course_id=a.course_id WHERE s.submission_id=?';
+$params = [$id];
+if ($user['user_role'] === 'lecturer') {
+    $sql .= ' AND c.lecturer_id=?';
+    $params[] = $user['user_id'];
+}
+$sql .= ' LIMIT 1';
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
 $submission = $stmt->fetch();
 if (!$submission) { http_response_code(404); exit('Submission not found'); }
 $file = $config['upload_dir'] . '/' . $submission['attachment_name'];

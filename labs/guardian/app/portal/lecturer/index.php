@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../config/db.php';
-$user = requireRole(['lecturer','admin']);
-$count = (int) $pdo->query("SELECT COUNT(*) FROM submissions WHERE status='submitted'")->fetchColumn();
+$user = requireRole(['lecturer']);
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM submissions s JOIN assignments a ON a.assignment_id=s.assignment_id JOIN courses c ON c.course_id=a.course_id WHERE s.status='submitted' AND c.lecturer_id=?");
+$stmt->execute([$user['user_id']]);
+$count = (int) $stmt->fetchColumn();
 $lecturerFlag = trim((string) file_get_contents('/var/lib/guardian/flags/lecturer.txt'));
 renderHeader('Lecturer Dashboard');
 ?>

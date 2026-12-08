@@ -15,14 +15,16 @@
       "version": "2.4.52",
       "source": "https://httpd.apache.org/",
       "license": "Apache-2.0",
-      "decision": "match observed service fingerprint; pin Ubuntu package revision"
+      "decision": "match observed service fingerprint; pin Ubuntu package revision",
+      "package_revision": "2.4.52-1ubuntu4.28 (observed in CI #48179084493)"
     },
     {
       "name": "OpenSSH",
       "version": "8.9p1",
       "source": "https://www.openssh.com/",
       "license": "BSD-2-Clause",
-      "decision": "match observed Ubuntu package family; pin package revision"
+      "decision": "match observed Ubuntu package family; pin package revision",
+      "package_revision": "1:8.9p1-3ubuntu0.18 (observed in CI #48179084493)"
     },
     {
       "name": "MySQL Server",
@@ -36,7 +38,8 @@
       "version": "8.1.x",
       "source": "https://www.php.net/releases/8.1/",
       "license": "PHP-3.01",
-      "decision": "implementation compatibility line; exact original patch version not established"
+      "decision": "implementation compatibility line; exact original patch version not established",
+      "package_revision": "8.1.2-1ubuntu2.29 (observed in CI #48179084493)"
     },
     {
       "name": "PhpSpreadsheet",
