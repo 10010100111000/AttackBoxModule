@@ -1,0 +1,9 @@
+[mysqld]
+bind-address=127.0.0.1
+skip-name-resolve
+performance_schema=OFF
+innodb_buffer_pool_size=64M
+max_connections=40
+table_open_cache=128
+tmp_table_size=16M
+max_heap_table_size=16M

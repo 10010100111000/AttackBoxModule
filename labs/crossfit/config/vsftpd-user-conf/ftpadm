@@ -1,0 +1,4 @@
+guest_username=ftpadm
+local_root=/srv/ftp
+write_enable=YES
+local_umask=002
