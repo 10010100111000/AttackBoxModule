@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
- > Catalog baseline synced with `main` at `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (2026-12-07, after Oouch PR #249). Merge commit `64db91a637b25116c5372b18044c2e74be29ffa3` records the current main head as its second parent.
+ > Catalog baseline refreshed against `main` at `c6492af8901807155d5f7e606b0932a0a6b0f912` (2026-12-08, after Yummy, Principal Web-only, Titanic 0.2.0 and the Principal full-chain commits). The audit branch now includes this main head as its first parent; final browser evidence for the three newly added web applications is pending CI.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -21,11 +21,11 @@ For each Lab, inspect the real player-facing web surface rather than relying on 
 | Status | Labs | Meaning |
 |---|---:|---|
 | Reviewed | 61 | 37 reviews already in main plus Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, BoardLight, Cat, CodePartTwo, Delivery, HackNet, Health, Imagery, Nocturnal, Perfection, Artificial, Sau, Caption and Oouch completed on this working branch. Do not repeat this work without a concrete regression. |
-| Partial | 0 | All 61 applicable Labs have completed independent desktop frontend review. |
-| Not reviewed | 0 | Every Lab has either a completed review or a documented not-applicable status. |
+| Partial | 3 | Yummy, Principal and Titanic have been added to the audit scope; independent desktop Chromium workflows are committed and awaiting results. |
+| Not reviewed | 0 | Every other applicable Lab has a completed review; the three additions are tracked as partial until CI and screenshot inspection finish. |
 | Not applicable | 2 | Expressway and Funnel are intentionally network-services Labs with no HTTP/Web application; no frontend review or mock site applies. |
-| **Not fully complete** | **0** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
-| **Total in main** | **63** | Includes the newly merged HTB Pollution, Expressway, Caption and Oouch Labs. |
+| **Not fully complete** | **3** | Partial + Not reviewed; excludes the two not-applicable service Labs. |
+| **Total in main** | **66** | Includes Yummy, Principal and Titanic added after the 63-Lab baseline. |
 
 This tracker separates completed work from partial evidence rather than counting every successful attack-chain E2E as a frontend review. Pollution, Expressway, Caption and Oouch were added to `main` after the original 59-Lab baseline. Bike, Codify, Down, Outbound, Pollution, Precious, Previous, Shared, Shocker, Soulmate, Strutted, Artificial, Sau, Caption and Oouch have completed independent desktop browser reviews.
 
@@ -128,3 +128,4 @@ None. All 61 applicable Labs have completed desktop frontend review.
 - Expressway and Funnel are not applicable to frontend review because they intentionally expose no HTTP/Web application. Do not add mock websites.
 - Main is synchronized through merge commit `64db91a637b25116c5372b18044c2e74be29ffa3`; main head `eab2695d58f1520b3e28f1e6eb8ee40b9fa81700` (Oouch PR #249) is the second parent. The branch is zero commits behind main; the ahead count is refreshed before the consolidated PR is opened.
 - Open one consolidated PR only after all partial reviews and final checks are complete.
+\n\n## 2026-12-08 main refresh and final three reviews\n\n- Main was refreshed to `c6492af8901807155d5f7e606b0932a0a6b0f912`; the audit branch includes this head as a parent before the final review additions.\n- Added `labs/yummy/tests/browser_acceptance.py` and `.github/workflows/yummy-frontend-review.yml`: public routes, desktop layout, image loading, registration/login, reservation persistence, ICS download, journal comment, contact submission and anonymous staff-dashboard denial.\n- Added `labs/principal/tests/browser_frontend_review.py` and `.github/workflows/principal-frontend-review.yml`: public pages, announcement rendering, analyst login, profile persistence, analyst authorization denials and department-scoped manager directory. Existing full-chain workflow remains intact.\n- Added `labs/titanic/tests/browser_acceptance.py` and `.github/workflows/titanic-frontend-review.yml`: public home, navigation, destination cards, valid booking/ticket download and invalid-input feedback. Existing four-Flag full-chain workflow remains intact.\n- These are automated review additions, not yet evidence of passing reviews. Mark each partial until its dedicated workflow passes and the uploaded desktop screenshots/reports are inspected. No mobile viewport/device tests are included.\n
