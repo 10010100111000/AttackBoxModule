@@ -10,6 +10,7 @@ import ssl
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -201,6 +202,47 @@ def main():
     ):
         _, page = send(path, headers={"Host": "gym.trytopwn.test"})
         assert marker in page, "Business route did not render: " + path
+
+    contact_data = urllib.parse.urlencode({
+        "name": "E2E Member",
+        "email": "contact-e2e@example.test",
+        "subject": "First session",
+        "message": "Please send the current induction times.",
+    }).encode()
+    _, contact_body = send("/contact.php", contact_data, {
+        "Host": "gym.trytopwn.test",
+        "Content-Type": "application/x-www-form-urlencoded",
+    })
+    assert b"message has been saved" in contact_body
+
+    join_data = urllib.parse.urlencode({"email": "join-e2e@example.test"}).encode()
+    _, join_body = send("/jointheclub.php", join_data, {
+        "Host": "gym.trytopwn.test",
+        "Content-Type": "application/x-www-form-urlencoded",
+    })
+    assert b"You are on the club update list" in join_body
+
+    normal_comment = urllib.parse.urlencode({
+        "name": "E2E Member",
+        "email": "member-e2e@example.test",
+        "phone": "",
+        "message": "A useful note about the Saturday session.",
+    }).encode()
+    _, comment_body = send("/blog-single.php", normal_comment, {
+        "Host": "gym.trytopwn.test",
+        "User-Agent": "IronPulse-E2E-Normal",
+        "Content-Type": "application/x-www-form-urlencoded",
+    })
+    assert b"comment has been added" in comment_body
+    _, article_after_comment = send("/blog-single.php", headers={"Host": "gym.trytopwn.test"})
+    assert b"A useful note about the Saturday session." in article_after_comment
+
+    for internal_host in ("ftp.trytopwn.test", "development-test.trytopwn.test"):
+        try:
+            send("/", headers={"Host": internal_host})
+            raise AssertionError("An internal virtual host was reachable directly: " + internal_host)
+        except urllib.error.HTTPError as error:
+            assert error.code == 403, (internal_host, error.code)
 
     print("[2/8] Trigger the real local Chromium reviewer and create an FTP account through credentialed CORS", flush=True)
     first_ua = (
