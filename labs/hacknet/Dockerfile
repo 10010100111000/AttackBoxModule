@@ -70,6 +70,7 @@ RUN set -eux; \
     find /var/www/HackNet -type f -exec chmod 0644 {} +; \
     chmod 0755 /var/www/HackNet; \
     chown -R sandy:www-data /var/www/HackNet/media; \
+    install -d -o sandy -g www-data -m 0755 /var/www/HackNet/media/avatars; \
     chown -R sandy:sandy /var/www/HackNet/backups; \
     chmod 0775 /var/www/HackNet/media; \
     chmod 0755 /var/www/HackNet/backups; \

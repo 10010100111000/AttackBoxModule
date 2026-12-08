@@ -17,9 +17,10 @@ NAMES = ("archive", "gitea", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 CHALLENGES = {
-    "titanic-booking": (ROOT / "challenges/titanic-booking/Titanic Archive.md", ("archive",)),
-    "titanic-web": (ROOT / "challenges/titanic-web/Titanic Booking.md", ("archive", "gitea", "user")),
-    "titanic-linux": (ROOT / "challenges/titanic-linux/Titanic Root.md", ("archive", "gitea", "user", "root")),
+    "titanic-booking": (ROOT / "challenges/titanic-booking/PassengerManifest.md", ("archive",)),
+    "titanic-engineering": (ROOT / "challenges/titanic-engineering/PrivateLedger.md", ("archive", "gitea")),
+    "titanic-web": (ROOT / "challenges/titanic-web/DeveloperAccount.md", ("archive", "gitea", "user")),
+    "titanic-linux": (ROOT / "challenges/titanic-linux/LastDeparture.md", ("archive", "gitea", "user", "root")),
 }
 LOCATIONS = {
     "archive": "/var/backups/titanic/booking-archive.json: bookings[].reconciliation_reference",

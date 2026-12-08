@@ -5,6 +5,7 @@ on:
     branches:
       - lab/htb-cat
       - lab/htb-cat-main
+      - audit/main-frontend-review
       - main
     paths:
       - "labs/cat/**"
@@ -91,13 +92,19 @@ jobs:
           bash -n labs/cat/scripts/init-gitea.sh
           bash -n labs/cat/scripts/seed-access-log.sh
           bash -n labs/cat/scripts/healthcheck.sh
-          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py
+          python3 -m py_compile scripts/generate_cat_release.py labs/cat/scripts/reviewer.py labs/cat/tests/attack.py labs/cat/tests/browser_acceptance.py
 
       - name: Build one Cat target image
         run: |
           set -euo pipefail
           docker build --pull --progress=plain -t ttp-cat:e2e -f labs/cat/Dockerfile labs/cat
           docker image inspect ttp-cat:e2e --format 'TARGET_IMAGE_SIZE_BYTES={{.Size}}'
+
+      - name: Build temporary desktop Chromium browser
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -t ttp-cat-browser:e2e \
+            -f labs/cat/tests/Dockerfile.browser labs/cat/tests
 
       - name: Start exactly one target instance
         run: |
@@ -133,6 +140,40 @@ jobs:
           docker exec cat-target curl --fail --silent --show-error --resolve cat.trytopwn.test:80:127.0.0.1 \
             http://cat.trytopwn.test/.git/HEAD | grep -q 'refs/heads/master'
           echo "PASS: original home, registration/login, contest gate and exposed Git metadata"
+
+      - name: Run real desktop Chromium player-facing acceptance
+        run: |
+          set -euo pipefail
+          CAT_ADMIN_PASSWORD="$(python3 - <<'PY'
+          from pathlib import Path
+          lines = Path("labs/cat/scripts/entrypoint.sh").read_text().splitlines()
+          start = next(i for i, line in enumerate(lines) if line.startswith("printf 'root:%s"))
+          values = [line.strip().split("'")[1] for line in lines[start + 1:start + 4]]
+          print(values[1])
+          PY
+          )"
+          test -n "$CAT_ADMIN_PASSWORD"
+          docker run --name cat-browser --network cat-e2e \
+            --memory 512m --cpus 1 --pids-limit 128 \
+            -e CAT_BASE_URL=http://cat.trytopwn.test \
+            -e CAT_ADMIN_USERNAME=axel \
+            -e CAT_ADMIN_PASSWORD="$CAT_ADMIN_PASSWORD" \
+            ttp-cat-browser:e2e
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp cat-browser:/home/pwuser/cat/artifacts/. artifacts/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cat-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Verify real Gitea version, private project and loopback-only service binding
         run: |
@@ -244,7 +285,8 @@ jobs:
       - name: Clean up the single target and test network
         if: always()
         run: |
-          docker rm -f cat-target 2>/dev/null || true
+          docker rm -f cat-browser cat-target 2>/dev/null || true
           docker network rm cat-e2e 2>/dev/null || true
           docker image rm ttp-cat:e2e 2>/dev/null || true
+          docker image rm ttp-cat-browser:e2e 2>/dev/null || true
           docker image rm ttp-cat-attacker:e2e 2>/dev/null || true

@@ -1,17 +1,6 @@
 {
   "schema_version": 1,
   "lab": "facts",
-  "upstream": {
-    "platform": "Hack The Box",
-    "machine": "Facts",
-    "os": "Linux",
-    "difficulty": "Easy",
-    "primary_writeup": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
-    "secondary_writeups": [
-      "https://github.com/SanskariWolf/HTB-WriteUps/blob/main/Machines/Facts/writeup.md",
-      "https://blnknlights.github.io/htb/machines/easy/facts/facts.html"
-    ]
-  },
   "components": [
     {
       "name": "Camaleon CMS",
@@ -35,7 +24,7 @@
       "toolchain": "go1.24.2",
       "api_port": 54321,
       "console_port": 9001,
-      "evidence": "Signed and verified upstream release tag; Go module; independent machine writeup reports mcli admin info"
+      "evidence": "MinIO client administrative information is checked by the Lab's independent acceptance workflow."
     },
     {
       "name": "MinIO Client",
@@ -140,5 +129,10 @@
       "Camaleon CMS 2.9.0 contains JSONC comments in bundled app/apps plugin/theme manifests and config/system.json; its loader uses strict JSON.parse. A build-time comment-stripping pass normalizes these config files and installed gem plugin manifests without changing runtime code or vulnerability behavior.",
       "Facter 4.10.0 is installed into RubyGems Gem.default_dir rather than the Ruby image GEM_HOME (/usr/local/bundle), so the /usr/bin/facter wrapper resolves the gem after sudo env_reset removes GEM_HOME."
     ]
+  },
+  "provenance": {
+    "project": "TryToPwn Facts Lab",
+    "implementation": "Independent single-container reconstruction using the pinned component releases below.",
+    "application_source": "Camaleon CMS is pinned to its upstream 2.9.0 release and commit; local initialization and vulnerable workflow are covered by this repository's acceptance tests."
   }
 }

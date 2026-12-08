@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[3]
 LAB = ROOT / "labs/facts"
 MANIFEST_DIR = LAB / "flags/releases"
 CHALLENGES = {
-    "web": ROOT / "challenges/facts-web/Camaleon CMS.md",
-    "linux": ROOT / "challenges/facts-linux/Facter.md",
+    "cms": ROOT / "challenges/facts-cms/ReadingRoom.md",
+    "web": ROOT / "challenges/facts-web/AccountReview.md",
+    "linux": ROOT / "challenges/facts-linux/QuietLedger.md",
 }
 FLAG_RE = re.compile(r"^TTP[{][a-z2-7]{16}[}]$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
@@ -62,6 +63,10 @@ def main() -> None:
             raise SystemExit(f"{name} Flag seed does not match the immutable release manifest")
 
     expected = {
+        "cms": {
+            "flags": [flags["cms_admin"]],
+            "questions": [],
+        },
         "web": {
             "flags": [flags["cms_admin"], flags["user"]],
             "questions": ["role", "S3", "internal", "trivia"],

@@ -1,6 +1,6 @@
 # HTB Pollution — TryToPwn reconstruction
 
-**Status:** implementation and full-chain validation complete on `lab/htb-pollution`; not yet merged or published to GHCR. The image builds, starts, passes health checks and normal-business acceptance. The independent player-path run also passes all three Flag stages from Collect through container Root.
+**Status:** merged into `main` by PR #244 and published through the main-branch image workflow. Implementation, full-chain validation and smoke acceptance passed. Independent desktop Chromium frontend review is tracked separately on `audit/main-frontend-review`.
 
 ## Source and fidelity
 

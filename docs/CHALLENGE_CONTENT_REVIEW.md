@@ -1,0 +1,41 @@
+# Player-facing Challenge content review
+
+**Date:** 2026-12-08  
+**Scope:** The Challenge Markdown files associated with CodePartTwo, Facts, Principal, Titanic and Yummy, including the new Web-only Challenge scopes added during the consolidated review. This is not a blanket re-audit of every legacy Challenge in the repository.
+
+## Review rules
+
+1. Challenge descriptions provide a credible business context and a clear outcome, not an exploit recipe.
+2. Do not disclose hidden routes, exact parameters, file paths, credential sources, usernames, payloads, commands, bypass conditions or the order of exploitation steps.
+3. Canonical broad vulnerability Tags may be public because they are learning filters. Examples include SQLi, JWT, Path Traversal, Mass Assignment and Sandbox Escape. A Tag must not encode a specific payload or bypass condition.
+4. Web Security Challenges should stop at a Web/application/data-access objective. SSH footholds and host privilege escalation belong in Linux Fundamentals and Linux Privilege Escalation Challenges, respectively. A Lab may provide several progressive Challenges over the same target and reuse earlier Flags.
+5. Detailed exploit instructions remain in the generated official Writeup, not the player-facing Challenge body or Quiz prompt.
+6. Existing Quiz titles and answer values were preserved during this review. Quiz titles are stage identities and must not be changed until learner-history compatibility is confirmed.
+7. Use TryToPwn-owned branding and `.trytopwn.test` hostnames. Do not include third-party training-platform branding, machine pages or walkthrough references in Lab content.
+
+## Findings and changes
+
+| Lab | Previous issue | Review decision |
+|---|---|---|
+| CodePartTwo | The Web Challenge was valid, but its Tags described implementation technology rather than the tested weakness. | Kept it as a Web Security Challenge and normalized its Tag to Sandbox Escape. The player-facing copy remains focused on the online workspace and its security review. |
+| Facts | The Web Challenge also required the SSH User stage; the Linux Challenge exposed the Facter tool and its extension mechanism in player-facing text. | Added a Web-only CMS Challenge. The existing Web-to-User Challenge is now Linux Fundamentals, and the full chain remains Linux Privilege Escalation. Prompts were generalized. The existing Quiz titles that name the internal Bucket, SSH identity and Facter extension remain unchanged for learner-history safety. |
+| Principal | The Root prompt explicitly described SSH User CA certificate signing; Tags named JWE and Certificate Authority. The User prompt exposed the credential source and account name. | Kept the three progressive scopes as Web Security, Linux Fundamentals and Linux Privilege Escalation. Removed implementation-specific Tags and rewrote the prompts to describe the expected result rather than the exploitation method. |
+| Titanic | The Web Challenge included the SSH User Flag and exposed password-cracking, credential-reuse and SSH steps. The Root Challenge named the shared-library technique. | Added a Web-only Archive + Gitea Challenge. The existing Web-to-User Challenge is now Linux Fundamentals, while the full four-Flag path remains Linux Privilege Escalation. Removed the exact root technique from Tags and generalized the prompts. |
+| Yummy | One Web Security Challenge contained Web, MySQL, SSH User and Root objectives. Its Quiz prompts disclosed calendar export, SQL injection, database file writes, Mercurial, SSH and sudo rsync. | Added a Web-only Challenge for the Web and database stages. The existing cumulative four-Flag Challenge is now Linux Privilege Escalation. Rewrote player-facing copy and prompts without changing Flag answers. |
+
+## Compatibility and evidence
+
+- Existing Flag values, Quiz answer values and existing Quiz titles were not changed.
+- New Web-only Challenges reuse the already verified Web/application Flags; they do not create new Flags or a second target.
+- The existing cumulative Challenges remain available and retain their original stage sequence.
+- The new Challenge Writeups are generated from the Lab master Writeups through `scripts/sync_challenge_writeups.py`. The Writeups intentionally retain the complete technical route; they are not player-facing hints.
+- Challenge filenames use compact, non-spoiling names except where a release-verification script intentionally requires a legacy filename. Existing Challenge slugs remain stable.
+- Facts retains three legacy knowledge-question titles that name the internal Bucket, SSH identity and Facter extension. Their prompts are now less leading, but the titles are intentionally unchanged until learner progress can be checked. If no learner records exist, these titles are candidates for a later compatibility-safe cleanup.
+
+## Final classification
+
+- **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL.
+- **Linux Fundamentals:** Facts Web-to-User, Principal User, Titanic Developer User.
+- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain.
+
+This review separates Web skill assessment from later host access while preserving cumulative learning paths and Flag reuse.

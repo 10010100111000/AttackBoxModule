@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Normal-business desktop Chromium review for the real Facts Camaleon CMS target."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("FACTS_BASE_URL", "http://facts.trytopwn.test").rstrip("/")
+OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def main():
+    checks = []
+    errors = []
+    settings_responses = []
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(
+            viewport={"width": 1440, "height": 1000},
+            accept_downloads=True,
+        )
+        page.on("pageerror", lambda error: errors.append("pageerror: " + str(error)))
+        page.on(
+            "requestfailed",
+            lambda request: errors.append("requestfailed: " + request.url)
+            if request.url.startswith(BASE)
+            else None,
+        )
+
+        def check_response(response):
+            if not response.url.startswith(BASE):
+                return
+            if "/admin/settings/site" in response.url:
+                settings_responses.append(response.status)
+                return
+            if response.status >= 400 and not (
+                response.status == 403 and "/randomfacts/" in response.url
+            ) and not response.url.endswith("/favicon.ico"):
+                errors.append(f"HTTP {response.status} {response.url}")
+
+        page.on("response", check_response)
+
+        response = page.goto(BASE + "/", wait_until="networkidle")
+        assert response and response.status == 200
+        home_text = page.locator("body").inner_text()
+        assert "Curiosity, one fact at a time" in home_text
+        assert "Contributor login" in home_text and "Create an account" in home_text
+        assert "Contributor login" in home_text and "Create an account" in home_text
+        assert "MY BUNKER" not in home_text
+        assert "Madrid, Spain" not in home_text
+        assert "Dribbble" not in home_text and "About Theme" not in home_text
+        assert "How We Verify a Claim" in home_text and "Sample Post" not in home_text
+        page.screenshot(path=str(OUT / "facts-public-home.png"), full_page=True)
+        checks.append("Public Facts home uses the real Camaleon theme with Facts editorial footer and non-demo content")
+
+        styles = page.locator('link[rel="stylesheet"]').evaluate_all(
+            "(items) => items.filter(item => item.href.includes(location.host)).map(item => !!item.sheet)"
+        )
+        assert styles and all(styles), "A first-party CMS stylesheet did not load"
+        checks.append("First-party CMS stylesheets load")
+
+        media = page.request.get(BASE + "/randomfacts/logo.svg")
+        assert media.status == 200 and "<svg" in media.text()
+        checks.append("Public media asset is served through the Nginx-to-MinIO route")
+
+        username = "ttp" + str(os.getpid())
+        email = username + "@facts.trytopwn.test"
+        password = "FactsDesktopPass123!"
+
+        response = page.goto(BASE + "/admin/register", wait_until="networkidle")
+        assert response and response.status == 200
+        register = page.locator("form#login_user")
+        assert register.count() == 1
+        register.locator('input[name="user[first_name]"]').fill("Desktop")
+        register.locator('input[name="user[last_name]"]').fill("Reviewer")
+        register.locator('input[name="user[email]"]').fill(email)
+        register.locator('input[name="user[username]"]').fill(username)
+        register.locator('input[name="user[password]"]').fill(password)
+        register.locator('input[name="user[password_confirmation]"]').fill(password)
+        register.locator('button[type="submit"]').click()
+        page.wait_for_url("**/admin/login")
+        checks.append("Normal CMS account registration succeeds")
+        page.screenshot(path=str(OUT / "facts-registration.png"), full_page=True)
+
+        login = page.locator("form#login_user")
+        login.locator('input[name="user[username]"]').fill(username)
+        login.locator('input[name="user[password]"]').fill(password)
+        login.locator('button[type="submit"]').click()
+        page.wait_for_url("**/admin/dashboard")
+        assert page.locator("body").inner_text().strip()
+        page.screenshot(path=str(OUT / "facts-user-dashboard.png"), full_page=True)
+        checks.append("Newly registered user can authenticate and open the CMS dashboard")
+
+        response = page.goto(BASE + "/admin/profile/edit", wait_until="networkidle")
+        assert response and response.status == 200
+        profile = page.locator("form#user_form")
+        assert profile.count() == 1
+        assert profile.locator('input[name="user[first_name]"]').input_value() == "Desktop"
+        role = profile.locator('select[name="user[role]"]')
+        assert role.count() == 1 and role.is_disabled()
+        page.screenshot(path=str(OUT / "facts-user-profile.png"), full_page=True)
+        checks.append("Ordinary user can view their profile while the role selector remains disabled")
+
+        page.goto(BASE + "/admin/settings/site?tab=filesystem", wait_until="networkidle")
+        assert any(status in (302, 303, 401, 403) for status in settings_responses), (
+            "Ordinary user was not denied the protected filesystem settings route"
+        )
+        checks.append("Ordinary CMS user is denied protected site filesystem settings")
+
+        assert not errors, "Unexpected first-party browser/network errors: " + " | ".join(errors)
+        report = [
+            "Facts desktop Chromium review",
+            "Viewport: 1440x1000",
+            *["PASS: " + item for item in checks],
+            "Result: PASS",
+        ]
+        (OUT / "facts-desktop-review-report.txt").write_text(
+            "\n".join(report) + "\n", encoding="utf-8"
+        )
+        print("FACTS DESKTOP REVIEW PASS", len(checks), "checks")
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

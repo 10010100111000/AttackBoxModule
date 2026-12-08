@@ -1,0 +1,68 @@
+name: Facts desktop frontend review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "labs/facts/**"
+      - ".github/workflows/facts-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: facts-desktop-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Chromium and browser dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Build real Facts target
+        run: docker build --pull --progress=plain -t ttp-facts:frontend -f labs/facts/Dockerfile labs/facts
+      - name: Start isolated Facts target
+        run: |
+          docker run -d --name facts-frontend --memory 1600m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-facts:frontend
+          echo "127.0.0.1 facts.trytopwn.test" | sudo tee -a /etc/hosts
+          ready=0
+          for attempt in $(seq 1 240); do
+            state=$(docker inspect -f '{{.State.Status}}' facts-frontend)
+            health=$(docker inspect -f '{{.State.Health.Status}}' facts-frontend)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs facts-frontend; exit 1; fi
+            if [ "$health" = healthy ] && curl -fsS http://facts.trytopwn.test/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Run normal-business desktop Chromium review
+        env:
+          FACTS_BASE_URL: http://facts.trytopwn.test
+          ARTIFACT_DIR: artifacts
+        run: python labs/facts/tests/browser_frontend_review.py
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: facts-desktop-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs facts-frontend || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f facts-frontend || true

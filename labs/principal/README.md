@@ -1,18 +1,13 @@
-# Principal — full-chain HTB reconstruction
+# Principal — Full-chain Access Review Lab
 
 ## Status
 
-- Active branch: `lab/htb-principal-full-chain`
-- Previous PR #252 remains a Web-only release on `main`; it is not considered the completed HTB machine.
 - Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct Flag stages.
-- Original HTB application source has not been located. The employee portal UI/business logic are reconstructed; the vulnerable pac4j-jwt dependency and OpenSSH/SSH CA mechanisms are real.
 - Latest full-chain acceptance: [CI #47930061737](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737) passed on `726c966b2c63c63217fa115d5a21a01b42d18bea`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
 - The full-chain extension is ready for one consolidated PR; the existing GHCR image remains the historical Web-only release. No new image has been published.
 
 ## Source fidelity
 
-- HTB machine: https://www.hackthebox.com/machines/principal
-- Public walkthrough: https://0xdf.gitlab.io/2026/03/30/htb-principal.html
 - pac4j security advisory: https://www.pac4j.org/blog/security-advisory-pac4j-jwt-jwtauthenticator.html
 - CVE-2026-29000: https://nvd.nist.gov/vuln/detail/CVE-2026-29000
 - Independent pac4j reproducer: https://github.com/rootdirective-sec/CVE-2026-29000-Lab
@@ -24,7 +19,6 @@ The target preserves the observed attack boundaries:
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
 
-The original UI and ordinary application behavior are reconstructed with Java 17, Spring Boot 3.4.3, Jetty and H2. Version metadata is intentionally documented: the HTB fingerprint and independent reproducer support 6.0.3, while the reviewed GitHub Advisory Maven range starts at 6.0.4.1; this target pins 6.0.3 and demonstrates the exact behavior with its own player-side E2E. The host layer uses an Ubuntu 24.04-based Temurin runtime with OpenSSH. No fake SSH endpoint, custom token parser, hard-coded HTTP Flag route, or simulated certificate authentication is used.
 
 ## Web routes and normal business acceptance
 
@@ -47,13 +41,13 @@ Evidence: [Principal full-chain CI #47931263363](https://github.com/100101001110
 
 ## Three Flags and three Challenges
 
-| Stage | Learning objective | Target location |
+| Challenge | Category | Scope |
 |---|---|---|
-| Web | CVE-2026-29000: JWE-wrapped raw JSON claims / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
-| User | Application credential disclosure and cross-service password reuse | `/home/svc-deploy/user.txt` |
-| Root | `deployers` group reads SSH CA private key; forge a root user certificate | `/root/root.txt` |
+| `principal-jwt-auth` | Web Security | Web administrator-access Flag only |
+| `principal-ssh-foothold` | Linux Fundamentals | Cumulative Web prerequisite and User Flag |
+| `principal-ssh-ca-root` | Linux Privilege Escalation | Cumulative Web and User prerequisites, then Root Flag |
 
-The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the same Web Flag plus new User and Root Flags. The release manifest, baked seeds and all Challenge answers are checked together.
+The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the same Web Flag plus new User and Root Flags. The release manifest, baked seeds and all Challenge answers are checked together. Player-facing Challenge text describes the business objective without naming the token format, credential source, SSH CA or certificate-signing procedure.
 
 ## Runtime topology
 

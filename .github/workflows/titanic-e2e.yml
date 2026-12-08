@@ -12,7 +12,7 @@ on:
       - "scripts/sync_challenge_writeups.py"
       - ".github/workflows/titanic-e2e.yml"
   push:
-    branches: [main, lab/htb-titanic, lab/htb-titanic-expanded]
+    branches: [main]
     paths:
       - "labs/titanic/**"
       - "challenges/titanic-booking/**"

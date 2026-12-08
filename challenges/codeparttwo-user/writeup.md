@@ -99,7 +99,7 @@ sqlite3 /home/app/app/instance/users.db \
   'SELECT username, password_hash FROM user;'
 ```
 
-可以看到本地用户账户的密码摘要。原题应用使用无盐 MD5 存储密码，因此可以将目标摘要复制到攻击机离线恢复。
+可以看到本地用户账户的密码摘要。目标应用使用无盐 MD5 存储密码，因此可以将目标摘要复制到攻击机离线恢复。
 
 Marco 的摘要：
 

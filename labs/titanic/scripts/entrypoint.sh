@@ -26,7 +26,7 @@ if [[ ! -s /home/developer/gitea/data/gitea/gitea.db ]]; then
   runuser -u developer -- env HOME=/home/developer USER=developer GITEA_WORK_DIR="$GITEA_WORK" "$GITEA" --config "$GITEA_CONFIG" migrate
 fi
 if ! runuser -u developer -- env HOME=/home/developer USER=developer GITEA_WORK_DIR="$GITEA_WORK" "$GITEA" --config "$GITEA_CONFIG" admin user list 2>/dev/null | grep -qi 'developer'; then
-  runuser -u developer -- env HOME=/home/developer USER=developer GITEA_WORK_DIR="$GITEA_WORK" "$GITEA" --config "$GITEA_CONFIG" admin user create --username developer --password 25282528 --email developer@titanic.htb --must-change-password=false
+  runuser -u developer -- env HOME=/home/developer USER=developer GITEA_WORK_DIR="$GITEA_WORK" "$GITEA" --config "$GITEA_CONFIG" admin user create --username developer --password 25282528 --email developer@titanic.trytopwn.test --must-change-password=false
 fi
 PIDS=()
 start_service(){ local name="$1"; shift; "$@" & PIDS+=("$!"); echo "[titanic] started $name pid=$!"; }

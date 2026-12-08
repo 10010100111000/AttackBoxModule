@@ -4,6 +4,7 @@ FROM ubuntu:22.04 AS proxy-build
 ENV DEBIAN_FRONTEND=noninteractive
 ARG HAPROXY_VERSION=2.0.3
 ARG VARNISH_VERSION=6.6.2
+ARG VARNISH_SHA256=acb222e462dcdcc7ef3ba361345e5f99197477b0688b3a3631a1038af3705409
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     autoconf automake build-essential ca-certificates curl libedit-dev \
@@ -17,7 +18,8 @@ RUN mkdir -p /tmp/build /opt/varnish-stage \
     && grep -RIl '#if SSL_OP_NO_TLSv1_3' "/tmp/build/haproxy-${HAPROXY_VERSION}" | xargs -r sed -i 's/#if SSL_OP_NO_TLSv1_3/#ifdef SSL_OP_NO_TLSv1_3/g' \
     && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" -j"$(nproc)" TARGET=linux-glibc USE_PCRE2=1 USE_ZLIB=1 USE_OPENSSL=1 \
     && make -C "/tmp/build/haproxy-${HAPROXY_VERSION}" install PREFIX=/usr/local \
-    && curl -fsSL "https://varnish-cache.org/_downloads/varnish-${VARNISH_VERSION}.tgz" -o /tmp/build/varnish.tgz \
+    && curl -fsSL "https://varnish-cache.org/downloads/varnish-${VARNISH_VERSION}.tgz" -o /tmp/build/varnish.tgz \
+    && echo "${VARNISH_SHA256}  /tmp/build/varnish.tgz" | sha256sum -c - \
     && tar -xzf /tmp/build/varnish.tgz -C /tmp/build \
     && cd "/tmp/build/varnish-${VARNISH_VERSION}" \
     && ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-unwind --with-jemalloc \

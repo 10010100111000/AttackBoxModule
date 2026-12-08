@@ -72,7 +72,7 @@ COPY scripts/bootstrap-cms.rb /opt/factsapp/scripts/bootstrap-cms.rb
 
 RUN bundle exec rake camaleon_cms:generate_migrations \
  && mkdir -p /opt/facts-seed \
- && ssh-keygen -q -t ed25519 -a 64 -N "dragonballz" -C "trivia@facts.htb" -f /opt/facts-seed/id_ed25519 \
+ && ssh-keygen -q -t ed25519 -a 64 -N "dragonballz" -C "trivia@facts.trytopwn.test" -f /opt/facts-seed/id_ed25519 \
  && chmod 0600 /opt/facts-seed/id_ed25519
 
 FROM nginx:1.26.3-bookworm AS nginx
