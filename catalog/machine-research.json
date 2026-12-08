@@ -60,9 +60,9 @@
   ],
   "summary": {
     "htb_linux": {
-      "total": 340,
+      "total": 341,
       "by_difficulty": {
-        "Easy": 107,
+        "Easy": 108,
         "Hard": 75,
         "Insane": 33,
         "Medium": 125
@@ -71,7 +71,7 @@
         "candidate_recorded": 84,
         "not_reviewed": 210,
         "existing_lab": 46,
-        "e2e_passed_pending_merge": 0
+        "e2e_passed_pending_merge": 1
       }
     },
     "offsec_pg_linux": {
@@ -98,12 +98,12 @@
         "Intermediate": 8
       }
     },
-    "combined_records": 461
+    "combined_records": 462
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "await_user_selection",
-    "note": "Principal full-chain extension has passed three-Flag player E2E on lab/htb-principal-full-chain and is awaiting one consolidated PR. No next Lab is selected until the Principal extension is merged.",
+    "note": "Principal full-chain extension and Facts 1.1.0 have passed their current independent-player E2E and are awaiting their consolidated PRs. Facts 1.1.0 adds the CMS Admin S3 credential Flag and seven knowledge questions. No next Lab is selected until the active PRs are merged.",
     "items": [
       {
         "platform": "htb",
@@ -465,6 +465,37 @@
         },
         "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The attacker runs as UID 65534 with zero effective capabilities and no-new-privileges. The player recovers the Gitea credential through booking ticket absolute-path read, obtains User Flag over SSH, uploads libxcb.so.1 as developer, waits for the real root cron/AppImage invocation, retrieves /root/root.txt in the UID 0 constructor, and compares the exact value with immutable release Manifest 0.1.0. SSH host keys are generated at container start; uploaded library and proof file are removed. Both Challenge writeups are generated from the Lab master and pass --check; consolidated PR #256 is open and awaiting merge.",
         "merge_status": "e2e_passed_pending_merge"
+      },
+      {
+        "platform": "htb",
+        "id": "facts",
+        "name": "Facts",
+        "status": "e2e_passed_pending_merge",
+        "priority": "P1",
+        "branch": "lab/htb-facts",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/facts",
+        "writeup_url": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+        "intended_stages": [
+          "Camaleon CMS 2.9.0 authenticated mass-assignment privilege escalation and site administrator access",
+          "Protected CMS filesystem settings disclose the real MinIO facts-cms S3 Secret Key, submitted as the CMS Admin Flag",
+          "Use the same S3 credential to enumerate MinIO internal/randomfacts buckets",
+          "Retrieve the encrypted Ed25519 SSH key, recover its passphrase and establish trivia SSH foothold",
+          "Retrieve User Flag and use sudo Facter 4.10.0 custom Ruby facts to retrieve Root Flag"
+        ],
+        "note": "PR #255 is open and mergeable. Facts 1.1.0 provides three independent Flags and seven knowledge questions. The CMS Admin Flag is the actual MinIO S3 Secret Key from protected Camaleon filesystem settings. Post-main-sync independent player Web-to-Root E2E passed in run 47979338121. No GHCR image has been published.",
+        "implementation_plan": "docs/research/FACTS_LAB_PLAN.md",
+        "source_lock": "labs/facts/source-lock.json",
+        "merge_status": "e2e_passed_pending_merge",
+        "evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
+          "source_lock": "labs/facts/source-lock.json",
+          "writeup": "labs/facts/writeup.md",
+          "challenge_writeups": [
+            "challenges/facts-web/writeup.md",
+            "challenges/facts-linux/writeup.md"
+          ]
+        }
       }
     ],
     "selected_next_new_lab": "oouch",
@@ -12266,6 +12297,56 @@
           "oscp-like-v3"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2024/01/06/htb-sau.html"
+      },
+      {
+        "id": "facts",
+        "name": "Facts",
+        "platform": "htb",
+        "os": "Linux",
+        "difficulty": "Easy",
+        "status": "e2e_passed_pending_merge",
+        "existing_lab_id": "facts",
+        "priority": "P1",
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Camaleon CMS 2.9.0、Ruby 3.3.7、MinIO RELEASE.2025-09-07T16-13-09Z、OpenSSH 9.9p1、Facter 4.10.0 已锁定。1.1.0 新增真实 MinIO facts-cms S3 Secret Key 作为 CMS Admin Flag；两个 Challenge 合计 3 枚独立 Flag、7 道问答。最新 main 同步后独立玩家 Web→CMS Admin→MinIO→SSH User→Facter Root E2E 通过（run 47979338121）。",
+        "tags": [
+          "ubuntu",
+          "camaleon-cms",
+          "ruby",
+          "rails",
+          "minio",
+          "s3",
+          "aws-sdk-s3",
+          "mass-assignment",
+          "cve-2025-2304",
+          "cve-2026-1776",
+          "ssh",
+          "facter",
+          "sudo",
+          "ruby-custom-facts"
+        ],
+        "writeup_url": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+        "branch": "lab/htb-facts",
+        "source_review": {
+          "primary_writeup": "https://0xdf.gitlab.io/2026/06/06/htb-facts.html",
+          "cms_source": "https://github.com/owen2345/camaleon-cms/tree/2.9.0",
+          "minio_source": "https://github.com/minio/minio/tree/RELEASE.2025-09-07T16-13-09Z",
+          "facter_source": "https://github.com/puppetlabs/facter/tree/4.10.0",
+          "evidence_note": "MinIO exact release is corroborated by independent community version output; original primary writeup does not print it."
+        },
+        "implementation_evidence": {
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/workflows/facts-e2e.yml",
+          "status": "full_chain_e2e_passed_pending_pr",
+          "ci_scope": "Independent player verified normal CMS registration/login, CVE-2025-2304 role escalation, protected filesystem settings access boundary, exact CMS Admin Flag retrieval as the real MinIO S3 Secret Key, MinIO bucket/object access, encrypted SSH key recovery, trivia public-key SSH, User Flag retrieval and Facter 4.10.0 custom Ruby fact execution returning Root Flag.",
+          "ghcr_published": false,
+          "worker_deployed": false,
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
+          "writeup_sync": "scripts/sync_challenge_writeups.py --lab facts --check passed in the same E2E run.",
+          "ci_commit": "f2933a4f5f99728b2b74afd373c3bab030b77f93"
+        },
+        "note": "PR #255 open and mergeable. Facts 1.1.0 three-Flag / seven-question extension passed independent player Web-to-Root E2E after syncing latest main (run 47979338121). GHCR has not been published.",
+        "merge_status": "e2e_passed_pending_merge"
       }
     ],
     "offsec_pg_linux": [

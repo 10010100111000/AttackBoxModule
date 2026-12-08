@@ -57,6 +57,7 @@
 | `SSTI` | Server-Side Template Injection | Server-Side Template Injection、Template Injection |
 | `XXE` | XML External Entity Injection | XXE Injection、XML External Entity |
 | `IDOR` | Insecure Direct Object References | BOLA、Insecure Direct Object Reference（本题库统一归 IDOR 筛选） |
+| `Mass Assignment` | Mass Assignment Vulnerabilities（服务端将未授权的请求字段批量绑定到对象属性） | Mass Assignment |
 | `Path Traversal` | Path Traversal | Directory Traversal、路径遍历 |
 | `LFI` | Local File Inclusion | Local File Inclusion（与 Path Traversal 根因/考点不同才另用） |
 | `RFI` | Remote File Inclusion | Remote File Inclusion |
@@ -129,10 +130,3 @@ Race 使用同一套 Lab 镜像，拆分为两个不同学习目标：
 |---|---|
 | `Password Cracking` | 真实离线密码哈希恢复是该 Challenge 的独立考核环节。 |
 | `Credential Reuse` | 已发现的凭据或口令在另一身份/服务边界被复用，且该行为参与实际攻击链。 |
-
-
-### Additional Linux Tag: Shared Library Hijacking
-
-| Tag | 使用条件 |
-|---|---|
-| `Shared Library Hijacking` | 低权限用户能够控制动态链接器或应用程序的共享库搜索路径，并通过被高权限进程加载的恶意共享库跨越权限边界。适用于 `LD_LIBRARY_PATH`、RPATH/RUNPATH 或等价的动态库搜索路径问题；不要与通过 `PATH` 替换普通可执行文件的 `PATH Hijacking` 混为一谈。参考：[CVE-2024-41817 / CWE-427](https://nvd.nist.gov/vuln/detail/CVE-2024-41817)、[ImageMagick 官方安全公告](https://github.com/ImageMagick/ImageMagick/security/advisories/GHSA-8rxc-922v-phg8)。 |

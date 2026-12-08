@@ -1,0 +1,147 @@
+name: Facts single-container full-chain E2E
+
+on:
+  pull_request:
+    paths:
+      - "labs/facts/**"
+      - "challenges/facts-web/**"
+      - "challenges/facts-linux/**"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/CHALLENGE_AUTHORING.md"
+      - "docs/LAB_WRITEUP_STANDARD.md"
+      - ".github/workflows/facts-e2e.yml"
+  push:
+    branches: [main, lab/htb-facts]
+    paths:
+      - "labs/facts/**"
+      - "challenges/facts-web/**"
+      - "challenges/facts-linux/**"
+      - "scripts/sync_challenge_writeups.py"
+      - "docs/CHALLENGE_AUTHORING.md"
+      - "docs/LAB_WRITEUP_STANDARD.md"
+      - ".github/workflows/facts-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate immutable Flags and Challenge mappings
+        run: |
+          set -euo pipefail
+          python3 labs/facts/scripts/generate_facts_release.py --version 1.1.0
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path(".")
+          manifest = json.loads((root / "labs/facts/flags/releases/1.1.0.json").read_text())
+          flags = manifest["flags"]
+          assert manifest["lab"] == "facts" and manifest["version"] == "1.1.0"
+          assert set(flags) == {"cms_admin", "user", "root"} and len(set(flags.values())) == 3
+          for name, value in flags.items():
+              assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", value)
+              assert (root / f"labs/facts/flags/{name}.txt").read_text().strip() == value
+          def quizzes(path):
+              text = path.read_text()
+              blocks = re.findall(r"(?ms)^~~~quiz[ \t]*\n(.*?)^~~~[ \t]*$", text)
+              result = []
+              for block in blocks:
+                  kind = re.search(r"(?m)^kind:\s*(flag|question)\s*$", block)
+                  answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*$', block)
+                  assert kind and answer, path
+                  result.append((kind.group(1), answer.group(1)))
+              return result
+          web = quizzes(root / "challenges/facts-web/Camaleon CMS.md")
+          linux = quizzes(root / "challenges/facts-linux/Facter.md")
+          assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
+          assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
+          assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]
+          assert [a for k, a in linux if k == "question"] == ["other", "/usr/bin/facter", "custom facts"]
+          for value in flags.values():
+              print(f"::add-mask::{value}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as output:
+              output.write("EXPECTED_CMS_ADMIN_FLAG=" + flags["cms_admin"] + chr(10))
+              output.write("EXPECTED_USER_FLAG=" + flags["user"] + chr(10))
+              output.write("EXPECTED_ROOT_FLAG=" + flags["root"] + chr(10))
+          print("PASS: immutable Facts 1.1.0 three-Flag release, target seeds and all Challenge Quiz answers agree")
+          PY
+
+      - name: Static validation
+        run: |
+          set -euo pipefail
+          python3 -m py_compile labs/facts/tests/e2e.py labs/facts/scripts/generate_facts_release.py
+          python3 -m py_compile scripts/sync_challenge_writeups.py
+          python3 scripts/sync_challenge_writeups.py --lab facts --check
+          python3 -m json.tool labs/facts/flags/releases/1.1.0.json >/dev/null
+          python3 -m json.tool labs/facts/source-lock.json >/dev/null
+          python3 -m json.tool labs/facts/config/system.json >/dev/null
+          python3 -m json.tool labs/facts/support/minio-cms-policy.json >/dev/null
+          bash -n labs/facts/scripts/entrypoint.sh
+          bash -n labs/facts/scripts/seed-minio.sh
+
+      - name: Build target image
+        run: docker build --pull --progress=plain -t ttp-facts:ci -f labs/facts/Dockerfile labs/facts
+
+      - name: Build independent player
+        run: docker build --pull --progress=plain -t ttp-facts-player:ci -f labs/facts/tests/Dockerfile.attacker labs/facts
+
+      - name: Start isolated target
+        run: |
+          set -euo pipefail
+          docker network create --internal facts-acceptance
+          docker run -d --name facts-target --network facts-acceptance --network-alias facts.htb \
+            --memory 1600m --cpus 2 --pids-limit 256 ttp-facts:ci
+          ready=0
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect -f '{{.State.Status}}' facts-target)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' facts-target)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs facts-target
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != "1" ]; then docker logs facts-target; exit 1; fi
+
+      - name: Verify pinned services and user boundary
+        run: |
+          set -euo pipefail
+          docker exec facts-target ruby -v | grep -F "3.3.7"
+          docker exec facts-target nginx -v 2>&1 | grep -F "1.26.3"
+          docker exec facts-target ssh -V 2>&1 | grep -F "9.9p1"
+          docker exec facts-target /usr/bin/facter --version | grep -Fx "4.10.0"
+          docker exec facts-target /usr/local/bin/minio --version | grep -F "2025-09-07T16-13-09Z"
+          docker exec facts-target curl -fsS http://127.0.0.1:54321/minio/health/live >/dev/null
+          docker exec facts-target sh -c 'test -x /usr/libexec/sshd-session'
+          docker exec facts-target /usr/sbin/sshd -t -f /etc/ssh/sshd_config
+          docker exec facts-target runuser -u trivia -- bash -lc 'cd /opt/factsapp && bundle exec ruby -rjson -e "puts JSON::VERSION"' | grep -E "^2\\."
+          docker exec facts-target runuser -u trivia -- bash -lc 'cd /opt/factsapp && bundle exec rails runner "abort unless defined?(ActionMailer::Base)"'
+          docker exec facts-target runuser -u trivia -- sudo -n /usr/bin/facter --version | grep -Fx "4.10.0"
+          docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /home/william/user.txt)" = "root:william 644"'
+          docker exec facts-target sh -c 'test "$(stat -c "%U:%G %a" /root/root.txt)" = "root:root 600"'
+          docker exec facts-target pgrep -u trivia -f "puma"
+          docker exec facts-target sh -c 'test ! -e /opt/facts-seed/cms_admin.txt'
+          echo "PASS: observed service versions, MinIO release and Flag ownership"
+
+      - name: Run independent Web-to-Root player
+        run: |
+          docker run --rm --network facts-acceptance --memory 512m --cpus 1 \
+            -e EXPECTED_CMS_ADMIN_FLAG -e EXPECTED_USER_FLAG -e EXPECTED_ROOT_FLAG \
+            ttp-facts-player:ci
+
+      - name: Print target logs on failure
+        if: failure()
+        run: docker logs facts-target || true
+
+      - name: Report target footprint
+        if: always()
+        run: |
+          docker image inspect ttp-facts:ci --format 'ImageSize={{.Size}}' || true
+          docker inspect facts-target --format 'MemoryLimit={{.HostConfig.Memory}}' || true
+          docker stats --no-stream facts-target || true

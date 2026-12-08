@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "7abca318b21f1e9dd87860d48a65a7eaaeb32f3f",
+  "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1667,6 +1667,72 @@
       "e2e_ci_workflow": ".github/workflows/era-smoke.yml",
       "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/46986576791",
       "e2e_ci_commit": "edc0f5b2bb996e7c3de5b54b0d41b1d7b1a02bfd"
+    },
+    {
+      "id": "facts",
+      "path": "labs/facts",
+      "track": "web",
+      "provisional_difficulty": "beginner",
+      "primary_category": "api_testing",
+      "secondary_categories": [
+        "auth_session",
+        "idor",
+        "information_disclosure",
+        "cms_vulnerability",
+        "service_pivot"
+      ],
+      "validated_skills": [
+        "api_testing.mass-assignment",
+        "auth_session.password-change",
+        "idor.vertical",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "implemented_skills": [
+        "api_testing.mass-assignment",
+        "auth_session.password-change",
+        "idor.vertical",
+        "information_disclosure.config-leak",
+        "information_disclosure.chain-credential",
+        "service_pivot.ssh-credential"
+      ],
+      "lab_ci_status": "full_chain_ci",
+      "note": "Facts 1.1.0 has three independent Flags and seven knowledge questions across two Challenges. The CMS Admin Flag is the actual MinIO facts-cms S3 Secret Key exposed only through Camaleon's protected filesystem settings. Independent player E2E passed after synchronizing main in run 47979338121; the CMS Admin credential, MinIO access, SSH User and Facter Root stages all passed. GHCR is intentionally not published.",
+      "variant_profile": {
+        "technology": "Ruby 3.3.7 / Rails 8.0.1 / Camaleon CMS 2.9.0, MinIO RELEASE.2025-09-07T16-13-09Z, OpenSSH 9.9p1, Facter 4.10.0",
+        "initial_discovery": "公开 Facts 内容站点提供注册、个人资料更新与受保护的站点文件系统设置；MinIO S3 API 位于 TCP/54321",
+        "key_constraint_or_mechanism": "认证后的密码更新路由使用 permit! 接受任意用户属性；SettingsController 使用 :manage, :settings 授权保护文件系统设置；管理员可读取实际 MinIO S3 Secret Key（CMS Admin Flag）；internal Bucket 保存加密 SSH 私钥；sudo 允许 Facter 加载低权限用户可控的 Ruby custom facts",
+        "attack_path": "Camaleon Mass Assignment -> protected filesystem settings reveal actual MinIO S3 Secret Key / CMS Admin Flag -> MinIO internal Bucket -> SSH private-key offline passphrase recovery -> trivia SSH -> User Flag -> sudo Facter custom Ruby fact -> Root Flag",
+        "incremental_learning_value": "在真实 CMS Mass Assignment、受保护的配置凭据读取、S3 对象枚举、SSH 私钥离线口令恢复与 Facter 特权扩展机制之间建立可验证的阶段链；同一 Linux Docker 目标提供三个真实 Flag 和七道阶段问答，不涉及容器逃逸。",
+        "confidence": "Facts 1.1.0 three-Flag Web-to-Root independent player E2E passed in run 47930025452: the protected CMS filesystem setting returned the exact CMS Admin Flag, the same value authenticated to MinIO, and the player retrieved the User and Root Flags. Ordinary CMS account access to filesystem settings was denied."
+      },
+      "manual_validation": {
+        "status": "not_reviewed",
+        "commit": null,
+        "reviewer": null,
+        "reviewed_at": null,
+        "scope": null,
+        "evidence": [],
+        "failure_reason": null
+      },
+      "e2e_ci_status": "passed",
+      "e2e_ci_workflow": ".github/workflows/facts-e2e.yml",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "ci_smoke_workflow": ".github/workflows/facts-e2e.yml",
+      "challenge_slugs": [
+        "facts-web",
+        "facts-linux"
+      ],
+      "challenge_categories": {
+        "facts-web": "Web Security",
+        "facts-linux": "Linux Privilege Escalation"
+      },
+      "release_version": "1.1.0",
+      "release_manifest": "labs/facts/flags/releases/1.1.0.json",
+      "skill_mapping_stage": "cms_admin_s3_credential_user_root_three_flag_chain_independent_player_e2e_passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
+      "e2e_ci_commit": "f2933a4f5f99728b2b74afd373c3bab030b77f93"
     },
     {
       "id": "forge",
