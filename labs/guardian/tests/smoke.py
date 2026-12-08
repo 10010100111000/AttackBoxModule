@@ -188,6 +188,26 @@ def main():
         check(notice.status_code == 200, "lecturer creates a notice for review")
 
         admin = login("admin", "Admin2026!")
+        create_page = admin.get(PORTAL + "/admin/createuser.php", timeout=15)
+        create_username = "guardian-ci-" + str(time.time_ns())
+        create_password = "GuardianCI-" + str(time.time_ns()) + "!"
+        create_response = admin.post(
+            PORTAL + "/admin/createuser.php",
+            data={
+                "csrf_token": form_token(create_page.text),
+                "username": create_username,
+                "password": create_password,
+                "full_name": "Guardian CI Test Account",
+                "email": create_username + "@guardian." + DOMAIN,
+                "user_role": "student",
+            },
+            allow_redirects=True,
+            timeout=20,
+        )
+        check(create_response.status_code == 200, "administrator creates a new account through the normal form")
+        created_account = login(create_username, create_password)
+        created_home = created_account.get(PORTAL + "/student/home.php", timeout=15)
+        check("My Courses" in created_home.text, "newly created account authenticates with its generated user ID")
         dashboard = admin.get(PORTAL + "/admin/index.php", timeout=15)
         check("Administration" in dashboard.text, "administrator dashboard")
         report = admin.get(PORTAL + "/admin/reports.php", timeout=15)

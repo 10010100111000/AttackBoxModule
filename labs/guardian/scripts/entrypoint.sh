@@ -60,6 +60,7 @@ SQL
   php /var/www/portal/scripts/seed.php
   touch /var/lib/mysql/.guardian-initialized
 fi
+mysql --protocol=socket --socket=/run/mysql/guardian.sock -uroot -p'Gu4rd14n_un1_1s_th3_b3st' -e 'ALTER TABLE guardiandb.users MODIFY user_id INT NOT NULL AUTO_INCREMENT'
 
 if [ ! -f /home/gitea/data/gitea/gitea.db ]; then
   runuser -u gitea -- env HOME=/home/gitea USER=gitea GITEA_WORK_DIR=/home/gitea/gitea /usr/local/bin/gitea --config /home/gitea/gitea/custom/conf/app.ini migrate
