@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot": "2026-12-02",
+  "snapshot": "2026-12-08",
   "source_index": "https://portswigger.net/web-security/all-topics",
   "source_learning_materials": "https://portswigger.net/web-security/all-materials",
   "attribution": "基于 PortSwigger Web Security Academy 的 31 个公开专题，自行撰写分层目标，不复制官方题目解答或声称官方认证",
@@ -441,6 +441,11 @@
           "id": "information_disclosure.chain-credential",
           "title": "信息泄露联动认证及后续攻击",
           "first_target_level": "advanced"
+        },
+        {
+          "id": "information_disclosure.authenticated-private-resource",
+          "title": "凭据恢复后访问受保护的私有资源",
+          "first_target_level": "intermediate"
         }
       ]
     },

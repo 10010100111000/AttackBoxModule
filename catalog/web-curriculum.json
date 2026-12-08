@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "updated_on": "2026-12-08",
-  "main_snapshot_commit": "50ea12d631e09c1dbec78c1d6c64c4c31fe7a080",
+  "main_snapshot_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
   "purpose": "trytopwn Web 题库选题、覆盖率与验收状态的唯一结构化索引；每次新增靶机时维护本文件与 docs/WEB_ROADMAP.md",
   "difficulty_is_provisional": true,
   "statuses": {
@@ -1697,15 +1697,15 @@
         "information_disclosure.chain-credential",
         "service_pivot.ssh-credential"
       ],
-      "lab_ci_status": "partial",
-      "note": "原 1.0.0 Web→User→Root 两 Flag 全链有历史 E2E 证据。1.1.0 新增 CMS Admin Flag：真实 MinIO facts-cms S3 Secret Key，通过 Camaleon 受保护的文件系统设置读取；同一凭据继续访问 MinIO。facts-web 增加 role、S3、internal、trivia 四道问答；facts-linux 增加 other 权限位、sudo Facter 路径与 custom facts 三道问答。当前三 Flag 七问答扩展待 PR #255 最新独立攻击者 E2E 和 Manifest/Quiz 一致性检查。",
+      "lab_ci_status": "full_chain_ci",
+      "note": "Facts 1.1.0 has three independent Flags and seven knowledge questions across two Challenges. The CMS Admin Flag is the actual MinIO facts-cms S3 Secret Key exposed only through Camaleon's protected filesystem settings. Independent player E2E #47930025452 passed the CMS Admin, MinIO, SSH User and Facter Root chain; main synchronization is now included in this PR merge commit. GHCR is intentionally not published.",
       "variant_profile": {
         "technology": "Ruby 3.3.7 / Rails 8.0.1 / Camaleon CMS 2.9.0, MinIO RELEASE.2025-09-07T16-13-09Z, OpenSSH 9.9p1, Facter 4.10.0",
         "initial_discovery": "公开 Facts 内容站点提供注册、个人资料更新与受保护的站点文件系统设置；MinIO S3 API 位于 TCP/54321",
         "key_constraint_or_mechanism": "认证后的密码更新路由使用 permit! 接受任意用户属性；SettingsController 使用 :manage, :settings 授权保护文件系统设置；管理员可读取实际 MinIO S3 Secret Key（CMS Admin Flag）；internal Bucket 保存加密 SSH 私钥；sudo 允许 Facter 加载低权限用户可控的 Ruby custom facts",
         "attack_path": "Camaleon Mass Assignment -> protected filesystem settings reveal actual MinIO S3 Secret Key / CMS Admin Flag -> MinIO internal Bucket -> SSH private-key offline passphrase recovery -> trivia SSH -> User Flag -> sudo Facter custom Ruby fact -> Root Flag",
         "incremental_learning_value": "在真实 CMS Mass Assignment、受保护的配置凭据读取、S3 对象枚举、SSH 私钥离线口令恢复与 Facter 特权扩展机制之间建立可验证的阶段链；同一 Linux Docker 目标提供三个真实 Flag 和七道阶段问答，不涉及容器逃逸。",
-        "confidence": "The original 1.0.0 two-Flag Web-to-Root path passed; the new 1.1.0 three-Flag path is pending fresh PR-head E2E proving the S3 secret is the CMS Admin Flag and remains a valid MinIO credential."
+        "confidence": "Facts 1.1.0 three-Flag Web-to-Root independent player E2E passed in run 47930025452: the protected CMS filesystem setting returned the exact CMS Admin Flag, the same value authenticated to MinIO, and the player retrieved the User and Root Flags. Ordinary CMS account access to filesystem settings was denied."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -1716,7 +1716,7 @@
         "evidence": [],
         "failure_reason": null
       },
-      "e2e_ci_status": "configured",
+      "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/facts-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/facts-e2e.yml",
@@ -1730,7 +1730,9 @@
       },
       "release_version": "1.1.0",
       "release_manifest": "labs/facts/flags/releases/1.1.0.json",
-      "skill_mapping_stage": "cms_admin_s3_credential_user_root_three_flag_chain_pending_player_e2e"
+      "skill_mapping_stage": "cms_admin_s3_credential_user_root_three_flag_chain_independent_player_e2e_passed",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930025452",
+      "e2e_ci_commit": "b463a835815281f74edea91d9d5404acdf38499a"
     },
     {
       "id": "forge",
@@ -2867,27 +2869,32 @@
       "track": "web",
       "provisional_difficulty": "intermediate",
       "primary_category": "auth_session",
-      "secondary_categories": [],
+      "secondary_categories": [
+        "information_disclosure",
+        "service_pivot"
+      ],
       "validated_skills": [
         "jwt.claim-validation",
-        "jwt.nested-signature-validation"
+        "jwt.nested-signature-validation",
+        "information_disclosure.chain-credential"
       ],
       "implemented_skills": [
         "jwt.claim-validation",
-        "jwt.nested-signature-validation"
+        "jwt.nested-signature-validation",
+        "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
-      "note": "One Linux Docker target and one Web Challenge. Real pac4j-jwt 6.0.3 JwtAuthenticator accepts a JWE whose plaintext is attacker-controlled raw JSON claims; the protected settings API returns the versioned Web Flag. The same player-side test rejects the forged JWE on pac4j-jwt 6.3.3. Normal user/manager role boundaries, profile persistence, public JWKS, no direct Flag route and restart persistence and post-restart protected Flag retrieval all passed. Original HTB application source was not located; UI/business logic are reconstructed. Version-range discrepancy (HTB fingerprint/independent PoC 6.0.3 vs GitHub Advisory Maven range starting at 6.0.4.1) is documented in README. PR #252 merged as 015577c250e6; GHCR principal-latest and immutable principal-sha-015577c250e6 published in run 47894801649.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+      "note": "One Linux Docker target and three progressive Challenges/Flags. A real pac4j-jwt 6.0.3 JwtAuthenticator accepts an RSA-OAEP-256/A256GCM JWE containing raw JSON claims, granting administrator access to the protected Web Flag. The administrator API exposes the svc-deploy credential reused for real OpenSSH login (User Flag); the deployers group can read the real SSH CA private key and sign a root-principal certificate (Root Flag). Desktop Chromium business/authorization smoke, all three player-side Flag retrievals, restart replay/persistence, and the pac4j-jwt 6.3.3 patched rejection control passed in CI #47927972017. Original HTB application source was not located; UI/business logic are reconstructed, while pac4j-jwt and OpenSSH mechanisms are real. The historical PR #252/GHCR image remains Web-only; full-chain extension is pending one consolidated PR.",
       "variant_profile": {
-        "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3",
-        "initial_discovery": "Employee portal login -> inspect client routes and public JWKS endpoint -> identify pac4j-jwt version",
-        "key_constraint_or_mechanism": "JWE decryption accepts raw JSON claims as plaintext where the inner SignedJWT signature verification path is skipped; attacker-controlled subject/role becomes an authenticated Profile",
-        "attack_path": "Public JWKS -> create JWE with raw claims JSON plaintext -> real JwtAuthenticator accepts admin identity -> protected settings API -> Web Flag",
-        "incremental_learning_value": "JWT/JWE boundary, signature verification and identity/role claim trust; not algorithm confusion or weak-secret cracking",
-        "confidence": "single_target_real_pac4j_jwt_6_0_3_raw_claims_jwe_player_path_e2e_and_6_3_3_patched_control_passed"
+        "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3, Ubuntu 24.04, OpenSSH",
+        "initial_discovery": "Employee portal -> inspect client routes and public JWKS -> identify pac4j-jwt version -> administrator-only settings",
+        "key_constraint_or_mechanism": "JWE decryption accepts raw JSON claims as plaintext without requiring a valid inner signed JWT; administrator settings disclose a deployment credential reused by a real Linux account; deployers group can read the SSH user CA private key trusted by sshd",
+        "attack_path": "Public JWKS -> raw-claims JWE -> administrator API/Web Flag -> leaked svc-deploy credential -> real OpenSSH/User Flag -> deployers group SSH CA private-key disclosure -> root-principal certificate -> real OpenSSH/Root Flag",
+        "incremental_learning_value": "A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse",
+        "confidence": "Three independent player-side Flags, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017."
       },
-      "skill_mapping_stage": "single_target_jwe_raw_claims_admin_auth_bypass_e2e_passed",
+      "skill_mapping_stage": "three_flag_raw_claims_jwe_credential_reuse_ssh_ca_root_player_e2e_and_chromium_smoke_passed",
       "manual_validation": {
         "status": "not_reviewed",
         "commit": null,
@@ -2899,9 +2906,22 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/principal-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111",
-      "e2e_ci_commit": "05c170f4cb05127add4d5470c01000c3d778a595",
-      "e2e_ci_type": "dedicated_lab_full_chain"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+      "e2e_ci_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b",
+      "e2e_ci_type": "dedicated_lab_full_chain",
+      "challenge_slugs": [
+        "principal-jwt-auth",
+        "principal-ssh-foothold",
+        "principal-ssh-ca-root"
+      ],
+      "staged_flag_e2e": {
+        "status": "passed",
+        "web": "passed",
+        "user": "passed",
+        "root": "passed",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+        "scope": "One Linux target and an independent non-root player client. Raw-claims JWE -> administrator Web Flag -> real svc-deploy SSH login/User Flag -> real SSH CA private-key abuse/root certificate/Root Flag; the same three-stage chain was replayed after container restart, and pac4j-jwt 6.3.3 rejected the identical JWE."
+      }
     },
     {
       "id": "race",
@@ -3291,7 +3311,7 @@
       "id": "titanic",
       "path": "labs/titanic",
       "track": "web",
-      "provisional_difficulty": "beginner",
+      "provisional_difficulty": "intermediate",
       "primary_category": "file_read",
       "secondary_categories": [
         "information_disclosure",
@@ -3299,22 +3319,24 @@
       ],
       "validated_skills": [
         "file_read.absolute-path",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "information_disclosure.authenticated-private-resource"
       ],
       "implemented_skills": [
         "file_read.absolute-path",
-        "information_disclosure.chain-credential"
+        "information_disclosure.chain-credential",
+        "information_disclosure.authenticated-private-resource"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "note": "Full independent non-root player-path User -> Root E2E passed in CI #47910769668 on commit 8d4686136d11e4dc7160742e58401020ef329d6e. The player runs as UID 65534 with zero effective capabilities and no-new-privileges, follows booking ticket absolute-path file read -> Gitea SQLite/PBKDF2 recovery -> SSH developer/User Flag -> uploads libxcb.so.1 -> real root cron invokes the official ImageMagick 7.1.1-35 AppImage -> constructor reads /root/root.txt as UID 0 -> player compares the exact content with immutable release Manifest 0.1.0. SSH host keys are generated at runtime, not baked into the image. The test removes the uploaded library and proof file; both Challenge writeups pass the Lab-master --check.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "note": "TTP 0.2.0 four-stage independent player E2E #47922586595 passed on commit e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93. A non-root UID 65534 attacker retrieved and matched the Archive Flag through the real booking absolute-path file-read path; recovered the Gitea developer PBKDF2 credential and retrieved the Gitea Flag from the authenticated private ops-runbook; retrieved the preserved User Flag over SSH; and retrieved the preserved Root Flag through the real ImageMagick 7.1.1-35 AppImage / root cron path. CI also verified protected release Flag source permissions, private Git storage isolation, cleanup, target restart and Archive/private Gitea/User persistence. Original 0.1.0 User and Root Flag values remain unchanged.",
       "variant_profile": {
         "technology": "Ubuntu 22.04, Python 3.10.12, Flask 3.0.3 / Werkzeug 3.0.3, Apache 2.4.52, Gitea 1.22.1 with SQLite, OpenSSH 8.9p1, official ImageMagick 7.1.1-35 AppImage",
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
         "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored as hex and must be decoded before HMAC derivation; independent non-root player E2E verifies the official AppImage loads a current-directory shared library as UID 0 through the real root cron and retrieves the actual Root Flag.",
-        "attack_path": "non-root attacker UID 65534 -> booking ticket absolute-path file read -> Gitea SQLite -> PBKDF2 offline recovery -> SSH developer/User Flag -> root cron -> ImageMagick AppImage CVE-2024-41817 -> UID 0 shared-library constructor reads Root Flag",
-        "incremental_learning_value": "A realistic booking workflow and Gitea-backed source/config disclosure chain; differs from basic traversal by absolute-path semantics and offline recovery of Gitea's actual PBKDF2 format",
-        "confidence": "Independent player-path User -> Root E2E passed from UID 65534 with zero effective capabilities and no-new-privileges, including exact Root Flag retrieval and immutable Manifest comparison."
+        "attack_path": "public deployment metadata -> booking absolute-path file read -> protected reconciliation archive / Archive Flag -> live Gitea SQLite -> PBKDF2 recovery -> authenticated private ops-runbook / Gitea Flag -> SSH developer / User Flag -> root cron + ImageMagick AppImage CVE-2024-41817 / Root Flag",
+        "incremental_learning_value": "Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation.",
+        "confidence": "Four-stage independent player-path E2E passed in CI #47922586595 from UID 65534 with zero effective capabilities and no-new-privileges, including exact Archive, Gitea, User and Root Flag comparisons against immutable Manifest 0.2.0; target restart and persistence checks passed."
       },
       "manual_validation": {
         "status": "not_reviewed",
@@ -3329,21 +3351,32 @@
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
+        "challenges/titanic-booking/Titanic Archive.md",
         "challenges/titanic-web/Titanic Booking.md",
         "challenges/titanic-linux/Titanic Root.md"
       ],
       "user_stage_e2e_status": "passed",
       "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "user_stage_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "user_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "user_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
       "root_stage_uid_e2e_status": "passed",
       "root_stage_uid_e2e_workflow": ".github/workflows/titanic-e2e.yml",
-      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "root_stage_uid_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
-      "e2e_ci_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
+      "root_stage_uid_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "root_stage_uid_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "e2e_ci_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
       "root_flag_e2e_status": "passed",
-      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668"
+      "root_flag_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "skill_mapping_stage": "0.2.0_four_flag_targets_archive_private_gitea_user_root_full_player_e2e_passed",
+      "archive_stage_e2e_status": "passed",
+      "gitea_stage_e2e_status": "passed",
+      "root_flag_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "archive_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "archive_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "gitea_stage_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47922586595",
+      "gitea_stage_e2e_commit": "e2dae2acd8cb403e82ec5ba2a61376b6f97a4f93",
+      "baseline_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
+      "baseline_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e"
     },
     {
       "id": "trick",
@@ -4424,7 +4457,7 @@
   "academy_index": {
     "source": "https://portswigger.net/web-security/all-topics",
     "official_topics": 31,
-    "learning_objectives": 221,
+    "learning_objectives": 222,
     "groups": {
       "server": 14,
       "client": 6,

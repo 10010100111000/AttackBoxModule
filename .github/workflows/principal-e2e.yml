@@ -1,38 +1,53 @@
-name: Principal Lab Acceptance
+name: Principal Full-chain Acceptance
 
 on:
   push:
     branches:
+      - lab/htb-principal-full-chain
       - lab/htb-principal
     paths:
       - "labs/principal/**"
       - "challenges/principal-jwt-auth/**"
+      - "challenges/principal-ssh-foothold/**"
+      - "challenges/principal-ssh-ca-root/**"
+      - "catalog/machine-research.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
       - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/research/PRINCIPAL_LAB_PLAN.md"
+      - "docs/research/PRINCIPAL_FULL_CHAIN_PLAN.md"
       - ".github/workflows/principal-e2e.yml"
   pull_request:
     paths:
       - "labs/principal/**"
       - "challenges/principal-jwt-auth/**"
+      - "challenges/principal-ssh-foothold/**"
+      - "challenges/principal-ssh-ca-root/**"
+      - "catalog/machine-research.json"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
       - "scripts/sync_challenge_writeups.py"
       - "scripts/generate_lab_skill_coverage.py"
       - "docs/LAB_SKILL_COVERAGE.md"
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
+      - "docs/research/PRINCIPAL_LAB_PLAN.md"
+      - "docs/research/PRINCIPAL_FULL_CHAIN_PLAN.md"
       - ".github/workflows/principal-e2e.yml"
+
+concurrency:
+  group: principal-full-chain-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   principal:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,11 +57,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install independent attacker dependencies
+      - name: Install independent attacker and browser dependencies
         run: |
           python -m pip install --disable-pip-version-check -r labs/principal/tests/requirements.txt
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          python -m playwright install --with-deps chromium
 
-      - name: Verify generated Challenge writeup
+      - name: Verify generated Challenge writeups
         run: python scripts/sync_challenge_writeups.py --lab principal --check
 
       - name: Verify generated Web coverage reports
@@ -55,51 +72,87 @@ jobs:
       - name: Validate immutable Flag release
         run: python labs/principal/tests/validate_release.py
 
-      - name: Build vulnerable pac4j target
+      - name: Build vulnerable target
         run: |
-          docker build --pull --build-arg PAC4J_VERSION=6.0.3             -t principal-vulnerable             -f labs/principal/Dockerfile labs/principal
+          docker build --pull --build-arg PAC4J_VERSION=6.0.3 -t principal-vulnerable -f labs/principal/Dockerfile labs/principal
 
       - name: Start vulnerable target
         run: |
-          docker run -d --name principal-vulnerable             --memory 512m --cpus 2 --pids-limit 128             --security-opt no-new-privileges --cap-drop ALL             -p 127.0.0.1:8080:8080 principal-vulnerable
+          started_at=$SECONDS
+          docker run -d --name principal-vulnerable \
+            --memory 768m --cpus 2 --pids-limit 160 \
+            --security-opt no-new-privileges --cap-drop ALL \
+            --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
+            -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-vulnerable
+          ready=0
           for attempt in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok; then
-              exit 0
+            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
+              echo "TARGET_STARTUP_SECONDS=$((SECONDS - started_at))"
+              ready=1
+              break
             fi
             sleep 2
           done
-          docker logs principal-vulnerable
-          exit 1
-
-      - name: Confirm Flag seed was removed after initialization
-        run: docker exec principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
-
-      - name: Verify the genuine vulnerable player path
-        run: |
-          if ! PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py; then
+          if [ "$ready" -ne 1 ]; then
             docker logs principal-vulnerable
             exit 1
           fi
 
-      - name: Restart target and verify persisted business data
+      - name: Record target resource footprint
         run: |
+          docker image inspect --format='IMAGE_SIZE_BYTES={{.Size}}' principal-vulnerable
+          docker stats --no-stream --format='RUNTIME_MEMORY={{.MemUsage}} PIDS={{.PIDs}}' principal-vulnerable
+          docker inspect --format='MEMORY_LIMIT_BYTES={{.HostConfig.Memory}} CPU_LIMIT_NANO={{.HostConfig.NanoCpus}} PIDS_LIMIT={{.HostConfig.PidsLimit}}' principal-vulnerable
+
+      - name: Verify Flag seed placement and permissions
+        run: |
+          docker exec --user 10001 principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
+          docker exec --user 1001 principal-vulnerable sh -c 'test "$(stat -c %a /home/svc-deploy/user.txt)" = 440'
+          docker exec principal-vulnerable sh -c 'test "$(stat -c %a /root/root.txt)" = 600'
+          docker exec principal-vulnerable sh -c 'test "$(stat -c %U:%G:%a /opt/principal/ssh/ca)" = root:deployers:640'
+          docker exec principal-vulnerable sh -c 'test "$(stat -c %U:%G:%a /opt/principal/ssh)" = root:deployers:2750'
+
+      - name: Verify desktop UI in Chromium
+        run: |
+          TARGET=http://127.0.0.1:8080 python labs/principal/tests/browser_smoke.py
+
+      - name: Verify raw-claims JWE player path and full three-Flag chain
+        run: |
+          EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
+          EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
+          EXPECTED_ROOT_FLAG="$(cat labs/principal/flags/root.txt)" \
+          PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py || {
+            docker logs principal-vulnerable
+            exit 1
+          }
+
+      - name: Restart target and verify persisted application data
+        run: |
+          before_ca="$(docker exec principal-vulnerable cat /opt/principal/ssh/ca.pub)"
           docker restart principal-vulnerable
           for attempt in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok; then
+            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
               break
             fi
             sleep 2
           done
           curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok
-          docker exec principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
+          nc -z 127.0.0.1 2222
+          docker exec --user 10001 principal-vulnerable sh -c 'test ! -e /opt/principal/flags/web.txt'
+          after_ca="$(docker exec principal-vulnerable cat /opt/principal/ssh/ca.pub)"
+          test "$before_ca" = "$after_ca"
+          echo "PASS: per-instance SSH CA persists across container restart"
           python labs/principal/tests/persistence.py
 
-      - name: Verify Flag Vault rehydrates after restart
+      - name: Re-run the full player chain after restart
         run: |
-          if ! PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py; then
+          EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
+          EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
+          EXPECTED_ROOT_FLAG="$(cat labs/principal/flags/root.txt)" \
+          PAC4J_EXPECT_VULNERABLE=1 python labs/principal/tests/acceptance.py || {
             docker logs principal-vulnerable
             exit 1
-          fi
+          }
 
       - name: Stop vulnerable target
         if: always()
@@ -107,13 +160,17 @@ jobs:
 
       - name: Build patched pac4j control
         run: |
-          docker build --pull --build-arg PAC4J_VERSION=6.3.3             -t principal-patched             -f labs/principal/Dockerfile labs/principal
+          docker build --pull --build-arg PAC4J_VERSION=6.3.3 -t principal-patched -f labs/principal/Dockerfile labs/principal
 
       - name: Start patched control
         run: |
-          docker run -d --name principal-patched             --memory 512m --cpus 2 --pids-limit 128             --security-opt no-new-privileges --cap-drop ALL             -p 127.0.0.1:8080:8080 principal-patched
+          docker run -d --name principal-patched \
+            --memory 768m --cpus 2 --pids-limit 160 \
+            --security-opt no-new-privileges --cap-drop ALL \
+            --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
+            -p 127.0.0.1:8080:8080 -p 127.0.0.1:2222:22 principal-patched
           for attempt in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok; then
+            if curl -fsS http://127.0.0.1:8080/health | grep -Fxq ok && nc -z 127.0.0.1 2222; then
               exit 0
             fi
             sleep 2
@@ -121,16 +178,16 @@ jobs:
           docker logs principal-patched
           exit 1
 
-      - name: Confirm patched target also removes the Flag seed
-        run: docker exec principal-patched sh -c 'test ! -e /opt/principal/flags/web.txt'
-
-      - name: Verify the patched library rejects the forged token
+      - name: Verify patched version rejects the exact raw-claims JWE
         run: |
-          if ! PAC4J_EXPECT_VULNERABLE=0 python labs/principal/tests/acceptance.py; then
+          EXPECTED_WEB_FLAG="$(cat labs/principal/flags/web.txt)" \
+          EXPECTED_USER_FLAG="$(cat labs/principal/flags/user.txt)" \
+          EXPECTED_ROOT_FLAG="$(cat labs/principal/flags/root.txt)" \
+          PAC4J_EXPECT_VULNERABLE=0 python labs/principal/tests/acceptance.py || {
             docker logs principal-patched
             exit 1
-          fi
+          }
 
-      - name: Stop patched control
+      - name: Stop patched target
         if: always()
         run: docker rm -f principal-patched || true

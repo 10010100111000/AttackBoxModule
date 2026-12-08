@@ -1,55 +1,107 @@
-# Principal — Access Review
+# Principal — Full-chain Access Review
 
 <!-- TTP-WRITEUP:COMMON:BEGIN -->
 ## 环境与目标
 
-Principal 是一个员工身份与权限管理门户。公开页面提供登录、公告和帮助信息；登录后，用户根据角色访问个人资料、员工目录和管理设置。应用使用 Bearer Token 保护 API，公开的 JWKS 端点提供客户端加密 JWT 所需的 RSA 公钥。
+Principal 是一台以身份信任错误为主线的 Linux 靶机。外部提供员工管理门户（HTTP/8080）和 OpenSSH（TCP/22）。门户使用真实的 `org.pac4j:pac4j-jwt` 6.0.3；主机侧运行真实 OpenSSH、Linux 用户/组和 SSH User Certificate Authority。
 
-本 Lab 使用真实的 `org.pac4j:pac4j-jwt` 组件。目标版本为 6.0.3，修复对照版本为 6.3.3。应用界面、业务数据和 Spring Boot 服务是 TryToPwn 的重建实现，不是声称恢复了 HTB 原始私有源码。
+当前实现是基于公开行为和 Writeup 的独立重建，不声称恢复了 HTB 未公开的原始应用源码。Java/Spring Boot 门户负责重建正常业务和易受攻击的认证集成；JWT 漏洞由上游 pac4j-jwt 组件触发；SSH 密码认证、CA 私钥读取和证书登录均由真实 OpenSSH 与系统权限执行。
 
-需要区分两种 JWT 结构：JWS 对内容进行数字签名，接收方通过公钥或共享密钥验证完整性；JWE 对内容加密，接收方解密后才能读取明文。一个常见组合是先签名 JWT，再将其作为 JWE 明文加密。**外层 JWE 解密成功并不自动证明内层 JWT 已通过签名验证。**
+本 Lab 有三个独立 Flag 阶段：Web 管理员访问、`svc-deploy` SSH 立足点、SSH CA 证书 root。Flag 数量反映真实教学边界，不作为攻击链阶段数量上限。
 <!-- TTP-WRITEUP:COMMON:END -->
 
 <!-- TTP-WRITEUP:STAGE:BEGIN web-flag -->
-## Web Flag：取得管理员审计记录
+## Web Flag：利用 JWE-wrapped JSON Claims 绕过管理员认证
 
-### 目标与前置条件
+### 侦察与发现
 
-从公开门户开始，目标是读取管理员才能访问的身份安全审计记录。正常员工账户可以登录并使用自己的资料页面，但不能读取管理设置。
+访问门户首页、登录页和静态 JavaScript。登录页引用的应用脚本会指出 `/api/auth/jwks`，响应头会暴露 `pac4j-jwt/6.0.3`。请求 JWKS 可以取得 RSA 公钥。公开加密公钥本身不是漏洞；它是后续构造 JWE 的必要材料。
 
-### 侦察、发现与判断
+普通员工登录后可以访问仪表板和个人资料，但访问 `GET /api/settings` 会收到 403。管理员审计记录因此成为明确的访问控制目标。
 
-先浏览首页、帮助和登录页面，确认站点的正常功能。登录后可访问个人仪表板，但访问员工目录和管理设置会被拒绝。此时需要区分“前端隐藏按钮”和“后端真正授权”：直接请求受限 API 并观察 HTTP 状态，才能确认权限边界由服务器执行。
+### 构造原版 Token 结构
 
-登录页面提供身份密钥发现入口。请求 `GET /api/auth/jwks` 可获得 RSA 公钥集合。JWKS（JSON Web Key Set）是公开密钥材料的标准 JSON 表示；公钥可以公开分发，而私钥必须留在服务端。此处公开 RSA 公钥本身并不是信息泄露漏洞，但它意味着任何人都可以为该公钥加密数据。
+这里按已验证的 CVE-2026-29000 复现结构构造 JWE：外层 JWE 解密后的明文是 JSON Claims Object，不是一个嵌套的紧凑 PlainJWT。
 
-响应头还会暴露 pac4j-jwt 版本信息。版本指纹是进一步研究组件安全公告的线索，不是漏洞成立的充分证据。CVE-2026-29000 的关键条件是目标使用受影响的 `JwtAuthenticator` 加密令牌验证路径。
+1. 构造 JSON Claims，包含 `sub=admin`、`role=ROLE_ADMIN`、`iss=principal-platform`、`iat` 和 `exp`。
+2. 将 Claims 序列化为 JSON 文本，直接作为 JWE 明文。
+3. 使用 JWKS 中公开的 RSA 公钥加密，JWE 算法为 `RSA-OAEP-256` 和 `A256GCM`。与正常门户签发的 A128GCM Token 区分开来。
+4. 将紧凑 JWE 作为 Bearer Token 访问管理员 API。
 
-### 利用过程与 Flag 验证
+受影响的 pac4j `JwtAuthenticator` 解密 JWE 后，将 JSON Claims 交给 Profile 创建逻辑，却没有要求这些 Claims 来自经过有效签名验证的 JWS。应用随后把攻击者提供的身份和角色声明映射为管理员 Profile。
 
-攻击端读取 JWKS 中的 RSA 公钥，构造一个包含管理员身份、管理员角色和正确签发者声明的原始 JSON Claims 对象。随后使用该公钥将 JSON 加密为 JWE，设置 `cty=JWT`，并把生成的令牌作为 Bearer Token 请求受保护的管理设置 API。
+### 取得 Flag
 
-这里的 JWE 明文是原始 JSON Claims，而不是一个已签名的紧凑 JWS；攻击端使用真实 JOSE 库构造外层 JWE，头部声明 `cty=JWT`。公开漏洞资料常将问题概括为 JWE-wrapped PlainJWT，但本 Lab 的可复现 PoC 与目标测试明确使用原始 JSON Claims 作为 JWE plaintext，并不伪称它是序列化的三段式 PlainJWT。目标服务收到令牌后，会使用真实 pac4j-jwt 组件执行解密和身份验证。当前 6.0.3 构建在独立攻击端验收中接受该令牌，并将请求识别为管理员身份。随后，普通的 `GET /api/settings` 业务路由返回管理员审计记录，其中包含本阶段 Web Flag。
+成功后，普通的 `GET /api/settings` 返回身份安全审计记录，其中包含 Web Flag。此阶段只证明应用管理员身份边界被绕过，不代表已经取得操作系统 Shell。
 
-最新 PR 分支验收运行： https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111
-
-同一工作流还使用 6.3.3 构建修复对照版本，并重放相同攻击请求；修复版本拒绝该伪造令牌。验收同时检查了正常登录、普通用户权限拒绝、经理目录查询、个人资料持久化、重启后数据保留以及不存在直接 Flag 路由。
-
-### 原理与漏洞根因
-
-JWT（JSON Web Token）是一种声明载体；它本身不保证声明可信。JWS 通过签名保护内容，JWE 通过加密保护内容。应用可以先生成签名 JWT，再把它作为 JWE 的明文进行加密，以同时获得完整性与机密性。
-
-CVE-2026-29000 的问题出现在 pac4j 的解密后验证流程。服务端可以使用 RSA 私钥解密外层 JWE，但解密后的内容如果是 PlainJWT，而不是 SignedJWT，就不存在可供常规 JWS 验证的签名对象。受影响实现未能在该分支强制拒绝无法转换为有效 SignedJWT 的解密内容，导致签名校验路径被跳过，攻击者提供的 subject 和 role 声明被用于创建认证 Profile。这个训练场景考察的是嵌套令牌的内层签名验证边界，不应与传统 `alg=none` 紧凑 JWT 测试混为一谈。
-
-外层加密在这里没有提供身份真实性。任何持有 RSA 公钥的人都可以创建合法的密文；只有私钥持有者可以解密，但解密成功仅能证明密文面向该服务端，并不能证明其中的身份声明由可信签发方签名。
-
-版本范围存在公开资料差异：HTB 的公开指纹和本 Lab 目标使用 6.0.3；GitHub Advisory 对 Maven 6.x 列出的受影响范围从 6.0.4.1 开始、止于 6.3.3；NVD 和厂商公告则将 6.3.3 之前的 6.x 版本列为受影响。独立公开 PoC 也报告 6.0.3 可复现。本 Lab 不将这些差异隐藏：6.0.3 是否可利用，以当前镜像中真实库的独立攻击端实测为准；6.3.3 的拒绝行为则由同一工作流单独验证。
-
-### 防护、修复与边界
-
-升级到官方修复版本：6.x 使用 6.3.3 或更高的适用修复版本；5.x 使用 5.7.9；4.x 使用 4.5.9。升级后应保留回归测试，确保合法签名令牌仍可使用，而缺少内层签名的 JWE-wrapped PlainJWT 被拒绝。
-
-应用层还应明确校验签发者、受众、有效期和允许的角色，但这些声明检查不能替代密码学签名验证。不要将“解密成功”或“JSON 解析成功”视为身份验证成功。
-
-本阶段证明的是应用认证边界被绕过并获得目标应用的管理员访问权。它不证明容器宿主机或 Worker 主机被攻破，也不包含 SSH 或 Linux 提权阶段。
+同一个 raw-claims JWE 测试还会在 pac4j-jwt 6.3.3 修复对照构建中重放；修复版本必须拒绝该令牌。
 <!-- TTP-WRITEUP:STAGE:END web-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN user-flag -->
+## User Flag：从管理员配置发现 SSH 凭据复用
+
+### 枚举员工与服务账户
+
+取得管理员 API 访问权后，查询 `GET /api/users`。员工目录包含 `svc-deploy` 服务账户，其部门为 DevOps，备注说明它用于自动化部署和 SSH certificate authentication。这是应用身份与主机账户之间的线索。
+
+继续检查管理员专属的 `GET /api/settings`。安全配置中包含 `encryptionKey`，基础设施配置还记录了 SSH CA 路径 `/opt/principal/ssh/`。这个字段名看起来像应用密钥，但在该环境中同一个值也被复用为 `svc-deploy` 的系统密码。
+
+### 验证凭据复用并取得 User Flag
+
+原版路径先从员工目录收集用户名，再使用 Hydra 将 encryptionKey 作为单一候选密码对 SSH 服务进行密码喷洒，命中 svc-deploy。E2E 不执行暴力破解，而是直接验证该真实凭据能否建立 SSH 会话。
+
+使用命中的凭据通过 TCP/22 登录真实 OpenSSH：
+
+```bash
+$ ssh svc-deploy@<靶机IP>
+svc-deploy@principal:~$ id
+uid=1001(svc-deploy) gid=... groups=...,deployers
+svc-deploy@principal:~$ cat /home/svc-deploy/user.txt
+TTP{...}
+```
+
+密码包含美元符号。若在本地 Shell 中通过命令行传递，必须正确引用，避免变量或特殊字符展开。不要把 SSH 密码与 JWT/JWE 的 RSA 公钥材料混为一谈：这里利用的是管理员 API 泄露的配置值与系统账户之间的密码复用。
+
+本阶段的边界是取得普通 Linux 用户 `svc-deploy`，尚未取得 root。
+<!-- TTP-WRITEUP:STAGE:END user-flag -->
+
+<!-- TTP-WRITEUP:STAGE:BEGIN root-flag -->
+## Root Flag：滥用 deployers 组可读的 SSH CA 私钥
+
+### 枚举组权限和 SSH 配置
+
+在 `svc-deploy` 会话中执行：
+
+```bash
+svc-deploy@principal:~$ id
+svc-deploy@principal:~$ find / -xdev -group deployers -ls 2>/dev/null
+```
+
+账户属于 `deployers` 组。该组可以读取：
+
+- `/etc/ssh/sshd_config.d/60-principal.conf`
+- `/opt/principal/ssh/README.txt`
+- `/opt/principal/ssh/ca`
+
+SSH CA 本身为 RSA 4096-bit，README 记录其自动化签发用途。SSH 配置使用 `TrustedUserCAKeys /opt/principal/ssh/ca.pub` 信任用户证书签发 CA。root 登录策略为 `PermitRootLogin prohibit-password`：它禁止 root 密码登录，但允许公钥/证书认证。配置没有设置 `AuthorizedPrincipalsFile`，因此 sshd 会按证书 principal 与目标账户名进行匹配，没有额外的 principal allowlist。
+
+### 签发 root 用户证书
+
+`deployers` 组可以读取 CA 私钥，这等价于可以为受信任 SSH 主机签发任意用户证书。把 CA 私钥复制到攻击机后，生成一对临时 Ed25519 用户密钥（CA 本身为 RSA 4096-bit），并签发 principal 为 `root` 的证书：
+
+```bash
+$ ssh-keygen -t ed25519 -f /tmp/id_root -N ''
+$ ssh-keygen -s /tmp/ca -I principal-lab -n root -V +1h /tmp/id_root.pub
+$ ssh -i /tmp/id_root -o CertificateFile=/tmp/id_root-cert.pub root@<靶机IP>
+root@principal:~# id
+uid=0(root) gid=0(root)
+root@principal:~# cat /root/root.txt
+TTP{...}
+```
+
+证书由目标实际信任的 CA 签发，SSH 登录由真实 sshd 完成；没有模拟认证接口或直接返回 Root Flag 的 Web 路由。
+
+### 根因与修复
+
+SSH CA 私钥必须仅由受控签发服务或 root 读取。将 CA 私钥交给普通部署组，会把该组成员提升为可签发任意账户证书的身份管理员。应收紧私钥文件和父目录权限，将签发操作隔离到专用服务，并配置 `AuthorizedPrincipalsFile` 或等效 principal 白名单，明确限制每个账户允许的证书身份。
+<!-- TTP-WRITEUP:STAGE:END root-flag -->
