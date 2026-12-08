@@ -1,0 +1,8 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^accounts/create/?$ accounts/create.php [L,QSA]
+RewriteRule ^accounts/([0-9]+)/edit/?$ accounts/edit.php?id=$1 [L,QSA]
+RewriteRule ^accounts/([0-9]+)/update/?$ accounts/update.php?id=$1 [L,QSA]
+RewriteRule ^accounts/([0-9]+)/delete/?$ accounts/delete.php?id=$1 [L,QSA]
+RewriteRule ^accounts/([0-9]+)/?$ accounts/show.php?id=$1 [L,QSA]
+RewriteRule ^accounts/?$ accounts/index.php [L,QSA]

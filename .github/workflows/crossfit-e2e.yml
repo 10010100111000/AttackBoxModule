@@ -1,0 +1,116 @@
+name: CrossFit independent player E2E
+
+on:
+  push:
+    branches: [lab/crossfit]
+    paths:
+      - "labs/crossfit/**"
+      - "challenges/crossfit-*/**"
+      - "scripts/generate_crossfit_release.py"
+      - ".github/workflows/crossfit-e2e.yml"
+  pull_request:
+    paths:
+      - "labs/crossfit/**"
+      - "challenges/crossfit-*/**"
+      - "scripts/generate_crossfit_release.py"
+      - ".github/workflows/crossfit-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crossfit-independent-e2e
+  cancel-in-progress: false
+
+jobs:
+  crossfit-full-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable release manifest and Challenge answers
+        run: |
+          python3 scripts/generate_crossfit_release.py --version 1.0.0 --check
+          python3 -m py_compile labs/crossfit/bot/review.py labs/crossfit/tests/e2e.py
+
+      - name: Build target image
+        run: docker build --pull --progress=plain -t ttp-crossfit:ci -f labs/crossfit/Dockerfile labs/crossfit
+
+      - name: Build independent non-root player
+        run: docker build --pull --progress=plain -t ttp-crossfit-attacker:ci -f labs/crossfit/tests/Dockerfile.attacker labs/crossfit/tests
+
+      - name: Run the complete player path against one isolated target
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker logs crossfit-target 2>/dev/null || true
+            docker exec crossfit-target sh -c 'echo "=== dbmsg ==="; cat /var/log/crossfit/dbmsg.log; echo "=== authorized_keys ==="; stat -c "%U:%G %a %s" /root/.ssh/authorized_keys 2>/dev/null || true; ssh-keygen -lf /root/.ssh/authorized_keys 2>/dev/null || true' 2>/dev/null || true
+            docker rm -f crossfit-target 2>/dev/null || true
+            docker network rm crossfit-e2e 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("labs/crossfit/flags/releases/1.0.0.json").read_text())
+          flags = manifest["flags"]
+          assert set(flags) == {"web", "user", "root"}
+          assert len(set(flags.values())) == 3
+          Path("/tmp/crossfit-flags.env").write_text(
+              "\n".join(f"{key.upper()}={value}" for key, value in flags.items()) + "\n"
+          )
+          PY
+          source /tmp/crossfit-flags.env
+          echo "::add-mask::$WEB"
+          echo "::add-mask::$USER"
+          echo "::add-mask::$ROOT"
+
+          docker network create --internal crossfit-e2e >/dev/null
+          docker run -d \
+            --name crossfit-target \
+            --network crossfit-e2e \
+            --network-alias target \
+            --memory 1024m --cpus 2 --pids-limit 256 \
+            --cap-drop ALL \
+            --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
+            --cap-add SETUID --cap-add SETGID --cap-add NET_BIND_SERVICE \
+            --cap-add SYS_CHROOT --cap-add KILL --cap-add AUDIT_WRITE \
+            ttp-crossfit:ci >/dev/null
+
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' crossfit-target)
+            health=$(docker inspect -f '{{.State.Health.Status}}' crossfit-target)
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs crossfit-target
+              echo "CrossFit target failed before becoming healthy"
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+
+          docker run --rm \
+            --network crossfit-e2e \
+            --network-alias attacker \
+            --memory 256m --cpus 1 --pids-limit 128 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -e EXPECTED_WEB_FLAG="$WEB" \
+            -e EXPECTED_USER_FLAG="$USER" \
+            -e EXPECTED_ROOT_FLAG="$ROOT" \
+            ttp-crossfit-attacker:ci
+
+          docker stats --no-stream crossfit-target --format "CrossFit memory={{.MemUsage}} pids={{.PIDs}}"
+          echo "PASS: one target instance completed the independent Web -> User -> Root player path"
+
+      - name: Record target image size
+        if: always()
+        run: docker image inspect ttp-crossfit:ci --format='IMAGE_SIZE_BYTES={{.Size}}' || true
