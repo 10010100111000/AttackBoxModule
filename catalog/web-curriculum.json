@@ -1071,7 +1071,12 @@
       "published_image_immutable_tag": "ghcr.io/10010100111000/attackbox-labs:codeparttwo-sha-f766177e0259",
       "published_commit": "f766177e02599f5f78f9bed963cde9c089273a44",
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
-      "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6"
+      "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
+      "challenge_categories": {
+        "challenges/codeparttwo-web/OnlineRuntime.md": "Web Security",
+        "challenges/codeparttwo-user/Local Account.md": "Linux Fundamentals",
+        "challenges/codeparttwo-root/Backup Custodian.md": "Linux Privilege Escalation"
+      }
     },
     {
       "id": "codify",
@@ -3386,10 +3391,10 @@
       "baseline_e2e_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47910769668",
       "baseline_e2e_commit": "8d4686136d11e4dc7160742e58401020ef329d6e",
       "challenge_categories": {
-        "titanic-booking": "Web Security",
-        "titanic-engineering": "Web Security",
-        "titanic-web": "Linux Fundamentals",
-        "titanic-linux": "Linux Privilege Escalation"
+        "challenges/titanic-booking/PassengerManifest.md": "Web Security",
+        "challenges/titanic-engineering/PrivateLedger.md": "Web Security",
+        "challenges/titanic-web/DeveloperAccount.md": "Linux Fundamentals",
+        "challenges/titanic-linux/LastDeparture.md": "Linux Privilege Escalation"
       }
     },
     {
@@ -3742,8 +3747,8 @@
         "challenges/yummy/ClosingTime.md"
       ],
       "challenge_categories": {
-        "yummy-web": "Web Security",
-        "yummy": "Linux Privilege Escalation"
+        "challenges/yummy-web/ReservationDesk.md": "Web Security",
+        "challenges/yummy/ClosingTime.md": "Linux Privilege Escalation"
       }
     },
     {
