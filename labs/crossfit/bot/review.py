@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+"""Persistent target-local Chromium reviewer for IronPulse security reports."""
+import json
+import os
+import time
+from pathlib import Path
+
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+
+QUEUE = Path("/run/crossfit/queue")
+READY = Path("/run/crossfit/reviewbot.ready")
+LOG = Path("/var/log/crossfit/review.log")
+BASE = "http://gym.trytopwn.test"
+
+
+def log(message: str) -> None:
+    with LOG.open("a", encoding="utf-8") as handle:
+        handle.write(time.strftime("%Y-%m-%d %H:%M:%S ") + message + "\n")
+
+
+def main() -> None:
+    QUEUE.mkdir(parents=True, exist_ok=True)
+    options = Options()
+    options.binary_location = "/usr/bin/chromium"
+    options.page_load_strategy = "eager"
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--disable-background-networking")
+    options.add_argument("--disable-extensions")
+    options.add_argument("--disable-default-apps")
+    options.add_argument("--no-first-run")
+    options.add_argument("--window-size=1280,900")
+    options.add_argument("--user-data-dir=/var/lib/reviewbot/profile")
+    driver = webdriver.Chrome(service=Service("/usr/bin/chromedriver"), options=options)
+    driver.set_page_load_timeout(18)
+    READY.touch()
+    log("local Chromium review process ready")
+
+    try:
+        while True:
+            for item in sorted(QUEUE.glob("*.json")):
+                claimed = item.with_suffix(".processing")
+                try:
+                    os.replace(item, claimed)
+                except OSError:
+                    continue
+                try:
+                    job = json.loads(claimed.read_text(encoding="utf-8"))
+                    report_id = int(job["report_id"])
+                    driver.get(BASE + "/security_threat/report.php?rid=" + str(report_id))
+                    time.sleep(4)
+                    log("reviewed report " + str(report_id))
+                except Exception as exc:
+                    log("review failed: " + type(exc).__name__)
+                finally:
+                    claimed.unlink(missing_ok=True)
+            READY.touch()
+            time.sleep(1)
+    finally:
+        driver.quit()
+
+
+if __name__ == "__main__":
+    main()
