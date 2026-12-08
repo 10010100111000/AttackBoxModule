@@ -14,7 +14,7 @@ mkdir -p /run/mysqld /run/sshd /run/supervisor /run/crossfit/queue \
 chown mysql:mysql /run/mysqld /var/lib/mysql
 chown root:reviewbot /run/crossfit
 chmod 0775 /run/crossfit
-chown www-data:reviewbot /run/crossfit/queue
+chown reviewbot:www-data /run/crossfit/queue
 chmod 2770 /run/crossfit/queue
 chown reviewbot:reviewbot /var/lib/reviewbot /var/lib/reviewbot/profile
 chown isaac:ftp /srv/ftp/messages
