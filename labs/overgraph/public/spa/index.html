@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" ng-app="oneGraphApp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>OneGraph Management</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/assets/angular.min.js"></script>
+  <script src="/assets/angular-route.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body ng-controller="ShellController">
+  <header class="topbar">
+    <a class="brand" href="/dashboard">onegraph<span>.</span></a>
+    <div class="top-actions">
+      <span class="user-chip" ng-if="currentUser">{{currentUser.username}}</span>
+      <a href="/admin-signin" ng-if="currentUser && !adminAuthenticated">Admin Sign-in</a>
+      <a href="/admin" ng-if="adminAuthenticated">Admin Console</a>
+      <button class="link-button" ng-if="currentUser" ng-click="logout()">Sign out</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">WORKSPACE</div>
+      <a href="/dashboard" ng-class="{active: currentPath === '/dashboard'}">Dashboard</a>
+      <a href="/inbox" ng-class="{active: currentPath === '/inbox'}">Inbox</a>
+      <a href="/profile" ng-class="{active: currentPath === '/profile'}">Profile</a>
+      <a href="/tasks" ng-class="{active: currentPath === '/tasks'}">Tasks &amp; Events</a>
+      <div class="sidebar-title admin-label" ng-if="showUploads || adminAuthenticated">MANAGEMENT</div>
+      <a href="/uploads" ng-if="showUploads">Uploads</a>
+      <a href="/admin" ng-if="adminAuthenticated">Admin Console</a>
+      <a href="/admin-signin" ng-if="!adminAuthenticated">Admin Sign-in</a>
+      <div class="sidebar-footer">OneGraph Management<br><span>Portal build 1.0</span></div>
+    </aside>
+    <main class="main">
+      <div ng-view></div>
+    </main>
+  </div>
+</body>
+</html>

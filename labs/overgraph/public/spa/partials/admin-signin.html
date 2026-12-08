@@ -1,0 +1,12 @@
+<div class="auth-wrap">
+  <div class="panel">
+    <h1>Administrator sign-in</h1>
+    <p>Use the administrator credential issued to the management workspace.</p>
+    <div class="alert error" ng-if="error">{{error}}</div>
+    <form class="form" ng-submit="signIn()">
+      <div class="field"><label for="admin-token">Administrator credential</label><input id="admin-token" type="password" ng-model="token" autocomplete="off" required></div>
+      <button class="button" id="admin-signin-submit" type="submit">Continue to Admin Console</button>
+    </form>
+    <p class="muted" style="margin-top:18px">This is an additional role check for the existing OneGraph account system.</p>
+  </div>
+</div>

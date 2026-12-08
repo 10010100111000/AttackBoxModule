@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "format": "TTP{16-lowercase-base32}",
+  "flags": {
+    "account": "TTP{a7m2k5q3p6x4v2zc}",
+    "admin_console": "TTP{c4r7n2w6h5s3k7yp}",
+    "user": "TTP{u7p3m6d2q5v4x7ka}",
+    "root": "TTP{r5z2b7n4t6c3m2qx}"
+  }
+}

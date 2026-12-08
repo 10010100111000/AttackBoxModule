@@ -1,0 +1,8 @@
+<div class="page-head"><div><h1>Internal Notices</h1><div class="muted">Private operations notes and service announcements.</div></div><a class="button" href="/admin/notices/new">Create notice</a></div>
+<div class="alert error" ng-if="error">{{error}}</div>
+<div class="panel" ng-if="!notices.length"><div class="empty">No notices have been published.</div></div>
+<div class="panel notice-card" ng-repeat="notice in notices" data-notice-title="{{notice.title}}">
+  <div class="page-head"><div><h3>{{notice.title}}</h3><span class="muted">{{notice.createdAt | date:'medium'}}</span></div><span class="badge">{{notice.visibility}}</span></div>
+  <div class="notice-body">{{notice.body}}</div>
+  <div class="inline-actions" style="margin-top:15px"><button class="button danger" ng-click="deleteNotice(notice)">Delete notice</button></div>
+</div>

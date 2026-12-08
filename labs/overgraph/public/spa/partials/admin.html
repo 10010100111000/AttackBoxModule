@@ -1,0 +1,16 @@
+<div class="page-head"><div><h1>Admin Console</h1><div class="muted">Operations overview for OneGraph Management.</div></div><span class="badge">Administrator</span></div>
+<div class="alert error" ng-if="error">{{error}}</div>
+<div class="grid">
+  <div class="metric"><strong>{{summary.users || 0}}</strong><span>Workspace accounts</span></div>
+  <div class="metric"><strong>{{summary.notices || 0}}</strong><span>Internal notices</span></div>
+  <div class="metric"><strong>{{summary.uploads || 0}}</strong><span>Media submissions</span></div>
+</div>
+<div class="panel" style="margin-top:20px">
+  <h2>Management workspace</h2>
+  <p class="muted">Review internal notices, monitor media processing and inspect service reports.</p>
+  <div class="inline-actions">
+    <a class="button" href="/admin/notices">Internal Notices</a>
+    <a class="button secondary" href="/admin/media">Media Management</a>
+    <a class="button secondary" href="/admin/reports">System Reports</a>
+  </div>
+</div>

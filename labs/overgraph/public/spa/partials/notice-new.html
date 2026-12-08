@@ -1,0 +1,10 @@
+<div class="page-head"><div><h1>Create Internal Notice</h1><div class="muted">Publish a note for authorized operations staff.</div></div><a href="/admin/notices">Back to notices</a></div>
+<div class="panel form">
+  <div class="alert error" ng-if="error">{{error}}</div>
+  <form ng-submit="save()">
+    <div class="field"><label for="notice-title">Title</label><input id="notice-title" ng-model="form.title" required maxlength="160"></div>
+    <div class="field"><label for="notice-body">Notice content</label><textarea id="notice-body" ng-model="form.body" required maxlength="12000"></textarea></div>
+    <div class="field"><label for="notice-visibility">Visibility</label><select id="notice-visibility" ng-model="form.visibility"><option value="private">Private</option><option value="public">Public</option></select></div>
+    <button class="button" id="notice-save" type="submit">Save notice</button>
+  </form>
+</div>

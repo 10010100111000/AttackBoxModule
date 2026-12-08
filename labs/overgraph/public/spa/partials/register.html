@@ -1,0 +1,23 @@
+<div class="auth-wrap">
+  <div class="panel">
+    <h1>Create your account</h1>
+    <p>Join the OneGraph workspace to manage your projects and messages.</p>
+    <div class="alert error" ng-if="error">{{error}}</div>
+    <div class="alert success" ng-if="notice">{{notice}}</div>
+    <form class="form" ng-if="step === 1" ng-submit="requestCode()">
+      <div class="field"><label for="reg-email">Work email</label><input id="reg-email" type="email" ng-model="form.email" required></div>
+      <button class="button" type="submit">Send verification code</button>
+    </form>
+    <form class="form" ng-if="step === 2" ng-submit="verify()">
+      <div class="field"><label for="otp-code">Verification code</label><input id="otp-code" ng-model="form.code" required></div>
+      <button class="button" type="submit">Verify email</button>
+    </form>
+    <form class="form" ng-if="step === 3" ng-submit="register()">
+      <div class="field"><label for="reg-username">Username</label><input id="reg-username" ng-model="form.username" required></div>
+      <div class="field"><label for="reg-password">Password</label><input id="reg-password" type="password" ng-model="form.password" required></div>
+      <div class="field"><label for="reg-confirm">Confirm password</label><input id="reg-confirm" type="password" ng-model="form.confirmPassword" required></div>
+      <button class="button" type="submit">Create account</button>
+    </form>
+    <p style="margin-top:20px"><a href="/login">Return to sign in</a></p>
+  </div>
+</div>
