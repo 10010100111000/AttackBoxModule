@@ -1062,7 +1062,7 @@
       "e2e_ci_commit": "e8f25af872df7aa0742df4005d3d91c971eba03b",
       "ci_smoke_workflow": ".github/workflows/codeparttwo-acceptance.yml",
       "challenge_slugs": [
-        "challenges/codeparttwo-web/OnlineRuntime.md",
+        "challenges/codeparttwo-web/Online Runtime.md",
         "challenges/codeparttwo-user/Local Account.md",
         "challenges/codeparttwo-root/Backup Custodian.md"
       ],
@@ -1073,7 +1073,7 @@
       "image_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47491546446",
       "published_image_digest": "sha256:06dd46351aa332704cd46d7cd77d1d2c06e86a69162f20b12c2ee261278a42d6",
       "challenge_categories": {
-        "challenges/codeparttwo-web/OnlineRuntime.md": "Web Security",
+        "challenges/codeparttwo-web/Online Runtime.md": "Web Security",
         "challenges/codeparttwo-user/Local Account.md": "Linux Fundamentals",
         "challenges/codeparttwo-root/Backup Custodian.md": "Linux Privilege Escalation"
       }

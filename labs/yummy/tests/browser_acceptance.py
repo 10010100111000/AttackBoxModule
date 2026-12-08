@@ -73,11 +73,38 @@ def main():
                 any(expected_heading.lower() in heading.lower() for heading in headings),
                 route + " renders its expected page heading",
             )
+            layout = page.evaluate("""() => {
+                const viewport = document.documentElement.clientWidth;
+                const offenders = Array.from(document.querySelectorAll("body *")).map((element) => {
+                    const rect = element.getBoundingClientRect();
+                    const style = getComputedStyle(element);
+                    return {
+                        tag: element.tagName.toLowerCase(),
+                        id: element.id || "",
+                        className: typeof element.className === "string" ? element.className : "",
+                        left: Math.round(rect.left * 100) / 100,
+                        right: Math.round(rect.right * 100) / 100,
+                        width: Math.round(rect.width * 100) / 100,
+                        scrollWidth: element.scrollWidth,
+                        clientWidth: element.clientWidth,
+                        position: style.position
+                    };
+                }).filter((item) =>
+                    item.right > viewport + 2 ||
+                    item.left < -2 ||
+                    (item.clientWidth > 0 && item.scrollWidth > item.clientWidth + 2)
+                ).slice(0, 25);
+                return {
+                    viewport: window.innerWidth,
+                    documentWidth: document.documentElement.scrollWidth,
+                    bodyWidth: document.body.scrollWidth,
+                    offenders
+                };
+            }""")
             passed(
-                page.locator("body").evaluate(
-                    "(element) => element.scrollWidth <= window.innerWidth + 2"
-                ),
-                route + " has no desktop horizontal overflow",
+                layout["documentWidth"] <= layout["viewport"] + 2
+                and layout["bodyWidth"] <= layout["viewport"] + 2,
+                route + " has no desktop horizontal overflow: " + str(layout),
             )
             screenshot(page, (route.strip("/").replace("/", "-") or "home") + ".png")
 

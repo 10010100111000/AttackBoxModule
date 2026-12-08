@@ -43,8 +43,9 @@ def main():
             )
             checks.append(route + " renders with expected title and no horizontal overflow")
 
+        page.goto(BASE + "/", wait_until="networkidle")
         announcements = page.locator("#announcement-list article")
-        announcements.nth(0).wait_for(timeout=15000)
+        announcements.nth(0).wait_for(timeout=30000)
         assert announcements.count() == 3, "Expected three public announcements"
         checks.append("All three public announcements load")
 

@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/facts/**"
+      - "challenges/facts-cms/**"
       - "challenges/facts-web/**"
       - "challenges/facts-linux/**"
       - "scripts/sync_challenge_writeups.py"
@@ -56,8 +57,10 @@ jobs:
                   assert kind and answer, path
                   result.append((kind.group(1), answer.group(1)))
               return result
-          web = quizzes(root / "challenges/facts-web/Camaleon CMS.md")
-          linux = quizzes(root / "challenges/facts-linux/Facter.md")
+          cms = quizzes(root / "challenges/facts-cms/ReadingRoom.md")
+          web = quizzes(root / "challenges/facts-web/AccountReview.md")
+          linux = quizzes(root / "challenges/facts-linux/QuietLedger.md")
+          assert [a for k, a in cms if k == "flag"] == [flags["cms_admin"]]
           assert [a for k, a in web if k == "flag"] == [flags["cms_admin"], flags["user"]]
           assert [a for k, a in web if k == "question"] == ["role", "S3", "internal", "trivia"]
           assert [a for k, a in linux if k == "flag"] == [flags["cms_admin"], flags["user"], flags["root"]]

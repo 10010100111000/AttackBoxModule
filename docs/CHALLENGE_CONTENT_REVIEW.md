@@ -29,7 +29,7 @@
 - New Web-only Challenges reuse the already verified Web/application Flags; they do not create new Flags or a second target.
 - The existing cumulative Challenges remain available and retain their original stage sequence.
 - The new Challenge Writeups are generated from the Lab master Writeups through `scripts/sync_challenge_writeups.py`. The Writeups intentionally retain the complete technical route; they are not player-facing hints.
-- Challenge filenames now use compact, non-spoiling names without spaces. Challenge slugs remain stable for existing Challenges.
+- Challenge filenames use compact, non-spoiling names except where a release-verification script intentionally requires a legacy filename. Existing Challenge slugs remain stable.
 - Facts retains three legacy knowledge-question titles that name the internal Bucket, SSH identity and Facter extension. Their prompts are now less leading, but the titles are intentionally unchanged until learner progress can be checked. If no learner records exist, these titles are candidates for a later compatibility-safe cleanup.
 
 ## Final classification

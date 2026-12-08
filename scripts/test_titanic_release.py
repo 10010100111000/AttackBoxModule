@@ -9,12 +9,14 @@ LAB = ROOT / "labs/titanic"
 VERSION = "0.2.0"
 NAMES = ("archive", "gitea", "user", "root")
 CHALLENGES = {
-    "titanic-booking": ("challenges/titanic-booking/Titanic Archive.md", ("archive",)),
-    "titanic-web": ("challenges/titanic-web/Titanic Booking.md", ("archive", "gitea", "user")),
-    "titanic-linux": ("challenges/titanic-linux/Titanic Root.md", ("archive", "gitea", "user", "root")),
+    "titanic-booking": ("challenges/titanic-booking/PassengerManifest.md", ("archive",)),
+    "titanic-engineering": ("challenges/titanic-engineering/PrivateLedger.md", ("archive", "gitea")),
+    "titanic-web": ("challenges/titanic-web/DeveloperAccount.md", ("archive", "gitea", "user")),
+    "titanic-linux": ("challenges/titanic-linux/LastDeparture.md", ("archive", "gitea", "user", "root")),
 }
 MAPPING = {
     "titanic-booking": ["booking-archive-flag"],
+    "titanic-engineering": ["booking-archive-flag", "gitea-private-flag"],
     "titanic-web": ["booking-archive-flag", "gitea-private-flag", "user-flag"],
     "titanic-linux": ["booking-archive-flag", "gitea-private-flag", "user-flag", "root-flag"],
 }

@@ -10,7 +10,7 @@ import secrets
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FLAGS = ROOT / "labs/codeparttwo/flags"
 PATHS = {
-    ROOT / "challenges/codeparttwo-web/OnlineRuntime.md": ("web",),
+    ROOT / "challenges/codeparttwo-web/Online Runtime.md": ("web",),
     ROOT / "challenges/codeparttwo-user/Local Account.md": ("web", "user"),
     ROOT / "challenges/codeparttwo-root/Backup Custodian.md": ("web", "user", "root"),
 }

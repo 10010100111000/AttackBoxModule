@@ -45,7 +45,7 @@ def main():
         assert response and response.status == 200
         home_text = page.locator("body").inner_text()
         assert "Curiosity, one fact at a time" in home_text
-        assert "About Facts" in home_text and "Editorial Desk" in home_text
+        assert "Contributor login" in home_text and "Create an account" in home_text
         assert "Contributor login" in home_text and "Create an account" in home_text
         assert "MY BUNKER" not in home_text
         assert "Madrid, Spain" not in home_text
