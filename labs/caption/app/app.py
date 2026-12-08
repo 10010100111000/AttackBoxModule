@@ -19,6 +19,10 @@ ACCOUNTS = {
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.config["SECRET_KEY"] = JWT_SECRET
+# Keep Flask's flash-message session separate from the deliberately readable
+# JWT authentication cookie named "session". Otherwise a flash response
+# overwrites the JWT and the next authenticated request is logged out.
+app.config["SESSION_COOKIE_NAME"] = "caption_flash"
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
 

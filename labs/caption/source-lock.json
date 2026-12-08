@@ -23,10 +23,11 @@
     {
       "name": "Varnish Cache",
       "version": "6.6.2",
-      "url": "https://varnish-cache.org/_downloads/varnish-6.6.2.tgz",
+      "url": "https://varnish-cache.org/downloads/varnish-6.6.2.tgz",
       "license": "BSD-2-Clause",
       "status": "pinned",
-      "note": "Original response indicates the 6.6 line; exact patch version not confirmed."
+      "note": "Original response indicates the 6.6 line; exact patch version not confirmed. The Lab pins 6.6.2 and verifies the published release archive SHA-256.",
+      "sha256": "acb222e462dcdcc7ef3ba361345e5f99197477b0688b3a3631a1038af3705409"
     },
     {
       "name": "HAProxy",

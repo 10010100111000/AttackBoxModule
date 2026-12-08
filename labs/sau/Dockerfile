@@ -7,11 +7,17 @@ ARG BASKETS_COMMIT=a36e2ae402204050ce42a78d750785b4b10e7958
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src/request-baskets
+# Request Baskets 1.2.1 duplicates #create_basket on the outer panel and form.
+# Rename only the panel so the existing jQuery submit handler binds to the form.
 RUN git init \
  && git remote add origin https://github.com/darklynx/request-baskets.git \
  && git fetch --depth 1 origin "${BASKETS_COMMIT}" \
  && git checkout --detach FETCH_HEAD \
  && test "$(git rev-parse HEAD)" = "${BASKETS_COMMIT}" \
+ && sed -i 's/id="create_basket">/id="create_basket_panel">/' web/index.html \
+ && grep -Fq 'id="create_basket_panel">' web/index.html \
+ && grep -Fq '<form id="create_basket" class="navbar-form">' web/index.html \
+ && grep -Fq '$("#create_basket").on("submit"' web/index.html \
  && go mod download \
  && mkdir -p /out \
  && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
@@ -34,6 +40,17 @@ RUN set -eux; \
     echo "${MALTRAIL_ARCHIVE_SHA256}  /tmp/maltrail-0.53.tar.gz" | sha256sum -c -; \
     mkdir -p /opt/maltrail; \
     tar -xzf /tmp/maltrail-0.53.tar.gz --strip-components=1 -C /opt/maltrail; \
+    test -s /opt/maltrail/html/js/main.js; \
+    grep -Fq 'window.location.href = "/";' /opt/maltrail/html/js/main.js; \
+    sed -i \
+      -e 's|window.location.href = "/";|window.location.href = ".";|' \
+      -e 's|Papa.SCRIPT_PATH = "/js/papaparse.min.js"|Papa.SCRIPT_PATH = "js/papaparse.min.js"|' \
+      -e 's|location.origin + "/|location.origin + location.pathname + "|g' \
+      -e 's|$.ajax("/|$.ajax("|g' \
+      /opt/maltrail/html/js/main.js; \
+    grep -Fq 'window.location.href = ".";' /opt/maltrail/html/js/main.js; \
+    grep -Fq 'Papa.SCRIPT_PATH = "js/papaparse.min.js"' /opt/maltrail/html/js/main.js; \
+    grep -Fq 'location.origin + location.pathname + "counts?' /opt/maltrail/html/js/main.js; \
     test -s /opt/maltrail/core/httpd.py; \
     grep -Fq 'subprocess.check_output' /opt/maltrail/core/httpd.py; \
     grep -Fq 'shell=True' /opt/maltrail/core/httpd.py; \

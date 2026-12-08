@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/playwright/python:v1.52.0-jammy
+
+ENV TF_CPP_MIN_LOG_LEVEL=3
+ENV CUDA_VISIBLE_DEVICES=-1
+
+RUN pip install --no-cache-dir playwright==1.52.0 tensorflow-cpu==2.13.1 \
+ && mkdir -p /home/pwuser/artificial/artifacts \
+ && chown -R pwuser:pwuser /home/pwuser/artificial
+
+WORKDIR /home/pwuser/artificial
+COPY --chown=pwuser:pwuser browser_acceptance.py /home/pwuser/artificial/browser_acceptance.py
+
+USER pwuser
+CMD ["python", "/home/pwuser/artificial/browser_acceptance.py"]

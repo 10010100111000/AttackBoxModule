@@ -53,6 +53,20 @@ HTTP is exposed on port 8000 and SSH on port 22. SSH password authentication is 
 | /apply_visual_transform, /delete_image | Test-account image transformations and image deletion |
 | /healthz | Container health endpoint |
 
+## Desktop frontend acceptance
+
+The consolidated frontend-review branch adds a real Chromium run at **1440×1000** against the target's client-rendered application. It covers:
+
+- Public landing page, local CSS/JavaScript delivery and navigation.
+- Guest access gates, account registration, duplicate-account feedback, login errors and successful login/logout.
+- Empty gallery state, multipart image upload, real image delivery, collection filters and deletion.
+- Support-report submission with visible success feedback.
+- Normal-member authorization boundaries for the Admin navigation and protected admin API.
+- The seeded test account's real ImageMagick rotation workflow and Transformed collection.
+- A separate screenshot and DOM summary from the existing target-local administrator Chromium reviewer. Report bodies are masked in the screenshot so the seeded Web Flag is not exposed in the CI artifact; report titles and counts remain visible.
+
+The external browser runs as a disposable non-root container on the private acceptance network. It does not access the target filesystem or database. The admin evidence is captured by the same real Chromium reviewer used by the Lab, not by a mock admin page. Only desktop viewport testing is performed.
+
 ## Acceptance
 
 The dedicated GitHub Actions workflow builds one real target image and runs a separate disposable, non-root player container on an isolated internal network. The player registers and submits a report, waits for target-local Chromium to execute the stored XSS, reuses the stolen admin session, reads the source and encrypted backup through the actual path traversal, recovers credentials offline, triggers the real ImageMagick crop command injection, switches to mark, and exercises Charcol against the real root crontab and cron daemon.

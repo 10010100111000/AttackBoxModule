@@ -2,7 +2,7 @@ name: Delivery single-target build and player E2E
 
 on:
   push:
-    branches: [lab/htb-delivery]
+    branches: [lab/htb-delivery, audit/main-frontend-review] # consolidated frontend-review branch - browser account flow
     paths:
       - "labs/delivery/**"
       - "scripts/generate_delivery_release.py"
@@ -47,10 +47,14 @@ jobs:
         run: |
           python3 scripts/generate_delivery_release.py --version 0.1.0 --check
           python3 scripts/sync_challenge_writeups.py --lab delivery --check
+          python3 -m py_compile labs/delivery/tests/browser_acceptance.py
           git diff --exit-code -- labs/delivery/flags challenges/delivery-identity challenges/delivery-user challenges/delivery-root
 
       - name: Build one target image
         run: docker build --pull -t ttp-delivery:ci -f labs/delivery/Dockerfile labs/delivery
+
+      - name: Build temporary desktop Chromium browser
+        run: docker build --pull -f labs/delivery/tests/Dockerfile.browser -t ttp-delivery-browser:ci labs/delivery/tests
 
       - name: Record image size
         run: docker image inspect ttp-delivery:ci --format 'DELIVERY_IMAGE_BYTES={{.Size}}'
@@ -58,7 +62,10 @@ jobs:
       - name: Start one isolated target
         run: |
           echo "127.0.0.1 delivery.trytopwn.test helpdesk.delivery.trytopwn.test" | sudo tee -a /etc/hosts
-          docker run -d --name delivery-ci \
+          docker network create delivery-e2e
+          docker run -d --name delivery-ci --network delivery-e2e \
+            --network-alias delivery.trytopwn.test \
+            --network-alias helpdesk.delivery.trytopwn.test \
             --memory 2g --cpus 2 --pids-limit 512 \
             -p 127.0.0.1:18080:80 -p 127.0.0.1:18065:8065 -p 127.0.0.1:12222:22 \
             ttp-delivery:ci
@@ -113,6 +120,44 @@ jobs:
           DELIVERY_E2E_STATE: /tmp/delivery-e2e-state.json
         run: python3 labs/delivery/tests/e2e.py
 
+      - name: Run real desktop Chromium frontend acceptance
+        env:
+          DELIVERY_LANDING_URL: http://delivery.trytopwn.test
+          DELIVERY_HELPDESK_URL: http://helpdesk.delivery.trytopwn.test
+          DELIVERY_MATTERMOST_URL: http://delivery.trytopwn.test:8065
+          DELIVERY_MATTERMOST_PASSWORD: E2E-Player-Password-2026!
+        run: |
+          DELIVERY_TICKET_NUMBER="$(python3 -c 'import json; print(json.load(open("/tmp/delivery-e2e-state.json"))["ticket_number"])')"
+          DELIVERY_TICKET_EMAIL="$(python3 -c 'import json; print(json.load(open("/tmp/delivery-e2e-state.json"))["ticket_email"])')"
+          DELIVERY_MATTERMOST_USERNAME="$(python3 -c 'import json; print(json.load(open("/tmp/delivery-e2e-state.json"))["mattermost_username"])')"
+          DELIVERY_WEB_FLAG="$(python3 -c 'import json; print(json.load(open("labs/delivery/flags/releases/0.1.0.json"))["flags"]["web"])')"
+          docker run --name delivery-browser --network delivery-e2e \
+            --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
+            -e DELIVERY_LANDING_URL="$DELIVERY_LANDING_URL" \
+            -e DELIVERY_HELPDESK_URL="$DELIVERY_HELPDESK_URL" \
+            -e DELIVERY_MATTERMOST_URL="$DELIVERY_MATTERMOST_URL" \
+            -e DELIVERY_MATTERMOST_PASSWORD="$DELIVERY_MATTERMOST_PASSWORD" \
+            -e DELIVERY_TICKET_NUMBER="$DELIVERY_TICKET_NUMBER" \
+            -e DELIVERY_TICKET_EMAIL="$DELIVERY_TICKET_EMAIL" \
+            -e DELIVERY_MATTERMOST_USERNAME="$DELIVERY_MATTERMOST_USERNAME" \
+            -e DELIVERY_WEB_FLAG="$DELIVERY_WEB_FLAG" \
+            ttp-delivery-browser:ci
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp delivery-browser:/home/pwuser/delivery/artifacts/. artifacts/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Restart target and verify business persistence
         run: |
           docker restart delivery-ci
@@ -137,6 +182,7 @@ jobs:
       - name: Inspect target logs on failure
         if: failure()
         run: |
+          docker logs delivery-browser 2>/dev/null || true
           docker logs delivery-ci || true
           docker exec delivery-ci sh -c 'for f in /var/log/mail.log /var/log/supervisor/postfix.log /var/log/supervisor/postfix-error.log /var/log/supervisor/mattermost.log /var/log/supervisor/mattermost-error.log; do if [ -f "$f" ]; then echo "--- $f ---"; tail -n 160 "$f"; fi; done' || true
           docker exec delivery-ci postconf -n || true
@@ -157,4 +203,7 @@ jobs:
 
       - name: Cleanup
         if: always()
-        run: docker rm -f delivery-ci >/dev/null 2>&1 || true
+        run: |
+          docker rm -f delivery-browser delivery-ci >/dev/null 2>&1 || true
+          docker network rm delivery-e2e >/dev/null 2>&1 || true
+          docker image rm ttp-delivery-browser:ci >/dev/null 2>&1 || true

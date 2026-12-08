@@ -1,0 +1,66 @@
+name: Outbound desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/outbound/**"
+      - ".github/workflows/outbound-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outbound-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release and browser scripts
+        run: |
+          python3 labs/outbound/scripts/generate_outbound_release.py --version 0.1.0 --check
+          python3 -m py_compile labs/outbound/tests/browser_acceptance.py labs/outbound/tests/business.py
+      - name: Build Outbound target
+        run: docker build --pull -t ttp-outbound:frontend -f labs/outbound/Dockerfile labs/outbound
+      - name: Create isolated network
+        run: docker network create --internal outbound-frontend-net
+      - name: Start target
+        run: |
+          docker run -d --name outbound-target --network outbound-frontend-net --network-alias mail.outbound.test --memory 768m --cpus 2 --pids-limit 256 ttp-outbound:frontend
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 150); do
+            state=$(docker inspect --format '{{.State.Status}}' outbound-target)
+            health=$(docker inspect --format '{{.State.Health.Status}}' outbound-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs outbound-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Build desktop Chromium runner
+        run: docker build -t ttp-outbound-browser -f labs/outbound/tests/Dockerfile.browser labs/outbound/tests
+      - name: Run independent desktop browser review
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g --network outbound-frontend-net -e OUTBOUND_BASE_URL=http://mail.outbound.test -v "$PWD/artifacts:/home/pwuser/outbound/artifacts" ttp-outbound-browser
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outbound-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f outbound-target >/dev/null 2>&1 || true
+          docker network rm outbound-frontend-net >/dev/null 2>&1 || true

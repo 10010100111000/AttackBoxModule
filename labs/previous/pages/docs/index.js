@@ -22,7 +22,7 @@ export default function DocsHome() {
           <p className="docs-lead">Everything you need to understand the PreviousJS runtime, organize your project and ship your first application.</p>
           <div className="docs-cards">
             <Link href="/docs/content/getting-started" className="docs-card"><span className="card-icon">↗</span><h2>Getting started</h2><p>Set up a project and understand the basic application structure.</p><span className="card-link">Read guide →</span></Link>
-            <Link href="/docs/content/examples" className="docs-card"><span className="card-icon">{ }</span><h2>Examples</h2><p>Explore small, working examples you can download and adapt.</p><span className="card-link">Browse examples →</span></Link>
+            <Link href="/docs/content/examples" className="docs-card"><span className="card-icon">{"{}"}</span><h2>Examples</h2><p>Explore small, working examples you can download and adapt.</p><span className="card-link">Browse examples →</span></Link>
           </div>
           <section className="callout"><strong>Need a hand?</strong><p>Start with the installation guide, then use the examples as a reference for your first project.</p></section>
         </main>

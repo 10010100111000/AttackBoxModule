@@ -79,17 +79,20 @@ docker inspect --format '{{.State.Health.Status}}' hacknet
 
 Add `<target-ip> hacknet.trytopwn.test` to the AttackBox `/etc/hosts`, then browse to `http://hacknet.trytopwn.test/`. Do not publish the database port or expose the target services directly to the public Internet.
 
-## Current verification — 2026-12-05
+## Current verification — 2026-12-06
 
-**Build and normal-business smoke PASS:** [GitHub Actions #47416214453](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416214453) — commit `4d3dc875960c618933f494c074e2758a789d191a`
+**Build, normal-business HTTP smoke and desktop Chromium acceptance PASS:** [GitHub Actions #47641323107](https://github.com/10010100111000/AttackBoxModule/actions/runs/47641323107) — commit `dd0377caf3650ad32787a8fb35962110723d8bdd`
 
-**Full player-path acceptance PASS:** [GitHub Actions #47416236959](https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959) — commit `a74d829022174442d1435901891ccb6535d49336`
+**Full isolated player-path acceptance PASS:** [GitHub Actions #47640765334](https://github.com/10010100111000/AttackBoxModule/actions/runs/47640765334) — commit `21f1c3de921fb56630db2074bdd0a321f70d6fa4`
 
 - Immutable Flag Manifest, Challenge answers, exact baked User/Root Flag contents, ownership and modes: PASS
 - One Debian 12 image build; MariaDB initialization; Django migrations and seed data: PASS
 - Nginx, Gunicorn, OpenSSH startup and healthcheck: PASS
 - Django admin static assets and local jQuery 3.7.1 asset: PASS
-- Anonymous redirects, registration, login/logout, profile editing, empty multipart upload, real ImageField/Pillow upload and default Django 404: PASS
+- Anonymous redirects, registration, duplicate-account handling, login/logout, profile editing, empty multipart upload and real ImageField/Pillow avatar upload: PASS
+- Avatar media storage uses explicit public-image permissions; Nginx `www-data` can read uploaded images while the container retains its restrictive `umask 077`: PASS
+- Desktop Chromium with two isolated browser contexts: registration, login, profile privacy/editing, avatar rendering, post creation, Explore, likes, comments, search, contact request/acceptance, private messaging, unread state, logout and access control: PASS
+- Explore's cached personalized like state varies by session Cookie; Alice and Bob do not receive each other's cached state: PASS
 - Posts, Explore pagination, search visibility, contact restrictions, comments, private messaging, likes/unlikes: PASS
 - Reference seed: 25 original accounts, 26 original posts, 187 likes, 11 comments, 41 historical messages, original contact pairs and first player ID 27: PASS
 - Mikey/Sandy file boundaries, Mikey-readable Django source/settings and local database access, real FileBasedCache permissions, Sandy GPG key generation and SHA-1 S2K metadata, original root credential in backup02 only, full-schema SQL backups and GPG self-decryption: PASS
@@ -99,13 +102,13 @@ Measured on the GitHub Actions runner:
 
 | Metric | First startup | After restart |
 |---|---:|---:|
-| Image | 392,662,656 bytes (about 374.4 MiB) | same |
-| Runtime memory | 211 MiB | 186 MiB |
-| PIDs | 30 | 26 |
+| Image | 392,673,002 bytes (about 374.3 MiB) | same |
+| Runtime memory | 212.7 MiB | 181.6 MiB |
+| PIDs | 32 | 27 |
 
 Runtime versions observed by CI: Nginx 1.22.1, OpenSSH 9.2p1 Debian-2+deb12u10, MariaDB 10.11.19, Django 4.2.16, Gunicorn 22.0.0, mysqlclient 2.2.4 and Pillow 10.4.0. The local jQuery asset is 3.7.1.
 
-Acceptance boundary: the standard build-smoke workflow still stops at engineering, normal-business, artifact, permission and restart checks; it does not execute the attack chain. A separate, non-gating acceptance workflow builds a fresh target and runs an independent Kali AttackBox on a private Docker bridge. It verified Web SSTI → Mikey SSH → real Django FileBasedCache/Pickle execution as Sandy → Sandy SSH → GPG private-key recovery with John Jumbo → three SQL snapshot decryption and diff → root SSH. The target's HTTP/SSH ports were not published to the runner host or the public Internet.
+Acceptance boundary: the standard build-smoke workflow verifies engineering, normal-business flows, desktop-browser behavior, artifacts, permissions and restart persistence; it does not execute the attack chain. A separate, non-gating acceptance workflow builds a fresh target and runs an independent Kali AttackBox on a private Docker bridge. It verified Web SSTI → Mikey SSH → real Django FileBasedCache/Pickle execution as Sandy → Sandy SSH → GPG private-key recovery with John Jumbo → three SQL snapshot decryption and diff → root SSH. The Explore cache now varies by Cookie to isolate personalized feeds, while the URL-scoped Header Registry remains exploitable; the separate player-path run confirms all five Flags still recover. The target's HTTP/SSH ports were not published to the runner host or the public Internet.
 
 ## Manual player-path verification
 

@@ -1,0 +1,62 @@
+name: Shocker desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/shocker/**"
+      - ".github/workflows/shocker-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shocker-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Shocker target
+        run: docker build --pull -t ttp-shocker:frontend -f labs/shocker/Dockerfile labs/shocker
+      - name: Create isolated network
+        run: docker network create --internal shocker-frontend-net
+      - name: Start target
+        run: |
+          docker run -d --name shocker-target --network shocker-frontend-net --network-alias shocker-target --memory 256m --cpus 1 --pids-limit 128 ttp-shocker:frontend
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect --format '{{.State.Status}}' shocker-target)
+            health=$(docker inspect --format '{{.State.Health.Status}}' shocker-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs shocker-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Build desktop Chromium runner
+        run: docker build -t ttp-shocker-browser -f labs/shocker/tests/Dockerfile.browser labs/shocker/tests
+      - name: Run independent desktop browser review
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g --network shocker-frontend-net -e SHOCKER_BASE_URL=http://shocker-target -v "$PWD/artifacts:/home/pwuser/shocker/artifacts" ttp-shocker-browser
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shocker-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f shocker-target >/dev/null 2>&1 || true
+          docker network rm shocker-frontend-net >/dev/null 2>&1 || true

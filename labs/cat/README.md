@@ -42,6 +42,19 @@
 
 最近一次完整 E2E：通过。目标镜像约 352 MB；单容器 smoke 测试的内存占用约 240 MiB（1 GiB 限额）。
 
+## Desktop frontend acceptance
+
+The Lab CI starts a temporary non-root Chromium container on the target's isolated Docker network, using a fixed **1440×1000 desktop viewport**. Mobile viewport/device testing is intentionally out of scope. Acceptance covers:
+
+- Home, Vote, Winners, Join, Contest, Admin and Cat Details pages and navigation.
+- Local CSS and cat image delivery.
+- Closed-voting state and disabled Vote controls.
+- Registration, duplicate-registration errors, registration/login toggle, invalid login and valid login.
+- Real contest image uploads by an authenticated member, with the persisted submissions visible in the administrator queue.
+- Administrator detail view, accept/reject actions, empty-queue state and access-control redirects.
+
+Screenshots are retained as the `cat-desktop-browser-evidence` CI artifact. The full browser acceptance, Gitea/SMTP service checks and Web → SSH → Root attack chain all passed in the same CI run.
+
 ## 本地构建
 
 ~~~sh

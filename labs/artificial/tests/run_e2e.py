@@ -123,24 +123,21 @@ def build_malicious_model(destination: Path):
     model.save(str(destination), include_optimizer=False)
 
 
-def upload_and_trigger(opener, model_path: Path):
-    register_body = urlencode({
-        "username": "e2e_learner",
-        "email": "e2e_learner@artificial.htb",
-        "password": "e2e-temporary-password"
-    }).encode("utf-8")
-    http_request(
-        opener,
-        "/register",
-        data=register_body,
-        headers={"Content-Type": "application/x-www-form-urlencoded"}
-    )
+def build_benign_model(destination: Path):
+    model = tf.keras.Sequential([
+        tf.keras.layers.Input(shape=(64,)),
+        tf.keras.layers.Dense(1, activation="linear"),
+    ])
+    model.compile(optimizer="adam", loss="mse")
+    model.save(str(destination), include_optimizer=False)
 
+
+def upload_model(opener, model_path: Path, filename: str):
     boundary = "----ArtificialE2EBoundary7MA4YWxkTrZu0gW"
     model_bytes = model_path.read_bytes()
     body = (
         ("--" + boundary + "\r\n").encode()
-        + b'Content-Disposition: form-data; name="model"; filename="e2e-model.h5"\r\n'
+        + ('Content-Disposition: form-data; name="model"; filename="' + filename + '"\r\n').encode()
         + b"Content-Type: application/x-hdf5\r\n\r\n"
         + model_bytes
         + ("\r\n--" + boundary + "--\r\n").encode()
@@ -151,12 +148,99 @@ def upload_and_trigger(opener, model_path: Path):
         data=body,
         headers={"Content-Type": "multipart/form-data; boundary=" + boundary}
     )
-    dashboard = http_request(opener, "/dashboard").decode("utf-8", "replace")
-    match = re.search(r'href="/predict/(\d+)"', dashboard)
+
+
+def model_id_from_dashboard(dashboard: str, filename: str) -> str:
+    match = re.search(re.escape(filename) + r'.*?href="/predict/(\d+)"', dashboard, re.S)
     if not match:
-        raise RuntimeError("uploaded model was not listed on the learner dashboard")
+        raise RuntimeError(filename + " was not listed on the learner dashboard")
+    return match.group(1)
+
+
+def upload_and_trigger(opener, model_path: Path):
+    credentials = {
+        "username": "e2e_learner",
+        "email": "e2e_learner@artificial.htb",
+        "password": "e2e-temporary-password"
+    }
+    register_body = urlencode(credentials).encode("utf-8")
+    registration = http_request(
+        opener,
+        "/register",
+        data=register_body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"}
+    ).decode("utf-8", "replace")
+    if "Model dashboard" not in registration:
+        raise RuntimeError("registration did not create and sign in the learner")
+
+    duplicate = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    duplicate_result = http_request(
+        duplicate,
+        "/register",
+        data=register_body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"}
+    ).decode("utf-8", "replace")
+    if "That account already exists." not in duplicate_result:
+        raise RuntimeError("duplicate registration was not rejected with a useful message")
+
+    upload_model(opener, model_path, "e2e-model.h5")
+    dashboard = http_request(opener, "/dashboard").decode("utf-8", "replace")
+    malicious_model_id = model_id_from_dashboard(dashboard, "e2e-model.h5")
     # The real TensorFlow load_model/predict path must invoke the serialized Lambda.
-    http_request(opener, "/predict/" + match.group(1), timeout=120)
+    prediction = http_request(opener, "/predict/" + malicious_model_id, timeout=120).decode("utf-8", "replace")
+    if "Prediction result" not in prediction or "e2e-model.h5" not in prediction:
+        raise RuntimeError("the uploaded HDF5 model did not produce the normal prediction page")
+
+    benign_model_path = model_path.with_name("normal-model.h5")
+    build_benign_model(benign_model_path)
+    upload_model(opener, benign_model_path, "normal-model.h5")
+    dashboard = http_request(opener, "/dashboard").decode("utf-8", "replace")
+    benign_model_id = model_id_from_dashboard(dashboard, "normal-model.h5")
+    prediction = http_request(opener, "/predict/" + benign_model_id, timeout=120).decode("utf-8", "replace")
+    if "Prediction result" not in prediction or "normal-model.h5" not in prediction:
+        raise RuntimeError("a normal uploaded HDF5 model did not produce a prediction result")
+
+
+def check_auth_lifecycle(opener):
+    credentials = {"username": "e2e_learner", "password": "e2e-temporary-password"}
+    authenticated_home = http_request(opener, "/").decode("utf-8", "replace")
+    if 'href="/logout"' not in authenticated_home or 'href="/login"' in authenticated_home or 'href="/register"' in authenticated_home:
+        raise RuntimeError("authenticated navigation does not expose Log out or still advertises Login/Register")
+    if "Open dashboard" not in authenticated_home:
+        raise RuntimeError("authenticated home page does not link to the model dashboard")
+
+    http_request(opener, "/logout")
+    protected_dashboard = http_request(opener, "/dashboard").decode("utf-8", "replace")
+    if "Sign in" not in protected_dashboard or "Model dashboard" in protected_dashboard:
+        raise RuntimeError("logout did not invalidate the dashboard session")
+
+    invalid = build_opener(HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    invalid_result = http_request(
+        invalid,
+        "/login",
+        data=urlencode({"username": credentials["username"], "password": "wrong-password"}).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"}
+    ).decode("utf-8", "replace")
+    if "Invalid username or password." not in invalid_result:
+        raise RuntimeError("invalid web login was not rejected with a useful message")
+
+    valid_result = http_request(
+        opener,
+        "/login",
+        data=urlencode(credentials).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"}
+    ).decode("utf-8", "replace")
+    if "Model dashboard" not in valid_result or "e2e-model.h5" not in valid_result or "normal-model.h5" not in valid_result:
+        raise RuntimeError("valid web login did not restore access to the learner's models")
+
+    authenticated_home = http_request(opener, "/").decode("utf-8", "replace")
+    if 'href="/logout"' not in authenticated_home or "Open dashboard" not in authenticated_home:
+        raise RuntimeError("authenticated navigation was not restored after login")
+    http_request(opener, "/logout")
+    protected_dashboard = http_request(opener, "/dashboard").decode("utf-8", "replace")
+    if "Sign in" not in protected_dashboard or "Model dashboard" in protected_dashboard:
+        raise RuntimeError("second logout did not invalidate the dashboard session")
+    print("PASS: duplicate registration, invalid/valid login, logout and authenticated navigation")
 
 
 def crack_md5(digest: str) -> str:
@@ -464,6 +548,7 @@ def main():
                 raise RuntimeError("the final command did not prove execution in the root process context; callback UID header was " + repr(CAPTURE["root_uid"]))
             print("PASS F6: real Backrest Run Command and Restic password-command executed as UID 0")
             print("PASS: all six Artificial Flags match the committed release Manifest")
+            check_auth_lifecycle(opener)
 
     finally:
         if tunnel is not None:

@@ -1,0 +1,62 @@
+name: Down desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/down/**"
+      - ".github/workflows/down-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: down-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Down target
+        run: docker build --pull -t ttp-down:frontend -f labs/down/Dockerfile labs/down
+      - name: Create isolated network
+        run: docker network create --internal down-frontend-net
+      - name: Start target
+        run: |
+          docker run -d --name down-target --network down-frontend-net --network-alias down-target --memory 256m --cpus 1 --pids-limit 128 --security-opt no-new-privileges ttp-down:frontend
+      - name: Wait for target health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 60); do
+            state=$(docker inspect --format '{{.State.Status}}' down-target)
+            health=$(docker inspect --format '{{.State.Health.Status}}' down-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs down-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Build desktop Chromium runner
+        run: docker build -t ttp-down-browser -f labs/down/tests/Dockerfile.browser labs/down/tests
+      - name: Run independent desktop browser review
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g --network down-frontend-net -e DOWN_BASE_URL=http://down-target -v "$PWD/artifacts:/home/pwuser/down/artifacts" ttp-down-browser
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: down-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f down-target >/dev/null 2>&1 || true
+          docker network rm down-frontend-net >/dev/null 2>&1 || true

@@ -1,0 +1,61 @@
+name: Pollution desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/pollution/**"
+      - ".github/workflows/pollution-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pollution-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build target
+        run: docker build --pull -t ttp-pollution:frontend -f labs/pollution/Dockerfile labs/pollution
+      - name: Create isolated network
+        run: docker network create --internal pollution-frontend-net
+      - name: Start target
+        run: |
+          docker run -d --name pollution-target --network pollution-frontend-net --network-alias collect.htb --network-alias forum.collect.htb --network-alias developers.collect.htb --memory 1536m --cpus 1.5 --pids-limit 256 --security-opt no-new-privileges ttp-pollution:frontend
+      - name: Wait for health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' pollution-target 2>/dev/null || true)
+            if [ "$state" = healthy ]; then exit 0; fi
+            if [ "$state" = unhealthy ]; then docker logs pollution-target; exit 1; fi
+            sleep 2
+          done
+          docker logs pollution-target
+          exit 1
+      - name: Build browser runner
+        run: docker build -t ttp-pollution-browser -f labs/pollution/tests/Dockerfile.browser labs/pollution/tests
+      - name: Run desktop browser review
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g --network pollution-frontend-net -v "$PWD/artifacts:/home/pwuser/pollution/artifacts" ttp-pollution-browser
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pollution-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f pollution-target >/dev/null 2>&1 || true
+          docker network rm pollution-frontend-net >/dev/null 2>&1 || true
