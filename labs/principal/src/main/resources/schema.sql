@@ -12,8 +12,11 @@ CREATE TABLE IF NOT EXISTS employees (
     department VARCHAR(80) NOT NULL,
     title VARCHAR(120) NOT NULL,
     location VARCHAR(80) NOT NULL,
-    note VARCHAR(500) NOT NULL
+    note VARCHAR(500) NOT NULL,
+    account_role VARCHAR(64) NOT NULL DEFAULT 'employee'
 );
+
+ALTER TABLE employees ADD COLUMN IF NOT EXISTS account_role VARCHAR(64) DEFAULT 'employee' NOT NULL;
 
 CREATE TABLE IF NOT EXISTS announcements (
     id INTEGER PRIMARY KEY,

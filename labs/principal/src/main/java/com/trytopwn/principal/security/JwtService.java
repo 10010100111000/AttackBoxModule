@@ -47,9 +47,14 @@ public class JwtService {
             this.encryptionConfiguration = new RSAEncryptionConfiguration(
                 keyPair, JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A128GCM
             );
-            this.authenticator = new JwtAuthenticator(
-                List.of(signatureConfiguration), List.of(encryptionConfiguration)
-            );
+            this.authenticator = new JwtAuthenticator();
+            this.authenticator.addEncryptionConfiguration(encryptionConfiguration);
+            // The original HTB PoC uses A256GCM although normal portal tokens
+            // are issued with A128GCM. The target accepts both methods.
+            this.authenticator.addEncryptionConfiguration(new RSAEncryptionConfiguration(
+                keyPair, JWEAlgorithm.RSA_OAEP_256, EncryptionMethod.A256GCM
+            ));
+            this.authenticator.addSignatureConfiguration(signatureConfiguration);
         } catch (Exception e) {
             throw new IllegalStateException("Unable to initialize the platform token keys", e);
         }
@@ -93,8 +98,8 @@ public class JwtService {
             return new AuthenticatedUser(username, role);
         } catch (ResponseStatusException e) {
             throw e;
-        } catch (RuntimeException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token");
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid bearer token", e);
         }
     }
 

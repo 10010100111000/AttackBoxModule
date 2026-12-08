@@ -13,7 +13,7 @@
 - **60 / 63** Web Labs declare `validated_skills`; **3** Web Labs have no granular validated-skill mapping recorded.
 - Non-Web/service Labs are intentionally excluded from the 31-topic Web Academy mapping audit.
 - **78 / 222** Academy granular skills map to at least one Lab with a passing scoped E2E (full-chain or independently verified stages).
-- **170** passing Lab-to-skill mappings across those 78 skills.
+- **171** passing Lab-to-skill mappings across those 78 skills.
 - **22 / 31** Academy topics currently have at least one verified skill mapping.
 - `implemented_skills` not present in `validated_skills` are shown separately and are not counted as verified coverage.
 - E2E success validates the Lab's declared scope, which may be a complete chain or independently verified stages. It does not prove every possible skill variant or Worker deployment.
@@ -27,7 +27,7 @@
 | Path traversal (`file_read`) | 7 / 9 | `alert`、`caption`、`code`、`forge`、`imagery`、`inject`、`intense`、`pollution`、`previous`、`titanic`、`trick`、`yummy`、`zipping` |
 | OS command injection (`command_injection`) | 5 / 7 | `caption`、`cronos`、`down`、`environment`、`htb-headless`、`imagery`、`inject`、`nocturnal`、`oouch`、`openadmin`、`photobomb`、`precious`、`sau`、`shocker`、`union` |
 | Business logic vulnerabilities (`business_logic`) | 1 / 6 | `delivery` |
-| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`race`、`shared`、`soulmate`、`titanic` |
+| Information disclosure (`information_disclosure`) | 4 / 7 | `artificial`、`boardlight`、`caption`、`cat`、`code`、`codeparttwo`、`codify`、`delivery`、`devvortex`、`dog`、`environment`、`era`、`hacknet`、`health`、`nocturnal`、`oouch`、`outbound`、`perfection`、`principal`、`race`、`shared`、`soulmate`、`titanic` |
 | Access control (`idor`) | 4 / 7 | `cap`、`era`、`ledger`、`nocturnal` |
 | File upload vulnerabilities (`file_upload`) | 5 / 8 | `base`、`environment`、`nibbles`、`soccer`、`soulmate`、`usage`、`zipping` |
 | Race conditions (`race_conditions`) | 0 / 6 | — |
@@ -108,7 +108,7 @@
 | **pollution** | xxe, file_read, prototype_pollution, auth_session, service_pivot | Combines blind OOB XXE, offline recovery of an Apache APR1 credential, Redis Session tampering, PHP Filter Chain, a real FastCGI Pool identity boundary and a Node.js server-side child_process Gadget in one connected business scenario. | `xxe.file-read`<br>`xxe.parameter-entity`<br>`xxe.blind-oob`<br>`file_read.lfi`<br>`file_read.wrapper-abuse`<br>`prototype_pollution.json-source`<br>`prototype_pollution.server-side`<br>`service_pivot.fastcgi-pool` | — | E2E 通过 |
 | **precious** | command_injection | 识别生成文件元数据并将组件版本线索映射到真实依赖漏洞 | `command_injection.basic-rce` | — | E2E 通过 |
 | **previous** | auth_session, file_read, service_pivot | Four independently graded stages on one target: modern Next.js authorization bypass, direct path traversal file read, application credential discovery and SSH foothold, then Terraform-based Linux privilege escalation. Flag 2 is deliberately a standalone adjacent file; inspecting the compiled handler is only required for the SSH stage. | `auth_session.middleware-authorization-bypass`<br>`file_read.path-traversal` | — | E2E 通过 |
-| **principal** | auth_session | JWT/JWE boundary, signature verification and identity/role claim trust; not algorithm confusion or weak-secret cracking | `jwt.claim-validation`<br>`jwt.nested-signature-validation` | — | E2E 通过 |
+| **principal** | auth_session, information_disclosure, service_pivot | A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse | `jwt.claim-validation`<br>`jwt.nested-signature-validation`<br>`information_disclosure.chain-credential` | — | E2E 通过 |
 | **race** | ssti, auth_session, information_disclosure, file_read | Web Challenge: phpSysInfo process-list credential disclosure, low-privilege Grav backup exposing a fresh account-reset token, and CVE-2024-28116 Twig sandbox escape to www-data. The separate Linux Challenge continues through SSH and a filesystem FIFO/TOCTOU root path; that Linux race is not counted as a Web race-condition skill. | `information_disclosure.backup-files`<br>`information_disclosure.chain-credential`<br>`auth_session.password-reset`<br>`ssti.code-execution`<br>`ssti.sandbox-escape` | — | E2E 通过 |
 | **sau** | ssrf, command_injection | A focused Web-to-Linux user foothold that demonstrates server-side loopback access followed by a genuine application-level command injection, without adding an artificial Root stage | `ssrf.basic`<br>`command_injection.basic-rce` | — | E2E 通过 |
 | **shared** | sqli, information_disclosure, service_pivot | Combines a real Cookie-based UNION SQLi with offline credential recovery, a scheduled cross-user IPython startup boundary, and a Debian-specific Redis Lua sandbox escape. It is not a boolean-blind SQLi scenario. | `sqli.union`<br>`information_disclosure.chain-credential`<br>`service_pivot.ssh-credential`<br>`service_pivot.ssh-tunneling`<br>`service_pivot.db-service`<br>`sandbox_escape.redis-lua-cve` | — | E2E 通过 |

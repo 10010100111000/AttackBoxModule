@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "challenges": {
-    "principal-jwt-auth": ["web-flag"]
+    "principal-jwt-auth": ["web-flag"],
+    "principal-ssh-foothold": ["user-flag"],
+    "principal-ssh-ca-root": ["root-flag"]
   }
 }

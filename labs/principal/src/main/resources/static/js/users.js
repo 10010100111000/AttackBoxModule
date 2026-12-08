@@ -15,7 +15,10 @@
       table.replaceChildren();
       result.users.forEach(function (user) {
         const row = document.createElement("tr");
-        row.append(cell(user.display_name), cell(user.username), cell(user.department), cell(user.title), cell(user.location));
+        row.append(
+          cell(user.display_name), cell(user.username), cell(user.department),
+          cell(user.role), cell(user.title), cell(user.location), cell(user.note)
+        );
         table.append(row);
       });
       if (!result.users.length) Principal.notice(notice, "No employees match this search.");

@@ -24,7 +24,7 @@
 - **60 / 63 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **78 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **170 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
+- **171 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 22 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
@@ -77,7 +77,7 @@
 | Photobomb | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46189363495) |
 | Precious | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/45902207628) |
 | Previous | [四阶段完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47154889678) | Next.js 15.2.2 Middleware 授权绕过 -> 下载路径遍历（相邻 `flag2.txt`）-> 编译后 NextAuth 凭据 -> SSH User -> sudo Terraform Provider symlink Root。单目标 Ubuntu 22.04，镜像 154,089,873 bytes，运行内存 50.59 MiB，18 PIDs；四枚版本化 Flag 与五道 Challenge 一致。PR #189 已合并 main。 |
-| Principal | [玩家完整路径 E2E / 重启复验 / 6.3.3 修复对照](https://github.com/10010100111000/AttackBoxModule/actions/runs/47890188111) / [GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649) | 单一 Java 17 / Spring Boot 3.4.3 / Jetty + H2 Docker 目标；公开 JWKS → pac4j-jwt 6.0.3 JWE 原始 JSON Claims → 管理员审计 Web Flag；6.3.3 拒绝同一伪造令牌。FlagVault 从私有 H2 记录恢复，重启后再次由独立玩家端取旗。原 HTB 应用源码未公开，UI/业务逻辑重建边界已披露。 |
+| Principal | [完整三阶段玩家路径 / Chromium / 重启复验 / 6.3.3 修复对照](https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017) / [历史 Web-only GHCR 发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47894801649) | 单台 Linux Docker 目标、三道渐进 Challenge 与三枚独立 Flag：raw JSON claims JWE 管理员绕过 → svc-deploy 凭据复用和真实 SSH User → deployers 组读取 SSH CA 私钥并签发 root 证书。桌面 Chromium、完整攻击链、重启后复验及 6.3.3 修复对照均通过；完整链扩展尚待单一总 PR，当前 GHCR 镜像仍是历史 Web-only 版本。原 HTB 应用源码未公开，门户业务为独立重建。 |
 | Race | [Race Web + Linux 历史 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46501844699)、[PR #236 浏览器业务 + 全链 CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/47574027090)、[主分支镜像发布](https://github.com/10010100111000/AttackBoxModule/actions/runs/47575374564) | PR #236 已合并。真实 Mailpit 密码重置邮件、Chromium/Grav Admin 页面创建、编辑、公开渲染、删除、FinderJS 移除及重启持久性均通过；Web/User/Root 1.1.0 完整攻击链同次 CI 通过。**发布门槛事故：合并时旧共享工作流意外自动发布了 `race-latest` 和 `race-sha-f0cb0bc81c15`，digest `sha256:ec3ebf11dbfc70162f8cd09171e8f7ece1c90faf2b0051b4d3e907375397e2b3`。这不是有意批准的发布。主分支已在提交 `7bdddb87f873` 增加保护：后续 push 不再自动发布 Race，只有显式手动 dispatch 才能发布。现有 GHCR 标签仍在，若要撤回需在 GHCR 手动删除对应 package version。 |
 | Shocker | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46171387248) |
 | Soccer | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46252880451) | 单靶机 E2E 通过：真实 Tiny File Manager 2.4.3 上传 -> Nginx vhost 发现 -> WebSocket Boolean Blind SQLi -> MariaDB accounts.goal 精确 Flag。Flag 由 CI 生成并烘焙进数据库种子，无运行时注入、无独立 user.txt。镜像 165242605 bytes，运行内存 116.6 MiB，36 PIDs。只交付靶机镜像；标准库测试客户端临时运行、UID 65534，不发布。 |
