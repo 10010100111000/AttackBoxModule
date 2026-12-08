@@ -1,15 +1,12 @@
 name: Titanic desktop frontend review
 
 on:
-  pull_request:
-    paths:
-      - "labs/titanic/**"
-      - ".github/workflows/titanic-frontend-review.yml"
   push:
-    branches: [main, audit/main-frontend-review]
+    branches: [main]
     paths:
       - "labs/titanic/**"
       - ".github/workflows/titanic-frontend-review.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

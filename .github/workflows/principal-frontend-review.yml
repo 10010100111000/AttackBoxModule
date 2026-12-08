@@ -1,15 +1,12 @@
 name: Principal desktop frontend review
 
 on:
-  pull_request:
-    paths:
-      - "labs/principal/**"
-      - ".github/workflows/principal-frontend-review.yml"
   push:
-    branches: [main, audit/main-frontend-review]
+    branches: [main]
     paths:
       - "labs/principal/**"
       - ".github/workflows/principal-frontend-review.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

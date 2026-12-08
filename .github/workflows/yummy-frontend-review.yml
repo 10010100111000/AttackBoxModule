@@ -1,15 +1,12 @@
 name: Yummy desktop frontend review
 
 on:
-  pull_request:
-    paths:
-      - "labs/yummy/**"
-      - ".github/workflows/yummy-frontend-review.yml"
   push:
-    branches: [main, audit/main-frontend-review]
+    branches: [main]
     paths:
       - "labs/yummy/**"
       - ".github/workflows/yummy-frontend-review.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
