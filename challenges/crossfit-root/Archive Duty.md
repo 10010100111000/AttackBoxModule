@@ -6,7 +6,7 @@ tags:
   - FTP
   - SSH
 summary: 俱乐部的自动化维护任务持续处理会员消息，但它们的执行身份与文件权限是否匹配？
-level: insane
+level: hard
 lab: crossfit
 ---
 

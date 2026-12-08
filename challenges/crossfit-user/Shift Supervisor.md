@@ -4,7 +4,7 @@ tags:
   - Password Cracking
   - SSH
 summary: 网站维护团队留下的部署资料比面向会员的文档更接近真实运行环境。
-level: insane
+level: hard
 lab: crossfit
 ---
 

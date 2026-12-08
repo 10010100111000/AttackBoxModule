@@ -5,7 +5,7 @@ tags:
   - CORS
   - CSRF
 summary: 俱乐部的公开服务会把异常请求交给内部团队复核。请从会员与留言业务开始，确认这套流程实际信任了哪些访问者。
-level: insane
+level: hard
 lab: crossfit
 ---
 
