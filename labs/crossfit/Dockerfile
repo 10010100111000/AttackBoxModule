@@ -24,7 +24,7 @@ RUN apt-get update \
       php8.2-cli php8.2-mysql php8.2-mbstring php8.2-xml php8.2-curl php8.2-zip \
       mariadb-server mariadb-client libmariadb3 libzip4 \
       vsftpd libpam-mysql \
-      openssh-server cron supervisor tini \
+      openssh-server cron supervisor tini util-linux \
       chromium chromium-driver python3 python3-selenium \
       bsd-mailx curl ca-certificates openssl iproute2 procps \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
