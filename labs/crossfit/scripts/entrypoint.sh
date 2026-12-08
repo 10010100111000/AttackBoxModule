@@ -67,6 +67,16 @@ if [ ! -s /var/lib/mysql/.crossfit_initialized ]; then
     chown mysql:mysql /var/lib/mysql/.crossfit_initialized
 fi
 
+python3 - <<'PY'
+import zipfile
+path = "/var/backups/mariadb/comments.zip"
+if not zipfile.is_zipfile(path):
+    with zipfile.ZipFile(path, "w"):
+        pass
+PY
+chown root:root /var/backups/mariadb/comments.zip
+chmod 0600 /var/backups/mariadb/comments.zip
+
 if [ ! -s /etc/ssl/private/vsftpd.key ] || [ ! -s /etc/ssl/certs/vsftpd.crt ]; then
     openssl req -x509 -nodes -newkey rsa:2048 -days 3650 \
         -keyout /etc/ssl/private/vsftpd.key \
