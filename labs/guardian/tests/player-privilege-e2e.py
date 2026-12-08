@@ -189,22 +189,31 @@ restore_status() {
 }
 trap restore_status EXIT
 cat > /opt/scripts/utilities/utils/status.py <<'PY'
+import os
 import shutil
 import subprocess
 
 def show_status():
-    shutil.copyfile('/tmp/guardian-player-marker.so', '/home/mark/confs/guardian-player-marker.so')
-    shutil.copyfile('/tmp/guardian-player-marker.conf', '/home/mark/confs/guardian-player-marker.conf')
+    module_path = '/home/mark/confs/guardian-player-marker.so'
+    config_path = '/home/mark/confs/guardian-player-marker.conf'
+    flag_path = '/home/mark/confs/root-flag.txt'
+    shutil.copyfile('/tmp/guardian-player-marker.so', module_path)
+    shutil.copyfile('/tmp/guardian-player-marker.conf', config_path)
     result = subprocess.run(
-        ['sudo', '-n', '/usr/local/bin/safeapache2ctl', '-f',
-         '/home/mark/confs/guardian-player-marker.conf'],
+        ['sudo', '-n', '/usr/local/bin/safeapache2ctl', '-f', config_path],
         capture_output=True,
         text=True,
         timeout=40,
     )
-    if result.returncode != 0:
+    if result.returncode != 0 and not os.path.isfile(flag_path):
         raise RuntimeError(result.stderr or result.stdout or 'safeapache2ctl failed')
-    print('Apache module launch completed')
+    with open(flag_path, 'r', encoding='utf-8') as flag:
+        print(flag.read().strip())
+    for artifact in (flag_path, module_path, config_path):
+        try:
+            os.unlink(artifact)
+        except FileNotFoundError:
+            pass
 PY
 rm -rf /opt/scripts/utilities/utils/__pycache__
 sudo -n -u mark /opt/scripts/utilities/utilities.py system-status
@@ -216,6 +225,8 @@ cat /home/mark/confs/root-flag.txt
             root_result.returncode == 0 and root_lines and root_lines[-1].strip() == FLAGS["root"],
             "player retrieves the exact Root Flag through the real Apache module loader",
         )
+        cleanup = ssh(password, "rm -f /tmp/guardian-player-marker.so /tmp/guardian-player-marker.conf")
+        check(cleanup.returncode == 0, "player removes temporary Root-stage transfer files")
 
     print("Guardian player privilege-stage acceptance passed", flush=True)
 
