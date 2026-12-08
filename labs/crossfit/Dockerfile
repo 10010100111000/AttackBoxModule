@@ -13,7 +13,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY dbmsg/dbmsg.c ./dbmsg.c
-RUN gcc -O2 -Wall -Wextra -Wno-deprecated-declarations -o /dbmsg dbmsg.c -lmariadb -lzip -lcrypto
+RUN gcc -O2 -Wall -Wextra -Wno-deprecated-declarations -I/usr/include/mariadb -o /dbmsg dbmsg.c -lmariadb -lzip -lcrypto
 
 FROM debian:bookworm-slim AS runtime
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PYTHONUNBUFFERED=1

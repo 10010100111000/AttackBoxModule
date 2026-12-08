@@ -1,5 +1,5 @@
 #define _DEFAULT_SOURCE
-#include <mysql/mysql.h>
+#include <mysql.h>
 #include <zip.h>
 #include <openssl/evp.h>
 #include <dirent.h>
