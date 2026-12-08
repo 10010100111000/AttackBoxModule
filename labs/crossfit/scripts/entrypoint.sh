@@ -14,8 +14,12 @@ mkdir -p /run/mysqld /run/sshd /run/supervisor /run/crossfit/queue \
 chown mysql:mysql /run/mysqld /var/lib/mysql
 chown root:reviewbot /run/crossfit
 chmod 0775 /run/crossfit
-chown reviewbot:www-data /run/crossfit/queue
+usermod -aG reviewbot www-data
+chown www-data:reviewbot /run/crossfit/queue
 chmod 2770 /run/crossfit/queue
+runuser -u www-data -- sh -c 'touch /run/crossfit/queue/.queue-owner-test && mv /run/crossfit/queue/.queue-owner-test /run/crossfit/queue/.queue-owner-test.claimed'
+runuser -u reviewbot -- sh -c 'mv /run/crossfit/queue/.queue-owner-test.claimed /run/crossfit/queue/.queue-reviewbot-test.claimed'
+rm -f /run/crossfit/queue/.*-test*
 chown reviewbot:reviewbot /var/lib/reviewbot /var/lib/reviewbot/profile
 chown isaac:ftp /srv/ftp/messages
 chmod 2775 /srv/ftp/messages
