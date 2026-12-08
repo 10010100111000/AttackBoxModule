@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 import getpass
 import sys
+
+# Keep the writable utility-module boundary deterministic: always load the
+# current source file and do not leave bytecode artifacts in the shared folder.
+sys.dont_write_bytecode = True
+
 from utils import attachments, db, logs, status
 
 def main():
