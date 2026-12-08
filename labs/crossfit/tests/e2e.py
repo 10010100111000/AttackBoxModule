@@ -209,7 +209,7 @@ def crack_hank_password(hash_value):
         timeout=15,
         check=False,
     )
-    match = re.search(r"^hank:([^:]+):", shown_result.stdout, re.M)
+    match = re.search(r"^hank:([^:]+)(?::|$)", shown_result.stdout, re.M)
     if not match:
         raise AssertionError(
             "The provisioning SHA-512-crypt hash did not crack with the test wordlist. "
