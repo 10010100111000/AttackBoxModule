@@ -51,6 +51,15 @@ Release manifest: flags/releases/0.1.0.json
 
 The web-stage file is intentionally outside normal HTTP routes. It is not served as a static asset.
 
+## Challenge scope
+
+| Challenge | Category | Stages |
+|---|---|---|
+| `yummy-web` | Web Security | Web and MySQL service Flags |
+| `yummy` | Linux Privilege Escalation | Cumulative Web, MySQL, User and Root Flags |
+
+The Web Challenge is limited to the application and database trust boundaries. The comprehensive Challenge continues through the host account and system privilege boundaries.
+
 ## Reconstruction differences and limits
 
 - The original source snippets show Ubuntu 24.04.1 and OpenSSH 9.6p1 Ubuntu 3ubuntu13.5, but do not identify exact Caddy, Flask, PyJWT, PyMySQL, ICS, PyCryptodome, cryptography, SymPy or MySQL versions. Those packages are pinned for this reconstruction; do not treat them as confirmed original versions.

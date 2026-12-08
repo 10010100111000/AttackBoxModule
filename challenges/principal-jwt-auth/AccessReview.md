@@ -2,8 +2,6 @@
 category: Web Security
 tags:
   - JWT
-  - JWE
-  - Authentication Bypass
 summary: The quarterly access review is ready, but the security team cannot find the administrator's final record.
 level: medium
 lab: principal
@@ -19,7 +17,7 @@ The security review is still incomplete. The team needs the final audit record f
 title: 获取身份安全审计记录中的 Flag
 kind: flag
 prompt: |
-  利用身份认证流程中的漏洞访问管理员审计记录，提交其中的完整 Web Flag。
+  完成对受保护审计记录的访问验证，提交其中的完整 Web Flag。
 answer: "TTP{principal_jwe_plainjwt_admin_2026}"
 match: trim
 ~~~

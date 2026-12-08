@@ -76,7 +76,7 @@ The original HTB machine has two evidenced Flag boundaries (User and Root). TTP 
 3. **User**: the existing `developer` SSH account.
 4. **Root**: the existing ImageMagick AppImage / root cron path.
 
-The progressive Challenges are `titanic-booking` (Archive), `titanic-web` (Archive + Gitea + User), and `titanic-linux` (all four Flags). Repeated use of a Flag in a later Challenge does not create another independent target.
+The progressive Challenge scopes are: `titanic-booking` (Web Security: Archive), `titanic-engineering` (Web Security: Archive + Gitea), `titanic-web` (Linux Fundamentals: Archive + Gitea + User), and `titanic-linux` (Linux Privilege Escalation: all four Flags). Repeated use of a Flag in a later Challenge does not create another independent target. The Web-only Challenge stops at application and repository access; SSH User and Root objectives remain in the Linux Challenges.
 
 ## Acceptance
 

@@ -1,6 +1,15 @@
 {
   "schema_version": 1,
   "challenges": {
-    "yummy": ["web", "mysql", "user", "root"]
+    "yummy-web": [
+      "web",
+      "mysql"
+    ],
+    "yummy": [
+      "web",
+      "mysql",
+      "user",
+      "root"
+    ]
   }
 }

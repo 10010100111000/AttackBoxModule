@@ -4,7 +4,7 @@ tags:
   - Password Cracking
   - SSH
   - Sudo
-summary: 从一份遗留的运维资料开始，恢复主机访问并完成系统权限审计。
+summary: "一份遗留身份材料仍与主机账户相关联。请验证其使用边界，并完成系统权限审计。"
 level: easy
 lab: facts
 ---
@@ -17,7 +17,7 @@ lab: facts
 title: 获取 Facts 站点管理阶段的 Flag
 kind: flag
 prompt: |
-  提交取得站点管理权限后获得的完整 Flag。
+  提交站点管理阶段对应的完整 Flag。
 answer: "TTP{v3k7m2q6r5x4n2pa}"
 match: trim
 ~~~
@@ -26,7 +26,7 @@ match: trim
 title: 获取 Facts 主机普通用户的 Flag
 kind: flag
 prompt: |
-  建立普通用户立足点，提交该用户阶段的完整 Flag。
+  提交主机普通用户阶段对应的完整 Flag。
 answer: "TTP{m7rrvtli7lemsgj2}"
 match: trim
 ~~~
@@ -44,7 +44,7 @@ match: trim
 title: 识别免密授权的系统工具
 kind: question
 prompt: |
-  trivia 可通过 sudo 免密以 root 身份执行的程序绝对路径是什么？
+  提交该账户在系统特权执行策略中获准调用的程序路径。
 answer: "/usr/bin/facter"
 match: trim
 ~~~
@@ -53,7 +53,7 @@ match: trim
 title: 识别 Facter 扩展机制
 kind: question
 prompt: |
-  Facter 通过什么机制加载外部 Ruby 文件并注册额外系统事实？
+  提交你在该系统工具中确认的扩展机制名称。
 answer: "custom facts"
 match: trim
 ~~~
@@ -62,7 +62,7 @@ match: trim
 title: 获取 Facts 主机系统管理员的 Flag
 kind: flag
 prompt: |
-  从普通用户立足点出发，完成系统权限审计并提交管理员阶段的完整 Flag。
+  提交系统最高权限阶段的完整 Flag。
 answer: "TTP{aveh3v5kt4iqqatx}"
 match: trim
 ~~~

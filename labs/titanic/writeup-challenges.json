@@ -4,6 +4,10 @@
     "titanic-booking": [
       "booking-archive-flag"
     ],
+    "titanic-engineering": [
+      "booking-archive-flag",
+      "gitea-private-flag"
+    ],
     "titanic-web": [
       "booking-archive-flag",
       "gitea-private-flag",

@@ -65,14 +65,15 @@ Facts 当前唯一支持的不可变 Flag 发布版本为 1.1.0，包含 CMS Adm
 
 | Flag | 实际位置 / 作用 | 对应 Challenge |
 |---|---|---|
-| CMS Admin | Camaleon 文件系统设置中的真实 MinIO S3 Secret Key | Camaleon CMS、Facter |
-| User | `/home/william/user.txt` | Camaleon CMS、Facter |
-| Root | `/root/root.txt` | Facter |
+| CMS Admin | Camaleon 文件系统设置中的真实 MinIO S3 Secret Key | ReadingRoom、AccountReview、QuietLedger |
+| User | `/home/william/user.txt` | AccountReview、QuietLedger |
+| Root | `/root/root.txt` | QuietLedger |
 
-- [Camaleon CMS](../../challenges/facts-web/Camaleon%20CMS.md)：CMS Admin Flag、Mass Assignment / S3 / Bucket / SSH 身份问答、User Flag。
-- [Facter](../../challenges/facts-linux/Facter.md)：复用 CMS Admin 与 User Flag，并通过文件权限、sudo 与 Facter custom facts 问答继续考核 Root 阶段。
+- [ReadingRoom](../../challenges/facts-cms/ReadingRoom.md)：Web Security，仅覆盖 CMS 管理阶段 Flag。
+- [AccountReview](../../challenges/facts-web/AccountReview.md)：Linux Fundamentals，复用 CMS Admin Flag 并继续验证主机普通用户阶段。
+- [QuietLedger](../../challenges/facts-linux/QuietLedger.md)：Linux Privilege Escalation，复用前置 Flag 并完成 Root 阶段。
 
-Lab 技术题解母稿位于 [`writeup.md`](writeup.md)；两道 Challenge 的官方题解由 `scripts/sync_challenge_writeups.py` 从母稿按阶段映射生成。
+Lab 技术题解母稿位于 [`writeup.md`](writeup.md)；三道 Challenge 的官方题解由 `scripts/sync_challenge_writeups.py` 从母稿按阶段映射生成。
 
 ## 构建与验收
 

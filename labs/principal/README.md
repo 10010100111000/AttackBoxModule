@@ -47,13 +47,13 @@ Evidence: [Principal full-chain CI #47931263363](https://github.com/100101001110
 
 ## Three Flags and three Challenges
 
-| Stage | Learning objective | Target location |
+| Challenge | Category | Scope |
 |---|---|---|
-| Web | CVE-2026-29000: JWE-wrapped raw JSON claims / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
-| User | Application credential disclosure and cross-service password reuse | `/home/svc-deploy/user.txt` |
-| Root | `deployers` group reads SSH CA private key; forge a root user certificate | `/root/root.txt` |
+| `principal-jwt-auth` | Web Security | Web administrator-access Flag only |
+| `principal-ssh-foothold` | Linux Fundamentals | Cumulative Web prerequisite and User Flag |
+| `principal-ssh-ca-root` | Linux Privilege Escalation | Cumulative Web and User prerequisites, then Root Flag |
 
-The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the same Web Flag plus new User and Root Flags. The release manifest, baked seeds and all Challenge answers are checked together.
+The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the same Web Flag plus new User and Root Flags. The release manifest, baked seeds and all Challenge answers are checked together. Player-facing Challenge text describes the business objective without naming the token format, credential source, SSH CA or certificate-signing procedure.
 
 ## Runtime topology
 
