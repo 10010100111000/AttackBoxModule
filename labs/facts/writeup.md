@@ -281,7 +281,7 @@ Root Flag 文件权限为 `root:root 0600`。只有在 Facter 以 root 权限加
 
 ## 全链验证记录
 
-1.0.0 版本的独立攻击者 E2E 已验证原有 Web → User → Root 路径。1.1.0 在此基础上将真实的 MinIO S3 Secret Key 作为 CMS Admin Flag，并要求最终 PR 提交重新执行完整攻击者链：普通注册与登录、Mass Assignment、受保护的文件系统设置读取、S3 凭据认证、内部 Bucket 枚举、SSH 私钥口令恢复、User Flag 与 Facter Root Flag。CI 同时校验三个独立 Flag 与两个 Challenge 的全部问答答案；本次版本的通过状态以 PR #255 对应提交的 GitHub Actions 结果为准。
+当前唯一支持的 1.1.0 版本包含三枚独立 Flag。独立攻击者 E2E 从普通注册与登录开始，验证 Mass Assignment、受保护的文件系统设置读取、S3 凭据认证、内部 Bucket 枚举、SSH 私钥口令恢复、User Flag 与 Facter Root Flag。CI 同时校验三个独立 Flag 与两个 Challenge 的全部问答答案；完整攻击链以 PR #255 最新提交的 GitHub Actions 结果为准。
 
 - [Camaleon CMS 2.9.0 source](https://github.com/owen2345/camaleon-cms/tree/c3292fef7a84543a65584cab654a39b25bc7f523)
 - [Facter 4.10.0 source](https://github.com/puppetlabs/facter/tree/4.10.0)

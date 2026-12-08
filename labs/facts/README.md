@@ -61,7 +61,7 @@
 
 ## Flag 与 Challenge
 
-版本化 Flag 使用不可变发布记录：原 1.0.0 两 Flag Manifest 保留不变；新增 1.1.0 Manifest，包含 CMS Admin、User、Root 三枚独立 Flag。CMS Admin Flag 是真实的 `filesystem_s3_secret_key`，也就是 MinIO `facts-cms` 用户的 S3 Secret Key；User 与 Root Flag 分别位于 `/home/william/user.txt` 和 `/root/root.txt`。启动时不生成或轮换 Flag。
+Facts 当前唯一支持的不可变 Flag 发布版本为 1.1.0，包含 CMS Admin、User、Root 三枚独立 Flag。CMS Admin Flag 是真实的 `filesystem_s3_secret_key`，也就是 MinIO `facts-cms` 用户的 S3 Secret Key；User 与 Root Flag 分别位于 `/home/william/user.txt` 和 `/root/root.txt`。启动时不生成或轮换 Flag。
 
 | Flag | 实际位置 / 作用 | 对应 Challenge |
 |---|---|---|
@@ -83,6 +83,6 @@ docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-fact
 
 PR 工程 CI 检查固定 Flag 与全部 Quiz 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者从 CMS Admin S3 凭据到 User/Root 的完整路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
 
-历史 1.0.0 两 Flag 全链验收：[Facts previous full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)。1.1.0 三 Flag post-main-sync 全链验收：[Facts 1.1.0 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121)。1.1.0 三 Flag / 七问答与 post-main-sync 完整攻击链验收见 [PR #255 最新 Checks](https://github.com/10010100111000/AttackBoxModule/pull/255)。
+1.1.0 三 Flag post-main-sync 全链验收：[Facts 1.1.0 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121)。最新 PR-head 独立攻击者全链验收：[Facts PR E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47980364281)。三 Flag / 七问答及构建检查见 [PR #255 最新 Checks](https://github.com/10010100111000/AttackBoxModule/pull/255)。
 
 `lab/htb-facts` 已将 main 的最新 9 个提交合并进来，合并提交为 `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`；同步后的完整攻击链 E2E 与题解一致性检查均通过。

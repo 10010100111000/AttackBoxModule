@@ -129,9 +129,9 @@
     ]
   },
   "reconstruction": {
-    "status": "The immutable 1.0.0 two-Flag release is preserved. Release 1.1.0 adds a third independent CMS Admin Flag, which is the actual MinIO facts-cms S3 Secret Key exposed only through protected Camaleon filesystem settings. All three Flags and seven knowledge questions match the release manifest and Challenges. Independent player Web-to-Root E2E passed after synchronizing the latest main commit in run 47979338121 on merge commit f2933a4f5f99728b2b74afd373c3bab030b77f93.",
+    "status": "Facts 1.1.0 is the only supported immutable release manifest. It contains three independent Flags: CMS Admin (the actual MinIO facts-cms S3 Secret Key exposed only through protected Camaleon filesystem settings), User and Root. All three Flags and seven knowledge questions match the release manifest and Challenges. Independent player Web-to-Root E2E passed after synchronizing the latest main commit in run 47979338121 and again on the latest PR head in run 47980364281.",
     "fidelity": "Preserve real Camaleon, MinIO, OpenSSH and Facter behavior; do not mock services or claim byte-for-byte reproduction without original host files.",
-    "unverified": "No attack-chain stage remains unverified in the post-main-sync independent-player E2E. PR #255 remains open pending final review/approval and merge. GHCR publication has intentionally not occurred. Worker deployment is outside this repository acceptance scope.",
+    "unverified": "No attack-chain stage remains unverified in the latest PR-head independent-player E2E. PR #255 remains open pending merge. GHCR publication has intentionally not occurred. Worker deployment is outside this repository acceptance scope.",
     "compatibility_pins": [
       "Rails is explicitly pinned to 8.0.1 for the target host app.",
       "cama_contact_form is explicitly pinned to 0.1.0 because later plugin releases fail fast against Camaleon CMS 2.9.0 (0.1.13+ requires a newer core).",

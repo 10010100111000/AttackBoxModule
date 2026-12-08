@@ -49,7 +49,7 @@ One Lab backs two cumulative Challenges. The release contains three distinct imm
 - **User Flag:** `/home/william/user.txt`, readable from the real `trivia` SSH foothold through its existing file mode.
 - **Root Flag:** `/root/root.txt`, retrieved through the actual sudo-authorized Facter 4.10.0 custom Ruby facts execution path.
 
-The Web Challenge asks four knowledge questions about the `role` field, S3 storage, the `internal` Bucket and the SSH identity, and accepts CMS Admin and User Flags. The Linux Challenge asks three questions about the `other` permission bits, the sudo Facter executable and Facter custom facts; it reuses CMS Admin/User Flags and adds Root Flag. The original immutable 1.0.0 release manifest remains unchanged; 1.1.0 carries the expanded release.
+The Web Challenge asks four knowledge questions about the `role` field, S3 storage, the `internal` Bucket and the SSH identity, and accepts CMS Admin and User Flags. The Linux Challenge asks three questions about the `other` permission bits, the sudo Facter executable and Facter custom facts; it reuses CMS Admin/User Flags and adds Root Flag. Release 1.1.0 is the only supported immutable release manifest.
 
 ## Engineering constraints
 
@@ -87,9 +87,9 @@ The Web Challenge asks four knowledge questions about the `role` field, S3 stora
 
 ## Implementation update — 2026-12-08
 
-Release 1.1.0 extends the original two-Flag reconstruction with a real CMS Admin Flag and seven intermediate questions. The CMS Admin Flag is the actual S3 Secret Key used by the MinIO `facts-cms` user; ordinary CMS users are denied access to the protected filesystem settings, while the escalated site administrator can retrieve the exact Flag and use it to authenticate to MinIO.
+Release 1.1.0 delivers the complete three-Flag reconstruction with seven intermediate questions. The CMS Admin Flag is the actual S3 Secret Key used by the MinIO `facts-cms` user; ordinary CMS users are denied access to the protected filesystem settings, while the escalated site administrator can retrieve the exact Flag and use it to authenticate to MinIO.
 
-- Three distinct immutable Flags: CMS Admin, User and Root. The original 1.0.0 manifest is preserved.
+- Three distinct immutable Flags: CMS Admin, User and Root. Release 1.1.0 is the sole supported manifest.
 - Two cumulative Challenges: `facts-web` (CMS Admin + four questions + User) and `facts-linux` (CMS Admin + User + three questions + Root).
 - Lab mother writeup split into CMS Admin, User and Root stages; both Challenge writeups are generated from the mother writeup and checked for drift.
 - Main synchronized at `c6492af8901807155d5f7e606b0932a0a6b0f912`; merge commit `f2933a4f5f99728b2b74afd373c3bab030b77f93` is included in the working branch.
