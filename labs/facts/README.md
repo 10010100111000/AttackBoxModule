@@ -1,6 +1,6 @@
 # Facts — Camaleon CMS / MinIO / Facter Lab
 
-**状态：** 原 1.0.0 版本的 Web → User → Root 两 Flag 独立攻击者全链 E2E 已通过（[历史 E2E run 47910595981](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)）。本次新增 1.1.0 CMS Admin Flag：它是 Camaleon 站点文件系统设置中实际使用的 MinIO S3 Secret Key，不是额外的模拟字段。当前三 Flag / 七问答扩展尚待 PR #255 最新提交上的工程 CI、Manifest/Quiz 一致性和完整攻击者 E2E 复验；未合并、未发布 GHCR。
+**状态：** Facts 1.1.0 已交付三枚独立 Flag 与七道阶段问答。CMS Admin Flag 是 Camaleon 受保护文件系统设置中真实的 MinIO S3 Secret Key。独立玩家完整 Web → CMS Admin → MinIO → SSH User → Facter Root 路径在同步最新 main 后通过（[post-sync E2E run 47979338121](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121)）。PR #255 当前可合并但仍未合并；GHCR 未发布。
 
 **上游参考：** [HTB Facts](https://www.hackthebox.com/machines/facts) · [0xdf Facts writeup](https://0xdf.gitlab.io/2026/06/06/htb-facts.html) · [Camaleon CMS 2.9.0](https://github.com/owen2345/camaleon-cms/tree/2.9.0)
 
@@ -83,6 +83,6 @@ docker run --rm --name facts-local -p 8080:80 -p 2222:22 -p 54321:54321 ttp-fact
 
 PR 工程 CI 检查固定 Flag 与全部 Quiz 答案、Python/Shell/JSON 静态校验、Lab 母稿到 Challenge Writeup 的派生一致性、目标与独立攻击者镜像构建、隔离网络启动、健康检查、关键服务版本、Flag 文件属主/权限，以及独立攻击者从 CMS Admin S3 凭据到 User/Root 的完整路径。容器内文件检查属于工程初始化验收；独立攻击者 E2E 才是玩家侧链路测试。
 
-历史 1.0.0 两 Flag 全链验收：[Facts previous full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)。本次 1.1.0 三 Flag / 七问答扩展以 [PR #255 最新 Checks](https://github.com/10010100111000/AttackBoxModule/pull/255) 为准。
+历史 1.0.0 两 Flag 全链验收：[Facts previous full-chain E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981)。1.1.0 三 Flag post-main-sync 全链验收：[Facts 1.1.0 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121)。1.1.0 三 Flag / 七问答与 post-main-sync 完整攻击链验收见 [PR #255 最新 Checks](https://github.com/10010100111000/AttackBoxModule/pull/255)。
 
 `lab/htb-facts` 已将 main 的最新 9 个提交合并进来，合并提交为 `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`；同步后的完整攻击链 E2E 与题解一致性检查均通过。

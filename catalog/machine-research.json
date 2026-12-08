@@ -483,12 +483,12 @@
           "Retrieve the encrypted Ed25519 SSH key, recover its passphrase and establish trivia SSH foothold",
           "Retrieve User Flag and use sudo Facter 4.10.0 custom Ruby facts to retrieve Root Flag"
         ],
-        "note": "PR #255 is open. Facts 1.1.0 provides three independent Flags and seven knowledge questions. The CMS Admin Flag is the actual MinIO S3 Secret Key from protected Camaleon filesystem settings. Independent player Web-to-Root E2E passed in run 47930025452; this PR commit synchronizes the latest main before the final post-sync rerun. No GHCR image has been published.",
+        "note": "PR #255 is open and mergeable. Facts 1.1.0 provides three independent Flags and seven knowledge questions. The CMS Admin Flag is the actual MinIO S3 Secret Key from protected Camaleon filesystem settings. Post-main-sync independent player Web-to-Root E2E passed in run 47979338121. No GHCR image has been published.",
         "implementation_plan": "docs/research/FACTS_LAB_PLAN.md",
         "source_lock": "labs/facts/source-lock.json",
         "merge_status": "e2e_passed_pending_merge",
         "evidence": {
-          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930025452",
+          "workflow": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
           "source_lock": "labs/facts/source-lock.json",
           "writeup": "labs/facts/writeup.md",
           "challenge_writeups": [
@@ -12309,7 +12309,7 @@
         "priority": "P1",
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "Camaleon CMS 2.9.0、Ruby 3.3.7、MinIO RELEASE.2025-09-07T16-13-09Z、OpenSSH 9.9p1、Facter 4.10.0 已锁定。1.1.0 新增真实 MinIO facts-cms S3 Secret Key 作为 CMS Admin Flag；两个 Challenge 共 3 枚独立 Flag、7 道问答。独立玩家 Web→CMS Admin→MinIO→SSH User→Facter Root E2E 已通过（run 47930025452）；本次合并提交同时同步最新 main。",
+        "selection_note": "Camaleon CMS 2.9.0、Ruby 3.3.7、MinIO RELEASE.2025-09-07T16-13-09Z、OpenSSH 9.9p1、Facter 4.10.0 已锁定。1.1.0 新增真实 MinIO facts-cms S3 Secret Key 作为 CMS Admin Flag；两个 Challenge 合计 3 枚独立 Flag、7 道问答。最新 main 同步后独立玩家 Web→CMS Admin→MinIO→SSH User→Facter Root E2E 通过（run 47979338121）。",
         "tags": [
           "ubuntu",
           "camaleon-cms",
@@ -12341,11 +12341,11 @@
           "ci_scope": "Independent player verified normal CMS registration/login, CVE-2025-2304 role escalation, protected filesystem settings access boundary, exact CMS Admin Flag retrieval as the real MinIO S3 Secret Key, MinIO bucket/object access, encrypted SSH key recovery, trivia public-key SSH, User Flag retrieval and Facter 4.10.0 custom Ruby fact execution returning Root Flag.",
           "ghcr_published": false,
           "worker_deployed": false,
-          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930025452",
+          "full_chain_e2e": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
           "writeup_sync": "scripts/sync_challenge_writeups.py --lab facts --check passed in the same E2E run.",
-          "ci_commit": "b463a835815281f74edea91d9d5404acdf38499a"
+          "ci_commit": "f2933a4f5f99728b2b74afd373c3bab030b77f93"
         },
-        "note": "PR #255 open. Facts 1.1.0 three-Flag / seven-question extension passed independent player Web-to-Root E2E in run 47930025452. Main synchronization is included in the current PR merge commit; the post-sync E2E will run again. GHCR has not been published.",
+        "note": "PR #255 open and mergeable. Facts 1.1.0 three-Flag / seven-question extension passed independent player Web-to-Root E2E after syncing latest main (run 47979338121). GHCR has not been published.",
         "merge_status": "e2e_passed_pending_merge"
       }
     ],

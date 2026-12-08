@@ -2,7 +2,7 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：本清单与 catalog 同步至 2026-12-08；Titanic 0.2.0 四阶段独立玩家 E2E 已通过，PR #257 已 squash 合并至 main（b8e7ad9528e04fd7e9a561749808a2dbb605f8b1）。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-08；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 仍待最终审核与合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
@@ -98,7 +98,7 @@
 
 | Yummy | [四阶段独立玩家完整攻击链 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47884892789) | 单一 Linux Docker 目标；预约日历路径遍历、RSA 弱因子恢复与 RS256 管理员 JWT、管理员 SQL 注入与 MySQL FILE、mysql cron、www-data 备份、Mercurial 凭据恢复、QA SSH、dev hook 和 sudo rsync SetUID；四枚版本化 Flag 均由独立玩家端取得。 |
 
-| Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [1.1.0 三 Flag / 七问答独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930025452) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → 受保护文件系统设置中的真实 MinIO S3 Secret Key（CMS Admin Flag）→ internal Bucket 加密 SSH 私钥 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两道 Challenge 合计 3 枚独立 Flag、7 道问答；1.1.0 独立玩家完整攻击链 E2E 通过。未发布 GHCR。 |
+| Facts | [PR #255](https://github.com/10010100111000/AttackBoxModule/pull/255) / [1.1.0 三 Flag / 七问答独立玩家 E2E](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121) | 单一 Debian Bookworm Linux Docker 目标；Camaleon CMS 2.9.0 Mass Assignment → 受保护文件系统设置中的真实 MinIO S3 Secret Key（CMS Admin Flag）→ internal Bucket 加密 SSH 私钥 → trivia SSH / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag。两道 Challenge 合计 3 枚独立 Flag、7 道问答；1.1.0 独立玩家完整攻击链 E2E 通过。未发布 GHCR。 |
 ## 其余 main Lab
 
 | Lab | PR / CI | 状态 | 说明 |

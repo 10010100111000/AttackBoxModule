@@ -1698,7 +1698,7 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "note": "Facts 1.1.0 has three independent Flags and seven knowledge questions across two Challenges. The CMS Admin Flag is the actual MinIO facts-cms S3 Secret Key exposed only through Camaleon's protected filesystem settings. Independent player E2E #47930025452 passed the CMS Admin, MinIO, SSH User and Facter Root chain; main synchronization is now included in this PR merge commit. GHCR is intentionally not published.",
+      "note": "Facts 1.1.0 has three independent Flags and seven knowledge questions across two Challenges. The CMS Admin Flag is the actual MinIO facts-cms S3 Secret Key exposed only through Camaleon's protected filesystem settings. Independent player E2E passed after synchronizing main in run 47979338121; the CMS Admin credential, MinIO access, SSH User and Facter Root stages all passed. GHCR is intentionally not published.",
       "variant_profile": {
         "technology": "Ruby 3.3.7 / Rails 8.0.1 / Camaleon CMS 2.9.0, MinIO RELEASE.2025-09-07T16-13-09Z, OpenSSH 9.9p1, Facter 4.10.0",
         "initial_discovery": "公开 Facts 内容站点提供注册、个人资料更新与受保护的站点文件系统设置；MinIO S3 API 位于 TCP/54321",
@@ -1731,8 +1731,8 @@
       "release_version": "1.1.0",
       "release_manifest": "labs/facts/flags/releases/1.1.0.json",
       "skill_mapping_stage": "cms_admin_s3_credential_user_root_three_flag_chain_independent_player_e2e_passed",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47930025452",
-      "e2e_ci_commit": "b463a835815281f74edea91d9d5404acdf38499a"
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121",
+      "e2e_ci_commit": "f2933a4f5f99728b2b74afd373c3bab030b77f93"
     },
     {
       "id": "forge",

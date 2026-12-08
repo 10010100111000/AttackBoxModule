@@ -2,10 +2,10 @@
 
 ## Status
 
-- Status: complete; latest 9 main commits merged in `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`; PR #255 opened. Final PR-head independent Web-to-Root E2E, writeup consistency and all 17 triggered PR workflows passed. GHCR remains unpublished pending merge.
+- Status: implementation and 1.1.0 acceptance complete; three independent Flags and seven knowledge questions are present. Post-main-sync independent Web-to-Root E2E passed in run `47979338121`; PR #255 is open and mergeable, awaiting final review/approval. GHCR remains unpublished.
 - Branch: `lab/htb-facts`
 - Implemented artifacts: `labs/facts/Dockerfile`, CMS configuration/bootstrap, MinIO seeding, SSH configuration, immutable Flags, player E2E and `.github/workflows/facts-e2e.yml`.
-- Main snapshot synchronized: `main` at `289f60ac1e7d31994c87f6a435d05a863fe4043b`
+- Main snapshot synchronized: `main` at `c6492af8901807155d5f7e606b0932a0a6b0f912`; merge commit `f2933a4f5f99728b2b74afd373c3bab030b77f93` is in `lab/htb-facts`.
 - Scope: one Linux Docker target; no Windows VM, D-Bus, nested virtualization, multi-host network or container escape.
 
 ## Why Facts
@@ -41,15 +41,15 @@ The value is the relationship between a real CMS, its object-storage configurati
 
 All services run in one target container or one composed target image, with a small init/supervisor only where required. No fake S3 API, fake CMS endpoints, mock SSH or simulated Facter behavior.
 
-## Challenge / Flag proposal
+## Delivered Challenge / Flag design — release 1.1.0
 
-Provisional only; final boundaries depend on source verification:
+One Lab backs two cumulative Challenges. The release contains three distinct immutable Flags and seven intermediate knowledge questions.
 
-- Web: demonstrate the real CMS authorization flaw and recover the application-side storage/file disclosure evidence.
-- User: obtain the actual SSH foothold and User Flag through the original identity/key path.
-- Root: abuse the genuine Facter custom-facts sudo permission to retrieve Root Flag.
+- **CMS Admin Flag:** the real MinIO `facts-cms` S3 Secret Key, read from Camaleon's protected site filesystem settings after the genuine Mass Assignment role escalation. The same value is then used to authenticate to MinIO; it is not a decorative or unrelated extra token.
+- **User Flag:** `/home/william/user.txt`, readable from the real `trivia` SSH foothold through its existing file mode.
+- **Root Flag:** `/root/root.txt`, retrieved through the actual sudo-authorized Facter 4.10.0 custom Ruby facts execution path.
 
-Do not add extra Flags merely for intermediate accounts or tools. Keep the number of Flags aligned with meaningful access boundaries.
+The Web Challenge asks four knowledge questions about the `role` field, S3 storage, the `internal` Bucket and the SSH identity, and accepts CMS Admin and User Flags. The Linux Challenge asks three questions about the `other` permission bits, the sudo Facter executable and Facter custom facts; it reuses CMS Admin/User Flags and adds Root Flag. The original immutable 1.0.0 release manifest remains unchanged; 1.1.0 carries the expanded release.
 
 ## Engineering constraints
 
@@ -87,17 +87,19 @@ Do not add extra Flags merely for intermediate accounts or tools. Keep the numbe
 
 ## Implementation update — 2026-12-08
 
-The single-container implementation is complete. The latest 9 main commits were merged into `lab/htb-facts` in commit `3bf7cae5c2e063a4d013d86974d00449a2a3a4c0`. PR #255 is open; the final PR-head independent player passed the full Web → User → Root path and generated Challenge writeup consistency in run 47910595981, and all 17 triggered PR workflows passed.
+Release 1.1.0 extends the original two-Flag reconstruction with a real CMS Admin Flag and seven intermediate questions. The CMS Admin Flag is the actual S3 Secret Key used by the MinIO `facts-cms` user; ordinary CMS users are denied access to the protected filesystem settings, while the escalated site administrator can retrieve the exact Flag and use it to authenticate to MinIO.
 
-- Final PR-head full-chain evidence: [Facts E2E run 47910595981](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595981).
-- Web curriculum and inventory validation: [push run 47910207468](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910207468) and [final PR-head run 47910595932](https://github.com/10010100111000/AttackBoxModule/actions/runs/47910595932) both passed.
-- The Lab mother writeup and both generated Challenge writeups are present. The Facts workflow runs `scripts/sync_challenge_writeups.py --lab facts --check` to prevent drift.
-- The catalog maps Facts to API Mass Assignment, password-update handling, vertical authorization, configuration disclosure, credential chaining and the SSH pivot.
-- The target is one Linux Docker container. No privileged mode, host namespace sharing, Windows VM, D-Bus, nested virtualization, multi-host network or container escape is used.
-- Target image size: 723,112,519 bytes. Runtime sample: 486.5 MiB and 33 PIDs.
-- Consolidated PR: [#255](https://github.com/10010100111000/AttackBoxModule/pull/255), open and passing all 17 triggered PR workflows. GHCR publication has not occurred; no Worker deployment is claimed.
+- Three distinct immutable Flags: CMS Admin, User and Root. The original 1.0.0 manifest is preserved.
+- Two cumulative Challenges: `facts-web` (CMS Admin + four questions + User) and `facts-linux` (CMS Admin + User + three questions + Root).
+- Lab mother writeup split into CMS Admin, User and Root stages; both Challenge writeups are generated from the mother writeup and checked for drift.
+- Main synchronized at `c6492af8901807155d5f7e606b0932a0a6b0f912`; merge commit `f2933a4f5f99728b2b74afd373c3bab030b77f93` is included in the working branch.
+- Post-main-sync independent player Web-to-Root E2E passed: [run 47979338121](https://github.com/10010100111000/AttackBoxModule/actions/runs/47979338121). It verified the protected CMS settings boundary, exact CMS Admin Flag/S3 credential match, MinIO access, SSH User Flag and Facter Root Flag.
+- Previous 1.1.0 E2E before main synchronization also passed: [run 47930025452](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930025452).
+- Target remains one Linux Docker container. No privileged mode, host namespace sharing, Windows VM, D-Bus, nested virtualization, multi-host network or container escape.
+- Target image size: 723,546,306 bytes on the post-main-sync build; the earlier runtime sample was 486.5 MiB / 33 PIDs.
+- PR [#255](https://github.com/10010100111000/AttackBoxModule/pull/255) is open and GitHub reports it mergeable. It has not been merged; GHCR publication has not occurred. No Worker deployment is claimed.
 
-The primary player path is Camaleon CMS 2.9.0 mass assignment → CMS filesystem S3 credentials → MinIO internal Bucket → encrypted Ed25519 key passphrase recovery → OpenSSH trivia foothold → User Flag → sudo Facter 4.10.0 custom Ruby fact → Root Flag. CVE-2026-1776 remains a separately documented alternate file-read route, not part of the primary chain.
+The primary player path is Camaleon CMS 2.9.0 mass assignment → protected filesystem settings / CMS Admin S3 credential Flag → MinIO internal Bucket → encrypted Ed25519 key passphrase recovery → OpenSSH trivia foothold / User Flag → sudo Facter 4.10.0 custom Ruby fact / Root Flag. CVE-2026-1776 remains a separately documented alternate file-read route, not part of the primary chain.
 
 ## Build compatibility findings — 2026-12-07
 
