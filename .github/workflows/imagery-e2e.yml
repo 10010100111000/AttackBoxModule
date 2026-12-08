@@ -13,7 +13,7 @@ on:
       - "docs/EXISTING_WEB_LAB_INVENTORY.md"
       - ".github/workflows/imagery-e2e.yml"
   push:
-    branches: [main, lab/htb-imagery-single-machine]
+    branches: [main, lab/htb-imagery-single-machine, audit/main-frontend-review]
     paths:
       - "labs/imagery/**"
       - "challenges/imagery-web/**"
@@ -70,7 +70,7 @@ jobs:
       - name: Validate source, generated writeups and curriculum
         run: |
           set -euo pipefail
-          python3 -m py_compile labs/imagery/*.py labs/imagery/charcol.py labs/imagery/bot/review.py labs/imagery/scripts/*.py labs/imagery/tests/test_attack_chain.py scripts/generate_imagery_release.py
+          python3 -m py_compile labs/imagery/*.py labs/imagery/charcol.py labs/imagery/bot/review.py labs/imagery/scripts/*.py labs/imagery/tests/test_attack_chain.py labs/imagery/tests/browser_acceptance.py scripts/generate_imagery_release.py
           bash -n labs/imagery/scripts/entrypoint.sh
           python3 -m json.tool labs/imagery/flags/releases/1.0.0.json >/dev/null
           python3 -m json.tool labs/imagery/seed/live-db.json >/dev/null
@@ -84,6 +84,9 @@ jobs:
         run: |
           docker build --pull --progress=plain -t ttp-imagery:ci -f labs/imagery/Dockerfile labs/imagery
           docker image inspect ttp-imagery:ci --format 'TARGET_IMAGE_BYTES={{.Size}}'
+
+      - name: Build the temporary desktop Chromium browser
+        run: docker build --pull --progress=plain -t ttp-imagery-browser:ci -f labs/imagery/tests/Dockerfile.browser labs/imagery/tests
 
       - name: Build the disposable independent player
         run: docker build --pull --progress=plain -t ttp-imagery-player:ci -f labs/imagery/tests/Dockerfile.attacker labs/imagery/tests
@@ -103,6 +106,44 @@ jobs:
           done
           test "$ready" = 1
 
+
+      - name: Run desktop Chromium frontend acceptance
+        run: |
+          set -euo pipefail
+          docker run --name imagery-browser --network imagery-acceptance \
+            --memory 512m --cpus 1 --pids-limit 128 --shm-size 256m \
+            -e TARGET_URL=http://imagery-target:8000 \
+            -e IMAGERY_TESTUSER_PASSWORD=iambatman \
+            ttp-imagery-browser:ci
+
+      - name: Verify the real administrator browser reviewed the submitted report
+        if: success()
+        run: |
+          reviewed=0
+          for attempt in $(seq 1 30); do
+            if docker exec imagery-target python3 -c "import json; state=json.load(open('/run/imagery/evidence/admin-panel.json')); assert 'Frontend review normal report' in state.get('reportTitles', [])" >/dev/null 2>&1; then
+              reviewed=1
+              break
+            fi
+            sleep 1
+          done
+          test "$reviewed" = 1
+
+      - name: Collect desktop and administrator browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts/browser artifacts/admin
+          docker cp imagery-browser:/home/pwuser/imagery/artifacts/. artifacts/browser/ 2>/dev/null || true
+          docker cp imagery-target:/run/imagery/evidence/. artifacts/admin/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagery-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Execute the real three-stage player attack chain
         env:
@@ -146,5 +187,6 @@ jobs:
       - name: Clean up
         if: always()
         run: |
-          docker rm -f imagery-target imagery-attacker || true
+          docker rm -f imagery-target imagery-attacker imagery-browser || true
+          docker image rm ttp-imagery-browser:ci || true
           docker network rm imagery-acceptance || true

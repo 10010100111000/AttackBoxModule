@@ -39,6 +39,10 @@ The original public storefront is described as PrestaShop-based in secondary wri
 
 Help/About/Contact, order persistence and the separate storefront database are documented reconstruction additions. They are not claimed to be original HTB routes or checkout tables. Replacing the custom storefront with the real PrestaShop 1.7.8.6 package remains a possible fidelity improvement, but would increase image size and is not included in the current 143.6 MiB prototype. The checkout schema keeps the original three-column product table and three-column user table; the additional challenge_flag table is a TryToPwn Web-stage Flag addition. The checkout SQL injection itself is a real SQL interpolation flaw against MariaDB, not a payload switch or mock endpoint.
 
+## Independent desktop browser review
+
+`.github/workflows/shared-frontend-review.yml` builds the real multi-service target and runs a separate Chromium browser on an isolated Docker network. The 1440×1000 desktop review covers the public storefront, category/search/product pages, cart add/update, the secure cross-subdomain checkout cookie, a local test order, and Help/About/Contact. It uses synthetic customer and test-payment data only; no payment gateway is contacted and no SQL-injection payload or Flag is exercised. Screenshots and a check report are uploaded as a workflow artifact.
+
 ## Runtime and fidelity
 
 - Debian 11 Bullseye base. MariaDB 10.5.15 is pinned from the 2022-04-01 Bullseye snapshot; Redis 6.0.15 is pinned from the 2022-02-15 snapshot.
@@ -57,7 +61,7 @@ Help/About/Contact, order persistence and the separate storefront database are d
 - Image digest: `sha256:5f7cc8b2076ca51d2b60fc4c74f96c18afbe3b271834307c723bcbcca9aa2e16`.
 - Main-branch full E2E: [run #47617917491](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917491).
 - Main-branch GHCR publication: [run #47617917475](https://github.com/10010100111000/AttackBoxModule/actions/runs/47617917475).
-- Manual human review is still tracked separately from CI and has not been recorded.
+- Independent desktop browser review is tracked separately from the player-path E2E; the first audit-branch browser run is pending.
 
 Remaining source-provenance boundaries:
 - The original PrestaShop front-office source/package and original Go ELF have not been recovered; the storefront and Go helper are documented functional reconstructions.

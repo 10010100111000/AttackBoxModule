@@ -88,8 +88,12 @@
         cursor: pointer;
         transition: background-color 0.3s;
     }
-    .vote-button:hover {
+    .vote-button:hover:not(:disabled) {
         background-color: #0056b3;
+    }
+    .vote-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
     .form-container {
         max-width: 600px;

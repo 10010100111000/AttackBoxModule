@@ -1,0 +1,100 @@
+name: Soulmate desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/soulmate/**"
+      - "scripts/generate_soulmate_release.py"
+      - ".github/workflows/soulmate-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soulmate-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Generate isolated browser-review release
+        run: python3 scripts/generate_soulmate_release.py --version 0.0.0
+      - name: Pull pinned CrushFTP 10.8.0 build 4 and extract its application archive
+        run: |
+          set -euo pipefail
+          IMAGE="netlah/crushftp:10.8.0_4"
+          EXPECTED_DIGEST="sha256:d6eca9c6a3a9d09debde37590ce91b3b1f8bb7587368639cc847487515e67d03"
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{ index .Config.Labels "version" }}' | grep -Fx "10.8.0_4"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' | grep -F "$EXPECTED_DIGEST"
+          source_container="$(docker create "$IMAGE")"
+          cleanup_source() { docker rm -f "$source_container" >/dev/null 2>&1 || true; }
+          trap cleanup_source EXIT
+          docker cp "$source_container:/tmp/crushftp.zip" /tmp/CrushFTP10_10.8.0_4.zip
+          docker cp "$source_container:/tmp/__version.txt" /tmp/crushftp-version.txt
+          cleanup_source
+          trap - EXIT
+          grep -Fx "CrushFTP Version = 10.8.0_4" /tmp/crushftp-version.txt
+          test -s /tmp/CrushFTP10_10.8.0_4.zip
+          CRUSHFTP_SHA256="$(sha256sum /tmp/CrushFTP10_10.8.0_4.zip | awk '{print $1}')"
+          echo "CRUSHFTP_SHA256=$CRUSHFTP_SHA256" >> "$GITHUB_ENV"
+          mkdir -p /tmp/crushftp-build-context
+          cp /tmp/CrushFTP10_10.8.0_4.zip /tmp/crushftp-build-context/CrushFTP10_10.8.0_4.zip
+      - name: Build the complete Soulmate target with real CrushFTP
+        run: |
+          docker buildx build --pull --progress=plain --load             --build-context crushftp=/tmp/crushftp-build-context             --build-arg CRUSHFTP_SHA256="$CRUSHFTP_SHA256"             --build-arg FLAG_RELEASE=0.0.0             -f labs/soulmate/Dockerfile             -t ttp-soulmate:frontend labs/soulmate
+      - name: Create isolated network and start target
+        run: |
+          set -euo pipefail
+          docker network create --internal soulmate-frontend-net
+          docker run -d --name soulmate-target             --network soulmate-frontend-net             --network-alias soulmate.trytopwn.test             --network-alias ftp.soulmate.trytopwn.test             --memory 1g --cpus 2 --pids-limit 192             ttp-soulmate:frontend
+      - name: Wait for complete multi-service target health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 480); do
+            state="$(docker inspect --format '{{.State.Status}}' soulmate-target)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' soulmate-target)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker inspect --format '{{json .State.Health.Log}}' soulmate-target || true
+              docker logs soulmate-target
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then docker logs soulmate-target; exit 1; fi
+      - name: Verify real CrushFTP virtual host
+        run: |
+          set -euo pipefail
+          docker exec soulmate-target test -s /opt/crushftp/CrushFTP.jar
+          docker exec soulmate-target test -f /opt/crushftp/.ttp-ready
+          status="$(docker exec soulmate-target curl -sS -L -o /tmp/crushftp-login.html -w '%{http_code}' --max-time 30 -H 'Host: ftp.soulmate.trytopwn.test' http://127.0.0.1/)"
+          test "$status" = "200"
+          docker exec soulmate-target test -s /tmp/crushftp-login.html
+      - name: Build desktop Chromium runner
+        run: docker build -t ttp-soulmate-browser -f labs/soulmate/tests/Dockerfile.browser labs/soulmate/tests
+      - name: Run independent desktop browser review
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g --network soulmate-frontend-net             -e SOULMATE_BASE_URL=http://soulmate.trytopwn.test             -e SOULMATE_FTP_URL=http://ftp.soulmate.trytopwn.test             -v "$PWD/artifacts:/home/pwuser/soulmate/artifacts"             ttp-soulmate-browser
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soulmate-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f soulmate-target >/dev/null 2>&1 || true
+          docker network rm soulmate-frontend-net >/dev/null 2>&1 || true

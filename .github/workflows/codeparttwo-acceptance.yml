@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/htb-codeparttwo
+      - audit/main-frontend-review # consolidated frontend-review branch
     paths:
       - "labs/codeparttwo/**"
       - "scripts/generate_codeparttwo_release.py"
@@ -41,6 +42,7 @@ jobs:
           python3 -m py_compile labs/codeparttwo/scripts/seed_db.py
           python3 -m py_compile labs/codeparttwo/scripts/build_source_zip.py
           python3 -m py_compile labs/codeparttwo/tests/test_business.py
+          python3 -m py_compile labs/codeparttwo/tests/browser_acceptance.py
           python3 -m py_compile labs/codeparttwo/tests/run_e2e.py
           bash -n labs/codeparttwo/scripts/entrypoint.sh
 
@@ -49,6 +51,9 @@ jobs:
 
       - name: Build independent attacker image
         run: docker build --platform linux/amd64 -f labs/codeparttwo/tests/Dockerfile.attacker -t ttp-codeparttwo-attacker:ci labs/codeparttwo/tests
+
+      - name: Build temporary desktop Chromium browser
+        run: docker build --platform linux/amd64 --pull -f labs/codeparttwo/tests/Dockerfile.browser -t ttp-codeparttwo-browser:ci labs/codeparttwo/tests
 
       - name: Start isolated target network
         run: |
@@ -99,6 +104,28 @@ jobs:
           docker exec codeparttwo test ! -e /opt/codeparttwo
           docker exec codeparttwo test ! -e /opt/restic_0.17.3_linux_amd64
 
+      - name: Run real desktop Chromium frontend acceptance
+        run: |
+          docker run --name codeparttwo-browser --network codeparttwo-e2e \
+            --memory 512m --cpus 1 --pids-limit 128 \
+            -e TARGET_URL=http://codeparttwo:8000 \
+            ttp-codeparttwo-browser:ci
+
+      - name: Collect desktop browser evidence
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker cp codeparttwo-browser:/home/pwuser/codeparttwo/artifacts/. artifacts/ 2>/dev/null || true
+
+      - name: Upload desktop browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeparttwo-desktop-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Normal business and access-control acceptance
         run: |
           docker run --rm --network codeparttwo-e2e \
@@ -147,4 +174,6 @@ jobs:
             docker logs codeparttwo || true
             docker rm -f codeparttwo || true
           fi
+          docker rm -f codeparttwo-browser >/dev/null 2>&1 || true
           docker network rm codeparttwo-e2e >/dev/null 2>&1 || true
+          docker image rm ttp-codeparttwo-browser:ci >/dev/null 2>&1 || true

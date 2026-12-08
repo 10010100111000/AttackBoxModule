@@ -72,6 +72,15 @@ $cats = $stmt->fetchAll(PDO::FETCH_ASSOC);
         color: white;
         margin-right: 10px;
     }
+    .empty-state {
+        margin: 30px 0;
+        padding: 28px;
+        border: 1px dashed #c8c8c8;
+        border-radius: 8px;
+        color: #666;
+        text-align: center;
+        background: #fff;
+    }
 </style>
 </head>
 <body>
@@ -98,17 +107,21 @@ $cats = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <div class="container">
     <h1>My Cats</h1>
-    <?php foreach ($cats as $cat): ?>
-        <div class="cat-card">
-            <img src="<?php echo htmlspecialchars($cat['photo_path']); ?>" alt="<?php echo htmlspecialchars($cat['cat_name']); ?>" class="cat-photo">
-            <div class="cat-info">
-                <strong>Name:</strong> <?php echo htmlspecialchars($cat['cat_name']); ?><br>
+    <?php if (empty($cats)): ?>
+        <p class="empty-state" role="status">No cats are waiting for review.</p>
+    <?php else: ?>
+        <?php foreach ($cats as $cat): ?>
+            <div class="cat-card">
+                <img src="<?php echo htmlspecialchars($cat['photo_path']); ?>" alt="<?php echo htmlspecialchars($cat['cat_name']); ?>" class="cat-photo">
+                <div class="cat-info">
+                    <strong>Name:</strong> <?php echo htmlspecialchars($cat['cat_name']); ?><br>
+                </div>
+                <button class="view-button" onclick="window.location.href='/view_cat.php?cat_id=<?php echo htmlspecialchars($cat['cat_id']); ?>'">View</button>
+                <button class="accept-button" onclick="acceptCat('<?php echo htmlspecialchars($cat['cat_name']); ?>', <?php echo htmlspecialchars($cat['cat_id']); ?>)">Accept</button>
+                <button class="reject-button" onclick="rejectCat(<?php echo htmlspecialchars($cat['cat_id']); ?>)">Reject</button>
             </div>
-            <button class="view-button" onclick="window.location.href='/view_cat.php?cat_id=<?php echo htmlspecialchars($cat['cat_id']); ?>'">View</button>
-            <button class="accept-button" onclick="acceptCat('<?php echo htmlspecialchars($cat['cat_name']); ?>', <?php echo htmlspecialchars($cat['cat_id']); ?>)">Accept</button>
-            <button class="reject-button" onclick="rejectCat(<?php echo htmlspecialchars($cat['cat_id']); ?>)">Reject</button>
-        </div>
-    <?php endforeach; ?>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </div>
 
 <script>

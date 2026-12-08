@@ -89,23 +89,25 @@ $("#registerForm").addEventListener("submit", async (event) => {
 });
 $("#uploadForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
+  const uploadForm = event.currentTarget;
+  const form = new FormData(uploadForm);
   try {
     const response = await fetch("/upload_image", { method: "POST", body: form, credentials: "same-origin" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || "Upload failed.");
     showNotice("Image uploaded successfully.");
-    event.currentTarget.reset();
+    uploadForm.reset();
     navigateTo("gallery");
   } catch (error) { showNotice(error.message, true); }
 });
 $("#bugForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
+  const bugForm = event.currentTarget;
+  const form = new FormData(bugForm);
   try {
     const data = await api("/report_bug", { method: "POST", body: JSON.stringify(Object.fromEntries(form)) });
     showNotice(data.message);
-    event.currentTarget.reset();
+    bugForm.reset();
   } catch (error) { showNotice(error.message, true); }
 });
 async function loadGalleryImages() {
@@ -115,16 +117,16 @@ async function loadGalleryImages() {
     const groups = ["All", ...new Set(images.map((image) => image.group || "Unsorted"))];
     $("#collectionFilters").innerHTML = groups.map((group) =>
       '<button class="filter-chip ' + (activeCollection === group ? "active" : "") +
-      '" onclick="setCollection(' + JSON.stringify(group) + ')">' + escapeHtml(group) + "</button>"
+      '" onclick="setCollection(' + escapeHtml(JSON.stringify(group)) + ')">' + escapeHtml(group) + "</button>"
     ).join("");
     const visible = activeCollection === "All" ? images : images.filter((image) => image.group === activeCollection);
     $("#galleryGrid").innerHTML = visible.map((image) => {
       const transformButton = currentUser?.isTestuser
-        ? '<button onclick="openTransform(' + JSON.stringify(image.id) + ')">Transform</button>' : "";
+        ? '<button onclick="openTransform(' + escapeHtml(JSON.stringify(image.id)) + ')">Transform</button>' : "";
       return '<article class="image-card"><img src="' + escapeHtml(image.url) + '" alt="' + escapeHtml(image.title) + '">' +
         '<div class="image-info"><strong>' + escapeHtml(image.title) + '</strong><p>' +
         escapeHtml(image.group) + ' · ' + escapeHtml(image.uploadedBy) + '</p></div><div class="image-actions">' +
-        transformButton + '<button onclick="deleteImage(' + JSON.stringify(image.id) + ')">Delete</button></div></article>';
+        transformButton + '<button onclick="deleteImage(' + escapeHtml(JSON.stringify(image.id)) + ')">Delete</button></div></article>';
     }).join("");
     $("#emptyGallery").classList.toggle("hidden", visible.length > 0);
     $("#galleryGrid").classList.toggle("hidden", visible.length === 0);

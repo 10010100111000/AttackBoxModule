@@ -252,7 +252,7 @@ def rewrite_page(source, filename):
     html = re.sub(r"""<link[^>]+rel=["']canonical["'][^>]*>""", "", html, flags=re.IGNORECASE)
     html = re.sub(r"""<meta[^>]+name=["']author["'][^>]*>""", '<meta name="author" content="Yummy Restaurant">', html, flags=re.IGNORECASE)
     html = re.sub(r"<title>.*?</title>", f"<title>Yummy | {TITLES[filename]}</title>", html, count=1, flags=re.IGNORECASE)
-    html = re.sub(r"DinePro", "Yummy", html, flags=re.IGNORECASE)
+    html = html.replace("DinePro", "Yummy")
 
     html = re.sub(r"""<nav\b[^>]*>.*?</nav>""", NAV, html, count=1, flags=re.IGNORECASE | re.DOTALL)
     html = html.replace(NAV, NAV + FLASHES)

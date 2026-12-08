@@ -1,0 +1,62 @@
+name: Shared Market desktop frontend review
+
+on:
+  push:
+    branches: [audit/main-frontend-review]
+    paths:
+      - "labs/shared/**"
+      - ".github/workflows/shared-frontend-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-frontend-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Shared target
+        run: docker build --pull --progress=plain -t ttp-shared:frontend -f labs/shared/Dockerfile labs/shared
+      - name: Create isolated network
+        run: docker network create --internal shared-frontend-net
+      - name: Start target
+        run: |
+          docker run -d --name shared-target             --network shared-frontend-net             --network-alias shared.trytopwn.test             --network-alias www.shared.trytopwn.test             --network-alias checkout.shared.trytopwn.test             --memory 1g --cpus 2 --pids-limit 192             ttp-shared:frontend
+      - name: Wait for multi-service health
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 180); do
+            state=$(docker inspect --format '{{.State.Status}}' shared-target)
+            health=$(docker inspect --format '{{.State.Health.Status}}' shared-target)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs shared-target; exit 1; fi
+            if [ "$health" = healthy ]; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then docker logs shared-target; exit 1; fi
+      - name: Build desktop Chromium runner
+        run: docker build -t ttp-shared-browser -f labs/shared/tests/Dockerfile.browser labs/shared/tests
+      - name: Run independent desktop browser review
+        run: |
+          mkdir -p artifacts
+          chmod 0777 artifacts
+          docker run --rm --shm-size=1g --network shared-frontend-net             -e SHARED_BASE_URL=https://shared.trytopwn.test             -e SHARED_CHECKOUT_URL=https://checkout.shared.trytopwn.test             -v "$PWD/artifacts:/home/pwuser/shared/artifacts"             ttp-shared-browser
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-desktop-browser-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f shared-target >/dev/null 2>&1 || true
+          docker network rm shared-frontend-net >/dev/null 2>&1 || true

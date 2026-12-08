@@ -178,14 +178,17 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['loginForm'])) {
 
     toggleLink.addEventListener("click", function(event) {
         event.preventDefault();
-        if (registerForm.style.display === "block") {
+        // Read the computed state: the initial visible register card has no
+        // inline display style, so checking style.display alone misses it.
+        var registerIsVisible = window.getComputedStyle(registerForm).display !== "none";
+        if (registerIsVisible) {
             registerForm.style.display = "none";
             loginForm.style.display = "block";
-            toggleLink.textContent = "Register"; // Changed text
+            toggleLink.textContent = "Register";
         } else {
             registerForm.style.display = "block";
             loginForm.style.display = "none";
-            toggleLink.textContent = "Already have an account?"; // Changed text
+            toggleLink.textContent = "Already have an account?";
         }
     });
 </script>

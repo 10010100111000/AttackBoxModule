@@ -1,0 +1,70 @@
+name: Yummy desktop frontend review
+
+on:
+  pull_request:
+    paths:
+      - "labs/yummy/**"
+      - ".github/workflows/yummy-frontend-review.yml"
+  push:
+    branches: [main, audit/main-frontend-review]
+    paths:
+      - "labs/yummy/**"
+      - ".github/workflows/yummy-frontend-review.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yummy-desktop-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Chromium and browser dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Build real Yummy target
+        run: docker build --pull --progress=plain -t ttp-yummy:frontend -f labs/yummy/Dockerfile labs/yummy
+      - name: Start isolated target
+        run: |
+          docker run -d --name yummy-frontend --memory 1536m --cpus 2 --pids-limit 256 -p 127.0.0.1:80:80 ttp-yummy:frontend
+          echo "127.0.0.1 yummy.trytopwn.test" | sudo tee -a /etc/hosts
+          ready=0
+          for attempt in $(seq 1 120); do
+            state=$(docker inspect -f '{{.State.Status}}' yummy-frontend)
+            health=$(docker inspect -f '{{.State.Health.Status}}' yummy-frontend)
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs yummy-frontend; exit 1; fi
+            if [ "$health" = healthy ] && curl -fsS http://yummy.trytopwn.test/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = 1
+      - name: Run independent desktop Chromium acceptance
+        env:
+          YUMMY_BASE_URL: http://yummy.trytopwn.test
+          ARTIFACT_DIR: artifacts
+        run: python labs/yummy/tests/browser_acceptance.py
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yummy-desktop-review
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Show target logs on failure
+        if: failure()
+        run: docker logs yummy-frontend || true
+      - name: Cleanup
+        if: always()
+        run: docker rm -f yummy-frontend || true

@@ -5,7 +5,7 @@
 <form method="post">
   {{ form.hidden_tag() }}
   <label>{{ form.username.label }}{{ form.username() }}</label>
-  <label>{{ form.email.label }}{{ form.email() }}</label>
+  <label>{{ form.email.label }}{{ form.email(type="email") }}</label>
   <label>{{ form.password.label }}{{ form.password() }}</label>
   {{ form.submit(class_="button") }}
 </form>

@@ -107,6 +107,8 @@ if (!in_array($page, $allowedPages, true)) $page = 'not-found';
 <?php elseif ($page === 'admin' && $user && $user['role'] === 'admin'): ?>
 <section class="page-head"><p class="eyebrow">ADMINISTRATION</p><h1>API integration<br><em>management.</em></h1><p class="lead">Review API requests and manage integration workflows.</p></section>
 <div class="admin-grid"><article class="form-card"><h2>Manage API</h2><form method="post" action="/api"><label>XML request<textarea name="manage_api" rows="10" placeholder="Paste an API request document"></textarea></label><button class="button">Submit request</button></form></article><article class="form-card"><h2>API documentation</h2><p>POST /api accepts an XML request containing a method, URI and optional user fields.</p><p>Available operations include account registration, authentication and message management.</p><a href="http://developers.collect.htb/" rel="noreferrer">Developer portal →</a></article></div>
+<?php elseif ($page === 'admin' && $user && $user['role'] !== 'admin'): ?>
+<section class="page-head"><p class="eyebrow">ACCESS RESTRICTED</p><h1>Administrator access<br><em>is required.</em></h1><p class="lead">Your account is signed in, but it does not have permission to manage API integrations.</p><a href="/home">Return to dashboard →</a></section>
 <?php elseif ($page === 'not-found'): ?>
 <section class="page-head"><p class="eyebrow">NOT FOUND</p><h1>This page is<br><em>not available.</em></h1><a href="/">Return home →</a></section>
 <?php else: ?>

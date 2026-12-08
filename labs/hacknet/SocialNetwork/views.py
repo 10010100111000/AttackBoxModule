@@ -14,6 +14,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_cookie
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import (
@@ -191,6 +192,13 @@ def profile_edit(request):
                 picture.name = f"{uuid.uuid4().hex}{suffix}"
                 user.picture = picture
             user.save()
+            # The container keeps a restrictive umask for private cache files.
+            # Public avatar files and their directory must remain readable by
+            # Nginx's separate www-data worker.
+            if picture and user.picture.name.startswith("avatars/"):
+                avatar_directory = os.path.dirname(user.picture.path)
+                os.chmod(avatar_directory, 0o755)
+                os.chmod(user.picture.path, 0o644)
             messages.success(request, "Profile updated.")
             return redirect("profile_view", pk=user.pk)
     return render(request, "SocialNetwork/profile_edit.html", {"user": user})
@@ -214,6 +222,7 @@ def post_create(request):
 
 @login_required
 @cache_page(60)
+@vary_on_cookie
 def explore(request):
     user = current_user(request)
     keyword = request.GET.get("keyword", "").strip()

@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1.7
 FROM node:20.18.1-bookworm-slim AS web-build
+# NextAuth middleware is bundled during next build; pin its canonical public URL at build time.
+ENV NEXTAUTH_URL=http://previous.test
 WORKDIR /src
 COPY package.json ./
 RUN npm install --no-audit --no-fund
