@@ -99,7 +99,7 @@ def make_root_stage_script():
     return f"""#!/bin/bash
 set -eu
 while [ "$(date +%S)" -lt 5 ]; do sleep 0.2; done
-read -r next_ts rand_num < <(python3 -c 'import ctypes,time; n=int(time.time()); target=n-n%60+61; c=ctypes.CDLL(None); c.srand.argtypes=[ctypes.c_uint]; c.srand(target); c.rand.restype=ctypes.c_int; print(target,c.rand())')
+read -r next_ts rand_num < <(python3 -c 'import ctypes,time; n=int(time.time()); target=n-n%60+62; c=ctypes.CDLL(None); c.srand.argtypes=[ctypes.c_uint]; c.srand(target); c.rand.restype=ctypes.c_int; print(target,c.rand())')
 id=223
 digest=$(printf '%s' "$rand_num$id" | md5sum | cut -d' ' -f1)
 ln -sfn /root/.ssh/authorized_keys "/var/local/$digest"
