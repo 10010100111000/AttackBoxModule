@@ -5,7 +5,7 @@
 - Source provenance: maintainer-only references in `source-lock.json` (Linux / Hard reconstruction)
 - Plan: [Guardian Implementation Plan](../../docs/GUARDIAN_IMPLEMENTATION_PLAN.md)
 - Source lock: [source-lock.json](source-lock.json)
-- Latest engineering smoke: https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705
+- Latest engineering smoke: https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711
 
 ## Runtime design
 
@@ -49,7 +49,7 @@ The engineering smoke also verifies student/lecturer/admin route boundaries, pri
 6. `mark` — mark identity after the Python utility boundary
 7. `root` — target-container UID 0
 
-These are candidate objectives, not seven completed player paths. The engineering CI confirms the versioned values, seeded data and file ownership/ACL boundaries. The independent player-facing smoke retrieves the chat IDOR Flag, accesses the private Gitea source, recovers the disclosed SSH account password offline, authenticates over real OpenSSH as Jamil, and retrieves the exact `/home/jamil/user.txt` value matching the versioned Manifest. A separate SSH player test now also retrieves the exact Mark Flag through the writable Python import boundary. Lecturer, administrator and web-identity paths remain unverified. Root module loading is exercised, but its player test currently fails because the test harness deletes its temporary Root Flag file and then attempts a second read; do not mark Root passed. Normal lecturer/admin logins are not accepted as substitutes for the XSS session-theft and CSRF paths. The jamil-to-mark sudo dispatcher and the mark-only safeapache2ctl sudo rule now pass boundary smoke, but the writable Python import pivot and Apache module load have not passed player-side E2E.
+These are candidate objectives, not seven completed player paths. The engineering CI confirms the versioned values, seeded data and file ownership/ACL boundaries. The independent player-facing smoke retrieves the chat IDOR Flag, accesses the private Gitea source, recovers the disclosed SSH account password offline, authenticates over real OpenSSH as Jamil, and retrieves the exact `/home/jamil/user.txt` value matching the versioned Manifest. A separate SSH player test now also retrieves the exact Mark Flag through the writable Python import boundary. The real Chromium reviewer now executes the stored XLSX content, confirmed by an independent callback in CI #48171757711. This verifies browser-side XSS execution, but not lecturer session theft or retrieval of the Lecturer Flag. Administrator and web-identity paths remain unverified. Mark Flag retrieval passes through the writable Python import boundary. Root module loading is exercised, but its player test currently fails because the test harness deletes its temporary Root Flag file and then attempts a second read; do not mark Root passed. Normal lecturer/admin logins are not accepted as substitutes for the XSS session-theft and CSRF paths. The jamil-to-mark sudo dispatcher and the mark-only safeapache2ctl sudo rule now pass boundary smoke, but the writable Python import pivot and Apache module load have not passed player-side E2E.
 
 Keep a Flag only when it represents a real business object or privilege boundary and can be obtained through the player's network-facing interaction. Do not add artificial flags merely to increase the count. Further stages may be added when additional distinct boundaries are implemented and verified.
 
@@ -65,7 +65,7 @@ The versioned values are stored in `flags/releases/0.1.0.json` and mirrored to t
 
 ## Current verification
 
-- Docker build, MySQL/Gitea startup, all-PHP/all-Python syntax checks, C compilation with warnings-as-errors, healthcheck and container restart: passed in [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705).
+- Docker build, vulnerable/patched XLSX controls, MySQL/Gitea startup, all-PHP/all-Python syntax checks, C compilation with warnings-as-errors, healthcheck, normal business and stored-XSS browser execution: passed in [CI #48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711). The overall run remains failed at the Root player assertion.
 - Composer explicitly declares `psr/simple-cache ^3.0`; the final runtime image autoloads `Psr\\SimpleCache\\CacheInterface`. The 3.7.0 vulnerable XLSX behavior control, 3.8.0 patched control, student/lecturer/admin business smoke, XLSX upload/HTML preview, private Gitea API access, role boundaries and real Chromium notice approval all pass in CI #48167363705.
 - Manifest/seed/ACL checks for all seven candidate Flags: passed. The utility dispatcher runs as mark when invoked through jamil's sudo rule, and mark has only the intended safeapache2ctl sudo rule. These checks do not prove that the player can retrieve all seven through the intended attack chain.
 - Runtime image: 962,990,166 bytes uncompressed; steady-state target memory 579.6 MiB and 121 PIDs under the 2 GiB CI limit in CI #48167363705. Further size reduction remains desirable before release.
