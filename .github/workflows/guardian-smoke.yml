@@ -1,0 +1,127 @@
+name: Guardian Lab engineering smoke
+
+on:
+  push:
+    branches:
+      - lab/guardian-acceptance
+    paths:
+      - "labs/guardian/**"
+      - ".github/workflows/guardian-smoke.yml"
+  pull_request:
+    paths:
+      - "labs/guardian/**"
+      - ".github/workflows/guardian-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardian-lab
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GUARDIAN_DOMAIN: trytopwn.test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build target image
+        run: docker build --pull --progress=plain --target runtime -f labs/guardian/Dockerfile -t ttp-guardian:ci labs/guardian
+
+      - name: Verify vulnerable PhpSpreadsheet behavior
+        run: docker build --pull --progress=plain --target php-vulnerable-control -f labs/guardian/Dockerfile -t ttp-guardian-php-vulnerable-control:ci labs/guardian
+
+      - name: Verify patched PhpSpreadsheet control
+        run: docker build --pull --progress=plain --target php-patched-control -f labs/guardian/Dockerfile -t ttp-guardian-php-control:ci labs/guardian
+
+      - name: Build independent smoke client
+        run: docker build --pull -f labs/guardian/tests/Dockerfile.attacker -t ttp-guardian-attacker:ci labs/guardian
+
+      - name: Start isolated target
+        run: |
+          set -euo pipefail
+          docker network create --internal guardian-ci
+          docker run -d --name guardian --network guardian-ci \
+            --network-alias "guardian.${GUARDIAN_DOMAIN}" \
+            --network-alias "portal.guardian.${GUARDIAN_DOMAIN}" \
+            --network-alias "gitea.guardian.${GUARDIAN_DOMAIN}" \
+            --memory 2g --cpus 2 --pids-limit 384 --shm-size 256m \
+            -e GUARDIAN_DOMAIN \
+            ttp-guardian:ci
+          ready=0
+          for attempt in $(seq 1 240); do
+            state="$(docker inspect -f '{{.State.Status}}' guardian)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' guardian)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs guardian
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+
+      - name: Run target engineering health checks
+        run: |
+          docker exec guardian /usr/local/sbin/guardian-healthcheck
+          docker exec guardian python3 /opt/guardian/check_flags.py
+          docker exec guardian php -r 'require "/var/www/portal/vendor/autoload.php"; exit(interface_exists("Psr\\SimpleCache\\CacheInterface") && class_exists("PhpOffice\\PhpSpreadsheet\\Spreadsheet") ? 0 : 1);'
+          docker exec guardian grep -Fxq 'allow_url_include=1' /etc/php/8.1/apache2/conf.d/99-guardian.ini
+          docker exec guardian php -r 'exit(ini_get("allow_url_include") === "1" ? 0 : 1);'
+
+      - name: Run isolated privilege-boundary smoke
+        run: bash labs/guardian/tests/privilege-boundary-smoke.sh
+
+      - name: Run independent normal-business smoke
+        run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci
+
+      - name: Restart target and verify persistent initialization
+        run: |
+          set -euo pipefail
+          docker restart guardian
+          ready=0
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect -f '{{.State.Status}}' guardian)"
+            health="$(docker inspect -f '{{.State.Health.Status}}' guardian)"
+            if [ "$state" != "running" ] || [ "$health" = "unhealthy" ]; then
+              docker logs guardian
+              exit 1
+            fi
+            if [ "$health" = "healthy" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          docker exec guardian python3 /opt/guardian/check_flags.py
+          docker exec guardian php -r 'require "/var/www/portal/vendor/autoload.php"; exit(interface_exists("Psr\\SimpleCache\\CacheInterface") && class_exists("PhpOffice\\PhpSpreadsheet\\Spreadsheet") ? 0 : 1);'
+          docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci
+
+      - name: Report image and runtime footprint
+        run: |
+          docker image inspect ttp-guardian:ci --format 'image_bytes={{.Size}}'
+          docker history --no-trunc ttp-guardian:ci
+          docker stats --no-stream guardian
+
+      - name: Print diagnostics on failure
+        if: failure()
+        run: |
+          docker logs guardian || true
+          docker exec guardian tail -n 100 /var/log/apache2/error.log || true
+          docker exec guardian tail -n 100 /var/log/apache2/access.log || true
+          docker exec guardian tail -n 100 /var/log/mysql/guardian.log || true
+          docker exec guardian tail -n 100 /var/log/gitea.log || true
+          docker exec guardian tail -n 100 /var/log/guardian-review.log || true
+
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rm -f guardian || true
+          docker network rm guardian-ci || true

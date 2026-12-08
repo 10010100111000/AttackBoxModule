@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "lab": "guardian",
+  "status": "engineering_smoke_passed_player_path_pending",
+  "components": [
+    {
+      "name": "Ubuntu",
+      "version": "22.04",
+      "source": "https://releases.ubuntu.com/22.04/",
+      "license": "component-specific",
+      "decision": "match observed Ubuntu package family; pin image digest before release"
+    },
+    {
+      "name": "Apache HTTP Server",
+      "version": "2.4.52",
+      "source": "https://httpd.apache.org/",
+      "license": "Apache-2.0",
+      "decision": "match observed service fingerprint; pin Ubuntu package revision"
+    },
+    {
+      "name": "OpenSSH",
+      "version": "8.9p1",
+      "source": "https://www.openssh.com/",
+      "license": "BSD-2-Clause",
+      "decision": "match observed Ubuntu package family; pin package revision"
+    },
+    {
+      "name": "MySQL Server",
+      "version": "8.0.43",
+      "source": "https://dev.mysql.com/downloads/mysql/",
+      "license": "GPL-2.0",
+      "decision": "match version reported by independent writeup; loopback only"
+    },
+    {
+      "name": "PHP",
+      "version": "8.1.x",
+      "source": "https://www.php.net/releases/8.1/",
+      "license": "PHP-3.01",
+      "decision": "implementation compatibility line; exact original patch version not established"
+    },
+    {
+      "name": "PhpSpreadsheet",
+      "version": "3.7.0",
+      "source": "https://github.com/PHPOffice/PhpSpreadsheet/security/advisories/GHSA-79xx-vf93-p7cx",
+      "license": "MIT",
+      "decision": "genuine vulnerable release for CVE-2025-22131; patched control 3.8.0"
+    },
+    {
+      "name": "PhpWord",
+      "version": "1.3.0",
+      "source": "https://github.com/PHPOffice/PHPWord",
+      "license": "LGPL-3.0",
+      "decision": "DOCX support; original exact lock not established, disclose as implementation choice"
+    },
+    {
+      "name": "Gitea",
+      "version": "1.22.1",
+      "source": "https://github.com/go-gitea/gitea/releases/tag/v1.22.1",
+      "license": "MIT",
+      "decision": "official implementation pin; original Guardian version unconfirmed"
+    },
+    {
+      "name": "Playwright",
+      "version": "1.50.0",
+      "source": "https://playwright.dev/python/",
+      "license": "Apache-2.0",
+      "decision": "pinned real browser automation runtime"
+    },
+    {
+      "name": "Chromium",
+      "version": "Playwright 1.50.0 bundled browser",
+      "source": "https://www.chromium.org/",
+      "license": "BSD-3-Clause and third-party notices",
+      "decision": "real browser with JavaScript execution"
+    }
+  ],
+  "custom_components": [
+    {
+      "name": "Guardian portal",
+      "status": "reconstructed",
+      "decision": "original PHP source is evidenced in target Gitea; normal business is reconstructed from public behavior"
+    },
+    {
+      "name": "safeapache2ctl",
+      "status": "behavior_reconstruction",
+      "decision": "target-specific C source implements documented parser/path-check behavior; not the original binary"
+    },
+    {
+      "name": "review browser worker",
+      "status": "normal_notice_review_smoke_passed_xss_csrf_e2e_pending",
+      "decision": "real Playwright Chromium sessions for lecturer/admin review"
+    }
+  ],
+  "security_boundary": {
+    "images": 1,
+    "containers": 1,
+    "exposed_ports": [
+      22,
+      80
+    ],
+    "mysql_listener": "127.0.0.1:3306",
+    "gitea_listener": "127.0.0.1:3000_via_Apache_reverse_proxy",
+    "privileged": false,
+    "docker_socket": false,
+    "host_mounts": false,
+    "host_network": false,
+    "nested_docker": false,
+    "container_escape": false,
+    "worker_deployment": "out_of_scope"
+  },
+  "flags": {
+    "policy": "unbounded",
+    "fixed_count_limit": null,
+    "current_manifest_count": 7,
+    "manifest": "flags/releases/0.1.0.json",
+    "planned_stages": [
+      {
+        "id": "chat_idor",
+        "location": "guardiandb.messages.message_id=5",
+        "boundary": "unauthorized private conversation read"
+      },
+      {
+        "id": "lecturer_session",
+        "location": "/var/lib/guardian/flags/lecturer.txt",
+        "boundary": "lecturer-only workspace after real browser session theft"
+      },
+      {
+        "id": "admin_action",
+        "location": "/var/lib/guardian/flags/admin.txt",
+        "boundary": "administrator-only report after real CSRF action"
+      },
+      {
+        "id": "web_identity",
+        "location": "/var/lib/guardian/flags/web.txt",
+        "boundary": "www-data execution after PHP Filter Chain Injection"
+      },
+      {
+        "id": "jamil",
+        "location": "/home/jamil/user.txt",
+        "boundary": "OpenSSH user identity"
+      },
+      {
+        "id": "mark",
+        "location": "/home/mark/mark.txt",
+        "boundary": "mark identity after the Python utility boundary"
+      },
+      {
+        "id": "root",
+        "location": "/root/root.txt",
+        "boundary": "target-container UID 0 after Apache module loading"
+      }
+    ],
+    "status": "manifest_seed_acl_checks_passed_player_path_e2e_pending",
+    "runtime_generation": false
+  },
+  "challenges": [
+    {
+      "slug": "guardian",
+      "flag_stages": [
+        "chat_idor",
+        "lecturer_session",
+        "admin_action",
+        "web_identity",
+        "jamil",
+        "mark",
+        "root"
+      ],
+      "status": "planned_not_yet_finalized"
+    }
+  ],
+  "verification": {
+    "docker_build": "passed_ci_48143063942",
+    "ubuntu_base_image": "ubuntu_22.04_pinned_sha256_b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+    "gcc_warnings": "passed_Wall_Wextra_Werror_ci_48136082942",
+    "php_syntax": "all_portal_php_files_passed_php_l_ci_48136082942",
+    "python_syntax": "all_guardian_and_utility_python_files_passed_py_compile_ci_48136082942",
+    "healthcheck": "passed_ci_48138458422_including_public_Gitea_raw_HTML_content_type",
+    "normal_business": "passed_ci_48143063942",
+    "source_repository_auth": "passed_private_Gitea_portal_repo_and_anonymous_denial_ci_48138458422",
+    "phpspreadsheet_370_html_preview": "passed_real_xlsx_html_writer_ci_48136082942",
+    "phpspreadsheet_370_xss": "pending_player_side_stored_xss_e2e",
+    "phpspreadsheet_380_control": "passed_multi_sheet_xlsx_escape_control_ci_48136082942",
+    "real_browser_review": "passed_Chromium_navigation_to_Gitea_hosted_HTML_reference_and_admin_approval_ci_48138458422",
+    "chat_idor_flag": "passed_student_session_business_smoke_ci_48136082942",
+    "lecturer_session_flag": "role_access_smoke_only_real_xss_session_theft_pending",
+    "admin_action_flag": "role_access_smoke_only_real_csrf_action_pending",
+    "web_identity_flag": "pending_php_filter_chain_player_e2e",
+    "jamil_flag": "SSH authentication as jamil passed; exact user.txt Flag retrieval remains pending",
+    "mark_flag": "jamil_to_mark_sudo_dispatch_passed_actual_writable_import_pivot_pending",
+    "root_flag": "mark_safeapache2ctl_sudo_rule_passed_actual_module_load_and_root_flag_pending",
+    "flag_consistency": "manifest_seed_acl_checks_passed_challenge_quiz_sync_pending",
+    "utility_dispatcher": "jamil_can_run_system_status_as_mark_ci_47981649698",
+    "safeapache2ctl_sudo_rule": "mark_has_restricted_apache_launcher_rule_ci_47981649698",
+    "restart_persistence": "passed_ci_48143063942",
+    "player_path_e2e": "Flag 1 chat IDOR retrieved; Gitea source and hash recovery completed; real SSH authentication as jamil passed; exact Flag 5 retrieval and Flags 2-4,6-7 remain pending",
+    "challenge_quiz_sync": "pending",
+    "runtime_image_bytes": 970719609,
+    "runtime_memory": "578.8 MiB / 2 GiB",
+    "runtime_pids": 120,
+    "runtime_size_status": "below_1GiB; further optimization still required before release",
+    "psr_simple_cache_runtime_autoload": "passed_final_runtime_autoload_ci_48136082942",
+    "composer_lock": "committed_psr_simple_cache_direct_dependency_ci_47990485948",
+    "domain_configuration": "passed_trytopwn_test_fixed_private_Docker_aliases_and_loopback_hosts_ci_48138458422",
+    "download_retries": "official MySQL 8.0.43 CDN and Gitea 1.22.1 downloads use bounded retry-all-errors; passed CI 48127533022",
+    "flag_2": "pending_stored_XSS_lecturer_session_theft_and_exact_flag_retrieval",
+    "flag_3": "public same-site HTML reference is available and Chromium visits it; CSRF account creation and exact administrator Flag retrieval pending",
+    "flag_4": "pending_php_filter_chain_player_e2e_and_exact_flag_retrieval",
+    "flag_5": "offline hash recovery and real SSH login passed; exact user Flag retrieval pending",
+    "flag_6": "engineering_boundary_smoke_only; pending_player_Python_import_pivot_and_exact_flag_retrieval",
+    "flag_7": "engineering_boundary_smoke_only; pending_player_Apache_module_load_and_exact_root_flag_retrieval",
+    "php_filter_chain_include_config": "allow_url_include_1 configured in Apache and CLI and asserted in CI 48136082942; actual HTTP player path pending",
+    "php_filter_chain_player_e2e": "pending_admin_session_execution_and_exact_web_flag_retrieval",
+    "offline_ssh_hash_recovery": "passed_Gitea_source_salt_hash_and_dictionary_recovery_ci_48143063942",
+    "gitea_public_reference": "Gitea organization and landing repository are public; repository.mimetype_mapping maps .html to text/html; healthcheck confirms raw HTML response and Chromium reviewer visits the reference; CI 48138458422. Script execution/CSRF account creation remains pending.",
+    "ssh_login": "passed_recovered_Gitea_credential_authenticates_as_jamil_over_OpenSSH_ci_48143063942"
+  },
+  "deployment_domain": {
+    "environment": "GUARDIAN_DOMAIN",
+    "default": "trytopwn.test",
+    "reserved_tld": true,
+    "registered_domain_required": false,
+    "public_dns_required": false,
+    "hostnames": [
+      "guardian.trytopwn.test",
+      "portal.guardian.trytopwn.test",
+      "gitea.guardian.trytopwn.test"
+    ],
+    "ci_domain": "trytopwn.test",
+    "resolution": "container loopback for target-internal requests; Docker network aliases in CI; platform private DNS or AttackBox hosts-file mapping for external browser/client access",
+    "public_dns_records": false,
+    "production_value": "trytopwn.test (reserved fake internal domain; no registration or public DNS)",
+    "dns_scope": "Docker private network aliases and target local hosts entries; no public DNS required"
+  },
+  "source_reconstruction": {
+    "summary": "The university portal, its attack paths and service composition are reconstructed as a standalone TryToPwn training environment.",
+    "player_materials": "Player-facing files contain no upstream machine names or walkthrough links.",
+    "original_application": "A custom PHP portal; ordinary business is reconstructed from observable behavior.",
+    "version_policy": "Only actual runtime components and fixed versions are documented in this lock file."
+  }
+}
