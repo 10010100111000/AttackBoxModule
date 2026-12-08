@@ -2,6 +2,7 @@
 """Persistent target-local Chromium reviewer for IronPulse security reports."""
 import json
 import os
+import stat
 import time
 from pathlib import Path
 
@@ -33,6 +34,13 @@ def main() -> None:
     Path('/var/lib/reviewbot/.config').mkdir(parents=True, exist_ok=True)
     Path('/var/lib/reviewbot/.cache').mkdir(parents=True, exist_ok=True)
     QUEUE.mkdir(parents=True, exist_ok=True)
+    queue_stat = QUEUE.stat()
+    log(f"identity uid={os.geteuid()} gid={os.getegid()} groups={os.getgroups()} queue_uid={queue_stat.st_uid} queue_gid={queue_stat.st_gid} queue_mode={oct(stat.S_IMODE(queue_stat.st_mode))} writable={os.access(QUEUE, os.W_OK | os.X_OK)}")
+    probe = QUEUE / (".reviewbot-probe-" + str(os.getpid()))
+    claimed_probe = probe.with_suffix(".claimed")
+    probe.write_text("probe", encoding="utf-8")
+    os.replace(probe, claimed_probe)
+    claimed_probe.unlink()
     options = Options()
     options.binary_location = "/usr/bin/chromium"
     options.page_load_strategy = "eager"
@@ -57,7 +65,14 @@ def main() -> None:
                 claimed = item.with_suffix(".processing")
                 try:
                     os.replace(item, claimed)
-                except OSError:
+                except OSError as exc:
+                    try:
+                        queue_stat = QUEUE.stat()
+                        item_stat = item.stat()
+                        details = f"uid={os.geteuid()} gid={os.getegid()} groups={os.getgroups()} queue={queue_stat.st_uid}:{queue_stat.st_gid}:{oct(stat.S_IMODE(queue_stat.st_mode))} file={item_stat.st_uid}:{item_stat.st_gid}:{oct(stat.S_IMODE(item_stat.st_mode))} writable={os.access(QUEUE, os.W_OK | os.X_OK)}"
+                    except OSError as stat_exc:
+                        details = "stat_error=" + type(stat_exc).__name__
+                    log("queue claim failed: " + type(exc).__name__ + ": " + str(exc) + " " + details)
                     continue
                 try:
                     job = json.loads(claimed.read_text(encoding="utf-8"))
