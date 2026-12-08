@@ -58,7 +58,9 @@ int main(void) {
     }
 
     /* The original utility seeds before its database work; the next rand() is time-predictable. */
-    srand((unsigned int)time(NULL));
+    time_t started = time(NULL);
+    srand((unsigned int)started);
+    fprintf(stderr, "dbmsg: started=%ld uid=%ld\n", (long)started, (long)geteuid());
 
     MYSQL *db = mysql_init(NULL);
     if (!db || !mysql_real_connect(db, DB_HOST, DB_USER, DB_PASS, DB_NAME, 0, NULL, 0)) {
@@ -97,15 +99,17 @@ int main(void) {
 
         char seed_input[64];
         char digest[33];
-        snprintf(seed_input, sizeof(seed_input), "%d%s", rand(), row[0]);
+        int random_value = rand();
+        snprintf(seed_input, sizeof(seed_input), "%d%s", random_value, row[0]);
         if (md5_hex(seed_input, digest) != 0) continue;
+        fprintf(stderr, "dbmsg: row=%s rand=%d digest=%s\\n", row[0], random_value, digest);
 
         char path[512];
         snprintf(path, sizeof(path), "%s/%s", LOCAL_DIR, digest);
 
         /* fopen follows a pre-existing symlink; this is the privileged write boundary. */
         FILE *out = fopen(path, "w");
-        if (!out) continue;
+        if (!out) { perror("dbmsg: fopen"); continue; }
         fprintf(out, "%s %s %s", row[1], row[3], row[2]);
         fclose(out);
 
@@ -118,6 +122,7 @@ int main(void) {
         processed++;
     }
 
+    fprintf(stderr, "dbmsg: processed=%d\\n", processed);
     if (processed > 0) {
         mysql_query(db, "DELETE FROM messages");
     }

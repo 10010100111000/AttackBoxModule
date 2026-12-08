@@ -47,6 +47,7 @@ jobs:
           set -euo pipefail
           cleanup() {
             docker logs crossfit-target 2>/dev/null || true
+            docker exec crossfit-target sh -c 'echo "=== dbmsg ==="; cat /var/log/crossfit/dbmsg.log; echo "=== authorized_keys ==="; stat -c "%U:%G %a %s" /root/.ssh/authorized_keys 2>/dev/null || true; ssh-keygen -lf /root/.ssh/authorized_keys 2>/dev/null || true' 2>/dev/null || true
             docker rm -f crossfit-target 2>/dev/null || true
             docker network rm crossfit-e2e 2>/dev/null || true
           }
