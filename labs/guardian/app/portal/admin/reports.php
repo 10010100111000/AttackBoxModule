@@ -3,7 +3,7 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../config/db.php';
 requireRole(['admin']);
-$report = (string) ($_GET['report'] ?? (__DIR__ . '/reports/system.php'));
+$report = (string) ($_POST['report'] ?? $_GET['report'] ?? (__DIR__ . '/reports/system.php'));
 renderHeader('University Reports');
 ?>
 <div class="page-heading"><p class="eyebrow">ADMINISTRATION</p><h1>Reports</h1><p>Academic performance, enrollment and university systems.</p></div>
