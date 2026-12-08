@@ -19,8 +19,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $stmt->execute();
         $reportId = (int)$stmt->insert_id;
         $queueFile = '/run/crossfit/queue/' . $reportId . '-' . bin2hex(random_bytes(5)) . '.json';
-        file_put_contents($queueFile, json_encode(['report_id' => $reportId], JSON_UNESCAPED_SLASHES), LOCK_EX);
-        $message = 'A security report containing your request details has been generated for the club review team.';
+        $queued = file_put_contents($queueFile, json_encode(['report_id' => $reportId], JSON_UNESCAPED_SLASHES), LOCK_EX);
+        if ($queued === false || !chmod($queueFile, 0644)) {
+            @unlink($queueFile);
+            error_log('IronPulse could not make the review job readable by the review worker.');
+            http_response_code(503);
+            $error = 'The review service is temporarily unavailable. Please try again later.';
+        } else {
+            $message = 'A security report containing your request details has been generated for the club review team.';
+        }
     } else {
         $stmt = $db->prepare('INSERT INTO comments (name, email, phone, message) VALUES (?, ?, ?, ?)');
         $stmt->bind_param('ssss', $name, $email, $phone, $body);
