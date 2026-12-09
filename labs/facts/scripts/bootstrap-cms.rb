@@ -50,6 +50,7 @@ if sample_post
       <p>The Facts editorial team records the origin of each claim, checks it against independent material and keeps a note of what remains uncertain.</p>
     HTML
   )
+  sample_post.set_thumb("/randomfacts/claim-verification.svg")
 end
 
 admin = site.users.admin_scope.first
@@ -68,6 +69,7 @@ if welcome
       <p><img src="/randomfacts/logo.svg" alt="Facts" width="96" height="96"></p>
     HTML
   )
+  welcome.set_thumb("/randomfacts/research-notes.svg")
 end
 
 puts "Facts CMS bootstrap complete"
