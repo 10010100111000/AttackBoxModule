@@ -44,6 +44,20 @@ def main():
             checks.append(route + " renders with expected title and no horizontal overflow")
 
         page.goto(BASE + "/", wait_until="networkidle")
+        nav_hrefs = set(page.locator(".topbar .nav a").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        assert {"/", "/about", "/help", "/login"}.issubset(nav_hrefs), (
+            "Public navigation must expose Home, About, Help centre and Sign in"
+        )
+        for label, href in [("About", "/about"), ("Help centre", "/help"), ("Sign in", "/login")]:
+            with page.expect_navigation(wait_until="networkidle") as navigation:
+                page.locator(f'.topbar .nav a[href="{href}"]').click()
+            response = navigation.value
+            assert response and response.status == 200, f"{label} navigation returned an unexpected status"
+            page.goto(BASE + "/", wait_until="networkidle")
+        checks.append("Every public navigation link reaches its page")
+
         announcements = page.locator("#announcement-list article")
         announcements.nth(0).wait_for(timeout=30000)
         assert announcements.count() == 3, "Expected three public announcements"
