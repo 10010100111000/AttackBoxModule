@@ -81,3 +81,9 @@ The MariaDB substitute must pass the real Strapi Bookshelf integration tests. Th
 - Root Flag: `/root/root.txt`, owner `root:root`, mode `0400`.
 - Exactly two Flag boundaries. Do not add an artificial Web Flag.
 - Flag values are static, versioned, generated once, baked into the image and synchronized with Challenge answers.
+
+## Validation record
+
+- CI run 48361696738 passed Docker build, health checks, Strapi startup, admin bootstrap/login, SSH public-key authentication, local forwarding, Laravel debug-page disclosure, listener binding checks, Flag file permissions and container restart recovery.
+- Observed image size: approximately 455 MB; steady-state sample: approximately 228 MiB and 49 PIDs in the GitHub Actions runner.
+- This is runtime acceptance only. The complete Strapi-to-User and Ignition-to-Root exploitation chains have not yet passed end-to-end acceptance; do not treat the Lab as release-ready until they do.

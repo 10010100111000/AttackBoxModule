@@ -1,6 +1,6 @@
 # Horizontall — single-container Linux Lab
 
-**Status:** implementation in progress. The target scaffold and runtime smoke acceptance are being developed. No PR has been opened and no image has been published.
+**Status:** Docker build and runtime smoke acceptance pass. Full vulnerability-chain acceptance is still pending. No PR has been opened and no image has been published.
 
 ## Evidence-backed attack path
 
@@ -35,7 +35,7 @@ The original Laravel source tree was not publicly available. This Lab uses the g
 | Bookshelf connector | strapi-hook-bookshelf 3.0.0-beta.17.4 | Real Strapi database adapter |
 | Knex | 0.19.5 | Pinned for Strapi 3 compatibility |
 | MySQL driver | mysql 2.18.1 | Real MySQL protocol driver |
-| Database server | MariaDB 10.5 (Debian Bullseye) | Packaging substitute for original MySQL 5.7.35; validate Bookshelf behavior and record this deviation |
+| Database server | MariaDB 10.5 (Debian Bullseye) | Packaging substitute for original MySQL 5.7.35; Strapi startup, database-backed admin bootstrap/login and public API smoke checks pass |
 | Laravel | 8.43.0 | Original observed framework version |
 | PHP | 7.4.22 | Matches one primary target observation |
 | Ignition | 2.5.1 | Exact vulnerable package line |
