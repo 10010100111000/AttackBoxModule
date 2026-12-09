@@ -2,33 +2,40 @@
 
 > 本文仅作为阅读入口；机器状态、CI 工作流、运行证据、提交 SHA 和 backlog 的唯一事实来源是 [`catalog/web-curriculum.json`](../catalog/web-curriculum.json)。
 
-> 当前快照：本清单与 catalog 同步至 2026-12-08；Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 仍待最终审核与合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
+> 当前快照：本清单与 catalog 同步至 2026-12-09；Guardian 仍在独立工作分支、尚未合并 main，见下方在制清单。Titanic 0.2.0 四阶段独立玩家 E2E 已通过并合并。Facts 1.1.0 三 Flag / 七问答的 post-main-sync Web→Root E2E 已通过（run 47979338121），PR #255 仍待最终审核与合并。Lab、技能映射与制作状态以 catalog 为准；统计摘要由 `scripts/generate_lab_skill_coverage.py` 生成，CI 检查是否过期。
 
 ## 当前总览
 
 <!-- BEGIN GENERATED WEB COVERAGE SUMMARY -->
 ## Current snapshot
 
-- **67 台 Lab**
+- **68 台 Lab**
 - **30 台统一 E2E 通过**
 - **32 台专用完整攻击链 CI 通过**
-- **3 台专用分段利用 E2E 通过**
+- **4 台专用分段利用 E2E 通过**
 - **2 台待完成**
 - **0 台当前 E2E 失败**
 - **40 个精选知识点/场景变体：22 个已完成、0 个进行中、18 个计划中、0 个阻塞**
-- 旧字段 `lab_ci_status`：62 台 `full_chain_ci`、5 台 `partial`、0 台 `unverified`
+- 旧字段 `lab_ci_status`：62 台 `full_chain_ci`、6 台 `partial`、0 台 `unverified`
 
 ### Full Web skill coverage
 
 - **31 个 Academy 主题、222 个细分技能**，以 Lab 为单位统计。
-- **62 / 65 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
+- **63 / 66 台 Web Lab** 已声明细分技能；3 台 Web Lab 仍需映射审计。
 - 另有 **2 台非 Web/网络服务 Lab**，不纳入 Web 技能映射缺口。
 - **86 / 222 个细分技能**至少有一台 Lab 通过对应范围的 E2E。
-- **185 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
+- **188 条通过对应范围 E2E 的 Lab-to-Skill 映射**，覆盖 25 / 31 个主题。
 - 只实现但未明确映射的技能不计入已验证覆盖。
 
 完整逐台考察点见 [Lab-to-Skill 覆盖矩阵](LAB_SKILL_COVERAGE.md)。
 <!-- END GENERATED WEB COVERAGE SUMMARY -->
+
+## 在制 Lab（尚未合并 main）
+
+| Lab | 工作分支 | 当前状态 | 证据与边界 |
+|---|---|---|---|
+| Guardian | `lab/guardian-release-prep` | 分阶段验收：Chat IDOR、Jamil SSH、Mark Python import 三个 Flag 已由独立玩家端取得；完整攻击链未通过，尚无 PR | [CI #48167363705](https://github.com/10010100111000/AttackBoxModule/actions/runs/48167363705) 验证 Chat IDOR 与 Jamil；[CI #48171757711](https://github.com/10010100111000/AttackBoxModule/actions/runs/48171757711) 验证 Mark 与存储型 XLSX 在真实 Chromium 中执行，但整体在 Root Flag 断言失败。Lecturer/Admin/Web/Root 仍待玩家侧验收。 |
+
 
 ## 已通过 E2E（统一或 Lab 专用）
 | Alert | [CI](https://github.com/10010100111000/AttackBoxModule/actions/runs/46174585608) |
