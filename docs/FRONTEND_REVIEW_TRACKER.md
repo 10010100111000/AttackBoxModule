@@ -105,6 +105,19 @@ This tracker separates completed work from partial evidence rather than counting
 - **OverGraph** — public portal, GraphQL explorer, registration-code request/invalid-code states, normal seeded-administrator login, profile persistence with original values restored, assigned tasks, inbox, admin notice create/delete, reports, uploads and media management. The UI review now uses the ordinary login flow rather than a NoSQL verification bypass and uploads desktop screenshots/report.
 
 
+### Navigation and link reachability additions
+
+The six partial desktop suites now explicitly exercise the visible navigation rather than only loading destination URLs directly:
+
+- Yummy: marketing navigation (Home, Our Story, Menu, Reservations, Journal, Contact), authenticated navigation and customer sign-out.
+- Principal: Home, About, Help centre and Sign-in navigation links.
+- Titanic: Journeys, Experience and Reservations section anchors.
+- Facts: internal public-home links and in-page anchors, excluding the protected Flag-bearing filesystem settings route.
+- Crossfit: every primary navigation link and the Join the Club CTA.
+- OverGraph: public section anchors, management-portal CTA, workspace sidebar routes, Uploads when available and Admin Sign-in.
+
+These checks are part of the desktop acceptance scripts; the six Labs remain partial until CI runs against the latest audit HEAD and screenshot/report artifacts are inspected.
+
 ## Not reviewed — 0
 
 None. The six new Labs are explicitly tracked as partial until their dedicated desktop browser workflows pass and their screenshots/reports are inspected.
