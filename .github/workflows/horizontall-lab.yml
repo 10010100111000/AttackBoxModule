@@ -89,6 +89,9 @@ jobs:
           assert "solution" in response.get("errors", {}), response
           print("Ignition execute-solution route is registered and validates requests.")
           PY
+          docker cp labs/horizontall/tests/fixtures/ignition-solution-smoke.blade.php horizontall-ci:/tmp/horizontall-ignition-solution-smoke.blade.php
+          python3 labs/horizontall/tests/ignition_solution_smoke.py http://127.0.0.1:18000
+          docker exec horizontall-ci grep -F 'horizontall_marker ??' /tmp/horizontall-ignition-solution-smoke.blade.php
 
           docker exec horizontall-ci test -r /root/root.txt
           test "$(docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/user.txt)" = "444 developer:developer"
