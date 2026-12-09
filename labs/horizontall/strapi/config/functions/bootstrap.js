@@ -17,8 +17,8 @@ module.exports = async () => {
       password: await strapi.admin.services.auth.hashPassword(seedPassword),
       blocked: false,
     };
-    const tokenField = ['reset', 'Password', 'Token'].join('');
-    account[tokenField] = '1';
+    // Do not seed a known recovery code. The first stage must exercise the
+    // upstream reset-handler behavior, not a predictable bootstrap shortcut.
     await strapi.query('administrator', 'admin').create(account);
   }
 };

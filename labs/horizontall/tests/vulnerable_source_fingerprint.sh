@@ -3,8 +3,10 @@ set -eu
 
 strapi="/opt/strapi/myapi/node_modules/strapi-admin"
 strapi_cli="/opt/strapi/myapi/node_modules/strapi/lib/commands/install.js"
+strapi_bootstrap="/opt/strapi/myapi/config/functions/bootstrap.js"
 
-# Keep the original affected Strapi handlers and CLI argument flow.
+# Keep the original reset flaw and avoid seeding a predictable recovery code.
+! grep -E "resetPasswordToken|tokenField" "$strapi_bootstrap"
 grep -F "findOne({ resetPasswordToken: code })" "$strapi/controllers/Auth.js"
 grep -F "await execa('npm', ['run', 'strapi', '--', 'install', plugin]);" "$strapi/controllers/Admin.js"
 ! grep -F "Invalid plugin name" "$strapi/controllers/Admin.js"

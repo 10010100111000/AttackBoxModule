@@ -6,6 +6,7 @@
 
 1. Inspect the public static site and its JavaScript bundle. Discover the API virtual host instead of receiving it in the initial Challenge prompt.
 2. Identify the genuine Strapi `3.0.0-beta.17.4` admin interface. The version is affected by CVE-2019-18818 (unsafe reset-token query handling) and CVE-2019-19609 (plugin-install command injection).
+   The initial administrator is created without a pre-seeded recovery code; the reset stage must rely on the original vulnerable handler rather than a known token.
 3. The intended foothold uses the real Strapi administrator reset and plugin-install controllers to obtain the `strapi` process context.
 4. Read the existing `/home/developer/user.txt` file. It is mode `0444`, owned by `developer`, and readable by the `strapi` account.
 5. Add the player's own SSH public key to the `strapi` account's `authorized_keys`. Use SSH local forwarding to reach the Laravel service bound to `127.0.0.1:8000`.

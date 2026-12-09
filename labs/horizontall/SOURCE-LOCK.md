@@ -26,6 +26,7 @@
 - Affected Strapi versions: before `3.0.0-beta.17.5`.
 - Root cause: the admin password-reset controller passes the caller-supplied `code` value directly into the Bookshelf query for `resetPasswordToken`.
 - The upstream fix stringifies the code before querying: https://github.com/strapi/strapi/pull/4443
+- The Lab bootstrap creates the administrator without assigning a recovery token. Do not seed a predictable token such as `1`; that would turn the intended vulnerability into a guessable reset code and bypass the actual bug.
 - Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
 - The target version predates the fix. The Lab must retain the real Strapi admin controller and query behavior.
 
