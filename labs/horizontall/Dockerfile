@@ -85,8 +85,8 @@ RUN set -eux; \
     chown root:root /root/root.txt; \
     chmod 0400 /root/root.txt; \
     chmod 0755 /usr/local/sbin/horizontall-entrypoint /usr/local/sbin/horizontall-start-strapi /usr/local/sbin/horizontall-bootstrap-admin /usr/local/sbin/horizontall-healthcheck; \
-    ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \\
-    ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \\
+    ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
+    ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
     node --version | grep -Fx 'v12.22.5'; \
     npm --version; \
     php --version | grep -F '7.4.22'; \
