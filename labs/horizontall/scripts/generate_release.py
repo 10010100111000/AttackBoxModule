@@ -7,10 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ROOT / "flags"
 RELEASES = FLAGS / "releases"
-CHALLENGES = [
-    Path(__file__).resolve().parents[3] / "challenges/horizontall-web/Horizontall API and User.md",
-    Path(__file__).resolve().parents[3] / "challenges/horizontall-root/Local Laravel Service.md",
-]
+CHALLENGES = {
+    Path(__file__).resolve().parents[3] / "challenges/horizontall-web/Horizontall API and User.md": ["user"],
+    Path(__file__).resolve().parents[3] / "challenges/horizontall-root/Local Laravel Service.md": ["user", "root"],
+}
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 
