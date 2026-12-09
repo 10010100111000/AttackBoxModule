@@ -41,6 +41,7 @@ The original Laravel source tree was not publicly available. This Lab uses the g
 | Ignition | 2.5.1 | Exact vulnerable package line |
 | Base OS | Debian 11 Bullseye | Packaging deviation from original Ubuntu 18.04 |
 | Nginx / OpenSSH | Debian Bullseye packages | Newer distro package versions; not the vulnerability source |
+| Public frontend | Static Vue.js site | Lightweight HTML/CSS/JS reconstruction; preserves the API-host discovery clue but is not a byte-for-byte copy of the original frontend |
 
 The final image must report the versions it actually contains. Do not describe MariaDB as MySQL 5.7 or Debian as Ubuntu 18.04.
 

@@ -36,7 +36,8 @@
 - The upstream fix adds an allowlist for plugin names: https://github.com/strapi/strapi/pull/4636
 - Advisory: https://github.com/advisories/GHSA-9p2w-rmx4-9mw7
 - Exploit reference: https://www.exploit-db.com/exploits/50239
-- The Lab must preserve the upstream routes and controllers; no imitation API or custom command-execution endpoint is allowed.
+- The affected CLI path is also part of the chain: `packages/strapi/lib/commands/install.js` builds package arguments from the caller-supplied plugin name and invokes npm installation. The Admin controller forwards the plugin value to the Strapi CLI without validation.
+- Upstream fix: https://github.com/strapi/strapi/pull/4636 adds an allowlist for plugin names. The Lab must retain the vulnerable upstream controller and CLI implementation; no imitation API or custom command-execution endpoint is allowed.
 
 ## User Flag and SSH behavior
 
