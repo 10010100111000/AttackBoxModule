@@ -1,6 +1,10 @@
 name: Forgot full target acceptance
 
 on:
+  push:
+    branches: [lab/htb-forgot]
+    paths:
+      - ".github/workflows/forgot-build.yml"
   pull_request:
     branches: [main]
     paths:
