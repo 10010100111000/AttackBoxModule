@@ -14,7 +14,7 @@ on:
       - "scripts/tests/test_sync_challenge_writeups.py"
       - ".github/workflows/lab-writeup-consistency.yml"
   push:
-    branches: [main, lab/htb-codify, lab/htb-expressway, lab/htb-expressway-final, lab/crossfit]
+    branches: [main, lab/htb-codify, lab/htb-expressway, lab/htb-expressway-final, lab/crossfit, lab/guardian-release-prep]
     paths:
       - "labs/**/writeup.md"
       - "labs/**/writeup-challenges.json"
