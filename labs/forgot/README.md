@@ -1,6 +1,6 @@
 # Forgot — Helpdesk / Varnish Web Cache Deception Lab
 
-Status: implementation in progress on `lab/htb-forgot`. Full CI #68 passed normal business, reset-token, Varnish cache and SSH User Flag paths. Full CI #71–#73 confirmed that a classifier-approved expression submitted through Helpdesk is evaluated by the real sudo-authorized TensorFlow review process with all four process UID fields set to zero. Full CI #72 and #73 also verified that the parser test receives stdin and actually runs: parser result 42, malicious classifier score 0.825, benign score 0.0. Full CI #73 passed after adding retries to the pinned MySQL and Varnish archive downloads. Latest image size: 614,351,314 bytes; runtime: 452.5 MiB and 264 PIDs. The actual Root Flag read through that same path remains unverified.
+Status: implementation in progress on `lab/htb-forgot`. Full CI #71–#74 and #77 verified the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verified the reset-token callback from an independent CI-runner listener. Full CI #77 passed the clean-cache control, administrator cache leak, Diego sudo boundary, external callback, and database/service persistence after container restart. The actual Root Flag content read through the vulnerable expression remains unverified.
 
 ## Source and fidelity
 
@@ -65,19 +65,25 @@ Map `<target-ip> forgot.trytopwn.test` in the player's hosts file and browse to 
 
 ## Validation status
 
-The current `.github/workflows/forgot-build.yml` builds the single-container target and now includes automated checks for:
+The current `.github/workflows/forgot-build.yml` builds the single-container target and automatically checks:
 - public routes, database seed and authenticated ticket/escalation workflows;
 - Host-header reset poisoning, private callback delivery and use of the captured reset token;
-- the original `/admin_tickets/static/<path>` wildcard route, Varnish cache response, leaked administrator session cookie and access to the administrator ticket page;
-- SSH authentication using the credential recovered from that cached ticket, followed by reading the User Flag;
-- the vulnerable TensorFlow parser and six-model XSS classification gate;
-- deterministic Doc2Vec feature generation and a benign-input false-positive check;
+- an external CI-runner callback listener reached through the Docker bridge gateway;
+- the clean-cache control before the administrator visit, followed by the original `/admin_tickets/static/<path>` Varnish cache leak to an unauthenticated requester;
+- the leaked administrator session cookie and access to the administrator ticket page;
+- SSH authentication using the credential recovered from the cached ticket, followed by reading the User Flag;
+- the real sudoers permission boundary: Diego cannot read the protected Root Flag directly and can invoke only the designated ML review script without a password;
+- the vulnerable TensorFlow parser, six-model XSS gate, deterministic repeated feature inference, and a benign-input score below the 0.5 threshold;
+- service health and database record persistence after restarting the target container;
 - Flag file, release manifest, Challenge answer and Challenge mapping consistency in Fast CI.
 
-Full CI #71 and #72 additionally submit a classifier-approved expression through the normal Helpdesk escalation form, connect over SSH as Diego and invoke the real sudo-authorized ML review script. The expression reports the four UID values from /proc/self/status, and CI confirms that all four are zero. This is evidence that the TensorFlow expression is evaluated in the privileged process context.
+Full CI #77 recorded:
+- TensorFlow parser output: `42`;
+- malicious test sample score: `1.0`;
+- benign test sample score: `0.425` (below the `0.5` threshold);
+- image size: `614,390,770` bytes;
+- runtime: `430.1 MiB`, `262` PIDs.
 
-Full CI #72 attempt 2 also fixed the parser-test stdin handling with `docker exec -i` and explicit output assertions. The log confirms `TTP_TF_PARSER_PASS 42` and `TTP_ML_GATE_PASS 0.825 benign: 0.0`. The latest measured image is 614,237,775 bytes; runtime was 453.2 MiB and 264 PIDs.
+The classifier scores varied between earlier builds, so the runtime now pins `PYTHONHASHSEED=42` as an additional reproducibility control. The next full build must confirm the resulting model behavior remains stable.
 
-The test does not yet read and compare the actual Root Flag through the privileged expression. Release remains blocked until that final retrieval is validated. A successful image build, sudo allowlist check, parser import or standalone parser expression is not proof of Root Flag completion.
-
-The last confirmed full-build baseline before limiting numerical-library thread pools was 614,390,481 bytes for the image and 446.3 MiB / 263 PIDs at runtime (CI #68). A newer full run is queued to measure the thread-limit change; these figures are a baseline, not the current post-change measurement.
+The privileged TensorFlow expression is confirmed to execute with UID 0, and the protected file's ownership/mode and Diego's access boundary are checked. The exact Root Flag content has not yet been read and compared through the vulnerable expression. Release remains blocked until that final retrieval is verified. A successful image build, sudo allowlist check or UID proof alone is not a substitute for it.

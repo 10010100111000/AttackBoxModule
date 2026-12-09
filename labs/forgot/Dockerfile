@@ -5,7 +5,7 @@ ARG VARNISH_VERSION=6.2.0
 RUN apt-get update && apt-get install -y --no-install-recommends autoconf automake build-essential ca-certificates curl libedit-dev libjemalloc-dev libncurses-dev libpcre3-dev libtool libunwind-dev pkg-config python3-docutils python3-sphinx && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /tmp/build /opt/varnish-stage && curl -fsSL --retry 5 --retry-delay 3 --retry-connrefused --connect-timeout 30 --max-time 300 "https://varnish-cache.org/_downloads/varnish-$VARNISH_VERSION.tgz" -o /tmp/build/varnish.tgz && tar -xzf /tmp/build/varnish.tgz -C /tmp/build && cd "/tmp/build/varnish-$VARNISH_VERSION" && ./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-unwind --with-jemalloc && make -j2 && make DESTDIR=/opt/varnish-stage install && rm -rf /tmp/build
 FROM ubuntu:20.04
-ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MYSQL_UNIX_PORT=/run/mysqld/mysqld.sock OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONHASHSEED=42 MYSQL_UNIX_PORT=/run/mysqld/mysqld.sock OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1
 ARG MYSQL_VERSION=8.0.31-1ubuntu20.04
 RUN set -eux; \
  apt-get update; \
