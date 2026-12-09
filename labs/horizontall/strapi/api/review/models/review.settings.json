@@ -1,0 +1,28 @@
+{
+  "connection": "default",
+  "info": {
+    "name": "review",
+    "description": "Public customer reviews",
+    "mainField": "title",
+    "label": "Review"
+  },
+  "options": {
+    "increments": true,
+    "timestamps": true,
+    "comment": "Customer reviews"
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "body": {
+      "type": "text"
+    },
+    "rating": {
+      "type": "integer",
+      "min": 1,
+      "max": 5
+    }
+  }
+}
