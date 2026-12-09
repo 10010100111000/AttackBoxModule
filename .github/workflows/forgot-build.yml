@@ -100,7 +100,7 @@ jobs:
       - name: Verify recovered SSH credential and User Flag
         run: |
           set -euo pipefail
-          diego_password="$(python3 -c 'import re; s=open("/tmp/forgot-cache-body").read(); m=re.search(r"diego / ([^< ]+)", s); print(m.group(1) if m else "")')"
+          diego_password="$(python3 -c 'import re; s=open("/tmp/forgot-cache-body").read(); m=re.search(r"diego / ([^< ]+)", s); print(m.group(1).rstrip(".") if m else "")')"
           test -n "$diego_password"
           sudo apt-get update -qq
           sudo apt-get install -y -qq sshpass
