@@ -6,12 +6,13 @@
 ## Review rules
 
 1. Challenge descriptions provide a credible business context and a clear outcome, not an exploit recipe.
-2. Do not disclose hidden routes, exact parameters, file paths, credential sources, usernames, payloads, commands, bypass conditions or the order of exploitation steps.
-3. Canonical broad vulnerability Tags may be public because they are learning filters. Examples include SQLi, JWT, Path Traversal, Mass Assignment and Sandbox Escape. A Tag must not encode a specific payload or bypass condition.
-4. Web Security Challenges should stop at a Web/application/data-access objective. SSH footholds and host privilege escalation belong in Linux Fundamentals and Linux Privilege Escalation Challenges, respectively. A Lab may provide several progressive Challenges over the same target and reuse earlier Flags.
-5. Detailed exploit instructions remain in the generated official Writeup, not the player-facing Challenge body or Quiz prompt.
-6. Existing Quiz titles and answer values were preserved during this review. Quiz titles are stage identities and must not be changed until learner-history compatibility is confirmed.
-7. Use TryToPwn-owned branding and `.trytopwn.test` hostnames. Do not include third-party training-platform branding, machine pages or walkthrough references in Lab content.
+2. Do not disclose hidden routes, exact parameters, file paths, credential sources, usernames, payloads, commands, bypass conditions or the complete order of exploitation steps.
+3. `quiz.hint` is optional and should provide a light directional nudge toward a business area, evidence source or concept. Preserve useful existing hints and rewrite overly specific ones; do not remove hints solely to avoid spoilers.
+4. Canonical broad vulnerability Tags may be public because they are learning filters. Examples include SQLi, JWT, Path Traversal, Mass Assignment and Sandbox Escape. A Tag must not encode a specific payload or bypass condition.
+5. Web Security Challenges should stop at a Web/application/data-access objective. SSH footholds and host privilege escalation belong in Linux Fundamentals and Linux Privilege Escalation Challenges, respectively. A Lab may provide several progressive Challenges over the same target and reuse earlier Flags.
+6. Detailed exploit instructions remain in the generated official Writeup, not the player-facing Challenge body or Quiz prompt.
+7. Existing Quiz titles and answer values were preserved during this review. Quiz titles are stage identities and must not be changed until learner-history compatibility is confirmed.
+8. Use TryToPwn-owned branding and `.trytopwn.test` hostnames. Do not include third-party training-platform branding, machine pages or walkthrough references in Lab content.
 
 ## Findings and changes
 
@@ -41,3 +42,8 @@
 - **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity.
 
 This review separates Web skill assessment from later host access while preserving cumulative learning paths and Flag reuse.
+
+
+## Hint policy clarification
+
+Quiz hints are not exploit writeups and should not be removed simply because they mention where to look next. Keep them short and useful: point toward a relevant business workflow, type of evidence, or general security concept. If a hint gives away an exact route, parameter, payload, command, credential, file path, bypass detail, or complete attack sequence, rewrite it at a higher level rather than deleting the hint field. This distinction applies to the wider legacy-Lab review as well as new Challenges.
