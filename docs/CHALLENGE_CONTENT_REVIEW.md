@@ -46,7 +46,9 @@
 
 - **Web Security:** CodePartTwo Web, Facts CMS-only, Principal JWT, Titanic Archive, Titanic Archive + Gitea, Yummy Web + MySQL, Crossfit Web, OverGraph Account Registration, OverGraph Operations Review, OverGraph Media Processing.
 - **Linux Fundamentals:** Facts Web-to-User, Principal User, Titanic Developer User.
-- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity.
+- **Web Security:** HackNet Social (Web-only).
+- **Linux Fundamentals:** HackNet Initial Access (Web Flag reused, then ordinary Linux User Flag).
+- **Linux Privilege Escalation:** Facts full chain, Principal Root, Titanic full chain, Yummy full chain, Crossfit Root, OverGraph System Integrity, HackNet From Mikey to Root.
 
 This review separates Web skill assessment from later host access while preserving cumulative learning paths and Flag reuse.
 
