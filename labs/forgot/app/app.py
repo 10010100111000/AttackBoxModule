@@ -98,12 +98,12 @@ def allowed_url(value):
 @login_required
 def escalate():
  if request.method=="POST":
-  to=current_user(); issue=request.form.get("issue","").strip(); link=request.form.get("link","").strip(); reason=request.form.get("reason","").strip()
+  submitter=session.get("user",""); issue=request.form.get("issue","").strip(); link=request.form.get("link","").strip(); reason=request.form.get("reason","").strip()
   if not allowed_url(link): flash("This request can't be reviewed since the issue link is flagged","error")
   elif not reason or not issue: flash("Please provide both a reason and an issue description.","error")
   else:
    c=db()
-   try: cur=c.cursor(); cur.execute("INSERT INTO escalate(to_user,issue,link,reason) VALUES(%s,%s,%s,%s)",(to,issue,link,reason)); c.commit()
+   try: cur=c.cursor(); cur.execute("INSERT INTO escalate(`user`,issue,link,reason) VALUES(%s,%s,%s,%s)",(submitter,issue,link,reason)); c.commit()
    finally: c.close()
    flash("Your request has been queued for administrator review.","success"); return redirect("/escalate")
  return page("Request a Review","<section class='panel'><div class='eyebrow'>SUPPORT WORKFLOW</div><h1>Request an administrator review</h1><form method='post'><label>Issue<select name='issue'><option>Unable to export monthly report</option><option>Account profile update</option><option>Dashboard access</option><option>Support portal question</option></select></label><label>Issue link<input name='link' type='url' placeholder='http://forgot.htb/tickets' required></label><label>Reason<textarea name='reason' rows='4' required></textarea></label><button class='btn'>Submit for review</button></form></section>")
