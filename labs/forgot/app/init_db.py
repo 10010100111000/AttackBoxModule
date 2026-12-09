@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS forgot (
 cur.execute("""
 CREATE TABLE IF NOT EXISTS escalate (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    to_user VARCHAR(80) NOT NULL,
+    `user` VARCHAR(80) NOT NULL,
     issue TEXT NOT NULL,
     link TEXT NOT NULL,
     reason TEXT NOT NULL,
