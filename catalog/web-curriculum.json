@@ -1703,13 +1703,13 @@
         "service_pivot.ssh-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "note": "Facts 1.1.0 has three independent Flags and seven knowledge questions across three Challenges. The CMS Admin Flag is the actual MinIO facts-cms S3 Secret Key exposed only through Camaleon's protected filesystem settings. Independent player E2E passed after synchronizing main in run 47979338121; the CMS Admin credential, MinIO access, SSH User and Facter Root stages all passed. GHCR is intentionally not published.",
+      "note": "Facts 1.1.0 has three independent Flags and seven knowledge questions across two Challenges. The CMS Admin Flag is the actual MinIO facts-cms S3 Secret Key exposed only through Camaleon's protected filesystem settings. Independent player E2E passed after synchronizing main in run 47979338121; the CMS Admin credential, MinIO access, SSH User and Facter Root stages all passed. GHCR is intentionally not published.",
       "variant_profile": {
         "technology": "Ruby 3.3.7 / Rails 8.0.1 / Camaleon CMS 2.9.0, MinIO RELEASE.2025-09-07T16-13-09Z, OpenSSH 9.9p1, Facter 4.10.0",
         "initial_discovery": "公开 Facts 内容站点提供注册、个人资料更新与受保护的站点文件系统设置；MinIO S3 API 位于 TCP/54321",
         "key_constraint_or_mechanism": "认证后的密码更新路由使用 permit! 接受任意用户属性；SettingsController 使用 :manage, :settings 授权保护文件系统设置；管理员可读取实际 MinIO S3 Secret Key（CMS Admin Flag）；internal Bucket 保存加密 SSH 私钥；sudo 允许 Facter 加载低权限用户可控的 Ruby custom facts",
         "attack_path": "Camaleon Mass Assignment -> protected filesystem settings reveal actual MinIO S3 Secret Key / CMS Admin Flag -> MinIO internal Bucket -> SSH private-key offline passphrase recovery -> trivia SSH -> User Flag -> sudo Facter custom Ruby fact -> Root Flag",
-        "incremental_learning_value": "将 Web-only CMS 管理目标、Web-to-User 主机访问目标和完整 Linux Root 目标拆分为三个逐步累积的 Challenges；共享真实 Flag 和同一靶机，但每道题的最终学习目标与分类一致。",
+        "incremental_learning_value": "在真实 CMS Mass Assignment、受保护的配置凭据读取、S3 对象枚举、SSH 私钥离线口令恢复与 Facter 特权扩展机制之间建立可验证的阶段链；同一 Linux Docker 目标提供三个真实 Flag 和七道阶段问答，不涉及容器逃逸。",
         "confidence": "Facts 1.1.0 three-Flag Web-to-Root independent player E2E passed in run 47930025452: the protected CMS filesystem setting returned the exact CMS Admin Flag, the same value authenticated to MinIO, and the player retrieved the User and Root Flags. Ordinary CMS account access to filesystem settings was denied."
       },
       "manual_validation": {
@@ -1726,13 +1726,12 @@
       "e2e_ci_type": "dedicated_lab_full_chain",
       "ci_smoke_workflow": ".github/workflows/facts-e2e.yml",
       "challenge_slugs": [
-        "facts-cms",
         "facts-web",
         "facts-linux"
       ],
       "challenge_categories": {
         "facts-cms": "Web Security",
-        "facts-web": "Linux Fundamentals",
+        "facts-web": "Web Security",
         "facts-linux": "Linux Privilege Escalation"
       },
       "release_version": "1.1.0",
@@ -2973,15 +2972,15 @@
         "information_disclosure.chain-credential"
       ],
       "lab_ci_status": "full_chain_ci",
-      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
-      "note": "One Linux Docker target and three progressive Challenges/Flags. A real pac4j-jwt 6.0.3 JwtAuthenticator accepts an RSA-OAEP-256/A256GCM JWE containing raw JSON claims, granting administrator access to the protected Web Flag. The administrator API exposes the svc-deploy credential reused for real OpenSSH login (User Flag); the deployers group can read the real SSH CA private key and sign a root-principal certificate (Root Flag). Desktop Chromium business/authorization smoke, all three player-side Flag retrievals, restart replay/persistence, and the pac4j-jwt 6.3.3 patched rejection control passed in CI #47927972017. Original HTB application source was not located; UI/business logic are reconstructed, while pac4j-jwt and OpenSSH mechanisms are real. The historical PR #252/GHCR image remains Web-only; full-chain extension is pending one consolidated PR.",
+      "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903",
+      "note": "Completed and merged via PR #258 as the full 1.0.0 Web-to-Root release. One Linux Docker target provides three progressive Challenges/Flags: real pac4j-jwt 6.0.3 raw-claims JWE administrator access (Web), disclosed credential reuse for real OpenSSH svc-deploy login (User), and deployers-group access to the real SSH user CA private key for root-principal certificate authentication (Root). Final PR-head player E2E, desktop Chromium, restart replay and the pac4j-jwt 6.3.3 patched rejection control passed in CI #47932664903. The main-branch GHCR publication workflow #47978302542 successfully pushed principal-latest and principal-sha-c6492af89018 (digest sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476). Original HTB application source was not located; employee portal UI/business logic are reconstructed, while the vulnerable pac4j component and OpenSSH/Linux mechanisms are real.",
       "variant_profile": {
         "technology": "Java 17, Spring Boot 3.4.3, Jetty, H2, pac4j-jwt 6.0.3, Ubuntu 24.04, OpenSSH",
         "initial_discovery": "Employee portal -> inspect client routes and public JWKS -> identify pac4j-jwt version -> administrator-only settings",
         "key_constraint_or_mechanism": "JWE decryption accepts raw JSON claims as plaintext without requiring a valid inner signed JWT; administrator settings disclose a deployment credential reused by a real Linux account; deployers group can read the SSH user CA private key trusted by sshd",
         "attack_path": "Public JWKS -> raw-claims JWE -> administrator API/Web Flag -> leaked svc-deploy credential -> real OpenSSH/User Flag -> deployers group SSH CA private-key disclosure -> root-principal certificate -> real OpenSSH/Root Flag",
-        "incremental_learning_value": "Three progressive Challenges keep the Web administrator boundary, Linux user foothold and SSH CA root boundary separately categorized; later Challenges reuse verified prerequisites without disclosing token or certificate procedures in player-facing prompts.",
-        "confidence": "Three independent player-side Flags, desktop Chromium smoke, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017."
+        "incremental_learning_value": "A connected Web-to-Linux trust chain: nested JWE signature-validation failure, API configuration disclosure, cross-service credential reuse, Linux group/file permissions, and SSH user-certificate authority abuse",
+        "confidence": "Final PR-head acceptance CI #47932664903 passed all three player-side Flags, desktop Chromium business/authorization smoke, restart replay/persistence and the pac4j-jwt 6.3.3 patched rejection control. PR #258 is merged to main; GHCR 1.0.0 images were published by main workflow #47978302542."
       },
       "skill_mapping_stage": "three_flag_raw_claims_jwe_credential_reuse_ssh_ca_root_player_e2e_and_chromium_smoke_passed",
       "manual_validation": {
@@ -2995,8 +2994,8 @@
       },
       "e2e_ci_status": "passed",
       "e2e_ci_workflow": ".github/workflows/principal-e2e.yml",
-      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
-      "e2e_ci_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b",
+      "e2e_ci_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903",
+      "e2e_ci_commit": "b4676113af94ca5e87661869ae760037f812d7d2",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
         "principal-jwt-auth",
@@ -3008,14 +3007,19 @@
         "web": "passed",
         "user": "passed",
         "root": "passed",
-        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
+        "last_run": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903",
         "scope": "One Linux target and an independent non-root player client. Raw-claims JWE -> administrator Web Flag -> real svc-deploy SSH login/User Flag -> real SSH CA private-key abuse/root certificate/Root Flag; the same three-stage chain was replayed after container restart, and pac4j-jwt 6.3.3 rejected the identical JWE."
       },
       "challenge_categories": {
         "principal-jwt-auth": "Web Security",
         "principal-ssh-foothold": "Linux Fundamentals",
         "principal-ssh-ca-root": "Linux Privilege Escalation"
-      }
+      },
+      "release_version": "1.0.0",
+      "release_manifest": "labs/principal/flags/releases/1.0.0.json",
+      "image_size_bytes": 362943467,
+      "runtime_memory_mib": 139.7,
+      "runtime_pids": 31
     },
     {
       "id": "race",
@@ -3429,7 +3433,7 @@
         "initial_discovery": "Cruise booking form creates downloadable JSON ticket; separate dev VHost hosts public Gitea repositories",
         "key_constraint_or_mechanism": "os.path.join absolute-path replacement in ticket download; disclosed Gitea SQLite database; Gitea PBKDF2 salt is stored as hex and must be decoded before HMAC derivation; independent non-root player E2E verifies the official AppImage loads a current-directory shared library as UID 0 through the real root cron and retrieves the actual Root Flag.",
         "attack_path": "public deployment metadata -> booking absolute-path file read -> protected reconciliation archive / Archive Flag -> live Gitea SQLite -> PBKDF2 recovery -> authenticated private ops-runbook / Gitea Flag -> SSH developer / User Flag -> root cron + ImageMagick AppImage CVE-2024-41817 / Root Flag",
-        "incremental_learning_value": "Four progressive Challenges separate the Web archive objective, the broader Web/Gitea data-access objective, the SSH developer foothold, and the complete Linux privilege-escalation chain. Later Challenges reuse verified earlier Flags without revealing the file-read, credential-recovery or root execution method in their prompts.",
+        "incremental_learning_value": "Four progressive objectives: absolute-path traversal into a sensitive business archive; live SQLite credential extraction and Gitea PBKDF2 recovery; authenticated private repository access and cross-service credential reuse; SSH user access; AppImage dynamic-library search-path privilege escalation.",
         "confidence": "Four-stage independent player-path E2E passed in CI #47922586595 from UID 65534 with zero effective capabilities and no-new-privileges, including exact Archive, Gitea, User and Root Flag comparisons against immutable Manifest 0.2.0; target restart and persistence checks passed."
       },
       "manual_validation": {
@@ -3445,10 +3449,9 @@
       "e2e_ci_workflow": ".github/workflows/titanic-e2e.yml",
       "e2e_ci_type": "dedicated_lab_full_chain",
       "challenge_slugs": [
-        "challenges/titanic-booking/PassengerManifest.md",
-        "challenges/titanic-engineering/PrivateLedger.md",
-        "challenges/titanic-web/DeveloperAccount.md",
-        "challenges/titanic-linux/LastDeparture.md"
+        "challenges/titanic-booking/Titanic Archive.md",
+        "challenges/titanic-web/Titanic Booking.md",
+        "challenges/titanic-linux/Titanic Root.md"
       ],
       "user_stage_e2e_status": "passed",
       "user_stage_e2e_workflow": ".github/workflows/titanic-e2e.yml",
@@ -3807,7 +3810,7 @@
         "initial_discovery": "Restaurant reservation and calendar export application",
         "key_constraint_or_mechanism": "Second-request path traversal in ICS export; RSA private-key recovery from a deliberately tiny prime factor; administrator sort-parameter stacked SQL injection with MySQL FILE privilege",
         "attack_path": "Reservation export traversal -> source disclosure -> RSA factorization -> RS256 admin JWT -> SQLi/OUTFILE -> mysql cron -> www-data backup -> Mercurial credential -> QA SSH -> dev hook -> sudo rsync SetUID -> root",
-        "incremental_learning_value": "Two cumulative Challenges separate the Web/database objectives from the full host-side Linux chain. The Web Challenge stops before SSH; the comprehensive Challenge continues through User and Root boundaries.",
+        "incremental_learning_value": "Combines authenticated file disclosure, asymmetric JWT key weakness, stacked SQLi and database file operations with a real Linux service-identity chain. Cron scheduling is not Web Race Conditions coverage.",
         "confidence": "full_single_container_player_path_four_flags_verified"
       },
       "skill_mapping_stage": "four_flag_independent_http_and_ssh_player_e2e_passed",
@@ -4269,7 +4272,16 @@
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "密码重置流程与令牌有效期/关联",
-      "candidate_options": [],
+      "candidate_options": [
+        {
+          "machine_id": "forgot",
+          "skills": [
+            "http_host.password-reset-poisoning"
+          ],
+          "status": "research_ready",
+          "note": "Host-header poisoning of generated reset link is a distinct password-reset flow weakness. It supports http_host.password-reset-poisoning; do not automatically count auth_session.password-reset unless the actual token validation/expiry/identity binding behavior is independently tested."
+        }
+      ],
       "objective": "密码重置流程与令牌有效期/关联"
     },
     {
@@ -4342,7 +4354,18 @@
       "scope": "repeatable_skill_variant_requirement",
       "one_to_many_allowed": true,
       "scenario_variant_focus": "缓存路径规范化/动态响应泄漏",
-      "candidate_options": [],
+      "candidate_options": [
+        {
+          "machine_id": "forgot",
+          "skills": [
+            "cache_deception.sensitive-response",
+            "cache_deception.multi-user",
+            "cache_deception.delimiter-confusion"
+          ],
+          "status": "research_ready",
+          "note": "Forgot's Varnish 6.2 static-path cache rule and Flask wildcard routes create a real authenticated response caching/cross-user disclosure scenario. Validate exact delimiter/normalization classification during implementation; do not automatically claim cache_deception.normalization."
+        }
+      ],
       "objective": "缓存路径规范化/动态响应泄漏"
     },
     {
@@ -4851,6 +4874,23 @@
       "review_status": "lab_ci_verified",
       "supplemental_objective": "Three versioned stage Flags and four Challenges share one target: checkout Web Flag, IPython User Flag and Redis Root Flag. This is a UNION-based Cookie SQLi scenario, not the separate Boolean-blind Cookie backlog item.",
       "review_note": "Selected after Codify. Release 0.1.0 merged via PR #237 as e5017890dee85fd13b092b5299de33a9f9586184. Main-branch player-path E2E #47617917491 and GHCR publication #47617917475 passed. Published latest and immutable image tags. Original PrestaShop front-office source, Go ELF and /root/c.sh source remain disclosed reconstruction boundaries."
+    },
+    {
+      "id": "forgot",
+      "name": "Forgot",
+      "platform": "htb",
+      "priority": "P1",
+      "status": "research_ready",
+      "skills": [
+        "http_host.password-reset-poisoning",
+        "http_host.cache-interaction",
+        "cache_deception.sensitive-response",
+        "cache_deception.multi-user"
+      ],
+      "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
+      "note": "Distinct Web Cache Deception + Host-header password reset chain. The previous implementation gate is cleared now that Principal full-chain PR #258 is merged and its 1.0.0 GHCR image is published; the research and Docker-readiness notes are available in the linked plan.",
+      "review_status": "research_required",
+      "url": "https://www.hackthebox.com/machines/forgot"
     }
   ],
   "lightweight_selection_policy": {
