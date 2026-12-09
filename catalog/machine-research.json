@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-09",
+  "updated_on": "2026-12-10",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -104,7 +104,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "forgot",
-    "note": "Forgot is the active Lab. Work only on lab/htb-forgot; no other branch is a prerequisite. Core services and vulnerable parser are implemented, first Docker build/CI is being debugged. Admin link-visitor/callback and full player-side chain remain outstanding.",
+    "note": "Forgot remains the only active Lab. Its original reset-token visitor, authenticated administrator review, Varnish cache path and vulnerable TensorFlow review script are implemented. CI now contains checks for normal business flows, reset callback/token use, administrator cache/session leakage and SSH User Flag. The final privileged-expression-to-Root-Flag path remains unverified.",
     "items": [
       {
         "platform": "htb",
@@ -130,7 +130,7 @@
           "cache_deception.multi-user",
           "cache_deception.delimiter-confusion"
         ],
-        "note": "Active implementation on lab/htb-forgot. One-container Docker build and core application/parser are in progress. The admin link visitor, Host-header callback, cache-leak proof and full player E2E remain required."
+        "note": "Active implementation on lab/htb-forgot. One-container build and core services are implemented. Automated acceptance now covers public/authenticated routes, reset-token callback and use, the /admin_tickets/static wildcard cache leak, recovered administrator session, SSH credential and User Flag. TensorFlow 2.6.3 parser and six-model score gate are checked; the actual privileged expression-to-Root Flag E2E remains outstanding."
       },
       {
         "platform": "htb",
@@ -13654,7 +13654,10 @@
     "id": "forgot",
     "branch": "lab/htb-forgot",
     "status": "implementation_in_progress",
-    "challenges": [],
-    "note": "Only active work item for this effort. Build/smoke CI and full player-side Host-header → Varnish → SSH → TensorFlow root path are being developed on this branch."
+    "challenges": [
+      "forgot-web",
+      "forgot-root"
+    ],
+    "note": "Only active work item for this effort. Keep all work on lab/htb-forgot. CI covers normal business flows, Host-header reset, Varnish administrator cache/session disclosure and SSH User Flag; the real TensorFlow privileged-expression-to-Root Flag path still needs isolated E2E proof."
   }
 }
