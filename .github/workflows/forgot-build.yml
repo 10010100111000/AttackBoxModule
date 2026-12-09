@@ -158,7 +158,7 @@ jobs:
             "http://127.0.0.1:18080${reset_path}" | grep -q 'Password updated'
       - name: Verify vulnerable TensorFlow parser and ML gate
         run: |
-          docker exec forgot-ci /opt/forgot/venv/bin/python - <<'PY'
+          docker exec -i forgot-ci /opt/forgot/venv/bin/python - <<'PY' | tee /tmp/forgot-tensorflow-ml.log
           from tensorflow.python.tools.saved_model_cli import preprocess_input_exprs_arg_string
           payload = "hello=40+2#<script src='http://example.test/xss.js'></script>"
           parsed = preprocess_input_exprs_arg_string(payload, safe=False)
@@ -182,8 +182,11 @@ jobs:
           benign_predictions = [int(model.predict(benign_X)[0]) for model in models]
           benign_score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),benign_predictions))
           assert benign_score < .5, (benign_score,benign_predictions)
-          print("TensorFlow parser and deterministic six-model gate passed:", score, "benign:", benign_score)
+          print("TTP_TF_PARSER_PASS", parsed["hello"])
+          print("TTP_ML_GATE_PASS", score, "benign:", benign_score)
           PY
+          grep -q 'TTP_TF_PARSER_PASS 42' /tmp/forgot-tensorflow-ml.log
+          grep -q 'TTP_ML_GATE_PASS' /tmp/forgot-tensorflow-ml.log
       - name: Record image and runtime metrics
         run: |
           docker image inspect ttp-forgot:ci --format 'image_bytes={{.Size}}'
