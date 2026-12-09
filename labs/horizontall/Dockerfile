@@ -36,16 +36,13 @@ RUN printf '%s\n' \
 
 FROM php:7.4.22-cli-bullseye AS runtime
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=development
+ARG DEBIAN_SECURITY_SNAPSHOT=20260903T220410Z
 RUN set -eux; \
-    installed=0; \
-    for attempt in 1 2 3 4; do \
-      rm -rf /var/lib/apt/lists/*; \
-      if ! apt-get update; then sleep 5; continue; fi; \
-      if apt-get install -y --no-install-recommends ca-certificates curl nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; then installed=1; break; fi; \
-      if [ "$attempt" -eq 4 ]; then exit 1; fi; \
-      sleep 5; \
-    done; \
-    test "$installed" -eq 1; \
+    find /etc/apt -type f \\( -name '*.list' -o -name '*.sources' \\) \\
+      -exec sed -i "s|https\\?://security.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/$DEBIAN_SECURITY_SNAPSHOT|g" {} +; \
+    printf 'Acquire::Check-Valid-Until "false";\\n' > /etc/apt/apt.conf.d/99snapshot; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl nginx mariadb-server openssh-server supervisor tini procps iproute2 netcat-openbsd $PHPIZE_DEPS; \
     docker-php-ext-install -j"$(nproc)" pdo_mysql; \
     apt-get purge -y --auto-remove $PHPIZE_DEPS; \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*; \
