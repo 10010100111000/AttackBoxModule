@@ -130,7 +130,7 @@
           "cache_deception.multi-user",
           "cache_deception.delimiter-confusion"
         ],
-        "note": "Active implementation on lab/htb-forgot. One-container build and core services are implemented. Automated acceptance now covers public/authenticated routes, reset-token callback and use, the /admin_tickets/static wildcard cache leak, recovered administrator session, SSH credential and User Flag. TensorFlow 2.6.3 parser and six-model score gate are checked; CI #71 and #72 confirm the submitted expression executes in UID 0 context. CI #72 verifies TensorFlow parser output and six-model score. Reading and comparing the actual Root Flag through that path remains outstanding."
+        "note": "Active implementation on lab/htb-forgot. One-container build and core services are implemented. Automated acceptance covers public/authenticated routes, reset-token callback and use, the /admin_tickets/static wildcard cache leak, recovered administrator session, SSH credential and User Flag. CI #71–#73 confirm a classifier-approved Helpdesk expression executes in the real sudo-authorized TensorFlow process with UID 0. CI #72–#73 verify parser output 42 and six-model scoring (malicious 0.825, benign 0.0); CI #73 also validates retry-hardened upstream archive downloads. Reading and comparing the actual Root Flag through the privileged expression remains outstanding."
       },
       {
         "platform": "htb",

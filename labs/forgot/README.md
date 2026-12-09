@@ -1,6 +1,6 @@
 # Forgot — Helpdesk / Varnish Web Cache Deception Lab
 
-Status: implementation in progress on `lab/htb-forgot`. Full CI #68 passed normal business, reset-token, Varnish cache and SSH User Flag paths. Full CI #71 and #72 confirmed that a classifier-approved expression submitted through Helpdesk is evaluated by the real sudo-authorized TensorFlow review process with all four process UID fields set to zero. Full CI #72 attempt 2 also verified that the parser test receives stdin and actually runs: parser result 42, malicious classifier score 0.825, benign score 0.0. The actual Root Flag read through that same path remains unverified.
+Status: implementation in progress on `lab/htb-forgot`. Full CI #68 passed normal business, reset-token, Varnish cache and SSH User Flag paths. Full CI #71–#73 confirmed that a classifier-approved expression submitted through Helpdesk is evaluated by the real sudo-authorized TensorFlow review process with all four process UID fields set to zero. Full CI #72 and #73 also verified that the parser test receives stdin and actually runs: parser result 42, malicious classifier score 0.825, benign score 0.0. Full CI #73 passed after adding retries to the pinned MySQL and Varnish archive downloads. Latest image size: 614,351,314 bytes; runtime: 452.5 MiB and 264 PIDs. The actual Root Flag read through that same path remains unverified.
 
 ## Source and fidelity
 
