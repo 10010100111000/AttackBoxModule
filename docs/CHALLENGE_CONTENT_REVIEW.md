@@ -54,3 +54,9 @@ This review separates Web skill assessment from later host access while preservi
 ## Hint policy clarification
 
 Quiz hints are not exploit writeups and should not be removed simply because they mention where to look next. Keep them short and useful: point toward a relevant business workflow, type of evidence, or general security concept. If a hint gives away an exact route, parameter, payload, command, credential, file path, bypass detail, or complete attack sequence, rewrite it at a higher level rather than deleting the hint field. This distinction applies to the wider legacy-Lab review as well as new Challenges.
+
+## Legacy main readiness follow-up
+
+The follow-up in [Main release readiness review](MAIN_RELEASE_READINESS_REVIEW.md) includes a static inventory of all 70 Lab directories and 185 associated player-facing Challenge files. Four Gavel Challenges, six Era Challenges, Trick File Disclosure, Validation, Nocturnal ISPConfig and Forge SSH Foothold had concrete routes, parameters, credential relationships, paths or complete exploitation sequences in their copy. Their summaries, bodies, prompts and directional hints were rewritten. Existing Quiz titles, answer values, kinds, match modes and Lab bindings were compared and preserved. Gavel's legacy titles remain a known compatibility-bound disclosure.
+
+Cursed Stale Policy's CSP editor sample reporting URL now uses the reserved `example.test` namespace instead of an external HTB reporting host. This is sample input, not a new report-collection endpoint. No target-side vulnerability, authentication, Flag, seed or release generator was changed. Curriculum and JavaScript syntax checks passed. Existing legacy Writeup synchronization limitations and remaining hostname/runtime/source-fidelity checks are documented in the follow-up report. This does not mark all Labs runtime-reviewed or ready for release.

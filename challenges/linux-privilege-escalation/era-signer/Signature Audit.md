@@ -1,31 +1,31 @@
 ---
-summary: 审计系统周期性 ELF 签名检查的信任实现，并获得独立的 Root Flag。
+summary: 设计工作室希望核对资料协作、账户使用与主机维护之间的权限边界。
 level: hard
 lab: era
 ---
 
 # Signature Audit
 
+设计工作室使用网站和文件平台处理日常资料，并维护文件传输与主机运维服务。本练习要求核对这些业务与账户的权限范围。
+
 ## 实验访问
 
-使用实验环境分配的目标 IP，在攻击盒子 `/etc/hosts` 中添加 `<目标IP> era.test file.era.test`。访问 Web 入口 `http://era.test/` 和文件平台 `http://file.era.test/`；FTP 位于同一目标的 TCP 21 端口。这是仅供实验使用的域名，不需要查询公网 DNS。
+将平台分配的目标 IP 映射到本地实验域名 `era.test` 和 `file.era.test`。公开网站入口为 `http://era.test/`。
 
-## 场景
+## 提交范围
 
-你已经获得 Linux 普通用户访问权限。系统中的一个监控进程会定期处理带签名区段的 ELF 可执行文件。
+- 提交主机系统管理员持有的完整 Root Flag。
 
-## 任务
+每个提交框对应独立的业务区域或账户身份，请按实际取得的标记归属提交。
 
-在取得 Linux 普通用户访问权限后，研究周期执行的 `monitor`、ELF 签名与属组权限，最终读取 `/root/root.txt` 并提交其中的 **Root Flag**。`status.log` 中的监控日志不是 Flag。
-
-**判题范围：** 只提交上述指定位置的 Flag。它与同一靶机中的其他 Flag 分开判定，阶段之间不要求连续完成。
+本练习需要先取得普通系统用户访问权限，可接续同一 Lab 的其他题目。
 
 ~~~quiz
 title: Signature Audit Flag
 kind: flag
 prompt: |
-  在取得 Linux 普通用户访问权限后，研究周期执行的 `monitor`、ELF 签名与属组权限，最终读取 `/root/root.txt` 并提交其中的 **Root Flag**。`status.log` 中的监控日志不是 Flag。
+  提交主机系统管理员持有的完整 Root Flag。
 answer: "TTP{q7ffyssqih7xosbr}"
 match: trim
-hint: 签名存在与签名有效不是同一件事；关注检查是否对实际可执行内容进行密码学验证。
+hint: 比较维护功能的检查结果与其信任的内容。
 ~~~
