@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "horizontall-web": [
+      "user-flag"
+    ],
+    "horizontall-root": [
+      "user-flag",
+      "root-flag"
+    ]
+  }
+}
