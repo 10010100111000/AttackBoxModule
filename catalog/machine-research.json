@@ -104,7 +104,7 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "forgot",
-    "note": "Forgot remains the only active Lab. Its original reset-token visitor, authenticated administrator review, Varnish cache path and vulnerable TensorFlow review script are implemented. CI now contains checks for normal business flows, reset callback/token use, administrator cache/session leakage and SSH User Flag. CI #71 confirms privileged UID 0 expression execution; reading and comparing the actual Root Flag through the vulnerable path remains unverified.",
+    "note": "Forgot remains the only active Lab. Its original reset-token visitor, authenticated administrator review, Varnish cache path and vulnerable TensorFlow review script are implemented. CI now contains checks for normal business flows, reset callback/token use, administrator cache/session leakage and SSH User Flag. CI #71 and #72 confirm privileged UID 0 expression execution. CI #72 also verifies explicit TensorFlow parser output (42) and six-model scoring (malicious 0.825, benign 0.0); reading and comparing the actual Root Flag through the vulnerable path remains unverified.",
     "items": [
       {
         "platform": "htb",
@@ -130,7 +130,7 @@
           "cache_deception.multi-user",
           "cache_deception.delimiter-confusion"
         ],
-        "note": "Active implementation on lab/htb-forgot. One-container build and core services are implemented. Automated acceptance now covers public/authenticated routes, reset-token callback and use, the /admin_tickets/static wildcard cache leak, recovered administrator session, SSH credential and User Flag. TensorFlow 2.6.3 parser and six-model score gate are checked; CI #71 confirms the submitted expression executes in UID 0 context. Reading and comparing the actual Root Flag through that path remains outstanding."
+        "note": "Active implementation on lab/htb-forgot. One-container build and core services are implemented. Automated acceptance now covers public/authenticated routes, reset-token callback and use, the /admin_tickets/static wildcard cache leak, recovered administrator session, SSH credential and User Flag. TensorFlow 2.6.3 parser and six-model score gate are checked; CI #71 and #72 confirm the submitted expression executes in UID 0 context. CI #72 verifies TensorFlow parser output and six-model score. Reading and comparing the actual Root Flag through that path remains outstanding."
       },
       {
         "platform": "htb",

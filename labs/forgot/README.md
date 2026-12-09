@@ -74,8 +74,10 @@ The current `.github/workflows/forgot-build.yml` builds the single-container tar
 - deterministic Doc2Vec feature generation and a benign-input false-positive check;
 - Flag file, release manifest, Challenge answer and Challenge mapping consistency in Fast CI.
 
-Full CI #71 additionally submits a classifier-approved expression through the normal Helpdesk escalation form, connects over SSH as Diego and invokes the real sudo-authorized ML review script. The expression reports the four UID values from /proc/self/status, and CI confirms that all four are zero. This is evidence that the TensorFlow expression is evaluated in the privileged process context.
+Full CI #71 and #72 additionally submit a classifier-approved expression through the normal Helpdesk escalation form, connect over SSH as Diego and invoke the real sudo-authorized ML review script. The expression reports the four UID values from /proc/self/status, and CI confirms that all four are zero. This is evidence that the TensorFlow expression is evaluated in the privileged process context.
 
-The test does not yet read and compare the actual Root Flag through that expression. Release remains blocked until that final retrieval is validated. A successful image build, sudo allowlist check, parser import or standalone parser expression is not proof of Root Flag completion.
+Full CI #72 attempt 2 also fixed the parser-test stdin handling with `docker exec -i` and explicit output assertions. The log confirms `TTP_TF_PARSER_PASS 42` and `TTP_ML_GATE_PASS 0.825 benign: 0.0`. The latest measured image is 614,237,775 bytes; runtime was 453.2 MiB and 264 PIDs.
+
+The test does not yet read and compare the actual Root Flag through the privileged expression. Release remains blocked until that final retrieval is validated. A successful image build, sudo allowlist check, parser import or standalone parser expression is not proof of Root Flag completion.
 
 The last confirmed full-build baseline before limiting numerical-library thread pools was 614,390,481 bytes for the image and 446.3 MiB / 263 PIDs at runtime (CI #68). A newer full run is queued to measure the thread-limit change; these figures are a baseline, not the current post-change measurement.
