@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "forgot-web": [
+      "user"
+    ],
+    "forgot-root": [
+      "user",
+      "root"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+# Forgot Source Lock
+
+## Machine identity
+- Platform: Hack The Box
+- Machine: Forgot
+- OS: Linux
+- Difficulty: Medium
+- Official page: https://www.hackthebox.com/machines/forgot
+- Primary writeup: https://0xdf.gitlab.io/2023/03/04/htb-forgot.html
+- Independent source-level transcript: https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md
+
+## Confirmed original behavior
+- Flask runs on loopback TCP/8080 behind Varnish TCP/80.
+- Varnish 6.2 VCL matches URLs containing `/static`, routes them through cache hashing, and marks matching backend responses public with a 240-second browser cache header and a one-day Varnish TTL.
+- Flask wildcard routes exist for `/tickets` and `/admin_tickets`; the extra path argument is ignored.
+- The password-reset endpoint constructs a reset URL using `request.headers.get('host')`.
+- The reset URL is stored in the database and visited by automation, allowing a private player listener to receive the token.
+- The escalation review process visits player-submitted helpdesk URLs with an authenticated administrator session.
+- The admin ticket table contains the SSH credential used for the `diego` foothold.
+- `diego` can run `/opt/security/ml_security.py` as root without a password.
+- The script imports TensorFlow's `preprocess_input_exprs_arg_string` and calls it with `safe=False`.
+- TensorFlow 2.6.3's unsafe expression parser is affected by CVE-2022-29216 / GHSA-75c9-jrh4-79mc.
+
+## Pinned runtime
+| Component | Version | Source |
+|---|---|---|
+| Ubuntu | 20.04 | Official Ubuntu image |
+| Python | 3.8.10 | Ubuntu focal package |
+| Flask | 2.1.2 | PyPI |
+| Werkzeug | 2.1.2 | PyPI |
+| Varnish | 6.2.0 | https://varnish-cache.org/_downloads/varnish-6.2.0.tgz |
+| MySQL Community Server | 8.0.31 | https://downloads.mysql.com/archives/get/p/23/file/mysql-server_8.0.31-1ubuntu20.04_amd64.deb-bundle.tar |
+| OpenSSH | 8.2p1 focal package series | Ubuntu focal archive |
+| TensorFlow CPU | 2.6.3 | https://pypi.org/project/tensorflow-cpu/2.6.3/ |
+| SciPy | 1.7.3 | PyPI; compatible with the Python 3.8 stack |
+| scikit-learn | 0.24.2 | PyPI; models trained locally |
+| Gensim | 4.3.2 | PyPI; local 18-dimensional Doc2Vec training |
+| NLTK | 3.8.1 | PyPI; punkt tokenizer data downloaded during image build |
+
+The TensorFlow CPU 2.6.3 CPython 3.8 manylinux wheel is 177.9 MB; the full TensorFlow wheel is 463.9 MB. The CPU distribution retains the TensorFlow Python module namespace and vulnerable parser. See https://pypi.org/project/tensorflow-cpu/2.6.3/.
+
+## Vulnerability references
+- CVE-2022-29216: https://nvd.nist.gov/vuln/detail/CVE-2022-29216
+- GitHub advisory: https://github.com/advisories/GHSA-75c9-jrh4-79mc
+- Patched TensorFlow CPU 2.6.4: https://pypi.org/project/tensorflow-cpu/2.6.4/
+
+## Reconstruction boundaries
+The original custom Flask source was not found as a complete upstream repository. Application routes, templates, MySQL schema, reset-link visitor, administrator review session, Varnish VCL and privileged ML script are reconstructed from independent writeups and source excerpts. The ML-XSS feature pipeline is reconstructed as an 18-dimensional Doc2Vec embedding plus eight count features, followed by the original six-classifier weighted threshold. Six compatible classifiers and the Doc2Vec model are trained locally from lab-authored examples. The public MIT-licensed model repository (https://github.com/Rohith-Reddy-Y/AI-ML_for_Networking) currently targets Python 3.11 and scikit-learn 1.7.0; its serialized model files are not reused in the Python 3.8 / TensorFlow 2.6.3 runtime because that would introduce an unverified pickle compatibility boundary. The real TensorFlow 2.6.3 parser call remains unchanged. The background process implements two separate queues: private callback delivery for password-reset links and authenticated administrator visits for escalation links. This is an evidence-based reconstruction, not a byte-identical copy of the original host.

@@ -1,0 +1,80 @@
+name: Forgot target build and smoke
+on:
+  push:
+    branches: [lab/htb-forgot]
+    paths:
+      - "labs/forgot/**"
+      - ".github/workflows/forgot-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: forgot-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  target-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build single-container target
+        run: docker buildx build --load --pull -f labs/forgot/Dockerfile -t ttp-forgot:ci labs/forgot
+      - name: Start target
+        run: |
+          docker run -d --name forgot-ci --add-host=forgot.htb:127.0.0.1 -p 127.0.0.1:18080:80 -p 127.0.0.1:12222:22 ttp-forgot:ci
+      - name: Wait for health
+        run: |
+          for attempt in $(seq 1 180); do
+            state="$(docker inspect --format '{{.State.Health.Status}}' forgot-ci 2>/dev/null || true)"
+            if [ "$state" = "healthy" ]; then exit 0; fi
+            if [ "$state" = "unhealthy" ]; then docker logs forgot-ci; exit 1; fi
+            sleep 2
+          done
+          docker logs forgot-ci
+          exit 1
+      - name: Verify normal application routes and data
+        run: |
+          set -euo pipefail
+          for path in / /about /help /status /login /forgot; do
+            code="$(curl -sS -o /tmp/forgot-page -w '%{http_code}' "http://127.0.0.1:18080$path")"
+            test "$code" = "200"
+            test -s /tmp/forgot-page
+          done
+          docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.users" | grep -qx "2"
+          docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.admin_tickets" | grep -qx "1"
+          docker exec forgot-ci test -x /opt/security/ml_security.py
+          docker exec forgot-ci test -r /home/diego/user.txt
+          docker exec forgot-ci test -r /root/root.txt
+      - name: Verify vulnerable TensorFlow parser and ML gate
+        run: |
+          docker exec forgot-ci /opt/forgot/venv/bin/python - <<'PY'
+          from tensorflow.python.tools.saved_model_cli import preprocess_input_exprs_arg_string
+          result = preprocess_input_exprs_arg_string("answer=40+2", safe=False)
+          assert result["answer"] == 42, result
+          import pickle
+          import numpy as np
+          import sys
+          sys.path.insert(0, "/opt/forgot/scripts")
+          from ml_features import feature_vector
+          names = ["DecisionTreeClassifier.sav","SVC.sav","GaussianNB.sav","KNeighborsClassifier.sav","RandomForestClassifier.sav","MLPClassifier.sav"]
+          value = "hello=exec(\"\"\"import os; os.system('id')\"\"\");#<script src='http://example.test/xss.js'></script>"
+          X = np.asarray([feature_vector(value)], dtype=np.float64)
+          assert X.shape == (1, 26), X.shape
+          models = [pickle.load(open("/opt/security/lib/"+name,"rb")) for name in names]
+          predictions = [int(model.predict(X)[0]) for model in models]
+          score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),predictions))
+          assert score >= .5, (score,predictions)
+          print("TensorFlow parser import and Doc2Vec six-model malicious-score gate passed:", score)
+          PY
+      - name: Record image and runtime metrics
+        run: |
+          docker image inspect ttp-forgot:ci --format 'image_bytes={{.Size}}'
+          docker stats --no-stream --format 'memory={{.MemUsage}} pids={{.PIDs}}' forgot-ci
+          docker logs forgot-ci
+      - name: Cleanup
+        if: always()
+        run: docker rm -f forgot-ci || true

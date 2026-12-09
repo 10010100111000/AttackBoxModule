@@ -1,0 +1,70 @@
+# Forgot — Helpdesk / Varnish Web Cache Deception Lab
+
+Status: original attack components are implemented on `lab/htb-forgot`; full player-side acceptance is still required.
+
+## Source and fidelity
+
+- HTB machine: https://www.hackthebox.com/machines/forgot
+- Primary technical reference: https://0xdf.gitlab.io/2023/03/04/htb-forgot.html
+- Independent source-level walkthrough: https://github.com/0xh7ml/htb-wiki/blob/38e5d0d0abc6bf85a52586b4221219b0e4b4eb2b/raw/htb-forgot.md
+
+The original custom Flask source was not found as a complete upstream repository. Routes, templates, database schema, background link visitors, Varnish behavior and privileged script are reconstructed from published source excerpts and independent writeups. This is not represented as an original VM disk image.
+
+| Layer | Pinned version | Implementation |
+|---|---|---|
+| OS / Python | Ubuntu 20.04 / Python 3.8.10 | Original-era runtime |
+| Flask / Werkzeug | 2.1.2 / 2.1.2 | Reconstructed support portal |
+| Varnish | 6.2.0 | Compiled from upstream source |
+| MySQL | 8.0.31 | Official archived Community Server package |
+| OpenSSH | Ubuntu 20.04 OpenSSH 8.2p1 package series | Real SSH service |
+| TensorFlow CPU | 2.6.3 | Original vulnerable saved_model_cli parser path |
+| ML features | Gensim 4.3.2 / NLTK 3.8.1 | 18-dimensional Doc2Vec plus eight XSS feature counts |
+| ML models | scikit-learn 0.24.2 | Six deterministic classifiers trained locally |
+
+The original review design uses a Doc2Vec embedding plus eight XSS feature counts, six classifiers and a weighted threshold. The implementation reproduces that feature shape with an 18-dimensional Doc2Vec model and trains compatible classifiers at image build from lab-authored examples. Public model artifacts in the MIT-licensed https://github.com/Rohith-Reddy-Y/AI-ML_for_Networking repository were not copied because that project currently targets Python 3.11 / scikit-learn 1.7.0, while this target must retain Python 3.8 and TensorFlow CPU 2.6.3. The privileged script keeps the original six-model weights and calls the real TensorFlow 2.6.3 `preprocess_input_exprs_arg_string(..., safe=False)` implementation.
+
+## Original attack components
+
+1. **Host-header password-reset poisoning:** `/forgot` derives the reset URL host from the incoming `Host` header and stores the resulting tokenized URL.
+2. **Reset-link visitor:** the background process reads pending reset URLs and visits private lab callback addresses. The callback receives the real reset token; the token can then be submitted to the normal `/reset` route.
+3. **Authenticated administrator review:** a separate persistent administrator session visits links submitted through the escalation form.
+4. **Varnish Web Cache Deception:** wildcard `/admin_tickets/<path:path>` routes return the same administrator page. URLs containing `/static` are hashed and cached by Varnish 6.2 without varying on the session cookie.
+5. **SSH foothold:** the cached administrator response includes the infrastructure ticket and Diego's SSH credential.
+6. **Root path:** Diego can run `/opt/security/ml_security.py` through sudo. The script loads the six classifiers, reads escalation reasons, applies the weighted score and passes qualifying input to the vulnerable TensorFlow parser.
+
+The reset callback and administrator review are distinct queues in the background process. The administrator review request goes through Varnish, not directly to Flask.
+
+## Services
+
+- TCP/80: Varnish 6.2.0, forwarding to Flask on 127.0.0.1:8080.
+- TCP/22: OpenSSH for `diego`.
+- MySQL, Flask and Varnish management remain loopback-only.
+- `scripts/admin_bot.py`: reset-link visitor plus authenticated administrator review session.
+- The reset visitor only follows private lab callback IPs. Players must make their callback listener reachable from the target's Lab network.
+- The target resolves `forgot.htb` to loopback internally. Players map `forgot.htb` to the Lab target IP.
+
+## Player challenges
+
+| Challenge | Stage |
+|---|---|
+| `challenges/forgot-web/Helpdesk Review.md` | User Flag |
+| `challenges/forgot-root/System Review.md` | Root Flag |
+
+## Normal application functionality
+
+Public landing page, About, Help and Service Status; login/logout; password recovery; authenticated workspace; ticket history; escalation submission; administrator ticket review. Forms and data operations use Flask and MySQL.
+
+## Local build
+
+```sh
+docker build --pull -t ttp-forgot:local -f labs/forgot/Dockerfile labs/forgot
+docker run --rm --name forgot --add-host=forgot.htb:127.0.0.1 -p 127.0.0.1:2222:22 -p 127.0.0.1:8080:80 ttp-forgot:local
+```
+
+Map `<target-ip> forgot.htb` in the player's hosts file and browse to `http://forgot.htb:8080/` for the local port-mapped run.
+
+## Validation status
+
+The current `.github/workflows/forgot-build.yml` builds the single-container target, waits for service health, checks the normal routes and database seed, verifies the TensorFlow parser and the six-model classification gate, and records image/runtime metrics.
+
+The implementation is not release-ready until a separate player-side run proves all six stages in order: reset-token callback, account reset, administrator cache fill, unauthenticated cache retrieval, SSH/User Flag, and TensorFlow/Root Flag. Do not treat a successful image build as proof of the complete exploit chain.

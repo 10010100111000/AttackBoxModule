@@ -104,13 +104,13 @@
   "production_queue": {
     "status": "single_machine_at_a_time",
     "recommended_next": "forgot",
-    "note": "Forgot is the next selected Web-coverage Lab after research. It adds Host-header password-reset poisoning and Varnish Web Cache Deception, distinct from Caption cache poisoning. Research/source evidence is recorded; one-container Docker topology is feasible. Implementation branch is intentionally gated until the Principal full-chain branch is consolidated into one PR and merged.",
+    "note": "Forgot is the active Lab. Work only on lab/htb-forgot; no other branch is a prerequisite. Core services and vulnerable parser are implemented, first Docker build/CI is being debugged. Admin link-visitor/callback and full player-side chain remain outstanding.",
     "items": [
       {
         "platform": "htb",
         "id": "forgot",
         "name": "Forgot",
-        "status": "ready_for_design",
+        "status": "implementation_in_progress",
         "priority": "P1",
         "scope": "faithful_single_machine_reconstruction",
         "source_url": "https://www.hackthebox.com/machines/forgot",
@@ -130,7 +130,7 @@
           "cache_deception.multi-user",
           "cache_deception.delimiter-confusion"
         ],
-        "note": "Research complete enough for design. One-container Linux Docker topology feasible (Varnish :80 -> Flask 127.0.0.1:8080, local MySQL, admin bot, OpenSSH). High-risk gate: Python 3.8 / TensorFlow 2.6.3 / NumPy / gensim / sklearn compatibility, ML model asset licensing/provenance, image size and memory. CPU-only TensorFlow 2.6.3 wheel is a candidate to test; not yet validated. Implementation branch is gated until Principal full-chain PR is consolidated/merged."
+        "note": "Active implementation on lab/htb-forgot. One-container Docker build and core application/parser are in progress. The admin link visitor, Host-header callback, cache-leak proof and full player E2E remain required."
       },
       {
         "platform": "htb",
@@ -5194,13 +5194,13 @@
         "os": "Linux",
         "difficulty": "Medium",
         "release_date": "12 Nov 2022",
-        "status": "ready_for_design",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
         "priority": "P1",
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "high",
-        "selection_note": "Selected 2026-12-09 as the next Web-coverage candidate after source/writeup and dependency research. Adds a distinct Host-header password-reset poisoning + real Varnish Web Cache Deception chain; not a duplicate of Caption's cache poisoning. Docker architecture is feasible as one Linux container, but TensorFlow 2.6.3 / Python 3.8 dependency compatibility and image/resource cost are high-risk gates. Do not create implementation branch until Principal full-chain PR is consolidated/merged.",
+        "selection_note": "Selected 2026-12-09 as the next Web-coverage Lab. Implementation is active on lab/htb-forgot. The core one-container target, Flask/MySQL application, Varnish configuration and TensorFlow 2.6.3 ML review parser are being built. The administrator link-visitor/callback and full Host-header reset/cache-deception E2E remain outstanding; do not mark those skills validated until independently proven.",
         "tags": [
           "flask",
           "burp",
@@ -5225,7 +5225,7 @@
           "cache_deception.multi-user",
           "cache_deception.delimiter-confusion"
         ],
-        "implementation_gate": "Wait for lab/htb-principal-full-chain consolidated PR; then create lab/htb-forgot."
+        "implementation_gate": "No dependency on other branches. Finish the Forgot bot/callback, cache proof, SSH foothold and TensorFlow root E2E on this branch."
       },
       {
         "id": "awkward",
@@ -13651,14 +13651,10 @@
   },
   "selected_next_new_lab": "forgot",
   "active_lab": {
-    "id": "principal",
-    "branch": "lab/htb-principal-full-chain",
-    "status": "e2e_passed_pending_merge",
-    "challenges": [
-      "principal-jwt-auth",
-      "principal-ssh-foothold",
-      "principal-ssh-ca-root"
-    ],
-    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Awaiting one consolidated PR; no new image has been published."
+    "id": "forgot",
+    "branch": "lab/htb-forgot",
+    "status": "implementation_in_progress",
+    "challenges": [],
+    "note": "Only active work item for this effort. Build/smoke CI and full player-side Host-header → Varnish → SSH → TensorFlow root path are being developed on this branch."
   }
 }
