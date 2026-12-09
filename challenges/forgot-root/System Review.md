@@ -18,6 +18,15 @@ lab: forgot
 **目标主机：** 已分配的 Forgot Lab 实例
 
 ~~~quiz
+title: 获取 Forgot 主机用户阶段的 Flag
+kind: flag
+prompt: |
+  建立支持工程师账户立足点，提交该用户阶段的完整 Flag。
+answer: "TTP{d76xr4m2k3uzddvj}"
+match: trim
+~~~
+
+~~~quiz
 title: 获取 Forgot 主机 Root 阶段的 Flag
 kind: flag
 prompt: |
