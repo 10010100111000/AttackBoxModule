@@ -21,7 +21,7 @@ prompt: |
   从网络快照 IDOR 开始，恢复 FTP 凭据并取得 Nathan 的用户级访问，提交 user Flag。
 answer: "TTP{ocg7a5dd5zdd7hnq}"
 match: trim
-hint: 完整检查 Web 对象访问控制、PCAP 中的 FTP 控制流以及凭据复用。
+hint: 留意业务记录中的账户信息与不同服务身份之间的关系。
 ```
 
 ```quiz

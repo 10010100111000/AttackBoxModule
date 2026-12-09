@@ -21,7 +21,7 @@ prompt: |
   分析公开的 URL 检测功能，读取目标本地文件并提交对应 Flag。
 answer: "TTP{ucbewcjjwwqxedu3}"
 match: trim
-hint: 思考服务端执行的 URL 获取工具如何解释多个地址参数。
+hint: 留意链接预览功能如何处理不同的正常业务输入。
 ~~~
 
 ~~~quiz
@@ -31,7 +31,7 @@ prompt: |
   进一步调查诊断功能，在 www-data 执行身份下获取 Web 执行阶段 Flag。
 answer: "TTP{fcrpzxqpqgvqpu33}"
 match: trim
-hint: 源码中的网络诊断功能对输入参数做了哪些转换？
+hint: 比较页面上提供的不同功能及其实际处理结果。
 ~~~
 
 ~~~quiz

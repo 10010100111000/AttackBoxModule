@@ -32,5 +32,5 @@ prompt: |
   从 development 账户继续检查系统授权与 Skytrain 票据验证流程，取得 root 权限并提交 Root Flag。
 answer: "TTP{bountyhunter_root_default}"
 match: trim
-hint: 检查 sudo 允许执行的具体程序，以及该程序如何处理票据中的表达式。
+hint: 留意主机上的日常管理任务与普通账户的权限范围。
 ~~~

@@ -20,5 +20,5 @@ kind: flag
 prompt: 通过图片查看功能枚举服务端文件，识别真实易受攻击的 Spring Cloud Function 版本，并利用其路由表达式处理缺陷取得代码执行，提交 Web Flag。
 answer: "TTP{aaaaaaaaaaaaaaaa}"
 match: trim
-hint: 不要只关注上传的文件本身。检查图片查看 URL 的参数、目录行为以及 Java 项目的 Maven 依赖清单。
+hint: 留意上传完成后的查看流程，以及应用提供的信息。
 ```

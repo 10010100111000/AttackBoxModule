@@ -62,6 +62,12 @@ Run one isolated instance with its own internal network namespace and NET_ADMIN 
 
 Do not publish ports to a public host, use --privileged, host networking or host filesystem mounts. The image intentionally fails to start if its baked Flag files are missing or malformed. No runtime Flag environment variables are accepted.
 
+## Public tournament exploration
+
+The eligibility and qualifier forms now share navigation to Rules, Schedule and Updates. These informational pages describe ordinary player registration, fair-play rules, event order and notices, with a working return to the eligibility form. They are a small business-consistent reconstruction extension, not pages independently confirmed in the original target. The page selector is an explicit allowlist; unknown and non-string values return a readable HTTP 404. These pages do not query the database, change sessions, register players or grant firewall access.
+
+The desktop acceptance clicks all three navigation links, checks meaningful content and the return path, and verifies unknown or malformed selectors. It then continues the existing eligibility, qualifier and firewall flow. Extra pages use the existing local Bootstrap asset and add no runtime service.
+
 ## Desktop browser acceptance
 
 The dedicated workflow runs real desktop Chromium at a fixed 1440×900 viewport before the independent attacker. It verifies the eligibility AJAX form, both known-player and new-player responses, the dynamic link to the qualifier challenge, invalid-token feedback, the valid qualifier POST/session redirect and the firewall authorization confirmation. The browser is a separate non-root container on the same internal-only network; its source IP is allowlisted only by the normal firewall page. CI pins the target, browser and attacker to distinct addresses so the browser's temporary SSH grant cannot satisfy the attacker's pre-qualifier SSH check. The qualifier is supplied to the browser only as a CI test input so it can exercise the real form. Screenshots are retained as a CI artifact. Mobile viewport/device testing is intentionally out of scope.

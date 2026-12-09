@@ -49,6 +49,8 @@ RUN set -eu; \
     php83 -r 'if (!function_exists("session_start")) exit(1);'; \
     php83 -l /var/www/html/config.php; \
     php83 -l /var/www/html/index.php; \
+    php83 -l /var/www/html/navigation.php; \
+    php83 -l /var/www/html/tournament.php; \
     php83 -l /var/www/html/challenge.php; \
     php83 -l /var/www/html/firewall.php; \
     php-fpm83 -t; \

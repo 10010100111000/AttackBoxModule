@@ -145,3 +145,8 @@ None. The seven new Labs are explicitly tracked as partial until their dedicated
 - Facts checks the real Camaleon CMS target, public home and MinIO-backed media, normal registration/login, the ordinary user's dashboard/profile and the protected filesystem-settings access boundary. It never opens or screenshots the Flag-bearing settings page and never performs the vulnerability's mass-assignment role change.
 - Review viewport: 1440×1000. **No mobile viewport/device testing.** No vulnerability payloads are run as part of these normal-business browser checks.
 - Keep all seven Labs marked partial until their dedicated desktop evidence and screenshots/reports are inspected. Then update the count to 68/68 applicable Labs and perform the final PR checks.
+
+
+### Union exploration follow-up
+
+Union now has working Rules, Schedule and Updates pages inferred from the existing tournament business. They share navigation with eligibility and challenge forms, have useful event content and return to the entry point. These are documented reconstruction additions. The expanded desktop Chromium suite passed locally against the real Docker target, including malformed-route feedback and the existing qualifier/session/firewall flow. The existing independent non-root three-stage E2E passed on the same final target, matching its three baked Flags. Rules and Updates screenshots were inspected. The source was built using a session-only CA secret for the Cloud proxy; TLS verification stayed enabled. The public information pages add no runtime service. See MAIN_RELEASE_READINESS_REVIEW.md for related CI diagnoses and pending work.

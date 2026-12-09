@@ -65,7 +65,7 @@ def main():
 
         response = page.goto(PUBLIC + "/", wait_until="networkidle")
         passed(bool(response and response.status == 200), "Public portal returns HTTP 200")
-        expect(page.get_by_role("heading", name="OneGraph Solutions")).to_be_visible()
+        expect(page.get_by_role("heading", name="Make your data work together.", exact=True)).to_be_visible()
         public_hrefs = set(page.locator("header nav a").evaluate_all(
             "(items) => items.map(item => item.getAttribute('href'))"
         ))

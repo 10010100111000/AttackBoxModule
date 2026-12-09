@@ -107,7 +107,7 @@
 | titanic | passed | 4 | 静态纳入；待运行/原版对照 |
 | trick | passed | 4 | 修复题面；待运行/原版对照 |
 | underpass | configured | 3 | 静态纳入；待运行/原版对照 |
-| union | passed | 3 | 静态纳入；待运行/原版对照 |
+| union | passed | 3 | 补充赛事信息页；本轮实际 Chromium 与三阶段 E2E 通过，扩展依据见下文 |
 | usage | passed | 4 | 静态纳入；待运行/原版对照 |
 | validation | passed | 1 | 修复题面；待运行/原版对照 |
 | wondercms-xss | passed | 1 | 静态纳入；待运行/原版对照 |
@@ -117,3 +117,19 @@
 ## 后续验收记录要求
 
 每台以常规学员入口逐个点击主要导航、内容链接及表单，并验证后端处理、持久化和返回路径。记录原版来源、自然发现入口、当前结果和修复提交。原版资料缺失时明确重建依据。正常业务检查以普通账号和正常数据运行；取旗验证独立于正常页面审查，发生认证或路由变更时重新核对该 Lab 的原有 E2E。
+
+## 后续修复：Union 正常探索面与审查失败诊断
+
+按用户补充要求，允许根据当前站点组成补充符合业务的正常页面。Union 资格赛首页原先主要只有资格检查表单，本轮增加 Rules、Schedule、Updates 三类赛事内容，与资格检查和挑战页面共用导航，均可返回报名入口。这些是按当前赛事业务推断的重建扩展，未声称经原版页面逐项证实。使用原有 Bootstrap，未增加服务；信息页采用固定内容和显式选择表，未知或非字符串选择返回可读 HTTP 404。
+
+在本地隔离 Docker 网络构建并启动最终 Union 镜像。实际桌面 Chromium 检查通过：三条导航、内容、返回路径、未知/异常选择，以及既有资格检查、挑战提交和授权页面。导出并检查规则、公告截图。原有独立非特权客户端对同一目标完成三阶段 E2E，精确匹配仓库现有 qualifier、User、Root 标记。构建时使用临时 Dockerfile 和只读 CA secret 适配当前云环境代理，TLS/签名验证保持启用；仓库 Dockerfile 仅增加新 PHP 文件语法检查。攻击端复制脚本显式设置只读文件权限，避免受检出文件权限影响而让非特权用户无法运行。
+
+另清理 Down（两份）、Inject、Cap、Photobomb、Conversor、Pebbles、BountyHunter、Nibbles 共九份题目的具体工具、参数或机制提示，保留方向性 hint。对比确认 Quiz title、answer、kind、match 和 Lab 绑定一致。
+
+上一提交的远程 CI 发现并诊断三项失败：
+
+- OverGraph 的审查脚本期待并不存在的“OneGraph Solutions”标题；实际标题是“Make your data work together.”。更新选择器，以实际首页 HTML 和 CSS 在桌面 Chromium 验证标题、Services/Company 栏目锚点及管理入口目标。完整应用后台流程仍等待新 CI。
+- Guardian 的匿名访问按实现会 302 跳转登录，原脚本却期待 403。增加已登录学生必须得到 403 的检查；退出后分别验证 302 Location、最终登录页面及密码输入。脚本语法检查通过，完整环境验证等待新 CI。
+- Titanic 的构建失败为 Ubuntu jammy-updates 镜像同步期间索引大小/哈希不一致。保留签名与哈希校验，已请求仅重跑失败 job，结果待核。
+
+本轮没有完成全部 70 台的运行复查，其余台账仍按各自证据保留状态。

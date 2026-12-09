@@ -173,16 +173,27 @@ def main() -> None:
         passed(page.locator(".details dt").count() >= 4, "Student profile displays the account details")
         capture(page, "student-profile")
 
+        # A signed-in student must not enter either staff workspace.
+        for route in ("/lecturer/index.php", "/admin/index.php"):
+            denied = page.request.get(PORTAL + route, max_redirects=0)
+            passed(denied.status == 403, route + " denies the student role with HTTP 403")
+
         # Leave the account clean and confirm role-protected pages redirect to login.
         with page.expect_navigation(wait_until="networkidle"):
             page.locator('header.topbar nav a[href="/logout.php"]').click()
         passed(page.url.endswith("/login.php"), "Sign out returns the user to the portal login page")
         for route in ("/lecturer/index.php", "/admin/index.php"):
+            redirect = page.request.get(PORTAL + route, max_redirects=0)
+            passed(
+                redirect.status == 302 and redirect.headers.get("location") == "/login.php",
+                route + " redirects anonymous visitors to login",
+            )
             response = page.goto(PORTAL + route, wait_until="networkidle")
             passed(
-                bool(response and response.status == 403),
-                route + " denies an unauthenticated student with HTTP 403",
+                bool(response and response.status == 200) and page.url == PORTAL + "/login.php",
+                route + " finishes at the normal login page",
             )
+            expect(page.locator('form input[type="password"]')).to_be_visible()
 
         # Authenticate the lecturer without following the redirect to the
         # lecturer dashboard, which intentionally contains a stage Flag.

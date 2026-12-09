@@ -41,5 +41,5 @@ prompt: |
   从 nibbler 用户继续检查本地文件、归档内容与 sudo 权限，取得 root 权限并提交 Root Flag。
 answer: "TTP{yd32cufqisf4bai6}"
 match: trim
-hint: 注意 sudo 允许执行的脚本是否也能被当前用户修改。
+hint: 比较维护任务的运行身份和相关资料的管理权限。
 ~~~

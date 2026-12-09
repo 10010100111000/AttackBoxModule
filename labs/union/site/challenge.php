@@ -28,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
   <link href="/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+<?php require __DIR__ . '/navigation.php'; ?>
 <div class="container">
   <h1 class="text-center m-5">Join the UHC - November Qualifiers</h1>
 </div>
