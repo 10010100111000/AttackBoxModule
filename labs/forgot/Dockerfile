@@ -21,7 +21,7 @@ RUN set -eux; \
    /tmp/mysql-bundle/mysql-client_*.deb \
    /tmp/mysql-bundle/mysql-community-server-core_*.deb \
    /tmp/mysql-bundle/mysql-community-server_*.deb \
-   /tmp/mysql-bundle/mysql-server_*.deb; \
+   /tmp/mysql-bundle/mysql-server_*.deb || true; \
  apt-get install -f -y; \
  rm -f /usr/sbin/policy-rc.d; \
  rm -rf /tmp/mysql-bundle /tmp/mysql-bundle.tar /var/lib/apt/lists/*
