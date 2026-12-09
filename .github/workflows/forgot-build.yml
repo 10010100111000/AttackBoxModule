@@ -66,6 +66,11 @@ jobs:
           docker exec forgot-ci test -r /home/diego/user.txt
           docker exec forgot-ci test -r /root/root.txt
           docker exec forgot-ci stat -c '%U:%G:%a' /root/root.txt | grep -qx 'root:root:600'
+          docker exec forgot-ci varnishd -V 2>&1 | grep -q 'varnish-6.2.0'
+          docker exec forgot-ci mysql --version | grep -q '8.0.31'
+          docker exec forgot-ci python3.8 --version | grep -q '3.8.10'
+          docker exec forgot-ci /opt/forgot/venv/bin/python -c 'import tensorflow as tf; assert tf.__version__ == "2.6.3", tf.__version__'
+          test "$(docker exec forgot-ci printenv PYTHONHASHSEED)" = "42"
           docker exec forgot-ci visudo -cf /etc/sudoers.d/forgot-diego
           docker exec --user diego forgot-ci sh -c 'test "$(id -u)" != "0" && test ! -r /root/root.txt'
           docker exec --user diego forgot-ci sudo -n -l | grep -Fq "/opt/security/ml_security.py"
