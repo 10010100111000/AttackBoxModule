@@ -69,8 +69,11 @@ def main():
             response = page.goto(BASE + route, wait_until="networkidle")
             passed(bool(response and response.status == 200), route + " returns HTTP 200")
             passed(page.title() == title, route + " has the expected document title")
-            expect(page.locator("h1")).to_contain_text(heading)
-            passed(True, route + " renders the expected page heading")
+            rendered_heading = " ".join(page.locator("h1").inner_text().split())
+            passed(
+                heading in rendered_heading,
+                route + " renders the expected page heading: " + rendered_heading,
+            )
             capture(page, route.strip("/").replace(".php", "") or "home")
 
         page.goto(BASE + "/", wait_until="networkidle")
