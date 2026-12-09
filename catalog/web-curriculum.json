@@ -4840,7 +4840,9 @@
         "cache_deception.multi-user"
       ],
       "research_plan": "docs/research/HTB_FORGOT_RESEARCH.md",
-      "note": "Distinct Web Cache Deception + Host-header password reset chain; implementation gated on Principal full-chain PR merge."
+      "note": "Distinct Web Cache Deception + Host-header password reset chain; implementation gated on Principal full-chain PR merge.",
+      "review_status": "source_verified",
+      "url": "https://0xdf.gitlab.io/2023/03/04/htb-forgot.html"
     },
     {
       "id": "headless",
