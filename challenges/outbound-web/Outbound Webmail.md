@@ -2,22 +2,22 @@
 category: Web Security
 tags:
   - Insecure Deserialization
-summary: Outbound 的邮件系统看起来运行正常，但它的管理功能并不一定只处理图片。
+summary: Outbound 的邮件系统看起来运行正常，但它的账户设置与会话管理仍需要接受安全审查。
 level: easy
 lab: outbound
 ---
 
-Outbound 为员工提供了一个内部 Webmail 服务。请从公开入口开始检查应用，确认服务端在处理用户设置时是否正确隔离了上传内容与会话数据。
+Outbound 为员工提供内部 Webmail 服务。请从公开入口开始检查应用，了解正常的账户设置、邮件与会话流程，并评估服务端如何处理用户提交的数据。
 
 **访问入口：** `http://mail.outbound.test/`
 
-请将靶机 IP 映射到 `mail.outbound.test`。初始 Webmail 账号为 `tyler`，密码为 `LhKL1o9Nm3X2`。
+请将靶机 IP 映射到 `mail.outbound.test`。
 
 ~~~quiz
 title: 获取邮件服务的内部审计 Flag
 kind: flag
 prompt: |
-  提交 邮件服务中保存的完整 Flag。
+  提交邮件服务阶段对应的完整 Flag。
 answer: "TTP{4uckdd2bwoek2h67}"
 match: trim
 ~~~
