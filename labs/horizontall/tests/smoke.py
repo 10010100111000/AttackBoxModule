@@ -35,5 +35,23 @@ if status != 403:
 status, body = get("/", "horizontall.test")
 if status != 200 or "horizontall" not in body.lower():
     raise SystemExit("Public landing page failed")
+for anchor in ('href="#about"', 'href="#services"', 'href="#contact"'):
+    if anchor not in body:
+        raise SystemExit(f"Public landing page is missing navigation anchor: {anchor}")
 
-print("Strapi version, authorization boundary and static site smoke checks passed.")
+status, script = get("/assets/app.js", "horizontall.test")
+if status != 200 or "api-prod.horizontall.test" not in script:
+    raise SystemExit("Public JavaScript API-discovery clue failed")
+status, stylesheet = get("/assets/site.css", "horizontall.test")
+if status != 200 or "body{" not in stylesheet:
+    raise SystemExit("Public stylesheet failed")
+
+status, reviews = get("/reviews", "api-prod.horizontall.test")
+if status != 200 or not isinstance(json.loads(reviews), list):
+    raise SystemExit(f"Public Strapi reviews API failed: HTTP {status}")
+
+status, admin_page = get("/admin/", "api-prod.horizontall.test")
+if status != 200 or "<html" not in admin_page.lower():
+    raise SystemExit(f"Strapi administration UI failed: HTTP {status}")
+
+print("Strapi version, authorization boundary, public assets, API discovery, reviews API and admin UI checks passed.")
