@@ -1,6 +1,6 @@
 # Horizontall — single-container Linux Lab
 
-**Status:** Docker build and runtime smoke acceptance passed in CI run `48361696738`. A later run (`48366677540`) reached the Laravel debug-page check but failed on an overly strict assertion against Ignition's `can_execute_commands` diagnostic. The assertion has been corrected to validate the diagnostic response shape and route registration; this correction has not yet been rerun. Full vulnerability-chain acceptance is still pending. No PR has been opened and no image has been published.
+**Status:** Docker build and runtime smoke acceptance passed in CI run `48361696738`. A later run (`48366677540`) reached the Laravel debug-page check but failed on an overly strict assertion against Ignition's `can_execute_commands` diagnostic. The health diagnostic check now validates the response shape. CI run `48373788190` then exposed a second test-design error: `artisan route:list` runs in console mode, where Ignition deliberately skips registering housekeeping routes. The workflow now checks the execute-solution endpoint over HTTP with an empty request and expects its validation response. This latest correction is committed as `3ba9a8c`; a new CI run is pending. Full vulnerability-chain acceptance is still pending. No PR has been opened and no image has been published.
 
 ## Evidence-backed attack path
 
