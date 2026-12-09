@@ -24,13 +24,7 @@ prompt: |
   Submit the complete Flag associated with the Web application assessment.
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
+hint: Start with the public community workflows and observe how member-provided content is handled.
 ~~~
 
-~~~quiz
-title: Retrieve the initial Linux user's Flag
-kind: flag
-prompt: |
-  Submit the complete Flag associated with the ordinary Linux user stage.
-answer: "TTP{m7x4q2k6v5n3p7ra}"
-match: trim
-~~~
+

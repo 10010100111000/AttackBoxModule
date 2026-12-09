@@ -1,7 +1,7 @@
 ---
 category: Linux Privilege Escalation
 tags:
-  - Django SSTI
+  - SSTI
   - Insecure Deserialization
   - SSH
   - GPG
@@ -24,43 +24,48 @@ Before browsing, add the target IP and hostname to the AttackBox `/etc/hosts` fi
 title: Recover the Web assessment marker
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the Web application assessment.
+  Submit the complete Flag from the public Web application stage.
 answer: "TTP{y7rlhudjleadxyfk}"
 match: trim
+hint: Start with the public community workflows and observe how the application handles member-provided content.
 ~~~
 
 ~~~quiz
 title: Retrieve the initial Linux user's Flag
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the ordinary Linux user stage.
+  Submit the complete Flag from the initial Linux user stage.
 answer: "TTP{m7x4q2k6v5n3p7ra}"
 match: trim
+hint: After establishing application access, examine the relationship between account records and normal host identities.
 ~~~
 
 ~~~quiz
 title: Reach the web service identity
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the application service stage.
+  Submit the complete Flag from the web-service identity stage.
 answer: "TTP{bd5arylrndjvuvj2}"
 match: trim
+hint: Focus on the Web process identity and the local resources available to that service.
 ~~~
 
 ~~~quiz
 title: Analyze the encrypted historical backups
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the historical-records assessment stage.
+  Submit the complete Flag from the historical backup review stage.
 answer: "TTP{aoj3hggcpgi4p5r6}"
 match: trim
+hint: Review how historical backups are protected and restored, including the role of encryption material.
 ~~~
 
 ~~~quiz
 title: Retrieve the system administrator's Flag
 kind: flag
 prompt: |
-  Submit the complete Flag associated with the system administrator stage.
+  Submit the complete Flag from the system administrator stage.
 answer: "TTP{r5n2k7v4m6q3xapb}"
 match: trim
+hint: Finish by examining the trust boundaries around privileged services and their configuration.
 ~~~
