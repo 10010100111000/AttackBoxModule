@@ -16,7 +16,7 @@ RUN composer config platform.php 7.4.22 \
  && composer remove --dev facade/ignition --no-update --no-scripts --no-interaction \
  && composer require --no-update --no-scripts --no-interaction laravel/framework:8.43.0 facade/ignition:2.5.1 \
  && composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
-RUN printf '%s\\n' \
+RUN printf '%s\n' \
     'APP_NAME=Horizontall' \
     'APP_ENV=local' \
     'APP_KEY=base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=' \

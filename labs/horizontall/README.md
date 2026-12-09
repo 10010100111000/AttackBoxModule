@@ -1,51 +1,63 @@
-# Horizontall — single-target reconstruction
+# Horizontall — single-container Linux Lab
 
-**Status:** implementation in progress. This is a research-only branch resumed for implementation; the current `main` branch has no Horizontall Lab and no Horizontall PR. The branch is being rebased onto the current main baseline before code is added.
+**Status:** implementation in progress. The target scaffold and runtime smoke acceptance are being developed. No PR has been opened and no image has been published.
 
 ## Evidence-backed attack path
 
-The original target exposes HTTP and SSH. Its public site is a static Vue.js application; the compiled JavaScript contains the API hostname. The API is a real Strapi CMS instance.
+1. Inspect the public static site and its JavaScript bundle. Discover the API virtual host instead of receiving it in the initial Challenge prompt.
+2. Identify the genuine Strapi `3.0.0-beta.17.4` admin interface. The version is affected by CVE-2019-18818 (unsafe reset-token query handling) and CVE-2019-19609 (plugin-install command injection).
+3. The intended foothold uses the real Strapi administrator reset and plugin-install controllers to obtain the `strapi` process context.
+4. Read the existing `/home/developer/user.txt` file. It is mode `0444`, owned by `developer`, and readable by the `strapi` account.
+5. Add the player's own SSH public key to the `strapi` account's `authorized_keys`. Use SSH local forwarding to reach the Laravel service bound to `127.0.0.1:8000`.
+6. Inspect the Laravel debug page at `/profiles`. It reveals the application and log paths. The application uses Laravel 8.43.0 and the real vulnerable `facade/ignition 2.5.1` package with `APP_DEBUG=true`.
+7. The intended Root stage uses CVE-2021-3129 in the actual Ignition solution endpoint.
 
-1. Inspect the public site and its JavaScript bundle. Discover the API host rather than receiving it in the initial Challenge prompt.
-2. Reach the real Strapi `3.0.0-beta.17.4` admin interface. This release is affected by CVE-2019-18818 (administrator password-reset flaw) and CVE-2019-19609 (authenticated plugin-install command injection).
-3. Obtain the real `strapi` process context. The original `/home/developer/user.txt` is mode `0444`, so the `strapi` account can read the User Flag.
-4. Enumerate the Strapi configuration and discover the MySQL service and credentials.
-5. Discover the Laravel application listening only on `127.0.0.1:8000`. Reach it through SSH local forwarding; do not publish TCP 8000 to the player network.
-6. The Laravel debug application uses vulnerable Ignition before 2.5.2. CVE-2021-3129 provides the Root stage.
+The original database credential `developer:#J!:F9Zt2u` is for the MySQL-compatible database only; it is **not** a working SSH password for the Linux `developer` account. SSH key authentication is available for `strapi` so the local-only Laravel service can be reached without adding a fake developer password.
 
-The primary source record is [SOURCE-LOCK.md](SOURCE-LOCK.md). The original Laravel application source was not publicly available in the sources reviewed. TryToPwn will reconstruct the observable route using the real Laravel 8 framework and vulnerable Ignition package; it will not claim byte-for-byte identity with the unavailable source.
+The original Laravel source tree was not publicly available. This Lab uses the genuine Laravel 8.43.0 framework and Ignition 2.5.1 packages, with a minimal profile view that reproduces the observed debug error and path disclosure. It does not claim byte-for-byte identity with the original application.
 
-## TryToPwn implementation constraints
+## Runtime topology
 
-- One Linux Docker image and one runtime container. Nginx, Strapi, MySQL, Laravel, OpenSSH and supporting processes share one network namespace.
-- Expose only HTTP 80 and SSH 22. Strapi 1337, MySQL 3306 and Laravel 8000 must bind to loopback.
-- Player-facing hostnames: `horizontall.test` and `api-prod.horizontall.test`. The original domain must not appear in Challenge prompts or player-facing documentation.
-- The initial Challenge gives only `horizontall.test`; the API hostname must be discovered from the JavaScript bundle.
-- Use the actual vulnerable Strapi release and actual Laravel Ignition code path. No mock API, fake admin login, imitation command-injection route or synthetic debug page.
-- Preserve the original User and Root Flag boundaries. Do not add an artificial Web Flag.
-- Worker deployment and platform grading are out of scope.
-- Use multi-stage builds, remove build-only dependencies, include a health check, and record final image size, memory, PIDs and startup time.
-- If a runtime/package substitute is necessary, document it explicitly and verify the affected component versions inside the final image.
+- One Linux Docker image and one runtime container.
+- Public listeners: HTTP 80 and SSH 22.
+- Loopback-only listeners: Strapi 1337, MariaDB 3306, Laravel 8000.
+- Nginx routes `horizontall.test` to the static site and `api-prod.horizontall.test` to Strapi.
+- Strapi runs as UID 1001 with home `/opt/strapi`; the application is `/opt/strapi/myapi`.
+- Laravel runs as root, matching the privilege boundary required by the original Root stage.
+- `developer` is UID 1000, has a locked SSH password, owns the User Flag, and owns the Laravel project directory.
 
-## Runtime version targets
+## Fidelity and explicit packaging deviations
 
-| Component | Evidence / implementation target |
-|---|---|
-| OS | Ubuntu 18.04 lineage |
-| Nginx | 1.14.0 Ubuntu package line |
-| OpenSSH | 7.6p1 Ubuntu package line |
-| Node.js | 12.22.5 |
-| Strapi | 3.0.0-beta.17.4 |
-| Database | MySQL 5.7.35 |
-| PHP | 7.4.22 (one independent report records 7.4.18; verify final target fingerprint) |
-| Laravel | 8.x; public source reports 8.43.0, exact original patch not independently confirmed |
-| Ignition | 2.5.1 target; verify the real package version and exploit behavior |
+| Component | Target / build version | Notes |
+|---|---|---|
+| Strapi | 3.0.0-beta.17.4 | Exact vulnerable upstream release |
+| Node.js | 12.22.5 | Exact observed runtime |
+| Bookshelf connector | strapi-hook-bookshelf 3.0.0-beta.17.4 | Real Strapi database adapter |
+| Knex | 0.19.5 | Pinned for Strapi 3 compatibility |
+| MySQL driver | mysql 2.18.1 | Real MySQL protocol driver |
+| Database server | MariaDB 10.5 (Debian Bullseye) | Packaging substitute for original MySQL 5.7.35; validate Bookshelf behavior and record this deviation |
+| Laravel | 8.43.0 | Original observed framework version |
+| PHP | 7.4.22 | Matches one primary target observation |
+| Ignition | 2.5.1 | Exact vulnerable package line |
+| Base OS | Debian 11 Bullseye | Packaging deviation from original Ubuntu 18.04 |
+| Nginx / OpenSSH | Debian Bullseye packages | Newer distro package versions; not the vulnerability source |
 
-Do not mark any version as verified in the final image until the built container reports it. The exact OS/package revisions and database packaging must be recorded after the build.
+The final image must report the versions it actually contains. Do not describe MariaDB as MySQL 5.7 or Debian as Ubuntu 18.04.
 
-## Planned Challenges
+## Challenges and Flag mapping
 
-- **Horizontall — Web foothold / User:** hidden API discovery, Strapi password-reset flaw and plugin-install RCE, then retrieve the existing User Flag as the real `strapi` process.
-- **Horizontall — Root:** SSH local forwarding to the localhost-only Laravel debug service, then the real Ignition deserialization/file-operation vulnerability.
+- **Horizontall API and User — Web Security:** hidden API discovery, Strapi password-reset flaw, plugin-install command injection, and the original User Flag.
+- **Local Laravel Service — Linux Privilege Escalation:** SSH key authentication as `strapi`, local port forwarding, Laravel debug disclosure, CVE-2021-3129, and the Root Flag.
 
-Both Challenges share one target instance and one immutable release manifest. The Root Challenge may require the User Flag as a cumulative prerequisite, but the User Flag value is generated only once and is not duplicated.
+Both Challenges share one target instance. The User Flag is generated once and referenced by both Challenges; the Root Flag is generated once. Static release values are baked into the image and synchronized with the Challenge quiz answers.
+
+## Acceptance requirements
+
+- Build the image from pinned application sources and start all services in one container.
+- Verify Strapi version, admin bootstrap, public API and the real admin routes.
+- Verify the User Flag is readable by `strapi` and Root Flag is not.
+- Verify SSH public-key authentication as `strapi` and a working local tunnel to `127.0.0.1:8000`.
+- Verify the Laravel debug page reveals `/home/developer/myproject/resources/views/profile/index.blade.php` and the log path.
+- Separately validate both vulnerability stages against the real components before marking the machine E2E-complete.
+- Verify both Flags, restart recovery, listener boundaries, image size, memory and PIDs.
+- Only after the full chain passes: prepare one complete PR. Do not publish a partial image.

@@ -2,70 +2,82 @@
 
 ## Original machine evidence
 
-- Platform/source identity: Hack The Box, Horizontall, Linux / Easy.
-- Release date: 2021-08-28.
-- Primary technical walkthrough: https://7rocky.github.io/en/htb/horizontall/
-- Corroborating walkthrough: https://0xdf.gitlab.io/2022/02/05/htb-horizontall.html
-- Original public network surface: TCP 22 (OpenSSH 7.6p1 Ubuntu 4ubuntu0.5) and TCP 80 (Nginx 1.14.0 Ubuntu).
-- Original hostnames are retained here only for maintainer provenance. They must not appear in player-facing TryToPwn content.
-- 7Rocky directly records the public Vue.js site, the API hostname in the JavaScript bundle, Strapi routes and version, the User Flag permissions, the Strapi MySQL configuration, the loopback listeners and the Laravel/Ignition root path.
+- Reference machine: Horizontall, Linux / Easy, released 2021-08-28.
+- Original public ports: TCP 22 (OpenSSH 7.6p1 Ubuntu 4ubuntu0.5) and TCP 80 (Nginx 1.14.0 Ubuntu).
+- Original site is a static Vue.js application. The compiled JavaScript reveals the API virtual host.
+- Original internal listeners include Strapi 127.0.0.1:1337, MySQL 127.0.0.1:3306 and Laravel 127.0.0.1:8000.
+- Original Strapi process account is UID 1001 with home `/opt/strapi`; its application directory is `/opt/strapi/myapi`.
+- Original developer account is UID 1000. It is not the SSH foothold used by the intended path.
 
-## Public application and Strapi
+## Strapi and the Web foothold
 
-- Public site: static Vue.js application served by Nginx.
-- Hidden API virtual host: discovered in the compiled JavaScript bundle.
-- Strapi release: `3.0.0-beta.17.4`.
-- Observed Node.js runtime: `12.22.5`.
-- Original Strapi database adapter: Bookshelf / MySQL.
-- Original MySQL version: `5.7.35-0ubuntu0.18.04.1`.
-- Original Strapi database: `strapi`, bound to loopback TCP 3306.
-- Strapi binds to loopback TCP 1337 and is reverse-proxied by Nginx.
-- Public API behavior includes a real `/reviews` collection, a forbidden `/users` route, and the actual Strapi admin interface.
+- Strapi: `3.0.0-beta.17.4`.
+- Node.js: `12.22.5`.
+- Original database connector: `strapi-hook-bookshelf` using MySQL.
+- Original MySQL server: `5.7.35-0ubuntu0.18.04.1`.
+- Original database: `strapi`, bound to loopback TCP 3306.
+- Original Strapi listener: loopback TCP 1337, reverse-proxied by Nginx for the API virtual host.
+- The public API exposes `/reviews`, while `/users` is forbidden.
+- The original API version is discoverable from `/admin/init`.
 
-### Vulnerabilities
+### CVE-2019-18818 — unauthenticated administrator password reset
 
-1. **CVE-2019-18818 — administrator password-reset flaw**
-   - Strapi releases before `3.0.0-beta.17.5` are affected.
-   - The vulnerable behavior is in the real Strapi admin authentication controllers.
-   - Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
+- Affected Strapi versions: before `3.0.0-beta.17.5`.
+- Root cause: the admin password-reset controller passes the caller-supplied `code` value directly into the Bookshelf query for `resetPasswordToken`.
+- The upstream fix stringifies the code before querying: https://github.com/strapi/strapi/pull/4443
+- Advisory: https://github.com/advisories/GHSA-6xc2-mj39-q599
+- The target version predates the fix. The Lab must retain the real Strapi admin controller and query behavior.
 
-2. **CVE-2019-19609 — plugin-install command injection**
-   - Strapi releases before `3.0.0-beta.17.8` are affected.
-   - The actual admin plugin-install controller passes the supplied plugin name to the Strapi install command without the later input validation.
-   - Advisory: https://github.com/advisories/GHSA-9p2w-rmx4-9mw7
-   - Upstream fix: https://github.com/strapi/strapi/pull/4636
+### CVE-2019-19609 — plugin-install command injection
 
-The target version `3.0.0-beta.17.4` predates both fixes. The implementation must preserve these upstream controller paths; do not replace them with custom routes or payload-matching behavior.
+- Affected Strapi versions: before `3.0.0-beta.17.8`.
+- Root cause: the admin plugin-install and uninstall controllers do not validate the plugin name before passing it into the Strapi CLI install/uninstall command.
+- The upstream fix adds an allowlist for plugin names: https://github.com/strapi/strapi/pull/4636
+- Advisory: https://github.com/advisories/GHSA-9p2w-rmx4-9mw7
+- Exploit reference: https://www.exploit-db.com/exploits/50239
+- The Lab must preserve the upstream routes and controllers; no imitation API or custom command-execution endpoint is allowed.
 
-## User Flag permissions — evidence reconciliation
+## User Flag and SSH behavior
 
-- 7Rocky records `/home/developer/user.txt` as `-r--r--r--` (mode `0444`) and then successfully reads it from the `strapi` shell. This is the selected evidence for the reproduction.
-- 0xdf's walkthrough has an inconsistent directory listing showing mode `0400`, followed by a successful `cat` as `strapi`. Do not use that isolated permission line as the reproduction target.
-- Preserve the original path and mode `0444`; do not create a second copy of the User Flag in the Strapi home directory.
+- Original User Flag path: `/home/developer/user.txt`.
+- Original owner/mode: `developer:developer 0444`. The file is readable by the `strapi` process.
+- The original Strapi database credentials are `developer:#J!:F9Zt2u`; they authenticate to the local database. They are not a working SSH password for the Linux `developer` account.
+- The intended port-forwarding path is SSH as `strapi`, after adding the player's own public key to the `strapi` account's `authorized_keys`.
+- The reconstruction sets the `strapi` home to `/opt/strapi` and keeps `/opt/strapi/.ssh` writable by that account.
+- Do not add a fake reusable Developer SSH password.
 
-## Internal Laravel application
+## Internal Laravel application and Root stage
 
-- Original listener: `127.0.0.1:8000`; it is not a public service.
-- PHP runtime evidence: 7Rocky reports `7.4.22`; 0xdf reports `7.4.18`. Use 7.4.22 as the target and verify the final image.
-- Laravel: version 8.x. One public report identifies 8.43.0; the exact original patch is not independently confirmed.
-- The debug exception page reveals the Laravel application path and log location.
-- Vulnerability: CVE-2021-3129, Laravel Ignition remote code execution through unsafe file operations and PHAR deserialization.
-- Affected Ignition versions: before 2.5.2. Pin `facade/ignition 2.5.1` for the intended vulnerable path and verify it against the real debug handler.
+- Original Laravel listener: `127.0.0.1:8000`; it is not exposed through the public network.
+- Laravel framework version shown in the debug page: `8.43.0`.
+- PHP runtime observed by primary sources: `7.4.22` (another report records 7.4.18).
+- The `/profiles` error page reveals `/home/developer/myproject/resources/views/profile/index.blade.php`; Laravel logs are under `/home/developer/myproject/storage/logs/laravel.log`.
+- The original application is in debug mode and the Laravel service runs as root.
+- Vulnerability: CVE-2021-3129, caused by vulnerable Ignition solution file operations and PHAR deserialization.
+- Affected Ignition versions include `2.5.0` through versions before `2.5.2`; target `facade/ignition 2.5.1`.
 - NVD: https://nvd.nist.gov/vuln/detail/CVE-2021-3129
-- GitHub Advisory: https://github.com/advisories/GHSA-4qwp-7c67-jmcc
-- The original Laravel source tree was not independently available. Reconstruct only the observed route behavior with the real Laravel framework and real vulnerable Ignition dependency; document this boundary.
+- GitHub advisory: https://github.com/advisories/GHSA-4qwp-7c67-jmcc
+- Original Laravel source tree was not independently available. The reconstruction uses the genuine Laravel 8.43.0 framework and genuine Ignition 2.5.1 package, plus a minimal profile view that reproduces the observed debug disclosure. It does not claim byte-for-byte identity with the unavailable source.
+
+## Explicit reconstruction deviations
+
+| Component | Original evidence | Reconstruction |
+|---|---|---|
+| OS | Ubuntu 18.04 | Debian 11 Bullseye |
+| Nginx | 1.14.0 Ubuntu | Debian Bullseye package |
+| OpenSSH | 7.6p1 Ubuntu | Debian Bullseye package |
+| Database server | MySQL 5.7.35 | MariaDB 10.5 |
+| Strapi | 3.0.0-beta.17.4 | Exact version |
+| Node.js | 12.22.5 | Exact version |
+| Laravel | 8.43.0 | Exact version |
+| PHP | 7.4.22 / 7.4.18 | 7.4.22 |
+| Ignition | Before 2.5.2 | 2.5.1 |
+
+The MariaDB substitute must pass the real Strapi Bookshelf integration tests. These OS/database substitutions must be disclosed; they must never be presented as exact original versions.
 
 ## Flag boundaries
 
-- User Flag: `/home/developer/user.txt`, owned by `developer`, mode `0444`; readable by the Strapi foothold.
-- Root Flag: `/root/root.txt`; retrievable only after the actual Laravel/Ignition root execution path.
-- Exactly two original Flag boundaries. Do not add an artificial Web Flag.
-
-## Reconstruction and packaging boundaries
-
-- Player-facing domains are `horizontall.test` and `api-prod.horizontall.test`; no original `.htb` hostname in Challenge text, hints, or player documentation.
-- Reconstruct the static Vue.js site from observed behavior; do not claim the original source bundle is reproduced byte-for-byte.
-- The original Laravel source is unavailable; use real Laravel 8 and Ignition 2.5.1, with the minimal observed debug route.
-- Prefer the exact original MySQL 5.7.35 package. If a compatible MySQL/MariaDB packaging substitute is unavoidable, record it as a deviation and validate the Strapi Bookshelf behavior.
-- Final OS and package versions must be read from the built image. Never infer exact parity from the base-image tag alone.
-- One container is the delivery unit. Strapi, MySQL and Laravel remain loopback-only; public ports are limited to 22 and 80.
+- User Flag: `/home/developer/user.txt`, owner `developer:developer`, mode `0444`.
+- Root Flag: `/root/root.txt`, owner `root:root`, mode `0400`.
+- Exactly two Flag boundaries. Do not add an artificial Web Flag.
+- Flag values are static, versioned, generated once, baked into the image and synchronized with Challenge answers.

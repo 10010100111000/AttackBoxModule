@@ -1,14 +1,16 @@
-name: Horizontall Lab acceptance
+name: Horizontall Lab runtime acceptance
 
 on:
   push:
     branches: [lab/htb-horizontall]
     paths:
       - "labs/horizontall/**"
+      - "challenges/horizontall-*/**"
       - ".github/workflows/horizontall-lab.yml"
   pull_request:
     paths:
       - "labs/horizontall/**"
+      - "challenges/horizontall-*/**"
       - ".github/workflows/horizontall-lab.yml"
   workflow_dispatch:
 
@@ -16,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  build-and-smoke:
+  build-and-runtime-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -24,28 +26,52 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Build target image
         run: docker build --pull -t horizontall-lab:ci labs/horizontall
-      - name: Start isolated target
-        run: docker run -d --name horizontall-ci --network none horizontall-lab:ci
-      - name: Wait for health and verify service boundaries
+      - name: Start target and verify runtime boundaries
+        shell: bash
         run: |
           set -euo pipefail
-          trap 'docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true' EXIT
+          trap 'if [ -n "${SSH_PID:-}" ]; then kill "$SSH_PID" 2>/dev/null || true; fi; docker logs horizontall-ci || true; docker rm -f horizontall-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name horizontall-ci -p 127.0.0.1:18080:80 -p 127.0.0.1:18022:22 horizontall-lab:ci
+
           for attempt in $(seq 1 180); do
-            status="$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)"
-            if [ "$status" = healthy ]; then break; fi
-            if [ "$status" = unhealthy ] || [ "$(docker inspect --format '{{.State.Status}}' horizontall-ci)" != running ]; then
-              docker logs horizontall-ci
-              exit 1
-            fi
+            state="$(docker inspect --format '{{.State.Status}}' horizontall-ci)"
+            health="$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)"
+            if [ "$health" = healthy ]; then break; fi
+            if [ "$state" != running ] || [ "$health" = unhealthy ]; then docker logs horizontall-ci; exit 1; fi
             sleep 2
           done
           test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
-          docker exec horizontall-ci sh -lc "curl -fsS -H 'Host: api-prod.horizontall.test' http://127.0.0.1/admin/init | grep -q '3.0.0-beta.17.4'"
-          docker exec horizontall-ci sh -lc "curl -fsS -H 'Host: api-prod.horizontall.test' http://127.0.0.1/reviews >/dev/null"
-          docker exec horizontall-ci sh -lc "curl -fsS http://127.0.0.1:8000/ >/dev/null"
-          docker exec horizontall-ci sh -lc "curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/profiles | grep -Eq '500'"
+
+          python3 labs/horizontall/tests/smoke.py http://127.0.0.1:18080
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/profiles)" = "500"
+          docker exec -u strapi horizontall-ci test -r /home/developer/user.txt
+          ! docker exec -u strapi horizontall-ci test -r /root/root.txt
           docker exec horizontall-ci sh -lc "ss -lnt | grep -E '127.0.0.1:(1337|3306|8000)'"
-          docker exec horizontall-ci sh -lc "test -r /home/developer/user.txt && test ! -r /root/root.txt"
-          docker exec horizontall-ci sh -lc "stat -c '%a %U:%G' /home/developer/user.txt /root/root.txt"
+          ! docker exec horizontall-ci sh -lc "ss -lnt | grep -E '0.0.0.0:(1337|3306|8000)'"
+
+          ssh-keygen -q -t ed25519 -N "" -f "$RUNNER_TEMP/horizontall-ci-key"
+          docker cp "$RUNNER_TEMP/horizontall-ci-key.pub" horizontall-ci:/tmp/horizontall-ci-key.pub
+          docker exec -u strapi horizontall-ci sh -lc 'cat /tmp/horizontall-ci-key.pub >> /opt/strapi/.ssh/authorized_keys && chmod 0600 /opt/strapi/.ssh/authorized_keys'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$RUNNER_TEMP/horizontall-ci-key" -p 18022 -N -L 18000:127.0.0.1:8000 strapi@127.0.0.1 &
+          SSH_PID=$!
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:18000/ >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18000/ >/dev/null
+          test "$(curl -sS -o "$RUNNER_TEMP/profiles-debug.html" -w '%{http_code}' http://127.0.0.1:18000/profiles)" = "500"
+          grep -F '/home/developer/myproject/resources/views/profile/index.blade.php' "$RUNNER_TEMP/profiles-debug.html"
+
+          docker exec horizontall-ci test -r /root/root.txt
+          test "$(docker exec horizontall-ci stat -c '%a %U:%G' /home/developer/user.txt)" = "444 developer:developer"
+          test "$(docker exec horizontall-ci stat -c '%a %U:%G' /root/root.txt)" = "400 root:root"
           docker image inspect horizontall-lab:ci --format 'Image size: {{.Size}} bytes'
           docker stats --no-stream --format 'Memory: {{.MemUsage}} PIDs: {{.PIDs}}' horizontall-ci
+          docker restart horizontall-ci >/dev/null
+          for attempt in $(seq 1 180); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy ]; then break; fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' horizontall-ci)" = healthy
+          docker exec horizontall-ci test -s /home/developer/user.txt
+          docker exec horizontall-ci test -s /root/root.txt

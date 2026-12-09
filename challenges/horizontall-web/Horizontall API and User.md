@@ -16,7 +16,7 @@ lab: horizontall
 
 **起点：** 靶机 HTTP 服务。先将 `horizontall.test` 指向靶机地址；不要预先添加其他虚拟主机。
 
-检查公开站点的前端资源，识别它实际依赖的后台服务，并评估该服务的身份验证与管理功能。
+检查公开站点的前端资源，识别它实际依赖的后台服务。评估该服务的版本、身份验证与管理功能，并利用真实漏洞取得应用服务账户的执行权限。
 
 取得应用服务账户可读取的 User Flag。
 
@@ -24,7 +24,7 @@ lab: horizontall
 title: 取得应用服务账户的 Flag
 kind: flag
 prompt: |
-  通过真实的应用漏洞取得服务端执行权限，并提交应用服务账户可读取的完整 User Flag。
+  取得 Strapi 应用服务账户的执行权限，并提交该账户可读取的完整 User Flag。
 answer: "TTP{replace-with-generated-release-flag}"
 match: trim
 ~~~
