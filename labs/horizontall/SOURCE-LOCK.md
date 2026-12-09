@@ -12,7 +12,7 @@
 ## Strapi and the Web foothold
 
 - Strapi: `3.0.0-beta.17.4`.
-- Node.js: `12.22.5`.
+- Node.js: `12.22.5`.\n- The first runtime test exposed a modern `tough-cookie` transitive package using optional chaining unsupported by Node 12. The reconstruction pins the legacy Purest / Request / Tough Cookie path and asserts the version resolved by the nested Request module.
 - Original database connector: `strapi-hook-bookshelf` using MySQL.
 - Original MySQL server: `5.7.35-0ubuntu0.18.04.1`.
 - Original database: `strapi`, bound to loopback TCP 3306.
