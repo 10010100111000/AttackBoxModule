@@ -45,10 +45,31 @@ jobs:
             test -s /tmp/forgot-page
           done
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.users" | grep -qx "2"
+          docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.tickets" | grep -qx "4"
           docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.admin_tickets" | grep -qx "1"
+          docker exec forgot-ci mysql --protocol=socket -N -e "SHOW COLUMNS FROM app.escalate LIKE 'user'" | grep -q '^user'
           docker exec forgot-ci test -x /opt/security/ml_security.py
           docker exec forgot-ci test -r /home/diego/user.txt
           docker exec forgot-ci test -r /root/root.txt
+      - name: Verify authenticated ticket and escalation workflows
+        run: |
+          set -euo pipefail
+          jar=/tmp/forgot-cookies.txt
+          curl -fsS -c "$jar" -b "$jar" -H 'Host: forgot.htb' \
+            -d 'username=robert-dev-10090&password=not-known-to-player' \
+            -L http://127.0.0.1:18080/login -o /tmp/forgot-login.html
+          grep -q 'Logged In As robert-dev-10090' /tmp/forgot-login.html
+          curl -fsS -b "$jar" -H 'Host: forgot.htb' \
+            http://127.0.0.1:18080/tickets -o /tmp/forgot-tickets.html
+          grep -q 'My support tickets' /tmp/forgot-tickets.html
+          curl -fsS -b "$jar" -H 'Host: forgot.htb' \
+            http://127.0.0.1:18080/escalate -o /tmp/forgot-escalate.html
+          grep -q 'Request an administrator review' /tmp/forgot-escalate.html
+          curl -fsS -b "$jar" -H 'Host: forgot.htb' \
+            -d 'issue=Support+portal+question&link=http%3A%2F%2Fforgot.htb%2Fhelp&reason=Please+review+this+ordinary+support+request.' \
+            -L http://127.0.0.1:18080/escalate -o /tmp/forgot-escalate-submit.html
+          grep -q 'queued for administrator review' /tmp/forgot-escalate-submit.html
+          docker exec forgot-ci mysql --protocol=socket -N -e "SELECT COUNT(*) FROM app.escalate WHERE user='robert-dev-10090' AND issue='Support portal question'" | grep -qx "1"
       - name: Verify vulnerable TensorFlow parser and ML gate
         run: |
           docker exec forgot-ci /opt/forgot/venv/bin/python - <<'PY'
