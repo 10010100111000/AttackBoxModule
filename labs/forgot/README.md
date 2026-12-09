@@ -2,7 +2,7 @@
 
 Status: implementation in progress on `lab/htb-forgot`.
 
-Main synchronization: merged `main` at `7bf3f76`; this branch is now 0 commits behind main. Successful Full CI #71–#74 and #77–#79 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77–#79 verify the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #79 also asserts the pinned Varnish, MySQL, Python and TensorFlow versions and `PYTHONHASHSEED=42`. The actual Root Flag content read through the vulnerable expression remains unverified.
+Main synchronization: merged `main` at `7bf3f76`; this branch is now 0 commits behind main. Successful Full CI #71–#74 and #77–#79 verify the normal attack chain through the sudo-authorized TensorFlow review process, including a classifier-approved expression executing with all four process UID fields set to zero. Full CI #74 verifies the reset-token callback from an independent CI-runner listener. Full CI #77–#79 verify the clean-cache control, administrator cache leak, Diego sudo boundary, and database/service persistence after container restart. Full CI #79 also asserts the pinned Varnish, MySQL, Python and TensorFlow versions and `PYTHONHASHSEED=42`. Full CI #81 verified that the vulnerable expression reads the actual Root Flag and its in-process SHA-256 matches the release file. A patched TensorFlow 2.6.4 CLI-source negative control is the remaining technical acceptance check.
 
 ## Source and fidelity
 
@@ -79,18 +79,19 @@ The current `.github/workflows/forgot-build.yml` builds the single-container tar
 - service health and database record persistence after restarting the target container;
 - Flag file, release manifest, Challenge answer, Challenge mapping and machine-catalog consistency in Fast CI.
 
-Full CI #78 and #79 recorded the same model results after pinning the Python hash seed:
+Full CI #78–#81 recorded stable model behavior after pinning the Python hash seed:
 - TensorFlow parser output: `42`;
 - malicious test sample score: `1.0`;
+- Root Flag read-expression score: `0.85`;
 - benign test sample score: `0.0`.
 
-Full CI #79 also asserted the runtime versions directly:
+Full CI #79 and #81 asserted the runtime versions directly:
 - Varnish `6.2.0`;
 - MySQL `8.0.31`;
 - Python `3.8.10`;
 - TensorFlow `2.6.3`;
 - `PYTHONHASHSEED=42`.
 
-Latest image size: `614,336,630` bytes; runtime: `430.3 MiB`, `262` PIDs. The identical classifier scores across the two post-pin full builds provide a repeatability check for this build configuration.
+Full CI #81 also compared the SHA-256 of the bytes read from `/root/root.txt` by the privileged expression against the release Flag file; the comparison passed. Latest image size: `614,386,925` bytes; runtime: `430.3 MiB`, `263` PIDs.
 
-The privileged TensorFlow expression is confirmed to execute with UID 0, and the protected file's ownership/mode and Diego's access boundary are checked. The exact Root Flag content has not yet been read and compared through the vulnerable expression. Release remains blocked until that final retrieval is verified. A successful image build, sudo allowlist check or UID proof alone is not a substitute for it.
+Full CI #81 verified the final Root Flag retrieval: the vulnerable TensorFlow expression reads `/root/root.txt` in the UID 0 process, computes its SHA-256 there, and CI compares that digest with the release Flag file. The exact bytes match. The separate Root-only Canary also remains verified. A patched TensorFlow 2.6.4 CLI-source negative control has now been added to Full CI and is pending its first run.

@@ -221,6 +221,13 @@ jobs:
           PY
           grep -q 'TTP_TF_PARSER_PASS 42' /tmp/forgot-tensorflow-ml.log
           grep -q 'TTP_ML_GATE_PASS' /tmp/forgot-tensorflow-ml.log
+      - name: Verify patched TensorFlow 2.6.4 CLI negative control
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 --retry-connrefused --connect-timeout 30 --max-time 120 \
+            https://raw.githubusercontent.com/tensorflow/tensorflow/v2.6.4/tensorflow/python/tools/saved_model_cli.py \
+            -o /tmp/tensorflow-2.6.4-saved_model_cli.py
+          python labs/forgot/tests/tensorflow_patch_check.py /tmp/tensorflow-2.6.4-saved_model_cli.py
       - name: Verify service and database persistence after container restart
         run: |
           set -euo pipefail
