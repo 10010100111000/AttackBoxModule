@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 DOMAIN = os.environ.get("GUARDIAN_DOMAIN", "trytopwn.test")
 LANDING = "http://guardian." + DOMAIN
 PORTAL = "http://portal.guardian." + DOMAIN
+GITEA = "http://gitea.guardian." + DOMAIN
 OUT = Path(os.environ.get("ARTIFACT_DIR", "/tmp/guardian-desktop-review"))
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -183,6 +184,21 @@ def main() -> None:
                 route + " denies an unauthenticated student with HTTP 403",
             )
 
+        # The public Gitea landing-source repository is a real player-facing
+        # service. The private portal-source repository must remain undiscoverable.
+        goto(page, GITEA + "/explore/repos", "Gitea public repository explorer")
+        repo_listing = page.locator("body").inner_text()
+        passed("guardian.trytopwn.test" in repo_listing, "Public university landing-source repository appears in Gitea")
+        passed("portal.guardian.trytopwn.test" not in repo_listing, "Private portal-source repository is not listed anonymously")
+        capture(page, "gitea-public-repositories")
+        public_repo_link = page.locator('a[href="/Guardian/guardian.trytopwn.test"]').first
+        passed(public_repo_link.count() == 1, "Gitea exposes a clickable link to the public landing-source repository")
+        with page.expect_navigation(wait_until="networkidle"):
+            public_repo_link.click()
+        passed(page.url.endswith("/Guardian/guardian.trytopwn.test"), "Public Gitea repository link opens the repository")
+        passed("index.html" in page.locator("body").inner_text(), "Public repository displays its landing-page source files")
+        capture(page, "gitea-public-landing-repository")
+
         # Review safe administrator pages through the normal login form. The system
         # report is intentionally not opened because it contains an administrator Flag.
         page.goto(PORTAL + "/login.php", wait_until="networkidle")
@@ -244,7 +260,7 @@ def main() -> None:
         report = [
             "Guardian desktop Chromium frontend review",
             "Viewport: 1440x1000",
-            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages, profile and safe administrator pages.",
+            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages, profile, public Gitea repository and safe administrator pages.",
             "Excluded: lecturer workspace and administrator system report because they contain stage Flags; no vulnerability payloads were submitted.",
             *["PASS: " + item for item in checks],
             "Result: PASS",
