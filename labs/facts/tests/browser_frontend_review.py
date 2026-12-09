@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normal-business desktop Chromium review for the real Facts Camaleon CMS target."""
+"""Normal-business desktop Chromium review for Facts, including internal-link and anchor reachability."""
 import os
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit

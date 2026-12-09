@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normal desktop-browser UI review for the OneGraph workspace and admin console."""
+"""Normal desktop-browser UI review for OneGraph public, workspace and admin navigation."""
 import os
 import uuid
 from pathlib import Path

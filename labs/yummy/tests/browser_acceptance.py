@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent desktop Chromium review for Yummy's normal restaurant workflows."""
+"""Independent desktop Chromium review for Yummy's business workflows, visible navigation and link reachability."""
 import os
 from pathlib import Path
 from urllib.parse import urlsplit

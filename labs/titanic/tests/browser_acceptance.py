@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desktop Chromium acceptance for Titanic's public booking site and public Gitea UI."""
+"""Desktop Chromium acceptance for Titanic booking, clickable navigation and public Gitea routes."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright

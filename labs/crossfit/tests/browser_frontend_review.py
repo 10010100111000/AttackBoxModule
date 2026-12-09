@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Desktop Chromium review of IronPulse's public gym website and normal forms."""
+"""Desktop Chromium review of IronPulse public pages, normal forms and clickable navigation."""
 import os
 import uuid
 from pathlib import Path

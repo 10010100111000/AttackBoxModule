@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Expanded desktop browser review for Principal's public and authenticated surfaces."""
+"""Expanded desktop browser review for Principal's public/authenticated surfaces and navigation reachability."""
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
