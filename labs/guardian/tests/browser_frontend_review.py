@@ -179,8 +179,8 @@ def main() -> None:
         for route in ("/lecturer/index.php", "/admin/index.php"):
             response = page.goto(PORTAL + route, wait_until="networkidle")
             passed(
-                page.url.endswith("/login.php") and bool(response and response.status == 200),
-                route + " redirects an unauthenticated student to login",
+                bool(response and response.status == 403),
+                route + " denies an unauthenticated student with HTTP 403",
             )
 
         passed(not errors, "No unexpected first-party browser, HTTP or JavaScript errors: " + " | ".join(errors))
