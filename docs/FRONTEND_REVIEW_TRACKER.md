@@ -1,6 +1,6 @@
 # Main Frontend Review Tracker
 
- > Catalog baseline refreshed against `main` at `780d69ea7b9ae1455c463821262adec23a951e65` (2026-12-09, including Crossfit and OverGraph). The audit branch includes this main head as its first parent; six Labs remain partial pending desktop browser evidence and screenshot inspection.
+ > Catalog baseline refreshed against `main` at `67bb225bc0ee3b595f2c9adaa80d39d9887542a8` (2026-12-09, including the merged Principal full-chain release and the current Forgot research selection). The audit branch merged this main head as its second parent in merge commit `c2bed21aff3caf5931555ac9f0a0cbbf0d01a929`; six Labs remain partial pending the latest desktop browser evidence and screenshot inspection.
 > This is a review ledger, not a claim that every listed page has pixel-perfect or mobile acceptance.
 > All remaining review work is performed on the single long-lived branch \`audit/main-frontend-review\`. Do not open per-Lab PRs.
 
@@ -119,10 +119,10 @@ None. The six new Labs are explicitly tracked as partial until their dedicated d
 
 - Branch: `audit/main-frontend-review`
 - PR: [#250](https://github.com/10010100111000/AttackBoxModule/pull/250). Keep this as the only consolidated review PR; do not create per-Lab PRs.
-- The audit branch is synchronized with the latest `main` head `780d69ea7b9ae1455c463821262adec23a951e65`; the synchronization merge retains the audit history as its second parent.
+- The audit branch is synchronized with the latest `main` head `67bb225bc0ee3b595f2c9adaa80d39d9887542a8`; merge commit `c2bed21aff3caf5931555ac9f0a0cbbf0d01a929` retains the audit history as first parent and `main` as second parent.
 - Completed baseline: 61 applicable Labs have independent desktop evidence. Expressway and Funnel remain not applicable because they have no player-facing HTTP application.
 - Six new Labs remain partial: Yummy, Principal, Titanic, Facts, Crossfit and OverGraph. The first four have desktop Chromium suites in `.github/workflows/principal-e2e.yml`; Crossfit now has a screenshot-producing job in `.github/workflows/crossfit-e2e.yml`, and OverGraph has a screenshot-producing job in `.github/workflows/overgraph.yml`. Do not mark any of the six complete until the latest CI runs pass and their screenshots/reports are inspected.
-- Player-facing Challenge content was audited for spoiler leakage and Web-vs-Linux scope. See [`CHALLENGE_CONTENT_REVIEW.md`](CHALLENGE_CONTENT_REVIEW.md): Web-only Challenges are separated from SSH/User and Root objectives, broad canonical Tags are retained, and exploit steps remain in official Writeups.
+- Player-facing Challenge content received a targeted spoiler and Web-vs-Linux scope pass across CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound and Delivery. See [`CHALLENGE_CONTENT_REVIEW.md`](CHALLENGE_CONTENT_REVIEW.md). Quiz hints are retained as short directional nudges; overly specific hints are rewritten rather than deleted.
 - Lab-facing content now uses TryToPwn branding and `.trytopwn.test` hostnames; third-party machine-platform branding and walkthrough links have been removed from the reviewed Lab materials.
 - Yummy checks the real Caddy/Flask/MySQL target, public pages, first-party CSS/images/JS, customer registration/login, reservation persistence, ICS download, journal comments, contact submission and the customer-to-staff access boundary. The template generator now replaces inherited placeholder paragraphs, demo chef names, generic blog cards and unrelated article copy while preserving the lowercase `dinepro` asset directory; the comment form's Bootstrap row gutter is constrained to its column.
 - Principal checks the real Java/OpenSSH target, public pages, asynchronously loaded announcements, analyst login, profile persistence, analyst role denials and the manager's department-scoped directory. The test restores the original seeded profile display name.
