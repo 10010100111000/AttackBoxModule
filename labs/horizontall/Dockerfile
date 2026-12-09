@@ -6,8 +6,13 @@ WORKDIR /build/strapi
 COPY strapi/package.json ./package.json
 RUN npm install --production --no-audit --no-fund
 COPY strapi/ ./
-RUN NODE_ENV=development npm run build && test -s build/index.html
 RUN node -e "const p=require('path');if(require('strapi/package.json').version!=='3.0.0-beta.17.4')process.exit(1);if(require('knex/package.json').version!=='0.19.5')process.exit(2);if(require('mysql/package.json').version!=='2.18.1')process.exit(3);const purest=p.dirname(require.resolve('purest/package.json'));const request=p.dirname(require.resolve('request/package.json',{paths:[purest]}));const tough=require.resolve('tough-cookie/package.json',{paths:[request]});if(require(tough).version!=='2.5.0')process.exit(4);require(request)" && npm cache clean --force
+
+FROM node:14.21.3-bullseye AS strapi-admin-build
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 && rm -rf /var/lib/apt/lists/*
+WORKDIR /build/strapi
+COPY --from=strapi-build /build/strapi /build/strapi
+RUN NODE_ENV=development npm run build && test -s build/index.html
 
 FROM composer:2.8 AS laravel-build
 WORKDIR /build/laravel
@@ -65,6 +70,7 @@ RUN set -eux; \
 COPY --from=strapi-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=strapi-build /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 COPY --from=strapi-build /build/strapi /opt/strapi/myapi
+COPY --from=strapi-admin-build /build/strapi/build /opt/strapi/myapi/build
 COPY --from=laravel-build /build/laravel /home/developer/myproject
 COPY public/ /var/www/horizontall/
 COPY flags/user.txt /home/developer/user.txt

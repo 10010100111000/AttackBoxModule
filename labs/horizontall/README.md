@@ -23,7 +23,7 @@ The original Laravel source tree was not publicly available. This Lab uses the g
 - Public listeners: HTTP 80 and SSH 22.
 - Loopback-only listeners: Strapi 1337, MariaDB 3306, Laravel 8000.
 - Nginx routes `horizontall.test` to the static site and `api-prod.horizontall.test` to Strapi.
-- The exact Strapi 3.0.0-beta.17.4 admin panel is built during the image build and served at `/admin`.
+- The exact Strapi 3.0.0-beta.17.4 admin panel is built in a separate Node 14.21.3 build-only stage and served at `/admin`; the running target remains on Node 12.22.5.
 - The Strapi public role is explicitly granted read-only `review.find` and `review.findOne`; user enumeration and all write actions remain denied.
 - The public review endpoints are explicitly namespaced at `/reviews` and `/reviews/:id`; no catch-all root `/:id` route is used.
 - Strapi runs as UID 1001 with home `/opt/strapi`; the application is `/opt/strapi/myapi`.
