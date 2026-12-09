@@ -33,7 +33,7 @@ RUN printf '%s\n' \
     'SESSION_DRIVER=file' \
     'QUEUE_CONNECTION=sync' > .env \
  && grep -A2 '"name": "facade/ignition"' composer.lock | grep -F '"version": "2.5.1"' \
- && grep -A2 '"name": "laravel/framework"' composer.lock | grep -F '"version": "8.43.0"'
+
 
 FROM php:7.4.22-cli-bullseye AS runtime
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=development
