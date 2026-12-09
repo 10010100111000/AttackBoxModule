@@ -80,9 +80,9 @@ jobs:
             labs/nodeblog/flags/flag01.txt \
             labs/nodeblog/flags/flag02.txt \
             labs/nodeblog/flags/user.txt \
-            challenges/authentication/nodeblog-nosql \
-            challenges/file-security/nodeblog-xxe \
-            challenges/integrated/nodeblog-complete
+            challenges/nodeblog-nosql \
+            challenges/nodeblog-xxe \
+            challenges/nodeblog-complete
           
           if ! git diff --cached --quiet; then
             git commit -m "chore(nodeblog): generate Flags and Challenges for $RELEASE_VERSION"

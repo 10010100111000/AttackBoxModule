@@ -16,11 +16,11 @@ VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 FLAG = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 STAGES = ("flag01", "flag02", "user", "root")
 CHALLENGES = {
-    ROOT / "challenges/integrated/down/Down.md": STAGES,
-    ROOT / "challenges/file-security/down/source-review.md": ("flag01",),
-    ROOT / "challenges/command-injection/down/tcp-shell.md": ("flag02",),
-    ROOT / "challenges/network-services/down/ssh-credential.md": ("user",),
-    ROOT / "challenges/linux-privilege-escalation/down/vault-recovery.md": ("root",),
+    ROOT / "challenges/down/Down.md": STAGES,
+    ROOT / "challenges/down-source-review/source-review.md": ("flag01",),
+    ROOT / "challenges/down-tcp-shell/tcp-shell.md": ("flag02",),
+    ROOT / "challenges/down-ssh-credential/ssh-credential.md": ("user",),
+    ROOT / "challenges/down-vault-recovery/vault-recovery.md": ("root",),
 }
 
 

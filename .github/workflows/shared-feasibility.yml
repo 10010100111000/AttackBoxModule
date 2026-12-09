@@ -5,10 +5,10 @@ on:
     branches: [lab/htb-shared, main]
     paths:
       - "labs/shared/**"
-      - "challenges/integrated/shared/**"
-      - "challenges/sql-injection/shared-cookie/**"
-      - "challenges/linux-privilege-escalation/shared-ipython/**"
-      - "challenges/linux-privilege-escalation/shared-redis/**"
+      - "challenges/shared/**"
+      - "challenges/shared-cookie/**"
+      - "challenges/shared-ipython/**"
+      - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
       - "scripts/sync_challenge_writeups.py"
       - "catalog/web-curriculum.json"
@@ -23,10 +23,10 @@ on:
     branches: [main]
     paths:
       - "labs/shared/**"
-      - "challenges/integrated/shared/**"
-      - "challenges/sql-injection/shared-cookie/**"
-      - "challenges/linux-privilege-escalation/shared-ipython/**"
-      - "challenges/linux-privilege-escalation/shared-redis/**"
+      - "challenges/shared/**"
+      - "challenges/shared-cookie/**"
+      - "challenges/shared-ipython/**"
+      - "challenges/shared-redis/**"
       - "scripts/generate_shared_release.py"
       - "catalog/web-curriculum.json"
       - "catalog/web-competencies.json"
@@ -67,7 +67,7 @@ jobs:
           python3 -m py_compile scripts/generate_shared_release.py labs/shared/tests/attack.py
           if [ -f labs/shared/flags/releases/0.1.0.json ]; then
             python3 scripts/generate_shared_release.py --version 0.1.0
-            git diff --exit-code -- labs/shared/flags/ challenges/integrated/shared/ challenges/sql-injection/shared-cookie/ challenges/linux-privilege-escalation/shared-ipython/ challenges/linux-privilege-escalation/shared-redis/
+            git diff --exit-code -- labs/shared/flags/ challenges/shared/ challenges/shared-cookie/ challenges/shared-ipython/ challenges/shared-redis/
           fi
           bash -n labs/shared/entrypoint.sh
           bash -n labs/shared/cleanup.sh

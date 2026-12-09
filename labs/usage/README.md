@@ -42,10 +42,10 @@ The original Usage application source was not published. The main Laravel applic
 
 This Lab is shared by four learner-facing Challenges; they all use the same versioned Usage image and target:
 
-- [Usage](../../challenges/startpoint/usage/Usage.md): integrated User and Root path.
-- [Blind Recovery](../../challenges/sql-injection/11-usage/blind-recovery.md): focused boolean/time blind SQLi objective.
-- [Admin Avatar Upload](../../challenges/file-security/usage/admin-avatar-upload.md): focused Laravel-admin upload objective.
-- [7za Listfile](../../challenges/linux-privilege-escalation/usage/7za-listfile.md): focused xander-to-root privilege objective.
+- [Usage](../../challenges/usage/Usage.md): integrated User and Root path.
+- [Blind Recovery](../../challenges/11-usage/blind-recovery.md): focused boolean/time blind SQLi objective.
+- [Admin Avatar Upload](../../challenges/usage-admin-avatar-upload/admin-avatar-upload.md): focused Laravel-admin upload objective.
+- [7za Listfile](../../challenges/usage-7za-listfile/7za-listfile.md): focused xander-to-root privilege objective.
 
 The focused Admin Avatar Upload and 7za Listfile Challenges reuse the integrated Lab's User and Root Flags. Blind Recovery has its own Flag in the genuine Laravel-admin admin_users.remember_token field, which the player extracts through the vulnerable password-recovery SQLi. All four Challenges use one image and one target.
 

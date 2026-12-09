@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/precious/flags/user.txt"
 MANIFEST_DIR = ROOT / "labs/precious/flags/releases"
-CHALLENGE = ROOT / "challenges/integrated/precious/Precious.md"
+CHALLENGE = ROOT / "challenges/precious/Precious.md"
 VERSION_RE = re.compile(
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$"

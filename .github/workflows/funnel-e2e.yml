@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/funnel/**"
-      - "challenges/startpoint/funnel/**"
+      - "challenges/funnel/**"
       - "scripts/generate_funnel_release.py"
       - ".github/workflows/funnel-e2e.yml"
       - ".github/workflows/funnel-release.yml"
@@ -78,7 +78,7 @@ jobs:
           assert manifest.get("version") == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/funnel/flags/flag.txt").read_text().strip() == flag
-          challenge = (root / "challenges/startpoint/funnel/Funnel.md").read_text()
+          challenge = (root / "challenges/funnel/Funnel.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert re.search(r"(?m)^lab: funnel$", challenge)
           print("::add-mask::" + flag)

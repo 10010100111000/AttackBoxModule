@@ -76,9 +76,9 @@ jobs:
           assert f"VALUES (1, '{flags['flag02']}')" in (root / "labs/zipping/db/init.sql").read_text()
           assert (root / "labs/zipping/flags/user.txt").read_text().strip() == flags["flag03"]
           challenge_paths = {
-              "flag01": "challenges/file-security/zipping-archive-exposure/Archive Exposure.md",
-              "flag02": "challenges/sql-injection/zipping-broken-query/Broken Query.md",
-              "flag03": "challenges/integrated/zipping-file-to-execution/File to Execution.md",
+              "flag01": "challenges/zipping-archive-exposure/Archive Exposure.md",
+              "flag02": "challenges/zipping-broken-query/Broken Query.md",
+              "flag03": "challenges/zipping-file-to-execution/File to Execution.md",
           }
           for name, path in challenge_paths.items():
               challenge = (root / path).read_text()
@@ -100,9 +100,9 @@ jobs:
             labs/zipping/site/shop/config.php \
             labs/zipping/db/init.sql \
             labs/zipping/flags/user.txt \
-            challenges/file-security/zipping-archive-exposure/"Archive Exposure.md" \
-            challenges/sql-injection/zipping-broken-query/"Broken Query.md" \
-            challenges/integrated/zipping-file-to-execution/"File to Execution.md"
+            challenges/zipping-archive-exposure/"Archive Exposure.md" \
+            challenges/zipping-broken-query/"Broken Query.md" \
+            challenges/zipping-file-to-execution/"File to Execution.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(zipping): generate three Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

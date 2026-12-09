@@ -22,6 +22,22 @@ def need(condition: bool, message: str) -> None:
 
 
 def main() -> None:
+    challenge_bodies = [
+        path for path in (ROOT / "challenges").rglob("*.md")
+        if path.name.lower() not in {"readme.md", "writeup.md"}
+    ]
+    challenge_slugs: set[str] = set()
+    for path in sorted(challenge_bodies):
+        relative = path.relative_to(ROOT / "challenges")
+        need(len(relative.parts) == 2,
+             f"Challenge must use challenges/<slug>/<title>.md: {relative}")
+        slug = relative.parts[0]
+        need(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) is not None,
+             f"invalid Challenge directory slug: {slug}")
+        need(slug not in challenge_slugs,
+             f"multiple Challenge bodies share directory slug: {slug}")
+        challenge_slugs.add(slug)
+
     matrix = read_json("catalog/web-competencies.json")
     catalog = read_json("catalog/web-curriculum.json")
 

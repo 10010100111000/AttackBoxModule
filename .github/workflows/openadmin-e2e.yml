@@ -5,18 +5,18 @@ on:
     branches: [main]
     paths:
       - "labs/openadmin/**"
-      - "challenges/startpoint/openadmin/**"
-      - "challenges/command-injection/openadmin/**"
-      - "challenges/linux-privilege-escalation/openadmin/**"
+      - "challenges/openadmin/**"
+      - "challenges/openadmin-ona-xajax-rce/**"
+      - "challenges/openadmin-nano-sudo/**"
       - "scripts/generate_openadmin_release.py"
       - ".github/workflows/openadmin-e2e.yml"
       - ".github/workflows/openadmin-release.yml"
   pull_request:
     paths:
       - "labs/openadmin/**"
-      - "challenges/startpoint/openadmin/**"
-      - "challenges/command-injection/openadmin/**"
-      - "challenges/linux-privilege-escalation/openadmin/**"
+      - "challenges/openadmin/**"
+      - "challenges/openadmin-ona-xajax-rce/**"
+      - "challenges/openadmin-nano-sudo/**"
       - "scripts/generate_openadmin_release.py"
       - ".github/workflows/openadmin-e2e.yml"
       - ".github/workflows/openadmin-release.yml"

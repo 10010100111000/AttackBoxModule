@@ -4,14 +4,14 @@ on:
   pull_request:
     paths:
       - "labs/cursed-stale-policy/**"
-      - "challenges/startpoint/cursed-stale-policy/**"
+      - "challenges/cursed-stale-policy/**"
       - "scripts/generate_cursed_stale_policy_release.py"
       - ".github/workflows/cursed-stale-policy.yml"
   push:
     branches: [main]
     paths:
       - "labs/cursed-stale-policy/**"
-      - "challenges/startpoint/cursed-stale-policy/**"
+      - "challenges/cursed-stale-policy/**"
       - "scripts/generate_cursed_stale_policy_release.py"
       - ".github/workflows/cursed-stale-policy.yml"
   workflow_dispatch:
@@ -75,7 +75,7 @@ jobs:
           assert manifest["version"] == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/cursed-stale-policy/flag.txt").read_text().strip() == flag
-          challenge = (root / "challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md").read_text()
+          challenge = (root / "challenges/cursed-stale-policy/cursed-stale-policy.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert "lab: cursed-stale-policy" in challenge
           print("::add-mask::" + flag)
@@ -165,7 +165,7 @@ jobs:
           git add \
             "labs/cursed-stale-policy/flags/releases/$RELEASE_VERSION.json" \
             labs/cursed-stale-policy/flag.txt \
-            challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md
+            challenges/cursed-stale-policy/cursed-stale-policy.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(cursed-stale-policy): release version $RELEASE_VERSION Flag"
             git push origin "HEAD:$BRANCH_NAME"

@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/alert/flags/user.txt"
 MANIFEST_DIR = ROOT / "labs/alert/flags/releases"
-CHALLENGE = ROOT / "challenges/integrated/alert/Blind-Review.md"
+CHALLENGE = ROOT / "challenges/alert/Blind-Review.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 

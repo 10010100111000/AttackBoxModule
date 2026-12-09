@@ -53,7 +53,7 @@ jobs:
           assert manifest["version"] == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
-          challenge = (root / "challenges/integrated/inject-spring-function/Cloud Storage RCE.md").read_text()
+          challenge = (root / "challenges/inject-spring-function/Cloud Storage RCE.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert "lab: inject" in challenge
           print("PASS: Manifest = image seed = Challenge answer")
@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/inject/flags/releases/$RELEASE_VERSION.json" labs/inject/flags/user.txt "challenges/integrated/inject-spring-function/Cloud Storage RCE.md"
+          git add "labs/inject/flags/releases/$RELEASE_VERSION.json" labs/inject/flags/user.txt "challenges/inject-spring-function/Cloud Storage RCE.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(inject): generate Web Flag for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

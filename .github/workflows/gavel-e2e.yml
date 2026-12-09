@@ -5,10 +5,10 @@ on:
       - "labs/gavel/**"
       - "catalog/web-curriculum.json"
       - "docs/LAB_SKILL_COVERAGE.md"
-      - "challenges/sql-injection/gavel-pdo/**"
-      - "challenges/code-execution/gavel-runkit/**"
-      - "challenges/linux-privilege-escalation/gavel-user/**"
-      - "challenges/integrated/gavel-complete/**"
+      - "challenges/gavel-pdo/**"
+      - "challenges/gavel-runkit/**"
+      - "challenges/gavel-user/**"
+      - "challenges/gavel-complete/**"
       - "scripts/generate_gavel_release.py"
       - ".github/workflows/gavel-e2e.yml"
   push:
@@ -17,10 +17,10 @@ on:
       - "labs/gavel/**"
       - "catalog/web-curriculum.json"
       - "docs/LAB_SKILL_COVERAGE.md"
-      - "challenges/sql-injection/gavel-pdo/**"
-      - "challenges/code-execution/gavel-runkit/**"
-      - "challenges/linux-privilege-escalation/gavel-user/**"
-      - "challenges/integrated/gavel-complete/**"
+      - "challenges/gavel-pdo/**"
+      - "challenges/gavel-runkit/**"
+      - "challenges/gavel-user/**"
+      - "challenges/gavel-complete/**"
       - "scripts/generate_gavel_release.py"
       - ".github/workflows/gavel-e2e.yml"
   workflow_dispatch:
@@ -85,10 +85,10 @@ jobs:
               assert (root/f"labs/gavel/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::"+value)
           paths=[
-            "challenges/sql-injection/gavel-pdo/Gavel-Sort-Order.md",
-            "challenges/code-execution/gavel-runkit/Gavel-Rules.md",
-            "challenges/linux-privilege-escalation/gavel-user/Gavel-User.md",
-            "challenges/integrated/gavel-complete/Gavel-Complete.md",
+            "challenges/gavel-pdo/Gavel-Sort-Order.md",
+            "challenges/gavel-runkit/Gavel-Rules.md",
+            "challenges/gavel-user/Gavel-User.md",
+            "challenges/gavel-complete/Gavel-Complete.md",
           ]
           expected=[
             [flags["flag01"]],
@@ -209,7 +209,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "labs/gavel/flags/releases/$RELEASE_VERSION.json" labs/gavel/flags/flag01.txt labs/gavel/flags/web.txt labs/gavel/flags/user.txt labs/gavel/flags/root.txt challenges/sql-injection/gavel-pdo/Gavel-Sort-Order.md challenges/code-execution/gavel-runkit/Gavel-Rules.md challenges/linux-privilege-escalation/gavel-user/Gavel-User.md challenges/integrated/gavel-complete/Gavel-Complete.md
+          git add "labs/gavel/flags/releases/$RELEASE_VERSION.json" labs/gavel/flags/flag01.txt labs/gavel/flags/web.txt labs/gavel/flags/user.txt labs/gavel/flags/root.txt challenges/gavel-pdo/Gavel-Sort-Order.md challenges/gavel-runkit/Gavel-Rules.md challenges/gavel-user/Gavel-User.md challenges/gavel-complete/Gavel-Complete.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(gavel): release $RELEASE_VERSION four-Flag progression"
             git push origin "HEAD:$BRANCH_NAME"

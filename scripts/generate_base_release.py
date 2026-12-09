@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 USER_FLAG = ROOT / "labs/base/user_flag.txt"
 ROOT_FLAG = ROOT / "labs/base/root_flag.txt"
 MANIFEST_DIR = ROOT / "labs/base/flags/releases"
-CHALLENGE = ROOT / "challenges/startpoint/base/Base.md"
+CHALLENGE = ROOT / "challenges/base/Base.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 USER_ANSWER = re.compile(r'(?m)^(answer:\s*)"[^"]+"(?=\nmatch: trim\nhint:.*蛛丝马迹)')

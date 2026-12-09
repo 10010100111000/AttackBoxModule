@@ -21,12 +21,12 @@ VERSION_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 ANSWER_RE = re.compile(r'(?m)^answer: "([^"]+)"$')
 CHALLENGES = {
-    ROOT / "challenges/idor/era-archive/Archive Access.md": ("archive",),
-    ROOT / "challenges/authentication/era-identity/Identity Recovery.md": ("identity",),
-    ROOT / "challenges/network-services/era-ftp/Credential Discovery.md": ("ftp",),
-    ROOT / "challenges/startpoint/era-user/Local Access.md": ("user",),
-    ROOT / "challenges/linux-privilege-escalation/era-signer/Signature Audit.md": ("root",),
-    ROOT / "challenges/integrated/era/Era.md": NAMES,
+    ROOT / "challenges/era-archive/Archive Access.md": ("archive",),
+    ROOT / "challenges/era-identity/Identity Recovery.md": ("identity",),
+    ROOT / "challenges/era-ftp/Credential Discovery.md": ("ftp",),
+    ROOT / "challenges/era-user/Local Access.md": ("user",),
+    ROOT / "challenges/era-signer/Signature Audit.md": ("root",),
+    ROOT / "challenges/era/Era.md": NAMES,
 }
 
 

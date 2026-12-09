@@ -31,9 +31,9 @@ The health check verifies the catalog, estimate validation, gallery, help, safe 
 
 Three learner-facing Challenges share this one Lab image and the same Sinatra / ImageMagick / sudo environment:
 
-- [Photobomb](../../challenges/startpoint/photobomb/Photobomb.md): integrated User and Root path.
-- [Image Conversion](../../challenges/command-injection/photobomb/image-conversion.md): focused command-injection objective.
-- [Maintenance Path](../../challenges/linux-privilege-escalation/photobomb/path-hijack.md): focused sudo PATH-hijack objective.
+- [Photobomb](../../challenges/photobomb/Photobomb.md): integrated User and Root path.
+- [Image Conversion](../../challenges/photobomb-image-conversion/image-conversion.md): focused command-injection objective.
+- [Maintenance Path](../../challenges/photobomb-path-hijack/path-hijack.md): focused sudo PATH-hijack objective.
 
 The focused Challenges reuse the corresponding User or Root Flag from the integrated Challenge; they do not create separate target images.
 

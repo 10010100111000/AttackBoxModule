@@ -7,8 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_DIR = ROOT / "labs/cap/flags"
 RELEASE_DIR = FLAG_DIR / "releases"
-USER_DOC = ROOT / "challenges/idor/cap-packet-drop/Packet-Drop.md"
-ROOT_DOC = ROOT / "challenges/linux-privilege-escalation/cap-setuid/Setuid-Surprise.md"
+USER_DOC = ROOT / "challenges/cap-packet-drop/Packet-Drop.md"
+ROOT_DOC = ROOT / "challenges/cap-setuid/Setuid-Surprise.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 

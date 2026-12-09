@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/editorial/**"
-      - "challenges/startpoint/editorial/**"
+      - "challenges/editorial/**"
       - ".github/workflows/editorial-e2e.yml"
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
-          challenge = Path("challenges/startpoint/editorial/editorial.md").read_text()
+          challenge = Path("challenges/editorial/editorial.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           user = Path("labs/editorial/flags/user.txt").read_text().strip()
           root = Path("labs/editorial/flags/root.txt").read_text().strip()

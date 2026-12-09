@@ -14,9 +14,9 @@ MANIFESTS = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/integrated/headless/Headless.md", ["user", "root"]),
-    "web": (ROOT / "challenges/xss/headless/Report Review.md", ["user"]),
-    "privesc": (ROOT / "challenges/linux-privilege-escalation/headless/Syscheck.md", ["root"]),
+    "integrated": (ROOT / "challenges/headless/Headless.md", ["user", "root"]),
+    "web": (ROOT / "challenges/htb-headless-report-review/Report Review.md", ["user"]),
+    "privesc": (ROOT / "challenges/htb-headless-syscheck/Syscheck.md", ["root"]),
 }
 
 def new_flag() -> str:

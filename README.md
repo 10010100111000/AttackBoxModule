@@ -6,7 +6,7 @@
 
 这是课程规划与研究入口；**不定义 AI 制作验收门禁**，新 Lab 的执行顺序与交付以 [Lab Production Playbook](docs/LAB_PRODUCTION_PLAYBOOK.md) 为准。**31 类技术专题、219 个细分知识目标、初/中/高训练梯度、现有覆盖、尚缺场景、真实 HTB/OffSec/Vulhub 原题候选与下一台选题流程。** Docker、Flag 与 CI 是选题落地的工程条件，不是题库设计的主体。
 
-机器及候选的**实时主清单**：[catalog/web-curriculum.json](catalog/web-curriculum.json)；技术知识的**唯一技能库**：[catalog/web-competencies.json](catalog/web-competencies.json)。机器实现位于 [labs/](labs/)，平台挑战正文位于 [challenges/](challenges/)，所有 CI 的实际结果请查看 [.github/workflows/](.github/workflows/)。
+机器及候选的**实时主清单**：[catalog/web-curriculum.json](catalog/web-curriculum.json)；技术知识的**唯一技能库**：[catalog/web-competencies.json](catalog/web-competencies.json)。机器实现位于 [labs/](labs)，平台挑战正文位于 [challenges/](challenges)，所有 CI 的实际结果请查看 [.github/workflows/](.github/workflows)。
 
 **验证边界**：新 Lab 的 Flag 数量不设上限；Flag 生成/复用、靶机初始化数据写入、Manifest 与所有相关 Challenge `quiz.answer` 一致性，必须在 PR 阶段完成并随 PR 合入 `main`。PR 合并门禁同时要求工程 CI 与每个实际开放的独立 Flag 获取目标的真实玩家侧 E2E；重复引用同一 Flag 不重复计次，后续阶段可以复用已验证的前置立足点。各 Lab 可使用不同的 Flag 结构和专属测试脚本，不强制统一攻击链或 E2E 模板。`docker exec`、数据库查询或文件检查可以用于验证初始化和 Flag 写入，但不能冒充玩家侧真实利用。`main` 镜像工作流只构建并发布发生变化的 Lab，不重新生成/检查 Flag，也不修改 Challenge。
 

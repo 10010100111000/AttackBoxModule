@@ -15,10 +15,10 @@ MANIFEST_DIR = LAB / "flags/releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "web_idor": ROOT / "challenges/idor/nocturnal-file-access/Nocturnal File Access.md",
-    "web_rce": ROOT / "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md",
-    "user": ROOT / "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md",
-    "root": ROOT / "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md",
+    "web_idor": ROOT / "challenges/nocturnal-file-access/Nocturnal File Access.md",
+    "web_rce": ROOT / "challenges/nocturnal-backup/Nocturnal Backup.md",
+    "user": ROOT / "challenges/nocturnal-ssh/Nocturnal SSH.md",
+    "root": ROOT / "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md",
 }
 SEEDS = {
     "web_idor": LAB / "flags/web-idor.txt",

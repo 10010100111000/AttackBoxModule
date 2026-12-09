@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - "labs/cap/**"
-      - "challenges/idor/cap-packet-drop/**"
-      - "challenges/linux-privilege-escalation/cap-setuid/**"
+      - "challenges/cap-packet-drop/**"
+      - "challenges/cap-setuid/**"
       - ".github/workflows/cap-e2e.yml"
   workflow_dispatch:
 
@@ -28,8 +28,8 @@ jobs:
           root = Path("labs/cap/flags/root.txt").read_text().strip()
           manifest = json.loads(Path("labs/cap/flags/releases/0.1.0.json").read_text())
           assert manifest["flags"] == {"user": user, "root": root}
-          packet = Path("challenges/idor/cap-packet-drop/Packet-Drop.md").read_text()
-          full = Path("challenges/linux-privilege-escalation/cap-setuid/Setuid-Surprise.md").read_text()
+          packet = Path("challenges/cap-packet-drop/Packet-Drop.md").read_text()
+          full = Path("challenges/cap-setuid/Setuid-Surprise.md").read_text()
           assert f'answer: "{user}"' in packet
           assert full.count(f'answer: "{user}"') == 1
           assert full.count(f'answer: "{root}"') == 1

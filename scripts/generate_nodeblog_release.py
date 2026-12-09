@@ -55,7 +55,7 @@ def main():
     (FLAGS / "user.txt").write_text(flags["flag03"] + "\n", encoding="utf-8")
 
     docs = {
-        ROOT / "challenges/authentication/nodeblog-nosql/Backstage Pass.md":
+        ROOT / "challenges/nodeblog-nosql/Backstage Pass.md":
             challenge_markdown(
                 "Web Security", ["NoSQLi"],
                 "一篇对外开放的社区博客，将部分编辑内容留给作者查看。", "easy",
@@ -63,7 +63,7 @@ def main():
                 "请从公开首页开始，检查作者访问流程，并取得受限内容中保存的 Flag。" + chr(10) * 2 + "**访问入口：** http://<TARGET_IP>:5000/",
                 [("Flag 01 — Staff Notes", "提交受限编辑内容中保存的完整 Flag。", flags["flag01"])],
             ),
-        ROOT / "challenges/file-security/nodeblog-xxe/Paper Trail.md":
+        ROOT / "challenges/nodeblog-xxe/Paper Trail.md":
             challenge_markdown(
                 "Web Security", ["XXE"],
                 "编辑团队通过文章导入流程整理外部草稿。导入内容会经过哪些处理？", "medium",
@@ -72,7 +72,7 @@ def main():
                 [("Flag 01 — Staff Notes Review", "重新完成作者访问阶段，提交受限内容中保存的完整 Flag。", flags["flag01"]),
                  ("Flag 02 — Import Result", "完成文章导入流程的评估，提交其中保存的第二枚完整 Flag。", flags["flag02"])],
             ),
-        ROOT / "challenges/integrated/nodeblog-complete/Ghost Session.md":
+        ROOT / "challenges/nodeblog-complete/Ghost Session.md":
             challenge_markdown(
                 "Web Security", ["NoSQLi", "XXE", "Insecure Deserialization"],
                 "从作者访问、文章导入到应用会话，完成一次博客平台的完整 Web 安全评估。", "hard",

@@ -13,9 +13,9 @@ LAB = ROOT / "labs/conversor"
 FLAGS = LAB / "flags"
 MANIFESTS = FLAGS / "releases"
 CHALLENGES = (
-    (ROOT / "challenges/file-security/conversor/Conversor Web.md", ("web",)),
-    (ROOT / "challenges/network-services/conversor/Conversor Access.md", ("user",)),
-    (ROOT / "challenges/linux-privilege-escalation/conversor/Root Access.md", ("root",)),
+    (ROOT / "challenges/conversor/Conversor Web.md", ("web",)),
+    (ROOT / "challenges/conversor-access/Conversor Access.md", ("user",)),
+    (ROOT / "challenges/conversor-root-access/Root Access.md", ("root",)),
 )
 NAMES = ("web", "user", "root")
 FLAG_RE = re.compile(r"^TTP\{[a-f0-9]{16}\}$")

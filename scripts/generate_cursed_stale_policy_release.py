@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_FILE = ROOT / "labs/cursed-stale-policy/flag.txt"
 MANIFEST_DIR = ROOT / "labs/cursed-stale-policy/flags/releases"
-CHALLENGE = ROOT / "challenges/startpoint/cursed-stale-policy/cursed-stale-policy.md"
+CHALLENGE = ROOT / "challenges/cursed-stale-policy/cursed-stale-policy.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 

@@ -67,9 +67,9 @@ jobs:
               assert (root / f"labs/nibbles/flags/{name}.txt").read_text().strip() == value
               print("::add-mask::" + value)
           checks = {
-              "challenges/startpoint/nibbles/Nibbles.md": [flags["user"], flags["root"]],
-              "challenges/file-security/nibbles/my-image-upload.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/nibbles/sudo-monitor.md": [flags["root"]],
+              "challenges/nibbles/Nibbles.md": [flags["user"], flags["root"]],
+              "challenges/nibbles-my-image-upload/my-image-upload.md": [flags["user"]],
+              "challenges/nibbles-sudo-monitor/sudo-monitor.md": [flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
@@ -146,9 +146,9 @@ jobs:
           git add \
             "labs/nibbles/flags/releases/$RELEASE_VERSION.json" \
             labs/nibbles/flags/user.txt labs/nibbles/flags/root.txt \
-            challenges/startpoint/nibbles/Nibbles.md \
-            challenges/file-security/nibbles/my-image-upload.md \
-            challenges/linux-privilege-escalation/nibbles/sudo-monitor.md
+            challenges/nibbles/Nibbles.md \
+            challenges/nibbles-my-image-upload/my-image-upload.md \
+            challenges/nibbles-sudo-monitor/sudo-monitor.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(nibbles): release version $RELEASE_VERSION Flags"
             git push origin "HEAD:$BRANCH_NAME"

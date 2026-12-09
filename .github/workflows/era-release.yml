@@ -43,12 +43,12 @@ jobs:
           git add "labs/era/flags/releases/$VERSION.json" \
             labs/era/flags/archive.txt labs/era/flags/identity.txt \
             labs/era/flags/ftp.txt labs/era/flags/user.txt labs/era/flags/root.txt \
-            "challenges/idor/era-archive/Archive Access.md" \
-            "challenges/authentication/era-identity/Identity Recovery.md" \
-            "challenges/network-services/era-ftp/Credential Discovery.md" \
-            "challenges/startpoint/era-user/Local Access.md" \
-            "challenges/linux-privilege-escalation/era-signer/Signature Audit.md" \
-            "challenges/integrated/era/Era.md"
+            "challenges/era-archive/Archive Access.md" \
+            "challenges/era-identity/Identity Recovery.md" \
+            "challenges/era-ftp/Credential Discovery.md" \
+            "challenges/era-user/Local Access.md" \
+            "challenges/era-signer/Signature Audit.md" \
+            "challenges/era/Era.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(era): synchronize five immutable Flags $VERSION"
             git push origin "HEAD:$BRANCH"

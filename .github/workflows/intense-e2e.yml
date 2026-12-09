@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/intense/**"
-      - "challenges/sql-injection/09-intense/**"
+      - "challenges/09-intense/**"
       - "scripts/generate_intense_release.py"
       - ".github/workflows/intense-e2e.yml"
       - ".github/workflows/intense-release.yml"
@@ -38,7 +38,7 @@ jobs:
           assert manifest["version"] == version
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert pathlib.Path("labs/intense/flags/user.txt").read_text().strip() == flag
-          challenge = pathlib.Path("challenges/sql-injection/09-intense/Intense.md").read_text()
+          challenge = pathlib.Path("challenges/09-intense/Intense.md").read_text()
           assert challenge.count(f'answer: "{flag}"') == 1
           assert challenge.count("kind: flag") == 1 and "lab: intense" in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:

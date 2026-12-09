@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/inject/**"
-      - "challenges/integrated/inject-spring-function/**"
+      - "challenges/inject-spring-function/**"
       - "scripts/generate_inject_release.py"
       - ".github/workflows/inject-e2e.yml"
       - ".github/workflows/inject-release.yml"
@@ -34,7 +34,7 @@ jobs:
           flag = manifest["flag"]
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert (root / "labs/inject/flags/user.txt").read_text().strip() == flag
-          challenge = (root / "challenges/integrated/inject-spring-function/Cloud Storage RCE.md").read_text()
+          challenge = (root / "challenges/inject-spring-function/Cloud Storage RCE.md").read_text()
           assert re.findall(r'(?m)^answer: "([^"]+)"$', challenge) == [flag]
           assert "lab: inject" in challenge
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:

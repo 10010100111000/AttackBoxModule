@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/precious/**"
-      - "challenges/integrated/precious/**"
+      - "challenges/precious/**"
       - "scripts/generate_precious_release.py"
       - ".github/workflows/precious-e2e.yml"
       - ".github/workflows/precious-release.yml"
@@ -33,7 +33,7 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re
           flag = pathlib.Path("labs/precious/flags/user.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/integrated/precious/Precious.md").read_text()
+          challenge = pathlib.Path("challenges/precious/Precious.md").read_text()
           answers = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag)
           assert answers == [flag], "target Flag and Challenge answer differ"

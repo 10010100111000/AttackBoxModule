@@ -19,7 +19,7 @@ The release workflow generates one versioned Flag and synchronizes three represe
 
 - labs/funnel/flags/releases/<version>.json
 - labs/funnel/flags/flag.txt, copied into the target image at build time
-- the single answer in challenges/startpoint/funnel/Funnel.md
+- the single answer in challenges/funnel/Funnel.md
 
 At container startup, the entrypoint imports the baked seed into PostgreSQL and deletes the temporary plaintext copy. It does not generate or rotate a Flag at runtime. Rebuilding the same release reuses its Manifest; a new release version creates a new value.
 

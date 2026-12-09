@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FLAG_DIR = ROOT / "labs/validation/flags"
 MANIFEST_DIR = FLAG_DIR / "releases"
-CHALLENGE = ROOT / "challenges/sql-injection/10-validation/Validation.md"
+CHALLENGE = ROOT / "challenges/10-validation/Validation.md"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 

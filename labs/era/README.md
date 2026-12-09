@@ -29,7 +29,7 @@ Map the target IP to `era.test` and `file.era.test` in the learner's hosts file.
 | user | Linux user `eric`: `/home/eric/user.txt` | PHP SSH2 stream wrapper and local account |
 | root | Linux root: `/root/root.txt` | ELF signer trust and group-writable cron monitor |
 
-Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/integrated/era/Era.md` with all five quiz answers. **Do not enforce a fixed chain or require sequential completion.** Each quiz explicitly names the exact file, field or page containing *its* answer. A Flag discovered in another part of the machine is not a substitute for the requested one.
+Each Flag is independent and there are **six Challenge documents**: five focused objectives plus `challenges/era/Era.md` with all five quiz answers. **Do not enforce a fixed chain or require sequential completion.** Each quiz explicitly names the exact file, field or page containing *its* answer. A Flag discovered in another part of the machine is not a substitute for the requested one.
 
 The exact five answers are generated **once per release version** and checked into the source together with the Challenge quizzes. The container entrypoint **never generates or injects** Flags; `scripts/generate_era_release.py` synchronizes the version manifest, baked seed files and quizzes. The release dispatcher can generate a new version on a feature branch.
 

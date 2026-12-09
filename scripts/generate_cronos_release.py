@@ -9,11 +9,11 @@ RELEASES=FLAG_DIR/"releases"
 NAMES=("dns","sql","user","root")
 FLAG=re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 PATHS={
-  ROOT/"challenges/integrated/cronos/Cronos.md":NAMES,
-  ROOT/"challenges/network-services/cronos/dns-discovery.md":("dns",),
-  ROOT/"challenges/sql-injection/cronos/admin-access.md":("sql",),
-  ROOT/"challenges/command-injection/cronos/net-tool.md":("user",),
-  ROOT/"challenges/linux-privilege-escalation/cronos/cron-audit.md":("root",),
+  ROOT/"challenges/cronos/Cronos.md":NAMES,
+  ROOT/"challenges/cronos-dns-discovery/dns-discovery.md":("dns",),
+  ROOT/"challenges/cronos-admin-access/admin-access.md":("sql",),
+  ROOT/"challenges/cronos-net-tool/net-tool.md":("user",),
+  ROOT/"challenges/cronos-cron-audit/cron-audit.md":("root",),
 }
 def fresh():
     return "TTP{"+base64.b32encode(secrets.token_bytes(10)).decode().rstrip("=").lower()+"}"

@@ -10,9 +10,9 @@ import secrets
 ROOT=Path(__file__).resolve().parents[1]
 DIR=ROOT/"labs/underpass/flags"
 MAPPING={
- ROOT/"challenges/integrated/underpass/Underpass.md":("user","root"),
- ROOT/"challenges/network-services/underpass/snmp.md":("user",),
- ROOT/"challenges/linux-privilege-escalation/underpass/mosh.md":("root",),
+ ROOT/"challenges/underpass/Underpass.md":("user","root"),
+ ROOT/"challenges/underpass-snmp/snmp.md":("user",),
+ ROOT/"challenges/underpass-mosh/mosh.md":("root",),
 }
 
 def new_flag():

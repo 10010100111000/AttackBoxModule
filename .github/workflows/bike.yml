@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/bike/**"
-      - "challenges/startpoint/bike/**"
+      - "challenges/bike/**"
       - "scripts/generate_bike_release.py"
       - ".github/workflows/bike.yml"
       - ".github/workflows/bike-release.yml"
@@ -36,7 +36,7 @@ jobs:
           import re
 
           flag = pathlib.Path("labs/bike/flags/root.txt").read_text().strip()
-          challenge = pathlib.Path("challenges/startpoint/bike/Bike.md").read_text()
+          challenge = pathlib.Path("challenges/bike/Bike.md").read_text()
           matches = re.findall(r'(?m)^answer: "([^"]+)"$', challenge)
           assert re.fullmatch(r"TTP\{[a-z2-7]{16}\}", flag), "Bike Flag is not a versioned random TTP Flag"
           assert matches == [flag], "Bike target Flag and Challenge answer differ"

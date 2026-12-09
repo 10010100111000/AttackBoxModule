@@ -15,11 +15,11 @@ VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 FLAG_NAMES = ("ssrf", "ftp", "user", "root")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/integrated/forge/Forge.md", ["ssrf", "ftp", "user", "root"]),
-    "ssrf": (ROOT / "challenges/ssrf/forge/Internal Portal.md", ["ssrf"]),
-    "ftp": (ROOT / "challenges/file-security/forge/FTP File Read.md", ["ftp"]),
-    "ssh": (ROOT / "challenges/network-services/forge/SSH Foothold.md", ["user"]),
-    "privesc": (ROOT / "challenges/linux-privilege-escalation/forge/Remote Manage.md", ["root"]),
+    "integrated": (ROOT / "challenges/forge/Forge.md", ["ssrf", "ftp", "user", "root"]),
+    "ssrf": (ROOT / "challenges/forge-internal-portal/Internal Portal.md", ["ssrf"]),
+    "ftp": (ROOT / "challenges/forge-ftp-file-read/FTP File Read.md", ["ftp"]),
+    "ssh": (ROOT / "challenges/forge-ssh-foothold/SSH Foothold.md", ["user"]),
+    "privesc": (ROOT / "challenges/forge-remote-manage/Remote Manage.md", ["root"]),
 }
 
 def new_flag() -> str:

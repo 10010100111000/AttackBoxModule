@@ -15,9 +15,9 @@ MANIFEST_DIR = FLAG_DIR / "releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/startpoint/shocker/Shocker.md", ["user", "root"]),
-    "shellshock": (ROOT / "challenges/command-injection/shocker/cgi-shellshock.md", ["user"]),
-    "sudo": (ROOT / "challenges/linux-privilege-escalation/shocker/sudo-perl.md", ["root"]),
+    "integrated": (ROOT / "challenges/shocker/Shocker.md", ["user", "root"]),
+    "shellshock": (ROOT / "challenges/shocker-cgi-shellshock/cgi-shellshock.md", ["user"]),
+    "sudo": (ROOT / "challenges/shocker-sudo-perl/sudo-perl.md", ["root"]),
 }
 
 

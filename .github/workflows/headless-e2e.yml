@@ -4,9 +4,9 @@ on:
   pull_request:
     paths:
       - "labs/htb-headless/**"
-      - "challenges/integrated/headless/**"
-      - "challenges/xss/headless/**"
-      - "challenges/linux-privilege-escalation/headless/**"
+      - "challenges/headless/**"
+      - "challenges/htb-headless-report-review/**"
+      - "challenges/htb-headless-syscheck/**"
       - "scripts/generate_headless_release.py"
       - ".github/workflows/headless-e2e.yml"
       - ".github/workflows/headless-release.yml"
@@ -47,9 +47,9 @@ jobs:
           assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
           assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
           expected = {
-              "challenges/integrated/headless/Headless.md": [flags["user"], flags["root"]],
-              "challenges/xss/headless/Report Review.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/headless/Syscheck.md": [flags["root"]],
+              "challenges/headless/Headless.md": [flags["user"], flags["root"]],
+              "challenges/htb-headless-report-review/Report Review.md": [flags["user"]],
+              "challenges/htb-headless-syscheck/Syscheck.md": [flags["root"]],
           }
           for filename, answers_expected in expected.items():
               content = (root / filename).read_text()

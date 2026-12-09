@@ -56,9 +56,9 @@ jobs:
           assert (root / "labs/bountyhunter/flags/user.txt").read_text().strip() == flags["user"]
           assert (root / "labs/bountyhunter/flags/root.txt").read_text().strip() == flags["root"]
           checks = {
-              "challenges/startpoint/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
-              "challenges/file-security/bountyhunter/xml-external-entity.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/bountyhunter/skytrain-eval.md": [flags["root"]],
+              "challenges/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
+              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
+              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
@@ -77,9 +77,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "labs/bountyhunter/flags/releases/$RELEASE_VERSION.json" \
             labs/bountyhunter/flags/user.txt labs/bountyhunter/flags/root.txt \
-            "challenges/startpoint/bountyhunter/BountyHunter.md" \
-            "challenges/file-security/bountyhunter/xml-external-entity.md" \
-            "challenges/linux-privilege-escalation/bountyhunter/skytrain-eval.md"
+            "challenges/bountyhunter/BountyHunter.md" \
+            "challenges/bountyhunter-xml-external-entity/xml-external-entity.md" \
+            "challenges/bountyhunter-skytrain-eval/skytrain-eval.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(bountyhunter): generate baked Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

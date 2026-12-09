@@ -5,20 +5,20 @@ on:
     branches: [lab/htb-nocturnal-single-machine, audit/main-frontend-review]
     paths:
       - "labs/nocturnal/**"
-      - "challenges/idor/nocturnal-file-access/**"
-      - "challenges/command-injection/nocturnal-backup/**"
-      - "challenges/startpoint/nocturnal-ssh/**"
-      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+      - "challenges/nocturnal-file-access/**"
+      - "challenges/nocturnal-backup/**"
+      - "challenges/nocturnal-ssh/**"
+      - "challenges/nocturnal-ispconfig/**"
       - "scripts/generate_nocturnal_release.py"
       - ".github/workflows/nocturnal-e2e.yml"
       - ".github/workflows/nocturnal-release.yml"
   pull_request:
     paths:
       - "labs/nocturnal/**"
-      - "challenges/idor/nocturnal-file-access/**"
-      - "challenges/command-injection/nocturnal-backup/**"
-      - "challenges/startpoint/nocturnal-ssh/**"
-      - "challenges/linux-privilege-escalation/nocturnal-ispconfig/**"
+      - "challenges/nocturnal-file-access/**"
+      - "challenges/nocturnal-backup/**"
+      - "challenges/nocturnal-ssh/**"
+      - "challenges/nocturnal-ispconfig/**"
       - "scripts/generate_nocturnal_release.py"
       - ".github/workflows/nocturnal-e2e.yml"
       - ".github/workflows/nocturnal-release.yml"
@@ -84,10 +84,10 @@ jobs:
           manifest = json.loads(pathlib.Path(f"labs/nocturnal/flags/releases/{version}.json").read_text())
           flags = manifest["flags"]
           paths = {
-              "web_idor": "challenges/idor/nocturnal-file-access/Nocturnal File Access.md",
-              "web_rce": "challenges/command-injection/nocturnal-backup/Nocturnal Backup.md",
-              "user": "challenges/startpoint/nocturnal-ssh/Nocturnal SSH.md",
-              "root": "challenges/linux-privilege-escalation/nocturnal-ispconfig/Nocturnal ISPConfig.md",
+              "web_idor": "challenges/nocturnal-file-access/Nocturnal File Access.md",
+              "web_rce": "challenges/nocturnal-backup/Nocturnal Backup.md",
+              "user": "challenges/nocturnal-ssh/Nocturnal SSH.md",
+              "root": "challenges/nocturnal-ispconfig/Nocturnal ISPConfig.md",
           }
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert manifest["version"] == version

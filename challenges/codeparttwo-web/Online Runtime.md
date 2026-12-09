@@ -3,7 +3,7 @@ category: Web Security
 tags:
   - Sandbox Escape
 summary: "CodePartTwo 为开发者提供在线 JavaScript 工作区。平台团队希望有人独立评估运行环境的安全边界。"
-level: beginner
+level: easy
 lab: codeparttwo
 ---
 

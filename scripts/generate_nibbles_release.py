@@ -15,9 +15,9 @@ MANIFEST_DIR = FLAG_DIR / "releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "integrated": (ROOT / "challenges/startpoint/nibbles/Nibbles.md", ["user", "root"]),
-    "upload": (ROOT / "challenges/file-security/nibbles/my-image-upload.md", ["user"]),
-    "sudo": (ROOT / "challenges/linux-privilege-escalation/nibbles/sudo-monitor.md", ["root"]),
+    "integrated": (ROOT / "challenges/nibbles/Nibbles.md", ["user", "root"]),
+    "upload": (ROOT / "challenges/nibbles-my-image-upload/my-image-upload.md", ["user"]),
+    "sudo": (ROOT / "challenges/nibbles-sudo-monitor/sudo-monitor.md", ["root"]),
 }
 
 

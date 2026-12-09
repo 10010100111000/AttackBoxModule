@@ -16,11 +16,11 @@ MANIFEST_DIR = FLAG_DIR / "releases"
 VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-z0-9]+(?:[.-][a-z0-9]+)*)?$")
 FLAG_RE = re.compile(r"^TTP\{[a-z2-7]{16}\}$")
 CHALLENGES = {
-    "database": (ROOT / "challenges/sql-injection/11-usage/blind-recovery.md", 1),
-    "user": (ROOT / "challenges/startpoint/usage/Usage.md", 1),
-    "root": (ROOT / "challenges/startpoint/usage/Usage.md", 2),
-    "upload": (ROOT / "challenges/file-security/usage/admin-avatar-upload.md", 1),
-    "archive": (ROOT / "challenges/linux-privilege-escalation/usage/7za-listfile.md", 1),
+    "database": (ROOT / "challenges/11-usage/blind-recovery.md", 1),
+    "user": (ROOT / "challenges/usage/Usage.md", 1),
+    "root": (ROOT / "challenges/usage/Usage.md", 2),
+    "upload": (ROOT / "challenges/usage-admin-avatar-upload/admin-avatar-upload.md", 1),
+    "archive": (ROOT / "challenges/usage-7za-listfile/7za-listfile.md", 1),
 }
 
 

@@ -56,11 +56,11 @@ jobs:
           for name in ("ssrf", "ftp", "user", "root"):
               assert (root / f"labs/forge/flags/{name}.txt").read_text().strip() == flags[name]
           checks = {
-              "challenges/integrated/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
-              "challenges/ssrf/forge/Internal Portal.md": [flags["ssrf"]],
-              "challenges/file-security/forge/FTP File Read.md": [flags["ftp"]],
-              "challenges/network-services/forge/SSH Foothold.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/forge/Remote Manage.md": [flags["root"]],
+              "challenges/forge/Forge.md": [flags["ssrf"], flags["ftp"], flags["user"], flags["root"]],
+              "challenges/forge-internal-portal/Internal Portal.md": [flags["ssrf"]],
+              "challenges/forge-ftp-file-read/FTP File Read.md": [flags["ftp"]],
+              "challenges/forge-ssh-foothold/SSH Foothold.md": [flags["user"]],
+              "challenges/forge-remote-manage/Remote Manage.md": [flags["root"]],
           }
           for filename, expected in checks.items():
               content = (root / filename).read_text()
@@ -96,11 +96,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "labs/forge/flags/releases/$RELEASE_VERSION.json" \
                         labs/forge/flags/ssrf.txt labs/forge/flags/ftp.txt labs/forge/flags/user.txt labs/forge/flags/root.txt \
-            "challenges/integrated/forge/Forge.md" \
-            "challenges/ssrf/forge/Internal Portal.md" \
-            "challenges/file-security/forge/FTP File Read.md" \
-            "challenges/network-services/forge/SSH Foothold.md" \
-            "challenges/linux-privilege-escalation/forge/Remote Manage.md"
+            "challenges/forge/Forge.md" \
+            "challenges/forge-internal-portal/Internal Portal.md" \
+            "challenges/forge-ftp-file-read/FTP File Read.md" \
+            "challenges/forge-ssh-foothold/SSH Foothold.md" \
+            "challenges/forge-remote-manage/Remote Manage.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(forge): generate baked Flags for $RELEASE_VERSION"
             git push origin "HEAD:$BRANCH_NAME"

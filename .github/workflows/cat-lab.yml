@@ -9,9 +9,9 @@ on:
       - main
     paths:
       - "labs/cat/**"
-      - "challenges/xss/cat-contest/**"
-      - "challenges/linux-privilege-escalation/cat-linux/**"
-      - "challenges/integrated/cat-complete/**"
+      - "challenges/cat-contest/**"
+      - "challenges/cat-linux/**"
+      - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - "catalog/machine-research.json"
       - "catalog/web-curriculum.json"
@@ -21,9 +21,9 @@ on:
   pull_request:
     paths:
       - "labs/cat/**"
-      - "challenges/xss/cat-contest/**"
-      - "challenges/linux-privilege-escalation/cat-linux/**"
-      - "challenges/integrated/cat-complete/**"
+      - "challenges/cat-contest/**"
+      - "challenges/cat-linux/**"
+      - "challenges/cat-complete/**"
       - "scripts/generate_cat_release.py"
       - ".github/workflows/cat-lab.yml"
   workflow_dispatch:
@@ -74,9 +74,9 @@ jobs:
           for name, value in flags.items():
               assert (lab / "flags" / (name + ".txt")).read_text().strip() == value
           expected = {
-              "challenges/xss/cat-contest/Cat Contest.md": [flags["web"]],
-              "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md": [flags["user"], flags["root"]],
-              "challenges/integrated/cat-complete/Cat.md": [flags["web"], flags["user"], flags["root"]],
+              "challenges/cat-contest/Cat Contest.md": [flags["web"]],
+              "challenges/cat-linux/Cat Operations.md": [flags["user"], flags["root"]],
+              "challenges/cat-complete/Cat.md": [flags["web"], flags["user"], flags["root"]],
           }
           for filename, answers in expected.items():
               content = (root / filename).read_text()
@@ -249,9 +249,9 @@ jobs:
           git add -- \
             "labs/cat/flags/releases/${RELEASE_VERSION}.json" \
             labs/cat/flags/web.txt labs/cat/flags/user.txt labs/cat/flags/root.txt \
-            "challenges/xss/cat-contest/Cat Contest.md" \
-            "challenges/linux-privilege-escalation/cat-linux/Cat Operations.md" \
-            "challenges/integrated/cat-complete/Cat.md"
+            "challenges/cat-contest/Cat Contest.md" \
+            "challenges/cat-linux/Cat Operations.md" \
+            "challenges/cat-complete/Cat.md"
           if ! git diff --cached --quiet; then
             git commit -m "chore(cat): publish immutable release ${RELEASE_VERSION}"
             git push origin "HEAD:${GITHUB_REF_NAME}"

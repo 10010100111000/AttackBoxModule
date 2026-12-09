@@ -49,10 +49,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add labs/trick/flags labs/trick/user_flag.txt labs/trick/root_flag.txt \
-            challenges/sql-injection/trick-payroll-records \
-            challenges/file-security/trick-file-disclosure \
-            challenges/startpoint/trick-marketing-access \
-            challenges/linux-privilege-escalation/trick-service-recovery
+            challenges/trick-payroll-records \
+            challenges/trick-file-disclosure \
+            challenges/trick-marketing-access \
+            challenges/trick-service-recovery
           if ! git diff --cached --quiet; then
             git commit -m "chore(trick): generate four Flags for $VERSION"
             git push origin "HEAD:$BRANCH"

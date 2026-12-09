@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "labs/base/**"
-      - "challenges/startpoint/base/**"
+      - "challenges/base/**"
       - "scripts/generate_base_release.py"
       - ".github/workflows/base-e2e.yml"
       - ".github/workflows/base-release.yml"
@@ -36,7 +36,7 @@ jobs:
           root = pathlib.Path("labs/base/root_flag.txt").read_text().strip()
           manifest_path = next(pathlib.Path("labs/base/flags/releases").glob("0.0.0-ci.*.json"))
           manifest = json.loads(manifest_path.read_text())
-          challenge = pathlib.Path("challenges/startpoint/base/Base.md").read_text()
+          challenge = pathlib.Path("challenges/base/Base.md").read_text()
           answers = re.findall(r'(?m)^answer:\s*"([^"]+)"$', challenge)
           pattern = r"TTP\{[a-z2-7]{16}\}"
           assert re.fullmatch(pattern, user) and re.fullmatch(pattern, root)

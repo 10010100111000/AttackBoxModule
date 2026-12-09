@@ -4,9 +4,9 @@ on:
   pull_request:
     paths:
       - "labs/bountyhunter/**"
-      - "challenges/startpoint/bountyhunter/**"
-      - "challenges/file-security/bountyhunter/**"
-      - "challenges/linux-privilege-escalation/bountyhunter/**"
+      - "challenges/bountyhunter/**"
+      - "challenges/bountyhunter-xml-external-entity/**"
+      - "challenges/bountyhunter-skytrain-eval/**"
       - "scripts/generate_bountyhunter_release.py"
       - ".github/workflows/bountyhunter-e2e.yml"
       - ".github/workflows/bountyhunter-release.yml"
@@ -47,9 +47,9 @@ jobs:
           assert (lab / "flags/user.txt").read_text().strip() == flags["user"]
           assert (lab / "flags/root.txt").read_text().strip() == flags["root"]
           expected = {
-              "challenges/startpoint/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
-              "challenges/file-security/bountyhunter/xml-external-entity.md": [flags["user"]],
-              "challenges/linux-privilege-escalation/bountyhunter/skytrain-eval.md": [flags["root"]],
+              "challenges/bountyhunter/BountyHunter.md": [flags["user"], flags["root"]],
+              "challenges/bountyhunter-xml-external-entity/xml-external-entity.md": [flags["user"]],
+              "challenges/bountyhunter-skytrain-eval/skytrain-eval.md": [flags["root"]],
           }
           for filename, answers_expected in expected.items():
               content = (root / filename).read_text()
