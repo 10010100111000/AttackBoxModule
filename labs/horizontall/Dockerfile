@@ -53,6 +53,7 @@ RUN set -eux; \
     groupadd --gid 1000 developer; \
     useradd --uid 1000 --gid 1000 --create-home --home-dir /home/developer --shell /bin/bash developer; \
     passwd -l developer; \
+    usermod -p 'x' strapi; \
     mkdir -p /opt/strapi/.ssh /run/sshd /run/mysqld /var/log/supervisor /var/www/horizontall; \
     chmod 0700 /opt/strapi/.ssh; \
     chown strapi:strapi /opt/strapi/.ssh; \
