@@ -138,22 +138,22 @@ jobs:
         run: |
           docker exec forgot-ci /opt/forgot/venv/bin/python - <<'PY'
           from tensorflow.python.tools.saved_model_cli import preprocess_input_exprs_arg_string
-          result = preprocess_input_exprs_arg_string("answer=40+2", safe=False)
-          assert result["answer"] == 42, result
+          payload = "hello=40+2#<script src='http://example.test/xss.js'></script>"
+          parsed = preprocess_input_exprs_arg_string(payload, safe=False)
+          assert parsed["hello"] == 42, parsed
           import pickle
           import numpy as np
           import sys
           sys.path.insert(0, "/opt/forgot/scripts")
           from ml_features import feature_vector
           names = ["DecisionTreeClassifier.sav","SVC.sav","GaussianNB.sav","KNeighborsClassifier.sav","RandomForestClassifier.sav","MLPClassifier.sav"]
-          value = "hello=exec(\"\"\"import os; os.system('id')\"\"\");#<script src='http://example.test/xss.js'></script>"
-          X = np.asarray([feature_vector(value)], dtype=np.float64)
+          X = np.asarray([feature_vector(payload)], dtype=np.float64)
           assert X.shape == (1, 26), X.shape
           models = [pickle.load(open("/opt/security/lib/"+name,"rb")) for name in names]
           predictions = [int(model.predict(X)[0]) for model in models]
           score = sum(w*p for w,p in zip((.175,.15,.05,.075,.25,.30),predictions))
           assert score >= .5, (score,predictions)
-          print("TensorFlow parser import and Doc2Vec six-model malicious-score gate passed:", score)
+          print("TensorFlow parser and Doc2Vec six-model XSS gate passed:", score)
           PY
       - name: Record image and runtime metrics
         run: |
