@@ -65,7 +65,7 @@ Each value is stored in `flags/releases/0.1.0.json` and mirrored to its declared
 - [CI #48360842517](https://github.com/10010100111000/AttackBoxModule/actions/runs/48360842517) passed the uninterrupted seven-Flag independent player path and the complete engineering workflow.
 - The same run passed normal business, real Chromium review and notice approval, lecturer course data isolation, target restart persistence, exact package revision checks, privilege-boundary smoke and vulnerable/patched PhpSpreadsheet controls.
 - Runtime image: 970,726,267 bytes uncompressed (about 918.3 MiB); steady-state target memory 576.6 MiB and 127 PIDs under the 2 GiB CI limit.
-- The branch has been synchronized with current main, preserving the newer Forgot research and curriculum changes. No PR has been created and no GHCR image has been published. Final merge-commit CI and PR review remain.
+- Guardian target acceptance is complete. PR #261 remains a draft delivery artifact; no GHCR image has been published.
 
 
 ## Documentation and main synchronization

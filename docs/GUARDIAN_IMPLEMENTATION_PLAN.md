@@ -133,7 +133,7 @@ The current design has seven candidate milestones, each tied to an actual object
 | mark | `/home/mark/mark.txt` | Cross the real sudo/Python import write boundary and become mark |
 | Root | `/root/root.txt` | Use the reconstructed safeapache2ctl behavior and actual Apache module loading to reach target-container UID 0 |
 
-All seven milestones have now passed independent player-side retrieval in CI #48241833850. Keep a stage only while its corresponding route, object or OS boundary remains real and the exact Manifest value is obtainable through the player's network-facing interaction. If a candidate is artificial, redundant or collapses into another boundary, change or remove it rather than adding a fake endpoint. Additional stages may be added if real, distinct boundaries emerge.
+All seven milestones have now passed independent player-side retrieval in CI #48360842517. Keep a stage only while its corresponding route, object or OS boundary remains real and the exact Manifest value is obtainable through the player's network-facing interaction. If a candidate is artificial, redundant or collapses into another boundary, change or remove it rather than adding a fake endpoint. Additional stages may be added if real, distinct boundaries emerge.
 
 Use one versioned manifest for all active values. The target initialization must place each flag in its declared storage location; database-seeded flags must be written by the normal seed path. All Challenge Quiz answers that refer to a flag must use the exact same versioned value. Rebuilding and restarting a release must not rotate values. Never generate flags at runtime through Worker.
 
