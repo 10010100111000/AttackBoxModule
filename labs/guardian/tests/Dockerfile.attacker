@@ -10,6 +10,7 @@ WORKDIR /tests
 COPY tests/smoke.py /tests/smoke.py
 COPY tests/player-privilege-e2e.py /tests/player-privilege-e2e.py
 COPY tests/player-xss-browser-e2e.py /tests/player-xss-browser-e2e.py
+COPY tests/player-fullchain-e2e.py /tests/player-fullchain-e2e.py
 COPY tests/lecturer-scope-smoke.py /tests/lecturer-scope-smoke.py
 COPY tests/wordlist-mini.txt /tests/wordlist-mini.txt
 COPY flags/releases/0.1.0.json /tests/manifest.json
