@@ -25,7 +25,7 @@ title: 取得应用服务账户的 Flag
 kind: flag
 prompt: |
   提交上一阶段取得的完整 User Flag。
-answer: "TTP{replace-with-generated-release-flag}"
+answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
 
@@ -34,6 +34,6 @@ title: 取得系统管理员的 Flag
 kind: flag
 prompt: |
   利用仅监听本机的 Laravel 服务取得 Root 权限，并提交 Root Flag。
-answer: "TTP{replace-with-generated-release-flag}"
+answer: "TTP{ybgllcito7riarc5}"
 match: trim
 ~~~

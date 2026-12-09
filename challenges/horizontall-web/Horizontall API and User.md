@@ -25,6 +25,6 @@ title: 取得应用服务账户的 Flag
 kind: flag
 prompt: |
   取得 Strapi 应用服务账户的执行权限，并提交该账户可读取的完整 User Flag。
-answer: "TTP{replace-with-generated-release-flag}"
+answer: "TTP{o7hj2vairvcsl52q}"
 match: trim
 ~~~
