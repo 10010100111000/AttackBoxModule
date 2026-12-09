@@ -98,7 +98,7 @@ def allowed_url(value):
 @login_required
 def escalate():
  if request.method=="POST":
-  to=request.form.get("to","Admin"); link=request.form.get("link","").strip(); reason=request.form.get("reason","").strip(); issue=request.form.get("issue","").strip()
+  to=current_user(); issue=request.form.get("issue","").strip(); link=request.form.get("link","").strip(); reason=request.form.get("reason","").strip()
   if not allowed_url(link): flash("This request can't be reviewed since the issue link is flagged","error")
   elif not reason or not issue: flash("Please provide both a reason and an issue description.","error")
   else:
