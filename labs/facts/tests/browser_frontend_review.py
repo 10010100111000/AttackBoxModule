@@ -46,7 +46,6 @@ def main():
         home_text = page.locator("body").inner_text()
         assert "Curiosity, one fact at a time" in home_text
         assert "Contributor login" in home_text and "Create an account" in home_text
-        assert "Contributor login" in home_text and "Create an account" in home_text
         assert "MY BUNKER" not in home_text
         assert "Madrid, Spain" not in home_text
         assert "Dribbble" not in home_text and "About Theme" not in home_text
@@ -78,7 +77,7 @@ def main():
         register.locator('input[name="user[username]"]').fill(username)
         register.locator('input[name="user[password]"]').fill(password)
         register.locator('input[name="user[password_confirmation]"]').fill(password)
-        register.locator('button[type="submit"]').click()
+        register.locator('button[type="submit"], input[type="submit"]').first.click()
         page.wait_for_url("**/admin/login")
         checks.append("Normal CMS account registration succeeds")
         page.screenshot(path=str(OUT / "facts-registration.png"), full_page=True)
@@ -86,7 +85,7 @@ def main():
         login = page.locator("form#login_user")
         login.locator('input[name="user[username]"]').fill(username)
         login.locator('input[name="user[password]"]').fill(password)
-        login.locator('button[type="submit"]').click()
+        login.locator('button[type="submit"], input[type="submit"]').first.click()
         page.wait_for_url("**/admin/dashboard")
         assert page.locator("body").inner_text().strip()
         page.screenshot(path=str(OUT / "facts-user-dashboard.png"), full_page=True)
