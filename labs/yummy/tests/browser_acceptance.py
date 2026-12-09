@@ -11,6 +11,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 checks = []
 errors = []
 expected_download_paths = set()
+expected_download_prefixes = set()
 
 
 def passed(condition, description):
@@ -36,7 +37,7 @@ def main():
             if not request.url.startswith(BASE):
                 return
             path = urlsplit(request.url).path
-            if path in expected_download_paths:
+            if path in expected_download_paths or any(path.startswith(prefix) for prefix in expected_download_prefixes):
                 return
             errors.append("requestfailed: " + request.url)
 
@@ -191,6 +192,10 @@ def main():
         reminder = page.locator('a[href^="/reminder/"]').first
         reminder_path = urlsplit(reminder.get_attribute("href")).path
         expected_download_paths.add(reminder_path)
+        # Chromium reports the final attachment navigation as requestfailed after
+        # handing it to the download manager. HTTP 4xx/5xx remain checked below,
+        # and expect_download plus the file-content assertion prove the download.
+        expected_download_prefixes.add("/export/")
         with page.expect_download() as download_info:
             reminder.click()
         download = download_info.value
