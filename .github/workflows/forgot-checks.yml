@@ -47,6 +47,7 @@ jobs:
           set -euo pipefail
           python -m json.tool labs/forgot/writeup-challenges.json >/dev/null
           python -m json.tool labs/forgot/flags/releases/0.1.0.json >/dev/null
+          python labs/forgot/tests/manifest_check.py
       - name: Check required build inputs
         run: |
           set -euo pipefail
