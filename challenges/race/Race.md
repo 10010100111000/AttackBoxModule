@@ -24,6 +24,7 @@ prompt: |
   提交 Race 主机普通 Linux 用户阶段对应的完整 Flag。
 answer: "TTP{rgusffnyyueeiuan}"
 match: trim
+hint: 获得应用侧访问后，继续观察主机上与站点相关的服务和账户信息。
 ~~~
 
 ~~~quiz
@@ -33,4 +34,5 @@ prompt: |
   提交 Race 主机系统管理员阶段对应的完整 Flag。
 answer: "TTP{2fzmyk7kplrknl4l}"
 match: trim
+hint: 关注系统维护任务对文件的检查与后续使用是否始终针对同一个对象。
 ~~~
