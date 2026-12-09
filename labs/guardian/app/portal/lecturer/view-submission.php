@@ -18,6 +18,11 @@ $stmt->execute($params);
 $submission = $stmt->fetch();
 if (!$submission) { http_response_code(404); exit('Submission not found'); }
 $file = $config['upload_dir'] . '/' . $submission['attachment_name'];
+if (!is_file($file)) { http_response_code(404); exit('Submission file not found'); }
+if ($submission['status'] === 'submitted') {
+    $review = $pdo->prepare("UPDATE submissions SET status='reviewed' WHERE submission_id=? AND status='submitted'");
+    $review->execute([$id]);
+}
 $extension = strtolower(pathinfo($submission['attachment_name'], PATHINFO_EXTENSION));
 renderHeader('Document Preview');
 ?>
