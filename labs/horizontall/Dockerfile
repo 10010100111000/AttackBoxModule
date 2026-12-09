@@ -3,7 +3,6 @@
 FROM node:12.22.5-bullseye AS strapi-build
 ENV CI=true npm_config_audit=false npm_config_fund=false
 WORKDIR /build/strapi
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 && rm -rf /var/lib/apt/lists/*
 COPY strapi/package.json ./package.json
 RUN npm install --production --no-audit --no-fund
 COPY strapi/ ./
