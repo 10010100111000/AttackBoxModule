@@ -92,11 +92,8 @@ jobs:
       - name: Run lecturer course data-isolation regression
         run: docker run --rm --network guardian-ci -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/lecturer-scope-smoke.py
 
-      - name: Run independent stored-XSS browser execution smoke
-        run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/player-xss-browser-e2e.py
-
-      - name: Run independent Mark and Root player E2E
-        run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/player-privilege-e2e.py
+      - name: Run independent seven-Flag player E2E
+        run: docker run --rm --network guardian-ci --network-alias a -e GUARDIAN_DOMAIN ttp-guardian-attacker:ci python3 /tests/player-fullchain-e2e.py
 
       - name: Restart target and verify persistent initialization
         run: |
