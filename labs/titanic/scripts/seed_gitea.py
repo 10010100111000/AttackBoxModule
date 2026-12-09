@@ -39,7 +39,7 @@ def push(name,description,populate,private=False):
         env["GIT_TERMINAL_PROMPT"]="0"
         git(["git","init","--initial-branch=main"],work,env)
         git(["git","config","user.name",USER],work,env)
-        git(["git","config","user.email","developer@titanic.htb"],work,env)
+        git(["git","config","user.email","developer@titanic.trytopwn.test"],work,env)
         git(["git","add","-A"],work,env)
         git(["git","commit","-m","Initial project snapshot"],work,env)
         refs=subprocess.run(["git","ls-remote",remote],env=env,check=True,capture_output=True,text=True)
