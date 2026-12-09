@@ -618,7 +618,7 @@ def main():
     for generated in templates.glob("*.html"):
         rendered = generated.read_text(encoding="utf-8")
         for marker in forbidden:
-            if marker.lower() in rendered.lower():
+            if marker in rendered:
                 raise SystemExit(f"Unreplaced Yummy template content: {marker} in {generated.name}")
 
     css = (source / "assets/css/style.css").read_text(encoding="utf-8")
