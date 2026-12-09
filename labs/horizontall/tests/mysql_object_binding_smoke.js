@@ -1,15 +1,18 @@
 'use strict';
 
-// Non-exploit diagnostic: inspect how the exact mysqljs driver used by this
-// Strapi build escapes an ordinary JavaScript object. No reset request is sent.
-const mysql = require('/opt/strapi/myapi/node_modules/mysql');
-const escaped = mysql.escape({ probe: 1 });
-const tick = String.fromCharCode(96);
-const expected = tick + 'probe' + tick + ' = 1';
+// Exercise Knex 0.19.5's actual binding escaper used by the Bookshelf/MySQL
+// adapter. This is a diagnostic only: it does not call the reset endpoint.
+const { makeEscape } = require('/opt/strapi/myapi/node_modules/knex/lib/query/string');
+const escape = makeEscape();
+
+const comparisonObject = {};
+comparisonObject[String.fromCharCode(36) + 'gt'] = 0;
+const escaped = escape(comparisonObject);
+const expected = "'" + JSON.stringify(comparisonObject) + "'";
 
 if (escaped !== expected) {
-  throw new Error('Unexpected mysql object escaping: ' + escaped);
+  throw new Error('Unexpected Knex object binding: ' + escaped);
 }
 
-console.log('mysqljs 2.18.1 object binding is escaped as a SQL assignment fragment:', escaped);
-console.log('MongoDB comparison operators are not interpreted by this SQL driver.');
+console.log('Knex 0.19.5 binds the JSON object as a quoted string:', escaped);
+console.log('The object is not passed to MySQL as a MongoDB comparison operator.');

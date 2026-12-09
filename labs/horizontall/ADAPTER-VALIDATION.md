@@ -15,7 +15,7 @@ The common public demonstration uses a MongoDB-style comparison object. This rec
 - mysqljs 2.18.1
 - MariaDB 10.5
 
-In this stack, the MySQL driver escapes a plain JavaScript object into a SQL assignment fragment. MongoDB operators such as $gt are not native operators in this SQL query path.
+In this stack, Knex 0.19.5 applies its own binding escaper before mysqljs receives the query. Knex serializes a plain JavaScript object with JSON.stringify and quotes it as a string value. The object is not interpreted as a MongoDB comparison operator. The earlier diagnostic incorrectly called mysqljs.escape directly; that is not the binding path used by Knex.
 
 ## What is proven
 
@@ -24,7 +24,7 @@ In this stack, the MySQL driver escapes a plain JavaScript object into a SQL ass
 - The app is configured for Bookshelf/MySQL, not Mongoose/MongoDB.
 - The bootstrap no longer pre-seeds a known reset token.
 - An ordinary invalid string token is rejected.
-- A benign driver diagnostic checks how mysqljs escapes an ordinary object value.
+- A benign diagnostic now calls Knex 0.19.5 makeEscape directly and verifies the actual object-binding representation.
 
 ## What is not proven
 
