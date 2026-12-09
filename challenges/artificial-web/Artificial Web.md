@@ -25,16 +25,18 @@ lab: artificial
 title: 获取模型服务的会话密钥 Flag
 kind: flag
 prompt: |
-  通过模型平台取得服务端执行能力，提交应用会话签名密钥中对应的完整 Flag。
+  提交模型平台 Web 服务阶段对应的完整 Flag。
 answer: "TTP{6wpa7ep77c3236an}"
 match: trim
+hint: 先熟悉模型上传、推理和账户管理的正常流程，留意用户提交内容在服务端如何被处理。
 ```
 
 ```quiz
 title: 获取应用数据库记录中的 Flag
 kind: flag
 prompt: |
-  检查应用 SQLite 数据库中的模型审阅账户及其关联记录，提交其中对应的完整 Flag。
+  提交应用数据访问阶段对应的完整 Flag。
 answer: "TTP{e7mkutjzyfgj5ugv}"
 match: trim
+hint: 从正常业务中观察应用保存的账户和模型资料，留意不同数据之间的关联。
 ```
