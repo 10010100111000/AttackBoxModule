@@ -81,7 +81,7 @@ jobs:
             if docker exec forgot-ci grep -q 'GET /reset?token=' /tmp/forgot-reset-callback.log; then break; fi
             sleep 1
           done
-          reset_path="$(docker exec forgot-ci sed -n 's/.*"GET \\(\\/reset?token=[^ ]*\\) HTTP\\/.*/\\1/p' /tmp/forgot-reset-callback.log | tail -n 1)"
+          reset_path="$(docker exec forgot-ci sed -n 's/.*"GET \(\/reset?token=[^ ]*\) HTTP\/.*/\1/p' /tmp/forgot-reset-callback.log | tail -n 1)"
           test -n "$reset_path"
           curl -fsS -H 'Host: forgot.htb' -X POST \
             --data-urlencode 'password=not-known-to-player' \
