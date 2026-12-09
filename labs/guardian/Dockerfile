@@ -35,10 +35,17 @@ RUN gcc -O2 -Wall -Wextra -Werror -fPIE -pie -fstack-protector-strong -D_FORTIFY
 
 FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb AS php-build
 ENV DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN set -eux; \
+    for attempt in 1 2 3 4; do \
+      rm -rf /var/lib/apt/lists/*; \
+      if apt-get -o Acquire::Retries=3 update; then break; fi; \
+      if [ "$attempt" -eq 4 ]; then exit 1; fi; \
+      sleep 5; \
+    done; \
+    apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
       ca-certificates composer git unzip \
-      php8.1-cli php8.1-mysql php8.1-xml php8.1-zip php8.1-gd php8.1-mbstring \
- && rm -rf /var/lib/apt/lists/*
+      php8.1-cli php8.1-mysql php8.1-xml php8.1-zip php8.1-gd php8.1-mbstring; \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /build/portal
 COPY app/portal/composer.json ./composer.json
 COPY app/portal/composer.lock ./composer.lock
@@ -55,8 +62,15 @@ RUN php /tmp/phpspreadsheet-vulnerable-control.php
 
 FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb AS browser-build
 ENV DEBIAN_FRONTEND=noninteractive PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python3-pip binutils ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    for attempt in 1 2 3 4; do \
+      rm -rf /var/lib/apt/lists/*; \
+      if apt-get -o Acquire::Retries=3 update; then break; fi; \
+      if [ "$attempt" -eq 4 ]; then exit 1; fi; \
+      sleep 5; \
+    done; \
+    apt-get -o Acquire::Retries=3 install -y --no-install-recommends python3 python3-venv python3-pip binutils ca-certificates; \
+    rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv --without-pip /opt/guardian-venv \
  && python3 -m pip install --no-cache-dir --target=/opt/guardian-venv/lib/python3.10/site-packages playwright==1.50.0 \
  && PYTHONPATH=/opt/guardian-venv/lib/python3.10/site-packages python3 -m playwright install --only-shell chromium \
@@ -72,7 +86,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PATH=/usr/local/mysql/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
     PYTHONUNBUFFERED=1
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN set -eux; \
+    for attempt in 1 2 3 4; do \
+      rm -rf /var/lib/apt/lists/*; \
+      if apt-get -o Acquire::Retries=3 update; then break; fi; \
+      if [ "$attempt" -eq 4 ]; then exit 1; fi; \
+      sleep 5; \
+    done; \
+    apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
       apache2 libapache2-mod-php8.1 \
       php8.1-cli php8.1-mysql php8.1-xml php8.1-zip php8.1-gd php8.1-mbstring \
       openssh-server sudo cron git curl ca-certificates tini procps \
@@ -81,8 +102,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libnss3 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libx11-xcb1 libxcomposite1 libxdamage1 \
       libxfixes3 libxrandr2 libgbm1 libasound2 libxkbcommon0 libgtk-3-0 libdrm2 libxshmfence1 \
       libpango-1.0-0 libcairo2 libcups2 libdbus-1-3 libglib2.0-0 libfontconfig1 libfreetype6 \
-      libharfbuzz0b libxext6 libxrender1 libxcb1 libxau6 libxdmcp6 \
- && rm -rf /var/lib/apt/lists/*
+      libharfbuzz0b libxext6 libxrender1 libxcb1 libxau6 libxdmcp6; \
+    rm -rf /var/lib/apt/lists/*
 COPY --from=native-build /opt/mysql /usr/local/mysql
 COPY --from=native-build /usr/local/bin/gitea /usr/local/bin/gitea
 COPY --from=native-build /usr/local/bin/safeapache2ctl /usr/local/bin/safeapache2ctl
