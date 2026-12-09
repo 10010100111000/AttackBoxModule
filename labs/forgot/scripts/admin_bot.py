@@ -11,7 +11,7 @@ DB = {
     "user": "diego",
     "password": "dCb#1!x0%gjq",
 }
-BASE_URL = "http://forgot.htb"
+BASE_URL = "http://forgot.trytopwn.test"
 ADMIN_USERNAME = "admin"
 ADMIN_PASSWORD = "dCvbgFh345_368352c@!"
 
@@ -35,7 +35,7 @@ def is_helpdesk_link(url):
     parsed = urlparse(url)
     return (
         parsed.scheme == "http"
-        and parsed.hostname in {"forgot.htb", "127.0.0.1", "localhost"}
+        and parsed.hostname in {"forgot.trytopwn.test", "127.0.0.1", "localhost"}
         and parsed.port is None
     )
 
