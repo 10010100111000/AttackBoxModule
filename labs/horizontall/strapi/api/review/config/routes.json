@@ -2,7 +2,7 @@
   "routes": [
     {
       "method": "GET",
-      "path": "/",
+      "path": "/reviews",
       "handler": "Review.find",
       "config": {
         "auth": false,
@@ -11,7 +11,7 @@
     },
     {
       "method": "GET",
-      "path": "/:id",
+      "path": "/reviews/:id",
       "handler": "Review.findOne",
       "config": {
         "auth": false,

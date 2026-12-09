@@ -28,9 +28,9 @@ if version != "3.0.0-beta.17.4":
 
 # The default public role must not gain blanket access to all content types.
 # A 403 on the ungranted collection is an expected authorization boundary.
-status, _ = get("/users", "api-prod.horizontall.test")
+status, body = get("/users", "api-prod.horizontall.test")
 if status != 403:
-    raise SystemExit(f"Unexpected unauthenticated users API status: HTTP {status}")
+    raise SystemExit(f"Expected the real users-permissions route to deny anonymous enumeration, got HTTP {status}: {body[:300]}")
 
 status, body = get("/", "horizontall.test")
 if status != 200 or "horizontall" not in body.lower():
@@ -47,8 +47,10 @@ if status != 200 or "body{" not in stylesheet:
     raise SystemExit("Public stylesheet failed")
 
 status, reviews = get("/reviews", "api-prod.horizontall.test")
-if status != 200 or not isinstance(json.loads(reviews), list):
-    raise SystemExit(f"Public Strapi reviews API failed: HTTP {status}")
+if status != 200:
+    raise SystemExit(f"Public Strapi reviews API failed: HTTP {status}: {reviews[:300]}")
+if not isinstance(json.loads(reviews), list):
+    raise SystemExit(f"Public Strapi reviews API did not return a JSON list: {reviews[:300]}")
 
 status, admin_page = get("/admin/", "api-prod.horizontall.test")
 if status != 200 or "<html" not in admin_page.lower():
