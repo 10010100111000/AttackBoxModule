@@ -599,7 +599,7 @@
         "queue_order": null,
         "product_fit": "high",
         "implementation_risk": "medium",
-        "selection_note": "PR #252 merged into main as 015577c250e6fb9639e070320793c1dcb0844ae7 and published a historical Web-only image. The full-chain extension now passes CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b; it remains pending a consolidated PR and new image publication.",
+        "selection_note": "PR #252 remains the historical Web-only 0.1.0 release. The full-chain extension was merged via PR #258 (merge commit c6492af8901807155d5f7e606b0932a0a6b0f912); final PR-head player E2E #47932664903 passed on b4676113af94ca5e87661869ae760037f812d7d2, and main GHCR publication #47978302542 pushed the 1.0.0 latest and immutable tags.",
         "tags": [
           "ubuntu",
           "spring-boot",
@@ -623,11 +623,18 @@
           "auth-bypass"
         ],
         "writeup_url": "https://0xdf.gitlab.io/2026/03/30/htb-principal.html",
-        "note": "PR #252 remains the historical Web-only main release. The branch lab/htb-principal-full-chain now adds real OpenSSH and SSH CA privilege escalation, three distinct Flags/Challenges, desktop Chromium smoke, restart replay and a patched pac4j-jwt 6.3.3 control; all passed in CI #47927972017. The full-chain extension is not yet merged or published.",
+        "note": "Completed full-chain HTB Principal release. PR #252 remains the historical Web-only 0.1.0 image; PR #258 adds the real OpenSSH User and SSH CA Root stages and is merged to main. Final three-Flag player E2E, desktop Chromium, restart replay and pac4j-jwt 6.3.3 patched control passed. GHCR: principal-latest and principal-sha-c6492af89018; digest sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476.",
         "merge_status": "merged_main_ghcr_published",
-        "full_chain_extension_status": "e2e_passed_pending_merge",
-        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47927972017",
-        "full_chain_extension_commit": "dcd63b29eae80d96b58b1e0009bc3055cbd3386b"
+        "full_chain_extension_status": "merged_main_ghcr_published",
+        "full_chain_extension_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903",
+        "full_chain_extension_commit": "b4676113af94ca5e87661869ae760037f812d7d2",
+        "full_chain_extension_pr": "https://github.com/10010100111000/AttackBoxModule/pull/258",
+        "full_chain_extension_merge_commit": "c6492af8901807155d5f7e606b0932a0a6b0f912",
+        "full_chain_extension_publish_evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542",
+        "full_chain_extension_release_version": "1.0.0",
+        "full_chain_extension_image_latest": "ghcr.io/10010100111000/attackbox-labs:principal-latest",
+        "full_chain_extension_image_immutable": "ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018",
+        "full_chain_extension_image_digest": "sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476"
       },
       {
         "id": "browsed",
@@ -13650,15 +13657,5 @@
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
   "selected_next_new_lab": "forgot",
-  "active_lab": {
-    "id": "principal",
-    "branch": "lab/htb-principal-full-chain",
-    "status": "e2e_passed_pending_merge",
-    "challenges": [
-      "principal-jwt-auth",
-      "principal-ssh-foothold",
-      "principal-ssh-ca-root"
-    ],
-    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Awaiting one consolidated PR; no new image has been published."
-  }
+  "active_lab": null
 }
