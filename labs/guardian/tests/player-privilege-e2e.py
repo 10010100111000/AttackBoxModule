@@ -255,7 +255,7 @@ def main() -> None:
     )
     check(chat.status_code == 200 and FLAGS["chat_idor"] in chat.text,
           "player retrieves the exact Chat IDOR Flag")
-    gitea_match = re.search(r"password for Gitea:\\s*([^<\\s]+)", chat.text, re.IGNORECASE)
+    gitea_match = re.search(r"password for Gitea:\s*([^<\s]+)", chat.text, re.IGNORECASE)
     check(gitea_match is not None, "Chat IDOR reveals the Gitea credential")
     password = recover_jamil_password(gitea_match.group(1))
     run_privilege_stages(password)
