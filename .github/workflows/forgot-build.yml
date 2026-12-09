@@ -1,14 +1,22 @@
-name: Forgot target build and smoke
+name: Forgot full target acceptance
+
 on:
-  push:
-    branches: [lab/htb-forgot]
+  pull_request:
+    branches: [main]
     paths:
-      - "labs/forgot/**"
+      - "labs/forgot/.dockerignore"
+      - "labs/forgot/Dockerfile"
+      - "labs/forgot/requirements.txt"
+      - "labs/forgot/app/**"
+      - "labs/forgot/config/**"
+      - "labs/forgot/scripts/**"
+      - "labs/forgot/tests/**"
+      - "labs/forgot/flags/**"
       - ".github/workflows/forgot-build.yml"
   workflow_dispatch:
 
 concurrency:
-  group: forgot-${{ github.ref }}
+  group: forgot-full-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:

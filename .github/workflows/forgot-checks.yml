@@ -1,0 +1,52 @@
+name: Forgot fast checks
+
+on:
+  push:
+    branches: [lab/htb-forgot]
+    paths:
+      - "labs/forgot/.dockerignore"
+      - "labs/forgot/Dockerfile"
+      - "labs/forgot/requirements.txt"
+      - "labs/forgot/app/**"
+      - "labs/forgot/config/**"
+      - "labs/forgot/scripts/**"
+      - "labs/forgot/tests/**"
+      - "labs/forgot/flags/**"
+      - "labs/forgot/writeup-challenges.json"
+      - ".github/workflows/forgot-checks.yml"
+
+concurrency:
+  group: forgot-fast-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m compileall -q labs/forgot/app labs/forgot/scripts labs/forgot/tests
+      - name: Check shell syntax
+        run: |
+          set -euo pipefail
+          bash -n labs/forgot/scripts/entrypoint.sh
+          bash -n labs/forgot/scripts/healthcheck.sh
+      - name: Check JSON files
+        run: |
+          set -euo pipefail
+          python -m json.tool labs/forgot/writeup-challenges.json >/dev/null
+          python -m json.tool labs/forgot/flags/releases/0.1.0.json >/dev/null
+      - name: Check required build inputs
+        run: |
+          set -euo pipefail
+          test -s labs/forgot/Dockerfile
+          test -s labs/forgot/requirements.txt
+          test -s labs/forgot/flags/user.txt
+          test -s labs/forgot/flags/root.txt
