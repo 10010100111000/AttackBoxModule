@@ -10,6 +10,7 @@ OUT = Path(os.environ.get("ARTIFACT_DIR", "artifacts"))
 OUT.mkdir(parents=True, exist_ok=True)
 checks = []
 errors = []
+expected_download_paths = set()
 
 
 def passed(condition, description):
@@ -31,12 +32,15 @@ def main():
         )
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append("pageerror: " + str(error)))
-        page.on(
-            "requestfailed",
-            lambda request: errors.append("requestfailed: " + request.url)
-            if request.url.startswith(BASE)
-            else None,
-        )
+        def record_request_failure(request):
+            if not request.url.startswith(BASE):
+                return
+            path = urlsplit(request.url).path
+            if path in expected_download_paths:
+                return
+            errors.append("requestfailed: " + request.url)
+
+        page.on("requestfailed", record_request_failure)
 
         def check_response(response):
             if not response.url.startswith(BASE) or response.status < 400:
@@ -185,9 +189,12 @@ def main():
         passed(True, "Reservation is persisted and visible to its owner")
 
         reminder = page.locator('a[href^="/reminder/"]').first
+        reminder_path = urlsplit(reminder.get_attribute("href")).path
+        expected_download_paths.add(reminder_path)
         with page.expect_download() as download_info:
             reminder.click()
         download = download_info.value
+        expected_download_paths.discard(reminder_path)
         calendar = Path(download.path()).read_text(encoding="utf-8")
         passed(
             download.suggested_filename.endswith(".ics")
