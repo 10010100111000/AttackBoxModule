@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: crossfit-independent-e2e
+  group: crossfit-independent-e2e-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
