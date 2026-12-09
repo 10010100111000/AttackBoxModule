@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "challenges": {
+    "guardian": [
+      "chat-id-or",
+      "lecturer-session",
+      "admin-csrf",
+      "php-filter-chain",
+      "ssh-user",
+      "python-import",
+      "apache-root"
+    ]
+  }
+}
