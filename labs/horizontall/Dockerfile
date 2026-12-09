@@ -15,7 +15,7 @@ RUN composer create-project --no-interaction --no-install --no-scripts --prefer-
 COPY laravel/ /build/laravel/
 RUN composer config platform.php 7.4.22 \
  && composer remove --dev facade/ignition --no-update --no-scripts --no-interaction \
- && composer require --no-update --no-scripts --no-interaction laravel/framework:8.43.0 facade/ignition:2.5.1 \
+ && composer require --no-update --no-scripts --no-interaction laravel/framework:8.43.0 facade/ignition:2.5.1 monolog/monolog:2.7.0 \
  && composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
 RUN printf '%s\n' \
     'APP_NAME=Horizontall' \
@@ -33,7 +33,8 @@ RUN printf '%s\n' \
     'CACHE_DRIVER=file' \
     'SESSION_DRIVER=file' \
     'QUEUE_CONNECTION=sync' > .env \
- && grep -A2 '"name": "facade/ignition"' composer.lock | grep -F '"version": "2.5.1"'
+ && grep -A2 '"name": "facade/ignition"' composer.lock | grep -F '"version": "2.5.1"' \
+ && grep -A2 '"name": "monolog/monolog"' composer.lock | grep -F '"version": "2.7.0"'
 
 FROM php:7.4.22-cli-bullseye AS runtime
 ENV DEBIAN_FRONTEND=noninteractive NODE_ENV=development
@@ -96,6 +97,7 @@ RUN set -eux; \
     php artisan package:discover --ansi; \
     php artisan --version | grep -F 'Laravel Framework 8.43.0'; \
     grep -A2 '"name": "facade/ignition"' composer.lock | grep -F '"version": "2.5.1"'; \
+    grep -A2 '"name": "monolog/monolog"' composer.lock | grep -F '"version": "2.7.0"'; \
     nginx -t; \
     ssh-keygen -A; \
     /usr/sbin/sshd -t; \

@@ -43,6 +43,7 @@ The original Laravel source tree was not publicly available. This Lab uses the g
 | Laravel | 8.43.0 | Original observed framework version |
 | PHP | 7.4.22 | Matches one primary target observation |
 | Ignition | 2.5.1 | Exact vulnerable package line |
+| Monolog | 2.7.0 | Explicit compatibility pin for the intended PHAR gadget chain; checked against the generated Composer lock |
 | Base OS | Debian 11 Bullseye | Packaging deviation from original Ubuntu 18.04 |
 | Nginx / OpenSSH | Debian Bullseye packages | Newer distro package versions; not the vulnerability source |
 | Public frontend | Original site: Vue.js | Lightweight HTML/CSS/JS reconstruction; preserves the API-host discovery clue but is not a byte-for-byte Vue build |

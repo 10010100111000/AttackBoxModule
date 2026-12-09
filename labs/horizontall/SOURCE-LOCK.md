@@ -61,6 +61,7 @@
 - The original application is in debug mode and the Laravel service runs as root.
 - Vulnerability: CVE-2021-3129, caused by vulnerable Ignition solution file operations and PHAR deserialization.
 - Affected Ignition versions include `2.5.0` through versions before `2.5.2`; target `facade/ignition 2.5.1`.
+- Monolog is pinned to `2.7.0`. The Composer resolver otherwise selected `2.11.1`, which is outside the compatibility range of the selected PHPGGC `Monolog/RCE1` gadget chain. The lockfile is checked during both build and runtime image assembly.
 - NVD: https://nvd.nist.gov/vuln/detail/CVE-2021-3129
 - GitHub advisory: https://github.com/advisories/GHSA-4qwp-7c67-jmcc
 - Original Laravel source tree was not independently available. The reconstruction uses the genuine Laravel 8.43.0 framework and genuine Ignition 2.5.1 package, plus a minimal profile view that reproduces the observed debug disclosure. It does not claim byte-for-byte identity with the unavailable source.
