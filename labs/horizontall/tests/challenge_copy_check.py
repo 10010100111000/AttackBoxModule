@@ -38,46 +38,64 @@ FORBIDDEN = (
 
 def main() -> None:
     declared = MAPPING["challenges"]
+
     for challenge_id, path in CHALLENGES.items():
         text = path.read_text(encoding="utf-8")
         lowered = text.casefold()
         leaked = [term for term in FORBIDDEN if term.casefold() in lowered]
         if leaked:
-            raise SystemExit(f"{path}: public copy contains solution-path terms: {', '.join(leaked)}")
+            raise SystemExit(
+                f"{path}: public copy contains solution-path terms: {', '.join(leaked)}"
+            )
 
         quiz_blocks = re.findall(r"~~~quiz\s*\n(.*?)\n~~~", text, flags=re.S)
         expected_ids = declared.get(challenge_id)
+        expected_hints = EXPECTED_HINTS[challenge_id]
+
         if expected_ids is None:
             raise SystemExit(f"Missing flag mapping for {challenge_id}")
         if len(quiz_blocks) != len(expected_ids):
             raise SystemExit(
                 f"{path}: expected {len(expected_ids)} quiz blocks, found {len(quiz_blocks)}"
             )
+        if len(quiz_blocks) != len(expected_hints):
+            raise SystemExit(
+                f"{path}: expected {len(expected_hints)} approved hints, found {len(quiz_blocks)} quiz blocks"
+            )
 
         answers = []
         for index, block in enumerate(quiz_blocks):
-            prompt = re.search(r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)", block)
-            answer = re.search(r'(?m)^answer:\s*"([^"]+)"\s*
-        expected_answers = [FLAG_IDS[name] for name in expected_ids]
-        if answers != expected_answers:
-            raise SystemExit(f"{path}: quiz answers do not match the declared Flag mapping")
+            prompt_match = re.search(
+                r"(?ms)^prompt:\s*\|\s*\n(.*?)(?=^answer:)",
+                block,
+            )
+            answer_line = next(
+                (line for line in block.splitlines() if line.startswith("answer:")),
+                None,
+            )
+            answer_match = (
+                re.fullmatch(r'answer:\s*"([^"]+)"\s*', answer_line)
+                if answer_line is not None
+                else None
+            )
 
-    print("Challenge copy is neutral; all multi-Flag quiz answers match the release manifest.")
-
-
-if __name__ == "__main__":
-    main()
-, block)
-            if not prompt or not answer:
+            if prompt_match is None or answer_match is None:
                 raise SystemExit(f"{path}: malformed flag quiz")
-            expected_prompt = "提交本阶段要求的 Flag。\n  " + EXPECTED_HINTS[challenge_id][index]
-            if prompt.group(1).strip() != expected_prompt:
-                raise SystemExit(f"{path}: quiz prompt is missing its approved subtle hint or contains extra solution detail")
-            answers.append(answer.group(1))
+
+            expected_prompt = "提交本阶段要求的 Flag。\n  " + expected_hints[index]
+            if prompt_match.group(1).strip() != expected_prompt:
+                raise SystemExit(
+                    f"{path}: quiz {index + 1} is missing its approved subtle hint "
+                    "or contains extra solution detail"
+                )
+
+            answers.append(answer_match.group(1))
 
         expected_answers = [FLAG_IDS[name] for name in expected_ids]
         if answers != expected_answers:
-            raise SystemExit(f"{path}: quiz answers do not match the declared Flag mapping")
+            raise SystemExit(
+                f"{path}: quiz answers do not match the declared Flag mapping"
+            )
 
     print("Challenge copy is neutral; all multi-Flag quiz answers match the release manifest.")
 
