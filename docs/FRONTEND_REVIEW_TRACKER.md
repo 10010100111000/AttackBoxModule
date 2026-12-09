@@ -104,10 +104,11 @@ This tracker separates completed work from partial evidence rather than counting
 - **Crossfit** — public IronPulse gym routes, primary navigation, contact form, membership enquiry and journal comments. The desktop job also verifies that the internal FTP account portal and development-test vhost deny external access. No vulnerability payload is run in the normal UI review.
 - **OverGraph** — public portal, GraphQL explorer, registration-code request/invalid-code states, normal seeded-administrator login, profile persistence with original values restored, assigned tasks, inbox, admin notice create/delete, reports, uploads and media management. The UI review now uses the ordinary login flow rather than a NoSQL verification bypass and uploads desktop screenshots/report.
 
+- **Guardian** — public university landing page, student login/help, dashboard, assignments, submission form, messages and profile. The dedicated 1440×1000 Chromium review uses the real target's pinned Playwright browser. It deliberately excludes the lecturer workspace and administrator system report because those pages contain stage Flags; it submits no vulnerability payloads. Keep Guardian partial until the new browser CI passes and its screenshots/report are inspected.
 
 ### Navigation and link reachability additions
 
-The six partial desktop suites now explicitly exercise the visible navigation rather than only loading destination URLs directly:
+The seven partial desktop suites now explicitly exercise the visible navigation rather than only loading destination URLs directly:
 
 - Yummy: marketing navigation (Home, Our Story, Menu, Reservations, Journal, Contact), authenticated navigation and customer sign-out.
 - Principal: Home, About, Help centre and Sign-in navigation links.
@@ -115,14 +116,13 @@ The six partial desktop suites now explicitly exercise the visible navigation ra
 - Facts: internal public-home links and in-page anchors, excluding the protected Flag-bearing filesystem settings route.
 - Crossfit: every primary navigation link and the Join the Club CTA.
 - OverGraph: public section anchors, management-portal CTA, workspace sidebar routes, Uploads when available and Admin Sign-in.
+- Guardian: university landing-page anchors and portal CTA; help/password-assistance links; student login feedback; dashboard, assignment, submission-form, messages, profile and sign-out navigation; unauthenticated lecturer/admin route denial.
 
-These checks are part of the desktop acceptance scripts; the six Labs remain partial until CI runs against the latest audit HEAD and screenshot/report artifacts are inspected.
+These checks are part of the desktop acceptance scripts; the seven Labs remain partial until CI runs against the latest audit HEAD and screenshot/report artifacts are inspected.
 
 ## Not reviewed — 0
 
 None. The seven new Labs are explicitly tracked as partial until their dedicated desktop browser workflows pass and their screenshots/reports are inspected.
-
-- **Guardian** — public university landing page, student login/help, dashboard, assignments, submission form, messages and profile. The dedicated 1440×1000 Chromium review uses the real target's pinned Playwright browser. It deliberately excludes the lecturer workspace and administrator system report because those pages contain stage Flags; it submits no vulnerability payloads. Keep Guardian partial until the new browser CI passes and its screenshots/report are inspected.
 
 ## Not applicable — 2
 
@@ -136,7 +136,7 @@ None. The seven new Labs are explicitly tracked as partial until their dedicated
 - PR: [#250](https://github.com/10010100111000/AttackBoxModule/pull/250). Keep this as the only consolidated review PR; do not create per-Lab PRs.
 - The audit branch is synchronized with the latest `main` head `7bf3f76bd2cd76d98ab4a38f533e086d5086a27b`; merge commit `0cd8632d467b033e93d131de6ba31dd04e2f6768` retains the audit history as first parent and `main` as second parent.
 - Completed baseline: 61 applicable Labs have independent desktop evidence. Expressway and Funnel remain not applicable because they have no player-facing HTTP application.
-- Seven new Labs remain partial: Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian. The first four have desktop Chromium suites in `.github/workflows/principal-e2e.yml`; Crossfit now has a screenshot-producing job in `.github/workflows/crossfit-e2e.yml`, and OverGraph has a screenshot-producing job in `.github/workflows/overgraph.yml`. Do not mark any of the six complete until the latest CI runs pass and their screenshots/reports are inspected.
+- Seven new Labs remain partial: Yummy, Principal, Titanic, Facts, Crossfit, OverGraph and Guardian. The first four have desktop Chromium suites in `.github/workflows/principal-e2e.yml`; Crossfit now has a screenshot-producing job in `.github/workflows/crossfit-e2e.yml`, and OverGraph has a screenshot-producing job in `.github/workflows/overgraph.yml`. Do not mark any of the seven complete until the latest CI runs pass and their screenshots/reports are inspected.
 - Player-facing Challenge content received a targeted spoiler and Web-vs-Linux scope pass across CodePartTwo, Facts, Principal, Titanic, Yummy, Crossfit, OverGraph, Artificial, Environment, Race, HackNet, Outbound, Delivery and Guardian. See [`CHALLENGE_CONTENT_REVIEW.md`](CHALLENGE_CONTENT_REVIEW.md). Quiz hints are retained as short directional nudges; overly specific hints are rewritten rather than deleted.
 - Lab-facing content now uses TryToPwn branding and `.trytopwn.test` hostnames; third-party machine-platform branding and walkthrough links have been removed from the reviewed Lab materials.
 - Yummy checks the real Caddy/Flask/MySQL target, public pages, first-party CSS/images/JS, customer registration/login, reservation persistence, ICS download, journal comments, contact submission and the customer-to-staff access boundary. The template generator now replaces inherited placeholder paragraphs, demo chef names, generic blog cards and unrelated article copy while preserving the lowercase `dinepro` asset directory; the comment form's Bootstrap row gutter is constrained to its column.
@@ -144,4 +144,4 @@ None. The seven new Labs are explicitly tracked as partial until their dedicated
 - Titanic checks the real Apache/Flask/Gitea target, booking validation and JSON ticket download, public Gitea repository browsing, and that the private operations runbook is not listed anonymously. The healthcheck and consolidated browser workflow now use the same `.trytopwn.test` virtual hosts as Apache; the private runbook page is never opened or screenshotted.
 - Facts checks the real Camaleon CMS target, public home and MinIO-backed media, normal registration/login, the ordinary user's dashboard/profile and the protected filesystem-settings access boundary. It never opens or screenshots the Flag-bearing settings page and never performs the vulnerability's mass-assignment role change.
 - Review viewport: 1440×1000. **No mobile viewport/device testing.** No vulnerability payloads are run as part of these normal-business browser checks.
-- Keep all six Labs marked partial until their dedicated desktop evidence and screenshots/reports are inspected. Then update the count to 68/68 applicable Labs and perform the final PR checks.
+- Keep all seven Labs marked partial until their dedicated desktop evidence and screenshots/reports are inspected. Then update the count to 68/68 applicable Labs and perform the final PR checks.
