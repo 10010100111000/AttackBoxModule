@@ -8,7 +8,7 @@ Guardian 是一套以大学门户为业务背景的 Linux Docker 靶机。目标
 使用发放的学生账户进入门户。本文只记录已经由独立玩家侧测试取得、并与版本 Manifest 比对的三个阶段：私有会话记录、Jamil SSH 账户和 Mark 维护账户。存储型 XLSX 内容已在真实 Chromium 审阅浏览器中执行，但 Lecturer 会话 Flag 尚未通过玩家路径取得；Admin、Web 身份和 Root 阶段不作为已完成步骤写入本文。
 <!-- TTP-WRITEUP:COMMON:END -->
 
-<!-- TTP-WRITEUP:STAGE:BEGIN chat_idor -->
+<!-- TTP-WRITEUP:STAGE:BEGIN chat-id-or -->
 ## 阶段一：私有会话记录
 
 ### 从正常学生业务开始
@@ -37,9 +37,9 @@ $ curl -sS -b cookies.txt --get \
 `labs/guardian/app/portal/student/chat.php` 从 `$_GET['chat_users']` 读取两个 ID，随后查询这两个用户之间的全部消息。查询只验证消息双方与客户端提交的 ID 匹配，却没有确认当前会话中的 `user_id` 是其中一方。攻击者因此可以把任意用户对作为查询对象，读取不属于自己的私有对话。
 
 修复时应从服务端会话取得当前用户 ID，并将其作为授权条件的一部分。不要把客户端提交的双方 ID 当作授权证明。查询应显式约束当前用户必须是 sender 或 receiver，并验证联系人关系。预处理语句仍然需要保留，但它只解决 SQL 语法注入，不会自动解决 IDOR。
-<!-- TTP-WRITEUP:STAGE:END chat_idor -->
+<!-- TTP-WRITEUP:STAGE:END chat-id-or -->
 
-<!-- TTP-WRITEUP:STAGE:BEGIN jamil -->
+<!-- TTP-WRITEUP:STAGE:BEGIN ssh-user -->
 ## 阶段二：Jamil SSH 账户
 
 ### 从会话中取得 Gitea 访问凭据
@@ -86,9 +86,9 @@ TTP{<JAMIL_FLAG>}
 这一步由两个问题串联而成：前一阶段的 IDOR 暴露员工 Gitea 凭据；私有源代码仓库又保存了认证配置和账户哈希材料。私有仓库只能降低匿名访问风险，不能抵御已经被窃取的有效凭据。
 
 Jamil 的口令哈希使用快速 SHA-256，不适合密码存储。攻击者可以在离线环境中高速计算候选值。密码应使用 Argon2id、scrypt 或经过适当成本配置的 bcrypt，并为每个账户生成独立随机 salt。应用密钥、服务凭据和密码材料不应随应用源代码存储；应使用受访问控制的 Secret 管理机制，并限制 Gitea 账户只读取完成工作所需的仓库与文件。对 SSH 账户还应使用独立强口令或密钥认证，并及时轮换因源代码泄露而暴露的凭据。
-<!-- TTP-WRITEUP:STAGE:END jamil -->
+<!-- TTP-WRITEUP:STAGE:END ssh-user -->
 
-<!-- TTP-WRITEUP:STAGE:BEGIN mark -->
+<!-- TTP-WRITEUP:STAGE:BEGIN python-import -->
 ## 阶段三：Mark 维护账户
 
 ### 检查 Jamil 可执行的维护命令
@@ -132,4 +132,4 @@ TTP{<MARK_FLAG>}
 sudoers 对可执行文件路径做限制，并不意味着该命令的整个执行依赖链都是可信的。这里的 `utilities.py` 本身由 root 管理，但它导入的 `utils.status` 可被 Jamil 修改。以 Mark 身份启动解释器后，攻击者控制的模块代码也随之以 Mark 身份执行。这属于可写 Python 导入依赖导致的权限提升，而不是 sudo 命令参数本身存在 shell 注入。
 
 修复时应确保特权程序及其导入目录、模块文件均由可信管理员拥有，低权限组不可写；避免将用户可写目录放入特权 Python 进程的模块搜索路径。更稳妥的设计是把需要特权的操作拆成最小化、固定输入的独立服务，或使用严格校验的参数化 helper，而不是让低权限用户可修改的 Python 代码在更高权限下导入执行。sudoers 的命令白名单必须同时审查解释器、脚本、导入模块、配置文件和可执行依赖。
-<!-- TTP-WRITEUP:STAGE:END mark -->
+<!-- TTP-WRITEUP:STAGE:END python-import -->
