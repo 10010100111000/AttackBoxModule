@@ -50,7 +50,8 @@ jobs:
 
           python3 labs/horizontall/tests/smoke.py http://127.0.0.1:18080
           python3 labs/horizontall/tests/admin_login_smoke.py http://127.0.0.1:18080
-          bash labs/horizontall/tests/vulnerable_source_fingerprint.sh
+          docker cp labs/horizontall/tests/vulnerable_source_fingerprint.sh horizontall-ci:/tmp/vulnerable_source_fingerprint.sh
+          docker exec horizontall-ci sh /tmp/vulnerable_source_fingerprint.sh
           docker exec -u strapi horizontall-ci test -r /home/developer/user.txt
           ! docker exec -u strapi horizontall-ci test -r /root/root.txt
           docker exec horizontall-ci sh -lc "ss -lnt | grep -E '127.0.0.1:(1337|3306|8000)'"
