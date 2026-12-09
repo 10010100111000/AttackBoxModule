@@ -66,7 +66,10 @@ module AP_MODULE_DECLARE_DATA guardian_marker_module = {
 };
 C
 
+chmod 0755 "$WORKDIR"
+chmod 0644 "$WORKDIR/guardian-marker.c"
 docker run --rm --network none \
+  --user "$(id -u):$(id -g)" \
   -v "$WORKDIR:/out" ttp-guardian-attacker:ci \
   bash -lc 'gcc -shared -fPIC -I/usr/include/apache2 -I/usr/include/apr-1.0 -o /out/guardian-marker.so /out/guardian-marker.c'
 
