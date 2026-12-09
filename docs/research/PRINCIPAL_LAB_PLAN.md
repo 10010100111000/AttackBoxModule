@@ -2,13 +2,14 @@
 
 ## Current decision
 
-The earlier PR #252 is retained as a Web-only historical release. It is not the completed HTB Principal machine. The user approved continuing the implementation as a full single-target Linux machine with as many Flag stages as the genuine attack chain justifies.
+The earlier PR #252 is retained as the historical Web-only 0.1.0 release. The full-chain Principal machine is complete: consolidated PR [#258](https://github.com/10010100111000/AttackBoxModule/pull/258) has been merged into `main` as `c6492af8901807155d5f7e606b0932a0a6b0f912`, and release 1.0.0 has been published.
 
-- Active branch: `lab/htb-principal-full-chain`
-- Base snapshot: `main` at `7abca318b21f1e9dd87860d48a65a7eaaeb32f3f`
-- Current state: three-Flag player E2E, desktop Chromium UI acceptance, restart replay and patched 6.3.3 control all passed in CI #47927972017 on `dcd63b29eae80d96b58b1e0009bc3055cbd3386b`. One consolidated PR remains the delivery step.
-- No new image publication until the consolidated PR is merged and the main-branch release workflow succeeds. The PR-head acceptance gates are now green.
-
+- Implementation branch: `lab/htb-principal-full-chain` (merged; retained as implementation history).
+- Final PR-head acceptance: [CI #47932664903](https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903) passed on `b4676113af94ca5e87661869ae760037f812d7d2`, including the three-Flag player path, desktop Chromium, restart replay and the patched pac4j-jwt 6.3.3 rejection control.
+- Main-branch image publication: [CI #47978302542](https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542) passed and pushed `ghcr.io/10010100111000/attackbox-labs:principal-latest` and `ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018`.
+- Image digest: `sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476`.
+- The original HTB application source was not located; the employee portal UI/business logic are reconstructed, while the vulnerable pac4j component and OpenSSH/Linux authentication mechanisms are real.
+- Worker deployment and production networking remain outside this Lab's acceptance scope.
 ## Source-first attack chain
 
 Public HTB synopsis and technical walkthroughs establish this path:
@@ -67,4 +68,4 @@ Flag count is determined by distinct learning boundaries. Do not force an artifi
 9. Independent attacker copies the real CA key, signs a root certificate and retrieves Root Flag through OpenSSH.
 10. Restart persistence, all release seed/manifest/Challenge equality, generated writeup checks and Web coverage checks.
 
-Only after all gates pass should one consolidated PR be created. Worker deployment is explicitly out of scope.
+All acceptance gates passed on the final PR head, PR #258 is merged, and the main-branch GHCR publication succeeded. Worker deployment is explicitly out of scope.
