@@ -184,6 +184,44 @@ def main() -> None:
                 route + " denies an unauthenticated student with HTTP 403",
             )
 
+        # Authenticate the lecturer without following the redirect to the
+        # lecturer dashboard, which intentionally contains a stage Flag.
+        page.goto(PORTAL + "/login.php", wait_until="networkidle")
+        lecturer_login = page.request.post(
+            PORTAL + "/login.php",
+            form={
+                "username": os.environ.get("GUARDIAN_LECTURER_USERNAME", "sammy.treat"),
+                "password": os.environ.get("GUARDIAN_LECTURER_PASSWORD", "SammyLecturer2026!"),
+            },
+            max_redirects=0,
+        )
+        passed(
+            lecturer_login.status == 302
+            and lecturer_login.headers.get("location", "").endswith("/lecturer/index.php"),
+            "Lecturer login establishes a session without opening the Flag-bearing dashboard",
+        )
+        goto(page, PORTAL + "/lecturer/submissions.php", "Lecturer submissions queue")
+        expect(page.get_by_role("heading", name="Assignment Submissions")).to_be_visible()
+        passed(page.locator("table tbody tr").count() > 0, "Lecturer submissions queue lists the normal student upload")
+        lecturer_nav = set(page.locator("header.topbar nav a").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        passed(
+            {"/lecturer/index.php", "/lecturer/submissions.php", "/lecturer/notices/create.php", "/logout.php"}.issubset(lecturer_nav),
+            "Lecturer navigation exposes Home, Submissions, Notices and Sign out",
+        )
+        capture(page, "lecturer-submissions")
+
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/lecturer/notices/create.php"]').click()
+        expect(page.get_by_role("heading", name="Create Notice")).to_be_visible()
+        for label in ("Title", "Content", "Reference link"):
+            passed(page.get_by_label(label).count() == 1, "Create Notice form exposes " + label)
+        capture(page, "lecturer-create-notice")
+        with page.expect_navigation(wait_until="networkidle"):
+            page.locator('header.topbar nav a[href="/logout.php"]').click()
+        passed(page.url.endswith("/login.php"), "Lecturer sign out returns to portal login")
+
         # The public Gitea landing-source repository is a real player-facing
         # service. The private portal-source repository must remain undiscoverable.
         goto(page, GITEA + "/explore/repos", "Gitea public repository explorer")
@@ -260,7 +298,7 @@ def main() -> None:
         report = [
             "Guardian desktop Chromium frontend review",
             "Viewport: 1440x1000",
-            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages, profile, public Gitea repository and safe administrator pages.",
+            "Scope: public landing, portal login/help, student dashboard, assignments, submission form, messages, profile, safe lecturer submissions/notices pages, public Gitea repository and safe administrator pages.",
             "Excluded: lecturer workspace and administrator system report because they contain stage Flags; no vulnerability payloads were submitted.",
             *["PASS: " + item for item in checks],
             "Result: PASS",
