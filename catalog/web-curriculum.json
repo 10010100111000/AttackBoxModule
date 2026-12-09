@@ -2050,7 +2050,7 @@
       ],
       "lab_ci_status": "full_chain_ci",
       "evidence": "https://github.com/10010100111000/AttackBoxModule/actions/runs/47416236959",
-      "note": "独立 Kali AttackBox 经私有 Docker 网络完成五阶段玩家路径（CI #47416236959）：Django 模板注入、Mikey SSH、Django FileBasedCache pickle 反序列化至 Sandy、GPG 私钥口令恢复与历史 SQL 快照差异、复用凭据 SSH Root。五枚 Flag 均通过玩家侧 HTTP/SSH/SFTP 路径取得。母稿与两个累计 Challenge Writeup 已加入同步 CI。",
+      "note": "独立 Kali AttackBox 经私有 Docker 网络完成五阶段玩家路径（CI #47416236959）：Django 模板注入、Mikey SSH、Django FileBasedCache pickle 反序列化至 Sandy、GPG 私钥口令恢复与历史 SQL 快照差异、复用凭据 SSH Root。五枚 Flag 均通过玩家侧 HTTP/SSH/SFTP 路径取得。母稿与三个渐进式 Challenge Writeup（Web、Linux Fundamentals、完整链）已加入同步 CI。",
       "variant_profile": {
         "technology": "Debian 12, Django 4.2.16, Gunicorn, Nginx, MariaDB 10.11, OpenSSH, GPG",
         "initial_discovery": "Django 社交网络点赞视图和公开用户资料",
