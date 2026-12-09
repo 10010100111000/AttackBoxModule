@@ -125,6 +125,25 @@ def main():
             screenshot(page, (route.strip("/").replace("/", "-") or "home") + ".png")
 
         page.goto(BASE + "/", wait_until="networkidle")
+        nav_selector = ".custom-navbar .navbar-nav a.nav-link"
+        nav_hrefs = set(page.locator(nav_selector).evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        required_nav = {"/", "/about", "/menu", "/reservation", "/blog", "/contact"}
+        passed(required_nav.issubset(nav_hrefs), "Marketing navigation exposes every public section")
+        for label, href in [
+            ("Our Story", "/about"),
+            ("Menu", "/menu"),
+            ("Reservations", "/reservation"),
+            ("Journal", "/blog"),
+            ("Contact", "/contact"),
+        ]:
+            with page.expect_navigation(wait_until="networkidle") as navigation:
+                page.locator(f'{nav_selector}[href="{href}"]').click()
+            response = navigation.value
+            passed(bool(response and response.status == 200), f"{label} navigation reaches {href}")
+            page.goto(BASE + "/", wait_until="networkidle")
+
         stylesheets = page.locator('link[rel="stylesheet"]').evaluate_all(
             "(items) => items.filter(item => item.href.includes(location.host)).map(item => ({href:item.href, loaded:!!item.sheet}))"
         )
@@ -186,6 +205,13 @@ def main():
         page.wait_for_url("**/#book-a-table")
         passed(True, "Reservation submission returns to the booking section")
         page.goto(BASE + "/dashboard", wait_until="networkidle")
+        app_nav_hrefs = set(page.locator(".app-navbar .navbar-nav a.nav-link").evaluate_all(
+            "(items) => items.map(item => item.getAttribute('href'))"
+        ))
+        passed(
+            {"/", "/menu", "/reservation", "/contact"}.issubset(app_nav_hrefs),
+            "Authenticated navigation keeps Home, Menu, Reservations and Contact reachable",
+        )
         expect(page.locator("tbody").get_by_text("Browser Guest")).to_be_visible()
         passed(True, "Reservation is persisted and visible to its owner")
 
@@ -226,6 +252,13 @@ def main():
         contact_form.locator('button[type="submit"]').click()
         expect(page.get_by_text("Thank you. Your message has been recorded.")).to_be_visible()
         passed(True, "Contact form persists and displays success feedback")
+
+        page.goto(BASE + "/dashboard", wait_until="networkidle")
+        logout = page.locator('.app-navbar a[href="/logout"]')
+        passed(logout.count() == 1 and logout.is_visible(), "Authenticated navigation exposes Sign out")
+        logout.click()
+        page.wait_for_url("**/login")
+        passed(True, "Sign out returns the customer to the login page")
 
         page.goto(BASE + "/admindashboard", wait_until="networkidle")
         passed(page.url.endswith("/login"), "Customer cannot access the staff dashboard")
