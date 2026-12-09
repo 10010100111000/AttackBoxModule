@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-08",
+  "updated_on": "2026-12-09",
   "purpose": "TryToPwn 完整单机靶机候选与制作队列索引。机器元数据和状态用 JSON 管理；不在本文件保存攻击步骤或 Writeup 摘要。",
   "policy": {
     "source_priority": [
@@ -103,9 +103,27 @@
   },
   "production_queue": {
     "status": "single_machine_at_a_time",
-    "recommended_next": "overgraph",
-    "note": "OverGraph's post-main-sync full acceptance passed in CI #48174360253, including the four-Flag player path, normal browser UI regression, authorization controls and restart/instance isolation. The next delivery step is one consolidated PR; no main merge or GHCR publication has occurred.",
+    "recommended_next": "linkvortex",
+    "note": "LinkVortex selected and implementation started on lab/htb-linkvortex after OverGraph PR #260 merged. Source-first checks remain in progress; no target image or Challenge has been built.",
     "items": [
+      {
+        "platform": "htb",
+        "id": "linkvortex",
+        "name": "LinkVortex",
+        "status": "implementation_in_progress",
+        "priority": "P1",
+        "branch": "lab/htb-linkvortex",
+        "scope": "faithful_single_machine_reconstruction",
+        "source_url": "https://www.hackthebox.com/machines/linkvortex",
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "intended_stages": [
+          "Exposed development virtual host and Git metadata discovery",
+          "Ghost CMS 5.58.0 authenticated CVE-2023-40028 symlink-upload arbitrary file read",
+          "Ghost production configuration credential recovery and SSH user access",
+          "Original privileged symlink cleanup script validation flaw and root-stage objective"
+        ],
+        "note": "Selected 2026-12-09. Initial source lock pins Ghost v5.58.0 tag to peeled commit 299cdb4387763f850887275a716153e84793077d (MIT). Vendor advisory confirms CVE-2023-40028 affects <=5.59.0 and is fixed in 5.59.1. Exact original Git source, host service layout and clean_symlink.sh must be recovered before implementation. No Docker target/E2E yet."
+      },
       {
         "platform": "htb",
         "id": "yummy",
@@ -2187,13 +2205,13 @@
         "os": "Linux",
         "difficulty": "Easy",
         "release_date": "07 Dec 2024",
-        "status": "not_reviewed",
+        "status": "implementation_in_progress",
         "existing_lab_id": null,
-        "priority": null,
+        "priority": "P1",
         "queue_order": null,
-        "product_fit": null,
-        "implementation_risk": null,
-        "selection_note": null,
+        "product_fit": "high",
+        "implementation_risk": "medium",
+        "selection_note": "Selected on 2026-12-09 after OverGraph PR #260 merged. Ghost 5.58.0 / CVE-2023-40028 is vendor-confirmed; the original Git leak, credential chain, SSH foothold and privileged symlink script are documented by multiple independent references. Implementation must recover and verify original source/script behavior before claiming fidelity.",
         "tags": [
           "subdomain",
           "ffuf",
@@ -2216,7 +2234,9 @@
           "apache-servertokens",
           "oscp-like-v3"
         ],
-        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html"
+        "writeup_url": "https://0xdf.gitlab.io/2025/04/12/htb-linkvortex.html",
+        "branch": "lab/htb-linkvortex",
+        "note": "Implementation branch created from current main. Initial SOURCE-LOCK and README added. Source-first validation remains open; no Docker target, Flag, Challenge or exploit E2E has been implemented yet."
       },
       {
         "id": "blockblock",
@@ -13614,16 +13634,12 @@
     "next_phase": "single_machine_reconstruction_then_evidence_based_consolidation",
     "user_approved_exception": "The frozen candidate set is not expanded proactively. A single additional source machine may be added only after explicit user approval; HTB CodePartTwo was explicitly approved on 2026-12-05."
   },
-  "selected_next_new_lab": "overgraph",
+  "selected_next_new_lab": "linkvortex",
   "active_lab": {
-    "id": "principal",
-    "branch": "lab/htb-principal-full-chain",
-    "status": "e2e_passed_pending_merge",
-    "challenges": [
-      "principal-jwt-auth",
-      "principal-ssh-foothold",
-      "principal-ssh-ca-root"
-    ],
-    "note": "The previous PR #252 is a historical Web-only release. The full-chain extension is now verified: raw JSON claims JWE -> administrator Web Flag -> real svc-deploy SSH/User Flag -> deployers-group SSH CA private-key disclosure -> root certificate/Root Flag. Desktop Chromium, all three player-side Flags, restart replay and pac4j-jwt 6.3.3 patched control passed in CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Awaiting one consolidated PR; no new image has been published."
+    "id": "linkvortex",
+    "branch": "lab/htb-linkvortex",
+    "status": "implementation_in_progress",
+    "challenges": [],
+    "note": "Selected after OverGraph merged in PR #260. Source-first work underway. No Docker target, Flags, Challenges or player E2E yet."
   }
 }
