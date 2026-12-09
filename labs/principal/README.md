@@ -1,13 +1,18 @@
-# Principal — Full-chain Access Review Lab
+# Principal — full-chain HTB reconstruction
 
 ## Status
 
-- Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct Flag stages.
-- Latest full-chain acceptance: [CI #47930061737](https://github.com/10010100111000/AttackBoxModule/actions/runs/47930061737) passed on `726c966b2c63c63217fa115d5a21a01b42d18bea`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
-- The full-chain extension is ready for one consolidated PR; the existing GHCR image remains the historical Web-only release. No new image has been published.
-
+- Implementation branch: `lab/htb-principal-full-chain`; consolidated PR [#258](https://github.com/10010100111000/AttackBoxModule/pull/258) is merged into `main` as `c6492af8901807155d5f7e606b0932a0a6b0f912`.
+- PR #252 remains the historical Web-only 0.1.0 release. The completed full-chain release is 1.0.0 and adds the real SSH User and SSH CA Root stages.
+- Current scope: one Linux Docker target, real HTTP and OpenSSH services, three distinct progressive Challenge/Flag stages.
+- Original HTB application source has not been located. The employee portal UI/business logic are reconstructed; the vulnerable pac4j-jwt dependency and OpenSSH/SSH CA mechanisms are real.
+- Final PR-head full-chain acceptance: [CI #47932664903](https://github.com/10010100111000/AttackBoxModule/actions/runs/47932664903) passed on `b4676113af94ca5e87661869ae760037f812d7d2`, including desktop Chromium, all three player-side Flags, restart replay and the patched 6.3.3 control.
+- Main-branch GHCR publication: [CI #47978302542](https://github.com/10010100111000/AttackBoxModule/actions/runs/47978302542) passed. Published `ghcr.io/10010100111000/attackbox-labs:principal-latest` and `ghcr.io/10010100111000/attackbox-labs:principal-sha-c6492af89018`; digest `sha256:9ad53f585b907cdfcef1b609f615553ec290926b9d098a9f68e4fb539e0d8476`.
+- Worker deployment and production networking remain outside this Lab's acceptance scope.
 ## Source fidelity
 
+- HTB machine: https://www.hackthebox.com/machines/principal
+- Public walkthrough: https://0xdf.gitlab.io/2026/03/30/htb-principal.html
 - pac4j security advisory: https://www.pac4j.org/blog/security-advisory-pac4j-jwt-jwtauthenticator.html
 - CVE-2026-29000: https://nvd.nist.gov/vuln/detail/CVE-2026-29000
 - Independent pac4j reproducer: https://github.com/rootdirective-sec/CVE-2026-29000-Lab
@@ -19,6 +24,7 @@ The target preserves the observed attack boundaries:
 - `svc-deploy` is a member of `deployers`, which can read the real SSH CA private key and sshd policy.
 - OpenSSH trusts certificates signed by that CA. Root permits certificate authentication while password login is prohibited; no explicit `AuthorizedPrincipalsFile` allowlist is configured.
 
+The original UI and ordinary application behavior are reconstructed with Java 17, Spring Boot 3.4.3, Jetty and H2. Version metadata is intentionally documented: the HTB fingerprint and independent reproducer support 6.0.3, while the reviewed GitHub Advisory Maven range starts at 6.0.4.1; this target pins 6.0.3 and demonstrates the exact behavior with its own player-side E2E. The host layer uses an Ubuntu 24.04-based Temurin runtime with OpenSSH. No fake SSH endpoint, custom token parser, hard-coded HTTP Flag route, or simulated certificate authentication is used.
 
 ## Web routes and normal business acceptance
 
@@ -41,13 +47,13 @@ Evidence: [Principal full-chain CI #47931263363](https://github.com/100101001110
 
 ## Three Flags and three Challenges
 
-| Challenge | Category | Scope |
+| Stage | Learning objective | Target location |
 |---|---|---|
-| `principal-jwt-auth` | Web Security | Web administrator-access Flag only |
-| `principal-ssh-foothold` | Linux Fundamentals | Cumulative Web prerequisite and User Flag |
-| `principal-ssh-ca-root` | Linux Privilege Escalation | Cumulative Web and User prerequisites, then Root Flag |
+| Web | CVE-2026-29000: JWE-wrapped raw JSON claims / missing inner signature validation | Admin-only audit record returned by `GET /api/settings` |
+| User | Application credential disclosure and cross-service password reuse | `/home/svc-deploy/user.txt` |
+| Root | `deployers` group reads SSH CA private key; forge a root user certificate | `/root/root.txt` |
 
-The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the same Web Flag plus new User and Root Flags. The release manifest, baked seeds and all Challenge answers are checked together. Player-facing Challenge text describes the business objective without naming the token format, credential source, SSH CA or certificate-signing procedure.
+The immutable 0.1.0 Web-only release is retained. Release 1.0.0 contains the same Web Flag plus new User and Root Flags. The release manifest, baked seeds and all Challenge answers are checked together.
 
 ## Runtime topology
 
@@ -99,4 +105,4 @@ The dedicated workflow must verify:
 9. The three release Flags match all target seeds and Challenge answers.
 10. After target restart, the Web FlagVault rehydrates from H2 and the complete Web → SSH → Root path still passes.
 
-The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified evidence is CI #47927972017 on dcd63b29eae80d96b58b1e0009bc3055cbd3386b. Worker deployment and production networking remain outside this Lab's acceptance scope.
+The patched 6.3.3 control checks normal business paths and rejects the exact raw-claims JWE; the vulnerable 6.0.3 target runs the complete three-Flag chain before and after container restart. Latest verified full-chain evidence is final PR-head CI #47932664903 on b4676113af94ca5e87661869ae760037f812d7d2; PR #258 merged as c6492af8901807155d5f7e606b0932a0a6b0f912, and main GHCR publication #47978302542 passed. Worker deployment and production networking remain outside this Lab's acceptance scope.
